@@ -51,15 +51,15 @@ class WayPlace {
   const WayPlace.here() : this._(herePlaceWord, WayPlaceKind.here);
 
   const WayPlace.building(String buildingId, {String? placeId})
-    : this._(
-        'building:$buildingId',
-        WayPlaceKind.building,
-        buildingId: buildingId,
-        placeId: placeId,
-      );
+      : this._(
+          'building:$buildingId',
+          WayPlaceKind.building,
+          buildingId: buildingId,
+          placeId: placeId,
+        );
 
   const WayPlace.wayOut(String placeId)
-    : this._('out:$placeId', WayPlaceKind.wayOut, placeId: placeId);
+      : this._('out:$placeId', WayPlaceKind.wayOut, placeId: placeId);
 
   final String id;
   final WayPlaceKind kind;
@@ -111,7 +111,7 @@ WayPlace placeOfWay(
   if (next == null) return const WayPlace.here();
   final sameStop = stops != null
       ? stops.stopOf(next.id).isNotEmpty &&
-            stops.stopOf(next.id) == stops.stopOf(node.id)
+          stops.stopOf(next.id) == stops.stopOf(node.id)
       : next.location == node.location;
   if (sameStop) return const WayPlace.here();
   final city = geography.locationOfNode(node);

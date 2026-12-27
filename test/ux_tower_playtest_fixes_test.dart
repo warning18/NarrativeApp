@@ -18,24 +18,24 @@ import 'package:narrative_data_app/widgets/foe_die.dart';
 import 'support/pump.dart';
 
 FoeDieView _view(TelegraphTier tier) => foeDieViewOf(
-  enemyKey: 'e0',
-  enemyId: 'rat',
-  tier: tier,
-  faces: const [
-    FoeDieFace(
-      skillId: '',
-      intent: EnemyIntent.attack,
-      category: MoveCategory.attack,
-      damage: 4,
-      element: '',
-    ),
-  ],
-  landed: 0,
-  targetId: 'hero',
-  locked: false,
-  live: false,
-  broken: false,
-);
+      enemyKey: 'e0',
+      enemyId: 'rat',
+      tier: tier,
+      faces: const [
+        FoeDieFace(
+          skillId: '',
+          intent: EnemyIntent.attack,
+          category: MoveCategory.attack,
+          damage: 4,
+          element: '',
+        ),
+      ],
+      landed: 0,
+      targetId: 'hero',
+      locked: false,
+      live: false,
+      broken: false,
+    );
 
 void main() {
   testWidgets('the Perks tab says why a tap is shut', (tester) async {

@@ -54,22 +54,21 @@ class _NarrationRecordingScreenState
   }
 
   Map<AppLanguage, List<String>> _scriptFor(Iterable<StoryNode> nodes) => {
-    for (final language in _languages)
-      language: narrationScript(
-        nodes,
-        french: language == AppLanguage.fr,
-        personalize: _personalizer(language == AppLanguage.fr),
-        variations: _variations,
-      ),
-  };
+        for (final language in _languages)
+          language: narrationScript(
+            nodes,
+            french: language == AppLanguage.fr,
+            personalize: _personalizer(language == AppLanguage.fr),
+            variations: _variations,
+          ),
+      };
 
   Future<Map<String, _Coverage>> _coverageFor(
     List<StoryNode> nodes,
     int version,
   ) {
     final voice = ref.read(elevenLabsVoiceSettingsProvider);
-    final key =
-        '$version|${voice.voiceId}|$_variations|'
+    final key = '$version|${voice.voiceId}|$_variations|'
         '${_languages.map((l) => l.name).join(',')}';
     if (key != _coverageKey || _coverage == null) {
       _coverageKey = key;
@@ -105,8 +104,9 @@ class _NarrationRecordingScreenState
       _categories.contains(narrationCategoryOf(node)) &&
       _chapters.contains(narrationChapterOf(node));
 
-  String _categoryLabel(NarrationCategory category) =>
-      tr(ref, switch (category) {
+  String _categoryLabel(NarrationCategory category) => tr(
+      ref,
+      switch (category) {
         NarrationCategory.mainStory => 'narration_category_main',
         NarrationCategory.places => 'narration_category_places',
         NarrationCategory.sideScenes => 'narration_category_side',
@@ -280,7 +280,7 @@ class _NarrationRecordingScreenState
                     onPressed: picked.isEmpty || !voice.hasApiKey
                         ? null
                         : () =>
-                              recordNarration(context, ref, _scriptFor(picked)),
+                            recordNarration(context, ref, _scriptFor(picked)),
                     icon: const Icon(Icons.mic_none),
                     label: Text(
                       tr(
@@ -323,8 +323,7 @@ class _NodeTile extends StatelessWidget {
     final theme = Theme.of(context);
     final body = storyBodyFor(joinedNarration(node.descriptionFor(french)));
     final header = storyHeaderFor(node.descriptionFor(french));
-    final done =
-        coverage != null &&
+    final done = coverage != null &&
         coverage!.total > 0 &&
         coverage!.recorded == coverage!.total;
     return CheckboxListTile(

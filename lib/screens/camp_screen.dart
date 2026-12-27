@@ -74,15 +74,13 @@ class CampScreen extends ConsumerWidget {
     final gameConfig = ref.watch(gameConfigProvider).value;
     final zones = ref.watch(localizedDbProvider(zonesSchema)).value;
     final shops = ref.watch(localizedDbProvider(shopsSchema)).value;
-    final ports =
-        ref.watch(localizedDbProvider(portsSchema)).value ??
+    final ports = ref.watch(localizedDbProvider(portsSchema)).value ??
         const <String, dynamic>{};
     final play = ref.watch(storyPlayProvider);
     final story = ref.watch(storyDataProvider).value;
     final node = story?.nodeFor(play.currentNodeId);
-    final campNode = embedded && (node?.settlement?.isCamp ?? false)
-        ? node
-        : null;
+    final campNode =
+        embedded && (node?.settlement?.isCamp ?? false) ? node : null;
 
     if (companions == null ||
         houses == null ||
@@ -119,38 +117,37 @@ class CampScreen extends ConsumerWidget {
       if (harbourGold > 0) '$harbourGold ${tr(ref, 'gold_label')}',
     ].join(', ');
     final homeId = homePortId(ports);
-    final homePort = homeId == null
-        ? null
-        : ports[homeId] as Map<String, dynamic>?;
+    final homePort =
+        homeId == null ? null : ports[homeId] as Map<String, dynamic>?;
     final reached = ref.watch(reachedChapterProvider);
     // The camp's own shore: its expeditions of the chapters reached so far
     // (a chapter's main zone is its main quest's, never offered here).
     final shoreZoneIds = homePort == null
         ? const <String>[]
         : portZoneIds(homePort)
-              .where((id) => zones[id] is Map<String, dynamic>)
-              .where((id) => !zoneIsMain(zones[id] as Map<String, dynamic>))
-              .where(
-                (id) =>
-                    (((zones[id] as Map<String, dynamic>)['chapter'] as num?)
-                            ?.toInt() ??
-                        1) <=
-                    reached,
-              )
-              .toList();
+            .where((id) => zones[id] is Map<String, dynamic>)
+            .where((id) => !zoneIsMain(zones[id] as Map<String, dynamic>))
+            .where(
+              (id) =>
+                  (((zones[id] as Map<String, dynamic>)['chapter'] as num?)
+                          ?.toInt() ??
+                      1) <=
+                  reached,
+            )
+            .toList();
     final busy =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
 
     Widget section(String title, {String? trailing}) => Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Row(
-        children: [
-          Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
-          if (trailing != null)
-            Text(trailing, style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
+          padding: const EdgeInsets.only(top: 24, bottom: 8),
+          child: Row(
+            children: [
+              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+              if (trailing != null)
+                Text(trailing, style: theme.textTheme.bodyMedium),
+            ],
+          ),
+        );
 
     final recruitedIds =
         session.recruitedAllies.map((a) => a.companionId).toList()..sort();
@@ -162,17 +159,16 @@ class CampScreen extends ConsumerWidget {
           id,
     ];
     // Which houses' shops are browsable: built, with a shop still on file.
-    final boutiqueShopIds =
-        session.builtHouseIds
-            .map(
-              (houseId) =>
-                  (houses[houseId] as Map<String, dynamic>?)?['unlocksShopId']
-                      ?.toString() ??
-                  '',
-            )
-            .where((shopId) => shopId.isNotEmpty && shops[shopId] is Map)
-            .toList()
-          ..sort();
+    final boutiqueShopIds = session.builtHouseIds
+        .map(
+          (houseId) =>
+              (houses[houseId] as Map<String, dynamic>?)?['unlocksShopId']
+                  ?.toString() ??
+              '',
+        )
+        .where((shopId) => shopId.isNotEmpty && shops[shopId] is Map)
+        .toList()
+      ..sort();
     final places = ref.watch(knownPlacesProvider);
 
     final tab = ref.watch(campTabProvider);
@@ -181,9 +177,8 @@ class CampScreen extends ConsumerWidget {
     final sceneText = campNode == null
         ? ''
         : storyBodyFor(composeNarration(campNode, session, french: fr));
-    final sceneKey = campNode == null
-        ? null
-        : sceneReadKey(campNode.id, sceneText);
+    final sceneKey =
+        campNode == null ? null : sceneReadKey(campNode.id, sceneText);
     final sceneRead =
         sceneKey != null && session.readSceneKeys.contains(sceneKey);
     final subtitle = [
@@ -195,155 +190,155 @@ class CampScreen extends ConsumerWidget {
     final List<Widget> tabContent = switch (tab) {
       // Each section folds (v1.201), the fold kept for the session.
       CampTab.road => [
-        if (campNode != null)
+          if (campNode != null)
+            InkFold(
+              id: 'camp_places',
+              title: tr(ref, 'places_section'),
+              count: places.length,
+              children: [
+                if (places.isEmpty)
+                  Text(
+                    tr(ref, 'places_empty'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  for (final place in places) PlaceCard(place: place),
+              ],
+            ),
           InkFold(
-            id: 'camp_places',
-            title: tr(ref, 'places_section'),
-            count: places.length,
+            id: 'camp_expeditions',
+            title: tr(ref, 'camp_expeditions_section'),
+            count: shoreZoneIds.length,
             children: [
-              if (places.isEmpty)
-                Text(
-                  tr(ref, 'places_empty'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                )
+              if (shoreZoneIds.isEmpty)
+                Text(tr(ref, 'no_zones_available'))
               else
-                for (final place in places) PlaceCard(place: place),
+                for (final zoneId in shoreZoneIds)
+                  ZoneCard(
+                    zoneId: zoneId,
+                    zone: zones[zoneId] as Map<String, dynamic>,
+                    zones: zones,
+                    enemies:
+                        ref.watch(localizedDbProvider(enemiesSchema)).value ??
+                            const <String, dynamic>{},
+                    enabled: !busy,
+                    onBegin: () => launchExpedition(
+                      context,
+                      ref,
+                      zoneId,
+                      zones[zoneId] as Map<String, dynamic>,
+                    ),
+                  ),
             ],
           ),
-        InkFold(
-          id: 'camp_expeditions',
-          title: tr(ref, 'camp_expeditions_section'),
-          count: shoreZoneIds.length,
-          children: [
-            if (shoreZoneIds.isEmpty)
-              Text(tr(ref, 'no_zones_available'))
-            else
-              for (final zoneId in shoreZoneIds)
-                ZoneCard(
-                  zoneId: zoneId,
-                  zone: zones[zoneId] as Map<String, dynamic>,
-                  zones: zones,
-                  enemies:
-                      ref.watch(localizedDbProvider(enemiesSchema)).value ??
-                      const <String, dynamic>{},
-                  enabled: !busy,
-                  onBegin: () => launchExpedition(
-                    context,
-                    ref,
-                    zoneId,
-                    zones[zoneId] as Map<String, dynamic>,
-                  ),
-                ),
-          ],
-        ),
-        if (campNode != null)
-          // Short goals for ordinary fights, paid at the camp (v1.162).
-          InkFold(
-            id: 'camp_bounties',
-            title: tr(ref, 'bounty_board_section'),
-            children: const [BountyBoard()],
-          ),
-      ],
+          if (campNode != null)
+            // Short goals for ordinary fights, paid at the camp (v1.162).
+            InkFold(
+              id: 'camp_bounties',
+              title: tr(ref, 'bounty_board_section'),
+              children: const [BountyBoard()],
+            ),
+        ],
       // The camp's town on the cliff: what has been built, and the tray
       // to build more. A house tied to a companion waits for them.
       CampTab.town => [
-        const SizedBox(height: 12),
-        CampTownSection(
-          houses: {for (final id in discoveredHouseIds) id: houses[id]},
-          shops: shops,
-          zones: zones,
-          achievements:
-              ref.watch(localizedDbProvider(achievementsSchema)).value ??
-              const <String, dynamic>{},
-          harborAction: harborBuilt
-              ? TutorialTarget(
-                  id: 'camp.boat',
-                  child: OutlinedButton.icon(
-                    key: const Key('town_harbor'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const HarborScreen()),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      backgroundColor: const Color(0xE614262A),
-                      foregroundColor: Palette.paper89,
-                      side: const BorderSide(color: Palette.tideDark),
-                      textStyle: const TextStyle(
-                        fontFamily: 'PixelifySans',
-                        fontSize: 12,
+          const SizedBox(height: 12),
+          CampTownSection(
+            houses: {for (final id in discoveredHouseIds) id: houses[id]},
+            shops: shops,
+            zones: zones,
+            achievements:
+                ref.watch(localizedDbProvider(achievementsSchema)).value ??
+                    const <String, dynamic>{},
+            harborAction: harborBuilt
+                ? TutorialTarget(
+                    id: 'camp.boat',
+                    child: OutlinedButton.icon(
+                      key: const Key('town_harbor'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const HarborScreen()),
                       ),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        backgroundColor: const Color(0xE614262A),
+                        foregroundColor: Palette.paper89,
+                        side: const BorderSide(color: Palette.tideDark),
+                        textStyle: const TextStyle(
+                          fontFamily: 'PixelifySans',
+                          fontSize: 12,
+                        ),
+                      ),
+                      icon: const Icon(Icons.anchor, size: IconSize.s16),
+                      label: Text(tr(ref, 'harbor_title')),
                     ),
-                    icon: const Icon(Icons.anchor, size: IconSize.s16),
-                    label: Text(tr(ref, 'harbor_title')),
-                  ),
-                )
-              : null,
-        ),
-        InkFold(
-          id: 'camp_boutiques',
-          title: tr(ref, 'boutiques_section'),
-          count: boutiqueShopIds.length,
-          children: [
-            if (boutiqueShopIds.isEmpty)
-              Text(tr(ref, 'no_boutiques_yet'))
-            else
-              for (final shopId in boutiqueShopIds)
-                Card(
-                  child: ListTile(
-                    leading: ShopPixelIcon(shopId),
-                    title: Text(
-                      (shops[shopId] as Map<String, dynamic>)['shopName']
-                              ?.toString() ??
-                          shopId,
-                    ),
-                    subtitle: Text(
-                      (shops[shopId] as Map<String, dynamic>)['shopDescription']
-                              ?.toString() ??
-                          '',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ShopDetailScreen(
-                          shopId: shopId,
-                          shop: shops[shopId] as Map<String, dynamic>,
+                  )
+                : null,
+          ),
+          InkFold(
+            id: 'camp_boutiques',
+            title: tr(ref, 'boutiques_section'),
+            count: boutiqueShopIds.length,
+            children: [
+              if (boutiqueShopIds.isEmpty)
+                Text(tr(ref, 'no_boutiques_yet'))
+              else
+                for (final shopId in boutiqueShopIds)
+                  Card(
+                    child: ListTile(
+                      leading: ShopPixelIcon(shopId),
+                      title: Text(
+                        (shops[shopId] as Map<String, dynamic>)['shopName']
+                                ?.toString() ??
+                            shopId,
+                      ),
+                      subtitle: Text(
+                        (shops[shopId]
+                                    as Map<String, dynamic>)['shopDescription']
+                                ?.toString() ??
+                            '',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ShopDetailScreen(
+                            shopId: shopId,
+                            shop: shops[shopId] as Map<String, dynamic>,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
       CampTab.party => [
-        section(
-          tr(ref, 'camp_party_section'),
-          trailing:
-              '${tr(ref, 'active_party_label')}: '
-              '${session.activeAllyIds.length} / $partyCapacity',
-        ),
-        PartyFormation(houses: houses),
-      ],
+          section(
+            tr(ref, 'camp_party_section'),
+            trailing: '${tr(ref, 'active_party_label')}: '
+                '${session.activeAllyIds.length} / $partyCapacity',
+          ),
+          PartyFormation(houses: houses),
+        ],
       // The Eel, her harbour (or what building it would give), and the
       // chart to sail by.
       CampTab.sea => [
-        const SizedBox(height: 12),
-        const ShipStatusCard(),
-        const SizedBox(height: 8),
-        _HarbourCard(built: harborBuilt, cost: harbourCost),
-        section(tr(ref, 'camp_sail_section')),
-        Text(
-          tr(ref, 'camp_sail_hint'),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          const SizedBox(height: 12),
+          const ShipStatusCard(),
+          const SizedBox(height: 8),
+          _HarbourCard(built: harborBuilt, cost: harbourCost),
+          section(tr(ref, 'camp_sail_section')),
+          Text(
+            tr(ref, 'camp_sail_hint'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        const PortChart(homeOnChart: false),
-      ],
+          const SizedBox(height: 4),
+          const PortChart(homeOnChart: false),
+        ],
     };
 
     final body = ListView(
@@ -475,8 +470,8 @@ class _ChapterCard extends ConsumerWidget {
         isStoryChoiceLocked(c, story, session, world: gateWorld);
     String label(StoryChoice c) =>
         choiceGateFor(c, session, gateWorld) == ChoiceGate.locked
-        ? c.lockedTextFor(fr) ?? c.textFor(fr)
-        : c.textFor(fr);
+            ? c.lockedTextFor(fr) ?? c.textFor(fr)
+            : c.textFor(fr);
     final mainChoices = visible.where((c) => c.mainQuest).toList();
     final otherChoices = visible.where((c) => !c.mainQuest).toList();
     final open = progress?.mainQuestOpen ?? true;
@@ -744,24 +739,24 @@ class _RestButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Tooltip(
-    message: blocked ? tr(ref, 'rest_blocked_hint') : '',
-    child: OutlinedButton.icon(
-      style: _compact,
-      onPressed: blocked
-          ? null
-          : () => restTheNight(
-              context,
-              ref,
-              message: tr(ref, 'party_rested_message'),
-              atCamp: true,
-            ),
-      icon: const Icon(
-        Icons.local_fire_department_outlined,
-        size: IconSize.s16,
-      ),
-      label: Text(tr(ref, 'rest_button')),
-    ),
-  );
+        message: blocked ? tr(ref, 'rest_blocked_hint') : '',
+        child: OutlinedButton.icon(
+          style: _compact,
+          onPressed: blocked
+              ? null
+              : () => restTheNight(
+                    context,
+                    ref,
+                    message: tr(ref, 'party_rested_message'),
+                    atCamp: true,
+                  ),
+          icon: const Icon(
+            Icons.local_fire_department_outlined,
+            size: IconSize.s16,
+          ),
+          label: Text(tr(ref, 'rest_button')),
+        ),
+      );
 }
 
 /// The camp's scene as the story tells it this visit (what was built, who
@@ -876,7 +871,9 @@ class _SceneChip extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   stripStoryMarkup(text),
-                  style: Theme.of(sheetContext).textTheme.bodyLarge
+                  style: Theme.of(sheetContext)
+                      .textTheme
+                      .bodyLarge
                       ?.copyWith(height: 1.5),
                 ),
               ],
@@ -1023,13 +1020,13 @@ class _HarbourCard extends ConsumerWidget {
         first
             ? 'camp_harbour_first'
             : built
-            ? 'camp_harbor'
-            : 'camp_harbor_locked',
+                ? 'camp_harbor'
+                : 'camp_harbor_locked',
       ),
       borderRadius: BorderRadius.circular(10),
       onTap: built
           ? () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const HarborScreen()))
+              .push(MaterialPageRoute(builder: (_) => const HarborScreen()))
           : () => ref.read(campTabProvider.notifier).state = CampTab.town,
       child: Container(
         padding: const EdgeInsets.all(12),

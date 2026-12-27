@@ -35,11 +35,11 @@ const double holdDamageMultiplier = 1.25;
 /// The gold and XP multiplier a fight with [kind] pays on top of its
 /// usual rewards -- the price of a harder ask than a plain slaughter.
 double goalRewardMultiplier(FightGoalKind kind) => switch (kind) {
-  FightGoalKind.slay => 1.0,
-  FightGoalKind.hold => 1.35,
-  FightGoalKind.rout => 1.1,
-  FightGoalKind.subdue => 1.0,
-};
+      FightGoalKind.slay => 1.0,
+      FightGoalKind.hold => 1.35,
+      FightGoalKind.rout => 1.1,
+      FightGoalKind.subdue => 1.0,
+    };
 
 class FightGoal {
   const FightGoal(this.kind, {this.rounds = 0});
@@ -110,11 +110,11 @@ bool yieldsNow(int currentHealth, int maxHealth) =>
 
 /// l10n key of the goal's name ("Hold the line").
 String goalLabelKey(FightGoalKind kind) => switch (kind) {
-  FightGoalKind.slay => 'goal_slay',
-  FightGoalKind.hold => 'goal_hold',
-  FightGoalKind.rout => 'goal_rout',
-  FightGoalKind.subdue => 'goal_subdue',
-};
+      FightGoalKind.slay => 'goal_slay',
+      FightGoalKind.hold => 'goal_hold',
+      FightGoalKind.rout => 'goal_rout',
+      FightGoalKind.subdue => 'goal_subdue',
+    };
 
 /// l10n key of the goal's one-line rules text; `{n}` is the hold's rounds.
 String goalDescriptionKey(FightGoalKind kind) => '${goalLabelKey(kind)}_desc';

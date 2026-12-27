@@ -34,12 +34,12 @@ void main() {
   // Rules 21: the calm first fight beside the forced ambushes of floors 2
   // and 3 (rules 22 has none, tower_rules22_test.dart).
   TowerRun start(int seed, {bool calm = true}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: 21,
-    data: data,
-  ).copyWith(calmFirst: calm);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: 21,
+        data: data,
+      ).copyWith(calmFirst: calm);
 
   test('off by default; saved with the climb', () {
     expect(towerCalmFirstOn, isFalse);
@@ -129,9 +129,9 @@ void main() {
 
   test('the parleys and shortcuts dropped come back on floor 4 or later', () {
     int count(TowerRun run, TowerEventKind kind, {int from = 1}) => [
-      for (var f = from; f < towerTop; f++)
-        if (towerEventKindOf(run.copyWith(floor: f)) == kind) f,
-    ].length;
+          for (var f = from; f < towerTop; f++)
+            if (towerEventKindOf(run.copyWith(floor: f)) == kind) f,
+        ].length;
     var moved = 0, kept = 0, all = 0;
     for (var seed = 1; seed <= 400; seed++) {
       final off = start(seed, calm: false);
@@ -163,7 +163,8 @@ void main() {
     expect(kept / all, greaterThan(.95));
   });
 
-  test('a new skill waiting is placed before the ambush\'s fight (v2.10.332, '
+  test(
+      'a new skill waiting is placed before the ambush\'s fight (v2.10.332, '
       'the user\'s hand test)', () {
     towerSkillFaceOverride = true;
     final skill = [
@@ -175,9 +176,9 @@ void main() {
     ].first;
     final base = start(9).copyWith(skillFace: true);
     TowerRun on(int f) => base.copyWith(
-      floor: f,
-      taken: {1: TowerReward(TowerRewardKind.skill, id: skill)},
-    );
+          floor: f,
+          taken: {1: TowerReward(TowerRewardKind.skill, id: skill)},
+        );
     // Floor 2 is an ambush taken straight into its fight; the skill card
     // taken on floor 1 waits for its face: the face first.
     expect(towerStraightAmbush(on(2)), isTrue);

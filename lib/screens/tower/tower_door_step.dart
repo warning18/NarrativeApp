@@ -37,47 +37,47 @@ class TowerDoorStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    key: Key('tower_door_strip_${kind.name}'),
-    height: 64,
-    width: double.infinity,
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: ClipRect(
-            child: OverflowBox(
-              minWidth: 336,
-              maxWidth: 336,
-              minHeight: 64,
-              maxHeight: 64,
-              child: Image.asset(
-                'assets/visuals/tower_ink/door_strip_${kind.name}.png',
-                width: 336,
-                height: 64,
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.none,
-                isAntiAlias: false,
-                excludeFromSemantics: true,
-                errorBuilder: (_, __, ___) =>
-                    const SizedBox(width: 336, height: 64),
+        key: Key('tower_door_strip_${kind.name}'),
+        height: 64,
+        width: double.infinity,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ClipRect(
+                child: OverflowBox(
+                  minWidth: 336,
+                  maxWidth: 336,
+                  minHeight: 64,
+                  maxHeight: 64,
+                  child: Image.asset(
+                    'assets/visuals/tower_ink/door_strip_${kind.name}.png',
+                    width: 336,
+                    height: 64,
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.none,
+                    isAntiAlias: false,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, __, ___) =>
+                        const SizedBox(width: 336, height: 64),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        Positioned(
-          left: 6,
-          top: 6,
-          child: Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: inkBlack,
-              border: Border.all(color: inkSlate),
+            Positioned(
+              left: 6,
+              top: 6,
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: inkBlack,
+                  border: Border.all(color: inkSlate),
+                ),
+                child: TowerDoorIcon(kind),
+              ),
             ),
-            child: TowerDoorIcon(kind),
-          ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// A door's sign in a small black box (the card's left side).
@@ -89,15 +89,15 @@ class TowerDoorSign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: inkBlack,
-      border: Border.all(color: inkSlate, width: 2),
-    ),
-    child: TowerDoorIcon(kind, scale: 2),
-  );
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: inkBlack,
+          border: Border.all(color: inkSlate, width: 2),
+        ),
+        child: TowerDoorIcon(kind, scale: 2),
+      );
 }
 
 /// A door's name in the reader's language (Narrative's: "Trial", "Parley",
@@ -120,7 +120,8 @@ String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
     TowerDoorKind.shrine when door.heal == 0 && door.liftsHex =>
       'tower_door_figure_shrine_full_hex',
     TowerDoorKind.rest ||
-    TowerDoorKind.shrine when door.heal == 0 => 'tower_door_figure_rest_full',
+    TowerDoorKind.shrine when door.heal == 0 =>
+      'tower_door_figure_rest_full',
     _ => 'tower_door_figure_${door.id}',
   };
   final line = tr(ref, key);

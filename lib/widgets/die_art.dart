@@ -334,12 +334,14 @@ void paintDieArt(
       canvas.drawPath(
         Path.combine(
           PathOperation.difference,
-          Path()..addOval(
-            Rect.fromCircle(center: const Offset(0.2, 0.2), radius: 0.28),
-          ),
-          Path()..addOval(
-            Rect.fromCircle(center: const Offset(0.3, 0.12), radius: 0.24),
-          ),
+          Path()
+            ..addOval(
+              Rect.fromCircle(center: const Offset(0.2, 0.2), radius: 0.28),
+            ),
+          Path()
+            ..addOval(
+              Rect.fromCircle(center: const Offset(0.3, 0.12), radius: 0.24),
+            ),
         ),
         fill(const Color(0xFFD7DAEA)),
       );

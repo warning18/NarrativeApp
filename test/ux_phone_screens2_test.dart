@@ -52,17 +52,17 @@ void main() {
   final companions = table('companions').keys.take(4).toList();
 
   PlayerSession save() => PlayerSession.fromJson({
-    'raceId': 'human',
-    'professionId': 'warrior',
-    'level': 12,
-    'gold': 4825,
-    'ownedDiceIds': ['starter_die'],
-    'equippedDiceId': 'starter_die',
-    'recruitedAllies': [
-      for (final id in companions) {'companionId': id},
-    ],
-    'activeAllyIds': companions.take(2).toList(),
-  });
+        'raceId': 'human',
+        'professionId': 'warrior',
+        'level': 12,
+        'gold': 4825,
+        'ownedDiceIds': ['starter_die'],
+        'equippedDiceId': 'starter_die',
+        'recruitedAllies': [
+          for (final id in companions) {'companionId': id},
+        ],
+        'activeAllyIds': companions.take(2).toList(),
+      });
 
   SmokeCase screen(String name, Widget w) =>
       SmokeCase(name, w, session: save(), prepare: _load, bare: true);

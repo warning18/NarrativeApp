@@ -56,17 +56,17 @@ void main() {
   ];
   StoryChoice choiceIn(String nodeId, String target) =>
       nodes[nodeId]!.choices.singleWhere(
-        (c) => c.nextId == target,
-        orElse: () => fail('$nodeId does not lead to $target'),
-      );
+            (c) => c.nextId == target,
+            orElse: () => fail('$nodeId does not lead to $target'),
+          );
 
   group('the Shroud', () {
     test('every origin epilogue hands over the heirloom piece', () {
       for (final origin in ['1000', '1001', '1002']) {
         final next = nodes[origin]!.choices.singleWhere(
-          (c) => c.nextId == '2001',
-          orElse: () => fail('$origin does not lead to chapter 2'),
-        );
+              (c) => c.nextId == '2001',
+              orElse: () => fail('$origin does not lead to chapter 2'),
+            );
         expect(next.grantsBannerPieceId, 'heirloom_shroud', reason: origin);
         expect(next.flagsToAdd, contains('void_banner_bearer'), reason: origin);
       }
@@ -98,7 +98,8 @@ void main() {
       }
     });
 
-    test('six distinct pieces: the heirloom, one per open chapter, and the '
+    test(
+        'six distinct pieces: the heirloom, one per open chapter, and the '
         'Sovereign\'s', () {
       // Node ids number the story in reading order (1xxx chapter 1's
       // epilogues, 4999 the Warden, 5xxx the Court, 6xxx the Quarter, 7xxx
@@ -435,9 +436,9 @@ void main() {
       expect(pact.reqAlignmentMax, -15);
       expect(pact.speaker, 'Legate');
       final offer = nodes['7002']!.choices.singleWhere(
-        (c) => c.nextId == '7002_pact',
-        orElse: () => fail('7002 no longer offers the pact'),
-      );
+            (c) => c.nextId == '7002_pact',
+            orElse: () => fail('7002 no longer offers the pact'),
+          );
       expect(offer.lockedText, isNotEmpty);
       // Once crowned (v1.196), no legate comes ashore to offer a crown.
       expect(offer.hideIfFlags.toSet(), {
@@ -456,13 +457,14 @@ void main() {
         'legate_fought',
       });
       final legate = nodes['7002_price']!.choices.singleWhere(
-        (c) => c.flagsToAdd.contains('legate_given'),
-      );
+            (c) => c.flagsToAdd.contains('legate_given'),
+          );
       expect(legate.showIfFlags, ['inquisition_pact']);
       expect(legate.launchZoneId, 'z_beyond_the_tear');
     });
 
-    test('every companion has a turned self, and the story\'s duels are '
+    test(
+        'every companion has a turned self, and the story\'s duels are '
         'never random draws', () {
       final enemies = _loadJson('assets/gamedata/enemies.json');
       final companions = _loadJson('assets/gamedata/companions.json');
@@ -498,8 +500,8 @@ void main() {
         // One retires the other: Lysa is found once.
         expect(dead.hideIfFlags.toSet(), masked.hideIfFlags.toSet());
         final fight = nodes['6010_masked']!.choices.singleWhere(
-          (c) => c.triggerEnemyId == 'masked_penitent',
-        );
+              (c) => c.triggerEnemyId == 'masked_penitent',
+            );
         expect(fight.showIfFlags, ['fled_house']);
         expect(fight.flagsToAdd, contains('lysa_fallen'));
         expect(fight.alignmentMod, lessThan(0));
@@ -544,10 +546,13 @@ void main() {
         final choice = gate.choices.singleWhere((c) => c.nextId == target);
         expect(choice.showIfFlags.first, 'lysa_lost', reason: target);
         expect(choice.lockedText, isNotEmpty, reason: target);
-        expect(choice.hideIfFlags.toSet(), {
-          'hub_6010_lysa_dead',
-          'hub_6010_masked',
-        }, reason: target);
+        expect(
+            choice.hideIfFlags.toSet(),
+            {
+              'hub_6010_lysa_dead',
+              'hub_6010_masked',
+            },
+            reason: target);
       }
       // Both fate scenes come back to the hub proper.
       expect(nodes['6010_lysa_dead']!.choices.single.nextId, '6010');
@@ -568,15 +573,15 @@ void main() {
   });
 
   group('the 1.118 regressions stay fixed', () {
-    test('Vane\'s tunnel leads to the yards and the harbor\'s end knows '
+    test(
+        'Vane\'s tunnel leads to the yards and the harbor\'s end knows '
         'its own state', () {
       expect(nodes['2030']!.description, contains('ship-breakers’ yards'));
       expect(nodes['2030']!.description, isNot(contains('checkpoint')));
       final hub = nodes['2900']!;
       expect(hub.description, isNot(contains('would need a hull')));
-      final needs = hub.flagCallbacks
-          .where((c) => c.flag == 'void_banner_bearer')
-          .single;
+      final needs =
+          hub.flagCallbacks.where((c) => c.flag == 'void_banner_bearer').single;
       expect(needs.unlessFlags.toSet(), {'hull_patched', 'sail_mended'});
       final both = hub.flagCallbacks
           .where((c) => c.flag == 'hull_patched' && c.andFlags.isNotEmpty)
@@ -611,7 +616,8 @@ void main() {
       expect(nodes['3002']!.description, contains('Spire’s outer gate'));
     });
 
-    test('the wanderer sails on with the whole Shroud and the camp callback '
+    test(
+        'the wanderer sails on with the whole Shroud and the camp callback '
         'yields to the price', () {
       for (final epilogue in nodes['7005_seeker']!.alignmentEpilogues.values) {
         expect(epilogue.en, isNot(contains('The Banner is out there')));
@@ -619,13 +625,12 @@ void main() {
       }
       expect(nodes['7004']!.description, isNot(contains('expecting me')));
       final camp = nodes['7004']!.flagCallbacks.firstWhere(
-        (c) => c.flag == 'camp_founded',
-      );
+            (c) => c.flag == 'camp_founded',
+          );
       expect(camp.unlessFlags, ['camp_given']);
       expect(
-        nodes['7004']!
-            .callbacksFor(const ['camp_founded', 'camp_given'], false)
-            .any((line) => line.contains('expecting me')),
+        nodes['7004']!.callbacksFor(const ['camp_founded', 'camp_given'],
+            false).any((line) => line.contains('expecting me')),
         isFalse,
       );
     });

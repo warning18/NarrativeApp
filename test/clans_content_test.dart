@@ -69,7 +69,8 @@ void main() {
     'penitents',
   ];
 
-  test('thirteen factions: six clans, the Choir and the Pit, four tribes '
+  test(
+      'thirteen factions: six clans, the Choir and the Pit, four tribes '
       'and the Open Hand', () {
     // The Open Hand (v1.195) is the dead clan, of kind `lost`: no clan
     // among the six, whatever kind the parser reads it as.

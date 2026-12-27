@@ -96,10 +96,10 @@ TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
   // The Descent: its own scales (towerEmptyFaceDescentScale).
   final scale = run.isDescent
       ? (run.descentUpdate
-            ? towerEmptyFaceDescentScale32
-            : run.descentRetune
-            ? towerEmptyFaceDescentScale30
-            : towerEmptyFaceDescentScale)[run.professionId]
+          ? towerEmptyFaceDescentScale32
+          : run.descentRetune
+              ? towerEmptyFaceDescentScale30
+              : towerEmptyFaceDescentScale)[run.professionId]
       : towerEmptyFaceLateScale[run.professionId];
   return scale == null ? floor : floor.scaledBy(scale);
 }
@@ -110,7 +110,7 @@ TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
 TowerFloor towerRareFloorOf(TowerRun run, TowerFloor floor) {
   final scale = run.rareCards
       ? (towerRareCallingScaleOverride ??
-            towerRareCallingScale)[run.professionId]
+          towerRareCallingScale)[run.professionId]
       : null;
   // Rules 28's foes (TowerRun.emptyFace), the bot's descent included.
   return towerEmptyFaceFloorOf(
@@ -269,14 +269,15 @@ List<TowerFuseRecipe> towerFuseRecipesFor(
   SimCharacter hero,
   TowerData data, {
   bool merge = false,
-}) => [
-  for (final id in data.merges.keys.toList()..sort())
-    if (towerFuseRecipeOf(id, data, merge: merge) case final r?)
-      if (r.inputs.every(hero.unlockedSkillIds.contains) &&
-          !hero.unlockedSkillIds.contains(r.result) &&
-          data.skills[r.result] is Map<String, dynamic>)
-        r,
-];
+}) =>
+    [
+      for (final id in data.merges.keys.toList()..sort())
+        if (towerFuseRecipeOf(id, data, merge: merge) case final r?)
+          if (r.inputs.every(hero.unlockedSkillIds.contains) &&
+              !hero.unlockedSkillIds.contains(r.result) &&
+              data.skills[r.result] is Map<String, dynamic>)
+            r,
+    ];
 
 /// [offer], a Level Up table of [run] as dealt (after rules 4's cards),
 /// with rules 10's cards at its end: from [towerRareFirstFloor], a rare rule
@@ -342,8 +343,8 @@ List<TowerReward> towerDealRareCards(
 
 /// Whether [run] took a fuse card (one a climb under the merges' rules).
 bool towerFuseTaken(TowerRun run) => run.levelUps.values.any(
-  (cards) => cards.any((c) => c?.kind == TowerRewardKind.fuse),
-);
+      (cards) => cards.any((c) => c?.kind == TowerRewardKind.fuse),
+    );
 
 /// Whether [card] is one of rules 10's cards (kept by a reroll, never a
 /// Twin's).
@@ -420,9 +421,9 @@ void _towerLandMerged(SimCharacter hero, String result, TowerData data) {
 
 /// The skills [hero] fused away (never dealt again).
 Iterable<String> towerFusedSkillsOf(SimCharacter hero) => [
-  for (final k in hero.trainingTaken.keys)
-    if (k.startsWith('tower_fused:')) k.substring('tower_fused:'.length),
-];
+      for (final k in hero.trainingTaken.keys)
+        if (k.startsWith('tower_fused:')) k.substring('tower_fused:'.length),
+    ];
 
 /// [hero] given fuse card [recipeId]: the recipe's two skills unlearned and
 /// their ranks lost, its skill learned at rank 1, the die's skills placed
@@ -486,10 +487,10 @@ TowerGambleOutcome towerHexbornOutcome(
   TowerGambleOutcome outcome,
 ) =>
     towerHoldsRare(run, towerRareHexborn) &&
-        (outcome == TowerGambleOutcome.wound ||
-            outcome == TowerGambleOutcome.spill)
-    ? TowerGambleOutcome.hex
-    : outcome;
+            (outcome == TowerGambleOutcome.wound ||
+                outcome == TowerGambleOutcome.spill)
+        ? TowerGambleOutcome.hex
+        : outcome;
 
 /// Hexborn: the chest tiers a hexed floor's loot is raised, and the coins
 /// it pays more.
@@ -528,7 +529,7 @@ String? towerSpareDieOf(TowerRun run, SimCharacter hero, TowerData data) {
 /// openingDieAssignments, through the Tower's fight launcher); null without
 /// the card or a die in the bag.
 ({List<Map<String, dynamic>> faces, Map<String, String> placed})?
-towerOpeningDieOf(TowerRun run, TowerData data) {
+    towerOpeningDieOf(TowerRun run, TowerData data) {
   if (!towerHoldsRare(run, towerRareSpareDie)) return null;
   final hero = towerHeroOf(run, data);
   final id = towerSpareDieOf(run, hero, data);
@@ -547,15 +548,16 @@ Map<String, String> towerSpareDiePlaced(
   String dieId,
   TowerData data, {
   TowerRun? run,
-}) => run != null
-    ? towerDieAssignmentsOf(run, data, dieId)
-    : simSkillAssignments(
-        faces: hero.ownedDice[dieId] ?? const [],
-        current: const {},
-        unlocked: hero.unlockedSkillIds,
-        skills: data.skills,
-        tiers: hero.skillTiers,
-      );
+}) =>
+    run != null
+        ? towerDieAssignmentsOf(run, data, dieId)
+        : simSkillAssignments(
+            faces: hero.ownedDice[dieId] ?? const [],
+            current: const {},
+            unlocked: hero.unlockedSkillIds,
+            skills: data.skills,
+            tiers: hero.skillTiers,
+          );
 
 // ---------------------------------------------------------------------------
 // The filler cut.
@@ -686,10 +688,9 @@ int? towerBotRareChoice(TowerRun run, SimCharacter hero, TowerData data) {
     final take = switch (card.id) {
       towerRareOverflow => run.potions >= towerBagCapOf(run) - 1,
       towerRareSpareDie => true,
-      towerRareGrudge =>
-        run.setbacks > 0 ||
-            run.bargains.values.any((c) => c > 0) ||
-            run.floor <= 15,
+      towerRareGrudge => run.setbacks > 0 ||
+          run.bargains.values.any((c) => c > 0) ||
+          run.floor <= 15,
       towerRareHexborn => run.floor <= 20,
       _ => false,
     };
@@ -713,16 +714,16 @@ double towerBotFuseWorth(
   final r = towerFuseRecipeOf(recipeId, data, merge: merge);
   if (r == null) return double.negativeInfinity;
   Map<String, dynamic> tiered(Map<String, int> tiers) => {
-    ...data.skills,
-    for (final MapEntry(:key, :value) in tiers.entries)
-      if (data.skills[key] is Map<String, dynamic> && value > 0)
-        key: applySkillTier(
-          data.skills[key] as Map<String, dynamic>,
-          value,
-          rankFloor: hero.rankFloor,
-          baseDamage: hero.baseDamage,
-        ),
-  };
+        ...data.skills,
+        for (final MapEntry(:key, :value) in tiers.entries)
+          if (data.skills[key] is Map<String, dynamic> && value > 0)
+            key: applySkillTier(
+              data.skills[key] as Map<String, dynamic>,
+              value,
+              rankFloor: hero.rankFloor,
+              baseDamage: hero.baseDamage,
+            ),
+      };
   final caster = hero.knownSpells.isNotEmpty;
   final now = simDieValue(
     hero.diceFaces,
@@ -736,25 +737,25 @@ double towerBotFuseWorth(
     ..removeWhere((k, _) => r.inputs.contains(k));
   final placed =
       merge && hero.diceSkillAssignments.values.any(r.inputs.contains)
-      ? {
-          for (final MapEntry(:key, :value)
-              in hero.diceSkillAssignments.entries)
-            key: r.inputs.contains(value) ? r.result : value,
-        }
-      : simSkillAssignments(
-          faces: hero.diceFaces,
-          current: {
-            for (final MapEntry(:key, :value)
-                in hero.diceSkillAssignments.entries)
-              if (!r.inputs.contains(value)) key: value,
-          },
-          unlocked: {
-            ...hero.unlockedSkillIds.difference(r.inputs.toSet()),
-            r.result,
-          },
-          skills: data.skills,
-          tiers: tiers,
-        );
+          ? {
+              for (final MapEntry(:key, :value)
+                  in hero.diceSkillAssignments.entries)
+                key: r.inputs.contains(value) ? r.result : value,
+            }
+          : simSkillAssignments(
+              faces: hero.diceFaces,
+              current: {
+                for (final MapEntry(:key, :value)
+                    in hero.diceSkillAssignments.entries)
+                  if (!r.inputs.contains(value)) key: value,
+              },
+              unlocked: {
+                ...hero.unlockedSkillIds.difference(r.inputs.toSet()),
+                r.result,
+              },
+              skills: data.skills,
+              tiers: tiers,
+            );
   final after = simDieValue(
     hero.diceFaces,
     placed,

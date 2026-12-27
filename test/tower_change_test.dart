@@ -17,11 +17,11 @@ import 'support/tower_data.dart';
 final _data = towerDataFromAssets();
 
 TowerRun _start({int seed = 5}) => towerStart(
-  seed: seed,
-  raceId: 'human',
-  professionId: 'warrior',
-  data: _data,
-);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: _data,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -8,10 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/tower/tower_foe_banner.dart';
 
 Widget _app(Widget banner) => ProviderScope(
-  child: MaterialApp(
-    home: Scaffold(body: Center(child: banner)),
-  ),
-);
+      child: MaterialApp(
+        home: Scaffold(body: Center(child: banner)),
+      ),
+    );
 
 void main() {
   const warden = TowerFoeInfo(
@@ -102,7 +102,8 @@ void main() {
             foes: const [warden],
             readable: true,
             after: 'DEX 65%',
-            afterDetail: 'After the fight, a DEX test. Fail: back to floor 1. Pass: +1 potions.',
+            afterDetail:
+                'After the fight, a DEX test. Fail: back to floor 1. Pass: +1 potions.',
             onEnter: () => fights++,
           ),
         ),

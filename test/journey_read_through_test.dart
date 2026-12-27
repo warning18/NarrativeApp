@@ -47,9 +47,7 @@ void main() {
       );
       // Gold enough to pay, so the way is open.
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',

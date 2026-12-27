@@ -44,12 +44,10 @@ void main() {
     ]) {
       for (final spells in giant ? [10] : [1, 2, 10]) {
         for (final foes in giant ? [1] : [1, 3]) {
-          for (final lang
-              in giant || spells == 2
-                  ? [AppLanguage.en]
-                  : [AppLanguage.en, AppLanguage.fr]) {
-            final tag =
-                '${giant ? "giant-" : ""}${size.width.toInt()}x'
+          for (final lang in giant || spells == 2
+              ? [AppLanguage.en]
+              : [AppLanguage.en, AppLanguage.fr]) {
+            final tag = '${giant ? "giant-" : ""}${size.width.toInt()}x'
                 '${size.height.toInt()}-$spells-spells-$foes-foes-${lang.name}';
             testWidgets('$tag: the list opens under the mana row', (
               tester,
@@ -110,10 +108,9 @@ void main() {
               );
               // Nothing above it is covered: foes, plates, the hero.
               final seen = <String, Rect>{
-                for (final f
-                    in find
-                        .byWidgetPredicate((w) => w is FigureAnchorMark)
-                        .evaluate())
+                for (final f in find
+                    .byWidgetPredicate((w) => w is FigureAnchorMark)
+                    .evaluate())
                   'figure ${f.hashCode}': tester.getRect(
                     find.byElementPredicate((e) => e == f),
                   ),
@@ -155,8 +152,8 @@ void main() {
                   spells < 4
                       ? spells
                       : giant
-                      ? (size.height > 700 ? 3 : 2)
-                      : 4,
+                          ? (size.height > 700 ? 3 : 2)
+                          : 4,
                 ),
                 reason: 'room for the rows: panel $panel',
               );
@@ -321,7 +318,8 @@ void main() {
   // The (i) of a two-column cell is a column of its own, 44 dp or more wide and
   // the cell's whole height: a tap 20 dp left of its right edge, at any height
   // of the cell, opens the sheet and never casts the spell beside it.
-  testWidgets('two columns: a tap near the (i), at any height, only opens the '
+  testWidgets(
+      'two columns: a tap near the (i), at any height, only opens the '
       'sheet', (tester) async {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();

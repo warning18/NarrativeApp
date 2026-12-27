@@ -46,11 +46,10 @@ double worldMoveTimeScale = 1;
 /// How long a move over the world chart takes: slower than the Journey's
 /// own short walks (a tap skips it), longer for a longer road.
 Duration worldMoveDuration(WorldLegPath path) => Duration(
-  milliseconds:
-      ((4200 + 45 * path.length).round().clamp(6000, 13000) *
+      milliseconds: ((4200 + 45 * path.length).round().clamp(6000, 13000) *
               worldMoveTimeScale)
           .round(),
-);
+    );
 
 /// The walk's pace over a move's clock: the party stands while the camera
 /// closes in and again as it pulls back out.
@@ -277,17 +276,17 @@ class _JourneyWorldMapState extends ConsumerState<JourneyWorldMap>
         geography.places[id]?.nameFor(language == AppLanguage.fr) ?? id;
     final text = changed.length == 1
         ? changed.single.toClan.isEmpty
-              ? trFor(
-                  language,
-                  'town_handover_none',
-                ).replaceAll('{town}', townName(changed.single.townId))
-              : trFor(language, 'town_handover_to')
-                    .replaceAll(
-                      '{clan}',
-                      factions[changed.single.toClan]?.shortFor(language) ??
-                          changed.single.toClan,
-                    )
-                    .replaceAll('{town}', townName(changed.single.townId))
+            ? trFor(
+                language,
+                'town_handover_none',
+              ).replaceAll('{town}', townName(changed.single.townId))
+            : trFor(language, 'town_handover_to')
+                .replaceAll(
+                  '{clan}',
+                  factions[changed.single.toClan]?.shortFor(language) ??
+                      changed.single.toClan,
+                )
+                .replaceAll('{town}', townName(changed.single.townId))
         : trFor(
             language,
             'town_handover_many',
@@ -463,16 +462,16 @@ class _JourneyWorldMapState extends ConsumerState<JourneyWorldMap>
   /// first zoom fills the box's short side (v1.350; it was a 250 px ball,
   /// small on a phone).
   double _sphereK(Size box) => math.min(
-    box.shortestSide * 0.9 / (2 * GlobeView.baseRadius),
-    sphereMaxScale,
-  );
+        box.shortestSide * 0.9 / (2 * GlobeView.baseRadius),
+        sphereMaxScale,
+      );
 
   /// The zoom at which the ball fills [box], corners included: what the
   /// world opens at, on the party.
   double _fillZoom(Size box) => JourneyWorldMapZoom.fillFor(
-    box,
-    2 * GlobeView.baseRadius * _sphereK(box),
-  );
+        box,
+        2 * GlobeView.baseRadius * _sphereK(box),
+      );
 
   /// How close a place asked for is framed.
   static const double _focusZoom = 2.4;
@@ -513,8 +512,7 @@ class _JourneyWorldMapState extends ConsumerState<JourneyWorldMap>
     final geo = _geo;
     final here = widget.here;
     final focus = widget.focus;
-    final on =
-        '${widget.level.name}:${here?.id}:${focus?.id}:'
+    final on = '${widget.level.name}:${here?.id}:${focus?.id}:'
         '${box.width.round()}x${box.height.round()}';
     if (_framed == widget.level && _framedOn == on) return;
     _framed = widget.level;
@@ -571,8 +569,7 @@ class _JourneyWorldMapState extends ConsumerState<JourneyWorldMap>
     var next = g;
     if (d.pointerCount > 1) {
       next = next.copyWith(
-        radius:
-            GlobeView.baseRadius *
+        radius: GlobeView.baseRadius *
             (_pinchStartZoom * d.scale).clamp(1.0, _maxZoom),
       );
     }
@@ -719,45 +716,46 @@ class _JourneyWorldMapState extends ConsumerState<JourneyWorldMap>
         _frameFor(boxSize);
         GlobeView viewNow() => _globe!.copyWith(centre: _globeCentre(boxSize));
         ChartMapPainter painter() => ChartMapPainter(
-          frame: _frame,
-          walk: _moveWalk ?? _walk,
-          geography: geo,
-          palette: widget.palette,
-          language: language,
-          discovered: widget.discovered,
-          legs: widget.legs,
-          ahead: widget.ahead,
-          selectedId: _selectedId ?? '',
-          here: widget.here,
-          walking: _walking,
-          walkPath: _walkPath,
-          chapterFilter: widget.chapterFilter,
-          reduceMotion: true,
-          chapterColor:
-              calque == ChartCalque.chapters || calque == ChartCalque.none
-              ? widget.chapterColor
-              : (_) => widget.palette.road,
-          fog: widget.fog,
-          calque: calque,
-          clanColours: clanColours,
-          zoneHolders: calque == ChartCalque.clans
-              ? chartZoneHolders(geo, ref.watch(geographyProvider), politics)
-              : null,
-          standingOf: standings,
-          shopPlaces: widget.shopPlaces,
-          campPlaces: widget.campPlaces,
-          townTints: townTints,
-          townTintsFrom: _fadeFrom,
-          townFade: _handoverFade,
-          heardOf: widget.heardOf,
-          goalId: widget.goalId,
-          globeOf: viewNow,
-          sphereScale: _sphereK(boxSize),
-          // Names stop short of the button column on the right.
-          labelInsetRight: _buttonSize + 12,
-          zoomOf: () => viewNow().zoom,
-          view: Listenable.merge([_repaint, _turned]),
-        );
+              frame: _frame,
+              walk: _moveWalk ?? _walk,
+              geography: geo,
+              palette: widget.palette,
+              language: language,
+              discovered: widget.discovered,
+              legs: widget.legs,
+              ahead: widget.ahead,
+              selectedId: _selectedId ?? '',
+              here: widget.here,
+              walking: _walking,
+              walkPath: _walkPath,
+              chapterFilter: widget.chapterFilter,
+              reduceMotion: true,
+              chapterColor:
+                  calque == ChartCalque.chapters || calque == ChartCalque.none
+                      ? widget.chapterColor
+                      : (_) => widget.palette.road,
+              fog: widget.fog,
+              calque: calque,
+              clanColours: clanColours,
+              zoneHolders: calque == ChartCalque.clans
+                  ? chartZoneHolders(
+                      geo, ref.watch(geographyProvider), politics)
+                  : null,
+              standingOf: standings,
+              shopPlaces: widget.shopPlaces,
+              campPlaces: widget.campPlaces,
+              townTints: townTints,
+              townTintsFrom: _fadeFrom,
+              townFade: _handoverFade,
+              heardOf: widget.heardOf,
+              goalId: widget.goalId,
+              globeOf: viewNow,
+              sphereScale: _sphereK(boxSize),
+              // Names stop short of the button column on the right.
+              labelInsetRight: _buttonSize + 12,
+              zoomOf: () => viewNow().zoom,
+              view: Listenable.merge([_repaint, _turned]),
+            );
         // The sphere: the whole box is its sky; a drag turns it, a pinch
         // brings it close, a tap picks a place on it.
         final sphereChart = GestureDetector(
@@ -1002,18 +1000,18 @@ class _ClanLegend extends StatelessWidget {
   }
 
   Widget _swatch(Color colour, String name, TextStyle? style) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(
-          color: colour.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
-      const SizedBox(width: 4),
-      Text(name, style: style),
-    ],
-  );
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: colour.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(name, style: style),
+        ],
+      );
 }

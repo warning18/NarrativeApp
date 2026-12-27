@@ -161,8 +161,7 @@ class _FightEntranceState extends State<FightEntrance>
                   children: [
                     Transform.translate(
                       offset: Offset(90 * (1 - slide), 0),
-                      child:
-                          widget.art ??
+                      child: widget.art ??
                           PixelEnemyPortrait(
                             enemyId: widget.enemyId,
                             alive: true,

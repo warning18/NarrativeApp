@@ -22,10 +22,11 @@ void main() {
   Widget? pictureOf(
     String id, [
     TowerRewardKind kind = TowerRewardKind.skill,
-  ]) => towerSkillPictureOf(
-    TowerReward(kind, id: id),
-    '${data.skills[id]?['element'] ?? ''}',
-  );
+  ]) =>
+      towerSkillPictureOf(
+        TowerReward(kind, id: id),
+        '${data.skills[id]?['element'] ?? ''}',
+      );
 
   test('every skill with a drawing shows it, the others keep the book', () {
     final book = [
@@ -76,28 +77,28 @@ void main() {
     tester,
   ) async {
     Widget card(String id) => MaterialApp(
-      home: Center(
-        child: SizedBox(
-          width: 122,
-          height: 201,
-          child: TowerStyledCard(
-            style: TowerCardStyle.skill,
-            kind: '',
-            name: id,
-            text: '',
-            vignette: towerCardEmblem('skill')!,
-            art: pictureOf(id),
-            badge: const SizedBox(),
+          home: Center(
+            child: SizedBox(
+              width: 122,
+              height: 201,
+              child: TowerStyledCard(
+                style: TowerCardStyle.skill,
+                kind: '',
+                name: id,
+                text: '',
+                vignette: towerCardEmblem('skill')!,
+                art: pictureOf(id),
+                badge: const SizedBox(),
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
     Finder asset(String path) => find.byWidgetPredicate(
-      (w) =>
-          w is Image &&
-          w.image is AssetImage &&
-          (w.image as AssetImage).assetName == path,
-    );
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName == path,
+        );
     await tester.pumpWidget(card('fireball'));
     expect(asset(SkillIcons.pathFor('fireball')), findsOneWidget);
     expect(asset(towerCardEmblem('skill')!), findsNothing);

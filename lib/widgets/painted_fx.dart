@@ -53,19 +53,19 @@ class PaintedFx {
 
   /// This effect as the merged skill [id]'s.
   PaintedFx withMerge(String id) => PaintedFx(
-    effect,
-    element,
-    onHero: onHero,
-    warm: warm,
-    hits: hits,
-    split: split,
-    step: step,
-    gap: gap,
-    mendAfterMs: mendAfterMs,
-    mix: mix,
-    size: size,
-    merge: id,
-  );
+        effect,
+        element,
+        onHero: onHero,
+        warm: warm,
+        hits: hits,
+        split: split,
+        step: step,
+        gap: gap,
+        mendAfterMs: mendAfterMs,
+        mix: mix,
+        size: size,
+        merge: id,
+      );
 
   /// A mix of two showpieces (v2.10.301): 'frozen' (the rain of swords on a foe
   /// the blizzard froze), 'meteor' (the convergence's great pillar pulls a
@@ -74,19 +74,19 @@ class PaintedFx {
 
   /// This effect as a mix.
   PaintedFx withMix(String? m) => PaintedFx(
-    effect,
-    element,
-    onHero: onHero,
-    warm: warm,
-    hits: hits,
-    split: split,
-    step: step,
-    gap: gap,
-    mendAfterMs: mendAfterMs,
-    mix: m,
-    size: size,
-    merge: merge,
-  );
+        effect,
+        element,
+        onHero: onHero,
+        warm: warm,
+        hits: hits,
+        split: split,
+        step: step,
+        gap: gap,
+        mendAfterMs: mendAfterMs,
+        mix: m,
+        size: size,
+        merge: merge,
+      );
 
   /// How big its sized layers play (the shield's dome and shield follow the
   /// block amount, see [auraSizeOf]).
@@ -94,15 +94,15 @@ class PaintedFx {
 
   /// This effect at [k] times the size of its sized layers.
   PaintedFx sized(double k) => PaintedFx(
-    effect,
-    element,
-    onHero: onHero,
-    warm: warm,
-    hits: hits,
-    mix: mix,
-    size: k,
-    merge: merge,
-  );
+        effect,
+        element,
+        onHero: onHero,
+        warm: warm,
+        hits: hits,
+        mix: mix,
+        size: k,
+        merge: merge,
+      );
 
   /// Ms between the small bursts of a [split] chain, and when the mend of a
   /// skill that also heals plays after its blow (the rain of swords waits for
@@ -138,10 +138,10 @@ class PaintedFx {
   PaintedPlan get _basePlan => isAura
       ? auraPlanOf(effect)
       : isShow
-      ? showPlanOf(effect, step, split, element, mix)
-      : isStroke
-      ? strokePlanOf(effect, hits, step, element, split, mix)
-      : paintedPlanOf(effect);
+          ? showPlanOf(effect, step, split, element, mix)
+          : isStroke
+              ? strokePlanOf(effect, hits, step, element, split, mix)
+              : paintedPlanOf(effect);
 
   /// A showpiece built by code and strips together (painted_fx_shows.dart).
   bool get isShow => effect.startsWith('show_');
@@ -163,8 +163,7 @@ PaintedFx? paintedFxFor(String? skillId) {
   // The Tower's own copies of three merged skills (2.10.449, `towerOf`)
   // play their originals' effects.
   skillId = _towerCopies[skillId] ?? skillId;
-  final base =
-      showFxMap[skillId] ??
+  final base = showFxMap[skillId] ??
       strokeFxMap[skillId] ??
       skillFxMap[skillId] ??
       foeSkillFxMap[skillId];
@@ -336,23 +335,23 @@ class PaintedPlan {
 
   /// This plan with the code scene [name] drawn over it.
   PaintedPlan withScript(String name) => PaintedPlan(
-    ms,
-    impactMs,
-    layers,
-    flashes: flashes,
-    hard: hard,
-    still: still,
-    strokes: strokes,
-    sparks: sparks,
-    crack: crack,
-    nudgeDown: nudgeDown,
-    element: element,
-    sword: sword,
-    pillar: pillar,
-    blizzard: blizzard,
-    dim: dim,
-    script: name,
-  );
+        ms,
+        impactMs,
+        layers,
+        flashes: flashes,
+        hard: hard,
+        still: still,
+        strokes: strokes,
+        sparks: sparks,
+        crack: crack,
+        nudgeDown: nudgeDown,
+        element: element,
+        sword: sword,
+        pillar: pillar,
+        blizzard: blizzard,
+        dim: dim,
+        script: name,
+      );
 
   /// This plan with [behind] drawn under its layers and [over] on top (a
   /// merged skill's originals, painted_fx_merges.dart).
@@ -360,24 +359,25 @@ class PaintedPlan {
     List<PaintedLayer> behind = const [],
     List<PaintedLayer> over = const [],
     List<PaintedStroke> cuts = const [],
-  }) => PaintedPlan(
-    ms,
-    impactMs,
-    [...behind, ...layers, ...over],
-    flashes: flashes,
-    hard: hard,
-    still: still,
-    strokes: [...strokes, ...cuts],
-    sparks: sparks,
-    crack: crack,
-    nudgeDown: nudgeDown,
-    element: element,
-    sword: sword,
-    pillar: pillar,
-    blizzard: blizzard,
-    dim: dim,
-    script: script,
-  );
+  }) =>
+      PaintedPlan(
+        ms,
+        impactMs,
+        [...behind, ...layers, ...over],
+        flashes: flashes,
+        hard: hard,
+        still: still,
+        strokes: [...strokes, ...cuts],
+        sparks: sparks,
+        crack: crack,
+        nudgeDown: nudgeDown,
+        element: element,
+        sword: sword,
+        pillar: pillar,
+        blizzard: blizzard,
+        dim: dim,
+        script: script,
+      );
 
   /// A pillar of lightning of the convergence: its offset from the target's
   /// centre and whether it is the great last one that joins them.
@@ -429,30 +429,38 @@ const int paintedFrameMs = 110;
 PaintedPlan paintedPlanOf(String effect) {
   switch (effect) {
     case 'fireball_burst':
-      return const PaintedPlan(1320, 440, [
-        PaintedLayer(
-          'fx_fireball_comet',
-          0,
+      return const PaintedPlan(
+          1320,
           440,
-          move: PaintedMove.comet,
-          f0: 1,
-          f1: 5,
-        ),
-        PaintedLayer('fx_burst', 440, 1320),
-      ], still: 'fx_burst');
+          [
+            PaintedLayer(
+              'fx_fireball_comet',
+              0,
+              440,
+              move: PaintedMove.comet,
+              f0: 1,
+              f1: 5,
+            ),
+            PaintedLayer('fx_burst', 440, 1320),
+          ],
+          still: 'fx_burst');
     case 'arrows':
-      return const PaintedPlan(1150, 250, [
-        PaintedLayer('fx_dust', 250, 1130, scale: 0.6),
-        PaintedLayer(
-          'fx_arrows_still',
-          0,
+      return const PaintedPlan(
+          1150,
           250,
-          move: PaintedMove.fall,
-          f0: 0,
-          f1: 1,
-        ),
-        PaintedLayer('fx_arrows', 250, 1130),
-      ], still: 'fx_arrows_still');
+          [
+            PaintedLayer('fx_dust', 250, 1130, scale: 0.6),
+            PaintedLayer(
+              'fx_arrows_still',
+              0,
+              250,
+              move: PaintedMove.fall,
+              f0: 0,
+              f1: 1,
+            ),
+            PaintedLayer('fx_arrows', 250, 1130),
+          ],
+          still: 'fx_arrows_still');
     case 'giant_foot':
       return const PaintedPlan(
         1300,
@@ -496,10 +504,14 @@ PaintedPlan paintedPlanOf(String effect) {
         still: 'fx_stonefoot_still',
       );
     case 'sigil_strike':
-      return const PaintedPlan(1540, 660, [
-        PaintedLayer('fx_sigil', 0, 880, onSource: true),
-        PaintedLayer('fx_burst', 660, 1540),
-      ], still: 'fx_burst');
+      return const PaintedPlan(
+          1540,
+          660,
+          [
+            PaintedLayer('fx_sigil', 0, 880, onSource: true),
+            PaintedLayer('fx_burst', 660, 1540),
+          ],
+          still: 'fx_burst');
     case 'lightning':
       return const PaintedPlan(
         900,
@@ -520,9 +532,9 @@ PaintedPlan paintedPlanOf(String effect) {
 
 /// Every strip [fx] draws, for preloading and recolouring.
 Set<String> paintedAssetsFor(PaintedFx fx) => {
-  for (final l in fx.plan.layers) l.strip,
-  if (fx.plan.still != null) fx.plan.still!,
-};
+      for (final l in fx.plan.layers) l.strip,
+      if (fx.plan.still != null) fx.plan.still!,
+    };
 
 // ----------------------------------------------------------------- painting
 
@@ -600,8 +612,7 @@ bool paintPainted(
     if (lt < 0 || lt > 1) continue;
     final image = images[l.strip]!;
     final showpiece = image.height > 64;
-    final scale =
-        u *
+    final scale = u *
         l.scale *
         (l.sized ? fx.size : 1) *
         (l.pulse ? 1 + 0.05 * sin(lt * 4 * pi) : 1) *

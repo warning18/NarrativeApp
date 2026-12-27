@@ -163,10 +163,10 @@ void main() {
   // Scenes that together hold every field the file uses: the first with the
   // most fields not yet held, until none is left (19 of 479 today).
   Set<String> fieldsOf(Map<String, dynamic> n) => {
-    ...n.keys,
-    for (final c in (n['choices'] as List?) ?? const [])
-      if (c is Map) ...c.keys.map((k) => 'choice:$k'),
-  };
+        ...n.keys,
+        for (final c in (n['choices'] as List?) ?? const [])
+          if (c is Map) ...c.keys.map((k) => 'choice:$k'),
+      };
   final cover = <String>[];
   final left = {
     for (final n in raw.values) ...fieldsOf(n as Map<String, dynamic>),
@@ -175,9 +175,8 @@ void main() {
     String? best;
     var gain = 0;
     for (final e in raw.entries) {
-      final g = fieldsOf(e.value as Map<String, dynamic>)
-          .intersection(left)
-          .length;
+      final g =
+          fieldsOf(e.value as Map<String, dynamic>).intersection(left).length;
       if (g > gain) (best, gain) = (e.key, g);
     }
     cover.add(best!);

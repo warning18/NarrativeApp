@@ -24,9 +24,9 @@ void main() {
     await settleApp(tester);
 
     List<Offset> marks() => [
-      for (var i = 0; i < 3; i++)
-        tester.getCenter(find.byKey(ValueKey('journey_step_$i'))),
-    ];
+          for (var i = 0; i < 3; i++)
+            tester.getCenter(find.byKey(ValueKey('journey_step_$i'))),
+        ];
     final before = marks();
     final mapBefore = tester.getSize(
       find.byKey(const ValueKey('journey_room')),

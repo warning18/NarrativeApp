@@ -28,9 +28,8 @@ extension _FightClash on _FightScreenState {
   void _cycleParry(_PartyMember member) {
     final candidates = _enemies.where(_canParryEnemy).toList();
     final current = _parryTargets[member.id];
-    final index = current == null
-        ? -1
-        : candidates.indexWhere((e) => e.key == current);
+    final index =
+        current == null ? -1 : candidates.indexWhere((e) => e.key == current);
     _update(() {
       if (index + 1 >= candidates.length) {
         _parryTargets.remove(member.id);
@@ -339,12 +338,12 @@ extension _FightClash on _FightScreenState {
       _LogEntry(
         bonus > 0
             ? trFor(lang, 'reaction_log_bonus')
-                  .replaceAll('{reaction}', name)
-                  .replaceAll('{name}', target.displayName)
-                  .replaceAll('{n}', '$bonus')
+                .replaceAll('{reaction}', name)
+                .replaceAll('{name}', target.displayName)
+                .replaceAll('{n}', '$bonus')
             : trFor(lang, 'reaction_log')
-                  .replaceAll('{reaction}', name)
-                  .replaceAll('{name}', target.displayName),
+                .replaceAll('{reaction}', name)
+                .replaceAll('{name}', target.displayName),
         _LogKind.playerDamage,
       ),
     );

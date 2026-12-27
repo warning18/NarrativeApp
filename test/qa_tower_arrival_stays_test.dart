@@ -50,15 +50,18 @@ void main() {
       events: 0,
     );
     TowerRun on(int floor) => TowerRun.fromJson({
-      ...start.toJson(),
-      'rules': towerRulesLive,
-      'weather': true,
-      'floor': floor,
-    });
+          ...start.toJson(),
+          'rules': towerRulesLive,
+          'weather': true,
+          'floor': floor,
+        });
     String? skyOf(TowerRun run) => towerFloorEffectsOf(
-      run,
-      data,
-    ).where((e) => e.kind == TowerFloorEffectKind.weather).firstOrNull?.nameKey;
+          run,
+          data,
+        )
+            .where((e) => e.kind == TowerFloorEffectKind.weather)
+            .firstOrNull
+            ?.nameKey;
     for (var floor = 4; floor <= 29; floor++) {
       final run = on(floor);
       final sky = skyOf(run);
@@ -114,8 +117,7 @@ void main() {
         expect(
           pop,
           findsOneWidget,
-          reason:
-              '${entry.key}: the pop-in closed by itself after '
+          reason: '${entry.key}: the pop-in closed by itself after '
               '${(i + 1) * 5} s (the old stay was '
               '${towerArrivalStay.inMilliseconds} ms)',
         );

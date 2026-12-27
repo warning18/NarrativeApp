@@ -14,21 +14,21 @@ class _Transit {
     required this.forced,
     required this.caption,
     this.path,
-  }) : icon = null,
-       atTop = false;
+  })  : icon = null,
+        atTop = false;
 
   /// Only [text] told over the map, no road: a walk inside a town, a door
   /// gone through (v1.537).
   _Transit.words(String text, {this.icon})
-    : from = Offset.zero,
-      to = Offset.zero,
-      fromName = '',
-      toName = '',
-      flight = false,
-      forced = false,
-      caption = text,
-      path = null,
-      atTop = true;
+      : from = Offset.zero,
+        to = Offset.zero,
+        fromName = '',
+        toName = '',
+        flight = false,
+        forced = false,
+        caption = text,
+        path = null,
+        atTop = true;
 
   /// The icon beside the words (a walking figure when null).
   final IconData? icon;
@@ -144,9 +144,8 @@ class _PartyTransitState extends State<_PartyTransit>
             ),
           ],
           Align(
-            alignment: transit.atTop
-                ? Alignment.topCenter
-                : Alignment.bottomCenter,
+            alignment:
+                transit.atTop ? Alignment.topCenter : Alignment.bottomCenter,
             child: GestureDetector(
               onTap: skip,
               child: Padding(

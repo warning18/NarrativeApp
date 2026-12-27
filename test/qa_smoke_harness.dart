@@ -79,11 +79,11 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 PlayerSession smokeSession() => PlayerSession.fromJson({
-  'raceId': 'human',
-  'professionId': 'warrior',
-  'ownedDiceIds': ['starter_die'],
-  'equippedDiceId': 'starter_die',
-});
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'ownedDiceIds': ['starter_die'],
+      'equippedDiceId': 'starter_die',
+    });
 
 /// Runs [cases] on every size, in both languages. [overrides] go to the
 /// provider scope (a table or a record the widgets read).
@@ -197,9 +197,8 @@ Future<void> runSmoke(
         }
         if (shots != null) {
           final image = await tester.runAsync(() async {
-            final object =
-                boundary.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
+            final object = boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
             return object.toImage();
           });
           final bytes = await tester.runAsync(

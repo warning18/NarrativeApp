@@ -24,13 +24,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun run(int seed, int floor) => TowerRun(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    floor: floor,
-    health: 40,
-    events: 1,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        floor: floor,
+        health: 40,
+        events: 1,
+      );
 
   /// A seed and floor whose event is a shortcut over a floor with [pack] foes
   /// (a pack, or a lone foe).
@@ -53,13 +53,14 @@ void main() {
   }
 
   Widget host(Widget child) => ProviderScope(
-    child: MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    ),
-  );
+        child: MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: child)),
+        ),
+      );
 
   for (final pack in [true, false]) {
-    testWidgets('the offer card marks the tougher fight with the Elite chip '
+    testWidgets(
+        'the offer card marks the tougher fight with the Elite chip '
         '(${pack ? 'a pack' : 'a lone foe'})', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final (seed, floor) = shortcutOver(pack: pack);

@@ -158,9 +158,8 @@ void main() {
           ms += 16;
           if (ms % 160 == 0) {
             await tester.runAsync(() async {
-              final object =
-                  s.boundary.currentContext!.findRenderObject()!
-                      as RenderRepaintBoundary;
+              final object = s.boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
               final watch = Stopwatch()..start();
               final ui.Image image = await object.toImage(pixelRatio: 2);
               await image.toByteData();

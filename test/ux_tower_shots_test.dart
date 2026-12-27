@@ -76,7 +76,8 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       File('$shots/$name.png').writeAsBytesSync(bytes);
@@ -156,8 +157,8 @@ void main() {
       );
       await shot('4-marks-$tag');
       Map<String, Object> saved(TowerRun r) => {
-        'tower_run_v1': jsonEncode(r.toJson()),
-      };
+            'tower_run_v1': jsonEncode(r.toJson()),
+          };
       Future<void> settleLong() => settleRounds(tester, rounds: 40, realMs: 20);
 
       // A floor that gained a level opens the Level Up first: drawn once,

@@ -25,11 +25,11 @@ class _Grid {
   final Canvas canvas;
   final double u;
   void px(num x, num y, num w, num h, Color c) => canvas.drawRect(
-    Rect.fromLTWH(x * u, y * u, w * u, h * u),
-    Paint()
-      ..color = c
-      ..isAntiAlias = false,
-  );
+        Rect.fromLTWH(x * u, y * u, w * u, h * u),
+        Paint()
+          ..color = c
+          ..isAntiAlias = false,
+      );
 }
 
 double _h(int i, int salt) {
@@ -95,19 +95,19 @@ class IntroPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRect(
-    child: Transform.scale(
-      scale: zoom,
-      alignment: anchor,
-      child: Image.asset(
-        introPlates[plate],
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        filterQuality: FilterQuality.none,
-        gaplessPlayback: true,
-      ),
-    ),
-  );
+        child: Transform.scale(
+          scale: zoom,
+          alignment: anchor,
+          child: Image.asset(
+            introPlates[plate],
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+            filterQuality: FilterQuality.none,
+            gaplessPlayback: true,
+          ),
+        ),
+      );
 }
 
 /// The first shell lands outside: its light through the window, over the
@@ -134,28 +134,28 @@ class IntroFlash extends CustomPainter {
 /// A die, the old bone one: [roll] is how far through a tumble it is (null
 /// at rest), the front face showing [face].
 Widget introDie(double size, {double? roll, int face = 6}) => Die3D(
-  faces: [
-    for (var i = 0; i < 6; i++)
-      DieCubeFace(
-        glyph: Text(
-          '${i == 0 ? face : (face % 6) + 1 + i % 5}',
-          style: TextStyle(
-            fontFamily: InkFonts.system,
-            fontSize: size * 0.45,
-            fontWeight: FontWeight.w600,
-            color: Palette.orange17,
+      faces: [
+        for (var i = 0; i < 6; i++)
+          DieCubeFace(
+            glyph: Text(
+              '${i == 0 ? face : (face % 6) + 1 + i % 5}',
+              style: TextStyle(
+                fontFamily: InkFonts.system,
+                fontSize: size * 0.45,
+                fontWeight: FontWeight.w600,
+                color: Palette.orange17,
+              ),
+            ),
+            color: const Color(0xFFE8DDC0),
           ),
-        ),
-        color: const Color(0xFFE8DDC0),
-      ),
-  ],
-  accent: _gold,
-  size: size,
-  skin: boneSkin,
-  roll: roll == null ? null : AlwaysStoppedAnimation(roll),
-  rolling: roll != null,
-  still: roll == null,
-);
+      ],
+      accent: _gold,
+      size: size,
+      skin: boneSkin,
+      roll: roll == null ? null : AlwaysStoppedAnimation(roll),
+      rolling: roll != null,
+      still: roll == null,
+    );
 
 /// A piece of the Shroud as an ember: dim cloth lit at its edge, with a glow.
 class IntroEmber extends StatelessWidget {
@@ -172,30 +172,30 @@ class IntroEmber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Transform.rotate(
-    angle: tilt,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: _ember.withValues(alpha: 0.75),
-            blurRadius: 10,
-            spreadRadius: 1,
+        angle: tilt,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: _ember.withValues(alpha: 0.75),
+                blurRadius: 10,
+                spreadRadius: 1,
+              ),
+            ],
           ),
-        ],
-      ),
-      child: SizedBox(
-        width: height / 2,
-        height: height,
-        child: ColorFiltered(
-          colorFilter: const ColorFilter.matrix(<double>[
-            0.9, 0.2, 0.0, 0, 30, //
-            0.1, 0.55, 0.0, 0, 6,
-            0.05, 0.05, 0.3, 0, 0,
-            0, 0, 0, 1, 0,
-          ]),
-          child: FittedBox(child: PixelBanner(id: id, scale: 1)),
+          child: SizedBox(
+            width: height / 2,
+            height: height,
+            child: ColorFiltered(
+              colorFilter: const ColorFilter.matrix(<double>[
+                0.9, 0.2, 0.0, 0, 30, //
+                0.1, 0.55, 0.0, 0, 6,
+                0.05, 0.05, 0.3, 0, 0,
+                0, 0, 0, 1, 0,
+              ]),
+              child: FittedBox(child: PixelBanner(id: id, scale: 1)),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }

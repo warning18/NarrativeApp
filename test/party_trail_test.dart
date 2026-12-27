@@ -18,33 +18,33 @@ StoryNode _node(String id, List<StoryChoice> choices) =>
     StoryNode(id: id, description: id, choices: choices);
 
 StoryData _story() => StoryData({
-  for (final n in [
-    _node('gate', [
-      const StoryChoice(
-        text: 'Fight Vane',
-        nextId: 'street',
-        triggerEnemyId: 'vane',
-        loseNextId: 'cells',
-        loseNote: 'You are put in prison',
-        loseNoteFr: 'On vous jette en prison',
-      ),
-      const StoryChoice(
-        text: 'Talk',
-        nextId: 'yard',
-        checkAbility: 'charisma',
-        checkDC: 12,
-        failNextId: 'street',
-        failNote: 'The talk goes wrong',
-      ),
-      const StoryChoice(text: 'Leave', nextId: 'road'),
-    ]),
-    _node('street', []),
-    _node('cells', []),
-    _node('yard', []),
-    _node('road', []),
-  ])
-    n.id: n,
-});
+      for (final n in [
+        _node('gate', [
+          const StoryChoice(
+            text: 'Fight Vane',
+            nextId: 'street',
+            triggerEnemyId: 'vane',
+            loseNextId: 'cells',
+            loseNote: 'You are put in prison',
+            loseNoteFr: 'On vous jette en prison',
+          ),
+          const StoryChoice(
+            text: 'Talk',
+            nextId: 'yard',
+            checkAbility: 'charisma',
+            checkDC: 12,
+            failNextId: 'street',
+            failNote: 'The talk goes wrong',
+          ),
+          const StoryChoice(text: 'Leave', nextId: 'road'),
+        ]),
+        _node('street', []),
+        _node('cells', []),
+        _node('yard', []),
+        _node('road', []),
+      ])
+        n.id: n,
+    });
 
 void main() {
   group('why the party is where it is', () {

@@ -15,11 +15,11 @@ void main() {
 
   /// [enemy] as the French table reads it (every `_fr` field laid over).
   Map<String, dynamic> french(Map<String, dynamic> enemy) => {
-    ...enemy,
-    for (final MapEntry(:key, :value) in enemy.entries)
-      if (key.endsWith('_fr') && value is String && value.isNotEmpty)
-        key.substring(0, key.length - 3): value,
-  };
+        ...enemy,
+        for (final MapEntry(:key, :value) in enemy.entries)
+          if (key.endsWith('_fr') && value is String && value.isNotEmpty)
+            key.substring(0, key.length - 3): value,
+      };
 
   const names = {
     'claimant_morrow': ('The Buried Watcher', 'Le Guetteur enseveli'),

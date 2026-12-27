@@ -19,49 +19,49 @@ enum FaceKind { attack, defend, heal, mana, poison, stun, weaken, empty }
 
 extension FaceKindStyle on FaceKind {
   Color get color => switch (this) {
-    FaceKind.attack => Palette.red55,
-    FaceKind.defend => const Color(0xFF607D8B),
-    FaceKind.heal => Palette.red59,
-    FaceKind.mana => manaColor,
-    FaceKind.poison => Palette.green45,
-    FaceKind.stun => const Color(0xFFFFA000),
-    FaceKind.weaken => const Color(0xFF8E24AA),
-    FaceKind.empty => Palette.neutral,
-  };
+        FaceKind.attack => Palette.red55,
+        FaceKind.defend => const Color(0xFF607D8B),
+        FaceKind.heal => Palette.red59,
+        FaceKind.mana => manaColor,
+        FaceKind.poison => Palette.green45,
+        FaceKind.stun => const Color(0xFFFFA000),
+        FaceKind.weaken => const Color(0xFF8E24AA),
+        FaceKind.empty => Palette.neutral,
+      };
 
   IconData get icon => switch (this) {
-    FaceKind.attack => Icons.bolt,
-    FaceKind.defend => Icons.shield,
-    FaceKind.heal => Icons.favorite,
-    FaceKind.mana => manaIcon,
-    FaceKind.poison => Icons.coronavirus,
-    FaceKind.stun => Icons.flash_on,
-    FaceKind.weaken => Icons.trending_down,
-    FaceKind.empty => Icons.remove_circle_outline,
-  };
+        FaceKind.attack => Icons.bolt,
+        FaceKind.defend => Icons.shield,
+        FaceKind.heal => Icons.favorite,
+        FaceKind.mana => manaIcon,
+        FaceKind.poison => Icons.coronavirus,
+        FaceKind.stun => Icons.flash_on,
+        FaceKind.weaken => Icons.trending_down,
+        FaceKind.empty => Icons.remove_circle_outline,
+      };
 
   String get labelKey => switch (this) {
-    FaceKind.attack => 'face_kind_attack',
-    FaceKind.defend => 'face_kind_defend',
-    FaceKind.heal => 'face_kind_heal',
-    FaceKind.mana => 'face_kind_mana',
-    FaceKind.poison => 'face_kind_poison',
-    FaceKind.stun => 'face_kind_stun',
-    FaceKind.weaken => 'face_kind_weaken',
-    FaceKind.empty => 'face_kind_empty',
-  };
+        FaceKind.attack => 'face_kind_attack',
+        FaceKind.defend => 'face_kind_defend',
+        FaceKind.heal => 'face_kind_heal',
+        FaceKind.mana => 'face_kind_mana',
+        FaceKind.poison => 'face_kind_poison',
+        FaceKind.stun => 'face_kind_stun',
+        FaceKind.weaken => 'face_kind_weaken',
+        FaceKind.empty => 'face_kind_empty',
+      };
 }
 
 /// A skill's rarity as the player reads it: a name and a colour, grey
 /// through green, blue and purple to orange.
 extension SkillRarityStyle on SkillRarity {
   Color get color => switch (this) {
-    SkillRarity.common => Palette.stone62,
-    SkillRarity.uncommon => Palette.green45,
-    SkillRarity.rare => const Color(0xFF1E88E5),
-    SkillRarity.epic => const Color(0xFF8E24AA),
-    SkillRarity.legendary => const Color(0xFFFB8C00),
-  };
+        SkillRarity.common => Palette.stone62,
+        SkillRarity.uncommon => Palette.green45,
+        SkillRarity.rare => const Color(0xFF1E88E5),
+        SkillRarity.epic => const Color(0xFF8E24AA),
+        SkillRarity.legendary => const Color(0xFFFB8C00),
+      };
 
   String get labelKey => 'skill_rarity_$name';
 }
@@ -86,8 +86,7 @@ FaceKind skillKind(Map<String, dynamic>? skill) {
       break;
   }
   if (((skill['manaGain'] as num?)?.toInt() ?? 0) > 0) return FaceKind.mana;
-  final damage =
-      ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
+  final damage = ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
       ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0) > 1.0;
   if (damage) return FaceKind.attack;
   if (((skill['healAmount'] as num?)?.toInt() ?? 0) > 0) return FaceKind.heal;
@@ -157,16 +156,18 @@ class FaceColorLegend extends StatelessWidget {
                   color: kind.color,
                   title: trFor(language, kind.labelKey),
                   subtitle: '',
-                  body: trFor(language, switch (kind) {
-                    FaceKind.attack => 'gloss_attack',
-                    FaceKind.defend => 'gloss_defend',
-                    FaceKind.heal => 'gloss_heal',
-                    FaceKind.mana => 'gloss_mana',
-                    FaceKind.poison => 'gloss_poison',
-                    FaceKind.stun => 'gloss_stun',
-                    FaceKind.weaken => 'gloss_weaken',
-                    _ => 'gloss_attack',
-                  }),
+                  body: trFor(
+                      language,
+                      switch (kind) {
+                        FaceKind.attack => 'gloss_attack',
+                        FaceKind.defend => 'gloss_defend',
+                        FaceKind.heal => 'gloss_heal',
+                        FaceKind.mana => 'gloss_mana',
+                        FaceKind.poison => 'gloss_poison',
+                        FaceKind.stun => 'gloss_stun',
+                        FaceKind.weaken => 'gloss_weaken',
+                        _ => 'gloss_attack',
+                      }),
                   closeHint: trFor(language, 'effect_popin_close'),
                 );
               },
@@ -204,22 +205,22 @@ class FaceColorLegend extends StatelessWidget {
 /// small badge on a die tile, in the face sheet and on the loadout.
 extension FaceKeywordStyle on FaceKeyword {
   IconData get icon => switch (this) {
-    FaceKeyword.cleave => Icons.call_split,
-    FaceKeyword.pierce => Icons.arrow_forward,
-    FaceKeyword.growth => Icons.trending_up,
-    FaceKeyword.echo => Icons.repeat,
-    FaceKeyword.pain => Icons.water_drop,
-    FaceKeyword.steady => Icons.anchor,
-  };
+        FaceKeyword.cleave => Icons.call_split,
+        FaceKeyword.pierce => Icons.arrow_forward,
+        FaceKeyword.growth => Icons.trending_up,
+        FaceKeyword.echo => Icons.repeat,
+        FaceKeyword.pain => Icons.water_drop,
+        FaceKeyword.steady => Icons.anchor,
+      };
 
   Color get color => switch (this) {
-    FaceKeyword.cleave => const Color(0xFFE65100),
-    FaceKeyword.pierce => const Color(0xFF6D4C41),
-    FaceKeyword.growth => const Color(0xFF2E7D32),
-    FaceKeyword.echo => const Color(0xFF6A1B9A),
-    FaceKeyword.pain => const Color(0xFFC62828),
-    FaceKeyword.steady => const Color(0xFF455A64),
-  };
+        FaceKeyword.cleave => const Color(0xFFE65100),
+        FaceKeyword.pierce => const Color(0xFF6D4C41),
+        FaceKeyword.growth => const Color(0xFF2E7D32),
+        FaceKeyword.echo => const Color(0xFF6A1B9A),
+        FaceKeyword.pain => const Color(0xFFC62828),
+        FaceKeyword.steady => const Color(0xFF455A64),
+      };
 }
 
 /// A row of keyword badges, [size] each -- nothing for a face without one.

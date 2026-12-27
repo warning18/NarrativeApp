@@ -80,7 +80,8 @@ class _BountyBoardState extends ConsumerState<BountyBoard>
         unlockedEnemyIds: const [],
         chapter: chapter,
       ),
-    ).toSet().toList()..sort();
+    ).toSet().toList()
+      ..sort();
     final board = repostBoard(
       session.contracts,
       rollContracts(
@@ -126,25 +127,25 @@ class _BountyBoardState extends ConsumerState<BountyBoard>
     final template = tr(ref, 'contract_${contract.kind.name}');
     final enemyName =
         (enemies[contract.targetEnemyId] as Map<String, dynamic>?)?['enemyName']
-            ?.toString() ??
-        contract.targetEnemyId;
+                ?.toString() ??
+            contract.targetEnemyId;
     return template
         .replaceAll('{n}', '${contract.required}')
         .replaceAll('{enemy}', enemyName);
   }
 
   IconData _icon(ContractKind kind) => switch (kind) {
-    ContractKind.hunt => Icons.pets,
-    ContractKind.packs => Icons.groups,
-    ContractKind.flawless => Icons.shield_moon,
-    ContractKind.breaker => Icons.sync_problem,
-    ContractKind.weakness => Icons.local_fire_department,
-    ContractKind.marked => Icons.star,
-    ContractKind.sinkShips => Icons.sailing,
-    ContractKind.takeShip => Icons.anchor,
-    ContractKind.keelIntact => Icons.shield_outlined,
-    ContractKind.beastFought => Icons.set_meal,
-  };
+        ContractKind.hunt => Icons.pets,
+        ContractKind.packs => Icons.groups,
+        ContractKind.flawless => Icons.shield_moon,
+        ContractKind.breaker => Icons.sync_problem,
+        ContractKind.weakness => Icons.local_fire_department,
+        ContractKind.marked => Icons.star,
+        ContractKind.sinkShips => Icons.sailing,
+        ContractKind.takeShip => Icons.anchor,
+        ContractKind.keelIntact => Icons.shield_outlined,
+        ContractKind.beastFought => Icons.set_meal,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -152,8 +153,7 @@ class _BountyBoardState extends ConsumerState<BountyBoard>
     final ink = InkColors.of(context);
     final session = ref.watch(playerSessionProvider);
     final contracts = session.contracts;
-    final enemies =
-        ref.watch(localizedDbProvider(enemiesSchema)).value ??
+    final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
         const <String, dynamic>{};
     if (contracts.isEmpty && _paid.isEmpty) {
       return Text(
@@ -190,15 +190,14 @@ class _BountyBoardState extends ConsumerState<BountyBoard>
       ));
     }
     final waiting = contracts.where((c) => c.done).length;
-    final header =
-        (waiting > 0
-                ? tr(ref, 'board_header_claim')
-                : tr(ref, 'board_header_open'))
-            .replaceAll('{n}', '${session.contractsChapter}')
-            .replaceAll(
-              '{k}',
-              waiting > 0 ? '$waiting' : '${contracts.length}',
-            );
+    final header = (waiting > 0
+            ? tr(ref, 'board_header_claim')
+            : tr(ref, 'board_header_open'))
+        .replaceAll('{n}', '${session.contractsChapter}')
+        .replaceAll(
+          '{k}',
+          waiting > 0 ? '$waiting' : '${contracts.length}',
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -286,19 +285,19 @@ class _Wood extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: const Color(0xFF5B4128),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: const Color(0xFF33231A), width: 4),
-    ),
-    child: CustomPaint(
-      painter: _PlankPainter(),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
-        child: child,
-      ),
-    ),
-  );
+        decoration: BoxDecoration(
+          color: const Color(0xFF5B4128),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFF33231A), width: 4),
+        ),
+        child: CustomPaint(
+          painter: _PlankPainter(),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
+            child: child,
+          ),
+        ),
+      );
 }
 
 class _PlankPainter extends CustomPainter {
@@ -425,24 +424,24 @@ class _PaidStamp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Container(
-    key: const Key('contract_paid_stamp'),
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-    decoration: BoxDecoration(
-      border: Border.all(color: _sealRed, width: 3),
-      borderRadius: BorderRadius.circular(4),
-      color: _parchment.withValues(alpha: 0.6),
-    ),
-    child: Text(
-      tr(ref, 'contract_paid'),
-      style: const TextStyle(
-        fontFamily: InkFonts.system,
-        fontSize: 30,
-        height: 1.1,
-        letterSpacing: 3,
-        color: _sealRed,
-      ),
-    ),
-  );
+        key: const Key('contract_paid_stamp'),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        decoration: BoxDecoration(
+          border: Border.all(color: _sealRed, width: 3),
+          borderRadius: BorderRadius.circular(4),
+          color: _parchment.withValues(alpha: 0.6),
+        ),
+        child: Text(
+          tr(ref, 'contract_paid'),
+          style: const TextStyle(
+            fontFamily: InkFonts.system,
+            fontSize: 30,
+            height: 1.1,
+            letterSpacing: 3,
+            color: _sealRed,
+          ),
+        ),
+      );
 }
 
 /// One parchment note: a nail, a stamp-ring for its kind, the goal, how far
@@ -478,31 +477,31 @@ class _Note extends StatelessWidget {
     final done = contract.done;
     final ring = done ? _sealRed : _noteBrown;
     Widget chip(IconData i, String text, String label) => Semantics(
-      label: '$text $label',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: _noteBrown.withValues(alpha: 0.7)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(i, size: IconSize.s16, color: _noteBrown),
-            const SizedBox(width: 3),
-            Text(
-              text,
-              style: const TextStyle(
-                fontFamily: InkFonts.system,
-                fontSize: 12,
-                height: 1.1,
-                color: _noteInk,
-              ),
+          label: '$text $label',
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: _noteBrown.withValues(alpha: 0.7)),
             ),
-          ],
-        ),
-      ),
-    );
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(i, size: IconSize.s16, color: _noteBrown),
+                const SizedBox(width: 3),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    fontFamily: InkFonts.system,
+                    fontSize: 12,
+                    height: 1.1,
+                    color: _noteInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 14, 8, 10),
       decoration: BoxDecoration(
@@ -645,9 +644,8 @@ class _Seal extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: on ? _sealRed : const Color(0xFFA79C86),
                   border: Border.all(
-                    color: on
-                        ? const Color(0xFF8E2A1F)
-                        : const Color(0xFF8D8269),
+                    color:
+                        on ? const Color(0xFF8E2A1F) : const Color(0xFF8D8269),
                     width: 2,
                   ),
                   boxShadow: on

@@ -200,8 +200,7 @@ void main() {
       final story = _loadJson('assets/Cleaned_Narrative_DAG.json');
       String? mood(String id) =>
           ((story[id] as Map<String, dynamic>?)?['context_taxonomy']
-                  as Map<String, dynamic>?)?['mood']
-              as String?;
+              as Map<String, dynamic>?)?['mood'] as String?;
       // The hovel raid into the unfurling, the run for the docks, the
       // roof coming down on the Court.
       expect(

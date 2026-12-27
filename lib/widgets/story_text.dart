@@ -22,10 +22,10 @@ bool storyTextShownAtOnce(BuildContext context) =>
 
 /// The colour of a name of [kind], readable on the page of either theme.
 Color storyNameColor(StoryNameKind kind, InkColors ink) => switch (kind) {
-  StoryNameKind.person => ink.ember,
-  StoryNameKind.place => ink.tide,
-  StoryNameKind.clan => ink.voidColor,
-};
+      StoryNameKind.person => ink.ember,
+      StoryNameKind.place => ink.tide,
+      StoryNameKind.clan => ink.voidColor,
+    };
 
 /// How long a text of [length] characters takes to write itself out: about
 /// 175 characters a second (a third slower than the first 260), never under
@@ -175,9 +175,8 @@ class _StoryTextState extends ConsumerState<StoryText>
       child: AnimatedBuilder(
         animation: _anim,
         builder: (context, _) {
-          final shown = _anim.value >= 1
-              ? total
-              : (total * _anim.value).floor();
+          final shown =
+              _anim.value >= 1 ? total : (total * _anim.value).floor();
           var offset = 0;
           return Column(
             key: const Key('story_text'),

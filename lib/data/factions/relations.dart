@@ -21,11 +21,11 @@ class RelationStep {
   String nameFor(AppLanguage language) => _pick(language, name, nameFr);
 
   factory RelationStep.fromJson(Map<String, dynamic> json) => RelationStep(
-    step: _int(json['step']).clamp(minRelationStep, maxRelationStep),
-    name: _text(json['name']),
-    nameFr: _text(json['name_fr']),
-    color: parsePatronColor(json['color']),
-  );
+        step: _int(json['step']).clamp(minRelationStep, maxRelationStep),
+        name: _text(json['name']),
+        nameFr: _text(json['name_fr']),
+        color: parsePatronColor(json['color']),
+      );
 }
 
 /// Where two factions stand with each other when the story opens, and
@@ -49,12 +49,12 @@ class RelationPair {
   String reasonFor(AppLanguage language) => _pick(language, reason, reasonFr);
 
   factory RelationPair.fromJson(Map<String, dynamic> json) => RelationPair(
-    a: _text(json['a']).trim(),
-    b: _text(json['b']).trim(),
-    step: _int(json['step'], 4).clamp(minRelationStep, maxRelationStep),
-    reason: _text(json['reason']),
-    reasonFr: _text(json['reason_fr']),
-  );
+        a: _text(json['a']).trim(),
+        b: _text(json['b']).trim(),
+        step: _int(json['step'], 4).clamp(minRelationStep, maxRelationStep),
+        reason: _text(json['reason']),
+        reasonFr: _text(json['reason_fr']),
+      );
 }
 
 /// One event of the coast's history (relations.json `history`).
@@ -80,13 +80,13 @@ class HistoryEvent {
   String textFor(AppLanguage language) => _pick(language, text, textFr);
 
   factory HistoryEvent.fromJson(Map<String, dynamic> json) => HistoryEvent(
-    year: _text(json['year']),
-    yearFr: _text(json['year_fr']),
-    name: _text(json['name']),
-    nameFr: _text(json['name_fr']),
-    text: _text(json['text']),
-    textFr: _text(json['text_fr']),
-  );
+        year: _text(json['year']),
+        yearFr: _text(json['year_fr']),
+        name: _text(json['name']),
+        nameFr: _text(json['name_fr']),
+        text: _text(json['text']),
+        textFr: _text(json['text_fr']),
+      );
 }
 
 /// The key a pair of factions is kept under, whichever way round:
@@ -124,9 +124,9 @@ class Relations {
 
   factory Relations.fromJson(Map<String, dynamic> json) {
     List<Map<String, dynamic>> maps(Object? raw) => [
-      for (final e in (raw is List ? raw : const []))
-        if (e is Map) e.cast<String, dynamic>(),
-    ];
+          for (final e in (raw is List ? raw : const []))
+            if (e is Map) e.cast<String, dynamic>(),
+        ];
     return Relations(
       steps: [for (final s in maps(json['steps'])) RelationStep.fromJson(s)]
         ..sort((x, y) => x.step.compareTo(y.step)),

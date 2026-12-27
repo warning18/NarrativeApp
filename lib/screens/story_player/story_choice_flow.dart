@@ -18,14 +18,15 @@ bool isStoryChoiceLocked(
   bool isExcursion = false,
   CoastWorld? world,
   Map<String, GeoPlace> shutWays = const {},
-}) => _isChoiceLocked(
-  choice,
-  story,
-  session,
-  isExcursion,
-  world: world,
-  shutWays: shutWays,
-);
+}) =>
+    _isChoiceLocked(
+      choice,
+      story,
+      session,
+      isExcursion,
+      world: world,
+      shutWays: shutWays,
+    );
 
 /// Whether [node]'s page holds the party until one of its ways is taken
 /// (the scene lock, see scene_lock.dart), for the play state now: never on
@@ -47,8 +48,7 @@ bool storySceneLocked(
   final shutWays = ref.watch(lockedStoryWaysProvider);
   final mainQuestOpen =
       ref.watch(chapterProgressProvider)?.mainQuestOpen ?? true;
-  final everyWayMapped =
-      mapped == null &&
+  final everyWayMapped = mapped == null &&
       mapDrawsEveryWay(
         node,
         history: play.history,
@@ -68,8 +68,7 @@ bool storySceneLocked(
             ).here;
             return (
               here: here,
-              takeable:
-                  !(c.mainQuest && !mainQuestOpen) &&
+              takeable: !(c.mainQuest && !mainQuestOpen) &&
                   !isStoryChoiceLocked(
                     c,
                     story,
@@ -111,9 +110,8 @@ String? storyChoiceLockedText(
     return _goldShortText(ref, choice, session.gold, french: french);
   }
   // A way into a locked district reads as the district's own line.
-  final district = isExcursion
-      ? null
-      : ref.watch(lockedStoryWaysProvider)[choice.nextId];
+  final district =
+      isExcursion ? null : ref.watch(lockedStoryWaysProvider)[choice.nextId];
   if (district != null) return district.lockedTextFor(french);
   return choice.lockedTextFor(french);
 }
@@ -129,10 +127,13 @@ String _goldShortText(
   StoryChoice choice,
   int gold, {
   required bool french,
-}) => tr(
-  ref,
-  'choice_gold_short_lock',
-).replaceAll('{choice}', choice.textFor(french)).replaceAll('{gold}', '$gold');
+}) =>
+    tr(
+      ref,
+      'choice_gold_short_lock',
+    )
+        .replaceAll('{choice}', choice.textFor(french))
+        .replaceAll('{gold}', '$gold');
 
 /// Takes [choice] from the scene the story is on, exactly as tapping it
 /// under the story would: its checks, fights, effects and the road after.
@@ -347,14 +348,12 @@ Future<void> _selectChoice({
         random: ref.read(storyCheckRandomProvider),
       );
       final abilityLabel = tr(ref, '${result.ability}_label');
-      final outcomeKey = result.success
-          ? 'ability_check_success'
-          : 'ability_check_fail';
+      final outcomeKey =
+          result.success ? 'ability_check_success' : 'ability_check_fail';
       await showAbilityRoll(
         context,
         result: result,
-        message:
-            '$abilityLabel ${tr(ref, 'check_label')}: '
+        message: '$abilityLabel ${tr(ref, 'check_label')}: '
             '${result.roll} + ${result.modifier} = ${result.total} '
             '${tr(ref, 'vs_dc_label')} ${result.dc} — '
             '${tr(ref, outcomeKey)}',
@@ -371,9 +370,8 @@ Future<void> _selectChoice({
       hasFailScene: (choice.failNextId ?? '').isNotEmpty,
       isSneak: choice.avoidFightOnSuccess,
     )) {
-      ref
-          .read(pendingCheckOutcomeProvider.notifier)
-          .state = checkOutcomeLineFor(
+      ref.read(pendingCheckOutcomeProvider.notifier).state =
+          checkOutcomeLineFor(
         choice.checkAbility!,
         success: success,
         french: french,
@@ -383,8 +381,8 @@ Future<void> _selectChoice({
     shown = !success
         ? RemarkKind.checkFailed
         : fightAvoided
-        ? RemarkKind.sneakedPast
-        : RemarkKind.checkPassed;
+            ? RemarkKind.sneakedPast
+            : RemarkKind.checkPassed;
     if (!success) {
       final failTarget = choice.failNextId;
       if (failTarget != null && failTarget.isNotEmpty && !isExcursion) {
@@ -440,13 +438,11 @@ Future<void> _selectChoice({
     }
   }
 
-  var resolvedEnemyIds = fightAvoided
-      ? const <String>[]
-      : choice.allTriggerEnemyIds;
+  var resolvedEnemyIds =
+      fightAvoided ? const <String>[] : choice.allTriggerEnemyIds;
   // A quest offered by the choice that fights counts that fight's kills:
   // the offer comes after it, so the kill counts are kept now.
-  final killsBeforeFight =
-      choice.triggersCombat &&
+  final killsBeforeFight = choice.triggersCombat &&
           !fightAvoided &&
           (choice.unlockQuestId ?? '').isNotEmpty
       ? Map<String, int>.of(ref.read(playerSessionProvider).enemyKillCounts)
@@ -541,43 +537,39 @@ Future<void> _selectChoice({
       ref.read(appModeProvider) != AppMode.edit) {
     if (!context.mounted) return;
     final arrived = await runLandCrossing(context, ref, choice.landRouteId!);
-    ref
-        .read(crossingRetryProvider.notifier)
-        .state = arrived || !(choice.triggersCombat || choice.hasAbilityCheck)
-        ? null
-        : crossingKey;
+    ref.read(crossingRetryProvider.notifier).state =
+        arrived || !(choice.triggersCombat || choice.hasAbilityCheck)
+            ? null
+            : crossingKey;
     if (!arrived) return;
   }
 
   final playNotifier = ref.read(storyPlayProvider.notifier);
   var reactions = const <ApprovalChange>[];
   if (choice.hasEffects && !skipRewardEffects) {
-    reactions = await ref
-        .read(playerSessionProvider.notifier)
-        .applyChoiceEffects(
-          goldMod: choice.goldMod,
-          alignmentMod: choice.alignmentMod,
-          healAmount: choice.healAmount,
-          shortfallWounds: choice.shortfallWounds,
-          flagsToAdd: choice.flagsToAdd,
-          questIDToProgress: choice.questIDToProgress,
-          bannerPieceId: choice.grantsBannerPieceId,
-          itemId: choice.grantItemId,
-          materials: choice.grantMaterials,
-          loseAllyId: choice.loseAllyId,
-          approvalMods: choice.approvalMods,
-          companions:
-              ref.read(gameDbProvider(companionsSchema)).value ?? const {},
-          // A detour's cache is loot, not greed.
-          goldIsProfit: !isExcursion,
-          origin: itemOriginHere(ref),
-        );
+    reactions =
+        await ref.read(playerSessionProvider.notifier).applyChoiceEffects(
+              goldMod: choice.goldMod,
+              alignmentMod: choice.alignmentMod,
+              healAmount: choice.healAmount,
+              shortfallWounds: choice.shortfallWounds,
+              flagsToAdd: choice.flagsToAdd,
+              questIDToProgress: choice.questIDToProgress,
+              bannerPieceId: choice.grantsBannerPieceId,
+              itemId: choice.grantItemId,
+              materials: choice.grantMaterials,
+              loseAllyId: choice.loseAllyId,
+              approvalMods: choice.approvalMods,
+              companions:
+                  ref.read(gameDbProvider(companionsSchema)).value ?? const {},
+              // A detour's cache is loot, not greed.
+              goldIsProfit: !isExcursion,
+              origin: itemOriginHere(ref),
+            );
     // The trainer's lesson (feature_unlocks.dart): a strike or a guard.
     final strike = choice.flagsToAdd.contains(trainerStrikeFlag);
     if (strike || choice.flagsToAdd.contains(trainerGuardFlag)) {
-      await ref
-          .read(playerSessionProvider.notifier)
-          .learnTrainerSkill(
+      await ref.read(playerSessionProvider.notifier).learnTrainerSkill(
             strike: strike,
             trees: await loadedGameDb(ref, skillTreesSchema),
             skills: await loadedGameDb(ref, skillsSchema),
@@ -682,9 +674,7 @@ Future<void> _selectChoice({
   }
   if (choice.hasUnlocks) {
     final enemyIds = resolvedEnemyIds.toSet();
-    await ref
-        .read(playerSessionProvider.notifier)
-        .unlockContent(
+    await ref.read(playerSessionProvider.notifier).unlockContent(
           shopId: choice.unlockShopId,
           questId: choice.unlockQuestId,
           enemyId: enemyIds.isEmpty ? null : enemyIds.first,
@@ -709,9 +699,8 @@ Future<void> _selectChoice({
     final newShopId = choice.unlockShopId ?? '';
     final newQuestId = choice.unlockQuestId ?? '';
     if (killsBeforeFight != null && newQuestId.isNotEmpty) {
-      final questRecord =
-          (await loadedGameDb(ref, questsSchema))[newQuestId]
-              as Map<String, dynamic>?;
+      final questRecord = (await loadedGameDb(ref, questsSchema))[newQuestId]
+          as Map<String, dynamic>?;
       await ref
           .read(playerSessionProvider.notifier)
           .noteQuestOfferedBeforeFight(
@@ -724,9 +713,8 @@ Future<void> _selectChoice({
       // A stall met on the road is only there while the player stands at
       // it: "Take a look" opens it now, and the Shops list marks it as met
       // on the road (see roadShopNodeId).
-      final shop =
-          (await loadedGameDb(ref, shopsSchema))[newShopId]
-              as Map<String, dynamic>?;
+      final shop = (await loadedGameDb(ref, shopsSchema))[newShopId]
+          as Map<String, dynamic>?;
       if (shop != null && context.mounted) {
         await Navigator.of(context).push(
           MaterialPageRoute(
@@ -823,8 +811,7 @@ Future<void> _selectChoice({
   // Geography.travelsBetween).
   final historyBefore = ref.read(storyPlayProvider).history.length;
   final world = await loadGeography(ref);
-  final walks =
-      !choice.opensCharacterCreation &&
+  final walks = !choice.opensCharacterCreation &&
       (choice.travels || world.travelsBetween(story, currentNodeId, nextId));
   // A walk between places takes the watches of where it goes (a far place
   // can take a day, see GeoPlace.watches).
@@ -964,8 +951,7 @@ Future<List<StoryNode>?> roadEventOn(
     toNodeId: toNodeId,
     historyLength: historyLength,
     chapter: chapter,
-    oddsFactor:
-        (condition?.roadEventOdds ?? 1) *
+    oddsFactor: (condition?.roadEventOdds ?? 1) *
         WeatherEffects.of(ref.read(skyHereProvider)?.today().kind).roadOdds,
     championShare: condition?.championShare ?? 0.4,
     shrineShare: condition?.shrineShare ?? 0.3,
@@ -994,9 +980,7 @@ Future<List<StoryNode>?> roadEventOn(
 /// running low. Edit Mode's roads cost nothing.
 Future<void> walkRoadStep(WidgetRef ref, {int watches = 1}) async {
   if (ref.read(appModeProvider) == AppMode.edit) return;
-  final step = await ref
-      .read(playerSessionProvider.notifier)
-      .takeRoadStep(
+  final step = await ref.read(playerSessionProvider.notifier).takeRoadStep(
         chapter: ref.read(reachedChapterProvider),
         watches: watches,
       );
@@ -1255,13 +1239,12 @@ Future<bool> startRoadEncounter(
       enemies: enemies,
       chapter: chapter,
       gold: session.gold,
-      materials:
-          {
-            for (final id in session.inventoryItemIds)
-              if (id.startsWith('material_')) id: 0,
-          }..updateAll(
-            (id, _) => session.inventoryItemIds.where((i) => i == id).length,
-          ),
+      materials: {
+        for (final id in session.inventoryItemIds)
+          if (id.startsWith('material_')) id: 0,
+      }..updateAll(
+          (id, _) => session.inventoryItemIds.where((i) => i == id).length,
+        ),
       random: dice(),
     );
     // Your nemesis's trail, then its champion, its quest under way
@@ -1338,11 +1321,11 @@ Future<bool> startRoadEncounter(
   await sessionNotifier.setDetourPacing(turn.next);
   if (taken) return false;
   void start(List<StoryNode> chain) => playNotifier.startExcursion(
-    chain,
-    toNodeId,
-    origin: origin,
-    originFr: originFr,
-  );
+        chain,
+        toNodeId,
+        origin: origin,
+        originFr: originFr,
+      );
   switch (turn.kind) {
     case RoadTurnKind.quiet:
     case RoadTurnKind.owed:
@@ -1377,8 +1360,7 @@ Future<bool> startRoadEncounter(
   final pools = await loadPlacePools(ref);
   final forcedTheme = ref.read(mapThemeProvider);
   final toNode = story.nodeFor(toNodeId);
-  final resolvedTheme =
-      forcedTheme ??
+  final resolvedTheme = forcedTheme ??
       mapThemeForUiTheme(toNode?.uiTheme ?? story.nodeFor(fromNodeId)?.uiTheme);
   final location =
       geo.placeOfNode(toNode)?.id ?? story.nodeFor(fromNodeId)?.location;
@@ -1488,7 +1470,8 @@ String composeNarration(
   PlayerSession session, {
   required bool french,
   bool revisit = false,
-}) => _composeNarration(node, session, french: french, revisit: revisit);
+}) =>
+    _composeNarration(node, session, french: french, revisit: revisit);
 
 /// A node's text as [composeNarration] gives it, less the lines earned by
 /// an earlier choice of [story], which come back apart as echoes, each
@@ -1496,7 +1479,7 @@ String composeNarration(
 /// text cut where the writer turns the page (narration_pages.dart, v1.750);
 /// [text] is it whole, the page-break markers removed.
 ({String text, List<String> pages, List<SceneEcho> echoes})
-composeNarrationParts(
+    composeNarrationParts(
   StoryNode node,
   PlayerSession session,
   StoryData story, {
@@ -1551,8 +1534,7 @@ composeNarrationParts(
   bool french,
   bool revisit,
   ({String text, List<String> pages, List<SceneEcho> echoes}) parts,
-})?
-_lastParts;
+})? _lastParts;
 
 String _composeNarration(
   StoryNode node,
@@ -1595,24 +1577,22 @@ String _composeNarration(
     buffer.write('\n\n');
     buffer.write(extra);
   }
-  final firstAlly = session.activeAllyIds.isEmpty
-      ? null
-      : session.activeAllyIds.first;
-  final lastLost = session.lostAllyIds.isEmpty
-      ? null
-      : session.lostAllyIds.last;
+  final firstAlly =
+      session.activeAllyIds.isEmpty ? null : session.activeAllyIds.first;
+  final lastLost =
+      session.lostAllyIds.isEmpty ? null : session.lostAllyIds.last;
   String? capitalized(String? id) => id == null || id.isEmpty
       ? null
       : '${id[0].toUpperCase()}${id.substring(1)}';
   String personal(String text) => personalizeNarration(
-    text,
-    name: session.characterName,
-    raceId: session.raceId,
-    professionId: session.professionId,
-    companionName: capitalized(firstAlly),
-    lostCompanionName: capitalized(lastLost),
-    french: french,
-  );
+        text,
+        name: session.characterName,
+        raceId: session.raceId,
+        professionId: session.professionId,
+        companionName: capitalized(firstAlly),
+        lostCompanionName: capitalized(lastLost),
+        french: french,
+      );
   for (final callback in echoed) {
     echoesOut!.add(
       SceneEcho(

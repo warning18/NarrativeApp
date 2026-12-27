@@ -198,11 +198,11 @@ const List<_Spec> _specs = [
 ];
 
 TextStyle _d(double s, Color c) => TextStyle(
-  fontFamily: InkFonts.display,
-  fontSize: s,
-  height: 1.05,
-  color: c,
-);
+      fontFamily: InkFonts.display,
+      fontSize: s,
+      height: 1.05,
+      color: c,
+    );
 TextStyle _p(double s, Color c) =>
     TextStyle(fontFamily: InkFonts.prose, fontSize: s, height: 1.2, color: c);
 
@@ -215,44 +215,41 @@ class _ShapeClipper extends CustomClipper<Path> {
     final w = s.width, h = s.height;
     return switch (shape) {
       _Shape.square => (Path()..addRect(Offset.zero & s)),
-      _Shape.chamfer =>
-        Path()
-          ..moveTo(c, 0)
-          ..lineTo(w - c, 0)
-          ..lineTo(w, c)
-          ..lineTo(w, h - c)
-          ..lineTo(w - c, h)
-          ..lineTo(c, h)
-          ..lineTo(0, h - c)
-          ..lineTo(0, c)
-          ..close(),
-      _Shape.swallow =>
-        Path()
-          ..moveTo(0, 0)
-          ..lineTo(w, 0)
-          ..lineTo(w, h)
-          ..lineTo(w / 2, h - 16)
-          ..lineTo(0, h)
-          ..close(),
-      _Shape.notch =>
-        Path()
-          ..moveTo(0, 0)
-          ..lineTo(w, 0)
-          ..lineTo(w, h * 0.5 - 8)
-          ..arcToPoint(
-            Offset(w, h * 0.5 + 8),
-            radius: const Radius.circular(8),
-            clockwise: false,
-          )
-          ..lineTo(w, h)
-          ..lineTo(0, h)
-          ..lineTo(0, h * 0.5 + 8)
-          ..arcToPoint(
-            Offset(0, h * 0.5 - 8),
-            radius: const Radius.circular(8),
-            clockwise: false,
-          )
-          ..close(),
+      _Shape.chamfer => Path()
+        ..moveTo(c, 0)
+        ..lineTo(w - c, 0)
+        ..lineTo(w, c)
+        ..lineTo(w, h - c)
+        ..lineTo(w - c, h)
+        ..lineTo(c, h)
+        ..lineTo(0, h - c)
+        ..lineTo(0, c)
+        ..close(),
+      _Shape.swallow => Path()
+        ..moveTo(0, 0)
+        ..lineTo(w, 0)
+        ..lineTo(w, h)
+        ..lineTo(w / 2, h - 16)
+        ..lineTo(0, h)
+        ..close(),
+      _Shape.notch => Path()
+        ..moveTo(0, 0)
+        ..lineTo(w, 0)
+        ..lineTo(w, h * 0.5 - 8)
+        ..arcToPoint(
+          Offset(w, h * 0.5 + 8),
+          radius: const Radius.circular(8),
+          clockwise: false,
+        )
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..lineTo(0, h * 0.5 + 8)
+        ..arcToPoint(
+          Offset(0, h * 0.5 - 8),
+          radius: const Radius.circular(8),
+          clockwise: false,
+        )
+        ..close(),
     };
   }
 
@@ -508,20 +505,20 @@ class _Card extends StatelessWidget {
 }
 
 Widget _labelled(_Spec s, double w) => Column(
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    _Card(s, w),
-    const SizedBox(height: 4),
-    SizedBox(
-      width: w,
-      child: Text(
-        s.label,
-        textAlign: TextAlign.center,
-        style: _p(10.5, inkPaper),
-      ),
-    ),
-  ],
-);
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Card(s, w),
+        const SizedBox(height: 4),
+        SizedBox(
+          width: w,
+          child: Text(
+            s.label,
+            textAlign: TextAlign.center,
+            style: _p(10.5, inkPaper),
+          ),
+        ),
+      ],
+    );
 
 Future<void> _shot(WidgetTester tester, GlobalKey key, String path) async {
   await tester.runAsync(() async {

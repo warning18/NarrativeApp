@@ -102,8 +102,8 @@ String towerFaceTip(
 /// A skill face's mark: the icon of the skill set on it, else the gold star.
 Widget _skillMark(String? skillId, double size, Color star) =>
     skillId != null && skillId.isNotEmpty
-    ? SkillPixelIcon(skillId, size: size * 1.4)
-    : Icon(Icons.auto_awesome, size: size, color: star);
+        ? SkillPixelIcon(skillId, size: size * 1.4)
+        : Icon(Icons.auto_awesome, size: size, color: star);
 
 /// One face as a disc of [side] px.
 class TowerFaceDisc extends StatelessWidget {
@@ -234,12 +234,12 @@ class TowerFaceDisc extends StatelessWidget {
 
   /// The kind's colour and icon on a [compact] disc.
   static (Color, IconData)? _kindOf(String type) => switch (type) {
-    'Attack' => (inkRed, Icons.flash_on),
-    'Defend' => (inkIce, Icons.shield),
-    'Heal' => (inkPoison, Icons.favorite),
-    'Mana' => (inkVerdigris, Icons.water_drop),
-    _ => null,
-  };
+        'Attack' => (inkRed, Icons.flash_on),
+        'Defend' => (inkIce, Icons.shield),
+        'Heal' => (inkPoison, Icons.favorite),
+        'Mana' => (inkVerdigris, Icons.water_drop),
+        _ => null,
+      };
 
   Widget _compactDisc(bool skill) {
     final kind = skill ? (inkGold, Icons.star) : _kindOf('${face['type']}');

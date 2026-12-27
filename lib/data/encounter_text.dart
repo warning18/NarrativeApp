@@ -16,15 +16,12 @@ String enemyRoster(List<String> ids, Map<String, dynamic> enemies) {
   for (final id in ids) {
     counts[id] = (counts[id] ?? 0) + 1;
   }
-  return counts.entries
-      .map((e) {
-        final name =
-            (enemies[e.key] as Map<String, dynamic>?)?['enemyName']
-                ?.toString() ??
+  return counts.entries.map((e) {
+    final name =
+        (enemies[e.key] as Map<String, dynamic>?)?['enemyName']?.toString() ??
             e.key;
-        return e.value > 1 ? '$name ×${e.value}' : name;
-      })
-      .join(', ');
+    return e.value > 1 ? '$name ×${e.value}' : name;
+  }).join(', ');
 }
 
 /// The label of a random fight's button: "Fight: Harbor Rat".

@@ -188,9 +188,8 @@ extension _FxBlocks on _Fx {
     if (lt == null) return;
     final pos = Offset.lerp(from, to, _easeInOut(lt))!;
     final delta = to - from;
-    final dir = delta.distance == 0
-        ? const Offset(1, 0)
-        : delta / delta.distance;
+    final dir =
+        delta.distance == 0 ? const Offset(1, 0) : delta / delta.distance;
     final tail = pos - dir * (s * 0.4);
     canvas.drawLine(tail, pos, _stroke(secondary, 1, s * 0.03));
     final normal = Offset(-dir.dy, dir.dx);
@@ -325,8 +324,7 @@ extension _FxBlocks on _Fx {
       final path = Path()..moveTo(c.dx, c.dy);
       var at = c;
       for (var k = 0; k < 4; k++) {
-        at =
-            at +
+        at = at +
             dir * (s * 0.12) +
             Offset(-dir.dy, dir.dx) * (s * 0.06 * (k.isEven ? 1 : -1));
         path.lineTo(at.dx, at.dy);
@@ -363,8 +361,7 @@ extension _FxBlocks on _Fx {
           final fork = Path()..moveTo(from.dx, from.dy);
           var at = from;
           for (var j = 0; j < 3; j++) {
-            at =
-                at +
+            at = at +
                 Offset(q.dx.sign * s * 0.12, s * 0.1) +
                 Offset(q.spin * s * 0.05, 0);
             fork.lineTo(at.dx, at.dy);
@@ -571,8 +568,7 @@ extension _FxBlocks on _Fx {
       final path = Path()..moveTo(rect.left + 4, y);
       const steps = 10;
       for (var i = 1; i <= steps; i++) {
-        final x =
-            rect.left +
+        final x = rect.left +
             4 +
             (rect.width - 8) * i / steps * _easeOut(lt * 1.6).clamp(0.0, 1.0);
         path.lineTo(x, y + (i.isEven ? -1 : 1) * s * 0.05 * p[i].size);
@@ -754,8 +750,7 @@ extension _FxBlocks on _Fx {
       for (var i = 0; i < 8; i++) {
         final q = p[i];
         final angle = q.angle + lt * pi * 1.2;
-        final at2 =
-            c +
+        final at2 = c +
             Offset(
               cos(angle) * (rect.width / 2 + 10),
               sin(angle) * (rect.height / 2 + 8),

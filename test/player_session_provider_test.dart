@@ -137,7 +137,9 @@ void main() {
       },
     );
 
-    test('XP that crosses the level threshold levels the player up and full-heals them', () async {
+    test(
+        'XP that crosses the level threshold levels the player up and full-heals them',
+        () async {
       // Level 1 needs level*100 = 100 XP to reach level 2.
       final notifier = await notifierWith(
         baseSession(
@@ -268,7 +270,8 @@ void main() {
       expect(notifier.state.enemyKillCounts, isEmpty);
     });
 
-    test('looted potions and antidotes become drinkable charges, not inert '
+    test(
+        'looted potions and antidotes become drinkable charges, not inert '
         'inventory items', () async {
       final notifier = await notifierWith(baseSession(currentHealth: 100));
       await notifier.applyCombatResult(
@@ -328,7 +331,8 @@ void main() {
   });
 
   group('meetsRequirements', () {
-    test('a negative-Charisma character is not locked out of a node that '
+    test(
+        'a negative-Charisma character is not locked out of a node that '
         'never asked for Charisma', () {
       final session = baseSession(charisma: -2).copyWith(flags: ['hull_ok']);
       expect(session.meetsRequirements(reqFlags: ['hull_ok']), isTrue);
@@ -439,7 +443,8 @@ void main() {
       expect(notifier.state.recruitedAllies, hasLength(1));
     });
 
-    test('auto-activates the new ally when the party has room -- Camp is '
+    test(
+        'auto-activates the new ally when the party has room -- Camp is '
         'where the roster is managed, not a precondition for a fresh '
         'recruit actually fighting', () async {
       final notifier = await notifierWith(baseSession());
@@ -458,7 +463,8 @@ void main() {
       },
     );
 
-    test('does not auto-activate a companion whose required house is not '
+    test(
+        'does not auto-activate a companion whose required house is not '
         'yet built', () async {
       final notifier = await notifierWith(baseSession());
       await notifier.recruitAlly(
@@ -470,7 +476,8 @@ void main() {
       expect(notifier.state.activeAllyIds, isEmpty);
     });
 
-    test('every skill linked on the signature die is unlocked at recruit, so '
+    test(
+        'every skill linked on the signature die is unlocked at recruit, so '
         'no face fizzles', () async {
       final notifier = await notifierWith(baseSession());
       await notifier.recruitAlly(
@@ -552,7 +559,9 @@ void main() {
       expect(await withOne.checkAchievements(), isNot(contains('full_party')));
     });
 
-    test('an already-unlocked achievement is never reported as newly unlocked again', () async {
+    test(
+        'an already-unlocked achievement is never reported as newly unlocked again',
+        () async {
       final notifier = await notifierWith(
         baseSession(
           completedQuestIds: const ['q_anything'],
@@ -623,7 +632,8 @@ void main() {
       },
     );
 
-    test('a save that already has enemyKillCounts (even empty) is never '
+    test(
+        'a save that already has enemyKillCounts (even empty) is never '
         're-grandfathered', () {
       final session = PlayerSession.fromJson({
         'activeQuestIds': ['q_new_quest'],
@@ -1158,7 +1168,8 @@ void main() {
       expect(notifier.state.currentHealth, 100);
     });
 
-    test('applyCombatResult persists manaAfter clamped, and reads a looted '
+    test(
+        'applyCombatResult persists manaAfter clamped, and reads a looted '
         'spellbook', () async {
       final notifier = await notifierWith(
         baseSession(wisdom: 2).copyWith(mana: 6),
@@ -1183,7 +1194,8 @@ void main() {
       expect(notifier.state.mana, 6, reason: 'no manaAfter leaves mana alone');
     });
 
-    test('a mage starts with the apprentice die alone, its Channel skill and '
+    test(
+        'a mage starts with the apprentice die alone, its Channel skill and '
         'spells, at full mana', () async {
       final notifier = await notifierWith(baseSession());
       await notifier.startNewGame(

@@ -102,7 +102,7 @@ String headAssetOf(String id) {
   final name = _ownHeads.contains(id)
       ? id
       : _headBorrowed[id] ??
-            EnemyIcons.pathFor(id).split('/').last.replaceAll('.png', '');
+          EnemyIcons.pathFor(id).split('/').last.replaceAll('.png', '');
   return 'assets/visuals/heads/$name.png';
 }
 
@@ -137,8 +137,7 @@ class HeadAvatar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final initial = name.isEmpty ? '?' : name[0].toUpperCase();
     final letter = Center(
-      child:
-          fallback ??
+      child: fallback ??
           Container(
             width: size * 0.74,
             height: size * 0.74,
@@ -220,13 +219,13 @@ class _HeadPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-    image,
-    rect,
-    Offset.zero & size,
-    Paint()
-      ..filterQuality = FilterQuality.none
-      ..isAntiAlias = false,
-  );
+        image,
+        rect,
+        Offset.zero & size,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false,
+      );
 
   @override
   bool shouldRepaint(_HeadPainter old) =>

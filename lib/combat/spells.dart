@@ -15,20 +15,20 @@ enum SpellTarget { enemy, allEnemies, ally, party, self }
 enum SpellEffectKind { damage, heal, block, status, cleanse }
 
 SpellTarget _targetFromString(String? value) => switch (value) {
-  'AllEnemies' => SpellTarget.allEnemies,
-  'Ally' => SpellTarget.ally,
-  'Party' => SpellTarget.party,
-  'Self' => SpellTarget.self,
-  _ => SpellTarget.enemy,
-};
+      'AllEnemies' => SpellTarget.allEnemies,
+      'Ally' => SpellTarget.ally,
+      'Party' => SpellTarget.party,
+      'Self' => SpellTarget.self,
+      _ => SpellTarget.enemy,
+    };
 
 SpellEffectKind _effectFromString(String? value) => switch (value) {
-  'Heal' => SpellEffectKind.heal,
-  'Block' => SpellEffectKind.block,
-  'Status' => SpellEffectKind.status,
-  'Cleanse' => SpellEffectKind.cleanse,
-  _ => SpellEffectKind.damage,
-};
+      'Heal' => SpellEffectKind.heal,
+      'Block' => SpellEffectKind.block,
+      'Status' => SpellEffectKind.status,
+      'Cleanse' => SpellEffectKind.cleanse,
+      _ => SpellEffectKind.damage,
+    };
 
 /// The mana every character has before any Intelligence or Wisdom -- see
 /// [maxManaFor].
@@ -171,45 +171,45 @@ class SpellSpec {
   /// The description in [language], its placeholders filled (see
   /// [placeholders]).
   String descriptionFor(AppLanguage language) => resolvePlaceholders(
-    language == AppLanguage.fr && descriptionFr.isNotEmpty
-        ? descriptionFr
-        : description,
-    placeholders,
-    language,
-  );
+        language == AppLanguage.fr && descriptionFr.isNotEmpty
+            ? descriptionFr
+            : description,
+        placeholders,
+        language,
+      );
 
   /// The numbers a description may name (text_placeholders.dart):
   /// `{amount}`, and the same number as `{damage}`, `{heal}` or `{block}`
   /// by the spell's effect; `{multiplier}` (a Damage spell's), `{mana}`
   /// (its cost), and `{duration}` / `{magnitude}` for a status.
   Map<String, num> get placeholders => {
-    'amount': amount,
-    if (effect == SpellEffectKind.damage) 'damage': amount,
-    if (effect == SpellEffectKind.heal) 'heal': amount,
-    if (effect == SpellEffectKind.block) 'block': amount,
-    if (effect == SpellEffectKind.damage) 'multiplier': damageMultiplier,
-    'mana': manaCost,
-    if (status case final status?) ...{
-      'duration': status.remainingTurns,
-      'magnitude': status.magnitude,
-    },
-  };
+        'amount': amount,
+        if (effect == SpellEffectKind.damage) 'damage': amount,
+        if (effect == SpellEffectKind.heal) 'heal': amount,
+        if (effect == SpellEffectKind.block) 'block': amount,
+        if (effect == SpellEffectKind.damage) 'multiplier': damageMultiplier,
+        'mana': manaCost,
+        if (status case final status?) ...{
+          'duration': status.remainingTurns,
+          'magnitude': status.magnitude,
+        },
+      };
 
   String battleMessageFor(AppLanguage language) =>
       language == AppLanguage.fr && battleMessageFr.isNotEmpty
-      ? battleMessageFr
-      : battleMessage;
+          ? battleMessageFr
+          : battleMessage;
 }
 
 /// Parses a whole spells.json table.
 Map<String, SpellSpec> parseSpells(Map<String, dynamic> db) => {
-  for (final entry in db.entries)
-    if (entry.value is Map<String, dynamic>)
-      entry.key: SpellSpec.fromJson(
-        entry.key,
-        entry.value as Map<String, dynamic>,
-      ),
-};
+      for (final entry in db.entries)
+        if (entry.value is Map<String, dynamic>)
+          entry.key: SpellSpec.fromJson(
+            entry.key,
+            entry.value as Map<String, dynamic>,
+          ),
+    };
 
 /// A spell's damage / heal / block amount as it lands right now. A Damage
 /// spell reads like a skill: `(casterDamage + amount + stat/2) x
@@ -238,11 +238,12 @@ int spellAmountFor(
   final base = spell.amount + max(0, score) ~/ 4;
   return switch (spell.effect) {
     SpellEffectKind.damage => max(
-      0,
-      ((casterDamage + base) * spell.damageMultiplier).round(),
-    ),
+        0,
+        ((casterDamage + base) * spell.damageMultiplier).round(),
+      ),
     SpellEffectKind.heal ||
-    SpellEffectKind.block => max(0, scaledMaxHealth(base, level)),
+    SpellEffectKind.block =>
+      max(0, scaledMaxHealth(base, level)),
     SpellEffectKind.status || SpellEffectKind.cleanse => 0,
   };
 }

@@ -12,11 +12,11 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/ink_panel.dart';
 
 Widget _app(Widget child) => ProviderScope(
-  child: MaterialApp(
-    theme: buildAppTheme(const ColorScheme.light()),
-    home: Scaffold(body: child),
-  ),
-);
+      child: MaterialApp(
+        theme: buildAppTheme(const ColorScheme.light()),
+        home: Scaffold(body: child),
+      ),
+    );
 
 void main() {
   testWidgets(

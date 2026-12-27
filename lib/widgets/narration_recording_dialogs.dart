@@ -31,8 +31,7 @@ Future<T> _runWithProgress<T>(
   required Future<T> Function(
     void Function(int done) onProgress,
     bool Function() isCancelled,
-  )
-  work,
+  ) work,
 }) async {
   final progress = ValueNotifier<int>(0);
   var cancelled = false;
@@ -248,8 +247,7 @@ Future<void> pushNarrationRecordings(
 
   final now = DateTime.now();
   String two(int n) => n.toString().padLeft(2, '0');
-  final branchName =
-      'narration-${now.year}${two(now.month)}${two(now.day)}-'
+  final branchName = 'narration-${now.year}${two(now.month)}${two(now.day)}-'
       '${two(now.hour)}${two(now.minute)}${two(now.second)}';
   final go = await showDialog<bool>(
     context: context,
@@ -285,8 +283,7 @@ Future<void> pushNarrationRecordings(
       work: (onProgress, _) => pushFilesToGitHub(
         token: token,
         branchName: branchName,
-        message:
-            'Add $clipCount recorded narration clips '
+        message: 'Add $clipCount recorded narration clips '
             '(ElevenLabs voice ${voice.voiceId})',
         files: files,
         onProgress: (done, _) => onProgress(done),

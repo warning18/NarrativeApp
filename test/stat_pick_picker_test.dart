@@ -35,29 +35,29 @@ void main() {
   /// The pick on the table: a calling, a habit and a turn, all of [tier]
   /// (which makes each gain [points] points).
   PlayerSession session(SignRarity tier, int points) => PlayerSession.fromJson({
-    'statPoints': 3,
-    'professionId': 'ranger',
-    'strength': 8,
-    'dexterity': 12,
-    'perception': 11,
-    'statPickOffer': [
-      {
-        'path': 'duelist',
-        'gains': {'dexterity': points},
-        if (tier != SignRarity.common) 'tier': tier.name,
-      },
-      {
-        'path': 'bruiser',
-        'gains': {'constitution': points},
-        if (tier != SignRarity.common) 'tier': tier.name,
-      },
-      {
-        'path': 'hunter',
-        'gains': {'perception': points},
-        if (tier != SignRarity.common) 'tier': tier.name,
-      },
-    ],
-  });
+        'statPoints': 3,
+        'professionId': 'ranger',
+        'strength': 8,
+        'dexterity': 12,
+        'perception': 11,
+        'statPickOffer': [
+          {
+            'path': 'duelist',
+            'gains': {'dexterity': points},
+            if (tier != SignRarity.common) 'tier': tier.name,
+          },
+          {
+            'path': 'bruiser',
+            'gains': {'constitution': points},
+            if (tier != SignRarity.common) 'tier': tier.name,
+          },
+          {
+            'path': 'hunter',
+            'gains': {'perception': points},
+            if (tier != SignRarity.common) 'tier': tier.name,
+          },
+        ],
+      });
 
   for (final (name, width, french, tier) in [
     ('common, english 360', 360.0, false, SignRarity.common),
@@ -66,7 +66,8 @@ void main() {
     ('heroic, english 360', 360.0, false, SignRarity.heroic),
     ('heroic, french 320', 320.0, true, SignRarity.heroic),
   ]) {
-    testWidgets('three offers in the pick\'s rarity, what each does, the'
+    testWidgets(
+        'three offers in the pick\'s rarity, what each does, the'
         ' detail of the picked one ($name)', (tester) async {
       final points = statPickPointsOf(tier);
       SharedPreferences.setMockInitialValues({});

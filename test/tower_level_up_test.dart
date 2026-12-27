@@ -27,13 +27,13 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    data: data,
-    events: 0,
-    rules: 1,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1,
+      );
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
 
@@ -53,15 +53,15 @@ void main() {
     final after = towerHeroOf(run, data);
     for (final MapEntry(:key, :value) in offer[2].gains.entries) {
       int of(dynamic h) => switch (key) {
-        'strength' => h.strength,
-        'dexterity' => h.dexterity,
-        'constitution' => h.constitution,
-        'intelligence' => h.intelligence,
-        'wisdom' => h.wisdom,
-        'perception' => h.perception,
-        'luck' => h.luck,
-        _ => h.charisma,
-      } as int;
+            'strength' => h.strength,
+            'dexterity' => h.dexterity,
+            'constitution' => h.constitution,
+            'intelligence' => h.intelligence,
+            'wisdom' => h.wisdom,
+            'perception' => h.perception,
+            'luck' => h.luck,
+            _ => h.charisma,
+          } as int;
       expect(of(after) - of(before), value, reason: key);
     }
     expect(after.trainingTaken, {offer[2].pathId: 1});
@@ -112,8 +112,7 @@ void main() {
   testWidgets('the main game\'s Level Up takes the Tower\'s pick', (
     tester,
   ) async {
-    const story =
-        '{"raceId":"elf","professionId":"mage","gold":321,'
+    const story = '{"raceId":"elf","professionId":"mage","gold":321,'
         '"level":4,"maxHealth":40,"currentHealth":40}';
     SharedPreferences.setMockInitialValues({'player_session': story});
     usePhone(tester, const Size(420, 1600));

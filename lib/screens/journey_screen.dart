@@ -161,9 +161,7 @@ class JourneyScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref
-        .watch(storyDataProvider)
-        .when(
+    return ref.watch(storyDataProvider).when(
           data: (story) => _JourneyView(story: story),
           loading: () => const InkLoading(),
           error: (error, stack) => Center(
@@ -651,8 +649,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       // The scene the Journey first shows, or one the story was put back
       // on (a save loaded): not a step from the last scene shown.
       final shown = _shownPlay;
-      final stepped =
-          shown != null &&
+      final stepped = shown != null &&
           (shown.isInExcursion ||
               play.isInExcursion ||
               (play.history.length == shown.history.length + 1 &&
@@ -681,9 +678,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         icon: const Icon(Icons.menu_book_outlined, size: IconSize.s16),
         tooltip: tr(ref, 'journal_title'),
         visualDensity: VisualDensity.compact,
-        onPressed: () =>
-            Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const JournalScreen())),
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const JournalScreen())),
       ),
     ];
 
@@ -741,9 +737,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
           ].join(' ');
 
     // Where the party stands.
-    final hereLandmark = play.isInExcursion
-        ? null
-        : landmarkOfScene(play.currentNodeId);
+    final hereLandmark =
+        play.isInExcursion ? null : landmarkOfScene(play.currentNodeId);
     final standing =
         currentLandmark(play.currentNodeId, play.history) ?? hereLandmark;
     final hereName = play.isInExcursion
@@ -753,8 +748,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     if (newScene) {
       // A place not shown before is stamped on the map; a new chapter
       // burns its map open. The first map the tab shows does neither.
-      _stamp =
-          _shownPlace != null &&
+      _stamp = _shownPlace != null &&
               !play.isInExcursion &&
               hereName.isNotEmpty &&
               hereName != _shownPlace
@@ -771,22 +765,21 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     final herePlace = play.isInExcursion
         ? null
         : world.placeOfNode(story.nodeFor(play.currentNodeId)) ??
-              world.placeOfLandmark(standing?.id);
+            world.placeOfLandmark(standing?.id);
     final herePath = world.pathOf(herePlace?.id);
     BiomeHazard? hazardOn(StoryChoice choice) => roadHazardFor(
-      world.roadBiome(story, play.currentNodeId, choice.nextId),
-      fromNodeId: play.currentNodeId,
-      toNodeId: choice.nextId,
-      historyLength: play.history.length,
-    );
+          world.roadBiome(story, play.currentNodeId, choice.nextId),
+          fromNodeId: play.currentNodeId,
+          toNodeId: choice.nextId,
+          historyLength: play.history.length,
+        );
 
     // The place up close, when the party stands at one the world chart
     // knows (not on a detour): where it is and what the ways out point at.
     final geography = chartOf(MapShape.story);
     final placeLandmark = play.isInExcursion ? null : standing;
-    final chartHere = placeLandmark == null
-        ? null
-        : geography.of(placeLandmark);
+    final chartHere =
+        placeLandmark == null ? null : geography.of(placeLandmark);
     // The sky over the party (v1.204): what falls on the map, and the
     // ground's climate the town is laid out for.
     final skyHere = ref.watch(skyHereProvider);
@@ -856,8 +849,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
               choice.mainQuest && !play.isInExcursion && !mainQuestOpen;
           // A detour's payment the purse can't make is shut here as under
           // the story (see isStoryChoiceLocked), and says why.
-          final locked =
-              shut ||
+          final locked = shut ||
               isStoryChoiceLocked(
                 choice,
                 story,
@@ -883,8 +875,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
           // that leaves the location (the city, not one of its districts)
           // is a journey over the world chart (v1.197).
           final elsewhere = target != null && target.id != standing?.id;
-          final travels =
-              elsewhere &&
+          final travels = elsewhere &&
               world.travelsBetween(
                 story,
                 play.currentNodeId,
@@ -908,9 +899,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
             onwardKinds: play.isInExcursion || choice.isEnding
                 ? const []
                 : <JourneyStepKind>{
-                    for (final next
-                        in story.nodeFor(ends[choice]!)?.choices ??
-                            const <StoryChoice>[])
+                    for (final next in story.nodeFor(ends[choice]!)?.choices ??
+                        const <StoryChoice>[])
                       if (!choiceHiddenFor(next, session, gateWorld))
                         journeyStepKindOf(next),
                   }.take(3).toList(),
@@ -922,8 +912,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                     toNodeId: choice.nextId,
                     historyLength: play.history.length,
                     chapter: reached,
-                    oddsFactor:
-                        (condition?.roadEventOdds ?? 1) *
+                    oddsFactor: (condition?.roadEventOdds ?? 1) *
                         WeatherEffects.of(skyHere?.today().kind).roadOdds,
                     championShare: condition?.championShare ?? 0.4,
                     shrineShare: condition?.shrineShare ?? 0.3,
@@ -937,14 +926,13 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
             // straight at where it ends.
             bearing: chartHere != null && elsewhere
                 ? ((route != null && route.points.length > 1
-                              ? route.points[1]
-                              : geography.of(target)) -
-                          chartHere)
-                      .direction
+                            ? route.points[1]
+                            : geography.of(target)) -
+                        chartHere)
+                    .direction
                 : null,
-            chartTarget: chartHere != null && travels
-                ? geography.of(target)
-                : null,
+            chartTarget:
+                chartHere != null && travels ? geography.of(target) : null,
             targetLandmark: travels ? target.id : null,
             route: route,
             questTie: journeyQuestTieOf(
@@ -969,8 +957,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // one has a record (city_plan_record_test). The procedural plan
     // (v1.203) is no longer built (N11, v1.794).
     final districtOfStep = <int, String>{};
-    final isCity =
-        hereLocation != null &&
+    final isCity = hereLocation != null &&
         chartHere != null &&
         const {'city', 'town', 'village'}.contains(hereLocation.kind);
     if (isCity) {
@@ -1060,8 +1047,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // and each way at the spot it is taken from, or at the door it leaves
     // by; the streets are one look out.
     // A scene played at its building's doorstep (v1.542) is on the streets.
-    final hereBuilding =
-        (herePlace?.isBuilding ?? false) &&
+    final hereBuilding = (herePlace?.isBuilding ?? false) &&
             !herePlace!.doorstep.contains(play.currentNodeId) &&
             !(story.nodeFor(play.currentNodeId)?.sceneInStreet ?? false)
         ? herePlace
@@ -1105,8 +1091,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         districtOfStep[i] = wanted != null && room.has(wanted)
             ? wanted
             : inside
-            ? 'floor'
-            : room.exitFrom(hereSpot);
+                ? 'floor'
+                : room.exitFrom(hereSpot);
       }
     }
     // The party's district on the streets: a building's is the district
@@ -1133,7 +1119,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
           JourneyStepKind.road ||
           JourneyStepKind.travel ||
           JourneyStepKind.mainQuest ||
-          JourneyStepKind.expedition => true,
+          JourneyStepKind.expedition =>
+            true,
           _ => false,
         };
       }
@@ -1142,7 +1129,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       // a door (even from that very door: it leads to the street).
       return room != null
           ? leavesRoom.contains(i) ||
-                (districtOfStep[i] != null && districtOfStep[i] != hereSpot)
+              (districtOfStep[i] != null && districtOfStep[i] != hereSpot)
           : districtOfStep.containsKey(i);
     }
 
@@ -1152,8 +1139,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // their marks, spread over the room the marks leave. A room's ways keep
     // theirs: each is a spot in it.
     // A written detour has no map: all its ways are cards under its scene.
-    _writtenDetour =
-        play.isInExcursion &&
+    _writtenDetour = play.isInExcursion &&
         ref.read(storyPlayProvider.notifier).scenePlay != null;
     final placed =
         !play.isInExcursion && placeLandmark != null && chartHere != null;
@@ -1241,8 +1227,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     final revealKey = ref.watch(appModeProvider) == AppMode.edit
         ? null
         : 'journey|$sceneKey${page > 0 ? '#p$page' : ''}';
-    final textReady =
-        revealKey == null ||
+    final textReady = revealKey == null ||
         storyTextShownAtOnce(context) ||
         ref.watch(storyTextDoneProvider).contains(revealKey);
     // The choices come once the last page is written out.
@@ -1250,11 +1235,11 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     void continueFromScene() => !textReady
         ? ref.read(storyTextSkipProvider.notifier).state++
         : !lastPage
-        ? ref.read(scenePageProvider.notifier).state = (
-            key: pageKey,
-            page: page + 1,
-          )
-        : _read(false);
+            ? ref.read(scenePageProvider.notifier).state = (
+                key: pageKey,
+                page: page + 1,
+              )
+            : _read(false);
     // Read full screen, the scene has the tab to itself: its words, then the
     // choices acted out here (cards, or a chip for each kind in a hub), then
     // the way back to the map. The map keeps only the ways that carry the
@@ -1266,20 +1251,17 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     // the city chart, a spot in a room). Before the places or a city's
     // plans have loaded, every way counts as drawn: nothing locks before
     // the map knows where its ways are.
-    final cityLoading =
-        world.isEmpty ||
+    final cityLoading = world.isEmpty ||
         isCity && ref.watch(cityPlanRecordsProvider).value == null;
     final mapped = Map<StoryChoice, bool>.identity()
       ..addAll({
         for (var i = 0; i < steps.length; i++)
-          steps[i].choice:
-              !steps[i].onCard ||
+          steps[i].choice: !steps[i].onCard ||
               room != null ||
               cityDistrictOf.containsKey(i) ||
               cityLoading,
       });
-    final locked =
-        _lockedAt == sceneKey &&
+    final locked = _lockedAt == sceneKey &&
         !_writtenDetour &&
         storySceneLocked(ref, node, story, mapped: (c) => mapped[c] ?? true);
     if (locked) {
@@ -1305,8 +1287,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       // way back to the map; its pins are road cards under the others.
       // A new game's first page keeps its way back (the map before the
       // character is made).
-      final held =
-          !locked &&
+      final held = !locked &&
           _lockedAt == sceneKey &&
           !_openedFresh &&
           !_writtenDetour &&
@@ -1324,8 +1305,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       // on, and the map's tabs and buttons wait, greyed ("Choose first").
       // Nor has a new game's first page, before the hero is made: the game
       // hasn't started (the user's call, v1.692).
-      final toMap =
-          !locked &&
+      final toMap = !locked &&
           !held &&
           !(isFreshStoryStart(play) &&
               ref.watch(appModeProvider) != AppMode.edit);
@@ -1334,8 +1314,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       // that waits.
       // A new game's first scene is told as an animation, its choice
       // settling under the text (prologue_opening.dart).
-      final opening =
-          here &&
+      final opening = here &&
           !locked &&
           revealKey != null &&
           !play.isInExcursion &&
@@ -1350,9 +1329,9 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         key: const ValueKey('journey_choose_first'),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: InkColors.of(context).ash,
-          fontStyle: FontStyle.italic,
-        ),
+              color: InkColors.of(context).ash,
+              fontStyle: FontStyle.italic,
+            ),
       );
       return SafeArea(
         child: Padding(
@@ -1483,10 +1462,10 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                     onPressed: !lastPage
                         ? continueFromScene
                         : locked && ready
-                        ? null
-                        : opening
-                        ? () => _read(false)
-                        : continueFromScene,
+                            ? null
+                            : opening
+                                ? () => _read(false)
+                                : continueFromScene,
                     icon: Icon(
                       toMapLabel ? Icons.map_outlined : Icons.arrow_forward,
                       size: IconSize.s16,
@@ -1614,14 +1593,12 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       if (to != null) {
         final from = _partyChart;
         final previousId = play.history.isEmpty ? null : play.history.last;
-        final cause =
-            partyMoveCause(story, previousId, play.currentNodeId) ??
+        final cause = partyMoveCause(story, previousId, play.currentNodeId) ??
             (carried ? PartyMoveCause.carried : null);
         // The same city's plan (or the same room) is one place, whatever
         // the world chart says of its districts: the party travels its
         // streets, not the roads between places.
-        final planKey =
-            '${placeView!.room != null ? 'room' : 'city'}'
+        final planKey = '${placeView!.room != null ? 'room' : 'city'}'
             '${placeView.seed}';
         final samePlan = _partyPlan == planKey;
         final far = !samePlan && from != null && (from - to).distance > 0.5;
@@ -1629,38 +1606,36 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
             cause == PartyMoveCause.lost || cause == PartyMoveCause.failed;
         _transit =
             from != null && cause != null && (far || forced) && !editorJump
-            ? _Transit(
-                from: from,
-                to: to,
-                fromName: _partyName,
-                toName: hereName,
-                flight: far,
-                path:
-                    far &&
-                        _partyLandmark != null &&
-                        standing != null &&
-                        _partyLandmark != standing.id
-                    ? worldLegPath(
-                        journeyChartOf(ref),
-                        _partyLandmark!,
-                        standing.id,
-                        language: language,
-                      )
-                    : null,
-                forced: forced,
-                caption:
-                    partyMoveNote(
-                      story,
-                      previousId,
-                      play.currentNodeId,
-                      french: french,
-                    ) ??
-                    tr(
-                      ref,
-                      'journey_move_${cause.name}',
-                    ).replaceAll('{place}', hereName),
-              )
-            : null;
+                ? _Transit(
+                    from: from,
+                    to: to,
+                    fromName: _partyName,
+                    toName: hereName,
+                    flight: far,
+                    path: far &&
+                            _partyLandmark != null &&
+                            standing != null &&
+                            _partyLandmark != standing.id
+                        ? worldLegPath(
+                            journeyChartOf(ref),
+                            _partyLandmark!,
+                            standing.id,
+                            language: language,
+                          )
+                        : null,
+                    forced: forced,
+                    caption: partyMoveNote(
+                          story,
+                          previousId,
+                          play.currentNodeId,
+                          french: french,
+                        ) ??
+                        tr(
+                          ref,
+                          'journey_move_${cause.name}',
+                        ).replaceAll('{place}', hereName),
+                  )
+                : null;
         if (_transit == null && townWalkTo != null && !editorJump) {
           _transit = _Transit.words(
             tr(
@@ -1671,8 +1646,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         }
         // Inside the place (v1.246): the party travels the streets, or the
         // room, from the district or spot it stood at.
-        _arriveFrom =
-            cause != null &&
+        _arriveFrom = cause != null &&
                 !far &&
                 !editorJump &&
                 samePlan &&
@@ -1709,64 +1683,63 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       required JourneyMapLevel level,
       WorldLegPath? move,
       Animation<double>? clock,
-    }) => ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: JourneyWorldMap(
-        key: move == null ? const ValueKey('journey_world_map') : null,
-        move: move,
-        moveClock: clock,
-        level: level,
-        palette: palette,
-        here: standing,
-        discovered: worldDiscovered,
-        legs: roadLegs(journeyWalked, worldDiscovered),
-        ahead: nextPlace,
-        shopPlaces: _shopsFor(story),
-        campPlaces: {
-          for (final entry in _kindsFor(story).entries)
-            if (entry.value == 'camp') entry.key,
-        },
-        chapterColor: (n) => switch (look) {
-          MapLook.night => mapChapter(n).dark,
-          MapLook.parchment => mapChapter(n).light,
-          MapLook.shroud => Palette.stone65,
-        },
-        onLayers: _showCalques,
-        onSelect: (landmark) => setState(() => _lookedAt = landmark),
-        onZoomIn: _arriveAtStreets,
-        enterZoom: _enterZoom,
-        // The full map is the World rung enlarged: it carries the same
-        // strip, and a rung picked there is gone to here.
-        onFullMap: () async {
-          final rung = await Navigator.of(context).push<LadderRung>(
-            MaterialPageRoute(
-              builder: (_) => FullMapScreen(
-                rungs: {
-                  LadderRung.district,
-                  if (_sceneInside) LadderRung.room,
-                  if (cityChart != null) LadderRung.town,
-                },
-              ),
-            ),
-          );
-          if (rung != null && rung != LadderRung.world && mounted) {
-            _goLevel(rung);
-          }
-        },
-        fog: editing ? ChartFog.none : ChartFog.uncharted,
-      ),
-    );
+    }) =>
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: JourneyWorldMap(
+            key: move == null ? const ValueKey('journey_world_map') : null,
+            move: move,
+            moveClock: clock,
+            level: level,
+            palette: palette,
+            here: standing,
+            discovered: worldDiscovered,
+            legs: roadLegs(journeyWalked, worldDiscovered),
+            ahead: nextPlace,
+            shopPlaces: _shopsFor(story),
+            campPlaces: {
+              for (final entry in _kindsFor(story).entries)
+                if (entry.value == 'camp') entry.key,
+            },
+            chapterColor: (n) => switch (look) {
+              MapLook.night => mapChapter(n).dark,
+              MapLook.parchment => mapChapter(n).light,
+              MapLook.shroud => Palette.stone65,
+            },
+            onLayers: _showCalques,
+            onSelect: (landmark) => setState(() => _lookedAt = landmark),
+            onZoomIn: _arriveAtStreets,
+            enterZoom: _enterZoom,
+            // The full map is the World rung enlarged: it carries the same
+            // strip, and a rung picked there is gone to here.
+            onFullMap: () async {
+              final rung = await Navigator.of(context).push<LadderRung>(
+                MaterialPageRoute(
+                  builder: (_) => FullMapScreen(
+                    rungs: {
+                      LadderRung.district,
+                      if (_sceneInside) LadderRung.room,
+                      if (cityChart != null) LadderRung.town,
+                    },
+                  ),
+                ),
+              );
+              if (rung != null && rung != LadderRung.world && mounted) {
+                _goLevel(rung);
+              }
+            },
+            fog: editing ? ChartFog.none : ChartFog.uncharted,
+          ),
+        );
     final worldMap = worldMapWith(level: _level);
 
-    final travelsFromHere =
-        !play.isInExcursion &&
+    final travelsFromHere = !play.isInExcursion &&
         canReturnToCampFrom(
           node,
           inExcursion: play.isInExcursion,
           flags: session.flags,
         );
-    final travelsOn =
-        travelsFromHere &&
+    final travelsOn = travelsFromHere &&
         ref.watch(knownPlacesProvider).any((p) => p.id != node.id);
 
     final inRoomNow =
@@ -1775,10 +1748,10 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       lit: _level != JourneyMapLevel.place || _roadWalk
           ? LadderRung.world
           : inRoomNow
-          ? LadderRung.room
-          : townView
-          ? LadderRung.town
-          : LadderRung.district,
+              ? LadderRung.room
+              : townView
+                  ? LadderRung.town
+                  : LadderRung.district,
       open: {
         LadderRung.world,
         LadderRung.district,
@@ -1800,8 +1773,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
     final viewOfScene = ref.watch(scenePresentationProvider)?.viewOf(node.id);
     final streetShown =
         cityChart != null && cityChart.here != null && !play.isInExcursion;
-    final streetScene =
-        hostedCity &&
+    final streetScene = hostedCity &&
         !ended &&
         !townView &&
         !_reading &&
@@ -1843,9 +1815,9 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                 // A district looked at in another city (the story moved
                 // on) gives way to the party's own.
                 : (cityChart.districts.any((d) => d.id == _cityFocus)
-                          ? _cityFocus
-                          : null) ??
-                      ref.watch(partyDistrictProvider),
+                        ? _cityFocus
+                        : null) ??
+                    ref.watch(partyDistrictProvider),
             focusToken: _cityFocusToken,
             steps: steps,
             districtOf: cityDistrictOf,
@@ -1930,8 +1902,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
         : null;
     // The party's mark walks to a way's pin on the town's chart (v1.565):
     // on the District view, not at a doorstep (its street is drawn there).
-    _cityWalkable =
-        cityView != null &&
+    _cityWalkable = cityView != null &&
         _level == JourneyMapLevel.place &&
         !townView &&
         cityChart?.here == null;
@@ -1969,215 +1940,216 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
             message: tr(ref, 'journey_ended'),
           )
         : detourPlay != null
-        ? DetourSceneBand(
-            scene: detourPlay.scene,
-            beat: detourPlay.nodes.indexWhere(
-              (n) => n.id == play.activeExcursionNode?.id,
-            ),
-            french: french,
-            detourLabel: tr(ref, 'detour'),
-            text: stripStoryMarkup(node.descriptionFor(french)),
-            note: node.contextNoteFor(french) ?? '',
-          )
-        : TutorialTarget(
-            id: 'journey.chart',
-            // Going into a fight the map jolts and its edges run red (see
-            // _take).
-            child: FightJolt(
-              controller: _jolt,
-              colour: InkColors.dark.blood,
-              child:
-                  cityMap ??
-                  Stack(
-                    fit: StackFit.passthrough,
-                    children: [
-                      // A pinch in on the streets looks out at the land
-                      // (v1.201: the levels are zoomed between).
-                      GestureDetector(
-                        onScaleStart: (_) => _pinch = 1,
-                        onScaleUpdate: (d) {
-                          if (d.pointerCount > 1 && !_busy) {
-                            setState(() {
-                              _pinching = true;
-                              _pinch = d.scale.clamp(
-                                0.35,
-                                _sceneInside && _outside ? 1.6 : 1.0,
-                              );
-                            });
-                          }
-                        },
-                        onScaleEnd: (_) {
-                          if (_pinching && _pinch < 0.8) {
-                            _lookOut(from: _pinch);
-                          } else if (_pinching &&
-                              _pinch > 1.2 &&
-                              _sceneInside &&
-                              _outside) {
-                            _goInside();
-                          } else if (_pinching) {
-                            setState(() {
-                              _pinch = 1;
-                              _pinching = false;
-                            });
-                          }
-                        },
-                        child: AnimatedBuilder(
-                          animation: _arrive,
-                          builder: (context, child) {
-                            final scale = _pinching
-                                ? _pinch
-                                : Tween<double>(
-                                    begin: 0.55,
-                                    end: 1.0,
-                                  ).transform(
-                                    Curves.easeOutCubic.transform(
-                                      _arrive.value,
-                                    ),
+            ? DetourSceneBand(
+                scene: detourPlay.scene,
+                beat: detourPlay.nodes.indexWhere(
+                  (n) => n.id == play.activeExcursionNode?.id,
+                ),
+                french: french,
+                detourLabel: tr(ref, 'detour'),
+                text: stripStoryMarkup(node.descriptionFor(french)),
+                note: node.contextNoteFor(french) ?? '',
+              )
+            : TutorialTarget(
+                id: 'journey.chart',
+                // Going into a fight the map jolts and its edges run red (see
+                // _take).
+                child: FightJolt(
+                  controller: _jolt,
+                  colour: InkColors.dark.blood,
+                  child: cityMap ??
+                      Stack(
+                        fit: StackFit.passthrough,
+                        children: [
+                          // A pinch in on the streets looks out at the land
+                          // (v1.201: the levels are zoomed between).
+                          GestureDetector(
+                            onScaleStart: (_) => _pinch = 1,
+                            onScaleUpdate: (d) {
+                              if (d.pointerCount > 1 && !_busy) {
+                                setState(() {
+                                  _pinching = true;
+                                  _pinch = d.scale.clamp(
+                                    0.35,
+                                    _sceneInside && _outside ? 1.6 : 1.0,
                                   );
-                            return Transform.scale(
-                              scale: scale,
-                              alignment: Alignment.center,
-                              child: child,
-                            );
-                          },
-                          child: AnimatedSwitcher(
-                            duration: Motion.base,
-                            child: _JourneyChart(
-                              key: _chartKey,
-                              // Looking out at the streets from inside, the
-                              // ways stay in the room.
-                              steps: _sceneInside && _outside
-                                  ? const []
-                                  : [for (final i in _pinIdx) steps[i]],
-                              selected: _sceneInside && _outside
-                                  ? null
-                                  : !_pinIdx.contains(_selected)
-                                  ? null
-                                  : _pinIdx.indexOf(_selected!),
-                              // Inside a building the label names it,
-                              // not its town.
-                              hereName: _sceneInside && !_outside
-                                  ? hereBuilding?.nameFor(french) ?? hereName
-                                  : hereName,
-                              youAreHere: tr(ref, 'journey_you_are_here'),
-                              leadsTo: tr(ref, 'journey_leads_to'),
-                              palette: palette,
-                              ink: look == MapLook.parchment
-                                  ? InkColors.light
-                                  : InkColors.dark,
-                              greyed: look == MapLook.shroud,
-                              terrainShift: _terrainShift,
-                              terrainSeed:
-                                  7 + chapterOfNode(play.currentNodeId) * 13,
-                              onTap: (j, step) =>
-                                  _tap(_pinIdx[j], step, fromMap: true),
-                              stamp: _stamp,
-                              burn: _burn,
-                              unroll: _unroll,
-                              // No rain, snow or ash under a roof.
-                              weather: _sceneInside && !_outside
-                                  ? JourneyWeather.none
-                                  : journeyWeatherOf(sky?.kind, chapter),
-                              stepIds: _pinIdx,
-                              // The choices acted out here are in the
-                              // scene view, not on the map.
-                              rings: const [],
-                              ringLit: _ringOpen,
-                              onRing: (id) =>
-                                  _openList(id, steps, french, story),
-                              place: placeView?.pinned(_pinIdx),
-                              arriveFrom: _arriveFrom,
-                              townView: townView,
-                              // A way to another place walks the world
-                              // road on the World view (v1.548).
-                              roadLeg: (step) =>
-                                  isWorldRoadLeg(
+                                });
+                              }
+                            },
+                            onScaleEnd: (_) {
+                              if (_pinching && _pinch < 0.8) {
+                                _lookOut(from: _pinch);
+                              } else if (_pinching &&
+                                  _pinch > 1.2 &&
+                                  _sceneInside &&
+                                  _outside) {
+                                _goInside();
+                              } else if (_pinching) {
+                                setState(() {
+                                  _pinch = 1;
+                                  _pinching = false;
+                                });
+                              }
+                            },
+                            child: AnimatedBuilder(
+                              animation: _arrive,
+                              builder: (context, child) {
+                                final scale = _pinching
+                                    ? _pinch
+                                    : Tween<double>(
+                                        begin: 0.55,
+                                        end: 1.0,
+                                      ).transform(
+                                        Curves.easeOutCubic.transform(
+                                          _arrive.value,
+                                        ),
+                                      );
+                                return Transform.scale(
+                                  scale: scale,
+                                  alignment: Alignment.center,
+                                  child: child,
+                                );
+                              },
+                              child: AnimatedSwitcher(
+                                duration: Motion.base,
+                                child: _JourneyChart(
+                                  key: _chartKey,
+                                  // Looking out at the streets from inside, the
+                                  // ways stay in the room.
+                                  steps: _sceneInside && _outside
+                                      ? const []
+                                      : [for (final i in _pinIdx) steps[i]],
+                                  selected: _sceneInside && _outside
+                                      ? null
+                                      : !_pinIdx.contains(_selected)
+                                          ? null
+                                          : _pinIdx.indexOf(_selected!),
+                                  // Inside a building the label names it,
+                                  // not its town.
+                                  hereName: _sceneInside && !_outside
+                                      ? hereBuilding?.nameFor(french) ??
+                                          hereName
+                                      : hereName,
+                                  youAreHere: tr(ref, 'journey_you_are_here'),
+                                  leadsTo: tr(ref, 'journey_leads_to'),
+                                  palette: palette,
+                                  ink: look == MapLook.parchment
+                                      ? InkColors.light
+                                      : InkColors.dark,
+                                  greyed: look == MapLook.shroud,
+                                  terrainShift: _terrainShift,
+                                  terrainSeed: 7 +
+                                      chapterOfNode(play.currentNodeId) * 13,
+                                  onTap: (j, step) =>
+                                      _tap(_pinIdx[j], step, fromMap: true),
+                                  stamp: _stamp,
+                                  burn: _burn,
+                                  unroll: _unroll,
+                                  // No rain, snow or ash under a roof.
+                                  weather: _sceneInside && !_outside
+                                      ? JourneyWeather.none
+                                      : journeyWeatherOf(sky?.kind, chapter),
+                                  stepIds: _pinIdx,
+                                  // The choices acted out here are in the
+                                  // scene view, not on the map.
+                                  rings: const [],
+                                  ringLit: _ringOpen,
+                                  onRing: (id) =>
+                                      _openList(id, steps, french, story),
+                                  place: placeView?.pinned(_pinIdx),
+                                  arriveFrom: _arriveFrom,
+                                  townView: townView,
+                                  // A way to another place walks the world
+                                  // road on the World view (v1.548).
+                                  roadLeg: (step) => isWorldRoadLeg(
                                     standing?.id,
                                     step.targetLandmark,
                                   )
-                                  ? worldLegPath(
-                                      journeyChartOf(ref),
-                                      standing!.id,
-                                      step.targetLandmark!,
-                                      language: language,
-                                    )
-                                  : null,
-                              roadMap: (path, clock) => worldMapWith(
-                                level: JourneyMapLevel.world,
-                                move: path,
-                                clock: clock,
+                                      ? worldLegPath(
+                                          journeyChartOf(ref),
+                                          standing!.id,
+                                          step.targetLandmark!,
+                                          language: language,
+                                        )
+                                      : null,
+                                  roadMap: (path, clock) => worldMapWith(
+                                    level: JourneyMapLevel.world,
+                                    move: path,
+                                    clock: clock,
+                                  ),
+                                  onRoadWalk: () =>
+                                      setState(() => _roadWalk = true),
+                                ),
                               ),
-                              onRoadWalk: () =>
-                                  setState(() => _roadWalk = true),
                             ),
                           ),
-                        ),
-                      ),
-                      // The sky over the party (v1.204).
-                      // Clear of the zoom buttons: a long line wraps, it is not
-                      // cut off under them.
-                      Positioned(
-                        left: 8,
-                        right: 56,
-                        bottom: 8,
-                        child: Align(
-                          alignment: Alignment.bottomLeft,
-                          // A narrow screen (320 px) has no room for the line
-                          // beside the zoom buttons: the icon, the line on a tap.
-                          child: IgnorePointer(
-                            // The full line is only to read: a mark under it takes
-                            // the tap (the icon alone, on a narrow screen, is a
-                            // button).
-                            ignoring: MediaQuery.sizeOf(context).width >= 340,
-                            child: WeatherChip(
+                          // The sky over the party (v1.204).
+                          // Clear of the zoom buttons: a long line wraps, it is not
+                          // cut off under them.
+                          Positioned(
+                            left: 8,
+                            right: 56,
+                            bottom: 8,
+                            child: Align(
+                              alignment: Alignment.bottomLeft,
+                              // A narrow screen (320 px) has no room for the line
+                              // beside the zoom buttons: the icon, the line on a tap.
+                              child: IgnorePointer(
+                                // The full line is only to read: a mark under it takes
+                                // the tap (the icon alone, on a narrow screen, is a
+                                // button).
+                                ignoring:
+                                    MediaQuery.sizeOf(context).width >= 340,
+                                child: WeatherChip(
+                                  palette: palette,
+                                  compact:
+                                      MediaQuery.sizeOf(context).width < 340,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (_sceneInside && _outside)
+                            Positioned(
+                              right: 8,
+                              bottom: 56,
+                              child: _MapButton(
+                                key: const Key('journey_go_inside'),
+                                icon: Icons.add,
+                                tip: tr(ref, 'journey_go_inside'),
+                                palette: palette,
+                                onTap: _busy ? null : _goInside,
+                              ),
+                            ),
+                          if (townView)
+                            Positioned(
+                              right: 8,
+                              bottom: 48,
+                              child: _MapButton(
+                                key: const Key('journey_town_zoom_in'),
+                                icon: Icons.add,
+                                tip: tr(ref, 'journey_tab_district'),
+                                palette: palette,
+                                onTap: _busy
+                                    ? null
+                                    : () => _goLevel(LadderRung.district),
+                              ),
+                            ),
+                          if (_hasBannerPins(steps)) _legendButton(palette),
+                          Positioned(
+                            right: 8,
+                            bottom: 8,
+                            child: _MapButton(
+                              key: const Key('journey_place_zoom_out'),
+                              icon: Icons.remove,
+                              tip: tr(ref, 'journey_look_out'),
                               palette: palette,
-                              compact: MediaQuery.sizeOf(context).width < 340,
+                              onTap: _busy ? null : _lookOut,
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                      if (_sceneInside && _outside)
-                        Positioned(
-                          right: 8,
-                          bottom: 56,
-                          child: _MapButton(
-                            key: const Key('journey_go_inside'),
-                            icon: Icons.add,
-                            tip: tr(ref, 'journey_go_inside'),
-                            palette: palette,
-                            onTap: _busy ? null : _goInside,
-                          ),
-                        ),
-                      if (townView)
-                        Positioned(
-                          right: 8,
-                          bottom: 48,
-                          child: _MapButton(
-                            key: const Key('journey_town_zoom_in'),
-                            icon: Icons.add,
-                            tip: tr(ref, 'journey_tab_district'),
-                            palette: palette,
-                            onTap: _busy
-                                ? null
-                                : () => _goLevel(LadderRung.district),
-                          ),
-                        ),
-                      if (_hasBannerPins(steps)) _legendButton(palette),
-                      Positioned(
-                        right: 8,
-                        bottom: 8,
-                        child: _MapButton(
-                          key: const Key('journey_place_zoom_out'),
-                          icon: Icons.remove,
-                          tip: tr(ref, 'journey_look_out'),
-                          palette: palette,
-                          onTap: _busy ? null : _lookOut,
-                        ),
-                      ),
-                    ],
-                  ),
-            ),
-          );
+                ),
+              );
 
     // The guide shows the tab around the first time it opens (see
     // TutorialTopic.journey), once there is a character to follow.
@@ -2185,8 +2157,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
       topic: TutorialTopic.journey,
       // In a new game it waits for the party's first step outside, where
       // the map opens on its own (first_journey.dart).
-      ready:
-          session.raceId.isNotEmpty &&
+      ready: session.raceId.isNotEmpty &&
           journeyTourDue(
             session.flags,
             chapter: chapterOfNode(play.currentNodeId),
@@ -2221,8 +2192,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                 Row(
                                   children: [
                                     Expanded(
-                                      child:
-                                          placeView != null &&
+                                      child: placeView != null &&
                                               herePath.isNotEmpty
                                           ? GeoBreadcrumb(
                                               key: const ValueKey(
@@ -2259,12 +2229,11 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                         visualDensity: VisualDensity.compact,
                                         tooltip: tr(ref, 'journey_choices_here')
                                             .replaceAll(
-                                              '{n}',
-                                              '${steps.where((s) => s.onCard).length}',
-                                            ),
-                                        onPressed: _busy
-                                            ? null
-                                            : () => _read(true),
+                                          '{n}',
+                                          '${steps.where((s) => s.onCard).length}',
+                                        ),
+                                        onPressed:
+                                            _busy ? null : () => _read(true),
                                         icon: Badge(
                                           label: Text(
                                             '${steps.where((s) => s.onCard).length}',
@@ -2279,9 +2248,8 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                       id: 'journey.scene',
                                       child: TextButton.icon(
                                         key: const ValueKey('journey_read'),
-                                        onPressed: _busy
-                                            ? null
-                                            : () => _read(true),
+                                        onPressed:
+                                            _busy ? null : () => _read(true),
                                         icon: const Icon(
                                           Icons.chrome_reader_mode_outlined,
                                           size: IconSize.s16,
@@ -2298,8 +2266,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     Expanded(
-                                      child:
-                                          _level == JourneyMapLevel.place ||
+                                      child: _level == JourneyMapLevel.place ||
                                               ended
                                           ? Stack(
                                               children: [
@@ -2335,17 +2302,16 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                                         'journey_transit_$sceneKey$_transitSerial',
                                                       ),
                                                       transit: _transit!,
-                                                      mapBuilder:
-                                                          (
-                                                            path,
-                                                            clock,
-                                                          ) => worldMapWith(
-                                                            level:
-                                                                JourneyMapLevel
-                                                                    .world,
-                                                            move: path,
-                                                            clock: clock,
-                                                          ),
+                                                      mapBuilder: (
+                                                        path,
+                                                        clock,
+                                                      ) =>
+                                                          worldMapWith(
+                                                        level: JourneyMapLevel
+                                                            .world,
+                                                        move: path,
+                                                        clock: clock,
+                                                      ),
                                                       passText: tr(
                                                         ref,
                                                         'journey_pass_stop',
@@ -2382,10 +2348,12 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                                           key: const ValueKey(
                                                             'journey_town_leaving',
                                                           ),
-                                                          painter: _TownShotPainter(
+                                                          painter:
+                                                              _TownShotPainter(
                                                             _townShot!,
                                                             _townShotAt,
-                                                            MediaQuery.devicePixelRatioOf(
+                                                            MediaQuery
+                                                                .devicePixelRatioOf(
                                                               context,
                                                             ),
                                                           ),
@@ -2459,8 +2427,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                 play.history.length,
                               ),
                               seconds: node.timeLimit!,
-                              active:
-                                  !_busy &&
+                              active: !_busy &&
                                   ref.watch(homeTabIndexProvider) ==
                                       journeyTabIndex,
                               label: tr(ref, 'timed_choice_hint'),
@@ -2493,8 +2460,7 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                         steps,
                                       ),
                                     ),
-                                    child:
-                                        _level == JourneyMapLevel.place &&
+                                    child: _level == JourneyMapLevel.place &&
                                             _writtenDetour &&
                                             steps.any((s) => s.onCard)
                                         ? _choicePanel(
@@ -2504,22 +2470,22 @@ class _JourneyViewState extends ConsumerState<_JourneyView>
                                             story,
                                           )
                                         : _level == JourneyMapLevel.place
-                                        ? _StepDetail(
-                                            step: selected,
-                                            busy: _busy,
-                                            french: french,
-                                            isExcursion: play.isInExcursion,
-                                            onGo: selected == null
-                                                ? null
-                                                : () => _take(
-                                                    _selected!,
-                                                    selected,
-                                                  ),
-                                          )
-                                        : _LookedAtPanel(
-                                            landmark: _lookedAt,
-                                            language: language,
-                                          ),
+                                            ? _StepDetail(
+                                                step: selected,
+                                                busy: _busy,
+                                                french: french,
+                                                isExcursion: play.isInExcursion,
+                                                onGo: selected == null
+                                                    ? null
+                                                    : () => _take(
+                                                          _selected!,
+                                                          selected,
+                                                        ),
+                                              )
+                                            : _LookedAtPanel(
+                                                landmark: _lookedAt,
+                                                language: language,
+                                              ),
                                   ),
                                 ),
                               ),

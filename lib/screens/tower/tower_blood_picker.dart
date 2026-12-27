@@ -23,20 +23,21 @@ Future<({int die, int face})?> showTowerBloodPicker(
   required List<TowerSmithDie> dice,
   required List<TowerSmithFace> Function(int dieIndex) faces,
   Map<String, String> Function(int dieIndex)? skills,
-}) => showModalBottomSheet<({int die, int face})>(
-  context: context,
-  isScrollControlled: true,
-  constraints: BoxConstraints(
-    maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-  ),
-  builder: (_) => TowerBloodPicker(
-    title: title,
-    price: price,
-    dice: dice,
-    faces: faces,
-    skills: skills,
-  ),
-);
+}) =>
+    showModalBottomSheet<({int die, int face})>(
+      context: context,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+      ),
+      builder: (_) => TowerBloodPicker(
+        title: title,
+        price: price,
+        dice: dice,
+        faces: faces,
+        skills: skills,
+      ),
+    );
 
 class TowerBloodPicker extends ConsumerStatefulWidget {
   const TowerBloodPicker({
@@ -144,9 +145,8 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                   children: [
                     for (final f in faces)
                       Opacity(
-                        opacity: f.honesLeft > 0 && f.type.isNotEmpty
-                            ? 1
-                            : 0.45,
+                        opacity:
+                            f.honesLeft > 0 && f.type.isNotEmpty ? 1 : 0.45,
                         child: KeyedSubtree(
                           key: Key('tower_blood_face_${f.face}'),
                           child: InkFaceRow(
@@ -160,8 +160,8 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                             selected: _face == f.face,
                             effect: f.honesLeft > 0
                                 ? tr(ref, 'tower_merchant_smith_to')
-                                      .replaceAll('{from}', '${f.value}')
-                                      .replaceAll('{to}', '${f.value + 1}')
+                                    .replaceAll('{from}', '${f.value}')
+                                    .replaceAll('{to}', '${f.value + 1}')
                                 : tr(ref, 'tower_merchant_smith_none'),
                             onTap: () {
                               if (f.honesLeft > 0 && f.type.isNotEmpty) {
@@ -195,9 +195,8 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                     ),
                     onPressed: _face == null
                         ? null
-                        : () =>
-                              Navigator.of(context)
-                                  .pop((die: _die, face: _face!)),
+                        : () => Navigator.of(context)
+                            .pop((die: _die, face: _face!)),
                     child: Text(widget.price),
                   ),
                 ),

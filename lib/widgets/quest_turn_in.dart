@@ -33,9 +33,8 @@ Future<void> acceptQuestWithNotice(
   WidgetRef ref,
   String questId,
 ) async {
-  final quest =
-      (ref.read(localizedDbProvider(questsSchema)).value ?? const {})[questId]
-          as Map<String, dynamic>?;
+  final quest = (ref.read(localizedDbProvider(questsSchema)).value ??
+      const {})[questId] as Map<String, dynamic>?;
   await ref
       .read(playerSessionProvider.notifier)
       .acceptQuest(questId, quest: quest);
@@ -45,8 +44,7 @@ Future<void> acceptQuestWithNotice(
     showImmersiveNotice(
       context,
       icon: Icons.assignment_turned_in_outlined,
-      message:
-          '${trFor(lang, 'quest_accepted_prefix')}: '
+      message: '${trFor(lang, 'quest_accepted_prefix')}: '
           '${quest?['questName']?.toString() ?? questId}',
     ),
   );
@@ -158,9 +156,8 @@ Future<void> turnInQuest(
     final companion = companions[rewardAllyId] as Map<String, dynamic>?;
     await notifier.recruitAlly(
       rewardAllyId,
-      race:
-          db(racesSchema)[companion?['raceId']?.toString() ?? '']
-              as Map<String, dynamic>?,
+      race: db(racesSchema)[companion?['raceId']?.toString() ?? '']
+          as Map<String, dynamic>?,
       profession:
           db(professionsSchema)[companion?['professionId']?.toString() ?? '']
               as Map<String, dynamic>?,

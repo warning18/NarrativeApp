@@ -13,10 +13,10 @@ void main() {
   setUp(towerForgetFloors);
 
   String shape(List<TowerFloor> floors) => [
-    for (final f in floors)
-      '${f.floor}:${f.enemyIds}:${f.affixes}:${f.elite}:${f.extra}:'
-          '${f.events}:${f.heat}:${f.rules}',
-  ].join('|');
+        for (final f in floors)
+          '${f.floor}:${f.enemyIds}:${f.affixes}:${f.elite}:${f.extra}:'
+              '${f.events}:${f.heat}:${f.rules}',
+      ].join('|');
 
   test('the same arguments give the same floors, built once', () {
     final one = towerFloorsFor(7, data.enemies, events: 2, heat: 1, rules: 7);

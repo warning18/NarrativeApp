@@ -90,7 +90,8 @@ void main() {
       late List<int> bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       File('$shots/heads-${dark ? 'dark' : 'light'}.png')

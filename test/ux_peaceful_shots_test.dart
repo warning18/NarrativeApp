@@ -67,7 +67,8 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       File('$shots/$name.png').writeAsBytesSync(bytes);
@@ -140,10 +141,10 @@ void main() {
                                       ),
                                       Text(
                                         tr(ref, 'tower_floor_$floor'),
-                                        style: theme.textTheme.bodyLarge
-                                            ?.copyWith(
-                                              fontStyle: FontStyle.italic,
-                                            ),
+                                        style:
+                                            theme.textTheme.bodyLarge?.copyWith(
+                                          fontStyle: FontStyle.italic,
+                                        ),
                                       ),
                                       const SizedBox(height: 10),
                                       card(),

@@ -91,8 +91,7 @@ void main() {
       expect(
         bottom,
         lessThanOrEqualTo(inner - 2),
-        reason:
-            'a chip (with its badge) ends at $bottom, the frame\'s '
+        reason: 'a chip (with its badge) ends at $bottom, the frame\'s '
             'inner edge is at $inner: the frame cuts the effects row',
       );
     }

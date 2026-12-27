@@ -48,9 +48,9 @@ class DetourWhere {
 
 /// One id, or a list of them, as a list ('' and nulls left out).
 List<String> _ids(Object? raw) => [
-  for (final id in raw is List ? raw : [raw])
-    if (id != null && id.toString().isNotEmpty) id.toString(),
-];
+      for (final id in raw is List ? raw : [raw])
+        if (id != null && id.toString().isNotEmpty) id.toString(),
+    ];
 
 /// One scene of detour_scenes.json.
 class DetourScene {

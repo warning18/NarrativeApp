@@ -122,16 +122,17 @@ void main() {
       FightTarget? target,
       FightHitKind kind = FightHitKind.strike,
       String? skillId,
-    }) => FightHitEvent(
-      kind: kind,
-      target: target ?? const FightTarget(FightSide.foe, 0, 'enemy_0'),
-      amount: 9,
-      power: crit ? 1.6 : 1.0,
-      crit: crit,
-      element: element,
-      skillId: skillId,
-      round: 1,
-    );
+    }) =>
+        FightHitEvent(
+          kind: kind,
+          target: target ?? const FightTarget(FightSide.foe, 0, 'enemy_0'),
+          amount: 9,
+          power: crit ? 1.6 : 1.0,
+          crit: crit,
+          element: element,
+          skillId: skillId,
+          round: 1,
+        );
     panelFx.clear();
     events.hit(hit());
     expect(panelFx.active.last.skill, PanelFxSkill.basic);
@@ -278,26 +279,26 @@ void main() {
     }
 
     Widget app({required bool tremble, bool reduce = false}) => ProviderScope(
-      key: UniqueKey(),
-      overrides: [
-        trembleEnabledProvider.overrideWith(
-          (ref) => PersistedFlagNotifier('t', defaultValue: tremble),
-        ),
-      ],
-      child: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduce),
-        child: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: PanelFxShake(
-              foe: true,
-              child: SizedBox(key: Key('probe'), width: 4, height: 4),
+          key: UniqueKey(),
+          overrides: [
+            trembleEnabledProvider.overrideWith(
+              (ref) => PersistedFlagNotifier('t', defaultValue: tremble),
+            ),
+          ],
+          child: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduce),
+            child: const Directionality(
+              textDirection: TextDirection.ltr,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: PanelFxShake(
+                  foe: true,
+                  child: SizedBox(key: Key('probe'), width: 4, height: 4),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(app(tremble: true));
     final moved = shown(tester);
     expect(moved.dx, isNot(0), reason: 'a strong blow moves the panel');

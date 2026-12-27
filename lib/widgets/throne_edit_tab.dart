@@ -51,12 +51,12 @@ class ThroneEditTab extends ConsumerWidget {
     }
 
     Widget tag(String key, Color colour) => Text(
-      trFor(lang, key),
-      style: theme.textTheme.labelSmall?.copyWith(
-        color: colour,
-        fontWeight: FontWeight.w700,
-      ),
-    );
+          trFor(lang, key),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: colour,
+            fontWeight: FontWeight.w700,
+          ),
+        );
 
     Widget card(Faction faction, {required bool climbs}) {
       final id = faction.id;
@@ -118,10 +118,10 @@ class ThroneEditTab extends ConsumerWidget {
                       onPressed: climb.steps <= 0
                           ? null
                           : () => notifier.setClanStepsForEdit(
-                              id,
-                              climb.steps - 1,
-                              data: data,
-                            ),
+                                id,
+                                climb.steps - 1,
+                                data: data,
+                              ),
                     ),
                     Text(
                       trFor(
@@ -142,10 +142,10 @@ class ThroneEditTab extends ConsumerWidget {
                       onPressed: climb.steps >= clanQuestSteps
                           ? null
                           : () => notifier.setClanStepsForEdit(
-                              id,
-                              climb.steps + 1,
-                              data: data,
-                            ),
+                                id,
+                                climb.steps + 1,
+                                data: data,
+                              ),
                     ),
                   ],
                   if (climbs)

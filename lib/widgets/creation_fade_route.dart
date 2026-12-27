@@ -33,9 +33,8 @@ Route<T> creationToStoryRoute<T>(WidgetBuilder builder) {
           // 0 at the start of the leave, 1 at its end; the sigil is highest
           // in the middle.
           final t = (1 - animation.value).clamp(0.0, 1.0);
-          final sigil = leaving
-              ? creationSigilPeak * (1 - (2 * t - 1).abs())
-              : 0.0;
+          final sigil =
+              leaving ? creationSigilPeak * (1 - (2 * t - 1).abs()) : 0.0;
           return Stack(
             fit: StackFit.expand,
             children: [

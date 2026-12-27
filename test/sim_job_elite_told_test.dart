@@ -75,8 +75,7 @@ void main() {
           },
         );
         if (header == null) {
-          header =
-              '# rules ${run.rules} rankFloor ${run.rankFloor} '
+          header = '# rules ${run.rules} rankFloor ${run.rankFloor} '
               'eliteTold ${run.eliteTold} descent ${run.isDescent} '
               'calling ${calling ?? 'any'} unlocks ${e['RU']} seeds $s0..${s0 + n - 1}';
           out.writeln(header);

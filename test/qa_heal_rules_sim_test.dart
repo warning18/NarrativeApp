@@ -95,8 +95,7 @@ void main() {
       expect(
         holy,
         lessThan(plain * 0.95),
-        reason:
-            'a cast heals $holy on sanctified ground and $plain on the '
+        reason: 'a cast heals $holy on sanctified ground and $plain on the '
             'plain Tide: the ground\'s rule must weaken the cleric\'s spell',
       );
     },

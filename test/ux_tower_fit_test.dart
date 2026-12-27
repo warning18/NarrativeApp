@@ -63,9 +63,7 @@ void main() {
           .setLanguage(AppLanguage.fr),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'statPoints': 3,
               'professionId': 'ranger',

@@ -33,26 +33,27 @@ import 'qa_smoke_harness.dart';
 /// A save with something in it: level 12, a full purse, and the items with
 /// the longest names (French) in the bag, the boots worn.
 PlayerSession _rich() => PlayerSession.fromJson({
-  'raceId': 'human',
-  'professionId': 'warrior',
-  'level': 12,
-  'gold': 48250,
-  'ownedDiceIds': ['starter_die'],
-  'equippedDiceId': 'starter_die',
-  'inventoryItemIds': [
-    'boots_tearwalker',
-    'spellbook_sundering_roar',
-    'void_banner',
-    'spellbook_venom_hex',
-    'quest_sealed_letter',
-    'spellbook_smite_the_wicked',
-  ],
-  'equippedItemIds': ['boots_tearwalker'],
-});
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'level': 12,
+      'gold': 48250,
+      'ownedDiceIds': ['starter_die'],
+      'equippedDiceId': 'starter_die',
+      'inventoryItemIds': [
+        'boots_tearwalker',
+        'spellbook_sundering_roar',
+        'void_banner',
+        'spellbook_venom_hex',
+        'quest_sealed_letter',
+        'spellbook_smite_the_wicked',
+      ],
+      'equippedItemIds': ['boots_tearwalker'],
+    });
 
 Iterable<String> _ids(String table) => (jsonDecode(
-  File('assets/gamedata/$table.json').readAsStringSync(),
-) as Map<String, dynamic>).keys;
+      File('assets/gamedata/$table.json').readAsStringSync(),
+    ) as Map<String, dynamic>)
+        .keys;
 
 Future<void> _loadTables(ProviderContainer container) async {
   for (final schema in [shopsSchema, itemsSchema, diceSchema]) {

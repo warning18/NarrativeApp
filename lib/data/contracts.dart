@@ -68,17 +68,17 @@ class Contract {
   });
 
   factory Contract.fromJson(Map<String, dynamic> json) => Contract(
-    id: json['id']?.toString() ?? '',
-    kind: ContractKind.values.firstWhere(
-      (k) => k.name == json['kind']?.toString(),
-      orElse: () => ContractKind.packs,
-    ),
-    targetEnemyId: json['targetEnemyId']?.toString() ?? '',
-    required: (json['required'] as num?)?.toInt() ?? 1,
-    progress: (json['progress'] as num?)?.toInt() ?? 0,
-    rewardGold: (json['rewardGold'] as num?)?.toInt() ?? 0,
-    rewardEssence: (json['rewardEssence'] as num?)?.toInt() ?? 0,
-  );
+        id: json['id']?.toString() ?? '',
+        kind: ContractKind.values.firstWhere(
+          (k) => k.name == json['kind']?.toString(),
+          orElse: () => ContractKind.packs,
+        ),
+        targetEnemyId: json['targetEnemyId']?.toString() ?? '',
+        required: (json['required'] as num?)?.toInt() ?? 1,
+        progress: (json['progress'] as num?)?.toInt() ?? 0,
+        rewardGold: (json['rewardGold'] as num?)?.toInt() ?? 0,
+        rewardEssence: (json['rewardEssence'] as num?)?.toInt() ?? 0,
+      );
 
   final String id;
   final ContractKind kind;
@@ -93,24 +93,24 @@ class Contract {
   bool get done => progress >= required;
 
   Contract withProgress(int value) => Contract(
-    id: id,
-    kind: kind,
-    targetEnemyId: targetEnemyId,
-    required: required,
-    progress: min(required, value),
-    rewardGold: rewardGold,
-    rewardEssence: rewardEssence,
-  );
+        id: id,
+        kind: kind,
+        targetEnemyId: targetEnemyId,
+        required: required,
+        progress: min(required, value),
+        rewardGold: rewardGold,
+        rewardEssence: rewardEssence,
+      );
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'kind': kind.name,
-    if (targetEnemyId.isNotEmpty) 'targetEnemyId': targetEnemyId,
-    'required': required,
-    'progress': progress,
-    'rewardGold': rewardGold,
-    'rewardEssence': rewardEssence,
-  };
+        'id': id,
+        'kind': kind.name,
+        if (targetEnemyId.isNotEmpty) 'targetEnemyId': targetEnemyId,
+        'required': required,
+        'progress': progress,
+        'rewardGold': rewardGold,
+        'rewardEssence': rewardEssence,
+      };
 }
 
 /// What one won fight did, as far as the board is concerned.
@@ -134,11 +134,13 @@ class ContractTally {
     required int hullBefore,
     required int hullAfter,
     required int maxHull,
-  }) => ContractTally(
-    shipsBeaten: 1,
-    shipsTaken: boarded ? 1 : 0,
-    intactSeaWins: hullBefore - hullAfter <= maxHull * _intactHullShare ? 1 : 0,
-  );
+  }) =>
+      ContractTally(
+        shipsBeaten: 1,
+        shipsTaken: boarded ? 1 : 0,
+        intactSeaWins:
+            hullBefore - hullAfter <= maxHull * _intactHullShare ? 1 : 0,
+      );
 
   final List<String> defeatedEnemyIds;
   final bool pack;
@@ -247,8 +249,8 @@ List<Contract> rollContracts({
         rewardGold: kind == ContractKind.beastFought
             ? (gold * beastContractPay).round()
             : seaContractKinds.contains(kind)
-            ? (gold * seaContractPay).round()
-            : gold,
+                ? (gold * seaContractPay).round()
+                : gold,
         rewardEssence: essence,
       ),
   ];
@@ -274,4 +276,5 @@ bool boardNeedsPosting({
   required List<Contract> contracts,
   required int postedChapter,
   required int chapter,
-}) => contracts.isEmpty || postedChapter != chapter;
+}) =>
+    contracts.isEmpty || postedChapter != chapter;

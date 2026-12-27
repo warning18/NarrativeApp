@@ -29,9 +29,10 @@ Map<String, dynamic> _readableTable(
   DbSchema schema,
   Map<String, dynamic> records, {
   bool french = false,
-}) => schema.id == itemsSchema.id
-    ? withForgedVariants(records, french: french)
-    : records;
+}) =>
+    schema.id == itemsSchema.id
+        ? withForgedVariants(records, french: french)
+        : records;
 
 class _GameDbNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>> {
   _GameDbNotifier(this._repository) : super(const AsyncValue.loading()) {
@@ -40,7 +41,7 @@ class _GameDbNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>> {
 
   /// A table held at [records], never loaded ([gameDbScopedTo]).
   _GameDbNotifier.fixed(this._repository, Map<String, dynamic> records)
-    : super(AsyncValue.data(records)) {
+      : super(AsyncValue.data(records)) {
     _loaded.complete(records);
   }
 
@@ -125,15 +126,11 @@ class _GameDbNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>> {
   }
 }
 
-final gameDbProvider =
-    StateNotifierProvider.family<
-      _GameDbNotifier,
-      AsyncValue<Map<String, dynamic>>,
-      DbSchema
-    >((ref, schema) {
-      final repository = ref.watch(gameDbRepositoryProvider(schema));
-      return _GameDbNotifier(repository);
-    });
+final gameDbProvider = StateNotifierProvider.family<_GameDbNotifier,
+    AsyncValue<Map<String, dynamic>>, DbSchema>((ref, schema) {
+  final repository = ref.watch(gameDbRepositoryProvider(schema));
+  return _GameDbNotifier(repository);
+});
 
 /// [_GameDbNotifier.whenLoaded] for [schema]'s table, as the player reads
 /// it ([localizedDbProvider]'s, cached: it isn't rebuilt on each call).
@@ -149,8 +146,8 @@ Future<Map<String, dynamic>> loadedGameDb(
 /// one: `name_fr` (or the older `nameFr`) replaces `name` wherever it is
 /// filled in, in nested maps and lists too. The originals are untouched.
 Map<String, dynamic> frenchOverlay(Map<String, dynamic> records) => {
-  for (final entry in records.entries) entry.key: _overlaid(entry.value),
-};
+      for (final entry in records.entries) entry.key: _overlaid(entry.value),
+    };
 
 dynamic _overlaid(dynamic value) {
   if (value is List) return [for (final element in value) _overlaid(element)];
@@ -164,12 +161,11 @@ dynamic _overlaid(dynamic value) {
     final base = key.endsWith('_fr')
         ? key.substring(0, key.length - 3)
         : key.endsWith('Fr')
-        ? key.substring(0, key.length - 2)
-        : null;
+            ? key.substring(0, key.length - 2)
+            : null;
     if (base == null || base.isEmpty) continue;
     final french = entry.value;
-    final filled =
-        (french is String && french.trim().isNotEmpty) ||
+    final filled = (french is String && french.trim().isNotEmpty) ||
         (french is List && french.isNotEmpty);
     if (filled) out[base] = _overlaid(french);
   }
@@ -187,9 +183,7 @@ final localizedDbProvider =
     Provider.family<AsyncValue<Map<String, dynamic>>, DbSchema>(_localized);
 
 AsyncValue<Map<String, dynamic>> _localized(Ref ref, DbSchema schema) {
-  final raw = ref
-      .watch(gameDbProvider(schema))
-      .whenData(
+  final raw = ref.watch(gameDbProvider(schema)).whenData(
         (records) => _readableTable(
           schema,
           withResolvedPlaceholders(schema.id, records),

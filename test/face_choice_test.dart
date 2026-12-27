@@ -22,14 +22,15 @@ void main() {
     int face,
     String skill, {
     Map<String, String> assignments = const {},
-  }) => faceSkillChoice(
-    faces: faces,
-    assignments: assignments,
-    faceIndex: face,
-    candidateId: skill,
-    skills: skills,
-    baseDamage: baseDamage,
-  );
+  }) =>
+      faceSkillChoice(
+        faces: faces,
+        assignments: assignments,
+        faceIndex: face,
+        candidateId: skill,
+        skills: skills,
+        baseDamage: baseDamage,
+      );
 
   test('the numbers are the fight\'s own: a Slash, a Heavy Blow', () {
     final slash = faceOutputWith(faces, 0, null, skills, baseDamage: 3);

@@ -174,9 +174,8 @@ extension _FightEffects on _FightScreenState {
     }
     if (e.target.isFoe && e.amount > 0) {
       final skills = ref.read(localizedDbProvider(skillsSchema)).value;
-      final data = e.skillId == null || e.skillId!.isEmpty
-          ? null
-          : skills?[e.skillId];
+      final data =
+          e.skillId == null || e.skillId!.isEmpty ? null : skills?[e.skillId];
       if (data is Map &&
           (data['inflictsStatus'] == 'Poison' || data['vfx'] == 'poison')) {
         _word(EffectWordKind.poison, key);
@@ -210,11 +209,11 @@ extension _FightEffects on _FightScreenState {
       bool burns(String id) =>
           (id[0] == 'f'
                   ? _enemies
-                        .elementAtOrNull(int.parse(id.substring(1)))
-                        ?.statusEffects
+                      .elementAtOrNull(int.parse(id.substring(1)))
+                      ?.statusEffects
                   : _party
-                        .elementAtOrNull(int.parse(id.substring(1)))
-                        ?.statusEffects)
+                      .elementAtOrNull(int.parse(id.substring(1)))
+                      ?.statusEffects)
               ?.any((x) => x.type == StatusEffectType.burn) ??
           false;
       said.removeWhere((id) => !burns(id));
@@ -240,11 +239,9 @@ extension _FightEffects on _FightScreenState {
     var skill = PanelFxSkill.basic;
     if (onFoe) {
       final skills = ref.read(localizedDbProvider(skillsSchema)).value;
-      final data = e.skillId == null || e.skillId!.isEmpty
-          ? null
-          : skills?[e.skillId];
-      final poisons =
-          data is Map &&
+      final data =
+          e.skillId == null || e.skillId!.isEmpty ? null : skills?[e.skillId];
+      final poisons = data is Map &&
           (data['inflictsStatus'] == 'Poison' || data['vfx'] == 'poison');
       if (e.element == 'Fire') {
         skill = PanelFxSkill.fire;
@@ -260,8 +257,7 @@ extension _FightEffects on _FightScreenState {
       index: e.target.index,
       count: onFoe ? _enemies.length : _party.length,
       // A boss's last blow has no big ring: the figure crumbles instead.
-      strong:
-          !_felling(e) &&
+      strong: !_felling(e) &&
           (e.crit || e.tier == VfxTier.strong || e.tier == VfxTier.mighty),
       crit: e.crit && !_felling(e),
       // The bar's big hit says its word and number once (LOURD 20), so the
@@ -320,24 +316,24 @@ extension _FightEffects on _FightScreenState {
 
   /// What the effect layer draws on: the fighters' cards and who is poisoned.
   PanelFxTargets get _panelFxTargets => PanelFxTargets(
-    cardOf: (foe, i) => foe
-        ? (i < _enemies.length
-              ? globalRectOf(_enemyCardKey(_enemies[i].key))
-              : null)
-        : (i < _party.length
-              ? globalRectOf(_memberCardKey(_party[i].id))
-              : null),
-    poisoned: (foe, i) => foe
-        ? i < _enemies.length &&
-              _enemies[i].isAlive &&
-              _enemies[i].statusEffects.any(
-                (s) => s.type == StatusEffectType.poison,
-              )
-        : i < _party.length &&
-              _party[i].statusEffects.any(
-                (s) => s.type == StatusEffectType.poison,
-              ),
-  );
+        cardOf: (foe, i) => foe
+            ? (i < _enemies.length
+                ? globalRectOf(_enemyCardKey(_enemies[i].key))
+                : null)
+            : (i < _party.length
+                ? globalRectOf(_memberCardKey(_party[i].id))
+                : null),
+        poisoned: (foe, i) => foe
+            ? i < _enemies.length &&
+                _enemies[i].isAlive &&
+                _enemies[i].statusEffects.any(
+                      (s) => s.type == StatusEffectType.poison,
+                    )
+            : i < _party.length &&
+                _party[i].statusEffects.any(
+                      (s) => s.type == StatusEffectType.poison,
+                    ),
+      );
 
   /// Where an effect on [key]'s foe lands: its figure, the Tower's panel and
   /// the Story board's alike, else its card (a panel too narrow to draw the
@@ -435,8 +431,8 @@ extension _FightEffects on _FightScreenState {
         face.type == 'Skill'
             ? _effectiveSkillId(face)
             : face.type == 'Attack'
-            ? 'basic_strike'
-            : null,
+                ? 'basic_strike'
+                : null,
       ),
       actor,
       target,
@@ -445,9 +441,8 @@ extension _FightEffects on _FightScreenState {
     final fit = _paintedFit(painted);
     final pace = _foeTime(1000).inMilliseconds / 1000;
     // A plain strike plays at the weight of the weapon in hand.
-    final rarity = skill == null
-        ? weapon?.$2
-        : skill['rarity']?.toString().toLowerCase();
+    final rarity =
+        skill == null ? weapon?.$2 : skill['rarity']?.toString().toLowerCase();
     final tier = skill == null ? 0 : actor.skillTiers[_effectiveSkillId(face)];
     double powerFor(int amount, int maxHealth, {bool critical = false}) =>
         vfxPowerFor(
@@ -479,8 +474,7 @@ extension _FightEffects on _FightScreenState {
           critical: result.isCritical,
         );
         // A Tower boss's last blow draws no big ring: the figure crumbles.
-        final felling =
-            widget.modifiers.tower &&
+        final felling = widget.modifiers.tower &&
             !payoff &&
             !target.isAlive &&
             isBossEnemy(target.enemyId, target.data);
@@ -508,8 +502,7 @@ extension _FightEffects on _FightScreenState {
                 ? _foeTopKey(target.key)
                 : _enemyCardKey(target.key),
             source: actorKey,
-            delayMs:
-                delayMs +
+            delayMs: delayMs +
                 (_hpLag ? _foeTime(playerFlightMs).inMilliseconds : 0),
             text: '$_payoffWord $dealt',
             textColor: _payoffColor,
@@ -580,9 +573,8 @@ extension _FightEffects on _FightScreenState {
               element: element,
               delayMs: delayMs,
               text: '-$dealt',
-              textKind: result.isCritical
-                  ? VfxTextKind.crit
-                  : VfxTextKind.damage,
+              textKind:
+                  result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
               power: power,
               accent: vfxAccentOf(skill),
               // The same pace as the rest of the turn: FAST and the Dice speed
@@ -651,8 +643,7 @@ extension _FightEffects on _FightScreenState {
         style: support ? style : VfxStyle.heal,
         target: actorKey,
         element: support ? element : 'None',
-        delayMs:
-            delayMs +
+        delayMs: delayMs +
             (dealt > 0 && !support
                 ? ((painted?.mendAfterMs ?? 250) * pace).round()
                 : 0),
@@ -704,8 +695,7 @@ extension _FightEffects on _FightScreenState {
     if (painted != null && !paintedUsed && face.type != 'Empty') {
       // A face that only mends or guards and gave nothing this time (health
       // already full) still plays on the hero, never on the foe.
-      final own =
-          result.damageDealt <= 0 &&
+      final own = result.damageDealt <= 0 &&
           result.inflictedStatus == null &&
           skill != null &&
           (((skill['healAmount'] as num?) ?? 0) > 0 ||
@@ -784,9 +774,10 @@ extension _FightEffects on _FightScreenState {
   Iterable<_EnemyMember> _alsoStruck(
     Map<String, dynamic>? skill,
     _EnemyMember target,
-  ) => skill?['statusAll'] == true
-      ? _enemies.where((e) => e.isAlive && e.key != target.key)
-      : const [];
+  ) =>
+      skill?['statusAll'] == true
+          ? _enemies.where((e) => e.isAlive && e.key != target.key)
+          : const [];
 
   /// A blow's share on a neighbour (a chain, a cleave, a volley): the skill's
   /// own effect, smaller, with its number; never a round target.
@@ -807,15 +798,15 @@ extension _FightEffects on _FightScreenState {
             face.type == 'Skill'
                 ? _effectiveSkillId(face)
                 : face.type == 'Attack'
-                ? 'basic_strike'
-                : null,
+                    ? 'basic_strike'
+                    : null,
           );
     _vfx.play(
       style: face == null
           ? VfxStyle.slash
           : isSupportSkill(skill)
-          ? VfxStyle.slash
-          : styleForFace(face.type, skill),
+              ? VfxStyle.slash
+              : styleForFace(face.type, skill),
       target: _enemyAimKey(other.key),
       element: element,
       delayMs: 200,

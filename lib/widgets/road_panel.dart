@@ -202,8 +202,8 @@ class RoadPanel extends ConsumerWidget {
               key: const ValueKey('road_hire_sellsword'),
               onPressed:
                   market && session.sellswordFights == 0 && session.gold >= hire
-                  ? () => notifier.hireSellsword(price: hire)
-                  : null,
+                      ? () => notifier.hireSellsword(price: hire)
+                      : null,
               child: Text(
                 tr(ref, 'road_hire_sellsword').replaceAll('{gold}', '$hire'),
               ),

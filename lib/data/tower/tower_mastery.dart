@@ -69,7 +69,7 @@ int towerMasteryPointsOf(TowerRun run) {
       case TowerFloorKind.boss:
         points +=
             (floor == towerTop ? towerMasteryForTop : towerMasteryPerBoss) +
-            heat * towerMasteryHeatPerBoss;
+                heat * towerMasteryHeatPerBoss;
       default:
     }
   }

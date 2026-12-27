@@ -68,7 +68,8 @@ void main() {
       }
     });
 
-    test('the session pays what the purse holds and bleeds the rest, never '
+    test(
+        'the session pays what the purse holds and bleeds the rest, never '
         'the last point', () async {
       SharedPreferences.setMockInitialValues({});
       final n = PlayerSessionNotifier();

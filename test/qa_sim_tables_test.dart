@@ -50,8 +50,7 @@ void main() {
     expect(
       problems,
       isEmpty,
-      reason:
-          'Use simTables() from test/support/sim_world.dart, or add the '
+      reason: 'Use simTables() from test/support/sim_world.dart, or add the '
           'table to the file\'s list, or mark it `// sim-tables-ok: '
           '<table>: why`:\n${problems.join('\n')}',
     );

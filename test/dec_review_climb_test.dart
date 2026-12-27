@@ -41,20 +41,20 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun climb({int seed = 3, int floor = 1, int crest = 0}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    clanId: 'vigil',
-    unlocksOwned: 0,
-    events: towerEventsLive,
-    data: data,
-  ).copyWith(floor: floor, crest: crest);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        clanId: 'vigil',
+        unlocksOwned: 0,
+        events: towerEventsLive,
+        data: data,
+      ).copyWith(floor: floor, crest: crest);
 
   TowerRun brimming(TowerRun run) => run.copyWith(
-    levelUps: {
-      6: const [TowerReward(TowerRewardKind.rare, id: towerRareOverflow)],
-    },
-  );
+        levelUps: {
+          6: const [TowerReward(TowerRewardKind.rare, id: towerRareOverflow)],
+        },
+      );
 
   group('#1801 the first win at a Heat', () {
     TowerRun won(TowerMode mode, int heat) =>
@@ -84,9 +84,9 @@ void main() {
 
   group('#1805 the trader', () {
     TowerRun stall({required int health, required int potions}) => climb(
-      floor: 11,
-      crest: 0,
-    ).copyWith(store: 10, coins: 60, potions: potions, health: health);
+          floor: 11,
+          crest: 0,
+        ).copyWith(store: 10, coins: 60, potions: potions, health: health);
 
     test('sells no salve at full health', () {
       final full = towerHeroOf(stall(health: 9, potions: 0), data).maxHealth;
@@ -135,11 +135,9 @@ void main() {
   /// [run]'s floor won, its tables refused, any check left waiting.
   TowerRun winFloor(TowerRun run) {
     var next = towerAfterFight(run, data, won: true, healthLeft: 20, rounds: 9);
-    for (
-      var i = 0;
-      i < 60 && next.status == TowerStatus.choosing && !next.checkPending;
-      i++
-    ) {
+    for (var i = 0;
+        i < 60 && next.status == TowerStatus.choosing && !next.checkPending;
+        i++) {
       if (next.atPouchStep) {
         next = towerOpenPouch(next, data, 0);
       } else if (next.pendingGear != null) {
@@ -403,8 +401,8 @@ void main() {
           (false, false),
         ]) {
           TowerRun answer(TowerRun r, bool yes) => TowerRun.fromJson(
-            (yes ? towerEquip(r, data) : towerDiscard(r, data)).toJson(),
-          );
+                (yes ? towerEquip(r, data) : towerDiscard(r, data)).toJson(),
+              );
           final worn = towerHeroOf(first, data).equippedBySlot[slot];
           final second = answer(first, a);
           expect(
@@ -426,8 +424,8 @@ void main() {
               b
                   ? two
                   : a
-                  ? one
-                  : worn,
+                      ? one
+                      : worn,
             );
           }
         }

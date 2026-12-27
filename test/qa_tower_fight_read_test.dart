@@ -134,9 +134,9 @@ final _figureText = RegExp(r'^[−-](\d+)$');
 final _dieText = RegExp(r'^\D+ [−-](\d+)$');
 
 String? _keyOf(Widget w) => switch (w.key) {
-  ValueKey<String>(:final value) => value,
-  _ => null,
-};
+      ValueKey<String>(:final value) => value,
+      _ => null,
+    };
 
 /// What makes an arrow: the widget, its drawn line, or the threat's key.
 String? _arrowOf(Widget w) {
@@ -179,13 +179,11 @@ class _Bar {
   }
 
   /// The signs as letters: P poison, S stun, W weaken.
-  String get signs =>
-      '${poison ? 'P' : ''}${stun ? 'S' : ''}'
+  String get signs => '${poison ? 'P' : ''}${stun ? 'S' : ''}'
       '${stripes ? 'W' : ''}';
 
   @override
-  String toString() =>
-      '$hp${figure == null ? '' : ' −$figure'}'
+  String toString() => '$hp${figure == null ? '' : ' −$figure'}'
       '${pale ? '~' : ''}${signs.isEmpty ? '' : ' $signs'}'
       '${tick ? '\'' : ''}';
 }
@@ -222,7 +220,12 @@ class _Read {
           '${c.view.stunned ? ' zz' : ''}${c.view.locked ? ' L' : ''}';
     }
 
-    return '$look | ${[for (final e in bars.entries) '${e.key}: ${e.value}'].join(', ')} | ${[for (final e in chips.entries) '${eyes[e.key]?.name[0] ?? '-'}/${chip(e.value)}'].join(', ')} | die ${die.join(' ')}${picked ? ' picked' : ''}'
+    return '$look | ${[
+      for (final e in bars.entries) '${e.key}: ${e.value}'
+    ].join(', ')} | ${[
+      for (final e in chips.entries)
+        '${eyes[e.key]?.name[0] ?? '-'}/${chip(e.value)}'
+    ].join(', ')} | die ${die.join(' ')}${picked ? ' picked' : ''}'
         '${kept ? ' kept' : ''}'
         '${armour == null ? '' : ' | armour ${armour!.value}${armour!.after == null || armour!.after == armour!.value ? '' : ' » ${armour!.after}'}'}'
         '${arrows.isEmpty ? '' : ' ARROWS $arrows'}';
@@ -284,10 +287,9 @@ _Read _read(WidgetTester tester, FoesLook look) {
       out.kept = true;
     } else if (key == 'die_tile_$_hero') {
       out.die = [
-        for (final t
-            in find
-                .descendant(of: find.byWidget(w), matching: find.byType(Text))
-                .evaluate())
+        for (final t in find
+            .descendant(of: find.byWidget(w), matching: find.byType(Text))
+            .evaluate())
           if ((t.widget as Text).data case final String s when s.isNotEmpty) s,
       ];
     }
@@ -377,20 +379,20 @@ class _Watch {
 
   /// A foe's plate, by its bar (the die under it has a tap of its own).
   Finder slot(String foe) => find.descendant(
-    of: find.byKey(Key('enemy_slot_$foe')),
-    matching: find.byType(InkHpBar),
-  );
+        of: find.byKey(Key('enemy_slot_$foe')),
+        matching: find.byType(InkHpBar),
+      );
 }
 
 String _phaseOf(FoesLook l) => [
-  if (l.banner) 'the foes\' throw',
-  if (l.acting) 'a foe acting',
-  if (l.between && !l.acting) 'the beat between two foes',
-  if (l.inAir) 'the player\'s dice in the air',
-  if (l.faced && !l.decision) 'the dice just landed',
-  if (l.decision) 'Reroll and Confirm up',
-  if (!l.foesTurn && !l.hand) 'the board waiting',
-].join(', ');
+      if (l.banner) 'the foes\' throw',
+      if (l.acting) 'a foe acting',
+      if (l.between && !l.acting) 'the beat between two foes',
+      if (l.inAir) 'the player\'s dice in the air',
+      if (l.faced && !l.decision) 'the dice just landed',
+      if (l.decision) 'Reroll and Confirm up',
+      if (!l.foesTurn && !l.hand) 'the board waiting',
+    ].join(', ');
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -408,57 +410,58 @@ Map<String, Object> _prefs({
   String speed = 'normal',
   int armour = 0,
   bool meter = false,
-}) => {
-  // The player's "try the armour meter" setting (tower_armour_try.dart).
-  if (meter) 'armour_meter_try': true,
-  'combat_dice_speed': speed,
-  'gamedb_enemies': jsonEncode({
-    for (final e in _table('enemies').entries)
-      e.key: {
-        ...(e.value as Map<String, dynamic>),
-        // No foe falls in the rounds watched.
-        'maxHealth': 400,
-        if (guile != null) 'guile': guile,
-        if (damage != null) 'damage': damage,
-        if (moves != null)
-          'skillMoves': [
-            for (final m in moves)
-              {
-                'skillID': m,
-                'condition': 'Chance',
-                'requiredElement': 'None',
-                'chance': 100 ~/ moves.length,
-                'healthThreshold': 0,
-                'priority': 1,
-              },
-          ],
-      },
-  }),
-  if (perception != 0 || armour != 0)
-    'gamedb_races': jsonEncode({
-      for (final e in _table('races').entries)
-        e.key: {
-          ...(e.value as Map<String, dynamic>),
-          'bonusPerception': perception,
-          if (armour != 0) 'bonusBaseArmor': armour,
-        },
-    }),
-  if (technique != null)
-    'gamedb_skills': jsonEncode({
-      for (final e in _table('skills').entries)
-        e.key: {
-          ...(e.value as Map<String, dynamic>),
-          // Every technique but the Shield Bash (its own stun) and the
-          // foes' moves.
-          if (e.key != 'warrior_shield_bash' &&
-              !const ['heavy_windup', 'brace'].contains(e.key)) ...{
-            'inflictsStatus': technique,
-            'statusDuration': 2,
-            'statusMagnitude': technique == 'Poison' ? 2 : 30,
+}) =>
+    {
+      // The player's "try the armour meter" setting (tower_armour_try.dart).
+      if (meter) 'armour_meter_try': true,
+      'combat_dice_speed': speed,
+      'gamedb_enemies': jsonEncode({
+        for (final e in _table('enemies').entries)
+          e.key: {
+            ...(e.value as Map<String, dynamic>),
+            // No foe falls in the rounds watched.
+            'maxHealth': 400,
+            if (guile != null) 'guile': guile,
+            if (damage != null) 'damage': damage,
+            if (moves != null)
+              'skillMoves': [
+                for (final m in moves)
+                  {
+                    'skillID': m,
+                    'condition': 'Chance',
+                    'requiredElement': 'None',
+                    'chance': 100 ~/ moves.length,
+                    'healthThreshold': 0,
+                    'priority': 1,
+                  },
+              ],
           },
-        },
-    }),
-};
+      }),
+      if (perception != 0 || armour != 0)
+        'gamedb_races': jsonEncode({
+          for (final e in _table('races').entries)
+            e.key: {
+              ...(e.value as Map<String, dynamic>),
+              'bonusPerception': perception,
+              if (armour != 0) 'bonusBaseArmor': armour,
+            },
+        }),
+      if (technique != null)
+        'gamedb_skills': jsonEncode({
+          for (final e in _table('skills').entries)
+            e.key: {
+              ...(e.value as Map<String, dynamic>),
+              // Every technique but the Shield Bash (its own stun) and the
+              // foes' moves.
+              if (e.key != 'warrior_shield_bash' &&
+                  !const ['heavy_windup', 'brace'].contains(e.key)) ...{
+                'inflictsStatus': technique,
+                'statusDuration': 2,
+                'statusMagnitude': technique == 'Poison' ? 2 : 30,
+              },
+            },
+        }),
+    };
 
 Future<_Watch> _open(
   WidgetTester tester,
@@ -566,8 +569,7 @@ void runCases({required bool real}) {
         expect(
           count((l) => l.banner),
           greaterThanOrEqualTo(60),
-          reason:
-              '$name: three throws of the foes\' dice were not seen '
+          reason: '$name: three throws of the foes\' dice were not seen '
               '(the first, and one after each round). $seen',
         );
         expect(
@@ -605,9 +607,12 @@ void runCases({required bool real}) {
           greaterThan(6),
           reason: '$name: the die was never aimed at the other foe',
         );
-        expect(w.log.first.eyes.values.toSet(), {
-          TelegraphTier.target,
-        }, reason: '$name: the party\'s read of the foes');
+        expect(
+            w.log.first.eyes.values.toSet(),
+            {
+              TelegraphTier.target,
+            },
+            reason: '$name: the party\'s read of the foes');
         w.judge();
       },
       timeout: const Timeout(Duration(minutes: 3)),
@@ -624,8 +629,7 @@ void runCases({required bool real}) {
       expect(
         w.fight.trace.where((l) => l.acting).length,
         greaterThanOrEqualTo(20),
-        reason:
-            '$name: the foe was not seen striking first. '
+        reason: '$name: the foe was not seen striking first. '
             '${foesPicture(w.fight.trace)}',
       );
       expect(
@@ -643,8 +647,7 @@ void runCases({required bool real}) {
       expect(
         after.where((l) => l.acting).length,
         greaterThanOrEqualTo(40),
-        reason:
-            '$name: the foe was not seen acting in the two rounds. '
+        reason: '$name: the foe was not seen acting in the two rounds. '
             '${foesPicture(w.fight.trace)}',
       );
       expect(after.where((l) => l.decision).length, greaterThan(4));
@@ -663,8 +666,7 @@ void runCases({required bool real}) {
       expect(
         told,
         greaterThan(first),
-        reason:
-            '$name: the foe\'s move is never told after the opening '
+        reason: '$name: the foe\'s move is never told after the opening '
             'round, or already in it',
       );
       expect(
@@ -680,7 +682,8 @@ void runCases({required bool real}) {
       w.judge();
     }, timeout: const Timeout(Duration(minutes: 3)));
 
-    testWidgets('the finder is not blind: the story\'s fight draws the picked '
+    testWidgets(
+        'the finder is not blind: the story\'s fight draws the picked '
         'die\'s line, and a threat\'s key is seen', (tester) async {
       // A threat line as v2.10.221 built it, alone.
       final a = GlobalKey(), b = GlobalKey(), space = GlobalKey();
@@ -712,9 +715,9 @@ void runCases({required bool real}) {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
       List<String> arrows() => [
-        for (final e in tester.allElements)
-          if (_arrowOf(e.widget) case final String s) s,
-      ];
+            for (final e in tester.allElements)
+              if (_arrowOf(e.widget) case final String s) s,
+          ];
       expect(
         arrows(),
         containsAll(['FightAimLine (tower_threat_enemy_0)', 'fight_aim_line']),
@@ -754,9 +757,7 @@ void runCases({required bool real}) {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -772,9 +773,7 @@ void runCases({required bool real}) {
         'maxHealth': 900,
         'skillMoves': <dynamic>[],
       };
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
                 enemyId: 'slum_thug',
@@ -801,8 +800,7 @@ void runCases({required bool real}) {
       expect(
         arrows(),
         containsAll(['FightAimLine', 'fight_aim_line']),
-        reason:
-            'the story\'s fight no longer draws the picked die\'s '
+        reason: 'the story\'s fight no longer draws the picked die\'s '
             'line: the guard\'s finder has nothing to prove it sees',
       );
       await closeFoesApp(tester);
@@ -816,73 +814,70 @@ void runCases({required bool real}) {
     // the sky and the ground are drawn and told: this run's floor 4 is in
     // fog, its floor 14 in the dark). Perception pierces them (the user, 26 December 2026): 5 over
     // the guile through fog, 8 in the dark; one point less reads nothing.
-    const cases =
-        <
-          ({
-            String name,
-            int floor,
-            int rules,
-            int bonus,
-            int guile,
-            TelegraphTier? eye,
-            TelegraphTier die,
-          })
-        >[
-          (
-            name: 'floor 4, guile far over the eye',
-            floor: foesPlainFloor,
-            rules: 17,
-            bonus: 0,
-            guile: 20,
-            eye: TelegraphTier.none,
-            die: TelegraphTier.full,
-          ),
-          (
-            name: 'floor 22, guile far over the eye, no dice read',
-            floor: _lateFloor,
-            rules: 17,
-            bonus: 0,
-            guile: 20,
-            eye: TelegraphTier.none,
-            die: TelegraphTier.full,
-          ),
-          (
-            name: 'floor 4 in fog, Perception 5 over the guile',
-            floor: foesPlainFloor,
-            rules: 31,
-            bonus: 6,
-            guile: 3,
-            eye: null,
-            die: TelegraphTier.full,
-          ),
-          (
-            name: 'floor 4 in fog, Perception 4 over the guile',
-            floor: foesPlainFloor,
-            rules: 31,
-            bonus: 5,
-            guile: 3,
-            eye: null,
-            die: TelegraphTier.none,
-          ),
-          (
-            name: 'floor 14 in the dark, Perception 8 over the guile',
-            floor: _darkFloor,
-            rules: 31,
-            bonus: 9,
-            guile: 3,
-            eye: null,
-            die: TelegraphTier.full,
-          ),
-          (
-            name: 'floor 14 in the dark, Perception 7 over the guile',
-            floor: _darkFloor,
-            rules: 31,
-            bonus: 8,
-            guile: 3,
-            eye: null,
-            die: TelegraphTier.none,
-          ),
-        ];
+    const cases = <({
+      String name,
+      int floor,
+      int rules,
+      int bonus,
+      int guile,
+      TelegraphTier? eye,
+      TelegraphTier die,
+    })>[
+      (
+        name: 'floor 4, guile far over the eye',
+        floor: foesPlainFloor,
+        rules: 17,
+        bonus: 0,
+        guile: 20,
+        eye: TelegraphTier.none,
+        die: TelegraphTier.full,
+      ),
+      (
+        name: 'floor 22, guile far over the eye, no dice read',
+        floor: _lateFloor,
+        rules: 17,
+        bonus: 0,
+        guile: 20,
+        eye: TelegraphTier.none,
+        die: TelegraphTier.full,
+      ),
+      (
+        name: 'floor 4 in fog, Perception 5 over the guile',
+        floor: foesPlainFloor,
+        rules: 31,
+        bonus: 6,
+        guile: 3,
+        eye: null,
+        die: TelegraphTier.full,
+      ),
+      (
+        name: 'floor 4 in fog, Perception 4 over the guile',
+        floor: foesPlainFloor,
+        rules: 31,
+        bonus: 5,
+        guile: 3,
+        eye: null,
+        die: TelegraphTier.none,
+      ),
+      (
+        name: 'floor 14 in the dark, Perception 8 over the guile',
+        floor: _darkFloor,
+        rules: 31,
+        bonus: 9,
+        guile: 3,
+        eye: null,
+        die: TelegraphTier.full,
+      ),
+      (
+        name: 'floor 14 in the dark, Perception 7 over the guile',
+        floor: _darkFloor,
+        rules: 31,
+        bonus: 8,
+        guile: 3,
+        eye: null,
+        die: TelegraphTier.none,
+      ),
+    ];
 
     for (final c in cases) {
       final full = c.die == TelegraphTier.full;
@@ -922,8 +917,7 @@ void runCases({required bool real}) {
               c.eye == null ? w.log.first.eyes : {_foeA: c.eye, _foeB: c.eye},
               {_foeA: c.die, _foeB: c.die},
             ],
-            reason:
-                '$name: the floor\'s dice read, the party\'s read of the '
+            reason: '$name: the floor\'s dice read, the party\'s read of the '
                 'two foes (their eyes) and what their dice show',
           );
           // The blows are real: each foe takes health from the hero.
@@ -931,8 +925,7 @@ void runCases({required bool real}) {
           expect(
             [a > 0, b > 0],
             [true, true],
-            reason:
-                '$name: the two foes did not both hurt the hero '
+            reason: '$name: the two foes did not both hurt the hero '
                 '($a and $b): the case would check nothing. $seen',
           );
           final loss = round.loss;
@@ -950,23 +943,20 @@ void runCases({required bool real}) {
           expect(before.where((r) => r.look.decision).length, greaterThan(0));
           for (var i = 0; i < before.length; i++) {
             final hero = before[i].hero!;
-            final at =
-                'step ${round.from + i} '
+            final at = 'step ${round.from + i} '
                 '(${_phaseOf(before[i].look)})';
             if (!full) {
               expect(
                 hero.figures,
                 isEmpty,
-                reason:
-                    '$name: the hero\'s bar says "-${hero.figure}" at $at '
+                reason: '$name: the hero\'s bar says "-${hero.figure}" at $at '
                     'though the foes\' dice show no number (they read at '
                     '${c.die.name}). $seen',
               );
               expect(
                 hero.pale,
                 isFalse,
-                reason:
-                    '$name: the hero\'s bar has a pale end at $at though '
+                reason: '$name: the hero\'s bar has a pale end at $at though '
                     'the foes\' dice show no number. $seen',
               );
               continue;
@@ -974,8 +964,7 @@ void runCases({required bool real}) {
             expect(
               hero.figures,
               [loss],
-              reason:
-                  '$name: at $at the hero\'s bar says '
+              reason: '$name: at $at the hero\'s bar says '
                   '${hero.figures.isEmpty ? 'no loss' : '"-${hero.figures.join(', -')}"'}; '
                   'the two blows the dice show then take $a + $b = $loss. '
                   '$seen',
@@ -983,8 +972,7 @@ void runCases({required bool real}) {
             expect(
               [hero.bar.pending, hero.pale],
               [loss, true],
-              reason:
-                  '$name: at $at the bar\'s pale end is not the $loss '
+              reason: '$name: at $at the bar\'s pale end is not the $loss '
                   'written beside it. $seen',
             );
           }
@@ -994,7 +982,8 @@ void runCases({required bool real}) {
       );
     }
 
-    testWidgets('a blow that has landed leaves the bar: after the first foe only '
+    testWidgets(
+        'a blow that has landed leaves the bar: after the first foe only '
         'the second\'s is left, after the second none', (tester) async {
       const name = 'Full read, the blows landing';
       final w = await _open(
@@ -1052,8 +1041,7 @@ void runCases({required bool real}) {
       expect(
         failures,
         isEmpty,
-        reason:
-            '$name: a blow stays on the hero\'s bar after it has '
+        reason: '$name: a blow stays on the hero\'s bar after it has '
             'landed. ${failures.join('; ')}. $seen',
       );
     }, timeout: const Timeout(Duration(minutes: 3)));
@@ -1094,8 +1082,7 @@ void runCases({required bool real}) {
                 r.hero!.figure != null,
           ),
           isTrue,
-          reason:
-              '$name: no wind-up was seen released with its blow on the '
+          reason: '$name: no wind-up was seen released with its blow on the '
               'hero\'s bar. ${_story(w, 0, w.log.length)}',
         );
         expect(
@@ -1105,8 +1092,7 @@ void runCases({required bool real}) {
             ),
           ),
           isTrue,
-          reason:
-              '$name: no foe was seen stunned with a blow on its die '
+          reason: '$name: no foe was seen stunned with a blow on its die '
               '(that blow is not on the hero\'s bar): the case would check '
               'nothing of it. ${_story(w, 0, w.log.length)}',
         );
@@ -1122,8 +1108,7 @@ void runCases({required bool real}) {
         expect(
           charging,
           hasLength(1),
-          reason:
-              '$name: no foe winds up in round 1: the case would check '
+          reason: '$name: no foe winds up in round 1: the case would check '
               'nothing. $seen',
         );
         final held = foeLandedFaceOf(charging.single.view)!.damage;
@@ -1131,8 +1116,7 @@ void runCases({required bool real}) {
         expect(
           start.hero!.figure,
           round.loss == 0 ? isNull : round.loss,
-          reason:
-              '$name: as the foes begin (step ${round.firstActing - 1}) '
+          reason: '$name: as the foes begin (step ${round.firstActing - 1}) '
               'the hero\'s bar says "−${start.hero!.figure}" '
               '(${start.hero!.texts.where((t) => t.contains('»')).join()}) '
               'and the round takes ${round.loss}: '
@@ -1180,16 +1164,14 @@ void runCases({required bool real}) {
         expect(
           [round.lossWhile(guard), round.lossWhile(striker) > 0],
           [0, true],
-          reason:
-              '$name: the guarding foe hurt the hero, or the striker did '
+          reason: '$name: the guarding foe hurt the hero, or the striker did '
               'not. $seen',
         );
         for (var i = round.from; i < round.firstActing; i++) {
           expect(
             w.log[i].hero!.figures,
             [round.loss],
-            reason:
-                '$name: at step $i (${_phaseOf(w.log[i].look)}) the '
+            reason: '$name: at step $i (${_phaseOf(w.log[i].look)}) the '
                 'hero\'s bar does not say the striker\'s blow alone '
                 '(${round.loss}); $guard guards. $seen',
           );
@@ -1225,8 +1207,7 @@ void runCases({required bool real}) {
               expect(
                 w.log[i].bars[foe]!.figures,
                 isEmpty,
-                reason:
-                    '$name, round ${round + 1}: $foe\'s bar says a loss '
+                reason: '$name, round ${round + 1}: $foe\'s bar says a loss '
                     'at step $i (${_phaseOf(w.log[i].look)}), before the '
                     'player\'s dice are down',
               );
@@ -1264,8 +1245,7 @@ void runCases({required bool real}) {
             expect(
               {for (final foe in before.keys) foe: r.bars[foe]!.hp},
               before,
-              reason:
-                  '$where: no foe\'s bar said a loss, and a foe lost '
+              reason: '$where: no foe\'s bar said a loss, and a foe lost '
                   'health when the hand was played',
             );
             others++;
@@ -1276,8 +1256,7 @@ void runCases({required bool real}) {
             expect(
               [r.bars[first]!.bar.pending, r.bars[first]!.pale],
               [n, true],
-              reason:
-                  '$where: the pale end of $first\'s bar is not the $n '
+              reason: '$where: the pale end of $first\'s bar is not the $n '
                   'written beside it',
             );
             // Picked: the figure stays where the die is aimed.
@@ -1310,8 +1289,7 @@ void runCases({required bool real}) {
             expect(
               [moved != null, on(r, left)],
               [true, null],
-              reason:
-                  '$where: aimed at $target, its bar says '
+              reason: '$where: aimed at $target, its bar says '
                   '${moved == null ? 'no loss' : '"-$moved"'} and $left\'s '
                   '${on(r, left) == null ? 'none' : '"-${on(r, left)}"'}',
             );
@@ -1329,8 +1307,7 @@ void runCases({required bool real}) {
             expect(
               [on(r, target), on(r, left)],
               [moved, null],
-              reason:
-                  '$where: once the die is kept, the figure left '
+              reason: '$where: once the die is kept, the figure left '
                   '$target\'s bar',
             );
             await w.confirm();
@@ -1342,16 +1319,14 @@ void runCases({required bool real}) {
                 before[left]! - r.bars[left]!.hp,
               ],
               [moved, 0],
-              reason:
-                  '$where: $target\'s bar said "-$moved" and the hit took '
+              reason: '$where: $target\'s bar said "-$moved" and the hit took '
                   '${before[target]! - r.bars[target]!.hp} '
                   '(${before[left]! - r.bars[left]!.hp} from $left)',
             );
             expect(
               [on(r, _foeA), on(r, _foeB)],
               [null, null],
-              reason:
-                  '$where: a foe\'s bar still says a loss once the hand '
+              reason: '$where: a foe\'s bar still says a loss once the hand '
                   'is played',
             );
             strikes++;
@@ -1366,8 +1341,7 @@ void runCases({required bool real}) {
         expect(
           strikes,
           3,
-          reason:
-              '$name: the three rounds\' dice did not all strike '
+          reason: '$name: the three rounds\' dice did not all strike '
               '($faces): $others struck nobody',
         );
         w.judge();
@@ -1400,8 +1374,7 @@ void runCases({required bool real}) {
       expect(
         {for (final foe in before.keys) foe: r.bars[foe]!.hp},
         before,
-        reason:
-            '$name: the die ("$face") took health from a foe: it is '
+        reason: '$name: the die ("$face") took health from a foe: it is '
             'not the case meant',
       );
       final at = w.log.indexWhere(
@@ -1413,8 +1386,7 @@ void runCases({required bool real}) {
       expect(
         at,
         -1,
-        reason:
-            '$name: a foe\'s bar says a loss at step $at for a die '
+        reason: '$name: a foe\'s bar says a loss at step $at for a die '
             '("$face") that strikes nobody. ${_story(w, 0, w.log.length)}',
       );
       expect(
@@ -1468,8 +1440,7 @@ void runCases({required bool real}) {
         expect(
           seen.foeStunnedPoisoned,
           greaterThan(0),
-          reason:
-              '$name: no foe was seen stunned while poisoned. '
+          reason: '$name: no foe was seen stunned while poisoned. '
               '${_story(w, 0, w.log.length)}',
         );
         w.judge();
@@ -1515,8 +1486,7 @@ void runCases({required bool real}) {
         expect(
           seen.lostPoisoned,
           greaterThan(0),
-          reason:
-              '$name: the hero never lost a turn to a stun while '
+          reason: '$name: the hero never lost a turn to a stun while '
               'poisoned: the case would check nothing. '
               '${_story(w, 0, w.log.length)}',
         );
@@ -1569,8 +1539,7 @@ void runCases({required bool real}) {
             second.lost < second.cut,
           ],
           [0, true, first.meterAfter, 0, true, true],
-          reason:
-              '${m.name}: the first blow soaked whole, the second '
+          reason: '${m.name}: the first blow soaked whole, the second '
               'emptying the meter the first left (part soaked, the rest '
               'lost). ${m.told}',
         );
@@ -1586,8 +1555,7 @@ void runCases({required bool real}) {
         expect(
           m.meterAsPlayed,
           greaterThan(m.meterAtDecision),
-          reason:
-              '${m.name}: the hand ("${m.face}") did not raise the '
+          reason: '${m.name}: the hand ("${m.face}") did not raise the '
               'meter: the case would check nothing. ${m.told}',
         );
         final w = m.w;
@@ -1602,8 +1570,7 @@ void runCases({required bool real}) {
           expect(
             r.hero!.figure ?? 0,
             m.round.loss,
-            reason:
-                '${m.name}: at step $i (${_phaseOf(r.look)}), the hero\'s '
+            reason: '${m.name}: at step $i (${_phaseOf(r.look)}), the hero\'s '
                 'die "${m.face}" on the table, the bar says '
                 '${r.hero!.figure == null ? 'no loss' : '"-${r.hero!.figure}"'} '
                 'and the chip ${r.armour!.value} » ${r.armour!.after}; '
@@ -1668,8 +1635,8 @@ class _MeterRound {
       () {
         final from = w.log.indexWhere((r) => r.acting(foe), round.firstActing);
         var to = from;
-        while (to < round.to &&
-            (w.log[to].acting(foe) || !w.log[to].anyActing)) {
+        while (
+            to < round.to && (w.log[to].acting(foe) || !w.log[to].anyActing)) {
           to++;
         }
         final die = foeLandedFaceOf(w.log[from].chips[foe]!.view)!.damage!;
@@ -1685,12 +1652,14 @@ class _MeterRound {
   ];
 
   /// The round in numbers.
-  String get told =>
-      'Armour $armour (flat cut '
+  String get told => 'Armour $armour (flat cut '
       '${armourMeterFlatCut(armour)}), the hero\'s die "$face", the meter '
       '$meterAtDecision at the decision and $meterAsPlayed as the foes '
-      'begin. ${[for (final b in blows) '${b.foe}: die -${b.die}, after the flat cut ${b.cut}, meter '
-            '${b.meterBefore} -> ${b.meterAfter}, health lost ${b.lost}'].join('; ')}. ${_story(w, round.from, round.to)}';
+      'begin. ${[
+        for (final b in blows)
+          '${b.foe}: die -${b.die}, after the flat cut ${b.cut}, meter '
+              '${b.meterBefore} -> ${b.meterAfter}, health lost ${b.lost}'
+      ].join('; ')}. ${_story(w, round.from, round.to)}';
 
   /// What the engine's own rule gives for the foes' dice against a meter of
   /// [meter]: the health lost and the meter left.
@@ -1718,8 +1687,7 @@ class _MeterRound {
         armourMeterOpening(armour, maxHealth),
         {TelegraphTier.full},
       ],
-      reason:
-          '$name: the meter as the fight opens (for $armour armour '
+      reason: '$name: the meter as the fight opens (for $armour armour '
           'and $maxHealth health) and the party\'s read. $told',
     );
     // Each blow against the engine's own rule and the screen: the die's
@@ -1730,8 +1698,7 @@ class _MeterRound {
       expect(
         [b.meterBefore, b.meterAfter, b.lost],
         [meter, soak.meter, soak.damage],
-        reason:
-            '$name: ${b.foe}\'s blow does not follow armourMeterSoak '
+        reason: '$name: ${b.foe}\'s blow does not follow armourMeterSoak '
             '(meter $meter -> ${soak.meter}, ${soak.damage} lost). $told',
       );
       meter = soak.meter;
@@ -1753,8 +1720,7 @@ class _MeterRound {
           r.armour!.after ?? r.armour!.value,
         ],
         [lost, lost, lost > 0, r.armour!.value, left],
-        reason:
-            '$name: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
+        reason: '$name: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
             'says ${hero.figure == null ? 'no loss' : '"-${hero.figure}"'} '
             '(pale end ${hero.bar.pending}) and the chip '
             '${r.armour!.value} » ${r.armour!.after}; $why: $lost lost, '
@@ -1795,8 +1761,7 @@ class _MeterRound {
       expect(
         (hero.figure ?? 0) == left || hero.figure == null,
         isTrue,
-        reason:
-            '$name: at step $i (${_phaseOf(w.log[i].look)}) the hero '
+        reason: '$name: at step $i (${_phaseOf(w.log[i].look)}) the hero '
             'is at ${hero.hp}, $left more is to come this round and the '
             'bar says "-${hero.figure}". $told',
       );
@@ -1891,16 +1856,14 @@ class _Statuses {
         expect(
           bar.signs.replaceAll('S', ''),
           said,
-          reason:
-              '$name: at step ${s.step} ${e.key}\'s sheet says '
+          reason: '$name: at step ${s.step} ${e.key}\'s sheet says '
               '"${e.value}" (P poison, S stun, W weaken) and its bar shows '
               '"${bar.signs}". $story',
         );
         expect(
           bar.tick,
           bar.poison,
-          reason:
-              '$name: at step ${s.step} ${e.key}\'s bar is '
+          reason: '$name: at step ${s.step} ${e.key}\'s bar is '
               '${bar.poison ? '' : 'not '}green and its next tick is '
               '${bar.tick ? '' : 'not '}drawn',
         );
@@ -1916,8 +1879,7 @@ class _Statuses {
         expect(
           bar.stun,
           c.view.stunned,
-          reason:
-              '$name: at step $i ${c.view.enemyKey}\'s die '
+          reason: '$name: at step $i ${c.view.enemyKey}\'s die '
               '${c.view.stunned ? 'wears "zz" (stunned)' : 'is not stunned'} '
               'and its bar ${bar.stun ? 'shows' : 'does not show'} a stun '
               '(the ice-blue fill or the ice rails, hp_stun)'
@@ -1943,8 +1905,7 @@ class _Statuses {
       expect(
         hero.stun,
         !rolled,
-        reason:
-            '$name: the hero '
+        reason: '$name: the hero '
             '${rolled ? 'rolled in' : 'lost the turn of'} the round thrown '
             'at step ${throws[k]} and the hero\'s bar '
             '${hero.stun ? 'showed' : 'did not show'} a stun (the ice-blue '
@@ -1974,8 +1935,7 @@ class _Statuses {
       expect(
         on,
         greaterThanOrEqualTo(0),
-        reason:
-            '$name: "$letter" never showed on $ids: the case would '
+        reason: '$name: "$letter" never showed on $ids: the case would '
             'check nothing of it. $story',
       );
       final id = ids.firstWhere(
@@ -1985,8 +1945,7 @@ class _Statuses {
         expect(
           w.log.skip(on).any((r) => !signsAt(r, id).contains(letter)),
           isTrue,
-          reason:
-              '$name: "$letter" never left $id\'s bar in the rounds '
+          reason: '$name: "$letter" never left $id\'s bar in the rounds '
               'watched: its going is not seen. $story',
         );
       }
@@ -2046,14 +2005,12 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
       reason: '${w.name}: the hero\'s sheet did not open',
     );
     final marks = {
-      for (final e
-          in find
-              .descendant(of: heroSheet, matching: find.byType(FightEffectChip))
-              .evaluate())
+      for (final e in find
+          .descendant(of: heroSheet, matching: find.byType(FightEffectChip))
+          .evaluate())
         (e.widget as FightEffectChip).effect,
     };
-    sheet[_hero] =
-        '${marks.contains(FightEffect.poison) ? 'P' : ''}'
+    sheet[_hero] = '${marks.contains(FightEffect.poison) ? 'P' : ''}'
         '${marks.contains(FightEffect.stun) ? 'S' : ''}'
         '${marks.contains(FightEffect.weaken) ? 'W' : ''}';
     await close();
@@ -2071,8 +2028,7 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
           .descendant(of: foeSheet, matching: find.byIcon(icon))
           .evaluate()
           .isNotEmpty;
-      sheet[foe] =
-          '${has(Icons.coronavirus) ? 'P' : ''}'
+      sheet[foe] = '${has(Icons.coronavirus) ? 'P' : ''}'
           '${has(Icons.flash_on) ? 'S' : ''}'
           '${has(Icons.trending_down) ? 'W' : ''}';
       await close();
@@ -2091,8 +2047,8 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
 
 /// What each foe's die shows as the fight begins (FoeDieChip.view.tier).
 Map<String, TelegraphTier> _dieTiers(_Watch w) => {
-  for (final c in w.log.first.chips.values) c.view.enemyKey: c.view.tier,
-};
+      for (final c in w.log.first.chips.values) c.view.enemyKey: c.view.tier,
+    };
 
 /// The hero's bar against the foes' dice at every step of [round]: the bar
 /// says a number exactly when a die shows one for a blow that falls on the
@@ -2121,15 +2077,13 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
       expect(
         said,
         full && damage > 0 ? damage : null,
-        reason:
-            '${w.name}: at step $i ${v.enemyKey}\'s die (read at '
+        reason: '${w.name}: at step $i ${v.enemyKey}\'s die (read at '
             '${v.tier.name}, a ${face?.category?.name ?? 'hidden'} face of '
             '$damage) is written '
             '${said == null ? 'with no number' : '"-$said"'} under its '
             'bar. ${_story(w, i - 1, i + 1)}',
       );
-      final blow =
-          full &&
+      final blow = full &&
           damage > 0 &&
           v.targetId == _hero &&
           (face!.intent == EnemyIntent.attack || v.locked) &&
@@ -2139,11 +2093,7 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
         '${v.enemyKey} ${v.tier.name}'
         '${face?.category == null ? '' : ' ${face!.category!.name}'}'
         '${full && damage > 0 ? ' -$damage' : ''}'
-        '${c.acting
-            ? ' (acting)'
-            : c.done
-            ? ' (done)'
-            : ''}'
+        '${c.acting ? ' (acting)' : c.done ? ' (done)' : ''}'
         '${v.stunned ? ' (stunned)' : ''}',
       );
       if (!blow || c.done) continue;
@@ -2159,8 +2109,7 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
     expect(
       figure == must || figure == must + may,
       isTrue,
-      reason:
-          '${w.name}: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
+      reason: '${w.name}: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
           'says ${hero.figure == null ? 'no loss' : '"-$figure"'} and the '
           'foes\' dice show ${must == 0 && may == 0 ? 'no blow to come' : 'a blow of $must to come${may > 0 ? ' (and $may landing)' : ''}'} '
           '($dice): the bar does not follow the dice. '
@@ -2169,8 +2118,7 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
     expect(
       hero.pale,
       figure > 0,
-      reason:
-          '${w.name}: at step $i the bar\'s pale end and its number '
+      reason: '${w.name}: at step $i the bar\'s pale end and its number '
           'disagree',
     );
   }
@@ -2180,7 +2128,7 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
 /// One round of a watch: from the foes' throw to the step before the next.
 class _Round {
   _Round(this.w, this.from, this.to)
-    : firstActing = w.log.indexWhere((r) => r.anyActing, from);
+      : firstActing = w.log.indexWhere((r) => r.anyActing, from);
   final _Watch w;
   final int from, to, firstActing;
 

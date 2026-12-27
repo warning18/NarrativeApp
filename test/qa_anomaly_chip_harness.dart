@@ -63,9 +63,7 @@ void anomalyChipTest(AppLanguage language) {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -76,8 +74,7 @@ void anomalyChipTest(AppLanguage language) {
     );
     final thug = {
       ...(jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-              as Map<String, dynamic>)['slum_thug']
-          as Map<String, dynamic>,
+          as Map<String, dynamic>)['slum_thug'] as Map<String, dynamic>,
       'maxHealth': 900,
     };
 

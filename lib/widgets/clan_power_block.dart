@@ -75,10 +75,10 @@ class ClanPowerBlock extends ConsumerWidget {
     final accent = nemesis ? nemesisRed : color;
 
     String holds() => switch (held.length) {
-      0 => trFor(lang, 'holds_places_none'),
-      1 => trFor(lang, 'holds_places_one'),
-      final n => trFor(lang, 'holds_places_n').replaceAll('{n}', '$n'),
-    };
+          0 => trFor(lang, 'holds_places_none'),
+          1 => trFor(lang, 'holds_places_one'),
+          final n => trFor(lang, 'holds_places_n').replaceAll('{n}', '$n'),
+        };
 
     return Column(
       key: Key('clan_power_$factionId'),

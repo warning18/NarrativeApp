@@ -25,8 +25,8 @@ String? _stepOnScreen() {
     return key is ValueKey<String> && key.value.startsWith('practice_step_');
   }).evaluate()) {
     return (e.widget.key! as ValueKey<String>).value.substring(
-      'practice_step_'.length,
-    );
+          'practice_step_'.length,
+        );
   }
   return null;
 }
@@ -187,8 +187,8 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
         await tester.binding.handlePopRoute();
         await settle(tester);
       case PracticeUntil.rolled ||
-          PracticeUntil.rerolled ||
-          PracticeUntil.meterFull:
+            PracticeUntil.rerolled ||
+            PracticeUntil.meterFull:
         await _act(tester);
     }
     if (step.until != null) {
@@ -204,9 +204,12 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
       );
     }
   }
-  expect(seen, [
-    for (final s in steps) s.textKey,
-  ], reason: '$calling: every bubble, in order');
+  expect(
+      seen,
+      [
+        for (final s in steps) s.textKey,
+      ],
+      reason: '$calling: every bubble, in order');
   // End practice: back where it was opened, no climb begun or saved.
   await pumpUntil(tester, () => shows('host'));
   final container = ProviderScope.containerOf(

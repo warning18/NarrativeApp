@@ -92,69 +92,69 @@ List<SideLayer> desertLayers({double progress = 0, bool painted = false}) {
 }
 
 List<SideLayer> _codeLayers(double progress) => [
-  const SideLayer(0, _sky),
-  const SideLayer(0.05, _sun),
-  SideLayer(0.15, (c, s, scroll, t, u) {
-    // Far mesas, and the goal standing among them.
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 38,
-      amp: 2.6,
-      wave: 0.05,
-      phase: 1,
-      fill: _DesertLook.mesa,
-      rim: _DesertLook.mesaRim,
-    );
-    _goal(c, s, u, progress);
-  }),
-  SideLayer(0.15, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 42,
-      amp: 2.4,
-      wave: 0.07,
-      phase: 3,
-      fill: _DesertLook.far,
-      rim: _DesertLook.farRim,
-    );
-  }),
-  SideLayer(0.4, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 47,
-      amp: 3.2,
-      wave: 0.045,
-      phase: 0.4,
-      fill: _DesertLook.mid,
-      rim: _DesertLook.midRim,
-    );
-  }),
-  SideLayer(0.8, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 54,
-      amp: 3.6,
-      wave: 0.03,
-      phase: 2.1,
-      fill: _DesertLook.near,
-      rim: _DesertLook.nearRim,
-    );
-    _props(c, s, u, scroll);
-  }),
-  const SideLayer(1.0, _path),
-];
+      const SideLayer(0, _sky),
+      const SideLayer(0.05, _sun),
+      SideLayer(0.15, (c, s, scroll, t, u) {
+        // Far mesas, and the goal standing among them.
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 38,
+          amp: 2.6,
+          wave: 0.05,
+          phase: 1,
+          fill: _DesertLook.mesa,
+          rim: _DesertLook.mesaRim,
+        );
+        _goal(c, s, u, progress);
+      }),
+      SideLayer(0.15, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 42,
+          amp: 2.4,
+          wave: 0.07,
+          phase: 3,
+          fill: _DesertLook.far,
+          rim: _DesertLook.farRim,
+        );
+      }),
+      SideLayer(0.4, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 47,
+          amp: 3.2,
+          wave: 0.045,
+          phase: 0.4,
+          fill: _DesertLook.mid,
+          rim: _DesertLook.midRim,
+        );
+      }),
+      SideLayer(0.8, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 54,
+          amp: 3.6,
+          wave: 0.03,
+          phase: 2.1,
+          fill: _DesertLook.near,
+          rim: _DesertLook.nearRim,
+        );
+        _props(c, s, u, scroll);
+      }),
+      const SideLayer(1.0, _path),
+    ];
 
 /// Where the hero's feet stand, in scene pixels: the party's head.
 const double walkHeroX = 96;
@@ -162,9 +162,9 @@ const double walkHeroX = 96;
 /// Where each of [count] figures of a walking party stands, front to back:
 /// the hero at the head, the others behind it, 13 scene pixels apart.
 List<double> walkingPartyXs(int count) => [
-  for (var i = 0; i < count; i++)
-    i == 0 ? walkHeroX : walkHeroX - 12 - 13.0 * i,
-];
+      for (var i = 0; i < count; i++)
+        i == 0 ? walkHeroX : walkHeroX - 12 - 13.0 * i,
+    ];
 
 /// Whether the walking sprite [spriteKey] has frames of its own: the hero's
 /// (the user's ronin) does; a companion's does not yet (`companion_<id>`,
@@ -202,8 +202,7 @@ SideLayer desertActors({
   EncounterWalk? encounter,
 }) {
   SideSprites.preload();
-  final members =
-      party ??
+  final members = party ??
       [
         const WalkingPartyMember(id: heroWalkerId, spriteKey: heroWalkerId),
         for (var i = 1; i < figures; i++)

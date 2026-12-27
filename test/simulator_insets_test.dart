@@ -23,7 +23,8 @@ void main() {
 
   for (final size in const [Size(360, 640), Size(320, 568)]) {
     for (final french in [false, true]) {
-      testWidgets('the play-to-chapter button clears the system bar at '
+      testWidgets(
+          'the play-to-chapter button clears the system bar at '
           '${size.width.toInt()} px ${french ? 'in French' : 'in English'}', (
         tester,
       ) async {

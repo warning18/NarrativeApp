@@ -396,19 +396,19 @@ class _PoliticsField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextField(
-    controller: controller,
-    minLines: 1,
-    maxLines: 6,
-    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-    decoration: InputDecoration(
-      labelText: label,
-      helperText: help,
-      helperMaxLines: 4,
-      prefixIcon: const Icon(Icons.flag_outlined),
-      border: const OutlineInputBorder(),
-      alignLabelWithHint: true,
-    ),
-  );
+        controller: controller,
+        minLines: 1,
+        maxLines: 6,
+        style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: help,
+          helperMaxLines: 4,
+          prefixIcon: const Icon(Icons.flag_outlined),
+          border: const OutlineInputBorder(),
+          alignLabelWithHint: true,
+        ),
+      );
 }
 
 /// A choice as the editor would save it, untouched: what a node round-
@@ -424,86 +424,86 @@ StoryChoice debugEditorRoundTrip(StoryChoice choice) {
 
 class _ChoiceEditState {
   _ChoiceEditState(StoryChoice choice)
-    : _original = choice,
-      textController = TextEditingController(text: choice.text),
-      textFrController = TextEditingController(text: choice.textFr ?? ''),
-      nextId = choice.nextId,
-      goldModController = TextEditingController(
-        text: choice.goldMod.toString(),
-      ),
-      alignmentModController = TextEditingController(
-        text: choice.alignmentMod.toString(),
-      ),
-      healAmountController = TextEditingController(
-        text: choice.healAmount.toString(),
-      ),
-      flagsToAddController = TextEditingController(
-        text: choice.flagsToAdd.join(', '),
-      ),
-      hideIfFlagsController = TextEditingController(
-        text: choice.hideIfFlags.join(', '),
-      ),
-      launchZoneIdController = TextEditingController(
-        text: choice.launchZoneId ?? '',
-      ),
-      questIDToProgressController = TextEditingController(
-        text: choice.questIDToProgress ?? '',
-      ),
-      grantsBannerPieceIdController = TextEditingController(
-        text: choice.grantsBannerPieceId ?? '',
-      ),
-      grantItemIdController = TextEditingController(
-        text: choice.grantItemId ?? '',
-      ),
-      loseAllyIdController = TextEditingController(
-        text: choice.loseAllyId ?? '',
-      ),
-      lockedTextController = TextEditingController(
-        text: choice.lockedText ?? '',
-      ),
-      lockedTextFrController = TextEditingController(
-        text: choice.lockedTextFr ?? '',
-      ),
-      triggerEnemyIdController = TextEditingController(
-        text: choice.triggerEnemyId ?? '',
-      ),
-      triggerEnemyIdsController = TextEditingController(
-        text: choice.triggerEnemyIds.join(', '),
-      ),
-      unlockShopIdController = TextEditingController(
-        text: choice.unlockShopId ?? '',
-      ),
-      unlockQuestIdController = TextEditingController(
-        text: choice.unlockQuestId ?? '',
-      ),
-      opensCharacterCreation = choice.opensCharacterCreation,
-      checkAbility = choice.checkAbility,
-      checkDCController = TextEditingController(
-        text: choice.checkDC?.toString() ?? '',
-      ),
-      failNextId = choice.failNextId,
-      loseNextId = choice.loseNextId,
-      failNoteController = TextEditingController(text: choice.failNote ?? ''),
-      failNoteFrController = TextEditingController(
-        text: choice.failNoteFr ?? '',
-      ),
-      loseNoteController = TextEditingController(text: choice.loseNote ?? ''),
-      loseNoteFrController = TextEditingController(
-        text: choice.loseNoteFr ?? '',
-      ),
-      challengeSuccessesNeededController = TextEditingController(
-        text: choice.challengeSuccessesNeeded?.toString() ?? '',
-      ),
-      challengeMaxFailuresController = TextEditingController(
-        text: choice.challengeMaxFailures?.toString() ?? '',
-      ),
-      politicsController = TextEditingController(
-        text: politicsEditorText(choice.politics),
-      ),
-      politicsIfController = TextEditingController(
-        text: politicsIfEditorText(choice.politicsIf),
-      ),
-      hostFight = choice.hostFight;
+      : _original = choice,
+        textController = TextEditingController(text: choice.text),
+        textFrController = TextEditingController(text: choice.textFr ?? ''),
+        nextId = choice.nextId,
+        goldModController = TextEditingController(
+          text: choice.goldMod.toString(),
+        ),
+        alignmentModController = TextEditingController(
+          text: choice.alignmentMod.toString(),
+        ),
+        healAmountController = TextEditingController(
+          text: choice.healAmount.toString(),
+        ),
+        flagsToAddController = TextEditingController(
+          text: choice.flagsToAdd.join(', '),
+        ),
+        hideIfFlagsController = TextEditingController(
+          text: choice.hideIfFlags.join(', '),
+        ),
+        launchZoneIdController = TextEditingController(
+          text: choice.launchZoneId ?? '',
+        ),
+        questIDToProgressController = TextEditingController(
+          text: choice.questIDToProgress ?? '',
+        ),
+        grantsBannerPieceIdController = TextEditingController(
+          text: choice.grantsBannerPieceId ?? '',
+        ),
+        grantItemIdController = TextEditingController(
+          text: choice.grantItemId ?? '',
+        ),
+        loseAllyIdController = TextEditingController(
+          text: choice.loseAllyId ?? '',
+        ),
+        lockedTextController = TextEditingController(
+          text: choice.lockedText ?? '',
+        ),
+        lockedTextFrController = TextEditingController(
+          text: choice.lockedTextFr ?? '',
+        ),
+        triggerEnemyIdController = TextEditingController(
+          text: choice.triggerEnemyId ?? '',
+        ),
+        triggerEnemyIdsController = TextEditingController(
+          text: choice.triggerEnemyIds.join(', '),
+        ),
+        unlockShopIdController = TextEditingController(
+          text: choice.unlockShopId ?? '',
+        ),
+        unlockQuestIdController = TextEditingController(
+          text: choice.unlockQuestId ?? '',
+        ),
+        opensCharacterCreation = choice.opensCharacterCreation,
+        checkAbility = choice.checkAbility,
+        checkDCController = TextEditingController(
+          text: choice.checkDC?.toString() ?? '',
+        ),
+        failNextId = choice.failNextId,
+        loseNextId = choice.loseNextId,
+        failNoteController = TextEditingController(text: choice.failNote ?? ''),
+        failNoteFrController = TextEditingController(
+          text: choice.failNoteFr ?? '',
+        ),
+        loseNoteController = TextEditingController(text: choice.loseNote ?? ''),
+        loseNoteFrController = TextEditingController(
+          text: choice.loseNoteFr ?? '',
+        ),
+        challengeSuccessesNeededController = TextEditingController(
+          text: choice.challengeSuccessesNeeded?.toString() ?? '',
+        ),
+        challengeMaxFailuresController = TextEditingController(
+          text: choice.challengeMaxFailures?.toString() ?? '',
+        ),
+        politicsController = TextEditingController(
+          text: politicsEditorText(choice.politics),
+        ),
+        politicsIfController = TextEditingController(
+          text: politicsIfEditorText(choice.politicsIf),
+        ),
+        hostFight = choice.hostFight;
 
   _ChoiceEditState.blank() : this(const StoryChoice(text: '', nextId: 'EXIT'));
 
@@ -601,119 +601,119 @@ class _ChoiceEditState {
   }
 
   StoryChoice toChoice() => StoryChoice(
-    text: textController.text,
-    textFr: textFrController.text.trim().isEmpty
-        ? null
-        : textFrController.text.trim(),
-    nextId: nextId,
-    goldMod: int.tryParse(goldModController.text.trim()) ?? 0,
-    alignmentMod: int.tryParse(alignmentModController.text.trim()) ?? 0,
-    healAmount: int.tryParse(healAmountController.text.trim()) ?? 0,
-    flagsToAdd: flagsToAddController.text
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList(),
-    hideIfFlags: hideIfFlagsController.text
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList(),
-    launchZoneId: launchZoneIdController.text.trim().isEmpty
-        ? null
-        : launchZoneIdController.text.trim(),
-    questIDToProgress: questIDToProgressController.text.trim().isEmpty
-        ? null
-        : questIDToProgressController.text.trim(),
-    grantsBannerPieceId: grantsBannerPieceIdController.text.trim().isEmpty
-        ? null
-        : grantsBannerPieceIdController.text.trim(),
-    grantItemId: grantItemIdController.text.trim().isEmpty
-        ? null
-        : grantItemIdController.text.trim(),
-    loseAllyId: loseAllyIdController.text.trim().isEmpty
-        ? null
-        : loseAllyIdController.text.trim(),
-    lockedText: lockedTextController.text.trim().isEmpty
-        ? null
-        : lockedTextController.text.trim(),
-    lockedTextFr: lockedTextFrController.text.trim().isEmpty
-        ? null
-        : lockedTextFrController.text.trim(),
-    triggerEnemyId: triggerEnemyIdController.text.trim().isEmpty
-        ? null
-        : triggerEnemyIdController.text.trim(),
-    triggerEnemyIds: triggerEnemyIdsController.text
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList(),
-    unlockShopId: unlockShopIdController.text.trim().isEmpty
-        ? null
-        : unlockShopIdController.text.trim(),
-    unlockQuestId: unlockQuestIdController.text.trim().isEmpty
-        ? null
-        : unlockQuestIdController.text.trim(),
-    opensCharacterCreation: opensCharacterCreation,
-    checkAbility: (checkAbility?.isEmpty ?? true) ? null : checkAbility,
-    checkDC: int.tryParse(checkDCController.text.trim()),
-    failNextId: (failNextId?.isEmpty ?? true) ? null : failNextId,
-    loseNextId: (loseNextId?.isEmpty ?? true) ? null : loseNextId,
-    failNote: failNoteController.text.trim().isEmpty
-        ? null
-        : failNoteController.text.trim(),
-    failNoteFr: failNoteFrController.text.trim().isEmpty
-        ? null
-        : failNoteFrController.text.trim(),
-    loseNote: loseNoteController.text.trim().isEmpty
-        ? null
-        : loseNoteController.text.trim(),
-    loseNoteFr: loseNoteFrController.text.trim().isEmpty
-        ? null
-        : loseNoteFrController.text.trim(),
-    challengeSuccessesNeeded: int.tryParse(
-      challengeSuccessesNeededController.text.trim(),
-    ),
-    challengeMaxFailures: int.tryParse(
-      challengeMaxFailuresController.text.trim(),
-    ),
-    huntName: _original.huntName,
-    huntAffixes: _original.huntAffixes,
-    chestFloor: _original.chestFloor,
-    isHunterAmbush: _original.isHunterAmbush,
-    showIfFlags: _original.showIfFlags,
-    politicsIf: politicsIfFromEditorText(
-      politicsIfController.text,
-      _original.politicsIf,
-    ),
-    hostFight: hostFight,
-    mainQuest: _original.mainQuest,
-    pays: _original.pays,
-    shortfallWounds: _original.shortfallWounds,
-    about: _original.about,
-    travelPlaceId: _original.travelPlaceId,
-    avoidFightOnSuccess: _original.avoidFightOnSuccess,
-    forcedCondition: _original.forcedCondition,
-    forcedAnomaly: _original.forcedAnomaly,
-    forcedStage: _original.forcedStage,
-    reply: _original.reply,
-    replyFr: _original.replyFr,
-    spot: _original.spot,
-    place: _original.place,
-    approvalMods: _original.approvalMods,
-    returnToCamp: _original.returnToCamp,
-    grantMaterials: _original.grantMaterials,
-    roadEvent: _original.roadEvent,
-    shipBattleId: _original.shipBattleId,
-    landRouteId: _original.landRouteId,
-    noHeal: _original.noHeal,
-    tutorialFight: _original.tutorialFight,
-    luckyDieReveal: _original.luckyDieReveal,
-    politics: politicsFromEditorText(
-      politicsController.text,
-      _original.politics,
-    ),
-  );
+        text: textController.text,
+        textFr: textFrController.text.trim().isEmpty
+            ? null
+            : textFrController.text.trim(),
+        nextId: nextId,
+        goldMod: int.tryParse(goldModController.text.trim()) ?? 0,
+        alignmentMod: int.tryParse(alignmentModController.text.trim()) ?? 0,
+        healAmount: int.tryParse(healAmountController.text.trim()) ?? 0,
+        flagsToAdd: flagsToAddController.text
+            .split(',')
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .toList(),
+        hideIfFlags: hideIfFlagsController.text
+            .split(',')
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .toList(),
+        launchZoneId: launchZoneIdController.text.trim().isEmpty
+            ? null
+            : launchZoneIdController.text.trim(),
+        questIDToProgress: questIDToProgressController.text.trim().isEmpty
+            ? null
+            : questIDToProgressController.text.trim(),
+        grantsBannerPieceId: grantsBannerPieceIdController.text.trim().isEmpty
+            ? null
+            : grantsBannerPieceIdController.text.trim(),
+        grantItemId: grantItemIdController.text.trim().isEmpty
+            ? null
+            : grantItemIdController.text.trim(),
+        loseAllyId: loseAllyIdController.text.trim().isEmpty
+            ? null
+            : loseAllyIdController.text.trim(),
+        lockedText: lockedTextController.text.trim().isEmpty
+            ? null
+            : lockedTextController.text.trim(),
+        lockedTextFr: lockedTextFrController.text.trim().isEmpty
+            ? null
+            : lockedTextFrController.text.trim(),
+        triggerEnemyId: triggerEnemyIdController.text.trim().isEmpty
+            ? null
+            : triggerEnemyIdController.text.trim(),
+        triggerEnemyIds: triggerEnemyIdsController.text
+            .split(',')
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .toList(),
+        unlockShopId: unlockShopIdController.text.trim().isEmpty
+            ? null
+            : unlockShopIdController.text.trim(),
+        unlockQuestId: unlockQuestIdController.text.trim().isEmpty
+            ? null
+            : unlockQuestIdController.text.trim(),
+        opensCharacterCreation: opensCharacterCreation,
+        checkAbility: (checkAbility?.isEmpty ?? true) ? null : checkAbility,
+        checkDC: int.tryParse(checkDCController.text.trim()),
+        failNextId: (failNextId?.isEmpty ?? true) ? null : failNextId,
+        loseNextId: (loseNextId?.isEmpty ?? true) ? null : loseNextId,
+        failNote: failNoteController.text.trim().isEmpty
+            ? null
+            : failNoteController.text.trim(),
+        failNoteFr: failNoteFrController.text.trim().isEmpty
+            ? null
+            : failNoteFrController.text.trim(),
+        loseNote: loseNoteController.text.trim().isEmpty
+            ? null
+            : loseNoteController.text.trim(),
+        loseNoteFr: loseNoteFrController.text.trim().isEmpty
+            ? null
+            : loseNoteFrController.text.trim(),
+        challengeSuccessesNeeded: int.tryParse(
+          challengeSuccessesNeededController.text.trim(),
+        ),
+        challengeMaxFailures: int.tryParse(
+          challengeMaxFailuresController.text.trim(),
+        ),
+        huntName: _original.huntName,
+        huntAffixes: _original.huntAffixes,
+        chestFloor: _original.chestFloor,
+        isHunterAmbush: _original.isHunterAmbush,
+        showIfFlags: _original.showIfFlags,
+        politicsIf: politicsIfFromEditorText(
+          politicsIfController.text,
+          _original.politicsIf,
+        ),
+        hostFight: hostFight,
+        mainQuest: _original.mainQuest,
+        pays: _original.pays,
+        shortfallWounds: _original.shortfallWounds,
+        about: _original.about,
+        travelPlaceId: _original.travelPlaceId,
+        avoidFightOnSuccess: _original.avoidFightOnSuccess,
+        forcedCondition: _original.forcedCondition,
+        forcedAnomaly: _original.forcedAnomaly,
+        forcedStage: _original.forcedStage,
+        reply: _original.reply,
+        replyFr: _original.replyFr,
+        spot: _original.spot,
+        place: _original.place,
+        approvalMods: _original.approvalMods,
+        returnToCamp: _original.returnToCamp,
+        grantMaterials: _original.grantMaterials,
+        roadEvent: _original.roadEvent,
+        shipBattleId: _original.shipBattleId,
+        landRouteId: _original.landRouteId,
+        noHeal: _original.noHeal,
+        tutorialFight: _original.tutorialFight,
+        luckyDieReveal: _original.luckyDieReveal,
+        politics: politicsFromEditorText(
+          politicsController.text,
+          _original.politics,
+        ),
+      );
 }
 
 class _ChoiceCard extends StatefulWidget {
@@ -786,9 +786,8 @@ class _ChoiceCardState extends State<_ChoiceCard> {
               // as the edited choice/state changes, so the field must
               // track state.nextId reactively.
               // ignore: deprecated_member_use
-              value: options.contains(state.nextId)
-                  ? state.nextId
-                  : options.first,
+              value:
+                  options.contains(state.nextId) ? state.nextId : options.first,
               decoration: InputDecoration(
                 labelText: t('destination_node'),
                 border: const OutlineInputBorder(),

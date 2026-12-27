@@ -142,7 +142,8 @@ void main() {
     test('a seat war\'s backing: districts of the main clan and allies', () {
       // The Compact holds 3 districts at the start (Saltmouth's Yard, the
       // Ash-Market and Cinder Row, the Chapels).
-      final own = holdings(geo, sworn).entries
+      final own = holdings(geo, sworn)
+          .entries
           .where(
             (e) =>
                 e.value == 'compact' &&
@@ -172,18 +173,23 @@ void main() {
       // The Crows down to their seat, the Wharf; the Compact 18 stronger,
       // at war, in chapter 6. Sworn to it, its districts back it.
       PoliticsState base(String sworn) => empty.copyWith(
-        swornFactionId: sworn,
-        control: {'alster_lower_town': 'mire', 'saltmouth_card_row': 'compact'},
-        power: {'compact': 58, 'crows': 40},
-        helped: ['compact', 'crows'],
-        relationSteps: {relationKey('compact', 'crows'): warStep},
-      );
+            swornFactionId: sworn,
+            control: {
+              'alster_lower_town': 'mire',
+              'saltmouth_card_row': 'compact'
+            },
+            power: {'compact': 58, 'crows': 40},
+            helped: ['compact', 'crows'],
+            relationSteps: {relationKey('compact', 'crows'): warStep},
+          );
       bool took(String sworn) => territoryTurn(
-        base(sworn),
-        data: data,
-        geography: geo,
-        chapter: 6,
-      ).changes.any((c) => c.placeId == 'saltmouth_wharf' && c.to == 'compact');
+            base(sworn),
+            data: data,
+            geography: geo,
+            chapter: 6,
+          )
+              .changes
+              .any((c) => c.placeId == 'saltmouth_wharf' && c.to == 'compact');
       expect(took('compact'), isTrue);
       expect(took('vigil'), isFalse);
     });
@@ -264,7 +270,8 @@ void main() {
       expect(crossingRuler(cliffs, geo, held, data).route.rulerOneIn, 0);
     });
 
-    test('on its own road a clan is friendly from Friend, hard from '
+    test(
+        'on its own road a clan is friendly from Friend, hard from '
         'Unfriendly', () {
       expect(clanRoadBandFor(StandingTier.friend), RulerBand.friend);
       expect(clanRoadBandFor(StandingTier.friendly), RulerBand.neutral);

@@ -76,13 +76,14 @@ void main() {
           List<String> built = const [],
           int gold = 0,
           List<String>? inventory,
-        }) => voyageWaitsOnHarbour(
-          flags: flags,
-          builtHouseIds: built,
-          gold: gold,
-          inventory: inventory ?? pack,
-          houses: houses,
-        );
+        }) =>
+            voyageWaitsOnHarbour(
+              flags: flags,
+              builtHouseIds: built,
+              gold: gold,
+              inventory: inventory ?? pack,
+              houses: houses,
+            );
 
         expect(waits(), isTrue, reason: 'awaited and affordable: refused');
         expect(waits(built: [harborHouseId]), isFalse, reason: 'built');
@@ -147,9 +148,7 @@ void main() {
       await tester.runAsync(() async {
         ref.read(playerSessionProvider.notifier);
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        await ref
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        await ref.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -214,13 +213,13 @@ void main() {
     /// A one-day crossing whose one event hurts by [healthPct] of the
     /// party's health.
     LandRoute oneDay() => const LandRoute(
-      id: 'qa',
-      name: 'QA road',
-      from: 'crash',
-      to: 'sleeper',
-      days: 1,
-      events: {'blow': 1},
-    );
+          id: 'qa',
+          name: 'QA road',
+          from: 'crash',
+          to: 'sleeper',
+          days: 1,
+          events: {'blow': 1},
+        );
     Map<String, LandEvent> blow(int healthPct, {int days = 0, int gold = 0}) =>
         {
           'blow': LandEvent(
@@ -285,9 +284,7 @@ void main() {
       await tester.runAsync(() async {
         ref.read(playerSessionProvider.notifier);
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        await ref
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        await ref.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -303,7 +300,8 @@ void main() {
       return (ref: ref, pops: pops);
     }
 
-    testWidgets('0 health carries the party back at half, days spent, and '
+    testWidgets(
+        '0 health carries the party back at half, days spent, and '
         'the choice is not taken', (tester) async {
       final run = await open(tester, oneDay(), blow(-100, days: 1), health: 60);
       final before = run.ref.read(playerSessionProvider);
@@ -405,17 +403,18 @@ void main() {
       int clock = 0,
       List<String> flags = const [],
       List<String> built = const [],
-    }) => {
-      'raceId': 'human',
-      'professionId': 'warrior',
-      'level': 9,
-      'saveVersion': version,
-      'clockChapter': clock,
-      'flags': flags,
-      'builtHouseIds': built,
-      'inventoryItemIds': ['a_sword'],
-      'enemyKillCounts': <String, int>{},
-    };
+    }) =>
+        {
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'level': 9,
+          'saveVersion': version,
+          'clockChapter': clock,
+          'flags': flags,
+          'builtHouseIds': built,
+          'inventoryItemIds': ['a_sword'],
+          'enemyKillCounts': <String, int>{},
+        };
 
     test('the version of a new save is 6', () {
       expect(

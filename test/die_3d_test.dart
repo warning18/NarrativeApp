@@ -10,12 +10,12 @@ import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 
 List<DieCubeFace> _faces() => [
-  for (final k in FaceKind.values.take(6))
-    DieCubeFace(
-      glyph: Icon(k.icon, size: 20, color: k.color),
-      color: k.color,
-    ),
-];
+      for (final k in FaceKind.values.take(6))
+        DieCubeFace(
+          glyph: Icon(k.icon, size: 20, color: k.color),
+          color: k.color,
+        ),
+    ];
 
 Widget _app(Widget child) => MaterialApp(home: Center(child: child));
 
@@ -98,16 +98,16 @@ void main() {
     );
     addTearDown(roll.dispose);
     Widget die({required bool rolling, bool still = false}) => _app(
-      Die3D(
-        faces: _faces(),
-        accent: Colors.red,
-        roll: roll,
-        rolling: rolling,
-        fx: DieFx.strike,
-        big: true,
-        still: still,
-      ),
-    );
+          Die3D(
+            faces: _faces(),
+            accent: Colors.red,
+            roll: roll,
+            rolling: rolling,
+            fx: DieFx.strike,
+            big: true,
+            still: still,
+          ),
+        );
     await tester.pumpWidget(die(rolling: true));
     roll.forward(from: 0);
     for (var i = 0; i < 6; i++) {
@@ -129,15 +129,15 @@ void main() {
     );
     addTearDown(roll.dispose);
     Widget die(bool rolling) => _app(
-      Die3D(
-        faces: _faces(),
-        accent: Colors.red,
-        roll: roll,
-        rolling: rolling,
-        fx: DieFx.bloom,
-        still: true,
-      ),
-    );
+          Die3D(
+            faces: _faces(),
+            accent: Colors.red,
+            roll: roll,
+            rolling: rolling,
+            fx: DieFx.bloom,
+            still: true,
+          ),
+        );
     await tester.pumpWidget(die(true));
     await tester.pumpWidget(die(false));
     await tester.pump(const Duration(milliseconds: 200));

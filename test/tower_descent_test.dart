@@ -22,11 +22,11 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed) => descentStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
 
   /// [run] at a table: its pouch opened, else its first card taken (its gear
   /// worn if better, as the bot does).

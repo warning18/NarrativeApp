@@ -23,8 +23,8 @@ StoryChoice campErrandChoice(StoryNode node) {
     textFr: labelFr.isNotEmpty
         ? labelFr
         : (node.descriptionFr ?? '').trim().isNotEmpty
-        ? firstLine(node.descriptionFr!)
-        : null,
+            ? firstLine(node.descriptionFr!)
+            : null,
     nextId: node.id,
     showIfFlags: node.showIfFlags,
     hideIfFlags: node.hideIfFlags,
@@ -34,14 +34,14 @@ StoryChoice campErrandChoice(StoryNode node) {
 /// Every camp errand among [nodes], in their order, as the camp's way into
 /// each (see [campErrandChoice]), shown or not.
 List<StoryChoice> campErrandChoices(Iterable<StoryNode> nodes) => [
-  for (final node in nodes)
-    if (node.campErrand) campErrandChoice(node),
-];
+      for (final node in nodes)
+        if (node.campErrand) campErrandChoice(node),
+    ];
 
 /// Where taking [choice] leads: for a `returnToCamp` choice, the current
 /// camp ([campNodeId], see currentCampNodeId) when there is one; else the
 /// choice's own next_id.
 String storyChoiceTarget(StoryChoice choice, {String? campNodeId}) =>
     choice.returnToCamp && (campNodeId ?? '').isNotEmpty
-    ? campNodeId!
-    : choice.nextId;
+        ? campNodeId!
+        : choice.nextId;

@@ -187,8 +187,8 @@ void paintPixelStage(
 
 class _P {
   _P(this.c, this.size, this.u, this.l, this.stars)
-    : cols = (size.width / u).ceil(),
-      rows = (size.height / u).ceil();
+      : cols = (size.width / u).ceil(),
+        rows = (size.height / u).ceil();
 
   final Canvas c;
   final Size size;
@@ -202,14 +202,14 @@ class _P {
   Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
 
   void r(Color color, num x, num y, num w, num h) => sidePixels(
-    c,
-    u,
-    Paint()..color = color,
-    x.toDouble(),
-    y.toDouble(),
-    w.toDouble(),
-    h.toDouble(),
-  );
+        c,
+        u,
+        Paint()..color = color,
+        x.toDouble(),
+        y.toDouble(),
+        w.toDouble(),
+        h.toDouble(),
+      );
 
   double rnd(int i, [int salt = 0]) {
     final x = math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
@@ -235,14 +235,14 @@ class _P {
   }
 
   void disc(double cx, double cy, Color colour) => kitDisc(
-    c,
-    size,
-    u,
-    cx: cx,
-    cy: cy,
-    disc: colour,
-    glow: mix(l.skyLow, colour, 0.5),
-  );
+        c,
+        size,
+        u,
+        cx: cx,
+        cy: cy,
+        disc: colour,
+        glow: mix(l.skyLow, colour, 0.5),
+      );
 
   void hills(
     int base,
@@ -661,8 +661,7 @@ class _P {
       r(l.dark, x + 8, 34, 1, hz + 14 - 34.0);
       // The arch between the columns.
       for (var dy = 0; dy < 10; dy++) {
-        final half =
-            10 *
+        final half = 10 *
             math.sqrt(math.max(0, 1 - ((10 - dy) / 10) * ((10 - dy) / 10)));
         r(
           mix(l.far, l.dark, 0.4),

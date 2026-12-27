@@ -114,7 +114,7 @@ List<SideLayer> withSceneWindow(
         street || v == 0
             ? layer.paint
             : (c, s, scroll, t, u) =>
-                  layer.paint(c, s, scroll + v * s.width, t, u),
+                layer.paint(c, s, scroll + v * s.width, t, u),
       ),
     if (v > 0 && _marks[kit] != null)
       SideLayer(0.8, (canvas, size, scroll, t, u) {
@@ -154,7 +154,7 @@ List<SideLayer> withSceneAt(
         street
             ? layer.paint
             : (c, s, scroll, t, u) =>
-                  layer.paint(c, s, scroll + offset * s.width, t, u),
+                layer.paint(c, s, scroll + offset * s.width, t, u),
       ),
     if (v > 0 && landmark > 0 && _marks[kit] != null)
       SideLayer(0.8, (canvas, size, scroll, t, u) {
@@ -193,25 +193,25 @@ _Ink _inkOf(String id) {
   }
   return switch (id) {
     'desert' => const _Ink(
-      Color(0xFF4A2F22),
-      Color(0xFF7A5238),
-      Color(0xFFE2B078),
-    ),
+        Color(0xFF4A2F22),
+        Color(0xFF7A5238),
+        Color(0xFFE2B078),
+      ),
     'ruins' => const _Ink(
-      Color(0xFF1E1822),
-      Color(0xFF3B3040),
-      Color(0xFF8A7390),
-    ),
+        Color(0xFF1E1822),
+        Color(0xFF3B3040),
+        Color(0xFF8A7390),
+      ),
     'frost' => const _Ink(
-      Color(0xFF24383A),
-      Color(0xFF4D6A6E),
-      Color(0xFFF2F8FF),
-    ),
+        Color(0xFF24383A),
+        Color(0xFF4D6A6E),
+        Color(0xFFF2F8FF),
+      ),
     'fen' => const _Ink(
-      Color(0xFF14201A),
-      Color(0xFF2F4A3A),
-      Color(0xFF8FB08A),
-    ),
+        Color(0xFF14201A),
+        Color(0xFF2F4A3A),
+        Color(0xFF8FB08A),
+      ),
     _ => const _Ink(Color(0xFF2B342F), Color(0xFF55635A), Color(0xFFD8D6C4)),
   };
 }
@@ -226,14 +226,14 @@ class _G {
   final double cols;
 
   void r(Color colour, num x, num y, num w, num h) => sidePixels(
-    c,
-    u,
-    Paint()..color = colour,
-    x.toDouble(),
-    y.toDouble(),
-    w.toDouble(),
-    h.toDouble(),
-  );
+        c,
+        u,
+        Paint()..color = colour,
+        x.toDouble(),
+        y.toDouble(),
+        w.toDouble(),
+        h.toDouble(),
+      );
 
   double rnd(int i, [int salt = 0]) {
     final x = math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;

@@ -34,14 +34,14 @@ final _skills = _table('skills');
 final _houses = _table('houses');
 
 SimParty _party({Map<String, dynamic>? companions, int level = 10}) => SimParty(
-  companions: companions ?? _companions,
-  races: _races,
-  professions: _professions,
-  gameConfig: _gameConfig,
-  dice: _dice,
-  skills: _skills,
-  houses: _houses,
-)..levelIs(level);
+      companions: companions ?? _companions,
+      races: _races,
+      professions: _professions,
+      gameConfig: _gameConfig,
+      dice: _dice,
+      skills: _skills,
+      houses: _houses,
+    )..levelIs(level);
 
 StoryData _story() {
   final raw = jsonDecode(
@@ -57,15 +57,15 @@ StoryData _story() {
 final _runTables = simTables();
 
 SimRunSummary _warriorRun(SimPolicy policy) => simulatePlaythroughs(
-  _story(),
-  tables: _runTables,
-  gameConfig: _gameConfig,
-  plan: const [
-    (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
-  ],
-  seed: 7,
-  policy: policy,
-).single;
+      _story(),
+      tables: _runTables,
+      gameConfig: _gameConfig,
+      plan: const [
+        (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
+      ],
+      seed: 7,
+      policy: policy,
+    ).single;
 
 void main() {
   group('recruiting', () {
@@ -89,7 +89,8 @@ void main() {
       expect(p.log.last.kind, 'pick');
     });
 
-    test("the recruit quests' own gates: Tobin for the good, Malrik for the "
+    test(
+        "the recruit quests' own gates: Tobin for the good, Malrik for the "
         'evil', () {
       final log = SimQuestLog(_table('quests'));
       bool can(String id, String label) =>
@@ -151,11 +152,11 @@ void main() {
 
     test('a tie goes to the higher approval, then to the alignment fit', () {
       Map<String, dynamic> twin(int good, int evil) => {
-        ...(_companions['liora'] as Map<String, dynamic>),
-        'requiredHouseId': '',
-        'approvesGood': good,
-        'approvesEvil': evil,
-      };
+            ...(_companions['liora'] as Map<String, dynamic>),
+            'requiredHouseId': '',
+            'approvesGood': good,
+            'approvesEvil': evil,
+          };
       final p = _party(
         companions: {'a': twin(-2, 2), 'b': twin(2, -2), 'c': twin(0, 0)},
       );

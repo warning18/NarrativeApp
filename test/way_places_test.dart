@@ -64,9 +64,8 @@ void main() {
     test('Smugglers\' Quay: here first, then the named buildings', () {
       final list = placesOf('2015');
       expect(list.first.place.isHere, isTrue);
-      final buildings = list
-          .where((e) => e.place.kind == WayPlaceKind.building)
-          .toList();
+      final buildings =
+          list.where((e) => e.place.kind == WayPlaceKind.building).toList();
       expect(buildings, isNotEmpty);
       final record = plans['saltmouth']!;
       final names = [

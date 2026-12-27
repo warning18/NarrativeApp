@@ -20,11 +20,11 @@ void main() {
   const size = Size(412, 860);
 
   Widget scoped(WeatherKind k, Widget child) => WeatherScope(
-    id: 'guard${k.name}',
-    kind: k,
-    fall: 0.7,
-    child: Stack(children: [child]),
-  );
+        id: 'guard${k.name}',
+        kind: k,
+        fall: 0.7,
+        child: Stack(children: [child]),
+      );
 
   testWidgets('every layer of a floor shares one frame ticker', (t) async {
     expect(InkWeatherClock.frameTimers, 0);

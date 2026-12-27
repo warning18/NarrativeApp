@@ -51,26 +51,27 @@ Future<PlayerSessionNotifier> _notifierWith(PlayerSession session) async {
 }
 
 PlayerSession _warrior({int alignment = 0}) => PlayerSession.fromJson({
-  ...baseSession().toJson(),
-  'raceId': 'human',
-  'professionId': 'warrior',
-  'alignmentScore': alignment,
-  'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
-});
+      ...baseSession().toJson(),
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'alignmentScore': alignment,
+      'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
+    });
 
 /// [session] with [suitor] alone on the table for [ticket].
 PlayerSession _offered(
   PlayerSession session,
   Suitor suitor, [
   OfferTicket ticket = const OfferTicket(source: OfferSource.level),
-]) => session.copyWith(
-  pendingOffers: [ticket],
-  clanOffer: ClanOffer(ticket: ticket, suitors: [suitor]),
-);
+]) =>
+    session.copyWith(
+      pendingOffers: [ticket],
+      clanOffer: ClanOffer(ticket: ticket, suitors: [suitor]),
+    );
 
 List<OfferSource> _sources(PlayerSessionNotifier n) => [
-  for (final t in n.state.pendingOffers) t.source,
-];
+      for (final t in n.state.pendingOffers) t.source,
+    ];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -206,7 +207,8 @@ void main() {
       expect(offer!.suitorOf('vigil'), isNotNull);
     });
 
-    test('a new character climbs the feature ladder: its starting skill '
+    test(
+        'a new character climbs the feature ladder: its starting skill '
         'comes from the trainer, not an offer', () async {
       final notifier = await _notifierWith(_warrior());
       await notifier.startNewGame(
@@ -223,28 +225,27 @@ void main() {
 
   group('an old save', () {
     test('its unspent points and picks become offers; the rest stays', () {
-      final old =
-          {
-              ..._warrior().toJson(),
-              'skillPoints': 3,
-              'pendingPerkPicks': 1,
-              'pendingSignPicks': 2,
-              'perkRanks': {'vigor': 2},
-              'heldSigns': [
-                {'signId': 'inked_strike_ember', 'rarity': 'rare', 'level': 2},
-              ],
-              'signOffer': {
-                'patronId': 'crows',
-                'cards': [
-                  {'signId': 'inked_mend_red_ink', 'rarity': 'common'},
-                ],
-              },
-              'clockChapter': 4,
-            }
-            ..remove('pendingOffers')
-            ..remove('clanOffer')
-            ..remove('chapterOffersThrough')
-            ..['saveVersion'] = 2;
+      final old = {
+        ..._warrior().toJson(),
+        'skillPoints': 3,
+        'pendingPerkPicks': 1,
+        'pendingSignPicks': 2,
+        'perkRanks': {'vigor': 2},
+        'heldSigns': [
+          {'signId': 'inked_strike_ember', 'rarity': 'rare', 'level': 2},
+        ],
+        'signOffer': {
+          'patronId': 'crows',
+          'cards': [
+            {'signId': 'inked_mend_red_ink', 'rarity': 'common'},
+          ],
+        },
+        'clockChapter': 4,
+      }
+        ..remove('pendingOffers')
+        ..remove('clanOffer')
+        ..remove('chapterOffersThrough')
+        ..['saveVersion'] = 2;
       final session = PlayerSession.fromJson(old);
       expect(session.pendingOffers, hasLength(3 + 1 + 2));
       expect(

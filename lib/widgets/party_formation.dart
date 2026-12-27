@@ -58,41 +58,42 @@ class PartyFormation extends ConsumerWidget {
     final open = (capacity - seated.length).clamp(0, capacity);
 
     void openPage(CompanionView v) => Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => CompanionPage(companionId: v.id)));
+          context,
+        ).push(MaterialPageRoute(
+            builder: (_) => CompanionPage(companionId: v.id)));
 
     Widget seatCard(CompanionView v) => Expanded(
-      child: GestureDetector(
-        key: Key('party_seat_${v.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => openPage(v),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 156),
-          padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
-          decoration: BoxDecoration(
-            color: ink.gold.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: ink.gold, width: 1.6),
-          ),
-          child: Column(
-            children: [
-              CompanionPortrait(v, size: 52),
-              const SizedBox(height: 4),
-              Text(
-                v.name.split(' ').last,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall,
+          child: GestureDetector(
+            key: Key('party_seat_${v.id}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => openPage(v),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 156),
+              padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+              decoration: BoxDecoration(
+                color: ink.gold.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: ink.gold, width: 1.6),
               ),
-              const SizedBox(height: 4),
-              HealthBar(hp: v.hp, max: v.maxHp),
-              const SizedBox(height: 4),
-              TierChip(v.tier),
-            ],
+              child: Column(
+                children: [
+                  CompanionPortrait(v, size: 52),
+                  const SizedBox(height: 4),
+                  Text(
+                    v.name.split(' ').last,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
+                  HealthBar(hp: v.hp, max: v.maxHp),
+                  const SizedBox(height: 4),
+                  TierChip(v.tier),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     Widget slot(
       IconData icon,
@@ -100,34 +101,35 @@ class PartyFormation extends ConsumerWidget {
       String line,
       Color colour, {
       Key? key,
-    }) => Expanded(
-      child: Container(
-        key: key,
-        constraints: const BoxConstraints(minHeight: 156),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colour.withValues(alpha: 0.5)),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: colour),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelMedium?.copyWith(color: colour),
+    }) =>
+        Expanded(
+          child: Container(
+            key: key,
+            constraints: const BoxConstraints(minHeight: 156),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colour.withValues(alpha: 0.5)),
             ),
-            Text(
-              line,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: colour),
+                const SizedBox(height: 4),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(color: colour),
+                ),
+                Text(
+                  line,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        );
 
     final cells = <Widget>[
       for (final v in seated) seatCard(v),
@@ -147,60 +149,60 @@ class PartyFormation extends ConsumerWidget {
     ];
 
     Widget benchCard(CompanionView v) => GestureDetector(
-      key: Key('party_bench_${v.id}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => openPage(v),
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: ink.seam),
-        ),
-        child: Row(
-          children: [
-            CompanionPortrait(v, size: 38),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    v.name.split(' ').last,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  TierChip(v.tier),
-                ],
-              ),
+          key: Key('party_bench_${v.id}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => openPage(v),
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: ink.seam),
             ),
-          ],
-        ),
-      ),
-    );
-
-    Widget title(String text, {String? trailing}) => Padding(
-      padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: ink.ash,
-                letterSpacing: 1.2,
-              ),
+            child: Row(
+              children: [
+                CompanionPortrait(v, size: 38),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        v.name.split(' ').last,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      TierChip(v.tier),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          if (trailing != null)
-            Text(
-              trailing,
-              style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
-            ),
-        ],
-      ),
-    );
+        );
+
+    Widget title(String text, {String? trailing}) => Padding(
+          padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text.toUpperCase(),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: ink.ash,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+              ),
+              if (trailing != null)
+                Text(
+                  trailing,
+                  style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
+                ),
+            ],
+          ),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

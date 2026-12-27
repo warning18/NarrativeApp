@@ -32,14 +32,14 @@ void main() {
   tearDown(() => towerDoorsOverride = null);
 
   TowerRun landing(int seed, int floor) => towerDealDoors(
-    towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: 12,
-      data: data,
-    ).copyWith(floor: floor, doors: [], status: TowerStatus.climbing),
-  );
+        towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: 12,
+          data: data,
+        ).copyWith(floor: floor, doors: [], status: TowerStatus.climbing),
+      );
 
   testWidgets('the Elite warning above the doors', (tester) async {
     await tester.runAsync(loadAppFonts);

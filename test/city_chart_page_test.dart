@@ -21,9 +21,9 @@ void main() {
   Future<void> openInTheBeggar(WidgetTester tester, Size size) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'),
-          (call) async => 1,
-        );
+      const MethodChannel('flutter_tts'),
+      (call) async => 1,
+    );
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, size);
     final container = await openGame(tester, overrides: [storedCityPlans]);

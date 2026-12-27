@@ -39,33 +39,33 @@ class _FeatureUnlockInfo {
 }
 
 _FeatureUnlockInfo _featureUnlockInfo(GameFeature feature) => switch (feature) {
-  GameFeature.chest => const _FeatureUnlockInfo(Icons.inventory_2_outlined),
-  GameFeature.placeRules => const _FeatureUnlockInfo(Icons.rule),
-  GameFeature.conditions => const _FeatureUnlockInfo(
-    Icons.thunderstorm_outlined,
-  ),
-  GameFeature.levelUp => const _FeatureUnlockInfo(
-    Icons.trending_up,
-    topic: TutorialTopic.levelUp,
-  ),
-  GameFeature.quests => const _FeatureUnlockInfo(
-    Icons.assignment_outlined,
-    topic: TutorialTopic.other,
-  ),
-  GameFeature.inventory => const _FeatureUnlockInfo(
-    Icons.backpack_outlined,
-    topic: TutorialTopic.inventory,
-  ),
-  GameFeature.skills => const _FeatureUnlockInfo(
-    Icons.auto_awesome,
-    topic: TutorialTopic.skills,
-  ),
-  GameFeature.politics => const _FeatureUnlockInfo(Icons.balance),
-  GameFeature.clans => const _FeatureUnlockInfo(
-    Icons.draw_outlined,
-    topic: TutorialTopic.signs,
-  ),
-};
+      GameFeature.chest => const _FeatureUnlockInfo(Icons.inventory_2_outlined),
+      GameFeature.placeRules => const _FeatureUnlockInfo(Icons.rule),
+      GameFeature.conditions => const _FeatureUnlockInfo(
+          Icons.thunderstorm_outlined,
+        ),
+      GameFeature.levelUp => const _FeatureUnlockInfo(
+          Icons.trending_up,
+          topic: TutorialTopic.levelUp,
+        ),
+      GameFeature.quests => const _FeatureUnlockInfo(
+          Icons.assignment_outlined,
+          topic: TutorialTopic.other,
+        ),
+      GameFeature.inventory => const _FeatureUnlockInfo(
+          Icons.backpack_outlined,
+          topic: TutorialTopic.inventory,
+        ),
+      GameFeature.skills => const _FeatureUnlockInfo(
+          Icons.auto_awesome,
+          topic: TutorialTopic.skills,
+        ),
+      GameFeature.politics => const _FeatureUnlockInfo(Icons.balance),
+      GameFeature.clans => const _FeatureUnlockInfo(
+          Icons.draw_outlined,
+          topic: TutorialTopic.signs,
+        ),
+    };
 
 /// Tells the session the player has found [feature] (its dot goes). Safe to
 /// call for a feature that is not new.
@@ -93,8 +93,8 @@ class FeatureGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       isFeatureUnlocked(ref, feature.id)
-      ? child
-      : (locked ?? const SizedBox.shrink());
+          ? child
+          : (locked ?? const SizedBox.shrink());
 }
 
 /// Whether [feature] is open (a watch).
@@ -313,8 +313,7 @@ class _FeatureUnlockHostState extends ConsumerState<FeatureUnlockHost> {
     final id = newly.where((i) => !_passed.contains(i)).firstOrNull;
     final feature = gameFeatureNamed(id);
     final fighting = ref.watch(combatActiveProvider);
-    final showing =
-        feature != null &&
+    final showing = feature != null &&
         !fighting &&
         (ModalRoute.isCurrentOf(context) ?? true);
     if (showing) {

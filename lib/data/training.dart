@@ -49,22 +49,25 @@ class TrainingPath {
   });
 
   factory TrainingPath.fromJson(String id, Map raw) => TrainingPath(
-    id: id,
-    name: raw['name']?.toString() ?? id,
-    nameFr: raw['name_fr']?.toString() ?? '',
-    blurb: raw['blurb']?.toString() ?? '',
-    blurbFr: raw['blurb_fr']?.toString() ?? '',
-    icon: raw['icon']?.toString() ?? '',
-    gains: {
-      for (final MapEntry(:key, :value)
-          in ((raw['gains'] as Map?) ?? const {}).entries)
-        if (value is num) key.toString(): value.toInt(),
-    },
-    professions: [
-      for (final p in (raw['professions'] as List? ?? const [])) p.toString(),
-    ],
-    races: [for (final r in (raw['races'] as List? ?? const [])) r.toString()],
-  );
+        id: id,
+        name: raw['name']?.toString() ?? id,
+        nameFr: raw['name_fr']?.toString() ?? '',
+        blurb: raw['blurb']?.toString() ?? '',
+        blurbFr: raw['blurb_fr']?.toString() ?? '',
+        icon: raw['icon']?.toString() ?? '',
+        gains: {
+          for (final MapEntry(:key, :value)
+              in ((raw['gains'] as Map?) ?? const {}).entries)
+            if (value is num) key.toString(): value.toInt(),
+        },
+        professions: [
+          for (final p in (raw['professions'] as List? ?? const []))
+            p.toString(),
+        ],
+        races: [
+          for (final r in (raw['races'] as List? ?? const [])) r.toString()
+        ],
+      );
 
   final String id;
   final String name;
@@ -89,9 +92,9 @@ class TrainingPath {
 
 /// Every path of training_paths.json's [raw], by id, in the file's order.
 Map<String, TrainingPath> trainingPathsFrom(Map<String, dynamic> raw) => {
-  for (final MapEntry(:key, :value) in raw.entries)
-    if (value is Map) key: TrainingPath.fromJson(key, value),
-};
+      for (final MapEntry(:key, :value) in raw.entries)
+        if (value is Map) key: TrainingPath.fromJson(key, value),
+    };
 
 /// The three paths of a pick, in order: **the calling** (one leaning to
 /// [professionId] or [raceId], weighted toward those [taken] before), **the
@@ -108,9 +111,9 @@ List<TrainingPath> _drawThree({
   final chosen = <TrainingPath>[];
   final all = paths;
   List<TrainingPath> left() => [
-    for (final p in all)
-      if (!chosen.contains(p)) p,
-  ];
+        for (final p in all)
+          if (!chosen.contains(p)) p,
+      ];
 
   // The calling: a path of the profession or the people, the ones taken
   // before likelier.
@@ -129,9 +132,9 @@ List<TrainingPath> _drawThree({
   // The habit: the path taken most; with none taken, the one whose gains
   // follow the stats the character has most of.
   double affinity(TrainingPath p) => p.gains.entries.fold(
-    0.0,
-    (sum, e) => sum + e.value * (stats[e.key] ?? 0),
-  );
+        0.0,
+        (sum, e) => sum + e.value * (stats[e.key] ?? 0),
+      );
   final rest = left();
   rest.sort((a, b) {
     final t = (taken[b.id] ?? 0).compareTo(taken[a.id] ?? 0);
@@ -207,19 +210,18 @@ class StatPickOffer {
   /// A saved offer; one saved as `rare: true` (before the four rarities)
   /// reads as Rare.
   factory StatPickOffer.fromJson(Map raw) => StatPickOffer(
-    pathId: raw['path']?.toString() ?? '',
-    gains: {
-      for (final MapEntry(:key, :value)
-          in ((raw['gains'] as Map?) ?? const {}).entries)
-        if (value is num) key.toString(): value.toInt(),
-    },
-    tier:
-        SignRarity.values
-            .where((t) => t.name == raw['tier']?.toString())
-            .firstOrNull ??
-        (raw['rare'] == true ? SignRarity.rare : SignRarity.common),
-    raised: raw['raised'] == true,
-  );
+        pathId: raw['path']?.toString() ?? '',
+        gains: {
+          for (final MapEntry(:key, :value)
+              in ((raw['gains'] as Map?) ?? const {}).entries)
+            if (value is num) key.toString(): value.toInt(),
+        },
+        tier: SignRarity.values
+                .where((t) => t.name == raw['tier']?.toString())
+                .firstOrNull ??
+            (raw['rare'] == true ? SignRarity.rare : SignRarity.common),
+        raised: raw['raised'] == true,
+      );
 
   final String pathId;
   final Map<String, int> gains;
@@ -238,11 +240,11 @@ class StatPickOffer {
   String get stat => gains.keys.isEmpty ? '' : gains.keys.first;
 
   Map<String, dynamic> toJson() => {
-    'path': pathId,
-    'gains': gains,
-    if (tier != SignRarity.common) 'tier': tier.name,
-    if (raised) 'raised': true,
-  };
+        'path': pathId,
+        'gains': gains,
+        if (tier != SignRarity.common) 'tier': tier.name,
+        if (raised) 'raised': true,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -326,9 +328,9 @@ List<StatPickOffer> drawStatPick({
   for (var i = 0; i < chosen.length; i++) {
     var path = chosen[i];
     List<MapEntry<String, int>> fresh(TrainingPath p) => [
-      for (final e in p.gains.entries)
-        if (!used.contains(e.key)) e,
-    ];
+          for (final e in p.gains.entries)
+            if (!used.contains(e.key)) e,
+        ];
     if (fresh(path).isEmpty) {
       // Every gain of the path is shown already: another path instead.
       final others = [
@@ -395,9 +397,9 @@ StatPickOffer? replaceStatPickOffer({
       if (i != index) offer[i].stat,
   };
   List<MapEntry<String, int>> fresh(TrainingPath p) => [
-    for (final e in p.gains.entries)
-      if (!shownStats.contains(e.key)) e,
-  ];
+        for (final e in p.gains.entries)
+          if (!shownStats.contains(e.key)) e,
+      ];
   final options = [
     for (final p in paths.values)
       if (!shownPaths.contains(p.id) &&

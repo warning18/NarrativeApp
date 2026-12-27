@@ -87,7 +87,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         extra +=
             signs.strikeBase(4, 1, attackFace: true, percent: 8, bank: bank) -
-            4;
+                4;
       }
       expect(extra, 2, reason: '5 x 0.4');
     });
@@ -181,10 +181,10 @@ void main() {
   test('the dice: the starting dice stay at 1, the others keep a spread', () {
     final dice = _table('dice');
     List<int> numbers(String id) => [
-      for (final face in (dice[id] as Map)['faces'] as List)
-        if (['Attack', 'Defend', 'Heal'].contains(face['type']))
-          (face['value'] as num).toInt(),
-    ];
+          for (final face in (dice[id] as Map)['faces'] as List)
+            if (['Attack', 'Defend', 'Heal'].contains(face['type']))
+              (face['value'] as num).toInt(),
+        ];
     expect(numbers('starter_die'), everyElement(1));
     expect(numbers('apprentice_die'), everyElement(1));
     // The Stone Die (7, 7, 9 before the small scale) is no longer the

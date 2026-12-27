@@ -17,18 +17,18 @@ import 'package:narrative_data_app/widgets/chapter_goals_card.dart';
 import 'qa_smoke_harness.dart';
 
 PlayerSession _session(Map<String, dynamic> more) => PlayerSession.fromJson({
-  'raceId': 'human',
-  'professionId': 'warrior',
-  'ownedDiceIds': ['starter_die'],
-  'equippedDiceId': 'starter_die',
-  ...more,
-});
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'ownedDiceIds': ['starter_die'],
+      'equippedDiceId': 'starter_die',
+      ...more,
+    });
 
 /// Every chapter's goals, all met (or none).
 Map<String, List<String>> _met(int goalsMet) => {
-  for (final MapEntry(:key, :value) in chapterGoalTable.entries)
-    '$key': [for (final g in value.take(goalsMet)) g.id],
-};
+      for (final MapEntry(:key, :value) in chapterGoalTable.entries)
+        '$key': [for (final g in value.take(goalsMet)) g.id],
+    };
 
 /// A button that opens the chest of [chapter] the way the story does.
 class _OpenChest extends ConsumerWidget {
@@ -37,10 +37,10 @@ class _OpenChest extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => FilledButton(
-    key: const Key('qa_open_chest'),
-    onPressed: () => showChapterChest(context, ref, chapter),
-    child: const Text('open'),
-  );
+        key: const Key('qa_open_chest'),
+        onPressed: () => showChapterChest(context, ref, chapter),
+        child: const Text('open'),
+      );
 }
 
 void main() {

@@ -47,8 +47,7 @@ void main() {
       (Size(412, 860), AppLanguage.en, 1.0, false),
       (Size(360, 740), AppLanguage.en, 1.0, true),
     ]) {
-      final name =
-          '${cfg.$1.width.toInt()} wide, ${cfg.$2.name}, '
+      final name = '${cfg.$1.width.toInt()} wide, ${cfg.$2.name}, '
           'text x${cfg.$3}${cfg.$4 ? ', reduced motion' : ''}';
       SharedPreferences.setMockInitialValues({
         'tutorial_enabled': false,
@@ -96,9 +95,7 @@ void main() {
         () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
       );
       await tester.runAsync(
-        () => c
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => c.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -155,9 +152,8 @@ void main() {
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
         await tester.runAsync(() async {
-          final render =
-              boundary.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+          final render = boundary.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
           final image = await render.toImage();
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$shots/${name.replaceAll(RegExp('[^a-z0-9]+'), '_')}.png')

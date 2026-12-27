@@ -235,8 +235,7 @@ extension _SimFightEnemyTurn on _SimFight {
       }
       final held = e.charged;
       e.charged = null;
-      final move =
-          held ??
+      final move = held ??
           plannedMove ??
           (foeRealDice
               ? rollFoeDie(
@@ -285,8 +284,8 @@ extension _SimFightEnemyTurn on _SimFight {
           case EnemyIntent.rally:
             for (final other in ens) {
               if (!other.isAlive || other.rallies >= maxRallyStacks) continue;
-              other.damage = (other.damage * (1 + move.rallyPercent / 100))
-                  .round();
+              other.damage =
+                  (other.damage * (1 + move.rallyPercent / 100)).round();
               other.rallies++;
             }
           // A Hex, a Silence or a Curse (v1.182) on the hero's die, as the
@@ -418,8 +417,7 @@ extension _SimFightEnemyTurn on _SimFight {
       // affliction past their Wisdom; knocked out at 0, the fight goes on.
       if (struck != null) {
         final a = struck;
-        final dodged =
-            random.nextDouble() * 100 <
+        final dodged = random.nextDouble() * 100 <
             dodgeChanceFor(
               a.dexterity,
               perception: a.perception,
@@ -428,8 +426,8 @@ extension _SimFightEnemyTurn on _SimFight {
         var taken = dodged
             ? 0
             : armourMeter
-            ? max(0, moveDamage - armourMeterFlatCut(a.armor))
-            : max(0, moveDamage - a.block - a.armor);
+                ? max(0, moveDamage - armourMeterFlatCut(a.armor))
+                : max(0, moveDamage - a.block - a.armor);
         if (armourMeter && taken > 0) {
           final soak = armourMeterSoak(taken, a.meter);
           taken = soak.damage;
@@ -464,8 +462,7 @@ extension _SimFightEnemyTurn on _SimFight {
             a.currentHealth = max(0, a.currentHealth - stacked.bonus);
           }
         }
-        final inflicted =
-            move.inflictedStatus ??
+        final inflicted = move.inflictedStatus ??
             (e.has(EnemyAffix.venomous) ? venomousPoison : null);
         if (!dodged && inflicted != null && !a.isKnockedOut) {
           a.statusEffects = applyStatusEffect(
@@ -478,8 +475,7 @@ extension _SimFightEnemyTurn on _SimFight {
       }
       final parry = on('parry') ? e.parryBlock : 0;
       // The Briar Guard can't dodge (the draw is made all the same).
-      final dodged =
-          random.nextDouble() * 100 <
+      final dodged = random.nextDouble() * 100 <
               dodgeChanceFor(
                     c.dexterity,
                     perception: c.perception,
@@ -490,26 +486,26 @@ extension _SimFightEnemyTurn on _SimFight {
       var taken = dodged
           ? 0
           : armourMeter
-          // The meter (armour_meter.dart): after the parry and the
-          // element's resist, before the Perception half-block.
-          ? max(
-              0,
-              moveDamage -
-                  parry -
-                  armourMeterFlatCut(
-                    c.armor(items, itemSets: itemSets) + s.armor,
-                  ) -
-                  c.elementalResist(items, move.element),
-            )
-          : max(
-              0,
-              moveDamage -
-                  parry -
-                  block -
-                  c.armor(items, itemSets: itemSets) -
-                  s.armor -
-                  c.elementalResist(items, move.element),
-            );
+              // The meter (armour_meter.dart): after the parry and the
+              // element's resist, before the Perception half-block.
+              ? max(
+                  0,
+                  moveDamage -
+                      parry -
+                      armourMeterFlatCut(
+                        c.armor(items, itemSets: itemSets) + s.armor,
+                      ) -
+                      c.elementalResist(items, move.element),
+                )
+              : max(
+                  0,
+                  moveDamage -
+                      parry -
+                      block -
+                      c.armor(items, itemSets: itemSets) -
+                      s.armor -
+                      c.elementalResist(items, move.element),
+                );
       if (armourMeter && taken > 0) {
         // The Standfast: no blow drains more than half the meter.
         final soak = has(Spec.standfast)
@@ -584,9 +580,8 @@ extension _SimFightEnemyTurn on _SimFight {
         phasesEntered += e.advancePhases();
       }
       // A guard sign bites back while the Defend face's block holds.
-      final retaliation = guardArmed && !dodged && block > 0
-          ? s.guardRetaliate
-          : 0;
+      final retaliation =
+          guardArmed && !dodged && block > 0 ? s.guardRetaliate : 0;
       recap?.hit(
         foe: ens.indexOf(e),
         skill: move.skillId,
@@ -632,16 +627,14 @@ extension _SimFightEnemyTurn on _SimFight {
         );
         c.statusEffects = stacked.effects;
         if (stacked.bonus > 0) {
-          final sigil =
-              sigilHoldsShatter &&
+          final sigil = sigilHoldsShatter &&
               stacked.bonus >= c.currentHealth &&
               (secondWind || secondWindAvailable);
           if (sigil) secondWindAvailable = false;
           c.currentHealth = sigil ? 1 : max(0, c.currentHealth - stacked.bonus);
         }
       }
-      final inflicted =
-          move.inflictedStatus ??
+      final inflicted = move.inflictedStatus ??
           (e.has(EnemyAffix.venomous) &&
                   !(parry > 0 && parryStopsBlow(moveDamage, parry))
               ? venomousPoison

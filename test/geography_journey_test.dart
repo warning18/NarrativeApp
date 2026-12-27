@@ -55,50 +55,50 @@ Future<void> _sheet(WidgetTester tester) async {
 /// story's own `location`s name places this world does not have, so the
 /// scene's place is its landmark's (see Geography.placeOfNode).
 Geography _world() => Geography.parse(
-  geography: {
-    'old': {
-      'level': 'continent',
-      'parent': '',
-      'name': 'The Old Continent',
-      'name_fr': 'l’Ancien Continent',
-    },
-    'salt_coast': {
-      'level': 'country',
-      'parent': 'old',
-      'ruler': '',
-      'name': 'The Salt Coast',
-      'name_fr': 'la Côte de Sel',
-    },
-    'headland': {
-      'level': 'zone',
-      'parent': 'salt_coast',
-      'biome': 'arid_coast',
-      'name': 'Saltmouth Headland',
-      'name_fr': 'le Cap de Saltmouth',
-    },
-    'saltmouth': {
-      'level': 'location',
-      'parent': 'headland',
-      'kind': 'city',
-      'controller': 'crows',
-      'name': 'Saltmouth',
-    },
-    'smugglers_wharf': {
-      'level': 'district',
-      'parent': 'saltmouth',
-      'name': 'Smugglers’ Wharf',
-      'name_fr': 'le Quai des Contrebandiers',
-      'landmark': landmarkOfScene('2005')!.id,
-    },
-  },
-  biomes: {
-    'arid_coast': biomeJson(
-      'Arid coast',
-      'salt_flats',
-      hazards: ['salt_gale', 'flood'],
-    ),
-  },
-);
+      geography: {
+        'old': {
+          'level': 'continent',
+          'parent': '',
+          'name': 'The Old Continent',
+          'name_fr': 'l’Ancien Continent',
+        },
+        'salt_coast': {
+          'level': 'country',
+          'parent': 'old',
+          'ruler': '',
+          'name': 'The Salt Coast',
+          'name_fr': 'la Côte de Sel',
+        },
+        'headland': {
+          'level': 'zone',
+          'parent': 'salt_coast',
+          'biome': 'arid_coast',
+          'name': 'Saltmouth Headland',
+          'name_fr': 'le Cap de Saltmouth',
+        },
+        'saltmouth': {
+          'level': 'location',
+          'parent': 'headland',
+          'kind': 'city',
+          'controller': 'crows',
+          'name': 'Saltmouth',
+        },
+        'smugglers_wharf': {
+          'level': 'district',
+          'parent': 'saltmouth',
+          'name': 'Smugglers’ Wharf',
+          'name_fr': 'le Quai des Contrebandiers',
+          'landmark': landmarkOfScene('2005')!.id,
+        },
+      },
+      biomes: {
+        'arid_coast': biomeJson(
+          'Arid coast',
+          'salt_flats',
+          hazards: ['salt_gale', 'flood'],
+        ),
+      },
+    );
 
 void main() {
   testWidgets('where the party stands, its land, and a hazard on the road', (
@@ -130,9 +130,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -276,8 +274,8 @@ void main() {
     await _settle(tester);
     expect(session().currentHealth, 150 - wound);
     final kelda = session().recruitedAllies.firstWhere(
-      (a) => a.companionId == 'kelda',
-    );
+          (a) => a.companionId == 'kelda',
+        );
     expect(kelda.currentHealth, lessThan(AllyState.fullHealthSentinel));
     expect(kelda.currentHealth, greaterThan(1));
     expect(container.read(storyPlayProvider).isInExcursion, isFalse);
@@ -312,7 +310,8 @@ void main() {
     expect(session().provisions, before.provisions - 1);
     expect(session().currentHealth, before.currentHealth);
     expect(
-      session().recruitedAllies
+      session()
+          .recruitedAllies
           .firstWhere((a) => a.companionId == 'kelda')
           .currentHealth,
       keldaBefore,

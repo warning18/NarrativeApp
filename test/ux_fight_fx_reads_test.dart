@@ -11,13 +11,13 @@ import 'package:narrative_data_app/widgets/figure_anchors.dart';
 import 'package:narrative_data_app/widgets/painted_fx.dart';
 
 VfxBurst _number(GlobalKey figure, String text, {int slot = 0}) => VfxBurst(
-  style: VfxStyle.values.first,
-  palette: paletteFor(VfxStyle.values.first, 'None'),
-  target: figure,
-  text: text,
-  textKind: VfxTextKind.damage,
-  seed: 7,
-)..textSlot = slot;
+      style: VfxStyle.values.first,
+      palette: paletteFor(VfxStyle.values.first, 'None'),
+      target: figure,
+      text: text,
+      textKind: VfxTextKind.damage,
+      seed: 7,
+    )..textSlot = slot;
 
 void main() {
   testWidgets('a number on a figure goes by its head, clear of the face', (

@@ -34,15 +34,16 @@ void main() {
     int rules = 4,
     List<String> perks = const [],
     String professionId = 'warrior',
-  }) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: professionId,
-    perks: perks,
-    events: towerEventsLive,
-    rules: rules,
-    data: data,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: professionId,
+        perks: perks,
+        events: towerEventsLive,
+        rules: rules,
+        data: data,
+      );
 
   /// [run]'s fight won with its health as it stands.
   TowerRun win(TowerRun run) {
@@ -82,7 +83,7 @@ void main() {
   /// The first table of [kind] of a climb from seed [from] on, all its
   /// cards face up (no gamble, no stat pick).
   TowerRun faceUpTable(TowerTableKind kind, {int from = 11}) {
-    for (var seed = from; ; seed++) {
+    for (var seed = from;; seed++) {
       final run = toTable(start(seed: seed), kind);
       if (run != null &&
           run.offer.length >= 3 &&
@@ -164,9 +165,12 @@ void main() {
 
     test('an oath alone is never gambled', () {
       for (var seed = 1; seed <= 500; seed++) {
-        final deal = towerDealRoundTwo(start(seed: seed), const [
-          TowerReward(TowerRewardKind.clanOath, id: 'crows'),
-        ], TowerTableKind.loot);
+        final deal = towerDealRoundTwo(
+            start(seed: seed),
+            const [
+              TowerReward(TowerRewardKind.clanOath, id: 'crows'),
+            ],
+            TowerTableKind.loot);
         expect(deal.outcome, isNull);
       }
     });
@@ -473,8 +477,7 @@ void main() {
     test('+1 to the chosen stat, outside the nudge caps; saved', () {
       final table = faceUpTable(TowerTableKind.levelUp);
       final run = table.copyWith(
-        offer: [...table.offer]
-          ..[table.offer.length - 1] = const TowerReward(
+        offer: [...table.offer]..[table.offer.length - 1] = const TowerReward(
             TowerRewardKind.statPick,
           ),
       );

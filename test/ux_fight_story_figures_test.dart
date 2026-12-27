@@ -12,9 +12,8 @@ void main() {
     tester,
   ) async {
     await playSkillRound(tester, 'rogue_gale_cut', enemies: 2);
-    final figures = tester
-        .widgetList<FightFigures>(find.byType(FightFigures))
-        .toList();
+    final figures =
+        tester.widgetList<FightFigures>(find.byType(FightFigures)).toList();
     expect(figures, isNotEmpty);
     final keys = [
       for (final f in figures) ...[...?f.allyKeys, ...?f.foeKeys],

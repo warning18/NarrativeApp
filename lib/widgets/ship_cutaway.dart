@@ -78,8 +78,8 @@ class ShipCutaway {
     return mean >= 3
         ? 2
         : mean >= 2
-        ? 1
-        : 0;
+            ? 1
+            : 0;
   }
 
   /// The sprite for this ship: battered (holed, sails torn) below half

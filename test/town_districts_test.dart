@@ -24,7 +24,8 @@ void main() {
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
 
-  test('every city and town with scenes has districts, and its scenes '
+  test(
+      'every city and town with scenes has districts, and its scenes '
       'stand in them', () {
     final locations = {
       for (final MapEntry(:key, :value) in raw.entries)

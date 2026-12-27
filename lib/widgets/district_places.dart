@@ -96,8 +96,8 @@ List<PlaceInfo>? placeInfosOf({
         note: locked
             ? stepLabels[steps.first]
             : entry.place.isHere
-            ? stepLabels[open.first]
-            : '',
+                ? stepLabels[open.first]
+                : '',
       ),
     );
   }
@@ -169,25 +169,25 @@ class PlaceRow extends StatelessWidget {
     final Widget lead = info.here
         ? Icon(Icons.my_location, size: IconSize.s16, color: ink.gold)
         : info.wayOut
-        ? Icon(
-            info.locked ? Icons.lock_outline : Icons.logout,
-            size: IconSize.s16,
-            color: ink.ash,
-          )
-        : BannerPin(
-            cat: cat,
-            color: info.locked ? ink.ash : cat.colorOn(ink, dark: dark),
-            dark: dark,
-            icon: info.locked ? Icons.lock_outline : null,
-            scale: 0.62,
-          );
+            ? Icon(
+                info.locked ? Icons.lock_outline : Icons.logout,
+                size: IconSize.s16,
+                color: ink.ash,
+              )
+            : BannerPin(
+                cat: cat,
+                color: info.locked ? ink.ash : cat.colorOn(ink, dark: dark),
+                dark: dark,
+                icon: info.locked ? Icons.lock_outline : null,
+                scale: 0.62,
+              );
     final sub = info.locked
         ? info.note
         : info.main
-        ? goesOn
-        : info.here
-        ? info.note
-        : '';
+            ? goesOn
+            : info.here
+                ? info.note
+                : '';
     return InkWell(
       key: ValueKey('place_row_${info.id}'),
       onTap: onTap,
@@ -406,15 +406,15 @@ List<Widget> placesRows(
   final theme = Theme.of(context);
   final ink = InkColors.of(context);
   Widget title(String text) => Padding(
-    padding: const EdgeInsets.only(top: 8, bottom: 4),
-    child: Text(
-      text.toUpperCase(),
-      style: theme.textTheme.labelSmall?.copyWith(
-        color: ink.ash,
-        letterSpacing: 0.8,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        child: Text(
+          text.toUpperCase(),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: ink.ash,
+            letterSpacing: 0.8,
+          ),
+        ),
+      );
   if (standing != null) {
     return [
       InkWell(
@@ -446,11 +446,11 @@ List<Widget> placesRows(
     ];
   }
   PlaceRow row(PlaceInfo p) => PlaceRow(
-    info: p,
-    noName: tr(ref, 'place_no_name'),
-    goesOn: tr(ref, 'place_story_goes_on'),
-    onTap: p.locked ? () {} : () => onGo(p),
-  );
+        info: p,
+        noName: tr(ref, 'place_no_name'),
+        goesOn: tr(ref, 'place_story_goes_on'),
+        onTap: p.locked ? () {} : () => onGo(p),
+      );
   final places = infos.where((p) => !p.wayOut).toList();
   final out = infos.where((p) => p.wayOut).toList();
   return [

@@ -28,9 +28,10 @@ ApprovalChange _moved(String id, int delta, {int before = 3}) =>
     ApprovalChange(companionId: id, before: before, after: before + delta);
 
 RemarkBook _book() => RemarkBook(
-  jsonDecode(File('assets/gamedata/companion_remarks.json').readAsStringSync())
-      as Map<String, dynamic>,
-);
+      jsonDecode(
+              File('assets/gamedata/companion_remarks.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
 
 void main() {
   final companions = _companions();
@@ -97,9 +98,8 @@ void main() {
         for (final kind in RemarkKind.values) {
           for (final line in book.linesFor(id, kind, french: true)) {
             // « s'est tu » is the Void falling silent, not « tu ».
-            final spoken = line
-                .replaceAll("s'est tu", '')
-                .replaceAll('s’est tu', '');
+            final spoken =
+                line.replaceAll("s'est tu", '').replaceAll('s’est tu', '');
             expect(tu.hasMatch(spoken), isFalse, reason: line);
           }
         }

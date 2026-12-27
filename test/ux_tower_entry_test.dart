@@ -75,7 +75,8 @@ void main() {
 
   for (final size in const [Size(384, 832), Size(360, 640)]) {
     for (final saved in [false, true]) {
-      testWidgets('no window lies behind a button, with the phone\'s bars: '
+      testWidgets(
+          'no window lies behind a button, with the phone\'s bars: '
           '${size.width.toInt()}x${size.height.toInt()}, '
           '${saved ? 'a climb saved' : 'no climb'}', (tester) async {
         await boot(tester, saved: saved, size: size, bars: (41, 48));
@@ -109,7 +110,8 @@ void main() {
     }
   }
 
-  testWidgets('the page: the tower\'s front and Enter; no Continue without a '
+  testWidgets(
+      'the page: the tower\'s front and Enter; no Continue without a '
       'climb', (tester) async {
     await boot(tester);
     // The tower's thirty windows say what the question and the goal said
@@ -138,10 +140,11 @@ void main() {
     // the second choice, lower down.
     expect(cont.bottom, lessThanOrEqualTo(enter.top));
     InkButton button(String k) => tester.widget<InkButton>(
-      find
-          .ancestor(of: find.byKey(Key(k)), matching: find.byType(InkButton))
-          .first,
-    );
+          find
+              .ancestor(
+                  of: find.byKey(Key(k)), matching: find.byType(InkButton))
+              .first,
+        );
     expect(button('tower_continue').primary, isTrue);
     expect(button('tower_climb').primary, isFalse);
   });

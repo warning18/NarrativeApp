@@ -81,9 +81,9 @@ class TowerSave {
         context: ErrorDescription(
           ended == null
               ? 'while reading the Tower run; kept under '
-                    '$towerRunUnreadablePrefsKey, no marks could be read'
+                  '$towerRunUnreadablePrefsKey, no marks could be read'
               : 'while reading the Tower run; kept under '
-                    '$towerRunUnreadablePrefsKey, ${ended.marks} marks banked',
+                  '$towerRunUnreadablePrefsKey, ${ended.marks} marks banked',
         ),
       ),
     );

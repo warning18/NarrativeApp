@@ -63,7 +63,8 @@ void main() {
     return MaterialApp(home: Scaffold(body: child));
   }
 
-  testWidgets('it opens on the whole city; a district tap zooms to it and the '
+  testWidgets(
+      'it opens on the whole city; a district tap zooms to it and the '
       'way back returns', (tester) async {
     CityChartWay? gone;
     await tester.pumpWidget(
@@ -105,7 +106,8 @@ void main() {
     // for its banners, v1.853).
     final pin = (tester.state(
       find.byType(CityChartView),
-    ) as dynamic).debugPinCentre(way.id) as Offset;
+    ) as dynamic)
+        .debugPinCentre(way.id) as Offset;
     await tester.tapAt(topLeft + pin);
     await tester.pump();
     expect(find.byKey(const Key('city_chart_way_card')), findsOneWidget);
@@ -185,7 +187,8 @@ void main() {
     return (record, chart);
   }
 
-  testWidgets('Core\'s stored Saltmouth reads: six districts, every way on a '
+  testWidgets(
+      'Core\'s stored Saltmouth reads: six districts, every way on a '
       'building of its district, and it zooms like the stub', (tester) async {
     final (record, real) =
         await tester.runAsync(stored) as (CityPlanRecord, CityChart);
@@ -238,7 +241,8 @@ void main() {
     );
   });
 
-  testWidgets('the screen opens on the whole city and fogs three districts '
+  testWidgets(
+      'the screen opens on the whole city and fogs three districts '
       'on request', (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(390, 760));

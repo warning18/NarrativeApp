@@ -143,7 +143,8 @@ bool executes({
   required int health,
   required int maxHealth,
   bool boss = false,
-}) => !boss && health > 0 && health < maxHealth * executeShare;
+}) =>
+    !boss && health > 0 && health < maxHealth * executeShare;
 
 /// Under this share of its health, a foe that isn't a boss may flee, at
 /// [moraleFleeChance] each round.

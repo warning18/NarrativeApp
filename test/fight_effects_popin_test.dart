@@ -122,9 +122,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               // Fury, and a block from a Defend die.
@@ -144,9 +142,7 @@ void main() {
         {'skillID': 'heavy_windup', 'condition': 'Always', 'priority': 1},
       ],
     };
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
               enemyId: 'slum_thug',
@@ -214,8 +210,7 @@ void main() {
                       FightEffectEntry(
                         effect: e,
                         title: e.name,
-                        body:
-                            'Une règle assez longue pour passer sur '
+                        body: 'Une règle assez longue pour passer sur '
                             'plusieurs lignes à 320 px de large, et plus.',
                       ),
                   ],

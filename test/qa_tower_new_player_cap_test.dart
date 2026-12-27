@@ -45,16 +45,15 @@ void main() {
       tally(byPeople, run.raceId, win);
     }
     String line(Map<String, (int, int)> m) => [
-      for (final k in m.keys.toList()..sort())
-        '$k ${(100 * m[k]!.$1 / m[k]!.$2).toStringAsFixed(1)}% '
-            '(${m[k]!.$2})',
-    ].join(', ');
+          for (final k in m.keys.toList()..sort())
+            '$k ${(100 * m[k]!.$1 / m[k]!.$2).toStringAsFixed(1)}% '
+                '(${m[k]!.$2})',
+        ].join(', ');
     final share = won / _seeds;
     expect(
       share,
       lessThanOrEqualTo(_cap),
-      reason:
-          'the top with no unlocks on $_seeds seeds from $first: '
+      reason: 'the top with no unlocks on $_seeds seeds from $first: '
           '${(100 * share).toStringAsFixed(2)}%; by calling: '
           '${line(byCalling)}; by people: ${line(byPeople)}',
     );

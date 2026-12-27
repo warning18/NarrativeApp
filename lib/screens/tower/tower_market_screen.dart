@@ -346,73 +346,73 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
       : 'assets/visuals/tower/npc/chandler.png';
 
   String _greeting(WidgetRef ref, TowerStallKeeper k) => switch (k) {
-    TowerStallKeeper.smith => tr(ref, 'tower_market_greet_smith'),
-    // Floor 9's (tower_floor9_stall.dart): who waits on the next floor.
-    _ when widget.market.floor == towerFloor9Stall => tr(
-      ref,
-      'tower_market_greet_floor9',
-    ),
-    _ => tr(ref, 'tower_market_greet_trader'),
-  };
+        TowerStallKeeper.smith => tr(ref, 'tower_market_greet_smith'),
+        // Floor 9's (tower_floor9_stall.dart): who waits on the next floor.
+        _ when widget.market.floor == towerFloor9Stall => tr(
+            ref,
+            'tower_market_greet_floor9',
+          ),
+        _ => tr(ref, 'tower_market_greet_trader'),
+      };
 
   String _stallName(WidgetRef ref, TowerStallKeeper k) => switch (k) {
-    TowerStallKeeper.trader => tr(ref, 'tower_market_trader'),
-    TowerStallKeeper.smith => tr(ref, 'tower_market_smith'),
-    TowerStallKeeper.stranger => tr(ref, 'tower_market_stranger'),
-    TowerStallKeeper.closed => tr(ref, 'tower_market_closed'),
-  };
+        TowerStallKeeper.trader => tr(ref, 'tower_market_trader'),
+        TowerStallKeeper.smith => tr(ref, 'tower_market_smith'),
+        TowerStallKeeper.stranger => tr(ref, 'tower_market_stranger'),
+        TowerStallKeeper.closed => tr(ref, 'tower_market_closed'),
+      };
 
   /// The three cards of a boon bought here: the same table as a floor's stall
   /// (tower_stall_boon_table). A card taken goes to the hero and the Market
   /// comes back (a second boon deals its own three); Not now leaves, as on the
   /// floor (the rule for what leaving takes is Core's).
   Widget _boonTable(TowerRun run) => PopScope(
-    // The Back arrow does not leave with a card taken for you: the boon
-    // is paid for, so it says to choose one (the run keeps the table).
-    canPop: false,
-    onPopInvokedWithResult: (didPop, _) {
-      if (didPop) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            key: const Key('tower_boon_choose_first'),
-            content: Text(tr(ref, 'tower_boon_choose')),
-          ),
-        );
-    },
-    child: Scaffold(
-      key: const Key('tower_market_boon'),
-      appBar: AppBar(
-        title: Text(tr(ref, 'tower_market_title')),
-        automaticallyImplyLeading: false,
-      ),
-      body: TowerBackdrop(
-        floor: run.floor,
-        child: SafeArea(
-          // The table's list pads 8 left and 16 right (the tabs' side) and
-          // the fan leans left: 20 more on the left centres it, and keeps
-          // the left card's edge off the screen's (checked at 360).
-          child: Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: TowerOfferView(
-              key: const Key('tower_stall_boon_table'),
-              run: run.copyWith(
-                offer: run.stallOffer,
-                table: TowerTableKind.loot,
+        // The Back arrow does not leave with a card taken for you: the boon
+        // is paid for, so it says to choose one (the run keeps the table).
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                key: const Key('tower_boon_choose_first'),
+                content: Text(tr(ref, 'tower_boon_choose')),
               ),
-              data: widget.data,
-              boon: true,
-              // No way out but a card: the boon is paid for.
-              onPick: (i) => i == null
-                  ? null
-                  : ref.read(towerProvider.notifier).takeStallBoon(i),
+            );
+        },
+        child: Scaffold(
+          key: const Key('tower_market_boon'),
+          appBar: AppBar(
+            title: Text(tr(ref, 'tower_market_title')),
+            automaticallyImplyLeading: false,
+          ),
+          body: TowerBackdrop(
+            floor: run.floor,
+            child: SafeArea(
+              // The table's list pads 8 left and 16 right (the tabs' side) and
+              // the fan leans left: 20 more on the left centres it, and keeps
+              // the left card's edge off the screen's (checked at 360).
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20),
+                child: TowerOfferView(
+                  key: const Key('tower_stall_boon_table'),
+                  run: run.copyWith(
+                    offer: run.stallOffer,
+                    table: TowerTableKind.loot,
+                  ),
+                  data: widget.data,
+                  boon: true,
+                  // No way out but a card: the boon is paid for.
+                  onPick: (i) => i == null
+                      ? null
+                      : ref.read(towerProvider.notifier).takeStallBoon(i),
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -559,20 +559,20 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: inkBlack,
-      border: Border.all(color: selected ? inkRed : inkSlate),
-    ),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontFamily: InkFonts.prose,
-        fontSize: 12,
-        color: inkPaper,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: inkBlack,
+          border: Border.all(color: selected ? inkRed : inkSlate),
+        ),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontFamily: InkFonts.prose,
+            fontSize: 12,
+            color: inkPaper,
+          ),
+        ),
+      );
 }
 
 /// One merchant by the fire: a thin ring round him (the tap hint), his name
@@ -593,39 +593,39 @@ class _Merchant extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 70,
-          height: 82,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: selected ? inkRed : inkPaper.withValues(alpha: 0.55),
-              width: selected ? 2 : 1.5,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 70,
+              height: 82,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected ? inkRed : inkPaper.withValues(alpha: 0.55),
+                  width: selected ? 2 : 1.5,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(height: 6),
+            _Tag(name, selected: selected),
+            if (note != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                note!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: InkFonts.prose,
+                  fontSize: 10,
+                  color: inkGrey,
+                ),
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: 6),
-        _Tag(name, selected: selected),
-        if (note != null) ...[
-          const SizedBox(height: 2),
-          Text(
-            note!,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: InkFonts.prose,
-              fontSize: 10,
-              color: inkGrey,
-            ),
-          ),
-        ],
-      ],
-    ),
-  );
+      );
 }
 
 // The stall's wood: warm browns, a cream cloth and a rust red (no violet).
@@ -656,10 +656,10 @@ class _ShopCap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const PixelTile(
-    asset: _shopCap,
-    fallback: _counterWood,
-    child: SizedBox(width: 28, height: 28),
-  );
+        asset: _shopCap,
+        fallback: _counterWood,
+        child: SizedBox(width: 28, height: 28),
+      );
 }
 
 /// A plank of pixel wood drawn by code (the fallback of Art's pieces): seams,

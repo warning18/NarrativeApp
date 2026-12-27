@@ -147,10 +147,13 @@ void main() {
 
   group('applying a pick to a rolled face', () {
     test('a skill face takes the picked skill at full power', () {
-      final rolled = applyFaceAssignment(_face('Skill', 0), {
-        'type': 'Skill',
-        'linkedSkillID': '',
-      }, 'fireball');
+      final rolled = applyFaceAssignment(
+          _face('Skill', 0),
+          {
+            'type': 'Skill',
+            'linkedSkillID': '',
+          },
+          'fireball');
       expect(rolled.type, 'Skill');
       expect(rolled.linkedSkillID, 'fireball');
       expect(rolled.isChanneled, isFalse);
@@ -158,10 +161,13 @@ void main() {
     });
 
     test('a basic face channels the picked skill', () {
-      final rolled = applyFaceAssignment(_face('Attack', 5), {
-        'type': 'Attack',
-        'value': 5,
-      }, 'heavy_attack');
+      final rolled = applyFaceAssignment(
+          _face('Attack', 5),
+          {
+            'type': 'Attack',
+            'value': 5,
+          },
+          'heavy_attack');
       expect(rolled.type, 'Skill');
       expect(rolled.channeledFrom, 'Attack');
       expect(rolled.value, 5);
@@ -169,29 +175,41 @@ void main() {
     });
 
     test('a fixed face ignores a pick and a bare face keeps its action', () {
-      final fixed = applyFaceAssignment(_face('Skill', 0, 'fireball'), {
-        'type': 'Skill',
-        'linkedSkillID': 'fireball',
-        'fixed': true,
-      }, 'power_strike');
+      final fixed = applyFaceAssignment(
+          _face('Skill', 0, 'fireball'),
+          {
+            'type': 'Skill',
+            'linkedSkillID': 'fireball',
+            'fixed': true,
+          },
+          'power_strike');
       expect(fixed.linkedSkillID, 'fireball');
       // A signature face that isn't fixed takes the pick at full power.
-      final signature = applyFaceAssignment(_face('Skill', 0, 'fireball'), {
-        'type': 'Skill',
-        'linkedSkillID': 'fireball',
-      }, 'power_strike');
+      final signature = applyFaceAssignment(
+          _face('Skill', 0, 'fireball'),
+          {
+            'type': 'Skill',
+            'linkedSkillID': 'fireball',
+          },
+          'power_strike');
       expect(signature.linkedSkillID, 'power_strike');
       expect(signature.isChanneled, isFalse);
       // A Mana face channels it, as the other plain faces do.
-      final mana = applyFaceAssignment(_face('Mana', 2), {
-        'type': 'Mana',
-        'value': 2,
-      }, 'heavy_attack');
+      final mana = applyFaceAssignment(
+          _face('Mana', 2),
+          {
+            'type': 'Mana',
+            'value': 2,
+          },
+          'heavy_attack');
       expect(mana.channeledFrom, 'Mana');
-      final bare = applyFaceAssignment(_face('Defend', 5), {
-        'type': 'Defend',
-        'value': 5,
-      }, null);
+      final bare = applyFaceAssignment(
+          _face('Defend', 5),
+          {
+            'type': 'Defend',
+            'value': 5,
+          },
+          null);
       expect(bare.type, 'Defend');
       expect(bare.faceName, 'Guard');
     });

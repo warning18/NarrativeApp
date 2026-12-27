@@ -47,8 +47,8 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
     final color = spent
         ? ink.ash
         : usable
-        ? (fits ? ink.gold : ink.tide)
-        : ink.ash;
+            ? (fits ? ink.gold : ink.tide)
+            : ink.ash;
     const side = 42.0;
     return Semantics(
       button: true,
@@ -137,17 +137,17 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
     final rooms = !widget.rules.orderStations || order == CrewOrder.allHands
         ? trFor(lang, 'ship_order_anywhere')
         : orderRooms[order]!
-              .map((r) => _roomName(lang, r, enemy: false, suffix: '_title'))
-              .join(' / ');
+            .map((r) => _roomName(lang, r, enemy: false, suffix: '_title'))
+            .join(' / ');
     final room = _battle.orderRoomFor(member);
     final where = spent
         ? trFor(lang, 'ship_order_spent')
         : _battle.orderFitsStation(member) || room == null
-        ? null
-        : trFor(
-            lang,
-            'ship_order_go',
-          ).replaceAll('{room}', _roomName(lang, room, enemy: false));
+            ? null
+            : trFor(
+                lang,
+                'ship_order_go',
+              ).replaceAll('{room}', _roomName(lang, room, enemy: false));
     return showInkSheet<void>(
       context: context,
       scrollControlled: false,
@@ -547,15 +547,15 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
     Widget chip(ShipWeapon w) {
       final aimAt =
           widget.foresight && _battle.aimVisible && readyNextTurn(w, enemy)
-          ? _battle.plan[w.id]
-          : null;
+              ? _battle.plan[w.id]
+              : null;
       final note = !_battle.inRange(w)
           ? trFor(lang, 'ship_out_of_range_label')
           : aimAt != null
-          ? trFor(lang, 'ship_room_${aimAt.name}_title')
-          : w.isReady
-          ? trFor(lang, 'ship_weapon_ready_label')
-          : '${w.charge}/${w.chargeTurns}';
+              ? trFor(lang, 'ship_room_${aimAt.name}_title')
+              : w.isReady
+                  ? trFor(lang, 'ship_weapon_ready_label')
+                  : '${w.charge}/${w.chargeTurns}';
       return Tooltip(
         message: '${w.nameFor(fr)} · ${w.damage} · $note',
         child: _seaChip(
@@ -617,10 +617,10 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
       final state = !_battle.inRange(w)
           ? trFor(lang, 'ship_out_of_range_label')
           : armed
-          ? trFor(lang, 'ship_weapon_armed_label')
-          : w.isReady
-          ? trFor(lang, 'ship_weapon_ready_label')
-          : '${w.charge}/${w.chargeTurns}';
+              ? trFor(lang, 'ship_weapon_armed_label')
+              : w.isReady
+                  ? trFor(lang, 'ship_weapon_ready_label')
+                  : '${w.charge}/${w.chargeTurns}';
       final enabled = _battle.canFire(w) && !_busy && !_over;
       final roomy = width >= 76;
       final ring = _ChargeRing(
@@ -656,8 +656,7 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
         ],
       );
       return Tooltip(
-        message:
-            '${w.nameFor(fr)} · ${w.damage} · $state\n'
+        message: '${w.nameFor(fr)} · ${w.damage} · $state\n'
             '${trFor(lang, 'ship_ammo_${w.ammo.name}_hint')}',
         child: Material(
           color: armed
@@ -675,10 +674,10 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
             borderRadius: BorderRadius.circular(8),
             onTap: enabled
                 ? () => _update(() {
-                    _armedWeaponId = armed ? null : w.id;
-                    _selectedCrewId = null;
-                    _cancelAim();
-                  })
+                      _armedWeaponId = armed ? null : w.id;
+                      _selectedCrewId = null;
+                      _cancelAim();
+                    })
                 : null,
             child: SizedBox(
               height: 48,
@@ -712,8 +711,8 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.labelSmall
                                             ?.copyWith(
-                                              color: ready ? ink.gold : ink.ash,
-                                            ),
+                                          color: ready ? ink.gold : ink.ash,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -738,8 +737,7 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
     return LayoutBuilder(
       builder: (context, constraints) {
         const gap = 5.0;
-        final width =
-            (constraints.maxWidth - gap * (weapons.length - 1)) /
+        final width = (constraints.maxWidth - gap * (weapons.length - 1)) /
             weapons.length;
         return Row(
           children: [
@@ -793,9 +791,9 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
                         onPressed: _busy || _over || _battle.crew.isEmpty
                             ? null
                             : () => act(() {
-                                _battle.autoStation();
-                                _selectedCrewId = null;
-                              }),
+                                  _battle.autoStation();
+                                  _selectedCrewId = null;
+                                }),
                         icon: const Icon(
                           Icons.auto_fix_high,
                           size: IconSize.s16,
@@ -899,9 +897,9 @@ extension _ShipBattleCrew on _ShipBattlePanelState {
                       onPressed: _busy || _over
                           ? null
                           : () => act(() {
-                              _battle.station(c.id, room);
-                              _selectedCrewId = null;
-                            }),
+                                _battle.station(c.id, room);
+                                _selectedCrewId = null;
+                              }),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(

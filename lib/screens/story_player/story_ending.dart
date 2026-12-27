@@ -73,8 +73,7 @@ class _StoryText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // A chapter's title may come with a scene read on the way into it.
-    final header =
-        storyHeaderFor(text) ??
+    final header = storyHeaderFor(text) ??
         prelude
             .map((p) => storyHeaderFor(p.text))
             .firstWhere((h) => h != null && h.isNotEmpty, orElse: () => null);
@@ -85,13 +84,12 @@ class _StoryText extends StatelessWidget {
     final hasAftermath = aftermath != null && aftermath!.isNotEmpty;
     final hasOutcome = outcome != null && outcome!.isNotEmpty;
 
-    final baseStyle =
-        Theme.of(context).textTheme.bodyLarge?.copyWith(
-          fontFamily: InkFonts.prose,
-          fontSize: 17,
-          height: palette?.lineHeight ?? 1.6,
-          letterSpacing: palette?.letterSpacing ?? 0.1,
-        ) ??
+    final baseStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontFamily: InkFonts.prose,
+              fontSize: 17,
+              height: palette?.lineHeight ?? 1.6,
+              letterSpacing: palette?.letterSpacing ?? 0.1,
+            ) ??
         const TextStyle();
 
     // The page is sewn along a dashed thread in the colour of where the
@@ -125,7 +123,9 @@ class _StoryText extends StatelessWidget {
                           ),
                           child: Text(
                             placeLabel!.toUpperCase(),
-                            style: Theme.of(context).textTheme.labelSmall
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
                                 ?.copyWith(
                                   color: accent.text,
                                   letterSpacing: 1,
@@ -137,7 +137,9 @@ class _StoryText extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Text(
                             moodLabel!.toUpperCase(),
-                            style: Theme.of(context).textTheme.labelSmall
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -155,11 +157,11 @@ class _StoryText extends StatelessWidget {
                     header,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontFamily: InkFonts.display,
-                      letterSpacing: 0.5,
-                      height: 1.15,
-                      color: accent.text,
-                    ),
+                          fontFamily: InkFonts.display,
+                          letterSpacing: 0.5,
+                          height: 1.15,
+                          color: accent.text,
+                        ),
                   ),
                   const SizedBox(height: 10),
                   Center(
@@ -177,9 +179,9 @@ class _StoryText extends StatelessWidget {
                       aftermathHeading.toUpperCase(),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        letterSpacing: 1.5,
-                        color: accent.text.withValues(alpha: 0.8),
-                      ),
+                            letterSpacing: 1.5,
+                            color: accent.text.withValues(alpha: 0.8),
+                          ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -211,10 +213,10 @@ class _StoryText extends StatelessWidget {
                     Text(
                       '— ${scene.speaker}',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        letterSpacing: 1.2,
-                        fontStyle: FontStyle.italic,
-                        color: accent.text.withValues(alpha: 0.85),
-                      ),
+                            letterSpacing: 1.2,
+                            fontStyle: FontStyle.italic,
+                            color: accent.text.withValues(alpha: 0.85),
+                          ),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -245,10 +247,10 @@ class _StoryText extends StatelessWidget {
                   Text(
                     '— $speakerLabel',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      letterSpacing: 1.2,
-                      fontStyle: FontStyle.italic,
-                      color: accent.text.withValues(alpha: 0.85),
-                    ),
+                          letterSpacing: 1.2,
+                          fontStyle: FontStyle.italic,
+                          color: accent.text.withValues(alpha: 0.85),
+                        ),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -277,9 +279,9 @@ class _StoryText extends StatelessWidget {
                     epilogueHeading.toUpperCase(),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      letterSpacing: 1.5,
-                      color: accent.text.withValues(alpha: 0.8),
-                    ),
+                          letterSpacing: 1.5,
+                          color: accent.text.withValues(alpha: 0.8),
+                        ),
                   ),
                   const SizedBox(height: 8),
                   StoryText(
@@ -467,9 +469,8 @@ Future<void> _showDiscoveryModal(
   final shopId = discovery.shopId;
   final questId = discovery.questId;
   final shop = shopId != null ? shops[shopId] as Map<String, dynamic>? : null;
-  final quest = questId != null
-      ? quests[questId] as Map<String, dynamic>?
-      : null;
+  final quest =
+      questId != null ? quests[questId] as Map<String, dynamic>? : null;
   final session = ref.read(playerSessionProvider);
   // In play mode a shop is only reachable from the node that unlocked it
   // (see PlayerSession.shopUnlockNodeIds) — walking away without opening it
@@ -485,9 +486,8 @@ Future<void> _showDiscoveryModal(
   final requiredGold = (quest?['requiredGold'] as num?)?.toInt() ?? 0;
   final requiredFlags =
       (quest?['requiredFlags'] as List?)?.map((e) => e.toString()).toList() ??
-      const <String>[];
-  final questEligible =
-      questId != null &&
+          const <String>[];
+  final questEligible = questId != null &&
       !questActive &&
       !questCompleted &&
       session.meetsRequirements(reqGold: requiredGold, reqFlags: requiredFlags);
@@ -567,8 +567,8 @@ Future<void> _showDiscoveryModal(
           questCompleted
               ? trFor(lang, 'status_completed')
               : (questActive
-                    ? trFor(lang, 'status_active')
-                    : trFor(lang, 'status_available')),
+                  ? trFor(lang, 'status_active')
+                  : trFor(lang, 'status_available')),
         ),
       ],
       extraActionLabel: questEligible ? trFor(lang, 'accept') : null,
@@ -701,7 +701,9 @@ class EchoLine extends ConsumerWidget {
                 Flexible(
                   child: Text(
                     caption,
-                    style: Theme.of(context).textTheme.labelSmall
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelSmall
                         ?.copyWith(letterSpacing: 0.4, color: colour),
                   ),
                 ),

@@ -96,9 +96,8 @@ class _ReliefPainter extends CustomPainter {
     // The contour lines, a shade stronger on the dark looks, whose coast
     // colour sits close to the land.
     final dark = palette.land.computeLuminance() < 0.2;
-    final contour = dark
-        ? Color.lerp(palette.coast, palette.label, 0.55)!
-        : palette.coast;
+    final contour =
+        dark ? Color.lerp(palette.coast, palette.label, 0.55)! : palette.coast;
     for (var l = 0; l < reliefLevels.length; l++) {
       final index = l == 2;
       final paint = Paint()
@@ -187,7 +186,7 @@ class _JourneyPainter extends CustomPainter {
   final double hereRadius;
   final double stepRadius;
   final List<({Offset centre, int row, bool locked, bool selected, bool moves})>
-  steps;
+      steps;
 
   /// The step the party is walking to, and how far along it is.
   final int? walking;
@@ -232,16 +231,15 @@ class _JourneyPainter extends CustomPainter {
           -math.pi / 3,
           math.pi / 3,
         );
-        start =
-            here +
+        start = here +
             Offset(math.sin(lean) * hereRadius, -math.cos(lean) * hereRadius);
         end = step.centre.translate(0, stepRadius);
       }
       var path = roads != null && s < roads!.length
           ? _JourneyChartState._trimmed(roads![s], hereRadius, stepRadius)
           : radial
-          ? placeStreet(start, end)
-          : _roadPath(start, end);
+              ? placeStreet(start, end)
+              : _roadPath(start, end);
       final reveal = s < reveals.length ? reveals[s] : 1.0;
       if (reveal <= 0) continue;
       if (reveal < 1) {
@@ -256,10 +254,11 @@ class _JourneyPainter extends CustomPainter {
         ..color = step.selected
             ? palette.mark
             : step.locked
-            ? palette.label.withValues(alpha: 0.4 * fade)
-            : palette.ahead.withValues(
-                alpha: (radial || step.row == 0 ? 1 : 0.75 / step.row) * fade,
-              );
+                ? palette.label.withValues(alpha: 0.4 * fade)
+                : palette.ahead.withValues(
+                    alpha:
+                        (radial || step.row == 0 ? 1 : 0.75 / step.row) * fade,
+                  );
       if (step.selected) {
         canvas.drawPath(path, paint);
       } else {
@@ -271,8 +270,8 @@ class _JourneyPainter extends CustomPainter {
       final road = roads != null && walking! < roads!.length
           ? roads![walking!]
           : radial
-          ? placeStreet(here, steps[walking!].centre)
-          : _roadPath(here, steps[walking!].centre);
+              ? placeStreet(here, steps[walking!].centre)
+              : _roadPath(here, steps[walking!].centre);
       for (final metric in road.computeMetrics()) {
         canvas.drawPath(
           metric.extractPath(0, metric.length * progress),

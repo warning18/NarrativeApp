@@ -127,7 +127,8 @@ void main() {
     ({'2': 'plague_bite'}, 0),
     ({'0': 'void_drain', '2': 'plague_bite'}, -1),
   ]) {
-    testWidgets('the Carver, skills set on ${set.keys}: the Slam is '
+    testWidgets(
+        'the Carver, skills set on ${set.keys}: the Slam is '
         '${slam < 0 ? 'nowhere' : 'on face ${slam + 1}'}, never on the empty '
         'one', (tester) async {
       carverCoreOverride = true;

@@ -198,7 +198,8 @@ void main() {
     },
   );
 
-  testWidgets('before the clans open on the ladder, nothing opens; once '
+  testWidgets(
+      'before the clans open on the ladder, nothing opens; once '
       'they do, the waiting offers come', (tester) async {
     final container = await _container(
       tester,
@@ -241,7 +242,8 @@ void main() {
     expect(find.byType(OfferDialog), findsOneWidget);
   });
 
-  testWidgets('a level-up in a fight left at once still brings its offer, over '
+  testWidgets(
+      'a level-up in a fight left at once still brings its offer, over '
       'the home screen', (tester) async {
     final container = await _container(tester, offers: 1);
     await tester.pumpWidget(

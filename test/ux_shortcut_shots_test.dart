@@ -63,13 +63,13 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
   TowerRun base(int seed, int floor) => TowerRun(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    floor: floor,
-    health: 40,
-    events: 1,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        floor: floor,
+        health: 40,
+        events: 1,
+      );
   // The first shortcut floors: one a lone foe (made an Elite), one a pack.
   (int, int) pick({required bool pack}) {
     for (var seed = 1; seed < 400; seed++) {
@@ -92,7 +92,8 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       File('$shots/$name.png').writeAsBytesSync(bytes);

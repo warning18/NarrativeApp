@@ -84,9 +84,7 @@ Future<ProviderContainer> _open(
     () => container.read(appLanguageProvider.notifier).setLanguage(language),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': race,
             'professionId': 'warrior',
@@ -198,9 +196,8 @@ void main() {
 
   testWidgets('Dagny speaks first, in one line', (tester) async {
     await _open(tester);
-    final line = tester
-        .widget<Text>(find.byKey(const Key('forge_keeper_line')))
-        .data!;
+    final line =
+        tester.widget<Text>(find.byKey(const Key('forge_keeper_line'))).data!;
     expect(line, contains('Too heavy for the Weaponsmith, so it came to me.'));
     expect(line, contains('Dagny'));
     expect(line, isNot(contains('Lift it')));

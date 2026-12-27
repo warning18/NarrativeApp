@@ -60,19 +60,18 @@ void main() {
       );
 
   // A skill the hero has not learned, one the warrior may take.
-  final newSkill =
-      (data.skills.entries
-              .where(
-                (e) =>
-                    !hero.unlockedSkillIds.contains(e.key) &&
-                    (e.value as Map)['manaCost'] == null &&
-                    ((e.value as Map)['restrictedProfessionID'] ?? '') == '' &&
-                    ((e.value as Map)['requiredSkillID'] ?? '') == '',
-              )
-              .map((e) => e.key)
-              .toList()
-            ..sort())
-          .first;
+  final newSkill = (data.skills.entries
+          .where(
+            (e) =>
+                !hero.unlockedSkillIds.contains(e.key) &&
+                (e.value as Map)['manaCost'] == null &&
+                ((e.value as Map)['restrictedProfessionID'] ?? '') == '' &&
+                ((e.value as Map)['requiredSkillID'] ?? '') == '',
+          )
+          .map((e) => e.key)
+          .toList()
+        ..sort())
+      .first;
 
   group('which card a skill becomes', () {
     test('a skill with a free face stays a skill', () {
@@ -118,16 +117,15 @@ void main() {
     double score(String id) =>
         simSkillScore(data.skills[id] as Map<String, dynamic>);
     // The skills that fight from a face (no mana skill), best first.
-    final fighting =
-        [
-          for (final MapEntry(:key, :value) in data.skills.entries)
-            if (value is Map<String, dynamic> &&
-                ((value['damageMultiplier'] as num?) ?? 1) > 0)
-              key,
-        ]..sort((a, b) {
-          final byScore = score(b).compareTo(score(a));
-          return byScore != 0 ? byScore : a.compareTo(b);
-        });
+    final fighting = [
+      for (final MapEntry(:key, :value) in data.skills.entries)
+        if (value is Map<String, dynamic> &&
+            ((value['damageMultiplier'] as num?) ?? 1) > 0)
+          key,
+    ]..sort((a, b) {
+        final byScore = score(b).compareTo(score(a));
+        return byScore != 0 ? byScore : a.compareTo(b);
+      });
     // The best of them not learned, the rest learned: the die is full, its
     // faces held by the next best, and the best outranks every one of them
     // (with no tier, it would push the weakest off its face).
@@ -139,22 +137,23 @@ void main() {
       data,
     );
     final placedIds = full.diceSkillAssignments.values.toSet();
-    final weakest =
-        (placedIds.toList()..sort((a, b) => score(a).compareTo(score(b))))
-            .first;
+    final weakest = (placedIds.toList()
+          ..sort((a, b) => score(a).compareTo(score(b))))
+        .first;
     TowerHeroView view({
       Set<String>? unlocked,
       Map<String, int> tiers = const {},
-    }) => TowerHeroView(
-      raceId: 'human',
-      professionId: 'warrior',
-      health: 30,
-      maxHealth: 30,
-      unlockedSkillIds: unlocked ?? full.unlockedSkillIds,
-      diceFaces: full.diceFaces,
-      diceSkillAssignments: full.diceSkillAssignments,
-      skillTiers: tiers,
-    );
+    }) =>
+        TowerHeroView(
+          raceId: 'human',
+          professionId: 'warrior',
+          health: 30,
+          maxHealth: 30,
+          unlockedSkillIds: unlocked ?? full.unlockedSkillIds,
+          diceFaces: full.diceFaces,
+          diceSkillAssignments: full.diceSkillAssignments,
+          skillTiers: tiers,
+        );
 
     test('the die is full and the stronger skill outranks it', () {
       expect(placedIds.length, full.diceFaces.where(isOpenSkillFace).length);
@@ -359,24 +358,20 @@ void main() {
           settleRounds(tester, rounds: n, realMs: 20);
 
       // The localized tables load in the background: wait for the cards.
-      for (
-        var i = 0;
-        i < 20 &&
-            find.byKey(const Key('tower_card_0')).evaluate().isEmpty &&
-            find.byType(LevelUpScreen).evaluate().isEmpty &&
-            find.byKey(const Key('loot_sheet_take')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 20 &&
+              find.byKey(const Key('tower_card_0')).evaluate().isEmpty &&
+              find.byType(LevelUpScreen).evaluate().isEmpty &&
+              find.byKey(const Key('loot_sheet_take')).evaluate().isEmpty;
+          i++) {
         await settle(5);
       }
       // The Level Up and the spoils, in whichever order they open (the
       // Tower's tables load a little longer since the clans' offers read
       // the clans' tables too), until the cards show.
-      for (
-        var i = 0;
-        i < 4 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 4 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+          i++) {
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
           Navigator.of(tester.element(level)).pop();

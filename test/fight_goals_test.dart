@@ -53,8 +53,7 @@ Future<void> _tapWhenEnabled(WidgetTester tester, String label) async {
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 Finder _holdTile(String badge) =>
     find.byWidgetPredicate((w) => w is FightStatusTile && w.badge == badge);
@@ -284,9 +283,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -315,15 +312,15 @@ void main() {
     }
 
     FightScreen pack(FightGoal goal) => FightScreen(
-      enemyId: 'harbor_rat',
-      enemy: rat,
-      additionalEnemyIds: const ['harbor_rat'],
-      additionalEnemies: {'harbor_rat': rat},
-      modifiers: EncounterModifiers(
-        forcedGoal: goal,
-        forcedCondition: BattlefieldCondition.highGround,
-      ),
-    );
+          enemyId: 'harbor_rat',
+          enemy: rat,
+          additionalEnemyIds: const ['harbor_rat'],
+          additionalEnemies: {'harbor_rat': rat},
+          modifiers: EncounterModifiers(
+            forcedGoal: goal,
+            forcedCondition: BattlefieldCondition.highGround,
+          ),
+        );
 
     // A hold, a rout and a subdue each say so before the first die.
     await pushFight(pack(const FightGoal(FightGoalKind.hold, rounds: 2)));

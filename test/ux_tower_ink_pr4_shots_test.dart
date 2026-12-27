@@ -133,14 +133,14 @@ void main() {
     for (final width in [360.0, 320.0]) {
       final w = width.toInt();
       Future<void> floor(String name, TowerRun r) => show(
-        tester,
-        '$name-$w',
-        width,
-        const MaterialApp(home: TowerFloorScreen()),
-        prefs: {towerRunPrefsKey: jsonEncode(r.toJson())},
-        height: 1000,
-        walk: true,
-      );
+            tester,
+            '$name-$w',
+            width,
+            const MaterialApp(home: TowerFloorScreen()),
+            prefs: {towerRunPrefsKey: jsonEncode(r.toJson())},
+            height: 1000,
+            walk: true,
+          );
       await floor('levelup', won(3));
       await show(
         tester,

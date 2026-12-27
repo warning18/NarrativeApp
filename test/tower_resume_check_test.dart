@@ -25,13 +25,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun at(int seed, int floor, int rules) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    events: 1,
-    rules: rules,
-    data: data,
-  ).copyWith(floor: floor);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: 1,
+        rules: rules,
+        data: data,
+      ).copyWith(floor: floor);
 
   /// The run after [run]'s floor won and every table refused: its event
   /// resolved, as the floor screen leaves it.
@@ -123,10 +123,10 @@ void main() {
   });
 
   Widget host(Widget child) => ProviderScope(
-    child: MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    ),
-  );
+        child: MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: child)),
+        ),
+      );
 
   testWidgets('a result just made rolls once and reports it', (tester) async {
     SharedPreferences.setMockInitialValues({});

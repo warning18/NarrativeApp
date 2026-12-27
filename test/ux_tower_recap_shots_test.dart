@@ -19,14 +19,14 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 
 TowerRun _dead(TowerKiller killer) => TowerRun(
-  seed: 1,
-  raceId: 'human',
-  professionId: 'warrior',
-  floor: killer.floor,
-  health: 0,
-  status: TowerStatus.dead,
-  killer: killer,
-);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      floor: killer.floor,
+      health: 0,
+      status: TowerStatus.dead,
+      killer: killer,
+    );
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -115,9 +115,8 @@ void main() {
           if (shots != null) {
             Directory(shots).createSync(recursive: true);
             await tester.runAsync(() async {
-              final b =
-                  key.currentContext!.findRenderObject()!
-                      as RenderRepaintBoundary;
+              final b = key.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
               final image = await b.toImage(pixelRatio: 2);
               final bytes = await image.toByteData(
                 format: ui.ImageByteFormat.png,

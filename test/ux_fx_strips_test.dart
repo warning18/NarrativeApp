@@ -161,10 +161,8 @@ void main() {
     }
     // The flight layers of the arrow, the volley and the fireball never fade.
     for (final style in ['arrow', 'volley', 'fireball']) {
-      final plan = pixelPlans.entries
-          .firstWhere((e) => e.key.name == style)
-          .value
-          .first;
+      final plan =
+          pixelPlans.entries.firstWhere((e) => e.key.name == style).value.first;
       expect(plan.fade, isFalse, reason: '$style flies');
     }
   });

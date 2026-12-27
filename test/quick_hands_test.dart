@@ -38,8 +38,7 @@ Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 void main() {
   group('turn order', () {
@@ -65,12 +64,13 @@ void main() {
         bool eligible = true,
         double health = 0.9,
         List<String> ids = const ['harbor_rat'],
-      }) => quickResolveOffered(
-        enemyIds: ids,
-        killCounts: kills,
-        eligible: eligible,
-        healthShare: health,
-      );
+      }) =>
+          quickResolveOffered(
+            enemyIds: ids,
+            killCounts: kills,
+            eligible: eligible,
+            healthShare: health,
+          );
 
       expect(offered(), isTrue);
       expect(offered(kills: {'harbor_rat': 4}), isFalse);
@@ -155,9 +155,7 @@ void main() {
             .setLanguage(AppLanguage.en),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',

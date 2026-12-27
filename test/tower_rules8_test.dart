@@ -52,15 +52,16 @@ void main() {
       );
     });
 
-    test('the floors of a climb on rules 8: more Elites at Flame, the same '
+    test(
+        'the floors of a climb on rules 8: more Elites at Flame, the same '
         'below', () {
       List<TowerFloor> of(int seed, int heat, int rules) => towerFloorsFor(
-        seed,
-        data.enemies,
-        events: towerEventsLive,
-        heat: heat,
-        rules: rules,
-      );
+            seed,
+            data.enemies,
+            events: towerEventsLive,
+            heat: heat,
+            rules: rules,
+          );
       var seven = 0, eight = 0;
       for (var seed = 1; seed <= 100; seed++) {
         expect(

@@ -9,12 +9,12 @@ import 'package:narrative_data_app/screens/tower/ink/ink_seed.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_weather.dart';
 
 Widget _app(Widget child, {bool reduce = false}) => MaterialApp(
-  theme: ThemeData(fontFamily: InkFonts.prose),
-  home: MediaQuery(
-    data: MediaQueryData(disableAnimations: reduce),
-    child: Scaffold(body: Center(child: child)),
-  ),
-);
+      theme: ThemeData(fontFamily: InkFonts.prose),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduce),
+        child: Scaffold(body: Center(child: child)),
+      ),
+    );
 
 // The caps are the weathers' other than snow (snow is a field, see
 // ux_snowfall_test.dart).
@@ -22,7 +22,8 @@ Widget _scope(
   Widget child, {
   WeatherKind kind = WeatherKind.ash,
   double fall = 1,
-}) => WeatherScope(id: 't', kind: kind, fall: fall, child: child);
+}) =>
+    WeatherScope(id: 't', kind: kind, fall: fall, child: child);
 
 InkWeatherPieceState _piece(WidgetTester t) =>
     t.state<InkWeatherPieceState>(find.byType(InkWeatherPiece).first);

@@ -14,10 +14,14 @@ void main() {
     File('assets/gamedata/enemies.json').readAsStringSync(),
   ) as Map<String, dynamic>;
 
-  test('every person of no faction has a group; a group is its own or a clan\'s', () {
+  test(
+      'every person of no faction has a group; a group is its own or a clan\'s',
+      () {
     final factions = (jsonDecode(
       File('assets/gamedata/factions.json').readAsStringSync(),
-    ) as Map<String, dynamic>).keys.toSet();
+    ) as Map<String, dynamic>)
+        .keys
+        .toSet();
     final grouped = <String, List<String>>{};
     for (final MapEntry(:key, :value) in enemies.entries) {
       final enemy = value as Map<String, dynamic>;

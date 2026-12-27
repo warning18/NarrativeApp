@@ -301,8 +301,8 @@ void main() {
       final band = a < 20
           ? 'Neutral (under ±20)'
           : a < 50
-          ? 'Leaning (±20 to ±49)'
-          : 'Strong (±50 and past)';
+              ? 'Leaning (±20 to ±49)'
+              : 'Strong (±50 and past)';
       final b = bands.putIfAbsent(band, () => [0, 0, 0, 0, 0, 0, 0]);
       int count(String kind) => r.roads.where((x) => x.kind == kind).length;
       b[0] += 1;

@@ -33,14 +33,15 @@ void main() {
     int seed, {
     bool sink = false,
     List<String> perks = const [],
-  }) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    events: towerEventsLive,
-    perks: perks,
-    data: data,
-  ).copyWith(coinSink: sink);
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: towerEventsLive,
+        perks: perks,
+        data: data,
+      ).copyWith(coinSink: sink);
 
   /// [run] won on [floor] and its tables left: the next landing.
   TowerRun landAfter(TowerRun run, int floor) {
@@ -55,10 +56,10 @@ void main() {
       next = next.atPouchStep
           ? towerOpenPouch(next, data, 0)
           : next.pendingGear != null
-          ? towerDiscard(next, data)
-          : next.checkPending
-          ? towerResolveCheck(next, data)
-          : towerPick(next, data, null);
+              ? towerDiscard(next, data)
+              : next.checkPending
+                  ? towerResolveCheck(next, data)
+                  : towerPick(next, data, null);
     }
     return next;
   }
@@ -88,8 +89,7 @@ void main() {
         expect(step, TowerLandingStep.doors);
         continue;
       }
-      final choice =
-          view != null &&
+      final choice = view != null &&
           view.accepted == null &&
           (view.kind == TowerEventKind.shortcut ||
               view.kind == TowerEventKind.parley ||

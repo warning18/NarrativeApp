@@ -84,9 +84,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson(const {
               'raceId': 'human',
               'professionId': 'warrior',

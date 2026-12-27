@@ -52,27 +52,29 @@ class TowerCoinChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Container(
-    key: const Key('tower_coin_chip'),
-    margin: const EdgeInsets.only(top: 6),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(towerSeamRadius),
-      color: inkBlack,
-      border: Border.all(color: inkGrey, width: 1.5),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const TowerCoinDisc(),
-        const SizedBox(width: 6),
-        Text(
-          tr(ref, 'tower_coins_chip').replaceAll('{n}', '$coins'),
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
+        key: const Key('tower_coin_chip'),
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(towerSeamRadius),
+          color: inkBlack,
+          border: Border.all(color: inkGrey, width: 1.5),
         ),
-      ],
-    ),
-  );
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const TowerCoinDisc(),
+            const SizedBox(width: 6),
+            Text(
+              tr(ref, 'tower_coins_chip').replaceAll('{n}', '$coins'),
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
+            ),
+          ],
+        ),
+      );
 }
 
 /// "Next loot: floor 4" on the floors between the loot tables (the loot comes
@@ -101,7 +103,9 @@ class TowerNextLootChip extends ConsumerWidget {
           ref,
           towerKeyFor('tower_next_loot', descent: run.isDescent),
         ).replaceAll('{n}', '$next'),
-        style: Theme.of(context).textTheme.labelLarge
+        style: Theme.of(context)
+            .textTheme
+            .labelLarge
             ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
       ),
     );

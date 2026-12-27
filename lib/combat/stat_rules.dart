@@ -30,11 +30,11 @@ int xpForLevel(int level) => level * 100;
 /// for a warrior, Dexterity for a ranger or a rogue, Intelligence for a
 /// mage or a cleric.
 String damageStatOf(String? professionId) => switch (professionId) {
-  'warrior' => 'strength',
-  'ranger' || 'rogue' => 'dexterity',
-  'mage' || 'cleric' => 'intelligence',
-  _ => '',
-};
+      'warrior' => 'strength',
+      'ranger' || 'rogue' => 'dexterity',
+      'mage' || 'cleric' => 'intelligence',
+      _ => '',
+    };
 
 /// The base damage and max health [gains] (ability -> points) bring to a
 /// hero of [professionId], beside the abilities themselves: +1 base damage
@@ -89,8 +89,8 @@ const double blockCap = 30;
 
 double blockChanceFor(String? professionId, int perception) =>
     professionId == 'warrior'
-    ? min(blockCap, max(0, perception) * blockPerPerception)
-    : 0;
+        ? min(blockCap, max(0, perception) * blockPerPerception)
+        : 0;
 
 /// However it is lent (signs, titles, Iron Hide, on top of a warrior's
 /// Perception), a block chance never passes this.

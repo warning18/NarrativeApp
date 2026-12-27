@@ -7,9 +7,8 @@ part of '../playthrough_simulator_screen.dart';
 String _fightTag(_SimStep step, WidgetRef ref) {
   final won = step.fightWon;
   if (won == null) return '';
-  final outcome = won
-      ? tr(ref, 'sim_fight_won_label')
-      : tr(ref, 'sim_fight_lost_label');
+  final outcome =
+      won ? tr(ref, 'sim_fight_won_label') : tr(ref, 'sim_fight_lost_label');
   final attempts = step.fightAttempts > 1
       ? ' (${step.fightAttempts} ${tr(ref, 'sim_attempts_label')})'
       : '';
@@ -42,7 +41,8 @@ class _SingleRunDetail extends ConsumerStatefulWidget {
 }
 
 class _SingleRunDetailState extends ConsumerState<_SingleRunDetail> {
-  int? _chapterFilter; // null = show all chapters. Use -1 as the "Prologue" sentinel.
+  int?
+      _chapterFilter; // null = show all chapters. Use -1 as the "Prologue" sentinel.
 
   String _namesFor(
     Set<String> ids,
@@ -67,8 +67,8 @@ class _SingleRunDetailState extends ConsumerState<_SingleRunDetail> {
     final filteredSteps = _chapterFilter == null
         ? result.steps
         : result.steps
-              .where((s) => (s.chapter ?? -1) == _chapterFilter)
-              .toList();
+            .where((s) => (s.chapter ?? -1) == _chapterFilter)
+            .toList();
 
     final content = <Widget>[
       Row(

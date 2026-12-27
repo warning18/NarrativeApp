@@ -101,11 +101,11 @@ Finder _tab(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
 StoryNode _node(Map<String, dynamic> settlement) => StoryNode.fromJson('n', {
-  'id': 'n',
-  'description': '',
-  'choices': [],
-  'settlement': settlement,
-});
+      'id': 'n',
+      'description': '',
+      'choices': [],
+      'settlement': settlement,
+    });
 
 Map<String, dynamic> _story() =>
     json.decode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
@@ -135,13 +135,14 @@ void main() {
         bool atCamp,
         String port, {
         bool founded = true,
-      }) => campPresenceFor(
-        chapter: chapter,
-        atCampScene: atCamp,
-        campFounded: founded,
-        ports: ports,
-        savedPortId: port,
-      );
+      }) =>
+          campPresenceFor(
+            chapter: chapter,
+            atCampScene: atCamp,
+            campFounded: founded,
+            ports: ports,
+            savedPortId: port,
+          );
       expect(presence(2, false, ''), CampPresence.notYet);
       // Landed on the shore of chapter 3, the camp is not set up yet.
       expect(presence(3, false, '', founded: false), CampPresence.notYet);
@@ -185,9 +186,10 @@ void main() {
       final story = _story();
       final nodes = (story['nodes'] ?? story) as Map<String, dynamic>;
       String? landing(String id) => landingPortIdFor(
-        StoryNode.fromJson(id, nodes[id] as Map<String, dynamic>).settlement,
-        ports,
-      );
+            StoryNode.fromJson(id, nodes[id] as Map<String, dynamic>)
+                .settlement,
+            ports,
+          );
       expect(landing('3005'), isNull);
       expect(landing('5010'), 'port_drowned_stair');
       expect(landing('6010'), 'port_black_reliquary');
@@ -226,7 +228,8 @@ void main() {
     });
   });
 
-  testWidgets('the camp is the base: a place found, walked to and back, '
+  testWidgets(
+      'the camp is the base: a place found, walked to and back, '
       'and the main quest once the chapter is explored', (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
@@ -320,8 +323,8 @@ void main() {
     expect(find.byKey(const Key('main_quest_steps_left')), findsOneWidget);
     expect(find.textContaining('No place found yet'), findsOneWidget);
     FilledButton mainQuest() => tester.widget<FilledButton>(
-      find.byKey(const Key('main_quest_3002'), skipOffstage: false),
-    );
+          find.byKey(const Key('main_quest_3002'), skipOffstage: false),
+        );
     expect(mainQuest().onPressed, isNull);
     expect(
       container.read(playerSessionProvider).currentPortId,
@@ -402,14 +405,12 @@ void main() {
     // a walk away.
     await tester.runAsync(
       () => notifier.loadSession(
-        container
-            .read(playerSessionProvider)
-            .copyWith(
-              flags: [
-                ...container.read(playerSessionProvider).flags,
-                placeFoundFlag('3005'),
-              ],
-            ),
+        container.read(playerSessionProvider).copyWith(
+          flags: [
+            ...container.read(playerSessionProvider).flags,
+            placeFoundFlag('3005'),
+          ],
+        ),
       ),
     );
     await _settle(tester);
@@ -493,14 +494,12 @@ void main() {
     // to the Quarter the party knows.
     await tester.runAsync(
       () => notifier.loadSession(
-        container
-            .read(playerSessionProvider)
-            .copyWith(
-              flags: [
-                ...container.read(playerSessionProvider).flags,
-                placeFoundFlag('3100'),
-              ],
-            ),
+        container.read(playerSessionProvider).copyWith(
+          flags: [
+            ...container.read(playerSessionProvider).flags,
+            placeFoundFlag('3100'),
+          ],
+        ),
       ),
     );
     await _settle(tester);
@@ -536,20 +535,18 @@ void main() {
     // the town), the main quest opens.
     await tester.runAsync(
       () => notifier.loadSession(
-        container
-            .read(playerSessionProvider)
-            .copyWith(
-              completedZoneIds: const ['z_cinder_row', 'z_scaffold_yards'],
-              flags: [
-                ...container.read(playerSessionProvider).flags,
-                'hub_3005_oath',
-                'hub_3005_wisp',
-                'hub_3005_acolyte',
-                'hub_3005_relic',
-                'hub_3005_golem',
-                'hub_3005_stalker',
-              ],
-            ),
+        container.read(playerSessionProvider).copyWith(
+          completedZoneIds: const ['z_cinder_row', 'z_scaffold_yards'],
+          flags: [
+            ...container.read(playerSessionProvider).flags,
+            'hub_3005_oath',
+            'hub_3005_wisp',
+            'hub_3005_acolyte',
+            'hub_3005_relic',
+            'hub_3005_golem',
+            'hub_3005_stalker',
+          ],
+        ),
       ),
     );
     await _settle(tester);
@@ -560,11 +557,9 @@ void main() {
     expect(mainQuest().onPressed, isNull);
     await tester.runAsync(
       () => notifier.loadSession(
-        container
-            .read(playerSessionProvider)
-            .copyWith(
-              completedQuestIds: const ['q_ch3_ashen_oath', 'q_ch3_void_relic'],
-            ),
+        container.read(playerSessionProvider).copyWith(
+          completedQuestIds: const ['q_ch3_ashen_oath', 'q_ch3_void_relic'],
+        ),
       ),
     );
     await _settle(tester);
@@ -621,14 +616,12 @@ void main() {
     // there is a voyage.
     await tester.runAsync(
       () => notifier.loadSession(
-        container
-            .read(playerSessionProvider)
-            .copyWith(
-              flags: [
-                ...container.read(playerSessionProvider).flags,
-                placeFoundFlag('5010'),
-              ],
-            ),
+        container.read(playerSessionProvider).copyWith(
+          flags: [
+            ...container.read(playerSessionProvider).flags,
+            placeFoundFlag('5010'),
+          ],
+        ),
       ),
     );
     play.jumpTo('4999_camp');

@@ -91,8 +91,8 @@ class WorldLegPath {
   Offset at(double t) => t <= 0
       ? points.first
       : t >= 1
-      ? points.last
-      : _pointAlong(points, t * length);
+          ? points.last
+          : _pointAlong(points, t * length);
 }
 
 Offset _pointAlong(List<Offset> pts, double distance) {
@@ -152,17 +152,15 @@ WorldLegPath worldLegPath(
   final route = roadRoute(fromId, toId);
   if (fromId == toId || route == null || route.isEmpty) {
     final same = fromId == toId;
-    final kind = same
-        ? WorldLegKind.road
-        : _kindByTerrain(chart, fromId, toId, a, b);
+    final kind =
+        same ? WorldLegKind.road : _kindByTerrain(chart, fromId, toId, a, b);
     return WorldLegPath(
       fromId: fromId,
       toId: toId,
       points: same ? [a] : [a, b],
       kind: kind,
-      segments: same
-          ? const []
-          : [WorldLegSegment(fromId, toId, '', kind, 0, 1)],
+      segments:
+          same ? const [] : [WorldLegSegment(fromId, toId, '', kind, 0, 1)],
       stops: const [],
       routed: same,
     );

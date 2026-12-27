@@ -33,9 +33,9 @@ void main() {
   group('the floors', () {
     test('the same seed builds the same 30 floors; another seed others', () {
       String tower(int seed) => [
-        for (final f in towerFloorsFor(seed, data.enemies))
-          '${f.floor}:${f.enemyIds.join('+')}:${f.affixes}:${f.elite}',
-      ].join(' ');
+            for (final f in towerFloorsFor(seed, data.enemies))
+              '${f.floor}:${f.enemyIds.join('+')}:${f.affixes}:${f.elite}',
+          ].join(' ');
       expect(tower(7), tower(7));
       expect(tower(7), isNot(tower(8)));
       expect(towerFloorsFor(7, data.enemies), hasLength(towerTop));
@@ -136,7 +136,8 @@ void main() {
       expect(towerMarksOf(towerTop, 3), 64);
     });
 
-    test('a won floor drops its spoils; a boon floor offers a skill, a die '
+    test(
+        'a won floor drops its spoils; a boon floor offers a skill, a die '
         'and a spell; never gold', () {
       var run = towerStart(
         seed: 5,
@@ -488,11 +489,11 @@ void main() {
   // the other peoples start as the story's character does.
   test('humans and voidkin start with their Tower points', () {
     int stat(SimCharacter c) => switch (c.preferredStat) {
-      'strength' => c.strength,
-      'dexterity' => c.dexterity,
-      'intelligence' => c.intelligence,
-      _ => c.wisdom,
-    };
+          'strength' => c.strength,
+          'dexterity' => c.dexterity,
+          'intelligence' => c.intelligence,
+          _ => c.wisdom,
+        };
     for (final race in data.races.keys) {
       for (final profession in ['warrior', 'mage', 'rogue']) {
         final story = SimCharacter.create(
@@ -596,8 +597,8 @@ void main() {
           for (final MapEntry(key: skill, value: chance)
               in (value as Map<String, int>).entries) {
             final move = (foe['skillMoves'] as List).cast<Map>().firstWhere(
-              (m) => m['skillID'] == skill,
-            );
+                  (m) => m['skillID'] == skill,
+                );
             expect(move['chance'], chance, reason: '$id $skill');
           }
         } else {

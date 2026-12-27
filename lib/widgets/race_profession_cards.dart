@@ -41,11 +41,11 @@ class ChoiceBook {
     required this.trees,
     required this.data,
   }) : matrix = buildAffinityMatrix(
-         data: data,
-         skillTrees: trees,
-         raceIds: races.keys.toList()..sort(),
-         professionIds: professions.keys.toList()..sort(),
-       );
+          data: data,
+          skillTrees: trees,
+          raceIds: races.keys.toList()..sort(),
+          professionIds: professions.keys.toList()..sort(),
+        );
 
   ChoiceBook._copy(
     this.races,
@@ -95,32 +95,29 @@ class ChoiceBook {
           as Map<String, dynamic>? ??
       const {};
 
-  String nameOfChoice(String folder, String id) =>
-      (recordOf(folder, id)[folder == folderRaces
-                  ? 'raceName'
-                  : 'professionName'] ??
-              id)
-          .toString();
+  String nameOfChoice(String folder, String id) => (recordOf(folder, id)[
+              folder == folderRaces ? 'raceName' : 'professionName'] ??
+          id)
+      .toString();
 
   /// The clans behind a people or a calling.
   List<Faction> clansOf(String folder, String id) => [
-    for (final c
-        in folder == folderRaces
+        for (final c in folder == folderRaces
             ? matrix.clansOfRace(id)
             : matrix.clansOfProfession(id))
-      if (data.faction(c) case final f?) f,
-  ];
+          if (data.faction(c) case final f?) f,
+      ];
 
   /// The branches the choice opens: a people's heritage, a calling's own.
   List<SkillBranch> branchesOf(String folder, String id) => [
-    for (final e in trees.entries)
-      if (e.value is Map<String, dynamic> &&
-          (e.value[folder == folderRaces ? 'raceId' : 'professionId']
-                      ?.toString() ??
-                  '') ==
-              id)
-        SkillBranch.fromRecord(e.key, e.value as Map<String, dynamic>),
-  ]..sort((a, b) => a.order.compareTo(b.order));
+        for (final e in trees.entries)
+          if (e.value is Map<String, dynamic> &&
+              (e.value[folder == folderRaces ? 'raceId' : 'professionId']
+                          ?.toString() ??
+                      '') ==
+                  id)
+            SkillBranch.fromRecord(e.key, e.value as Map<String, dynamic>),
+      ]..sort((a, b) => a.order.compareTo(b.order));
 
   /// The clan that sponsors [branch], if one does.
   Faction? sponsorOf(SkillBranch branch) {
@@ -150,9 +147,9 @@ class ChoiceBook {
 
   /// How many clans back both choices.
   int backBoth(String raceId, String professionId) => [
-    for (final c in matrix.clansOfRace(raceId))
-      if (matrix.professionLevel(c, professionId) > 0) c,
-  ].length;
+        for (final c in matrix.clansOfRace(raceId))
+          if (matrix.professionLevel(c, professionId) > 0) c,
+      ].length;
 }
 
 /// The choice's book, or null while the tables load.
@@ -204,7 +201,9 @@ class ClanDisc extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               faction.shortFor(lang),
-              style: Theme.of(context).textTheme.labelMedium
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
                   ?.copyWith(color: colour, fontWeight: FontWeight.w600),
             ),
           ],
@@ -326,8 +325,7 @@ class ChoiceCard extends ConsumerWidget {
               : theme.colorScheme.surfaceContainer,
           // The first tier of the frames: the choice of who you are is made
           // at the start, in wood (the pieces load while the menu opens).
-          shape:
-              FrameImages.ready(FrameMaterial.wood, EnvDecor.none) &&
+          shape: FrameImages.ready(FrameMaterial.wood, EnvDecor.none) &&
                   !TowerPanelStyle.of(context)
               ? FrameBorder(
                   piece: theme.brightness == Brightness.light
@@ -405,11 +403,11 @@ class ChoiceCard extends ConsumerWidget {
                                   child: Text(
                                     lockedNote!,
                                     key: Key('choice_lock_$id'),
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(
-                                          color: ink.gold,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                    style:
+                                        theme.textTheme.labelMedium?.copyWith(
+                                      color: ink.gold,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1008,7 +1006,8 @@ Future<void> showCompareSheet(
   bool gold = true,
 }) {
   final ids =
-      ((folder == ChoiceBook.folderRaces ? book.races : book.professions).keys
+      ((folder == ChoiceBook.folderRaces ? book.races : book.professions)
+              .keys
               .toList()
             ..sort())
           .cast<String>();

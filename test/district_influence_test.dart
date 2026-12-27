@@ -119,14 +119,14 @@ void main() {
 
     test('a locked district is never found, and its story ways are known', () {
       Set<String> found(List<String> done) => foundDistricts(
-        geo,
-        story,
-        cityId: 'saltmouth',
-        visitedNodeIds: const ['2015', '2015_bazaar'],
-        currentNodeId: '2015',
-        flags: [districtFoundFlag(_alleys), districtFoundFlag(_tern)],
-        completedQuestIds: done,
-      );
+            geo,
+            story,
+            cityId: 'saltmouth',
+            visitedNodeIds: const ['2015', '2015_bazaar'],
+            currentNodeId: '2015',
+            flags: [districtFoundFlag(_alleys), districtFoundFlag(_tern)],
+            completedQuestIds: done,
+          );
       expect(found(const []), {_wharf});
       expect(found(const ['q_ch2_informants_tip']), {_wharf, _alleys});
       final hub = story.nodeFor('2015')!;
@@ -241,24 +241,25 @@ void main() {
 
   group('influence', () {
     Map<String, dynamic> side({String faction = 'dominion'}) => {
-      'category': 'Side',
-      'district': _yard,
-      'faction': faction,
-    };
+          'category': 'Side',
+          'district': _yard,
+          'faction': faction,
+        };
 
     InfluenceResult done(
       PoliticsState state,
       Map<String, dynamic> quest, {
       List<String> flags = const [],
       StoryPolitics? picked,
-    }) => applyQuestInfluence(
-      state,
-      quest,
-      flags: flags,
-      data: data,
-      geography: geo,
-      picked: picked,
-    );
+    }) =>
+        applyQuestInfluence(
+          state,
+          quest,
+          flags: flags,
+          data: data,
+          geography: geo,
+          picked: picked,
+        );
 
     test('the holder starts at 20, others at 0', () {
       expect(
@@ -394,9 +395,13 @@ void main() {
           'lines': ['New banners.'],
         },
       });
-      final said = momentRemark(book, const RemarkMemory(), const [
-        'sable',
-      ], RemarkKind.districtFlipped);
+      final said = momentRemark(
+          book,
+          const RemarkMemory(),
+          const [
+            'sable',
+          ],
+          RemarkKind.districtFlipped);
       expect(said.remark?.kind, RemarkKind.districtFlipped);
     });
 

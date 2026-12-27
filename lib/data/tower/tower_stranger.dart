@@ -95,8 +95,8 @@ const Map<String, TowerStockKind> towerStrangerWareIds = {
 /// the floor.
 TowerKeeper towerKeeperLookOf(int seed, int floor) =>
     Random(seed * 7919 + floor * 104729).nextInt(2) == 0
-    ? TowerKeeper.bearded
-    : TowerKeeper.hooded;
+        ? TowerKeeper.bearded
+        : TowerKeeper.hooded;
 
 /// Whether the merchant met by chance after [floor] of the climb of [seed]
 /// is the Stranger (the seed's own draw, apart from every stream).
@@ -141,12 +141,12 @@ String towerStrangerWareId(TowerStockKind kind) =>
 /// The price in coins of ware [kind] (0 for the blood price, paid in
 /// health).
 int towerStrangerPriceOf(TowerStockKind kind) => switch (kind) {
-  TowerStockKind.rareCard => towerStrangerRarePrice,
-  TowerStockKind.sealedGear => towerStrangerSealedPrice,
-  TowerStockKind.weatherCharm => towerStrangerCharmPrice,
-  TowerStockKind.mapScrap => towerStrangerMapPrice,
-  _ => 0,
-};
+      TowerStockKind.rareCard => towerStrangerRarePrice,
+      TowerStockKind.sealedGear => towerStrangerSealedPrice,
+      TowerStockKind.weatherCharm => towerStrangerCharmPrice,
+      TowerStockKind.mapScrap => towerStrangerMapPrice,
+      _ => 0,
+    };
 
 /// The rare rule card the Stranger shows at the stall after [floor] for
 /// [hero] (those that fit it, as a Level Up table's), or null when the
@@ -178,8 +178,8 @@ String? towerSealedGearOf(
     ownedItemIds: hero.ownedItemIds,
     preferredScalingStat:
         (data.professions[run.professionId] as Map?)?['preferredScalingStat']
-            ?.toString() ??
-        '',
+                ?.toString() ??
+            '',
     tierBonus: towerSealedTiers,
   );
   final random = Random(run.seed * 613 + floor * 8191 + 17);
@@ -209,8 +209,8 @@ int towerBloodCostFor(SimCharacter hero) =>
 TowerSky towerRunSkyOf(TowerRun run, int floor) => floor <= run.skyClearUntil
     ? const TowerSky(WeatherKind.clear)
     : run.descentUpdate
-    ? descentSkyFor(run.seed, floor)
-    : towerSkyFor(run.seed, floor, rules: run.rules);
+        ? descentSkyFor(run.seed, floor)
+        : towerSkyFor(run.seed, floor, rules: run.rules);
 
 /// One floor of a map scrap.
 class TowerMapLine {
@@ -243,24 +243,24 @@ class TowerMapLine {
 /// What [run]'s map scrap shows: the floors above the one it stands on, up
 /// to TowerRun.mapUntil (none without a scrap, or past it).
 List<TowerMapLine> towerMapScrapOf(TowerRun run, TowerData data) => [
-  for (var f = run.floor; f <= min(run.mapUntil, towerTop); f++)
-    () {
-      final plan = towerFloorOf(run.copyWith(floor: f), data);
-      final k = towerForkFloors.indexOf(f);
-      return TowerMapLine(
-        floor: f,
-        kind: plan.kind,
-        enemyIds: plan.enemyIds,
-        elite: plan.elite || plan.elitePack,
-        event: towerMapEventKindAt(run, f),
-        doors: run.doorsOn && k >= 0
-            ? towerDoorDrawOf(
-                run.seed,
-                k,
-                testOpen: run.setbacks < towerSetbacksPerRun,
-                fresh: run.freshDoors,
-              )
-            : const [],
-      );
-    }(),
-];
+      for (var f = run.floor; f <= min(run.mapUntil, towerTop); f++)
+        () {
+          final plan = towerFloorOf(run.copyWith(floor: f), data);
+          final k = towerForkFloors.indexOf(f);
+          return TowerMapLine(
+            floor: f,
+            kind: plan.kind,
+            enemyIds: plan.enemyIds,
+            elite: plan.elite || plan.elitePack,
+            event: towerMapEventKindAt(run, f),
+            doors: run.doorsOn && k >= 0
+                ? towerDoorDrawOf(
+                    run.seed,
+                    k,
+                    testOpen: run.setbacks < towerSetbacksPerRun,
+                    fresh: run.freshDoors,
+                  )
+                : const [],
+          );
+        }(),
+    ];

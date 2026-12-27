@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/pool_meter.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-  home: Material(child: Center(child: child)),
-);
+      home: Material(child: Center(child: child)),
+    );
 
 void main() {
   testWidgets(

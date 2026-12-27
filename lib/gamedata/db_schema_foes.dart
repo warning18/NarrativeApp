@@ -93,8 +93,7 @@ final DbSchema enemiesSchema = DbSchema(
       key: 'group',
       label: 'Group (its look, over the faction)',
       type: FieldType.text,
-      help:
-          'One of ${enemyGroupIds.join(', ')}, or a faction id. The look '
+      help: 'One of ${enemyGroupIds.join(', ')}, or a faction id. The look '
           'only: the rules read the faction.',
     ),
     // v1.215: how the enemy answers what the party does (see
@@ -104,8 +103,7 @@ final DbSchema enemiesSchema = DbSchema(
       label: 'Reaction (answers the party)',
       type: FieldType.enumeration,
       enumOptions: ['', 'counter', 'press', 'hunt_healer'],
-      help:
-          'counter: a heavy blow provokes a harder reply. press: a round '
+      help: 'counter: a heavy blow provokes a harder reply. press: a round '
           'of Defend faces from everyone makes it press. hunt_healer: it '
           'turns on whoever heals.',
     ),
@@ -138,7 +136,8 @@ final DbSchema enemiesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'hunterAlignment',
-      label: 'Hunter Of (alignment this enemy hunts: Good = stalks Good characters; empty = ordinary enemy)',
+      label:
+          'Hunter Of (alignment this enemy hunts: Good = stalks Good characters; empty = ordinary enemy)',
       type: FieldType.enumeration,
       enumOptions: _affinityAlignmentOptions,
     ),
@@ -150,7 +149,8 @@ final DbSchema enemiesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'hunterClan',
-      label: 'Hunts for clan (a rival of the clan you swore to sends it, see rival_hunters.dart; empty = none)',
+      label:
+          'Hunts for clan (a rival of the clan you swore to sends it, see rival_hunters.dart; empty = none)',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -166,7 +166,8 @@ final DbSchema enemiesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'alignment',
-      label: 'Alignment (a rival hunter\'s, -100 evil to 100 good: sets the betrayal chance when spared)',
+      label:
+          'Alignment (a rival hunter\'s, -100 evil to 100 good: sets the betrayal chance when spared)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
@@ -261,7 +262,8 @@ final DbSchema enemiesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'phases',
-      label: 'Boss Phases [{healthThreshold (%), name, nameFr, message, messageFr, damageMultiplier, healPercent, cleanse, addMoves: [skill moves], replaceMoves}]',
+      label:
+          'Boss Phases [{healthThreshold (%), name, nameFr, message, messageFr, damageMultiplier, healPercent, cleanse, addMoves: [skill moves], replaceMoves}]',
       type: FieldType.json,
     ),
     FieldSchema(
@@ -269,8 +271,7 @@ final DbSchema enemiesSchema = DbSchema(
       label: 'Lives in (biomes)',
       type: FieldType.referenceList,
       referenceSchemaId: 'biomes',
-      help:
-          'The biomes it lives in (biomes.json, v1.197): a champion on a '
+      help: 'The biomes it lives in (biomes.json, v1.197): a champion on a '
           'road through one of them is drawn from those that live there. '
           'None for a foe with no home (a boss of one place, a summoned '
           'thing).',
@@ -326,12 +327,14 @@ final DbSchema enemyShipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'rooms',
-      label: 'Rooms {helm, guns, bulwark, hold}: system pips per room (helm = 8% evasion each, bulwark = one shield layer each, guns = charge, hold = repairs)',
+      label:
+          'Rooms {helm, guns, bulwark, hold}: system pips per room (helm = 8% evasion each, bulwark = one shield layer each, guns = charge, hold = repairs)',
       type: FieldType.json,
     ),
     FieldSchema(
       key: 'weapons',
-      label: 'Weapons [{weaponName, weaponName_fr, damage, chargeTurns, piercesShield, setsFire, roomDamage, ranges}] (ranges: close/medium/long; empty = all)',
+      label:
+          'Weapons [{weaponName, weaponName_fr, damage, chargeTurns, piercesShield, setsFire, roomDamage, ranges}] (ranges: close/medium/long; empty = all)',
       type: FieldType.json,
     ),
     // What the ship does beyond firing (see ship_battle.dart): flee runs
@@ -353,19 +356,22 @@ final DbSchema enemyShipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'boardingCrew',
-      label: 'Boarding Crew (enemies.json ids: the pack fought when either side boards; empty = never boards)',
+      label:
+          'Boarding Crew (enemies.json ids: the pack fought when either side boards; empty = never boards)',
       type: FieldType.referenceList,
       referenceSchemaId: 'enemies',
     ),
     FieldSchema(
       key: 'boardingChance',
-      label: 'Boarding Chance (0-1: odds per enemy turn of boarding while the Eel\'s bulwark is down)',
+      label:
+          'Boarding Chance (0-1: odds per enemy turn of boarding while the Eel\'s bulwark is down)',
       type: FieldType.decimal,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'prizePartId',
-      label: 'Prize Part (ship_parts.json id taken aboard when this ship is boarded and won)',
+      label:
+          'Prize Part (ship_parts.json id taken aboard when this ship is boarded and won)',
       type: FieldType.reference,
       referenceSchemaId: 'ship_parts',
     ),
@@ -389,7 +395,8 @@ final DbSchema enemyShipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'beast',
-      label: 'Sea Beast {waters: [chapters], regen, diveEvery, breach, fleeShare, trophyPartId, omen, sighting, hunt (+ _fr)}: a beast, never a raider (see sea_beasts.dart)',
+      label:
+          'Sea Beast {waters: [chapters], regen, diveEvery, breach, fleeShare, trophyPartId, omen, sighting, hunt (+ _fr)}: a beast, never a raider (see sea_beasts.dart)',
       type: FieldType.json,
     ),
     // Wave 17: the sea fight opens on this ship's entrance card. Left
@@ -397,7 +404,8 @@ final DbSchema enemyShipsSchema = DbSchema(
     // chapter 4 on); true or false here overrides it.
     FieldSchema(
       key: 'entranceCard',
-      label: 'Entrance card (empty: beasts and chapter 4+ raiders get one; true/false overrides)',
+      label:
+          'Entrance card (empty: beasts and chapter 4+ raiders get one; true/false overrides)',
       type: FieldType.boolean,
     ),
     _visualAssetFieldSchema('enemy_ships'),
@@ -437,13 +445,15 @@ final DbSchema shipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'unlockChapter',
-      label: 'Unlock Chapter (the story chapter from which the shipwright builds it; 0 = always)',
+      label:
+          'Unlock Chapter (the story chapter from which the shipwright builds it; 0 = always)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'flying',
-      label: 'Flying (a flying boat: storms and raiders pass beneath her keel on a voyage)',
+      label:
+          'Flying (a flying boat: storms and raiders pass beneath her keel on a voyage)',
       type: FieldType.boolean,
       defaultValue: false,
     ),
@@ -468,7 +478,8 @@ final DbSchema shipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'outline',
-      label: 'Outline {u0, a, b, tipw, bowtip}: where she is widest, how full stern and bow are, how wide transom and stem',
+      label:
+          'Outline {u0, a, b, tipw, bowtip}: where she is widest, how full stern and bow are, how wide transom and stem',
       type: FieldType.json,
     ),
     FieldSchema(
@@ -490,7 +501,8 @@ final DbSchema shipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'castles',
-      label: 'Castles [[from, to], ...] along the hull: raised stern and bow decks',
+      label:
+          'Castles [[from, to], ...] along the hull: raised stern and bow decks',
       type: FieldType.json,
     ),
     FieldSchema(
@@ -517,7 +529,8 @@ final DbSchema shipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'rooms',
-      label: 'Rooms {helm, guns, bulwark, hold}: base system pips per room, before parts',
+      label:
+          'Rooms {helm, guns, bulwark, hold}: base system pips per room, before parts',
       type: FieldType.json,
     ),
     FieldSchema(
@@ -631,8 +644,7 @@ final DbSchema shipPartsSchema = DbSchema(
     // weapon's, not picked in battle.
     FieldSchema(
       key: 'ammo',
-      label:
-          'Shot (round, chain: tears the helm, grape: slows repairs, '
+      label: 'Shot (round, chain: tears the helm, grape: slows repairs, '
           'heated: sets fire)',
       type: FieldType.enumeration,
       enumOptions: const ['round', 'chain', 'grape', 'heated'],
@@ -640,7 +652,8 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'ranges',
-      label: 'Ranges (a weapon\'s reach in a ship battle: close/medium/long; none = all)',
+      label:
+          'Ranges (a weapon\'s reach in a ship battle: close/medium/long; none = all)',
       type: FieldType.multiEnum,
       enumOptions: ['close', 'medium', 'long'],
     ),
@@ -658,7 +671,8 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'family',
-      label: 'Family (parts that are versions of one another share it; the Harbor groups them and the ship draws the family\'s fitting)',
+      label:
+          'Family (parts that are versions of one another share it; the Harbor groups them and the ship draws the family\'s fitting)',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -676,13 +690,15 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'unlockChapter',
-      label: 'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
+      label:
+          'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'tetherRounds',
-      label: 'Tether Rounds (a weapon: rounds a landed hit holds a sea beast on the line)',
+      label:
+          'Tether Rounds (a weapon: rounds a landed hit holds a sea beast on the line)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
@@ -695,19 +711,22 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'trophyOf',
-      label: 'Trophy Of (enemy_ships.json beast id: fitted free once it is slain, hidden until then)',
+      label:
+          'Trophy Of (enemy_ships.json beast id: fitted free once it is slain, hidden until then)',
       type: FieldType.reference,
       referenceSchemaId: 'enemy_ships',
     ),
     _visualAssetFieldSchema('ship_parts'),
     FieldSchema(
       key: 'sailPower',
-      label: 'Sail Power (painted sail only: flight, foresight, hearth, windknot, voidmark)',
+      label:
+          'Sail Power (painted sail only: flight, foresight, hearth, windknot, voidmark)',
       type: FieldType.text,
     ),
     FieldSchema(
       key: 'sailMedium',
-      label: 'Sail Medium (the race whose way it is painted in; matching the character doubles it)',
+      label:
+          'Sail Medium (the race whose way it is painted in; matching the character doubles it)',
       type: FieldType.reference,
       referenceSchemaId: 'races',
     ),
@@ -759,30 +778,35 @@ final DbSchema shipLooksSchema = DbSchema(
     ),
     FieldSchema(
       key: 'unlockChapter',
-      label: 'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
+      label:
+          'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'isDefault',
-      label: 'Is Default (the look a category wears until another is chosen; free, always owned)',
+      label:
+          'Is Default (the look a category wears until another is chosen; free, always owned)',
       type: FieldType.boolean,
       defaultValue: false,
     ),
     FieldSchema(
       key: 'trophyOf',
-      label: 'Trophy Of (enemy_ships.json beast id: given free once it is slain, hidden until then)',
+      label:
+          'Trophy Of (enemy_ships.json beast id: given free once it is slain, hidden until then)',
       type: FieldType.reference,
       referenceSchemaId: 'enemy_ships',
     ),
     FieldSchema(
       key: 'color',
-      label: 'Color ("#RRGGBB": hull paint = the hull, sail = the cloth, figurehead = the carving, ensign = the cloth; empty = the ship\'s own)',
+      label:
+          'Color ("#RRGGBB": hull paint = the hull, sail = the cloth, figurehead = the carving, ensign = the cloth; empty = the ship\'s own)',
       type: FieldType.text,
     ),
     FieldSchema(
       key: 'color2',
-      label: 'Color 2 (hull = the deck, sail = the pattern, figurehead = the eye, ensign = the device)',
+      label:
+          'Color 2 (hull = the deck, sail = the pattern, figurehead = the eye, ensign = the device)',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -792,7 +816,8 @@ final DbSchema shipLooksSchema = DbSchema(
     ),
     FieldSchema(
       key: 'pattern',
-      label: 'Pattern (sail: how the cloth is worked; figurehead: what is carved; ensign: the flag\'s shape)',
+      label:
+          'Pattern (sail: how the cloth is worked; figurehead: what is carved; ensign: the flag\'s shape)',
       type: FieldType.enumeration,
       enumOptions: allShipLookPatterns,
     ),

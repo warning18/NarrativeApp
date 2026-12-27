@@ -75,9 +75,8 @@ void main() {
       expect(geo.place(key)!.doorstep, value, reason: key);
     }
     // The database editor knows the field.
-    final field = geographySchema.fields
-        .where((f) => f.key == 'doorstep')
-        .single;
+    final field =
+        geographySchema.fields.where((f) => f.key == 'doorstep').single;
     expect(field.type, FieldType.stringList);
   });
 
@@ -148,7 +147,8 @@ void main() {
         alster,
         story.nodeFor('300'),
         waysHere: const [0, 1, 2],
-      )!.spotOfWay,
+      )!
+          .spotOfWay,
       door.spotOfWay,
     );
     // The Blind Beggar's alley, and Saltmouth's warehouse.
@@ -161,7 +161,8 @@ void main() {
         geo,
         records['saltmouth']!,
         story.nodeFor('2015_informant_trap'),
-      )!.buildingId,
+      )!
+          .buildingId,
       'saltmouth_b006',
     );
     // A scene inside has none.

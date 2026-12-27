@@ -20,73 +20,73 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: s,
-  height: 1.25,
-  color: c,
-  fontWeight: w,
-);
+      fontFamily: InkFonts.prose,
+      fontSize: s,
+      height: 1.25,
+      color: c,
+      fontWeight: w,
+    );
 TextStyle _d(double s, Color c) =>
     TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 Widget _skill() => const SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: TowerCardStyle.skill,
-    kind: 'Skill',
-    name: 'Parry',
-    text: 'Block the next blow.',
-    nudge: '+1 DEX',
-    vignette: 'assets/visuals/tower_cards/skill_fire.png',
-    badge: Icon(Icons.shield, size: 16, color: inkBlack),
-  ),
-);
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: TowerCardStyle.skill,
+        kind: 'Skill',
+        name: 'Parry',
+        text: 'Block the next blow.',
+        nudge: '+1 DEX',
+        vignette: 'assets/visuals/tower_cards/skill_fire.png',
+        badge: Icon(Icons.shield, size: 16, color: inkBlack),
+      ),
+    );
 
 Widget _gear() => const SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: TowerCardStyle.gear,
-    kind: 'Gear',
-    name: 'Ash Cloak',
-    text: '+2 armour.',
-    vignette: 'assets/visuals/tower_cards/loot_equipment.png',
-    badge: Icon(Icons.checkroom, size: 16, color: inkBlack),
-  ),
-);
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: TowerCardStyle.gear,
+        kind: 'Gear',
+        name: 'Ash Cloak',
+        text: '+2 armour.',
+        vignette: 'assets/visuals/tower_cards/loot_equipment.png',
+        badge: Icon(Icons.checkroom, size: 16, color: inkBlack),
+      ),
+    );
 
 Widget _fit(Widget c, double w) => SizedBox(
-  width: w,
-  height: w * 201 / 122,
-  child: FittedBox(child: c),
-);
+      width: w,
+      height: w * 201 / 122,
+      child: FittedBox(child: c),
+    );
 
 Widget _row(List<Widget> cards, double w, {List<String>? caps}) => Row(
-  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    for (var i = 0; i < cards.length; i++)
-      Column(
-        children: [
-          _fit(cards[i], w),
-          if (caps != null) ...[
-            const SizedBox(height: 4),
-            Text(caps[i], style: _p(10.5, inkGrey)),
-          ],
-        ],
-      ),
-  ],
-);
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < cards.length; i++)
+          Column(
+            children: [
+              _fit(cards[i], w),
+              if (caps != null) ...[
+                const SizedBox(height: 4),
+                Text(caps[i], style: _p(10.5, inkGrey)),
+              ],
+            ],
+          ),
+      ],
+    );
 
 Widget _head(String t, String sub) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Text(t, style: _d(17, inkPaper)),
-    Text(sub, style: _p(11.5, inkGrey)),
-    const SizedBox(height: 8),
-  ],
-);
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(t, style: _d(17, inkPaper)),
+        Text(sub, style: _p(11.5, inkGrey)),
+        const SizedBox(height: 8),
+      ],
+    );
 
 const _dir = 'assets/visuals/tower_cards';
 
@@ -145,89 +145,89 @@ class _Diamonds extends CustomPainter {
 /// The frame shared by both backs: our paper card's rounded shape and border,
 /// a hairline inside it, the pattern filling the whole face.
 Widget _backShell(Widget pattern, Widget centre) => Container(
-  width: 122,
-  height: 201,
-  decoration: BoxDecoration(
-    color: inkPaper,
-    border: Border.all(color: inkBlack, width: 1.5),
-    borderRadius: BorderRadius.circular(10),
-  ),
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(8.5),
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(7),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: inkBlack, width: 1),
+      width: 122,
+      height: 201,
+      decoration: BoxDecoration(
+        color: inkPaper,
+        border: Border.all(color: inkBlack, width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8.5),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(7),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: inkBlack, width: 1),
+                ),
+                child: ClipRect(child: pattern),
+              ),
             ),
-            child: ClipRect(child: pattern),
-          ),
+            Center(child: centre),
+          ],
         ),
-        Center(child: centre),
-      ],
-    ),
-  ),
-);
+      ),
+    );
 
 /// A: the watching eye, centred on the repeated pattern.
 Widget _backA() => _backShell(
-  CustomPaint(painter: _Lattice(), size: const Size(108, 187)),
-  Container(
-    width: 84,
-    height: 58,
-    decoration: BoxDecoration(
-      color: inkPaper,
-      border: Border.all(color: inkBlack, width: 2),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: Image.asset(
-        '$_dir/skill_void.png',
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.none,
+      CustomPaint(painter: _Lattice(), size: const Size(108, 187)),
+      Container(
+        width: 84,
+        height: 58,
+        decoration: BoxDecoration(
+          color: inkPaper,
+          border: Border.all(color: inkBlack, width: 2),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: Image.asset(
+            '$_dir/skill_void.png',
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.none,
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 /// B: concentric ink diamonds, the red wax seal at the heart.
 Widget _backB() => _backShell(
-  CustomPaint(painter: _Diamonds(), size: const Size(108, 187)),
-  SizedBox(
-    width: 56,
-    height: 56,
-    child: Image.asset(
-      '$_dir/seal_blank.png',
-      fit: BoxFit.fill,
-      filterQuality: FilterQuality.none,
-    ),
-  ),
-);
+      CustomPaint(painter: _Diamonds(), size: const Size(108, 187)),
+      SizedBox(
+        width: 56,
+        height: 56,
+        child: Image.asset(
+          '$_dir/seal_blank.png',
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.none,
+        ),
+      ),
+    );
 
 /// The revealed face (what the flip lands on): the outcome, as a card.
 Widget _face() => const SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: TowerCardStyle.skill,
-    kind: 'Gamble',
-    name: 'Gilded',
-    text: 'The best piece of a finer chest is yours.',
-    hue: inkGold,
-    vignette: 'assets/visuals/tower_cards/loot_equipment.png',
-    badge: Icon(Icons.auto_awesome, size: 16, color: inkOnPaper),
-  ),
-);
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: TowerCardStyle.skill,
+        kind: 'Gamble',
+        name: 'Gilded',
+        text: 'The best piece of a finer chest is yours.',
+        hue: inkGold,
+        vignette: 'assets/visuals/tower_cards/loot_equipment.png',
+        badge: Icon(Icons.auto_awesome, size: 16, color: inkOnPaper),
+      ),
+    );
 
 Widget _flip(Widget back, double scaleX, bool showFace) => Transform(
-  alignment: Alignment.center,
-  transform: Matrix4.diagonal3Values(scaleX, 1, 1),
-  child: showFace ? _face() : back,
-);
+      alignment: Alignment.center,
+      transform: Matrix4.diagonal3Values(scaleX, 1, 1),
+      child: showFace ? _face() : back,
+    );
 
 class _Sheet extends StatelessWidget {
   const _Sheet(this.width);

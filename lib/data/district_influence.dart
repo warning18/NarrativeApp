@@ -257,9 +257,8 @@ InfluenceResult applyQuestInfluence(
 }) {
   final nothing = InfluenceResult(state: state, flags: flags);
   final favoured = _favouredClanOf(picked, data);
-  final clan = favoured.isNotEmpty
-      ? favoured
-      : quest['faction']?.toString() ?? '';
+  final clan =
+      favoured.isNotEmpty ? favoured : quest['faction']?.toString() ?? '';
   final own = quest['district']?.toString() ?? '';
   final district = own.isNotEmpty ? own : partyDistrict ?? '';
   if (clan.isEmpty || data.faction(clan) == null || district.isEmpty) {

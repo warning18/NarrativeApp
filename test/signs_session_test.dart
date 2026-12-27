@@ -56,11 +56,11 @@ final Map<String, SignDef> _signs = {
 };
 
 OfferTables get _tables => OfferTables(
-  data: ClanData(
-    factions: {for (final p in _patrons.values) p.id: Faction(patron: p)},
-  ),
-  signs: _signs,
-);
+      data: ClanData(
+        factions: {for (final p in _patrons.values) p.id: Faction(patron: p)},
+      ),
+      signs: _signs,
+    );
 
 /// [session] with [patronId] on the table offering [signId] at [rarity].
 PlayerSession _signOffered(
@@ -68,18 +68,19 @@ PlayerSession _signOffered(
   String patronId,
   String signId, [
   SignRarity rarity = SignRarity.common,
-]) => session.copyWith(
-  pendingOffers: const [OfferTicket(source: OfferSource.level)],
-  clanOffer: ClanOffer(
-    ticket: const OfferTicket(source: OfferSource.level),
-    suitors: [
-      Suitor(
-        factionId: patronId,
-        gift: OfferGift(kind: GiftKind.sign, id: signId, rarity: rarity),
+]) =>
+    session.copyWith(
+      pendingOffers: const [OfferTicket(source: OfferSource.level)],
+      clanOffer: ClanOffer(
+        ticket: const OfferTicket(source: OfferSource.level),
+        suitors: [
+          Suitor(
+            factionId: patronId,
+            gift: OfferGift(kind: GiftKind.sign, id: signId, rarity: rarity),
+          ),
+        ],
       ),
-    ],
-  ),
-);
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -196,8 +197,7 @@ void main() {
   });
 
   group('lives', () {
-    PlayerSession signed() =>
-        _signOffered(
+    PlayerSession signed() => _signOffered(
           baseSession(level: 6),
           'red',
           'red_strike',

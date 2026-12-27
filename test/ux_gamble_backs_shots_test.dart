@@ -21,92 +21,93 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: s,
-  height: 1.25,
-  color: c,
-  fontWeight: w,
-);
+      fontFamily: InkFonts.prose,
+      fontSize: s,
+      height: 1.25,
+      color: c,
+      fontWeight: w,
+    );
 TextStyle _d(double s, Color c) =>
     TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 Widget _skill() => const SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: TowerCardStyle.skill,
-    kind: 'Skill',
-    name: 'Parry',
-    text: 'Block the next blow.',
-    nudge: '+1 DEX',
-    vignette: 'assets/visuals/tower_cards/skill_fire.png',
-    badge: Icon(Icons.shield, size: 16, color: inkBlack),
-  ),
-);
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: TowerCardStyle.skill,
+        kind: 'Skill',
+        name: 'Parry',
+        text: 'Block the next blow.',
+        nudge: '+1 DEX',
+        vignette: 'assets/visuals/tower_cards/skill_fire.png',
+        badge: Icon(Icons.shield, size: 16, color: inkBlack),
+      ),
+    );
 
 Widget _gear() => const SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: TowerCardStyle.gear,
-    kind: 'Gear',
-    name: 'Ash Cloak',
-    text: '+2 armour.',
-    vignette: 'assets/visuals/tower_cards/loot_equipment.png',
-    badge: Icon(Icons.checkroom, size: 16, color: inkBlack),
-  ),
-);
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: TowerCardStyle.gear,
+        kind: 'Gear',
+        name: 'Ash Cloak',
+        text: '+2 armour.',
+        vignette: 'assets/visuals/tower_cards/loot_equipment.png',
+        badge: Icon(Icons.checkroom, size: 16, color: inkBlack),
+      ),
+    );
 
 Widget _fit(Widget c, double w) => SizedBox(
-  width: w,
-  height: w * 201 / 122,
-  child: FittedBox(child: c),
-);
+      width: w,
+      height: w * 201 / 122,
+      child: FittedBox(child: c),
+    );
 
 Widget _row(List<Widget> cards, double w, {List<String>? caps}) => Row(
-  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    for (var i = 0; i < cards.length; i++)
-      Column(
-        children: [
-          _fit(cards[i], w),
-          if (caps != null) ...[
-            const SizedBox(height: 4),
-            Text(caps[i], style: _p(10.5, inkGrey)),
-          ],
-        ],
-      ),
-  ],
-);
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < cards.length; i++)
+          Column(
+            children: [
+              _fit(cards[i], w),
+              if (caps != null) ...[
+                const SizedBox(height: 4),
+                Text(caps[i], style: _p(10.5, inkGrey)),
+              ],
+            ],
+          ),
+      ],
+    );
 
 Widget _head(String t, String sub) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Text(t, style: _d(17, inkPaper)),
-    Text(sub, style: _p(11.5, inkGrey)),
-    const SizedBox(height: 8),
-  ],
-);
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(t, style: _d(17, inkPaper)),
+        Text(sub, style: _p(11.5, inkGrey)),
+        const SizedBox(height: 8),
+      ],
+    );
 
 Widget _backCard(
   TowerCardStyle style,
   String vignette,
   IconData icon, {
   bool darkBadge = false,
-}) => SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: style,
-    kind: 'Face down',
-    name: '? ? ?',
-    text: 'Dealt unseen.',
-    vignette: vignette,
-    darkBadge: darkBadge,
-    badge: Icon(icon, size: 16, color: darkBadge ? inkPaper : inkBlack),
-  ),
-);
+}) =>
+    SizedBox(
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: style,
+        kind: 'Face down',
+        name: '? ? ?',
+        text: 'Dealt unseen.',
+        vignette: vignette,
+        darkBadge: darkBadge,
+        badge: Icon(icon, size: 16, color: darkBadge ? inkPaper : inkBlack),
+      ),
+    );
 
 const _dir = 'assets/visuals/tower_cards';
 
@@ -116,77 +117,77 @@ Widget _backA() =>
 
 /// B: the pair of dice (the die vignette) on the black card: a gamble.
 Widget _backB() => _backCard(
-  TowerCardStyle.die,
-  '$_dir/die.png',
-  Icons.help_outline,
-  darkBadge: true,
-);
+      TowerCardStyle.die,
+      '$_dir/die.png',
+      Icons.help_outline,
+      darkBadge: true,
+    );
 
 /// C: the red wax seal alone on plain paper, the same frame.
 Widget _backC() => Container(
-  width: 122,
-  height: 201,
-  decoration: BoxDecoration(
-    color: inkPaper,
-    border: Border.all(color: inkBlack, width: 1.5),
-    borderRadius: BorderRadius.circular(10),
-  ),
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(8.5),
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(7),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: inkBlack, width: 1),
-            ),
-          ),
-        ),
-        for (final a in const [
-          Alignment.topLeft,
-          Alignment.topRight,
-          Alignment.bottomLeft,
-          Alignment.bottomRight,
-        ])
-          Align(
-            alignment: a,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: inkRed,
-                  shape: BoxShape.circle,
+      width: 122,
+      height: 201,
+      decoration: BoxDecoration(
+        color: inkPaper,
+        border: Border.all(color: inkBlack, width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8.5),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(7),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: inkBlack, width: 1),
                 ),
               ),
             ),
-          ),
-        Center(
-          child: SizedBox(
-            width: 80,
-            height: 80,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Image.asset(
-                  '$_dir/seal_blank.png',
-                  width: 80,
-                  height: 80,
-                  filterQuality: FilterQuality.none,
-                  fit: BoxFit.fill,
+            for (final a in const [
+              Alignment.topLeft,
+              Alignment.topRight,
+              Alignment.bottomLeft,
+              Alignment.bottomRight,
+            ])
+              Align(
+                alignment: a,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: inkRed,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
                 ),
-                Text('?', style: _d(34, inkPaper)),
-              ],
+              ),
+            Center(
+              child: SizedBox(
+                width: 80,
+                height: 80,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Image.asset(
+                      '$_dir/seal_blank.png',
+                      width: 80,
+                      height: 80,
+                      filterQuality: FilterQuality.none,
+                      fit: BoxFit.fill,
+                    ),
+                    Text('?', style: _d(34, inkPaper)),
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
-    ),
-  ),
-);
+      ),
+    );
 
 class _Sheet extends StatelessWidget {
   const _Sheet(this.width);

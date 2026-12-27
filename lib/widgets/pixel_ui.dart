@@ -14,14 +14,14 @@ import '../theme/palette.dart';
 final Map<String, Future<ui.Image?>> _slices = {};
 
 Future<ui.Image?> _slice(String asset) => _slices.putIfAbsent(asset, () async {
-  try {
-    final data = await rootBundle.load(asset);
-    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-    return (await codec.getNextFrame()).image;
-  } catch (_) {
-    return null;
-  }
-});
+      try {
+        final data = await rootBundle.load(asset);
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        return (await codec.getNextFrame()).image;
+      } catch (_) {
+        return null;
+      }
+    });
 
 /// Art's file [asset] from the bundle, or null while it loads or is missing.
 Future<ui.Image?> pixelUiImage(String asset) => _slice(asset);
@@ -63,17 +63,17 @@ class PixelNine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ui.Image?>(
-    future: _slice(asset),
-    builder: (context, snap) {
-      final image = snap.data;
-      return CustomPaint(
-        painter: image == null
-            ? fallback()
-            : _NinePainter(image, slice, tint, fill, scale),
-        child: Padding(padding: padding, child: child),
+        future: _slice(asset),
+        builder: (context, snap) {
+          final image = snap.data;
+          return CustomPaint(
+            painter: image == null
+                ? fallback()
+                : _NinePainter(image, slice, tint, fill, scale),
+            child: Padding(padding: padding, child: child),
+          );
+        },
       );
-    },
-  );
 }
 
 class _NinePainter extends CustomPainter {
@@ -214,9 +214,9 @@ class PixelBitmap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: Size(rows.first.length * scale, rows.length * scale),
-    painter: _BitmapPainter(rows, color, scale),
-  );
+        size: Size(rows.first.length * scale, rows.length * scale),
+        painter: _BitmapPainter(rows, color, scale),
+      );
 }
 
 class _BitmapPainter extends CustomPainter {
@@ -273,16 +273,16 @@ class PixelSheetIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ui.Image?>(
-    future: _slice(pixelIconSheetAsset),
-    builder: (context, snap) {
-      final sheet = snap.data;
-      if (sheet == null) return PixelBitmap(fallback, color: color);
-      return CustomPaint(
-        size: Size(16.0 * scale, 16.0 * scale),
-        painter: _SheetIconPainter(sheet, index, color, scale),
+        future: _slice(pixelIconSheetAsset),
+        builder: (context, snap) {
+          final sheet = snap.data;
+          if (sheet == null) return PixelBitmap(fallback, color: color);
+          return CustomPaint(
+            size: Size(16.0 * scale, 16.0 * scale),
+            painter: _SheetIconPainter(sheet, index, color, scale),
+          );
+        },
       );
-    },
-  );
 }
 
 class _SheetIconPainter extends CustomPainter {
@@ -476,15 +476,16 @@ class PixelTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ui.Image?>(
-    future: _slice(asset),
-    builder: (context, snap) {
-      final image = snap.data;
-      return CustomPaint(
-        painter: image == null ? fallback() : _TilePainter(image, axis, scale),
-        child: child,
+        future: _slice(asset),
+        builder: (context, snap) {
+          final image = snap.data;
+          return CustomPaint(
+            painter:
+                image == null ? fallback() : _TilePainter(image, axis, scale),
+            child: child,
+          );
+        },
       );
-    },
-  );
 }
 
 class _TilePainter extends CustomPainter {

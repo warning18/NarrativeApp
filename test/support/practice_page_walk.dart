@@ -23,8 +23,8 @@ String? _stepOnScreen() {
     return key is ValueKey<String> && key.value.startsWith('practice_step_');
   }).evaluate()) {
     return (e.widget.key! as ValueKey<String>).value.substring(
-      'practice_step_'.length,
-    );
+          'practice_step_'.length,
+        );
   }
   return null;
 }
@@ -142,8 +142,8 @@ Future<void> walkPracticePage(
     final order = rerollAlways
         ? (streak < 2 ? [reroll, roll, ok] : [ok, roll, reroll])
         : confirm
-        ? [ok, roll, reroll]
-        : [roll, reroll, ok];
+            ? [ok, roll, reroll]
+            : [roll, reroll, ok];
     for (final f in order) {
       if (f.evaluate().isNotEmpty) {
         if (identical(f, reroll)) {

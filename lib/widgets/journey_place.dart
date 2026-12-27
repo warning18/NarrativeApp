@@ -151,8 +151,7 @@ class PlacePlanPainter extends CustomPainter {
       for (final metric in river.computeMetrics()) {
         for (var d = 14.0; d < metric.length; d += 22) {
           final tangent = metric.getTangentForOffset(d)!;
-          final side =
-              Offset(-tangent.vector.dy, tangent.vector.dx) *
+          final side = Offset(-tangent.vector.dy, tangent.vector.dx) *
               ((rng.nextDouble() - 0.5) * 9);
           final at = tangent.position + side;
           canvas.drawLine(
@@ -187,7 +186,8 @@ class PlacePlanPainter extends CustomPainter {
             palette.sea,
             palette.seaLine,
             0.9,
-          )!.withValues(alpha: 0.7)
+          )!
+              .withValues(alpha: 0.7)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 16,
       );
@@ -268,12 +268,10 @@ class PlacePlanPainter extends CustomPainter {
         for (final metric in street.computeMetrics()) {
           for (var d = metric.length * 0.3; d < metric.length * 0.85; d += 48) {
             final tangent = metric.getTangentForOffset(d)!;
-            final side =
-                Offset(-tangent.vector.dy, tangent.vector.dx) *
+            final side = Offset(-tangent.vector.dy, tangent.vector.dx) *
                 (rng.nextBool() ? 1 : -1);
             final from = tangent.position;
-            final to =
-                from +
+            final to = from +
                 side * (34 + rng.nextDouble() * 30) +
                 tangent.vector * ((rng.nextDouble() - 0.5) * 24);
             lanes.add(placeStreet(from, to));
@@ -459,8 +457,7 @@ class PlacePlanPainter extends CustomPainter {
                     Offset(-tangent.vector.dy, tangent.vector.dx) * sideSign;
                 final w = 14 + rng.nextDouble() * 10;
                 final h = 10 + rng.nextDouble() * 6;
-                final c =
-                    tangent.position +
+                final c = tangent.position +
                     side *
                         ((main ? streetWidth : streetWidth * 0.6) / 2 +
                             8 +
@@ -979,21 +976,20 @@ class RegionFlightPainter extends CustomPainter {
             corners.$2.dx - corners.$1.dx,
             corners.$2.dy - corners.$1.dy,
           );
-    final mid = corners == null
-        ? (from + to) / 2
-        : (corners.$1 + corners.$2) / 2;
+    final mid =
+        corners == null ? (from + to) / 2 : (corners.$1 + corners.$2) / 2;
     final follows = route != null && reach > _followFrom;
     final walk = walkAt(t);
     final d = to - from;
     final roadPath = route == null
         ? (Path()
-            ..moveTo(from.dx, from.dy)
-            ..quadraticBezierTo(
-              from.dx + d.dx / 2 - d.dy * 0.14,
-              from.dy + d.dy / 2 + d.dx * 0.14,
-              to.dx,
-              to.dy,
-            ))
+          ..moveTo(from.dx, from.dy)
+          ..quadraticBezierTo(
+            from.dx + d.dx / 2 - d.dy * 0.14,
+            from.dy + d.dy / 2 + d.dx * 0.14,
+            to.dx,
+            to.dy,
+          ))
         : _smooth(route.points, closed: false);
     final metric = roadPath.computeMetrics().first;
     final party = metric.getTangentForOffset(metric.length * walk)!.position;
@@ -1002,8 +998,8 @@ class RegionFlightPainter extends CustomPainter {
     final zoomIn = t < 0.2
         ? 1 - Curves.easeOut.transform(t / 0.2)
         : t > 0.8
-        ? Curves.easeIn.transform((t - 0.8) / 0.2)
-        : 0.0;
+            ? Curves.easeIn.transform((t - 0.8) / 0.2)
+            : 0.0;
     final focus = t < 0.5 ? from : to;
     final centre = follows
         ? Offset.lerp(party, focus, zoomIn)!

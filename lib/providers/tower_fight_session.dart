@@ -76,60 +76,60 @@ class TowerFightSession {
   /// fight is open): the same shape the headless fight's
   /// SimFightOutcome.recap has.
   List<StreamSubscription<Object>> _record(FightEvents events) => [
-    events.rolled.listen(
-      (e) => _recorder.foesRolled(elite: e.elite, affixes: e.affixes),
-    ),
-    events.hits.listen((e) {
-      if (e.kind != FightHitKind.foeMove || !e.target.isPlayer) return;
-      _recorder.hit(
-        foe: e.source?.index ?? -1,
-        skill: e.skillId ?? '',
-        damage: e.amount,
-        round: e.round,
-      );
-    }),
-    events.ticks.listen((e) {
-      if (!e.target.isPlayer) return;
-      _recorder.hit(
-        foe: -1,
-        skill: e.statusId,
-        damage: e.amount,
-        round: e.round,
-      );
-    }),
-    // The hero's blows on the foes, and the foes as the fight ended
-    // (the "so close" line, v2.10.437).
-    events.hits.listen((e) {
-      if (e.kind == FightHitKind.foeMove ||
-          !e.target.isFoe ||
-          e.source?.isPlayer != true) {
-        return;
-      }
-      _recorder.heroBlow(e.amount);
-    }),
-    events.ended.listen(
-      (e) => _recorder.foesAtEnd(e.foeHealth, e.foeMaxHealth),
-    ),
-  ];
+        events.rolled.listen(
+          (e) => _recorder.foesRolled(elite: e.elite, affixes: e.affixes),
+        ),
+        events.hits.listen((e) {
+          if (e.kind != FightHitKind.foeMove || !e.target.isPlayer) return;
+          _recorder.hit(
+            foe: e.source?.index ?? -1,
+            skill: e.skillId ?? '',
+            damage: e.amount,
+            round: e.round,
+          );
+        }),
+        events.ticks.listen((e) {
+          if (!e.target.isPlayer) return;
+          _recorder.hit(
+            foe: -1,
+            skill: e.statusId,
+            damage: e.amount,
+            round: e.round,
+          );
+        }),
+        // The hero's blows on the foes, and the foes as the fight ended
+        // (the "so close" line, v2.10.437).
+        events.hits.listen((e) {
+          if (e.kind == FightHitKind.foeMove ||
+              !e.target.isFoe ||
+              e.source?.isPlayer != true) {
+            return;
+          }
+          _recorder.heroBlow(e.amount);
+        }),
+        events.ended.listen(
+          (e) => _recorder.foesAtEnd(e.foeHealth, e.foeMaxHealth),
+        ),
+      ];
 
   /// [child] (the FightScreen) under the Tower hero's session: every read
   /// of playerSessionProvider below it is the Tower's, every write stays
   /// in it and is never saved. Its dice table is the Tower's (TowerData.dice:
   /// the Tower's own faces of its three dice unlocks).
   Widget wrap(Widget child) => _RecapListener(
-    record: _record,
-    child: ProviderScope(
-      overrides: [
-        ...gameDbScopedTo(diceSchema, data.dice),
-        playerSessionProvider.overrideWith((ref) {
-          final notifier = PlayerSessionNotifier.detached(start);
-          notifier.addListener((session) => _last = session);
-          return notifier;
-        }),
-      ],
-      child: child,
-    ),
-  );
+        record: _record,
+        child: ProviderScope(
+          overrides: [
+            ...gameDbScopedTo(diceSchema, data.dice),
+            playerSessionProvider.overrideWith((ref) {
+              final notifier = PlayerSessionNotifier.detached(start);
+              notifier.addListener((session) => _last = session);
+              return notifier;
+            }),
+          ],
+          child: child,
+        ),
+      );
 
   /// [run] after this fight: [won] (what FightScreen pops) and the health
   /// it left, through towerAfterFight. [rounds], the rounds it took (a

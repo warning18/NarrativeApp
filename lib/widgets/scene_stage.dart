@@ -121,9 +121,8 @@ class SceneStage extends StatelessWidget {
                 top: 8,
                 width: box.maxWidth * 0.5,
                 child: AnimatedOpacity(
-                  duration: still
-                      ? Duration.zero
-                      : const Duration(milliseconds: 200),
+                  duration:
+                      still ? Duration.zero : const Duration(milliseconds: 200),
                   opacity: balloon.isEmpty ? 0 : 1,
                   child: balloon.isEmpty
                       ? const SizedBox.shrink()

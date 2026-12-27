@@ -29,20 +29,20 @@ const _values = {
 };
 
 Widget _radar({Map<String, int>? preview, bool reduced = false}) => MaterialApp(
-  home: MediaQuery(
-    data: MediaQueryData(disableAnimations: reduced),
-    child: Scaffold(
-      body: Center(
-        child: AbilityRadar(
-          size: 230,
-          t: (key) => key,
-          values: _values,
-          preview: preview,
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: Scaffold(
+          body: Center(
+            child: AbilityRadar(
+              size: 230,
+              t: (key) => key,
+              values: _values,
+              preview: preview,
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 List<RadarLayer> _layers(WidgetTester tester) =>
     tester.widget<RadarChart>(find.byType(RadarChart)).layers;
@@ -87,7 +87,8 @@ void main() {
     expect(str.valueColor, isNull);
   });
 
-  testWidgets('the shape grows from the current one, and not with reduced '
+  testWidgets(
+      'the shape grows from the current one, and not with reduced '
       'motion', (tester) async {
     await tester.pumpWidget(_radar(preview: {..._values, 'luck': 8}));
     await tester.pump(const Duration(milliseconds: 60));
@@ -139,21 +140,21 @@ void main() {
     usePhone(tester, const Size(1500, 760), pixelRatio: 2);
     final key = GlobalKey();
     Widget radar(String title, Map<String, int>? preview) => Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title),
-          const SizedBox(height: 8),
-          AbilityRadar(
-            size: 230,
-            t: (k) =>
-                k == 'str_abbrev' ? 'STR' : k.substring(0, 3).toUpperCase(),
-            values: _values,
-            preview: preview,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title),
+              const SizedBox(height: 8),
+              AbilityRadar(
+                size: 230,
+                t: (k) =>
+                    k == 'str_abbrev' ? 'STR' : k.substring(0, 3).toUpperCase(),
+                values: _values,
+                preview: preview,
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(const ColorScheme.dark()),

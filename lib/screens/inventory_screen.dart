@@ -408,14 +408,13 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
       final professions =
           ref.watch(localizedDbProvider(professionsSchema)).value ?? const {};
       final gameConfig = ref.watch(gameConfigProvider).value ?? const {};
-      final race =
-          races[companion?['raceId']?.toString() ?? '']
+      final race = races[companion?['raceId']?.toString() ?? '']
               as Map<String, dynamic>? ??
           const {};
       final profession =
           professions[companion?['professionId']?.toString() ?? '']
-              as Map<String, dynamic>? ??
-          const {};
+                  as Map<String, dynamic>? ??
+              const {};
       final allyBase = deriveAllyBaseStats(
         gameConfig: gameConfig,
         race: race,
@@ -444,17 +443,17 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
 
     final void Function(String itemId, {String? slot}) equipFn = allyId != null
         ? (itemId, {slot}) => ref
-              .read(playerSessionProvider.notifier)
-              .equipAllyItem(allyId, itemId, slot: slot, items: items)
+            .read(playerSessionProvider.notifier)
+            .equipAllyItem(allyId, itemId, slot: slot, items: items)
         : (itemId, {slot}) => ref
-              .read(playerSessionProvider.notifier)
-              .equipItem(itemId, slot: slot, items: items);
+            .read(playerSessionProvider.notifier)
+            .equipItem(itemId, slot: slot, items: items);
     final void Function(String itemId) unequipFn = allyId != null
         ? (itemId) => ref
-              .read(playerSessionProvider.notifier)
-              .unequipAllyItem(allyId, itemId)
+            .read(playerSessionProvider.notifier)
+            .unequipAllyItem(allyId, itemId)
         : (itemId) =>
-              ref.read(playerSessionProvider.notifier).unequipItem(itemId);
+            ref.read(playerSessionProvider.notifier).unequipItem(itemId);
 
     final counts = <String, int>{};
     for (final id in session.inventoryItemIds) {
@@ -477,20 +476,19 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
           if (wearer != wearerId)
             wearer == playerWearerId
                 ? (session.characterName.isNotEmpty
-                      ? session.characterName
-                      : tr(ref, 'you_label'))
+                    ? session.characterName
+                    : tr(ref, 'you_label'))
                 : ((companionsDb[wearer]
-                              as Map<String, dynamic>?)?['companionName']
-                          ?.toString() ??
-                      wearer),
+                            as Map<String, dynamic>?)?['companionName']
+                        ?.toString() ??
+                    wearer),
       ];
       return names.isEmpty ? null : names.join(', ');
     }
 
     final allySignatureDiceId = companion?['signatureDiceId']?.toString();
-    final equippedDiceId = allyId != null
-        ? allySignatureDiceId
-        : session.equippedDiceId;
+    final equippedDiceId =
+        allyId != null ? allySignatureDiceId : session.equippedDiceId;
     final equippedDie = equippedDiceId != null
         ? dice[equippedDiceId] as Map<String, dynamic>?
         : null;
@@ -516,23 +514,23 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
     Widget caption(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: ink.ash,
-          letterSpacing: 1.2,
-        ),
-      ),
-    );
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            text.toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: ink.ash,
+              letterSpacing: 1.2,
+            ),
+          ),
+        );
 
     // An empty slot a piece in the bag could go to is lit.
     List<String> candidatesFor(String slot) => ownedIds.where((id) {
-      final item = items[id] as Map<String, dynamic>?;
-      return (item?['isEquippable'] as bool? ?? false) &&
-          (item?['equipSlot']?.toString() ?? '') == slot &&
-          hasFreeCopy(id);
-    }).toList();
+          final item = items[id] as Map<String, dynamic>?;
+          return (item?['isEquippable'] as bool? ?? false) &&
+              (item?['equipSlot']?.toString() ?? '') == slot &&
+              hasFreeCopy(id);
+        }).toList();
 
     Widget slotTile(String slot) {
       final equippedId = _equippedInSlot(equippedIds, slot);
@@ -563,20 +561,19 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
         onTap: candidates.isEmpty
             ? null
             : () => _pickForSlot(
-                context,
-                ref,
-                slot,
-                candidates,
-                equippedId,
-                equipFn,
-                canEquip,
-              ),
+                  context,
+                  ref,
+                  slot,
+                  candidates,
+                  equippedId,
+                  equipFn,
+                  canEquip,
+                ),
         onClear: equippedId == null ? null : () => unequipFn(equippedId),
       );
     }
 
-    final hasBanner =
-        ownedIds.contains(bannerItemId) ||
+    final hasBanner = ownedIds.contains(bannerItemId) ||
         equippedIds.any((id) => id == bannerItemId);
     final slotTiles = <Widget>[
       // An ally's signature die is fixed at recruitment and never
@@ -590,8 +587,7 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
                 height: 26,
                 child: InventoryDieTile(
                   dieId: equippedDiceId,
-                  faces:
-                      (equippedDie['numberOfFaces'] as num?)?.toInt() ??
+                  faces: (equippedDie['numberOfFaces'] as num?)?.toInt() ??
                       (equippedDie['faces'] as List?)?.length ??
                       6,
                   size: 26,
@@ -605,8 +601,8 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
         onTap: allyId != null || ownedDiceIds.isEmpty
             ? null
             : showDiceTab
-            ? () => _setTab(InventoryTab.dice)
-            : () => _openDice(context, equippedDiceId),
+                ? () => _setTab(InventoryTab.dice)
+                : () => _openDice(context, equippedDiceId),
       ),
       // The Void Banner's slot is its own wide tile under the grid, once a
       // banner is owned (v2.5.0).
@@ -633,18 +629,16 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
       final isEquipped = equippedIds.contains(id);
       final gear = isGear(item);
       final equipSlot = item?['equipSlot']?.toString() ?? '';
-      final comparisonId = gear && !isEquipped
-          ? _equippedInSlot(equippedIds, equipSlot)
-          : null;
+      final comparisonId =
+          gear && !isEquipped ? _equippedInSlot(equippedIds, equipSlot) : null;
       final comparisonItem = comparisonId != null
           ? items[comparisonId] as Map<String, dynamic>?
           : null;
       final set = setForItem(id, item, widget.itemSets);
       final setPiecesWorn = set?.piecesWornIn(equippedIds) ?? 0;
       final requirementUnmet = gear && !isEquipped && !canEquip(id);
-      final requirementText = requirementUnmet
-          ? requirementSummary(item, lang)
-          : null;
+      final requirementText =
+          requirementUnmet ? requirementSummary(item, lang) : null;
       final wornBy = gear && !isEquipped ? wornByOthers(id) : null;
       final onEquip = (gear && !isEquipped && canEquip(id) && hasFreeCopy(id))
           ? () => equipFn(id, slot: equipSlot)
@@ -695,12 +689,12 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
         actionLabel: widget.compareMode
             ? null
             : onRead != null
-            ? t('read_button')
-            : isEquipped
-            ? t('inv_take_off')
-            : onEquip != null
-            ? t('equip_button')
-            : null,
+                ? t('read_button')
+                : isEquipped
+                    ? t('inv_take_off')
+                    : onEquip != null
+                        ? t('equip_button')
+                        : null,
         onAction: widget.compareMode ? null : (onRead ?? onUnequip ?? onEquip),
         onLongPress: widget.compareMode || !gear
             ? null
@@ -708,33 +702,33 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
         onTap: widget.compareMode
             ? () => widget.onCompareTap(id)
             : () => showItemDetailsSheet(
-                context,
-                itemId: id,
-                item: item,
-                language: lang,
-                equipped: comparisonItem,
-                equippedId: comparisonId,
-                equippedName:
-                    comparisonItem?['itemName']?.toString() ?? comparisonId,
-                priceLine: '${t('cost_label')}: ${item?['cost'] ?? 0}',
-                unmetRequirement: requirementText,
-                itemSet: set,
-                setPiecesWorn: setPiecesWorn,
-                originLine: itemOriginLineFor(
-                  session.itemOrigins[id],
-                  geography,
-                  lang,
+                  context,
+                  itemId: id,
+                  item: item,
+                  language: lang,
+                  equipped: comparisonItem,
+                  equippedId: comparisonId,
+                  equippedName:
+                      comparisonItem?['itemName']?.toString() ?? comparisonId,
+                  priceLine: '${t('cost_label')}: ${item?['cost'] ?? 0}',
+                  unmetRequirement: requirementText,
+                  itemSet: set,
+                  setPiecesWorn: setPiecesWorn,
+                  originLine: itemOriginLineFor(
+                    session.itemOrigins[id],
+                    geography,
+                    lang,
+                  ),
+                  count: counts[id],
+                  wornBy: wornBy,
+                  isWorn: isEquipped,
+                  actionLabel: onUnequip != null
+                      ? t('inv_take_off')
+                      : onEquip != null
+                          ? t('equip_button')
+                          : null,
+                  onAction: onUnequip ?? onEquip,
                 ),
-                count: counts[id],
-                wornBy: wornBy,
-                isWorn: isEquipped,
-                actionLabel: onUnequip != null
-                    ? t('inv_take_off')
-                    : onEquip != null
-                    ? t('equip_button')
-                    : null,
-                onAction: onUnequip ?? onEquip,
-              ),
       );
     }
 
@@ -754,8 +748,7 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
           key: Key('inv_die_$id'),
           dieId: id,
           name: dieDisplayName(id, language: lang),
-          faces:
-              (die?['numberOfFaces'] as num?)?.toInt() ??
+          faces: (die?['numberOfFaces'] as num?)?.toInt() ??
               (die?['faces'] as List?)?.length ??
               6,
           language: lang,
@@ -797,8 +790,7 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
             // Grows with the name's text size, up to the tile's own cap.
-            mainAxisExtent:
-                98 +
+            mainAxisExtent: 98 +
                 60 *
                     (MediaQuery.textScalerOf(context)
                             .clamp(maxScaleFactor: slotTileMaxTextScale)
@@ -908,9 +900,8 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
                       '${requirementSummary(item, lang)}',
                     ),
               enabled: equippable,
-              trailing: id == currentlyEquippedId
-                  ? const Icon(Icons.check)
-                  : null,
+              trailing:
+                  id == currentlyEquippedId ? const Icon(Icons.check) : null,
               onTap: !equippable
                   ? null
                   : () {

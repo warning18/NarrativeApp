@@ -24,12 +24,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed, {int rules = towerRulesLive}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    data: data,
-  ).copyWith(calmFirst: true);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        data: data,
+      ).copyWith(calmFirst: true);
 
   group('ambushes', () {
     test('rules 22: none forced, none rolled on floors 1 to 3', () {
@@ -45,7 +45,8 @@ void main() {
       expect(towerAmbushRollOf(22, 4), isTrue);
     });
 
-    test('rules 21 keeps floors 2 and 3; floor 1 (the calm fight) is never '
+    test(
+        'rules 21 keeps floors 2 and 3; floor 1 (the calm fight) is never '
         'shown as one', () {
       final old = start(5, rules: 21);
       expect(towerAmbushFloor(old.copyWith(floor: 1)), isFalse);
@@ -107,7 +108,8 @@ void main() {
       },
     );
 
-    test('a clan: 2 standing lost to its rivals\' gifts, this climb or the '
+    test(
+        'a clan: 2 standing lost to its rivals\' gifts, this climb or the '
         'last', () {
       // A clan and one of its rivals (a gift to the rival costs it).
       String? clan, rival;

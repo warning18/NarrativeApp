@@ -84,23 +84,20 @@ void main() {
     final mean = [for (final f in l.floors) f / l.climbs];
     final steps = [for (var h = 1; h <= 5; h++) mean[h - 1] - mean[h]];
     final tops = [for (final w in l.won) 100.0 * w / l.climbs];
-    final report =
-        'won ${l.won}, mean floor '
+    final report = 'won ${l.won}, mean floor '
         '${[for (final m in mean) m.toStringAsFixed(2)]}, steps '
         '${[for (final s in steps) s.toStringAsFixed(2)]}';
     for (var h = 1; h <= 5; h++) {
       expect(
         steps[h - 1],
         greaterThanOrEqualTo(minFloorStep),
-        reason:
-            'the step to Heat $h takes only '
+        reason: 'the step to Heat $h takes only '
             '${steps[h - 1].toStringAsFixed(2)} floors: $report',
       );
       expect(
         tops[h],
         lessThanOrEqualTo(tops[h - 1] + 2.0),
-        reason:
-            'the top at Heat $h is higher than at Heat ${h - 1}: '
+        reason: 'the top at Heat $h is higher than at Heat ${h - 1}: '
             '$report',
       );
     }
@@ -130,15 +127,13 @@ void main() {
       final l = _ladder(2000, callings: callings);
       final tops = [for (final w in l.won) 100.0 * w / l.climbs];
       final steps = [for (var h = 1; h <= 5; h++) tops[h - 1] - tops[h]];
-      final report =
-          'top ${[for (final t in tops) t.toStringAsFixed(2)]}, '
+      final report = 'top ${[for (final t in tops) t.toStringAsFixed(2)]}, '
           'steps ${[for (final s in steps) s.toStringAsFixed(2)]}';
       for (var h = 1; h <= 5; h++) {
         expect(
           steps[h - 1],
           greaterThanOrEqualTo(2.0),
-          reason:
-              'the step to Heat $h costs only '
+          reason: 'the step to Heat $h costs only '
               '${steps[h - 1].toStringAsFixed(2)} points: $report',
         );
       }

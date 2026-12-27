@@ -128,8 +128,7 @@ void main() {
     FlutterError.onError = (d) {
       // Where: the first line of the app in the report.
       final where = RegExp(r'lib/[\w/]+\.dart:\d+').firstMatch(d.toString());
-      final text =
-          '${d.exceptionAsString().split('\n').first} '
+      final text = '${d.exceptionAsString().split('\n').first} '
           '(${where?.group(0) ?? 'no app line'})';
       if (!errors.contains(text)) errors.add(text);
     };
@@ -163,20 +162,20 @@ void main() {
     if (heroHp > 0) run = run.copyWith(health: heroHp);
     if (buys) run = run.copyWith(coins: 200);
     Map<String, Object> prefs() => {
-      towerRunPrefsKey: jsonEncode(run.toJson()),
-      'tutorial_enabled': false,
-      'combat_dice_speed': 'quad',
-      'app_language': lang,
-      if (oneHp || safe)
-        'gamedb_enemies': jsonEncode({
-          for (final e in foes.entries)
-            e.key: {
-              ...(e.value as Map<String, dynamic>),
-              if (oneHp) 'maxHealth': 1,
-              if (safe) ...{'damage': 0, 'skillMoves': <dynamic>[]},
-            },
-        }),
-    };
+          towerRunPrefsKey: jsonEncode(run.toJson()),
+          'tutorial_enabled': false,
+          'combat_dice_speed': 'quad',
+          'app_language': lang,
+          if (oneHp || safe)
+            'gamedb_enemies': jsonEncode({
+              for (final e in foes.entries)
+                e.key: {
+                  ...(e.value as Map<String, dynamic>),
+                  if (oneHp) 'maxHealth': 1,
+                  if (safe) ...{'damage': 0, 'skillMoves': <dynamic>[]},
+                },
+            }),
+        };
     SharedPreferences.setMockInitialValues(prefs());
     usePhone(tester, Size(width, height), bars: (bars[0], bars[1]));
     tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -242,13 +241,13 @@ void main() {
     }
 
     List<String> keys() => [
-      for (final e
-          in find.byWidgetPredicate((w) => w.key is ValueKey).evaluate())
-        if ('${(e.widget.key as ValueKey).value}'.startsWith('tower_') ||
-            '${(e.widget.key as ValueKey).value}'.startsWith('descent_') ||
-            '${(e.widget.key as ValueKey).value}'.startsWith('menu_'))
-          '${(e.widget.key as ValueKey).value}',
-    ]..sort();
+          for (final e
+              in find.byWidgetPredicate((w) => w.key is ValueKey).evaluate())
+            if ('${(e.widget.key as ValueKey).value}'.startsWith('tower_') ||
+                '${(e.widget.key as ValueKey).value}'.startsWith('descent_') ||
+                '${(e.widget.key as ValueKey).value}'.startsWith('menu_'))
+              '${(e.widget.key as ValueKey).value}',
+        ]..sort();
 
     const covers = [
       'tower_ambush_banner',
@@ -359,14 +358,13 @@ void main() {
         await tester.tap(button);
         await settle(4);
         spells = [
-          for (final e
-              in find
-                  .byWidgetPredicate(
-                    (w) =>
-                        w.key is ValueKey &&
-                        '${(w.key as ValueKey).value}'.startsWith('spell_row_'),
-                  )
-                  .evaluate())
+          for (final e in find
+              .byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey &&
+                    '${(w.key as ValueKey).value}'.startsWith('spell_row_'),
+              )
+              .evaluate())
             '${(e.widget.key as ValueKey).value}'.substring(10),
         ];
         if (env('QA_FLOW_NOCAST', '0') != '1') {
@@ -495,8 +493,8 @@ void main() {
             enter.evaluate().isNotEmpty
                 ? 'fight_setup'
                 : confirm.evaluate().isNotEmpty
-                ? 'fight_rolled_f${s?.floor}'
-                : 'fight_board',
+                    ? 'fight_rolled_f${s?.floor}'
+                    : 'fight_board',
           );
           if (enter.evaluate().isNotEmpty) {
             await tester.ensureVisible(enter);
@@ -795,10 +793,9 @@ void main() {
       }
       final fight = find.byWidgetPredicate(
         (w) => switch (w.key) {
-          ValueKey<String>(:final value) =>
-            value == 'tower_fight' ||
-                (value.startsWith('tower_fight_') &&
-                    !value.startsWith('tower_fight_faces_')),
+          ValueKey<String>(:final value) => value == 'tower_fight' ||
+              (value.startsWith('tower_fight_') &&
+                  !value.startsWith('tower_fight_faces_')),
           _ => false,
         },
       );

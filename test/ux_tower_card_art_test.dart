@@ -74,7 +74,8 @@ void main() {
     },
   );
 
-  test('every ground and keyed emblem exists; only a keyed emblem sits on one', () {
+  test('every ground and keyed emblem exists; only a keyed emblem sits on one',
+      () {
     for (final f in [
       ...towerCardGrounds.values,
       ...towerCardEmblems.values,
@@ -173,24 +174,24 @@ void main() {
     tester,
   ) async {
     Widget card(List<({Widget icon, int count, bool always})> c) => MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: SizedBox(
-            width: 122,
-            height: 201,
-            child: TowerStyledCard(
-              style: TowerCardStyle.bundle,
-              kind: 'Supplies',
-              name: 'Flasks',
-              text: '',
-              vignette: towerCardVignette('bundle'),
-              badge: const SizedBox(),
-              contents: c,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 122,
+                height: 201,
+                child: TowerStyledCard(
+                  style: TowerCardStyle.bundle,
+                  kind: 'Supplies',
+                  name: 'Flasks',
+                  text: '',
+                  vignette: towerCardVignette('bundle'),
+                  badge: const SizedBox(),
+                  contents: c,
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(
       card(
         towerCardContentsOf(

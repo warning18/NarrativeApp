@@ -19,14 +19,14 @@ import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'support/pump.dart';
 
 TownRuler _ruler(String place, String clan, int color) => TownRuler(
-  placeId: place,
-  cityId: 'saltmouth',
-  clanId: clan,
-  source: clan.isEmpty ? TownRulerSource.none : TownRulerSource.own,
-  color: color,
-  accent: shadeColor(color),
-  isDistrict: true,
-);
+      placeId: place,
+      cityId: 'saltmouth',
+      clanId: clan,
+      source: clan.isEmpty ? TownRulerSource.none : TownRulerSource.own,
+      color: color,
+      accent: shadeColor(color),
+      isDistrict: true,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -50,19 +50,20 @@ void main() {
     expect(rulers['gate']!.accent, isNot(rulers['wharf']!.accent));
   });
 
-  testWidgets('the city plan paints with the rulers and repaints when they '
+  testWidgets(
+      'the city plan paints with the rulers and repaints when they '
       'change hands', (tester) async {
     usePhone(tester, const Size(390, 760));
     Widget plan(Map<String, CityChartRuler> rulers) => MaterialApp(
-      home: Scaffold(
-        body: CityChartView(
-          chart: chart,
-          look: MapLook.night,
-          animate: false,
-          rulers: rulers,
-        ),
-      ),
-    );
+          home: Scaffold(
+            body: CityChartView(
+              chart: chart,
+              look: MapLook.night,
+              animate: false,
+              rulers: rulers,
+            ),
+          ),
+        );
     CityChartPainter painter() => tester
         .widgetList<CustomPaint>(
           find.descendant(

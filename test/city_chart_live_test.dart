@@ -19,7 +19,8 @@ import 'package:narrative_data_app/models/story_node.dart';
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('the hub of the wharf opens on the city; a way goes back as its '
+  testWidgets(
+      'the hub of the wharf opens on the city; a way goes back as its '
       'choice; walking moves the party', (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(390, 760));
@@ -45,10 +46,10 @@ void main() {
         child: MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () async => picked = await Navigator.of(context)
-                  .push<StoryChoice>(
-                    MaterialPageRoute(builder: (_) => const CityChartScreen()),
-                  ),
+              onPressed: () async =>
+                  picked = await Navigator.of(context).push<StoryChoice>(
+                MaterialPageRoute(builder: (_) => const CityChartScreen()),
+              ),
               child: const Text('open'),
             ),
           ),
@@ -90,16 +91,14 @@ void main() {
 
     // A way of the hub, pinned on its building: tapped, its card offers Go,
     // and Go hands the choice back to the Journey.
-    final chart = tester
-        .widget<CityChartView>(find.byType(CityChartView))
-        .chart;
+    final chart =
+        tester.widget<CityChartView>(find.byType(CityChartView)).chart;
     final wharfWays = chart.waysIn(wharf);
     expect(wharfWays, isNotEmpty, reason: 'the hub has ways on the wharf');
     // The pin is where the view draws it once the zoom has ended (the
     // district is framed with room for its banners, v1.853).
     await tester.pump(const Duration(seconds: 1));
-    final pin =
-        topLeft +
+    final pin = topLeft +
         ((tester.state(find.byType(CityChartView)) as dynamic).debugPinCentre(
           wharfWays.first.id,
         ) as Offset);
@@ -131,12 +130,10 @@ void main() {
           .read(gameDbProvider(geographySchema).notifier)
           .whenLoaded();
       await container.read(gameDbProvider(biomesSchema).notifier).whenLoaded();
-      await container
-          .read(playerSessionProvider.notifier)
-          .applyChoiceEffects(
-            flagsToAdd: [districtFoundFlag('saltmouth_yard')],
-            goldIsProfit: false,
-          );
+      await container.read(playerSessionProvider.notifier).applyChoiceEffects(
+        flagsToAdd: [districtFoundFlag('saltmouth_yard')],
+        goldIsProfit: false,
+      );
     });
     container.read(storyPlayProvider.notifier).jumpTo('2015');
     final record = container.read(cityPlanRecordsProvider).value!['saltmouth']!;

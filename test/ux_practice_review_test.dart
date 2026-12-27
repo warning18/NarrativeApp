@@ -22,8 +22,8 @@ String? _step() {
     return key is ValueKey<String> && key.value.startsWith('practice_step_');
   }).evaluate()) {
     return (e.widget.key! as ValueKey<String>).value.substring(
-      'practice_step_'.length,
-    );
+          'practice_step_'.length,
+        );
   }
   return null;
 }
@@ -115,13 +115,11 @@ void main() {
       final asked = <String>[];
       for (var i = 0; i < 14; i++) {
         // The foes' turn plays first: neither Roll nor Confirm is live then.
-        for (
-          var w = 0;
-          w < 80 &&
-              button('roll_dice_button').evaluate().isEmpty &&
-              button('confirm_roll_button').evaluate().isEmpty;
-          w++
-        ) {
+        for (var w = 0;
+            w < 80 &&
+                button('roll_dice_button').evaluate().isEmpty &&
+                button('confirm_roll_button').evaluate().isEmpty;
+            w++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
         await tester.pump(const Duration(milliseconds: 600));

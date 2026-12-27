@@ -33,8 +33,7 @@ void main() {
       ...runPrefs152(climb152(5, events: 0)),
       // The flag's line (floor 1, 2.10.445) already said: this case is the
       // tabs' lines.
-      'tower_discovery_v1':
-          '{"unlocked":["gold","marks","weather","kept",'
+      'tower_discovery_v1': '{"unlocked":["gold","marks","weather","kept",'
           '"fast","odds","flag"]}',
     });
     usePhone(tester, const Size(384, 832));

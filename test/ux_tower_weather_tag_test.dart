@@ -51,9 +51,9 @@ void main() {
     await t.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'),
-          (c) async => 1,
-        );
+      const MethodChannel('flutter_tts'),
+      (c) async => 1,
+    );
     towerWeatherOverride = weather;
     // The fight's tags, not a fork's door step (rules 12's doors, on).
     towerDoorsOverride = false;

@@ -30,16 +30,17 @@ void main() {
     int unlocksOwned = 0,
     String raceId = 'human',
     String professionId = 'warrior',
-  }) => towerStart(
-    seed: seed,
-    raceId: raceId,
-    professionId: professionId,
-    unlocksOwned: unlocksOwned,
-    events: towerEventsLive,
-    heat: heat,
-    rules: rules,
-    data: data,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: raceId,
+        professionId: professionId,
+        unlocksOwned: unlocksOwned,
+        events: towerEventsLive,
+        heat: heat,
+        rules: rules,
+        data: data,
+      );
 
   test('a climb begun on rules 6 stays on rules 6 (rules 8 is live)', () {
     expect(towerRulesLive, 33);
@@ -70,8 +71,7 @@ void main() {
       };
       for (final race in six.keys) {
         for (final p in callings) {
-          final share =
-              towerSurvivalHealthPerUnlockScale *
+          final share = towerSurvivalHealthPerUnlockScale *
               (towerSurvivalProfessionHealthPerUnlock[p] ?? 1.0);
           expect(
             towerHealthPerUnlockFor(race, p, rules: 6),
@@ -157,13 +157,13 @@ void main() {
     test('the floor\'s fight reads them (a mage on floor 4)', () {
       for (final seed in [1, 7, 42]) {
         TowerFloor f(int rules) => towerFloorOf(
-          start(
-            seed: seed,
-            rules: rules,
-            professionId: 'mage',
-          ).copyWith(floor: 4),
-          data,
-        );
+              start(
+                seed: seed,
+                rules: rules,
+                professionId: 'mage',
+              ).copyWith(floor: 4),
+              data,
+            );
         expect(f(6).enemyIds, f(5).enemyIds);
         expect(
           f(6).extraFor('mage') / f(5).extraFor('mage'),
@@ -294,24 +294,25 @@ void main() {
       int seed,
       int rules, {
       Set<String> spellsKnown = const {},
-    }) => towerOfferFor(
-      seed: seed,
-      floor: 6,
-      hero: TowerHeroView(
-        raceId: 'human',
-        professionId: 'mage',
-        health: 30,
-        maxHealth: 30,
-        knownSpellIds: spellsKnown,
-      ),
-      items: data.items,
-      dice: data.dice,
-      skills: data.skills,
-      spells: data.spells,
-      random: Random(seed),
-      levelUp: true,
-      rules: rules,
-    );
+    }) =>
+        towerOfferFor(
+          seed: seed,
+          floor: 6,
+          hero: TowerHeroView(
+            raceId: 'human',
+            professionId: 'mage',
+            health: 30,
+            maxHealth: 30,
+            knownSpellIds: spellsKnown,
+          ),
+          items: data.items,
+          dice: data.dice,
+          skills: data.skills,
+          spells: data.spells,
+          random: Random(seed),
+          levelUp: true,
+          rules: rules,
+        );
 
     test('a spell, never a die, on rules 6; a die now and then on 5', () {
       var dice5 = 0, spells6 = 0;

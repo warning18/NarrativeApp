@@ -21,22 +21,19 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 
 Set<String> _turntable(String people, String calling) => {
-  for (final d in heroDollDirections) '${people}_${calling}_$d',
-};
+      for (final d in heroDollDirections) '${people}_${calling}_$d',
+    };
 
 /// The lit pip of the ring.
-int litOf(WidgetTester tester) =>
-    (tester
-                    .widget<CustomPaint>(
-                      find.descendant(
-                        of: find.byKey(const Key('rp_doll_ring')),
-                        matching: find.byType(CustomPaint),
-                      ),
-                    )
-                    .painter!
-                as dynamic)
-            .lit
-        as int;
+int litOf(WidgetTester tester) => (tester
+        .widget<CustomPaint>(
+          find.descendant(
+            of: find.byKey(const Key('rp_doll_ring')),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .painter! as dynamic)
+    .lit as int;
 
 void main() {
   freshBundlePerTest();

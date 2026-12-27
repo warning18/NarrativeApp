@@ -82,16 +82,14 @@ String statPatron(PoliticsState state) {
   if (patron.isNotEmpty) {
     final mine = patronStatsOf[patron]!;
     final tier = standingTierFor(state.standings[patron] ?? 0);
-    final second =
-        tier.isAtLeast(StandingTier.trusted) &&
+    final second = tier.isAtLeast(StandingTier.trusted) &&
         (level ~/ patronGiftEvery).isEven;
     gains[mine[second ? 1 : 0]] = 1;
     if (tier == StandingTier.sworn) health = swornPatronHealth;
   }
   if (openHand && stats.isNotEmpty) {
-    final strongest = stats.entries
-        .reduce((a, b) => b.value > a.value ? b : a)
-        .key;
+    final strongest =
+        stats.entries.reduce((a, b) => b.value > a.value ? b : a).key;
     gains[strongest] = (gains[strongest] ?? 0) + 1;
   }
   return (stats: gains, maxHealth: health);

@@ -7,16 +7,16 @@ import 'package:narrative_data_app/screens/tower/tower_ladder.dart';
 
 void main() {
   Widget app(int floor, {bool reduce = false, Key? key}) => MaterialApp(
-    home: MediaQuery(
-      data: MediaQueryData(disableAnimations: reduce),
-      child: Scaffold(
-        body: SizedBox(
-          height: 600,
-          child: TowerLadder(key: key, floor: floor),
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduce),
+          child: Scaffold(
+            body: SizedBox(
+              height: 600,
+              child: TowerLadder(key: key, floor: floor),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   double headY(WidgetTester tester) =>
       tester.getTopLeft(find.byKey(const Key('tower_ladder_head'))).dy;

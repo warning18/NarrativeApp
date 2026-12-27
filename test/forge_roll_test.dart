@@ -50,10 +50,10 @@ Future<PlayerSessionNotifier> _notifierWith(Map<String, dynamic> json) async {
 }
 
 Map<String, dynamic> _forgerJson({String raceId = 'human'}) => {
-  'raceId': raceId,
-  'gold': 100,
-  'inventoryItemIds': List.filled(4, 'material_iron_ore'),
-};
+      'raceId': raceId,
+      'gold': 100,
+      'inventoryItemIds': List.filled(4, 'material_iron_ore'),
+    };
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -124,12 +124,12 @@ void main() {
 
     test('standing with the holder: Friendly +1, neutral 0, Unfriendly -1', () {
       List<int> values(StandingTier tier) => [
-        for (final m in forgeModifiersFor(
-          holderId: 'compact',
-          holderTier: tier,
-        ))
-          m.value,
-      ];
+            for (final m in forgeModifiersFor(
+              holderId: 'compact',
+              holderTier: tier,
+            ))
+              m.value,
+          ];
       expect(values(StandingTier.friendly), [1]);
       expect(values(StandingTier.sworn), [1]);
       expect(values(StandingTier.known), isEmpty);
@@ -179,7 +179,8 @@ void main() {
         factions: {
           for (final e in (jsonDecode(
             File('assets/gamedata/factions.json').readAsStringSync(),
-          ) as Map<String, dynamic>).entries)
+          ) as Map<String, dynamic>)
+              .entries)
             if (e.value is Map && e.key == 'compact')
               e.key: Faction.fromJson(e.key, e.value as Map<String, dynamic>),
         },
@@ -249,18 +250,24 @@ void main() {
     });
 
     test('flawed never drops below 0, and a weapon moves its damage', () {
-      final bare = forgedVariantOf('x', {
-        'itemType': 'Armor',
-        'armor': 0,
-        'cost': 10,
-      }, ForgeTier.flawed);
+      final bare = forgedVariantOf(
+          'x',
+          {
+            'itemType': 'Armor',
+            'armor': 0,
+            'cost': 10,
+          },
+          ForgeTier.flawed);
       expect(bare['armor'], 0);
-      final sword = forgedVariantOf('sword', {
-        'itemType': 'Weapon',
-        'attackDamage': 3,
-        'armor': 0,
-        'cost': 10,
-      }, ForgeTier.masterwork);
+      final sword = forgedVariantOf(
+          'sword',
+          {
+            'itemType': 'Weapon',
+            'attackDamage': 3,
+            'armor': 0,
+            'cost': 10,
+          },
+          ForgeTier.masterwork);
       expect(sword['attackDamage'], 5);
       expect(sword['armor'], 0);
       // A shield's main number is its armour.

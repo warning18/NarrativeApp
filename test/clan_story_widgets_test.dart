@@ -38,18 +38,18 @@ Map<String, dynamic> _json(String name) =>
 /// The game's factions with the Open Hand among them, as the content will
 /// have it.
 Map<String, dynamic> _factionsWithTheHand() => {
-  ..._json('factions'),
-  'open_hand': {
-    'id': 'open_hand',
-    'kind': 'lost',
-    'name': 'The Open Hand',
-    'name_fr': 'La Main Ouverte',
-    'motto': 'What is drawn, holds.',
-    'motto_fr': 'Ce qui est tracé tient.',
-    'icon': 'back_hand',
-    'color': '#9A968C',
-  },
-};
+      ..._json('factions'),
+      'open_hand': {
+        'id': 'open_hand',
+        'kind': 'lost',
+        'name': 'The Open Hand',
+        'name_fr': 'La Main Ouverte',
+        'motto': 'What is drawn, holds.',
+        'motto_fr': 'Ce qui est tracé tient.',
+        'icon': 'back_hand',
+        'color': '#9A968C',
+      },
+    };
 
 const List<CoastNews> _news = [
   CoastNews(
@@ -118,10 +118,10 @@ void _phone(WidgetTester tester, {double height = 800}) {
 }
 
 PlayerSession _withNews({bool read = false}) => baseSession().copyWith(
-  politics: PoliticsState(
-    news: [for (final n in _news) read ? n.markedRead() : n],
-  ),
-);
+      politics: PoliticsState(
+        news: [for (final n in _news) read ? n.markedRead() : n],
+      ),
+    );
 
 void main() {
   testWidgets(

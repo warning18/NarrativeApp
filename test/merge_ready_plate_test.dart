@@ -25,14 +25,15 @@ Map<String, dynamic> _hero({
   List<String> skills = const ['fireball', 'shadow_step'],
   bool built = false,
   int gold = 0,
-}) => {
-  'raceId': 'human',
-  'professionId': 'warrior',
-  'gold': gold,
-  'flags': ['feat_skills'],
-  'unlockedSkillIds': skills,
-  if (built) 'builtHouseIds': ['skillwright'],
-};
+}) =>
+    {
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'gold': gold,
+      'flags': ['feat_skills'],
+      'unlockedSkillIds': skills,
+      if (built) 'builtHouseIds': ['skillwright'],
+    };
 
 /// The tables the plate and the dot read, loaded before the screen is asked.
 Future<void> _loaded(WidgetTester tester, ProviderContainer container) async {
@@ -56,9 +57,7 @@ Future<ProviderContainer> _openSkills(
       campPresenceProvider.overrideWith((ref) => CampPresence.atCamp),
     ],
   );
-  tester
-      .state<NavigatorState>(find.byType(Navigator))
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator)).push(
         MaterialPageRoute<void>(
           builder: (_) => const SkillsScreen(initialTab: 1),
         ),

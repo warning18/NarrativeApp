@@ -100,8 +100,7 @@ class _Tally {
   double get fledRate => fled / n;
   double get lostRate => lost / n;
   @override
-  String toString() =>
-      'win ${(100 * won / n).round()}%'
+  String toString() => 'win ${(100 * won / n).round()}%'
       ' beast away ${(100 * escaped / n).round()}%'
       ' lost ${(100 * lost / n).round()}%'
       ' ran ${(100 * fled / n).round()}%';
@@ -204,15 +203,14 @@ void _orders(ShipBattle b) {
         b.player.rooms.values.where((r) => r.damage > 0).length >= 2,
       CrewOrder.brace => threat >= 14 || b.roundsToDive == 0,
       CrewOrder.voidWard => threat >= 10,
-      CrewOrder.bless =>
-        b.player.rooms.values.any((r) => r.onFire) ||
-            b.crew.any((m) => m.health * 2 < m.maxHealth),
+      CrewOrder.bless => b.player.rooms.values.any((r) => r.onFire) ||
+          b.crew.any((m) => m.health * 2 < m.maxHealth),
       CrewOrder.shoreUp => b.player.layers == 0,
       CrewOrder.markHelm => b.enemyEvasion >= 20 && b.anyShotReady,
       CrewOrder.cutRigging => threat >= 10,
       CrewOrder.eagleEye => b.player.weapons.any(
-        (w) => b.canFire(w) && w.damage >= 20,
-      ),
+          (w) => b.canFire(w) && w.damage >= 20,
+        ),
       CrewOrder.grapple => false,
     };
     if (use) b.orderFromStation(c);
@@ -252,13 +250,11 @@ void _reach(ShipBattle b) {
       if (w.isReady && !b.inRange(w)) w,
   ];
   if (out.isEmpty) return;
-  final want = ShipRange.values
-      .where(out.first.reaches)
-      .reduce(
+  final want = ShipRange.values.where(out.first.reaches).reduce(
         (a, c) =>
             (a.index - b.range.index).abs() <= (c.index - b.range.index).abs()
-            ? a
-            : c,
+                ? a
+                : c,
       );
   final to = stepToward(b.range, want);
   if (b.canMoveTo(to)) b.maneuver(to);
@@ -287,8 +283,8 @@ void _volley(ShipBattle b, Random rng) {
       aim = r < 0.4
           ? AimResult.perfect
           : r < 0.85
-          ? AimResult.steady
-          : AimResult.wide;
+              ? AimResult.steady
+              : AimResult.wide;
     }
     b.fire(w.id, room, aim: aim);
   }
@@ -321,9 +317,8 @@ void main() {
   setUpAll(() {
     final out = StringBuffer();
     for (final w in _waters) {
-      final maxHull =
-          (_data('enemy_ships')[w.beast] as Map<String, dynamic>)['maxHull']
-              as int;
+      final maxHull = (_data('enemy_ships')[w.beast]
+          as Map<String, dynamic>)['maxHull'] as int;
       // A hunt after one meeting that left it as wounded as it can be.
       final scarred = BeastState(
         seen: true,
@@ -380,9 +375,8 @@ void main() {
       runAtOnce: true,
     );
     final kraken = _waters.last;
-    final krakenHull =
-        (_data('enemy_ships')['tide_kraken'] as Map<String, dynamic>)['maxHull']
-            as int;
+    final krakenHull = (_data('enemy_ships')['tide_kraken']
+        as Map<String, dynamic>)['maxHull'] as int;
     threeHands = _meet(
       _Waters(
         kraken.beast,

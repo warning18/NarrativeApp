@@ -27,11 +27,11 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {String profession = 'warrior'}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: profession,
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: profession,
+        data: data,
+      );
 
   /// The Level Up hands dealt on floors 1 to [top] of [run] (each clan
   /// pouch opened, its hand read, then the climb goes on), with the floor
@@ -148,9 +148,8 @@ void main() {
     var twoOff = 0;
     for (var seed = 1; seed <= 30; seed++) {
       for (final h in levelHands(start(seed))) {
-        final stats = h.hand
-            .where((c) => c.kind == TowerRewardKind.statPick)
-            .length;
+        final stats =
+            h.hand.where((c) => c.kind == TowerRewardKind.statPick).length;
         if (stats > 1) twoOff++;
       }
       for (final h in levelHands(start(seed).copyWith(oneStatCard: true))) {

@@ -59,9 +59,7 @@ Future<ProviderContainer> _open(
   );
   final chapter = container.read(reachedChapterProvider);
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({'gold': 5}).copyWith(
             contracts: contracts,
             contractsChapter: chapter,
@@ -104,11 +102,11 @@ void main() {
       expect(find.text('1 of 4'), findsOneWidget);
       // The seal of a met note is live; the other's is flat.
       InkResponse seal(String id) => tester.widget<InkResponse>(
-        find.descendant(
-          of: find.byKey(Key('contract_claim_$id')),
-          matching: find.byType(InkResponse),
-        ),
-      );
+            find.descendant(
+              of: find.byKey(Key('contract_claim_$id')),
+              matching: find.byType(InkResponse),
+            ),
+          );
       expect(seal('board1_1').onTap, isNull);
       expect(seal('board1_0').onTap, isNotNull);
 

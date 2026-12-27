@@ -42,13 +42,11 @@ void main() {
       // The room, not the streets, with the three ways in it.
       expect(find.byKey(const ValueKey('journey_room')), findsOneWidget);
       expect(find.byKey(const ValueKey('journey_streets')), findsNothing);
-      final painter =
-          tester
-                  .widget<CustomPaint>(
-                    find.byKey(const ValueKey('journey_room')),
-                  )
-                  .painter
-              as RoomPlanPainter;
+      final painter = tester
+          .widget<CustomPaint>(
+            find.byKey(const ValueKey('journey_room')),
+          )
+          .painter as RoomPlanPainter;
       final plan = painter.plan;
       expect(plan.kind, RoomKind.den);
       for (var i = 0; i < 3; i++) {
@@ -64,11 +62,11 @@ void main() {
         find.byKey(const ValueKey('journey_room')),
       );
       Rect onMap(Rect r) => Rect.fromLTRB(
-        roomRect.left + painter.origin.dx + r.left * painter.scale,
-        roomRect.top + painter.origin.dy + r.top * painter.scale,
-        roomRect.left + painter.origin.dx + r.right * painter.scale,
-        roomRect.top + painter.origin.dy + r.bottom * painter.scale,
-      );
+            roomRect.left + painter.origin.dx + r.left * painter.scale,
+            roomRect.top + painter.origin.dy + r.top * painter.scale,
+            roomRect.left + painter.origin.dx + r.right * painter.scale,
+            roomRect.top + painter.origin.dy + r.bottom * painter.scale,
+          );
       final walls = onMap(plan.frame);
       for (var i = 0; i < 3; i++) {
         final c = tester.getCenter(find.byKey(ValueKey('journey_step_$i')));
@@ -138,13 +136,11 @@ void main() {
         await settleApp(tester);
       }
       expect(find.byKey(const ValueKey('journey_room')), findsOneWidget);
-      final painter2 =
-          tester
-                  .widget<CustomPaint>(
-                    find.byKey(const ValueKey('journey_room')),
-                  )
-                  .painter
-              as RoomPlanPainter;
+      final painter2 = tester
+          .widget<CustomPaint>(
+            find.byKey(const ValueKey('journey_room')),
+          )
+          .painter as RoomPlanPainter;
       final roomRect2 = tester.getRect(
         find.byKey(const ValueKey('journey_room')),
       );

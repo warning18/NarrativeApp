@@ -63,9 +63,7 @@ Future<void> _playAttackRound(
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'warrior',

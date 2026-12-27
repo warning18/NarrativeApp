@@ -77,10 +77,10 @@ void main() {
     await tapKey('tower_fight');
     await settle(14);
     Finder slot(String prefix) => find.byWidgetPredicate(
-      (w) =>
-          w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>).value.startsWith(prefix),
-    );
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(prefix),
+        );
 
     // The hero's sheet: the gold corners, the armour, Momentum, the round.
     await tester.tap(slot('party_slot_'));

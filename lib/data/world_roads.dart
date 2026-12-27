@@ -216,10 +216,15 @@ const List<WorldRoad> worldRoads = [
   // Alster, where the roads start (v1.534: one place, its districts walked
   // on its own plan, see city_plans.json), and the way out through the
   // Waste: the Lark lifts off the High Quay.
-  WorldRoad('alster_crash', 'alster', 'crash', [
-    _harbourChain,
-    _paintedSails,
-  ], kind: RoadKind.sea),
+  WorldRoad(
+      'alster_crash',
+      'alster',
+      'crash',
+      [
+        _harbourChain,
+        _paintedSails,
+      ],
+      kind: RoadKind.sea),
   WorldRoad('crash_sleeper', 'crash', 'sleeper', [_duneCairn]),
   WorldRoad('sleeper_wells', 'sleeper', 'wells', [_dryWadi]),
   WorldRoad('wells_saltmouth', 'wells', 'saltmouth', [
@@ -228,13 +233,23 @@ const List<WorldRoad> worldRoads = [
   ]),
   // Saltmouth (v1.536: one place, its districts walked on its own plan, see
   // city_plans.json) and the crossing: the Rusty Eel leaves the yard.
-  WorldRoad('saltmouth_storm', 'saltmouth', 'storm', [
-    _lastLight,
-  ], kind: RoadKind.sea),
-  WorldRoad('storm_camp', 'storm', 'camp', [
-    _openWater,
-    _landfallRock,
-  ], kind: RoadKind.sea),
+  WorldRoad(
+      'saltmouth_storm',
+      'saltmouth',
+      'storm',
+      [
+        _lastLight,
+      ],
+      kind: RoadKind.sea),
+  WorldRoad(
+      'storm_camp',
+      'storm',
+      'camp',
+      [
+        _openWater,
+        _landfallRock,
+      ],
+      kind: RoadKind.sea),
   // The Ashen Coast, from the camp.
   WorldRoad('camp_quarter', 'camp', 'quarter', [_coveSteps, _ashGate]),
   WorldRoad('quarter_emberwick', 'quarter', 'emberwick', [_cinderRoad]),
@@ -260,20 +275,30 @@ const List<WorldRoad> worldRoads = [
   WorldRoad('greyhithe_anchorage', 'greyhithe', 'anchorage', [_whiteQuay]),
   WorldRoad('greyhithe_shore', 'greyhithe', 'shore', [_hollowBeach]),
   // By sea from the camp.
-  WorldRoad('anchorage_wreck', 'anchorage', 'wreck', [
-    _glassShoals,
-  ], kind: RoadKind.sea),
+  WorldRoad(
+      'anchorage_wreck',
+      'anchorage',
+      'wreck',
+      [
+        _glassShoals,
+      ],
+      kind: RoadKind.sea),
   WorldRoad('camp_wreck', 'camp', 'wreck', [_hullsReach], kind: RoadKind.sea),
-  WorldRoad('camp_candlehold', 'camp', 'candlehold', [
-    _lanternCrossing,
-  ], kind: RoadKind.sea),
+  WorldRoad(
+      'camp_candlehold',
+      'camp',
+      'candlehold',
+      [
+        _lanternCrossing,
+      ],
+      kind: RoadKind.sea),
 ];
 
 /// The roads that end at [landmarkId].
 List<WorldRoad> roadsAt(String landmarkId) => [
-  for (final r in worldRoads)
-    if (r.joins(landmarkId)) r,
-];
+      for (final r in worldRoads)
+        if (r.joins(landmarkId)) r,
+    ];
 
 /// The road that joins [a] and [b] directly, if there is one.
 WorldRoad? roadBetween(String a, String b) {

@@ -44,25 +44,23 @@ class _SellSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(playerSessionProvider);
-    final items =
-        ref.watch(localizedDbProvider(itemsSchema)).value ??
+    final items = ref.watch(localizedDbProvider(itemsSchema)).value ??
         const <String, dynamic>{};
     final lang = ref.watch(appLanguageProvider);
     final counts = <String, int>{};
     for (final id in session.inventoryItemIds) {
       counts[id] = (counts[id] ?? 0) + 1;
     }
-    final ids =
-        counts.keys
-            .where((id) => canSellItem(items[id] as Map<String, dynamic>?))
-            .toList()
-          ..sort(
-            (a, b) => _nameOf(
-              items[a] as Map<String, dynamic>?,
-              a,
-              lang,
-            ).compareTo(_nameOf(items[b] as Map<String, dynamic>?, b, lang)),
-          );
+    final ids = counts.keys
+        .where((id) => canSellItem(items[id] as Map<String, dynamic>?))
+        .toList()
+      ..sort(
+        (a, b) => _nameOf(
+          items[a] as Map<String, dynamic>?,
+          a,
+          lang,
+        ).compareTo(_nameOf(items[b] as Map<String, dynamic>?, b, lang)),
+      );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,8 +135,7 @@ class _SellSheet extends ConsumerWidget {
                     showImmersiveNotice(
                       context,
                       icon: Icons.sell_outlined,
-                      message:
-                          '${trFor(lang, 'sold_prefix')} $name '
+                      message: '${trFor(lang, 'sold_prefix')} $name '
                           '${trFor(lang, 'for_label')} $price '
                           '${trFor(lang, 'gold_label')}',
                     ),

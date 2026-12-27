@@ -28,41 +28,41 @@ import 'qa_smoke_harness.dart';
 import 'support/overflow.dart';
 
 AllyState _ally(String id) => AllyState(
-  companionId: id,
-  currentHealth: AllyState.fullHealthSentinel,
-  approval: 10,
-);
+      companionId: id,
+      currentHealth: AllyState.fullHealthSentinel,
+      approval: 10,
+    );
 
 const OfferTicket _level = OfferTicket(source: OfferSource.level);
 
 /// A risky gift whose die went [roll] (1 is the worst, 20 the best).
 ClanOffer _offer(int roll) => ClanOffer(
-  ticket: _level,
-  suitors: [
-    const Suitor(
-      factionId: 'compact',
-      subclanId: 'emberwives',
-      gift: OfferGift(
-        kind: GiftKind.skill,
-        id: 'warrior_iron_stance',
-        rarity: SignRarity.rare,
-      ),
-    ),
-    const Suitor(
-      factionId: 'penitents',
-      subclanId: 'ember_sisters',
-      gift: OfferGift(
-        kind: GiftKind.sign,
-        id: 'lettered_strike_spark_letter',
-        rarity: SignRarity.epic,
-      ),
-    ).asRisky(roll),
-    const Suitor(
-      factionId: wayfarerId,
-      gift: OfferGift(kind: GiftKind.perk, id: 'keenEye'),
-    ),
-  ],
-);
+      ticket: _level,
+      suitors: [
+        const Suitor(
+          factionId: 'compact',
+          subclanId: 'emberwives',
+          gift: OfferGift(
+            kind: GiftKind.skill,
+            id: 'warrior_iron_stance',
+            rarity: SignRarity.rare,
+          ),
+        ),
+        const Suitor(
+          factionId: 'penitents',
+          subclanId: 'ember_sisters',
+          gift: OfferGift(
+            kind: GiftKind.sign,
+            id: 'lettered_strike_spark_letter',
+            rarity: SignRarity.epic,
+          ),
+        ).asRisky(roll),
+        const Suitor(
+          factionId: wayfarerId,
+          gift: OfferGift(kind: GiftKind.perk, id: 'keenEye'),
+        ),
+      ],
+    );
 
 void main() {
   setUpAll(() async {
@@ -159,8 +159,7 @@ void main() {
       tester.view.physicalSize = size;
       for (final french in [false, true]) {
         for (final roll in [1, 20]) {
-          final label =
-              '${size.width.toInt()}_${french ? 'fr' : 'en'}'
+          final label = '${size.width.toInt()}_${french ? 'fr' : 'en'}'
               '_roll$roll';
           overflows.clear();
           await tester.runAsync(
@@ -169,9 +168,7 @@ void main() {
                 .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
           );
           await tester.runAsync(
-            () => container
-                .read(playerSessionProvider.notifier)
-                .loadSession(
+            () => container.read(playerSessionProvider.notifier).loadSession(
                   PlayerSession.fromJson({
                     ...baseSession().toJson(),
                     'raceId': 'human',

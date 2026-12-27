@@ -39,17 +39,18 @@ ShipState _ship({
   Map<ShipRoom, int> levels = const {},
   List<ShipWeapon> weapons = const [],
   int crew = 1,
-}) => ShipState(
-  hull: hull,
-  maxHull: maxHull,
-  layers: layers,
-  rooms: {
-    for (final room in ShipRoom.values)
-      room: RoomState(level: levels[room] ?? 1),
-  },
-  weapons: weapons,
-  repairsPerRound: crew,
-);
+}) =>
+    ShipState(
+      hull: hull,
+      maxHull: maxHull,
+      layers: layers,
+      rooms: {
+        for (final room in ShipRoom.values)
+          room: RoomState(level: levels[room] ?? 1),
+      },
+      weapons: weapons,
+      repairsPerRound: crew,
+    );
 
 const _gun = ShipWeapon(
   id: 'gun',
@@ -74,16 +75,16 @@ const _theirGun = ShipWeapon(
 );
 
 ShipCrew _member(String id, {bool player = false}) => ShipCrew(
-  id: id,
-  name: id,
-  strength: 3,
-  dexterity: 3,
-  constitution: 3,
-  wisdom: 3,
-  health: 40,
-  maxHealth: 50,
-  isPlayer: player,
-);
+      id: id,
+      name: id,
+      strength: 3,
+      dexterity: 3,
+      constitution: 3,
+      wisdom: 3,
+      health: 40,
+      maxHealth: 50,
+      isPlayer: player,
+    );
 
 final _you = _member('player', player: true);
 
@@ -100,18 +101,18 @@ ShipBattle _battle({
   EnemyHabit habit = EnemyHabit.none,
   BoardingProfile boarding = const BoardingProfile(),
   BeastProfile? beast,
-}) => ShipBattle(
-  player: player ?? _ship(weapons: const [_gun]),
-  enemy:
-      enemy ??
-      _ship(levels: const {ShipRoom.helm: 2}, weapons: const [_theirGun]),
-  crew: crew ?? [_you],
-  random: random ?? _Rolls(),
-  rules: rules,
-  habit: habit,
-  boarding: boarding,
-  beast: beast,
-);
+}) =>
+    ShipBattle(
+      player: player ?? _ship(weapons: const [_gun]),
+      enemy: enemy ??
+          _ship(levels: const {ShipRoom.helm: 2}, weapons: const [_theirGun]),
+      crew: crew ?? [_you],
+      random: random ?? _Rolls(),
+      rules: rules,
+      habit: habit,
+      boarding: boarding,
+      beast: beast,
+    );
 
 void main() {
   test(
@@ -221,7 +222,8 @@ void main() {
       expect(pinned.intent, ShipIntent.volley);
     });
 
-    test('guns hurt to a pip: a boarder comes alongside, a gunner goes where '
+    test(
+        'guns hurt to a pip: a boarder comes alongside, a gunner goes where '
         'its guns reach', () {
       final b = _battle(
         habit: EnemyHabit.marksman,
@@ -307,7 +309,8 @@ void main() {
       expect(pinned.intent, isNot(ShipIntent.flee));
     });
 
-    test('guns out, holed or burning: all hands to the pumps, not twice '
+    test(
+        'guns out, holed or burning: all hands to the pumps, not twice '
         'running unless the guns are still out', () {
       final b = _battle(
         enemy: _ship(
@@ -368,7 +371,8 @@ void main() {
       );
     });
 
-    test('a hurt ship braces when the Eel\'s ready guns would tear it open, '
+    test(
+        'a hurt ship braces when the Eel\'s ready guns would tear it open, '
         'once in three rounds', () {
       final b = _battle(
         player: _ship(weapons: const [_gun]),
@@ -697,7 +701,8 @@ void main() {
       },
     );
 
-    test('not a room knocked out, not once the battle is over, not without '
+    test(
+        'not a room knocked out, not once the battle is over, not without '
         'the rule', () {
       final b = _battle(
         player: _ship(levels: const {ShipRoom.helm: 0}, weapons: const [_gun]),

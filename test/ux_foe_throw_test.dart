@@ -17,24 +17,24 @@ import 'package:narrative_data_app/widgets/foe_die.dart';
 import 'support/pump.dart';
 
 FoeDieView _view(String key) => foeDieViewOf(
-  enemyKey: key,
-  enemyId: 'rat',
-  tier: TelegraphTier.full,
-  faces: const [
-    FoeDieFace(
-      skillId: '',
-      intent: EnemyIntent.attack,
-      category: MoveCategory.attack,
-      damage: 4,
-      element: '',
-    ),
-  ],
-  landed: 0,
-  targetId: 'hero',
-  locked: false,
-  live: false,
-  broken: false,
-);
+      enemyKey: key,
+      enemyId: 'rat',
+      tier: TelegraphTier.full,
+      faces: const [
+        FoeDieFace(
+          skillId: '',
+          intent: EnemyIntent.attack,
+          category: MoveCategory.attack,
+          damage: 4,
+          element: '',
+        ),
+      ],
+      landed: 0,
+      targetId: 'hero',
+      locked: false,
+      live: false,
+      broken: false,
+    );
 
 void main() {
   Future<void> show(WidgetTester tester, Widget w, {bool still = false}) async {

@@ -42,27 +42,27 @@ class TowerSkySign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 20,
-    height: 20,
-    padding: const EdgeInsets.all(1),
-    decoration: BoxDecoration(
-      color: inkBlack,
-      border: Border.all(
-        color: storm
-            ? Palette.warnRed
-            : now
-            ? inkGold
-            : inkPaper,
-        width: 1,
-      ),
-    ),
-    child: Image.asset(
-      towerSkySignAsset(kind, storm: storm),
-      width: 16,
-      height: 16,
-      filterQuality: FilterQuality.none,
-    ),
-  );
+        width: 20,
+        height: 20,
+        padding: const EdgeInsets.all(1),
+        decoration: BoxDecoration(
+          color: inkBlack,
+          border: Border.all(
+            color: storm
+                ? Palette.warnRed
+                : now
+                    ? inkGold
+                    : inkPaper,
+            width: 1,
+          ),
+        ),
+        child: Image.asset(
+          towerSkySignAsset(kind, storm: storm),
+          width: 16,
+          height: 16,
+          filterQuality: FilterQuality.none,
+        ),
+      );
 }
 
 /// The route's sign for [run]: the coming change of sky, at the floor it
@@ -176,14 +176,12 @@ class TowerSkyBox extends ConsumerWidget {
             run.isDescent ? 'descent_forecast_last' : 'tower_forecast_last',
           ).replaceAll('{sky}', sky(now.kind))
         : tr(
-                ref,
-                run.isDescent
-                    ? 'descent_forecast_until'
-                    : 'tower_forecast_until',
-              )
-              .replaceAll('{sky}', sky(now.kind))
-              .replaceAll('{n}', '${now.until}')
-              .replaceAll('{next}', lower(sky(next.kind)));
+            ref,
+            run.isDescent ? 'descent_forecast_until' : 'tower_forecast_until',
+          )
+            .replaceAll('{sky}', sky(now.kind))
+            .replaceAll('{n}', '${now.until}')
+            .replaceAll('{next}', lower(sky(next.kind)));
     // The row of effects: the sky in force, else the next one when a clear
     // sky gives way to a harsh one.
     final told = now.pair != null ? now : next;
@@ -227,13 +225,11 @@ class TowerSkyBox extends ConsumerWidget {
     final stormLine = storm == null
         ? null
         : tr(
-                ref,
-                run.isDescent
-                    ? 'descent_forecast_storm'
-                    : 'tower_forecast_storm',
-              )
-              .replaceAll('{name}', tr(ref, 'anomaly_${storm.id}'))
-              .replaceAll('{n}', '${storm.floor}');
+            ref,
+            run.isDescent ? 'descent_forecast_storm' : 'tower_forecast_storm',
+          )
+            .replaceAll('{name}', tr(ref, 'anomaly_${storm.id}'))
+            .replaceAll('{n}', '${storm.floor}');
     final stormSentence = storm == null
         ? null
         : tr(
@@ -341,36 +337,37 @@ class TowerSkyVicaLine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Padding(
-    key: Key('tower_sky_vica_${kind.name}'),
-    padding: const EdgeInsets.only(top: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 28,
-          height: 28,
-          child: Image.asset(
-            guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.none,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            tr(ref, 'vica_weather_${kind.name}'),
-            style: const TextStyle(
-              fontFamily: InkFonts.prose,
-              fontStyle: FontStyle.italic,
-              fontSize: 13,
-              height: 1.3,
-              color: inkPaper,
+        key: Key('tower_sky_vica_${kind.name}'),
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: Image.asset(
+                guidePortraitAsset(
+                    ref.watch(playerSessionProvider).alignmentLabel),
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.none,
+              ),
             ),
-          ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                tr(ref, 'vica_weather_${kind.name}'),
+                style: const TextStyle(
+                  fontFamily: InkFonts.prose,
+                  fontStyle: FontStyle.italic,
+                  fontSize: 13,
+                  height: 1.3,
+                  color: inkPaper,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// The red tag of a fight's [condition] on the floor's sheet, before it
@@ -379,17 +376,17 @@ String towerConditionTag(WidgetRef ref, BattlefieldCondition condition) {
   final words = tr(ref, '${conditionLabelKey(condition)}_tag');
   return switch (condition) {
     BattlefieldCondition.highGround => words.replaceAll(
-      '{n}',
-      '${((highGroundBlockMultiplier - 1) * 100).round()}',
-    ),
+        '{n}',
+        '${((highGroundBlockMultiplier - 1) * 100).round()}',
+      ),
     BattlefieldCondition.shrine => words.replaceAll(
-      '{n}',
-      '${((shrineHealMultiplier - 1) * 100).round()}',
-    ),
+        '{n}',
+        '${((shrineHealMultiplier - 1) * 100).round()}',
+      ),
     BattlefieldCondition.cramped => words.replaceAll(
-      '{n}',
-      '$crampedMaxActingEnemies',
-    ),
+        '{n}',
+        '$crampedMaxActingEnemies',
+      ),
     _ => words,
   };
 }
@@ -452,8 +449,8 @@ class DescentStretchRail extends ConsumerWidget {
                                     color: s * 6 + d == depth
                                         ? inkGold
                                         : s * 6 + d < depth
-                                        ? inkSlate
-                                        : inkDark,
+                                            ? inkSlate
+                                            : inkDark,
                                     border: d == 6
                                         ? Border.all(color: inkPaper)
                                         : null,

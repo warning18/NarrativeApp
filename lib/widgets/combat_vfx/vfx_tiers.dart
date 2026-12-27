@@ -156,8 +156,7 @@ extension _FxTiers on _Fx {
       final q = p[20 + i % 40];
       final local = ((lt - q.delay) / (1 - q.delay)).clamp(0.0, 1.0);
       if (local <= 0 || local >= 1) continue;
-      final at =
-          c +
+      final at = c +
           Offset(
             q.dx * s * 0.6 * scale + sin(local * 7 + q.angle) * s * 0.05,
             q.spin * s * 0.25 - local * s * 0.8 * q.speed,
@@ -242,8 +241,7 @@ extension _FxTiers on _Fx {
     final opacity = _fade(lt, 0.25, 0.5) * 0.25 * _glowK;
     for (var i = 0; i < 5; i++) {
       final q = p[i + 50];
-      final at =
-          c +
+      final at = c +
           Offset(q.dx * s * 0.55 + lt * q.spin * s * 0.2, q.spin * s * 0.25);
       _glowAt(at, s * (0.3 + 0.2 * q.size) * scale, secondary, opacity);
     }

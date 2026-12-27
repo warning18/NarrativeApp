@@ -85,11 +85,10 @@ Set<String> _wrong(WidgetTester tester) {
   // The words drawn, those of an open sheet apart.
   final words = <(String, Rect, bool)>[];
   for (final e in find.byType(Text).evaluate()) {
-    final said =
-        ((e.widget as Text).data ??
-                (e.widget as Text).textSpan?.toPlainText() ??
-                '')
-            .trim();
+    final said = ((e.widget as Text).data ??
+            (e.widget as Text).textSpan?.toPlainText() ??
+            '')
+        .trim();
     if (said.isEmpty || !_drawn(e)) continue;
     // A blow's flying number passes over everything, on purpose.
     if (inside(
@@ -320,7 +319,8 @@ void main() {
 
   // Three moments a fight does not always have.
   for (final giant in [false, true]) {
-    testWidgets('an ambush, a spell in flight, the hero\'s fall, against '
+    testWidgets(
+        'an ambush, a spell in flight, the hero\'s fall, against '
         '${giant ? 'a giant' : 'three foes'}', (tester) async {
       final faults = <String>{};
       final walked = <String>{};
@@ -333,24 +333,25 @@ void main() {
         bool ambush = false,
         int life = 900,
         int hits = 1,
-      }) => Still(
-        name,
-        (_) async {},
-        calling: calling,
-        floor: giant ? 15 : 4,
-        ambush: ambush,
-        session: {
-          'maxHealth': 900,
-          'currentHealth': life,
-          'potionCount': 0,
-          'knownSpellIds': calling == 'warrior' ? <String>[] : _spells,
-        },
-        faces: [attack()],
-        foes: [
-          for (final id in ids)
-            (id, foe(id, health: 400, also: {'damage': hits})),
-        ],
-      );
+      }) =>
+          Still(
+            name,
+            (_) async {},
+            calling: calling,
+            floor: giant ? 15 : 4,
+            ambush: ambush,
+            session: {
+              'maxHealth': 900,
+              'currentHealth': life,
+              'potionCount': 0,
+              'knownSpellIds': calling == 'warrior' ? <String>[] : _spells,
+            },
+            faces: [attack()],
+            foes: [
+              for (final id in ids)
+                (id, foe(id, health: 400, also: {'damage': hits})),
+            ],
+          );
       late Scene s;
       Future<void> moment(String name) async {
         walked.add(name);

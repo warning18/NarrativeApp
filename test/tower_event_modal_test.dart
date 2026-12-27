@@ -81,11 +81,9 @@ void main() {
   /// none refused), until the run moves on or a check waits.
   TowerRun winAndPick(TowerRun run, int? index) {
     var next = towerAfterFight(run, data, won: true, healthLeft: run.health);
-    for (
-      var i = 0;
-      i < 12 && next.status == TowerStatus.choosing && !next.checkPending;
-      i++
-    ) {
+    for (var i = 0;
+        i < 12 && next.status == TowerStatus.choosing && !next.checkPending;
+        i++) {
       next = towerPick(next, data, next.offer.isEmpty ? null : index);
     }
     return next;
@@ -200,7 +198,8 @@ void main() {
   group('the switch on', () {
     for (final rules in [1, 2, 3, 4]) {
       for (final index in [null, 0]) {
-        test('rules $rules, cards ${index ?? 'refused'}: pending, then the '
+        test(
+            'rules $rules, cards ${index ?? 'refused'}: pending, then the '
             'same result as the switch off', () {
           final runs = setbacks(rules);
           expect(runs, isNotEmpty);
@@ -360,12 +359,12 @@ void main() {
     for (final rules in [1, 2, 3, 4]) {
       for (var seed = 1; seed <= 12; seed++) {
         TowerRun play() => playTowerRun(
-          seed: seed,
-          data: data,
-          progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
-          events: towerEventsLive,
-          rules: rules,
-        );
+              seed: seed,
+              data: data,
+              progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
+              events: towerEventsLive,
+              rules: rules,
+            );
         final off = withModal(false, play);
         final on = withModal(true, play);
         expect(js(on), js(off), reason: 'rules $rules seed $seed');

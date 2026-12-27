@@ -29,11 +29,11 @@ void main() {
     biomes: _table('biomes'),
   );
   SceneChoiceMode mode(String id, {bool sprite = true}) => sceneChoiceMode(
-    story.nodeFor(id)!,
-    story: story,
-    geography: geography,
-    hasSprite: (_) => sprite,
-  );
+        story.nodeFor(id)!,
+        story: story,
+        geography: geography,
+        hasSprite: (_) => sprite,
+      );
 
   test('the Stone Bridge: a fight facing the thug, on the stage', () {
     final bridge = story.nodeFor('260')!;

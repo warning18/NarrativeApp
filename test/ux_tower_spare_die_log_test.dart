@@ -72,9 +72,7 @@ void main() {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -89,9 +87,7 @@ void main() {
         ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
         'maxHealth': 900,
       };
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
                 enemyId: 'slum_thug',

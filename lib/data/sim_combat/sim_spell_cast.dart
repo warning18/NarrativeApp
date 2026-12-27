@@ -305,15 +305,15 @@ int _castSpellIfWorth(
     simSpellsThisRound++;
   }
 
-  final affordable = c.knownSpells
-      .where((s) => costOf(s) <= c.mana || vein(s))
-      .toList();
+  final affordable =
+      c.knownSpells.where((s) => costOf(s) <= c.mana || vein(s)).toList();
   if (affordable.isEmpty) return 0;
 
   if (c.currentHealth < 0.5 * c.maxHealth) {
-    final heals =
-        affordable.where((s) => s.effect == SpellEffectKind.heal).toList()
-          ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
+    final heals = affordable
+        .where((s) => s.effect == SpellEffectKind.heal)
+        .toList()
+      ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
     if (heals.isNotEmpty) {
       final amount = amountOf(heals.first);
       onSpellHeal?.call(healed?.call(amount) ?? amount);
@@ -394,9 +394,8 @@ int _castSpellIfWorth(
     // The one-round freeze: Cold Snap, then Still Air on the foe that hits
     // hardest (1 + 2 Chill), when the pool pays both.
     final snap = c.knownSpells.where((s) => s.id == rimeColdSnapId).firstOrNull;
-    final still = c.knownSpells
-        .where((s) => s.id == rimeStillAirId)
-        .firstOrNull;
+    final still =
+        c.knownSpells.where((s) => s.id == rimeStillAirId).firstOrNull;
     final open = living.where(rime.canFreeze).toList();
     if (snap != null && still != null && open.isNotEmpty) {
       if (costOf(snap) + costOf(still) <= c.mana) {
@@ -440,13 +439,14 @@ int _castSpellIfWorth(
   final reserve = simSpellFirst
       ? null
       : c.knownSpells
-            .where((s) => s.effect == SpellEffectKind.heal)
-            .map(costOf)
-            .fold<int?>(null, (m, v) => m == null ? v : min(m, v));
+          .where((s) => s.effect == SpellEffectKind.heal)
+          .map(costOf)
+          .fold<int?>(null, (m, v) => m == null ? v : min(m, v));
   final boss = living.any((e) => soloOnlyEnemyIds.contains(e.id));
-  final damageSpells =
-      affordable.where((s) => s.effect == SpellEffectKind.damage).toList()
-        ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
+  final damageSpells = affordable
+      .where((s) => s.effect == SpellEffectKind.damage)
+      .toList()
+    ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
 
   // The Burden-Bearer: a spell from a full Well hits harder.
   final fullWell = c.mana >= c.maxMana ? fullWellMultiplier : 1.0;
@@ -481,9 +481,8 @@ int _castSpellIfWorth(
       continue;
     }
     final rawStatus = spellStatusFor(spell, level: c.level);
-    final status = rawStatus != null && lingeringHex
-        ? lingered(rawStatus)
-        : rawStatus;
+    final status =
+        rawStatus != null && lingeringHex ? lingered(rawStatus) : rawStatus;
     for (final e in targets) {
       final before = e.health;
       // Rime: Brittle on a Frozen foe, Rime Bite per Chill.
@@ -555,9 +554,10 @@ int _castSpellIfWorth(
   final threat = living.fold(0, (sum, e) => sum + e.damage);
   if (threat >= 0.35 * c.currentHealth ||
       (living.length >= 2 && threat >= 0.25 * c.maxHealth)) {
-    final blocks =
-        affordable.where((s) => s.effect == SpellEffectKind.block).toList()
-          ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
+    final blocks = affordable
+        .where((s) => s.effect == SpellEffectKind.block)
+        .toList()
+      ..sort((a, b) => amountOf(b).compareTo(amountOf(a)));
     if (blocks.isNotEmpty) {
       final block = amountOf(blocks.first);
       cast(blocks.first);

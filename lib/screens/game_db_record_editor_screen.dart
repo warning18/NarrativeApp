@@ -61,16 +61,14 @@ class _GameDbRecordEditorScreenState
               value as bool? ?? (field.defaultValue as bool? ?? false);
         case FieldType.enumeration:
         case FieldType.reference:
-          _enumValues[field.key] =
-              (value as String?) ??
+          _enumValues[field.key] = (value as String?) ??
               (field.defaultValue as String?) ??
               (field.type == FieldType.enumeration &&
                       field.enumOptions.isNotEmpty
                   ? field.enumOptions.first
                   : '');
         case FieldType.stringList:
-          final list =
-              (value as List?)?.map((e) => e.toString()).toList() ??
+          final list = (value as List?)?.map((e) => e.toString()).toList() ??
               const <String>[];
           // One entry per line: entries are often sentences, commas and
           // all (dialogue, encounter texts, companion remarks).
@@ -98,8 +96,8 @@ class _GameDbRecordEditorScreenState
             text: value != null
                 ? value.toString()
                 : (field.defaultValue != null
-                      ? field.defaultValue.toString()
-                      : ''),
+                    ? field.defaultValue.toString()
+                    : ''),
           );
       }
     }
@@ -133,7 +131,8 @@ class _GameDbRecordEditorScreenState
       case FieldType.reference:
         return _enumValues[field.key] ?? '';
       case FieldType.stringList:
-        return _textControllers[field.key]!.text
+        return _textControllers[field.key]!
+            .text
             .split('\n')
             .map((s) => s.trim())
             .where((s) => s.isNotEmpty)
@@ -209,8 +208,8 @@ class _GameDbRecordEditorScreenState
       }
     }
 
-    final newKey = (result[widget.schema.primaryKeyField]?.toString() ?? '')
-        .trim();
+    final newKey =
+        (result[widget.schema.primaryKeyField]?.toString() ?? '').trim();
     if (newKey.isEmpty) {
       setState(
         () => _error =
@@ -327,9 +326,8 @@ class _GameDbRecordEditorScreenState
       case FieldType.reference:
         final options = _referenceOptions(field.referenceSchemaId ?? '');
         final current = _enumValues[field.key] ?? '';
-        final dropdownValue = current.isEmpty || options.contains(current)
-            ? current
-            : '';
+        final dropdownValue =
+            current.isEmpty || options.contains(current) ? current : '';
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: DropdownButtonFormField<String>(
@@ -486,9 +484,8 @@ class _GameDbRecordEditorScreenState
 
   Widget _buildMultiSelect(FieldSchema field, List<String> availableOptions) {
     final selected = _multiSelectValues[field.key] ?? const <String>[];
-    final addable = availableOptions
-        .where((o) => !selected.contains(o))
-        .toList();
+    final addable =
+        availableOptions.where((o) => !selected.contains(o)).toList();
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: InputDecorator(
@@ -511,9 +508,8 @@ class _GameDbRecordEditorScreenState
                       (value) => Chip(
                         label: Text(value),
                         onDeleted: () => setState(() {
-                          _multiSelectValues[field.key] = selected
-                              .where((v) => v != value)
-                              .toList();
+                          _multiSelectValues[field.key] =
+                              selected.where((v) => v != value).toList();
                         }),
                       ),
                     )

@@ -96,7 +96,8 @@ void main() {
   }
 
   for (final size in const [Size(384, 832), Size(360, 640)]) {
-    testWidgets('the second after a guardian at ${size.width.toInt()}: shown, '
+    testWidgets(
+        'the second after a guardian at ${size.width.toInt()}: shown, '
         'labelled, gone by itself', (tester) async {
       await open(tester, size);
       expect(find.byKey(const Key('tower_lights_moment')), findsOneWidget);

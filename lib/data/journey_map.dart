@@ -166,8 +166,7 @@ List<Offset> journeyPlaceLayout({
     if (ids.isEmpty) return;
     final angles = _spreadAngles(ids.length, exits, turn);
     for (var k = 0; k < ids.length; k++) {
-      positions[ids[k]] =
-          here +
+      positions[ids[k]] = here +
           Offset(
             math.cos(angles[k]) * reachX * fraction,
             math.sin(angles[k]) * reachY * fraction,
@@ -202,8 +201,7 @@ List<double?> fanOutBearings(List<double?> bearings, {double spread = 0.35}) {
       // The mean, measured from the group's first so a group across the
       // turn of the circle is not split.
       final first = bearings[group.first]!;
-      final mean =
-          first +
+      final mean = first +
           group
                   .map((i) => _angleBetween(bearings[i]!, first))
                   .reduce((a, b) => a + b) /
@@ -351,7 +349,8 @@ Offset journeyEdgeSpot(
   Size area, {
   double margin = 34,
   double footMargin = 86,
-}) => _toEdge(from, angle, area, margin, footMargin);
+}) =>
+    _toEdge(from, angle, area, margin, footMargin);
 
 /// Where a ray from [from] at [angle] leaves [area] shrunk by [margin]
 /// ([footMargin] at the foot, where names go under the marks).

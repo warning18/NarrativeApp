@@ -59,7 +59,8 @@ void main() {
       expect(categoryFor(move), MoveCategory.statusDebuff);
     });
 
-    test('a status-inflicting move reads as statusDebuff even though it also '
+    test(
+        'a status-inflicting move reads as statusDebuff even though it also '
         'deals damage', () {
       const move = EnemyMoveResult(
         damage: 15,
@@ -86,7 +87,8 @@ void main() {
       expect(categoryFor(move), MoveCategory.attack);
     });
 
-    test('a move dealing damage AND carrying a heal still reads as attack '
+    test(
+        'a move dealing damage AND carrying a heal still reads as attack '
         'when no status is inflicted', () {
       const move = EnemyMoveResult(
         damage: 12,

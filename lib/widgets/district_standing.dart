@@ -268,12 +268,12 @@ class _InfluenceBar extends StatelessWidget {
             builder: (context, box) {
               final w = box.maxWidth;
               Widget part(double x, double width, Color c) => Positioned(
-                left: x,
-                width: width,
-                top: 0,
-                bottom: 0,
-                child: ColoredBox(color: c),
-              );
+                    left: x,
+                    width: width,
+                    top: 0,
+                    bottom: 0,
+                    child: ColoredBox(color: c),
+                  );
               return SizedBox(
                 height: 6,
                 width: w,

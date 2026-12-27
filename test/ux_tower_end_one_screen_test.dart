@@ -23,8 +23,7 @@ void main() {
   freshBundlePerTest();
   final data = towerDataFromAssets();
 
-  TowerRun dead() =>
-      towerStart(
+  TowerRun dead() => towerStart(
         seed: 3,
         raceId: 'human',
         professionId: 'mage',
@@ -62,7 +61,8 @@ void main() {
   }
 
   for (final size in const [Size(384, 832), Size(360, 640)]) {
-    testWidgets('a death at ${size.width.toInt()}x${size.height.toInt()}: the '
+    testWidgets(
+        'a death at ${size.width.toInt()}x${size.height.toInt()}: the '
         'plate, the bank, the recap and every button on one screen', (
       tester,
     ) async {
@@ -124,7 +124,8 @@ void main() {
     });
   }
 
-  testWidgets('a rank gained is a line outside Details; the Marks number is '
+  testWidgets(
+      'a rank gained is a line outside Details; the Marks number is '
       'lit only when something can be bought', (tester) async {
     final run = dead();
     await open(

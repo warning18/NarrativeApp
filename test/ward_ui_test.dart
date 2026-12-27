@@ -167,5 +167,5 @@ void main() {
 }
 
 List<(String, int)> roadWardsOfSession(ProviderContainer c) => [
-  for (final w in c.read(roadWardsProvider)) (w.clanId, w.roadsLeft),
-];
+      for (final w in c.read(roadWardsProvider)) (w.clanId, w.roadsLeft),
+    ];

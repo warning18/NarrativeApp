@@ -90,8 +90,7 @@ void main() {
       expect(
         report.reachableEndingCount,
         greaterThan(0),
-        reason:
-            'No path from the start node ever reaches an EXIT/END choice — '
+        reason: 'No path from the start node ever reaches an EXIT/END choice — '
             'every playthrough would loop or hit the simulator\'s step cap.',
       );
     });
@@ -340,8 +339,7 @@ void main() {
       expect(
         reachedWithMark,
         isTrue,
-        reason:
-            '$target requires $mark, but no path from the start node '
+        reason: '$target requires $mark, but no path from the start node '
             'ever reaches it with that flag set -- the Vess questline is '
             'stranded.',
       );

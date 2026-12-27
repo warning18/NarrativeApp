@@ -73,8 +73,8 @@ String towerBonfireNext(WidgetRef ref, List<String> foes) => foes.length <= 1
         'tower_bonfire_next',
       ).replaceAll('{name}', foes.isEmpty ? '?' : foes.first)
     : tr(ref, 'tower_bonfire_next_many')
-          .replaceAll('{n}', '${foes.length}')
-          .replaceAll('{names}', foes.join(', '));
+        .replaceAll('{n}', '${foes.length}')
+        .replaceAll('{names}', foes.join(', '));
 
 /// A dark halo behind text that sits straight on the background.
 const List<Shadow> _shade = [
@@ -169,11 +169,19 @@ List<Offset> towerMerchantSpots(Size box, int band, int count) {
   final dy = (h - 640 * s) / 2;
   final y = towerStageGroundY(ground, dy, s, h) + towerMerchantDrop;
   final fireX = w / 2;
-  return switch (count) {
+  final spots = switch (count) {
     1 => [Offset(fireX + 88, y)],
     _ => [Offset(fireX + 80, y), Offset(fireX + 144, y)],
   };
+  // The last merchant's name (92 dp wide, centred on him) stays inside the
+  // page: on a narrow phone (320) the pair sits a little nearer the fire
+  // (#1842: "Forgeron" ran off the edge).
+  final over = spots.last.dx + towerMerchantLabelHalf + 4 - w;
+  return over <= 0 ? spots : [for (final o in spots) Offset(o.dx - over, y)];
 }
+
+/// Half the width of a merchant's label (tower_market_screen.dart).
+const double towerMerchantLabelHalf = 46;
 
 /// A sprite sheet of frames side by side, and where its figure stands in a
 /// frame (the lowest row and the middle column of what is drawn), read once.
@@ -341,11 +349,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// guest, dog).
   @visibleForTesting
   Set<String> get drawn => {
-    if (_fire != null) 'fire',
-    if (_hero != null) 'hero',
-    if (_guest != null) 'guest',
-    if (_dog != null) 'dog',
-  };
+        if (_fire != null) 'fire',
+        if (_hero != null) 'hero',
+        if (_guest != null) 'guest',
+        if (_dog != null) 'dog',
+      };
   ui.Image? _stall;
   final List<_Sheet?> _merchants = [];
 
@@ -366,8 +374,8 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// When the merchant walking in is seated (ms from [_start]), or 0.
   double _guestDoneMs(double walkMs) =>
       widget.guest == null || !widget.guestWalksIn || walkMs == double.infinity
-      ? 0
-      : _guestAtMs(walkMs) + _guestWalkMs + _sitFrames * 110;
+          ? 0
+          : _guestAtMs(walkMs) + _guestWalkMs + _sitFrames * 110;
 
   /// When the merchant starts walking in: the hero seated, a breath after.
   double _guestAtMs(double walkMs) => walkMs + 150 + _sitFrames * 110 + 500;
@@ -388,8 +396,8 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
             !seated
                 ? ms ~/ 110
                 : widget.guestStands
-                ? ms ~/ 166
-                : -1,
+                    ? ms ~/ 166
+                    : -1,
           );
     if (key == _shown) return;
     _shown = key;
@@ -637,8 +645,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                       painter: _StagePainter(
                         fire: _fire,
                         hero: sheet,
-                        dog:
-                            widget.dog &&
+                        dog: widget.dog &&
                                 (still || ms >= walkMs + 150 + _sitFrames * 110)
                             ? _dog
                             : null,

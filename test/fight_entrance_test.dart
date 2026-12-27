@@ -26,23 +26,22 @@ import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 Widget _entrance({bool reduced = false}) => MaterialApp(
-  home: MediaQuery(
-    data: MediaQueryData(disableAnimations: reduced),
-    child: const Scaffold(
-      body: FightEntrance(
-        enemyId: 'rat_matriarch',
-        name: 'Rat Matriarch',
-        line: 'A rat grown vast on plague and spoiled grain.',
-        boss: true,
-        child: Center(child: Text('the setup')),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: const Scaffold(
+          body: FightEntrance(
+            enemyId: 'rat_matriarch',
+            name: 'Rat Matriarch',
+            line: 'A rat grown vast on plague and spoiled grain.',
+            boss: true,
+            child: Center(child: Text('the setup')),
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -162,9 +161,7 @@ void main() {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -212,12 +209,10 @@ void main() {
       expect(find.byKey(const Key('fight_spoils_strip')), findsNothing);
       await tester.tap(find.byTooltip('Win this fight (edit mode)'));
       await settleApp(tester);
-      for (
-        var i = 0;
-        i < 80 &&
-            find.byKey(const Key('fight_spoils_strip')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 80 &&
+              find.byKey(const Key('fight_spoils_strip')).evaluate().isEmpty;
+          i++) {
         await tester.pump(const Duration(milliseconds: 250));
         if (find.text('Take').evaluate().isNotEmpty &&
             tester

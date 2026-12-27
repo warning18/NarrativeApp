@@ -12,10 +12,10 @@ import 'ink/ink_palette.dart';
 
 /// How many streaks a vignette shows: 0 for a weather with none.
 int towerSandStreaksOf(String vignette) => switch (vignette) {
-  'dust' => 9,
-  'sandstorm' => 28,
-  _ => 0,
-};
+      'dust' => 9,
+      'sandstorm' => 28,
+      _ => 0,
+    };
 
 class TowerSandStreaks extends StatefulWidget {
   const TowerSandStreaks({

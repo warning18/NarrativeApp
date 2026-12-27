@@ -28,57 +28,57 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: s,
-  height: 1.25,
-  color: c,
-  fontWeight: w,
-);
+      fontFamily: InkFonts.prose,
+      fontSize: s,
+      height: 1.25,
+      color: c,
+      fontWeight: w,
+    );
 TextStyle _d(double s, Color c) =>
     TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 Widget _pips(int now, int gain, int max) => Row(
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    for (var i = 0; i < max; i++)
-      Container(
-        width: 12,
-        height: 12,
-        margin: const EdgeInsets.only(right: 4),
-        decoration: BoxDecoration(
-          color: i < now
-              ? inkPaper
-              : i < now + gain
-              ? inkGold
-              : Colors.transparent,
-          border: Border.all(color: i < now + gain ? inkPaper : inkGrey),
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
-  ],
-);
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < max; i++)
+          Container(
+            width: 12,
+            height: 12,
+            margin: const EdgeInsets.only(right: 4),
+            decoration: BoxDecoration(
+              color: i < now
+                  ? inkPaper
+                  : i < now + gain
+                      ? inkGold
+                      : Colors.transparent,
+              border: Border.all(color: i < now + gain ? inkPaper : inkGrey),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+      ],
+    );
 
 Widget _buttons(String clan) => Column(
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  children: [
-    FilledButton(
-      style: FilledButton.styleFrom(
-        backgroundColor: inkRed,
-        foregroundColor: inkPaper,
-        minimumSize: const Size.fromHeight(48),
-      ),
-      onPressed: () {},
-      child: const Text('Swear'),
-    ),
-    TextButton(
-      onPressed: () {},
-      child: Text(
-        'Not now (+2 coins)',
-        style: _p(14, inkGold, w: FontWeight.w700),
-      ),
-    ),
-  ],
-);
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: inkRed,
+            foregroundColor: inkPaper,
+            minimumSize: const Size.fromHeight(48),
+          ),
+          onPressed: () {},
+          child: const Text('Swear'),
+        ),
+        TextButton(
+          onPressed: () {},
+          child: Text(
+            'Not now (+2 coins)',
+            style: _p(14, inkGold, w: FontWeight.w700),
+          ),
+        ),
+      ],
+    );
 
 class _Gains extends StatelessWidget {
   const _Gains({
@@ -90,52 +90,52 @@ class _Gains extends StatelessWidget {
   final int faces;
   @override
   Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(color: inkSlate),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              DieTile(dieId: dieId, faces: faces, size: 44),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Their die', style: _p(10, inkGrey)),
-                    Text(dieName, style: _d(14, inkPaper)),
-                  ],
-                ),
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                border: Border.all(color: inkSlate),
+                borderRadius: BorderRadius.circular(8),
               ),
-            ],
+              child: Row(
+                children: [
+                  DieTile(dieId: dieId, faces: faces, size: 44),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Their die', style: _p(10, inkGrey)),
+                        Text(dieName, style: _d(14, inkPaper)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(color: inkSlate),
-            borderRadius: BorderRadius.circular(8),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                border: Border.all(color: inkSlate),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Standing', style: _p(10, inkGrey)),
+                  Text('+2 with them', style: _d(14, inkPaper)),
+                  const SizedBox(height: 4),
+                  _pips(4, 2, 6),
+                ],
+              ),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Standing', style: _p(10, inkGrey)),
-              Text('+2 with them', style: _d(14, inkPaper)),
-              const SizedBox(height: 4),
-              _pips(4, 2, 6),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
+        ],
+      );
 }
 
 class _Oath extends ConsumerWidget {

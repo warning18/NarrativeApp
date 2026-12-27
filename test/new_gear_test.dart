@@ -101,14 +101,13 @@ void main() {
       // On the fight's small scale (docs/proposals/stat-scale.md) armor
       // moves in whole points: a line never falls, and rises along it.
       for (final prefix in ['boots_', 'greaves_']) {
-        final line =
-            [
-              for (final id in newArmorIds)
-                if (id.startsWith(prefix)) item(id),
-            ]..sort(
-              (a, b) =>
-                  (a['lootChapter'] as int).compareTo(b['lootChapter'] as int),
-            );
+        final line = [
+          for (final id in newArmorIds)
+            if (id.startsWith(prefix)) item(id),
+        ]..sort(
+            (a, b) =>
+                (a['lootChapter'] as int).compareTo(b['lootChapter'] as int),
+          );
         for (var i = 1; i < line.length; i++) {
           expect(
             line[i]['armor'] as int,

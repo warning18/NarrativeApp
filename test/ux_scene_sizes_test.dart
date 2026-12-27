@@ -67,14 +67,14 @@ void main() {
               );
               await scene.roll();
               Map<String, Rect> figures() => {
-                for (final (i, e)
-                    in find
+                    for (final (i, e) in find
                         .byWidgetPredicate((w) => w is FigureAnchorMark)
                         .evaluate()
                         .indexed)
-                  '${(e.widget as FigureAnchorMark).ally ? "hero" : "foe"}$i':
-                      tester.getRect(find.byElementPredicate((x) => x == e)),
-              };
+                      '${(e.widget as FigureAnchorMark).ally ? "hero" : "foe"}$i':
+                          tester
+                              .getRect(find.byElementPredicate((x) => x == e)),
+                  };
               void clear(Map<String, Rect> f, String when) {
                 final hero = f.entries.firstWhere(
                   (e) => e.key.startsWith('hero'),
@@ -85,8 +85,7 @@ void main() {
                   expect(
                     hero.value.overlaps(foe.value),
                     isFalse,
-                    reason:
-                        '$when: the hero ${hero.value} touches '
+                    reason: '$when: the hero ${hero.value} touches '
                         '${foe.key} ${foe.value}',
                   );
                 }
@@ -144,13 +143,11 @@ void main() {
           dpr: dpr,
         );
         return {
-          for (final e
-              in find
-                  .byWidgetPredicate((w) => w is FigureAnchorMark)
-                  .evaluate())
-            (e.widget as FigureAnchorMark).ally ? 'hero' : 'foe': tester
-                .getRect(find.byElementPredicate((x) => x == e))
-                .height,
+          for (final e in find
+              .byWidgetPredicate((w) => w is FigureAnchorMark)
+              .evaluate())
+            (e.widget as FigureAnchorMark).ally ? 'hero' : 'foe':
+                tester.getRect(find.byElementPredicate((x) => x == e)).height,
         };
       }
 

@@ -51,9 +51,8 @@ void main() {
           size: size,
         );
         await scene.round();
-        final lines = keyed((k) => k.startsWith('simple_struck_line'))
-            .evaluate()
-            .length;
+        final lines =
+            keyed((k) => k.startsWith('simple_struck_line')).evaluate().length;
         expect(lines, greaterThan(1), reason: 'the burn and the blow are told');
         final health = tester.getRect(
           find.descendant(

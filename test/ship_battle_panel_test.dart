@@ -212,16 +212,16 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1400));
     ShipCrew hand(String id, {bool player = false}) => ShipCrew(
-      id: id,
-      name: id,
-      strength: 3,
-      dexterity: 3,
-      constitution: 3,
-      wisdom: 3,
-      health: 50,
-      maxHealth: 50,
-      isPlayer: player,
-    );
+          id: id,
+          name: id,
+          strength: 3,
+          dexterity: 3,
+          constitution: 3,
+          wisdom: 3,
+          health: 50,
+          maxHealth: 50,
+          isPlayer: player,
+        );
     final player = ShipState(
       hull: 100,
       maxHull: 100,
@@ -274,9 +274,9 @@ void main() {
     await tester.tap(find.byKey(const Key('ship_room_eel_helm')));
     await tester.pump();
     Finder at(String room) => find.descendant(
-      of: find.byKey(const Key('ship_place_kelda')),
-      matching: find.text(room),
-    );
+          of: find.byKey(const Key('ship_place_kelda')),
+          matching: find.text(room),
+        );
     expect(at('Helm'), findsOneWidget);
 
     // Orders first: she goes where her brace is given.

@@ -64,10 +64,10 @@ List<_StatSourceLine> _groupStatSources(
         final detail = names.isEmpty
             ? ''
             : names.length == 1
-            ? names.single.$1
-            : names
-                  .map((e) => '${e.$1} ${e.$2 > 0 ? '+' : ''}${e.$2}')
-                  .join(' · ');
+                ? names.single.$1
+                : names
+                    .map((e) => '${e.$1} ${e.$2 > 0 ? '+' : ''}${e.$2}')
+                    .join(' · ');
         return (
           kind: kind,
           detail: detail,
@@ -104,19 +104,18 @@ class StatSheet extends ConsumerWidget {
         (records[id] as Map?)?['name']?.toString();
 
     String? nameOf(String kind, String id) => switch (kind) {
-      'race' => recordName(races, id),
-      'profession' => recordName(professions, id),
-      'pick' => paths[id]?.nameFor(lang == AppLanguage.fr),
-      'tome' || 'gear' => recordName(items, id),
-      'sign' => signs[id]?.nameFor(lang),
-      'title' => clans.titles[id]?.nameFor(lang),
-      'sworn' || 'curse' => factions[id]?.nameFor(lang),
-      'patron' =>
-        id == 'open_hand'
-            ? tr(ref, 'stat_src_open_hand')
-            : (patrons[id]?.nameFor(lang) ?? factions[id]?.nameFor(lang)),
-      _ => null,
-    };
+          'race' => recordName(races, id),
+          'profession' => recordName(professions, id),
+          'pick' => paths[id]?.nameFor(lang == AppLanguage.fr),
+          'tome' || 'gear' => recordName(items, id),
+          'sign' => signs[id]?.nameFor(lang),
+          'title' => clans.titles[id]?.nameFor(lang),
+          'sworn' || 'curse' => factions[id]?.nameFor(lang),
+          'patron' => id == 'open_hand'
+              ? tr(ref, 'stat_src_open_hand')
+              : (patrons[id]?.nameFor(lang) ?? factions[id]?.nameFor(lang)),
+          _ => null,
+        };
 
     final stored = rows.storedTotal;
     final fight = rows.fightTotal;
@@ -128,15 +127,15 @@ class StatSheet extends ConsumerWidget {
     ];
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 4),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: ink.gold,
-          letterSpacing: 1.2,
-        ),
-      ),
-    );
+          padding: const EdgeInsets.only(top: 14, bottom: 4),
+          child: Text(
+            text.toUpperCase(),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: ink.gold,
+              letterSpacing: 1.2,
+            ),
+          ),
+        );
 
     Widget line(_StatSourceLine l, {Key? key}) {
       final plus = l.amount > 0;

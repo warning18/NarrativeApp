@@ -42,18 +42,20 @@ void main() {
       expect(
         on,
         closeTo(off * shrineHealMultiplier, 1),
-        reason:
-            'a $kind heal on a shrine ($on) is x1.5 of the plain '
+        reason: 'a $kind heal on a shrine ($on) is x1.5 of the plain '
             'ground\'s ($off); plain: $plain; shrine: $shrine',
       );
     }
 
     // --- Fatigue (fight_length.dart): a warrior's die heals, one a round.
-    final warrior = await playHeals(tester, [
-      HealStep.round,
-      HealStep.round,
-      HealStep.round,
-    ], professionId: 'warrior');
+    final warrior = await playHeals(
+        tester,
+        [
+          HealStep.round,
+          HealStep.round,
+          HealStep.round,
+        ],
+        professionId: 'warrior');
     final dies = warrior.where((h) => h.kind == 'die').map((h) => h.amount);
     expect(dies, hasLength(3), reason: '$warrior');
     expect(
@@ -80,16 +82,18 @@ void main() {
       reason: 'a cleric\'s heals do not tire: $cleric',
     );
     // A potion never tires, a warrior's included, after heals from the die.
-    final potions = await playHeals(tester, [
-      HealStep.round,
-      HealStep.round,
-      HealStep.potion,
-      HealStep.round,
-      HealStep.potion,
-    ], professionId: 'warrior');
-    final drinks = potions
-        .where((h) => h.kind == 'potion')
-        .map((h) => h.amount);
+    final potions = await playHeals(
+        tester,
+        [
+          HealStep.round,
+          HealStep.round,
+          HealStep.potion,
+          HealStep.round,
+          HealStep.potion,
+        ],
+        professionId: 'warrior');
+    final drinks =
+        potions.where((h) => h.kind == 'potion').map((h) => h.amount);
     expect(drinks, hasLength(2), reason: '$potions');
     expect(
       drinks.toSet(),

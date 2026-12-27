@@ -68,9 +68,8 @@ Future<int> foeBreathSplitOf(ui.Image image) async {
       }
     }
   }
-  final split = bottom <= top
-      ? image.height ~/ 2
-      : top + ((bottom - top) * 0.45).round();
+  final split =
+      bottom <= top ? image.height ~/ 2 : top + ((bottom - top) * 0.45).round();
   return _splits[image] = split;
 }
 

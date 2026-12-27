@@ -42,71 +42,71 @@ abstract final class _CliffsLook {
 
 /// The layers, back to front. [progress] brings the goal's lighthouse nearer.
 List<SideLayer> cliffsLayers({double progress = 0}) => [
-  SideLayer(
-    0,
-    (c, s, scroll, t, u) =>
-        kitSky(c, s, u, bands: _CliffsLook.sky, ground: _CliffsLook.sea),
-  ),
-  SideLayer(
-    0.05,
-    (c, s, scroll, t, u) => kitDisc(
-      c,
-      s,
-      u,
-      cx: 0.68,
-      cy: 14,
-      disc: _CliffsLook.sun.withValues(alpha: 0.95),
-      glow: _CliffsLook.sun.withValues(alpha: 0.2),
-      radius: 3,
-    ),
-  ),
-  SideLayer(0.1, (c, s, scroll, t, u) {
-    _sea(c, s, u, scroll, t);
-    _lighthouse(c, s, u, progress);
-  }),
-  SideLayer(0.3, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 47,
-      amp: 3.4,
-      wave: 0.045,
-      phase: 0.8,
-      fill: _CliffsLook.headland,
-      rim: _CliffsLook.headlandRim,
-    );
-    _gulls(c, s, u, scroll, t);
-  }),
-  SideLayer(0.8, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 55,
-      amp: 2.2,
-      wave: 0.05,
-      phase: 2.2,
-      fill: _CliffsLook.cliff,
-      rim: _CliffsLook.grass,
-    );
-    _ledge(c, s, u, scroll);
-  }),
-  SideLayer(
-    1.0,
-    (c, s, scroll, t, u) => kitPath(
-      c,
-      s,
-      scroll,
-      u,
-      body: _CliffsLook.path,
-      light: _CliffsLook.pathLight,
-      dark: _CliffsLook.pathDark,
-    ),
-  ),
-];
+      SideLayer(
+        0,
+        (c, s, scroll, t, u) =>
+            kitSky(c, s, u, bands: _CliffsLook.sky, ground: _CliffsLook.sea),
+      ),
+      SideLayer(
+        0.05,
+        (c, s, scroll, t, u) => kitDisc(
+          c,
+          s,
+          u,
+          cx: 0.68,
+          cy: 14,
+          disc: _CliffsLook.sun.withValues(alpha: 0.95),
+          glow: _CliffsLook.sun.withValues(alpha: 0.2),
+          radius: 3,
+        ),
+      ),
+      SideLayer(0.1, (c, s, scroll, t, u) {
+        _sea(c, s, u, scroll, t);
+        _lighthouse(c, s, u, progress);
+      }),
+      SideLayer(0.3, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 47,
+          amp: 3.4,
+          wave: 0.045,
+          phase: 0.8,
+          fill: _CliffsLook.headland,
+          rim: _CliffsLook.headlandRim,
+        );
+        _gulls(c, s, u, scroll, t);
+      }),
+      SideLayer(0.8, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 55,
+          amp: 2.2,
+          wave: 0.05,
+          phase: 2.2,
+          fill: _CliffsLook.cliff,
+          rim: _CliffsLook.grass,
+        );
+        _ledge(c, s, u, scroll);
+      }),
+      SideLayer(
+        1.0,
+        (c, s, scroll, t, u) => kitPath(
+          c,
+          s,
+          scroll,
+          u,
+          body: _CliffsLook.path,
+          light: _CliffsLook.pathLight,
+          dark: _CliffsLook.pathDark,
+        ),
+      ),
+    ];
 
 /// The sea below the headlands: a band to the horizon with sparkles that
 /// come and go.
@@ -179,8 +179,7 @@ void _gulls(Canvas canvas, Size size, double u, double scroll, double t) {
   final gull = Paint()..color = _CliffsLook.gull;
   final offset = scroll / u;
   for (var i = 0; i < 4; i++) {
-    final px =
-        ((i * w / 3 + 10 - offset * 0.6 + math.sin(t * 0.7 + i) * 3) %
+    final px = ((i * w / 3 + 10 - offset * 0.6 + math.sin(t * 0.7 + i) * 3) %
                     (w + 10) +
                 (w + 10)) %
             (w + 10) -

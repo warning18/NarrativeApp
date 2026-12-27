@@ -45,5 +45,5 @@ double towerFirstLegateScaleOf({
   required TowerFloorKind kind,
 }) =>
     firstLegate && floor == towerFirstLegateFloor && kind == TowerFloorKind.boss
-    ? towerFirstLegateHealthScale
-    : 1.0;
+        ? towerFirstLegateHealthScale
+        : 1.0;

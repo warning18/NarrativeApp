@@ -126,15 +126,15 @@ class ClansPoliticsScreen extends ConsumerWidget {
 }
 
 Widget _sectionLabel(BuildContext context, String text) => Padding(
-  padding: const EdgeInsets.only(top: 12, bottom: 4),
-  child: Text(
-    text.toUpperCase(),
-    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-      letterSpacing: 1,
-    ),
-  ),
-);
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Text(
+        text.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              letterSpacing: 1,
+            ),
+      ),
+    );
 
 // --- Standing ---------------------------------------------------------------
 
@@ -292,9 +292,8 @@ class _OtherworldPanel extends ConsumerWidget {
       for (final h in session.heldSigns)
         if (signs[h.signId]?.patronId == choirPatronId) h,
     ];
-    final silent = vows
-        .where((h) => vowSilent(signs[h.signId]!, alignment))
-        .length;
+    final silent =
+        vows.where((h) => vowSilent(signs[h.signId]!, alignment)).length;
     final pacts = [
       for (final h in session.heldSigns)
         if (signs[h.signId]?.patronId == pitPatronId) h,
@@ -542,15 +541,15 @@ class _RelationsMatrix extends ConsumerWidget {
         ? 60
         : ((width - _header) / clans.length).clamp(50.0, 60.0).floorToDouble();
     Widget head(Faction f) => SizedBox(
-      width: cellW,
-      height: _header,
-      child: Center(
-        child: Tooltip(
-          message: f.nameFor(language),
-          child: PatronEmblem(patron: f.patron, size: 26),
-        ),
-      ),
-    );
+          width: cellW,
+          height: _header,
+          child: Center(
+            child: Tooltip(
+              message: f.nameFor(language),
+              child: PatronEmblem(patron: f.patron, size: 26),
+            ),
+          ),
+        );
     Widget cell(Faction a, Faction b) {
       if (a.id == b.id) {
         return SizedBox(
@@ -658,16 +657,16 @@ class _RelationsMatrix extends ConsumerWidget {
           // Logged at the chapter reached, or the latest one a pair moved
           // in: the snapshots replay in order.
           Future<void> shift(int by) => notifier.shiftRelation(
-            a.id,
-            b.id,
-            by,
-            data: data,
-            cause: 'edit',
-            chapter: [
-              max(1, ref.read(reachedChapterProvider)),
-              ...politics.relationSnapshots.keys,
-            ].reduce(max),
-          );
+                a.id,
+                b.id,
+                by,
+                data: data,
+                cause: 'edit',
+                chapter: [
+                  max(1, ref.read(reachedChapterProvider)),
+                  ...politics.relationSnapshots.keys,
+                ].reduce(max),
+              );
           return AlertDialog(
             title: Text(
               trFor(lang, 'clans_pair_title')
@@ -831,22 +830,22 @@ class _EvolutionTab extends ConsumerWidget {
     final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
     final events = ref.watch(politicsEventsProvider);
     String? describe(String kind, String detail) => switch (kind) {
-      'offer' => offerGiftLabel(
-        detail,
-        tables: tables,
-        localizedItems: items,
-        lang: lang,
-      ),
-      // An event's line names it (v1.195).
-      'event' => eventCauseName(detail, events, lang),
-      // The claim given up names its faction (v1.196).
-      'renounce' => name(detail),
-      // The patron's gifts at a level-up name it (v5.2 step 5).
-      'patron' => name(detail),
-      // A chapter's price of loyalty names the patron (v5.2 step 3).
-      'loyalty' => name(detail),
-      _ => null,
-    };
+          'offer' => offerGiftLabel(
+              detail,
+              tables: tables,
+              localizedItems: items,
+              lang: lang,
+            ),
+          // An event's line names it (v1.195).
+          'event' => eventCauseName(detail, events, lang),
+          // The claim given up names its faction (v1.196).
+          'renounce' => name(detail),
+          // The patron's gifts at a level-up name it (v5.2 step 5).
+          'patron' => name(detail),
+          // A chapter's price of loyalty names the patron (v5.2 step 3).
+          'loyalty' => name(detail),
+          _ => null,
+        };
 
     return ListView(
       key: const Key('clans_evolution_list'),
@@ -943,15 +942,15 @@ class _LogTile extends StatelessWidget {
     final theme = Theme.of(context);
     final lang = language;
     Widget delta(String id, double d, {bool main = false}) => Text(
-      '${factionName(id)} ${formatStandingDelta(d, language: lang)}',
-      style: theme.textTheme.labelSmall?.copyWith(
-        fontWeight: main ? FontWeight.w700 : null,
-        color: readableOn(
-          context,
-          d > 0 ? standingTierColor(StandingTier.trusted) : clanFoeColor,
-        ),
-      ),
-    );
+          '${factionName(id)} ${formatStandingDelta(d, language: lang)}',
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontWeight: main ? FontWeight.w700 : null,
+            color: readableOn(
+              context,
+              d > 0 ? standingTierColor(StandingTier.trusted) : clanFoeColor,
+            ),
+          ),
+        );
     final colon = lang == AppLanguage.fr ? '\u00a0:' : ':';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1048,16 +1047,17 @@ class _EventsList extends ConsumerWidget {
   String _trigger(PoliticsEvent event, AppLanguage lang) {
     if (event.triggers.isEmpty) return trFor(lang, 'clans_event_by_story');
     String one(EventTrigger t) => [
-      if (t.chapter != null)
-        trFor(
-          lang,
-          'clans_event_trigger_chapter',
-        ).replaceAll('{n}', '${t.chapter}'),
-      if (t.day != null)
-        trFor(lang, 'clans_event_trigger_day').replaceAll('{n}', '${t.day}'),
-      for (final f in t.flags)
-        trFor(lang, 'clans_event_trigger_flag').replaceAll('{f}', f),
-    ].join(', ');
+          if (t.chapter != null)
+            trFor(
+              lang,
+              'clans_event_trigger_chapter',
+            ).replaceAll('{n}', '${t.chapter}'),
+          if (t.day != null)
+            trFor(lang, 'clans_event_trigger_day')
+                .replaceAll('{n}', '${t.day}'),
+          for (final f in t.flags)
+            trFor(lang, 'clans_event_trigger_flag').replaceAll('{f}', f),
+        ].join(', ');
     return event.triggers.map(one).join(' ${trFor(lang, 'clans_event_or')} ');
   }
 
@@ -1101,11 +1101,10 @@ class _EventsList extends ConsumerWidget {
                         ),
                         Text(
                           switch (politics.firedEvents[event.id]) {
-                            final fired? =>
-                              trFor(lang, 'clans_event_fired')
-                                  .replaceAll('{c}', '${fired.chapter}')
-                                  .replaceAll('{d}', '${fired.day}')
-                                  .replaceAll('{v}', '${fired.variant + 1}'),
+                            final fired? => trFor(lang, 'clans_event_fired')
+                                .replaceAll('{c}', '${fired.chapter}')
+                                .replaceAll('{d}', '${fired.day}')
+                                .replaceAll('{v}', '${fired.variant + 1}'),
                             null => trFor(lang, 'clans_event_waiting'),
                           },
                           key: Key('politics_event_state_${event.id}'),
@@ -1305,18 +1304,18 @@ class _AffinityTab extends ConsumerWidget {
     String nameOf(Map<String, dynamic> table, String key, String id) =>
         (table[id] as Map?)?[key]?.toString() ?? id;
     Widget head(String text) => SizedBox(
-      width: _cellW,
-      height: _head,
-      child: Center(
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelSmall?.copyWith(fontSize: 9.5),
-        ),
-      ),
-    );
+          width: _cellW,
+          height: _head,
+          child: Center(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(fontSize: 9.5),
+            ),
+          ),
+        );
     Widget cell(Faction clan, String column, int level, int of) {
       final color = theme.colorScheme.primary;
       return Padding(
@@ -1655,11 +1654,11 @@ class _IntrigueCard extends StatelessWidget {
     final stageName = stage >= 1 && stage <= intrigue.stages.length
         ? trFor(lang, intrigue.stages[stage - 1].key)
         : stage >= 1
-        ? trFor(
-            lang,
-            'intrigue_stage_${intrigueStageNames[stage - 1].toLowerCase()}',
-          )
-        : '';
+            ? trFor(
+                lang,
+                'intrigue_stage_${intrigueStageNames[stage - 1].toLowerCase()}',
+              )
+            : '';
     return Card(
       key: Key('intrigue_${intrigue.id}'),
       margin: const EdgeInsets.symmetric(vertical: 5),
@@ -1750,8 +1749,8 @@ class _IntrigueCard extends StatelessWidget {
               stage == 0
                   ? trFor(lang, 'clans_intrigue_not_started')
                   : trFor(lang, 'clans_intrigue_stage')
-                        .replaceAll('{n}', '$stage')
-                        .replaceAll('{stage}', stageName),
+                      .replaceAll('{n}', '$stage')
+                      .replaceAll('{stage}', stageName),
               key: Key('intrigue_stage_${intrigue.id}'),
               style: theme.textTheme.labelLarge?.copyWith(
                 color: stage == 0 ? theme.colorScheme.onSurfaceVariant : gold,

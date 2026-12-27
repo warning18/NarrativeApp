@@ -329,10 +329,9 @@ void main() {
                 ? hintText
                 : find.byKey(const Key('fight_face_tip')),
           );
-          for (final e
-              in find
-                  .descendant(of: tile.first, matching: find.byType(Text))
-                  .evaluate()) {
+          for (final e in find
+              .descendant(of: tile.first, matching: find.byType(Text))
+              .evaluate()) {
             expect(
               tester.getRect(find.byWidget(e.widget)).overlaps(hint),
               isFalse,

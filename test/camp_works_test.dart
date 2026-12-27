@@ -30,17 +30,18 @@ void main() {
     List<String> inventory = const [],
     List<String> built = const [],
     List<String> allies = const [],
-  }) => campWorksOf(
-    houses: houses,
-    zones: zones,
-    shops: shops,
-    chapter: chapter,
-    flags: flags,
-    gold: gold,
-    inventory: inventory,
-    builtHouseIds: built,
-    recruitedAllyIds: allies,
-  );
+  }) =>
+      campWorksOf(
+        houses: houses,
+        zones: zones,
+        shops: shops,
+        chapter: chapter,
+        flags: flags,
+        gold: gold,
+        inventory: inventory,
+        builtHouseIds: built,
+        recruitedAllyIds: allies,
+      );
 
   CampWork work(Map<WorkCategory, List<CampWork>> all, String id) =>
       all.values.expand((w) => w).firstWhere((w) => w.houseId == id);
@@ -111,14 +112,13 @@ void main() {
   test(
     'the Shroud Shrine opens on the Dead Heart or on the Shroud\'s Vigil',
     () {
-      WorkNeed flagNeed(List<String> flags) =>
-          work(
+      WorkNeed flagNeed(List<String> flags) => work(
             works(chapter: 5, flags: flags),
             'shroud_shrine',
           ).needs.firstWhere(
-            (n) => n.kind == WorkNeedKind.flag,
-            orElse: () => const WorkNeed(kind: WorkNeedKind.gold),
-          );
+                (n) => n.kind == WorkNeedKind.flag,
+                orElse: () => const WorkNeed(kind: WorkNeedKind.gold),
+              );
       final waiting = flagNeed(const []);
       expect(waiting.id, 'dead_heart_cleared');
       expect(

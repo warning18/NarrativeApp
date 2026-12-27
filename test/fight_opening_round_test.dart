@@ -53,9 +53,9 @@ bool _shows(String text) =>
 /// [text] in the full log's sheet (the ticker under it shows the last two
 /// lines again).
 Finder _inLog(String text) => find.descendant(
-  of: find.byType(BottomSheet),
-  matching: find.textContaining(text),
-);
+      of: find.byType(BottomSheet),
+      matching: find.textContaining(text),
+    );
 
 Future<void> _tapWhenEnabled(WidgetTester tester, String label) async {
   bool enabled() {
@@ -77,8 +77,8 @@ Map<String, dynamic> _gamedata(String name) =>
         as Map<String, dynamic>;
 
 Finder _tile(String label, {String? badge}) => find.byWidgetPredicate(
-  (w) => w is FightStatusTile && w.label == label && w.badge == badge,
-);
+      (w) => w is FightStatusTile && w.label == label && w.badge == badge,
+    );
 
 void main() {
   testWidgets('the sellsword opens the fight; a Hex leaves a Steady die be', (
@@ -120,9 +120,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

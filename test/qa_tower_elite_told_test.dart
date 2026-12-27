@@ -75,10 +75,14 @@ void main() {
         final run = start.copyWith(floor: n);
         final floor = towerFloorOf(run, data152);
         if (floor.enemyIds.length > 1) continue;
-        final screen = towerFightScreen(run, floor, {
-          for (final id in floor.enemyIds)
-            id: data152.enemies[id] as Map<String, dynamic>,
-        }, data: data152);
+        final screen = towerFightScreen(
+            run,
+            floor,
+            {
+              for (final id in floor.enemyIds)
+                id: data152.enemies[id] as Map<String, dynamic>,
+            },
+            data: data152);
         elite = null;
         await tester.pumpWidget(
           UncontrolledProviderScope(

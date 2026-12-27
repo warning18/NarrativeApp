@@ -19,12 +19,13 @@ const settingsFolds = [
 /// Opens the fold of Settings that holds [row] (nothing when it is shown).
 Future<void> openSettingsFoldFor(WidgetTester tester, Finder row) async {
   // The page builds when its settings have loaded.
-  for (
-    var i = 0;
-    i < 30 &&
-        find.byKey(const Key('settings_fold_head_language')).evaluate().isEmpty;
-    i++
-  ) {
+  for (var i = 0;
+      i < 30 &&
+          find
+              .byKey(const Key('settings_fold_head_language'))
+              .evaluate()
+              .isEmpty;
+      i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );

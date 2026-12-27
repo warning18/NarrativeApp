@@ -67,14 +67,13 @@ void main() {
     final professions = tables['professions']!.keys.toList()..sort();
     final runs =
         int.tryParse(Platform.environment['FIGHT_LENGTH_RUNS'] ?? '') ??
-        professions.length * 2;
+            professions.length * 2;
     ({
       double rounds,
       double win,
       Map<String, double> byProfession,
       Map<String, double> winBy,
-    })
-    measure(Set<String> off) {
+    }) measure(Set<String> off) {
       final summaries = simulatePlaythroughs(
         story,
         tables: tables,

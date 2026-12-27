@@ -38,8 +38,8 @@ void main() {
   test('the app has the ambush straight into the fight on by default', () {
     // The tests turn the flag off (flutter_test_config.dart), so the app's own
     // default is read from the source.
-    final src = File('lib/screens/tower/tower_floor_screen.dart')
-        .readAsStringSync();
+    final src =
+        File('lib/screens/tower/tower_floor_screen.dart').readAsStringSync();
     expect(
       src.contains('bool towerAmbushSkipsFire = true;'),
       isTrue,

@@ -150,11 +150,11 @@ void main() {
         expect(cost, greaterThanOrEqualTo(1000), reason: entry.key);
         expect(
           materialCountsOf(h, 'materialCost').keys.any(
-            (id) => {
-              for (final t in materialTiers.values)
-                if (t.rare != null) t.rare!,
-            }.contains(id),
-          ),
+                (id) => {
+                  for (final t in materialTiers.values)
+                    if (t.rare != null) t.rare!,
+                }.contains(id),
+              ),
           isTrue,
           reason: '${entry.key} needs a rare material',
         );

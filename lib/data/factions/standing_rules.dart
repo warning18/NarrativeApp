@@ -121,11 +121,12 @@ bool canBeSworn(String factionId, ClanData data) =>
     if (candidates.isNotEmpty) {
       current = candidates.contains(preferred)
           ? preferred
-          : (candidates..sort((x, y) {
+          : (candidates
+                ..sort((x, y) {
                   final byValue = values[y]!.compareTo(values[x]!);
                   return byValue != 0 ? byValue : x.compareTo(y);
                 }))
-                .first;
+              .first;
       swore = current;
       if (chargeRivals) {
         for (final rival in rivalsOf(current, state, data)) {
@@ -204,9 +205,11 @@ StandingResult _commit(
 PoliticsState withStandingLogEntry(
   PoliticsState state,
   StandingLogEntry entry,
-) => state.copyWith(
-  standingLog: _appendCapped(state.standingLog, entry, maxStandingLogEntries),
-);
+) =>
+    state.copyWith(
+      standingLog:
+          _appendCapped(state.standingLog, entry, maxStandingLogEntries),
+    );
 
 List<T> _appendCapped<T>(List<T> list, T entry, int cap) {
   final next = [...list, entry];
@@ -214,8 +217,8 @@ List<T> _appendCapped<T>(List<T> list, T entry, int cap) {
 }
 
 Map<String, double> _allStandings(PoliticsState state, ClanData data) => {
-  for (final id in data.factions.keys) id: state.standingOf(id, data),
-};
+      for (final id in data.factions.keys) id: state.standingOf(id, data),
+    };
 
 /// Moves standing with [factionId] by [delta], for [cause] (see
 /// [standingCauseLabel]), on [chapter]'s [day]:
@@ -398,7 +401,8 @@ Map<String, double> standingPreview(
   String factionId,
   num delta, {
   required ClanData data,
-}) => applyStandingChange(state, factionId, delta, '', data: data).deltas;
+}) =>
+    applyStandingChange(state, factionId, delta, '', data: data).deltas;
 
 /// Edit Mode's slider: standing with [factionId] set to [value] (within
 /// [minStanding]..[maxStanding]), with no ripple. The banner still holds:

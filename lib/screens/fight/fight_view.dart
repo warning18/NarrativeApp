@@ -34,10 +34,10 @@ extension _FightView on _FightScreenState {
     );
     final damageBonus =
         equipmentBonusFor(player.equippedItemIds, items, 'attackDamage') +
-        playerScalingBonus.damageBonus;
+            playerScalingBonus.damageBonus;
     final armorBonus =
         equipmentBonusFor(player.equippedItemIds, items, 'armor') +
-        playerScalingBonus.armorBonus;
+            playerScalingBonus.armorBonus;
     final equippedDie = _selectedDiceId != null
         ? dice[_selectedDiceId] as Map<String, dynamic>?
         : null;
@@ -119,9 +119,13 @@ extension _FightView on _FightScreenState {
                         plaque: const Color(0xFFC43C3C),
                         title: tr(ref, _doctrine!.nameKey),
                         body: tr(ref, _doctrine!.descriptionKey),
-                        fill: Theme.of(context).colorScheme.errorContainer
+                        fill: Theme.of(context)
+                            .colorScheme
+                            .errorContainer
                             .withValues(alpha: 0.45),
-                        line: Theme.of(context).colorScheme.error
+                        line: Theme.of(context)
+                            .colorScheme
+                            .error
                             .withValues(alpha: 0.6),
                         ink: Theme.of(context).colorScheme.onErrorContainer,
                       ),
@@ -130,16 +134,17 @@ extension _FightView on _FightScreenState {
                         key: 'ground',
                         icon: Icons.terrain,
                         // Ember red, never violet (the user, note 27).
-                        bitmap: condition.name == 'ambush'
-                            ? pixelSkull
-                            : pixelHill,
+                        bitmap:
+                            condition.name == 'ambush' ? pixelSkull : pixelHill,
                         sheetIcon: condition.name == 'ambush'
                             ? pixelIconAmbush
                             : pixelIconTerrain,
                         plaque: Palette.pixelEmber,
                         title: tr(ref, conditionLabelKey(condition)),
                         body: tr(ref, conditionDescriptionKey(condition)),
-                        fill: Theme.of(context).colorScheme.tertiaryContainer
+                        fill: Theme.of(context)
+                            .colorScheme
+                            .tertiaryContainer
                             .withValues(alpha: 0.6),
                         line: Theme.of(context).colorScheme.tertiary,
                         ink: Theme.of(context).colorScheme.onTertiaryContainer,
@@ -163,7 +168,9 @@ extension _FightView on _FightScreenState {
                   '${tr(ref, 'new_game_plus_cycle_label')} $_newGamePlusCycle · '
                   '+${(newGamePlusStep * _newGamePlusCycle * 100).round()}% '
                   '${tr(ref, 'new_game_plus_enemies_suffix')}',
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -173,7 +180,9 @@ extension _FightView on _FightScreenState {
                   '${tr(ref, 'resolve_label')} ×${_partyBonus.resolveStacks} · '
                   '+${_partyBonus.resolvePercent}% '
                   '${tr(ref, 'resolve_bonus_suffix')}',
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -200,7 +209,9 @@ extension _FightView on _FightScreenState {
                     Expanded(
                       child: Text(
                         tr(ref, 'host_fight_note'),
-                        style: Theme.of(context).textTheme.bodySmall
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
                             ?.copyWith(fontStyle: FontStyle.italic),
                       ),
                     ),
@@ -213,7 +224,9 @@ extension _FightView on _FightScreenState {
                   widget.modifiers.isZoneBoss) ...[
                 Text(
                   tr(ref, _encounterNoteKey(widget.modifiers)),
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(fontStyle: FontStyle.italic),
                 ),
                 const SizedBox(height: 8),
@@ -284,8 +297,7 @@ extension _FightView on _FightScreenState {
                 // The Tower: the line, and the note behind an info icon.
                 _SetupManaLine(
                   key: const Key('fight_setup_mana'),
-                  line:
-                      '${tr(ref, 'mana_label')} $_mana/$_maxMana · '
+                  line: '${tr(ref, 'mana_label')} $_mana/$_maxMana · '
                       '${tr(ref, 'spells_label')}: '
                       '${knownSpellNames.isEmpty ? '—' : knownSpellNames.join(", ")}',
                   note: tr(ref, 'mana_faces_note'),
@@ -406,21 +418,23 @@ extension _FightView on _FightScreenState {
               Text(
                 enemy.displayName,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: _isElite ? Palette.amberDeep : null,
-                  fontWeight: _isElite ? FontWeight.bold : null,
-                ),
+                      color: _isElite ? Palette.amberDeep : null,
+                      fontWeight: _isElite ? FontWeight.bold : null,
+                    ),
               ),
               // Who this is, before anything is rolled: the fight is
               // against someone, not a stat block.
               if (enemyDescriptionFor(
-                    enemy.data,
-                    ref.watch(appLanguageProvider) == AppLanguage.fr,
-                  )
+                enemy.data,
+                ref.watch(appLanguageProvider) == AppLanguage.fr,
+              )
                   case final description?) ...[
                 const SizedBox(height: 2),
                 Text(
                   description,
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(fontStyle: FontStyle.italic),
                 ),
                 const SizedBox(height: 2),
@@ -695,13 +709,15 @@ extension _FightView on _FightScreenState {
                 Text(
                   tr(ref, conditionLabelKey(condition)),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colorScheme.onTertiaryContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
+                        color: colorScheme.onTertiaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 Text(
                   tr(ref, conditionDescriptionKey(condition)),
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(color: colorScheme.onTertiaryContainer),
                 ),
               ],
@@ -726,13 +742,17 @@ extension _FightView on _FightScreenState {
   }
 
   String? _skyWords() => switch (_sky.kind.name) {
-    'rain' || 'snow' || 'fog' || 'dust' || 'ash' =>
-      // The Tower and the Descent say what the percentages count on for
-      // a strike (#1842).
-      '${_sky.fill(tr(ref, _sky.effectKey ?? 'weather_effect_${_sky.kind.name}'))}'
-          '${widget.modifiers.tower && _sky.pair == null ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
-    _ => null,
-  };
+        'rain' ||
+        'snow' ||
+        'fog' ||
+        'dust' ||
+        'ash' =>
+          // The Tower and the Descent say what the percentages count on for
+          // a strike (#1842).
+          '${_sky.fill(tr(ref, _sky.effectKey ?? 'weather_effect_${_sky.kind.name}'))}'
+              '${widget.modifiers.tower && _sky.pair == null ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
+        _ => null,
+      };
 
   /// A first climb's first floors in the Tower (2.10.445): the top row
   /// waits. The weather comes with its discovery (floor 2), the momentum
@@ -884,49 +904,51 @@ extension _FightView on _FightScreenState {
                                 },
                               )
                             : widget.modifiers.foeRealDice
-                            ? FoeRealDieThrow(
-                                views: _foeDiceViews,
-                                throws: {
-                                  for (final t in _foeThrows()) t.enemyKey: t,
-                                },
-                                fullFaces: {
-                                  for (final e in _enemies)
-                                    if (e.isAlive && e.pendingMove != null)
-                                      e.key: FoeDieFaceView.of(
-                                        _toldFace(
-                                          e,
-                                          foeDieFaceOfMove(e.pendingMove!.move),
+                                ? FoeRealDieThrow(
+                                    views: _foeDiceViews,
+                                    throws: {
+                                      for (final t in _foeThrows())
+                                        t.enemyKey: t,
+                                    },
+                                    fullFaces: {
+                                      for (final e in _enemies)
+                                        if (e.isAlive && e.pendingMove != null)
+                                          e.key: FoeDieFaceView.of(
+                                            _toldFace(
+                                              e,
+                                              foeDieFaceOfMove(
+                                                  e.pendingMove!.move),
+                                            ),
+                                            TelegraphTier.full,
+                                          ),
+                                    },
+                                    ambush: _isAmbushRound,
+                                    seed: _roundsStarted,
+                                    lead: _foeTime(foeThrowBannerMs),
+                                    tumble: _foeTime(foeThrowTumbleMs),
+                                    stagger: _foeTime(foeRealStaggerMs),
+                                    trayKeys: {
+                                      for (final v in _foeDiceViews)
+                                        v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                          v.enemyKey,
+                                          GlobalKey.new,
                                         ),
-                                        TelegraphTier.full,
-                                      ),
-                                },
-                                ambush: _isAmbushRound,
-                                seed: _roundsStarted,
-                                lead: _foeTime(foeThrowBannerMs),
-                                tumble: _foeTime(foeThrowTumbleMs),
-                                stagger: _foeTime(foeRealStaggerMs),
-                                trayKeys: {
-                                  for (final v in _foeDiceViews)
-                                    v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                      v.enemyKey,
-                                      GlobalKey.new,
-                                    ),
-                                },
-                              )
-                            : FoeDieThrow(
-                                views: _foeDiceViews,
-                                ambush: _isAmbushRound,
-                                seed: _roundsStarted,
-                                lead: _foeTime(foeThrowBannerMs),
-                                tumble: _foeTime(foeThrowTumbleMs),
-                                trayKeys: {
-                                  for (final v in _foeDiceViews)
-                                    v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                      v.enemyKey,
-                                      GlobalKey.new,
-                                    ),
-                                },
-                              ),
+                                    },
+                                  )
+                                : FoeDieThrow(
+                                    views: _foeDiceViews,
+                                    ambush: _isAmbushRound,
+                                    seed: _roundsStarted,
+                                    lead: _foeTime(foeThrowBannerMs),
+                                    tumble: _foeTime(foeThrowTumbleMs),
+                                    trayKeys: {
+                                      for (final v in _foeDiceViews)
+                                        v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                          v.enemyKey,
+                                          GlobalKey.new,
+                                        ),
+                                    },
+                                  ),
                       ),
                     ),
                   ),
@@ -939,9 +961,8 @@ extension _FightView on _FightScreenState {
                       behavior: HitTestBehavior.opaque,
                       // The Tower's tap hurries the rest of the turn
                       // (v2.10.460); elsewhere it ends the beat.
-                      onTap: widget.modifiers.tower
-                          ? _hurryTower
-                          : _skipFoeBeat,
+                      onTap:
+                          widget.modifiers.tower ? _hurryTower : _skipFoeBeat,
                     ),
                   ),
                 // The Tower's tap also lands the hero's dice and plays the
@@ -1087,19 +1108,23 @@ extension _FightView on _FightScreenState {
     final stem = status.stem;
     String pct(double step) => '${(step * 100).round()}';
     final tip = tr(ref, 'context_${stem}_tip')
-        .replaceAll('{a}', switch (stem) {
-          'mist' => pct(mistTickStep),
-          'heat' => pct(heatTickStep),
-          'water' => pct(waterBlowStep),
-          'holy' => pct(sanctifiedHealStep),
-          _ => '$risingStartRound',
-        })
-        .replaceAll('{b}', switch (stem) {
-          'heat' => pct(1 - heatHealFactor),
-          'water' => pct(waterEnemyStep),
-          'holy' => pct(sanctifiedLightStep),
-          _ => '',
-        });
+        .replaceAll(
+            '{a}',
+            switch (stem) {
+              'mist' => pct(mistTickStep),
+              'heat' => pct(heatTickStep),
+              'water' => pct(waterBlowStep),
+              'holy' => pct(sanctifiedHealStep),
+              _ => '$risingStartRound',
+            })
+        .replaceAll(
+            '{b}',
+            switch (stem) {
+              'heat' => pct(1 - heatHealFactor),
+              'water' => pct(waterEnemyStep),
+              'holy' => pct(sanctifiedLightStep),
+              _ => '',
+            });
     final label = status.omen
         ? tr(ref, 'context_${stem}_omen_mark')
         : '${tr(ref, 'context_${stem}_mark')} ×${status.level}';
@@ -1311,8 +1336,7 @@ extension _FightView on _FightScreenState {
       keywords: face?.keywords ?? const {},
       element: face == null ? 'None' : _elementFor(face, skills),
       surge: preview?.surge ?? false,
-      cursed:
-          face != null &&
+      cursed: face != null &&
           (_cursedFaces[actor.id]?.contains(face.faceIndex) ?? false),
     );
     final label = face == null || spinning
@@ -1481,10 +1505,10 @@ extension _FightView on _FightScreenState {
                       maxLines: 1,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: accent,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                      ),
+                            color: accent,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                          ),
                     ),
                   ),
           ),
@@ -1589,10 +1613,10 @@ extension _FightView on _FightScreenState {
       final word = !preview.payoff
           ? ''
           : _tracker
-          ? tr(ref, 'aim_label').toUpperCase()
-          : _inker
-          ? tr(ref, 'edge_label').toUpperCase()
-          : tr(ref, 'fury_heavy');
+              ? tr(ref, 'aim_label').toUpperCase()
+              : _inker
+                  ? tr(ref, 'edge_label').toUpperCase()
+                  : tr(ref, 'fury_heavy');
       final shownText = '${word.isEmpty ? '' : '$word '}${preview.shown}';
       text = preview.lethal
           ? '$shownText ${tr(ref, 'preview_lethal_label')}'
@@ -1601,17 +1625,17 @@ extension _FightView on _FightScreenState {
       // (4.5:1, the same hue); a KO keeps its red.
       color = preview.lethal
           ? (TowerPanelStyle.of(context)
-                ? _legibleOnStone(Colors.red.shade900)
-                : Colors.red.shade900)
+              ? _legibleOnStone(Colors.red.shade900)
+              : Colors.red.shade900)
           : preview.payoff
-          ? _legibleOnStone(
-              _tracker
-                  ? Palette.aimGreen
-                  : _inker
-                  ? Palette.edgeSteel
-                  : Palette.flame.shade900,
-            )
-          : FaceKind.attack.color;
+              ? _legibleOnStone(
+                  _tracker
+                      ? Palette.aimGreen
+                      : _inker
+                          ? Palette.edgeSteel
+                          : Palette.flame.shade900,
+                )
+              : FaceKind.attack.color;
     } else if (preview.healing > 0) {
       icon = FaceKind.heal.icon;
       color = FaceKind.heal.color;
@@ -1812,17 +1836,15 @@ extension _FightView on _FightScreenState {
                 : assigned;
           }
           // The Tower's ink: a blow's face in red, the others in grey.
-          final inkTint = _faceKindOf(face) == FaceKind.attack
-              ? inkRed
-              : inkGrey;
+          final inkTint =
+              _faceKindOf(face) == FaceKind.attack ? inkRed : inkGrey;
           return DieCubeFace(
             glyph: _cubeGlyph(
               face,
               plated: diePlateOf(actor.equippedDiceId) != null,
             ),
-            color: TowerPanelStyle.of(context)
-                ? inkTint
-                : _faceKindOf(face).color,
+            color:
+                TowerPanelStyle.of(context) ? inkTint : _faceKindOf(face).color,
           );
         }(),
     ];
@@ -1926,10 +1948,8 @@ extension _FightView on _FightScreenState {
       int growth,
       bool cursed,
       DiceFaceResult? nudgeTo,
-    })
-    infoOf(DiceFaceResult face) {
-      final preview =
-          tablePreview != null &&
+    }) infoOf(DiceFaceResult face) {
+      final preview = tablePreview != null &&
               tablePreview.result.message.isNotEmpty &&
               _currentFaces[actor.id] == face
           ? tablePreview
@@ -1954,13 +1974,9 @@ extension _FightView on _FightScreenState {
       final targetLine = target == null || preview.shown <= 0
           ? null
           : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}'
-                '${lang == AppLanguage.fr ? '\u00A0' : ''}: '
-                '${preview.shown} ${trFor(lang, 'damage_word')}'
-                '${preview.mayFell
-                    ? ''
-                    : preview.lethal
-                    ? ', ${trFor(lang, 'preview_lethal_label')}'
-                    : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+              '${lang == AppLanguage.fr ? '\u00A0' : ''}: '
+              '${preview.shown} ${trFor(lang, 'damage_word')}'
+              '${preview.mayFell ? '' : preview.lethal ? ', ${trFor(lang, 'preview_lethal_label')}' : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
       final canNudge =
           onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;
@@ -2050,8 +2066,8 @@ extension _FightView on _FightScreenState {
                         height: 48,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
-                          color: _faceKindOf(face).color
-                              .withValues(alpha: 0.16),
+                          color:
+                              _faceKindOf(face).color.withValues(alpha: 0.16),
                           border: Border.all(color: accent, width: 2),
                         ),
                         child: Center(child: _buildFaceGlyph(face, size: 26)),
@@ -2106,7 +2122,7 @@ extension _FightView on _FightScreenState {
                               ),
                             )
                           : '${trFor(lang, 'skill_label')}: '
-                                '${skillDisplayName(_effectiveSkillId(face), language: lang)}',
+                              '${skillDisplayName(_effectiveSkillId(face), language: lang)}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontStyle: FontStyle.italic,
                       ),
@@ -2259,16 +2275,17 @@ extension _FightView on _FightScreenState {
               height: compact ? 36 : 40,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: _faceKindOf(face).color
+                color: _faceKindOf(face)
+                    .color
                     .withValues(alpha: isRolled ? 0.28 : 0.14),
                 border: Border.all(
                   color: cursed
                       ? Palette.danger
                       : isRolled
-                      ? accent
-                      : isShown
-                      ? colorScheme.onSurface
-                      : colorScheme.outlineVariant,
+                          ? accent
+                          : isShown
+                              ? colorScheme.onSurface
+                              : colorScheme.outlineVariant,
                   width: isRolled || cursed || isShown ? 2 : 1,
                 ),
               ),
@@ -2368,34 +2385,34 @@ class _SetupBodyState extends State<_SetupBody> {
   }
 
   Widget _body(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      _measure(box.maxHeight);
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          if (_room >= _need)
-            Positioned(
-              left: _padding,
-              right: _padding,
-              bottom: _padding,
-              child: IgnorePointer(child: widget.figures),
-            ),
-          NotificationListener<SizeChangedLayoutNotification>(
-            onNotification: (_) {
-              _measure(box.maxHeight);
-              return false;
-            },
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(_padding),
-              child: SizeChangedLayoutNotifier(
-                child: KeyedSubtree(key: _content, child: widget.content),
+        builder: (context, box) {
+          _measure(box.maxHeight);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (_room >= _need)
+                Positioned(
+                  left: _padding,
+                  right: _padding,
+                  bottom: _padding,
+                  child: IgnorePointer(child: widget.figures),
+                ),
+              NotificationListener<SizeChangedLayoutNotification>(
+                onNotification: (_) {
+                  _measure(box.maxHeight);
+                  return false;
+                },
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(_padding),
+                  child: SizeChangedLayoutNotifier(
+                    child: KeyedSubtree(key: _content, child: widget.content),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       );
-    },
-  );
 }
 
 /// One rule on the Tower's pre-fight screen: a chip's words and colours.

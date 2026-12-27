@@ -45,37 +45,37 @@ class _InkMenuItemState extends State<InkMenuItem> {
   }
 
   Widget _lines(Color title, Color sub) => Row(
-    children: [
-      Icon(widget.icon, color: title),
-      const SizedBox(width: 14),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              widget.label,
-              style: TextStyle(
-                fontFamily: InkFonts.display,
-                fontSize: 18,
-                height: 1.1,
-                color: title,
-              ),
-            ),
-            if (widget.detail case final d? when d.isNotEmpty)
-              Text(
-                d,
-                style: TextStyle(
-                  fontFamily: InkFonts.system,
-                  fontSize: 10,
-                  color: sub,
+        children: [
+          Icon(widget.icon, color: title),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.label,
+                  style: TextStyle(
+                    fontFamily: InkFonts.display,
+                    fontSize: 18,
+                    height: 1.1,
+                    color: title,
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ),
-    ],
-  );
+                if (widget.detail case final d? when d.isNotEmpty)
+                  Text(
+                    d,
+                    style: TextStyle(
+                      fontFamily: InkFonts.system,
+                      fontSize: 10,
+                      color: sub,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {

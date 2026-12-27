@@ -133,8 +133,7 @@ void main() {
           expect(
             kind(roll.faceType),
             foeFaceTypeOfMove(roll.move),
-            reason:
-                '$key at $health: ${roll.faceType} face, '
+            reason: '$key at $health: ${roll.faceType} face, '
                 '${roll.move.skillId.isEmpty ? 'the blow' : roll.move.skillId}',
           );
           shown.add(kind(roll.faceType));
@@ -190,7 +189,8 @@ void main() {
     );
   });
 
-  test('the person bosses throw the tempest die (v2.10.399: the tally die '
+  test(
+      'the person bosses throw the tempest die (v2.10.399: the tally die '
       'had no Skill face)', () {
     for (final MapEntry(:key, :value) in enemies.entries) {
       final enemy = value as Map<String, dynamic>;
@@ -205,13 +205,13 @@ void main() {
 
   test('a roll is the same for the same seed', () {
     FoeDieRoll roll(int seed) => rollFoeDie(
-      enemyId: 'plague_hound',
-      enemy: enemies['plague_hound'] as Map<String, dynamic>,
-      skills: skills,
-      enemyCurrentHealth: 20,
-      enemyMaxHealth: 20,
-      random: Random(seed),
-    );
+          enemyId: 'plague_hound',
+          enemy: enemies['plague_hound'] as Map<String, dynamic>,
+          skills: skills,
+          enemyCurrentHealth: 20,
+          enemyMaxHealth: 20,
+          random: Random(seed),
+        );
     for (var s = 0; s < 20; s++) {
       expect(roll(s).face, roll(s).face);
       expect(roll(s).move.skillId, roll(s).move.skillId);
@@ -285,7 +285,8 @@ void main() {
     expect(container.read(towerFoeRealDiceProvider), isTrue);
   });
 
-  test('on for new climbs since v2.10.393 (the user: "enemy die like the '
+  test(
+      'on for new climbs since v2.10.393 (the user: "enemy die like the '
       'player\'s")', () {
     expect(foeRealDiceLive, isTrue);
     expect(foeRealDiceOn, isTrue);
@@ -307,19 +308,19 @@ void main() {
     expect(foeDieDamageScaleOf('nobody'), 1.0);
     // The same face, a mage's foe hits harder by its scale.
     FoeDieRoll roll(String calling) => rollFoeDie(
-      enemyId: 'slum_thug',
-      enemy: {
-        ...(towerDataFromAssets().enemies['slum_thug'] as Map)
-            .cast<String, dynamic>(),
-        'damage': 100,
-        'skillMoves': const <dynamic>[],
-      },
-      skills: const {},
-      enemyCurrentHealth: 10,
-      enemyMaxHealth: 10,
-      random: Random(1),
-      heroCalling: calling,
-    );
+          enemyId: 'slum_thug',
+          enemy: {
+            ...(towerDataFromAssets().enemies['slum_thug'] as Map)
+                .cast<String, dynamic>(),
+            'damage': 100,
+            'skillMoves': const <dynamic>[],
+          },
+          skills: const {},
+          enemyCurrentHealth: 10,
+          enemyMaxHealth: 10,
+          random: Random(1),
+          heroCalling: calling,
+        );
     expect(roll('nobody').move.damage, 100);
     expect(
       roll('mage').move.damage,

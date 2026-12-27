@@ -71,11 +71,11 @@ void main() {
   Map<String, dynamic> place(String id) => geo[id] as Map<String, dynamic>;
 
   List<String> landmarksOf(Map<String, dynamic> record) => [
-    if (record['landmark'] is String &&
-        (record['landmark'] as String).isNotEmpty)
-      record['landmark'] as String,
-    ...((record['landmarks'] as List?) ?? const []).cast<String>(),
-  ];
+        if (record['landmark'] is String &&
+            (record['landmark'] as String).isNotEmpty)
+          record['landmark'] as String,
+        ...((record['landmarks'] as List?) ?? const []).cast<String>(),
+      ];
 
   /// [id] and every place above it, most specific first.
   List<String> pathOf(String id) {
@@ -112,8 +112,7 @@ void main() {
         // A building stands in a district, or straight in a location that
         // has no districts (the Spire, the Hollow Court: v1.470).
         final parentLevel = _levels.indexOf(place(parent!)['level'] as String);
-        final skips =
-            record['level'] == 'building' &&
+        final skips = record['level'] == 'building' &&
             place(parent)['level'] == 'location' &&
             !geo.values.any(
               (p) =>
@@ -131,7 +130,8 @@ void main() {
       }
     });
 
-    test('a biome only on zones, a ruler only on countries, a kind only on '
+    test(
+        'a biome only on zones, a ruler only on countries, a kind only on '
         'locations', () {
       for (final MapEntry(:key, :value) in geo.entries) {
         final record = value as Map<String, dynamic>;
@@ -376,9 +376,8 @@ void main() {
           if (biome == null) continue;
           crossed.putIfAbsent(biome.id, () {
             final from = world.locationOfNode(node)?.id;
-            final to = world
-                .locationOfNode(storyData.nodeFor(choice.nextId))
-                ?.id;
+            final to =
+                world.locationOfNode(storyData.nodeFor(choice.nextId))?.id;
             return '${node.id} > ${choice.nextId} ($from > $to)';
           });
         }
@@ -412,8 +411,7 @@ void main() {
       expect(
         roadless,
         unorderedEquals(knownRoadless),
-        reason:
-            'lands with hazards off every chapter-2+ journey: '
+        reason: 'lands with hazards off every chapter-2+ journey: '
             '$roadless; crossed: $crossed',
       );
       // What the roads do cross, they cross from a real journey.

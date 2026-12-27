@@ -34,13 +34,13 @@ void main() {
   });
 
   TowerRun start(int rules, int floor) => towerStart(
-    seed: 7,
-    raceId: 'human',
-    professionId: 'rogue',
-    rules: rules,
-    events: 0,
-    data: data,
-  ).copyWith(floor: floor);
+        seed: 7,
+        raceId: 'human',
+        professionId: 'rogue',
+        rules: rules,
+        events: 0,
+        data: data,
+      ).copyWith(floor: floor);
 
   test(
     'the next loot floor: the floor itself on rules 16, every third on 17',

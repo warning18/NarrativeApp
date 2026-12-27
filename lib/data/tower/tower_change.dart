@@ -92,20 +92,20 @@ int _xpOf(TowerRun run) => run.xp.values.fold(0, (sum, xp) => sum + xp);
 /// loot, level-ups, stall boons).
 List<TowerReward> _gained(TowerRun before, TowerRun after) {
   List<TowerReward> all(TowerRun run) => [
-    for (final floor in run.taken.keys.toList()..sort()) run.taken[floor]!,
-    for (final floor in run.loot.keys.toList()..sort()) run.loot[floor]!,
-    for (final floor in run.levelUps.keys.toList()..sort())
-      for (final card in run.levelUps[floor]!)
-        if (card != null) card,
-    for (final floor in run.stallBoons.keys.toList()..sort())
-      run.stallBoons[floor]!,
-    for (final floor in run.stallExtra.keys.toList()..sort())
-      for (final card in run.stallExtra[floor]!)
-        // A sealed piece answered (worn, set aside) is no new card.
-        card.kind == TowerRewardKind.gear && card.amount != 0
-            ? TowerReward(card.kind, id: card.id, clan: card.clan)
-            : card,
-  ];
+        for (final floor in run.taken.keys.toList()..sort()) run.taken[floor]!,
+        for (final floor in run.loot.keys.toList()..sort()) run.loot[floor]!,
+        for (final floor in run.levelUps.keys.toList()..sort())
+          for (final card in run.levelUps[floor]!)
+            if (card != null) card,
+        for (final floor in run.stallBoons.keys.toList()..sort())
+          run.stallBoons[floor]!,
+        for (final floor in run.stallExtra.keys.toList()..sort())
+          for (final card in run.stallExtra[floor]!)
+            // A sealed piece answered (worn, set aside) is no new card.
+            card.kind == TowerRewardKind.gear && card.amount != 0
+                ? TowerReward(card.kind, id: card.id, clan: card.clan)
+                : card,
+      ];
   final left = all(before);
   final gained = <TowerReward>[];
   for (final card in all(after)) {
@@ -124,9 +124,8 @@ TowerChange? towerChangeOf(
   TowerFightHealth? fight,
 }) {
   if (before == null) return null;
-  final door = after.doors.length > before.doors.length
-      ? after.doors.last
-      : null;
+  final door =
+      after.doors.length > before.doors.length ? after.doors.last : null;
   final event = after.lastEvent != null && after.lastEvent != before.lastEvent
       ? after.lastEvent
       : null;

@@ -105,15 +105,15 @@ VfxStyle? vfxStyleFromId(String? id) {
 /// but the ones the fight itself plays (a critical hit, a miss, a boss
 /// changing phase, a status landing).
 Set<String> get authorableVfxIds => {
-  for (final entry in vfxStyleIds.entries)
-    if (!_systemStyles.contains(entry.key)) entry.value,
-};
+      for (final entry in vfxStyleIds.entries)
+        if (!_systemStyles.contains(entry.key)) entry.value,
+    };
 
 /// [authorableVfxIds] in a stable order, for the data editor's picker.
 List<String> get vfxEnumOptions => [
-  for (final entry in vfxStyleIds.entries)
-    if (!_systemStyles.contains(entry.key)) entry.value,
-];
+      for (final entry in vfxStyleIds.entries)
+        if (!_systemStyles.contains(entry.key)) entry.value,
+    ];
 
 const Set<VfxStyle> _systemStyles = {
   VfxStyle.crit,
@@ -366,12 +366,12 @@ WeaponFamily weaponFamilyOf(String id, String name, int attackDamage) {
 /// rap of the staff is a small thud, a dagger a quick scratch, a sword a
 /// slash (a great one a heavy cut), a spear a thrust.
 VfxStyle _styleForWeapon(WeaponFamily family) => switch (family) {
-  WeaponFamily.bare || WeaponFamily.staff => VfxStyle.impact,
-  WeaponFamily.dagger => VfxStyle.claw,
-  WeaponFamily.sword => VfxStyle.slash,
-  WeaponFamily.greatsword => VfxStyle.heavySlash,
-  WeaponFamily.spear => VfxStyle.pierce,
-};
+      WeaponFamily.bare || WeaponFamily.staff => VfxStyle.impact,
+      WeaponFamily.dagger => VfxStyle.claw,
+      WeaponFamily.sword => VfxStyle.slash,
+      WeaponFamily.greatsword => VfxStyle.heavySlash,
+      WeaponFamily.spear => VfxStyle.pierce,
+    };
 
 /// The style of a rolled die face: a plain strike (by the [weapon] in
 /// hand, a slash without one), a raised shield, a heal, mana, a miss, or
@@ -434,8 +434,8 @@ bool isSupportSkill(Map<String, dynamic>? skill) {
 /// strike for a base attack.
 VfxStyle styleForEnemyMove(String skillId, Map<String, dynamic> skills) =>
     skillId.isEmpty
-    ? VfxStyle.claw
-    : styleForSkill(skills[skillId] as Map<String, dynamic>?);
+        ? VfxStyle.claw
+        : styleForSkill(skills[skillId] as Map<String, dynamic>?);
 
 /// The style a status plays as it lands, or as poison ticks.
 VfxStyle styleForStatus(StatusEffectType type) {
@@ -504,8 +504,8 @@ double vfxPowerFor({
   var power = rarity != null && _rarityPower.containsKey(rarity)
       ? _rarityPower[rarity]!
       : manaCost > 0
-      ? 0.85 + 0.1 * manaCost
-      : 0.9;
+          ? 0.85 + 0.1 * manaCost
+          : 0.9;
   power += 0.08 * tier.clamp(0, 5);
   if (amount > 0) {
     if (targetMaxHealth > 0) {
@@ -543,67 +543,80 @@ VfxTier vfxTierFor(double power) {
 /// A tier's representative power, for playing a tier on purpose (the
 /// Edit Mode effects gallery).
 double vfxPowerOfTier(VfxTier tier) => switch (tier) {
-  VfxTier.light => 0.75,
-  VfxTier.normal => 1.0,
-  VfxTier.strong => 1.3,
-  VfxTier.mighty => 1.65,
-};
+      VfxTier.light => 0.75,
+      VfxTier.normal => 1.0,
+      VfxTier.strong => 1.3,
+      VfxTier.mighty => 1.65,
+    };
 
 /// How big a style plays beside the others at the same power: a thud or a
 /// scratch is small, a meteor or a quake takes the whole card and more.
 /// Power then grows or shrinks it (see [vfxExtentFor]).
 double vfxGrandeur(VfxStyle style) => switch (style) {
-  VfxStyle.impact => 0.55,
-  VfxStyle.claw || VfxStyle.miss || VfxStyle.arrow => 0.6,
-  VfxStyle.slash => 0.7,
-  VfxStyle.mana => 0.65,
-  VfxStyle.pierce || VfxStyle.poison || VfxStyle.stun || VfxStyle.weaken => 0.7,
-  VfxStyle.heal || VfxStyle.shield => 0.75,
-  VfxStyle.volley || VfxStyle.bolt || VfxStyle.splash || VfxStyle.smoke => 0.8,
-  VfxStyle.whirl || VfxStyle.wind || VfxStyle.drain => 0.85,
-  VfxStyle.stoneShield || VfxStyle.shout => 0.85,
-  VfxStyle.flame || VfxStyle.frost || VfxStyle.shadow || VfxStyle.crit => 0.9,
-  VfxStyle.heavySlash => 0.8,
-  VfxStyle.lightning ||
-  VfxStyle.fireball ||
-  VfxStyle.voidRift ||
-  VfxStyle.radiance => 1.0,
-  VfxStyle.holyFire || VfxStyle.quake => 1.1,
-  VfxStyle.meteor => 0.85,
-  VfxStyle.phase => 1.0,
-};
+      VfxStyle.impact => 0.55,
+      VfxStyle.claw || VfxStyle.miss || VfxStyle.arrow => 0.6,
+      VfxStyle.slash => 0.7,
+      VfxStyle.mana => 0.65,
+      VfxStyle.pierce ||
+      VfxStyle.poison ||
+      VfxStyle.stun ||
+      VfxStyle.weaken =>
+        0.7,
+      VfxStyle.heal || VfxStyle.shield => 0.75,
+      VfxStyle.volley ||
+      VfxStyle.bolt ||
+      VfxStyle.splash ||
+      VfxStyle.smoke =>
+        0.8,
+      VfxStyle.whirl || VfxStyle.wind || VfxStyle.drain => 0.85,
+      VfxStyle.stoneShield || VfxStyle.shout => 0.85,
+      VfxStyle.flame ||
+      VfxStyle.frost ||
+      VfxStyle.shadow ||
+      VfxStyle.crit =>
+        0.9,
+      VfxStyle.heavySlash => 0.8,
+      VfxStyle.lightning ||
+      VfxStyle.fireball ||
+      VfxStyle.voidRift ||
+      VfxStyle.radiance =>
+        1.0,
+      VfxStyle.holyFire || VfxStyle.quake => 1.1,
+      VfxStyle.meteor => 0.85,
+      VfxStyle.phase => 1.0,
+    };
 
 /// How much of its target's size an effect covers, from its [style] and
 /// [power]: a plain strike covers about half, a legendary spell more than
 /// the whole card.
 double vfxExtentFor(VfxStyle style, double power) => min(
-  1.5,
-  vfxGrandeur(style) * pow(power.clamp(minVfxPower, maxVfxScale), 1.5),
-);
+      1.5,
+      vfxGrandeur(style) * pow(power.clamp(minVfxPower, maxVfxScale), 1.5),
+    );
 
 /// How many more (or fewer) particles a tier throws.
 double vfxCountFactor(VfxTier tier) => switch (tier) {
-  VfxTier.light => 0.6,
-  VfxTier.normal => 1.0,
-  VfxTier.strong => 1.4,
-  VfxTier.mighty => 1.8,
-};
+      VfxTier.light => 0.6,
+      VfxTier.normal => 1.0,
+      VfxTier.strong => 1.4,
+      VfxTier.mighty => 1.8,
+    };
 
 /// How much longer (or shorter) a tier plays.
 double vfxDurationFactor(VfxTier tier) => switch (tier) {
-  VfxTier.light => 0.85,
-  VfxTier.normal => 1.0,
-  VfxTier.strong => 1.12,
-  VfxTier.mighty => 1.3,
-};
+      VfxTier.light => 0.85,
+      VfxTier.normal => 1.0,
+      VfxTier.strong => 1.12,
+      VfxTier.mighty => 1.3,
+    };
 
 /// A floating number's font size at each tier.
 double vfxTextSize(VfxTier tier) => switch (tier) {
-  VfxTier.light => 14,
-  VfxTier.normal => 17,
-  VfxTier.strong => 20,
-  VfxTier.mighty => 24,
-};
+      VfxTier.light => 14,
+      VfxTier.normal => 17,
+      VfxTier.strong => 20,
+      VfxTier.mighty => 24,
+    };
 
 /// How long every effect holds still when a mighty blow lands.
 const Duration vfxHitStop = Duration(milliseconds: 90);

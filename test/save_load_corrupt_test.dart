@@ -15,14 +15,14 @@ Future<void> _settle() =>
     Future<void>.delayed(const Duration(milliseconds: 200));
 
 String _slot(String name) => json.encode({
-  'session': PlayerSession.fromJson({
-    'raceId': 'human',
-    'professionId': 'warrior',
-    'characterName': name,
-  }).toJson(),
-  'currentNodeId': '2015',
-  'history': ['0', '100'],
-});
+      'session': PlayerSession.fromJson({
+        'raceId': 'human',
+        'professionId': 'warrior',
+        'characterName': name,
+      }).toJson(),
+      'currentNodeId': '2015',
+      'history': ['0', '100'],
+    });
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

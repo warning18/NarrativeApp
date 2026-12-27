@@ -57,18 +57,18 @@ bool _templeMendOffered(int chapter) => roadRulesApply(chapter);
 /// `host.effects`, read live, and the ward; a neutral temple's health
 /// bonus and the ward.
 List<SignEffect> templeBlessingEffects(String clanId, ClanData data) => [
-  if (clanId.isEmpty)
-    const SignEffect(
-      kind: SignEffectKind.partyMaxHealthPercent,
-      value: templeNeutralHealthPercent,
-    )
-  else
-    ...?data.faction(clanId)?.host?.effects,
-  const SignEffect(
-    kind: SignEffectKind.partyStartBlock,
-    value: templeWardBlock,
-  ),
-];
+      if (clanId.isEmpty)
+        const SignEffect(
+          kind: SignEffectKind.partyMaxHealthPercent,
+          value: templeNeutralHealthPercent,
+        )
+      else
+        ...?data.faction(clanId)?.host?.effects,
+      const SignEffect(
+        kind: SignEffectKind.partyStartBlock,
+        value: templeWardBlock,
+      ),
+    ];
 
 /// What an active blessing adds to the next fight: none when
 /// [blessingFights] is 0.
@@ -76,9 +76,10 @@ List<SignEffect> activeBlessingEffects({
   required int blessingFights,
   required String blessingClan,
   required ClanData data,
-}) => blessingFights > 0
-    ? templeBlessingEffects(blessingClan, data)
-    : const <SignEffect>[];
+}) =>
+    blessingFights > 0
+        ? templeBlessingEffects(blessingClan, data)
+        : const <SignEffect>[];
 
 /// Whether a blessing from [clanId] in [chapter] brings
 /// [templeStandingGain] standing: a clan (not neutral, not lost) not
@@ -187,21 +188,19 @@ TempleOffer templeOfferFor({
   final ruler = faction == null ? '' : clanId;
   final tier = faction == null ? null : politics.tierOf(clanId, data);
   final hunted = shopRefusesTrade(tier);
-  final mendPrice = hunted
-      ? 0
-      : factionPriceFor(templeMendPrice(chapter), tier) ?? 0;
-  final blessingPrice = hunted
-      ? 0
-      : factionPriceFor(templeBlessingPrice(chapter), tier) ?? 0;
+  final mendPrice =
+      hunted ? 0 : factionPriceFor(templeMendPrice(chapter), tier) ?? 0;
+  final blessingPrice =
+      hunted ? 0 : factionPriceFor(templeBlessingPrice(chapter), tier) ?? 0;
   TempleBlock? blockFor(int price, {bool mendedToday = false}) => hunted
       ? TempleBlock.hunted
       : busy
-      ? TempleBlock.busy
-      : mendedToday
-      ? TempleBlock.mendedToday
-      : gold < price
-      ? TempleBlock.poor
-      : null;
+          ? TempleBlock.busy
+          : mendedToday
+              ? TempleBlock.mendedToday
+              : gold < price
+                  ? TempleBlock.poor
+                  : null;
   return TempleOffer(
     clanId: ruler,
     tier: tier,
@@ -216,8 +215,7 @@ TempleOffer templeOfferFor({
     blessingBlock: blockFor(blessingPrice),
     blessingEffects: templeBlessingEffects(ruler, data),
     blessingReplaces: blessingFights > 0,
-    blessingStanding:
-        !hunted &&
+    blessingStanding: !hunted &&
         _templeBlessingGivesStanding(
           ruler,
           data: data,
@@ -235,7 +233,8 @@ String templeClanAt(
   String placeId,
   Map<String, TownRuler> rulers, {
   String parent = '',
-}) => (rulers[placeId] ?? rulers[parent])?.clanId ?? '';
+}) =>
+    (rulers[placeId] ?? rulers[parent])?.clanId ?? '';
 
 /// The clan that keeps the temple of the town [placeId] lies in ('' a
 /// neutral one), or null when it lies in no town of [rulers] (no temple

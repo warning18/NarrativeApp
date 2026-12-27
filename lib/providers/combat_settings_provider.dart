@@ -12,8 +12,8 @@ import '../theme/fight_pace.dart';
 /// missed after a restart.
 class PersistedFlagNotifier extends StateNotifier<bool> {
   PersistedFlagNotifier(this.prefsKey, {required bool defaultValue})
-    : _defaultValue = defaultValue,
-      super(defaultValue) {
+      : _defaultValue = defaultValue,
+        super(defaultValue) {
     loaded = _load();
   }
 
@@ -44,9 +44,10 @@ class PersistedFlagNotifier extends StateNotifier<bool> {
 StateNotifierProvider<PersistedFlagNotifier, bool> _flag(
   String prefsKey,
   bool defaultValue,
-) => StateNotifierProvider<PersistedFlagNotifier, bool>(
-  (ref) => PersistedFlagNotifier(prefsKey, defaultValue: defaultValue),
-);
+) =>
+    StateNotifierProvider<PersistedFlagNotifier, bool>(
+      (ref) => PersistedFlagNotifier(prefsKey, defaultValue: defaultValue),
+    );
 
 /// Whether the screen should briefly shake when the player takes damage
 /// in combat, or a mighty blow lands. Defaults to on.
@@ -147,8 +148,8 @@ class _AimedShotsNotifier extends StateNotifier<AimedShots> {
 /// How aimed shots play in ship battles (see [AimedShots]).
 final aimedShotsProvider =
     StateNotifierProvider<_AimedShotsNotifier, AimedShots>(
-      (ref) => _AimedShotsNotifier(),
-    );
+  (ref) => _AimedShotsNotifier(),
+);
 
 /// How fast the dice of a fight are thrown (v1.679): the default is slow
 /// enough to watch them tumble and land; 2x and 4x divide every wait of
@@ -211,7 +212,7 @@ final diceSpeedProvider = StateNotifierProvider<_DiceSpeedNotifier, DiceSpeed>(
 
 class _PaceNotifier extends StateNotifier<FightPace> {
   _PaceNotifier(this.prefsKey, {required this.isAction})
-    : super(FightPace.normal) {
+      : super(FightPace.normal) {
     _load();
   }
 
@@ -277,14 +278,14 @@ enum FightSpeed {
   /// The speed the three older settings come to, the nearest: a dice speed
   /// above 1x wins; else the action pace (the animation speed follows it).
   static FightSpeed of(DiceSpeed dice, FightPace action) => switch (dice) {
-    DiceSpeed.double => faster,
-    DiceSpeed.quad => fastest,
-    DiceSpeed.normal => switch (action) {
-      FightPace.slow => slow,
-      FightPace.normal => normal,
-      FightPace.fast => fast,
-    },
-  };
+        DiceSpeed.double => faster,
+        DiceSpeed.quad => fastest,
+        DiceSpeed.normal => switch (action) {
+            FightPace.slow => slow,
+            FightPace.normal => normal,
+            FightPace.fast => fast,
+          },
+      };
 }
 
 /// The fight speed now, from the three settings (an old choice is carried to

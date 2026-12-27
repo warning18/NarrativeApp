@@ -40,18 +40,18 @@ class FightOutcome {
 
   /// This outcome with its [spoils].
   FightOutcome withSpoils(String spoils) => FightOutcome(
-    won: won,
-    enemyNames: enemyNames,
-    isElite: isElite,
-    isHunt: isHunt,
-    isBoss: isBoss,
-    phasesCrossed: phasesCrossed,
-    knockedOutAllyName: knockedOutAllyName,
-    flawless: flawless,
-    rounds: rounds,
-    chapter: chapter,
-    spoils: spoils,
-  );
+        won: won,
+        enemyNames: enemyNames,
+        isElite: isElite,
+        isHunt: isHunt,
+        isBoss: isBoss,
+        phasesCrossed: phasesCrossed,
+        knockedOutAllyName: knockedOutAllyName,
+        flawless: flawless,
+        rounds: rounds,
+        chapter: chapter,
+        spoils: spoils,
+      );
 
   String get enemyName => enemyNames.isEmpty ? '' : enemyNames.first;
 }
@@ -301,23 +301,22 @@ String deathNarrationFor(
   required bool french,
   required int seed,
 }) {
-  final enemy = enemyName.isEmpty
-      ? (french ? "l'ennemi" : 'the enemy')
-      : enemyName;
+  final enemy =
+      enemyName.isEmpty ? (french ? "l'ennemi" : 'the enemy') : enemyName;
   return _death.pick(french, seed).replaceAll('{enemy}', enemy);
 }
 
 /// Exposed for tests: every pool's English and French lists.
 List<({List<String> en, List<String> fr})> get aftermathPoolsForTest => [
-  for (final pool in [
-    _lost,
-    _boss,
-    _elite,
-    _hunt,
-    _allyDown,
-    _flawless,
-    _won,
-    _death,
-  ])
-    (en: pool.en, fr: pool.fr),
-];
+      for (final pool in [
+        _lost,
+        _boss,
+        _elite,
+        _hunt,
+        _allyDown,
+        _flawless,
+        _won,
+        _death,
+      ])
+        (en: pool.en, fr: pool.fr),
+    ];

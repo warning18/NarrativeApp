@@ -29,17 +29,17 @@ void main() {
       tester,
     ) async {
       Widget stage(bool leaving) => MaterialApp(
-        home: SizedBox(
-          width: 412,
-          height: 860,
-          child: TowerBonfireStage(
-            band: 1,
-            raceId: race,
-            professionId: calling,
-            leaving: leaving,
-          ),
-        ),
-      );
+            home: SizedBox(
+              width: 412,
+              height: 860,
+              child: TowerBonfireStage(
+                band: 1,
+                raceId: race,
+                professionId: calling,
+                leaving: leaving,
+              ),
+            ),
+          );
       await tester.pumpWidget(stage(false));
 
       RenderObject paintBox() =>
@@ -47,12 +47,10 @@ void main() {
       // The fire first (one image), then the hero (a second).
       bool fireDrawn() =>
           ((paints..drawImageRect()) as Matcher).matches(paintBox(), {});
-      bool heroDrawn() =>
-          ((paints
-                    ..drawImageRect()
-                    ..drawImageRect())
-                  as Matcher)
-              .matches(paintBox(), {});
+      bool heroDrawn() => ((paints
+            ..drawImageRect()
+            ..drawImageRect()) as Matcher)
+          .matches(paintBox(), {});
 
       // The sheets load from the bundle: wait up to 6 s for the fire.
       for (var i = 0; i < 75 && !fireDrawn(); i++) {
@@ -88,8 +86,7 @@ void main() {
       expect(
         lost,
         isEmpty,
-        reason:
-            'the shadow was painted with no hero at: '
+        reason: 'the shadow was painted with no hero at: '
             '${lost.take(6).join(', ')}'
             '${lost.length > 6 ? ' ... (${lost.length} steps)' : ''}',
       );

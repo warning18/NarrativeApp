@@ -38,10 +38,9 @@ List<int> _numbers(WidgetTester tester, String slot, String key) {
   // At rest the health is one text with no row of its own.
   final row = rows.evaluate().isEmpty ? text.first : rows.first;
   return [
-    for (final e
-        in find
-            .descendant(of: row, matching: find.byType(Text), matchRoot: true)
-            .evaluate())
+    for (final e in find
+        .descendant(of: row, matching: find.byType(Text), matchRoot: true)
+        .evaluate())
       if (!((e.widget as Text).data ?? '').startsWith('\u2212') &&
           !((e.widget as Text).data ?? '').startsWith('+'))
         for (final m in RegExp(r'\d+').allMatches((e.widget as Text).data!))

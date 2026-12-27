@@ -23,16 +23,16 @@ Map<String, dynamic> _data(String name) =>
         as Map<String, dynamic>;
 
 ShipCrew _hand(String id, {bool player = false}) => ShipCrew(
-  id: id,
-  name: id,
-  strength: 3,
-  dexterity: 3,
-  constitution: 3,
-  wisdom: 3,
-  health: 50,
-  maxHealth: 50,
-  isPlayer: player,
-);
+      id: id,
+      name: id,
+      strength: 3,
+      dexterity: 3,
+      constitution: 3,
+      wisdom: 3,
+      health: 50,
+      maxHealth: 50,
+      isPlayer: player,
+    );
 
 void main() {
   testWidgets('the turns still to run, and the warning when hull runs low', (

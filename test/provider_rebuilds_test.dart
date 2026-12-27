@@ -15,7 +15,8 @@ import 'package:narrative_data_app/providers/tab_badges_provider.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('five session changes that move no badge and no clan effect notify '
+  test(
+      'five session changes that move no badge and no clan effect notify '
       'neither provider', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();

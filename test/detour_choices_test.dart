@@ -15,16 +15,16 @@ void main() {
   final flavor = flavorFor(MapTheme.ashenStreets);
 
   List<StoryNode> draw({int chapter = 1, int count = 300}) => [
-    for (var seed = 0; seed < count; seed++)
-      SubNodeEngine.buildNode(
-        random: Random(seed),
-        flavor: flavor,
-        shopPool: const [],
-        enemyPool: const ['rat'],
-        packPool: const ['rat'],
-        chapter: chapter,
-      ),
-  ];
+        for (var seed = 0; seed < count; seed++)
+          SubNodeEngine.buildNode(
+            random: Random(seed),
+            flavor: flavor,
+            shopPool: const [],
+            enemyPool: const ['rat'],
+            packPool: const ['rat'],
+            chapter: chapter,
+          ),
+      ];
 
   test('a cache can be taken or gambled on', () {
     final caches = draw(chapter: 3)
@@ -45,9 +45,8 @@ void main() {
   });
 
   test('a rest can be traded for a purse', () {
-    final rests = draw(chapter: 2)
-        .where((n) => n.choices.first.healAmount > 0)
-        .toList();
+    final rests =
+        draw(chapter: 2).where((n) => n.choices.first.healAmount > 0).toList();
     expect(rests, isNotEmpty);
     for (final node in rests) {
       expect(node.choices.first.healAmount, SubNodeEngine.restHealFor(2));
@@ -68,8 +67,8 @@ void main() {
   });
 
   test('a sneak past a pack is harder than past one enemy', () {
-    final fights = draw(chapter: 2)
-        .where((n) => n.choices.first.triggersCombat);
+    final fights =
+        draw(chapter: 2).where((n) => n.choices.first.triggersCombat);
     final solo = fights.firstWhere(
       (n) => n.choices.first.allTriggerEnemyIds.length == 1,
     );

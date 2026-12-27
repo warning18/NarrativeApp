@@ -149,8 +149,8 @@ void main() {
   /// the card it takes off [run]'s table (-1: none it can).
   int pouchOf(TowerRun run, TowerPouchKind kind) =>
       run.table == TowerTableKind.loot
-      ? towerPouchesOf(run, data).indexWhere((p) => p.kind == kind)
-      : -1;
+          ? towerPouchesOf(run, data).indexWhere((p) => p.kind == kind)
+          : -1;
   int cardOf(TowerRun run) => run.table == TowerTableKind.loot
       ? run.offer.indexWhere((c) => _plain.contains(c.kind))
       : -1;
@@ -340,17 +340,19 @@ void main() {
       Finder byKey(String key) => find.byKey(Key(key));
       bool has(String key) => byKey(key).evaluate().isNotEmpty;
       List<String> keys() => [
-        for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
-          if (e.widget.key case ValueKey<String>(:final value)
-              when value.startsWith('tower_') &&
-                  !value.startsWith('tower_ladder'))
-            value,
-      ];
+            for (final e
+                in find.byWidgetPredicate((w) => w.key != null).evaluate())
+              if (e.widget.key case ValueKey<String>(:final value)
+                  when value.startsWith('tower_') &&
+                      !value.startsWith('tower_ladder'))
+                value,
+          ];
 
       /// The climb as it is saved now.
       TowerRun saved() => TowerRun.fromJson(
-        jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map<String, dynamic>,
-      );
+            jsonDecode(prefs.getString(towerRunPrefsKey)!)
+                as Map<String, dynamic>,
+          );
 
       /// The floor's choices are not over: a table, its pouches or the gear
       /// question still waits on the player.
@@ -361,19 +363,19 @@ void main() {
 
       /// The event cards on screen, by widget and by key.
       List<String> events() => [
-        for (final e in find.byType(TowerEventCard).evaluate())
-          'TowerEventCard(${(e.widget as TowerEventCard).view.kind?.name})',
-        for (final k in const [
-          'tower_event_modal',
-          'tower_event_test',
-          'tower_event_face',
-          // The pop-ins of v2.10.230: the sudden-event card and the
-          // ambush banner wait for the final choice too.
-          'tower_event_intro',
-          'tower_ambush_banner',
-        ])
-          if (has(k)) k,
-      ];
+            for (final e in find.byType(TowerEventCard).evaluate())
+              'TowerEventCard(${(e.widget as TowerEventCard).view.kind?.name})',
+            for (final k in const [
+              'tower_event_modal',
+              'tower_event_test',
+              'tower_event_face',
+              // The pop-ins of v2.10.230: the sudden-event card and the
+              // ambush banner wait for the final choice too.
+              'tower_event_intro',
+              'tower_ambush_banner',
+            ])
+              if (has(k)) k,
+          ];
 
       var steps = 0;
       var cardsSeen = false;
@@ -394,10 +396,10 @@ void main() {
         final what = run.atPouchStep
             ? 'the pouches of floor ${run.floor}'
             : run.pendingGear != null
-            ? 'the gear question of floor ${run.floor}'
-            : 'the ${run.pouch} pouch\'s cards of floor ${run.floor} '
-                  '(${run.offer.length} on the table, '
-                  '${run.loot[run.floor] == null ? 'none picked' : 'one picked'})';
+                ? 'the gear question of floor ${run.floor}'
+                : 'the ${run.pouch} pouch\'s cards of floor ${run.floor} '
+                    '(${run.offer.length} on the table, '
+                    '${run.loot[run.floor] == null ? 'none picked' : 'one picked'})';
         fail(
           '$c: a floor event is on screen over $what while $doing, '
           'before the floor\'s final choice: ${up.join(', ')}. '
@@ -442,8 +444,7 @@ void main() {
           expect(
             has('tower_card_$i') && reached('tower_card_$i'),
             isTrue,
-            reason:
-                '$c: no touch reaches card $i of the pouch $doing. '
+            reason: '$c: no touch reaches card $i of the pouch $doing. '
                 'On screen: ${keys().join(' ')}',
           );
         }
@@ -481,10 +482,9 @@ void main() {
         }
         final fight = find.byWidgetPredicate(
           (w) => switch (w.key) {
-            ValueKey<String>(:final value) =>
-              value == 'tower_fight' ||
-                  (value.startsWith('tower_fight_') &&
-                      !value.startsWith('tower_fight_faces_')),
+            ValueKey<String>(:final value) => value == 'tower_fight' ||
+                (value.startsWith('tower_fight_') &&
+                    !value.startsWith('tower_fight_faces_')),
             _ => false,
           },
         );
@@ -546,8 +546,7 @@ void main() {
       expect(
         has('tower_card_0') && has('tower_pouch_opened'),
         isTrue,
-        reason:
-            '$c: the pouch\'s cards never came. '
+        reason: '$c: the pouch\'s cards never came. '
             'On screen: ${keys().join(' ')}',
       );
       await wait(40, 'waiting on the cards, none touched');
@@ -569,19 +568,16 @@ void main() {
 
       // Take, then its last question: the gear's, or Confirm.
       await tapKey('tower_take', 'taking card $at');
-      for (
-        var i = 0;
-        i < 30 && !has('tower_gear_replace_yes') && !has('tower_confirm');
-        i++
-      ) {
+      for (var i = 0;
+          i < 30 && !has('tower_gear_replace_yes') && !has('tower_confirm');
+          i++) {
         await step('taking card $at');
       }
       final gear = card.kind == TowerRewardKind.gear;
       expect(
         has(gear ? 'tower_gear_replace_yes' : 'tower_confirm'),
         isTrue,
-        reason:
-            '$c: no ${gear ? 'gear question' : 'Confirm'} after Take. '
+        reason: '$c: no ${gear ? 'gear question' : 'Confirm'} after Take. '
             'On screen: ${keys().join(' ')}',
       );
       await wait(20, 'waiting on ${gear ? 'the gear question' : 'Confirm'}');
@@ -634,15 +630,13 @@ void main() {
       expect(
         choosing(run),
         isFalse,
-        reason:
-            '$c: the floor\'s choices are still open. '
+        reason: '$c: the floor\'s choices are still open. '
             'On screen: ${keys().join(' ')}',
       );
       expect(
         shown,
         c.event.name,
-        reason:
-            '$c: the ${c.event.name} event never showed after the '
+        reason: '$c: the ${c.event.name} event never showed after the '
             'final choice. On screen: ${keys().join(' ')}',
       );
       // Every sudden event flips its pop-in card in first: a shortcut, a

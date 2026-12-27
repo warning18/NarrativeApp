@@ -217,11 +217,9 @@ void main() {
       expect(find.byKey(const Key('intro')), findsOneWidget);
       // Tap through it (the first tap goes to the last beat, the second
       // ends it): the game's first page follows.
-      for (
-        var i = 0;
-        i < 8 && find.byKey(const Key('intro')).evaluate().isNotEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 8 && find.byKey(const Key('intro')).evaluate().isNotEmpty;
+          i++) {
         await tester.tap(find.byKey(const Key('intro_tap')));
         await tester.pump(const Duration(milliseconds: 500));
         await tester.runAsync(

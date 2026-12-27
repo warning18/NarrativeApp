@@ -72,9 +72,10 @@ import 'support/tower_die_as_rolled.dart';
 /// The kind a plain face is drawn with (tower_face_disc), in either language:
 /// a Defend face still can never wear another kind's word.
 Set<String> _kindAbbr(String type) => {
-  for (final lang in AppLanguage.values)
-    if (towerFaceKindAbbr(type, lang).isNotEmpty) towerFaceKindAbbr(type, lang),
-};
+      for (final lang in AppLanguage.values)
+        if (towerFaceKindAbbr(type, lang).isNotEmpty)
+          towerFaceKindAbbr(type, lang),
+    };
 
 const _skillIconDir = 'assets/icons/skills/';
 
@@ -153,8 +154,8 @@ class _Shown {
     final marks = skills.isNotEmpty
         ? skills.join('+')
         : assets
-              .map((a) => a.substring(_skillIconDir.length).split('.').first)
-              .join('+');
+            .map((a) => a.substring(_skillIconDir.length).split('.').first)
+            .join('+');
     return [
       if (marks.isNotEmpty) 'icon $marks',
       if (star) 'star',
@@ -237,8 +238,7 @@ void main() {
     expect(
       found,
       isNotNull,
-      reason:
-          'the $calling of seed $seed never drew skill card $nth at a '
+      reason: 'the $calling of seed $seed never drew skill card $nth at a '
           'Level Up table: pick another seed',
     );
     return found!;
@@ -302,8 +302,7 @@ void main() {
       all<Text>().map((w) => w.data ?? w.textSpan?.toPlainText() ?? ''),
     );
     out.star = all<Icon>().any((w) => w.icon == Icons.auto_awesome);
-    out.empty =
-        all<EmptyFaceMark>().isNotEmpty ||
+    out.empty = all<EmptyFaceMark>().isNotEmpty ||
         find
             .descendant(
               of: root,
@@ -442,9 +441,9 @@ void main() {
     TowerRun waiting,
     AppLanguage lang, {
     required void Function(List<_Truth> truth, List<Map<String, dynamic>> raw)
-    expectHeld,
+        expectHeld,
     required int Function(List<_Truth> truth, List<TowerSkillFace> offered)
-    targetOf,
+        targetOf,
   }) async {
     final skill = towerPendingSkillOf(waiting, data)!;
     final hero = towerHeroOf(waiting, data);
@@ -478,8 +477,7 @@ void main() {
     final wrong = <String, List<int>>{};
     void miss(int i, int sel, String place, Object shows, String want) =>
         (wrong['$label | slot ${i + 1} | $place | shows: $shows | '
-                    'the die holds: $want'] ??=
-                [])
+                'the die holds: $want'] ??= [])
             .add(sel + 1);
 
     for (final sel in open) {
@@ -586,12 +584,14 @@ void main() {
     expect(
       wrong.keys,
       isEmpty,
-      reason:
-          'The place-skill step names a face otherwise than the die '
+      reason: 'The place-skill step names a face otherwise than the die '
           'holds it (new skill: $skill, die: $die).\n'
           'case | slot | where | shows | the die holds | seen with slot '
           'chosen\n'
-          '${[for (final MapEntry(:key, :value) in wrong.entries) '$key | ${value.length == open.length ? 'any' : value.join(',')}'].join('\n')}\n',
+          '${[
+        for (final MapEntry(:key, :value) in wrong.entries)
+          '$key | ${value.length == open.length ? 'any' : value.join(',')}'
+      ].join('\n')}\n',
     );
 
     // Placed on the chosen slot: the save and the Dice tab say what the step
@@ -618,8 +618,7 @@ void main() {
       expect(
         shown.before.isSkill(record.replaced),
         isTrue,
-        reason:
-            '$label: the save lost ${record.replaced} on face '
+        reason: '$label: the save lost ${record.replaced} on face '
             '${target + 1}, the strip showed ${shown.before}',
       );
       expect(shown.words, contains(nameOf(record.replaced)));
@@ -672,8 +671,7 @@ void main() {
     expect(
       tab,
       isEmpty,
-      reason:
-          '$label: after "Place it here" on face ${target + 1}, the '
+      reason: '$label: after "Place it here" on face ${target + 1}, the '
           'Dice tab and the step disagree',
     );
   }
@@ -761,9 +759,12 @@ void main() {
     // The climb's next skill table (the bot took that same first card and
     // put it on its own pick): the record the step saved stands in.
     final two = tableOf(calling, seed, nth: 2);
-    expect(towerSkillCardsOf(two.run), [
-      one.skill,
-    ], reason: 'the bot took the same first card: pick another seed');
+    expect(
+        towerSkillCardsOf(two.run),
+        [
+          one.skill,
+        ],
+        reason: 'the bot took the same first card: pick another seed');
     expect(two.run.skillPlaced, hasLength(1));
     expect(
       TowerSkillPlacement.decode(two.run.skillPlaced.single)!.skill,

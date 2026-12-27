@@ -149,9 +149,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       final painted = await tester.runAsync(() async {
-        final render =
-            boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final render = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final image = await render.toImage();
         final bytes = await image.toByteData(
           format: ui.ImageByteFormat.rawRgba,

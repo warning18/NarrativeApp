@@ -69,20 +69,20 @@ class LandChoice {
   });
 
   factory LandChoice.fromJson(Map json) => LandChoice(
-    id: json['id']?.toString() ?? '',
-    text: json['text']?.toString() ?? '',
-    textFr: json['text_fr']?.toString() ?? '',
-    check: (json['check']?.toString() ?? '').isEmpty
-        ? null
-        : json['check'].toString(),
-    dc: (json['dc'] as num?)?.toInt() ?? 0,
-    outcome: LandOutcome.fromJson(json['outcome']),
-    success: LandOutcome.fromJson(json['success']),
-    fail: LandOutcome.fromJson(json['fail']),
-    fightEnemyId: (json['fight']?.toString() ?? '').isEmpty
-        ? null
-        : json['fight'].toString(),
-  );
+        id: json['id']?.toString() ?? '',
+        text: json['text']?.toString() ?? '',
+        textFr: json['text_fr']?.toString() ?? '',
+        check: (json['check']?.toString() ?? '').isEmpty
+            ? null
+            : json['check'].toString(),
+        dc: (json['dc'] as num?)?.toInt() ?? 0,
+        outcome: LandOutcome.fromJson(json['outcome']),
+        success: LandOutcome.fromJson(json['success']),
+        fail: LandOutcome.fromJson(json['fail']),
+        fightEnemyId: (json['fight']?.toString() ?? '').isEmpty
+            ? null
+            : json['fight'].toString(),
+      );
 
   final String id;
   final String text;
@@ -125,20 +125,20 @@ class LandEvent {
   });
 
   factory LandEvent.fromJson(String id, Map json) => LandEvent(
-    id: id,
-    name: json['name']?.toString() ?? id,
-    nameFr: json['name_fr']?.toString() ?? '',
-    text: json['text']?.toString() ?? '',
-    textFr: json['text_fr']?.toString() ?? '',
-    choices: [
-      for (final c in (json['choices'] as List? ?? const []))
-        if (c is Map) LandChoice.fromJson(c),
-    ],
-    ruler: json['ruler']?.toString() ?? '',
-    band: RulerBand.values
-        .where((b) => b.name == json['band']?.toString())
-        .firstOrNull,
-  );
+        id: id,
+        name: json['name']?.toString() ?? id,
+        nameFr: json['name_fr']?.toString() ?? '',
+        text: json['text']?.toString() ?? '',
+        textFr: json['text_fr']?.toString() ?? '',
+        choices: [
+          for (final c in (json['choices'] as List? ?? const []))
+            if (c is Map) LandChoice.fromJson(c),
+        ],
+        ruler: json['ruler']?.toString() ?? '',
+        band: RulerBand.values
+            .where((b) => b.name == json['band']?.toString())
+            .firstOrNull,
+      );
 
   final String id;
   final String name;
@@ -167,8 +167,8 @@ enum RulerBand { friend, neutral, hostile }
 RulerBand rulerBandFor(StandingTier tier) => tier.isAtLeast(StandingTier.friend)
     ? RulerBand.friend
     : tier.isAtLeast(StandingTier.resented)
-    ? RulerBand.neutral
-    : RulerBand.hostile;
+        ? RulerBand.neutral
+        : RulerBand.hostile;
 
 /// A long land route (land_routes.json): from one landmark to another
 /// (world_roads.dart's place ids), over [days] days, an event a day drawn
@@ -190,23 +190,23 @@ class LandRoute {
   });
 
   factory LandRoute.fromJson(String id, Map json) => LandRoute(
-    id: id,
-    name: json['name']?.toString() ?? id,
-    nameFr: json['name_fr']?.toString() ?? '',
-    from: json['from']?.toString() ?? '',
-    to: json['to']?.toString() ?? '',
-    roads: [...?(json['roads'] as List?)?.map((e) => e.toString())],
-    days: (json['days'] as num?)?.toInt() ?? 1,
-    biome: json['biome']?.toString() ?? '',
-    terrain: json['terrain']?.toString() ?? '',
-    chapter: (json['chapter'] as num?)?.toInt() ?? 1,
-    events: {
-      for (final MapEntry(:key, :value)
-          in ((json['events'] as Map?) ?? const {}).entries)
-        key.toString(): (value as num?)?.toInt() ?? 0,
-    },
-    rulerOneIn: (json['rulerOneIn'] as num?)?.toInt() ?? 0,
-  );
+        id: id,
+        name: json['name']?.toString() ?? id,
+        nameFr: json['name_fr']?.toString() ?? '',
+        from: json['from']?.toString() ?? '',
+        to: json['to']?.toString() ?? '',
+        roads: [...?(json['roads'] as List?)?.map((e) => e.toString())],
+        days: (json['days'] as num?)?.toInt() ?? 1,
+        biome: json['biome']?.toString() ?? '',
+        terrain: json['terrain']?.toString() ?? '',
+        chapter: (json['chapter'] as num?)?.toInt() ?? 1,
+        events: {
+          for (final MapEntry(:key, :value)
+              in ((json['events'] as Map?) ?? const {}).entries)
+            key.toString(): (value as num?)?.toInt() ?? 0,
+        },
+        rulerOneIn: (json['rulerOneIn'] as num?)?.toInt() ?? 0,
+      );
 
   final String id;
   final String name;
@@ -230,19 +230,19 @@ class LandRoute {
 
   /// This route meeting its ruler one day in [oneIn] (see [crossingRuler]).
   LandRoute withRulerOneIn(int oneIn) => LandRoute(
-    id: id,
-    name: name,
-    nameFr: nameFr,
-    from: from,
-    to: to,
-    roads: roads,
-    days: days,
-    biome: biome,
-    terrain: terrain,
-    chapter: chapter,
-    events: events,
-    rulerOneIn: oneIn,
-  );
+        id: id,
+        name: name,
+        nameFr: nameFr,
+        from: from,
+        to: to,
+        roads: roads,
+        days: days,
+        biome: biome,
+        terrain: terrain,
+        chapter: chapter,
+        events: events,
+        rulerOneIn: oneIn,
+      );
 }
 
 /// The side view's scene kits: what a route's `terrain` may be.
@@ -266,9 +266,9 @@ LandRoute? landRouteFor(Map<String, dynamic> routes, String id) {
 
 /// Every event of land_events.json's [records], by id.
 Map<String, LandEvent> landEventsFrom(Map<String, dynamic> records) => {
-  for (final MapEntry(:key, :value) in records.entries)
-    if (value is Map) key: LandEvent.fromJson(key, value),
-};
+      for (final MapEntry(:key, :value) in records.entries)
+        if (value is Map) key: LandEvent.fromJson(key, value),
+    };
 
 /// The clan that holds the land [route] crosses, now (wave 16): the ruler
 /// of the place it leads to, else of the place it leaves (a town's ruler
@@ -340,10 +340,10 @@ String clanRoadOf(
 /// Friend, harder from Unfriendly down (wider than [rulerBandFor]).
 RulerBand clanRoadBandFor(StandingTier tier) =>
     tier.isAtLeast(StandingTier.friend)
-    ? RulerBand.friend
-    : tier.isAtLeast(StandingTier.wary)
-    ? RulerBand.neutral
-    : RulerBand.hostile;
+        ? RulerBand.friend
+        : tier.isAtLeast(StandingTier.wary)
+            ? RulerBand.neutral
+            : RulerBand.hostile;
 
 /// Who meets the party on [route] now, and how: its ruler
 /// ([landRouteRuler]) at the band its standing puts it in, and the route
@@ -358,8 +358,7 @@ RulerBand clanRoadBandFor(StandingTier tier) =>
 ) {
   final clanId = landRouteRuler(route, geography, politics);
   final tier = politics.tierOf(clanId, data);
-  final own =
-      route.rulerOneIn > 0 &&
+  final own = route.rulerOneIn > 0 &&
       clanId.isNotEmpty &&
       clanRoadOf(route, geography, politics) == clanId;
   return (
@@ -376,11 +375,12 @@ List<String> rulerPool(
   Map<String, LandEvent> events,
   String ruler,
   RulerBand band,
-) => [
-  if (ruler.isNotEmpty)
-    for (final e in events.values)
-      if (e.ruler == ruler && e.band == band) e.id,
-];
+) =>
+    [
+      if (ruler.isNotEmpty)
+        for (final e in events.values)
+          if (e.ruler == ruler && e.band == band) e.id,
+    ];
 
 /// A crossing's events, one a day: drawn by [route]'s weights among the
 /// [known] events, never the same one two days running (when the route
@@ -578,14 +578,14 @@ CrossingResult resolveCrossing(
     final outcome = choice.isFight
         ? choice.fail
         : !choice.hasCheck
-        ? choice.outcome
-        : checkPasses(
-            random.nextInt(20) + 1,
-            modifierFor(choice.check!),
-            landCheckDc(choice.dc, inChapter),
-          )
-        ? choice.success
-        : choice.fail;
+            ? choice.outcome
+            : checkPasses(
+                random.nextInt(20) + 1,
+                modifierFor(choice.check!),
+                landCheckDc(choice.dc, inChapter),
+              )
+                ? choice.success
+                : choice.fail;
     coin += outcome.gold;
     days += outcome.days;
     final step = afterLandStep(

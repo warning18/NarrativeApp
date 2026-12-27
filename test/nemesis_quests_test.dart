@@ -71,15 +71,16 @@ void main() {
       List<String> active = const ['q_nemesis_crows'],
       int chapter = 5,
       List<String> flags = const [],
-    }) => maybeChampionRoad(
-      politics: politics,
-      activeQuestIds: active,
-      enemies: enemies,
-      chapter: chapter,
-      random: Random(seed),
-      flags: flags,
-      quests: quests,
-    );
+    }) =>
+        maybeChampionRoad(
+          politics: politics,
+          activeQuestIds: active,
+          enemies: enemies,
+          chapter: chapter,
+          random: Random(seed),
+          flags: flags,
+          quests: quests,
+        );
     final met = [for (var i = 0; i < 400; i++) roll(i)].whereType<List>();
     expect(met.length, inInclusiveRange(100, 180));
     // The trail first: no fight, its flag.

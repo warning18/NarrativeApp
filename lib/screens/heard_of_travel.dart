@@ -27,9 +27,8 @@ Future<void> setOutToHeardOf(
     await travelToPlace(context, ref, node);
     return;
   }
-  final zones = await ref
-      .read(gameDbRepositoryProvider(zonesSchema))
-      .loadRecords();
+  final zones =
+      await ref.read(gameDbRepositoryProvider(zonesSchema)).loadRecords();
   final zone = zones[expeditionId];
   if (zone is! Map<String, dynamic> || !context.mounted) return;
   final portId = place.expeditionPortId;

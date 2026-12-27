@@ -33,12 +33,10 @@ mixin _AlliesCampActions on _SessionNotifierBase {
     // precondition for a new ally actually helping in combat (and Camp
     // itself may not even be unlocked yet when an early companion is
     // recruited).
-    final houseBuilt =
-        requiredHouseId == null ||
+    final houseBuilt = requiredHouseId == null ||
         requiredHouseId.isEmpty ||
         state.builtHouseIds.contains(requiredHouseId);
-    final autoActivate =
-        houseBuilt &&
+    final autoActivate = houseBuilt &&
         state.activeAllyIds.length <
             partyCapacityFor(state.builtHouseIds, houses);
     state = state.copyWith(
@@ -88,12 +86,10 @@ mixin _AlliesCampActions on _SessionNotifierBase {
       final companion = companions[id] as Map<String, dynamic>?;
       await recruitAlly(
         id,
-        race:
-            races[companion?['raceId']?.toString() ?? '']
-                as Map<String, dynamic>?,
-        profession:
-            professions[companion?['professionId']?.toString() ?? '']
-                as Map<String, dynamic>?,
+        race: races[companion?['raceId']?.toString() ?? '']
+            as Map<String, dynamic>?,
+        profession: professions[companion?['professionId']?.toString() ?? '']
+            as Map<String, dynamic>?,
         companion: companion,
         dice: dice,
         houses: houses,
@@ -380,9 +376,8 @@ mixin _AlliesCampActions on _SessionNotifierBase {
     state = state.copyWith(
       gold: state.gold - price,
       shipHullId: hullId,
-      ownedHullIds: owned
-          ? state.ownedHullIds
-          : [...state.ownedHullIds, hullId],
+      ownedHullIds:
+          owned ? state.ownedHullIds : [...state.ownedHullIds, hullId],
       shipPartIds: [
         for (final id in state.shipPartIds)
           if (!toStore.contains(id)) id,
@@ -409,9 +404,8 @@ mixin _AlliesCampActions on _SessionNotifierBase {
     state = state.copyWith(
       gold: state.gold - price,
       shipLooks: {...state.shipLooks, category: lookId},
-      ownedShipLooks: owned
-          ? state.ownedShipLooks
-          : [...state.ownedShipLooks, lookId],
+      ownedShipLooks:
+          owned ? state.ownedShipLooks : [...state.ownedShipLooks, lookId],
     );
     await _persist();
     return true;
@@ -483,9 +477,8 @@ mixin _AlliesCampActions on _SessionNotifierBase {
     await _updateAlly(
       companionId,
       (ally) => ally.copyWith(
-        equippedItemIds: ally.equippedItemIds
-            .where((id) => id != itemId)
-            .toList(),
+        equippedItemIds:
+            ally.equippedItemIds.where((id) => id != itemId).toList(),
       ),
     );
   }

@@ -14,8 +14,8 @@ import 'fight_effect_icons.dart' show FightEffect;
 /// plain bolt for every other stun (a bash).
 FightEffect stunChipOf(StatusEffect stun) =>
     stun.type == StatusEffectType.stun && stun.source == statusSourceElectricity
-    ? FightEffect.shocked
-    : FightEffect.stun;
+        ? FightEffect.shocked
+        : FightEffect.stun;
 
 /// The general rule of [effect], or '' when it has none here.
 String fightEffectRule(AppLanguage lang, FightEffect effect) =>
@@ -54,14 +54,21 @@ String fightEffectImpact(
     case FightEffect.poison:
       return fill('impact_poison', {'n': '$n', 'turns': '$turns'});
     case FightEffect.burn:
-      final storm = tick?.doused ?? false
-          ? ' ${trFor(lang, 'impact_burn_storm')}'
-          : '';
+      final storm =
+          tick?.doused ?? false ? ' ${trFor(lang, 'impact_burn_storm')}' : '';
       if (tick != null && tick.reasons.isNotEmpty) {
         // The sky changed the tick (rain halves it): "−2 → −1 HP (Rain)".
-        return '${fill('impact_burn_sky', {'from': '${tick.base}', 'n': '${tick.amount}', 'why': tick.reasons.map((r) => trFor(lang, r)).join(', '), 'turns': '${tick.turnsLeft}'})}$storm';
+        return '${fill('impact_burn_sky', {
+              'from': '${tick.base}',
+              'n': '${tick.amount}',
+              'why': tick.reasons.map((r) => trFor(lang, r)).join(', '),
+              'turns': '${tick.turnsLeft}'
+            })}$storm';
       }
-      return '${fill('impact_burn', {'n': '${tick?.amount ?? n}', 'turns': '${tick?.turnsLeft ?? turns}'})}$storm';
+      return '${fill('impact_burn', {
+            'n': '${tick?.amount ?? n}',
+            'turns': '${tick?.turnsLeft ?? turns}'
+          })}$storm';
     case FightEffect.chill:
       // n stacks out of max: each cuts its hits, at max it freezes.
       final left = cutting ?? n;

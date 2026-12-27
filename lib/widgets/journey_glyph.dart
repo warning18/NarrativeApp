@@ -71,8 +71,7 @@ JourneyGlyph journeyGlyphOf(StoryChoice choice, JourneyStepKind kind) {
           JourneyIdle.bob,
         );
       }
-      final enemy =
-          choice.triggerEnemyId ??
+      final enemy = choice.triggerEnemyId ??
           (choice.triggerEnemyIds.isEmpty
               ? null
               : choice.triggerEnemyIds.first);
@@ -127,29 +126,29 @@ JourneyGlyph journeyGlyphOf(StoryChoice choice, JourneyStepKind kind) {
     case JourneyStepKind.check:
       return switch (choice.checkAbility) {
         'strength' => const JourneyGlyph(
-          Icons.fitness_center,
-          JourneyIdle.pulse,
-        ),
+            Icons.fitness_center,
+            JourneyIdle.pulse,
+          ),
         'dexterity' => const JourneyGlyph(
-          Icons.sports_gymnastics,
-          JourneyIdle.sway,
-        ),
+            Icons.sports_gymnastics,
+            JourneyIdle.sway,
+          ),
         'constitution' => const JourneyGlyph(
-          Icons.favorite_border,
-          JourneyIdle.pulse,
-        ),
+            Icons.favorite_border,
+            JourneyIdle.pulse,
+          ),
         'intelligence' => const JourneyGlyph(
-          Icons.psychology_outlined,
-          JourneyIdle.glint,
-        ),
+            Icons.psychology_outlined,
+            JourneyIdle.glint,
+          ),
         'wisdom' => const JourneyGlyph(
-          Icons.visibility_outlined,
-          JourneyIdle.breathe,
-        ),
+            Icons.visibility_outlined,
+            JourneyIdle.breathe,
+          ),
         'charisma' => const JourneyGlyph(
-          Icons.record_voice_over_outlined,
-          JourneyIdle.sway,
-        ),
+            Icons.record_voice_over_outlined,
+            JourneyIdle.sway,
+          ),
         'perception' => const JourneyGlyph(Icons.search, JourneyIdle.tilt),
         _ => const JourneyGlyph(Icons.casino_outlined, JourneyIdle.tilt),
       };

@@ -13,7 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/painted_fx.dart';
 
 void main() {
-  test('every stroke skill exists and its hits follow its damage multiplier', () {
+  test('every stroke skill exists and its hits follow its damage multiplier',
+      () {
     final raw = jsonDecode(
       File('assets/gamedata/skills.json').readAsStringSync(),
     );
@@ -49,8 +50,8 @@ void main() {
       final want = always || mult >= 1.5
           ? 3
           : mult >= 1.4
-          ? 2
-          : 1;
+              ? 2
+              : 1;
       expect(value.hits, want, reason: '$key x$mult');
     }
   });

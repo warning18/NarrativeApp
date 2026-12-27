@@ -92,7 +92,8 @@ void main() {
     }
   }
 
-  testWidgets('the Tracker\'s Aim, French: the gauge keeps its size beside its '
+  testWidgets(
+      'the Tracker\'s Aim, French: the gauge keeps its size beside its '
       'note', (tester) async {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();

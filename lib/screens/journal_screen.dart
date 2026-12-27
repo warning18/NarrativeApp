@@ -43,16 +43,17 @@ Widget _journalCard({
   Key? key,
   CardTier tier = CardTier.common,
   EdgeInsets padding = const EdgeInsets.all(8),
-}) => Padding(
-  padding: const EdgeInsets.only(bottom: 6),
-  child: StoryFrame(
-    key: key,
-    tier: tier,
-    band: 0.5,
-    padding: padding,
-    child: child,
-  ),
-);
+}) =>
+    Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: StoryFrame(
+        key: key,
+        tier: tier,
+        band: 0.5,
+        padding: padding,
+        child: child,
+      ),
+    );
 
 /// A chapter's name worth showing: not empty, and not just "Chapter 3" again
 /// (a chapter with no name of its own carries its number as its title).
@@ -236,15 +237,15 @@ class _StorySoFarPage extends ConsumerWidget {
       height: 1.45,
     );
     Widget heading(String key, Color colour) => Padding(
-      padding: EdgeInsets.only(top: compact ? 10 : 14, bottom: 6),
-      child: Text(
-        tr(ref, key).toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          letterSpacing: 1.4,
-          color: colour,
-        ),
-      ),
-    );
+          padding: EdgeInsets.only(top: compact ? 10 : 14, bottom: 6),
+          child: Text(
+            tr(ref, key).toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              letterSpacing: 1.4,
+              color: colour,
+            ),
+          ),
+        );
     Widget card(Widget child, {Key? key, CardTier tier = CardTier.common}) =>
         _journalCard(key: key, tier: tier, child: child);
     final children = <Widget>[
@@ -447,20 +448,20 @@ class _StorySoFarPage extends ConsumerWidget {
   }
 
   Widget _chip(String text, Color colour) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-    decoration: BoxDecoration(
-      border: Border.all(color: colour),
-      borderRadius: BorderRadius.circular(3),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontFamily: InkFonts.system,
-        fontSize: 11.5,
-        color: colour,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(
+          border: Border.all(color: colour),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontFamily: InkFonts.system,
+            fontSize: 11.5,
+            color: colour,
+          ),
+        ),
+      );
 }
 
 /// The echoes read so far, the latest first: where, the choice that

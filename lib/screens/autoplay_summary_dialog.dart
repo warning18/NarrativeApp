@@ -18,15 +18,16 @@ Future<void> showAutoplaySummary(
   required ClanData clans,
   required String Function(String itemId) itemName,
   required String Function(String companionId) companionName,
-}) => showDialog<void>(
-  context: context,
-  builder: (_) => AutoplaySummaryDialog(
-    summary: summary,
-    clans: clans,
-    itemName: itemName,
-    companionName: companionName,
-  ),
-);
+}) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => AutoplaySummaryDialog(
+        summary: summary,
+        clans: clans,
+        itemName: itemName,
+        companionName: companionName,
+      ),
+    );
 
 class AutoplaySummaryDialog extends ConsumerWidget {
   const AutoplaySummaryDialog({
@@ -53,14 +54,14 @@ class AutoplaySummaryDialog extends ConsumerWidget {
         ? Padding(padding: const EdgeInsets.all(16), child: Text(t('ptc_none')))
         : ListView(padding: const EdgeInsets.all(8), children: rows);
     Widget row(String title, [String? subtitle]) => ListTile(
-      dense: true,
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle),
-    );
+          dense: true,
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+        );
     Widget header(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Text(text, style: Theme.of(context).textTheme.labelLarge),
-    );
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Text(text, style: Theme.of(context).textTheme.labelLarge),
+        );
 
     final tabs = <(String, Widget)>[
       (

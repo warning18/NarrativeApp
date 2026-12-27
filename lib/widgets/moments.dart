@@ -81,8 +81,8 @@ class _TimedPaintState extends State<_TimedPaint>
 
   @override
   Widget build(BuildContext context) => SizedBox.expand(
-    child: CustomPaint(painter: _FnPainter(_t, widget.paint)),
-  );
+        child: CustomPaint(painter: _FnPainter(_t, widget.paint)),
+      );
 }
 
 class _FnPainter extends CustomPainter {
@@ -138,8 +138,7 @@ void showBurst(
           ..color = colour.withValues(alpha: alpha * 0.8),
       );
       for (final s in sparks) {
-        final p =
-            at +
+        final p = at +
             Offset(math.cos(s.angle), math.sin(s.angle)) * (s.speed * e) +
             Offset(0, 30 * t * t);
         canvas.drawCircle(
@@ -265,15 +264,14 @@ class _AchievementToast extends StatefulWidget {
 
 class _AchievementToastState extends State<_AchievementToast>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _t =
-      AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 2600),
-        )
-        ..addStatusListener((s) {
-          if (s == AnimationStatus.completed) widget.onDone();
-        })
-        ..forward();
+  late final AnimationController _t = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) widget.onDone();
+    })
+    ..forward();
 
   @override
   void dispose() {
@@ -295,11 +293,9 @@ class _AchievementToastState extends State<_AchievementToast>
           builder: (context, child) {
             final t = _t.value;
             final inT = widget.still ? 1.0 : (t / 0.15).clamp(0.0, 1.0);
-            final outT = widget.still
-                ? 0.0
-                : ((t - 0.82) / 0.18).clamp(0.0, 1.0);
-            final slide =
-                Curves.easeOutBack.transform(inT) -
+            final outT =
+                widget.still ? 0.0 : ((t - 0.82) / 0.18).clamp(0.0, 1.0);
+            final slide = Curves.easeOutBack.transform(inT) -
                 Curves.easeIn.transform(outT);
             final shine = ((t - 0.2) / 0.35).clamp(0.0, 1.0);
             return Transform.translate(
@@ -465,15 +461,14 @@ class ChapterCard extends StatefulWidget {
 
 class _ChapterCardState extends State<ChapterCard>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _t =
-      AnimationController(
-          vsync: this,
-          duration: chapterCardDuration(widget.news.length),
-        )
-        ..addStatusListener((s) {
-          if (s == AnimationStatus.completed) widget.onDone();
-        })
-        ..forward();
+  late final AnimationController _t = AnimationController(
+    vsync: this,
+    duration: chapterCardDuration(widget.news.length),
+  )
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) widget.onDone();
+    })
+    ..forward();
 
   @override
   void dispose() {
@@ -532,7 +527,8 @@ class _ChapterCardState extends State<ChapterCard>
                                     widget.colour,
                                     Colors.white,
                                     0.6,
-                                  )!.toARGB32(),
+                                  )!
+                                      .toARGB32(),
                                 ),
                                 duration: const Duration(milliseconds: 1500),
                                 delay: const Duration(milliseconds: 300),
@@ -563,12 +559,12 @@ class _ChapterCardState extends State<ChapterCard>
                                 child: Text(
                                   n,
                                   key: const ValueKey('chapter_card_numeral'),
-                                  style: theme.textTheme.displayMedium
-                                      ?.copyWith(
-                                        fontFamily: InkFonts.display,
-                                        color: widget.colour,
-                                        height: 1,
-                                      ),
+                                  style:
+                                      theme.textTheme.displayMedium?.copyWith(
+                                    fontFamily: InkFonts.display,
+                                    color: widget.colour,
+                                    height: 1,
+                                  ),
                                 ),
                               ),
                             Text(
@@ -617,9 +613,9 @@ class _ChapterCardState extends State<ChapterCard>
                                         textAlign: TextAlign.center,
                                         style: theme.textTheme.labelSmall
                                             ?.copyWith(
-                                              color: widget.colour,
-                                              letterSpacing: 2,
-                                            ),
+                                          color: widget.colour,
+                                          letterSpacing: 2,
+                                        ),
                                       ),
                                     for (final line in widget.news)
                                       Padding(
@@ -633,9 +629,9 @@ class _ChapterCardState extends State<ChapterCard>
                                           overflow: TextOverflow.ellipsis,
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
-                                                fontFamily: InkFonts.prose,
-                                                fontStyle: FontStyle.italic,
-                                              ),
+                                            fontFamily: InkFonts.prose,
+                                            fontStyle: FontStyle.italic,
+                                          ),
                                         ),
                                       ),
                                   ],
@@ -675,8 +671,7 @@ class _LoopingState extends State<_Looping>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final on =
-        !_still(context) &&
+    final on = !_still(context) &&
         Visibility.of(context) &&
         TickerMode.valuesOf(context).enabled;
     if (on) {
@@ -724,7 +719,8 @@ class WeatherLayer extends StatelessWidget {
       JourneyWeather.snow => Palette.paper95,
       JourneyWeather.dust => Palette.orange60,
       _ => ink.ash,
-    }.withValues(alpha: strength);
+    }
+        .withValues(alpha: strength);
     return _Looping(
       paint: (canvas, size, t) =>
           paintJourneyWeather(canvas, size, t, weather, colour, count: 18),
@@ -752,10 +748,10 @@ class StormLayer extends StatelessWidget {
         final phase = t % 4.2;
         final flash = phase > 3.7 && phase < 3.95
             ? (phase < 3.8
-                  ? 0.55
-                  : phase > 3.85
-                  ? 0.35
-                  : 0.1)
+                ? 0.55
+                : phase > 3.85
+                    ? 0.35
+                    : 0.1)
             : 0.0;
         if (flash > 0) {
           canvas.drawRect(

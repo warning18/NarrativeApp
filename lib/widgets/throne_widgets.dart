@@ -178,8 +178,8 @@ class ClimbCard extends ConsumerWidget {
     final headline = crowned
         ? trFor(lang, 'throne_on_throne').replaceAll('{name}', name)
         : claimed
-        ? trFor(lang, 'throne_your_claim').replaceAll('{name}', name)
-        : trFor(lang, 'throne_climbing').replaceAll('{name}', name);
+            ? trFor(lang, 'throne_your_claim').replaceAll('{name}', name)
+            : trFor(lang, 'throne_climbing').replaceAll('{name}', name);
     return Card(
       key: const Key('character_climb'),
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -304,15 +304,15 @@ class HostSheet extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     Widget section(String text) => Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-          letterSpacing: 1,
-        ),
-      ),
-    );
+          padding: const EdgeInsets.only(top: 12, bottom: 4),
+          child: Text(
+            text.toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              letterSpacing: 1,
+            ),
+          ),
+        );
     String why(String id) {
       final faction = data.faction(id);
       if (politics.hasPledged(id)) return trFor(lang, 'host_why_pledged');

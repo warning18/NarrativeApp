@@ -213,7 +213,8 @@ TowerGearCompare towerGearCompareOf(
             value is num &&
             value != 0)
           key,
-  }.toList()..sort();
+  }.toList()
+    ..sort();
   final reqs = <String>{
     for (final m in [worn, item])
       for (final MapEntry(:key, :value) in m.entries)
@@ -222,13 +223,13 @@ TowerGearCompare towerGearCompareOf(
             value is num &&
             value != 0)
           key,
-  }.toList()..sort();
+  }.toList()
+    ..sort();
   return TowerGearCompare(
     itemId: itemId,
     slot: slot,
     wornId: wornId,
-    better:
-        wornId == null ||
+    better: wornId == null ||
         towerGearScore(itemId, data) >= towerGearScore(wornId, data),
     rows: [
       for (final key in ['attackDamage', 'damage', 'armor', ...keys])

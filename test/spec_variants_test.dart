@@ -89,20 +89,20 @@ void main() {
       titles: _table('titles'),
     );
     OfferContext ctx(num crows, List<String> held) => OfferContext(
-      data: data,
-      politics: setStandingValue(
-        PoliticsState.empty,
-        'crows',
-        crows,
-        'edit',
-        data: data,
-      ).state,
-      professionId: 'warrior',
-      raceId: 'human',
-      specs: specs,
-      specVariants: variants,
-      heldSpecIds: held,
-    );
+          data: data,
+          politics: setStandingValue(
+            PoliticsState.empty,
+            'crows',
+            crows,
+            'edit',
+            data: data,
+          ).state,
+          professionId: 'warrior',
+          raceId: 'human',
+          specs: specs,
+          specVariants: variants,
+          heldSpecIds: held,
+        );
     // Friend: the specialisation only, never its variants.
     expect(offerableSpecsFor('crows', ctx(20, const [])), ['berserker']);
     expect(offerableSpecsFor('crows', ctx(20, ['berserker'])), isEmpty);

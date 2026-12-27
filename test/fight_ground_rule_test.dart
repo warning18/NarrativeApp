@@ -79,7 +79,9 @@ void main() {
     expect(rules.length, greaterThanOrEqualTo(4), reason: '$rules');
   });
 
-  test('the place of a fight: the launcher\'s, else the story\'s, none in the Tower', () {
+  test(
+      'the place of a fight: the launcher\'s, else the story\'s, none in the Tower',
+      () {
     // v1.921: for the fight's background only; no rule reads it.
     expect(fightPlaceOf(EncounterModifiers.none, 'saltmouth'), 'saltmouth');
     expect(

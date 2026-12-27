@@ -90,8 +90,8 @@ const _fresh = TowerRun(
 
 void main() {
   Map<String, Object> saved(TowerRun run) => {
-    towerRunPrefsKey: jsonEncode(run.toJson()),
-  };
+        towerRunPrefsKey: jsonEncode(run.toJson()),
+      };
 
   testWidgets(
     'the floor shows its ladder and foes; a boon floor offers cards, one is '
@@ -204,11 +204,9 @@ void main() {
   ) async {
     await _open(tester, prefs: saved(_fresh));
     await tester.tap(find.byKey(const Key('tower_fight')));
-    for (
-      var i = 0;
-      i < 20 && find.byType(FightScreen).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 20 && find.byType(FightScreen).evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
@@ -282,7 +280,8 @@ void main() {
     },
   );
 
-  testWidgets('a clan at the oath\'s step deals its oath; sworn, the floor '
+  testWidgets(
+      'a clan at the oath\'s step deals its oath; sworn, the floor '
       'shows it', (tester) async {
     await _open(
       tester,

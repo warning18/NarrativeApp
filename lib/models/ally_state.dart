@@ -88,33 +88,30 @@ class AllyState {
   }
 
   Map<String, dynamic> toJson() => {
-    'companionId': companionId,
-    'currentHealth': currentHealth,
-    'equippedItemIds': equippedItemIds,
-    'unlockedSkillIds': unlockedSkillIds,
-    'skillPoints': skillPoints,
-    'diceSkillAssignments': diceSkillAssignments,
-    'approval': approval,
-    'giftChapter': giftChapter,
-  };
+        'companionId': companionId,
+        'currentHealth': currentHealth,
+        'equippedItemIds': equippedItemIds,
+        'unlockedSkillIds': unlockedSkillIds,
+        'skillPoints': skillPoints,
+        'diceSkillAssignments': diceSkillAssignments,
+        'approval': approval,
+        'giftChapter': giftChapter,
+      };
 
   factory AllyState.fromJson(Map<String, dynamic> json) {
     return AllyState(
       companionId: json['companionId'] as String? ?? '',
       currentHealth: (json['currentHealth'] as num?)?.toInt() ?? 0,
-      equippedItemIds:
-          (json['equippedItemIds'] as List?)
+      equippedItemIds: (json['equippedItemIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      unlockedSkillIds:
-          (json['unlockedSkillIds'] as List?)
+      unlockedSkillIds: (json['unlockedSkillIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
       skillPoints: (json['skillPoints'] as num?)?.toInt() ?? 0,
-      diceSkillAssignments:
-          (json['diceSkillAssignments'] as Map?)?.map(
+      diceSkillAssignments: (json['diceSkillAssignments'] as Map?)?.map(
             (faceIndex, skillId) =>
                 MapEntry(faceIndex.toString(), skillId.toString()),
           ) ??
@@ -193,12 +190,10 @@ AllyBaseStats deriveAllyBaseStats({
   int bonus(Map<String, dynamic> preset, String key) =>
       (preset[key] as num?)?.toInt() ?? 0;
   return AllyBaseStats(
-    maxHealth:
-        ((gameConfig['maxHealth'] as num?)?.toInt() ?? 20) +
+    maxHealth: ((gameConfig['maxHealth'] as num?)?.toInt() ?? 20) +
         bonus(race, 'bonusMaxHealth') +
         bonus(profession, 'bonusMaxHealth'),
-    baseDamage:
-        ((gameConfig['baseDamage'] as num?)?.toInt() ?? 2) +
+    baseDamage: ((gameConfig['baseDamage'] as num?)?.toInt() ?? 2) +
         bonus(race, 'bonusBaseDamage') +
         bonus(profession, 'bonusBaseDamage'),
     baseArmor: startingArmor(
@@ -206,32 +201,25 @@ AllyBaseStats deriveAllyBaseStats({
           bonus(race, 'bonusBaseArmor') +
           bonus(profession, 'bonusBaseArmor'),
     ),
-    strength:
-        ((gameConfig['strength'] as num?)?.toInt() ?? 0) +
+    strength: ((gameConfig['strength'] as num?)?.toInt() ?? 0) +
         bonus(race, 'bonusStrength') +
         bonus(profession, 'bonusStrength'),
-    dexterity:
-        ((gameConfig['dexterity'] as num?)?.toInt() ?? 0) +
+    dexterity: ((gameConfig['dexterity'] as num?)?.toInt() ?? 0) +
         bonus(race, 'bonusDexterity') +
         bonus(profession, 'bonusDexterity'),
-    constitution:
-        ((gameConfig['constitution'] as num?)?.toInt() ?? 0) +
+    constitution: ((gameConfig['constitution'] as num?)?.toInt() ?? 0) +
         bonus(race, 'bonusConstitution') +
         bonus(profession, 'bonusConstitution'),
-    intelligence:
-        ((gameConfig['intelligence'] as num?)?.toInt() ?? 0) +
+    intelligence: ((gameConfig['intelligence'] as num?)?.toInt() ?? 0) +
         bonus(race, 'bonusIntelligence') +
         bonus(profession, 'bonusIntelligence'),
-    wisdom:
-        ((gameConfig['wisdom'] as num?)?.toInt() ?? 0) +
+    wisdom: ((gameConfig['wisdom'] as num?)?.toInt() ?? 0) +
         bonus(race, 'bonusWisdom') +
         bonus(profession, 'bonusWisdom'),
-    luck:
-        ((gameConfig['luck'] as num?)?.toInt() ?? 0) +
+    luck: ((gameConfig['luck'] as num?)?.toInt() ?? 0) +
         bonus(race, 'bonusLuck') +
         bonus(profession, 'bonusLuck'),
-    perception:
-        ((gameConfig['perception'] as num?)?.toInt() ?? 0) +
+    perception: ((gameConfig['perception'] as num?)?.toInt() ?? 0) +
         bonus(race, 'bonusPerception') +
         bonus(profession, 'bonusPerception'),
   );
@@ -275,7 +263,8 @@ EquipmentScalingBonus equipmentScalingBonusFor(
   required int dexterity,
   required int constitution,
   required int intelligence,
-}) => const EquipmentScalingBonus();
+}) =>
+    const EquipmentScalingBonus();
 
 /// Whether the equipping character's own ability scores meet [item]'s
 /// reqStrength/reqDexterity/reqConstitution/reqIntelligence gate, if it has

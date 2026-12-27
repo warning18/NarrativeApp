@@ -173,9 +173,9 @@ class _SkillChallengeScreenState extends ConsumerState<SkillChallengeScreen> {
                 Text(
                   latest == null
                       ? '$abilityLabel ${tr(ref, 'check_label')} '
-                            '${tr(ref, 'vs_dc_label')} ${widget.dc}'
+                          '${tr(ref, 'vs_dc_label')} ${widget.dc}'
                       : '${latest.check.roll} + $abilityLabel ${latest.check.modifier}'
-                            ' = ${latest.check.total}  ·  ${tr(ref, 'vs_dc_label')} ${widget.dc}',
+                          ' = ${latest.check.total}  ·  ${tr(ref, 'vs_dc_label')} ${widget.dc}',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium,
                 ),

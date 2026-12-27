@@ -144,11 +144,9 @@ void main() {
 
       // The land: zoom out of the room until the world map, and tap it.
       await _arrive(tester, container, '100');
-      for (
-        var i = 0;
-        i < 4 && _key('journey_world_map').evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 4 && _key('journey_world_map').evaluate().isEmpty;
+          i++) {
         final out = _key('journey_place_zoom_out');
         if (out.evaluate().isEmpty) break;
         await tester.tap(out);
@@ -195,9 +193,9 @@ void main() {
       // The map is up: a room, a chart, the land, or the bare ground a place
       // draws before its plan has loaded.
       bool onMap() => [
-        ..._surfaces,
-        'journey_ground',
-      ].any((s) => _key(s).evaluate().isNotEmpty);
+            ..._surfaces,
+            'journey_ground',
+          ].any((s) => _key(s).evaluate().isNotEmpty);
 
       // Scenes with one plain way on, at their place: a room's, a town's.
       for (final id in ['100_dice', '2015_smuggler']) {

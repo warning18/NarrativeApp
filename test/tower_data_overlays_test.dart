@@ -23,7 +23,8 @@ void main() {
   final dice = _json('dice.json');
   final skills = _json('skills.json');
 
-  test('the foes the Tower keeps as they were: the list, and the story under '
+  test(
+      'the foes the Tower keeps as they were: the list, and the story under '
       'each', () {
     // The story's values under each overlay when it was set (v1.926, the
     // story difficulty review). A story change to one of these fields
@@ -40,8 +41,7 @@ void main() {
     expect(
       towerEnemyStats.keys.toSet(),
       story.keys.toSet(),
-      reason:
-          'an overlay was added or dropped: list it here with the '
+      reason: 'an overlay was added or dropped: list it here with the '
           "story's values under it",
     );
     for (final MapEntry(key: id, value: fields) in story.entries) {
@@ -56,8 +56,7 @@ void main() {
         expect(
           now,
           value,
-          reason:
-              "the story changed $id's $field ($value -> $now) under "
+          reason: "the story changed $id's $field ($value -> $now) under "
               "the Tower's overlay: follow it or keep the Tower's",
         );
       }
@@ -78,11 +77,14 @@ void main() {
   });
 
   test("the dice the Tower re-faces: each face taken from the die's own", () {
-    expect(towerDieFaces.keys.toSet(), {
-      'flame_die',
-      'tide_die',
-      'tearglass_die',
-    }, reason: 'a re-faced die was added or dropped: list it here');
+    expect(
+        towerDieFaces.keys.toSet(),
+        {
+          'flame_die',
+          'tide_die',
+          'tearglass_die',
+        },
+        reason: 'a re-faced die was added or dropped: list it here');
     for (final MapEntry(key: id, value: faces) in towerDieFaces.entries) {
       final die = dice[id] as Map<String, dynamic>?;
       expect(die, isNotNull, reason: '$id is gone from dice.json');
@@ -93,8 +95,7 @@ void main() {
         expect(
           names,
           contains(face['from']),
-          reason:
-              "$id's Tower face is built from ${face['from']}, which "
+          reason: "$id's Tower face is built from ${face['from']}, which "
               'dice.json no longer has',
         );
       }

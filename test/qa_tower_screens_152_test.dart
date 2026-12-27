@@ -132,8 +132,8 @@ void main() {
           if (towerFloorEffectsOf(run, data152).isEmpty) plainQuiet = run;
         }
       }
-      final hexed = at(7)
-          .copyWith(bargainDeals: {6: 'courtier:4'}, bargainTaken: {6});
+      final hexed =
+          at(7).copyWith(bargainDeals: {6: 'courtier:4'}, bargainTaken: {6});
       final cases = <(String, TowerRun?)>[
         ('plain-banner', plain),
         ('plain-banner-no-event', plainQuiet),
@@ -230,8 +230,8 @@ void main() {
         final floors = deal == TowerBargainDeal.tally
             ? [2, 3, 4]
             : deal == TowerBargainDeal.broker
-            ? [12, 13, 14, 16, 17]
-            : [7, 8, 9];
+                ? [12, 13, 14, 16, 17]
+                : [7, 8, 9];
         var run = findEvent152(TowerEventKind.bargain, floors);
         if (run == null) {
           note('[${r.code}] bargain ${deal.name}: NO BARGAIN LANDING FOUND');
@@ -285,17 +285,18 @@ void main() {
         int k,
         List<String> doors, {
         List<String> taken = const [],
-      }) => towerDealDoors(
-        climb152(5, rules: 12).copyWith(
-          floor: towerForkFloors[k] + 1,
-          crest: towerForkFloors[k],
-          doors: taken,
-          doorOffer: doors,
-          health: 15,
-          coins: 20,
-        ),
-        data: data152,
-      );
+      }) =>
+          towerDealDoors(
+            climb152(5, rules: 12).copyWith(
+              floor: towerForkFloors[k] + 1,
+              crest: towerForkFloors[k],
+              doors: taken,
+              doorOffer: doors,
+              health: 15,
+              coins: 20,
+            ),
+            data: data152,
+          );
       for (final (name, run) in [
         ('shrine-cache-parley', fork(0, ['shrine', 'cache', 'parley'])),
         (
@@ -336,8 +337,8 @@ void main() {
               w.key is ValueKey<String> &&
               (w.key! as ValueKey<String>).value.startsWith('tower_good_') &&
               !(w.key! as ValueKey<String>).value.startsWith(
-                'tower_good_dialog',
-              ) &&
+                    'tower_good_dialog',
+                  ) &&
               (w.key! as ValueKey<String>).value != 'tower_good_buy',
         );
         final n = goods.evaluate().length;
@@ -348,8 +349,8 @@ void main() {
                 w.key is ValueKey<String> &&
                 (w.key! as ValueKey<String>).value.startsWith('tower_good_') &&
                 !(w.key! as ValueKey<String>).value.startsWith(
-                  'tower_good_dialog',
-                ) &&
+                      'tower_good_dialog',
+                    ) &&
                 (w.key! as ValueKey<String>).value != 'tower_good_buy',
           );
           if (g.evaluate().length <= i) break;

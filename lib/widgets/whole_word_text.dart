@@ -23,8 +23,8 @@ class WholeWordText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: maxScale);
+    final user =
+        MediaQuery.textScalerOf(context).clamp(maxScaleFactor: maxScale);
     return LayoutBuilder(
       builder: (context, box) {
         var scaler = user;

@@ -15,18 +15,20 @@ import 'package:narrative_data_app/screens/tower/tower_motion.dart';
 import 'support/pump.dart';
 
 Widget _switcher(String step, {bool reduce = false}) => MediaQuery(
-  data: MediaQueryData(disableAnimations: reduce),
-  child: Directionality(
-    textDirection: TextDirection.ltr,
-    child: TowerStepSwitcher(
-      stepKey: step,
-      child: Text(step, key: Key('is_$step')),
-    ),
-  ),
-);
+      data: MediaQueryData(disableAnimations: reduce),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: TowerStepSwitcher(
+          stepKey: step,
+          child: Text(step, key: Key('is_$step')),
+        ),
+      ),
+    );
 
 void main() {
-  test('the helper: Full as asked, Short and Reduce Motion a 100 ms fade, Off zero', () {
+  test(
+      'the helper: Full as asked, Short and Reduce Motion a 100 ms fade, Off zero',
+      () {
     const full = TowerMotion(TowerMotionMode.full);
     const short = TowerMotion(TowerMotionMode.short);
     const off = TowerMotion(TowerMotionMode.off);

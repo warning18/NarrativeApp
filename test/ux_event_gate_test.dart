@@ -142,11 +142,9 @@ void main() {
       await c.read(towerProvider.notifier).setRun(levelUp!);
       await settleRounds(tester, rounds: 20, realMs: 40);
       // The Level Up's own screen opens first: closed, the table shows.
-      for (
-        var i = 0;
-        i < 4 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 4 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+          i++) {
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
           Navigator.of(tester.element(level)).pop();
@@ -160,9 +158,8 @@ void main() {
       final shots = Platform.environment['UX_SHOTS'];
       if (shots != null) {
         await tester.runAsync(() async {
-          final b =
-              shotKey.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+          final b = shotKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 1.5);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$shots/pouch-opened-no-event.png')

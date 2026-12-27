@@ -32,9 +32,9 @@ String storyBodyFor(String text) {
 /// [text] split into the paragraphs read aloud one clip each: on blank
 /// lines, trimmed, empty ones dropped.
 List<String> narrationParagraphs(String text) => [
-  for (final paragraph in stripStoryMarkup(text).split(RegExp(r'\n\s*\n')))
-    if (paragraph.trim().isNotEmpty) paragraph.trim(),
-];
+      for (final paragraph in stripStoryMarkup(text).split(RegExp(r'\n\s*\n')))
+        if (paragraph.trim().isNotEmpty) paragraph.trim(),
+    ];
 
 /// A stable id for the clip of [text] spoken by [voiceId] with [modelId]:
 /// the file name a recording is stored under, so the same paragraph is

@@ -46,10 +46,10 @@ class _ElevenLabsVoiceSettingsSectionState
       _statusKey = key;
       final recordings = ref.read(elevenLabsTtsProvider.notifier).recordings;
       Future<(int, int, String)> read() async => (
-        await recordings.count(voiceId: voiceId, language: language),
-        await recordings.bundledCount(language),
-        await recordings.folderPath(voiceId: voiceId, language: language),
-      );
+            await recordings.count(voiceId: voiceId, language: language),
+            await recordings.bundledCount(language),
+            await recordings.folderPath(voiceId: voiceId, language: language),
+          );
       _status = read();
     }
     return _status!;
@@ -223,9 +223,8 @@ class _ElevenLabsVoiceSettingsSectionState
                   await ref
                       .read(elevenLabsVoiceSettingsProvider.notifier)
                       .setVoiceId(_voiceController.text);
-                  _voiceController.text = ref
-                      .read(elevenLabsVoiceSettingsProvider)
-                      .voiceId;
+                  _voiceController.text =
+                      ref.read(elevenLabsVoiceSettingsProvider).voiceId;
                   if (!mounted) return;
                   setState(() {});
                 },

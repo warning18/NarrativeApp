@@ -39,9 +39,8 @@ class PortScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final fr = ref.watch(appLanguageProvider) == AppLanguage.fr;
-    final port =
-        ref.watch(localizedDbProvider(portsSchema)).value?[portId]
-            as Map<String, dynamic>?;
+    final port = ref.watch(localizedDbProvider(portsSchema)).value?[portId]
+        as Map<String, dynamic>?;
     final title = titleKey != null
         ? tr(ref, titleKey!)
         : (port == null ? portId : portNameFor(port, fr));
@@ -74,8 +73,7 @@ class PortServices extends ConsumerWidget {
     final ports = ref.watch(localizedDbProvider(portsSchema)).value;
     final shops = ref.watch(localizedDbProvider(shopsSchema)).value;
     final zones = ref.watch(localizedDbProvider(zonesSchema)).value;
-    final enemies =
-        ref.watch(localizedDbProvider(enemiesSchema)).value ??
+    final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
         const <String, dynamic>{};
     final restBlocked =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
@@ -119,10 +117,10 @@ class PortServices extends ConsumerWidget {
             onPressed: restBlocked
                 ? null
                 : () => restTheNight(
-                    context,
-                    ref,
-                    message: tr(ref, 'party_rested_message'),
-                  ),
+                      context,
+                      ref,
+                      message: tr(ref, 'party_rested_message'),
+                    ),
             icon: const Icon(Icons.local_fire_department_outlined),
             label: Text(tr(ref, 'rest_button')),
           ),

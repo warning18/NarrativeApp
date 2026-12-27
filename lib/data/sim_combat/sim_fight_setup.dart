@@ -122,8 +122,7 @@ extension _SimFightSetup on _SimFight {
       goal = rollFightGoal(
         eligible: !bossFlags.any((b) => b) && !isElite,
         enemyCount: enemies.length,
-        canYield:
-            enemies.length == 1 &&
+        canYield: enemies.length == 1 &&
             canYieldFaction(enemies.first.value['faction']?.toString()),
         random: random,
       );
@@ -161,21 +160,19 @@ extension _SimFightSetup on _SimFight {
                     packMultiplier)
                 .round(),
           );
-          var damage =
-              (scaledDamage(
-                        (entry.value['damage'] as num?)?.toInt() ?? 0,
-                        c.level,
-                      ) *
-                      curveFor(entry).damage *
-                      damageMultiplier *
-                      packMultiplier)
-                  .round();
+          var damage = (scaledDamage(
+                    (entry.value['damage'] as num?)?.toInt() ?? 0,
+                    c.level,
+                  ) *
+                  curveFor(entry).damage *
+                  damageMultiplier *
+                  packMultiplier)
+              .round();
           // The Elite's and the pack leader's stats, as the fight screen's
           // _buildEnemyMember lays them (after the curve, before the
           // squad's roles).
-          final affixed = i < affixes.length
-              ? affixes[i]
-              : const <EnemyAffix>[];
+          final affixed =
+              i < affixes.length ? affixes[i] : const <EnemyAffix>[];
           if (isElite) {
             health = (health * eliteStatMultiplier).round();
             damage = (damage * eliteStatMultiplier).round();
@@ -201,11 +198,11 @@ extension _SimFightSetup on _SimFight {
             damage = (damage * holdDamageMultiplier).round();
           }
           return _SimEnemy(
-              id: entry.key,
-              data: entry.value,
-              maxHealth: health,
-              damage: damage,
-            )
+            id: entry.key,
+            data: entry.value,
+            maxHealth: health,
+            damage: damage,
+          )
             ..skills = skills
             ..affixes = affixed
             ..role = roles[i]

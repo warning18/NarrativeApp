@@ -395,10 +395,10 @@ void main() {
       ),
     };
     bool raises(GiftKind kind, String id) => giftRaises(
-      OfferGift(kind: kind, id: id),
-      skills: skills,
-      specVariants: variants,
-    );
+          OfferGift(kind: kind, id: id),
+          skills: skills,
+          specVariants: variants,
+        );
     expect(raises(GiftKind.skill, 'ascended'), isTrue);
     expect(raises(GiftKind.skill, 'plain'), isFalse);
     expect(raises(GiftKind.perk, 'keenEye'), isTrue);
@@ -517,9 +517,9 @@ void main() {
     // The politics of the pick, by the relations as they stand, on the
     // crests: +6 for the Compact, +1.5 for its friends, -3 for its foe.
     Finder badge(String id, String text) => find.descendant(
-      of: find.byKey(Key('compass_$id')),
-      matching: find.text(text),
-    );
+          of: find.byKey(Key('compass_$id')),
+          matching: find.text(text),
+        );
     expect(badge('compact', '+6'), findsOneWidget);
     expect(badge('vigil', '+1.5'), findsOneWidget);
     expect(badge('mire', '+1.5'), findsOneWidget);

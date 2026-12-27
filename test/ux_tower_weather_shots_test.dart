@@ -62,9 +62,9 @@ void main() {
     await t.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'),
-          (c) async => 1,
-        );
+      const MethodChannel('flutter_tts'),
+      (c) async => 1,
+    );
     final run = towerStart(
       seed: 3,
       raceId: 'human',
@@ -188,9 +188,9 @@ void main() {
       await t.runAsync(loadAppFonts);
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'),
-            (c) async => 1,
-          );
+        const MethodChannel('flutter_tts'),
+        (c) async => 1,
+      );
       SharedPreferences.setMockInitialValues({'app_language': 'en'});
       t.view.devicePixelRatio = 1;
       t.view.physicalSize = const Size(412, 860);
@@ -218,9 +218,7 @@ void main() {
         t.element(find.byType(MaterialApp)),
       );
       await t.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -233,9 +231,8 @@ void main() {
       );
       final enemy = {
         ...jsonDecode(
-              File('assets/gamedata/enemies.json').readAsStringSync(),
-            )['slum_thug']
-            as Map<String, dynamic>,
+          File('assets/gamedata/enemies.json').readAsStringSync(),
+        )['slum_thug'] as Map<String, dynamic>,
         'maxHealth': 900,
       };
       final navigator = t.state<NavigatorState>(find.byType(Navigator).first);

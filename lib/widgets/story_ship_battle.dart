@@ -50,8 +50,7 @@ Future<bool?> runStoryShipBattle(
   if (data == null || !context.mounted) return null;
   final lang = ref.read(appLanguageProvider);
   final fr = lang == AppLanguage.fr;
-  final enemyName =
-      (fr ? data['displayName_fr']?.toString() : null) ??
+  final enemyName = (fr ? data['displayName_fr']?.toString() : null) ??
       data['displayName']?.toString() ??
       enemyShipId;
   final session = ref.read(playerSessionProvider);
@@ -73,13 +72,13 @@ Future<bool?> runStoryShipBattle(
     ),
   );
   List<ShipCrew> crew() => buildShipCrew(
-    session: ref.read(playerSessionProvider),
-    companions: companions,
-    races: races,
-    professions: professions,
-    gameConfig: gameConfig,
-    youLabel: trFor(lang, 'you_label'),
-  );
+        session: ref.read(playerSessionProvider),
+        companions: companions,
+        races: races,
+        professions: professions,
+        gameConfig: gameConfig,
+        youLabel: trFor(lang, 'you_label'),
+      );
   final notifier = ref.read(playerSessionProvider.notifier);
   final active = ref.read(combatActiveProvider.notifier);
   active.state = true;

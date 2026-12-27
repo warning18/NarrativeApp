@@ -119,8 +119,7 @@ class FoesLook {
   bool get hand => inAir || faced || decision;
 
   @override
-  String toString() =>
-      '${banner ? 'B' : '.'}${acting ? 'A' : '.'}'
+  String toString() => '${banner ? 'B' : '.'}${acting ? 'A' : '.'}'
       '${between ? 'D' : '.'} ${inAir ? 'r' : '.'}${faced ? 'f' : '.'}'
       '${decision ? 'c' : '.'} ${roll ? (rollEnabled ? 'R' : 'x') : '.'}';
 }
@@ -138,14 +137,14 @@ class FoesFight {
   Future<void> Function(FoesLook now)? pokeWith;
 
   static bool keyed(Widget w, String prefix) => switch (w.key) {
-    ValueKey<String>(:final value) => value.startsWith(prefix),
-    _ => false,
-  };
+        ValueKey<String>(:final value) => value.startsWith(prefix),
+        _ => false,
+      };
 
   Finder button<T extends ButtonStyleButton>(IconData icon) => find.ancestor(
-    of: find.byIcon(icon),
-    matching: find.byWidgetPredicate((w) => w is T),
-  );
+        of: find.byIcon(icon),
+        matching: find.byWidgetPredicate((w) => w is T),
+      );
 
   /// The page's hands (support/fight_page_driver.dart).
   FightPageDriver get page => FightPageDriver.of(tester);
@@ -161,13 +160,13 @@ class FoesFight {
   /// Whether the control found takes a tap (not greyed out), whatever lies
   /// over it.
   static bool enabled(Finder control) => control.evaluate().any(
-    (e) => switch (e.widget) {
-      ButtonStyleButton(:final enabled) => enabled,
-      InkWell(:final onTap) => onTap != null,
-      GestureDetector(:final onTap) => onTap != null,
-      _ => false,
-    },
-  );
+        (e) => switch (e.widget) {
+          ButtonStyleButton(:final enabled) => enabled,
+          InkWell(:final onTap) => onTap != null,
+          GestureDetector(:final onTap) => onTap != null,
+          _ => false,
+        },
+      );
 
   /// Confirm, as the page has it.
   Future<void> confirm() async {
@@ -218,9 +217,9 @@ class FoesFight {
       between: scene
           ? _betweenFoes()
           : find
-                .byType(FoeDieChip)
-                .evaluate()
-                .any((e) => (e.widget as FoeDieChip).done),
+              .byType(FoeDieChip)
+              .evaluate()
+              .any((e) => (e.widget as FoeDieChip).done),
       inAir: dice.any((d) => d.rolling),
       faced: dice.any((d) => !d.rolling && !d.dim),
       // A page without words keeps Reroll's sign up, greyed, as the die
@@ -228,7 +227,7 @@ class FoesFight {
       decision: scene
           ? page.canConfirm || enabled(rerollButton)
           : confirmButton.evaluate().isNotEmpty ||
-                rerollButton.evaluate().isNotEmpty,
+              rerollButton.evaluate().isNotEmpty,
       roll: roll.isNotEmpty,
       rollEnabled: enabled(rollButton),
     );
@@ -425,18 +424,17 @@ Future<FoesFight> openFoesFight(
 }) async {
   mockTts();
   final data = towerDataFromAssets();
-  final started =
-      towerStart(
-        seed: foesRunSeed,
-        raceId: 'human',
-        professionId: professionId,
-        data: data,
-        // No floor event between the floor's screen and its fight.
-        events: 0,
-        // The floors' sky these cases were written on (rules 18 deals the
-        // sky in spells; nothing else differs).
-        rules: 17,
-      )
+  final started = towerStart(
+    seed: foesRunSeed,
+    raceId: 'human',
+    professionId: professionId,
+    data: data,
+    // No floor event between the floor's screen and its fight.
+    events: 0,
+    // The floors' sky these cases were written on (rules 18 deals the
+    // sky in spells; nothing else differs).
+    rules: 17,
+  )
       // The foes' turns as the move lists roll them: the cases script the
       // foes' moves (gamedb_enemies) and stand on the seeded rolls, which
       // the foes' own dice (live since v2.10.393, foe_real_dice.dart)
@@ -503,10 +501,9 @@ Future<FoesFight> openFoesFight(
   final enter = find.text('Enter Battle');
   final fightButton = find.byWidgetPredicate(
     (w) => switch (w.key) {
-      ValueKey<String>(:final value) =>
-        value == 'tower_fight' ||
-            (value.startsWith('tower_fight_') &&
-                !value.startsWith('tower_fight_faces_')),
+      ValueKey<String>(:final value) => value == 'tower_fight' ||
+          (value.startsWith('tower_fight_') &&
+              !value.startsWith('tower_fight_faces_')),
       _ => false,
     },
   );
@@ -540,9 +537,10 @@ Future<FoesFight> openFoesFight(
   expect(
     enter,
     findsOneWidget,
-    reason:
-        'the fight\'s first screen did not open. On screen: ${[for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t when t.isNotEmpty) t].take(40).join(' | ')}',
+    reason: 'the fight\'s first screen did not open. On screen: ${[
+      for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String t when t.isNotEmpty) t
+    ].take(40).join(' | ')}',
   );
   await tester.ensureVisible(enter);
   await tester.pump();
@@ -593,31 +591,27 @@ Future<void> guardFoesTurnRoll(
   expect(
     control.count((l) => l.banner),
     greaterThanOrEqualTo(minBanner),
-    reason:
-        '$name, untouched: "Foes\' turn" was not seen for $minBanner '
+    reason: '$name, untouched: "Foes\' turn" was not seen for $minBanner '
         'steps: the guard would check nothing. $seen',
   );
   expect(
     control.count((l) => l.acting),
     greaterThanOrEqualTo(minActing),
-    reason:
-        '$name, untouched: no foe was seen acting for $minActing '
+    reason: '$name, untouched: no foe was seen acting for $minActing '
         'steps: the guard would check nothing. $seen',
   );
   if (between) {
     expect(
       control.count((l) => l.between && !l.acting),
       greaterThan(0),
-      reason:
-          '$name, untouched: the beat between two foes was not seen. '
+      reason: '$name, untouched: the beat between two foes was not seen. '
           '$seen',
     );
   }
   expect(
     control.count((l) => l.foesTurn && l.hand),
     0,
-    reason:
-        '$name, untouched: the player\'s dice and the foes\' turn '
+    reason: '$name, untouched: the player\'s dice and the foes\' turn '
         'are on screen together: the signs no longer tell them apart. '
         '$seen',
   );
@@ -634,8 +628,7 @@ Future<void> guardFoesTurnRoll(
   final got = foesPicture(trace, tapped.from);
   final wanted = control.turns;
   final turns = tapped.turns;
-  String lasted(int k) =>
-      'the foes\' turn was on for '
+  String lasted(int k) => 'the foes\' turn was on for '
       '${k < turns.length ? turns[k].steps : 0} step(s) of 50 ms; untouched '
       'it lasts ${k < wanted.length ? wanted[k].steps : 0}';
   // Both on screen at once: the dice thrown under the foes' turn.
@@ -656,16 +649,14 @@ Future<void> guardFoesTurnRoll(
   expect(
     both,
     -1,
-    reason:
-        '$name: the player\'s dice are in the air or showing a face '
+    reason: '$name: the player\'s dice are in the air or showing a face '
         'while the foes\' turn is on screen (step $both). $got',
   );
   // The taps may hurry the foes' turn (2.10.460), never take a blow from it.
   expect(
     foesBlowsLost(control, tapped),
     isEmpty,
-    reason:
-        '$name: Roll tapped ${tapped.fight.rollTaps} time(s), the dice '
+    reason: '$name: Roll tapped ${tapped.fight.rollTaps} time(s), the dice '
         '${tapped.fight.dieTaps}. $got',
   );
   // The board is the player's again: Roll is found and rolls, so the taps

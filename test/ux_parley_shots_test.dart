@@ -68,21 +68,22 @@ void main() {
       int.tryParse(Platform.environment['UX_NPC_SCALE'] ?? '') ?? towerNpcScale;
   towerParleyFoeSize =
       double.tryParse(Platform.environment['UX_NPC_FOE'] ?? '') ??
-      towerParleyFoeSize;
+          towerParleyFoeSize;
   final data = towerDataFromAssets();
   TowerRun base(
     int seed,
     int floor, {
     Map<int, TowerReward> taken = const {},
-  }) => TowerRun(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    floor: floor,
-    health: 40,
-    events: towerPeacefulEvents,
-    taken: taken,
-  );
+  }) =>
+      TowerRun(
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        floor: floor,
+        health: 40,
+        events: towerPeacefulEvents,
+        taken: taken,
+      );
   TowerRun settled(TowerRun r) {
     for (var g = 0; g < 64 && towerPendingPicks(r) > 0; g++) {
       final t = towerTakeStatPick(r, data, 0);
@@ -116,7 +117,8 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       Directory(shots!).createSync(recursive: true);

@@ -55,12 +55,11 @@ TowerRun towerDrawBargain(
       TowerBargainDeal.courtier,
     ],
   ];
-  final deal =
-      eligible[towerRandom(
-        run.seed,
-        towerBargainDraw + floor,
-        TowerStream.board,
-      ).nextInt(eligible.length)];
+  final deal = eligible[towerRandom(
+    run.seed,
+    towerBargainDraw + floor,
+    TowerStream.board,
+  ).nextInt(eligible.length)];
   return run.copyWith(bargainDeals: {...run.bargainDeals, floor: deal.name});
 }
 
@@ -144,26 +143,26 @@ TowerRun towerDrawBargain(
   final band = towerBandOf(floor);
   return switch (deal) {
     TowerBargainDeal.tally => (
-      cost: max(1, (hero.maxHealth * towerBargainHealthShare).round()),
-      gain: towerBargainPoints,
-    ),
+        cost: max(1, (hero.maxHealth * towerBargainHealthShare).round()),
+        gain: towerBargainPoints,
+      ),
     TowerBargainDeal.broker => (
-      cost: max(1, (hero.maxHealth * towerBrokerShare[band]).round()),
-      gain: towerBrokerCoins[band],
-    ),
+        cost: max(1, (hero.maxHealth * towerBrokerShare[band]).round()),
+        gain: towerBrokerCoins[band],
+      ),
     TowerBargainDeal.ember => (
-      cost: towerEmberCoins[band],
-      gain: (towerEmberHeal[band] * 100).round(),
-    ),
+        cost: towerEmberCoins[band],
+        gain: (towerEmberHeal[band] * 100).round(),
+      ),
     TowerBargainDeal.croupier => (cost: 1, gain: towerCroupierPoints),
     TowerBargainDeal.smith => (
-      cost: towerSmithDealLoss,
-      gain: towerSmithDealGain,
-    ),
+        cost: towerSmithDealLoss,
+        gain: towerSmithDealGain,
+      ),
     TowerBargainDeal.courtier => (
-      cost: 0,
-      gain: max(1, (hero.maxHealth * towerCourtierShare).round()),
-    ),
+        cost: 0,
+        gain: max(1, (hero.maxHealth * towerCourtierShare).round()),
+      ),
   };
 }
 

@@ -49,9 +49,9 @@ const Map<String, int> _crisisMaterialsPrice = {
 };
 
 /// Whether [materials] (counts by item id) hold [_crisisMaterialsPrice].
-bool _holdsCrisisMaterials(Map<String, int> materials) => _crisisMaterialsPrice
-    .entries
-    .every((e) => (materials[e.key] ?? 0) >= e.value);
+bool _holdsCrisisMaterials(Map<String, int> materials) =>
+    _crisisMaterialsPrice.entries
+        .every((e) => (materials[e.key] ?? 0) >= e.value);
 
 /// The standing the fallen clan drops to when you bend the knee: Resented.
 const double kneelFallenStanding = -20;
@@ -119,10 +119,10 @@ PoliticsState bendTheKnee(
 /// [state] with the character staying of their fallen main clan [clan]:
 /// clanless, the winner their nemesis, until a banner of their own.
 PoliticsState stayOfFallen(PoliticsState state, String clan) => state.copyWith(
-  fallenOf: clan,
-  fallenWinner: state.fellTo[clan] ?? '',
-  nemesis: state.fellTo[clan] ?? state.nemesis,
-);
+      fallenOf: clan,
+      fallenWinner: state.fellTo[clan] ?? '',
+      nemesis: state.fellTo[clan] ?? state.nemesis,
+    );
 
 /// [state] with the fallen clan's hold on the character let go when it is
 /// over: a banner raised ([bannerRaised]: the clan pledges to the Host) or

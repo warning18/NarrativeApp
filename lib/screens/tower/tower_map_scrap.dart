@@ -25,28 +25,29 @@ import '../../data/tower/tower_enemy_name.dart';
 bool towerHasMapScrap(TowerRun run) => run.mapUntil >= run.floor;
 
 PixelGlyphs? _eventGlyph(TowerEventKind? kind) => switch (kind) {
-  TowerEventKind.test => PixelGlyphs.towerSetback,
-  TowerEventKind.rival => PixelGlyphs.towerRival,
-  TowerEventKind.shortcut => PixelGlyphs.towerShortcut,
-  TowerEventKind.parley => PixelGlyphs.towerParley,
-  TowerEventKind.merchant => PixelGlyphs.towerMerchant,
-  TowerEventKind.bargain => PixelGlyphs.towerBargain,
-  null => null,
-};
+      TowerEventKind.test => PixelGlyphs.towerSetback,
+      TowerEventKind.rival => PixelGlyphs.towerRival,
+      TowerEventKind.shortcut => PixelGlyphs.towerShortcut,
+      TowerEventKind.parley => PixelGlyphs.towerParley,
+      TowerEventKind.merchant => PixelGlyphs.towerMerchant,
+      TowerEventKind.bargain => PixelGlyphs.towerBargain,
+      null => null,
+    };
 
 /// Opens the scrap over the floor.
 Future<void> showTowerMapScrap(
   BuildContext context,
   TowerRun run,
   TowerData data,
-) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  constraints: BoxConstraints(
-    maxHeight: MediaQuery.sizeOf(context).height * 0.78,
-  ),
-  builder: (_) => TowerMapScrapSheet(run: run, data: data),
-);
+) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+      ),
+      builder: (_) => TowerMapScrapSheet(run: run, data: data),
+    );
 
 class TowerMapScrapSheet extends ConsumerWidget {
   const TowerMapScrapSheet({super.key, required this.run, required this.data});
@@ -55,13 +56,13 @@ class TowerMapScrapSheet extends ConsumerWidget {
   final TowerData data;
 
   String _event(WidgetRef ref, TowerEventKind kind) => switch (kind) {
-    TowerEventKind.test => tr(ref, 'tower_scrap_test'),
-    TowerEventKind.rival => tr(ref, 'tower_scrap_rival'),
-    TowerEventKind.shortcut => tr(ref, 'tower_scrap_shortcut'),
-    TowerEventKind.parley => tr(ref, 'tower_scrap_parley'),
-    TowerEventKind.merchant => tr(ref, 'tower_scrap_merchant'),
-    TowerEventKind.bargain => tr(ref, 'tower_scrap_bargain'),
-  };
+        TowerEventKind.test => tr(ref, 'tower_scrap_test'),
+        TowerEventKind.rival => tr(ref, 'tower_scrap_rival'),
+        TowerEventKind.shortcut => tr(ref, 'tower_scrap_shortcut'),
+        TowerEventKind.parley => tr(ref, 'tower_scrap_parley'),
+        TowerEventKind.merchant => tr(ref, 'tower_scrap_merchant'),
+        TowerEventKind.bargain => tr(ref, 'tower_scrap_bargain'),
+      };
 
   String _door(WidgetRef ref, String id) {
     final key = 'tower_door_kind_${_doorGroup(id)}';
@@ -70,10 +71,10 @@ class TowerMapScrapSheet extends ConsumerWidget {
 
   /// The door ids the forks draw, to the kinds the door step names.
   static String _doorGroup(String id) => switch (id) {
-    'merchant' || 'bargain' => 'market',
-    'test' || 'parley' || 'rival' || 'shortcut' => 'event',
-    _ => id,
-  };
+        'merchant' || 'bargain' => 'market',
+        'test' || 'parley' || 'rival' || 'shortcut' => 'event',
+        _ => id,
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -160,8 +161,7 @@ class TowerMapScrapSheet extends ConsumerWidget {
                                     style: TextStyle(
                                       fontFamily: InkFonts.prose,
                                       fontSize: 13,
-                                      color:
-                                          l.kind == TowerFloorKind.fight &&
+                                      color: l.kind == TowerFloorKind.fight &&
                                               !l.elite
                                           ? inkPaper
                                           : inkGold,
@@ -257,7 +257,9 @@ class TowerMapScrapChip extends ConsumerWidget {
             const SizedBox(width: 6),
             Text(
               tr(ref, 'tower_scrap_chip'),
-              style: Theme.of(context).textTheme.labelLarge
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
                   ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
             ),
           ],

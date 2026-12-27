@@ -36,9 +36,9 @@ void main() {
   tearDown(() => simpleFightPage = was);
 
   Finder inPlate(String foe, String key) => find.descendant(
-    of: keyed((k) => k == 'enemy_slot_$foe').first,
-    matching: keyed((k) => k == key),
-  );
+        of: keyed((k) => k == 'enemy_slot_$foe').first,
+        matching: keyed((k) => k == key),
+      );
 
   String tile(String foe) => find
       .descendant(
@@ -142,7 +142,8 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('an element not tried tells a range, and a face of two parts '
+  testWidgets(
+      'an element not tried tells a range, and a face of two parts '
       'says each', (tester) async {
     final scene = await open(tester, ratDamage: 5, faces: [attack('Light', 9)]);
     await scene.roll();

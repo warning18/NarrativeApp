@@ -56,7 +56,8 @@ void main() {
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
-  testWidgets('2. a plain floor: no roll while the foes act one by one, nor '
+  testWidgets(
+      '2. a plain floor: no roll while the foes act one by one, nor '
       'while they throw the next round\'s dice', (tester) async {
     await guardFoesTurnRoll(
       tester,
@@ -140,23 +141,20 @@ void main() {
       expect(
         control.beat,
         greaterThanOrEqualTo(3),
-        reason:
-            'the landing beat was not seen for 3 steps: the case would '
+        reason: 'the landing beat was not seen for 3 steps: the case would '
             'check nothing',
       );
       final tapped = await hand(true);
       expect(
         tapped.taps,
         0,
-        reason:
-            'Roll took ${tapped.taps} tap(s) while the dice landed, before '
+        reason: 'Roll took ${tapped.taps} tap(s) while the dice landed, before '
             'Reroll and Confirm came up',
       );
       expect(
         tapped.label,
         control.label,
-        reason:
-            'a tap on Roll while the dice landed changed the rerolls '
+        reason: 'a tap on Roll while the dice landed changed the rerolls '
             'left (${tapped.taps} tap(s) went through): "${tapped.label}" '
             'against "${control.label}" untouched',
       );

@@ -172,24 +172,24 @@ class InkTab extends StatelessWidget {
   }
 
   Widget _tab(InkSeed seed) => Transform(
-    transform: Matrix4.skewX(-inkSkew),
-    child: Container(
-      padding: const EdgeInsets.fromLTRB(10, 2, 12, 3),
-      color: color == inkRed ? seed.red : color,
-      child: Transform(
-        transform: Matrix4.skewX(inkSkew),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontFamily: InkFonts.display,
-            fontSize: 12.5,
-            height: 1.05,
-            color: inkPaper,
+        transform: Matrix4.skewX(-inkSkew),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 2, 12, 3),
+          color: color == inkRed ? seed.red : color,
+          child: Transform(
+            transform: Matrix4.skewX(inkSkew),
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontFamily: InkFonts.display,
+                fontSize: 12.5,
+                height: 1.05,
+                color: inkPaper,
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 /// A health bar: dark track, deep red fill.
@@ -201,17 +201,17 @@ class InkBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: height,
-    child: Stack(
-      children: [
-        const Positioned.fill(child: ColoredBox(color: Color(0xFF2A2C34))),
-        FractionallySizedBox(
-          widthFactor: value.clamp(0.0, 1.0),
-          child: const ColoredBox(color: inkRed, child: SizedBox.expand()),
+        height: height,
+        child: Stack(
+          children: [
+            const Positioned.fill(child: ColoredBox(color: Color(0xFF2A2C34))),
+            FractionallySizedBox(
+              widthFactor: value.clamp(0.0, 1.0),
+              child: const ColoredBox(color: inkRed, child: SizedBox.expand()),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// A picture panel cut on a slant: [pts] are the polygon's corners in the
@@ -246,32 +246,32 @@ class InkSlantPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWeatherPiece(
-    // The snow rests on the panel's own (slanted) top edge: its first two
-    // points.
-    seed: InkSeed.of('slant${points.first}${size.width.round()}'),
-    edge: (points[0], points[1]),
-    knockOn: knockOn,
-    knockWhen: knockWhen,
-    child: SizedBox(
-      width: size.width,
-      height: size.height,
-      child: Stack(
-        children: [
-          ClipPath(
-            clipper: _PolyClipper(points),
-            child: SizedBox(
-              width: size.width,
-              height: size.height,
-              child: child,
-            ),
+        // The snow rests on the panel's own (slanted) top edge: its first two
+        // points.
+        seed: InkSeed.of('slant${points.first}${size.width.round()}'),
+        edge: (points[0], points[1]),
+        knockOn: knockOn,
+        knockWhen: knockWhen,
+        child: SizedBox(
+          width: size.width,
+          height: size.height,
+          child: Stack(
+            children: [
+              ClipPath(
+                clipper: _PolyClipper(points),
+                child: SizedBox(
+                  width: size.width,
+                  height: size.height,
+                  child: child,
+                ),
+              ),
+              IgnorePointer(
+                child: CustomPaint(size: size, painter: _PolyBorder(points)),
+              ),
+            ],
           ),
-          IgnorePointer(
-            child: CustomPaint(size: size, painter: _PolyBorder(points)),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 class _PolyClipper extends CustomClipper<Path> {
@@ -326,17 +326,19 @@ class InkTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-    decoration: BoxDecoration(
-      color: red ? inkRed : inkBlack,
-      border: Border.all(color: red ? inkRed : inkPaper),
-    ),
-    // A signed percentage (the weather's "Fire −30%") is bold and green or
-    // red (the user's note 24).
-    child: EffectValueText(
-      text,
-      style: Theme.of(context).textTheme.labelSmall
-          ?.copyWith(color: inkPaper, fontWeight: FontWeight.w700),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          color: red ? inkRed : inkBlack,
+          border: Border.all(color: red ? inkRed : inkPaper),
+        ),
+        // A signed percentage (the weather's "Fire −30%") is bold and green or
+        // red (the user's note 24).
+        child: EffectValueText(
+          text,
+          style: Theme.of(context)
+              .textTheme
+              .labelSmall
+              ?.copyWith(color: inkPaper, fontWeight: FontWeight.w700),
+        ),
+      );
 }

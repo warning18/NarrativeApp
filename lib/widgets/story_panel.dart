@@ -267,9 +267,8 @@ class _StoryFrameState extends State<StoryFrame> {
     final image = StoryFrames.instance.imageFor(widget.tier);
     final k = 2 * widget.band;
     return CustomPaint(
-      foregroundPainter: image == null
-          ? null
-          : _FramePainter(image, widget.tier, k),
+      foregroundPainter:
+          image == null ? null : _FramePainter(image, widget.tier, k),
       child: ColoredBox(
         color: widget.fill ?? Theme.of(context).colorScheme.surface,
         child: Padding(
@@ -331,8 +330,8 @@ Widget storyWeightFrame({
 /// Black or cream, whichever reads on [c].
 Color storyInkOn(Color c) =>
     ThemeData.estimateBrightnessForColor(c) == Brightness.light
-    ? Palette.apolloOutline
-    : Palette.apolloCream;
+        ? Palette.apolloOutline
+        : Palette.apolloCream;
 
 /// A fight block's nameplate over a pixel-cornered panel: a band in [color]
 /// with a [lead] (an emblem), the [title] and a [trail], and [child] under it.

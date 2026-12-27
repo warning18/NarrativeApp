@@ -18,17 +18,18 @@ bool isPermanentCompanion(Map<String, dynamic>? record) =>
 
 /// The scenes where [record] joins: the first one reached does.
 List<String> joinNodeIdsOf(Map<String, dynamic>? record) => [
-  for (final id in (record?['joinNodeIds'] as List?) ?? const []) id.toString(),
-];
+      for (final id in (record?['joinNodeIds'] as List?) ?? const [])
+        id.toString(),
+    ];
 
 /// The scenes a save has walked: its [history] and the scene it stands on
 /// ([current]). Not the story's visited set, which a loaded save inherits
 /// from the run before it (v1.608: Vica joined a save from before her
 /// scene).
 Set<String> walkedScenes(List<String> history, String current) => {
-  ...history,
-  current,
-};
+      ...history,
+      current,
+    };
 
 /// The story's companions due once the story has reached [visited]: those
 /// of [companions] given by the story, one of whose join scenes is in
@@ -82,8 +83,8 @@ bool canBenchCompanion(
 /// never falls to [leavingApproval] (she stays wary, never estranged).
 int permanentApprovalFloor(Map<String, dynamic>? record, int after) =>
     isPermanentCompanion(record) && after <= leavingApproval
-    ? leavingApproval + 1
-    : after;
+        ? leavingApproval + 1
+        : after;
 
 /// The companion a choice's `loseAllyId` takes from [active]: [loseAllyId]
 /// itself, or the first seated for `*`; never a permanent one (null then).

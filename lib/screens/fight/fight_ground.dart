@@ -19,10 +19,10 @@ extension _FightGround on _FightScreenState {
   /// Where this fight is drawn (fight_ground_rule.dart): the scene's own
   /// stage, the place's, a town's streets, the biome's, open country.
   FightStage _stageHere() => fightStageAt(
-    ref.read(geographyProvider),
-    _placeIdHere(),
-    forcedStage: widget.modifiers.forcedStage,
-  );
+        ref.read(geographyProvider),
+        _placeIdHere(),
+        forcedStage: widget.modifiers.forcedStage,
+      );
 
   /// The light this fight is fought in (see place_traits.dart): the place's,
   /// else the day's.
@@ -51,9 +51,8 @@ extension _FightGround on _FightScreenState {
     if (!modifiers.isTest) {
       _length.rule = fightContextRuleFor(
         modifiers,
-        placeRulesOpen: ref
-            .read(playerSessionProvider)
-            .featureOpen(GameFeature.placeRules),
+        placeRulesOpen:
+            ref.read(playerSessionProvider).featureOpen(GameFeature.placeRules),
         placeRule: _contextRuleHere,
       );
     }
@@ -80,14 +79,14 @@ extension _FightGround on _FightScreenState {
   /// the watch in a city, a holy place's ground, the stage's own, the Tide
   /// where none applies or a boss is fought.
   ContextRule _contextRuleHere() => fightGroundAt(
-    ref.read(geographyProvider),
-    _placeIdHere(),
-    forcedStage: _stage,
-    bossFight: isBossFight(
-      widget._allEnemyEntries,
-      zoneBoss: widget.modifiers.isZoneBoss,
-    ),
-  ).rule;
+        ref.read(geographyProvider),
+        _placeIdHere(),
+        forcedStage: _stage,
+        bossFight: isBossFight(
+          widget._allEnemyEntries,
+          zoneBoss: widget.modifiers.isZoneBoss,
+        ),
+      ).rule;
 
   /// The context rule as a round starts (context_rules.dart): its omen the
   /// round before it rises, its level as it rises, the ground's toll on
@@ -135,9 +134,8 @@ extension _FightGround on _FightScreenState {
     if (!widget.modifiers.isTest) _reinforcements(entries, lang, round);
     final stem = rule.logStem;
     if (stem == null) return null;
-    final start = rule == ContextRule.risingWater
-        ? waterStartRound
-        : risingStartRound;
+    final start =
+        rule == ContextRule.risingWater ? waterStartRound : risingStartRound;
     if (round == start - 1) {
       entries.add(
         _LogEntry(trFor(lang, 'context_${stem}_omen'), _LogKind.info),
@@ -200,8 +198,7 @@ extension _FightGround on _FightScreenState {
   /// it stands Friend or better with them, against it when they hunt it;
   /// never in a boss's fight, and never the finishing blow.
   void _reinforcements(List<_LogEntry> entries, AppLanguage lang, int round) {
-    final bossFight =
-        widget.modifiers.isZoneBoss ||
+    final bossFight = widget.modifiers.isZoneBoss ||
         _enemies.any(
           (e) =>
               isBossEnemy(e.enemyId, e.data) ||
@@ -216,7 +213,7 @@ extension _FightGround on _FightScreenState {
     if (who == Reinforcement.none) return;
     final clan =
         data.faction(holderOf(placeId, geography, politics))?.nameOfFor(lang) ??
-        '';
+            '';
     if (who == Reinforcement.allies) {
       var struck = 0;
       for (final enemy in _enemies.where((e) => e.isAlive)) {
@@ -343,10 +340,10 @@ extension _FightGround on _FightScreenState {
   }
 
   String _favourKey(FieldAnomalyPlan plan) => switch (plan.helpsParty) {
-    true => 'anomaly_for_party',
-    false => 'anomaly_for_enemies',
-    null => 'anomaly_for_both',
-  };
+        true => 'anomaly_for_party',
+        false => 'anomaly_for_enemies',
+        null => 'anomaly_for_both',
+      };
 
   void _applyTicks(
     FieldAnomalyPlan plan,
@@ -768,9 +765,9 @@ extension _FightGround on _FightScreenState {
                   overflow: TextOverflow.ellipsis,
                   style: (theme.textTheme.titleSmall ?? const TextStyle())
                       .copyWith(
-                        fontFamily: inked ? InkFonts.display : null,
-                        color: inkPaper,
-                      ),
+                    fontFamily: inked ? InkFonts.display : null,
+                    color: inkPaper,
+                  ),
                 ),
                 Text(
                   toast.line,
@@ -864,12 +861,13 @@ extension _FightGround on _FightScreenState {
     return tower == null
         ? trFor(lang, 'stage_${_stage.name}')
         : (ref.read(towerProvider).value?.run?.isDescent ?? false)
-        // The Green Descent says its own name and depth (QA #1728).
-        ? trFor(
-            lang,
-            'descent_fight_ground',
-          ).replaceAll('{n}', '${tower.floor}')
-        : trFor(lang, 'tower_fight_ground').replaceAll('{n}', '${tower.floor}');
+            // The Green Descent says its own name and depth (QA #1728).
+            ? trFor(
+                lang,
+                'descent_fight_ground',
+              ).replaceAll('{n}', '${tower.floor}')
+            : trFor(lang, 'tower_fight_ground')
+                .replaceAll('{n}', '${tower.floor}');
   }
 
   Widget _buildTitle() {
@@ -958,8 +956,7 @@ List<String> anomalyEffectText(
       lines.add('${who(side)}$colon ${sideLine.join(', ')}');
     }
   }
-  final onParty =
-      elements.isNotEmpty ||
+  final onParty = elements.isNotEmpty ||
       (anomaly.picksSide &&
           knowsSide &&
           plan.side != AnomalySide.enemies &&
@@ -970,8 +967,7 @@ List<String> anomalyEffectText(
   }
   final tick = anomaly.tick;
   if (tick != null && (knowsSide || !anomaly.picksSide)) {
-    final n =
-        '${tick.mend ? '+' : '−'}${tick.percent}'
+    final n = '${tick.mend ? '+' : '−'}${tick.percent}'
         '${lang == AppLanguage.fr ? ' ' : ''}%';
     final one = tick.one ? trFor(lang, 'anomaly_one_suffix') : '';
     lines.add(
@@ -987,32 +983,41 @@ List<String> anomalyEffectText(
 
 /// The effect that plays for an anomaly's omen and its ticks.
 VfxStyle anomalyVfxStyle(FieldAnomaly anomaly) => switch (anomaly.id) {
-  'thunderstorm' || 'sea_storm' => VfxStyle.lightning,
-  'rockslide' ||
-  'cliff_fall' ||
-  'collapse' ||
-  'earth_break' ||
-  'sinking_ground' ||
-  'brine_crust' => VfxStyle.quake,
-  'heatstroke' || 'ember_pits' || 'scalding_vent' || 'blaze' => VfxStyle.flame,
-  'whiteout' || 'black_ice' || 'hailstorm' => VfxStyle.frost,
-  'sandstorm' || 'tailwind' || 'ash_storm' => VfxStyle.wind,
-  'flash_flood' || 'racing_tide' || 'downpour' || 'fog_bank' => VfxStyle.splash,
-  'eclipse' => VfxStyle.shadow,
-  'marsh_lights' => VfxStyle.voidRift,
-  'salt_glare' || 'glass_field' || 'sunburst' => VfxStyle.radiance,
-  'wellspring' => VfxStyle.heal,
-  _ => VfxStyle.impact,
-};
+      'thunderstorm' || 'sea_storm' => VfxStyle.lightning,
+      'rockslide' ||
+      'cliff_fall' ||
+      'collapse' ||
+      'earth_break' ||
+      'sinking_ground' ||
+      'brine_crust' =>
+        VfxStyle.quake,
+      'heatstroke' ||
+      'ember_pits' ||
+      'scalding_vent' ||
+      'blaze' =>
+        VfxStyle.flame,
+      'whiteout' || 'black_ice' || 'hailstorm' => VfxStyle.frost,
+      'sandstorm' || 'tailwind' || 'ash_storm' => VfxStyle.wind,
+      'flash_flood' ||
+      'racing_tide' ||
+      'downpour' ||
+      'fog_bank' =>
+        VfxStyle.splash,
+      'eclipse' => VfxStyle.shadow,
+      'marsh_lights' => VfxStyle.voidRift,
+      'salt_glare' || 'glass_field' || 'sunburst' => VfxStyle.radiance,
+      'wellspring' => VfxStyle.heal,
+      _ => VfxStyle.impact,
+    };
 
 IconData anomalyIcon(AnomalyFamily family) => switch (family) {
-  AnomalyFamily.storm => Icons.thunderstorm_outlined,
-  AnomalyFamily.ground => Icons.landscape,
-  AnomalyFamily.cold => Icons.ac_unit,
-  AnomalyFamily.heat => Icons.local_fire_department,
-  AnomalyFamily.water => Icons.water,
-  AnomalyFamily.light => Icons.wb_sunny_outlined,
-};
+      AnomalyFamily.storm => Icons.thunderstorm_outlined,
+      AnomalyFamily.ground => Icons.landscape,
+      AnomalyFamily.cold => Icons.ac_unit,
+      AnomalyFamily.heat => Icons.local_fire_department,
+      AnomalyFamily.water => Icons.water,
+      AnomalyFamily.light => Icons.wb_sunny_outlined,
+    };
 
 /// What the anomaly's warning toast says.
 class _AnomalyToast {

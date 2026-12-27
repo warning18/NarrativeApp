@@ -284,8 +284,8 @@ void paintStrokes(
     final dim = ms <= st.to
         ? 1.0
         : st.hold
-        ? (1 - ((ms - st.to) / st.tail - 0.75) * 4).clamp(0.0, 1.0)
-        : 1 - (ms - st.to) / st.tail * 0.7;
+            ? (1 - ((ms - st.to) / st.tail - 0.75) * 4).clamp(0.0, 1.0)
+            : 1 - (ms - st.to) / st.tail * 0.7;
     final a = pt(st.a);
     final b = pt(Offset.lerp(st.a, st.b, grow)!);
     final d = b - a;
@@ -850,14 +850,14 @@ PaintedPlan _pillar(int step, int of, String element, String? mix) {
 }
 
 PaintedPlan _blizzard(String element) => PaintedPlan(
-  1600,
-  760,
-  const [],
-  flashes: const [(760, 860, 0.3)],
-  element: element,
-  blizzard: true,
-  dim: true,
-);
+      1600,
+      760,
+      const [],
+      flashes: const [(760, 860, 0.3)],
+      element: element,
+      blizzard: true,
+      dim: true,
+    );
 
 /// A pillar of lightning: a jagged column from far above to the ground, with
 /// a crackle that jumps along the floor; the great last one is wider and the

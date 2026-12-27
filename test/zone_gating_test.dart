@@ -139,7 +139,8 @@ void main() {
       }
     });
 
-    test('every zone/house requirement is another zone\'s rewardFlag, never '
+    test(
+        'every zone/house requirement is another zone\'s rewardFlag, never '
         'its own, and no zone is gated on a later chapter', () {
       for (final entry in zones.entries) {
         final zone = entry.value as Map<String, dynamic>;
@@ -183,8 +184,8 @@ void main() {
       for (final entry in dag.entries) {
         final node = entry.value as Map<String, dynamic>;
         for (final choice in (node['choices'] as List? ?? const [])) {
-          final zoneId = (choice as Map<String, dynamic>)['launchZoneId']
-              ?.toString();
+          final zoneId =
+              (choice as Map<String, dynamic>)['launchZoneId']?.toString();
           if (zoneId == null || zoneId.isEmpty) continue;
           launches++;
           expect(

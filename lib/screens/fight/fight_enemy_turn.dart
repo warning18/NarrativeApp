@@ -307,7 +307,7 @@ extension _FightEnemyTurn on _FightScreenState {
               rallied == 0
                   ? '${move.message} ${trFor(lang, 'rally_spent_message')}'
                   : '${move.message} ${trFor(lang, 'enemy_rallies_message')} '
-                        '(+${move.rallyPercent}%)',
+                      '(+${move.rallyPercent}%)',
               _LogKind.enemyDamage,
             ),
           );
@@ -347,11 +347,11 @@ extension _FightEnemyTurn on _FightScreenState {
         final healed = enemy.healBlocked
             ? 0
             : healthAfterPhaseHeal(
-                    phase,
-                    enemy.currentHealth,
-                    enemy.maxHealth,
-                  ) -
-                  enemy.currentHealth;
+                  phase,
+                  enemy.currentHealth,
+                  enemy.maxHealth,
+                ) -
+                enemy.currentHealth;
         enemy.currentHealth += healed;
         if (phase.cleanse) enemy.statusEffects = [];
         enemy.damage = (enemy.damage * phase.damageMultiplier).round();
@@ -374,10 +374,10 @@ extension _FightEnemyTurn on _FightScreenState {
         final seq = ++_phaseBannerSeq;
         final banner = (name: phase.nameFor(lang), healed: healed, seq: seq);
         void clearLater() => Timer(const Duration(milliseconds: 2800), () {
-          if (mounted && _phaseBanner?.seq == seq) {
-            _update(() => _phaseBanner = null);
-          }
-        });
+              if (mounted && _phaseBanner?.seq == seq) {
+                _update(() => _phaseBanner = null);
+              }
+            });
         if (afterMs > 0) {
           Timer(Duration(milliseconds: afterMs), () {
             if (!mounted || _phaseBannerSeq != seq) return;
@@ -464,8 +464,7 @@ extension _FightEnemyTurn on _FightScreenState {
             heroCalling: ref.read(playerSessionProvider).professionId,
           )
         : null;
-    final move =
-        roll?.move ??
+    final move = roll?.move ??
         resolveEnemyMove(
           enemy: {...enemy.data, 'damage': enemy.damage},
           skills: skills,
@@ -515,10 +514,8 @@ extension _FightEnemyTurn on _FightScreenState {
         living.length > crampedMaxActingEnemies) {
       final offset = _roundsStarted % living.length;
       final rotated = [...living.skip(offset), ...living.take(offset)];
-      heldBack = rotated
-          .skip(crampedMaxActingEnemies)
-          .map((e) => e.key)
-          .toSet();
+      heldBack =
+          rotated.skip(crampedMaxActingEnemies).map((e) => e.key).toSet();
     }
 
     // Armour as a fight meter (combat/armour_meter.dart): the block raised
@@ -814,13 +811,12 @@ extension _FightEnemyTurn on _FightScreenState {
       final meterOn = _armourMeterOn;
       final mitigation = meterOn
           ? _elementalResist(move.element, target.equippedItemIds, items) +
-                armourMeterFlatCut(_armourOf(target, items))
+              armourMeterFlatCut(_armourOf(target, items))
           : _mitigationFor(target, move.element, items);
       // A dodge evades the hit outright -- no damage, no status effect --
       // rather than just softening it further on top of block/armor/resist.
       // The Briar Guard can't dodge (specialisations.dart).
-      final wasDodged =
-          _random.nextDouble() * 100 <
+      final wasDodged = _random.nextDouble() * 100 <
               dodgeChanceFor(
                     target.dexterity,
                     perception: target.perception,
@@ -934,8 +930,8 @@ extension _FightEnemyTurn on _FightScreenState {
       // takes it down).
       final retaliation =
           target.isPlayer && _signGuardArmed && !wasDodged && target.block > 0
-          ? _signs.guardRetaliate
-          : 0;
+              ? _signs.guardRetaliate
+              : 0;
       // A ward (Glacial Ward, Thornwall) wounds the enemy that struck it,
       // even when the shield took the whole blow.
       final wardBite = !wasDodged && !parriedOutright && target.block > 0
@@ -945,7 +941,7 @@ extension _FightEnemyTurn on _FightScreenState {
       final inflicted = parriedOutright
           ? null
           : move.inflictedStatus ??
-                (enemy.hasAffix(EnemyAffix.venomous) ? _venomousPoison : null);
+              (enemy.hasAffix(EnemyAffix.venomous) ? _venomousPoison : null);
 
       // The number reads before the bar moves (the Tower's effects).
       if (damageTaken > 0) {
@@ -1001,8 +997,7 @@ extension _FightEnemyTurn on _FightScreenState {
         // armour meter, so does a blow the meter stopped whole.
         // The Carver (carver_core.dart): a blow stopped whole feeds no
         // Fury, and the blows through feed it once a foes' turn.
-        final carverThrough =
-            _carver &&
+        final carverThrough = _carver &&
             damageTaken > 0 &&
             carverThroughOnce &&
             _carverThroughRound == _roundsStarted;
@@ -1040,7 +1035,7 @@ extension _FightEnemyTurn on _FightScreenState {
               target.isPlayer
                   ? '${move.message} ${trFor(lang, 'you_dodge_suffix')}'
                   : '${move.message} ${target.displayName} '
-                        '${trFor(lang, 'dodges_suffix')}',
+                      '${trFor(lang, 'dodges_suffix')}',
               _LogKind.playerBlock,
             ),
           );
@@ -1059,9 +1054,9 @@ extension _FightEnemyTurn on _FightScreenState {
         } else {
           final damageLine = target.isPlayer
               ? '${move.message} ${trFor(lang, 'you_take_damage_prefix')} $damageTaken '
-                    '${trFor(lang, 'damage_word')}.'
+                  '${trFor(lang, 'damage_word')}.'
               : '${move.message} ${target.displayName} ${trFor(lang, 'takes_damage_word')} '
-                    '$damageTaken ${trFor(lang, 'damage_word')}.';
+                  '$damageTaken ${trFor(lang, 'damage_word')}.';
           _log.add(
             _LogEntry(
               damageLine,
@@ -1106,17 +1101,15 @@ extension _FightEnemyTurn on _FightScreenState {
             if (stacked.bonus > 0) {
               // The Phoenix Sigil answers the whole blow, its shatter or
               // storm critical included (the Tower's, #1839).
-              final sigil =
-                  widget.modifiers.tower &&
+              final sigil = widget.modifiers.tower &&
                   stacked.bonus >= target.currentHealth &&
                   (secondWind || target.secondWindAvailable);
               if (sigil) {
                 target.secondWindAvailable = false;
                 secondWind = true;
               }
-              target.currentHealth = sigil
-                  ? 1
-                  : max(0, target.currentHealth - stacked.bonus);
+              target.currentHealth =
+                  sigil ? 1 : max(0, target.currentHealth - stacked.bonus);
             }
             final stackEvents = statusEventsOf(
               _memberTarget(target),

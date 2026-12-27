@@ -45,9 +45,9 @@ void main() {
   const skill = 'warrior_thornwall';
   final name = skillDisplayName(skill, language: AppLanguage.en);
   List<TowerSmithFace> faces(int die) => [
-    for (var f = 0; f < 2; f++)
-      (face: f, type: 'Attack', value: 1, honesLeft: 1),
-  ];
+        for (var f = 0; f < 2; f++)
+          (face: f, type: 'Attack', value: 1, honesLeft: 1),
+      ];
   Map<String, String> skills(int die) => {'0': skill};
 
   Future<void> open(
@@ -61,8 +61,7 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           home: Scaffold(
-            body:
-                body ??
+            body: body ??
                 Builder(
                   builder: (context) => TextButton(
                     key: const Key('open'),

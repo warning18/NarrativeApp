@@ -29,12 +29,12 @@ import 'story_panel.dart' show StoryFrame, StoryPlate, storyInkOn;
 
 /// The rarity a skill record names, as a frame tier.
 CardTier _tierOf(Object? rarity) => switch (rarity?.toString()) {
-  'legendary' => CardTier.legendary,
-  'epic' => CardTier.epic,
-  'rare' => CardTier.rare,
-  'uncommon' => CardTier.uncommon,
-  _ => CardTier.common,
-};
+      'legendary' => CardTier.legendary,
+      'epic' => CardTier.epic,
+      'rare' => CardTier.rare,
+      'uncommon' => CardTier.uncommon,
+      _ => CardTier.common,
+    };
 
 /// The Camp tab's place among the play tabs (Journey, Character, Camp,
 /// Other).
@@ -52,8 +52,7 @@ class MergeReadyPlate extends ConsumerWidget {
     final built = skillCraftOpen(
       ref.watch(playerSessionProvider.select((s) => s.builtHouseIds)),
     );
-    final merges =
-        ref.watch(localizedDbProvider(skillMergesSchema)).value ??
+    final merges = ref.watch(localizedDbProvider(skillMergesSchema)).value ??
         const <String, dynamic>{};
     final ready = [
       for (final recipe in craftRecipesFor(
@@ -65,31 +64,30 @@ class MergeReadyPlate extends ConsumerWidget {
     ];
     if (ready.isEmpty) return const SizedBox.shrink();
     final recipe = ready.first;
-    final skills =
-        ref.watch(localizedDbProvider(skillsSchema)).value ??
+    final skills = ref.watch(localizedDbProvider(skillsSchema)).value ??
         const <String, dynamic>{};
     final houses = ref.watch(gameDbProvider(housesSchema)).value ?? const {};
     final cost =
         ((houses[skillwrightHouseId] as Map?)?['buildCost'] as num?)?.toInt() ??
-        0;
+            0;
     final atCamp = ref.watch(campPresenceProvider) == CampPresence.atCamp;
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
 
     Widget icon(String id) => Container(
-      width: 36,
-      height: 36,
-      decoration: ShapeDecoration(
-        color: theme.colorScheme.surface,
-        shape: PixelChipBorder(
-          side: BorderSide(color: ink.seam, width: 1.5),
-          step: 2,
-          steps: 2,
-        ),
-      ),
-      alignment: Alignment.center,
-      child: SkillPixelIcon(id, size: IconSize.s32 - 6),
-    );
+          width: 36,
+          height: 36,
+          decoration: ShapeDecoration(
+            color: theme.colorScheme.surface,
+            shape: PixelChipBorder(
+              side: BorderSide(color: ink.seam, width: 1.5),
+              step: 2,
+              steps: 2,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: SkillPixelIcon(id, size: IconSize.s32 - 6),
+        );
     final a = recipe.inputs.first;
     final b = recipe.inputs.last;
     final result = recipe.result;

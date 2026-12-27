@@ -16,8 +16,9 @@ void main() {
   ) async {
     var landed = 0;
     Widget die(int? roll, bool? ok, int id) => host(
-      D20Roll(roll: roll, success: ok, rollId: id, onLanded: () => landed++),
-    );
+          D20Roll(
+              roll: roll, success: ok, rollId: id, onLanded: () => landed++),
+        );
     await tester.pumpWidget(die(null, null, 0));
     expect(find.text('20'), findsOneWidget);
 

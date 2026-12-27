@@ -50,13 +50,13 @@ void main() {
   bool isGate(int floor) => towerBudgetOf(floor).kind != TowerFloorKind.fight;
 
   TowerRun start(int seed, {int events = 1}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    events: events,
-    data: data,
-    rules: 1,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: events,
+        data: data,
+        rules: 1,
+      );
 
   /// [seed]'s run standing on [floor] (climbing), the floors below won with
   /// no cards.
@@ -280,7 +280,8 @@ void main() {
       },
     );
 
-    test('about a tenth of floors a rival, a fifth a setback, less than '
+    test(
+        'about a tenth of floors a rival, a fifth a setback, less than '
         'a sixth a shortcut', () {
       var floors = 0, rivals = 0, tests = 0, shortcuts = 0;
       for (var seed = 1; seed <= 400; seed++) {
@@ -501,8 +502,7 @@ void main() {
             data,
             null,
           );
-          final gain =
-              towerHeroOf(mid, data).maxHealth -
+          final gain = towerHeroOf(mid, data).maxHealth -
               towerHeroOf(plain, data).maxHealth;
           expect(
             mid.health,
@@ -576,13 +576,13 @@ void main() {
 
     test('the tougher floor: a lone foe an Elite, a pack an Elite pack', () {
       TowerFloor floor(List<String> ids, {bool elite = false}) => TowerFloor(
-        floor: 21,
-        kind: TowerFloorKind.fight,
-        chapter: 6,
-        extra: .5,
-        enemyIds: ids,
-        elite: elite,
-      );
+            floor: 21,
+            kind: TowerFloorKind.fight,
+            chapter: 6,
+            extra: .5,
+            enemyIds: ids,
+            elite: elite,
+          );
       final lone = towerShortcutFloor(floor(['a']));
       expect((lone.elite, lone.elitePack, lone.extra), (true, false, .5));
       final loneElite = towerShortcutFloor(floor(['a'], elite: true));
@@ -781,8 +781,7 @@ void main() {
           if (kind != TowerEventKind.parley) {
             expect(kind, before(seed, floor), reason: '$seed f$floor');
           }
-          final eligible =
-              floor >= 2 &&
+          final eligible = floor >= 2 &&
               floor < towerTop &&
               !isGate(floor) &&
               before(seed, floor) == null;
@@ -862,7 +861,8 @@ void main() {
           towerEventOf(
             at(seed, floor, events: towerPeacefulEvents),
             data,
-          )!.background,
+          )!
+              .background,
           key,
         );
       }
@@ -991,8 +991,7 @@ void main() {
         // Its level: the picks wait, the max health added, no recovery.
         final earned = (towerLevelAfter(floor) - 1) * levelStatPicks;
         expect(towerPendingPicks(passed), earned - passed.statPicks.length);
-        final gain =
-            towerHeroOf(passed, data).maxHealth -
+        final gain = towerHeroOf(passed, data).maxHealth -
             towerHeroOf(run, data).maxHealth;
         expect(passed.health, run.health + gain);
         expect(passed.potions, run.potions);
@@ -1109,8 +1108,7 @@ void main() {
           final own = towerEventKindOf(run);
           expect(own, isNot(TowerEventKind.merchant));
           expect(own, isNot(TowerEventKind.bargain));
-          final eligible =
-              floor >= 2 &&
+          final eligible = floor >= 2 &&
               !isGate(floor) &&
               (own == null || own == TowerEventKind.parley);
           final landing = winAndMove(run);

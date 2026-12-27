@@ -88,6 +88,6 @@ const int materialsSaveVersion = 4;
 /// chapter 5 has passed tier 2; one in chapter 7, tier 3 too. The buildings
 /// those tiers gate stay within reach without replaying their expeditions.
 List<String> legacyMaterialGrant(int clockChapter) => [
-  for (var tier = 2; tier <= 3; tier++)
-    if (clockChapter > tier * 2) materialTiers[tier]!.rare!,
-];
+      for (var tier = 2; tier <= 3; tier++)
+        if (clockChapter > tier * 2) materialTiers[tier]!.rare!,
+    ];

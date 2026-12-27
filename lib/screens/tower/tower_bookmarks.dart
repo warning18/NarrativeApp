@@ -59,13 +59,14 @@ enum TowerBookmark { stats, gear, dice, spells }
 /// gear (or a bundle of supplies) to Gear, everything that changes the hero
 /// itself (a stat, a rank, a rule) to Stats.
 TowerBookmark towerTabOf(TowerRewardKind kind) => switch (kind) {
-  TowerRewardKind.die ||
-  TowerRewardKind.skill ||
-  TowerRewardKind.fuse => TowerBookmark.dice,
-  TowerRewardKind.spell => TowerBookmark.spells,
-  TowerRewardKind.gear || TowerRewardKind.bundle => TowerBookmark.gear,
-  _ => TowerBookmark.stats,
-};
+      TowerRewardKind.die ||
+      TowerRewardKind.skill ||
+      TowerRewardKind.fuse =>
+        TowerBookmark.dice,
+      TowerRewardKind.spell => TowerBookmark.spells,
+      TowerRewardKind.gear || TowerRewardKind.bundle => TowerBookmark.gear,
+      _ => TowerBookmark.stats,
+    };
 
 /// The three tabs. [open] is the one whose view is showing, or null. A card
 /// gained (TowerChange.gained) flies to the tab it changed, which pulses once
@@ -140,11 +141,11 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
 
   /// A skill's own picture, as its card showed it.
   Widget? _pictureOf(TowerReward r) => towerSkillPictureOf(
-    r,
-    ((ref.read(localizedDbProvider(skillsSchema)).value ?? const {})[r.id]
-            as Map?)?['element']
-        ?.toString(),
-  );
+        r,
+        ((ref.read(localizedDbProvider(skillsSchema)).value ?? const {})[r.id]
+                as Map?)?['element']
+            ?.toString(),
+      );
 
   /// The picture on the card taken, as the card showed it (its element or its
   /// family where it has one).
@@ -156,13 +157,13 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
         const {};
     return switch (r.kind) {
       TowerRewardKind.skill || TowerRewardKind.rankUp => towerCardVignette(
-        'skill',
-        variant: '${row(skillsSchema)['element'] ?? ''}',
-      ),
+          'skill',
+          variant: '${row(skillsSchema)['element'] ?? ''}',
+        ),
       TowerRewardKind.spell => towerCardVignette(
-        'spell',
-        variant: towerSpellFamily('${row(spellsSchema)['effect'] ?? ''}'),
-      ),
+          'spell',
+          variant: towerSpellFamily('${row(spellsSchema)['effect'] ?? ''}'),
+        ),
       TowerRewardKind.clanOath => towerCardVignette('oath'),
       _ => towerCardVignette(r.kind.name),
     };
@@ -183,9 +184,8 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
           child: AnimatedBuilder(
             animation: _pulse,
             builder: (context, child) {
-              final p = _hot.contains(b)
-                  ? math.sin(math.pi * _pulse.value)
-                  : 0.0;
+              final p =
+                  _hot.contains(b) ? math.sin(math.pi * _pulse.value) : 0.0;
               return Transform.scale(
                 scale: 1 + 0.18 * p,
                 alignment: Alignment.topCenter,
@@ -312,48 +312,50 @@ class _FlyingCardState extends State<_FlyingCard>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
-        final t = Curves.easeInOutCubic.transform(_c.value);
-        final at = Offset.lerp(widget.from, widget.to, t)!;
-        final scale = 1 - 0.7 * t;
-        return Stack(
-          children: [
-            Positioned(
-              left: at.dx - 24 * scale,
-              top: at.dy - 32 * scale,
-              child: Opacity(
-                opacity: (1 - 0.6 * t).clamp(0.0, 1.0),
-                child: Container(
-                  key: const Key('tower_flying_card'),
-                  width: 48 * scale,
-                  height: 64 * scale,
-                  padding: EdgeInsets.all(3 * scale),
-                  decoration: BoxDecoration(
-                    color: inkPaper,
-                    border: Border.all(color: inkGold, width: 2),
-                    borderRadius: BorderRadius.circular(4),
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            final t = Curves.easeInOutCubic.transform(_c.value);
+            final at = Offset.lerp(widget.from, widget.to, t)!;
+            final scale = 1 - 0.7 * t;
+            return Stack(
+              children: [
+                Positioned(
+                  left: at.dx - 24 * scale,
+                  top: at.dy - 32 * scale,
+                  child: Opacity(
+                    opacity: (1 - 0.6 * t).clamp(0.0, 1.0),
+                    child: Container(
+                      key: const Key('tower_flying_card'),
+                      width: 48 * scale,
+                      height: 64 * scale,
+                      padding: EdgeInsets.all(3 * scale),
+                      decoration: BoxDecoration(
+                        color: inkPaper,
+                        border: Border.all(color: inkGold, width: 2),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: switch (widget.picture) {
+                        final picture? => FittedBox(
+                            child:
+                                SizedBox(width: 96, height: 64, child: picture),
+                          ),
+                        null => Image.asset(
+                            widget.asset,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox.shrink(),
+                          ),
+                      },
+                    ),
                   ),
-                  child: switch (widget.picture) {
-                    final picture? => FittedBox(
-                      child: SizedBox(width: 96, height: 64, child: picture),
-                    ),
-                    null => Image.asset(
-                      widget.asset,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.none,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  },
                 ),
-              ),
-            ),
-          ],
-        );
-      },
-    ),
-  );
+              ],
+            );
+          },
+        ),
+      );
 }
 
 /// The panel of an open bookmark, over the floor.
@@ -439,9 +441,8 @@ class TowerBookmarkPanel extends ConsumerWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: b == which
-                                      ? inkRed
-                                      : Colors.transparent,
+                                  color:
+                                      b == which ? inkRed : Colors.transparent,
                                   border: Border.all(
                                     color: b == which ? inkGold : inkGrey,
                                     width: 1.2,
@@ -493,28 +494,27 @@ class TowerBookmarkPanel extends ConsumerWidget {
                       TowerBookmark.spells,
                     ];
                     final v = d.primaryVelocity ?? 0;
-                    final i =
-                        order.indexOf(which) +
+                    final i = order.indexOf(which) +
                         (v < -200
                             ? 1
                             : v > 200
-                            ? -1
-                            : 0);
+                                ? -1
+                                : 0);
                     if (i >= 0 && i < order.length && order[i] != which) {
                       onSwitch!(order[i]);
                     }
                   },
             child: switch (which) {
               TowerBookmark.stats => _StatsView(
-                run: run,
-                data: data,
-                hero: hero,
-              ),
+                  run: run,
+                  data: data,
+                  hero: hero,
+                ),
               TowerBookmark.gear => TowerInventoryView(
-                run: run,
-                data: data,
-                hero: hero,
-              ),
+                  run: run,
+                  data: data,
+                  hero: hero,
+                ),
               TowerBookmark.dice => _DiceView(run: run, data: data, hero: hero),
               TowerBookmark.spells => TowerSpellsView(hero: hero),
             },
@@ -543,32 +543,32 @@ Widget _chip(String t, {Color color = inkPaper, Widget? lead, Key? key}) =>
     );
 
 Widget _pips(int n, int cap) => Row(
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    for (var i = 0; i < cap; i++)
-      Container(
-        width: 8,
-        height: 8,
-        margin: const EdgeInsets.only(right: 3),
-        decoration: BoxDecoration(
-          color: i < n ? inkGold : Colors.transparent,
-          border: Border.all(color: i < n ? inkGold : inkGrey),
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
-  ],
-);
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < cap; i++)
+          Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.only(right: 3),
+            decoration: BoxDecoration(
+              color: i < n ? inkGold : Colors.transparent,
+              border: Border.all(color: i < n ? inkGold : inkGrey),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+      ],
+    );
 
 Map<String, int> towerAbilitiesOf(SimCharacter h) => {
-  'strength': h.strength,
-  'dexterity': h.dexterity,
-  'constitution': h.constitution,
-  'intelligence': h.intelligence,
-  'wisdom': h.wisdom,
-  'perception': h.perception,
-  'luck': h.luck,
-  'charisma': h.charisma,
-};
+      'strength': h.strength,
+      'dexterity': h.dexterity,
+      'constitution': h.constitution,
+      'intelligence': h.intelligence,
+      'wisdom': h.wisdom,
+      'perception': h.perception,
+      'luck': h.luck,
+      'charisma': h.charisma,
+    };
 
 // ------------------------------------------------------------------ stats
 /// What the hero strikes and blocks with, as the fight works it out: the base
@@ -584,12 +584,10 @@ Map<String, int> towerAbilitiesOf(SimCharacter h) => {
     intelligence: s.intelligence,
   );
   return (
-    armour:
-        s.baseArmor +
+    armour: s.baseArmor +
         equipmentBonusFor(s.equippedItemIds, data.items, 'armor') +
         scaling.armorBonus,
-    damage:
-        s.baseDamage +
+    damage: s.baseDamage +
         equipmentBonusFor(s.equippedItemIds, data.items, 'attackDamage') +
         scaling.damageBonus,
   );

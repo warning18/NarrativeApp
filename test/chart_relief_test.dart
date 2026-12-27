@@ -21,7 +21,8 @@ void main() {
       expect(a, isNot(c));
     });
 
-    test('keeps an edge along the chart border straight (the ice caps of the '
+    test(
+        'keeps an edge along the chart border straight (the ice caps of the '
         'whole sphere run there)', () {
       final w = worldMapWidth.toDouble(), h = worldMapHeight.toDouble();
       // A cap: along the top edge, down the seam on both sides, and a
@@ -215,9 +216,8 @@ void main() {
     });
 
     test('seats every clan with a colour of its own, on land', () {
-      final seats = chart.features
-          .where((f) => f.kind == ChartFeatureKind.seat)
-          .toList();
+      final seats =
+          chart.features.where((f) => f.kind == ChartFeatureKind.seat).toList();
       expect(
         seats.map((f) => f.clan).toSet(),
         containsAll([
@@ -229,7 +229,7 @@ void main() {
         expect(f.nameFr, isNotEmpty, reason: f.nameEn);
         final ashore =
             ChartRelief.of(chart).coasts.any((c) => pointInPolygon(f.at, c)) ||
-            chart.lands.any((l) => pointInPolygon(f.at, l));
+                chart.lands.any((l) => pointInPolygon(f.at, l));
         expect(ashore, !f.atSea, reason: f.nameEn);
       }
     });

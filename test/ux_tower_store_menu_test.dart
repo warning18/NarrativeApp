@@ -65,13 +65,11 @@ void main() {
           won: true,
           healthLeft: on.health,
         );
-        for (
-          var g = 0;
-          g < 40 &&
-              landed.status == TowerStatus.choosing &&
-              towerStoreKindOf(landed) == null;
-          g++
-        ) {
+        for (var g = 0;
+            g < 40 &&
+                landed.status == TowerStatus.choosing &&
+                towerStoreKindOf(landed) == null;
+            g++) {
           final next = towerPick(landed, data, null);
           if (identical(next, landed)) break;
           landed = next;

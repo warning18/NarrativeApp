@@ -10,10 +10,10 @@ import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/widgets/d20_roll.dart';
 
 Widget _wrap(Widget child) => ProviderScope(
-  child: MaterialApp(
-    home: Scaffold(body: SingleChildScrollView(child: child)),
-  ),
-);
+      child: MaterialApp(
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
+    );
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

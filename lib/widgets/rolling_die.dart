@@ -93,8 +93,7 @@ class _RollingDieState extends State<RollingDie>
       for (var i = 0; i < n; i++)
         DieCubeFace(
           color: color,
-          glyph:
-              widget.glyphOf?.call((widget.face + i) % n) ??
+          glyph: widget.glyphOf?.call((widget.face + i) % n) ??
               Text(
                 '${(widget.face + i) % n + 1}',
                 style: TextStyle(

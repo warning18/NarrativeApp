@@ -294,21 +294,21 @@ class _TowerHintRingState extends State<TowerHintRing>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    key: const Key('tower_hint_ring'),
-    animation: _c,
-    builder: (context, child) => DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        boxShadow: [
-          BoxShadow(
-            color: inkGold.withValues(alpha: 0.25 + 0.35 * _c.value),
-            blurRadius: 4 + 6 * _c.value,
-            spreadRadius: math.max(0, 1 + 2 * _c.value),
+        key: const Key('tower_hint_ring'),
+        animation: _c,
+        builder: (context, child) => DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            boxShadow: [
+              BoxShadow(
+                color: inkGold.withValues(alpha: 0.25 + 0.35 * _c.value),
+                blurRadius: 4 + 6 * _c.value,
+                spreadRadius: math.max(0, 1 + 2 * _c.value),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: child,
-    ),
-    child: widget.child,
-  );
+          child: child,
+        ),
+        child: widget.child,
+      );
 }

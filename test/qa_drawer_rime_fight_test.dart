@@ -20,7 +20,8 @@ import 'drawer_core_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('Rime in the fight: the landing, the Chill that holds, the melt', (
+  testWidgets('Rime in the fight: the landing, the Chill that holds, the melt',
+      (
     tester,
   ) async {
     drawerCoreOverride = true;

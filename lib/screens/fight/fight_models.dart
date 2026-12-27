@@ -75,21 +75,22 @@ class _FacePreview {
     Map<String, int> landed,
     Map<String, int> sure, {
     StrikeParts? parts,
-  }) => _FacePreview(
-    result: result,
-    target: target,
-    damage: damage,
-    healing: healing,
-    block: block,
-    surge: surge,
-    payoffDamage: landed[target?.key] ?? p.damage,
-    payoff: p.payoff,
-    pierces: p.pierces,
-    landed: landed,
-    sureDamage: sure[target?.key],
-    sureLanded: sure,
-    parts: parts,
-  );
+  }) =>
+      _FacePreview(
+        result: result,
+        target: target,
+        damage: damage,
+        healing: healing,
+        block: block,
+        surge: surge,
+        payoffDamage: landed[target?.key] ?? p.damage,
+        payoff: p.payoff,
+        pierces: p.pierces,
+        landed: landed,
+        sureDamage: sure[target?.key],
+        sureLanded: sure,
+        parts: parts,
+      );
 
   /// Where [shown] comes from (strike_parts.dart); its total is [shown]. The
   /// hero's strike alone: null for a companion or a face that strikes no foe.

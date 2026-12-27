@@ -67,7 +67,7 @@ extension _ShipBattleDock on _ShipBattlePanelState {
                             warn
                                 ? '${trFor(lang, 'round_label')} ${_battle.turn} · $hint'
                                 : '${trFor(lang, 'round_label')} ${_battle.turn} · '
-                                      '${_battle.log.isEmpty ? hint : _battle.log.reversed.take(2).map(_line).join('\n')}',
+                                    '${_battle.log.isEmpty ? hint : _battle.log.reversed.take(2).map(_line).join('\n')}',
                             key: Key(warn ? 'ship_hint' : 'ship_log'),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: (_busy && !_over) || warn
@@ -164,9 +164,8 @@ extension _ShipBattleDock on _ShipBattlePanelState {
                         minimumSize: const Size(0, 44),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                       ),
-                      onPressed: _busy || _over
-                          ? null
-                          : () => _endTurn(manual: true),
+                      onPressed:
+                          _busy || _over ? null : () => _endTurn(manual: true),
                       icon: const Icon(
                         Icons.hourglass_bottom,
                         size: IconSize.s16,
@@ -281,15 +280,16 @@ extension _ShipBattleDock on _ShipBattlePanelState {
 
   /// A small dark chip floating on the sea.
   Widget _seaChip(Widget child, {Key? key, Color? border}) => Container(
-    key: key,
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-    decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: 0.55),
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: border ?? Colors.white.withValues(alpha: 0.12)),
-    ),
-    child: child,
-  );
+        key: key,
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(10),
+          border:
+              Border.all(color: border ?? Colors.white.withValues(alpha: 0.12)),
+        ),
+        child: child,
+      );
 
   /// This round's weather and the next, in a chip in the sea's corner;
   /// a wreck adrift beside it. A squall building for the next round is
@@ -299,8 +299,7 @@ extension _ShipBattleDock on _ShipBattlePanelState {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
     final small = theme.textTheme.labelSmall;
-    final squallComing =
-        _battle.nextWeather == SeaWeather.squall &&
+    final squallComing = _battle.nextWeather == SeaWeather.squall &&
         _battle.weather != SeaWeather.squall;
     return Tooltip(
       message: trFor(lang, 'ship_weather_${_battle.weather.name}_hint'),
@@ -422,9 +421,9 @@ extension _ShipBattleDock on _ShipBattlePanelState {
           trFor(lang, 'ship_close_in_button'),
           canAct && closer != null && _battle.canMoveTo(closer)
               ? () => _update(() {
-                  _battle.maneuver(closer);
-                  _rearm();
-                })
+                    _battle.maneuver(closer);
+                    _rearm();
+                  })
               : null,
         ),
         const SizedBox(height: 10),
@@ -439,10 +438,10 @@ extension _ShipBattleDock on _ShipBattlePanelState {
             '${trFor(lang, 'ship_run_left_hint').replaceAll('{n}', '${escapeNeeded - _battle.escape}')}',
             canAct && _battle.canRun
                 ? () => _update(() {
-                    _battle.runForIt();
-                    _rearm();
-                    if (_battle.over) _finish();
-                  })
+                      _battle.runForIt();
+                      _rearm();
+                      if (_battle.over) _finish();
+                    })
                 : null,
           )
         else
@@ -452,9 +451,9 @@ extension _ShipBattleDock on _ShipBattlePanelState {
             trFor(lang, 'ship_pull_away_button'),
             canAct && farther != null && _battle.canMoveTo(farther)
                 ? () => _update(() {
-                    _battle.maneuver(farther);
-                    _rearm();
-                  })
+                      _battle.maneuver(farther);
+                      _rearm();
+                    })
                 : null,
           ),
       ],
@@ -810,7 +809,7 @@ extension _ShipBattleDock on _ShipBattlePanelState {
             Tooltip(
               message: heavy > 0
                   ? '${trFor(lang, 'ship_evasion_hint')}\n'
-                        '${trFor(lang, 'ship_heavy_hint').replaceAll('{n}', '$heavy')}'
+                      '${trFor(lang, 'ship_heavy_hint').replaceAll('{n}', '$heavy')}'
                   : trFor(lang, 'ship_evasion_hint'),
               child: Text(
                 trFor(lang, 'ship_slips_label').replaceAll('{n}', '$evasion'),
@@ -831,8 +830,8 @@ extension _ShipBattleDock on _ShipBattlePanelState {
                     color: ratio > 0.5
                         ? color
                         : ratio > 0.25
-                        ? ink.ember
-                        : ink.blood,
+                            ? ink.ember
+                            : ink.blood,
                     empty: ink.seam,
                   ),
                 ),

@@ -53,21 +53,22 @@ String towerClanRankName(WidgetRef ref, int rank) =>
     rank < 1 ? '' : tr(ref, 'tower_clan_rank_$rank');
 
 (int, int) _span(int rank) => (
-  rank > 0 ? towerClanRanks[rank - 1] : 0,
-  towerClanRanks[rank < towerClanRanks.length ? rank : 4],
-);
+      rank > 0 ? towerClanRanks[rank - 1] : 0,
+      towerClanRanks[rank < towerClanRanks.length ? rank : 4],
+    );
 
 Widget _disc(String clan, {double size = 40, bool gold = false}) => Container(
-  width: size,
-  height: size,
-  alignment: Alignment.center,
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    color: inkDark,
-    border: Border.all(color: gold ? inkGold : inkIron, width: gold ? 2 : 1),
-  ),
-  child: ClanFlag(factionId: clan, height: size * 0.62),
-);
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: inkDark,
+        border:
+            Border.all(color: gold ? inkGold : inkIron, width: gold ? 2 : 1),
+      ),
+      child: ClanFlag(factionId: clan, height: size * 0.62),
+    );
 
 /// The clan's people greeting the hero by rank (1, 3 and 5 have lines):
 /// [speaker] is 'merchant', 'guardian' or 'bargain'. Nothing below rank 1 or
@@ -140,17 +141,18 @@ class TowerClanEdge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(
-      border: Border.all(color: inkGold),
-      color: inkGold.withValues(alpha: 0.12),
-    ),
-    child: Text(
-      '$text · ${towerClanRankName(ref, rank)}',
-      style: Theme.of(context).textTheme.labelLarge?.copyWith(color: inkGold),
-    ),
-  );
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          border: Border.all(color: inkGold),
+          color: inkGold.withValues(alpha: 0.12),
+        ),
+        child: Text(
+          '$text · ${towerClanRankName(ref, rank)}',
+          style:
+              Theme.of(context).textTheme.labelLarge?.copyWith(color: inkGold),
+        ),
+      );
 }
 
 /// The lead of a card of [clan]'s: its greeting by [speaker] and, when
@@ -302,8 +304,8 @@ class TowerClansTab extends ConsumerWidget {
       children: [
         Text(
           tr(ref, 'tower_clans_intro'),
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: inkGrey),
+          style:
+              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGrey),
         ),
         const SizedBox(height: 10),
         LayoutBuilder(

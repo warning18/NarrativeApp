@@ -93,8 +93,8 @@ class SubNodeEngine {
     final questSlotId = !includeQuest
         ? null
         : recruitQuestPool.isNotEmpty
-        ? (recruitQuestPool..shuffle(random)).first
-        : (questPool..shuffle(random)).first;
+            ? (recruitQuestPool..shuffle(random)).first
+            : (questPool..shuffle(random)).first;
 
     final chain = [
       for (var i = 0; i < length; i++)
@@ -188,8 +188,8 @@ class SubNodeEngine {
         quarryId: quarryId,
         quarryBaseName:
             (enemies[quarryId] as Map<String, dynamic>?)?['enemyName']
-                ?.toString() ??
-            quarryId,
+                    ?.toString() ??
+                quarryId,
         random: random,
       );
       return [...chain.take(i + 1), ...hunt, ...chain.skip(i + 1)];
@@ -253,12 +253,12 @@ class SubNodeEngine {
 
   /// The hunt pools' sizes, for the parity test.
   static ({int trail, int trailFr, int quarry, int quarryFr})
-  get huntPoolSizes => (
-    trail: _trailEn.length,
-    trailFr: _trailFr.length,
-    quarry: _quarryEn.length,
-    quarryFr: _quarryFr.length,
-  );
+      get huntPoolSizes => (
+            trail: _trailEn.length,
+            trailFr: _trailFr.length,
+            quarry: _quarryEn.length,
+            quarryFr: _quarryFr.length,
+          );
 
   /// The two hunt nodes: the trail, then the quarry's fight. [quarryId]
   /// is a member of the pack just beaten; its one-off name, two affixes
@@ -432,8 +432,8 @@ class SubNodeEngine {
         .where((e) {
           final minChapter =
               ((e.value as Map<String, dynamic>)['minChapter'] as num?)
-                  ?.toInt() ??
-              1;
+                      ?.toInt() ??
+                  1;
           return minChapter <= chapter;
         })
         .map((e) => e.key)
@@ -461,11 +461,9 @@ class SubNodeEngine {
     );
     return [
       for (final id in eligible)
-        for (
-          var i = 0;
-          i < (unlockedEnemyIds.contains(id) ? 1 : unseenEnemyWeight);
-          i++
-        )
+        for (var i = 0;
+            i < (unlockedEnemyIds.contains(id) ? 1 : unseenEnemyWeight);
+            i++)
           id,
     ];
   }
@@ -507,9 +505,8 @@ class SubNodeEngine {
         contextNoteFr: objective == null ? null : 'Le travail : $objective',
         choices: [
           StoryChoice(
-            text: questName.isEmpty
-                ? 'Take the job'
-                : 'Take the job: $questName',
+            text:
+                questName.isEmpty ? 'Take the job' : 'Take the job: $questName',
             textFr: questName.isEmpty
                 ? 'Accepter le travail'
                 : 'Accepter le travail : $questName',
@@ -526,7 +523,7 @@ class SubNodeEngine {
       final idx = _freshIndex('shop', flavor.shop, random);
       final shopName =
           (shops[shopId] as Map<String, dynamic>?)?['shopName']?.toString() ??
-          '';
+              '';
       return StoryNode(
         id: id,
         description: flavor.shop[idx],
@@ -534,9 +531,8 @@ class SubNodeEngine {
         choices: [
           StoryChoice(
             text: shopName.isEmpty ? 'Take a look' : 'Take a look: $shopName',
-            textFr: shopName.isEmpty
-                ? 'Jeter un œil'
-                : 'Jeter un œil : $shopName',
+            textFr:
+                shopName.isEmpty ? 'Jeter un œil' : 'Jeter un œil : $shopName',
             nextId: id,
             unlockShopId: shopId,
           ),
@@ -668,13 +664,13 @@ class SubNodeEngine {
       description: line == null
           ? flavor.enemy[idx]
           : flavor.enemyOfPlace
-          ? '${flavor.enemy[idx]} ${line.en}'
-          : line.en,
+              ? '${flavor.enemy[idx]} ${line.en}'
+              : line.en,
       descriptionFr: line == null
           ? flavor.enemyFr[idx]
           : flavor.enemyOfPlace
-          ? '${flavor.enemyFr[idx]} ${line.fr}'
-          : line.fr,
+              ? '${flavor.enemyFr[idx]} ${line.fr}'
+              : line.fr,
       choices: [
         StoryChoice(
           text: label.en,

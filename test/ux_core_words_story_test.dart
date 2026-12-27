@@ -10,11 +10,11 @@ void main() {
   const edge = Color(0xFF7A3B8C);
 
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-    MaterialApp(
-      theme: ThemeData(brightness: Brightness.dark),
-      home: Scaffold(body: Column(children: [child])),
-    ),
-  );
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.dark),
+          home: Scaffold(body: Column(children: [child])),
+        ),
+      );
 
   Color? colorOf(WidgetTester tester, String text) {
     final rich = tester

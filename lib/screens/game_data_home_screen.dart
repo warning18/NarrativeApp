@@ -48,7 +48,8 @@ class GameDataHomeScreen extends ConsumerWidget {
         DataExportOption(
           icon: Icons.translate,
           title: 'All texts (CSV)',
-          subtitle: 'Every text of the game, one row each: English and French side by side',
+          subtitle:
+              'Every text of the game, one row each: English and French side by side',
           filename: 'game_texts.csv',
           build: () async {
             final all = await _allRecords(ref);

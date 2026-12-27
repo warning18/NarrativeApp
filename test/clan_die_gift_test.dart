@@ -59,9 +59,8 @@ void main() {
     );
     if (language != AppLanguage.en) {
       ProviderScope.containerOf(tester.element(find.byType(Scaffold)))
-              .read(appLanguageProvider.notifier)
-              .state =
-          language;
+          .read(appLanguageProvider.notifier)
+          .state = language;
       await tester.pump();
     }
   }

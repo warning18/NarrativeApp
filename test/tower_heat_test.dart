@@ -37,11 +37,11 @@ void main() {
         rules: 1,
       );
   TowerRun won(TowerRun run, {int? healthLeft}) => towerAfterFight(
-    run,
-    data,
-    won: true,
-    healthLeft: healthLeft ?? run.health,
-  );
+        run,
+        data,
+        won: true,
+        healthLeft: healthLeft ?? run.health,
+      );
   TowerReward gift(String clan) =>
       TowerReward(TowerRewardKind.skill, id: 'x', clan: clan);
   bool isPeak(int floor) => towerBudgetOf(floor).kind != TowerFloorKind.fight;
@@ -265,11 +265,11 @@ void main() {
       expect(towerPityOathFloorOf(3), 15);
       expect(towerPityOathFloorOf(4), 18);
       List<TowerReward> oaths(int heat, int floor, int seed) => won(
-        start(
-          seed,
-          heat,
-        ).copyWith(floor: floor, taken: {1: gift('mire'), 2: gift('mire')}),
-      ).offer.where((r) => r.kind == TowerRewardKind.clanOath).toList();
+            start(
+              seed,
+              heat,
+            ).copyWith(floor: floor, taken: {1: gift('mire'), 2: gift('mire')}),
+          ).offer.where((r) => r.kind == TowerRewardKind.clanOath).toList();
       for (var seed = 1; seed <= 5; seed++) {
         for (final floor in [16, 17]) {
           expect(oaths(3, floor, seed), hasLength(1));

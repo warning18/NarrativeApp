@@ -56,8 +56,7 @@ void main() {
           ProviderScope(key: UniqueKey(), child: const MyApp()),
         );
         await settleRounds(tester, rounds: 4, realMs: 20);
-        final where =
-            '${window.width.round()}x${window.height.round()} '
+        final where = '${window.width.round()}x${window.height.round()} '
             '(bars ${bars.left.round()}, ${bars.top.round()}, '
             '${bars.right.round()}, ${bars.bottom.round()})';
 

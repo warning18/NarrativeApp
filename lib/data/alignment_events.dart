@@ -74,11 +74,11 @@ double hunterChanceFor(int alignmentScore) {
 /// Good), even at 0.
 String neutralHuntedSide(int alignmentScore, Random random) =>
     random.nextInt(2 * alignmentThreshold + 1) -
-            alignmentThreshold +
-            alignmentScore >=
-        0
-    ? 'Good'
-    : 'Evil';
+                alignmentThreshold +
+                alignmentScore >=
+            0
+        ? 'Good'
+        : 'Evil';
 
 /// Every hunter enemy id in [enemies] that hunts [side] and fits
 /// [chapter]: tier-1 hunters through chapter 2, either tier from chapter
@@ -311,12 +311,10 @@ StoryNode? buildHunterAmbushNode({
     descriptionFr = fr[idx];
   } else {
     String text(String key) => enemy[key]?.toString() ?? '';
-    final nameFr = text('enemyName_fr').isEmpty
-        ? text('enemyName')
-        : text('enemyName_fr');
-    final cryFr = text('battleCry_fr').isEmpty
-        ? text('battleCry')
-        : text('battleCry_fr');
+    final nameFr =
+        text('enemyName_fr').isEmpty ? text('enemyName') : text('enemyName_fr');
+    final cryFr =
+        text('battleCry_fr').isEmpty ? text('battleCry') : text('battleCry_fr');
     String fill(String line, String name, String cry) =>
         line.replaceAll('{name}', name).replaceAll('{cry}', cry).trim();
     // The side that hunts: the good orders hunt the Evil ('Evil' side).
@@ -343,17 +341,17 @@ StoryNode? buildHunterAmbushNode({
     contextNote: neutral
         ? _neutralHuntReasonEn
         : otherworldly
-        ? (isAngel ? _angelHuntReasonEn : _demonHuntReasonEn)
-        : isAngel
-        ? _orderHuntReasonEn
-        : _forceHuntReasonEn,
+            ? (isAngel ? _angelHuntReasonEn : _demonHuntReasonEn)
+            : isAngel
+                ? _orderHuntReasonEn
+                : _forceHuntReasonEn,
     contextNoteFr: neutral
         ? _neutralHuntReasonFr
         : otherworldly
-        ? (isAngel ? _angelHuntReasonFr : _demonHuntReasonFr)
-        : isAngel
-        ? _orderHuntReasonFr
-        : _forceHuntReasonFr,
+            ? (isAngel ? _angelHuntReasonFr : _demonHuntReasonFr)
+            : isAngel
+                ? _orderHuntReasonFr
+                : _forceHuntReasonFr,
     choices: [
       StoryChoice(
         text: 'Stand and fight',
@@ -398,13 +396,11 @@ class _Temptation {
 
 const List<_Temptation> _temptations = [
   _Temptation(
-    en:
-        'A woman in white kneels beside a beggar whose hands have been '
+    en: 'A woman in white kneels beside a beggar whose hands have been '
         'broken for stealing. When she looks up at you her eyes are far too '
         'bright to be a woman\'s. "Give what you can," she says. "It will '
         'be remembered."',
-    fr:
-        'Une femme en blanc est agenouillée près d\'un mendiant dont on a '
+    fr: 'Une femme en blanc est agenouillée près d\'un mendiant dont on a '
         'brisé les mains pour vol. Lorsqu\'elle lève les yeux vers vous, ils '
         'sont bien trop lumineux pour être ceux d\'une femme. « Donnez ce '
         'que vous pouvez, dit-elle. On s\'en souviendra. »',
@@ -417,13 +413,11 @@ const List<_Temptation> _temptations = [
     refuseAlignment: -2,
   ),
   _Temptation(
-    en:
-        'A child\'s satchel lies in the mud, split open, coins scattered '
+    en: 'A child\'s satchel lies in the mud, split open, coins scattered '
         'across the cobbles. Somewhere behind you a very soft voice '
         'observes that nobody is watching. Somewhere ahead, a fainter one '
         'says the child will come back for it.',
-    fr:
-        'La besace d\'un enfant gît dans la boue, éventrée, des pièces '
+    fr: 'La besace d\'un enfant gît dans la boue, éventrée, des pièces '
         'éparpillées sur les pavés. Derrière vous, une voix très douce fait '
         'remarquer que personne ne regarde. Devant, une voix plus ténue dit '
         'que l\'enfant reviendra la chercher.',
@@ -436,12 +430,10 @@ const List<_Temptation> _temptations = [
     refuseGold: 30,
   ),
   _Temptation(
-    en:
-        'A drunk snores against a wall, his purse hanging open on his belt. '
+    en: 'A drunk snores against a wall, his purse hanging open on his belt. '
         'The shadow beside him is longer than the lamplight allows, and it '
         'chuckles. "He\'d only drink it," it says, reasonably.',
-    fr:
-        'Un ivrogne ronfle contre un mur, sa bourse béante à la ceinture. '
+    fr: 'Un ivrogne ronfle contre un mur, sa bourse béante à la ceinture. '
         'L\'ombre à côté de lui est plus longue que la lanterne ne le '
         'permet, et elle ricane. « Il ne ferait que le boire », dit-elle, '
         'raisonnablement.',
@@ -455,13 +447,11 @@ const List<_Temptation> _temptations = [
     isAngelic: false,
   ),
   _Temptation(
-    en:
-        'A merchant\'s ledger sits open on an unattended counter, and a '
+    en: 'A merchant\'s ledger sits open on an unattended counter, and a '
         'voice like warm smoke points out how easily one figure could '
         'become another. "Nobody checks these," it says. "Nobody ever '
         'checks."',
-    fr:
-        'Le registre d\'un marchand est resté ouvert sur un comptoir '
+    fr: 'Le registre d\'un marchand est resté ouvert sur un comptoir '
         'désert, et une voix comme une fumée tiède fait remarquer combien '
         'un chiffre pourrait aisément en devenir un autre. « Personne ne '
         'vérifie ces choses-là, dit-elle. Personne, jamais. »',
@@ -475,14 +465,12 @@ const List<_Temptation> _temptations = [
     isAngelic: false,
   ),
   _Temptation(
-    en:
-        'A figure in plain grey with a soldier\'s bearing falls into step '
+    en: 'A figure in plain grey with a soldier\'s bearing falls into step '
         'beside you. "A creature of the pit walks these streets wearing a '
         'stolen face," it says. "Hunt it down, and you will be counted '
         'among the just." It does not wait for an answer before it is '
         'gone.',
-    fr:
-        'Une silhouette en gris, au port de soldat, se met à marcher à '
+    fr: 'Une silhouette en gris, au port de soldat, se met à marcher à '
         'votre hauteur. « Une créature de la fosse arpente ces rues sous un '
         'visage volé, dit-elle. Traquez-la, et vous serez compté parmi les '
         'justes. » Elle n\'attend pas de réponse avant de disparaître.',
@@ -493,13 +481,11 @@ const List<_Temptation> _temptations = [
     acceptQuestId: lightQuestId,
   ),
   _Temptation(
-    en:
-        'Something sits on a wall above you with its legs crossed, idly '
+    en: 'Something sits on a wall above you with its legs crossed, idly '
         'juggling three coins that catch no light. "Their sentinel sniffs '
         'at your heels," it says. "Put it down for me, and I will pay in '
         'gold and in secrets. I am very generous with both."',
-    fr:
-        'Quelque chose est assis sur un mur au-dessus de vous, jambes '
+    fr: 'Quelque chose est assis sur un mur au-dessus de vous, jambes '
         'croisées, jonglant distraitement avec trois pièces qui ne '
         'reflètent aucune lumière. « Leur sentinelle renifle vos talons, '
         'dit-il. Abattez-la pour moi, et je paierai en or et en secrets. Je '

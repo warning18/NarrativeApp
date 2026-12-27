@@ -173,8 +173,7 @@ void main() {
         for (final flag in choice.flagsToAdd) {
           // A `feat_` flag is read by the feature unlocks (Core's engine),
           // not by the story.
-          final read =
-              flagsRead.contains(flag) ||
+          final read = flagsRead.contains(flag) ||
               flag.startsWith('feat_') ||
               hubPrefixes.any(flag.startsWith);
           expect(

@@ -19,32 +19,33 @@ Widget _app(
   TowerSeason season, {
   bool reduce = false,
   WeatherKind kind = WeatherKind.clear,
-}) => MaterialApp(
-  theme: ThemeData(fontFamily: InkFonts.prose),
-  home: MediaQuery(
-    data: MediaQueryData(disableAnimations: reduce),
-    child: Scaffold(
-      body: Center(
-        child: WeatherScope(
-          id: 'settle',
-          kind: kind,
-          fall: 0.7,
-          season: season,
-          child: InkButton(label: 'Fight', onPressed: () {}),
+}) =>
+    MaterialApp(
+      theme: ThemeData(fontFamily: InkFonts.prose),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduce),
+        child: Scaffold(
+          body: Center(
+            child: WeatherScope(
+              id: 'settle',
+              kind: kind,
+              fall: 0.7,
+              season: season,
+              child: InkButton(label: 'Fight', onPressed: () {}),
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 InkSeasonSettleState _settle(WidgetTester t) =>
     t.state<InkSeasonSettleState>(find.byType(InkSeasonSettle).first);
 
 Future<void> _load(WidgetTester t) => t.runAsync(() async {
-  for (final s in [TowerSeason.autumn, TowerSeason.spring]) {
-    await InkSeasonLayer.preload(s);
-  }
-});
+      for (final s in [TowerSeason.autumn, TowerSeason.spring]) {
+        await InkSeasonLayer.preload(s);
+      }
+    });
 
 void main() {
   // The leaves are off in the game since v2.10.391; this file judges them,

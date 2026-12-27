@@ -101,14 +101,15 @@ void main() {
       String linkedSkillID = '',
       int faceIndex = 0,
       String faceName = 'Face',
-    }) => DiceFaceResult(
-      faceIndex: faceIndex,
-      faceName: faceName,
-      type: type,
-      value: value,
-      linkedSkillID: linkedSkillID,
-      element: 'None',
-    );
+    }) =>
+        DiceFaceResult(
+          faceIndex: faceIndex,
+          faceName: faceName,
+          type: type,
+          value: value,
+          linkedSkillID: linkedSkillID,
+          element: 'None',
+        );
 
     test('Attack face adds its value to base damage', () {
       final result = resolvePlayerFace(
@@ -219,7 +220,8 @@ void main() {
       },
     );
 
-    test('a Skill face whose skill sets inflictsStatus returns it on the '
+    test(
+        'a Skill face whose skill sets inflictsStatus returns it on the '
         'result', () {
       const skillsWithStatus = <String, dynamic>{
         'venomous_ambush': {
@@ -251,7 +253,8 @@ void main() {
       expect(result.inflictedStatus, isNull);
     });
 
-    test('a statusDuration of 0 (or missing) never inflicts anything even '
+    test(
+        'a statusDuration of 0 (or missing) never inflicts anything even '
         'if inflictsStatus is set', () {
       const skillsWithStatus = <String, dynamic>{
         'harmless': {
@@ -629,18 +632,18 @@ void main() {
 
     test('OnLowHealth honors its chance once the health gate is open', () {
       Map<String, dynamic> enemyWithChance(int chance) => <String, dynamic>{
-        'enemyName': 'Test Foe',
-        'damage': 10,
-        'skillMoves': [
-          {
-            'skillID': 'desperate_strike',
-            'condition': 'OnLowHealth',
-            'healthThreshold': 30,
-            'chance': chance,
-            'priority': 1,
-          },
-        ],
-      };
+            'enemyName': 'Test Foe',
+            'damage': 10,
+            'skillMoves': [
+              {
+                'skillID': 'desperate_strike',
+                'condition': 'OnLowHealth',
+                'healthThreshold': 30,
+                'chance': chance,
+                'priority': 1,
+              },
+            ],
+          };
       const skills = <String, dynamic>{
         'desperate_strike': {'damageMod': 40, 'damageMultiplier': 1.0},
       };
@@ -799,7 +802,8 @@ void main() {
       expect(result.inflictedStatus, isNull);
     });
 
-    test('the enemy\'s own active Weaken reduces its move damage, including '
+    test(
+        'the enemy\'s own active Weaken reduces its move damage, including '
         'the plain-attack fallback', () {
       const effects = [
         StatusEffect(
@@ -890,7 +894,8 @@ void main() {
         expect(result.damage, 39);
       });
 
-      test('does not fire when the element is absent, falling back to the '
+      test(
+          'does not fire when the element is absent, falling back to the '
           'plain attack', () {
         final result = resolveEnemyMove(
           enemy: enemy,
@@ -1024,14 +1029,15 @@ void main() {
       required String type,
       int value = 0,
       String skill = '',
-    }) => DiceFaceResult(
-      faceIndex: 0,
-      faceName: 'f',
-      type: type,
-      value: value,
-      linkedSkillID: skill,
-      element: 'None',
-    );
+    }) =>
+        DiceFaceResult(
+          faceIndex: 0,
+          faceName: 'f',
+          type: type,
+          value: value,
+          linkedSkillID: skill,
+          element: 'None',
+        );
 
     test('forceCritical lands a crit with no Luck and no RNG', () {
       final result = resolvePlayerFace(

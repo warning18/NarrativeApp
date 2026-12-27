@@ -75,7 +75,8 @@ void main() {
     });
   }
 
-  testWidgets('the Tower\'s Level Up: numbers from the preview, plainly no '
+  testWidgets(
+      'the Tower\'s Level Up: numbers from the preview, plainly no '
       'effect, offers not dimmed, Take at the foot', (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 900));

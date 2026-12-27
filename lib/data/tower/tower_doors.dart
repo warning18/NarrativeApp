@@ -232,19 +232,19 @@ TowerDoorKind towerDoorKindOf(String id) =>
 
 /// The event behind an Event door [id] (null for another door).
 TowerEventKind? towerDoorEventOf(String id) => switch (id) {
-  'test' => TowerEventKind.test,
-  'parley' => TowerEventKind.parley,
-  'rival' => TowerEventKind.rival,
-  'shortcut' => TowerEventKind.shortcut,
-  _ => null,
-};
+      'test' => TowerEventKind.test,
+      'parley' => TowerEventKind.parley,
+      'rival' => TowerEventKind.rival,
+      'shortcut' => TowerEventKind.shortcut,
+      _ => null,
+    };
 
 /// The store behind a Market door [id] (null for another door).
 TowerEventKind? towerDoorStoreOf(String id) => switch (id) {
-  'merchant' => TowerEventKind.merchant,
-  'bargain' => TowerEventKind.bargain,
-  _ => null,
-};
+      'merchant' => TowerEventKind.merchant,
+      'bargain' => TowerEventKind.bargain,
+      _ => null,
+    };
 
 /// A rival or a shortcut fits on a fork's landing [floor]: the floor it
 /// skips is ordinary (it lands at most on the next gate, never past it).
@@ -282,8 +282,7 @@ List<String> towerDoorDrawOf(
     if (_skipFits(towerForkFloors[k] + 1)) ...['rival', 'shortcut'],
   ];
   final event = events[random.nextInt(events.length)];
-  final store =
-      random.nextDouble() <
+  final store = random.nextDouble() <
           towerMerchantShare / (towerMerchantShare + towerBargainShare)
       ? 'merchant'
       : 'bargain';
@@ -376,8 +375,7 @@ TowerRun towerDealDoors(TowerRun run, {TowerData? data}) {
   if (run.doorOffer != null || !towerDoorPending(run)) return run;
   // Fresher doors: no Rest for a hero at full health (read when [data] is
   // given: every move of the app and the bot gives it).
-  final full =
-      run.freshDoors &&
+  final full = run.freshDoors &&
       data != null &&
       run.health >= towerHeroOf(run, data).maxHealth;
   return run.copyWith(doorOffer: towerDoorOfferOf(run, fullHealth: full));
@@ -663,15 +661,15 @@ TowerDoorView? towerDoorViewOf(
   final numbers = towerDoorNumbersOf(run.seed, k);
   final floor = run.floor;
   TowerFloor tough() => towerShortcutFloor(
-    towerFloorsFor(
-      run.seed,
-      data.enemies,
-      events: run.events,
-      heat: run.heat,
-      rules: run.rules,
-      armour: run.armourMeter,
-    )[floor - 1],
-  );
+        towerFloorsFor(
+          run.seed,
+          data.enemies,
+          events: run.events,
+          heat: run.heat,
+          rules: run.rules,
+          armour: run.armourMeter,
+        )[floor - 1],
+      );
   TowerDoorOption option(String id) {
     final kind = towerDoorKindOf(id);
     switch (id) {
@@ -735,8 +733,7 @@ TowerDoorView? towerDoorViewOf(
           chance: run.clanIds.contains(numbers.clanId)
               ? 1.0
               : checkChance(
-                  modifier:
-                      towerCheckModifierOf(built, ability) +
+                  modifier: towerCheckModifierOf(built, ability) +
                       towerClanParleyEdgeOf(run, numbers.clanId),
                   dc: dc,
                 ),

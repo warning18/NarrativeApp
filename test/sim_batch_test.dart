@@ -67,8 +67,7 @@ List<Map<String, dynamic>> _slice({
         'won': runs[i].fightsWon,
         'lost': runs[i].fightsLost,
         'rounds': runs[i].roundsFought,
-        'herald':
-            (runs[i].enemiesFought['tear_herald'] ?? 0) >
+        'herald': (runs[i].enemiesFought['tear_herald'] ?? 0) >
             (runs[i].enemiesLost['tear_herald'] ?? 0),
         'events': runs[i].politics.firedEvents.keys.toList()..sort(),
       },

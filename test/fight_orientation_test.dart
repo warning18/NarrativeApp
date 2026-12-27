@@ -25,11 +25,11 @@ List<List<String>> _recordOrientations() {
   final calls = <List<String>>[];
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'SystemChrome.setPreferredOrientations') {
-          calls.add([for (final o in call.arguments as List) '$o']);
-        }
-        return null;
-      });
+    if (call.method == 'SystemChrome.setPreferredOrientations') {
+      calls.add([for (final o in call.arguments as List) '$o']);
+    }
+    return null;
+  });
   addTearDown(
     () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null),
@@ -115,9 +115,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -143,9 +141,12 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(calls, [
-      ['DeviceOrientation.portraitUp', 'DeviceOrientation.portraitDown'],
-    ], reason: 'the fight holds the screen upright');
+    expect(
+        calls,
+        [
+          ['DeviceOrientation.portraitUp', 'DeviceOrientation.portraitDown'],
+        ],
+        reason: 'the fight holds the screen upright');
 
     navigator.pop();
     await _settle(tester);

@@ -175,13 +175,13 @@ List<String>? _idList(String? raw) {
 
 class StoryPlayNotifier extends StateNotifier<StoryPlayState> {
   StoryPlayNotifier(String startId)
-    : super(
-        StoryPlayState(
-          currentNodeId: startId,
-          history: const [],
-          visitedNodeIds: {startId},
-        ),
-      ) {
+      : super(
+          StoryPlayState(
+            currentNodeId: startId,
+            history: const [],
+            visitedNodeIds: {startId},
+          ),
+        ) {
     _loadAutosave();
   }
 
@@ -210,7 +210,7 @@ class StoryPlayNotifier extends StateNotifier<StoryPlayState> {
     // every node a returning player has already actually read.
     final visitedNodeIds =
         _idList(prefs.getString(_autosaveVisitedPrefsKey))?.toSet() ??
-        {...history, nodeId};
+            {...history, nodeId};
     state = StoryPlayState(
       currentNodeId: nodeId,
       history: history,
@@ -422,5 +422,5 @@ class StoryPlayNotifier extends StateNotifier<StoryPlayState> {
 
 final storyPlayProvider =
     StateNotifierProvider<StoryPlayNotifier, StoryPlayState>((ref) {
-      return StoryPlayNotifier(StoryRepository.startNodeId);
-    });
+  return StoryPlayNotifier(StoryRepository.startNodeId);
+});

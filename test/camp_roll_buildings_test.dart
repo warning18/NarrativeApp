@@ -39,15 +39,15 @@ final Map<String, TrainingPath> _paths = trainingPathsFrom(
 // --- A small world for the offers --------------------------------------------
 
 Map<String, dynamic> _clan(List<String> objects, {Map? sworn}) => {
-  'kind': 'clan',
-  'name': 'N',
-  'sponsors': const [],
-  'objects': [
-    for (final o in objects) {'itemId': o, 'minTier': 'resented'},
-  ],
-  if (sworn != null) 'sworn': sworn,
-  'greetings': ['Hail.'],
-};
+      'kind': 'clan',
+      'name': 'N',
+      'sponsors': const [],
+      'objects': [
+        for (final o in objects) {'itemId': o, 'minTier': 'resented'},
+      ],
+      if (sworn != null) 'sworn': sworn,
+      'greetings': ['Hail.'],
+    };
 
 final ClanData _data = ClanData.fromTables(
   factions: {
@@ -67,15 +67,15 @@ const Map<String, dynamic> _items = {
 };
 
 OfferContext _ctx({Set<String> bans = const {}}) => OfferContext(
-  data: _data,
-  politics: PoliticsState.empty,
-  items: _items,
-  raceId: 'human',
-  professionId: 'warrior',
-  // No perk left, no Wayfarer object: the factions only.
-  perkRanks: {for (final p in Perk.values) p.name: 99},
-  bannedGifts: bans,
-);
+      data: _data,
+      politics: PoliticsState.empty,
+      items: _items,
+      raceId: 'human',
+      professionId: 'warrior',
+      // No perk left, no Wayfarer object: the factions only.
+      perkRanks: {for (final p in Perk.values) p.name: 99},
+      bannedGifts: bans,
+    );
 
 const OfferTicket _level = OfferTicket(source: OfferSource.level);
 
@@ -108,13 +108,14 @@ PlayerSession _warrior({
   List<String> built = const [],
   int statPoints = 0,
   Map<String, dynamic> extra = const {},
-}) => PlayerSession.fromJson({
-  ...baseSession(statPoints: statPoints, builtHouseIds: built).toJson(),
-  'raceId': 'human',
-  'professionId': 'warrior',
-  'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
-  ...extra,
-});
+}) =>
+    PlayerSession.fromJson({
+      ...baseSession(statPoints: statPoints, builtHouseIds: built).toJson(),
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
+      ...extra,
+    });
 
 const _all = ['bone_casters_hut', 'warding_cairn', 'star_well'];
 

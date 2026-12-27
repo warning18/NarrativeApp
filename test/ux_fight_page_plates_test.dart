@@ -34,7 +34,8 @@ void main() {
   final ids = ['harbor_rat', 'demon_imp', 'white_soldier'];
   for (final (size, bars) in phones) {
     for (final (floor, descent) in floors) {
-      testWidgets('${size.width.toInt()}x${size.height.toInt()} '
+      testWidgets(
+          '${size.width.toInt()}x${size.height.toInt()} '
           '${descent ? "depth" : "floor"} $floor after a blow', (tester) async {
         await tester.runAsync(loadAppFonts);
         rootBundle.clear();
@@ -72,8 +73,7 @@ void main() {
         expect(
           heroPlate.bottom,
           lessThanOrEqualTo(strip.top + 0.5),
-          reason:
-              'the hero\'s plate $heroPlate sinks into the strip '
+          reason: 'the hero\'s plate $heroPlate sinks into the strip '
               '(top ${strip.top})',
         );
         for (var i = 0; i < count; i++) {

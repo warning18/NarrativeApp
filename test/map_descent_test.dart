@@ -110,31 +110,31 @@ void main() {
         final nav = GlobalKey<NavigatorState>();
         late StateSetter rebuild;
         Widget page(BuildContext context) => Scaffold(
-          backgroundColor: Colors.black,
-          // The run's own screen will give the header; a stand-in here.
-          appBar: AppBar(
-            leading: const BackButton(),
-            title: Text(trFor(language, 'descent_title')),
-          ),
-          body: StatefulBuilder(
-            builder: (context, setState) {
-              rebuild = setState;
-              final progress = DescentProgress(map, path);
-              return DescentDepthView(
-                progress: progress,
-                onGo: (n) => gone.add(n.id),
-                onOpenMap: () => nav.currentState!.push(
-                  MaterialPageRoute(
-                    builder: (_) => DescentMapScreen(
-                      progress: progress,
-                      onGo: (n) => gone.add(n.id),
+              backgroundColor: Colors.black,
+              // The run's own screen will give the header; a stand-in here.
+              appBar: AppBar(
+                leading: const BackButton(),
+                title: Text(trFor(language, 'descent_title')),
+              ),
+              body: StatefulBuilder(
+                builder: (context, setState) {
+                  rebuild = setState;
+                  final progress = DescentProgress(map, path);
+                  return DescentDepthView(
+                    progress: progress,
+                    onGo: (n) => gone.add(n.id),
+                    onOpenMap: () => nav.currentState!.push(
+                      MaterialPageRoute(
+                        builder: (_) => DescentMapScreen(
+                          progress: progress,
+                          onGo: (n) => gone.add(n.id),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
-        );
+                  );
+                },
+              ),
+            );
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
@@ -155,9 +155,8 @@ void main() {
         Future<void> shot(String name) async {
           if (shots == null) return;
           await tester.runAsync(() async {
-            final b =
-                key.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
+            final b = key.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,
@@ -308,16 +307,15 @@ void main() {
             await tester.pump(const Duration(milliseconds: 300));
             Future<void> shot(String name) async {
               await tester.runAsync(() async {
-                final b =
-                    key.currentContext!.findRenderObject()!
-                        as RenderRepaintBoundary;
+                final b = key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
                 final image = await b.toImage(pixelRatio: 2);
                 final bytes = await image.toByteData(
                   format: ui.ImageByteFormat.png,
                 );
                 File(
-                    '$shots/pass-d$depth-$name-${width.toInt()}-${language.name}.png',
-                  )
+                  '$shots/pass-d$depth-$name-${width.toInt()}-${language.name}.png',
+                )
                   ..createSync(recursive: true)
                   ..writeAsBytesSync(bytes!.buffer.asUint8List());
               });

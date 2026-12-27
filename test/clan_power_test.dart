@@ -40,9 +40,9 @@ void main() {
   // The Penitents' war kept out (wave 18 step 2 gives them land): the
   // scenarios below are about other clans.
   PoliticsState powered(Map<String, int> power) => PoliticsState.empty.copyWith(
-    power: power,
-    relationSteps: {relationKey('dominion', 'penitents'): 4},
-  );
+        power: power,
+        relationSteps: {relationKey('dominion', 'penitents'): 4},
+      );
 
   test('every main clan has power, a seat and claims the world knows', () {
     for (final id in mains) {
@@ -267,12 +267,12 @@ void main() {
 
   test('the French news agrees with each clan (Narrative\'s gender_fr)', () {
     String fell(String clan, int variant) => fallenNews(
-      AppLanguage.fr,
-      clan: data.faction(clan),
-      winner: data.faction('dominion'),
-      seat: 'Rimewell',
-      variant: variant,
-    );
+          AppLanguage.fr,
+          clan: data.faction(clan),
+          winner: data.faction('dominion'),
+          seat: 'Rimewell',
+          variant: variant,
+        );
     expect(fell('vigil', 0), startsWith('La Veille Grise est tombée\u00a0:'));
     expect(fell('crows', 0), startsWith('Les Corneilles de Sel sont tombées'));
     expect(fell('penitents', 0), contains('sont tombés\u00a0'));
@@ -351,8 +351,8 @@ void main() {
     }
     final lines = <String>[];
     lines.add('| Sworn to | Runs | ${mains.join(' | ')} | Changes | Fallen |');
-    for (final e
-        in byRoute.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) {
+    for (final e in byRoute.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key))) {
       final rs = e.value;
       String avg(num Function(SimRunSummary) f) =>
           (rs.fold<num>(0, (s, r) => s + f(r)) / rs.length).toStringAsFixed(0);
@@ -361,7 +361,9 @@ void main() {
               .toStringAsFixed(1);
       final fallen = rs.where((r) => r.politics.fallen.isNotEmpty).length;
       lines.add(
-        '| ${e.key} | ${rs.length} | ${[for (final id in mains) avg((r) => powerOf(r.politics, id, data))].join(' | ')} | $changes | $fallen |',
+        '| ${e.key} | ${rs.length} | ${[
+          for (final id in mains) avg((r) => powerOf(r.politics, id, data))
+        ].join(' | ')} | $changes | $fallen |',
       );
     }
     final causes = <String, int>{};
@@ -371,8 +373,8 @@ void main() {
         causes[c.cause] = (causes[c.cause] ?? 0) + 1;
         takers['${c.to}<-${c.from.isEmpty ? '-' : c.from}:${c.placeId}'] =
             (takers['${c.to}<-${c.from.isEmpty ? '-' : c.from}:${c.placeId}'] ??
-                0) +
-            1;
+                    0) +
+                1;
       }
     }
     final top = takers.entries.toList()

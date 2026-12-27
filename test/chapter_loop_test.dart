@@ -125,8 +125,9 @@ void main() {
 
   test('places are known once found, and only from their chapter', () {
     Set<String> known(int chapter, List<String> flags) => {
-      for (final p in knownPlaces(story, chapter: chapter, flags: flags)) p.id,
-    };
+          for (final p in knownPlaces(story, chapter: chapter, flags: flags))
+            p.id,
+        };
     expect(known(3, const []), isEmpty);
     expect(known(3, [placeFoundFlag('3005')]), {'3005'});
     // A later chapter's place is never known early, found or not.
@@ -235,13 +236,13 @@ void main() {
     expect(ch3.activityGoal, 8);
     expect(ch3.questGoal, 2);
     bool open(Iterable<String> visited, {int quests = 2}) => mainQuestOpen(
-      loop: ch3,
-      story: story,
-      activityCount: done,
-      questCount: quests,
-      flags: flags,
-      visitedNodeIds: visited,
-    );
+          loop: ch3,
+          story: story,
+          activityCount: done,
+          questCount: quests,
+          flags: flags,
+          visitedNodeIds: visited,
+        );
     expect(open(const []), isFalse);
     expect(
       missingMainQuestPlaces(ch3, story, flags, visitedNodeIds: const []),
@@ -269,10 +270,10 @@ void main() {
 
     test('only the chapter\'s own completed quests count', () {
       int count(List<String> done) => chapterQuestCount(
-        chapter: 3,
-        quests: quests,
-        completedQuestIds: done,
-      );
+            chapter: 3,
+            quests: quests,
+            completedQuestIds: done,
+          );
       expect(count(const []), 0);
       expect(count(const ['q_ch3_ashen_oath', 'q_ch3_void_relic']), 2);
       expect(count(const ['q_ch3_ashen_oath', 'q_ch3_ashen_oath']), 1);
@@ -332,15 +333,16 @@ void main() {
       List<String> flags = const [],
       int alignment = 0,
       List<String> met = const [],
-    }) => placeCompanionLeads(
-      story.nodeFor(placeId)!,
-      story,
-      quests,
-      flags: flags,
-      alignmentScore: alignment,
-      charisma: 0,
-      unavailableAllyIds: met,
-    );
+    }) =>
+        placeCompanionLeads(
+          story.nodeFor(placeId)!,
+          story,
+          quests,
+          flags: flags,
+          alignmentScore: alignment,
+          charisma: 0,
+          unavailableAllyIds: met,
+        );
 
     test('a town says who can still join, a village nobody', () {
       // Grosh asks for gold, which comes: he is on offer. Maren's

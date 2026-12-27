@@ -56,18 +56,18 @@ void main() {
     FrameImages.reset();
     FrameStyle? seen;
     Widget app() => ProviderScope(
-      child: MaterialApp(
-        home: TowerNight(
-          floor: 14,
-          child: Builder(
-            builder: (context) {
-              seen = Theme.of(context).extension<FrameStyle>();
-              return const InkPanel(child: Text('floor 14'));
-            },
+          child: MaterialApp(
+            home: TowerNight(
+              floor: 14,
+              child: Builder(
+                builder: (context) {
+                  seen = Theme.of(context).extension<FrameStyle>();
+                  return const InkPanel(child: Text('floor 14'));
+                },
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(app());
     expect(seen, isNull, reason: 'not loaded: the plain bevel');
     await tester.runAsync(() async {

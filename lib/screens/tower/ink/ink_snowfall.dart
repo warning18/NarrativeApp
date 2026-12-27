@@ -45,7 +45,7 @@ abstract class SnowPiece {
 /// The snow of one weather scope: its pieces, its clock and its fall.
 class SnowField {
   SnowField({required this.fall, required this.reduceMotion, double start = 0})
-    : time = ValueNotifier<double>(start);
+      : time = ValueNotifier<double>(start);
 
   /// How hard it falls, 0 to 1 (the Tower's band: 0.4, 0.7, 1).
   final double fall;
@@ -154,14 +154,14 @@ class _SnowfallLayerState extends State<SnowfallLayer> {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: RepaintBoundary(
-      child: CustomPaint(
-        key: _key,
-        size: Size.infinite,
-        painter: _SnowPainter(widget.field, _key),
-      ),
-    ),
-  );
+        child: RepaintBoundary(
+          child: CustomPaint(
+            key: _key,
+            size: Size.infinite,
+            painter: _SnowPainter(widget.field, _key),
+          ),
+        ),
+      );
 }
 
 class _SnowPainter extends CustomPainter {
@@ -342,23 +342,23 @@ class _SnowPainter extends CustomPainter {
 /// and sway. Drawn from [_hash] once per (count, salt) and kept.
 class _FlakeSet {
   _FlakeSet(int count, int salt)
-    : size = Float32List(count),
-      speed = Float32List(count),
-      x0 = Float32List(count),
-      y0 = Float32List(count),
-      period = Float32List(count),
-      sway = Float32List(count),
-      phase = Float32List(count) {
+      : size = Float32List(count),
+        speed = Float32List(count),
+        x0 = Float32List(count),
+        y0 = Float32List(count),
+        period = Float32List(count),
+        sway = Float32List(count),
+        phase = Float32List(count) {
     for (var n = 0; n < count; n++) {
       final i = n + salt * 977;
       final big = _hash(i, 1);
       final sz = big < 0.3
           ? 1.0
           : big < 0.62
-          ? 2.0
-          : big < 0.9
-          ? 3.0
-          : 4.0;
+              ? 2.0
+              : big < 0.9
+                  ? 3.0
+                  : 4.0;
       size[n] = sz;
       speed[n] = 20 + 14 * sz + 14 * _hash(i, 2);
       x0[n] = _hash(i, 3);
@@ -396,8 +396,7 @@ void _paintSnowFlakes(Canvas canvas, Size size, double t, int count, int salt) {
   final counts = [0, 0, 0, 0];
   for (var n = 0; n < count; n++) {
     final sz = set.size[n];
-    final x =
-        set.x0[n] * size.width +
+    final x = set.x0[n] * size.width +
         set.sway[n] * math.sin(t * 2 * math.pi / set.period[n] + set.phase[n]) +
         4 * t;
     final y = set.y0[n] * size.height + set.speed[n] * t;
@@ -437,13 +436,13 @@ class SnowFlakesLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: RepaintBoundary(
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: _FlakesPainter(field, salt),
-      ),
-    ),
-  );
+        child: RepaintBoundary(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _FlakesPainter(field, salt),
+          ),
+        ),
+      );
 }
 
 class _FlakesPainter extends CustomPainter {
@@ -457,9 +456,9 @@ class _FlakesPainter extends CustomPainter {
     if (field.reduceMotion) return;
     // The overlay's density, by area (a phone screen is about 350 000 px2).
     final n = (field.flakes * size.width * size.height / 350000).round().clamp(
-      8,
-      90,
-    );
+          8,
+          90,
+        );
     _paintSnowFlakes(canvas, size, field.time.value, n, salt);
   }
 

@@ -39,8 +39,8 @@ class _TowerMotionNotifier extends StateNotifier<TowerMotionMode> {
 /// The Tower's motion setting (see [TowerMotionMode]).
 final towerMotionProvider =
     StateNotifierProvider<_TowerMotionNotifier, TowerMotionMode>(
-      (ref) => _TowerMotionNotifier(),
-    );
+  (ref) => _TowerMotionNotifier(),
+);
 
 /// What a step may do, from the setting and Reduce Motion.
 @immutable
@@ -81,14 +81,14 @@ class TowerMotion {
   Duration of(Duration duration) => off
       ? Duration.zero
       : full
-      ? duration
-      : fade;
+          ? duration
+          : fade;
 
   /// The setting and Reduce Motion as the widget [context] sees them.
   static TowerMotion read(BuildContext context, WidgetRef ref) => TowerMotion(
-    ref.watch(towerMotionProvider),
-    reduceMotion: MediaQuery.of(context).disableAnimations,
-  );
+        ref.watch(towerMotionProvider),
+        reduceMotion: MediaQuery.of(context).disableAnimations,
+      );
 }
 
 /// Swaps a floor's step for the next one: [stepKey] names the step, a change

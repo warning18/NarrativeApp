@@ -39,13 +39,13 @@ void main() {
   });
 
   DieFaceTile tile(DieSkin skin, {Color? ring}) => DieFaceTile(
-    face: const DieCubeFace(glyph: Text('6'), color: Color(0xFFB71C1C)),
-    size: 56,
-    skin: skin,
-    skinned: false,
-    placement: CubeFacePlacement.of(0, Matrix4.identity(), 28),
-    ring: ring,
-  );
+        face: const DieCubeFace(glyph: Text('6'), color: Color(0xFFB71C1C)),
+        size: 56,
+        skin: skin,
+        skinned: false,
+        placement: CubeFacePlacement.of(0, Matrix4.identity(), 28),
+        ring: ring,
+      );
 
   testWidgets(
     'a plated die wears the Tower stone in a cream frame; one edge colour is its border',
@@ -56,15 +56,13 @@ void main() {
         ),
       );
       expect(find.byKey(const Key('die_face_stone')), findsOneWidget);
-      final border =
-          tester
-                  .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-                  .map((d) => d.decoration)
-                  .whereType<BoxDecoration>()
-                  .where((d) => d.border != null)
-                  .single
-                  .border!
-              as Border;
+      final border = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((d) => d.decoration)
+          .whereType<BoxDecoration>()
+          .where((d) => d.border != null)
+          .single
+          .border! as Border;
       // v2.10.265: the die's own edge on every face, not the kind's colour.
       expect(border.top.color, dieSkinOf('flame_die').edge);
       expect(border.top.width, 2);
@@ -78,15 +76,13 @@ void main() {
           ),
         ),
       );
-      final ringed =
-          tester
-                  .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-                  .map((d) => d.decoration)
-                  .whereType<BoxDecoration>()
-                  .where((d) => d.border != null)
-                  .single
-                  .border!
-              as Border;
+      final ringed = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((d) => d.decoration)
+          .whereType<BoxDecoration>()
+          .where((d) => d.border != null)
+          .single
+          .border! as Border;
       expect(ringed.top.color, Colors.amber);
     },
   );

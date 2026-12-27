@@ -80,12 +80,12 @@ class _VfxGalleryScreenState extends ConsumerState<VfxGalleryScreen> {
   /// The power a fight would give [skill] with the preview's settings (see
   /// [vfxPowerFor]).
   double _skillPower(Map<String, dynamic> skill) => vfxPowerFor(
-    rarity: skill['rarity']?.toString(),
-    tier: _upgrades,
-    amount: (_share * _foeHealth).round(),
-    targetMaxHealth: _foeHealth,
-    critical: _critical,
-  );
+        rarity: skill['rarity']?.toString(),
+        tier: _upgrades,
+        amount: (_share * _foeHealth).round(),
+        targetMaxHealth: _foeHealth,
+        critical: _critical,
+      );
 
   void _pickSkill(String? id, Map<String, dynamic> skills) {
     final skill = skills[id] as Map<String, dynamic>?;
@@ -112,19 +112,19 @@ class _VfxGalleryScreenState extends ConsumerState<VfxGalleryScreen> {
       textKind: support
           ? VfxTextKind.heal
           : _critical
-          ? VfxTextKind.crit
-          : VfxTextKind.damage,
+              ? VfxTextKind.crit
+              : VfxTextKind.damage,
       power: _skillPower(skill),
       accent: vfxAccentOf(skill),
     );
   }
 
   static int _amountFor(VfxTier tier) => switch (tier) {
-    VfxTier.light => 3,
-    VfxTier.normal => 9,
-    VfxTier.strong => 18,
-    VfxTier.mighty => 34,
-  };
+        VfxTier.light => 3,
+        VfxTier.normal => 9,
+        VfxTier.strong => 18,
+        VfxTier.mighty => 34,
+      };
 
   String _tierLabel(VfxTier tier) => tr(ref, 'vfx_tier_${tier.name}');
 
@@ -133,20 +133,17 @@ class _VfxGalleryScreenState extends ConsumerState<VfxGalleryScreen> {
     final theme = Theme.of(context);
     const styles = VfxStyle.values;
     final lang = ref.watch(appLanguageProvider);
-    final skills =
-        ref.watch(localizedDbProvider(skillsSchema)).value ??
+    final skills = ref.watch(localizedDbProvider(skillsSchema)).value ??
         const <String, dynamic>{};
-    final skillIds =
-        [
-          for (final entry in skills.entries)
-            if (!isEnemyOnlySkill(entry.value as Map<String, dynamic>?))
-              entry.key,
-        ]..sort(
-          (a, b) => skillDisplayName(
-            a,
-            language: lang,
-          ).compareTo(skillDisplayName(b, language: lang)),
-        );
+    final skillIds = [
+      for (final entry in skills.entries)
+        if (!isEnemyOnlySkill(entry.value as Map<String, dynamic>?)) entry.key,
+    ]..sort(
+        (a, b) => skillDisplayName(
+          a,
+          language: lang,
+        ).compareTo(skillDisplayName(b, language: lang)),
+      );
     final skill = skills[_skillId] as Map<String, dynamic>?;
     return Scaffold(
       appBar: AppBar(title: Text(tr(ref, 'vfx_gallery_title'))),

@@ -107,30 +107,30 @@ bool isMainSpec(Spec spec) => !weakLinkSpecs.contains(spec);
 
 /// A specialisation's id in specialisations.json and in a save.
 String specId(Spec spec) => switch (spec) {
-  Spec.berserker => 'berserker',
-  Spec.briarGuard => 'briar_guard',
-  Spec.lanternVanguard => 'lantern_vanguard',
-  Spec.longVigil => 'long_vigil',
-  Spec.ashenHand => 'ashen_hand',
-  Spec.beacon => 'beacon',
-  Spec.censerMage => 'censer_mage',
-  Spec.burdenBearer => 'burden_bearer',
-  Spec.tempestToll => 'tempest_toll',
-  Spec.feverBlade => 'fever_blade',
-  Spec.ledgerKnife => 'ledger_knife',
-  Spec.relicbreaker => 'relicbreaker',
-  Spec.corsairsEye => 'corsairs_eye',
-  Spec.trapwright => 'trapwright',
-  Spec.fenGuide => 'fen_guide',
-  Spec.standfast => 'standfast',
-  Spec.burningPenance => 'burning_penance',
-  Spec.brimmingDraught => 'brimming_draught',
-  Spec.doubleKindling => 'double_kindling',
-  Spec.lingeringHex => 'lingering_hex',
-  Spec.stitchThrust => 'stitch_thrust',
-  Spec.pitchHand => 'pitch_hand',
-  Spec.secondBroadside => 'second_broadside',
-};
+      Spec.berserker => 'berserker',
+      Spec.briarGuard => 'briar_guard',
+      Spec.lanternVanguard => 'lantern_vanguard',
+      Spec.longVigil => 'long_vigil',
+      Spec.ashenHand => 'ashen_hand',
+      Spec.beacon => 'beacon',
+      Spec.censerMage => 'censer_mage',
+      Spec.burdenBearer => 'burden_bearer',
+      Spec.tempestToll => 'tempest_toll',
+      Spec.feverBlade => 'fever_blade',
+      Spec.ledgerKnife => 'ledger_knife',
+      Spec.relicbreaker => 'relicbreaker',
+      Spec.corsairsEye => 'corsairs_eye',
+      Spec.trapwright => 'trapwright',
+      Spec.fenGuide => 'fen_guide',
+      Spec.standfast => 'standfast',
+      Spec.burningPenance => 'burning_penance',
+      Spec.brimmingDraught => 'brimming_draught',
+      Spec.doubleKindling => 'double_kindling',
+      Spec.lingeringHex => 'lingering_hex',
+      Spec.stitchThrust => 'stitch_thrust',
+      Spec.pitchHand => 'pitch_hand',
+      Spec.secondBroadside => 'second_broadside',
+    };
 
 /// The specialisation of id [id], or null.
 Spec? specNamed(String? id) =>
@@ -138,56 +138,66 @@ Spec? specNamed(String? id) =>
 
 /// The core a specialisation bends.
 ProfessionCore coreOfSpec(Spec spec) => switch (spec) {
-  Spec.berserker ||
-  Spec.briarGuard ||
-  Spec.lanternVanguard ||
-  Spec.standfast ||
-  Spec.burningPenance => ProfessionCore.fury,
-  Spec.longVigil ||
-  Spec.ashenHand ||
-  Spec.beacon ||
-  Spec.brimmingDraught => ProfessionCore.watchfire,
-  Spec.censerMage ||
-  Spec.burdenBearer ||
-  Spec.tempestToll ||
-  Spec.doubleKindling ||
-  Spec.lingeringHex => ProfessionCore.ashWell,
-  Spec.feverBlade ||
-  Spec.ledgerKnife ||
-  Spec.relicbreaker ||
-  Spec.stitchThrust ||
-  Spec.pitchHand => ProfessionCore.flurry,
-  Spec.corsairsEye ||
-  Spec.trapwright ||
-  Spec.fenGuide ||
-  Spec.secondBroadside => ProfessionCore.trail,
-};
+      Spec.berserker ||
+      Spec.briarGuard ||
+      Spec.lanternVanguard ||
+      Spec.standfast ||
+      Spec.burningPenance =>
+        ProfessionCore.fury,
+      Spec.longVigil ||
+      Spec.ashenHand ||
+      Spec.beacon ||
+      Spec.brimmingDraught =>
+        ProfessionCore.watchfire,
+      Spec.censerMage ||
+      Spec.burdenBearer ||
+      Spec.tempestToll ||
+      Spec.doubleKindling ||
+      Spec.lingeringHex =>
+        ProfessionCore.ashWell,
+      Spec.feverBlade ||
+      Spec.ledgerKnife ||
+      Spec.relicbreaker ||
+      Spec.stitchThrust ||
+      Spec.pitchHand =>
+        ProfessionCore.flurry,
+      Spec.corsairsEye ||
+      Spec.trapwright ||
+      Spec.fenGuide ||
+      Spec.secondBroadside =>
+        ProfessionCore.trail,
+    };
 
 /// The main clan that offers a specialisation (specialisations.json's
 /// `faction`, kept here for the fight: a test holds them equal).
 String clanOfSpec(Spec spec) => switch (spec) {
-  Spec.berserker ||
-  Spec.tempestToll ||
-  Spec.ledgerKnife ||
-  Spec.corsairsEye => 'crows',
-  Spec.briarGuard ||
-  Spec.trapwright ||
-  Spec.doubleKindling ||
-  Spec.pitchHand => 'compact',
-  Spec.lanternVanguard ||
-  Spec.beacon ||
-  Spec.censerMage ||
-  Spec.secondBroadside => 'dominion',
-  Spec.longVigil || Spec.standfast || Spec.stitchThrust => 'vigil',
-  Spec.ashenHand ||
-  Spec.burdenBearer ||
-  Spec.relicbreaker ||
-  Spec.burningPenance => 'penitents',
-  Spec.feverBlade ||
-  Spec.fenGuide ||
-  Spec.brimmingDraught ||
-  Spec.lingeringHex => 'mire',
-};
+      Spec.berserker ||
+      Spec.tempestToll ||
+      Spec.ledgerKnife ||
+      Spec.corsairsEye =>
+        'crows',
+      Spec.briarGuard ||
+      Spec.trapwright ||
+      Spec.doubleKindling ||
+      Spec.pitchHand =>
+        'compact',
+      Spec.lanternVanguard ||
+      Spec.beacon ||
+      Spec.censerMage ||
+      Spec.secondBroadside =>
+        'dominion',
+      Spec.longVigil || Spec.standfast || Spec.stitchThrust => 'vigil',
+      Spec.ashenHand ||
+      Spec.burdenBearer ||
+      Spec.relicbreaker ||
+      Spec.burningPenance =>
+        'penitents',
+      Spec.feverBlade ||
+      Spec.fenGuide ||
+      Spec.brimmingDraught ||
+      Spec.lingeringHex =>
+        'mire',
+    };
 
 /// How a held specialisation plays with its clan's standing (v5.2 step 3,
 /// "the more you are enemy with a clan, the less it gives you").
@@ -259,9 +269,9 @@ bool halvedPlaysIn(int round) => round.isOdd;
 /// The specialisations of [ids] (a save's, a character's) that bend
 /// [core]: one held for another profession plays nothing.
 Set<Spec> specsFor(Iterable<String> ids, ProfessionCore core) => {
-  for (final id in ids)
-    if (specNamed(id) case final spec? when coreOfSpec(spec) == core) spec,
-};
+      for (final id in ids)
+        if (specNamed(id) case final spec? when coreOfSpec(spec) == core) spec,
+    };
 
 // --- Warrior ---------------------------------------------------------------
 
@@ -316,8 +326,8 @@ int fireAfterHeal({
 }) {
   final over = currentHealth + healing - maxHealth;
   if (over <= 0) return fire;
-  final cap = (maxHealth * (beacon ? _beaconCapShare : watchfireCapShare))
-      .round();
+  final cap =
+      (maxHealth * (beacon ? _beaconCapShare : watchfireCapShare)).round();
   return min(cap, fire + over);
 }
 
@@ -418,12 +428,12 @@ const int _lingeringHexTurns = 1;
 
 /// [status] as a Lingering Hex leaves it: [_lingeringHexTurns] longer.
 StatusEffect lingered(StatusEffect status) => StatusEffect(
-  type: status.type,
-  remainingTurns: status.remainingTurns + _lingeringHexTurns,
-  magnitude: status.magnitude,
-  ignoresWeather: status.ignoresWeather,
-  source: status.source,
-);
+      type: status.type,
+      remainingTurns: status.remainingTurns + _lingeringHexTurns,
+      magnitude: status.magnitude,
+      ignoresWeather: status.ignoresWeather,
+      source: status.source,
+    );
 
 /// The share of healing past full the Stitch-Thrust sends at the foe.
 const double _stitchThrustShare = 1.0;
@@ -501,16 +511,18 @@ class SpecInfo {
 /// specialisations.json parsed, by id (records it doesn't know are left
 /// out).
 Map<String, SpecInfo> specInfosFrom(Map<String, dynamic> raw) => {
-  for (final MapEntry(:key, :value) in raw.entries)
-    if (SpecInfo.tryParse(key, value) case final info?) key: info,
-};
+      for (final MapEntry(:key, :value) in raw.entries)
+        if (SpecInfo.tryParse(key, value) case final info?) key: info,
+    };
 
 /// The specialisations [factionId] offers a character of [professionId].
 List<SpecInfo> specsOfferedBy(
   Map<String, SpecInfo> specs, {
   required String factionId,
   required String professionId,
-}) => [
-  for (final info in specs.values)
-    if (info.factionId == factionId && info.professionId == professionId) info,
-]..sort((a, b) => a.id.compareTo(b.id));
+}) =>
+    [
+      for (final info in specs.values)
+        if (info.factionId == factionId && info.professionId == professionId)
+          info,
+    ]..sort((a, b) => a.id.compareTo(b.id));

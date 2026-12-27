@@ -44,8 +44,8 @@ enum DescentNodeState {
 /// first; empty before the first step) and what follows from it.
 class DescentProgress {
   DescentProgress(this.map, List<String> path, {this.elite = const {}})
-    : path = List.unmodifiable(path),
-      assert(path.isEmpty || descentPathValid(map, path)) {
+      : path = List.unmodifiable(path),
+        assert(path.isEmpty || descentPathValid(map, path)) {
     final from = here;
     if (from == null) {
       _next.add(map.entry.id);
@@ -89,8 +89,8 @@ class DescentProgress {
   /// The kind a node shows: an Elite for a Fight node whose fight is one.
   DescentNodeKind kindOf(DescentNode n) =>
       n.kind == DescentNodeKind.fight && elite.contains(n.id)
-      ? DescentNodeKind.elite
-      : n.kind;
+          ? DescentNodeKind.elite
+          : n.kind;
   final Set<String> _next = {};
   final Set<String> _open = {};
 
@@ -102,9 +102,9 @@ class DescentProgress {
 
   /// The nodes one step down.
   List<DescentNode> get ways => [
-    for (final n in map.nodes.values)
-      if (_next.contains(n.id)) n,
-  ]..sort((a, b) => a.lane.compareTo(b.lane));
+        for (final n in map.nodes.values)
+          if (_next.contains(n.id)) n,
+      ]..sort((a, b) => a.lane.compareTo(b.lane));
 
   DescentNodeState stateOf(String id) {
     if (path.isNotEmpty && path.last == id) return DescentNodeState.here;
@@ -239,9 +239,9 @@ class DescentLayout {
   double get height => top + rowHeight * descentDepths;
 
   Offset at(DescentNode n) => Offset(
-    width * (0.5 + (n.lane - descentMiddleLane) * (mini ? 0.3 : 0.32)),
-    top + (n.depth - 0.5) * rowHeight,
-  );
+        width * (0.5 + (n.lane - descentMiddleLane) * (mini ? 0.3 : 0.32)),
+        top + (n.depth - 0.5) * rowHeight,
+      );
 
   /// The node under [p], within a finger's reach of its box.
   DescentNode? hit(DescentMap map, Offset p) {
@@ -298,8 +298,7 @@ class DescentRoutePainter extends CustomPainter {
           final open = progress.stateOf(n.id) == DescentNodeState.here;
           final rank = walked ? 2 : (open ? 1 : 0);
           if (rank != pass) continue;
-          final lostWay =
-              progress.stateOf(id) == DescentNodeState.lost ||
+          final lostWay = progress.stateOf(id) == DescentNodeState.lost ||
               (progress.stateOf(n.id) == DescentNodeState.lost);
           final a = layout.at(n), b = layout.at(map.nodes[id]!);
           final mid = (a.dy + b.dy) / 2;
@@ -312,13 +311,12 @@ class DescentRoutePainter extends CustomPainter {
             ..color = walked
                 ? _done
                 : open
-                ? inkPaper
-                : lostWay
-                ? inkIron.withValues(alpha: 0.55)
-                : inkGrey.withValues(alpha: 0.75)
-            ..strokeWidth = layout.mini
-                ? (walked ? 2 : 1)
-                : (walked ? 3 : (open ? 2 : 1));
+                    ? inkPaper
+                    : lostWay
+                        ? inkIron.withValues(alpha: 0.55)
+                        : inkGrey.withValues(alpha: 0.75)
+            ..strokeWidth =
+                layout.mini ? (walked ? 2 : 1) : (walked ? 3 : (open ? 2 : 1));
           if (walked || open) {
             canvas.drawPath(path, line);
           } else {
@@ -410,8 +408,7 @@ class DescentRoutePainter extends CustomPainter {
     final r = Rect.fromCenter(center: c, width: big ? s * 1.3 : s, height: s);
     final ground = state == DescentNodeState.travelled ? _doneGround : _ground;
     canvas.drawRect(r, fill..color = ground);
-    final lit =
-        state == DescentNodeState.here ||
+    final lit = state == DescentNodeState.here ||
         state == DescentNodeState.next ||
         n.id == selected;
     canvas.drawRect(
@@ -493,9 +490,8 @@ class DescentStretchPainter extends CustomPainter {
       final paint = Paint()
         ..isAntiAlias = false
         ..strokeWidth = 1.5
-        ..color = descentStretchOf(math.max(1, depth)) == k
-            ? inkPaper
-            : inkSlate;
+        ..color =
+            descentStretchOf(math.max(1, depth)) == k ? inkPaper : inkSlate;
       canvas.drawLine(Offset(x, y0), Offset(x, y1), paint);
       canvas.drawLine(Offset(x, y0), Offset(x + 3, y0), paint);
       canvas.drawLine(Offset(x, y1), Offset(x + 3, y1), paint);
@@ -728,10 +724,10 @@ class _DescentRouteMapState extends State<DescentRouteMap> {
         );
         final language = _languageOf(context);
         final numbers = Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontFamily: InkFonts.system,
-          fontSize: 12,
-          color: inkGrey,
-        );
+              fontFamily: InkFonts.system,
+              fontSize: 12,
+              color: inkGrey,
+            );
         return SingleChildScrollView(
           key: const Key('descent_route_scroll'),
           controller: _scroll,
@@ -955,13 +951,13 @@ class _SignPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size box) => paintDescentSign(
-    canvas,
-    kind,
-    box.center(Offset.zero),
-    size,
-    colour,
-    ground,
-  );
+        canvas,
+        kind,
+        box.center(Offset.zero),
+        size,
+        colour,
+        ground,
+      );
 
   @override
   bool shouldRepaint(_SignPainter old) =>
@@ -1149,10 +1145,10 @@ class DescentGoButton extends StatelessWidget {
           child: Text(
             trFor(language, 'descent_go'),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontFamily: InkFonts.display,
-              fontSize: 17,
-              color: onTap == null ? inkGrey : inkPaper,
-            ),
+                  fontFamily: InkFonts.display,
+                  fontSize: 17,
+                  color: onTap == null ? inkGrey : inkPaper,
+                ),
           ),
         ),
       ),
@@ -1190,8 +1186,7 @@ class _DescentMapScreenState extends State<DescentMapScreen> {
     final language = _languageOf(context);
     final text = Theme.of(context).textTheme;
     final picked = _picked;
-    final canGo =
-        picked != null &&
+    final canGo = picked != null &&
         widget.progress.stateOf(picked.id) == DescentNodeState.next;
     return Scaffold(
       backgroundColor: inkBlack,
@@ -1241,8 +1236,7 @@ class _DescentMapScreenState extends State<DescentMapScreen> {
                             kind: widget.progress.kindOf(picked),
                             line: widget.lineOf?.call(picked),
                             lit: canGo,
-                            done:
-                                widget.progress.stateOf(picked.id) ==
+                            done: widget.progress.stateOf(picked.id) ==
                                     DescentNodeState.travelled ||
                                 widget.progress.stateOf(picked.id) ==
                                     DescentNodeState.here,

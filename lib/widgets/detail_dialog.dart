@@ -44,10 +44,10 @@ Future<void> showDetailDialog(
                 Text(
                   description,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontFamily: 'serif',
-                    height: 1.55,
-                    letterSpacing: 0.1,
-                  ),
+                        fontFamily: 'serif',
+                        height: 1.55,
+                        letterSpacing: 0.1,
+                      ),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -56,9 +56,9 @@ Future<void> showDetailDialog(
                   note,
                   key: const Key('detail_note'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                        fontStyle: FontStyle.italic,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -74,7 +74,9 @@ Future<void> showDetailDialog(
                       ),
                       Text(
                         row.value,
-                        style: Theme.of(context).textTheme.bodyMedium
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ],

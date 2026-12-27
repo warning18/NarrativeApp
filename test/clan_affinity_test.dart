@@ -33,15 +33,15 @@ Map<String, dynamic> _json(String name) =>
         as Map<String, dynamic>;
 
 Map<String, dynamic> _clan(List<String> sponsors) => {
-  'kind': 'clan',
-  'name': 'N',
-  'startStanding': 0,
-  'lean': 0,
-  'subclans': <String>[],
-  'sponsors': sponsors,
-  'objects': <Map<String, dynamic>>[],
-  'greetings': ['Hail.'],
-};
+      'kind': 'clan',
+      'name': 'N',
+      'startStanding': 0,
+      'lean': 0,
+      'subclans': <String>[],
+      'sponsors': sponsors,
+      'objects': <Map<String, dynamic>>[],
+      'greetings': ['Hail.'],
+    };
 
 /// Red and blue each sponsor one warrior branch; `fuse` needs a1 and b1,
 /// `rise` raises a1.
@@ -109,16 +109,17 @@ OfferContext _ctx({
   Set<String> known = const {'a1', 'b1'},
   PoliticsState? politics,
   List<String> flags = const [],
-}) => OfferContext(
-  data: _data,
-  flags: flags,
-  politics: politics ?? _at({'red': 30, 'blue': 30}),
-  skills: _skills,
-  skillTrees: _trees,
-  raceId: 'human',
-  professionId: 'warrior',
-  knownSkillIds: known,
-);
+}) =>
+    OfferContext(
+      data: _data,
+      flags: flags,
+      politics: politics ?? _at({'red': 30, 'blue': 30}),
+      skills: _skills,
+      skillTrees: _trees,
+      raceId: 'human',
+      professionId: 'warrior',
+      knownSkillIds: known,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -272,10 +273,11 @@ void main() {
         String clan,
         PoliticsState politics, {
         Set<String> known = const {'a1', 'b1'},
-      }) => accordsFor(
-        clan,
-        _ctx(politics: politics, known: known),
-      ).where((a) => a.skillId == 'fuse').map((a) => a.skillId).toList();
+      }) =>
+          accordsFor(
+            clan,
+            _ctx(politics: politics, known: known),
+          ).where((a) => a.skillId == 'fuse').map((a) => a.skillId).toList();
       // A parent missing.
       expect(
         fusions('red', _at({'red': 30, 'blue': 30}), known: {'a1'}),
@@ -320,13 +322,13 @@ void main() {
     test('the clans behind a card are the clans behind its parents', () {
       final c = _ctx();
       List<String> sponsors(String id) => sponsorsOfSkill(
-        id,
-        data: _data,
-        skillTrees: _trees,
-        raceId: 'human',
-        professionId: 'warrior',
-        skills: _skills,
-      );
+            id,
+            data: _data,
+            skillTrees: _trees,
+            raceId: 'human',
+            professionId: 'warrior',
+            skills: _skills,
+          );
       expect(sponsors('fuse'), unorderedEquals(['red', 'blue']));
       expect(sponsors('rise'), ['red']);
       expect(c.tierOf('red'), StandingTier.trusted);
@@ -374,9 +376,9 @@ void main() {
       'a sub-clan skill needs the sub-clan a friend, and is voiced by it',
       () {
         List<String> subs(PoliticsState p) => accordsFor(
-          'red',
-          _ctx(politics: p),
-        ).where((a) => a.skillId == 'subby').map((a) => a.skillId).toList();
+              'red',
+              _ctx(politics: p),
+            ).where((a) => a.skillId == 'subby').map((a) => a.skillId).toList();
         expect(
           subs(_at({'red': 30, 'blue': 30})),
           isEmpty,
@@ -434,9 +436,12 @@ void main() {
 
     test('a secret waits for its flags and is taught by its clan alone', () {
       List<String> secrets(String clan, List<String> flags) => accordsFor(
-        clan,
-        _ctx(flags: flags),
-      ).where((a) => a.skillId == 'secretly').map((a) => a.skillId).toList();
+            clan,
+            _ctx(flags: flags),
+          )
+              .where((a) => a.skillId == 'secretly')
+              .map((a) => a.skillId)
+              .toList();
       expect(secrets('blue', const []), isEmpty);
       expect(secrets('blue', ['deed_done']), ['secretly']);
       expect(secrets('red', ['deed_done']), isEmpty);

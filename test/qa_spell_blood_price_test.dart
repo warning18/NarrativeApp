@@ -50,8 +50,7 @@ void main() {
       expect(
         text.didExceedMaxLines,
         isFalse,
-        reason:
-            'cut to ${text.size.width.round()} px, needs '
+        reason: 'cut to ${text.size.width.round()} px, needs '
             '${text.getMaxIntrinsicWidth(double.infinity).round()}',
       );
       expect(

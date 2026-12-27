@@ -47,17 +47,18 @@ void main() {
     List<String> done = const [],
     String? cityId = 'saltmouth',
     AppLanguage language = AppLanguage.en,
-  }) => districtStandingsOf(
-    districtIds: ids,
-    cityId: cityId,
-    geography: geo,
-    politics: politics,
-    flags: flags,
-    completedQuestIds: done,
-    data: data,
-    rulers: const {},
-    language: language,
-  );
+  }) =>
+      districtStandingsOf(
+        districtIds: ids,
+        cityId: cityId,
+        geography: geo,
+        politics: politics,
+        flags: flags,
+        completedQuestIds: done,
+        data: data,
+        rulers: const {},
+        language: language,
+      );
 
   group('districtStandingsOf', () {
     test('the shut districts carry their reason and quest, no holder', () {
@@ -146,8 +147,8 @@ void main() {
 
   group('the list rows', () {
     Widget host(Widget child) => ProviderScope(
-      child: MaterialApp(home: Scaffold(body: child)),
-    );
+          child: MaterialApp(home: Scaffold(body: child)),
+        );
 
     testWidgets('a shut district gives its reason in two lines', (
       tester,

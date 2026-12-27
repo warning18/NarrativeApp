@@ -99,13 +99,14 @@ void main() {
       List<String> flags = const [campFoundedFlag],
       List<String> built = const [],
       List<String>? inventory,
-    }) => voyageWaitsOnHarbour(
-      flags: flags,
-      builtHouseIds: built,
-      gold: 0,
-      inventory: inventory ?? granted,
-      houses: houses,
-    );
+    }) =>
+        voyageWaitsOnHarbour(
+          flags: flags,
+          builtHouseIds: built,
+          gold: 0,
+          inventory: inventory ?? granted,
+          houses: houses,
+        );
     expect(waits(), isTrue);
     // Before the camp, the Eel sails as the story takes her.
     expect(waits(flags: const []), isFalse);

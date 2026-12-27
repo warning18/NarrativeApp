@@ -51,7 +51,9 @@ void main() {
       towerRankDieNumbers({
         'damageMod': 1,
         'damageMultiplier': 1.0,
-      }, 0).single.key,
+      }, 0)
+          .single
+          .key,
       'tower_rank_die_power',
     );
     expect(
@@ -76,7 +78,8 @@ void main() {
     expect(towerRankDieLitFaces(faces, const {'0': 'a'}, 'a'), [0, 1, 3]);
   });
 
-  testWidgets('the die under a rank-up card, EN, FR 320, and a skill not on it', (
+  testWidgets('the die under a rank-up card, EN, FR 320, and a skill not on it',
+      (
     tester,
   ) async {
     await tester.runAsync(loadAppFonts);
@@ -121,11 +124,9 @@ void main() {
       );
       Future<void> settle([int n = 30]) =>
           settleRounds(tester, rounds: n, realMs: 20);
-      for (
-        var i = 0;
-        i < 60 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 60 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+          i++) {
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
           Navigator.of(tester.element(level)).pop();

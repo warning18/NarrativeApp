@@ -167,8 +167,7 @@ List<Map<String, dynamic>> _facesOf(
   Map<String, dynamic>? companion,
 ) =>
     ((dice[companion?['signatureDiceId']?.toString() ?? '']
-                as Map<String, dynamic>?)?['faces']
-            as List?)
+            as Map<String, dynamic>?)?['faces'] as List?)
         ?.cast<Map<String, dynamic>>() ??
     const [];
 
@@ -184,20 +183,17 @@ List<Map<String, dynamic>> _facesOf(
     gameConfig: gameConfig,
     race:
         races[companion['raceId']?.toString() ?? ''] as Map<String, dynamic>? ??
-        const {},
-    profession:
-        professions[companion['professionId']?.toString() ?? '']
+            const {},
+    profession: professions[companion['professionId']?.toString() ?? '']
             as Map<String, dynamic>? ??
         const {},
   );
   final tier = approvalTierFor(approval);
   return (
-    maxHealth:
-        scaledMaxHealth(base.maxHealth, level) *
+    maxHealth: scaledMaxHealth(base.maxHealth, level) *
         approvalHealthPercent(tier) ~/
         100,
-    damage:
-        scaledDamage(base.baseDamage, level) *
+    damage: scaledDamage(base.baseDamage, level) *
         approvalDamagePercent(tier) ~/
         100,
     armor: base.baseArmor,
@@ -279,8 +275,8 @@ class SimParty {
     final field = alignment > 0
         ? 'approvesGood'
         : alignment < 0
-        ? 'approvesEvil'
-        : 'approvesProfit';
+            ? 'approvesEvil'
+            : 'approvesProfit';
     return (_record(id)?[field] as num?)?.toInt() ?? 0;
   }
 
@@ -352,7 +348,7 @@ class SimParty {
       final pick = tied.first;
       why[pick] = tied.length > 1
           ? 'tie within 1 of ${top.toStringAsFixed(1)}: approval '
-                '${roster[pick]!.approval}, fit ${fitOf(pick, alignment)}'
+              '${roster[pick]!.approval}, fit ${fitOf(pick, alignment)}'
           : 'most to the fight, ${values[pick]!.toStringAsFixed(1)}';
       want.add(pick);
       left.remove(pick);
@@ -373,8 +369,7 @@ class SimParty {
             kind: 'swap',
             companionId: seated[i],
             other: benched[i],
-            reason:
-                '${valueOf(seated[i]).toStringAsFixed(1)} over '
+            reason: '${valueOf(seated[i]).toStringAsFixed(1)} over '
                 '${valueOf(benched[i]).toStringAsFixed(1)}; ${why[seated[i]]}',
           ),
         );
@@ -517,9 +512,8 @@ class SimParty {
           if (!active.contains(member.id) && houseBuiltFor(member.id)) member,
       ];
       if (bench.isNotEmpty) {
-        replacement = bench
-            .reduce((best, m) => m.approval > best.approval ? m : best)
-            .id;
+        replacement =
+            bench.reduce((best, m) => m.approval > best.approval ? m : best).id;
         active.add(replacement);
       }
     }
@@ -576,9 +570,8 @@ class SimParty {
       if (record == null || member == null) continue;
       final race =
           races[record['raceId']?.toString() ?? ''] as Map<String, dynamic>? ??
-          const {};
-      final profession =
-          professions[record['professionId']?.toString() ?? '']
+              const {};
+      final profession = professions[record['professionId']?.toString() ?? '']
               as Map<String, dynamic>? ??
           const {};
       final base = deriveAllyBaseStats(
@@ -595,8 +588,7 @@ class SimParty {
         gameConfig: gameConfig,
       );
       // The Barracks Annex: a full company comes rested (party_bonus.dart).
-      final rested =
-          100 +
+      final rested = 100 +
           (active.length >= fullCompanySize
               ? houseBonusesFor(builtHouses, houses).companionHealth
               : 0);

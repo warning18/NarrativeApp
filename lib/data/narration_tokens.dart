@@ -75,9 +75,8 @@ String personalizeNarration(
   required bool french,
 }) {
   if (!_hasNarrationTokens(text)) return text;
-  final displayName = name.trim().isEmpty
-      ? (french ? "l'étranger" : 'stranger')
-      : name.trim();
+  final displayName =
+      name.trim().isEmpty ? (french ? "l'étranger" : 'stranger') : name.trim();
   final companion = (companionName?.trim().isNotEmpty ?? false)
       ? companionName!.trim()
       : (french ? 'personne' : 'no one');

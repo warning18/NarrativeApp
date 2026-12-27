@@ -53,24 +53,24 @@ class _InkFigureState extends State<InkFigure> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: widget.size,
-    height: widget.size,
-    child: _image == null
-        ? null
-        : CustomPaint(
-            painter: _InkFigurePainter(
-              _image!,
-              widget.set.frameWidth,
-              widget.set.frameHeight,
-              towerFlash,
-            ),
-          ),
-  );
+        width: widget.size,
+        height: widget.size,
+        child: _image == null
+            ? null
+            : CustomPaint(
+                painter: _InkFigurePainter(
+                  _image!,
+                  widget.set.frameWidth,
+                  widget.set.frameHeight,
+                  towerFlash,
+                ),
+              ),
+      );
 }
 
 class _InkFigurePainter extends CustomPainter {
   _InkFigurePainter(this.image, this.w, this.h, this.flash)
-    : super(repaint: flash);
+      : super(repaint: flash);
 
   final ui.Image image;
   final int w, h;
@@ -80,17 +80,17 @@ class _InkFigurePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-    image,
-    // The recolour adds one pixel of ink on every side.
-    Rect.fromLTWH(0, 0, w + 2.0, h + 2.0),
-    Offset.zero & size,
-    Paint()
-      ..filterQuality = FilterQuality.none
-      ..isAntiAlias = false
-      ..colorFilter = flash.value > 0.25
-          ? const ColorFilter.mode(inkBlack, BlendMode.srcATop)
-          : null,
-  );
+        image,
+        // The recolour adds one pixel of ink on every side.
+        Rect.fromLTWH(0, 0, w + 2.0, h + 2.0),
+        Offset.zero & size,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false
+          ..colorFilter = flash.value > 0.25
+              ? const ColorFilter.mode(inkBlack, BlendMode.srcATop)
+              : null,
+      );
 
   @override
   bool shouldRepaint(_InkFigurePainter old) => old.image != image;

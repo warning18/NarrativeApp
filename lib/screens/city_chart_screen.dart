@@ -30,12 +30,12 @@ import '../widgets/ink_loading.dart';
 import '../widgets/level_ladder.dart';
 
 CityWayKind _wayKindOf(JourneyStepKind kind) => switch (kind) {
-  JourneyStepKind.fight => CityWayKind.fight,
-  JourneyStepKind.check || JourneyStepKind.challenge => CityWayKind.check,
-  JourneyStepKind.shop => CityWayKind.shop,
-  JourneyStepKind.quest || JourneyStepKind.mainQuest => CityWayKind.quest,
-  _ => CityWayKind.road,
-};
+      JourneyStepKind.fight => CityWayKind.fight,
+      JourneyStepKind.check || JourneyStepKind.challenge => CityWayKind.check,
+      JourneyStepKind.shop => CityWayKind.shop,
+      JourneyStepKind.quest || JourneyStepKind.mainQuest => CityWayKind.quest,
+      _ => CityWayKind.road,
+    };
 
 class CityChartScreen extends ConsumerStatefulWidget {
   /// [preview]: Saltmouth's stub plan, with no story behind it.
@@ -65,23 +65,23 @@ class _CityChartScreenState extends ConsumerState<CityChartScreen> {
   String _chartKey = '';
 
   CityChartText _text() => CityChartText(
-    wholeCity: tr(ref, 'city_whole'),
-    unexplored: tr(ref, 'city_unexplored'),
-    go: tr(ref, 'city_go'),
-    walk: tr(ref, 'city_walk'),
-    here: tr(ref, 'city_here'),
-    zoomIn: tr(ref, 'city_zoom_in'),
-    zoomOut: tr(ref, 'city_zoom_out'),
-    waysOne: tr(ref, 'city_ways_one'),
-    waysMany: tr(ref, 'city_ways_many'),
-    kinds: {
-      CityWayKind.quest: tr(ref, 'city_kind_quest'),
-      CityWayKind.fight: tr(ref, 'city_kind_fight'),
-      CityWayKind.check: tr(ref, 'city_kind_check'),
-      CityWayKind.shop: tr(ref, 'city_kind_shop'),
-      CityWayKind.road: tr(ref, 'city_kind_road'),
-    },
-  );
+        wholeCity: tr(ref, 'city_whole'),
+        unexplored: tr(ref, 'city_unexplored'),
+        go: tr(ref, 'city_go'),
+        walk: tr(ref, 'city_walk'),
+        here: tr(ref, 'city_here'),
+        zoomIn: tr(ref, 'city_zoom_in'),
+        zoomOut: tr(ref, 'city_zoom_out'),
+        waysOne: tr(ref, 'city_ways_one'),
+        waysMany: tr(ref, 'city_ways_many'),
+        kinds: {
+          CityWayKind.quest: tr(ref, 'city_kind_quest'),
+          CityWayKind.fight: tr(ref, 'city_kind_fight'),
+          CityWayKind.check: tr(ref, 'city_kind_check'),
+          CityWayKind.shop: tr(ref, 'city_kind_shop'),
+          CityWayKind.road: tr(ref, 'city_kind_road'),
+        },
+      );
 
   /// The chart of the city the story is in, or null while it loads or when
   /// the story is not in a city with a plan.
@@ -174,47 +174,47 @@ class _CityChartScreenState extends ConsumerState<CityChartScreen> {
               },
             )
           : live == null
-          ? const InkLoading(wordKey: 'loading_map')
-          : Column(
-              children: [
-                Expanded(
-                  child: CityChartView(
-                    controlsAtFoot: true,
-                    chart: live.chart,
-                    look: look,
-                    text: _text(),
-                    hereDistrict: ref.watch(partyDistrictProvider),
-                    explored: ref.watch(foundDistrictsProvider),
-                    rulers: cityChartRulersOf(
-                      live.chart,
-                      ref.watch(townRulersProvider),
-                    ),
-                    locked: ref.watch(lockedDistrictsProvider),
-                    phase: ref.watch(dayPhaseProvider),
-                    onWay: (way) {
-                      final i = int.tryParse(way.id);
-                      if (i != null && i < live.choices.length) {
-                        Navigator.of(context).pop(live.choices[i]);
-                      }
-                    },
-                    onWalk: (d) => walkToDistrict(ref, d.id),
-                  ),
-                ),
-                if (widget.rungs case final rungs?)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: LevelLadder(
-                        lit: LadderRung.town,
-                        open: {LadderRung.town, ...rungs},
-                        palette: ChartPalette.of(look),
-                        onPick: (rung) => Navigator.of(context).pop(rung),
+              ? const InkLoading(wordKey: 'loading_map')
+              : Column(
+                  children: [
+                    Expanded(
+                      child: CityChartView(
+                        controlsAtFoot: true,
+                        chart: live.chart,
+                        look: look,
+                        text: _text(),
+                        hereDistrict: ref.watch(partyDistrictProvider),
+                        explored: ref.watch(foundDistrictsProvider),
+                        rulers: cityChartRulersOf(
+                          live.chart,
+                          ref.watch(townRulersProvider),
+                        ),
+                        locked: ref.watch(lockedDistrictsProvider),
+                        phase: ref.watch(dayPhaseProvider),
+                        onWay: (way) {
+                          final i = int.tryParse(way.id);
+                          if (i != null && i < live.choices.length) {
+                            Navigator.of(context).pop(live.choices[i]);
+                          }
+                        },
+                        onWalk: (d) => walkToDistrict(ref, d.id),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                    if (widget.rungs case final rungs?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: LevelLadder(
+                            lit: LadderRung.town,
+                            open: {LadderRung.town, ...rungs},
+                            palette: ChartPalette.of(look),
+                            onPick: (rung) => Navigator.of(context).pop(rung),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
     );
   }
 }

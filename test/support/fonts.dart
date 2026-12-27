@@ -36,8 +36,7 @@ Future<void> loadAppFonts() async {
     }
     await loader.load();
   }
-  final root =
-      Platform.environment['FLUTTER_ROOT'] ??
+  final root = Platform.environment['FLUTTER_ROOT'] ??
       '${Platform.environment['HOME']}/flutter';
   final icons = File(
     '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
@@ -53,9 +52,9 @@ Future<void> loadAppFonts() async {
 /// app's prose font in its place, for the tools whose pictures are read.
 Future<void> loadPhoneSerif() async {
   final prose = bundledFonts().entries.firstWhere(
-    (f) => f.key.contains('Crimson') || f.key.contains('Prose'),
-    orElse: () => bundledFonts().entries.first,
-  );
+        (f) => f.key.contains('Crimson') || f.key.contains('Prose'),
+        orElse: () => bundledFonts().entries.first,
+      );
   final loader = FontLoader('serif');
   for (final path in prose.value) {
     loader.addFont(

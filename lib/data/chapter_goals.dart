@@ -148,10 +148,11 @@ List<String> chapterGoalsNewlyMet(
   List<ChapterGoal> goals,
   Iterable<String> met,
   ChapterFightFacts facts,
-) => [
-  for (final g in goals)
-    if (!met.contains(g.id) && g.metBy(facts)) g.id,
-];
+) =>
+    [
+      for (final g in goals)
+        if (!met.contains(g.id) && g.metBy(facts)) g.id,
+    ];
 
 /// The chapter chest's tier for [met] goals of the chapter's three:
 /// Wooden, Iron, Silver, Gold.

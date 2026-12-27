@@ -62,23 +62,24 @@ void main() {
     WidgetTester tester, {
     bool ambush = false,
     Size size = const Size(384, 832),
-  }) => openStill(
-    tester,
-    Still(
-      'direct',
-      (_) async {},
-      floor: 12,
-      faces: faces,
-      ambush: ambush,
-      onFirstRoll: () {},
-      dieSheet: sheet,
-      foes: [('street_bandit', foe('street_bandit', health: 4000))],
-      session: hero,
-    ),
-    AppLanguage.en,
-    '',
-    size: size,
-  );
+  }) =>
+      openStill(
+        tester,
+        Still(
+          'direct',
+          (_) async {},
+          floor: 12,
+          faces: faces,
+          ambush: ambush,
+          onFirstRoll: () {},
+          dieSheet: sheet,
+          foes: [('street_bandit', foe('street_bandit', health: 4000))],
+          session: hero,
+        ),
+        AppLanguage.en,
+        '',
+        size: size,
+      );
 
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
@@ -139,10 +140,13 @@ void main() {
         '',
         size: const Size(384, 832),
       );
-      expect(firstFrame, [
-        1,
-        1,
-      ], reason: '$name: the hero and the foe on the first frame');
+      expect(
+          firstFrame,
+          [
+            1,
+            1,
+          ],
+          reason: '$name: the hero and the foe on the first frame');
       expect(scene.page.canRoll, isTrue);
       final painted = find.byKey(const Key('fight_figure_painted'));
       expect(

@@ -131,8 +131,8 @@ void main() {
         final target = chapter >= 5
             ? 70
             : chapter >= 3
-            ? 40
-            : 15;
+                ? 40
+                : 15;
         final gap = target - state.standingOf(patron, data);
         if (gap > 0) {
           state = applyStandingChange(

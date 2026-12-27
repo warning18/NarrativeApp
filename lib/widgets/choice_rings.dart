@@ -160,9 +160,8 @@ class ChoiceRingsLayer extends StatelessWidget {
         Positioned(
           left:
               (here.dx.clamp(66.0, math.max(66.0, map.width - 66)) as double) -
-              60,
-          top:
-              (here.dy - radius).clamp(4.0, math.max(4.0, map.height - 28)) -
+                  60,
+          top: (here.dy - radius).clamp(4.0, math.max(4.0, map.height - 28)) -
               12,
           width: 120,
           height: 24,

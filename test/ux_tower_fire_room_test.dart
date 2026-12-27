@@ -147,16 +147,15 @@ void main() {
         // at rest, above the content's foot (the manager's check at 360; at
         // 320 the text wraps longer: there the foot fades and scrolls).
         if (size.width >= 360) {
-          for (final tag
-              in find
-                  .byWidgetPredicate(
-                    (w) =>
-                        w.key is ValueKey<String> &&
-                        (w.key! as ValueKey<String>).value.startsWith(
+          for (final tag in find
+              .byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
                           'tower_condition_',
                         ),
-                  )
-                  .evaluate()) {
+              )
+              .evaluate()) {
             final r = tester.getRect(find.byWidget(tag.widget));
             // Whole, and clear of the flag (fire B: under the top strip).
             expect(

@@ -54,9 +54,9 @@ Map<String, dynamic> _gamedata(String name) =>
         as Map<String, dynamic>;
 
 Finder _inLog(String text) => find.descendant(
-  of: find.byType(BottomSheet),
-  matching: find.textContaining(text),
-);
+      of: find.byType(BottomSheet),
+      matching: find.textContaining(text),
+    );
 
 void main() {
   group('parry', () {
@@ -188,29 +188,28 @@ void main() {
       String die, {
       bool ally = false,
       int dexterity = 0,
-    }) => tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
-            PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'ownedDiceIds': [die],
-              'equippedDiceId': die,
-              // A quick player acts before Vess; a slow one cannot dodge the
-              // blow a parry is meant to meet.
-              'dexterity': dexterity,
-              'maxHealth': 900,
-              'currentHealth': 900,
-              if (ally) ...{
-                'recruitedAllies': [
-                  {'companionId': 'vess', 'currentHealth': 1 << 30},
-                ],
-                'activeAllyIds': ['vess'],
-              },
-            }),
-          ),
-    );
+    }) =>
+        tester.runAsync(
+          () => container.read(playerSessionProvider.notifier).loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'warrior',
+                  'ownedDiceIds': [die],
+                  'equippedDiceId': die,
+                  // A quick player acts before Vess; a slow one cannot dodge the
+                  // blow a parry is meant to meet.
+                  'dexterity': dexterity,
+                  'maxHealth': 900,
+                  'currentHealth': 900,
+                  if (ally) ...{
+                    'recruitedAllies': [
+                      {'companionId': 'vess', 'currentHealth': 1 << 30},
+                    ],
+                    'activeAllyIds': ['vess'],
+                  },
+                }),
+              ),
+        );
 
     final thug = {
       ..._gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,

@@ -88,38 +88,39 @@ class TowerTabsClear extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final room = box.maxWidth - towerTabsReach;
-      var worst = 1.0;
-      for (final l in lines) {
-        final need = _towerLineWidth(context, l.$1, l.$2);
-        if (need > room) worst = worst < room / need ? worst : room / need;
-      }
-      final fit = worst >= 1
-          ? _TowerTabsFit.beside
-          : worst >= minScale
-          ? _TowerTabsFit.shrink
-          : _TowerTabsFit.below;
-      final drawn = Padding(
-        padding: switch (fit) {
-          _TowerTabsFit.beside => EdgeInsets.zero,
-          _TowerTabsFit.shrink => const EdgeInsets.only(right: towerTabsReach),
-          _TowerTabsFit.below => EdgeInsets.only(top: drop),
+        builder: (context, box) {
+          final room = box.maxWidth - towerTabsReach;
+          var worst = 1.0;
+          for (final l in lines) {
+            final need = _towerLineWidth(context, l.$1, l.$2);
+            if (need > room) worst = worst < room / need ? worst : room / need;
+          }
+          final fit = worst >= 1
+              ? _TowerTabsFit.beside
+              : worst >= minScale
+                  ? _TowerTabsFit.shrink
+                  : _TowerTabsFit.below;
+          final drawn = Padding(
+            padding: switch (fit) {
+              _TowerTabsFit.beside => EdgeInsets.zero,
+              _TowerTabsFit.shrink =>
+                const EdgeInsets.only(right: towerTabsReach),
+              _TowerTabsFit.below => EdgeInsets.only(top: drop),
+            },
+            child: centreBelow && fit == _TowerTabsFit.below
+                ? Center(child: builder(false))
+                : builder(fit == _TowerTabsFit.shrink),
+          );
+          if (after == null) return drawn;
+          // The chips on one line at the page's width: under the lines, and
+          // never higher than the tabs' foot while the lines stand beside
+          // them (a chip squeezed beside the tabs broke onto two lines).
+          return _UnderTabs(
+            drop: fit == _TowerTabsFit.below ? 0 : drop,
+            children: [drawn, after!],
+          );
         },
-        child: centreBelow && fit == _TowerTabsFit.below
-            ? Center(child: builder(false))
-            : builder(fit == _TowerTabsFit.shrink),
       );
-      if (after == null) return drawn;
-      // The chips on one line at the page's width: under the lines, and
-      // never higher than the tabs' foot while the lines stand beside
-      // them (a chip squeezed beside the tabs broke onto two lines).
-      return _UnderTabs(
-        drop: fit == _TowerTabsFit.below ? 0 : drop,
-        children: [drawn, after!],
-      );
-    },
-  );
 }
 
 /// [children]'s first (the lines) at the top, its second (the chips) under

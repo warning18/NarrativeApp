@@ -36,12 +36,12 @@ void main() {
   tearDown(() => towerBonfireOn = false);
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-    seed: seed,
-    data: data,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: towerStretchWeatherRules,
-  );
+        seed: seed,
+        data: data,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: towerStretchWeatherRules,
+      );
   TowerRun at(TowerRun r, int f) =>
       r.copyWith(floor: f, status: TowerStatus.climbing);
 
@@ -80,14 +80,14 @@ void main() {
     ].first;
     for (final (name, run, lang, w, h)
         in <(String, TowerRun, String, double, double)>[
-          ('sheet', at(start(rainy), 2), 'en', 360, 800),
-          ('sheet', at(start(rainy), 2), 'en', 360, 640),
-          ('sheet', at(start(rainy), 2), 'fr', 360, 640),
-          ('vica', at(start(cSeed), cFloor), 'en', 360, 800),
-          ('vica', at(start(cSeed), cFloor), 'fr', 360, 640),
-          ('fog', at(start(fSeed), 2), 'fr', 360, 800),
-          ('condition', at(start(cSeed), cFloor), 'fr', 360, 800),
-        ]) {
+      ('sheet', at(start(rainy), 2), 'en', 360, 800),
+      ('sheet', at(start(rainy), 2), 'en', 360, 640),
+      ('sheet', at(start(rainy), 2), 'fr', 360, 640),
+      ('vica', at(start(cSeed), cFloor), 'en', 360, 800),
+      ('vica', at(start(cSeed), cFloor), 'fr', 360, 640),
+      ('fog', at(start(fSeed), 2), 'fr', 360, 800),
+      ('condition', at(start(cSeed), cFloor), 'fr', 360, 800),
+    ]) {
       mockTts();
       SharedPreferences.setMockInitialValues({
         'tutorial_enabled': false,

@@ -133,11 +133,9 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('journey_go')));
       await tester.pump();
-      for (
-        var i = 0;
-        i < 240 && find.byType(FightScreen).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 240 && find.byType(FightScreen).evaluate().isEmpty;
+          i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(find.byType(FightScreen), findsOneWidget);

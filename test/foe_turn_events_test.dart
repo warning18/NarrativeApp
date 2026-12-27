@@ -21,10 +21,8 @@ void main() {
       ],
     );
     final guards = <FightFoeGuardEvent>[];
-    final sub = fight.container
-        .read(fightEventsProvider)
-        .guards
-        .listen(guards.add);
+    final sub =
+        fight.container.read(fightEventsProvider).guards.listen(guards.add);
     addTearDown(sub.cancel);
     await fight.roll();
     await fight.confirm();
@@ -50,10 +48,8 @@ void main() {
       ],
     );
     final lost = <FightWindupLostEvent>[];
-    final sub = fight.container
-        .read(fightEventsProvider)
-        .windupsLost
-        .listen(lost.add);
+    final sub =
+        fight.container.read(fightEventsProvider).windupsLost.listen(lost.add);
     addTearDown(sub.cancel);
     for (var i = 0; i < 4 && lost.isEmpty && fight.won == null; i++) {
       await fight.roll();

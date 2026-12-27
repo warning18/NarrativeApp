@@ -335,8 +335,7 @@ class _WorldMapPageState extends ConsumerState<WorldMapPage>
       _walking = false;
     }
     _geo = geo;
-    final enemies =
-        ref.watch(localizedDbProvider(enemiesSchema)).value ??
+    final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
         const <String, dynamic>{};
     final visited = {...play.visitedNodeIds, play.currentNodeId};
     final here = currentLandmark(play.currentNodeId, play.history);
@@ -377,8 +376,7 @@ class _WorldMapPageState extends ConsumerState<WorldMapPage>
       for (final landmark in worldMapLandmarks)
         if (discovered.contains(landmark.id)) landmark,
     ];
-    final selected =
-        (_selectedId == null || !discovered.contains(_selectedId)
+    final selected = (_selectedId == null || !discovered.contains(_selectedId)
             ? null
             : landmarkById(_selectedId!)) ??
         here ??
@@ -392,10 +390,10 @@ class _WorldMapPageState extends ConsumerState<WorldMapPage>
     // On the chart the colour follows the chart's own ground: the night
     // look is dark, the parchment light, and the Shroud has no colour.
     Color chartChapterColor(int n) => switch (look) {
-      MapLook.night => _mapChapterOf(n).dark,
-      MapLook.parchment => _mapChapterOf(n).light,
-      MapLook.shroud => Palette.stone65,
-    };
+          MapLook.night => _mapChapterOf(n).dark,
+          MapLook.parchment => _mapChapterOf(n).light,
+          MapLook.shroud => Palette.stone65,
+        };
 
     Widget mapBox(double width) {
       final inner = width - 8;
@@ -439,9 +437,8 @@ class _WorldMapPageState extends ConsumerState<WorldMapPage>
                               language: language,
                               discovered: discovered,
                               legs: roadLegs(journey, discovered),
-                              ahead: editing
-                                  ? null
-                                  : _nextPlace(here, discovered),
+                              ahead:
+                                  editing ? null : _nextPlace(here, discovered),
                               fog: editing ? ChartFog.none : ChartFog.uncharted,
                               selectedId: selected.id,
                               here: here,
@@ -529,9 +526,8 @@ class _WorldMapPageState extends ConsumerState<WorldMapPage>
                               style: TextStyle(
                                 fontFamily: _pixelFont,
                                 fontSize: 14,
-                                color: option == look
-                                    ? tokens.ink
-                                    : tokens.muted,
+                                color:
+                                    option == look ? tokens.ink : tokens.muted,
                               ),
                             ),
                           ),
@@ -579,9 +575,8 @@ class _WorldMapPageState extends ConsumerState<WorldMapPage>
                               style: TextStyle(
                                 fontFamily: _pixelFont,
                                 fontSize: 14,
-                                color: option == shape
-                                    ? tokens.ink
-                                    : tokens.muted,
+                                color:
+                                    option == shape ? tokens.ink : tokens.muted,
                               ),
                             ),
                           ),
@@ -905,9 +900,9 @@ class _PixelChip extends StatelessWidget {
               fontSize: 15,
               color: selected
                   ? (ThemeData.estimateBrightnessForColor(color) ==
-                            Brightness.dark
-                        ? Colors.white
-                        : Palette.amber7)
+                          Brightness.dark
+                      ? Colors.white
+                      : Palette.amber7)
                   : tokens.ink,
             ),
           ),
@@ -960,9 +955,9 @@ class _LandmarkPanel extends ConsumerWidget {
         );
 
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 6),
-      child: Text(text, style: pixel(15, color: tokens.muted)),
-    );
+          padding: const EdgeInsets.only(top: 14, bottom: 6),
+          child: Text(text, style: pixel(15, color: tokens.muted)),
+        );
 
     // The landmark among the world's places (v1.197, see geography.dart).
     final world = ref.watch(geographyProvider);
@@ -979,29 +974,29 @@ class _LandmarkPanel extends ConsumerWidget {
     final biome = world.biomeOf(place?.id);
 
     Widget tag(String text, {Color? border}) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: tokens.bg,
-        border: Border.all(color: border ?? tokens.line),
-      ),
-      child: Text(text, style: pixel(14)),
-    );
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: tokens.bg,
+            border: Border.all(color: border ?? tokens.line),
+          ),
+          child: Text(text, style: pixel(14)),
+        );
 
     Widget navButton(String key, String text, VoidCallback? onTap) => Expanded(
-      child: OutlinedButton(
-        key: Key(key),
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: tokens.bg,
-          foregroundColor: tokens.ink,
-          disabledForegroundColor: tokens.ink.withValues(alpha: 0.35),
-          side: BorderSide(color: tokens.line, width: 2),
-          shape: const RoundedRectangleBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        ),
-        child: Text(text, textAlign: TextAlign.center, style: pixel(14)),
-      ),
-    );
+          child: OutlinedButton(
+            key: Key(key),
+            onPressed: onTap,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: tokens.bg,
+              foregroundColor: tokens.ink,
+              disabledForegroundColor: tokens.ink.withValues(alpha: 0.35),
+              side: BorderSide(color: tokens.line, width: 2),
+              shape: const RoundedRectangleBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            ),
+            child: Text(text, textAlign: TextAlign.center, style: pixel(14)),
+          ),
+        );
 
     return Container(
       key: const Key('world_map_panel'),

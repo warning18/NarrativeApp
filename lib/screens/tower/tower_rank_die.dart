@@ -177,7 +177,8 @@ class TowerRankDie extends ConsumerWidget {
     final skills =
         ref.watch(localizedDbProvider(skillsSchema)).value ?? const {};
     // A basic skill lights every numbered face of its kind (v2.10.280).
-    final basicType = basicSkillsOf(data.skills.cast<String, dynamic>()).entries
+    final basicType = basicSkillsOf(data.skills.cast<String, dynamic>())
+        .entries
         .where((e) => e.value == skillId)
         .map((e) => e.key)
         .firstOrNull;
@@ -206,17 +207,17 @@ class TowerRankDie extends ConsumerWidget {
             ),
           ]
         : skillRow == null
-        ? const <({String key, String from, String to})>[]
-        : towerRankDieNumbers(
-            skillRow,
-            tier,
-            baseDamage: hero.baseDamage,
-            nextBaseDamage: nudge == null
-                ? null
-                : (hero.copy()..addAbilities({nudge!: 1})).baseDamage,
-            wardRanks: run.wardRanks,
-            rankFloor: run.rankFloor,
-          );
+            ? const <({String key, String from, String to})>[]
+            : towerRankDieNumbers(
+                skillRow,
+                tier,
+                baseDamage: hero.baseDamage,
+                nextBaseDamage: nudge == null
+                    ? null
+                    : (hero.copy()..addAbilities({nudge!: 1})).baseDamage,
+                wardRanks: run.wardRanks,
+                rankFloor: run.rankFloor,
+              );
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);
@@ -309,7 +310,9 @@ class TowerRankDie extends ConsumerWidget {
         Text(
           tr(ref, lit.isEmpty ? 'tower_rank_die_none' : 'tower_rank_die_lit'),
           key: const Key('tower_rank_die_title'),
-          style: Theme.of(context).textTheme.bodySmall
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 6),

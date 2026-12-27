@@ -137,18 +137,17 @@ void main() {
   ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
-    final run =
-        towerStart(
-          seed: 5,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 7,
-          data: data,
-        ).copyWith(
-          floor: 17,
-          status: TowerStatus.choosing,
-          table: TowerTableKind.levelUp,
-        );
+    final run = towerStart(
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    ).copyWith(
+      floor: 17,
+      status: TowerStatus.choosing,
+      table: TowerTableKind.levelUp,
+    );
     SharedPreferences.setMockInitialValues({
       'app_language': 'fr',
       'tower_run_v1': jsonEncode(run.toJson()),

@@ -9,8 +9,8 @@ class _SimEnemy {
     required this.data,
     required this.maxHealth,
     required this.damage,
-  }) : health = maxHealth,
-       phases = parseBossPhases(data);
+  })  : health = maxHealth,
+        phases = parseBossPhases(data);
 
   final String id;
   Map<String, dynamic> data;

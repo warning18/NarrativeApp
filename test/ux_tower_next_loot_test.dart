@@ -16,20 +16,20 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun at(int floor, {int rules = 7}) => towerStart(
-    seed: 5,
-    raceId: 'human',
-    professionId: 'mage',
-    rules: rules,
-    data: data,
-  ).copyWith(floor: floor);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'mage',
+        rules: rules,
+        data: data,
+      ).copyWith(floor: floor);
 
   Future<void> chip(WidgetTester t, TowerRun run) => t.pumpWidget(
-    ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(body: TowerNextLootChip(run: run)),
-      ),
-    ),
-  );
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(body: TowerNextLootChip(run: run)),
+          ),
+        ),
+      );
 
   testWidgets('the chip names the next loot floor, between the tables only', (
     t,

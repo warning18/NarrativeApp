@@ -192,12 +192,13 @@ void main() {
       AnomalySide side, {
       int onset = 3,
       int rounds = 2,
-    }) => FieldAnomalyPlan(
-      anomaly: _anomaly(id),
-      side: side,
-      onset: onset,
-      rounds: rounds,
-    );
+    }) =>
+        FieldAnomalyPlan(
+          anomaly: _anomaly(id),
+          side: side,
+          onset: onset,
+          rounds: rounds,
+        );
 
     test('is announced a round ahead, lasts its rounds, then is over', () {
       final p = plan('sandstorm', AnomalySide.both);
@@ -421,8 +422,7 @@ void main() {
         File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
       ) as Map<String, dynamic>;
       for (final raw in story.values) {
-        final choices =
-            ((raw as Map<String, dynamic>)['choices'] as List?)
+        final choices = ((raw as Map<String, dynamic>)['choices'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
             const [];
         for (final choice in choices) {

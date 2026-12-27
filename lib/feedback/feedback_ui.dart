@@ -103,89 +103,90 @@ class FeedbackButton extends ConsumerWidget {
 
   /// In the Tower's header: round, whole, ringed, the count a red badge.
   Widget _headerButton(int count) => SizedBox(
-    key: const Key('feedback_button_header'),
-    width: feedbackButtonSize,
-    height: feedbackButtonSize,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: feedbackButtonSize,
-          height: feedbackButtonSize,
-          decoration: BoxDecoration(
-            color: const Color(0xE6101014),
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white70, width: 1.5),
-          ),
-          child: const Icon(
-            Icons.rate_review_outlined,
-            size: IconSize.inline,
-            color: Colors.white,
-          ),
-        ),
-        if (count > 0)
-          Positioned(
-            right: -4,
-            top: -4,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        key: const Key('feedback_button_header'),
+        width: feedbackButtonSize,
+        height: feedbackButtonSize,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: feedbackButtonSize,
+              height: feedbackButtonSize,
               decoration: BoxDecoration(
-                color: const Color(0xFFB3141B),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xE6101014),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white70, width: 1.5),
               ),
-              child: Text(
-                '$count',
-                key: const Key('feedback_count'),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  height: 1,
-                  fontWeight: FontWeight.w700,
-                  decoration: TextDecoration.none,
-                ),
+              child: const Icon(
+                Icons.rate_review_outlined,
+                size: IconSize.inline,
+                color: Colors.white,
               ),
             ),
-          ),
-      ],
-    ),
-  );
+            if (count > 0)
+              Positioned(
+                right: -4,
+                top: -4,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB3141B),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '$count',
+                    key: const Key('feedback_count'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
 
   /// Elsewhere: the small tab in the status bar's strip, as it always was.
   Widget _stripButton(int count) => Opacity(
-    opacity: 0.7,
-    child: Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xCC000000),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.rate_review_outlined,
-            size: IconSize.inline,
-            color: Colors.white,
+        opacity: 0.7,
+        child: Container(
+          height: 20,
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xCC000000),
+            borderRadius: BorderRadius.circular(4),
           ),
-          if (count > 0) ...[
-            const SizedBox(width: 3),
-            Text(
-              '$count',
-              key: const Key('feedback_count'),
-              style: const TextStyle(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.rate_review_outlined,
+                size: IconSize.inline,
                 color: Colors.white,
-                fontSize: 11,
-                height: 1,
-                fontWeight: FontWeight.w700,
-                decoration: TextDecoration.none,
               ),
-            ),
-          ],
-        ],
-      ),
-    ),
-  );
+              if (count > 0) ...[
+                const SizedBox(width: 3),
+                Text(
+                  '$count',
+                  key: const Key('feedback_count'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
 
   /// Whether the note sheet is open: a second tap on the button closes it.
   static bool _sheetOpen = false;
@@ -250,9 +251,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
     final comment = _text.text.trim();
     if (comment.isEmpty) return;
     final p = widget.probe;
-    await ref
-        .read(feedbackNotesProvider.notifier)
-        .add(
+    await ref.read(feedbackNotesProvider.notifier).add(
           FeedbackNote(
             comment: comment,
             screen: p.screen,

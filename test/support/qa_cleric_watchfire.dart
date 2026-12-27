@@ -49,12 +49,11 @@ int? _fire() {
 /// The HP the log says the hero recovered, line by line (the casts).
 List<int> _recovered() {
   final out = <int>[];
-  for (final e
-      in find
-          .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
-          .evaluate()) {
-    final m = RegExp(r'recovers? (\d+) HP')
-        .firstMatch((e.widget as Text).data ?? '');
+  for (final e in find
+      .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
+      .evaluate()) {
+    final m =
+        RegExp(r'recovers? (\d+) HP').firstMatch((e.widget as Text).data ?? '');
     if (m != null) out.add(int.parse(m.group(1)!));
   }
   return out;
@@ -116,9 +115,7 @@ Future<void> playClericCasts(
       forcedGoal: FightGoal.slay,
     ),
   );
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           // The Tower's fight runs under a detached session of the hero
           // (TowerFightSession.wrap does just this).
@@ -147,8 +144,7 @@ Future<void> playClericCasts(
     expect(
       now,
       greaterThan(before),
-      reason:
-          'the hero is at full health: cast $cast of Mending Light '
+      reason: 'the hero is at full health: cast $cast of Mending Light '
           'heals past full and must build the Watchfire, whose icon '
           'shows $now after it, $before before',
     );

@@ -53,13 +53,12 @@ class SkillsScreen extends ConsumerWidget {
     final model = watchSkillsModel(ref, allyId);
     final companions =
         ref.watch(localizedDbProvider(companionsSchema)).value ?? const {};
-    final companion = allyId == null
-        ? null
-        : companions[allyId] as Map<String, dynamic>?;
+    final companion =
+        allyId == null ? null : companions[allyId] as Map<String, dynamic>?;
     final title = allyId == null
         ? tr(ref, 'skills')
         : '${tr(ref, 'skills')} — '
-              '${companion?['companionName']?.toString() ?? allyId}';
+            '${companion?['companionName']?.toString() ?? allyId}';
 
     Widget body;
     if (skillsAsync.hasError) {
@@ -191,21 +190,22 @@ class _Purse extends ConsumerWidget {
       required Color colour,
       required bool lit,
       required List<Widget> children,
-    }) => Expanded(
-      child: Container(
-        key: key,
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: lit ? colour : ink.seam),
-          color: lit ? colour.withValues(alpha: 0.08) : null,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
-        ),
-      ),
-    );
+    }) =>
+        Expanded(
+          child: Container(
+            key: key,
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: lit ? colour : ink.seam),
+              color: lit ? colour.withValues(alpha: 0.08) : null,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -243,7 +243,7 @@ class _Purse extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(8),
                   onTap: offers > 0
                       ? () =>
-                            showOfferIfWaiting(context, ref, sayWhenNone: true)
+                          showOfferIfWaiting(context, ref, sayWhenNone: true)
                       : null,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -252,9 +252,8 @@ class _Purse extends ConsumerWidget {
                       border: Border.all(
                         color: offers > 0 ? ink.gold : ink.seam,
                       ),
-                      color: offers > 0
-                          ? ink.gold.withValues(alpha: 0.08)
-                          : null,
+                      color:
+                          offers > 0 ? ink.gold.withValues(alpha: 0.08) : null,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

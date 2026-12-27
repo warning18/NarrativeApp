@@ -58,15 +58,18 @@ void main() {
     int layers = 1,
     Map<ShipRoom, RoomState>? rooms,
     List<ShipWeapon> weapons = const [],
-  }) => ShipState(
-    hull: hull,
-    maxHull: 60,
-    layers: layers,
-    rooms:
-        rooms ??
-        {for (final room in ShipRoom.values) room: const RoomState(level: 1)},
-    weapons: weapons,
-  );
+  }) =>
+      ShipState(
+        hull: hull,
+        maxHull: 60,
+        layers: layers,
+        rooms: rooms ??
+            {
+              for (final room in ShipRoom.values)
+                room: const RoomState(level: 1)
+            },
+        weapons: weapons,
+      );
 
   const ballista = ShipWeapon(
     id: 'b',
@@ -412,7 +415,8 @@ void main() {
   });
 
   group('crewTurn', () {
-    test('a hand puts out the fire first, else repairs, and a hold hand '
+    test(
+        'a hand puts out the fire first, else repairs, and a hold hand '
         'patches the hull', () {
       final ship = makeShip(
         hull: 40,
@@ -536,7 +540,8 @@ void main() {
       expect(result.ship.room(ShipRoom.bulwark).damage, 1);
     });
 
-    test('aims fire at the hold, otherwise the bulwark or guns, then down '
+    test(
+        'aims fire at the hold, otherwise the bulwark or guns, then down '
         'the list', () {
       final whole = makeShip();
       expect(enemyTargetFor(whole, firePots, 0.9), ShipRoom.hold);
@@ -954,7 +959,8 @@ void main() {
       },
     );
 
-    test('repair cost is one gold per missing hull point; limping home '
+    test(
+        'repair cost is one gold per missing hull point; limping home '
         'leaves a quarter', () {
       expect(repairCostFor(hull: 63, maxHull: 100), 37);
       expect(repairCostFor(hull: 100, maxHull: 100), 0);

@@ -104,8 +104,7 @@ void main() {
             expect(
               f,
               findsOneWidget,
-              reason:
-                  'tap ${n + 1}: no "$key" on the screen (the path '
+              reason: 'tap ${n + 1}: no "$key" on the screen (the path '
                   'changed: update this test and its header)',
             );
             await tester.ensureVisible(f);
@@ -115,11 +114,9 @@ void main() {
           }
           expect(find.byKey(const Key('tower_end_floor')), findsNothing);
           final prefs = await SharedPreferences.getInstance();
-          for (
-            var i = 0;
-            i < 40 && prefs.getString(towerRunPrefsKey) == null;
-            i++
-          ) {
+          for (var i = 0;
+              i < 40 && prefs.getString(towerRunPrefsKey) == null;
+              i++) {
             await settle();
           }
           final saved = jsonDecode(

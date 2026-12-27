@@ -25,36 +25,36 @@ String _capitalised(String text) =>
 /// The icon of a location of [kind] (see geoKinds), or of a place at
 /// [level] that has none.
 IconData _geoPlaceIcon(GeoPlace place) => switch (place.level) {
-  GeoLevel.continent => Icons.public,
-  GeoLevel.country => Icons.flag_outlined,
-  GeoLevel.zone => Icons.landscape_outlined,
-  GeoLevel.district => Icons.signpost_outlined,
-  GeoLevel.building => Icons.door_front_door_outlined,
-  GeoLevel.location => switch (place.kind) {
-    'city' => Icons.location_city,
-    'town' => Icons.holiday_village_outlined,
-    'village' => Icons.cottage_outlined,
-    'camp' => Icons.local_fire_department_outlined,
-    'site' => Icons.account_balance_outlined,
-    'wild' => Icons.forest_outlined,
-    'sea' => Icons.sailing_outlined,
-    _ => Icons.place_outlined,
-  },
-};
+      GeoLevel.continent => Icons.public,
+      GeoLevel.country => Icons.flag_outlined,
+      GeoLevel.zone => Icons.landscape_outlined,
+      GeoLevel.district => Icons.signpost_outlined,
+      GeoLevel.building => Icons.door_front_door_outlined,
+      GeoLevel.location => switch (place.kind) {
+          'city' => Icons.location_city,
+          'town' => Icons.holiday_village_outlined,
+          'village' => Icons.cottage_outlined,
+          'camp' => Icons.local_fire_department_outlined,
+          'site' => Icons.account_balance_outlined,
+          'wild' => Icons.forest_outlined,
+          'sea' => Icons.sailing_outlined,
+          _ => Icons.place_outlined,
+        },
+    };
 
 /// A biome's icon, by its pattern.
 IconData biomeIcon(Biome biome) => switch (biome.pattern) {
-  BiomePattern.fields => Icons.agriculture,
-  BiomePattern.dunes => Icons.wb_sunny_outlined,
-  BiomePattern.saltFlats => Icons.grain,
-  BiomePattern.waves => Icons.waves,
-  BiomePattern.ash => Icons.cloud_outlined,
-  BiomePattern.terraces => Icons.filter_hdr,
-  BiomePattern.cliffs => Icons.landscape,
-  BiomePattern.reeds => Icons.grass,
-  BiomePattern.snow => Icons.ac_unit,
-  BiomePattern.glass => Icons.blur_on,
-};
+      BiomePattern.fields => Icons.agriculture,
+      BiomePattern.dunes => Icons.wb_sunny_outlined,
+      BiomePattern.saltFlats => Icons.grain,
+      BiomePattern.waves => Icons.waves,
+      BiomePattern.ash => Icons.cloud_outlined,
+      BiomePattern.terraces => Icons.filter_hdr,
+      BiomePattern.cliffs => Icons.landscape,
+      BiomePattern.reeds => Icons.grass,
+      BiomePattern.snow => Icons.ac_unit,
+      BiomePattern.glass => Icons.blur_on,
+    };
 
 /// A hazard's icon, read from the words of its id and name (each word
 /// by how it starts): a sandstorm blows, a ford floods, ash smokes, ice
@@ -263,26 +263,26 @@ class ThisLandSheet extends ConsumerWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: ink.ash);
 
     Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 6),
-      child: Text(title.toUpperCase(), style: caption),
-    );
+          padding: const EdgeInsets.only(top: 16, bottom: 6),
+          child: Text(title.toUpperCase(), style: caption),
+        );
 
     Widget lineRow(GeoLine line) => Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            line.nameFor(french),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                line.nameFor(french),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (line.noteFor(french).isNotEmpty)
+                Text(line.noteFor(french), style: small),
+            ],
           ),
-          if (line.noteFor(french).isNotEmpty)
-            Text(line.noteFor(french), style: small),
-        ],
-      ),
-    );
+        );
 
     String rulerLine(GeoPlace country) {
       if (country.ruler.isEmpty) return tr(ref, 'geo_no_ruler');
@@ -519,7 +519,9 @@ class _Unknown extends ConsumerWidget {
           child: Text(
             '…',
             key: const ValueKey('geo_unknown'),
-            style: Theme.of(context).textTheme.bodyMedium
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
                 ?.copyWith(color: InkColors.of(context).ash),
           ),
         ),
@@ -650,29 +652,29 @@ class _ZoneCard extends ConsumerWidget {
     final biome = geo.biomes[zone.biome];
     final small = theme.textTheme.bodySmall?.copyWith(color: ink.ash);
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontFamily: InkFonts.system,
-          fontSize: 10.5,
-          letterSpacing: 1.1,
-          color: ink.gold,
-        ),
-      ),
-    );
-    Widget chips(List<GeoLine> lines) => Wrap(
-      spacing: 6,
-      runSpacing: 4,
-      children: [
-        for (final line in lines)
-          Tooltip(
-            message: line.noteFor(french),
-            triggerMode: TooltipTriggerMode.tap,
-            child: InkChip(line.nameFor(french), color: ink.heal),
+          padding: const EdgeInsets.only(top: 8, bottom: 4),
+          child: Text(
+            text.toUpperCase(),
+            style: TextStyle(
+              fontFamily: InkFonts.system,
+              fontSize: 10.5,
+              letterSpacing: 1.1,
+              color: ink.gold,
+            ),
           ),
-      ],
-    );
+        );
+    Widget chips(List<GeoLine> lines) => Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (final line in lines)
+              Tooltip(
+                message: line.noteFor(french),
+                triggerMode: TooltipTriggerMode.tap,
+                child: InkChip(line.nameFor(french), color: ink.heal),
+              ),
+          ],
+        );
 
     return Card(
       key: ValueKey('geo_codex_${zone.id}'),
@@ -733,8 +735,13 @@ class _ZoneCard extends ConsumerWidget {
                               // Its quarters, found or not.
                               if (geo.childrenOf(location.id).isNotEmpty)
                                 TextSpan(
-                                  text:
-                                      ' · ${[for (final district in geo.childrenOf(location.id)) found.contains(district.id) ? district.nameFor(french) : '…'].join(', ')}',
+                                  text: ' · ${[
+                                    for (final district
+                                        in geo.childrenOf(location.id))
+                                      found.contains(district.id)
+                                          ? district.nameFor(french)
+                                          : '…'
+                                  ].join(', ')}',
                                   style: small,
                                 ),
                             ],
@@ -797,10 +804,8 @@ class _GeoLocationFieldState extends ConsumerState<GeoLocationField> {
     final french = ref.watch(appLanguageProvider) == AppLanguage.fr;
     final id = widget.controller.text.trim();
     final place = geo.place(id);
-    final path = geo
-        .pathOf(id)
-        .map((p) => _capitalised(p.nameFor(french)))
-        .join(' › ');
+    final path =
+        geo.pathOf(id).map((p) => _capitalised(p.nameFor(french))).join(' › ');
     final spots = geo.spots;
     return TextField(
       key: const ValueKey('node_location_field'),
@@ -810,8 +815,8 @@ class _GeoLocationFieldState extends ConsumerState<GeoLocationField> {
         helperText: id.isEmpty
             ? widget.hint
             : place != null && place.isSpot
-            ? path
-            : widget.unknown,
+                ? path
+                : widget.unknown,
         helperMaxLines: 2,
         prefixIcon: const Icon(Icons.place_outlined),
         border: const OutlineInputBorder(),
@@ -828,11 +833,7 @@ class _GeoLocationFieldState extends ConsumerState<GeoLocationField> {
                     PopupMenuItem(
                       value: spot.id,
                       child: Text(
-                        '${spot.level == GeoLevel.district
-                            ? '   · '
-                            : spot.level == GeoLevel.building
-                            ? '      · '
-                            : ''}'
+                        '${spot.level == GeoLevel.district ? '   · ' : spot.level == GeoLevel.building ? '      · ' : ''}'
                         '${_capitalised(spot.nameFor(french))}  (${spot.id})',
                       ),
                     ),
@@ -863,25 +864,26 @@ class _PlaceTraits extends ConsumerWidget {
     final tags = geo.tagsOf(placeId);
     final watches = geo.watchesTo(placeId, fallback: 0);
     Widget chip(IconData icon, String text, {Color? colour}) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        border: Border.all(color: (colour ?? ink.ash).withValues(alpha: 0.6)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: IconSize.inline, color: colour ?? ink.ash),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              text,
-              style: TextStyle(fontSize: 11, color: colour ?? ink.ash),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            border:
+                Border.all(color: (colour ?? ink.ash).withValues(alpha: 0.6)),
+            borderRadius: BorderRadius.circular(6),
           ),
-        ],
-      ),
-    );
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: IconSize.inline, color: colour ?? ink.ash),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  text,
+                  style: TextStyle(fontSize: 11, color: colour ?? ink.ash),
+                ),
+              ),
+            ],
+          ),
+        );
     return Wrap(
       key: const ValueKey('place_traits'),
       spacing: 6,

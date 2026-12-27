@@ -85,16 +85,15 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen> {
       await finished.backfill(session, play.currentNodeId);
       return;
     }
-    final endedSlots =
-        ref
-            .read(savedGamesProvider)
-            .whereType<SaveSlotSummary>()
-            .where((slot) => isEnding(slot.nodeId))
-            .toList()
-          ..sort(
-            (a, b) =>
-                (b.savedAt ?? DateTime(0)).compareTo(a.savedAt ?? DateTime(0)),
-          );
+    final endedSlots = ref
+        .read(savedGamesProvider)
+        .whereType<SaveSlotSummary>()
+        .where((slot) => isEnding(slot.nodeId))
+        .toList()
+      ..sort(
+        (a, b) =>
+            (b.savedAt ?? DateTime(0)).compareTo(a.savedAt ?? DateTime(0)),
+      );
     for (final slot in endedSlots) {
       final saved = await ref.read(savedGamesProvider.notifier).load(slot.slot);
       if (!mounted) return;
@@ -174,13 +173,12 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen> {
                 child: IconButton(
                   icon: Text(lang == AppLanguage.fr ? '🇫🇷' : '🇬🇧'),
                   tooltip: tr(ref, 'language'),
-                  onPressed: () => ref
-                      .read(appLanguageProvider.notifier)
-                      .setLanguage(
-                        lang == AppLanguage.fr
-                            ? AppLanguage.en
-                            : AppLanguage.fr,
-                      ),
+                  onPressed: () =>
+                      ref.read(appLanguageProvider.notifier).setLanguage(
+                            lang == AppLanguage.fr
+                                ? AppLanguage.en
+                                : AppLanguage.fr,
+                          ),
                 ),
               ),
               Center(
@@ -369,11 +367,9 @@ class _MainMenuScreenState extends ConsumerState<MainMenuScreen> {
     final bonus = (newGamePlusStep * nextCycle * 100).round();
     final ok = await showInkConfirm(
       context,
-      title:
-          '${trFor(lang, 'new_game_plus_button')} · '
+      title: '${trFor(lang, 'new_game_plus_button')} · '
           '${trFor(lang, 'new_game_plus_cycle_label')} $nextCycle',
-      body:
-          '${trFor(lang, 'new_game_plus_desc')}\n\n'
+      body: '${trFor(lang, 'new_game_plus_desc')}\n\n'
           '${trFor(lang, 'new_game_plus_enemies_prefix')} +$bonus% '
           '${trFor(lang, 'new_game_plus_enemies_suffix')}',
       cancel: trFor(lang, 'cancel'),

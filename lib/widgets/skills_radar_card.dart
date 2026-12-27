@@ -75,46 +75,46 @@ class _SkillsRadarCardState extends ConsumerState<SkillsRadarCard> {
     }
 
     Widget skill(String id, double width) => SizedBox(
-      width: width,
-      child: Material(
-        color: theme.colorScheme.surfaceContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-          side: BorderSide(color: ink.seam),
-        ),
-        child: InkWell(
-          key: Key('character_skill_$id'),
-          borderRadius: BorderRadius.circular(4),
-          onTap: () => showSkillSheet(context, id),
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Row(
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: ink.seam),
-                  ),
-                  child: SkillPixelIcon(id, size: IconSize.s16),
+          width: width,
+          child: Material(
+            color: theme.colorScheme.surfaceContainer,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+              side: BorderSide(color: ink.seam),
+            ),
+            child: InkWell(
+              key: Key('character_skill_$id'),
+              borderRadius: BorderRadius.circular(4),
+              onTap: () => showSkillSheet(context, id),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: ink.seam),
+                      ),
+                      child: SkillPixelIcon(id, size: IconSize.s16),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        skillDisplayName(id, language: lang),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    skillDisplayName(id, language: lang),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
 
     final unlocked = isFeatureUnlocked(ref, GameFeature.skills.id);
     // A locked Skills page has nothing to show: the card stays on the
@@ -154,45 +154,45 @@ class _SkillsRadarCardState extends ConsumerState<SkillsRadarCard> {
     }
 
     Widget bar(String label, int value, int highest) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 72,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: highest == 0 ? 0 : value / highest,
-                minHeight: 8,
-                backgroundColor: ink.seam,
-                color: radarGold,
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 72,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
-            ),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: highest == 0 ? 0 : value / highest,
+                    minHeight: 8,
+                    backgroundColor: ink.seam,
+                    color: radarGold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              StoryGem('$value', radarGold, size: 30),
+            ],
           ),
-          const SizedBox(width: 8),
-          StoryGem('$value', radarGold, size: 30),
-        ],
-      ),
-    );
+        );
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: ink.gold,
-          letterSpacing: 1.2,
-        ),
-      ),
-    );
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
+          child: Text(
+            text.toUpperCase(),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: ink.gold,
+              letterSpacing: 1.2,
+            ),
+          ),
+        );
 
     Widget detail() {
       final top = abilities.values.fold(0, (m, v) => v > m ? v : m);

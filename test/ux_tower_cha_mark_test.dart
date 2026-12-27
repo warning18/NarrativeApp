@@ -33,13 +33,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun run(int seed, int floor) => TowerRun(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    floor: floor,
-    health: 40,
-    events: towerPeacefulEvents,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        floor: floor,
+        health: 40,
+        events: towerPeacefulEvents,
+      );
 
   /// A seed and floor holding a parley whose talk is rolled with [ability].
   (int, int)? parleyWith(String ability) {
@@ -145,9 +145,8 @@ void main() {
         if (shots != null && ability == 'charisma') {
           Directory(shots).createSync(recursive: true);
           await tester.runAsync(() async {
-            final b =
-                key.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
+            final b = key.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,

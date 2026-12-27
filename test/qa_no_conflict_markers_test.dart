@@ -29,10 +29,13 @@ const _binary = {
 };
 
 List<String> _trackedFiles() {
-  final result = Process.runSync('git', [
-    'ls-files',
-    '-z',
-  ], stdoutEncoding: utf8);
+  final result = Process.runSync(
+      'git',
+      [
+        'ls-files',
+        '-z',
+      ],
+      stdoutEncoding: utf8);
   if (result.exitCode != 0) {
     fail('git ls-files failed (${result.exitCode}): ${result.stderr}');
   }
@@ -90,8 +93,7 @@ void main() {
     expect(
       found,
       isEmpty,
-      reason:
-          'Conflict markers were committed. Resolve them, keeping both '
+      reason: 'Conflict markers were committed. Resolve them, keeping both '
           'sides\' work:\n${found.join('\n')}',
     );
   });

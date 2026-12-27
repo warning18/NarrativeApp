@@ -49,11 +49,11 @@ bool towerPantheonFits(List<TowerPouch> pouches) =>
 
 /// Where each banner hangs, in source pixels: [n] banners.
 List<double> towerPantheonCentres(int n) => switch (n) {
-  1 => [towerPantheonBays[1]],
-  2 => [towerPantheonBays[0], towerPantheonBays[2]],
-  3 => towerPantheonBays,
-  _ => towerPantheonColumns,
-};
+      1 => [towerPantheonBays[1]],
+      2 => [towerPantheonBays[0], towerPantheonBays[2]],
+      3 => towerPantheonBays,
+      _ => towerPantheonColumns,
+    };
 
 class TowerPantheon extends ConsumerStatefulWidget {
   const TowerPantheon({
@@ -320,7 +320,7 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
           final gap = n <= 1
               ? 40.0
               : [for (var i = 1; i < n; i++) centres[i] - centres[i - 1]]
-                    .reduce(math.min);
+                  .reduce(math.min);
           final plateW = gap * s - 6;
           for (var i = 0; i < n; i++) {
             final on = _chosen == i, dim = _chosen >= 0 && !on;
@@ -356,7 +356,9 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                             towerPouchLabel(ref, pouches[i]),
                             maxLines: 1,
                             softWrap: false,
-                            style: Theme.of(context).textTheme.labelMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
                                 ?.copyWith(
                                   color: inkPaper,
                                   fontSize: 11,
@@ -390,8 +392,7 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                 Widget stack = stackOf();
                 if (_chosen >= 0 && t > 0) {
                   final sl = Curves.easeInOut.transform(_slide.value);
-                  final cx =
-                      sx(centres[_from]) +
+                  final cx = sx(centres[_from]) +
                       (sx(centres[_chosen]) - sx(centres[_from])) * sl;
                   final zoom = 1 + 1.2 * t;
                   final move =
@@ -487,12 +488,12 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
     final stands = faction?.standsForIn(language).trim() ?? '';
     final many = widget.pouches.length > 1;
     TextStyle prose(Color c, {bool italic = false}) => TextStyle(
-      fontFamily: InkFonts.prose,
-      fontSize: 13,
-      height: 1.25,
-      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-      color: c,
-    );
+          fontFamily: InkFonts.prose,
+          fontSize: 13,
+          height: 1.25,
+          fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+          color: c,
+        );
     return Container(
       key: const Key('tower_pantheon_info'),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),

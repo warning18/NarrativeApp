@@ -17,15 +17,16 @@ Patron _patron(
   String unlockFlag = '',
   int? minAlignment,
   int? maxAlignment,
-}) => Patron(
-  id: id,
-  name: id,
-  kind: kind,
-  greetings: const ['Well met.', 'Again.', 'Sit.'],
-  unlockFlag: unlockFlag,
-  minAlignment: minAlignment,
-  maxAlignment: maxAlignment,
-);
+}) =>
+    Patron(
+      id: id,
+      name: id,
+      kind: kind,
+      greetings: const ['Well met.', 'Again.', 'Sit.'],
+      unlockFlag: unlockFlag,
+      minAlignment: minAlignment,
+      maxAlignment: maxAlignment,
+    );
 
 final Map<String, Patron> _patrons = {
   for (final p in [
@@ -92,7 +93,8 @@ HeldSign _held(
   String id, {
   SignRarity rarity = SignRarity.common,
   int level = 1,
-}) => HeldSign(signId: id, rarity: rarity, level: level);
+}) =>
+    HeldSign(signId: id, rarity: rarity, level: level);
 
 void main() {
   group('rarity and level', () {
@@ -221,29 +223,31 @@ void main() {
 
   group('who can offer what', () {
     List<String> regular(String patronId, List<HeldSign> held) => [
-      for (final s in offerableSigns(
-        patronId,
-        signs: _signs,
-        held: held,
-      ).regular)
-        s.id,
-    ];
+          for (final s in offerableSigns(
+            patronId,
+            signs: _signs,
+            held: held,
+          ).regular)
+            s.id,
+        ];
     List<String> duos(String patronId, List<HeldSign> held) => [
-      for (final s in offerableSigns(patronId, signs: _signs, held: held).duos)
-        s.id,
-    ];
+          for (final s
+              in offerableSigns(patronId, signs: _signs, held: held).duos)
+            s.id,
+        ];
     bool open(
       String id, {
       Iterable<String> flags = const [],
       int alignment = 0,
       List<String> patronsThisLife = const [],
-    }) => patronOpen(
-      _patrons[id]!,
-      flags: flags,
-      alignment: alignment,
-      patronsThisLife: patronsThisLife,
-      patrons: _patrons,
-    );
+    }) =>
+        patronOpen(
+          _patrons[id]!,
+          flags: flags,
+          alignment: alignment,
+          patronsThisLife: patronsThisLife,
+          patrons: _patrons,
+        );
 
     test('a patron offers its own signs, none of them held', () {
       final held = [_held('red_strike'), _held('blue_guard')];

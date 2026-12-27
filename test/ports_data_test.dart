@@ -153,7 +153,8 @@ void main() {
       }
     });
 
-    test('enemy ships are keyed by shipName, named in both languages and '
+    test(
+        'enemy ships are keyed by shipName, named in both languages and '
         'gated by chapter', () {
       for (final entry in enemyShips.entries) {
         final ship = entry.value as Map<String, dynamic>;

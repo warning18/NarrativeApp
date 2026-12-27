@@ -122,10 +122,10 @@ Future<void> _tapRoll(WidgetTester tester) async {
 /// for them, up to 12 s, and fail with a clear message when they never come
 /// (QA's flake: a fixed number of pumps ran out on CI).
 Finder _dieTiles() => find.byWidgetPredicate(
-  (w) =>
-      w.key is ValueKey &&
-      '${(w.key as ValueKey).value}'.startsWith('die_tile_'),
-);
+      (w) =>
+          w.key is ValueKey &&
+          '${(w.key as ValueKey).value}'.startsWith('die_tile_'),
+    );
 
 Future<void> _waitForTiles(WidgetTester tester) async {
   final tiles = _dieTiles();

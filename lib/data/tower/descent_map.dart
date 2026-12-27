@@ -123,17 +123,17 @@ class DescentMap {
 
   /// The nodes of [depth], by lane.
   List<DescentNode> atDepth(int depth) => [
-    for (var lane = 0; lane < descentLanes; lane++)
-      if (nodes[descentNodeId(depth, lane)] case final node?) node,
-  ];
+        for (var lane = 0; lane < descentLanes; lane++)
+          if (nodes[descentNodeId(depth, lane)] case final node?) node,
+      ];
 
   /// The way in: the single node of depth 1.
   DescentNode get entry => nodes[descentNodeId(1, descentMiddleLane)]!;
 
   /// The nodes [id] leads to (none from the heart, or for an id not here).
   List<DescentNode> nextOf(String id) => [
-    for (final n in nodes[id]?.next ?? const <String>[]) nodes[n]!,
-  ];
+        for (final n in nodes[id]?.next ?? const <String>[]) nodes[n]!,
+      ];
 }
 
 /// The stretch [depth] stands in: 0 to 3, each from the single node above
@@ -180,9 +180,9 @@ DescentMap _build(int seed, int rules) {
     final below = lanes[depth + 1]!;
     final random = towerRandom(seed, depth * 4 + 1, TowerStream.descentMap);
     List<int> reach(int lane) => [
-      for (final b in below)
-        if ((b - lane).abs() <= 1) b,
-    ];
+          for (final b in below)
+            if ((b - lane).abs() <= 1) b,
+        ];
     final ways = {for (final a in above) a: <int>{}};
     if (above.length == 1 || below.length == 1) {
       for (final a in above) {

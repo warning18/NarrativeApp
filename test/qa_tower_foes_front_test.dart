@@ -33,16 +33,16 @@ import 'support/tower_sweep.dart' show sweepPouchChoice;
 
 /// Every foe a floor of the Tower or a depth of the Descent can hold.
 Set<String> _pools(Map<String, dynamic> enemies) => {
-  for (var floor = 1; floor <= towerTop; floor++) ...[
-    ...towerPoolOf(towerBudgetOf(floor).chapter, enemies),
-    ...?towerOldWardenPoolOf(floor),
-  ],
-  for (final pool in towerWardens.values) ...pool,
-  ...towerGiantWardens.values,
-  ...towerBosses.values,
-  for (final pool in descentFoePools) ...pool,
-  for (final pool in descentGuardians.values) ...pool,
-};
+      for (var floor = 1; floor <= towerTop; floor++) ...[
+        ...towerPoolOf(towerBudgetOf(floor).chapter, enemies),
+        ...?towerOldWardenPoolOf(floor),
+      ],
+      for (final pool in towerWardens.values) ...pool,
+      ...towerGiantWardens.values,
+      ...towerBosses.values,
+      for (final pool in descentFoePools) ...pool,
+      for (final pool in descentGuardians.values) ...pool,
+    };
 
 void main() {
   final data = towerDataFromAssets();
@@ -64,8 +64,7 @@ void main() {
               for (final id in towerFloorOf(run, data).enemyIds) {
                 met.add(id);
                 if (!pools.contains(id)) {
-                  strangers[id] =
-                      '${descent ? 'Descent' : 'Tower'}, '
+                  strangers[id] = '${descent ? 'Descent' : 'Tower'}, '
                       'floor ${run.floor}';
                 }
               }

@@ -86,7 +86,8 @@ void main() {
     expect(tapped?.id, 'market');
   });
 
-  testWidgets('the notice board\u2019s pin is a board with a count, red when '
+  testWidgets(
+      'the notice board\u2019s pin is a board with a count, red when '
       'something can be claimed', (tester) async {
     usePhone(tester, const Size(390, 760));
     final wharf = chart.districtById('wharf')!;

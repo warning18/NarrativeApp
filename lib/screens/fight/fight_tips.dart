@@ -89,7 +89,7 @@ class _FightTipsCardState extends ConsumerState<FightTipsCard> {
                     Text(
                       due.length > 1
                           ? '${tr(ref, fightTipNameKey(id))} · '
-                                '${_index + 1}/${due.length}'
+                              '${_index + 1}/${due.length}'
                           : tr(ref, fightTipNameKey(id)),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.bold,

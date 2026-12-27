@@ -37,8 +37,7 @@ import 'support/tower_data.dart';
 
 final _data = towerDataFromAssets();
 
-TowerRun _table() =>
-    towerStart(
+TowerRun _table() => towerStart(
       seed: 5,
       raceId: 'human',
       professionId: 'warrior',

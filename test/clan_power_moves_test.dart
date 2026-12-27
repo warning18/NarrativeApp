@@ -53,11 +53,11 @@ void main() {
   const mains = ['dominion', 'vigil', 'compact', 'mire', 'crows', 'penitents'];
 
   CoastWorld world(int chapter) => CoastWorld(
-    data: data,
-    events: events,
-    chapter: chapter,
-    geography: geography,
-  );
+        data: data,
+        events: events,
+        chapter: chapter,
+        geography: geography,
+      );
 
   group('(a) story choices with power', () {
     test('every power block names a main clan, 2 to 8 points', () {
@@ -135,14 +135,14 @@ void main() {
 
   group('(b) the war turn swings harder', () {
     PoliticsState atWar(Map<String, int> power) => PoliticsState.empty.copyWith(
-      power: power,
-      helped: ['crows', 'dominion'],
-      // The Penitents' war kept out (wave 18 step 2 gives them land).
-      relationSteps: {
-        relationKey('dominion', 'crows'): warStep,
-        relationKey('dominion', 'penitents'): 4,
-      },
-    );
+          power: power,
+          helped: ['crows', 'dominion'],
+          // The Penitents' war kept out (wave 18 step 2 gives them land).
+          relationSteps: {
+            relationKey('dominion', 'crows'): warStep,
+            relationKey('dominion', 'penitents'): 4,
+          },
+        );
 
     test('a place taken in war: the taker gains, the loser bleeds', () {
       final turn = territoryTurn(
@@ -240,7 +240,8 @@ void main() {
       expect(seatGuarded('compact'), isFalse);
     });
 
-    test('the Inquisition taking the Returned leaves the Mire Hostile, not at '
+    test(
+        'the Inquisition taking the Returned leaves the Mire Hostile, not at '
         'War', () {
       final change = runDueEvents(
         politics: PoliticsState.storyStart,
@@ -339,11 +340,11 @@ void main() {
 
     test('the vote lands in chapter 5 only once it was carried or refused', () {
       bool due(List<String> flags, int chapter) => eventDue(
-        wrack,
-        politics: PoliticsState.storyStart,
-        flags: flags,
-        world: world(chapter),
-      );
+            wrack,
+            politics: PoliticsState.storyStart,
+            flags: flags,
+            world: world(chapter),
+          );
       expect(due(const [], 5), isFalse, reason: 'no vote, no result');
       expect(due(const ['vote_carried'], 4), isFalse);
       expect(due(const ['vote_carried'], 5), isTrue);

@@ -88,7 +88,8 @@ void main() {
       ChoiceFlow flow, {
       bool main = false,
       bool detour = false,
-    }) => arrivalViewOf(flow, mainStory: main, inExcursion: detour);
+    }) =>
+        arrivalViewOf(flow, mainStory: main, inExcursion: detour);
     // A place's scene rises as a sheet, whether the party stayed, walked or
     // was carried.
     expect(view(const FlowStay()), ArrivalView.sheet);

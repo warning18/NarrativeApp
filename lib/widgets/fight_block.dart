@@ -191,8 +191,8 @@ class FightBlock extends StatelessWidget {
     final plateInk = inked
         ? inkPaper
         : ThemeData.estimateBrightnessForColor(plateColor) == Brightness.light
-        ? Palette.apolloOutline
-        : Palette.apolloCream;
+            ? Palette.apolloOutline
+            : Palette.apolloCream;
     final plate = inked ? inkBlack : plateColor;
     final g = group;
     if (inked) return _inkPlate(context, frame: frame);
@@ -242,8 +242,7 @@ class FightBlock extends StatelessWidget {
             // A name of three lines (a pack's "Armoured Frenzied Harbour Rat")
             // is set at 8 px to fit the plate, not squeezed down to about 6.
             final tall = twoLines && _linesOfName(box.maxWidth, ranked) > 2;
-            final onPlate =
-                !twoLines &&
+            final onPlate = !twoLines &&
                 (marks.isEmpty ||
                     _nameFitsBeside(
                       box.maxWidth,
@@ -637,21 +636,20 @@ class FightBlock extends StatelessWidget {
   /// marks and its rank beside it.
   /// How many lines the name takes at the two-line plate's size (11 px).
   int _linesOfName(double width, bool ranked) {
-    final painter =
-        TextPainter(
-          text: TextSpan(
-            text: name,
-            style: const TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: 11,
-              height: 1.02,
-            ),
-          ),
-          maxLines: 3,
-          textDirection: TextDirection.ltr,
-        )..layout(
-          maxWidth: (width - 6 - 8 - 16 - (ranked ? 16 : 0)).clamp(20, 1000),
-        );
+    final painter = TextPainter(
+      text: TextSpan(
+        text: name,
+        style: const TextStyle(
+          fontFamily: InkFonts.display,
+          fontSize: 11,
+          height: 1.02,
+        ),
+      ),
+      maxLines: 3,
+      textDirection: TextDirection.ltr,
+    )..layout(
+        maxWidth: (width - 6 - 8 - 16 - (ranked ? 16 : 0)).clamp(20, 1000),
+      );
     return painter.computeLineMetrics().length;
   }
 
@@ -678,27 +676,27 @@ class FightBlock extends StatelessWidget {
   }
 
   Widget _rankMark(Color ink, {bool iconOnly = false}) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(
-        rank == FightRank.boss ? Icons.workspace_premium : Icons.star,
-        size: IconSize.inline,
-        color: ink,
-      ),
-      if (!iconOnly) ...[
-        const SizedBox(width: 1),
-        Text(
-          rank == FightRank.boss ? 'BOSS' : 'ELITE',
-          style: TextStyle(
-            fontFamily: InkFonts.system,
-            fontSize: 8,
-            height: 1,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            rank == FightRank.boss ? Icons.workspace_premium : Icons.star,
+            size: IconSize.inline,
             color: ink,
           ),
-        ),
-      ],
-    ],
-  );
+          if (!iconOnly) ...[
+            const SizedBox(width: 1),
+            Text(
+              rank == FightRank.boss ? 'BOSS' : 'ELITE',
+              style: TextStyle(
+                fontFamily: InkFonts.system,
+                fontSize: 8,
+                height: 1,
+                color: ink,
+              ),
+            ),
+          ],
+        ],
+      );
 
   /// A gem on the head's corner: the number in the readable face, a small mark
   /// over it.

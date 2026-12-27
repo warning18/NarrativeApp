@@ -149,12 +149,12 @@ String epilogueLine(EpilogueTown town, ClanData data, AppLanguage language) {
     case ('saltmouth', EpilogueHow.war):
       return fr
           ? '$name ${agree('a', 'ont')} pris Bouche-de-Sel par la force, un '
-                'quai après l’autre.'
+              'quai après l’autre.'
           : '$name took Saltmouth by force, one quay at a time.';
     case ('saltmouth', EpilogueHow.influence):
       return fr
           ? '$name ${agree('a', 'ont')} gagné Bouche-de-Sel sans un coup : '
-                'dettes, faveurs et patience.'
+              'dettes, faveurs et patience.'
           : '$name won Saltmouth without a blow: debts, favours, and patience.';
     case ('saltmouth', EpilogueHow.seat):
       return fr
@@ -163,35 +163,35 @@ String epilogueLine(EpilogueTown town, ClanData data, AppLanguage language) {
     case ('ashen_quarter', EpilogueHow.war):
       return fr
           ? '$name ${agree('a', 'ont')} pris le Quartier des Cendres à même '
-                'la cendre.'
+              'la cendre.'
           : '$name took the Ashen Quarter from the ash up.';
     case ('ashen_quarter', EpilogueHow.influence):
       return fr
           ? '$name ${agree('a', 'ont')} pris le Quartier des Cendres en étant '
-                '${agree('celui', 'ceux')} qui ${agree('est resté', 'sont restés')}.'
+              '${agree('celui', 'ceux')} qui ${agree('est resté', 'sont restés')}.'
           : '$name took the Ashen Quarter by being the one who stayed.';
     case ('ashen_quarter', EpilogueHow.seat):
       return fr
           ? 'Le Quartier des Cendres était $toFr, qui l’${agree('a', 'ont')} '
-                'gardé.'
+              'gardé.'
           : 'The Ashen Quarter was $mid’s own, and it kept it.';
     case ('black_reliquary', EpilogueHow.war):
       return fr
           ? '$name ${agree('a', 'ont')} pris le Reliquaire rue gelée après rue '
-                'gelée.'
+              'gelée.'
           : '$name took the Reliquary street by frozen street.';
     case ('black_reliquary', EpilogueHow.influence):
       return fr
           ? '$name ${agree('a', 'ont')} tenu le Reliquaire, parce que les morts '
-                'ne se fiaient à nul autre.'
+              'ne se fiaient à nul autre.'
           : '$name held the Reliquary because the dead would trust no one '
-                'else.';
+              'else.';
     case ('black_reliquary', EpilogueHow.seat):
       return fr
           ? 'Le Reliquaire était $toFr avant la déchirure, et la déchirure n’y '
-                'a rien changé.'
+              'a rien changé.'
           : 'The Reliquary was $mid’s before the tear, and the tear did not '
-                'change that.';
+              'change that.';
   }
   return '';
 }

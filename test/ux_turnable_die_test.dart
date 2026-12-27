@@ -23,19 +23,20 @@ import 'support/tower_data.dart';
 
 void main() {
   Die3D die(WidgetTester tester) => tester.widget<Die3D>(
-    find
-        .descendant(of: find.byType(RollingDie), matching: find.byType(Die3D))
-        .first,
-  );
+        find
+            .descendant(
+                of: find.byType(RollingDie), matching: find.byType(Die3D))
+            .first,
+      );
 
   testWidgets('a drag turns the die, picking a face puts it back', (
     tester,
   ) async {
     usePhone(tester, const Size(360, 600));
     Widget host(int face) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Center(child: RollingDie(faceCount: 8, face: face, size: 120)),
-    );
+          textDirection: TextDirection.ltr,
+          child: Center(child: RollingDie(faceCount: 8, face: face, size: 120)),
+        );
     await tester.pumpWidget(host(0));
     await tester.pump(const Duration(seconds: 2));
     expect(die(tester).tumbleAt, isNull);

@@ -99,12 +99,12 @@ void main() {
 
   test('the floors: rules 8\'s at Heat 0 to 2, fewer Elites at Flame', () {
     List<TowerFloor> of(int seed, int heat, int rules) => towerFloorsFor(
-      seed,
-      data.enemies,
-      events: towerEventsLive,
-      heat: heat,
-      rules: rules,
-    );
+          seed,
+          data.enemies,
+          events: towerEventsLive,
+          heat: heat,
+          rules: rules,
+        );
     var eight = 0, nine = 0;
     for (var seed = 1; seed <= 100; seed++) {
       for (final heat in [0, 2]) {
@@ -122,11 +122,11 @@ void main() {
   test('a climb at Heat 0 plays rules 8\'s, but for its rules', () {
     for (var seed = 1; seed <= 12; seed++) {
       TowerRun play(int rules) => playTowerRun(
-        seed: seed,
-        data: data,
-        progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
-        rules: rules,
-      );
+            seed: seed,
+            data: data,
+            progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
+            rules: rules,
+          );
       final eight = play(8).toJson()..remove('rules');
       final nine = play(9).toJson()..remove('rules');
       expect(nine, eight, reason: 'seed $seed');

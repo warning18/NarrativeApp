@@ -37,16 +37,17 @@ Map<String, dynamic> _clan({
   List<String> sponsors = const [],
   List<Map<String, dynamic>> objects = const [],
   Map<String, dynamic>? sworn,
-}) => {
-  'kind': 'clan',
-  'name': 'N',
-  'lean': lean,
-  if (riskStat.isNotEmpty) 'riskStat': riskStat,
-  'sponsors': sponsors,
-  'objects': objects,
-  if (sworn != null) 'sworn': sworn,
-  'greetings': ['Hail.'],
-};
+}) =>
+    {
+      'kind': 'clan',
+      'name': 'N',
+      'lean': lean,
+      if (riskStat.isNotEmpty) 'riskStat': riskStat,
+      'sponsors': sponsors,
+      'objects': objects,
+      if (sworn != null) 'sworn': sworn,
+      'greetings': ['Hail.'],
+    };
 
 /// Red sponsors the warrior's branch (the home seat) and has a Sworn boon;
 /// gold and blue bring a Common object each; grey has no curse stat.
@@ -117,17 +118,18 @@ OfferContext _ctx({
   int alignment = 0,
   bool risky = true,
   String profession = 'warrior',
-}) => OfferContext(
-  data: _data,
-  politics: politics,
-  skills: _skills,
-  skillTrees: _trees,
-  items: _items,
-  raceId: 'human',
-  professionId: profession,
-  alignment: alignment,
-  riskyGifts: risky,
-);
+}) =>
+    OfferContext(
+      data: _data,
+      politics: politics,
+      skills: _skills,
+      skillTrees: _trees,
+      items: _items,
+      raceId: 'human',
+      professionId: profession,
+      alignment: alignment,
+      riskyGifts: risky,
+    );
 
 const OfferTicket _level = OfferTicket(source: OfferSource.level);
 
@@ -181,14 +183,13 @@ PlayerSession _offeredRisky(PlayerSession session, int roll) {
 }
 
 /// The first roll that lands in [band] at [luck].
-int _rollFor(RiskyOutcome band, int luck) =>
-    [for (var r = 1; r <= 20; r++) r]
-        .firstWhere((r) => riskyBandFor(r, luck) == band);
+int _rollFor(RiskyOutcome band, int luck) => [for (var r = 1; r <= 20; r++) r]
+    .firstWhere((r) => riskyBandFor(r, luck) == band);
 
 Future<void> _levelUp(PlayerSessionNotifier n) => n.applyCombatResult(
-  hpAfter: n.state.currentHealth,
-  xpGain: n.state.level * 100 - n.state.currentXP,
-);
+      hpAfter: n.state.currentHealth,
+      xpGain: n.state.level * 100 - n.state.currentXP,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -273,7 +274,8 @@ void main() {
       );
     });
 
-    test('the shipped data: the eleven clans and tribes have a stat and a '
+    test(
+        'the shipped data: the eleven clans and tribes have a stat and a '
         'line; the Choir and the Pit none', () {
       final factions = _tables.data.factions;
       final risky = {
@@ -344,7 +346,8 @@ void main() {
       }
     });
 
-    test('about 30% of the offers, one card at most, never the Wayfarer or '
+    test(
+        'about 30% of the offers, one card at most, never the Wayfarer or '
         'the home seat, one rarity better', () {
       final random = Random(2);
       var risky = 0;
@@ -436,15 +439,16 @@ void main() {
       int gold = 400,
       int health = 30,
       int max = 30,
-    }) => riskyResultFor(
-      roll: roll,
-      luck: 0,
-      gold: gold,
-      chapter: 3,
-      maxHealth: max,
-      currentHealth: health,
-      curseStat: 'charisma',
-    );
+    }) =>
+        riskyResultFor(
+          roll: roll,
+          luck: 0,
+          gold: gold,
+          chapter: 3,
+          maxHealth: max,
+          currentHealth: health,
+          curseStat: 'charisma',
+        );
 
     test('each result', () {
       expect(result(20), const RiskyResult(RiskyOutcome.gift));
@@ -694,7 +698,8 @@ void main() {
       );
     });
 
-    test('the curses and the risky card on the table round-trip; an old '
+    test(
+        'the curses and the risky card on the table round-trip; an old '
         'save has none', () {
       final s = _offeredRisky(_warrior(), 4).withCurse('dominion', 'luck', 2);
       final back = PlayerSession.fromJson(

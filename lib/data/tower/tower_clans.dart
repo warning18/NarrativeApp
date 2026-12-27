@@ -28,20 +28,21 @@ class TowerClanTables {
     Map<String, dynamic> factions = const {},
     Map<String, dynamic> relations = const {},
     Map<String, dynamic> skillTrees = const {},
-  }) => TowerClanTables(
-    sponsors: {
-      for (final MapEntry(:key, :value) in factions.entries)
-        if (value is Map && value['sponsors'] is List)
-          key: {for (final b in value['sponsors'] as List) b.toString()},
-    },
-    relations: {
-      for (final pair in (relations['pairs'] as List?) ?? const [])
-        if (pair is Map && pair['step'] is num)
-          _pairKey('${pair['a']}', '${pair['b']}'): (pair['step'] as num)
-              .toInt(),
-    },
-    skillTrees: skillTrees,
-  );
+  }) =>
+      TowerClanTables(
+        sponsors: {
+          for (final MapEntry(:key, :value) in factions.entries)
+            if (value is Map && value['sponsors'] is List)
+              key: {for (final b in value['sponsors'] as List) b.toString()},
+        },
+        relations: {
+          for (final pair in (relations['pairs'] as List?) ?? const [])
+            if (pair is Map && pair['step'] is num)
+              _pairKey('${pair['a']}', '${pair['b']}'):
+                  (pair['step'] as num).toInt(),
+        },
+        skillTrees: skillTrees,
+      );
 
   /// Clan -> the branch ids it sponsors.
   final Map<String, Set<String>> sponsors;
@@ -66,16 +67,17 @@ Map<String, int> towerClanRipple(
   String clanId,
   TowerClanTables tables, {
   int heat = 0,
-}) => {
-  clanId: towerGiftStanding,
-  for (final other in towerClans)
-    if (other != clanId)
-      if (tables.stepBetween(clanId, other) case final step?)
-        if (step >= towerAllyRelationStep)
-          other: towerAllyStanding
-        else if (step <= towerRivalRelationStep)
-          other: -towerRivalStandingOf(heat),
-};
+}) =>
+    {
+      clanId: towerGiftStanding,
+      for (final other in towerClans)
+        if (other != clanId)
+          if (tables.stepBetween(clanId, other) case final step?)
+            if (step >= towerAllyRelationStep)
+              other: towerAllyStanding
+            else if (step <= towerRivalRelationStep)
+              other: -towerRivalStandingOf(heat),
+    };
 
 /// Standing with each of [towerClans] after [cards] (in the order they
 /// were taken): each clan's gift's ripple ([towerClanRipple]), clamped to

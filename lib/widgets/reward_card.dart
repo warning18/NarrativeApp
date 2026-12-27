@@ -234,87 +234,89 @@ class _RewardCardState extends State<RewardCard>
   }
 
   Widget _plainHeader(ThemeData theme, RewardCardData data) => Container(
-    key: const Key('reward_header'),
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          data.accent.withValues(alpha: 0.30),
-          data.accent.withValues(alpha: 0.06),
-        ],
-      ),
-      border: Border(
-        bottom: BorderSide(color: data.accent.withValues(alpha: 0.8)),
-      ),
-    ),
-    child: _headerText(theme, data),
-  );
+        key: const Key('reward_header'),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              data.accent.withValues(alpha: 0.30),
+              data.accent.withValues(alpha: 0.06),
+            ],
+          ),
+          border: Border(
+            bottom: BorderSide(color: data.accent.withValues(alpha: 0.8)),
+          ),
+        ),
+        child: _headerText(theme, data),
+      );
 
   /// Card B's strip: the art, darkened from the left where the words sit.
   Widget _heroHeader(ThemeData theme, RewardCardData data) => SizedBox(
-    key: const Key('reward_header'),
-    height: 116,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          data.hero!,
-          key: const Key('reward_hero'),
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.none,
-          errorBuilder: (_, __, ___) =>
-              ColoredBox(color: data.accent.withValues(alpha: 0.3)),
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                Colors.black.withValues(alpha: 0.78),
-                Colors.black.withValues(alpha: 0.35),
-              ],
+        key: const Key('reward_header'),
+        height: 116,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              data.hero!,
+              key: const Key('reward_hero'),
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) =>
+                  ColoredBox(color: data.accent.withValues(alpha: 0.3)),
             ),
-            border: Border(bottom: BorderSide(color: data.accent)),
-          ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.78),
+                    Colors.black.withValues(alpha: 0.35),
+                  ],
+                ),
+                border: Border(bottom: BorderSide(color: data.accent)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: _headerText(theme, data),
+              ),
+            ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: _headerText(theme, data),
-          ),
-        ),
-      ],
-    ),
-  );
+      );
 
   Widget _headerText(ThemeData theme, RewardCardData data) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        data.kind.toUpperCase(),
-        key: const Key('reward_kind'),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: data.accent,
-          fontFamily: InkFonts.system,
-          letterSpacing: 1.2,
-        ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        data.title,
-        key: const Key('reward_title'),
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontFamily: InkFonts.display,
-          color: data.hero == null ? theme.colorScheme.onSurface : Colors.white,
-        ),
-      ),
-    ],
-  );
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            data.kind.toUpperCase(),
+            key: const Key('reward_kind'),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: data.accent,
+              fontFamily: InkFonts.system,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            data.title,
+            key: const Key('reward_title'),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontFamily: InkFonts.display,
+              color: data.hero == null
+                  ? theme.colorScheme.onSurface
+                  : Colors.white,
+            ),
+          ),
+        ],
+      );
 
   /// Card B's counters: gold and XP as two big figures side by side.
   Widget _counters(BuildContext context, RewardCardData data) {

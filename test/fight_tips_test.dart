@@ -25,8 +25,7 @@ import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 void main() {
   group('due tips', () {
@@ -126,9 +125,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -142,15 +139,15 @@ void main() {
 
     final rat = {..._enemy('harbor_rat'), 'faction': ''};
     FightScreen pack() => FightScreen(
-      enemyId: 'harbor_rat',
-      enemy: rat,
-      additionalEnemyIds: const ['harbor_rat'],
-      additionalEnemies: {'harbor_rat': rat},
-      modifiers: const EncounterModifiers(
-        forcedGoal: FightGoal(FightGoalKind.hold, rounds: 3),
-        forcedCondition: BattlefieldCondition.ambush,
-      ),
-    );
+          enemyId: 'harbor_rat',
+          enemy: rat,
+          additionalEnemyIds: const ['harbor_rat'],
+          additionalEnemies: {'harbor_rat': rat},
+          modifiers: const EncounterModifiers(
+            forcedGoal: FightGoal(FightGoalKind.hold, rounds: 3),
+            forcedCondition: BattlefieldCondition.ambush,
+          ),
+        );
     Future<void> pushFight() async {
       navigatorKey.currentState!.push(
         MaterialPageRoute<bool>(builder: (_) => pack()),
@@ -189,9 +186,7 @@ void main() {
 
     // With tutorials off, a fresh save is told nothing.
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

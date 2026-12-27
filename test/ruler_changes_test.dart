@@ -56,7 +56,8 @@ const LandRoute _fen = LandRoute(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('a town named again replaces its old entry, newest first, and the '
+  test(
+      'a town named again replaces its old entry, newest first, and the '
       'list keeps no more than eight', () {
     const a = TownHandover('candlehold', 'compact', 'dominion');
     const b = TownHandover('ashen_landing', '', 'vigil');

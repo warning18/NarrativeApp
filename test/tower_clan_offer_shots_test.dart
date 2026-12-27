@@ -141,11 +141,9 @@ void main() {
             settleRounds(tester, rounds: n, realMs: 20);
 
         await settle();
-        for (
-          var i = 0;
-          i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-          i++
-        ) {
+        for (var i = 0;
+            i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+            i++) {
           final level = find.byType(LevelUpScreen);
           if (level.evaluate().isNotEmpty) {
             Navigator.of(tester.element(level)).pop();
@@ -158,9 +156,8 @@ void main() {
         if (shots != null) {
           Directory(shots).createSync(recursive: true);
           await tester.runAsync(() async {
-            final b =
-                key.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
+            final b = key.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,

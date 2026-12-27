@@ -97,50 +97,50 @@ class WeatherEffects {
   /// sky's).
   static WeatherEffects of(WeatherKind? kind, {bool storm = false}) =>
       storm && kind == WeatherKind.rain
-      ? _rainStorm
-      : storm && kind == WeatherKind.snow
-      ? _snowStorm
-      : _of(kind);
+          ? _rainStorm
+          : storm && kind == WeatherKind.snow
+              ? _snowStorm
+              : _of(kind);
 
   static WeatherEffects _of(WeatherKind? kind) => switch (kind) {
-    WeatherKind.rain => const WeatherEffects._(
-      kind: WeatherKind.rain,
-      factors: {'Fire': 0.7, 'Water': 1.2, 'Electricity': 1.2},
-      perceptionPenalty: 1,
-      roadOdds: 1.25,
-    ),
-    WeatherKind.snow => const WeatherEffects._(
-      kind: WeatherKind.snow,
-      factors: {'Fire': 0.75, 'Ice': 1.25},
-      perceptionPenalty: 2,
-      roadOdds: 1.4,
-    ),
-    WeatherKind.fog => const WeatherEffects._(
-      kind: WeatherKind.fog,
-      factors: {'Fire': 0.9},
-      perceptionPenalty: 5,
-      roadOdds: 1.3,
-    ),
-    WeatherKind.dust => const WeatherEffects._(
-      kind: WeatherKind.dust,
-      factors: {'Fire': 1.15, 'Wind': 1.15, 'Water': 0.85},
-      perceptionPenalty: 3,
-      roadOdds: 1.3,
-    ),
-    WeatherKind.ash => const WeatherEffects._(
-      kind: WeatherKind.ash,
-      factors: {'Fire': 1.2, 'Wind': 1.1},
-      perceptionPenalty: 3,
-      roadOdds: 1.2,
-    ),
-    WeatherKind.cloud => const WeatherEffects._(
-      kind: WeatherKind.cloud,
-      factors: {},
-      perceptionPenalty: 0,
-      roadOdds: 1.05,
-    ),
-    _ => _none,
-  };
+        WeatherKind.rain => const WeatherEffects._(
+            kind: WeatherKind.rain,
+            factors: {'Fire': 0.7, 'Water': 1.2, 'Electricity': 1.2},
+            perceptionPenalty: 1,
+            roadOdds: 1.25,
+          ),
+        WeatherKind.snow => const WeatherEffects._(
+            kind: WeatherKind.snow,
+            factors: {'Fire': 0.75, 'Ice': 1.25},
+            perceptionPenalty: 2,
+            roadOdds: 1.4,
+          ),
+        WeatherKind.fog => const WeatherEffects._(
+            kind: WeatherKind.fog,
+            factors: {'Fire': 0.9},
+            perceptionPenalty: 5,
+            roadOdds: 1.3,
+          ),
+        WeatherKind.dust => const WeatherEffects._(
+            kind: WeatherKind.dust,
+            factors: {'Fire': 1.15, 'Wind': 1.15, 'Water': 0.85},
+            perceptionPenalty: 3,
+            roadOdds: 1.3,
+          ),
+        WeatherKind.ash => const WeatherEffects._(
+            kind: WeatherKind.ash,
+            factors: {'Fire': 1.2, 'Wind': 1.1},
+            perceptionPenalty: 3,
+            roadOdds: 1.2,
+          ),
+        WeatherKind.cloud => const WeatherEffects._(
+            kind: WeatherKind.cloud,
+            factors: {},
+            perceptionPenalty: 0,
+            roadOdds: 1.05,
+          ),
+        _ => _none,
+      };
 
   /// Whether this weather changes anything in a fight.
   bool get touchesFights =>
@@ -155,8 +155,8 @@ class WeatherEffects {
     return factor > 1
         ? WeatherMod.boosted
         : factor < 1
-        ? WeatherMod.reduced
-        : WeatherMod.none;
+            ? WeatherMod.reduced
+            : WeatherMod.none;
   }
 
   /// [damage] under this sky for a hit of [element].
@@ -173,8 +173,8 @@ class WeatherEffects {
   String? get effectKey => !touchesFights
       ? null
       : pair != null
-      ? 'tower_weather_${kind.name}'
-      : 'weather_effect_${kind.name}';
+          ? 'tower_weather_${kind.name}'
+          : 'weather_effect_${kind.name}';
 
   /// The placeholders of [effectKey]'s sentence: none but under the Tower's
   /// pairs, whose percentages it says without their sign.
@@ -184,16 +184,16 @@ class WeatherEffects {
 
   /// [sentence] ([effectKey]'s, translated) with its numbers.
   String fill(String sentence) => effectArgs.entries.fold(
-    sentence,
-    (text, arg) => text.replaceAll('{${arg.key}}', arg.value),
-  );
+        sentence,
+        (text, arg) => text.replaceAll('{${arg.key}}', arg.value),
+      );
 
   /// The short tags of the element factors, '−30 % Fire' style, in the
   /// elements' file spelling for the caller to translate.
   List<(String, int)> get elementTags => [
-    for (final entry in factors.entries)
-      (entry.key, ((entry.value - 1) * 100).round()),
-  ];
+        for (final entry in factors.entries)
+          (entry.key, ((entry.value - 1) * 100).round()),
+      ];
 }
 
 /// What one of the Tower's skies gives and takes (rules 29): factors on the
@@ -221,19 +221,19 @@ class TowerSkyPair {
   (TowerSkyLever, int) get good => heal > 1
       ? (TowerSkyLever.healing, _percent(heal))
       : strikes > 1
-      ? (TowerSkyLever.strikes, _percent(strikes))
-      : (TowerSkyLever.foes, _percent(foes));
+          ? (TowerSkyLever.strikes, _percent(strikes))
+          : (TowerSkyLever.foes, _percent(foes));
 
   /// The bad thing, likewise; 0 for the hidden intents.
   (TowerSkyLever, int) get bad => hides
       ? (TowerSkyLever.hidden, 0)
       : heal < 1
-      ? (TowerSkyLever.healing, _percent(heal))
-      : strikes < 1
-      ? (TowerSkyLever.strikes, _percent(strikes))
-      : fire < 1
-      ? (TowerSkyLever.fire, _percent(fire))
-      : (TowerSkyLever.foes, _percent(foes));
+          ? (TowerSkyLever.healing, _percent(heal))
+          : strikes < 1
+              ? (TowerSkyLever.strikes, _percent(strikes))
+              : fire < 1
+                  ? (TowerSkyLever.fire, _percent(fire))
+                  : (TowerSkyLever.foes, _percent(foes));
 }
 
 /// What a sky's good or bad thing touches.

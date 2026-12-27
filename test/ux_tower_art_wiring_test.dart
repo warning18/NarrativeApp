@@ -125,9 +125,8 @@ void main() {
   Future<void> shot(WidgetTester tester, String name, [GlobalKey? of]) async {
     if (shots == null) return;
     await tester.runAsync(() async {
-      final b =
-          (of ?? shotKey).currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
+      final b = (of ?? shotKey).currentContext!.findRenderObject()!
+          as RenderRepaintBoundary;
       final image = await b.toImage(pixelRatio: 1.5);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       File('$shots/$name.png')
@@ -235,8 +234,7 @@ void main() {
           kind: kind,
           nameKey: 'tower_floor_boss',
           lineKey: 'tower_arrival_ambush_line',
-          red:
-              kind != TowerFloorEffectKind.weather &&
+          red: kind != TowerFloorEffectKind.weather &&
               kind != TowerFloorEffectKind.heat,
           args: const {'n': '10'},
         ),

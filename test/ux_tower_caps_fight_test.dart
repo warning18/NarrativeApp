@@ -75,9 +75,7 @@ void main() {
         () => container.read(appLanguageProvider.notifier).setLanguage(lang),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -88,9 +86,7 @@ void main() {
               }),
             ),
       );
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<bool>(
               // As the Tower's fight launcher wears it.
               builder: (_) => TowerNight(

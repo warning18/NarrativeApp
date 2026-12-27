@@ -36,16 +36,17 @@ void main() {
     int unlocksOwned = 0,
     String raceId = 'human',
     String professionId = 'warrior',
-  }) => towerStart(
-    seed: seed,
-    raceId: raceId,
-    professionId: professionId,
-    unlocksOwned: unlocksOwned,
-    events: towerEventsLive,
-    heat: heat,
-    rules: rules,
-    data: data,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: raceId,
+        professionId: professionId,
+        unlocksOwned: unlocksOwned,
+        events: towerEventsLive,
+        heat: heat,
+        rules: rules,
+        data: data,
+      );
 
   /// The modifiers the app's fight is handed for [run] on [floor].
   EncounterModifiers modifiersOn(TowerRun run, int floor) {
@@ -251,8 +252,8 @@ void main() {
           final share = rules == 5
               ? .25
               : heat >= towerHeatFlame
-              ? towerHeatRecoveryShare
-              : .10;
+                  ? towerHeatRecoveryShare
+                  : .10;
           expect(
             after.health,
             (1 +
@@ -278,17 +279,18 @@ void main() {
         int seed, {
         required bool ambush,
         required double damage,
-      }) => simulateSimFight(
-        character: towerHeroOf(run, data),
-        enemies: enemies,
-        chapter: floor.chapter,
-        zoneMultiplier: floor.extraFor(run.professionId),
-        skills: data.skills,
-        items: data.items,
-        random: Random(seed),
-        ambush: ambush,
-        damageMultiplier: damage,
-      );
+      }) =>
+          simulateSimFight(
+            character: towerHeroOf(run, data),
+            enemies: enemies,
+            chapter: floor.chapter,
+            zoneMultiplier: floor.extraFor(run.professionId),
+            skills: data.skills,
+            items: data.items,
+            random: Random(seed),
+            ambush: ambush,
+            damageMultiplier: damage,
+          );
       var killedBeforeRolling = 0;
       for (var seed = 1; seed <= 30; seed++) {
         // The foes' turn before round 1: a blow 50 times stronger fells the

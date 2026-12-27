@@ -184,10 +184,10 @@ Future<TransitionLog> playTransitions(
 
   final hpRe = RegExp(r'^(\d+) ?/ ?(\d+)$');
   List<String> hpTexts() => [
-    for (final e in find.byType(Text).evaluate())
-      if (hpRe.hasMatch((e.widget as Text).data ?? ''))
-        (e.widget as Text).data!,
-  ];
+        for (final e in find.byType(Text).evaluate())
+          if (hpRe.hasMatch((e.widget as Text).data ?? ''))
+            (e.widget as Text).data!,
+      ];
 
   String fingerprint() {
     final b = StringBuffer(kind());
@@ -314,8 +314,7 @@ Future<TransitionLog> playTransitions(
     // fight ended, another screen). A tap on a button not ready yet is dead.
     final fa = fightState();
     final inFight = from.startsWith('fight');
-    final effective =
-        !inFight ||
+    final effective = !inFight ||
         !to.startsWith('fight') ||
         (label == 'roll_dice' && to == 'fight:rolled') ||
         (label == 'confirm_roll' && to != 'fight:rolled') ||
@@ -343,8 +342,10 @@ Future<TransitionLog> playTransitions(
     // The words of a screen no step name covers, the first time.
     if ((to == 'other' || to == 'door') && sampled.add(to)) {
       log.notes.add(
-        'SAMPLE $to: ${[for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(14).join(' | ')}',
+        'SAMPLE $to: ${[
+          for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+        ].take(14).join(' | ')}',
       );
     }
     final row = <String, dynamic>{
@@ -460,8 +461,7 @@ Future<TransitionLog> playTransitions(
       'from': k0,
       'to': k1,
       'settleMs': 0,
-      'note':
-          'back path ${path.join(' > ')}'
+      'note': 'back path ${path.join(' > ')}'
           '${dialog.isEmpty ? '' : '; dialog: $dialog'}; $result',
       'same': same,
       if (!same)
@@ -871,9 +871,13 @@ Future<TransitionLog> playTransitions(
       }
       continue;
     }
-    log.ended =
-        'STUCK on an unknown screen at step $step: ${[for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(24).join(' | ')} || keys ${[for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate()) '${e.widget.key}'].where((k) => k.contains('tower_')).skip(10).take(60).join(' ')}';
+    log.ended = 'STUCK on an unknown screen at step $step: ${[
+      for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+    ].take(24).join(' | ')} || keys ${[
+      for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
+        '${e.widget.key}'
+    ].where((k) => k.contains('tower_')).skip(10).take(60).join(' ')}';
     break;
   }
   if (log.ended.isEmpty) log.ended = 'step limit';

@@ -130,8 +130,7 @@ class FightHitEvent {
   final int round;
 
   @override
-  String toString() =>
-      'FightHitEvent(${kind.name} $target -$amount '
+  String toString() => 'FightHitEvent(${kind.name} $target -$amount '
       '${tier.name}${crit ? ' crit' : ''} skill=$skillId $element r$round)';
 }
 
@@ -475,23 +474,24 @@ List<FightStatusEvent> statusEventsOf(
   FightTarget target,
   List<StackEvent> events,
   int round,
-) => [
-  for (final e in events)
-    FightStatusEvent(
-      target: target,
-      kind: switch (e.kind) {
-        StackEventKind.chilled => FightStatusKind.chilled,
-        StackEventKind.frozen => FightStatusKind.frozen,
-        StackEventKind.freezeResisted => FightStatusKind.freezeResisted,
-        StackEventKind.shattered => FightStatusKind.shattered,
-        StackEventKind.melted => FightStatusKind.melted,
-        StackEventKind.charged => FightStatusKind.charged,
-        StackEventKind.shocked => FightStatusKind.shocked,
-        StackEventKind.shockResisted => FightStatusKind.shockResisted,
-        StackEventKind.stormCrit => FightStatusKind.stormCrit,
-      },
-      power: e.stacks > 0 ? e.stacks : e.amount,
-      turns: 0,
-      round: round,
-    ),
-];
+) =>
+    [
+      for (final e in events)
+        FightStatusEvent(
+          target: target,
+          kind: switch (e.kind) {
+            StackEventKind.chilled => FightStatusKind.chilled,
+            StackEventKind.frozen => FightStatusKind.frozen,
+            StackEventKind.freezeResisted => FightStatusKind.freezeResisted,
+            StackEventKind.shattered => FightStatusKind.shattered,
+            StackEventKind.melted => FightStatusKind.melted,
+            StackEventKind.charged => FightStatusKind.charged,
+            StackEventKind.shocked => FightStatusKind.shocked,
+            StackEventKind.shockResisted => FightStatusKind.shockResisted,
+            StackEventKind.stormCrit => FightStatusKind.stormCrit,
+          },
+          power: e.stacks > 0 ? e.stacks : e.amount,
+          turns: 0,
+          round: round,
+        ),
+    ];

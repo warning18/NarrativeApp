@@ -28,29 +28,30 @@ Widget _host(
   int phase, {
   bool reduce = false,
   List<Override> overrides = const [],
-}) => ProviderScope(
-  key: UniqueKey(),
-  overrides: overrides,
-  child: MediaQuery(
-    data: MediaQueryData(disableAnimations: reduce),
-    child: Directionality(
-      textDirection: TextDirection.ltr,
-      child: RepaintBoundary(
-        key: const Key('foe'),
-        child: SizedBox(
-          width: 16,
-          height: 32,
-          child: FoeBreath(
-            image: image,
-            phase: phase,
-            src: const Rect.fromLTWH(0, 0, 8, 16),
-            dst: (s) => Offset.zero & s,
+}) =>
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: overrides,
+      child: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduce),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: RepaintBoundary(
+            key: const Key('foe'),
+            child: SizedBox(
+              width: 16,
+              height: 32,
+              child: FoeBreath(
+                image: image,
+                phase: phase,
+                src: const Rect.fromLTWH(0, 0, 8, 16),
+                dst: (s) => Offset.zero & s,
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 Future<List<int>> _pixels(WidgetTester t) async {
   late List<int> out;

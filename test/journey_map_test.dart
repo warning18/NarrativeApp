@@ -162,8 +162,7 @@ void main() {
     ) as Map<String, dynamic>;
     var biggest = 0;
     for (final raw in story.values) {
-      final choices =
-          ((raw as Map<String, dynamic>)['choices'] as List?)
+      final choices = ((raw as Map<String, dynamic>)['choices'] as List?)
               ?.cast<Map<String, dynamic>>() ??
           const [];
       if (choices.length > biggest) biggest = choices.length;

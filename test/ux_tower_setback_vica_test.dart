@@ -51,8 +51,8 @@ void main() {
       ...runPrefs152(run),
       'tower_discovery_v1':
           '{"unlocked":["stats","gear","dice","gold","marks","weather","kept",'
-          '"odds","spells","oaths","descent","heat","facetip","flag",'
-          '"foedie"]}',
+              '"odds","spells","oaths","descent","heat","facetip","flag",'
+              '"foedie"]}',
       'tower_inventory_hint_seen': true,
     }, size: const Size(384, 832));
     await rig.openTower();

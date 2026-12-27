@@ -55,7 +55,8 @@ void main() {
   // An asset load cached by an earlier test belongs to that test's clock.
   setUp(rootBundle.clear);
 
-  test('every goal chapter: goals count once, the chest is given once, the '
+  test(
+      'every goal chapter: goals count once, the chest is given once, the '
       'chapter owed is the earliest', () async {
     SharedPreferences.setMockInitialValues({});
     final notifier = await _open();
@@ -77,9 +78,12 @@ void main() {
         enemyIds: [for (final g in goals) ...g.bossIds],
       );
       final first = await notifier.noteChapterGoals(chapter, goals, facts);
-      expect(first.toSet(), {
-        for (final g in goals) g.id,
-      }, reason: 'chapter $chapter: a perfect fight meets all three goals');
+      expect(
+          first.toSet(),
+          {
+            for (final g in goals) g.id,
+          },
+          reason: 'chapter $chapter: a perfect fight meets all three goals');
       final again = await notifier.noteChapterGoals(chapter, goals, facts);
       expect(again, isEmpty, reason: 'chapter $chapter: counted twice');
       expect(notifier.chapterGoalsMetIn(chapter), hasLength(3));
@@ -192,9 +196,7 @@ void main() {
     );
     // A strong hero, so the rat dies in a round or two.
     await tester.runAsync(
-      () => c
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => c.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -209,9 +211,7 @@ void main() {
     final enemy = Map<String, dynamic>.from(
       _json('assets/gamedata/enemies.json')['harbor_rat'] as Map,
     );
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
               enemyId: 'harbor_rat',

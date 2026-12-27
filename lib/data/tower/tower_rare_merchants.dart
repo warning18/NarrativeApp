@@ -84,9 +84,8 @@ TowerRareKeeper? towerRareKeeperOfRoll(double roll, int floor) {
     case 'off':
       return null;
     case final String name:
-      final keeper = TowerRareKeeper.values
-          .where((k) => k.name == name)
-          .firstOrNull;
+      final keeper =
+          TowerRareKeeper.values.where((k) => k.name == name).firstOrNull;
       if (keeper == null) break;
       final band = towerRareKeeperBand(keeper);
       return floor >= band.first && floor <= band.last ? keeper : null;
@@ -122,20 +121,20 @@ String towerRareWareId(TowerStockKind kind) =>
 List<TowerStockKind> towerRareWaresOf(TowerRareKeeper keeper) =>
     switch (keeper) {
       TowerRareKeeper.skills => const [
-        TowerStockKind.fuseSkills,
-        TowerStockKind.chosenRank,
-        TowerStockKind.freshSkills,
-      ],
+          TowerStockKind.fuseSkills,
+          TowerStockKind.chosenRank,
+          TowerStockKind.freshSkills,
+        ],
       TowerRareKeeper.dice => const [
-        TowerStockKind.masteryDie,
-        TowerStockKind.clanDie,
-        TowerStockKind.trueCut,
-      ],
+          TowerStockKind.masteryDie,
+          TowerStockKind.clanDie,
+          TowerStockKind.trueCut,
+        ],
       TowerRareKeeper.relics => const [
-        TowerStockKind.relic,
-        TowerStockKind.phoenixSigil,
-        TowerStockKind.lastLight,
-      ],
+          TowerStockKind.relic,
+          TowerStockKind.phoenixSigil,
+          TowerStockKind.lastLight,
+        ],
     };
 
 /// The prices in coins (no clan's half price).
@@ -151,17 +150,17 @@ const int towerRareLastLightPrice = 10;
 
 /// The price of rare ware [kind] (0 for any other).
 int towerRarePriceOf(TowerStockKind kind) => switch (kind) {
-  TowerStockKind.fuseSkills => towerRareFusePrice,
-  TowerStockKind.chosenRank => towerRareRankPrice,
-  TowerStockKind.freshSkills => towerRareFreshPrice,
-  TowerStockKind.masteryDie => towerRareMasteryDiePrice,
-  TowerStockKind.clanDie => towerRareClanDiePrice,
-  TowerStockKind.trueCut => towerRareTrueCutPrice,
-  TowerStockKind.relic => towerRareRelicPrice,
-  TowerStockKind.phoenixSigil => towerRareSigilPrice,
-  TowerStockKind.lastLight => towerRareLastLightPrice,
-  _ => 0,
-};
+      TowerStockKind.fuseSkills => towerRareFusePrice,
+      TowerStockKind.chosenRank => towerRareRankPrice,
+      TowerStockKind.freshSkills => towerRareFreshPrice,
+      TowerStockKind.masteryDie => towerRareMasteryDiePrice,
+      TowerStockKind.clanDie => towerRareClanDiePrice,
+      TowerStockKind.trueCut => towerRareTrueCutPrice,
+      TowerStockKind.relic => towerRareRelicPrice,
+      TowerStockKind.phoenixSigil => towerRareSigilPrice,
+      TowerStockKind.lastLight => towerRareLastLightPrice,
+      _ => 0,
+    };
 
 /// The cards a choice ware lays out at most.
 const int towerRareChoiceCards = 3;
@@ -183,14 +182,15 @@ List<TowerReward> towerRareFuseCards(
   SimCharacter hero,
   TowerData data, {
   bool merge = false,
-}) => [
-  for (final r in towerFuseRecipesFor(
-    hero,
-    data,
-    merge: merge,
-  ).take(towerRareChoiceCards))
-    TowerReward(TowerRewardKind.fuse, id: r.id),
-];
+}) =>
+    [
+      for (final r in towerFuseRecipesFor(
+        hero,
+        data,
+        merge: merge,
+      ).take(towerRareChoiceCards))
+        TowerReward(TowerRewardKind.fuse, id: r.id),
+    ];
 
 /// The skill seller's rank-up: one card per skill on [run]'s hero's die
 /// with a tier left, best first (towerRankUpsFor's order), at most
@@ -200,8 +200,7 @@ List<TowerReward> towerRareRankCards(
   SimCharacter hero,
   TowerData data,
 ) {
-  final ups =
-      towerRankUpsFor('', towerHeroView(run, hero), data.skills) ??
+  final ups = towerRankUpsFor('', towerHeroView(run, hero), data.skills) ??
       const <String>[];
   return [
     for (final id in ups.take(towerRareChoiceCards))
@@ -284,7 +283,8 @@ List<TowerReward> towerRareClanDiceCards(
               hero.diceId != die &&
               !run.banishedIds.contains(die))
             die,
-  }.toList()..sort();
+  }.toList()
+    ..sort();
   final random = _rareRandom(run, floor, 2);
   final cards = <TowerReward>[];
   while (dice.isNotEmpty && cards.length < towerRareChoiceCards) {

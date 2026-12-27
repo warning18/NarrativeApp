@@ -29,14 +29,14 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun at(int seed, int floor) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    data: data,
-    // A die in the bag beside the one in play, to pick again.
-    startUnlocks: const ['flame_die'],
-    unlocksOwned: towerAllUnlocked.unlocksOwned,
-  ).copyWith(floor: floor, fightOpen: true);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        // A die in the bag beside the one in play, to pick again.
+        startUnlocks: const ['flame_die'],
+        unlocksOwned: towerAllUnlocked.unlocksOwned,
+      ).copyWith(floor: floor, fightOpen: true);
 
   /// Everything the fight of [run]'s floor is set up with, but the die.
   String fightOf(TowerRun run) {
@@ -141,8 +141,7 @@ void main() {
         final run = at(seed, floor).copyWith(fightOpen: false);
         final event = towerEventOf(run, data);
         final banner = towerSetbackOnBanner(run, data);
-        final holds =
-            event?.kind == TowerEventKind.test &&
+        final holds = event?.kind == TowerEventKind.test &&
             !event!.revisit &&
             event.setbacksLeft > 0 &&
             towerLandingStepOf(run, data) == TowerLandingStep.fight;

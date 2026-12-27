@@ -139,11 +139,11 @@ void main() {
     );
     expect(shut, findsOneWidget);
     ElevatedButton button(Finder label) => tester.widget<ElevatedButton>(
-      find.ancestor(
-        of: label,
-        matching: find.byType(ElevatedButton, skipOffstage: false),
-      ),
-    );
+          find.ancestor(
+            of: label,
+            matching: find.byType(ElevatedButton, skipOffstage: false),
+          ),
+        );
     expect(button(shut).onPressed, isNull);
     expect(
       button(

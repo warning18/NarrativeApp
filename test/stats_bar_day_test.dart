@@ -43,9 +43,7 @@ void main() {
     );
     Future<void> day(int day, {required int from}) async {
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -58,14 +56,14 @@ void main() {
       await settleApp(tester);
     }
 
-    final scheme = Theme.of(tester.element(find.byType(PlayerStatsBar)))
-        .colorScheme;
+    final scheme =
+        Theme.of(tester.element(find.byType(PlayerStatsBar))).colorScheme;
     Text clock() => tester.widget<Text>(
-      find.descendant(
-        of: find.byKey(const Key('stats_clock')),
-        matching: find.byType(Text),
-      ),
-    );
+          find.descendant(
+            of: find.byKey(const Key('stats_clock')),
+            matching: find.byType(Text),
+          ),
+        );
     String clockTip() => tester
         .widget<Tooltip>(
           find.descendant(

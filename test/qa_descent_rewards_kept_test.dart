@@ -21,11 +21,11 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed) => descentStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
 
   /// The run standing on [node], reached by any path of its map.
   TowerRun? standOn(int seed, bool Function(DescentNode n, DescentMap m) want) {

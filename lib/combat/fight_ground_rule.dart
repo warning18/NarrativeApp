@@ -97,4 +97,5 @@ ContextRule fightContextRuleFor(
   EncounterModifiers m, {
   required bool placeRulesOpen,
   required ContextRule Function() placeRule,
-}) => m.tower || !placeRulesOpen ? ContextRule.tide : placeRule();
+}) =>
+    m.tower || !placeRulesOpen ? ContextRule.tide : placeRule();

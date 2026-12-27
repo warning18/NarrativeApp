@@ -28,9 +28,9 @@ void main() {
   }
 
   int sumOf(List<Map<String, dynamic>> faces, String type) => [
-    for (final f in faces)
-      if (f['type'] == type) (f['value'] as num).toInt(),
-  ].fold(0, (a, b) => a + b);
+        for (final f in faces)
+          if (f['type'] == type) (f['value'] as num).toInt(),
+      ].fold(0, (a, b) => a + b);
 
   int countOf(List<Map<String, dynamic>> faces, String type) =>
       faces.where((f) => f['type'] == type).length;

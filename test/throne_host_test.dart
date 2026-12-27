@@ -83,9 +83,9 @@ const Map<SignEffectKind, double> _worthPerPoint = {
 };
 
 double _worth(List<SignEffect> effects) => effects.fold(
-  0.0,
-  (sum, e) => sum + (_worthPerPoint[e.kind] ?? 0) * e.value,
-);
+      0.0,
+      (sum, e) => sum + (_worthPerPoint[e.kind] ?? 0) * e.value,
+    );
 
 void main() {
   final data = ClanData.fromTables(
@@ -117,7 +117,8 @@ void main() {
       }
     });
 
-    test('each contingent is worth about five percent, a full Host about '
+    test(
+        'each contingent is worth about five percent, a full Host about '
         'thirty', () {
       for (final faction in data.factions.values) {
         expect(
@@ -127,9 +128,9 @@ void main() {
         );
       }
       double hostWorth(List<String> ids, int houses) => _worth([
-        for (final id in ids) ...data.faction(id)!.host!.effects,
-        ...houseEffects(houses),
-      ]);
+            for (final id in ids) ...data.faction(id)!.host!.effects,
+            ...houseEffects(houses),
+          ]);
       // A typical Host: the banner, one or two allies, two or three Houses.
       expect(hostWorth(['compact', 'vigil'], 2), inInclusiveRange(8, 15));
       expect(
@@ -148,7 +149,8 @@ void main() {
     });
   });
 
-  test('an offer from the lost clan (offerFrom "open_hand") comes, or '
+  test(
+      'an offer from the lost clan (offerFrom "open_hand") comes, or '
       'passes quietly', () {
     final signs = parseSigns(_gamedata('signs.json'));
     const ticket = OfferTicket(
@@ -168,9 +170,8 @@ void main() {
         random,
       );
       expect(offer, isNotNull);
-      final hands = offer!.suitors
-          .where((s) => s.factionId == 'open_hand')
-          .toList();
+      final hands =
+          offer!.suitors.where((s) => s.factionId == 'open_hand').toList();
       if (signs.values.any((s) => s.patronId == 'open_hand')) {
         expect(hands, hasLength(1));
         expect(hands.single.subclanId, isEmpty, reason: 'no House voices it');
@@ -251,18 +252,18 @@ void main() {
       clans: data,
     );
     SimGrowth growth() => SimGrowth(
-      tables: tables,
-      character: SimCharacter.create(
-        raceId: 'human',
-        race: _gamedata('races.json')['human'] as Map<String, dynamic>,
-        professionId: 'warrior',
-        profession:
-            _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
-        gameConfig: _gamedata('game_config.json'),
-        dice: _gamedata('dice.json'),
-        spells: parseSpells(_gamedata('spells.json')),
-      ),
-    );
+          tables: tables,
+          character: SimCharacter.create(
+            raceId: 'human',
+            race: _gamedata('races.json')['human'] as Map<String, dynamic>,
+            professionId: 'warrior',
+            profession: _gamedata('professions.json')['warrior']
+                as Map<String, dynamic>,
+            gameConfig: _gamedata('game_config.json'),
+            dice: _gamedata('dice.json'),
+            spells: parseSpells(_gamedata('spells.json')),
+          ),
+        );
 
     test('the story\'s claim, crown and muster reach its politics', () {
       final g = growth();

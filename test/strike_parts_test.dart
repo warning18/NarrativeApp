@@ -21,25 +21,26 @@ EncounterModifiers _place({
   bool coreSleeps = false,
   List<EnemyAffix> affixes = const [],
   List<SquadRole?>? squad,
-}) => EncounterModifiers(
-  tower: true,
-  calmOpening: true,
-  towerFloor: 20,
-  towerCarver: !coreSleeps,
-  towerCoreSleeps: coreSleeps,
-  towerDecFixes: true,
-  armourMeter: true,
-  forcedSquad: squad,
-  forcedAffixes: affixes,
-  forcedCondition: BattlefieldCondition.highGround,
-  forcedGoal: FightGoal.slay,
-);
+}) =>
+    EncounterModifiers(
+      tower: true,
+      calmOpening: true,
+      towerFloor: 20,
+      towerCarver: !coreSleeps,
+      towerCoreSleeps: coreSleeps,
+      towerDecFixes: true,
+      armourMeter: true,
+      forcedSquad: squad,
+      forcedAffixes: affixes,
+      forcedCondition: BattlefieldCondition.highGround,
+      forcedGoal: FightGoal.slay,
+    );
 
 Map<String, int> _read(String line) => {
-  'total': int.parse(line.split(' ').first),
-  for (final m in RegExp(r'(\w+) (-?\d+)(?: \+|$)').allMatches(line))
-    m[1]!: int.parse(m[2]!),
-};
+      'total': int.parse(line.split(' ').first),
+      for (final m in RegExp(r'(\w+) (-?\d+)(?: \+|$)').allMatches(line))
+        m[1]!: int.parse(m[2]!),
+    };
 
 /// The number on the bar of the foe aimed at, and whether it says "?".
 (int, bool) _shown(WidgetTester tester) {

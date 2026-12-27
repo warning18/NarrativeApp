@@ -49,16 +49,16 @@ class SeaEvent {
 
   /// This day with tomorrow's beast's omen on it.
   SeaEvent withOmen(String beastId) => SeaEvent(
-    kind: kind,
-    description: description,
-    descriptionFr: descriptionFr,
-    choiceText: choiceText,
-    choiceTextFr: choiceTextFr,
-    enemyShipId: enemyShipId,
-    gold: gold,
-    hullDelta: hullDelta,
-    omenBeastId: beastId,
-  );
+        kind: kind,
+        description: description,
+        descriptionFr: descriptionFr,
+        choiceText: choiceText,
+        choiceTextFr: choiceTextFr,
+        enemyShipId: enemyShipId,
+        gold: gold,
+        hullDelta: hullDelta,
+        omenBeastId: beastId,
+      );
 }
 
 /// What the crew does with a day at sea (v1.163). Each event kind offers a
@@ -107,79 +107,82 @@ class SeaChoice {
 }
 
 List<SeaChoice> seaChoicesFor(SeaEventKind kind) => switch (kind) {
-  SeaEventKind.raider => const [
-    SeaChoice(SeaAction.fight, 'Beat to quarters', 'Branle-bas de combat'),
-    SeaChoice(
-      SeaAction.payOff,
-      'Pay them to sheer off',
-      'Les payer pour qu’ils s’écartent',
-    ),
-    SeaChoice(
-      SeaAction.outrun,
-      'Try to outrun them',
-      'Tenter de les distancer',
-      checkAbility: 'dexterity',
-    ),
-  ],
-  SeaEventKind.storm => const [
-    SeaChoice(SeaAction.rideOut, 'Ride it out', 'Tenir bon'),
-    SeaChoice(
-      SeaAction.pushThrough,
-      'Push through under full sail',
-      'Forcer le passage toutes voiles dehors',
-      checkAbility: 'strength',
-    ),
-    SeaChoice(
-      SeaAction.shelter,
-      'Shelter in a cove and lose a day',
-      'S’abriter dans une crique et perdre un jour',
-    ),
-  ],
-  SeaEventKind.derelict => const [
-    SeaChoice(
-      SeaAction.salvage,
-      'Salvage what floats',
-      'Récupérer ce qui flotte',
-    ),
-    SeaChoice(
-      SeaAction.board,
-      'Board her and search the hold',
-      'Monter à bord et fouiller la cale',
-      checkAbility: 'perception',
-    ),
-    SeaChoice(SeaAction.passBy, 'Leave her to the sea', 'La laisser à la mer'),
-  ],
-  SeaEventKind.calm => const [
-    SeaChoice(SeaAction.repair, 'Make repairs', 'Faire des réparations'),
-    SeaChoice(
-      SeaAction.rest,
-      'Let the crew rest',
-      'Laisser l’équipage se reposer',
-    ),
-  ],
-  SeaEventKind.sighting => const [
-    SeaChoice(SeaAction.sailOn, 'Sail on', 'Poursuivre'),
-  ],
-  SeaEventKind.beast => const [
-    SeaChoice(SeaAction.fight, 'Stand and fight', 'Lui tenir tête'),
-    SeaChoice(
-      SeaAction.outrun,
-      'Crowd on sail and run',
-      'Forcer la voile et fuir',
-      checkAbility: 'dexterity',
-      dcBonus: beastOutrunDcBonus,
-    ),
-    SeaChoice(
-      SeaAction.holdStill,
-      'Strike the sails and keep still',
-      'Amener les voiles et ne plus bouger',
-      checkAbility: 'wisdom',
-    ),
-  ],
-  SeaEventKind.hunt => const [
-    SeaChoice(SeaAction.fight, 'Loose the harpoons', 'Lâcher les harpons'),
-  ],
-};
+      SeaEventKind.raider => const [
+          SeaChoice(
+              SeaAction.fight, 'Beat to quarters', 'Branle-bas de combat'),
+          SeaChoice(
+            SeaAction.payOff,
+            'Pay them to sheer off',
+            'Les payer pour qu’ils s’écartent',
+          ),
+          SeaChoice(
+            SeaAction.outrun,
+            'Try to outrun them',
+            'Tenter de les distancer',
+            checkAbility: 'dexterity',
+          ),
+        ],
+      SeaEventKind.storm => const [
+          SeaChoice(SeaAction.rideOut, 'Ride it out', 'Tenir bon'),
+          SeaChoice(
+            SeaAction.pushThrough,
+            'Push through under full sail',
+            'Forcer le passage toutes voiles dehors',
+            checkAbility: 'strength',
+          ),
+          SeaChoice(
+            SeaAction.shelter,
+            'Shelter in a cove and lose a day',
+            'S’abriter dans une crique et perdre un jour',
+          ),
+        ],
+      SeaEventKind.derelict => const [
+          SeaChoice(
+            SeaAction.salvage,
+            'Salvage what floats',
+            'Récupérer ce qui flotte',
+          ),
+          SeaChoice(
+            SeaAction.board,
+            'Board her and search the hold',
+            'Monter à bord et fouiller la cale',
+            checkAbility: 'perception',
+          ),
+          SeaChoice(
+              SeaAction.passBy, 'Leave her to the sea', 'La laisser à la mer'),
+        ],
+      SeaEventKind.calm => const [
+          SeaChoice(SeaAction.repair, 'Make repairs', 'Faire des réparations'),
+          SeaChoice(
+            SeaAction.rest,
+            'Let the crew rest',
+            'Laisser l’équipage se reposer',
+          ),
+        ],
+      SeaEventKind.sighting => const [
+          SeaChoice(SeaAction.sailOn, 'Sail on', 'Poursuivre'),
+        ],
+      SeaEventKind.beast => const [
+          SeaChoice(SeaAction.fight, 'Stand and fight', 'Lui tenir tête'),
+          SeaChoice(
+            SeaAction.outrun,
+            'Crowd on sail and run',
+            'Forcer la voile et fuir',
+            checkAbility: 'dexterity',
+            dcBonus: beastOutrunDcBonus,
+          ),
+          SeaChoice(
+            SeaAction.holdStill,
+            'Strike the sails and keep still',
+            'Amener les voiles et ne plus bouger',
+            checkAbility: 'wisdom',
+          ),
+        ],
+      SeaEventKind.hunt => const [
+          SeaChoice(
+              SeaAction.fight, 'Loose the harpoons', 'Lâcher les harpons'),
+        ],
+    };
 
 /// The DC of a check at sea in [chapter] (the same as a detour's).
 int seaCheckDc(int chapter) => 9 + max(1, chapter);

@@ -107,8 +107,7 @@ class _Tally {
   int n = 0;
   double get winRate => won / max(1, n);
   @override
-  String toString() =>
-      'win ${(100 * winRate).toStringAsFixed(0).padLeft(3)}%'
+  String toString() => 'win ${(100 * winRate).toStringAsFixed(0).padLeft(3)}%'
       ' lost ${(100 * lost / n).toStringAsFixed(0).padLeft(3)}%'
       ' fled ${(100 * escaped / n).toStringAsFixed(0).padLeft(3)}%'
       ' boarded ${(100 * boarded / n).toStringAsFixed(0).padLeft(3)}%'
@@ -143,8 +142,8 @@ BattleEnd _play({
         aim = r < 0.4
             ? AimResult.perfect
             : r < 0.85
-            ? AimResult.steady
-            : AimResult.wide;
+                ? AimResult.steady
+                : AimResult.wide;
       }
       b.fire(w.id, room, aim: aim);
     }
@@ -190,16 +189,15 @@ void _orders(ShipBattle b) {
         b.player.rooms.values.where((r) => r.damage > 0).length >= 2,
       CrewOrder.brace => threat >= 14,
       CrewOrder.voidWard => threat >= 10,
-      CrewOrder.bless =>
-        b.player.rooms.values.any((r) => r.onFire) ||
-            b.crew.any((m) => m.health * 2 < m.maxHealth),
+      CrewOrder.bless => b.player.rooms.values.any((r) => r.onFire) ||
+          b.crew.any((m) => m.health * 2 < m.maxHealth),
       CrewOrder.shoreUp => b.player.layers == 0,
       CrewOrder.markHelm =>
         b.enemyEvasion >= 20 && b.player.weapons.any(b.canFire),
       CrewOrder.cutRigging => threat >= 10,
       CrewOrder.eagleEye => b.player.weapons.any(
-        (w) => b.canFire(w) && w.damage >= 20,
-      ),
+          (w) => b.canFire(w) && w.damage >= 20,
+        ),
       CrewOrder.grapple => b.enemy.hull * 2 < b.enemy.maxHull,
     };
     if (use) b.orderFromStation(c);
@@ -219,8 +217,8 @@ void _push(ShipBattle b) {
   final threat = holding
       ? 0
       : b.enemy.weapons
-            .where((w) => readyNextTurn(w, b.enemy) && b.inRange(w))
-            .fold<int>(0, (sum, w) => sum + w.damage);
+          .where((w) => readyNextTurn(w, b.enemy) && b.inRange(w))
+          .fold<int>(0, (sum, w) => sum + w.damage);
   final bigGunShort = b.player.weapons.any(
     (w) =>
         !w.isReady &&
@@ -272,13 +270,11 @@ void _maneuver(ShipBattle b, {required bool tools}) {
   ];
   if (outOfReach.isNotEmpty) {
     final w = outOfReach.first;
-    want = ShipRange.values
-        .where(w.reaches)
-        .reduce(
+    want = ShipRange.values.where(w.reaches).reduce(
           (a, c) =>
               (a.index - b.range.index).abs() <= (c.index - b.range.index).abs()
-              ? a
-              : c,
+                  ? a
+                  : c,
         );
   } else if (b.boarding.canBoard &&
       !b.boardingSpent &&

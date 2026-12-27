@@ -32,8 +32,8 @@ Color standingTierColor(StandingTier tier) => Color(tierColor(tier));
 /// deepened on a light one, where gold and teal would wash out.
 Color readableOn(BuildContext context, Color color) =>
     Theme.of(context).brightness == Brightness.dark
-    ? color
-    : Color.lerp(color, Colors.black, 0.38)!;
+        ? color
+        : Color.lerp(color, Colors.black, 0.38)!;
 
 /// [tier]'s colour for words (see [readableOn]).
 Color standingTierTextColor(BuildContext context, StandingTier tier) =>
@@ -98,23 +98,23 @@ class _StandingMeterState extends State<StandingMeter>
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: widget.height + 6,
-    child: AnimatedBuilder(
-      animation: _t,
-      builder: (context, _) => CustomPaint(
-        key: const ValueKey('standing_meter'),
-        painter: _StandingMeterPainter(
-          value: _t.isAnimating ? _shown : widget.value,
-          barHeight: widget.height,
-          tick: Theme.of(context).colorScheme.onSurface,
-          glowFrom: _t.isAnimating ? _glowFrom : null,
-          glowTo: widget.value,
-          glow: _t.isAnimating ? 1 - _t.value : 0,
+        height: widget.height + 6,
+        child: AnimatedBuilder(
+          animation: _t,
+          builder: (context, _) => CustomPaint(
+            key: const ValueKey('standing_meter'),
+            painter: _StandingMeterPainter(
+              value: _t.isAnimating ? _shown : widget.value,
+              barHeight: widget.height,
+              tick: Theme.of(context).colorScheme.onSurface,
+              glowFrom: _t.isAnimating ? _glowFrom : null,
+              glowTo: widget.value,
+              glow: _t.isAnimating ? 1 - _t.value : 0,
+            ),
+            size: Size.infinite,
+          ),
         ),
-        size: Size.infinite,
-      ),
-    ),
-  );
+      );
 }
 
 class _StandingMeterPainter extends CustomPainter {
@@ -250,8 +250,7 @@ class SubclanSquares extends StatelessWidget {
                     ? Icon(Icons.close, size: size - 4, color: Colors.white)
                     : null,
               );
-              final tip =
-                  '${s.nameFor(language)} · '
+              final tip = '${s.nameFor(language)} · '
                   '${trFor(language, subclanMarkKey(mark))}';
               return Tooltip(
                 message: tip,
@@ -291,9 +290,9 @@ class StandingTierLabel extends StatelessWidget {
       '${trFor(language, standingTierKey(tier)).toUpperCase()} '
       '${formatStanding(value)}',
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: standingTierTextColor(context, tier),
-        fontWeight: FontWeight.w700,
-      ),
+            color: standingTierTextColor(context, tier),
+            fontWeight: FontWeight.w700,
+          ),
     );
   }
 }
@@ -355,12 +354,12 @@ class FactionStandingCard extends ConsumerWidget {
                         language: lang,
                         onTap: editable
                             ? (s) => notifier.setSubclanMark(
-                                s.id,
-                                nextSubclanMark(politics.markOf(s.id)),
-                                data: data,
-                                cause: 'edit',
-                                chapter: chapter(),
-                              )
+                                  s.id,
+                                  nextSubclanMark(politics.markOf(s.id)),
+                                  data: data,
+                                  cause: 'edit',
+                                  chapter: chapter(),
+                                )
                             : null,
                       ),
                     ),
@@ -547,8 +546,8 @@ const int _ownHandNameStage = 2;
 /// before [_ownHandNameStage], its own after.
 String _lostClanNameFor(Faction faction, int stage, AppLanguage language) =>
     stage >= _ownHandNameStage
-    ? faction.nameFor(language)
-    : trFor(language, 'open_hand_unknown_name');
+        ? faction.nameFor(language)
+        : trFor(language, 'open_hand_unknown_name');
 
 /// "Remembrance 3/6", or "Not remembered yet".
 String _remembranceLabel(int stage, AppLanguage language) => stage <= 0
@@ -634,12 +633,12 @@ class LostClanCard extends ConsumerWidget {
                   language: lang,
                   onTap: editable
                       ? (s) => notifier.setSubclanMark(
-                          s.id,
-                          nextSubclanMark(politics.markOf(s.id)),
-                          data: data,
-                          cause: 'edit',
-                          chapter: ref.read(reachedChapterProvider),
-                        )
+                            s.id,
+                            nextSubclanMark(politics.markOf(s.id)),
+                            data: data,
+                            cause: 'edit',
+                            chapter: ref.read(reachedChapterProvider),
+                          )
                       : null,
                 ),
               ],
@@ -741,16 +740,15 @@ class ClansCodex extends ConsumerWidget {
     final patrons = ref.watch(patronsProvider);
     final lang = ref.watch(appLanguageProvider);
     final theme = Theme.of(context);
-    final met =
-        [
-          for (final id in session.patronsMet)
-            if (data.faction(id) case final faction?)
-              if (!faction.isLost) faction,
-        ]..sort(
-          (a, b) => a.kind.index != b.kind.index
-              ? a.kind.index.compareTo(b.kind.index)
-              : a.nameFor(lang).compareTo(b.nameFor(lang)),
-        );
+    final met = [
+      for (final id in session.patronsMet)
+        if (data.faction(id) case final faction?)
+          if (!faction.isLost) faction,
+    ]..sort(
+        (a, b) => a.kind.index != b.kind.index
+            ? a.kind.index.compareTo(b.kind.index)
+            : a.nameFor(lang).compareTo(b.nameFor(lang)),
+      );
     // The dead clan (v1.195): known from its first remembrance, a
     // silhouette until its name is heard.
     final stage = openHandStageFrom(session.flags);

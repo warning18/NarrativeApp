@@ -27,9 +27,8 @@ void main() {
   ) as Map<String, dynamic>;
   final all = Platform.environment['SMOKE_SHOTS'] != null;
   // Without pictures: one shop with a figure and one without.
-  final ids = all
-      ? shops.keys.toList()
-      : ['weaponsmith_forge', 'smugglers_vault'];
+  final ids =
+      all ? shops.keys.toList() : ['weaponsmith_forge', 'smugglers_vault'];
 
   testWidgets('the keeper stands in the strip, or the sign stays', (
     tester,

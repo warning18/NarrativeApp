@@ -99,9 +99,8 @@ void main() {
       if (!keep.contains(name)) return;
       await tester.pump(const Duration(milliseconds: 300));
       final bytes = await tester.runAsync(() async {
-        final object =
-            boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final object = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -134,9 +133,10 @@ void main() {
     }
 
     String visible() => [
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
-    ].take(40).join(' | ');
+          for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String t when t.isNotEmpty)
+              t,
+        ].take(40).join(' | ');
 
     await settle();
     final container = ProviderScope.containerOf(

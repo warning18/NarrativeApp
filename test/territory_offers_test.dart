@@ -51,14 +51,14 @@ void main() {
       rarity: SignRarity.heroic,
     );
     Suitor? suitor(int power) => drawSuitor(
-      'mire',
-      OfferContext(
-        data: data,
-        politics: PoliticsState.empty.copyWith(power: {'mire': power}),
-      ),
-      Random(1),
-      gift: heroic,
-    );
+          'mire',
+          OfferContext(
+            data: data,
+            politics: PoliticsState.empty.copyWith(power: {'mire': power}),
+          ),
+          Random(1),
+          gift: heroic,
+        );
     expect(suitor(10)!.gift.rarity, SignRarity.epic);
     expect(suitor(30)!.gift.rarity, SignRarity.heroic);
     expect(suitor(60)!.gift.rarity, SignRarity.heroic);
@@ -132,15 +132,15 @@ void main() {
       crisis: {'clan': 'compact', 'attacker': 'dominion', 'place': 'emberwick'},
     );
     StoryNode node(Map<String, int> materials) => buildCrisisNode(
-      state,
-      data: data,
-      geography: geography,
-      enemies: _table('enemies'),
-      chapter: 4,
-      gold: 0,
-      random: Random(1),
-      materials: materials,
-    )!;
+          state,
+          data: data,
+          geography: geography,
+          enemies: _table('enemies'),
+          chapter: 4,
+          gold: 0,
+          random: Random(1),
+          materials: materials,
+        )!;
     expect(
       node(const {}).choices.map((c) => c.text),
       isNot(contains('Send timber and stone')),

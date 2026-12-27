@@ -356,8 +356,7 @@ List<String> descentFoesOf(
 /// roll); the Descent's own foes ([descentFoesOf]) fight it.
 TowerFloor descentFloorOf(TowerRun run, TowerData data) {
   final map = descentMapOfRun(run);
-  final node =
-      descentNodeOf(run) ??
+  final node = descentNodeOf(run) ??
       (descentWaysOf(run).firstOrNull ?? map.nodes[run.path.last]!);
   final fought = _descentNodeFloor(run, node, data);
   // The calm first fight (tower_calm_first.dart) plays at the way in.
@@ -422,8 +421,7 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
           events: standIn.events,
           heat: standIn.heat,
           rules: standIn.rules,
-          foeScale:
-              standIn.foeScale *
+          foeScale: standIn.foeScale *
               descentScaleOf(node.depth, update: run.descentUpdate),
           armour: standIn.armour,
           quietEarly: run.descentGate,

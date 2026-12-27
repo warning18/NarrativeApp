@@ -87,10 +87,10 @@ int? _optionalInt(Object? raw) {
 }
 
 Map<String, num> _numbers(Object? raw) => {
-  if (raw is Map)
-    for (final e in raw.entries)
-      if (e.value is num) e.key.toString(): e.value as num,
-};
+      if (raw is Map)
+        for (final e in raw.entries)
+          if (e.value is num) e.key.toString(): e.value as num,
+    };
 
 String _pick(AppLanguage language, String en, String fr) =>
     language == AppLanguage.fr && fr.trim().isNotEmpty ? fr : en;
@@ -243,9 +243,10 @@ class EventConditions {
   /// Whether [held] (a claim or the Throne's faction, '' for none) is one
   /// of [wanted] (ids, `any`, `none`).
   static bool _oneOf(List<String> wanted, String held) => wanted.any(
-    (w) =>
-        w == 'any' ? held.isNotEmpty : (w == 'none' ? held.isEmpty : w == held),
-  );
+        (w) => w == 'any'
+            ? held.isNotEmpty
+            : (w == 'none' ? held.isEmpty : w == held),
+      );
 
   factory EventConditions.fromJson(Map<String, dynamic> json) =>
       EventConditions(
@@ -410,8 +411,7 @@ class PoliticsEvent {
   }
 
   factory PoliticsEvent.fromJson(String id, Map<String, dynamic> json) {
-    final rawTrigger =
-        json['trigger'] ??
+    final rawTrigger = json['trigger'] ??
         json['triggers'] ??
         // Written on the event itself.
         (json['chapter'] != null || json['day'] != null || json['flag'] != null
@@ -897,9 +897,8 @@ class _Coast {
 
   void fire(PoliticsEvent event, int depth) {
     final index = variantOf(event);
-    final variant = index < event.variants.length
-        ? event.variants[index]
-        : null;
+    final variant =
+        index < event.variants.length ? event.variants[index] : null;
     final cause = 'event:${event.id}';
     final previous = politics.firedEvents[event.id];
     // Recorded first: an event whose effects fire it again stops there.
@@ -956,16 +955,16 @@ class _Coast {
   }
 
   CoastChange result({required bool applied}) => CoastChange(
-    politics: politics,
-    flags: flags,
-    offers: offers,
-    companions: companions,
-    titles: titles,
-    news: news,
-    fired: fired,
-    mustered: mustered,
-    applied: applied,
-  );
+        politics: politics,
+        flags: flags,
+        offers: offers,
+        companions: companions,
+        titles: titles,
+        news: news,
+        fired: fired,
+        mustered: mustered,
+        applied: applied,
+      );
 }
 
 List<T> _capped<T>(List<T> list, T entry, int cap) {
@@ -1057,7 +1056,8 @@ int eventVariantFor(
   required PoliticsState politics,
   required List<String> flags,
   required CoastWorld world,
-}) => _Coast(world, politics, flags).variantOf(event);
+}) =>
+    _Coast(world, politics, flags).variantOf(event);
 
 /// Whether [event] would fire by itself now.
 @visibleForTesting
@@ -1066,7 +1066,8 @@ bool eventDue(
   required PoliticsState politics,
   required List<String> flags,
   required CoastWorld world,
-}) => _Coast(world, politics, flags).due(event);
+}) =>
+    _Coast(world, politics, flags).due(event);
 
 // --- The words --------------------------------------------------------------
 
@@ -1100,8 +1101,8 @@ String politicsHint(
     if (p.claim.isNotEmpty)
       previous.isNotEmpty && previous != p.claim
           ? trFor(language, 'throne_hint_claim_renounce')
-                .replaceAll('{name}', name(p.claim))
-                .replaceAll('{old}', midSentenceName(name(previous)))
+              .replaceAll('{name}', name(p.claim))
+              .replaceAll('{old}', midSentenceName(name(previous)))
           : trFor(
               language,
               'throne_hint_claim',
@@ -1165,4 +1166,5 @@ String? eventCauseName(
   String id,
   Map<String, PoliticsEvent> events,
   AppLanguage language,
-) => events[id]?.nameFor(language);
+) =>
+    events[id]?.nameFor(language);

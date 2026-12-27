@@ -42,9 +42,9 @@ class EpilogueMapScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: Text(tr(ref, 'epilogue_map_button'))),
-    body: const EpilogueMapBody(),
-  );
+        appBar: AppBar(title: Text(tr(ref, 'epilogue_map_button'))),
+        body: const EpilogueMapBody(),
+      );
 }
 
 /// A town of the chart: where it is, who holds it.
@@ -315,9 +315,10 @@ class _EpilogueMapBodyState extends ConsumerState<EpilogueMapBody> {
                         e.value.isEmpty
                             ? trFor(language, 'epilogue_map_none')
                             : e.value == town.clanId
-                            ? trFor(language, 'epilogue_districts_with_town')
-                            : data.faction(e.value)?.shortFor(language) ??
-                                  e.value,
+                                ? trFor(
+                                    language, 'epilogue_districts_with_town')
+                                : data.faction(e.value)?.shortFor(language) ??
+                                    e.value,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: e.value == town.clanId ? ink.ash : null,
                           fontWeight: e.value == town.clanId
@@ -660,26 +661,28 @@ class _HolderChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    key: Key('epilogue_holder_$clanId'),
-    padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: color),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ClanFlag(factionId: clanId, height: 14),
-        const SizedBox(width: 4),
-        Text(
-          '$name $count',
-          style: Theme.of(context).textTheme.labelMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
+        key: Key('epilogue_holder_$clanId'),
+        padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color),
         ),
-      ],
-    ),
-  );
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClanFlag(factionId: clanId, height: 14),
+            const SizedBox(width: 4),
+            Text(
+              '$name $count',
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      );
 }
 
 /// One big town: its number, its name, who holds it and how, and a tag for

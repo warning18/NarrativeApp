@@ -46,8 +46,7 @@ void main() {
     expect(
       shared,
       isEmpty,
-      reason:
-          'these colours are drawn in 2+ files: add them to '
+      reason: 'these colours are drawn in 2+ files: add them to '
           'lib/theme/palette.dart and use the name',
     );
   });

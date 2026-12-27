@@ -123,8 +123,8 @@ void main() {
 
   test('the Anchorage offers a sea battle with the Crusade’s last cutter', () {
     final cutter = nodes['7100']!.choices.singleWhere(
-      (c) => c.triggersShipBattle,
-    );
+          (c) => c.triggersShipBattle,
+        );
     expect(journeyStepKindOf(cutter), JourneyStepKind.fight);
     expect(cutter.nextId, '7100_cutter');
     expect(cutter.loseNextId, '7100_cutter_lost');
@@ -153,19 +153,19 @@ void main() {
     // Two bars for one scene, as the Story and Journey tabs have: [shown]
     // is the one on screen, the other is taken down.
     Widget bar({required bool active, String shown = 'story'}) => ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: TimedChoiceBar(
-            key: ValueKey(shown),
-            scene: timedSceneKey('6002_siege', 40),
-            seconds: 4,
-            active: active,
-            label: 'Choose',
-            onTimeout: () => outs++,
+          child: MaterialApp(
+            home: Scaffold(
+              body: TimedChoiceBar(
+                key: ValueKey(shown),
+                scene: timedSceneKey('6002_siege', 40),
+                seconds: 4,
+                active: active,
+                label: 'Choose',
+                onTimeout: () => outs++,
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     await tester.pumpWidget(bar(active: false));
     await tester.pump(const Duration(seconds: 10));

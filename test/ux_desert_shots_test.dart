@@ -34,7 +34,8 @@ void main() {
         final b =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       return bytes;
@@ -42,9 +43,8 @@ void main() {
 
     Future<void> show(double width, DayPhase phase, bool painted) async {
       usePhone(tester, Size(width, 190));
-      final layers = painted
-          ? crossingLayers('desert', 0.5)
-          : desertLayers(progress: 0.5);
+      final layers =
+          painted ? crossingLayers('desert', 0.5) : desertLayers(progress: 0.5);
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,

@@ -12,8 +12,9 @@ const String companionAssetsRoot =
 List<String> companionFrames(
   String relativeDir,
   int count,
-) => List<String>.generate(
-  count,
-  (i) =>
-      '$companionAssetsRoot/$relativeDir/frame_${i.toString().padLeft(3, '0')}.png',
-);
+) =>
+    List<String>.generate(
+      count,
+      (i) =>
+          '$companionAssetsRoot/$relativeDir/frame_${i.toString().padLeft(3, '0')}.png',
+    );

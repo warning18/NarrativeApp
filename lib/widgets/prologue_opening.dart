@@ -386,8 +386,7 @@ class _ToldText extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
-    final base =
-        theme.textTheme.bodyLarge?.copyWith(
+    final base = theme.textTheme.bodyLarge?.copyWith(
           fontFamily: InkFonts.prose,
           fontSize: 19,
           height: 1.5,
@@ -410,10 +409,10 @@ class _ToldText extends StatelessWidget {
       final dim = back == 0
           ? 1.0
           : back == 1
-          ? 0.55
-          : back == 2
-          ? 0.36
-          : 0.24;
+              ? 0.55
+              : back == 2
+                  ? 0.36
+                  : 0.24;
       final opacity = still ? 1.0 : dim + (1 - dim) * fold;
       children.add(
         Padding(

@@ -74,9 +74,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -114,9 +112,8 @@ void main() {
           expect(overflows, isEmpty, reason: '$where: ${overflows.join('; ')}');
           if (shots != null) {
             final image = await tester.runAsync(() async {
-              final object =
-                  boundary.currentContext!.findRenderObject()!
-                      as RenderRepaintBoundary;
+              final object = boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
               return object.toImage();
             });
             final bytes = await tester.runAsync(

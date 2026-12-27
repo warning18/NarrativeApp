@@ -158,8 +158,8 @@ void main() {
     usePhone(tester, const Size(1440, 1000), pixelRatio: 2);
     final key = GlobalKey();
     Widget column(Widget Function(DayPhase) scene) => Expanded(
-      child: Column(children: [for (final p in DayPhase.values) scene(p)]),
-    );
+          child: Column(children: [for (final p in DayPhase.values) scene(p)]),
+        );
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(

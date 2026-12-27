@@ -43,9 +43,9 @@ bool _shows(String text) =>
 
 /// [text] in the full log's sheet.
 Finder _inLog(String text) => find.descendant(
-  of: find.byType(BottomSheet),
-  matching: find.textContaining(text),
-);
+      of: find.byType(BottomSheet),
+      matching: find.textContaining(text),
+    );
 
 Map<String, dynamic> _gamedata(String name) =>
     jsonDecode(File('assets/gamedata/$name').readAsStringSync())
@@ -70,28 +70,27 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     // Crowned for the Compact, the Vigil Trusted, four Houses friends.
-    final session =
-        PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 400,
-          'currentHealth': 400,
-        }).copyWith(
-          politics: PoliticsState.fromJson({
-            'standings': {'compact': 70.0, 'vigil': 30.0},
-            'sworn': 'compact',
-            'marks': {
-              'quarrymen': 'friend',
-              'stitchers': 'friend',
-              'emberwives': 'friend',
-              'moss_choir': 'friend',
-            },
-            'claim': 'compact',
-            'throne': 'compact',
-          }),
-        );
+    final session = PlayerSession.fromJson({
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'ownedDiceIds': ['starter_die'],
+      'equippedDiceId': 'starter_die',
+      'maxHealth': 400,
+      'currentHealth': 400,
+    }).copyWith(
+      politics: PoliticsState.fromJson({
+        'standings': {'compact': 70.0, 'vigil': 30.0},
+        'sworn': 'compact',
+        'marks': {
+          'quarrymen': 'friend',
+          'stitchers': 'friend',
+          'emberwives': 'friend',
+          'moss_choir': 'friend',
+        },
+        'claim': 'compact',
+        'throne': 'compact',
+      }),
+    );
     await tester.runAsync(
       () => container.read(playerSessionProvider.notifier).loadSession(session),
     );

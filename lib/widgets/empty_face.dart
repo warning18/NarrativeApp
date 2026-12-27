@@ -38,11 +38,11 @@ class EmptyFaceMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    key: const Key('empty_face_mark'),
-    width: size,
-    height: size,
-    child: CustomPaint(painter: _EmptyFacePainter()),
-  );
+        key: const Key('empty_face_mark'),
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _EmptyFacePainter()),
+      );
 }
 
 class _EmptyFacePainter extends CustomPainter {

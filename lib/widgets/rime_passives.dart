@@ -24,13 +24,13 @@ class RimePassiveIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    rimePassiveIconOf(skill, size: size),
-    key: Key('rime_passive_icon_${skill.name}_$size'),
-    width: size.toDouble(),
-    height: size.toDouble(),
-    filterQuality: FilterQuality.none,
-    errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
-  );
+        rimePassiveIconOf(skill, size: size),
+        key: Key('rime_passive_icon_${skill.name}_$size'),
+        width: size.toDouble(),
+        height: size.toDouble(),
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
+      );
 }
 
 /// The Drawer's three starters (drawer_core.dart), each once a round.
@@ -56,13 +56,13 @@ class DrawerStarterIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    drawerStarterIconOf(starter, size: size),
-    key: Key('drawer_starter_icon_${starter.name}_$size'),
-    width: size.toDouble(),
-    height: size.toDouble(),
-    filterQuality: FilterQuality.none,
-    errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
-  );
+        drawerStarterIconOf(starter, size: size),
+        key: Key('drawer_starter_icon_${starter.name}_$size'),
+        width: size.toDouble(),
+        height: size.toDouble(),
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
+      );
 }
 
 /// The Rime passives a Drawer holds, as small ice chips above the mana row

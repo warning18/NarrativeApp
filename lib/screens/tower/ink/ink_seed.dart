@@ -83,9 +83,9 @@ class InkSeed {
 
   /// The depths of the torn edge's teeth.
   List<double> teeth(int count) => [
-    for (var i = 0; i < count; i++)
-      2 + math.Random(n * 31 + i).nextDouble() * 9,
-  ];
+        for (var i = 0; i < count; i++)
+          2 + math.Random(n * 31 + i).nextDouble() * 9,
+      ];
 
   @override
   bool operator ==(Object other) => other is InkSeed && other.n == n;

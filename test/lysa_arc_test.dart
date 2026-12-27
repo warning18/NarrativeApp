@@ -60,16 +60,16 @@ void main() {
     // Keld comes sooner.
     final politics = PoliticsState.empty.copyWith(nemesis: 'dominion');
     int met(List<String> flags) => [
-      for (var i = 0; i < 400; i++)
-        maybeChampionRoad(
-          politics: politics,
-          activeQuestIds: const ['q_nemesis_dominion'],
-          enemies: enemies,
-          chapter: 5,
-          random: Random(i),
-          flags: [trailFlagOf('dominion'), ...flags],
-        ),
-    ].nonNulls.length;
+          for (var i = 0; i < 400; i++)
+            maybeChampionRoad(
+              politics: politics,
+              activeQuestIds: const ['q_nemesis_dominion'],
+              enemies: enemies,
+              chapter: 5,
+              random: Random(i),
+              flags: [trailFlagOf('dominion'), ...flags],
+            ),
+        ].nonNulls.length;
     expect(met(const []), inInclusiveRange(100, 180));
     expect(met(const ['lysa_rescued_force']), inInclusiveRange(200, 280));
   });

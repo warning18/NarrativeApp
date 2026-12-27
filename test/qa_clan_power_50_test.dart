@@ -120,21 +120,25 @@ void main() {
       final seed = 7000 + r;
       final cache = <int, _Snap>{};
       _Snap at(int k) => cache.putIfAbsent(
-        k,
-        () => _Snap(
-          k,
-          simulatePlaythroughs(
-            story,
-            tables: tables,
-            gameConfig: gameConfig,
-            plan: [
-              (strategy: strategy, raceId: raceId, professionId: professionId),
-            ],
-            seed: seed,
-            maxSteps: k,
-          ).first,
-        ),
-      );
+            k,
+            () => _Snap(
+              k,
+              simulatePlaythroughs(
+                story,
+                tables: tables,
+                gameConfig: gameConfig,
+                plan: [
+                  (
+                    strategy: strategy,
+                    raceId: raceId,
+                    professionId: professionId
+                  ),
+                ],
+                seed: seed,
+                maxSteps: k,
+              ).first,
+            ),
+          );
 
       final full = at(1500);
       final total = full.run.steps;
@@ -161,10 +165,11 @@ void main() {
       final reached = arrival.keys.where((n) => n >= 2).toList()..sort();
 
       String sig(PoliticsState p) => jsonEncode([
-        [for (final id in clans) powerOf(p, id, data)],
-        p.fallen,
-        p.control.entries.map((e) => '${e.key}:${e.value}').toList()..sort(),
-      ]);
+            [for (final id in clans) powerOf(p, id, data)],
+            p.fallen,
+            p.control.entries.map((e) => '${e.key}:${e.value}').toList()
+              ..sort(),
+          ]);
 
       // Every step in (lo, hi] where power or places moved, one by one.
       final events = <Map<String, dynamic>>[];
@@ -177,9 +182,8 @@ void main() {
             for (final id in b.politics.fallen)
               if (!a.politics.fallen.contains(id)) id,
           ];
-          final newChoices = b.run.choicesTaken
-              .skip(a.run.choicesTaken.length)
-              .toList();
+          final newChoices =
+              b.run.choicesTaken.skip(a.run.choicesTaken.length).toList();
           events.add({
             'step': hi,
             'chapter': chapter,
@@ -190,32 +194,29 @@ void main() {
                     powerOf(a.politics, id, data))
                   id: fell.contains(id)
                       ? {
-                          'fall':
-                              powerOf(b.politics, id, data) -
+                          'fall': powerOf(b.politics, id, data) -
                               powerOf(a.politics, id, data),
                         }
                       : (powerOf(b.politics, id, data) -
-                                        powerOf(a.politics, id, data) <
-                                    0 &&
-                                a.politics.nemesis == id &&
-                                b.politics.nemesis.isEmpty
-                            ? {
-                                'nemesis_broken':
-                                    powerOf(b.politics, id, data) -
-                                    powerOf(a.politics, id, data),
-                              }
-                            : _split(
-                                powerOf(b.politics, id, data) -
-                                    powerOf(a.politics, id, data),
-                                dq,
-                                dof,
-                              )),
+                                      powerOf(a.politics, id, data) <
+                                  0 &&
+                              a.politics.nemesis == id &&
+                              b.politics.nemesis.isEmpty
+                          ? {
+                              'nemesis_broken': powerOf(b.politics, id, data) -
+                                  powerOf(a.politics, id, data),
+                            }
+                          : _split(
+                              powerOf(b.politics, id, data) -
+                                  powerOf(a.politics, id, data),
+                              dq,
+                              dof,
+                            )),
             },
             'places': {
               for (final e in holdings(geography, b.politics).entries)
                 if (holdings(geography, a.politics)[e.key] != e.value)
-                  e.key:
-                      '${holdings(geography, a.politics)[e.key] ?? ''}'
+                  e.key: '${holdings(geography, a.politics)[e.key] ?? ''}'
                       '->${e.value}',
             },
           });
@@ -246,9 +247,8 @@ void main() {
               maxPower,
             );
             if (value > floor) {
-              final lower = (value - neglectPower) < floor
-                  ? floor
-                  : value - neglectPower;
+              final lower =
+                  (value - neglectPower) < floor ? floor : value - neglectPower;
               neglect[id] = lower - value;
             }
           }
@@ -274,9 +274,8 @@ void main() {
             if (g != 0) 'neglect': g,
             if (other != 0)
               (after.fallen.contains(id) && !before.fallen.contains(id)
-                      ? 'fall'
-                      : 'turn_other'):
-                  other,
+                  ? 'fall'
+                  : 'turn_other'): other,
             if (extra != 0) ..._split(extra, dq, dof),
           };
           if (m.isNotEmpty) delta[id] = m;
@@ -313,14 +312,14 @@ void main() {
       // Snapshots: the start of a chapter is after its turn, the end just
       // before the next one's.
       Map<String, dynamic> state(PoliticsState p) => {
-        'power': {for (final id in clans) id: powerOf(p, id, data)},
-        'places': {for (final id in clans) id: placesOf(id, geography, p)},
-        'fallen': p.fallen,
-        'nemesis': p.nemesis,
-        'standing': {
-          for (final e in p.standings.entries) e.key: e.value.round(),
-        },
-      };
+            'power': {for (final id in clans) id: powerOf(p, id, data)},
+            'places': {for (final id in clans) id: placesOf(id, geography, p)},
+            'fallen': p.fallen,
+            'nemesis': p.nemesis,
+            'standing': {
+              for (final e in p.standings.entries) e.key: e.value.round(),
+            },
+          };
       final chapters = <Map<String, dynamic>>[];
       for (var n = 1; n <= _lastChapter; n++) {
         final startK = spanStart[n];

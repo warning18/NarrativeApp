@@ -110,8 +110,8 @@ Map<TowerGambleOutcome, int> towerGambleLootWeightsOf(TowerRun run) =>
 /// [run]'s gamble weights on a Level Up table.
 Map<TowerGambleOutcome, int> towerGambleLevelUpWeightsOf(TowerRun run) =>
     run.riskyGamble
-    ? towerRiskyGambleLevelUpWeights
-    : towerGambleLevelUpWeights;
+        ? towerRiskyGambleLevelUpWeights
+        : towerGambleLevelUpWeights;
 
 /// The good outcomes (the hint "it feels lucky"); the others are bad.
 const Set<TowerGambleOutcome> _towerGambleGood = {
@@ -261,7 +261,8 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
 TowerGambleOutcome towerDrawGambleOutcome(
   Map<TowerGambleOutcome, int> weights,
   int roll,
-) => _drawOutcome(weights, roll);
+) =>
+    _drawOutcome(weights, roll);
 
 TowerGambleOutcome _drawOutcome(
   Map<TowerGambleOutcome, int> weights,
@@ -292,15 +293,15 @@ void _wound(SimCharacter hero, double share) {
 /// The cards of [run]'s table besides the gamble and the stat pick (and,
 /// with [oaths] false, the oaths).
 List<TowerReward> _others(TowerRun run, {bool oaths = true}) => [
-  for (final c in run.offer)
-    if (c.kind != TowerRewardKind.gamble &&
-        c.kind != TowerRewardKind.statPick &&
-        // Rules 10's rare and fuse cards: never a Twin's.
-        c.kind != TowerRewardKind.rare &&
-        c.kind != TowerRewardKind.fuse &&
-        (oaths || c.kind != TowerRewardKind.clanOath))
-      c,
-];
+      for (final c in run.offer)
+        if (c.kind != TowerRewardKind.gamble &&
+            c.kind != TowerRewardKind.statPick &&
+            // Rules 10's rare and fuse cards: never a Twin's.
+            c.kind != TowerRewardKind.rare &&
+            c.kind != TowerRewardKind.fuse &&
+            (oaths || c.kind != TowerRewardKind.clanOath))
+          c,
+    ];
 
 /// [run] with its loot table's gamble card taken, [outcome] under it:
 /// Gilded the best gear of a draw [_towerGambleGildedTiers] tier up (taken as
@@ -362,8 +363,7 @@ TowerRun towerTakeLootGamble(
         },
       );
     case TowerGambleOutcome.hoard:
-      final coins =
-          _towerGambleHoardCoins +
+      final coins = _towerGambleHoardCoins +
           _towerGambleHoardBand * towerLootBandOf(run.floor);
       return run.copyWith(
         loot: mark,
@@ -609,8 +609,8 @@ TowerReward? towerOldFriendGearFor(
     ownedItemIds: hero.ownedItemIds,
     preferredScalingStat:
         (data.professions[professionId] as Map?)?['preferredScalingStat']
-            ?.toString() ??
-        '',
+                ?.toString() ??
+            '',
     items: data.items,
     random: towerRandom(seed, 999, TowerStream.gamble),
     tierBonus: _towerOldFriendTiers,

@@ -69,14 +69,13 @@ void main() {
             );
             await scene.roll();
             Map<int, Rect> figures() => {
-              for (final e
-                  in find
+                  for (final e in find
                       .byWidgetPredicate((w) => w is FigureAnchorMark)
                       .evaluate())
-                e.hashCode: tester.getRect(
-                  find.byElementPredicate((x) => x == e),
-                ),
-            };
+                    e.hashCode: tester.getRect(
+                      find.byElementPredicate((x) => x == e),
+                    ),
+                };
             final before = figures();
             await tester.tap(
               keyed((k) => k == (giant ? 'colossus_sky_tag' : 'simple_sky_tag'))
@@ -118,7 +117,8 @@ void main() {
     }
   }
 
-  testWidgets('the target chooser opens over the strip and a tap on the foe '
+  testWidgets(
+      'the target chooser opens over the strip and a tap on the foe '
       'in the scene chooses it', (tester) async {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();

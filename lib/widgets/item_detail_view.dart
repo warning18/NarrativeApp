@@ -217,8 +217,8 @@ class ItemDetailView extends StatelessWidget {
                   isWorn
                       ? t('equipped_prefix')
                       : against == null
-                      ? t('slot_empty_compare_note')
-                      : '${t('compare_vs_label')} ${equippedName ?? against['itemName'] ?? ''}',
+                          ? t('slot_empty_compare_note')
+                          : '${t('compare_vs_label')} ${equippedName ?? against['itemName'] ?? ''}',
                   style: tag,
                 ),
               ),

@@ -100,8 +100,7 @@ void main() {
   // a ringed place, and not where it stands.
   List<String> townThenElsewhere() {
     for (final place in knownPlaces(story, chapter: 8, flags: const [])) {
-      final town =
-          landmarkOfScene(place.id) ??
+      final town = landmarkOfScene(place.id) ??
           landmarkOfScene(place.settlement?.arrivalNodeId ?? '');
       if (town == null) continue;
       for (final node in story.nodes.values) {
@@ -115,11 +114,11 @@ void main() {
   }
 
   TravelHistory historyOf(List<String> path) => travelHistoryOf(
-    history: path.sublist(0, path.length - 1),
-    currentNodeId: path.last,
-    visitedNodeIds: path,
-    knownPlaces: knownPlaces(story, chapter: 8, flags: const []),
-  );
+        history: path.sublist(0, path.length - 1),
+        currentNodeId: path.last,
+        visitedNodeIds: path,
+        knownPlaces: knownPlaces(story, chapter: 8, flags: const []),
+      );
 
   Future<ProviderContainer> open(
     WidgetTester tester,
@@ -187,8 +186,7 @@ void main() {
   for (final fixture in fixtures.entries) {
     for (final size in const [Size(360, 740), Size(320, 568)]) {
       for (final french in [false, true]) {
-        final label =
-            '${fixture.key}, ${size.width.toInt()} px, '
+        final label = '${fixture.key}, ${size.width.toInt()} px, '
             '${french ? 'French' : 'English'}';
         testWidgets('the full map: $label', (tester) async {
           final overflows = _collectOverflows(tester);
@@ -304,13 +302,13 @@ void main() {
       final before = container.read(storyPlayProvider);
       Object? thrown;
       tapPlaceZoned() => runZonedGuarded(
-        () => tester
-            .widget<JourneyWorldMap>(
-              find.byKey(const ValueKey('full_world_map')),
-            )
-            .onSelect!(landmarkById(target)!),
-        (error, stack) => thrown = error,
-      );
+            () => tester
+                .widget<JourneyWorldMap>(
+                  find.byKey(const ValueKey('full_world_map')),
+                )
+                .onSelect!(landmarkById(target)!),
+            (error, stack) => thrown = error,
+          );
       tapPlaceZoned();
       await sheetUp(tester);
       await tester.tap(find.byKey(const Key('travel_go')));

@@ -64,8 +64,8 @@ class NpcDetailScreen extends ConsumerWidget {
     );
     final linesRaw = french
         ? ((npc['dialogueLines_fr'] as List?)?.isNotEmpty ?? false)
-              ? npc['dialogueLines_fr'] as List
-              : npc['dialogueLines'] as List? ?? const []
+            ? npc['dialogueLines_fr'] as List
+            : npc['dialogueLines'] as List? ?? const []
         : npc['dialogueLines'] as List? ?? const [];
     final lines = linesRaw.map((e) => e.toString()).toList();
     final talkedTo = session.talkedToNpcIds.contains(npcId);

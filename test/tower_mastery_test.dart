@@ -21,12 +21,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(String calling, {int points = 0}) => towerStart(
-    seed: 3,
-    raceId: 'human',
-    professionId: calling,
-    masteryPoints: points,
-    data: data,
-  );
+        seed: 3,
+        raceId: 'human',
+        professionId: calling,
+        masteryPoints: points,
+        data: data,
+      );
 
   tearDown(() => towerMasteryOverride = null);
 

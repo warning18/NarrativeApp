@@ -167,9 +167,9 @@ class PoliticsState {
 
   /// The news the camp has not shown yet, oldest first.
   List<CoastNews> get unreadNews => [
-    for (final n in news)
-      if (!n.read) n,
-  ];
+        for (final n in news)
+          if (!n.read) n,
+      ];
 
   /// Standing with [factionId]: its own, or where [data] says it starts.
   double standingOf(String factionId, ClanData data) =>
@@ -221,75 +221,79 @@ class PoliticsState {
     Map<String, String>? fellTo,
     String? fallenOf,
     String? fallenWinner,
-  }) => PoliticsState(
-    standings: standings ?? this.standings,
-    marks: marks ?? this.marks,
-    swornFactionId: swornFactionId ?? this.swornFactionId,
-    relationSteps: relationSteps ?? this.relationSteps,
-    relationSnapshots: relationSnapshots ?? this.relationSnapshots,
-    standingLog: standingLog ?? this.standingLog,
-    relationsLog: relationsLog ?? this.relationsLog,
-    appliedKeys: appliedKeys ?? this.appliedKeys,
-    firedEvents: firedEvents ?? this.firedEvents,
-    news: news ?? this.news,
-    claim: claim ?? this.claim,
-    throneWinner: throneWinner ?? this.throneWinner,
-    pledged: pledged ?? this.pledged,
-    host: host ?? this.host,
-    power: power ?? this.power,
-    powerAtTurn: powerAtTurn ?? this.powerAtTurn,
-    control: control ?? this.control,
-    influence: influence ?? this.influence,
-    helped: helped ?? this.helped,
-    fallen: fallen ?? this.fallen,
-    nemesis: nemesis ?? this.nemesis,
-    // A new nemesis is an earned one unless told otherwise.
-    nemesisReason:
-        nemesisReason ??
-        (nemesis == null || nemesis == this.nemesis ? this.nemesisReason : ''),
-    nemesisCooldown: nemesisCooldown ?? this.nemesisCooldown,
-    crisis: crisis ?? this.crisis,
-    sieges: sieges ?? this.sieges,
-    fellTo: fellTo ?? this.fellTo,
-    fallenOf: fallenOf ?? this.fallenOf,
-    fallenWinner: fallenWinner ?? this.fallenWinner,
-  );
+  }) =>
+      PoliticsState(
+        standings: standings ?? this.standings,
+        marks: marks ?? this.marks,
+        swornFactionId: swornFactionId ?? this.swornFactionId,
+        relationSteps: relationSteps ?? this.relationSteps,
+        relationSnapshots: relationSnapshots ?? this.relationSnapshots,
+        standingLog: standingLog ?? this.standingLog,
+        relationsLog: relationsLog ?? this.relationsLog,
+        appliedKeys: appliedKeys ?? this.appliedKeys,
+        firedEvents: firedEvents ?? this.firedEvents,
+        news: news ?? this.news,
+        claim: claim ?? this.claim,
+        throneWinner: throneWinner ?? this.throneWinner,
+        pledged: pledged ?? this.pledged,
+        host: host ?? this.host,
+        power: power ?? this.power,
+        powerAtTurn: powerAtTurn ?? this.powerAtTurn,
+        control: control ?? this.control,
+        influence: influence ?? this.influence,
+        helped: helped ?? this.helped,
+        fallen: fallen ?? this.fallen,
+        nemesis: nemesis ?? this.nemesis,
+        // A new nemesis is an earned one unless told otherwise.
+        nemesisReason: nemesisReason ??
+            (nemesis == null || nemesis == this.nemesis
+                ? this.nemesisReason
+                : ''),
+        nemesisCooldown: nemesisCooldown ?? this.nemesisCooldown,
+        crisis: crisis ?? this.crisis,
+        sieges: sieges ?? this.sieges,
+        fellTo: fellTo ?? this.fellTo,
+        fallenOf: fallenOf ?? this.fallenOf,
+        fallenWinner: fallenWinner ?? this.fallenWinner,
+      );
 
   Map<String, dynamic> toJson() => {
-    'standings': standings,
-    'marks': {for (final e in marks.entries) e.key: e.value.name},
-    'sworn': swornFactionId,
-    'relations': relationSteps,
-    'snapshots': {
-      for (final e in relationSnapshots.entries) '${e.key}': e.value,
-    },
-    'log': [for (final e in standingLog) e.toJson()],
-    'relationsLog': [for (final e in relationsLog) e.toJson()],
-    if (appliedKeys.isNotEmpty) 'applied': appliedKeys,
-    if (firedEvents.isNotEmpty)
-      'fired': {for (final e in firedEvents.entries) e.key: e.value.toJson()},
-    if (news.isNotEmpty) 'news': [for (final n in news) n.toJson()],
-    if (claim.isNotEmpty) 'claim': claim,
-    if (throneWinner.isNotEmpty) 'throne': throneWinner,
-    if (pledged.isNotEmpty) 'pledged': pledged,
-    if (host.mustered) 'host': host.toJson(),
-    if (power.isNotEmpty) 'power': power,
-    if (powerAtTurn.isNotEmpty) 'powerAtTurn': powerAtTurn,
-    if (control.isNotEmpty) 'control': control,
-    if (influence.isNotEmpty) 'influence': influence,
-    if (helped.isNotEmpty) 'helped': helped,
-    if (fallen.isNotEmpty) 'fallen': fallen,
-    if (nemesis.isNotEmpty) 'nemesis': nemesis,
-    // Always written: a save without it predates the story's nemesis
-    // (see [PoliticsState.fromJson]).
-    'nemesisReason': nemesisReason,
-    if (nemesisCooldown.isNotEmpty) 'nemesisCooldown': nemesisCooldown,
-    if (crisis.isNotEmpty) 'crisis': crisis,
-    if (sieges.isNotEmpty) 'sieges': sieges,
-    if (fellTo.isNotEmpty) 'fellTo': fellTo,
-    if (fallenOf.isNotEmpty) 'fallenOf': fallenOf,
-    if (fallenWinner.isNotEmpty) 'fallenWinner': fallenWinner,
-  };
+        'standings': standings,
+        'marks': {for (final e in marks.entries) e.key: e.value.name},
+        'sworn': swornFactionId,
+        'relations': relationSteps,
+        'snapshots': {
+          for (final e in relationSnapshots.entries) '${e.key}': e.value,
+        },
+        'log': [for (final e in standingLog) e.toJson()],
+        'relationsLog': [for (final e in relationsLog) e.toJson()],
+        if (appliedKeys.isNotEmpty) 'applied': appliedKeys,
+        if (firedEvents.isNotEmpty)
+          'fired': {
+            for (final e in firedEvents.entries) e.key: e.value.toJson()
+          },
+        if (news.isNotEmpty) 'news': [for (final n in news) n.toJson()],
+        if (claim.isNotEmpty) 'claim': claim,
+        if (throneWinner.isNotEmpty) 'throne': throneWinner,
+        if (pledged.isNotEmpty) 'pledged': pledged,
+        if (host.mustered) 'host': host.toJson(),
+        if (power.isNotEmpty) 'power': power,
+        if (powerAtTurn.isNotEmpty) 'powerAtTurn': powerAtTurn,
+        if (control.isNotEmpty) 'control': control,
+        if (influence.isNotEmpty) 'influence': influence,
+        if (helped.isNotEmpty) 'helped': helped,
+        if (fallen.isNotEmpty) 'fallen': fallen,
+        if (nemesis.isNotEmpty) 'nemesis': nemesis,
+        // Always written: a save without it predates the story's nemesis
+        // (see [PoliticsState.fromJson]).
+        'nemesisReason': nemesisReason,
+        if (nemesisCooldown.isNotEmpty) 'nemesisCooldown': nemesisCooldown,
+        if (crisis.isNotEmpty) 'crisis': crisis,
+        if (sieges.isNotEmpty) 'sieges': sieges,
+        if (fellTo.isNotEmpty) 'fellTo': fellTo,
+        if (fallenOf.isNotEmpty) 'fallenOf': fallenOf,
+        if (fallenWinner.isNotEmpty) 'fallenWinner': fallenWinner,
+      };
 
   /// [raw] read; [empty] for a save from before clans (or anything
   /// unreadable).

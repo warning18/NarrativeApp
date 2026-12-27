@@ -13,17 +13,17 @@ import 'package:narrative_data_app/widgets/companion_parts.dart';
 import 'package:narrative_data_app/widgets/fight_sprites.dart';
 
 CompanionView _view(String id) => CompanionView(
-  id: id,
-  record: const {},
-  ally: AllyState(companionId: id, currentHealth: 10),
-  name: id,
-  raceName: 'Human',
-  professionName: 'Warrior',
-  professionRecord: const {},
-  hp: 10,
-  maxHp: 10,
-  active: true,
-);
+      id: id,
+      record: const {},
+      ally: AllyState(companionId: id, currentHealth: 10),
+      name: id,
+      raceName: 'Human',
+      professionName: 'Warrior',
+      professionRecord: const {},
+      hp: 10,
+      maxHp: 10,
+      active: true,
+    );
 
 void main() {
   test('Kelda and Sable have their sprite files, 48 x 48 palette PNGs', () {

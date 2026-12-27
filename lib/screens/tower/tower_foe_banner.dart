@@ -348,8 +348,7 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
             Positioned(
               // Centred over the banner, shifted left to keep 10 dp from the
               // screen's edge.
-              left:
-                  (towerFoeBannerWidth - _captionWidth) / 2 +
+              left: (towerFoeBannerWidth - _captionWidth) / 2 +
                   math.min(
                     0.0,
                     widget.edgeRoom -
@@ -382,9 +381,8 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                           ? 'tower_banner_climb'
                           : 'tower_banner_fight',
                     );
-                    final room = widget.roomFree
-                        ? double.infinity
-                        : _roomAbove(foot);
+                    final room =
+                        widget.roomFree ? double.infinity : _roomAbove(foot);
                     final dir = Directionality.of(context);
                     final scale = MediaQuery.textScalerOf(context);
                     double tall(String text, TextStyle? style, int lines) =>
@@ -393,7 +391,8 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                           textDirection: dir,
                           textScaler: scale,
                           maxLines: lines,
-                        )..layout(maxWidth: _captionWidth)).height;
+                        )..layout(maxWidth: _captionWidth))
+                            .height;
                     final wordH = tall(word, wordStyle, 1);
                     final namesH = tall(names.join(', '), namesStyle, 2);
                     final showWord = room >= wordH;
@@ -548,23 +547,23 @@ class _BannerClothState extends State<_BannerCloth>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    builder: (context, _) => ClipRect(
-      child: OverflowBox(
-        alignment: Alignment.topLeft,
-        minWidth: 0,
-        maxWidth: 64 * _bannerK * _frames,
-        child: Transform.translate(
-          offset: Offset(-64 * _bannerK * _frame, 0),
-          child: Image.asset(
-            'assets/visuals/tower_banners/banner_${widget.family}.png',
-            height: 96 * _bannerK,
-            fit: BoxFit.fitHeight,
-            filterQuality: FilterQuality.none,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        animation: _c,
+        builder: (context, _) => ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: 0,
+            maxWidth: 64 * _bannerK * _frames,
+            child: Transform.translate(
+              offset: Offset(-64 * _bannerK * _frame, 0),
+              child: Image.asset(
+                'assets/visuals/tower_banners/banner_${widget.family}.png',
+                height: 96 * _bannerK,
+                fit: BoxFit.fitHeight,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

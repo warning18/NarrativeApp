@@ -47,8 +47,8 @@ class StoryRun {
 /// written. The names are the display names of the language of the text.
 class StoryNameMatcher {
   StoryNameMatcher(Map<String, StoryNameKind> names)
-    : _kinds = {for (final e in names.entries) _fold(e.key): e.value},
-      _pattern = _compile(names.keys);
+      : _kinds = {for (final e in names.entries) _fold(e.key): e.value},
+        _pattern = _compile(names.keys);
 
   /// No names.
   static final StoryNameMatcher empty = StoryNameMatcher(const {});
@@ -67,12 +67,10 @@ class StoryNameMatcher {
         if (n.trim().length >= 3) n.trim(),
     ]..sort((a, b) => b.length.compareTo(a.length));
     if (sorted.isEmpty) return null;
-    final alternatives = sorted
-        .map((n) {
-          final escaped = RegExp.escape(n).replaceAll(RegExp("['’]"), "['’]");
-          return escaped;
-        })
-        .join('|');
+    final alternatives = sorted.map((n) {
+      final escaped = RegExp.escape(n).replaceAll(RegExp("['’]"), "['’]");
+      return escaped;
+    }).join('|');
     return RegExp(
       '(?<![\\p{L}\\p{N}_])(?:$alternatives)(?![\\p{L}\\p{N}_])',
       unicode: true,
@@ -93,9 +91,9 @@ class StoryNameMatcher {
 
 /// [text] without the markup: the `**` signs gone, the words as written.
 String stripStoryMarkup(String text) => text.replaceAllMapped(
-  RegExp(r'\*\*(?=\S)(.+?)(?<=\S)\*\*', dotAll: false),
-  (m) => m.group(1)!,
-);
+      RegExp(r'\*\*(?=\S)(.+?)(?<=\S)\*\*', dotAll: false),
+      (m) => m.group(1)!,
+    );
 
 final RegExp _paragraphBreak = RegExp(r'\n[ \t]*\n\s*');
 
@@ -146,8 +144,7 @@ List<StoryRun> _runsOf(
     }
     final close = paragraph.indexOf('**', open + 2);
     final inner = close < 0 ? '' : paragraph.substring(open + 2, close);
-    final good =
-        close > open + 2 &&
+    final good = close > open + 2 &&
         inner.trim().isNotEmpty &&
         !inner.startsWith(RegExp(r'\s')) &&
         !RegExp(r'\s$').hasMatch(inner) &&
@@ -209,6 +206,6 @@ List<StoryRun> _runsOf(
 
 /// The characters a text shows once marked up (what a typewriter counts).
 int storyTextLength(List<List<StoryRun>> paragraphs) => paragraphs.fold(
-  0,
-  (sum, p) => sum + p.fold(0, (s, r) => s + r.text.length),
-);
+      0,
+      (sum, p) => sum + p.fold(0, (s, r) => s + r.text.length),
+    );

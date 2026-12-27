@@ -76,13 +76,13 @@ void main() {
     mockTts();
     for (final (name, make, lang, width)
         in <(String, TowerRun Function(), AppLanguage, double)>[
-          ('loot', loot, AppLanguage.en, 412),
-          ('levelup', levelUp, AppLanguage.en, 412),
-          ('loot', loot, AppLanguage.fr, 360),
-          ('levelup', levelUp, AppLanguage.fr, 360),
-          ('levelup-mage', () => levelUp('mage'), AppLanguage.en, 412),
-          ('levelup-mage', () => levelUp('mage'), AppLanguage.fr, 360),
-        ]) {
+      ('loot', loot, AppLanguage.en, 412),
+      ('levelup', levelUp, AppLanguage.en, 412),
+      ('loot', loot, AppLanguage.fr, 360),
+      ('levelup', levelUp, AppLanguage.fr, 360),
+      ('levelup-mage', () => levelUp('mage'), AppLanguage.en, 412),
+      ('levelup-mage', () => levelUp('mage'), AppLanguage.fr, 360),
+    ]) {
       final run = make();
       expect(run.atPouchStep, isTrue);
       SharedPreferences.setMockInitialValues({
@@ -233,8 +233,8 @@ void main() {
                 towerStyledCardWidth,
               )
             : kind == TowerPouchKind.clan
-            ? towerPouchBackHeight
-            : towerPouchSmallHeight,
+                ? towerPouchBackHeight
+                : towerPouchSmallHeight,
         reason: kind.name,
       );
       if (towerPacketsOn && kind != TowerPouchKind.clan) {

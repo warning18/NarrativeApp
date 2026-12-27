@@ -10,10 +10,10 @@ typedef Vec3 = List<double>;
 
 Vec3 vsub(Vec3 a, Vec3 b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 Vec3 vcross(Vec3 a, Vec3 b) => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ];
 double vdot(Vec3 a, Vec3 b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 Vec3 vnorm(Vec3 a) {
   final l = math.sqrt(vdot(a, a));
@@ -52,19 +52,19 @@ DieSolid _unit(List<Vec3> v, List<List<int>> f) {
 }
 
 DieSolid _tetra() => _unit(
-  [
-    [1, 1, 1],
-    [1, -1, -1],
-    [-1, 1, -1],
-    [-1, -1, 1],
-  ],
-  [
-    [0, 1, 2],
-    [0, 3, 1],
-    [0, 2, 3],
-    [1, 3, 2],
-  ],
-);
+      [
+        [1, 1, 1],
+        [1, -1, -1],
+        [-1, 1, -1],
+        [-1, -1, 1],
+      ],
+      [
+        [0, 1, 2],
+        [0, 3, 1],
+        [0, 2, 3],
+        [1, 3, 2],
+      ],
+    );
 
 DieSolid _octa() {
   final f = <List<int>>[];
@@ -151,10 +151,10 @@ DieSolid _dual(DieSolid s) {
 DieSolid _trapezohedron() {
   const a = 0.22;
   Vec3 ring(int k) => [
-    math.cos(k * math.pi / 5),
-    math.sin(k * math.pi / 5),
-    k.isEven ? a : -a,
-  ];
+        math.cos(k * math.pi / 5),
+        math.sin(k * math.pi / 5),
+        k.isEven ? a : -a,
+      ];
   // The apex height that makes each kite flat: the axis meets the plane
   // through three of the ring's corners.
   final p0 = ring(0);
@@ -183,13 +183,13 @@ final Map<DieShape, DieSolid> _cache = {};
 /// The solid of [shape]; null for the coin and the cube (flat and cube
 /// drawings own those).
 DieSolid? dieSolidOf(DieShape shape) => switch (shape) {
-  DieShape.d4 => _cache.putIfAbsent(shape, _tetra),
-  DieShape.d8 => _cache.putIfAbsent(shape, _octa),
-  DieShape.d10 => _cache.putIfAbsent(shape, _trapezohedron),
-  DieShape.d12 => _cache.putIfAbsent(
-    shape,
-    () => _dual(dieSolidOf(DieShape.d20)!),
-  ),
-  DieShape.d20 => _cache.putIfAbsent(shape, _icosa),
-  _ => null,
-};
+      DieShape.d4 => _cache.putIfAbsent(shape, _tetra),
+      DieShape.d8 => _cache.putIfAbsent(shape, _octa),
+      DieShape.d10 => _cache.putIfAbsent(shape, _trapezohedron),
+      DieShape.d12 => _cache.putIfAbsent(
+          shape,
+          () => _dual(dieSolidOf(DieShape.d20)!),
+        ),
+      DieShape.d20 => _cache.putIfAbsent(shape, _icosa),
+      _ => null,
+    };

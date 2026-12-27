@@ -138,9 +138,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             _session({
               'characterName': 'Maren',
               'gold': 400,
@@ -178,9 +176,7 @@ void main() {
 
     // Points spent, quest turned in: the dots go.
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             _session({
               'gold': 400,
               'completedQuestIds': ['q_first_blood'],

@@ -76,9 +76,8 @@ void main() {
           );
           expect(script.any((p) => p.contains(pageBreakMarker)), isFalse);
           // The same words read-aloud asks for: the scene, marker removed.
-          final text = node
-              .descriptionFor(french)
-              .replaceAll(pageBreakMarker, '');
+          final text =
+              node.descriptionFor(french).replaceAll(pageBreakMarker, '');
           expect(script, narrationParagraphs(storyBodyFor(text)));
         }
       },
@@ -112,7 +111,8 @@ void main() {
     });
   });
 
-  test('a scene read in one go (the recording preview, an expedition beat) '
+  test(
+      'a scene read in one go (the recording preview, an expedition beat) '
       'shows no [PAGE]', () {
     final node = _story.nodeFor('6010_record')!;
     for (final text in [node.description, node.descriptionFr!]) {
@@ -140,7 +140,8 @@ void main() {
     });
   });
 
-  testWidgets('the ending 7005 at 320 px: the first page ends on Continue, the '
+  testWidgets(
+      'the ending 7005 at 320 px: the first page ends on Continue, the '
       'epilogue page shows the way on; a save reopens on the first page', (
     tester,
   ) async {

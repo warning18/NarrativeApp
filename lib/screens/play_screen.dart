@@ -62,9 +62,8 @@ class PlayScreen extends ConsumerWidget {
     final session = ref.watch(playerSessionProvider);
     final playState = ref.watch(storyPlayProvider);
     final isEditMode = ref.watch(appModeProvider) == AppMode.edit;
-    final hasSavedGame = ref
-        .watch(savedGamesProvider)
-        .any((slot) => slot != null);
+    final hasSavedGame =
+        ref.watch(savedGamesProvider).any((slot) => slot != null);
     // Ironman: with permadeath on, a saved game can't be loaded.
     final ironman = ref.watch(permadeathEnabledProvider);
     final questsAsync = ref.watch(localizedDbProvider(questsSchema));
@@ -77,9 +76,8 @@ class PlayScreen extends ConsumerWidget {
     // The town is a place in the story: its page opens only while the
     // story stands in it (the town's own node or one of its scenes).
     final story = ref.watch(storyDataProvider).value;
-    final townNode = story == null
-        ? null
-        : settlementNodeAt(playState.currentNodeId, story);
+    final townNode =
+        story == null ? null : settlementNodeAt(playState.currentNodeId, story);
     final town = townNode?.settlement;
     final townPortId = town != null && !town.isCamp ? town.portId : null;
     final townHubUnlocked = townPortId != null;
@@ -90,8 +88,7 @@ class PlayScreen extends ConsumerWidget {
     // the boat) have tabs of their own.
     final asOtherTab = !isEditMode;
     final boatUnlocked = campUnlocked;
-    final ports =
-        ref.watch(localizedDbProvider(portsSchema)).value ??
+    final ports = ref.watch(localizedDbProvider(portsSchema)).value ??
         const <String, dynamic>{};
     final mooredPortId = currentPortIdFor(ports, session.currentPortId);
     final mooredPortName = mooredPortId == null
@@ -124,9 +121,8 @@ class PlayScreen extends ConsumerWidget {
               playState.currentNodeId,
             },
           );
-    final unseenPeople = isEditMode
-        ? 0
-        : unseenNpcCount(peopleKnown, session.seenNpcIds);
+    final unseenPeople =
+        isEditMode ? 0 : unseenNpcCount(peopleKnown, session.seenNpcIds);
 
     final list = ListView(
       padding: const EdgeInsets.all(16),
@@ -625,7 +621,7 @@ class _QuestList extends ConsumerWidget {
         final category = quest['category']?.toString();
         final objectivesList =
             (quest['objectives'] as List?)?.cast<Map<String, dynamic>>() ??
-            const [];
+                const [];
         final firstObjectiveType = objectivesList.isEmpty
             ? null
             : objectivesList.first['type']?.toString();
@@ -635,13 +631,11 @@ class _QuestList extends ConsumerWidget {
         final isFollowed = isActive && questId == followedId;
         final isDiscovered = isEditMode || questDiscovered(questId, session);
         final requiredGold = (quest['requiredGold'] as num?)?.toInt() ?? 0;
-        final requiredFlags =
-            (quest['requiredFlags'] as List?)
+        final requiredFlags = (quest['requiredFlags'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
             const [];
-        final meetsRequirements =
-            isEditMode ||
+        final meetsRequirements = isEditMode ||
             session.meetsRequirements(
               reqGold: requiredGold,
               reqFlags: requiredFlags,
@@ -690,8 +684,8 @@ class _QuestList extends ConsumerWidget {
         final clanFaction = clanData.factions[questClanOf(quest)];
         final plateColor = clanFaction == null
             ? (category == 'Main'
-                  ? Palette.goldDark
-                  : theme.colorScheme.outline)
+                ? Palette.goldDark
+                : theme.colorScheme.outline)
             : Color(clanFaction.color);
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -710,8 +704,8 @@ class _QuestList extends ConsumerWidget {
                     onTap: isFollowed
                         ? null
                         : () => ref
-                              .read(playerSessionProvider.notifier)
-                              .trackQuest(questId),
+                            .read(playerSessionProvider.notifier)
+                            .trackQuest(questId),
                     child: Tooltip(
                       message: isFollowed
                           ? tr(ref, 'quests_section_following')
@@ -773,7 +767,7 @@ class _QuestList extends ConsumerWidget {
                             child: Text(
                               isActive && status.required > 1
                                   ? '${status.description} '
-                                        '(${status.current}/${status.required})'
+                                      '(${status.current}/${status.required})'
                                   : status.description,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 decoration: isActive && status.met
@@ -853,13 +847,13 @@ class _ShopList extends ConsumerWidget {
               accessible
                   ? shop['shopDescription']?.toString() ?? ''
                   : !discovered
-                  ? tr(ref, 'shop_undiscovered')
-                  : onRoad
-                  ? tr(ref, 'shop_met_on_road')
-                  // A camp house's shop was found by building it.
-                  : foundAt == null
-                  ? tr(ref, 'shop_at_camp')
-                  : tr(ref, 'shop_back_where_found'),
+                      ? tr(ref, 'shop_undiscovered')
+                      : onRoad
+                          ? tr(ref, 'shop_met_on_road')
+                          // A camp house's shop was found by building it.
+                          : foundAt == null
+                              ? tr(ref, 'shop_at_camp')
+                              : tr(ref, 'shop_back_where_found'),
             ),
             trailing: accessible ? const Icon(Icons.chevron_right) : null,
             onTap: !accessible
@@ -914,8 +908,8 @@ class _EnemyList extends ConsumerWidget {
             child: Text(
               tr(ref, 'bestiary_unmet_count').replaceAll('{n}', '$unmet'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
           ),
       ],
@@ -1059,9 +1053,8 @@ class _PeopleList extends ConsumerWidget {
       if (role.isNotEmpty) role,
       if (place.isNotEmpty) place,
     ].join(' · ');
-    final subtitle = line.isNotEmpty
-        ? line
-        : npcText(npc, 'description', french);
+    final subtitle =
+        line.isNotEmpty ? line : npcText(npc, 'description', french);
     return Card(
       child: ListTile(
         key: Key('person_$npcId'),

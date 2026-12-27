@@ -22,12 +22,12 @@ void main() {
 
   test('a failed test falls one floor on rules 25, as drawn on rules 24', () {
     TowerRun start(int rules) => towerStart(
-      seed: 4,
-      raceId: 'human',
-      professionId: 'mage',
-      data: data,
-      rules: rules,
-    );
+          seed: 4,
+          raceId: 'human',
+          professionId: 'mage',
+          data: data,
+          rules: rules,
+        );
     expect(start(towerRulesLive).rules, greaterThanOrEqualTo(25));
     for (var fall = 1; fall <= towerSetbackMaxFall; fall++) {
       expect(towerSetbackFallOf(start(25), fall), 1);

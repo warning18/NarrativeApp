@@ -221,10 +221,8 @@ void main() {
     var alert = false;
     for (var t = 0; t < 6000; t += 50) {
       await tester.pump(const Duration(milliseconds: 50));
-      alert |= find
-          .byKey(const Key('tower_check_ambush'))
-          .evaluate()
-          .isNotEmpty;
+      alert |=
+          find.byKey(const Key('tower_check_ambush')).evaluate().isNotEmpty;
     }
     expect(alert, isFalse);
     await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
@@ -260,10 +258,8 @@ void main() {
       var seen = false;
       for (var t = 0; t < 3000 && !seen; t += 50) {
         await tester.pump(const Duration(milliseconds: 50));
-        seen = find
-            .byKey(const Key('tower_check_ambush'))
-            .evaluate()
-            .isNotEmpty;
+        seen =
+            find.byKey(const Key('tower_check_ambush')).evaluate().isNotEmpty;
       }
       expect(seen, isTrue);
       await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);

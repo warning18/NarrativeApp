@@ -100,8 +100,7 @@ void main() {
     expect(
       banner,
       greaterThanOrEqualTo(10),
-      reason:
-          'the ambush banner was not seen for half a second on floor '
+      reason: 'the ambush banner was not seen for half a second on floor '
           '$floor: ${log.join(' ')}',
     );
     // The banner stays up while the fight's page slides over it (the user, 10

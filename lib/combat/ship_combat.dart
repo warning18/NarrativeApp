@@ -53,11 +53,11 @@ enum ShipAmmo { round, chain, grape, heated }
 /// sets the room burning. Grape's toll on the enemy's crew is the
 /// battle's (see [grapeRounds]).
 ShotMods ammoMods(ShipAmmo ammo) => switch (ammo) {
-  ShipAmmo.round => const ShotMods(),
-  ShipAmmo.chain => const ShotMods(damageFactor: 0.5, helmPips: 1),
-  ShipAmmo.grape => const ShotMods(damageFactor: 0.5),
-  ShipAmmo.heated => const ShotMods(damageFactor: 0.75, ignite: true),
-};
+      ShipAmmo.round => const ShotMods(),
+      ShipAmmo.chain => const ShotMods(damageFactor: 0.5, helmPips: 1),
+      ShipAmmo.grape => const ShotMods(damageFactor: 0.5),
+      ShipAmmo.heated => const ShotMods(damageFactor: 0.75, ignite: true),
+    };
 
 /// [name] as a shot; anything else is round shot.
 ShipAmmo ammoFromName(Object? name) {
@@ -207,37 +207,37 @@ class ShipWeapon {
   String nameFor(bool french) => french && nameFr.isNotEmpty ? nameFr : name;
 
   ShipWeapon withCharge(int value) => ShipWeapon(
-    id: id,
-    name: name,
-    nameFr: nameFr,
-    damage: damage,
-    chargeTurns: chargeTurns,
-    piercing: piercing,
-    incendiary: incendiary,
-    roomDamage: roomDamage,
-    charge: value.clamp(0, chargeTurns),
-    ranges: ranges,
-    tetherRounds: tetherRounds,
-    ammo: ammo,
-  );
+        id: id,
+        name: name,
+        nameFr: nameFr,
+        damage: damage,
+        chargeTurns: chargeTurns,
+        piercing: piercing,
+        incendiary: incendiary,
+        roomDamage: roomDamage,
+        charge: value.clamp(0, chargeTurns),
+        ranges: ranges,
+        tetherRounds: tetherRounds,
+        ammo: ammo,
+      );
 
   ShipWeapon fired() => withCharge(0);
 
   /// The same weapon firing [shot].
   ShipWeapon withAmmo(ShipAmmo shot) => ShipWeapon(
-    id: id,
-    name: name,
-    nameFr: nameFr,
-    damage: damage,
-    chargeTurns: chargeTurns,
-    piercing: piercing,
-    incendiary: incendiary,
-    roomDamage: roomDamage,
-    charge: charge,
-    ranges: ranges,
-    tetherRounds: tetherRounds,
-    ammo: shot,
-  );
+        id: id,
+        name: name,
+        nameFr: nameFr,
+        damage: damage,
+        chargeTurns: chargeTurns,
+        piercing: piercing,
+        incendiary: incendiary,
+        roomDamage: roomDamage,
+        charge: charge,
+        ranges: ranges,
+        tetherRounds: tetherRounds,
+        ammo: shot,
+      );
 }
 
 /// One ship in a battle.
@@ -281,22 +281,23 @@ class ShipState {
     Map<ShipRoom, RoomState>? rooms,
     List<ShipWeapon>? weapons,
     int? leaks,
-  }) => ShipState(
-    hull: hull ?? this.hull,
-    maxHull: maxHull,
-    layers: layers ?? this.layers,
-    rooms: rooms ?? this.rooms,
-    weapons: weapons ?? this.weapons,
-    repairsPerRound: repairsPerRound,
-    leaks: (leaks ?? this.leaks).clamp(0, maxLeaks),
-  );
+  }) =>
+      ShipState(
+        hull: hull ?? this.hull,
+        maxHull: maxHull,
+        layers: layers ?? this.layers,
+        rooms: rooms ?? this.rooms,
+        weapons: weapons ?? this.weapons,
+        repairsPerRound: repairsPerRound,
+        leaks: (leaks ?? this.leaks).clamp(0, maxLeaks),
+      );
 
   ShipState withRoom(ShipRoom which, RoomState state) =>
       copyWith(rooms: {...rooms, which: state});
 
   ShipState withWeapon(ShipWeapon weapon) => copyWith(
-    weapons: [for (final w in weapons) w.id == weapon.id ? weapon : w],
-  );
+        weapons: [for (final w in weapons) w.id == weapon.id ? weapon : w],
+      );
 }
 
 /// One crew member aboard the Eel: the player or an active companion,
@@ -325,16 +326,16 @@ class ShipCrew {
   final bool isPlayer;
 
   ShipCrew withHealth(int value) => ShipCrew(
-    id: id,
-    name: name,
-    strength: strength,
-    dexterity: dexterity,
-    constitution: constitution,
-    wisdom: wisdom,
-    health: value.clamp(1, maxHealth),
-    maxHealth: maxHealth,
-    isPlayer: isPlayer,
-  );
+        id: id,
+        name: name,
+        strength: strength,
+        dexterity: dexterity,
+        constitution: constitution,
+        wisdom: wisdom,
+        health: value.clamp(1, maxHealth),
+        maxHealth: maxHealth,
+        isPlayer: isPlayer,
+      );
 }
 
 /// Where the crew stand: at most one member per room.
@@ -453,16 +454,16 @@ class ShotMods {
   final bool slips;
 
   ShotMods merge(ShotMods other) => ShotMods(
-    damageFactor: damageFactor * other.damageFactor,
-    extraRoomDamage: extraRoomDamage + other.extraRoomDamage,
-    ignite: ignite || other.ignite,
-    noFire: noFire || other.noFire,
-    helmPips: helmPips + other.helmPips,
-    sure: sure || other.sure,
-    floods: floods && other.floods,
-    shieldBreak: shieldBreak || other.shieldBreak,
-    slips: slips || other.slips,
-  );
+        damageFactor: damageFactor * other.damageFactor,
+        extraRoomDamage: extraRoomDamage + other.extraRoomDamage,
+        ignite: ignite || other.ignite,
+        noFire: noFire || other.noFire,
+        helmPips: helmPips + other.helmPips,
+        sure: sure || other.sure,
+        floods: floods && other.floods,
+        shieldBreak: shieldBreak || other.shieldBreak,
+        slips: slips || other.slips,
+      );
 }
 
 /// A weapon's hull damage under [factor]: rounded, and never below one
@@ -537,9 +538,8 @@ ShotOutcome resolveShot({
     onFire: before.onFire || burns,
   );
   final damage = scaledDamage(weapon.damage, mods.damageFactor);
-  var next = target
-      .copyWith(hull: max(0, target.hull - damage))
-      .withRoom(room, after);
+  var next =
+      target.copyWith(hull: max(0, target.hull - damage)).withRoom(room, after);
   var helmDamage = 0;
   if (mods.helmPips > 0) {
     final helm = next.room(ShipRoom.helm);
@@ -548,8 +548,7 @@ ShotOutcome resolveShot({
     next = next.withRoom(ShipRoom.helm, torn);
   }
   final hullDamage = target.hull - next.hull;
-  final leak =
-      mods.floods &&
+  final leak = mods.floods &&
       room == ShipRoom.hold &&
       hullDamage >= leakHullThreshold &&
       next.leaks < maxLeaks;
@@ -568,8 +567,7 @@ ShotOutcome resolveShot({
     roomKnockedOut: !before.isDown && hit.isDown,
     leakOpened: leak,
     helmDamage: helmDamage,
-    helmKnockedOut:
-        room != ShipRoom.helm &&
+    helmKnockedOut: room != ShipRoom.helm &&
         !helmBefore.isDown &&
         next.room(ShipRoom.helm).isDown,
   );
@@ -781,7 +779,7 @@ bool readyNextTurn(ShipWeapon weapon, ShipState ship) {
 /// hand at it), never past what its pips can hold. [rain] puts every fire
 /// out before it burns (a squall).
 ({ShipState ship, List<ShipRoom> burned, List<ShipRoom> quenched, int flooded})
-endRound(ShipState ship, {bool bulwarkCrewed = false, bool rain = false}) {
+    endRound(ShipState ship, {bool bulwarkCrewed = false, bool rain = false}) {
   var next = ship;
   final burned = <ShipRoom>[];
   final quenched = <ShipRoom>[];
@@ -867,7 +865,7 @@ int hullBonusOf(Map<String, dynamic> parts, Iterable<String> partIds) {
   for (final id in partIds) {
     bonus +=
         ((parts[id] as Map<String, dynamic>?)?['hullBonus'] as num?)?.toInt() ??
-        0;
+            0;
   }
   return bonus;
 }
@@ -1033,14 +1031,15 @@ ShotOutcome previewShot({
   required ShipWeapon weapon,
   required ShipRoom room,
   ShotMods mods = const ShotMods(),
-}) => resolveShot(
-  target: target,
-  weapon: weapon,
-  room: room,
-  evasionPercent: 0,
-  roll: 1,
-  mods: mods,
-);
+}) =>
+    resolveShot(
+      target: target,
+      weapon: weapon,
+      room: room,
+      evasionPercent: 0,
+      roll: 1,
+      mods: mods,
+    );
 
 /// True when a ship's rail is open to boarders: no shield layer stands and
 /// the bulwark itself is knocked out.
@@ -1065,8 +1064,8 @@ bool grapplesHold(ShipState target, double roll) =>
 
 /// The Eel after her boarding party was thrown back.
 ShipState boardingRepelled(ShipState ship) => ship.copyWith(
-  hull: max(1, ship.hull - (ship.maxHull * _repelledHullShare).round()),
-);
+      hull: max(1, ship.hull - (ship.maxHull * _repelledHullShare).round()),
+    );
 
 /// Boarders who won the deck before they were driven off: the hold is
 /// wrecked (knocked out) and a share of the hull with it, never below one
@@ -1100,8 +1099,7 @@ class BoardingProfile {
 }
 
 BoardingProfile boardingProfileFor(Map<String, dynamic> enemyShip) {
-  final crew =
-      (enemyShip['boardingCrew'] as List?)
+  final crew = (enemyShip['boardingCrew'] as List?)
           ?.map((e) => e.toString())
           .where((e) => e.isNotEmpty)
           .toList() ??
@@ -1196,13 +1194,14 @@ int slotsUsed(
   Map<String, dynamic> parts,
   List<String> installedPartIds,
   String slotType,
-) => installedPartIds
-    .where(
-      (id) =>
-          (parts[id] as Map<String, dynamic>?)?['slotType']?.toString() ==
-          slotType,
-    )
-    .length;
+) =>
+    installedPartIds
+        .where(
+          (id) =>
+              (parts[id] as Map<String, dynamic>?)?['slotType']?.toString() ==
+              slotType,
+        )
+        .length;
 
 /// A part fits if it isn't already aboard and its slot type has room.
 bool canInstallPart({

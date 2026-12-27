@@ -485,20 +485,20 @@ class _SimContext {
   final Geography? geography;
 
   SimGrowthTables get growthTables => SimGrowthTables(
-    skills: skills,
-    skillTrees: skillTrees,
-    items: items,
-    spells: spells,
-    patrons: patrons,
-    signs: signs,
-    clans: clans,
-    specs: specs,
-    specVariants: specVariants,
-    events: politicsEvents,
-    itemSets: itemSets,
-    merges: merges,
-    dice: dice,
-  );
+        skills: skills,
+        skillTrees: skillTrees,
+        items: items,
+        spells: spells,
+        patrons: patrons,
+        signs: signs,
+        clans: clans,
+        specs: specs,
+        specVariants: specVariants,
+        events: politicsEvents,
+        itemSets: itemSets,
+        merges: merges,
+        dice: dice,
+      );
 }
 
 /// A lost fight is retried this many times, as a player would, before the
@@ -572,22 +572,21 @@ _SimResult _simulate(
     }
     final raceId = forceRaceId ?? drawnRace;
     final professionId = forceProfessionId ?? drawnProfession;
-    character =
-        SimCharacter.create(
-            raceId: raceId,
-            race: sim.races[raceId] as Map<String, dynamic>,
-            professionId: professionId,
-            profession: sim.professions[professionId] as Map<String, dynamic>,
-            gameConfig: sim.gameConfig,
-            dice: sim.dice,
-            spells: sim.spells,
-          )
-          ..specIds = [...sim.startSpecs]
-          ..trainingPaths = sim.trainingPaths
-          ..pickRandom = Random(detourSalt * 31 + 17)
-          ..policy = sim.policy
-          // The camp's roll houses draw on their own (sim_rolls.dart).
-          ..rolls = SimRolls(Random(detourSalt * 31 + 29));
+    character = SimCharacter.create(
+      raceId: raceId,
+      race: sim.races[raceId] as Map<String, dynamic>,
+      professionId: professionId,
+      profession: sim.professions[professionId] as Map<String, dynamic>,
+      gameConfig: sim.gameConfig,
+      dice: sim.dice,
+      spells: sim.spells,
+    )
+      ..specIds = [...sim.startSpecs]
+      ..trainingPaths = sim.trainingPaths
+      ..pickRandom = Random(detourSalt * 31 + 17)
+      ..policy = sim.policy
+      // The camp's roll houses draw on their own (sim_rolls.dart).
+      ..rolls = SimRolls(Random(detourSalt * 31 + 29));
   }
 
   // The competent player tries a die before switching to it (sim_combat.dart's
@@ -605,33 +604,34 @@ _SimResult _simulate(
     ({int wins, int health}) tryDie(
       List<Map<String, dynamic>> faces,
       Map<String, String> assignments,
-    ) => c.restoringAfter(() {
-      c.diceFaces = faces;
-      c.diceSkillAssignments = assignments;
-      var wins = 0, health = 0;
-      for (var i = 0; i < simDieTrialFights; i++) {
-        c.currentHealth = c.maxHealth;
-        c.statusEffects = [];
-        final o = simulateSimFight(
-          character: c,
-          // Armour as a fight meter (armour_meter.dart): the switch.
-          armourMeter: armourMeterStoryOn,
-          enemies: trialFoes,
-          chapter: trialChapter,
-          skills: sim.skills,
-          items: sim.items,
-          itemSets: sim.itemSets,
-          random: Random(7919 + i),
-          clash: sim.clash,
-          clashOff: sim.clashOff,
-          context: trialGround,
-          reinforcement: sim.reinforcement,
-        );
-        if (o.won) wins++;
-        health += c.currentHealth;
-      }
-      return (wins: wins, health: health);
-    });
+    ) =>
+        c.restoringAfter(() {
+          c.diceFaces = faces;
+          c.diceSkillAssignments = assignments;
+          var wins = 0, health = 0;
+          for (var i = 0; i < simDieTrialFights; i++) {
+            c.currentHealth = c.maxHealth;
+            c.statusEffects = [];
+            final o = simulateSimFight(
+              character: c,
+              // Armour as a fight meter (armour_meter.dart): the switch.
+              armourMeter: armourMeterStoryOn,
+              enemies: trialFoes,
+              chapter: trialChapter,
+              skills: sim.skills,
+              items: sim.items,
+              itemSets: sim.itemSets,
+              random: Random(7919 + i),
+              clash: sim.clash,
+              clashOff: sim.clashOff,
+              context: trialGround,
+              reinforcement: sim.reinforcement,
+            );
+            if (o.won) wins++;
+            health += c.currentHealth;
+          }
+          return (wins: wins, health: health);
+        });
     c.dieTrial = (faces, assignments) {
       // Before the first fight there is nothing to try it on.
       if (trialFoes.isEmpty) return true;
@@ -682,10 +682,8 @@ _SimResult _simulate(
       : (SimGrowth(
           tables: sim.growthTables,
           character: character,
-          startingSkillPoints:
-              (sim.professions[character.professionId]
-                      as Map<String, dynamic>?)?['startingSkillPoints']
-                  as int? ??
+          startingSkillPoints: (sim.professions[character.professionId]
+                  as Map<String, dynamic>?)?['startingSkillPoints'] as int? ??
               0,
           ladder: sim.featureLadder,
           policy: sim.policy,
@@ -733,8 +731,7 @@ _SimResult _simulate(
     List<String> enemyIds,
     int chapter, {
     Map<String, Map<String, dynamic>> records,
-  })
-  fightOnRoad;
+  }) fightOnRoad;
   // The nemeses whose trail was followed (nemesis.dart's first beat).
   final trailsFollowed = <String>{};
   var spared = 0, finished = 0, betrayed = 0;
@@ -843,13 +840,11 @@ _SimResult _simulate(
             )
           : null;
       rolls?.roadAtRest();
-      final ambush =
-          (event != null && isHunterAmbushChain(event)) ||
+      final ambush = (event != null && isHunterAmbushChain(event)) ||
           rival != null ||
           betrayer != null;
-      rollsSinceAmbush = ambush
-          ? 0
-          : min(hunterCooldownRolls, rollsSinceAmbush + 1);
+      rollsSinceAmbush =
+          ambush ? 0 : min(hunterCooldownRolls, rollsSinceAmbush + 1);
       if (betrayer != null) {
         hunter = 'betrayal';
         betrayed++;
@@ -1073,11 +1068,7 @@ _SimResult _simulate(
                 ...?notes[i],
                 '[ch ${step.chapter ?? 0}] ${step.nodeId}'
                     '${step.choiceText == null ? '' : ' · ${step.choiceText}'}'
-                    '${step.enemyId == null ? '' : ' · fight ${step.enemyId}: ${step.fightWon ?? false
-                              ? 'won'
-                              : step.fightWon == false
-                              ? 'lost'
-                              : '-'}'}'
+                    '${step.enemyId == null ? '' : ' · fight ${step.enemyId}: ${step.fightWon ?? false ? 'won' : step.fightWon == false ? 'lost' : '-'}'}'
                     '${step.nodeId.startsWith('road:') ? ' · ${step.description}' : ''}',
               ],
               ...?notes[steps.length],
@@ -1441,8 +1432,7 @@ _SimResult _simulate(
     SignEffects signs,
     PerkEffects perks,
     int stolen,
-  })
-  fightEnemies(
+  }) fightEnemies(
     List<String> enemyIds,
     int chapter, {
     bool once = false,
@@ -1490,8 +1480,7 @@ _SimResult _simulate(
     // the caller measures ([_SimContext.context]) in every fight. On the
     // feature ladder the Tide plays until the place rules open.
     final world = sim.geography;
-    final ground =
-        sim.context ??
+    final ground = sim.context ??
         (world == null || (sim.featureLadder && chapter <= 1 && ladderWins < 2)
             ? ContextRule.tide
             : fightGroundAt(
@@ -1543,11 +1532,11 @@ _SimResult _simulate(
       final held = sim.swapDiePerFight
           ? c.holdDieAgainst(foes, sim.skills)
           : (sim.onFightDie == null
-                ? (matchOwned: false, swappedTo: null)
-                : (
-                    matchOwned: c.ownsDieHittingWeakness(foes, sim.skills),
-                    swappedTo: null,
-                  ));
+              ? (matchOwned: false, swappedTo: null)
+              : (
+                  matchOwned: c.ownsDieHittingWeakness(foes, sim.skills),
+                  swappedTo: null,
+                ));
       // A clan's die with its Resonance lit rolls its low faces one more
       // (clan_dice.dart), for this fight.
       final ownFaces = c.diceFaces;
@@ -1715,8 +1704,7 @@ _SimResult _simulate(
         chapter: chapter,
         mood: null,
         uiTheme: null,
-        description:
-            'Seat crisis: ${crisis['attacker']} at '
+        description: 'Seat crisis: ${crisis['attacker']} at '
             '${crisis['place']} (${crisis['clan']}), ${r.how}',
       ),
     );
@@ -1749,8 +1737,7 @@ _SimResult _simulate(
         chapter: chapter,
         mood: null,
         uiTheme: null,
-        description:
-            'District sieges: ${played - before} '
+        description: 'District sieges: ${played - before} '
             '(${g.siegeOutcomes})',
       ),
     );
@@ -1765,8 +1752,7 @@ _SimResult _simulate(
     SignEffects signs,
     PerkEffects perks,
     int stolen,
-  })
-  fight(StoryChoice choice, int chapter) => choice.triggersCombat
+  }) fight(StoryChoice choice, int chapter) => choice.triggersCombat
       ? fightEnemies(
           choice.allTriggerEnemyIds,
           chapter,
@@ -1863,8 +1849,7 @@ _SimResult _simulate(
       historyLength: at,
     )!;
     final c = character;
-    final pushOn =
-        c == null ||
+    final pushOn = c == null ||
         hazardPushesOn(health: c.currentHealth, maxHealth: c.maxHealth);
     if (pushOn && c != null) {
       c.currentHealth = healthAfterHazard(
@@ -1919,14 +1904,13 @@ _SimResult _simulate(
       );
       int costOf(String id) =>
           ((houses[id] as Map?)?['buildCost'] as num?)?.toInt() ?? 0;
-      final ready =
-          [
-            for (final w in works.values.expand((w) => w))
-              if (w.state == WorkState.buildable) w.houseId,
-          ]..sort((a, b) {
-            final byCost = costOf(a).compareTo(costOf(b));
-            return byCost != 0 ? byCost : a.compareTo(b);
-          });
+      final ready = [
+        for (final w in works.values.expand((w) => w))
+          if (w.state == WorkState.buildable) w.houseId,
+      ]..sort((a, b) {
+          final byCost = costOf(a).compareTo(costOf(b));
+          return byCost != 0 ? byCost : a.compareTo(b);
+        });
       if (ready.isEmpty) {
         // Short only of commons a shop the walk knows sells: bought, when
         // the works' purse covers them and the house.
@@ -2012,7 +1996,7 @@ _SimResult _simulate(
       final won = result.won ?? true;
       final goldMod = won
           ? result.signs.scaleGold(result.perks.scaleGold(reward)) +
-                result.stolen
+              result.stolen
           : 0;
       steps.add(
         _SimStep(
@@ -2056,8 +2040,7 @@ _SimResult _simulate(
         // is an even chance or better; a party out for gold, or at random,
         // fights for the spoils.
         var pick = 0;
-        final careful =
-            strategy == SimStrategy.favorGood ||
+        final careful = strategy == SimStrategy.favorGood ||
             strategy == SimStrategy.favorEvil;
         if (careful && built.node.choices.first.triggerEnemyIds.isNotEmpty) {
           for (final (i, other) in built.node.choices.indexed) {
@@ -2223,7 +2206,12 @@ _SimResult _simulate(
           );
           if (standings.isNotEmpty) {
             note(
-              '   standing: ${[for (final e in standings.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) '${e.key} ${e.value.toStringAsFixed(0)}'].join(', ')}',
+              '   standing: ${[
+                for (final e
+                    in standings.entries.toList()
+                      ..sort((a, b) => a.key.compareTo(b.key)))
+                  '${e.key} ${e.value.toStringAsFixed(0)}'
+              ].join(', ')}',
             );
           }
         }
@@ -2371,9 +2359,8 @@ _SimResult _simulate(
         )
         .toList();
     final visible = shown.isNotEmpty ? shown : node.choices;
-    final available = visible
-        .where((c) => meetsTarget(c) && gateOpen(c))
-        .toList();
+    final available =
+        visible.where((c) => meetsTarget(c) && gateOpen(c)).toList();
     final pool = available.isNotEmpty ? available : visible;
     final choice = pickChoice(pool);
 
@@ -2406,8 +2393,7 @@ _SimResult _simulate(
           coverage != null &&
           coverage.alternateChecks) {
         final key = simChoiceKey(currentId, choice);
-        checkPassed =
-            (coverage.taken['$key#pass'] ?? 0) <=
+        checkPassed = (coverage.taken['$key#pass'] ?? 0) <=
             (coverage.taken['$key#fail'] ?? 0);
         coverage.taken['$key#${checkPassed ? 'pass' : 'fail'}'] =
             (coverage.taken['$key#${checkPassed ? 'pass' : 'fail'}'] ?? 0) + 1;
@@ -2445,14 +2431,12 @@ _SimResult _simulate(
     // A sneak that works leaves the fight behind.
     final sneaked =
         choice.hasAbilityCheck && checkPassed && choice.avoidFightOnSuccess;
-    final killsBefore = questLog == null
-        ? null
-        : Map<String, int>.of(questLog.kills);
+    final killsBefore =
+        questLog == null ? null : Map<String, int>.of(questLog.kills);
     final fightResult = sneaked
         ? fightEnemies(const [], lastKnownChapter ?? 1)
         : fight(choice, lastKnownChapter ?? 1);
-    final effectiveGoldMod =
-        choice.goldMod +
+    final effectiveGoldMod = choice.goldMod +
         fightResult.signs.scaleGold(
           fightResult.perks.scaleGold(sneaked ? 0 : combatGoldReward(choice)),
         ) +
@@ -2630,8 +2614,7 @@ _SimResult _simulate(
     if (!choice.isEnding) {
       // A choice that sails there (its place has a landing of its own) has
       // no road and no road event, only its landing.
-      final sails =
-          choice.travels &&
+      final sails = choice.travels &&
           landingPortIdFor(
                 story.nodeFor(choice.travelPlaceId!)?.settlement,
                 sim?.ports ?? const {},
@@ -2680,8 +2663,7 @@ _SimResult _simulate(
   int signsTaken,
   int offersTaken,
   int skillsLearned,
-})
-simulateFightsByChapter(
+}) simulateFightsByChapter(
   StoryData story, {
   required Map<String, Map<String, dynamic>> tables,
   required Map<String, dynamic> gameConfig,
@@ -2896,7 +2878,7 @@ List<SimRunSummary> simulatePlaythroughs(
   required Map<String, Map<String, dynamic>> tables,
   required Map<String, dynamic> gameConfig,
   required List<({SimStrategy strategy, String? raceId, String? professionId})>
-  plan,
+      plan,
   required int seed,
   int maxSteps = 1500,
   SimCoverage? coverage,
@@ -2961,8 +2943,7 @@ List<SimRunSummary> simulatePlaythroughs(
         attempts: before.attempts + step.fightAttempts,
         won: before.won + (step.fightWon ?? false ? 1 : 0),
         fights: before.fights + 1,
-        firstTry:
-            before.firstTry +
+        firstTry: before.firstTry +
             ((step.fightWon ?? false) && step.fightAttempts == 1 ? 1 : 0),
       );
       final enemy = step.enemyId ?? '?';
@@ -2981,12 +2962,12 @@ List<SimRunSummary> simulatePlaythroughs(
     final endedHow = result.reachedStepCap
         ? 'step_cap'
         : last == null
-        ? 'none'
-        : result.endingText.startsWith('Broken link')
-        ? 'broken_link'
-        : last.choiceText == null
-        ? 'dead_end'
-        : 'ending';
+            ? 'none'
+            : result.endingText.startsWith('Broken link')
+                ? 'broken_link'
+                : last.choiceText == null
+                    ? 'dead_end'
+                    : 'ending';
     out.add((
       strategy: plan[i].strategy,
       raceId: result.raceId,

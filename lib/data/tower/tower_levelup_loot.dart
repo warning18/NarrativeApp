@@ -79,8 +79,8 @@ int towerXpStartOf(int rules) =>
 /// is level 1's): [towerXpPerLevel] on rules 2, growing on rules 3.
 int towerXpCostOf(int level, {required int rules}) =>
     rules >= towerSurvivalRules
-    ? towerSurvivalXpPerLevel + level ~/ towerSurvivalXpGrowthEvery
-    : towerXpPerLevel;
+        ? towerSurvivalXpPerLevel + level ~/ towerSurvivalXpGrowthEvery
+        : towerXpPerLevel;
 
 /// The Tower XP an ordinary floor won pays, an Elite's (a lone foe made
 /// Elite by the floor, a shortcut's Elite or Elite pack), a warden's and a
@@ -94,11 +94,11 @@ const int _towerXpBoss = 4;
 /// fight rolls on its own, beside the floor's, is not known here: it pays
 /// as an ordinary floor.)
 int towerXpFor(TowerFloor floor) => switch (floor.kind) {
-  TowerFloorKind.warden => towerXpWarden,
-  TowerFloorKind.boss => _towerXpBoss,
-  TowerFloorKind.fight =>
-    floor.elitePaysXp || floor.elitePack ? _towerXpElite : towerXpFight,
-};
+      TowerFloorKind.warden => towerXpWarden,
+      TowerFloorKind.boss => _towerXpBoss,
+      TowerFloorKind.fight =>
+        floor.elitePaysXp || floor.elitePack ? _towerXpElite : towerXpFight,
+    };
 
 /// The level a climb on rules [rules] stands at with [xp] Tower XP (its
 /// start included).
@@ -180,8 +180,7 @@ String towerNudgeStatOf(
   }
 
   final element = skill['element']?.toString() ?? '';
-  final support =
-      (n('healAmount') > 0 ||
+  final support = (n('healAmount') > 0 ||
           set('healAll') ||
           n('blockAmount') > 0 ||
           n('guardMultiplier') > 0 ||
@@ -354,20 +353,21 @@ LootContext towerLootContextOf(
   Iterable<String> ownedItemIds = const [],
   String preferredScalingStat = '',
   int tierBonus = 0,
-}) => LootContext(
-  chapter: floor.chapter,
-  playerLuck: luck,
-  isElite:
-      floor.elite || floor.elitePack || floor.kind == TowerFloorKind.warden,
-  hasBossOrUnique: floor.kind == TowerFloorKind.boss,
-  enemyCount: floor.enemyIds.length,
-  affixCount: floor.affixes.length,
-  tierShift:
-      towerLootTierShiftOf(floor.rules)[towerLootBandOf(floor.floor)] +
-      tierBonus,
-  preferredScalingStat: preferredScalingStat,
-  ownedItemIds: ownedItemIds.toList(),
-);
+}) =>
+    LootContext(
+      chapter: floor.chapter,
+      playerLuck: luck,
+      isElite:
+          floor.elite || floor.elitePack || floor.kind == TowerFloorKind.warden,
+      hasBossOrUnique: floor.kind == TowerFloorKind.boss,
+      enemyCount: floor.enemyIds.length,
+      affixCount: floor.affixes.length,
+      tierShift:
+          towerLootTierShiftOf(floor.rules)[towerLootBandOf(floor.floor)] +
+              tierBonus,
+      preferredScalingStat: preferredScalingStat,
+      ownedItemIds: ownedItemIds.toList(),
+    );
 
 /// The loot table of [floor] won: its tier from the story's chest roll
 /// (towerLootContextOf, d100 drawn with [random], the floor's spoils stream
@@ -410,11 +410,10 @@ List<TowerReward> towerLootFor({
   // never drawn, live cards in their places.
   final refill = fillerCut;
   if (refill) weights.removeWhere((id, _) => towerFillerGear.contains(id));
-  final gear =
-      (weights.keys.where((id) => !avoid.contains(id)).isEmpty
-            ? weights.keys.toList()
-            : weights.keys.where((id) => !avoid.contains(id)).toList())
-        ..sort();
+  final gear = (weights.keys.where((id) => !avoid.contains(id)).isEmpty
+      ? weights.keys.toList()
+      : weights.keys.where((id) => !avoid.contains(id)).toList())
+    ..sort();
   final bundles = [
     for (final (p, a) in towerLootBundles[tier.index])
       if (!refill || !towerFillerDeadBundles.contains(towerBundleId(p, a)))
@@ -478,9 +477,9 @@ List<TowerReward> towerLootFor({
 
 /// The chest tier of a loot table in [context], d100 drawn with [random].
 ChestTier towerLootTierFor(LootContext context, Random random) => finalTierFor(
-  context,
-  tierForRoll(fortuneRollFor(context, 1 + random.nextInt(100))),
-);
+      context,
+      tierForRoll(fortuneRollFor(context, 1 + random.nextInt(100))),
+    );
 
 /// A purse's coins at [tier] on [floor]: [towerLootPurse], and
 /// [_towerLootPurseBand] for each band above the first.
@@ -512,22 +511,23 @@ List<TowerReward> towerRunLootFor(
   Random? random,
   Set<String> avoid = const {},
   int tierBonus = 0,
-}) => towerLootFor(
-  seed: run.seed,
-  floor: towerFloorOf(run, data),
-  luck: hero.luck,
-  ownedItemIds: hero.ownedItemIds,
-  preferredScalingStat:
-      (data.professions[run.professionId] as Map?)?['preferredScalingStat']
-          ?.toString() ??
-      '',
-  items: data.items,
-  random: random,
-  avoid: avoid,
-  tierBonus: tierBonus + towerLootTierBonusOf(run),
-  cardCount: towerLootCardsOf(run),
-  fillerCut: run.fillerCut,
-);
+}) =>
+    towerLootFor(
+      seed: run.seed,
+      floor: towerFloorOf(run, data),
+      luck: hero.luck,
+      ownedItemIds: hero.ownedItemIds,
+      preferredScalingStat:
+          (data.professions[run.professionId] as Map?)?['preferredScalingStat']
+                  ?.toString() ??
+              '',
+      items: data.items,
+      random: random,
+      avoid: avoid,
+      tierBonus: tierBonus + towerLootTierBonusOf(run),
+      cardCount: towerLootCardsOf(run),
+      fillerCut: run.fillerCut,
+    );
 
 // ---------------------------------------------------------------------------
 // The oath.
@@ -579,19 +579,18 @@ TowerRun towerAfterFightRules2(
   // Rules 10's Hexborn: a hexed floor pays one coin more; rules 12's Elite
   // door, towerDoorEliteCoins.
   final coins = towerFloorCoinsOf(run, data, floor: fought);
-  final health =
-      (healthLeft +
-              hero.maxHealth -
-              maxHealthBefore +
-              (hero.maxHealth *
-                      towerRecoveryShareFor(
-                        run.heat,
-                        rules: run.rules,
-                        floor: run.floor,
-                      ))
-                  .round() +
-              (hero.maxHealth * towerSecondWindShareOf(run)).round())
-          .clamp(1, hero.maxHealth);
+  final health = (healthLeft +
+          hero.maxHealth -
+          maxHealthBefore +
+          (hero.maxHealth *
+                  towerRecoveryShareFor(
+                    run.heat,
+                    rules: run.rules,
+                    floor: run.floor,
+                  ))
+              .round() +
+          (hero.maxHealth * towerSecondWindShareOf(run)).round())
+      .clamp(1, hero.maxHealth);
   hero.currentHealth = health;
   return towerDealTable(
     paid.copyWith(
@@ -716,8 +715,8 @@ TowerRun _dealt(
 ) {
   List<TowerReward> rare(List<TowerReward> offer) =>
       table == TowerTableKind.levelUp
-      ? towerDealRareCards(run, offer, hero, data)
-      : offer;
+          ? towerDealRareCards(run, offer, hero, data)
+          : offer;
   if (!towerRoundTwoOf(run.rules)) {
     return run.copyWith(offer: rare(cards), table: table);
   }
@@ -743,21 +742,21 @@ List<TowerReward> towerRedrawTable(
   final avoid = {for (final c in run.offer) c.id};
   return switch (run.table) {
     TowerTableKind.loot => towerRunLootFor(
-      run,
-      data,
-      hero,
-      random: random,
-      avoid: avoid,
-    ),
+        run,
+        data,
+        hero,
+        random: random,
+        avoid: avoid,
+      ),
     TowerTableKind.levelUp => towerRunOfferFor(
-      run,
-      data,
-      run.floor,
-      hero,
-      levelUp: true,
-      random: random,
-      avoid: avoid,
-    ),
+        run,
+        data,
+        run.floor,
+        hero,
+        levelUp: true,
+        random: random,
+        avoid: avoid,
+      ),
     _ => const [],
   };
 }

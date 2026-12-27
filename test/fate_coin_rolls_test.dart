@@ -175,11 +175,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('fate_coin_offer')), findsOneWidget);
     await tester.tap(find.byKey(const Key('fate_coin_flip')));
-    for (
-      var i = 0;
-      i < 20 && find.textContaining('thin hand').evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 20 && find.textContaining('thin hand').evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
@@ -245,11 +243,9 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('fate_coin_offer')), findsNothing);
-    for (
-      var i = 0;
-      i < 20 && find.textContaining('long gone').evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 20 && find.textContaining('long gone').evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );

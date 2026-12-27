@@ -48,10 +48,9 @@ void main() {
       // "30", an arrow and "27"; or "30/60" when nothing is to change.
       final plate = keyed((k) => k.startsWith('party_slot_'));
       final numbers = [
-        for (final e
-            in find
-                .descendant(of: plate, matching: find.byType(Text))
-                .evaluate())
+        for (final e in find
+            .descendant(of: plate, matching: find.byType(Text))
+            .evaluate())
           if (RegExp(r'^\d+(/\d+)?$').firstMatch((e.widget as Text).data ?? '')
               case final m?)
             int.parse(m[0]!.split('/').first),

@@ -26,14 +26,15 @@ Map<String, dynamic> _face(
   int value, [
   List<String> keywords = const [],
   double weight = 1.0,
-]) => {
-  'faceName': type,
-  'type': type,
-  'value': value,
-  'weight': weight,
-  'element': 'None',
-  if (keywords.isNotEmpty) 'keywords': keywords,
-};
+]) =>
+    {
+      'faceName': type,
+      'type': type,
+      'value': value,
+      'weight': weight,
+      'element': 'None',
+      if (keywords.isNotEmpty) 'keywords': keywords,
+    };
 
 void main() {
   final races = _loadGamedata('races.json');
@@ -70,14 +71,14 @@ void main() {
     };
 
     SimFightOutcome fight(SimCharacter c, int seed) => simulateSimFight(
-      character: c,
-      enemies: [MapEntry('slum_thug', foe)],
-      chapter: 1,
-      skills: skills,
-      items: items,
-      random: Random(seed),
-      maxRounds: 40,
-    );
+          character: c,
+          enemies: [MapEntry('slum_thug', foe)],
+          chapter: 1,
+          skills: skills,
+          items: items,
+          random: Random(seed),
+          maxRounds: 40,
+        );
 
     test('a Growth face gains a point each time it is played', () {
       for (var seed = 0; seed < 8; seed++) {
@@ -96,14 +97,15 @@ void main() {
       Map<String, dynamic> face, {
       List<Map<String, dynamic>>? faces,
       int maxHealth = 0,
-    }) => simFaceValue(
-      faces ?? [face],
-      0,
-      const {},
-      skills,
-      damage: 8,
-      maxHealth: maxHealth,
-    );
+    }) =>
+        simFaceValue(
+          faces ?? [face],
+          0,
+          const {},
+          skills,
+          damage: 8,
+          maxHealth: maxHealth,
+        );
 
     test('Pain: twice the blow, less the health it costs', () {
       // 2 x (8 + 2) less 8% of 100 health at 0.7 a point.
@@ -159,9 +161,9 @@ void main() {
 
   test('the Headsman ranks above the starter die at every damage', () {
     List<Map<String, dynamic>> facesOf(String id) => [
-      for (final f in ((dice[id] as Map)['faces'] as List))
-        (f as Map).cast<String, dynamic>(),
-    ];
+          for (final f in ((dice[id] as Map)['faces'] as List))
+            (f as Map).cast<String, dynamic>(),
+        ];
     for (final damage in [6, 8, 10, 12]) {
       final headsman = simDieValue(
         facesOf('headsman_die'),

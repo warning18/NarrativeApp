@@ -45,37 +45,37 @@ const double streetKerb = 50;
 /// The particles the sky puts over a street: the weather's own; clear and
 /// cloud leave the air alone.
 SideParticles streetParticles(WeatherKind? sky) => switch (sky) {
-  WeatherKind.rain => SideParticles.rain,
-  WeatherKind.snow => SideParticles.snow,
-  WeatherKind.fog => SideParticles.fog,
-  WeatherKind.ash => SideParticles.ash,
-  WeatherKind.dust => SideParticles.dust,
-  _ => SideParticles.none,
-};
+      WeatherKind.rain => SideParticles.rain,
+      WeatherKind.snow => SideParticles.snow,
+      WeatherKind.fog => SideParticles.fog,
+      WeatherKind.ash => SideParticles.ash,
+      WeatherKind.dust => SideParticles.dust,
+      _ => SideParticles.none,
+    };
 
 /// The sky's bands for [phase], greyed when the weather is overcast.
 List<Color> streetSkyBands(DayPhase phase, WeatherKind? sky) {
   final bands = switch (phase) {
     DayPhase.day => const [
-      Color(0xFF8FB6D6),
-      Color(0xFFB6D0E2),
-      Color(0xFFE6E3D2),
-    ],
+        Color(0xFF8FB6D6),
+        Color(0xFFB6D0E2),
+        Color(0xFFE6E3D2),
+      ],
     DayPhase.dawn => const [
-      Color(0xFF8D9CC4),
-      Color(0xFFE2A48E),
-      Color(0xFFF5D3A0),
-    ],
+        Color(0xFF8D9CC4),
+        Color(0xFFE2A48E),
+        Color(0xFFF5D3A0),
+      ],
     DayPhase.dusk => const [
-      Color(0xFF47507F),
-      Color(0xFF9A5E7E),
-      Color(0xFFE59A62),
-    ],
+        Color(0xFF47507F),
+        Color(0xFF9A5E7E),
+        Color(0xFFE59A62),
+      ],
     DayPhase.night => const [
-      Palette.blue12,
-      Color(0xFF16204A),
-      Color(0xFF2A3562),
-    ],
+        Palette.blue12,
+        Color(0xFF16204A),
+        Color(0xFF2A3562),
+      ],
   };
   final grey = switch (sky) {
     WeatherKind.rain || WeatherKind.snow || WeatherKind.ash => 0.55,
@@ -149,9 +149,8 @@ List<SideLayer> streetLayers({
         final y = streetKerb + 1 + row * (1 + row * 0.18);
         final s = 3 + row * 0.9;
         final shift = row.isOdd ? s / 2 : 0.0;
-        paint.color = row.isEven
-            ? const Color(0xFF6A6358)
-            : const Color(0xFF625B51);
+        paint.color =
+            row.isEven ? const Color(0xFF6A6358) : const Color(0xFF625B51);
         for (var x = -shift; x < cols; x += s) {
           sidePixels(canvas, u, paint, x, y, s - 1, 1 + row * 0.18);
         }
@@ -334,8 +333,8 @@ class StreetViewScene extends StatelessWidget {
                   final inRow = pins.length <= 4
                       ? pins.length
                       : (k < (pins.length / 2).ceil()
-                            ? (pins.length / 2).ceil()
-                            : pins.length - (pins.length / 2).ceil());
+                          ? (pins.length / 2).ceil()
+                          : pins.length - (pins.length / 2).ceil());
                   final cell = math.min(84.0, width / inRow - 2);
                   return Positioned(
                     left: (at.dx * width - cell / 2).clamp(0.0, width - cell),
@@ -369,7 +368,9 @@ class StreetViewScene extends StatelessWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.labelSmall
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
                                     ?.copyWith(
                                       color: pin.locked
                                           ? Colors.white60

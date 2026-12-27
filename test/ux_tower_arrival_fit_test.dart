@@ -18,14 +18,14 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 List<TowerFloorEffect> _rows(int n) => [
-  for (var i = 0; i < n; i++)
-    const TowerFloorEffect(
-      kind: TowerFloorEffectKind.heat,
-      nameKey: 'tower_arrival_ambush',
-      lineKey: 'tower_arrival_ambush_line',
-      red: true,
-    ),
-];
+      for (var i = 0; i < n; i++)
+        const TowerFloorEffect(
+          kind: TowerFloorEffectKind.heat,
+          nameKey: 'tower_arrival_ambush',
+          lineKey: 'tower_arrival_ambush_line',
+          red: true,
+        ),
+    ];
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];

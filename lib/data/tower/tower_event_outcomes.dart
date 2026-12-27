@@ -93,8 +93,7 @@ class TowerChoiceOutcome {
   int get hashCode => Object.hash(choiceKey, kind, amount, floor, id);
 
   @override
-  String toString() =>
-      'TowerChoiceOutcome($choiceKey, $kind'
+  String toString() => 'TowerChoiceOutcome($choiceKey, $kind'
       '${amount == null ? '' : ', amount $amount'}'
       '${floor == null ? '' : ', floor $floor'}'
       '${id == null ? '' : ', $id'})';
@@ -271,22 +270,21 @@ List<TowerChoiceOutcome> towerOptionOutcomesOf(
 ) {
   if (!view.options.contains(option)) return const [];
   bool leadsTo(String key) => switch (option) {
-    TowerEventOption.check =>
-      key == 'tower_event_pass' || key == 'tower_event_fail',
-    TowerEventOption.fight =>
-      view.kind == TowerEventKind.rival
-          ? key == 'tower_event_rival_win' || key == 'tower_event_rival_slow'
-          : key == 'tower_parley_fight',
-    TowerEventOption.takeShortcut =>
-      key == 'tower_event_shortcut_win' || key == 'tower_event_shortcut_lose',
-    TowerEventOption.standardClimb => key == 'tower_shortcut_decline',
-    TowerEventOption.talk =>
-      key == 'tower_parley_pass' || key == 'tower_parley_fail',
-    TowerEventOption.accept => key == 'tower_bargain_accept',
-    TowerEventOption.refuse => key == 'tower_bargain_refuse',
-    TowerEventOption.shop => key.startsWith('tower_stall_buy_'),
-    TowerEventOption.leave => false,
-  };
+        TowerEventOption.check =>
+          key == 'tower_event_pass' || key == 'tower_event_fail',
+        TowerEventOption.fight => view.kind == TowerEventKind.rival
+            ? key == 'tower_event_rival_win' || key == 'tower_event_rival_slow'
+            : key == 'tower_parley_fight',
+        TowerEventOption.takeShortcut => key == 'tower_event_shortcut_win' ||
+            key == 'tower_event_shortcut_lose',
+        TowerEventOption.standardClimb => key == 'tower_shortcut_decline',
+        TowerEventOption.talk =>
+          key == 'tower_parley_pass' || key == 'tower_parley_fail',
+        TowerEventOption.accept => key == 'tower_bargain_accept',
+        TowerEventOption.refuse => key == 'tower_bargain_refuse',
+        TowerEventOption.shop => key.startsWith('tower_stall_buy_'),
+        TowerEventOption.leave => false,
+      };
   return [
     for (final line in towerChoiceOutcomesOf(view))
       if (leadsTo(line.choiceKey)) line,

@@ -105,8 +105,7 @@ void main() {
     (tester) async {
       final calm = await _playHand(tester, tapping: false);
       final tapped = await _playHand(tester, tapping: true);
-      final report =
-          'untouched: faced ${calm.toFaced}, decision '
+      final report = 'untouched: faced ${calm.toFaced}, decision '
           '${calm.toDecision}, foes ${calm.toFoes}; tapped: faced '
           '${tapped.toFaced}, decision ${tapped.toDecision}, foes '
           '${tapped.toFoes} (${tapped.skipTaps} taps)';

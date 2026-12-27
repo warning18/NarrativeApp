@@ -10,8 +10,7 @@ extension _FightQuick on _FightScreenState {
   /// enemies the party has beaten many times, with the player in shape.
   bool _quickOffered(PlayerSession session) {
     final modifiers = widget.modifiers;
-    final eligible =
-        !modifiers.tutorial &&
+    final eligible = !modifiers.tutorial &&
         !modifiers.isTest &&
         !modifiers.isZoneBoss &&
         !modifiers.isHunt &&
@@ -47,9 +46,8 @@ extension _FightQuick on _FightScreenState {
     var safety = 0;
     while (mounted && _quick && !_over && safety++ < 400) {
       final player = _party.first;
-      final share = player.maxHealth <= 0
-          ? 0.0
-          : player.currentHealth / player.maxHealth;
+      final share =
+          player.maxHealth <= 0 ? 0.0 : player.currentHealth / player.maxHealth;
       if (quickResolveShouldStop(
         playerHealthShare: share,
         anyAllyDown: _party.any((m) => !m.isPlayer && m.isKnockedOut),
@@ -115,8 +113,7 @@ extension _FightQuick on _FightScreenState {
     PlayerSession session,
   ) {
     final player = _party.first;
-    final faces =
-        ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
+    final faces = ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
             ?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
     if (faces.isEmpty) return;
@@ -142,8 +139,8 @@ extension _FightQuick on _FightScreenState {
 
   /// The elements the party knows its enemies are weak to, all together.
   Set<String> _knownWeaknesses() => {
-    for (final enemy in _enemies) ..._knownElementsFor(enemy).weak,
-  };
+        for (final enemy in _enemies) ..._knownElementsFor(enemy).weak,
+      };
 
   /// The die chooser on the setup screen: one chip per die owned, starred
   /// when it can hit a known weakness, and a line saying what this die
@@ -156,8 +153,7 @@ extension _FightQuick on _FightScreenState {
     final lang = ref.watch(appLanguageProvider);
     final weak = _knownWeaknesses();
     Set<String> elementsOf(String dieId) {
-      final faces =
-          ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
+      final faces = ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
               ?.cast<Map<String, dynamic>>() ??
           const <Map<String, dynamic>>[];
       return dieElements(

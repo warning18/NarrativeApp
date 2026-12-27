@@ -88,13 +88,13 @@ class _Tapped extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    container: true,
-    label: message,
-    child: Tooltip(
-      message: message,
-      triggerMode: TooltipTriggerMode.tap,
-      showDuration: const Duration(seconds: 6),
-      child: child,
-    ),
-  );
+        container: true,
+        label: message,
+        child: Tooltip(
+          message: message,
+          triggerMode: TooltipTriggerMode.tap,
+          showDuration: const Duration(seconds: 6),
+          child: child,
+        ),
+      );
 }

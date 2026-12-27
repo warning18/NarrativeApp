@@ -43,8 +43,7 @@ List<SpokenLine> spokenRemarks(WidgetRef ref, List<CompanionRemark> remarks) {
     for (final remark in remarks)
       if (remark.lineFor(book, french: french).isNotEmpty)
         SpokenLine(
-          speaker:
-              (companions[remark.companionId]
+          speaker: (companions[remark.companionId]
                       as Map<String, dynamic>?)?['companionName']
                   ?.toString() ??
               remark.companionId,
@@ -66,7 +65,8 @@ Future<void> showCompanionRemarks(
   BuildContext context,
   WidgetRef ref,
   List<CompanionRemark> remarks,
-) => showSpokenLines(context, ref, spokenRemarks(ref, remarks));
+) =>
+    showSpokenLines(context, ref, spokenRemarks(ref, remarks));
 
 /// Shows [lines] in speech bubbles over the screen, one after the other:
 /// each speaker's badge at the bottom of the screen (the first on the
@@ -197,9 +197,8 @@ class _CompanionRemarkOverlayState extends State<CompanionRemarkOverlay> {
           );
           final bubbleWidth = math.min(_bubbleWidth, screen.width - 2 * 12.0);
           const badgeInset = 20.0;
-          final badgeLeft = onLeft
-              ? badgeInset
-              : screen.width - badgeInset - _badgeSize;
+          final badgeLeft =
+              onLeft ? badgeInset : screen.width - badgeInset - _badgeSize;
           final badgeBottom = media.padding.bottom + 20;
           final bubbleBottom = badgeBottom + _badgeSize + 2;
           final tailX = (badgeLeft + _badgeSize / 2 - bubbleLeft - 9).clamp(

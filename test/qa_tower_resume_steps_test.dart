@@ -70,8 +70,7 @@ void main() {
               expect(
                 jsonEncode(b.toJson()),
                 jsonEncode(a.toJson()),
-                reason:
-                    'rules $rules seed ${seed * 17 + rules} Heat $heat '
+                reason: 'rules $rules seed ${seed * 17 + rules} Heat $heat '
                     'floor ${run.floor}: the pick differs after a save',
               );
               picks++;

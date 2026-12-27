@@ -41,12 +41,12 @@ String approvalTierKey(ApprovalTier tier) => 'approval_${tier.name}';
 
 /// Damage a companion deals at [tier], in percent of their normal damage.
 int approvalDamagePercent(ApprovalTier tier) => switch (tier) {
-  ApprovalTier.devoted => 110,
-  ApprovalTier.friendly => 105,
-  ApprovalTier.neutral => 100,
-  ApprovalTier.wary => 90,
-  ApprovalTier.estranged => 90,
-};
+      ApprovalTier.devoted => 110,
+      ApprovalTier.friendly => 105,
+      ApprovalTier.neutral => 100,
+      ApprovalTier.wary => 90,
+      ApprovalTier.estranged => 90,
+    };
 
 /// Max health a companion has at [tier], in percent of the normal.
 int approvalHealthPercent(ApprovalTier tier) =>
@@ -68,8 +68,7 @@ int approvalDeltaFor(
   var delta = explicit;
   if (alignmentMod != 0) {
     final scale = alignmentMod.abs() >= 3 ? 2 : 1;
-    delta +=
-        scale *
+    delta += scale *
         _weight(companion, alignmentMod > 0 ? 'approvesGood' : 'approvesEvil');
   }
   if (goldMod > 0) delta += _weight(companion, 'approvesProfit');

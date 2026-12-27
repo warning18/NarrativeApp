@@ -53,7 +53,8 @@ void main() {
   for (final MapEntry(key: id, value: (host, hideFlag, needFlag, camp))
       in hints.entries) {
     test('$id: a clue hint, then a reminder until the Hook', () {
-      final clue = node(host).flagCallbacks
+      final clue = node(host)
+          .flagCallbacks
           .where(
             (c) =>
                 c.flag == 'void_banner_bearer' &&
@@ -88,7 +89,8 @@ void main() {
         return;
       }
       expect(reminders, [camp]);
-      final reminder = node(camp).flagCallbacks
+      final reminder = node(camp)
+          .flagCallbacks
           .where((c) => c.flag == stage1 && c.priority < 0)
           .single;
       expect(reminder.line.fr, isNotEmpty);

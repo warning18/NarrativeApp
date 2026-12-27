@@ -270,27 +270,27 @@ const Map<FightEffect, List<String>> _bitmaps = {
 
 /// The icon's colour.
 Color _fightEffectColor(FightEffect effect) => switch (effect) {
-  FightEffect.poison => const Color(0xFF4CAF50),
-  FightEffect.burn => Palette.orange52,
-  FightEffect.stun => Palette.goldDark,
-  FightEffect.weaken => const Color(0xFFA070E0),
-  FightEffect.chill => Palette.apolloIce,
-  FightEffect.shock => Palette.apolloSky,
-  FightEffect.shocked => Palette.apolloSky,
-  FightEffect.frozen => Palette.apolloMid,
-  FightEffect.block => Palette.blue54,
-  FightEffect.parry => const Color(0xFF5FD0D0),
-  FightEffect.shelter => Palette.orange61,
-  FightEffect.fury => Palette.orange52,
-  FightEffect.watchfire => const Color(0xFFF2D14E),
-  FightEffect.target => const Color(0xFFE0453B),
-  FightEffect.guard => Palette.stone57a,
-  FightEffect.windUp => Palette.orange52,
-  FightEffect.staggered => const Color(0xFF3FB5A8),
-  FightEffect.rally => const Color(0xFFD64A4A),
-  FightEffect.flee => Palette.orange55,
-  FightEffect.info => const Color(0xFF9A94A8),
-};
+      FightEffect.poison => const Color(0xFF4CAF50),
+      FightEffect.burn => Palette.orange52,
+      FightEffect.stun => Palette.goldDark,
+      FightEffect.weaken => const Color(0xFFA070E0),
+      FightEffect.chill => Palette.apolloIce,
+      FightEffect.shock => Palette.apolloSky,
+      FightEffect.shocked => Palette.apolloSky,
+      FightEffect.frozen => Palette.apolloMid,
+      FightEffect.block => Palette.blue54,
+      FightEffect.parry => const Color(0xFF5FD0D0),
+      FightEffect.shelter => Palette.orange61,
+      FightEffect.fury => Palette.orange52,
+      FightEffect.watchfire => const Color(0xFFF2D14E),
+      FightEffect.target => const Color(0xFFE0453B),
+      FightEffect.guard => Palette.stone57a,
+      FightEffect.windUp => Palette.orange52,
+      FightEffect.staggered => const Color(0xFF3FB5A8),
+      FightEffect.rally => const Color(0xFFD64A4A),
+      FightEffect.flee => Palette.orange55,
+      FightEffect.info => const Color(0xFF9A94A8),
+    };
 
 class _PixelPainter extends CustomPainter {
   const _PixelPainter(this.rows, this.color);
@@ -431,8 +431,7 @@ class FightStatusTile extends StatelessWidget {
           showFightEffectPopin(
             context,
             // The tile itself, not the room around it that only taps use.
-            anchor:
-                box.localToGlobal(Offset(0, reachTop)) &
+            anchor: box.localToGlobal(Offset(0, reachTop)) &
                 Size(box.size.width, box.size.height - reachTop - reachBottom),
             leading: _statusTile(icon, color, null, 34),
             color: color,
@@ -459,13 +458,14 @@ class FightStatusTile extends StatelessWidget {
     Color color,
     String? badge,
     double size,
-  ) => _EffectTile(
-    size: size,
-    color: color,
-    radius: 8,
-    badge: badge,
-    child: Icon(icon, size: size * 0.56, color: color),
-  );
+  ) =>
+      _EffectTile(
+        size: size,
+        color: color,
+        radius: 8,
+        badge: badge,
+        child: Icon(icon, size: size * 0.56, color: color),
+      );
 }
 
 /// The tinted square both kinds of tile share (a fighter's effect and a
@@ -492,8 +492,8 @@ class _EffectTile extends StatelessWidget {
     final inked = TowerPanelStyle.of(context);
     final color = inked
         ? (this.color.r > 0.6 && this.color.g < 0.45 && this.color.b < 0.45
-              ? inkRed
-              : inkPaper)
+            ? inkRed
+            : inkPaper)
         : this.color;
     final radius = inked ? 0.0 : this.radius;
     return SizedBox(
@@ -677,17 +677,17 @@ class _FightPopinCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    key: const Key('fight_effect_popin'),
-    color: look == null ? const Color(0xFF241F2B) : inkPopupFill,
-    elevation: look == null ? 10 : 0,
-    shape: look == null
-        ? RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: side),
-          )
-        : InkPopupBorder.tooltip(pixel: look!.pixel),
-    child: child,
-  );
+        key: const Key('fight_effect_popin'),
+        color: look == null ? const Color(0xFF241F2B) : inkPopupFill,
+        elevation: look == null ? 10 : 0,
+        shape: look == null
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: side),
+              )
+            : InkPopupBorder.tooltip(pixel: look!.pixel),
+        child: child,
+      );
 }
 
 /// Where a fight pop-in [width] wide stands for the icon at [anchor]: under
@@ -829,11 +829,11 @@ Future<void> showFightEffectsPopin(
                                   children: [
                                     Text(
                                       e.title,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            color: ink,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        color: ink,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                     Text(
                                       e.body,

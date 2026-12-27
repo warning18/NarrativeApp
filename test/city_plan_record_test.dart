@@ -52,7 +52,8 @@ void main() {
   final salt = plans['saltmouth']!;
   final districts = districtsOfCity(geo, 'saltmouth');
 
-  test('every city, town and village has a stored plan: the Journey draws '
+  test(
+      'every city, town and village has a stored plan: the Journey draws '
       'no other (N11, v1.794)', () {
     final settlements = [
       for (final place in geo.places.values)
@@ -270,9 +271,8 @@ void main() {
       for (final c in ['saltmouth', 'alster', 'ashen_quarter', 'candlehold'])
         plans[c]!,
     ];
-    final fewest = towns
-        .map((t) => t.buildings.length)
-        .reduce((a, b) => a < b ? a : b);
+    final fewest =
+        towns.map((t) => t.buildings.length).reduce((a, b) => a < b ? a : b);
     for (final village in [
       'rimewell',
       'greyhithe',
@@ -383,18 +383,18 @@ void main() {
 
   test('the generator lays the same city out from the same seed', () {
     CityPlanSpec spec() => const CityPlanSpec(
-      cityId: 'test',
-      seed: 5,
-      districts: [
-        DistrictSeed('a', P(400, 300)),
-        DistrictSeed('b', P(650, 450)),
-        DistrictSeed('c', P(150, 700), outside: true),
-      ],
-      scenesByDistrict: {
-        'a': ['s1', 's2'],
-        'b': ['s3'],
-      },
-    );
+          cityId: 'test',
+          seed: 5,
+          districts: [
+            DistrictSeed('a', P(400, 300)),
+            DistrictSeed('b', P(650, 450)),
+            DistrictSeed('c', P(150, 700), outside: true),
+          ],
+          scenesByDistrict: {
+            'a': ['s1', 's2'],
+            'b': ['s3'],
+          },
+        );
     final one = jsonEncode(generateCityPlan(spec()));
     expect(jsonEncode(generateCityPlan(spec())), one);
     final record = CityPlanRecord.fromJson(
@@ -407,30 +407,30 @@ void main() {
 
   test('the generator lays a village out: three roads, small, loose', () {
     Map<String, dynamic> lay({required bool village}) => jsonDecode(
-      jsonEncode(
-        generateCityPlan(
-          CityPlanSpec(
-            cityId: 'test',
-            seed: 11,
-            districts: const [
-              DistrictSeed('a', P(450, 420)),
-              DistrictSeed('b', P(600, 540)),
-            ],
-            scenesByDistrict: const {
-              'a': ['s1'],
-              'b': ['s2'],
-            },
-            shoreY: null,
-            riverX: null,
-            walled: false,
-            arena: false,
-            wallRadius: 220,
-            lotSpacing: 42,
-            village: village,
+          jsonEncode(
+            generateCityPlan(
+              CityPlanSpec(
+                cityId: 'test',
+                seed: 11,
+                districts: const [
+                  DistrictSeed('a', P(450, 420)),
+                  DistrictSeed('b', P(600, 540)),
+                ],
+                scenesByDistrict: const {
+                  'a': ['s1'],
+                  'b': ['s2'],
+                },
+                shoreY: null,
+                riverX: null,
+                walled: false,
+                arena: false,
+                wallRadius: 220,
+                lotSpacing: 42,
+                village: village,
+              ),
+            ),
           ),
-        ),
-      ),
-    ) as Map<String, dynamic>;
+        ) as Map<String, dynamic>;
     final town = CityPlanRecord.fromJson('test', lay(village: false));
     final village = CityPlanRecord.fromJson('test', lay(village: true));
     expect(village.avenues, hasLength(3));
@@ -499,13 +499,13 @@ void main() {
 
   test('the fog lifts where a scene was played or the party walked in', () {
     Set<String> found(List<String> flags) => foundDistricts(
-      geo,
-      story,
-      cityId: 'saltmouth',
-      visitedNodeIds: const ['2015'],
-      currentNodeId: '2015',
-      flags: flags,
-    );
+          geo,
+          story,
+          cityId: 'saltmouth',
+          visitedNodeIds: const ['2015'],
+          currentNodeId: '2015',
+          flags: flags,
+        );
     expect(found(const []), {'saltmouth_wharf'});
     expect(found([districtFoundFlag('saltmouth_card_row')]), {
       'saltmouth_wharf',

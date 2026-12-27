@@ -36,8 +36,7 @@ import 'support/tower_data.dart';
 
 final _data = towerDataFromAssets();
 
-TowerRun _table() =>
-    towerStart(
+TowerRun _table() => towerStart(
       seed: 5,
       raceId: 'human',
       professionId: 'warrior',
@@ -163,9 +162,8 @@ void main() {
         prefs: {
           towerMarksPrefsKey: jsonEncode(_full.toJson()),
           towerRunPrefsKey: jsonEncode(
-            _table()
-                .copyWith(status: TowerStatus.climbing, offer: const [])
-                .toJson(),
+            _table().copyWith(
+                status: TowerStatus.climbing, offer: const []).toJson(),
           ),
         },
       );

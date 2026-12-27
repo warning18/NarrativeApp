@@ -189,12 +189,12 @@ class InkAbilityMark extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: inkGold,
-            fontSize: small ? 9 : 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-            height: 1.2,
-          ),
+                color: inkGold,
+                fontSize: small ? 9 : 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                height: 1.2,
+              ),
         ),
       ),
     );

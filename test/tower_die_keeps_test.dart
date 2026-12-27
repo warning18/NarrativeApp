@@ -38,8 +38,7 @@ void main() {
   const card = 'bastion_of_stone';
 
   /// A climb on floor 3 with [card] taken, its face not chosen yet.
-  TowerRun waiting(String race, String calling) =>
-      towerStart(
+  TowerRun waiting(String race, String calling) => towerStart(
         seed: 5,
         raceId: race,
         professionId: calling,

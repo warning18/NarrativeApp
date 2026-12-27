@@ -26,8 +26,7 @@ import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -49,20 +48,18 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     Future<void> character({required int health}) => tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
-            PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'ownedDiceIds': ['starter_die'],
-              'equippedDiceId': 'starter_die',
-              'gold': 100,
-              'maxHealth': 100,
-              'currentHealth': health,
-            }),
-          ),
-    );
+          () => container.read(playerSessionProvider.notifier).loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'warrior',
+                  'ownedDiceIds': ['starter_die'],
+                  'equippedDiceId': 'starter_die',
+                  'gold': 100,
+                  'maxHealth': 100,
+                  'currentHealth': health,
+                }),
+              ),
+        );
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );

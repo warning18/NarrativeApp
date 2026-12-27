@@ -89,9 +89,9 @@ Map<String, Rect> _standing(WidgetTester tester) {
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
       out['$what ${(e.widget.key! as ValueKey<String>).value}'] =
           MatrixUtils.transformRect(
-            box.getTransformTo(null),
-            Offset.zero & box.size,
-          );
+        box.getTransformTo(null),
+        Offset.zero & box.size,
+      );
     }
   }
 
@@ -258,9 +258,8 @@ Future<Set<String>> _crowded(
     await rig.shot(title.replaceAll(RegExp('[ ,]+'), '-'), audit: false);
   }
   // A giant fills the screen: a page of its own, with nothing to crowd.
-  final giant = keyed((k) => k.startsWith('colossus_scene_'))
-      .evaluate()
-      .isNotEmpty;
+  final giant =
+      keyed((k) => k.startsWith('colossus_scene_')).evaluate().isNotEmpty;
   await page().confirm();
   await until(() => page().foesTurn, 'the blow');
   await until(() => page().canRoll, 'the foes\' turn');

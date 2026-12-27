@@ -35,20 +35,20 @@ import 'support/tower_data.dart';
 const _sizes = [16.0, 24.0, 32.0, 40.0, 46.0, 48.0, 56.0, 96.0];
 
 List<DieCubeFace> _faces(int n) => [
-  for (var i = 0; i < n; i++)
-    DieCubeFace(
-      glyph: Text('f$i'),
-      color: FaceKind.values[i % FaceKind.values.length].color,
-    ),
-];
+      for (var i = 0; i < n; i++)
+        DieCubeFace(
+          glyph: Text('f$i'),
+          color: FaceKind.values[i % FaceKind.values.length].color,
+        ),
+    ];
 
 Widget _host(Widget child) => Directionality(
-  textDirection: TextDirection.ltr,
-  child: MediaQuery(
-    data: const MediaQueryData(),
-    child: Center(child: child),
-  ),
-);
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(),
+        child: Center(child: child),
+      ),
+    );
 
 /// Every die id the game can put in a hand, with its face count: dice.json's,
 /// and the Tower's own table's (the same ids, as the Tower rolls them).
@@ -145,7 +145,8 @@ void main() {
   }
 
   for (final cheap in [false, true]) {
-    testWidgets('every die is a solid as a tile and in the loadout ring'
+    testWidgets(
+        'every die is a solid as a tile and in the loadout ring'
         '${cheap ? ', the cheap-solid flag on' : ''}', (tester) async {
       dieCheapSolids = cheap;
       for (final e in dice.entries) {

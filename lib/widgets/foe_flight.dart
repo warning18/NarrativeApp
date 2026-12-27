@@ -190,10 +190,10 @@ class _Label extends StatelessWidget {
     final style =
         (small ? theme.textTheme.labelSmall : theme.textTheme.titleSmall)
             ?.copyWith(
-              color: Palette.seamLight,
-              fontWeight: FontWeight.w800,
-              letterSpacing: small ? 0.6 : 0.2,
-            );
+      color: Palette.seamLight,
+      fontWeight: FontWeight.w800,
+      letterSpacing: small ? 0.6 : 0.2,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Palette.black.withValues(alpha: 0.82),

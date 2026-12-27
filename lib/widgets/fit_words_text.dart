@@ -132,8 +132,7 @@ class FitWordsText extends StatelessWidget {
   TextAlign align,
   double? fixed,
 ) {
-  var scale =
-      fixed ??
+  var scale = fixed ??
       _bestScale(
         text,
         base,
@@ -148,16 +147,16 @@ class FitWordsText extends StatelessWidget {
     return (scale: scale, lines: maxLines);
   }
   TextPainter make(double sc, int? lines) => TextPainter(
-    text: TextSpan(
-      text: text,
-      style: base.copyWith(fontSize: (base.fontSize ?? 14) * sc),
-    ),
-    textDirection: direction,
-    textScaler: scaler,
-    textAlign: align,
-    maxLines: lines,
-    ellipsis: '…',
-  )..layout(maxWidth: maxWidth);
+        text: TextSpan(
+          text: text,
+          style: base.copyWith(fontSize: (base.fontSize ?? 14) * sc),
+        ),
+        textDirection: direction,
+        textScaler: scaler,
+        textAlign: align,
+        maxLines: lines,
+        ellipsis: '…',
+      )..layout(maxWidth: maxWidth);
   var p = make(scale, maxLines);
   if (p.height <= maxHeight + 0.5) {
     p.dispose();
@@ -265,8 +264,21 @@ class _FitWords extends LeafRenderObjectWidget {
   final bool fitHeight;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderFitWords()..update(
+  RenderObject createRenderObject(BuildContext context) => _RenderFitWords()
+    ..update(
+      text,
+      style,
+      scaler,
+      direction,
+      maxLines,
+      align,
+      minScale,
+      fixedScale,
+      fitHeight,
+    );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFitWords r) => r.update(
         text,
         style,
         scaler,
@@ -277,19 +289,6 @@ class _FitWords extends LeafRenderObjectWidget {
         fixedScale,
         fitHeight,
       );
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderFitWords r) => r.update(
-    text,
-    style,
-    scaler,
-    direction,
-    maxLines,
-    align,
-    minScale,
-    fixedScale,
-    fitHeight,
-  );
 }
 
 class _RenderFitWords extends RenderBox {
@@ -432,7 +431,8 @@ class _RenderFitWords extends RenderBox {
   double? computeDryBaseline(
     BoxConstraints constraints,
     TextBaseline baseline,
-  ) => null;
+  ) =>
+      null;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {

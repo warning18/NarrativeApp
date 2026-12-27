@@ -79,10 +79,10 @@ class _TowerTattooBackState extends State<TowerTattooBack> {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: widget.size,
-    painter: _TattooPainter(_tiles),
-    child: const SizedBox.expand(),
-  );
+        size: widget.size,
+        painter: _TattooPainter(_tiles),
+        child: const SizedBox.expand(),
+      );
 }
 
 class _TattooPainter extends CustomPainter {

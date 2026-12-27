@@ -23,10 +23,7 @@ void main() {
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec);
     SideSprites.paint(canvas, 4, 30, 60, t, moving: moving, east: east);
-    return rec
-        .endRecording()
-        .toImage(240, 260)
-        .then(
+    return rec.endRecording().toImage(240, 260).then(
           (img) async =>
               (await img.toByteData())!.buffer.asUint8List().toList(),
         );

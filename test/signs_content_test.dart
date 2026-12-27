@@ -101,8 +101,7 @@ void main() {
       final flag = patron.unlockFlag;
       if (flag.isEmpty) continue;
       // A place found (found_<node>) or a flag the story sets.
-      final place =
-          flag.startsWith('found_') &&
+      final place = flag.startsWith('found_') &&
           nodes.contains(flag.substring('found_'.length));
       expect(
         place || story.contains('"$flag"'),

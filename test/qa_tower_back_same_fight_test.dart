@@ -66,7 +66,7 @@ TowerRun _descent() {
 
 class _Play {
   _Play(this.tester)
-    : rig = Rig152(tester, '/tmp/qa_back_same', AppLanguage.en);
+      : rig = Rig152(tester, '/tmp/qa_back_same', AppLanguage.en);
   final WidgetTester tester;
   final Rig152 rig;
 
@@ -75,19 +75,18 @@ class _Play {
 
   /// Everything written on the fight's page.
   List<String> words() => [
-    for (final e
-        in find
+        for (final e in find
             .descendant(
               of: find.byType(FightScreen),
               matching: find.byType(Text),
             )
             .evaluate())
-      if ((e.widget as Text).data ??
-              (e.widget as Text).textSpan?.toPlainText() ??
-              ''
-          case final String t when t.trim().isNotEmpty)
-        t,
-  ]..sort();
+          if ((e.widget as Text).data ??
+                  (e.widget as Text).textSpan?.toPlainText() ??
+                  ''
+              case final String t when t.trim().isNotEmpty)
+            t,
+      ]..sort();
 
   /// From the fire (or the floor's page) to the first page of the fight.
   Future<void> open() async {
@@ -110,9 +109,15 @@ class _Play {
     expect(
       inFight,
       isTrue,
-      reason:
-          'the fight did not open. Keys ${[for (final e in keyed((k) => k.startsWith('tower_') && !k.contains('ladder')).evaluate()) '${e.widget.key}'].take(30)} On screen: ${[for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String t) t].take(30).join(' | ')}',
+      reason: 'the fight did not open. Keys ${[
+        for (final e
+            in keyed((k) => k.startsWith('tower_') && !k.contains('ladder'))
+                .evaluate())
+          '${e.widget.key}'
+      ].take(30)} On screen: ${[
+        for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String t) t
+      ].take(30).join(' | ')}',
     );
     // The foes' opening throw, an ambush's first blows.
     if (!rig.has('fight_enter_battle')) await ready();

@@ -82,10 +82,10 @@ const int towerStretchWeatherRules = 29;
 /// in spells from [towerWeatherSpellRules], floor by floor before.
 TowerSky towerSkyFor(int seed, int floor, {int rules = towerRulesLive}) =>
     rules >= towerStretchWeatherRules
-    ? towerStretchSkyFor(seed, floor)
-    : rules >= towerWeatherSpellRules
-    ? towerSpellSkyFor(seed, floor)
-    : towerFloorSkyFor(seed, floor);
+        ? towerStretchSkyFor(seed, floor)
+        : rules >= towerWeatherSpellRules
+            ? towerSpellSkyFor(seed, floor)
+            : towerFloorSkyFor(seed, floor);
 
 /// How many floors one sky holds on rules 29: a guardian closes each.
 const int towerSkyStretch = 5;
@@ -98,8 +98,7 @@ TowerSky towerStretchSkyFor(int seed, int floor) {
   final band = ((floor - 1) ~/ 10).clamp(0, 2);
   final kinds = towerStretchKindsOf(seed);
   final kind = kinds[((floor - 1) ~/ towerSkyStretch) % kinds.length];
-  final storm =
-      band < 2 &&
+  final storm = band < 2 &&
       floor % towerSkyStretch == 0 &&
       (kind == WeatherKind.rain || kind == WeatherKind.dust);
   return TowerSky(
@@ -208,8 +207,8 @@ TowerSky towerFloorSkyFor(int seed, int floor) {
   final band = floor <= 10
       ? 0
       : floor <= 20
-      ? 1
-      : 2;
+          ? 1
+          : 2;
   final fall = const [0.5, 0.75, 1.0][band];
   final WeatherKind kind;
   switch (band) {
@@ -217,20 +216,20 @@ TowerSky towerFloorSkyFor(int seed, int floor) {
       kind = roll < 0.4
           ? WeatherKind.rain
           : roll < 0.7
-          ? WeatherKind.fog
-          : WeatherKind.clear;
+              ? WeatherKind.fog
+              : WeatherKind.clear;
     case 1:
       kind = roll < 0.35
           ? WeatherKind.dust
           : roll < 0.7
-          ? WeatherKind.ash
-          : WeatherKind.fog;
+              ? WeatherKind.ash
+              : WeatherKind.fog;
     default:
       kind = roll < 0.6
           ? WeatherKind.snow
           : roll < 0.85
-          ? WeatherKind.ash
-          : WeatherKind.clear;
+              ? WeatherKind.ash
+              : WeatherKind.clear;
   }
   final storm = kind == WeatherKind.rain && band < 2 && floor % 5 == 0;
   // The Middle Halls' Warden and Boss floors (15 and 20) are a sandstorm, the
@@ -282,13 +281,12 @@ TowerSky towerSpellSkyFor(int seed, int floor) {
   final band = floor <= 10
       ? 0
       : floor <= 20
-      ? 1
-      : 2;
+          ? 1
+          : 2;
   final kind = towerSpellBandOf(seed, band)[(floor - 1) % 10];
   final fall = const [0.5, 0.75, 1.0][band];
   if (kind == WeatherKind.clear) return TowerSky(kind, fall: fall);
-  final storm =
-      band < 2 &&
+  final storm = band < 2 &&
       floor % 5 == 0 &&
       (kind == WeatherKind.rain || kind == WeatherKind.dust);
   return TowerSky(kind, storm: storm, fall: storm ? 1.0 : fall);
@@ -326,9 +324,8 @@ List<WeatherKind> towerSpellBandOf(int seed, int band) {
       continue;
     }
     final length = random.nextDouble() < 0.5 ? 2 : 3;
-    final kind = kinds.length == 1
-        ? kinds.first
-        : kinds[random.nextInt(kinds.length)];
+    final kind =
+        kinds.length == 1 ? kinds.first : kinds[random.nextInt(kinds.length)];
     final end = (at + length).clamp(0, floors.length);
     for (var i = at; i < end; i++) {
       floors[i] = kind;
@@ -364,13 +361,13 @@ bool get towerWeatherOn => towerWeatherOverride ?? true;
 /// anomalies that sky brings in the story. Null (no anomaly) for a clear
 /// floor.
 FightStage? towerWeatherStageOf(WeatherKind kind) => switch (kind) {
-  WeatherKind.rain => FightStage.fields,
-  WeatherKind.fog => FightStage.reeds,
-  WeatherKind.dust => FightStage.dunes,
-  WeatherKind.ash => FightStage.ash,
-  WeatherKind.snow => FightStage.snow,
-  WeatherKind.clear || WeatherKind.cloud => null,
-};
+      WeatherKind.rain => FightStage.fields,
+      WeatherKind.fog => FightStage.reeds,
+      WeatherKind.dust => FightStage.dunes,
+      WeatherKind.ash => FightStage.ash,
+      WeatherKind.snow => FightStage.snow,
+      WeatherKind.clear || WeatherKind.cloud => null,
+    };
 
 /// The storms whose anomaly is certain on their floor ([towerStormAnomalyOf]);
 /// a storm not named rolls its anomaly as its sky does.
@@ -409,8 +406,8 @@ Map<String, double>? towerWeatherFoeScaleOverride;
 String towerSkyKeyOf(TowerSky sky) => sky.sandstorm
     ? 'sandstorm'
     : sky.storm
-    ? 'storm'
-    : sky.kind.name;
+        ? 'storm'
+        : sky.kind.name;
 
 /// What a floor's sky does to its fight on rules 13.
 class TowerFightWeather {
@@ -435,9 +432,9 @@ class TowerFightWeather {
   double get foeScale => pairs
       ? 1.0
       : (towerWeatherFoeScaleOverride ?? towerWeatherFoeScale)[towerSkyKeyOf(
-              sky,
-            )] ??
-            1.0;
+            sky,
+          )] ??
+          1.0;
 
   /// The field anomaly the fight is set under (EncounterModifiers.
   /// forcedAnomaly); null, none.

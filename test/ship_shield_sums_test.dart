@@ -15,12 +15,12 @@ import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'support/pump.dart';
 
 ShipWeapon _ballista(String id) => ShipWeapon(
-  id: id,
-  name: 'Ballista',
-  nameFr: 'Baliste',
-  damage: 12,
-  chargeTurns: 1,
-);
+      id: id,
+      name: 'Ballista',
+      nameFr: 'Baliste',
+      damage: 12,
+      chargeTurns: 1,
+    );
 
 Future<void> _pump(WidgetTester tester, List<ShipWeapon> guns) async {
   SharedPreferences.setMockInitialValues({});

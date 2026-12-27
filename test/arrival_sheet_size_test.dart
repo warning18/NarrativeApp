@@ -16,58 +16,61 @@ Widget _sheet({
   int lines = 60,
   int choices = 2,
   double scale = 1,
-}) => MaterialApp(
-  home: MediaQuery(
-    data: MediaQueryData(
-      size: const Size(320, 568),
-      textScaler: TextScaler.linear(scale),
-    ),
-    child: Builder(
-      builder: (context) => Scaffold(
-        body: ArrivalSheet(
-          title: 'The White Wells',
-          continueLabel: 'Continue',
-          closeTip: 'Continue',
-          onContinue: () {},
-          child: LayoutBuilder(
-            builder: (context, room) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: ListView(
-                    key: const Key('words'),
-                    shrinkWrap: true,
-                    children: [
-                      for (var i = 0; i < lines; i++)
-                        Text('The lights were an oasis, line $i.'),
-                    ],
-                  ),
+}) =>
+    MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(
+          size: const Size(320, 568),
+          textScaler: TextScaler.linear(scale),
+        ),
+        child: Builder(
+          builder: (context) => Scaffold(
+            body: ArrivalSheet(
+              title: 'The White Wells',
+              continueLabel: 'Continue',
+              closeTip: 'Continue',
+              onContinue: () {},
+              child: LayoutBuilder(
+                builder: (context, room) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: ListView(
+                        key: const Key('words'),
+                        shrinkWrap: true,
+                        children: [
+                          for (var i = 0; i < lines; i++)
+                            Text('The lights were an oasis, line $i.'),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ConstrainedBox(
+                      constraints:
+                          BoxConstraints(maxHeight: room.maxHeight * 0.7),
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: [
+                          for (var i = 0; i < choices; i++)
+                            Card(
+                              key: Key('choice_$i'),
+                              child: const Padding(
+                                padding: EdgeInsets.all(16),
+                                child:
+                                    Text('Go south with Lysa and the caravan'),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: room.maxHeight * 0.7),
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: [
-                      for (var i = 0; i < choices; i++)
-                        Card(
-                          key: Key('choice_$i'),
-                          child: const Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Text('Go south with Lysa and the caravan'),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 Rect _panel(WidgetTester tester) =>
     tester.getRect(find.byKey(const Key('journey_arrival_panel')));
@@ -83,9 +86,8 @@ void main() {
     expect(panel.height, closeTo(568 * arrivalSheetShare, 1));
     expect(panel.bottom, closeTo(568, 0.5));
     // Both choices are whole, inside the sheet and above Continue.
-    final continueTop = tester
-        .getRect(find.byKey(const ValueKey('journey_continue')))
-        .top;
+    final continueTop =
+        tester.getRect(find.byKey(const ValueKey('journey_continue'))).top;
     for (var i = 0; i < 2; i++) {
       final r = tester.getRect(find.byKey(Key('choice_$i')));
       expect(r.top, greaterThanOrEqualTo(panel.top), reason: 'choice $i');
@@ -113,9 +115,8 @@ void main() {
     usePhone(tester, const Size(320, 568));
     await tester.pumpWidget(_sheet(scale: 1.6, choices: 3));
     await tester.pump(const Duration(milliseconds: 400));
-    final continueTop = tester
-        .getRect(find.byKey(const ValueKey('journey_continue')))
-        .top;
+    final continueTop =
+        tester.getRect(find.byKey(const ValueKey('journey_continue'))).top;
     final list = find.descendant(
       of: find.byKey(const Key('journey_arrival_panel')),
       matching: find.byType(Scrollable),

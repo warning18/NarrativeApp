@@ -63,8 +63,8 @@ List<String> companionStarterSkillIds({
   final signatureDiceId = companion?['signatureDiceId']?.toString() ?? '';
   final signatureFaces =
       ((dice[signatureDiceId] as Map<String, dynamic>?)?['faces'] as List?)
-          ?.cast<Map<String, dynamic>>() ??
-      const [];
+              ?.cast<Map<String, dynamic>>() ??
+          const [];
   return <String>{
     if (professionSkillId.isNotEmpty) professionSkillId,
     if (raceSkillId.isNotEmpty) raceSkillId,
@@ -135,10 +135,11 @@ Map<String, int> craftMaterialsFor(Map<String, dynamic>? item) {
 
 /// The items forged at [shopId] (items.json `craftedAt`), sorted by id.
 List<String> recipesAt(String shopId, Map<String, dynamic> items) => [
-  for (final e in items.entries)
-    if ((e.value as Map<String, dynamic>)['craftedAt']?.toString() == shopId)
-      e.key,
-]..sort();
+      for (final e in items.entries)
+        if ((e.value as Map<String, dynamic>)['craftedAt']?.toString() ==
+            shopId)
+          e.key,
+    ]..sort();
 
 /// The wearer id [PlayerSession.wearersOf] uses for the player (allies go
 /// by their companion id).
@@ -516,8 +517,8 @@ class PlayerSession {
   /// spent in it (see [threatFor]).
   double threatIn(int chapter) =>
       roadRulesApply(chapter) && clockChapter == chapter
-      ? threatFor(day - chapterStartDay, chapter: chapter)
-      : 0;
+          ? threatFor(day - chapterStartDay, chapter: chapter)
+          : 0;
 
   /// Companions recruited through story quests — permanent for this save
   /// once earned, regardless of active/benched status (mirrors
@@ -657,11 +658,11 @@ class PlayerSession {
   /// The town's pieces in build order: [townOrder], with any built house
   /// it lacks added after it and any house no longer built left out.
   List<String> get townPieces => [
-    for (final id in townOrder)
-      if (id.startsWith('add_') || builtHouseIds.contains(id)) id,
-    for (final id in builtHouseIds)
-      if (!townOrder.contains(id)) id,
-  ];
+        for (final id in townOrder)
+          if (id.startsWith('add_') || builtHouseIds.contains(id)) id,
+        for (final id in builtHouseIds)
+          if (!townOrder.contains(id)) id,
+      ];
 
   /// Achievement ids the player has earned — permanent, append-only, like
   /// [completedQuestIds].
@@ -853,19 +854,18 @@ class PlayerSession {
   /// Who wears [itemId]: [playerWearerId] for the player and each recruited
   /// ally's companion id.
   List<String> wearersOf(String itemId) => [
-    if (equippedItemIds.contains(itemId)) playerWearerId,
-    for (final ally in recruitedAllies)
-      if (ally.equippedItemIds.contains(itemId)) ally.companionId,
-  ];
+        if (equippedItemIds.contains(itemId)) playerWearerId,
+        for (final ally in recruitedAllies)
+          if (ally.equippedItemIds.contains(itemId)) ally.companionId,
+      ];
 
   /// Copies of [itemId] in the shared pack that [wearerId] could put on:
   /// the pack's copies less those worn by anyone else. One copy is worn by
   /// one character at a time.
   int freeCopiesOf(String itemId, {required String wearerId}) {
     final copies = inventoryItemIds.where((id) => id == itemId).length;
-    final wornElsewhere = wearersOf(itemId)
-        .where((wearer) => wearer != wearerId)
-        .length;
+    final wornElsewhere =
+        wearersOf(itemId).where((wearer) => wearer != wearerId).length;
     return copies - wornElsewhere;
   }
 
@@ -1266,144 +1266,147 @@ class PlayerSession {
   }
 
   Map<String, dynamic> toJson() => {
-    'saveVersion': playerSessionSaveVersion,
-    diceDataVersionKey: diceDataVersion,
-    'level': level,
-    'currentXP': currentXP,
-    'gold': gold,
-    'alignmentScore': alignmentScore,
-    'maxHealth': maxHealth,
-    'currentHealth': currentHealth,
-    'baseDamage': baseDamage,
-    'baseArmor': baseArmor,
-    'luck': luck,
-    'charisma': charisma,
-    'strength': strength,
-    'dexterity': dexterity,
-    'constitution': constitution,
-    'intelligence': intelligence,
-    'wisdom': wisdom,
-    'perception': perception,
-    'potionCount': potionCount,
-    'statPoints': statPoints,
-    'maxSkillSlots': maxSkillSlots,
-    'flags': flags,
-    'activeQuestIds': activeQuestIds,
-    'completedQuestIds': completedQuestIds,
-    'inventoryItemIds': inventoryItemIds,
-    'equippedItemIds': equippedItemIds,
-    'unlockedSkillIds': unlockedSkillIds,
-    'unlockedShopIds': unlockedShopIds,
-    'unlockedQuestIds': unlockedQuestIds,
-    'unlockedEnemyIds': unlockedEnemyIds,
-    'diceSkillAssignments': diceSkillAssignments,
-    'raceId': raceId,
-    'professionId': professionId,
-    'ownedDiceIds': ownedDiceIds,
-    'equippedDiceId': equippedDiceId,
-    'xpEarnedThisRun': xpEarnedThisRun,
-    'shopPurchaseCounts': shopPurchaseCounts,
-    'characterName': characterName,
-    'trackedQuestId': trackedQuestId,
-    'masteredBranchId': masteredBranchId,
-    'shopUnlockNodeIds': shopUnlockNodeIds,
-    'seenShopIds': seenShopIds,
-    'seenQuestIds': seenQuestIds,
-    'seenEnemyIds': seenEnemyIds,
-    'seenNpcIds': seenNpcIds,
-    'readSceneKeys': readSceneKeys,
-    'seenEchoKeys': seenEchoKeys,
-    'seenFightTipIds': seenFightTipIds,
-    'seenTownRulers': seenTownRulers,
-    'provisions': provisions,
-    'day': day,
-    'watch': watch,
-    'clockChapter': clockChapter,
-    'chapterStartDay': chapterStartDay,
-    'sellswordFights': sellswordFights,
-    if (blessingFights != 0) 'blessingFights': blessingFights,
-    if (blessingClan.isNotEmpty) 'blessingClan': blessingClan,
-    if (templeMendDay != 0) 'templeMendDay': templeMendDay,
-    if (seaRemarkChapter != 0) 'seaRemarkChapter': seaRemarkChapter,
-    if (templeStandingChapters.isNotEmpty)
-      'templeStandingChapters': templeStandingChapters,
-    'alignmentRollsSinceAmbush': alignmentRollsSinceAmbush,
-    'detourPacing': detourPacing.toJson(),
-    'specIds': specIds,
-    'runSeed': runSeed,
-    'diceUpgrades': diceUpgradesToJson(diceUpgrades),
-    'recruitedAllies': recruitedAllies.map((a) => a.toJson()).toList(),
-    'activeAllyIds': activeAllyIds,
-    'lostAllyIds': lostAllyIds,
-    'departedAllyIds': departedAllyIds,
-    'perkRanks': perkRanks,
-    'heldSigns': [for (final h in heldSigns) h.toJson()],
-    'pendingOffers': [for (final t in pendingOffers) t.toJson()],
-    'clanOffer': clanOffer?.toJson(),
-    'trainingTaken': trainingTaken,
-    if (statPickOffer.isNotEmpty)
-      'statPickOffer': [for (final o in statPickOffer) o.toJson()],
-    if (rerollCharges != 0) 'rerollCharges': rerollCharges,
-    if (banishCharges != 0) 'banishCharges': banishCharges,
-    if (raiseCharges != 0) 'raiseCharges': raiseCharges,
-    if (raiseProgress != 0) 'raiseProgress': raiseProgress,
-    if (rollBans.isNotEmpty) 'rollBans': [for (final b in rollBans) b.toJson()],
-    if (rollNonce != 0) 'rollNonce': rollNonce,
-    if (statSources.isNotEmpty) 'statSources': statSources,
-    if (riskCurses.isNotEmpty)
-      'riskCurses': [for (final c in riskCurses) c.toJson()],
-    if (tomePicks.isNotEmpty) 'tomePicks': tomePicks,
-    'heldTitleIds': heldTitleIds,
-    'activeTitleId': activeTitleId,
-    'swornBoonIds': swornBoonIds,
-    'chapterOffersThrough': chapterOffersThrough,
-    'titanBlood': titanBlood,
-    'patronFavour': patronFavour,
-    'signPatronsThisLife': signPatronsThisLife,
-    'patronsMet': patronsMet,
-    if (acknowledgedFeatures.isNotEmpty)
-      'acknowledgedFeatures': acknowledgedFeatures,
-    'politics': politics.toJson(),
-    'builtHouseIds': builtHouseIds,
-    'townOrder': townOrder,
-    'unlockedAchievementIds': unlockedAchievementIds,
-    'completedZoneIds': completedZoneIds,
-    'shipHull': shipHull,
-    'shipPartIds': shipPartIds,
-    'storedShipPartIds': storedShipPartIds,
-    'shipLooks': shipLooks,
-    'ownedShipLooks': ownedShipLooks,
-    'shipHullId': shipHullId,
-    'ownedHullIds': ownedHullIds,
-    'currentPortId': currentPortId,
-    'visitedPortIds': visitedPortIds,
-    'bannerPiecesCollected': bannerPiecesCollected,
-    'enemyKillCounts': enemyKillCounts,
-    'questKillBaselines': questKillBaselines,
-    'contracts': [for (final c in contracts) c.toJson()],
-    'contractsChapter': contractsChapter,
-    'contractBoards': contractBoards,
-    'seaBeasts': {for (final e in seaBeasts.entries) e.key: e.value.toJson()},
-    'bossDefeatCounts': bossDefeatCounts,
-    'chapterGoalsMet': chapterGoalsMet,
-    'chapterChestsGiven': chapterChestsGiven,
-    'grandfatheredQuestIds': grandfatheredQuestIds,
-    'talkedToNpcIds': talkedToNpcIds,
-    'skillEssence': skillEssence,
-    'skillTiers': skillTiers,
-    'antidoteCount': antidoteCount,
-    'lootPityStreak': lootPityStreak,
-    'recentLootIds': recentLootIds,
-    'mana': mana,
-    'knownSpellIds': knownSpellIds,
-    'newGamePlusCycle': newGamePlusCycle,
-    'legacyGold': legacyGold,
-    'legacyDiceIds': legacyDiceIds,
-    'legacySpellIds': legacySpellIds,
-    'itemOrigins': {
-      for (final e in itemOrigins.entries) e.key: e.value.toJson(),
-    },
-  };
+        'saveVersion': playerSessionSaveVersion,
+        diceDataVersionKey: diceDataVersion,
+        'level': level,
+        'currentXP': currentXP,
+        'gold': gold,
+        'alignmentScore': alignmentScore,
+        'maxHealth': maxHealth,
+        'currentHealth': currentHealth,
+        'baseDamage': baseDamage,
+        'baseArmor': baseArmor,
+        'luck': luck,
+        'charisma': charisma,
+        'strength': strength,
+        'dexterity': dexterity,
+        'constitution': constitution,
+        'intelligence': intelligence,
+        'wisdom': wisdom,
+        'perception': perception,
+        'potionCount': potionCount,
+        'statPoints': statPoints,
+        'maxSkillSlots': maxSkillSlots,
+        'flags': flags,
+        'activeQuestIds': activeQuestIds,
+        'completedQuestIds': completedQuestIds,
+        'inventoryItemIds': inventoryItemIds,
+        'equippedItemIds': equippedItemIds,
+        'unlockedSkillIds': unlockedSkillIds,
+        'unlockedShopIds': unlockedShopIds,
+        'unlockedQuestIds': unlockedQuestIds,
+        'unlockedEnemyIds': unlockedEnemyIds,
+        'diceSkillAssignments': diceSkillAssignments,
+        'raceId': raceId,
+        'professionId': professionId,
+        'ownedDiceIds': ownedDiceIds,
+        'equippedDiceId': equippedDiceId,
+        'xpEarnedThisRun': xpEarnedThisRun,
+        'shopPurchaseCounts': shopPurchaseCounts,
+        'characterName': characterName,
+        'trackedQuestId': trackedQuestId,
+        'masteredBranchId': masteredBranchId,
+        'shopUnlockNodeIds': shopUnlockNodeIds,
+        'seenShopIds': seenShopIds,
+        'seenQuestIds': seenQuestIds,
+        'seenEnemyIds': seenEnemyIds,
+        'seenNpcIds': seenNpcIds,
+        'readSceneKeys': readSceneKeys,
+        'seenEchoKeys': seenEchoKeys,
+        'seenFightTipIds': seenFightTipIds,
+        'seenTownRulers': seenTownRulers,
+        'provisions': provisions,
+        'day': day,
+        'watch': watch,
+        'clockChapter': clockChapter,
+        'chapterStartDay': chapterStartDay,
+        'sellswordFights': sellswordFights,
+        if (blessingFights != 0) 'blessingFights': blessingFights,
+        if (blessingClan.isNotEmpty) 'blessingClan': blessingClan,
+        if (templeMendDay != 0) 'templeMendDay': templeMendDay,
+        if (seaRemarkChapter != 0) 'seaRemarkChapter': seaRemarkChapter,
+        if (templeStandingChapters.isNotEmpty)
+          'templeStandingChapters': templeStandingChapters,
+        'alignmentRollsSinceAmbush': alignmentRollsSinceAmbush,
+        'detourPacing': detourPacing.toJson(),
+        'specIds': specIds,
+        'runSeed': runSeed,
+        'diceUpgrades': diceUpgradesToJson(diceUpgrades),
+        'recruitedAllies': recruitedAllies.map((a) => a.toJson()).toList(),
+        'activeAllyIds': activeAllyIds,
+        'lostAllyIds': lostAllyIds,
+        'departedAllyIds': departedAllyIds,
+        'perkRanks': perkRanks,
+        'heldSigns': [for (final h in heldSigns) h.toJson()],
+        'pendingOffers': [for (final t in pendingOffers) t.toJson()],
+        'clanOffer': clanOffer?.toJson(),
+        'trainingTaken': trainingTaken,
+        if (statPickOffer.isNotEmpty)
+          'statPickOffer': [for (final o in statPickOffer) o.toJson()],
+        if (rerollCharges != 0) 'rerollCharges': rerollCharges,
+        if (banishCharges != 0) 'banishCharges': banishCharges,
+        if (raiseCharges != 0) 'raiseCharges': raiseCharges,
+        if (raiseProgress != 0) 'raiseProgress': raiseProgress,
+        if (rollBans.isNotEmpty)
+          'rollBans': [for (final b in rollBans) b.toJson()],
+        if (rollNonce != 0) 'rollNonce': rollNonce,
+        if (statSources.isNotEmpty) 'statSources': statSources,
+        if (riskCurses.isNotEmpty)
+          'riskCurses': [for (final c in riskCurses) c.toJson()],
+        if (tomePicks.isNotEmpty) 'tomePicks': tomePicks,
+        'heldTitleIds': heldTitleIds,
+        'activeTitleId': activeTitleId,
+        'swornBoonIds': swornBoonIds,
+        'chapterOffersThrough': chapterOffersThrough,
+        'titanBlood': titanBlood,
+        'patronFavour': patronFavour,
+        'signPatronsThisLife': signPatronsThisLife,
+        'patronsMet': patronsMet,
+        if (acknowledgedFeatures.isNotEmpty)
+          'acknowledgedFeatures': acknowledgedFeatures,
+        'politics': politics.toJson(),
+        'builtHouseIds': builtHouseIds,
+        'townOrder': townOrder,
+        'unlockedAchievementIds': unlockedAchievementIds,
+        'completedZoneIds': completedZoneIds,
+        'shipHull': shipHull,
+        'shipPartIds': shipPartIds,
+        'storedShipPartIds': storedShipPartIds,
+        'shipLooks': shipLooks,
+        'ownedShipLooks': ownedShipLooks,
+        'shipHullId': shipHullId,
+        'ownedHullIds': ownedHullIds,
+        'currentPortId': currentPortId,
+        'visitedPortIds': visitedPortIds,
+        'bannerPiecesCollected': bannerPiecesCollected,
+        'enemyKillCounts': enemyKillCounts,
+        'questKillBaselines': questKillBaselines,
+        'contracts': [for (final c in contracts) c.toJson()],
+        'contractsChapter': contractsChapter,
+        'contractBoards': contractBoards,
+        'seaBeasts': {
+          for (final e in seaBeasts.entries) e.key: e.value.toJson()
+        },
+        'bossDefeatCounts': bossDefeatCounts,
+        'chapterGoalsMet': chapterGoalsMet,
+        'chapterChestsGiven': chapterChestsGiven,
+        'grandfatheredQuestIds': grandfatheredQuestIds,
+        'talkedToNpcIds': talkedToNpcIds,
+        'skillEssence': skillEssence,
+        'skillTiers': skillTiers,
+        'antidoteCount': antidoteCount,
+        'lootPityStreak': lootPityStreak,
+        'recentLootIds': recentLootIds,
+        'mana': mana,
+        'knownSpellIds': knownSpellIds,
+        'newGamePlusCycle': newGamePlusCycle,
+        'legacyGold': legacyGold,
+        'legacyDiceIds': legacyDiceIds,
+        'legacySpellIds': legacySpellIds,
+        'itemOrigins': {
+          for (final e in itemOrigins.entries) e.key: e.value.toJson(),
+        },
+      };
 
   factory PlayerSession.fromJson(Map<String, dynamic> json) {
     // A save from before the stat scale, once on the small scale
@@ -1462,13 +1465,11 @@ class PlayerSession {
           (e) => questAcceptedFlag(e.toString()),
         ),
       }.toList(),
-      activeQuestIds:
-          (json['activeQuestIds'] as List?)
+      activeQuestIds: (json['activeQuestIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      completedQuestIds:
-          (json['completedQuestIds'] as List?)
+      completedQuestIds: (json['completedQuestIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -1481,33 +1482,27 @@ class PlayerSession {
             materialsSaveVersion)
           ...legacyMaterialGrant((json['clockChapter'] as num?)?.toInt() ?? 0),
       ],
-      equippedItemIds:
-          (json['equippedItemIds'] as List?)
+      equippedItemIds: (json['equippedItemIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      unlockedSkillIds:
-          (json['unlockedSkillIds'] as List?)
+      unlockedSkillIds: (json['unlockedSkillIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      unlockedShopIds:
-          (json['unlockedShopIds'] as List?)
+      unlockedShopIds: (json['unlockedShopIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      unlockedQuestIds:
-          (json['unlockedQuestIds'] as List?)
+      unlockedQuestIds: (json['unlockedQuestIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      unlockedEnemyIds:
-          (json['unlockedEnemyIds'] as List?)
+      unlockedEnemyIds: (json['unlockedEnemyIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      diceSkillAssignments:
-          (json['diceSkillAssignments'] as Map?)?.map(
+      diceSkillAssignments: (json['diceSkillAssignments'] as Map?)?.map(
             (diceId, faces) => MapEntry(
               diceId.toString(),
               (faces as Map).map(
@@ -1521,42 +1516,39 @@ class PlayerSession {
       professionId: json['professionId'] as String? ?? '',
       ownedDiceIds:
           (json['ownedDiceIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       equippedDiceId: json['equippedDiceId'] as String?,
       xpEarnedThisRun: (json['xpEarnedThisRun'] as num?)?.toInt() ?? 0,
-      shopPurchaseCounts:
-          (json['shopPurchaseCounts'] as Map?)?.map(
+      shopPurchaseCounts: (json['shopPurchaseCounts'] as Map?)?.map(
             (key, value) => MapEntry(key.toString(), (value as num).toInt()),
           ) ??
           const {},
       characterName: json['characterName'] as String? ?? '',
       trackedQuestId: json['trackedQuestId'] as String? ?? '',
       masteredBranchId: json['masteredBranchId'] as String? ?? '',
-      shopUnlockNodeIds:
-          (json['shopUnlockNodeIds'] as Map?)?.map(
+      shopUnlockNodeIds: (json['shopUnlockNodeIds'] as Map?)?.map(
             (key, value) => MapEntry(key.toString(), value.toString()),
           ) ??
           const {},
       seenShopIds:
           (json['seenShopIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       seenQuestIds:
           (json['seenQuestIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       seenEnemyIds:
           (json['seenEnemyIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       seenNpcIds:
           (json['seenNpcIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       readSceneKeys:
           (json['readSceneKeys'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       seenEchoKeys:
           (json['seenEchoKeys'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
-      seenFightTipIds:
-          (json['seenFightTipIds'] as List?)
+              const [],
+      seenFightTipIds: (json['seenFightTipIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -1581,29 +1573,26 @@ class PlayerSession {
       },
       alignmentRollsSinceAmbush:
           (json['alignmentRollsSinceAmbush'] as num?)?.toInt() ??
-          hunterCooldownRolls,
+              hunterCooldownRolls,
       detourPacing: DetourPacing.fromJson(json['detourPacing']),
       specIds: [
         for (final id in (json['specIds'] as List? ?? const [])) id.toString(),
       ],
       runSeed: (json['runSeed'] as num?)?.toInt() ?? 0,
       diceUpgrades: parseDiceUpgrades(json['diceUpgrades']),
-      recruitedAllies:
-          (json['recruitedAllies'] as List?)
+      recruitedAllies: (json['recruitedAllies'] as List?)
               ?.map((e) => AllyState.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       activeAllyIds: seated.take(basePartyCapacity).toList(),
       lostAllyIds:
           (json['lostAllyIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
-      departedAllyIds:
-          (json['departedAllyIds'] as List?)
+              const [],
+      departedAllyIds: (json['departedAllyIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      perkRanks:
-          (json['perkRanks'] as Map?)?.map(
+      perkRanks: (json['perkRanks'] as Map?)?.map(
             (id, rank) => MapEntry(id.toString(), (rank as num?)?.toInt() ?? 0),
           ) ??
           const {},
@@ -1648,37 +1637,33 @@ class PlayerSession {
       riskCurses: riskCursesFromJson(json['riskCurses']),
       tomePicks:
           (json['tomePicks'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       heldTitleIds:
           (json['heldTitleIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       activeTitleId: json['activeTitleId']?.toString() ?? '',
       swornBoonIds:
           (json['swornBoonIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       // An old save's chapter so far brought no offer: from the chapter
       // its clock counts, the next ones will.
-      chapterOffersThrough:
-          (json['chapterOffersThrough'] as num?)?.toInt() ??
+      chapterOffersThrough: (json['chapterOffersThrough'] as num?)?.toInt() ??
           (json['clockChapter'] as num?)?.toInt() ??
           0,
       titanBlood: (json['titanBlood'] as num?)?.toInt() ?? 0,
-      patronFavour:
-          (json['patronFavour'] as Map?)?.map(
+      patronFavour: (json['patronFavour'] as Map?)?.map(
             (id, favour) =>
                 MapEntry(id.toString(), (favour as num?)?.toInt() ?? 0),
           ) ??
           const {},
-      signPatronsThisLife:
-          (json['signPatronsThisLife'] as List?)
+      signPatronsThisLife: (json['signPatronsThisLife'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
       patronsMet:
           (json['patronsMet'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
-      acknowledgedFeatures:
-          (json['acknowledgedFeatures'] as List?)
+              const [],
+      acknowledgedFeatures: (json['acknowledgedFeatures'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -1692,23 +1677,20 @@ class PlayerSession {
       ],
       townOrder:
           (json['townOrder'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
-      unlockedAchievementIds:
-          (json['unlockedAchievementIds'] as List?)
+              const [],
+      unlockedAchievementIds: (json['unlockedAchievementIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      completedZoneIds:
-          (json['completedZoneIds'] as List?)
+      completedZoneIds: (json['completedZoneIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
       shipHull: (json['shipHull'] as num?)?.toInt() ?? -1,
       shipPartIds:
           (json['shipPartIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const ['ballista'],
-      storedShipPartIds:
-          (json['storedShipPartIds'] as List?)
+              const ['ballista'],
+      storedShipPartIds: (json['storedShipPartIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -1716,33 +1698,28 @@ class PlayerSession {
         for (final entry in ((json['shipLooks'] as Map?) ?? const {}).entries)
           entry.key.toString(): entry.value.toString(),
       },
-      ownedShipLooks:
-          (json['ownedShipLooks'] as List?)
+      ownedShipLooks: (json['ownedShipLooks'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
       shipHullId: json['shipHullId']?.toString() ?? 'rusty_eel',
       ownedHullIds:
           (json['ownedHullIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const ['rusty_eel'],
+              const ['rusty_eel'],
       currentPortId: json['currentPortId']?.toString() ?? '',
-      visitedPortIds:
-          (json['visitedPortIds'] as List?)
+      visitedPortIds: (json['visitedPortIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      bannerPiecesCollected:
-          (json['bannerPiecesCollected'] as List?)
+      bannerPiecesCollected: (json['bannerPiecesCollected'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      enemyKillCounts:
-          (json['enemyKillCounts'] as Map?)?.map(
+      enemyKillCounts: (json['enemyKillCounts'] as Map?)?.map(
             (key, value) => MapEntry(key.toString(), (value as num).toInt()),
           ) ??
           const {},
-      contracts:
-          (json['contracts'] as List?)
+      contracts: (json['contracts'] as List?)
               ?.whereType<Map>()
               .map((c) => Contract.fromJson(Map<String, dynamic>.from(c)))
               .toList() ??
@@ -1756,8 +1733,7 @@ class PlayerSession {
               Map<String, dynamic>.from(e.value as Map),
             ),
       },
-      questKillBaselines:
-          (json['questKillBaselines'] as Map?)?.map(
+      questKillBaselines: (json['questKillBaselines'] as Map?)?.map(
             (quest, kills) => MapEntry(
               quest.toString(),
               (kills as Map).map(
@@ -1767,13 +1743,11 @@ class PlayerSession {
             ),
           ) ??
           const {},
-      bossDefeatCounts:
-          (json['bossDefeatCounts'] as Map?)?.map(
+      bossDefeatCounts: (json['bossDefeatCounts'] as Map?)?.map(
             (key, value) => MapEntry(key.toString(), (value as num).toInt()),
           ) ??
           const {},
-      chapterGoalsMet:
-          (json['chapterGoalsMet'] as Map?)?.map(
+      chapterGoalsMet: (json['chapterGoalsMet'] as Map?)?.map(
             (key, value) => MapEntry(key.toString(), [
               for (final id in (value as List?) ?? const []) '$id',
             ]),
@@ -1785,21 +1759,19 @@ class PlayerSession {
       ],
       grandfatheredQuestIds: isPreObjectiveTrackingSave
           ? ((json['activeQuestIds'] as List?)
-                    ?.map((e) => e.toString())
-                    .toList() ??
-                const [])
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              const [])
           : ((json['grandfatheredQuestIds'] as List?)
-                    ?.map((e) => e.toString())
-                    .toList() ??
-                const []),
-      talkedToNpcIds:
-          (json['talkedToNpcIds'] as List?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              const []),
+      talkedToNpcIds: (json['talkedToNpcIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
       skillEssence: (json['skillEssence'] as num?)?.toInt() ?? 0,
-      skillTiers:
-          (json['skillTiers'] as Map?)?.map(
+      skillTiers: (json['skillTiers'] as Map?)?.map(
             (key, value) => MapEntry(key.toString(), (value as num).toInt()),
           ) ??
           const {},
@@ -1807,22 +1779,20 @@ class PlayerSession {
       lootPityStreak: (json['lootPityStreak'] as num?)?.toInt() ?? 0,
       recentLootIds:
           (json['recentLootIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       // A save from before mana existed wakes up with a full pool, the
       // same as a fresh character.
-      mana:
-          (json['mana'] as num?)?.toInt() ??
+      mana: (json['mana'] as num?)?.toInt() ??
           maxManaFor(wisdom: (json['wisdom'] as num?)?.toInt() ?? 0),
       knownSpellIds:
           (json['knownSpellIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       newGamePlusCycle: (json['newGamePlusCycle'] as num?)?.toInt() ?? 0,
       legacyGold: (json['legacyGold'] as num?)?.toInt() ?? 0,
       legacyDiceIds:
           (json['legacyDiceIds'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
-      legacySpellIds:
-          (json['legacySpellIds'] as List?)
+              const [],
+      legacySpellIds: (json['legacySpellIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],

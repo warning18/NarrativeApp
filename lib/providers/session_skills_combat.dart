@@ -100,9 +100,7 @@ mixin _SkillsCombatActions on _SessionNotifierBase {
     required Map<String, int> abilities,
     required List<String> flags,
   }) async {
-    state = state
-        .withSourcedGains(ledgerOrigin, '', abilities)
-        .copyWith(
+    state = state.withSourcedGains(ledgerOrigin, '', abilities).copyWith(
           alignmentScore: state.alignmentScore + alignmentMod,
           flags: <String>{...state.flags, ...flags}.toList(),
         );
@@ -219,8 +217,7 @@ mixin _SkillsCombatActions on _SessionNotifierBase {
     int statPoints,
     bool leveledUp,
     int levelsGained,
-  })
-  _applyXp(int xpGain) {
+  }) _applyXp(int xpGain) {
     var newLevel = state.level;
     var newXp = state.currentXP + xpGain;
     var newMaxHealth = state.maxHealth;
@@ -467,9 +464,8 @@ mixin _SkillsCombatActions on _SessionNotifierBase {
         : (hpAfter > leveled.maxHealth ? leveled.maxHealth : hpAfter);
     // A level-up refills health, except in a chain with no healing
     // between its fights (see EncounterModifiers.keepWounds).
-    final newHealth = leveled.leveledUp && !keepWounds
-        ? leveled.maxHealth
-        : clampedHp;
+    final newHealth =
+        leveled.leveledUp && !keepWounds ? leveled.maxHealth : clampedHp;
 
     final newAllies = leveled.leveledUp
         ? _healAndGrowAlliesOnLevelUp(leveled.levelsGained)

@@ -50,17 +50,16 @@ void main() {
     }
 
     // A plain one: the first choice whose effects are only the story's flags.
-    final plain =
-        [
-          for (final node in dag.values)
-            for (final raw in (node as Map)['choices'] as List? ?? const [])
-              StoryChoice.fromJson(Map<String, dynamic>.from(raw as Map)),
-        ].firstWhere(
-          (c) =>
-              choiceWeightOf(c) == ChoiceWeight.plain &&
-              c.text.length > 24 &&
-              c.text.length < 48,
-        );
+    final plain = [
+      for (final node in dag.values)
+        for (final raw in (node as Map)['choices'] as List? ?? const [])
+          StoryChoice.fromJson(Map<String, dynamic>.from(raw as Map)),
+    ].firstWhere(
+      (c) =>
+          choiceWeightOf(c) == ChoiceWeight.plain &&
+          c.text.length > 24 &&
+          c.text.length < 48,
+    );
     final choices = [
       plain,
       find('2010', 'Walk the stalls'),
@@ -140,8 +139,7 @@ void main() {
                                     tag: tag,
                                     weight: weight,
                                     clanColor: color,
-                                    richTier:
-                                        (choice.grantsBannerPieceId ?? '')
+                                    richTier: (choice.grantsBannerPieceId ?? '')
                                             .isNotEmpty
                                         ? CardTier.legendary
                                         : CardTier.epic,
@@ -169,7 +167,8 @@ void main() {
         final b =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       File('$shots/choice-cards-${dark ? 'dark' : 'light'}.png')

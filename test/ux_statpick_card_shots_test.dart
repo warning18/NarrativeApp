@@ -27,12 +27,12 @@ const _verdigris = Color(0xFF2E6F68);
 const _verdigrisDeep = Color(0xFF173B38);
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: s,
-  height: 1.25,
-  color: c,
-  fontWeight: w,
-);
+      fontFamily: InkFonts.prose,
+      fontSize: s,
+      height: 1.25,
+      color: c,
+      fontWeight: w,
+    );
 TextStyle _d(double s, Color c) =>
     TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
@@ -63,101 +63,101 @@ class _StatCard extends StatelessWidget {
   const _StatCard();
   @override
   Widget build(BuildContext context) => Container(
-    width: 122,
-    height: 201,
-    decoration: BoxDecoration(
-      color: _verdigris,
-      border: Border.all(color: inkPaper, width: 1.5),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(8.5),
-      child: Column(
-        children: [
-          Expanded(
-            flex: 9,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const ColoredBox(color: _verdigrisDeep),
-                const Center(
-                  child: Icon(Icons.radar, size: 48, color: inkPaper),
+        width: 122,
+        height: 201,
+        decoration: BoxDecoration(
+          color: _verdigris,
+          border: Border.all(color: inkPaper, width: 1.5),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8.5),
+          child: Column(
+            children: [
+              Expanded(
+                flex: 9,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const ColoredBox(color: _verdigrisDeep),
+                    const Center(
+                      child: Icon(Icons.radar, size: 48, color: inkPaper),
+                    ),
+                    Positioned(
+                      left: 5,
+                      top: 5,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        color: inkPaper,
+                        alignment: Alignment.center,
+                        child: Text('+1', style: _d(11, inkBlack)),
+                      ),
+                    ),
+                  ],
                 ),
-                Positioned(
-                  left: 5,
-                  top: 5,
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    color: inkPaper,
-                    alignment: Alignment.center,
-                    child: Text('+1', style: _d(11, inkBlack)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            color: inkBlack,
-            width: double.infinity,
-            padding: const EdgeInsets.all(4),
-            child: Text(
-              'Stat point',
-              textAlign: TextAlign.center,
-              style: _d(11.5, inkPaper),
-            ),
-          ),
-          Expanded(
-            flex: 8,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
-              child: Column(
-                children: [
-                  Text(
-                    'RARE',
-                    style: _p(
-                      8,
-                      inkPaper.withValues(alpha: 0.8),
-                      w: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Expanded(
-                    child: Text(
-                      'Put +1 in a stat of your choice.',
-                      textAlign: TextAlign.center,
-                      style: _p(9.5, inkPaper),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: inkPaper, width: 1.2),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      '+1 ?',
-                      style: _p(9.5, inkPaper, w: FontWeight.w800),
-                    ),
-                  ),
-                ],
               ),
-            ),
+              Container(
+                color: inkBlack,
+                width: double.infinity,
+                padding: const EdgeInsets.all(4),
+                child: Text(
+                  'Stat point',
+                  textAlign: TextAlign.center,
+                  style: _d(11.5, inkPaper),
+                ),
+              ),
+              Expanded(
+                flex: 8,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
+                  child: Column(
+                    children: [
+                      Text(
+                        'RARE',
+                        style: _p(
+                          8,
+                          inkPaper.withValues(alpha: 0.8),
+                          w: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Expanded(
+                        child: Text(
+                          'Put +1 in a stat of your choice.',
+                          textAlign: TextAlign.center,
+                          style: _p(9.5, inkPaper),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: inkPaper, width: 1.2),
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Text(
+                          '+1 ?',
+                          style: _p(9.5, inkPaper, w: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 Widget _fit(Widget c, double w) => SizedBox(
-  width: w,
-  height: w * 201 / 122,
-  child: FittedBox(child: c),
-);
+      width: w,
+      height: w * 201 / 122,
+      child: FittedBox(child: c),
+    );
 
 Widget _other(
   TowerCardStyle style,
@@ -166,18 +166,19 @@ Widget _other(
   String text,
   String vignette,
   IconData icon,
-) => SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: style,
-    kind: kind,
-    name: name,
-    text: text,
-    vignette: vignette,
-    badge: Icon(icon, size: 16, color: inkBlack),
-  ),
-);
+) =>
+    SizedBox(
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: style,
+        kind: kind,
+        name: name,
+        text: text,
+        vignette: vignette,
+        badge: Icon(icon, size: 16, color: inkBlack),
+      ),
+    );
 
 class _Sheet extends ConsumerWidget {
   const _Sheet(this.width);
@@ -188,13 +189,13 @@ class _Sheet extends ConsumerWidget {
     const picked = 'dexterity';
     final after = {..._before, picked: _before[picked]! + 1};
     Widget head(String t, String sub) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(t, style: _d(17, inkPaper)),
-        Text(sub, style: _p(11.5, inkGrey)),
-        const SizedBox(height: 8),
-      ],
-    );
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t, style: _d(17, inkPaper)),
+            Text(sub, style: _p(11.5, inkGrey)),
+            const SizedBox(height: 8),
+          ],
+        );
     return TowerBackdrop(
       floor: 6,
       child: Container(

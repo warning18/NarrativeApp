@@ -42,14 +42,15 @@ Map<WorkCategory, List<CampWork>> filteredWorks(
   Map<WorkCategory, List<CampWork>> works, {
   BuildFilter? filter,
   WorkCategory? category,
-}) => {
-  for (final MapEntry(:key, :value) in works.entries)
-    if (value.any((w) => workPasses(w, filter: filter, category: category)))
-      key: [
-        for (final w in value)
-          if (workPasses(w, filter: filter, category: category)) w,
-      ],
-};
+}) =>
+    {
+      for (final MapEntry(:key, :value) in works.entries)
+        if (value.any((w) => workPasses(w, filter: filter, category: category)))
+          key: [
+            for (final w in value)
+              if (workPasses(w, filter: filter, category: category)) w,
+          ],
+    };
 
 /// One town addition as the tray lists it: how many stand, how many the
 /// town may hold ([limit] null: no limit), and whether the purse can pay.
@@ -71,10 +72,10 @@ class AdditionStatus {
   bool get ready => goldEnough && !atLimit;
 
   bool passes(BuildFilter? filter) => switch (filter) {
-    null => true,
-    BuildFilter.ready || BuildFilter.affordable => ready,
-    BuildFilter.built => built > 0,
-  };
+        null => true,
+        BuildFilter.ready || BuildFilter.affordable => ready,
+        BuildFilter.built => built > 0,
+      };
 }
 
 /// The "built / limit" slot of a card ("1/1", "2/3"; "×2" with no limit,
@@ -125,16 +126,15 @@ class CampBuildTray extends ConsumerWidget {
     final ink = InkColors.of(context);
     final works = ref.watch(campWorksProvider);
     final allWorks = [for (final list in works.values) ...list];
-    final housesBuilt = allWorks
-        .where((w) => w.state == WorkState.built)
-        .length;
+    final housesBuilt =
+        allWorks.where((w) => w.state == WorkState.built).length;
 
     // What each filter would keep, counted under the others' choices.
     int countOf(BuildFilter f) => showAdditions
         ? additions.where((a) => a.passes(f)).length
         : allWorks
-              .where((w) => workPasses(w, filter: f, category: category))
-              .length;
+            .where((w) => workPasses(w, filter: f, category: category))
+            .length;
     final readyCount = showAdditions
         ? additions.where((a) => a.ready).length
         : allWorks.where((w) => w.state == WorkState.buildable).length;
@@ -374,8 +374,8 @@ class _AdditionCard extends ConsumerWidget {
     final (String tag, Color tagColour) = status.atLimit
         ? (tr(ref, 'town_limit_short'), ink.ash)
         : status.goldEnough
-        ? (tr(ref, 'town_ready'), ink.gold)
-        : ('${tr(ref, 'town_need')} ${a.cost - status.gold} G', ink.ember);
+            ? (tr(ref, 'town_ready'), ink.gold)
+            : ('${tr(ref, 'town_need')} ${a.cost - status.gold} G', ink.ember);
     final slot = slotText(status.built, status.limit);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),

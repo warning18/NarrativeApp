@@ -74,9 +74,7 @@ Future<void> _enter(
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'warrior',
@@ -92,9 +90,7 @@ Future<void> _enter(
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
   };
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
             enemyId: id,
@@ -166,9 +162,8 @@ void main() {
           }
           late List<int> bytes;
           await tester.runAsync(() async {
-            final b =
-                _boundary.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
+            final b = _boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
             bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
                 .buffer

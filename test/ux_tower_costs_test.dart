@@ -27,11 +27,11 @@ import 'support/tower_screens_152.dart';
 const _phone = Size(360, 800);
 
 TowerRun _start(int seed) => towerStart(
-  seed: seed,
-  raceId: 'human',
-  professionId: 'warrior',
-  data: data152,
-);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data152,
+    );
 
 /// A loot table holding [offer] on floor 4, 5 health lost, [worn] on.
 TowerRun _table(List<TowerReward> offer, {String? pouch, String? worn}) {
@@ -112,9 +112,9 @@ void main() {
     await _lift(tester, rig);
     final hero = towerHeroOf(run, data152);
     final n = (hero.maxHealth * towerPurseCatchShare).round().clamp(
-      0,
-      hero.currentHealth - 1,
-    );
+          0,
+          hero.currentHealth - 1,
+        );
     expect(n, greaterThan(0));
     expect(_text(tester, 'tower_card_cost'), '\u2212$n health');
   });
@@ -180,9 +180,8 @@ void main() {
     // the fan are only what the card cannot say, v2.10.519).
     final choices = towerStatCardChoicesOf(run, data152, run.offer.first);
     expect(choices, isNotEmpty);
-    final want = choices.length == 1
-        ? 'rises by 1.'
-        : 'Put +1 in one of these:';
+    final want =
+        choices.length == 1 ? 'rises by 1.' : 'Put +1 in one of these:';
     expect(
       find.byWidgetPredicate((w) => w is FitWordsText && w.text.contains(want)),
       findsWidgets,
@@ -243,9 +242,8 @@ void main() {
         expect(r.bottom, lessThanOrEqualTo(small.height), reason: key);
       }
       // ... and not hidden under the pinned buttons.
-      final buttonsTop = tester
-          .getRect(find.byKey(const Key('tower_gear_replace_keep')))
-          .top;
+      final buttonsTop =
+          tester.getRect(find.byKey(const Key('tower_gear_replace_keep'))).top;
       for (final key in [
         'tower_gear_lost_effect',
         'tower_gear_effect_siphon_wand',

@@ -81,8 +81,8 @@ PlayerSession towerSessionOf(
 /// (one main clan, the story's rule: the others' dice roll plain). The
 /// bot's fights read the same (tower_bot.dart).
 PoliticsState towerPoliticsOf(TowerRun run) => PoliticsState(
-  standings: {
-    for (final c in run.clanIds)
-      c: c == run.mainClanId ? _towerClanStanding + 1 : _towerClanStanding,
-  },
-);
+      standings: {
+        for (final c in run.clanIds)
+          c: c == run.mainClanId ? _towerClanStanding + 1 : _towerClanStanding,
+      },
+    );

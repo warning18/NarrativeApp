@@ -46,14 +46,11 @@ class _DiceSmithingSheetState extends ConsumerState<_DiceSmithingSheet> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(playerSessionProvider);
-    final dice =
-        ref.watch(localizedDbProvider(diceSchema)).value ??
+    final dice = ref.watch(localizedDbProvider(diceSchema)).value ??
         const <String, dynamic>{};
-    final companions =
-        ref.watch(localizedDbProvider(companionsSchema)).value ??
+    final companions = ref.watch(localizedDbProvider(companionsSchema)).value ??
         const <String, dynamic>{};
-    final items =
-        ref.watch(localizedDbProvider(itemsSchema)).value ??
+    final items = ref.watch(localizedDbProvider(itemsSchema)).value ??
         const <String, dynamic>{};
     final lang = ref.watch(appLanguageProvider);
     final theme = Theme.of(context);
@@ -73,15 +70,13 @@ class _DiceSmithingSheetState extends ConsumerState<_DiceSmithingSheet> {
             !session.departedAllyIds.contains(ally.companionId))
           (
             id: ally.companionId,
-            name:
-                (companions[ally.companionId]
+            name: (companions[ally.companionId]
                         as Map<String, dynamic>?)?['companionName']
                     ?.toString() ??
                 ally.companionId,
-            dieId:
-                (companions[ally.companionId]
-                        as Map<String, dynamic>?)?['signatureDiceId']
-                    ?.toString(),
+            dieId: (companions[ally.companionId]
+                    as Map<String, dynamic>?)?['signatureDiceId']
+                ?.toString(),
           ),
     ];
     final owner = owners.firstWhere(
@@ -93,16 +88,16 @@ class _DiceSmithingSheetState extends ConsumerState<_DiceSmithingSheet> {
     final companionId = owner.id == 'player' ? null : owner.id;
     final rawFaces =
         ((dice[dieId ?? ''] as Map<String, dynamic>?)?['faces'] as List?)
-            ?.cast<Map<String, dynamic>>() ??
-        const <Map<String, dynamic>>[];
+                ?.cast<Map<String, dynamic>>() ??
+            const <Map<String, dynamic>>[];
     final upgrades =
         session.upgradesOfDie(dieId, companionId: companionId) ?? const {};
     final faces = smithedFaces(rawFaces, upgrades);
     final assignments = owner.id == 'player'
         ? session.diceSkillAssignments[dieId ?? ''] ?? const <String, String>{}
         : session.recruitedAllies
-              .firstWhere((a) => a.companionId == owner.id)
-              .diceSkillAssignments;
+            .firstWhere((a) => a.companionId == owner.id)
+            .diceSkillAssignments;
 
     int carried(String id) =>
         session.inventoryItemIds.where((i) => i == id).length;
@@ -312,11 +307,11 @@ class _DiceSmithingSheetState extends ConsumerState<_DiceSmithingSheet> {
     final notifier = ref.read(playerSessionProvider.notifier);
     final theme = Theme.of(context);
     String costLine(SmithingCost cost) => [
-      '${cost.gold} ${trFor(lang, 'gold_label')}',
-      if (cost.iron > 0) '${itemName(ironOreId)} ×${cost.iron}',
-      if (cost.trophies > 0)
-        '${trFor(lang, 'smith_trophy_label')} ×${cost.trophies}',
-    ].join(' · ');
+          '${cost.gold} ${trFor(lang, 'gold_label')}',
+          if (cost.iron > 0) '${itemName(ironOreId)} ×${cost.iron}',
+          if (cost.trophies > 0)
+            '${trFor(lang, 'smith_trophy_label')} ×${cost.trophies}',
+        ].join(' · ');
 
     Future<void> work(
       SmithingWork kind, {
@@ -360,41 +355,40 @@ class _DiceSmithingSheetState extends ConsumerState<_DiceSmithingSheet> {
       final affordable = notifier.canPaySmithing(cost);
       final List<({String label, String? tip, VoidCallback onTap})> picks =
           switch (kind) {
-            SmithingWork.hone => [
+        SmithingWork.hone => [
+            (
+              label: '+$honeStep',
+              tip: null,
+              onTap: () => work(SmithingWork.hone),
+            ),
+          ],
+        SmithingWork.temper => [
+            for (final element in temperableElements(face, current))
               (
-                label: '+$honeStep',
+                label: elementLabel(element, lang),
                 tip: null,
-                onTap: () => work(SmithingWork.hone),
+                onTap: () => work(SmithingWork.temper, element: element),
               ),
-            ],
-            SmithingWork.temper => [
-              for (final element in temperableElements(face, current))
+          ],
+        SmithingWork.inscribe => [
+            for (final keyword in inscribableKeywords(face, current))
+              (
+                label: trFor(lang, keywordLabelKey(keyword)),
+                tip: trFor(lang, keywordDescriptionKey(keyword)),
+                onTap: () => work(SmithingWork.inscribe, keyword: keyword),
+              ),
+          ],
+        SmithingWork.recast => [
+            for (final target in smithableBasicTypes)
+              if (target != type)
                 (
-                  label: elementLabel(element, lang),
+                  label: '${trFor(lang, basicFaceLabelKey(target))} '
+                      '${recastNumber(target)}',
                   tip: null,
-                  onTap: () => work(SmithingWork.temper, element: element),
+                  onTap: () => work(SmithingWork.recast, recastType: target),
                 ),
-            ],
-            SmithingWork.inscribe => [
-              for (final keyword in inscribableKeywords(face, current))
-                (
-                  label: trFor(lang, keywordLabelKey(keyword)),
-                  tip: trFor(lang, keywordDescriptionKey(keyword)),
-                  onTap: () => work(SmithingWork.inscribe, keyword: keyword),
-                ),
-            ],
-            SmithingWork.recast => [
-              for (final target in smithableBasicTypes)
-                if (target != type)
-                  (
-                    label:
-                        '${trFor(lang, basicFaceLabelKey(target))} '
-                        '${recastNumber(target)}',
-                    tip: null,
-                    onTap: () => work(SmithingWork.recast, recastType: target),
-                  ),
-            ],
-          };
+          ],
+      };
       if (picks.isEmpty) continue;
       options.add(
         Card(

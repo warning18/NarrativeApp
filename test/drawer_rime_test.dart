@@ -10,12 +10,12 @@ import 'package:narrative_data_app/combat/spells.dart';
 import 'package:narrative_data_app/combat/status_effect.dart';
 
 List<StatusEffect> _chill(int n) => [
-  StatusEffect(
-    type: StatusEffectType.chill,
-    remainingTurns: 1 << 20,
-    magnitude: n,
-  ),
-];
+      StatusEffect(
+        type: StatusEffectType.chill,
+        remainingTurns: 1 << 20,
+        magnitude: n,
+      ),
+    ];
 
 void main() {
   tearDown(() {

@@ -51,13 +51,12 @@ class FuryMeter extends StatelessWidget {
     final words = coreReadable(context, ink, onDark: onDark);
     final full = fury >= furyMax;
     final spendFrom = (fury - spend).clamp(0, furyMax);
-    final label =
-        line ??
+    final label = line ??
         (overflow > 0
             ? '$overLabel +$overflow'
             : full
-            ? heavyLabel
-            : null);
+                ? heavyLabel
+                : null);
     final labelColor = line != null
         ? coreReadable(
             context,
@@ -65,8 +64,8 @@ class FuryMeter extends StatelessWidget {
             onDark: onDark,
           )
         : overflow > 0
-        ? PoolMeter.overColor
-        : Palette.goldLight;
+            ? PoolMeter.overColor
+            : Palette.goldLight;
     return Row(
       key: const Key('fury_meter'),
       mainAxisSize: MainAxisSize.min,
@@ -141,15 +140,15 @@ class FuryMeter extends StatelessWidget {
           color: spending
               ? Colors.white.withValues(alpha: 0.6)
               : ghost
-              ? notch.withValues(alpha: 0.35)
-              : filled
-              ? notch
-              : ink.withValues(alpha: 0.12),
+                  ? notch.withValues(alpha: 0.35)
+                  : filled
+                      ? notch
+                      : ink.withValues(alpha: 0.12),
           border: spending
               ? Border.all(color: Palette.flame.shade900, width: 1)
               : filled
-              ? Border.all(color: ink, width: 0.8)
-              : null,
+                  ? Border.all(color: ink, width: 0.8)
+                  : null,
         ),
       ),
     );

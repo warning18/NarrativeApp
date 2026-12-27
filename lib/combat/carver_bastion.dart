@@ -118,13 +118,14 @@ String? bastionArtDud(
   required int meter,
   required int cap,
   bool rolled = false,
-}) => switch (art) {
-  BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
-    'bastion_dud_shoulder',
-  BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
-  BastionSkill.ram when rolled && meter <= 0 => 'bastion_dud_ram',
-  _ => null,
-};
+}) =>
+    switch (art) {
+      BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
+        'bastion_dud_shoulder',
+      BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
+      BastionSkill.ram when rolled && meter <= 0 => 'bastion_dud_ram',
+      _ => null,
+    };
 
 /// Ram: 4 Fury; the whole meter as damage, and the meter falls to half.
 const int bastionRamCost = 4;

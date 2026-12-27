@@ -209,8 +209,7 @@ void main() {
         expect(reported, hasLength(1));
         expect(save.prefs.getString(towerRunUnreadablePrefsKey), raw);
         expect(save.prefs.getString(towerRunPrefsKey), isNull);
-        final marks =
-            towerMarksOf(
+        final marks = towerMarksOf(
               8,
               sample.refused.length,
               heat: sample.heat,

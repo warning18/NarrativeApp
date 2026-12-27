@@ -110,8 +110,7 @@ void main() {
       expect(
         lost
             .map(
-              (c) =>
-                  'U+${c.toRadixString(16).toUpperCase()} '
+              (c) => 'U+${c.toRadixString(16).toUpperCase()} '
                   '${String.fromCharCode(c)}',
             )
             .toList(),
@@ -122,8 +121,7 @@ void main() {
 
     test('${entry.key} still has the French and English letters', () {
       final cmap = _cmap(File('assets/fonts/${entry.key}').readAsBytesSync());
-      const letters =
-          'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
           '0123456789 .,;:!?\'"()-+/%&*';
       const french = 'àâäçéèêëîïôöùûüÿÀÂÇÉÈÊËÎÏÔÙÛÜ«»';
       for (final c in (letters + french).runes) {

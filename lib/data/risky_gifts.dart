@@ -50,8 +50,8 @@ bool riskyGiftsOpen(Iterable<String> builtHouseIds) =>
 String _riskyAlignmentLabel(int score) => score >= 20
     ? 'Good'
     : score <= -20
-    ? 'Evil'
-    : 'Neutral';
+        ? 'Evil'
+        : 'Neutral';
 
 /// Whether a faction leaning [lean] is opposite a character of alignment
 /// [score]: a lean +1 clan and an Evil character, a lean -1 clan and a Good
@@ -174,12 +174,12 @@ int _riskyHealthLoss({required int maxHealth, required int currentHealth}) =>
 /// The gold penalty on a purse of [gold] in [chapter]: [_riskyGoldShare] of
 /// it, at least [_riskyGoldPerChapter] a chapter, never more than the purse.
 int _riskyGoldLoss({required int gold, required int chapter}) => max(
-  0,
-  min(
-    gold,
-    max((gold * _riskyGoldShare).round(), _riskyGoldPerChapter * chapter),
-  ),
-);
+      0,
+      min(
+        gold,
+        max((gold * _riskyGoldShare).round(), _riskyGoldPerChapter * chapter),
+      ),
+    );
 
 /// What the die [roll] means for the character now, with the fallbacks:
 /// an empty purse turns the gold penalty into the health penalty, and a
@@ -231,11 +231,11 @@ class RiskCurse {
   final int untilLevel;
 
   Map<String, dynamic> toJson() => {
-    'clan': clan,
-    'stat': stat,
-    'amount': amount,
-    'untilLevel': untilLevel,
-  };
+        'clan': clan,
+        'stat': stat,
+        'amount': amount,
+        'untilLevel': untilLevel,
+      };
 
   static RiskCurse? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -261,9 +261,9 @@ class RiskCurse {
 
 /// Saved curses (see PlayerSession.riskCurses): an old save has none.
 List<RiskCurse> riskCursesFromJson(Object? raw) => [
-  for (final c in (raw is List ? raw : const []))
-    if (RiskCurse.tryParse(c) case final curse?) curse,
-];
+      for (final c in (raw is List ? raw : const []))
+        if (RiskCurse.tryParse(c) case final curse?) curse,
+    ];
 
 // --- What the player reads ----------------------------------------------------
 

@@ -33,10 +33,10 @@ const String _demonSit =
 /// The hero's alignment ('Good', 'Evil', else neutral) a sitting [asset]
 /// belongs to (see guidePortraitAsset).
 String vicaAlignmentOfSit(String? asset) => switch (asset) {
-  _angelSit => 'Good',
-  _demonSit => 'Evil',
-  _ => 'Neutral',
-};
+      _angelSit => 'Good',
+      _demonSit => 'Evil',
+      _ => 'Neutral',
+    };
 
 /// Vica in her box: walking towards [delta]'s side at [gait] (0 to 1, round
 /// and round) while [walking], else sitting. The angel and demon only walk
@@ -71,8 +71,7 @@ class VicaDog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final frames = _frames();
-    final flip =
-        walking &&
+    final flip = walking &&
         (alignment == 'Good' || alignment == 'Evil') &&
         delta.dx < 0 &&
         delta.dx.abs() >= delta.dy.abs();

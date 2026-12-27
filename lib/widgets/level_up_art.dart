@@ -58,23 +58,23 @@ class LevelUpSymbol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    levelUpStatAsset(ability),
-    width: size,
-    height: size,
-    filterQuality: FilterQuality.none,
-    isAntiAlias: false,
-    gaplessPlayback: true,
-  );
+        levelUpStatAsset(ability),
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.none,
+        isAntiAlias: false,
+        gaplessPlayback: true,
+      );
 }
 
 TextStyle _digits(double size, Color color, {FontWeight? weight}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: size,
-  height: 1.1,
-  color: color,
-  fontWeight: weight,
-  fontFeatures: const [FontFeature.liningFigures()],
-);
+      fontFamily: InkFonts.prose,
+      fontSize: size,
+      height: 1.1,
+      color: color,
+      fontWeight: weight,
+      fontFeatures: const [FontFeature.liningFigures()],
+    );
 
 /// The top of the screen: the plate, the ribbon, the hero (Art's layout: a
 /// 180 x 320 plate scaled to the width, the ribbon at y 12, the hero 48 px
@@ -121,84 +121,84 @@ class LevelUpStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) {
-      final w = c.maxWidth;
-      final k = w / 180;
-      return SizedBox(
-        width: w,
-        height: 214 * k,
-        child: ClipRect(
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                top: 0,
-                width: w,
-                height: 320 * k,
-                child: Image.asset(
-                  levelUpPlateAsset(level),
-                  key: const Key('level_up_plate'),
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.none,
-                  isAntiAlias: false,
-                ),
-              ),
-              Positioned(
-                left: 6 * k,
-                top: 12 * k,
-                width: 168 * k,
-                height: 27 * k,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned.fill(
-                      child: Image.asset(
-                        'assets/visuals/levelup/ribbon.png',
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none,
-                        isAntiAlias: false,
-                      ),
+        builder: (context, c) {
+          final w = c.maxWidth;
+          final k = w / 180;
+          return SizedBox(
+            width: w,
+            height: 214 * k,
+            child: ClipRect(
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: w,
+                    height: 320 * k,
+                    child: Image.asset(
+                      levelUpPlateAsset(level),
+                      key: const Key('level_up_plate'),
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none,
+                      isAntiAlias: false,
                     ),
-                    Text.rich(
-                      key: const Key('level_up_ribbon'),
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '$levelLabel ',
-                            style: TextStyle(
-                              fontFamily: InkFonts.display,
-                              fontSize: 15 * k,
-                              height: 1.1,
-                              color: Colors.white,
-                            ),
+                  ),
+                  Positioned(
+                    left: 6 * k,
+                    top: 12 * k,
+                    width: 168 * k,
+                    height: 27 * k,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: Image.asset(
+                            'assets/visuals/levelup/ribbon.png',
+                            fit: BoxFit.fill,
+                            filterQuality: FilterQuality.none,
+                            isAntiAlias: false,
                           ),
+                        ),
+                        Text.rich(
+                          key: const Key('level_up_ribbon'),
                           TextSpan(
-                            text: '$level',
-                            style: _digits(
-                              15 * k,
-                              Colors.white,
-                              weight: FontWeight.w700,
-                            ),
+                            children: [
+                              TextSpan(
+                                text: '$levelLabel ',
+                                style: TextStyle(
+                                  fontFamily: InkFonts.display,
+                                  fontSize: 15 * k,
+                                  height: 1.1,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              TextSpan(
+                                text: '$level',
+                                style: _digits(
+                                  15 * k,
+                                  Colors.white,
+                                  weight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  Positioned(
+                    left: 42 * k,
+                    top: 96 * k,
+                    width: 96 * k,
+                    height: 96 * k,
+                    child: _hero(96 * k),
+                  ),
+                ],
               ),
-              Positioned(
-                left: 42 * k,
-                top: 96 * k,
-                width: 96 * k,
-                height: 96 * k,
-                child: _hero(96 * k),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       );
-    },
-  );
 }
 
 /// The red ribbon with "Level N" drawn in code, on its own (the Tower's Level
@@ -215,49 +215,50 @@ class LevelUpRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        Positioned.fill(
-          child: Image.asset(
-            'assets/visuals/levelup/ribbon.png',
-            fit: BoxFit.fill,
-            filterQuality: FilterQuality.none,
-            isAntiAlias: false,
-          ),
-        ),
-        // One line, shrunk to the ribbon's width ("Niveau 2" in French
-        // beside the tabs of a 320 dp screen), never wrapped under it.
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text.rich(
-              key: const Key('level_up_ribbon'),
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '$levelLabel ',
-                    style: const TextStyle(
-                      fontFamily: InkFonts.display,
-                      fontSize: 24,
-                      height: 1.1,
-                      color: Colors.white,
-                    ),
-                  ),
-                  TextSpan(
-                    text: '$level',
-                    style: _digits(24, Colors.white, weight: FontWeight.w700),
-                  ),
-                ],
+        height: 44,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: Image.asset(
+                'assets/visuals/levelup/ribbon.png',
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.none,
+                isAntiAlias: false,
               ),
             ),
-          ),
+            // One line, shrunk to the ribbon's width ("Niveau 2" in French
+            // beside the tabs of a 320 dp screen), never wrapped under it.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  key: const Key('level_up_ribbon'),
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$levelLabel ',
+                        style: const TextStyle(
+                          fontFamily: InkFonts.display,
+                          fontSize: 24,
+                          height: 1.1,
+                          color: Colors.white,
+                        ),
+                      ),
+                      TextSpan(
+                        text: '$level',
+                        style:
+                            _digits(24, Colors.white, weight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// The value of an ability as the stats area shows it, a minus sign that
@@ -289,12 +290,12 @@ class LevelUpStatsArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Radar(
-    before: before,
-    after: after,
-    label: label,
-    dark: dark,
-    compact: compact,
-  );
+        before: before,
+        after: after,
+        label: label,
+        dark: dark,
+        compact: compact,
+      );
 }
 
 /// The radar: Art's symbols at the eight corners with their numbers, a
@@ -360,8 +361,7 @@ class _Radar extends StatelessWidget {
                 for (final (i, k) in abilityRadarOrder.indexed)
                   Positioned(
                     left: corner(i, r + (compact ? 22 : 30)).dx - 24,
-                    top:
-                        corner(i, r + (compact ? 22 : 30)).dy -
+                    top: corner(i, r + (compact ? 22 : 30)).dy -
                         (compact ? 19 : 25),
                     width: 48,
                     child: Column(

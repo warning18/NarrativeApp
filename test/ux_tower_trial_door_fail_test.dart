@@ -46,7 +46,9 @@ void main() {
     final test = towerDoorViewOf(
       run,
       data,
-    )!.doors.firstWhere((d) => d.id == 'test');
+    )!
+        .doors
+        .firstWhere((d) => d.id == 'test');
     expect(test.fallTo, inInclusiveRange(1, 4));
     expect(test.setbacksLeft, greaterThan(0));
     await tester.runAsync(loadAppFonts);

@@ -57,7 +57,8 @@ void main() {
       final box =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       image = await box.toImage(pixelRatio: 1);
-      px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer
+      px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!
+          .buffer
           .asUint8List();
     });
     int at(int x, int y) {

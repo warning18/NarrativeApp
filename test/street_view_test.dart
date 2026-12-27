@@ -18,13 +18,13 @@ import 'package:narrative_data_app/widgets/street_view/street_view.dart';
 import 'support/pump.dart';
 
 List<StreetPin> _pins(int n) => [
-  for (var i = 0; i < n; i++)
-    StreetPin(
-      index: i,
-      label: 'Way number $i to somewhere',
-      child: const Icon(Icons.place, size: 28, color: Colors.amber),
-    ),
-];
+      for (var i = 0; i < n; i++)
+        StreetPin(
+          index: i,
+          label: 'Way number $i to somewhere',
+          child: const Icon(Icons.place, size: 28, color: Colors.amber),
+        ),
+    ];
 
 Widget _scene(
   String kind,
@@ -35,24 +35,25 @@ Widget _scene(
   void Function(int)? onPick,
   double width = 390,
   double height = 300,
-}) => MaterialApp(
-  home: Scaffold(
-    body: Center(
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: StreetViewScene(
-          kind: kind,
-          name: name,
-          phase: phase,
-          sky: sky,
-          pins: _pins(pins),
-          onPick: onPick,
+}) =>
+    MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: StreetViewScene(
+              kind: kind,
+              name: name,
+              phase: phase,
+              sky: sky,
+              pins: _pins(pins),
+              onPick: onPick,
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 void main() {
   test('a building\'s front is told by what it is', () {

@@ -21,28 +21,28 @@ import 'package:narrative_data_app/screens/story_player_screen.dart'
 import 'player_session_provider_test.dart' show baseSession;
 
 StoryNode _capped({int? cap}) => StoryNode.fromJson('hub', {
-  'description': 'The hall.',
-  if (cap != null) 'callback_cap': cap,
-  'flag_callbacks': [
-    {'flag': 'a', 'en': 'Line A.', 'fr': 'Ligne A.'},
-    {'flag': 'b', 'en': 'Line B.', 'fr': 'Ligne B.', 'priority': 5},
-    {'flag': 'c', 'en': 'Line C.', 'fr': 'Ligne C.', 'priority': 1},
-    {'flag': 'd', 'en': 'Line D.', 'fr': 'Ligne D.', 'priority': 5},
-    {'flag': 'e', 'en': 'Line E.', 'fr': 'Ligne E.'},
-  ],
-  'choices': [],
-});
+      'description': 'The hall.',
+      if (cap != null) 'callback_cap': cap,
+      'flag_callbacks': [
+        {'flag': 'a', 'en': 'Line A.', 'fr': 'Ligne A.'},
+        {'flag': 'b', 'en': 'Line B.', 'fr': 'Ligne B.', 'priority': 5},
+        {'flag': 'c', 'en': 'Line C.', 'fr': 'Ligne C.', 'priority': 1},
+        {'flag': 'd', 'en': 'Line D.', 'fr': 'Ligne D.', 'priority': 5},
+        {'flag': 'e', 'en': 'Line E.', 'fr': 'Ligne E.'},
+      ],
+      'choices': [],
+    });
 
 StoryNode _revisited() => StoryNode.fromJson('wells', {
-  'description': 'First sight of the wells.[PAGE]The water, at last.',
-  'description_fr': 'Les puits, pour la première fois.',
-  'revisit_description': 'The wells again.[PAGE]Still water.',
-  'revisit_description_fr': 'Encore les puits.',
-  'flag_callbacks': [
-    {'flag': 'a', 'en': 'Line A.'},
-  ],
-  'choices': [],
-});
+      'description': 'First sight of the wells.[PAGE]The water, at last.',
+      'description_fr': 'Les puits, pour la première fois.',
+      'revisit_description': 'The wells again.[PAGE]Still water.',
+      'revisit_description_fr': 'Encore les puits.',
+      'flag_callbacks': [
+        {'flag': 'a', 'en': 'Line A.'},
+      ],
+      'choices': [],
+    });
 
 Map<String, dynamic> _dag() {
   for (final path in [
@@ -84,8 +84,7 @@ void main() {
         // Only what the flags earned counts toward the cap.
         expect(
           _capped(cap: 2)
-              .firedCallbacks(const ['a', 'c', 'e'])
-              .map((c) => c.flag),
+              .firedCallbacks(const ['a', 'c', 'e']).map((c) => c.flag),
           ['a', 'c'],
         );
       },
@@ -151,10 +150,10 @@ void main() {
 
     test('a scene is a revisit when it is in the scenes left before it', () {
       StoryPlayState at(String id, List<String> history) => StoryPlayState(
-        currentNodeId: id,
-        history: history,
-        visitedNodeIds: {id, ...history},
-      );
+            currentNodeId: id,
+            history: history,
+            visitedNodeIds: {id, ...history},
+          );
       expect(isRevisit(at('1200', ['1150_vica'])), isFalse);
       expect(isRevisit(at('1200', ['1150_vica', '1200'])), isTrue);
       expect(isRevisit(at('1200', ['1200', '1210', '1150'])), isTrue);

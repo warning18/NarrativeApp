@@ -50,8 +50,8 @@ bool towerDriftOn = true;
 /// The sparks of a run's Heat: none on the plain climb, a few on Embers,
 /// more on Smoke, the most on Flame.
 int towerEmberCount(int heat) => switch (heat) {
-  <= 0 => 0,
-  1 => 6,
-  2 => 14,
-  _ => 26,
-};
+      <= 0 => 0,
+      1 => 6,
+      2 => 14,
+      _ => 26,
+    };

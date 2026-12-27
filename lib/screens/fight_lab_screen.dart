@@ -85,9 +85,9 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
   /// The most companions the party can ever hold: the base size and every
   /// house's bonus (see partyCapacityFor).
   int _mostAllies(Map<String, dynamic> houses) => partyCapacityFor([
-    for (final h in houses.values.whereType<Map<String, dynamic>>())
-      h['houseID']?.toString() ?? '',
-  ], houses);
+        for (final h in houses.values.whereType<Map<String, dynamic>>())
+          h['houseID']?.toString() ?? '',
+      ], houses);
 
   String _companionName(Map<String, dynamic> companions, String id) =>
       (companions[id] as Map<String, dynamic>?)?['companionName']?.toString() ??
@@ -164,9 +164,8 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
             currentHealth: AllyState.fullHealthSentinel,
             unlockedSkillIds: companionStarterSkillIds(
               race: races[companion?['raceId']] as Map<String, dynamic>?,
-              profession:
-                  professions[companion?['professionId']]
-                      as Map<String, dynamic>?,
+              profession: professions[companion?['professionId']]
+                  as Map<String, dynamic>?,
               companion: companion,
               dice: dice,
             ),
@@ -225,29 +224,29 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
   }
 
   Future<void> _runFight(Map<String, dynamic> enemies) => _asTest(
-    () => Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => FightScreen(
-          enemyId: _enemyIds.first,
-          enemy: enemies[_enemyIds.first] as Map<String, dynamic>,
-          additionalEnemyIds: _enemyIds.skip(1).toList(),
-          additionalEnemies: {
-            for (final id in _enemyIds.skip(1))
-              id: enemies[id] as Map<String, dynamic>,
-          },
-          modifiers: EncounterModifiers(
-            chapter: _chapter,
-            difficultyMultiplier: _difficulty,
-            forcedAffixes: [if (_affix != null) _affix!],
-            forcedStage: _stage,
-            forcedAnomaly: forcedFieldAnomaly(_anomaly?.id),
-            isTest: true,
+        () => Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => FightScreen(
+              enemyId: _enemyIds.first,
+              enemy: enemies[_enemyIds.first] as Map<String, dynamic>,
+              additionalEnemyIds: _enemyIds.skip(1).toList(),
+              additionalEnemies: {
+                for (final id in _enemyIds.skip(1))
+                  id: enemies[id] as Map<String, dynamic>,
+              },
+              modifiers: EncounterModifiers(
+                chapter: _chapter,
+                difficultyMultiplier: _difficulty,
+                forcedAffixes: [if (_affix != null) _affix!],
+                forcedStage: _stage,
+                forcedAnomaly: forcedFieldAnomaly(_anomaly?.id),
+                isTest: true,
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-    (won) => won ?? false ? 'fight_lab_fight_won' : 'fight_lab_fight_lost',
-  );
+        (won) => won ?? false ? 'fight_lab_fight_won' : 'fight_lab_fight_lost',
+      );
 
   Future<void> _runShip(Map<String, dynamic> enemyShips) async {
     final ships = ref.read(localizedDbProvider(shipsSchema)).value ?? {};
@@ -262,8 +261,7 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
     final data = enemyShips[shipId] as Map<String, dynamic>;
     final lang = ref.read(appLanguageProvider);
     final fr = lang == AppLanguage.fr;
-    final enemyName =
-        (fr ? data['displayName_fr']?.toString() : null) ??
+    final enemyName = (fr ? data['displayName_fr']?.toString() : null) ??
         data['displayName']?.toString() ??
         shipId;
     final chapter = _chapter;
@@ -277,8 +275,7 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
     await _asTest<ShipBattleOutcome>(
       () {
         final session = ref.read(playerSessionProvider);
-        final ship =
-            ships['rusty_eel'] as Map<String, dynamic>? ??
+        final ship = ships['rusty_eel'] as Map<String, dynamic>? ??
             (ships.values.isEmpty
                 ? const <String, dynamic>{}
                 : ships.values.first as Map<String, dynamic>);
@@ -291,13 +288,13 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
         );
         final sails = battleSailsOf(parts, installed, session.raceId);
         List<ShipCrew> crew() => buildShipCrew(
-          session: ref.read(playerSessionProvider),
-          companions: companions,
-          races: races,
-          professions: professions,
-          gameConfig: gameConfig,
-          youLabel: trFor(lang, 'you_label'),
-        );
+              session: ref.read(playerSessionProvider),
+              companions: companions,
+              races: races,
+              professions: professions,
+              gameConfig: gameConfig,
+              youLabel: trFor(lang, 'you_label'),
+            );
         return Navigator.of(context).push<ShipBattleOutcome>(
           MaterialPageRoute(
             builder: (pageContext) => Scaffold(
@@ -334,9 +331,8 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
                     : null,
                 habit: habitFromName(data['habit']?.toString()),
                 // A sea beast fights as one here too (see sea_beasts.dart).
-                beast: isBeastRecord(data)
-                    ? BeastProfile.fromRecord(data)
-                    : null,
+                beast:
+                    isBeastRecord(data) ? BeastProfile.fromRecord(data) : null,
                 waters: waters,
                 onFinished: (outcome) => Navigator.of(pageContext).pop(outcome),
               ),
@@ -347,19 +343,18 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
       (outcome) => outcome == null
           ? 'fight_lab_ship_lost'
           : outcome.fled
-          ? 'fight_lab_ship_fled'
-          : outcome.escaped
-          ? 'fight_lab_ship_escaped'
-          : outcome.won
-          ? 'fight_lab_ship_won'
-          : 'fight_lab_ship_lost',
+              ? 'fight_lab_ship_fled'
+              : outcome.escaped
+                  ? 'fight_lab_ship_escaped'
+                  : outcome.won
+                      ? 'fight_lab_ship_won'
+                      : 'fight_lab_ship_lost',
     );
   }
 
   /// The Eel's record in ships.json (the first ship, failing that).
   Map<String, dynamic> _labShip() {
-    final ships =
-        ref.read(localizedDbProvider(shipsSchema)).value ??
+    final ships = ref.read(localizedDbProvider(shipsSchema)).value ??
         const <String, dynamic>{};
     return ships['rusty_eel'] as Map<String, dynamic>? ??
         (ships.values.isEmpty
@@ -371,8 +366,7 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
   /// holds only as many as she has slots for (two guns, one shield, one
   /// fitting, one sail), and picking one more takes off the oldest.
   Widget _buildPartPicker(bool fr) {
-    final parts =
-        ref.watch(localizedDbProvider(shipPartsSchema)).value ??
+    final parts = ref.watch(localizedDbProvider(shipPartsSchema)).value ??
         const <String, dynamic>{};
     final ship = _labShip();
     final picked = _labParts!;
@@ -426,20 +420,15 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final enemies =
-        ref.watch(localizedDbProvider(enemiesSchema)).value ??
+    final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
         const <String, dynamic>{};
-    final dice =
-        ref.watch(localizedDbProvider(diceSchema)).value ??
+    final dice = ref.watch(localizedDbProvider(diceSchema)).value ??
         const <String, dynamic>{};
-    final companions =
-        ref.watch(localizedDbProvider(companionsSchema)).value ??
+    final companions = ref.watch(localizedDbProvider(companionsSchema)).value ??
         const <String, dynamic>{};
-    final houses =
-        ref.watch(localizedDbProvider(housesSchema)).value ??
+    final houses = ref.watch(localizedDbProvider(housesSchema)).value ??
         const <String, dynamic>{};
-    final enemyShips =
-        ref.watch(localizedDbProvider(enemyShipsSchema)).value ??
+    final enemyShips = ref.watch(localizedDbProvider(enemyShipsSchema)).value ??
         const <String, dynamic>{};
     final session = ref.watch(playerSessionProvider);
     final lang = ref.watch(appLanguageProvider);
@@ -449,9 +438,9 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
     final shipIds = enemyShips.keys.toList()..sort();
 
     Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 8),
-      child: Text(title, style: theme.textTheme.titleMedium),
-    );
+          padding: const EdgeInsets.only(top: 20, bottom: 8),
+          child: Text(title, style: theme.textTheme.titleMedium),
+        );
 
     return Scaffold(
       appBar: AppBar(title: Text(tr(ref, 'fight_lab_title'))),
@@ -653,8 +642,7 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
                 key: const Key('fight_lab_add_companion'),
                 avatar: const Icon(Icons.group_add, size: IconSize.s16),
                 label: Text(tr(ref, 'fight_lab_add_companion')),
-                onPressed:
-                    _companionIds.length >= companions.length ||
+                onPressed: _companionIds.length >= companions.length ||
                         _companionIds.length >= _mostAllies(houses) ||
                         companions.isEmpty
                     ? null
@@ -671,9 +659,8 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
           ),
           FilledButton.icon(
             key: const Key('fight_lab_start_fight'),
-            onPressed: _enemyIds.isEmpty || _running
-                ? null
-                : () => _runFight(enemies),
+            onPressed:
+                _enemyIds.isEmpty || _running ? null : () => _runFight(enemies),
             icon: const Icon(Icons.sports_martial_arts),
             label: Text(tr(ref, 'fight_lab_start_fight')),
           ),
@@ -696,8 +683,8 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
                       final ship = enemyShips[id] as Map<String, dynamic>;
                       final name =
                           (fr ? ship['displayName_fr']?.toString() : null) ??
-                          ship['displayName']?.toString() ??
-                          id;
+                              ship['displayName']?.toString() ??
+                              id;
                       final ch = (ship['minChapter'] as num?)?.toInt();
                       return ch == null
                           ? name
@@ -731,14 +718,13 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
               final ship = _labShip();
               final parts =
                   ref.read(localizedDbProvider(shipPartsSchema)).value ??
-                  const <String, dynamic>{};
+                      const <String, dynamic>{};
               _labParts = v
                   ? partsWithinSlots(
                       ship: ship,
                       parts: parts,
-                      installedPartIds: ref
-                          .read(playerSessionProvider)
-                          .shipPartIds,
+                      installedPartIds:
+                          ref.read(playerSessionProvider).shipPartIds,
                     )
                   : null;
             }),
@@ -746,9 +732,8 @@ class _FightLabScreenState extends ConsumerState<FightLabScreen> {
           if (_labParts != null) _buildPartPicker(fr),
           FilledButton.icon(
             key: const Key('fight_lab_start_ship'),
-            onPressed: shipIds.isEmpty || _running
-                ? null
-                : () => _runShip(enemyShips),
+            onPressed:
+                shipIds.isEmpty || _running ? null : () => _runShip(enemyShips),
             icon: const Icon(Icons.sailing),
             label: Text(tr(ref, 'fight_lab_start_ship')),
           ),
@@ -773,26 +758,23 @@ class _EnemyPickerState extends ConsumerState<_EnemyPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final entries =
-        widget.enemies.entries
-            .where((e) => e.value is Map<String, dynamic>)
-            .map((e) => MapEntry(e.key, e.value as Map<String, dynamic>))
-            .where((e) {
-              if (_query.isEmpty) return true;
-              final q = _query.toLowerCase();
-              return e.key.toLowerCase().contains(q) ||
-                  (e.value['enemyName']?.toString().toLowerCase().contains(q) ??
-                      false);
-            })
-            .toList()
-          ..sort((a, b) {
-            final ca = (a.value['minChapter'] as num?)?.toInt() ?? 1;
-            final cb = (b.value['minChapter'] as num?)?.toInt() ?? 1;
-            if (ca != cb) return ca.compareTo(cb);
-            return (a.value['enemyName']?.toString() ?? a.key).compareTo(
-              b.value['enemyName']?.toString() ?? b.key,
-            );
-          });
+    final entries = widget.enemies.entries
+        .where((e) => e.value is Map<String, dynamic>)
+        .map((e) => MapEntry(e.key, e.value as Map<String, dynamic>))
+        .where((e) {
+      if (_query.isEmpty) return true;
+      final q = _query.toLowerCase();
+      return e.key.toLowerCase().contains(q) ||
+          (e.value['enemyName']?.toString().toLowerCase().contains(q) ?? false);
+    }).toList()
+      ..sort((a, b) {
+        final ca = (a.value['minChapter'] as num?)?.toInt() ?? 1;
+        final cb = (b.value['minChapter'] as num?)?.toInt() ?? 1;
+        if (ca != cb) return ca.compareTo(cb);
+        return (a.value['enemyName']?.toString() ?? a.key).compareTo(
+          b.value['enemyName']?.toString() ?? b.key,
+        );
+      });
     return Column(
       children: [
         Padding(

@@ -57,13 +57,14 @@ void main() {
   ({PoliticsState state, List<DistrictSiege> begun}) roll(
     PoliticsState state,
     double dice,
-  ) => rollDistrictAttacks(
-    state,
-    data: data,
-    geography: geography,
-    day: 4,
-    random: _Fixed(dice),
-  );
+  ) =>
+      rollDistrictAttacks(
+        state,
+        data: data,
+        geography: geography,
+        day: 4,
+        random: _Fixed(dice),
+      );
 
   String cityOf(String districtId) => geography.locationOf(districtId)!.id;
 
@@ -221,11 +222,11 @@ void main() {
     final state = oneSiege();
     final siege = siegeOf(state);
     double chance(Map<String, int> power) => attackerWinChance(
-      state.copyWith(power: power),
-      siege,
-      data: data,
-      geography: geography,
-    );
+          state.copyWith(power: power),
+          siege,
+          data: data,
+          geography: geography,
+        );
     expect(chance({siege.attacker: 100, siege.holder: 0}), attackOddsCeiling);
     expect(chance({siege.attacker: 0, siege.holder: 100}), attackOddsFloor);
   });

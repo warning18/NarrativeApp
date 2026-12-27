@@ -88,15 +88,13 @@ void main() {
       for (final MapEntry(key: type, value: id) in basicSkillsOf(
         skills,
       ).entries) {
-        int worth(int rank) =>
-            towerBasicFaces(
-                  [
-                    {'type': type, 'value': 2},
-                  ],
-                  skills,
-                  {id: rank},
-                ).single['value']
-                as int;
+        int worth(int rank) => towerBasicFaces(
+              [
+                {'type': type, 'value': 2},
+              ],
+              skills,
+              {id: rank},
+            ).single['value'] as int;
         for (var rank = 0; rank < maxSkillTier; rank++) {
           expect(
             worth(rank + 1),
@@ -112,8 +110,7 @@ void main() {
           expect(
             _offered(run, hero, id, dealt, besideFace: type),
             isTrue,
-            reason:
-                '$calling, $id, rank ${rank + 1} to ${rank + 2}: '
+            reason: '$calling, $id, rank ${rank + 1} to ${rank + 2}: '
                 'never offered',
           );
         }
@@ -124,8 +121,7 @@ void main() {
     expect(
       empty,
       isEmpty,
-      reason:
-          '${empty.length} ranks give nothing (at base damage):\n'
+      reason: '${empty.length} ranks give nothing (at base damage):\n'
           '${empty.entries.map((e) => '${e.key}: ${e.value.join(' ')}').join('\n')}',
     );
   });

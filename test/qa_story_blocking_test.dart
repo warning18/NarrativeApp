@@ -56,8 +56,8 @@ void main() {
   const ends = {'END', 'EXIT'};
 
   List<Json> choicesOf(String n) => [
-    for (final c in nodes[n]!['choices'] as List) c as Json,
-  ];
+        for (final c in nodes[n]!['choices'] as List) c as Json,
+      ];
   bool fight(Json c) =>
       c['triggerEnemyId'] != null ||
       ((c['triggerEnemyIds'] as List?)?.isNotEmpty ?? false) ||

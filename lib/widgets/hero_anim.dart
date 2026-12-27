@@ -47,8 +47,8 @@ const String heroAnimFolder = 'assets/visuals/heroes/anim/';
 /// human's walk is the one the side view already carries.
 String heroAnimAsset(String people, String calling, String what) =>
     people == 'human' && what == 'walk'
-    ? 'assets/visuals/heroes/${calling}_walk_east.png'
-    : '$heroAnimFolder${people}_${calling}_${what}_east.png';
+        ? 'assets/visuals/heroes/${calling}_walk_east.png'
+        : '$heroAnimFolder${people}_${calling}_${what}_east.png';
 
 /// How many frames the walk strip of [people] and [calling] has (the human
 /// rogue's has eight).
@@ -264,7 +264,7 @@ class _Pose {
 
 class _StripPainter extends CustomPainter {
   _StripPainter(this.image, this.frames, this.frame, this.ink)
-    : super(repaint: ink ? towerFlash : null);
+      : super(repaint: ink ? towerFlash : null);
 
   final ui.Image image;
   final int frames, frame;

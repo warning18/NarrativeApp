@@ -26,44 +26,44 @@ final _ships = _data('enemy_ships');
 final _parts = _data('ship_parts');
 
 ShipCrew _hand(String id, {bool player = false}) => ShipCrew(
-  id: id,
-  name: id,
-  strength: 3,
-  dexterity: 3,
-  constitution: 3,
-  wisdom: 3,
-  health: 60,
-  maxHealth: 60,
-  isPlayer: player,
-);
+      id: id,
+      name: id,
+      strength: 3,
+      dexterity: 3,
+      constitution: 3,
+      wisdom: 3,
+      health: 60,
+      maxHealth: 60,
+      isPlayer: player,
+    );
 
 ShipState _eel({List<String> parts = const ['ballista']}) => buildPlayerShip(
-  ship: _data('ships')['rusty_eel'] as Map<String, dynamic>,
-  parts: _parts,
-  installedPartIds: parts,
-  currentHull: -1,
-);
+      ship: _data('ships')['rusty_eel'] as Map<String, dynamic>,
+      parts: _parts,
+      installedPartIds: parts,
+      currentHull: -1,
+    );
 
 ShipState _beast({int hull = 100, int helm = 2, int hold = 2}) => ShipState(
-  hull: hull,
-  maxHull: 100,
-  layers: 0,
-  rooms: {
-    ShipRoom.helm: RoomState(level: helm),
-    ShipRoom.guns: const RoomState(level: 1),
-    ShipRoom.bulwark: const RoomState(level: 0),
-    ShipRoom.hold: RoomState(level: hold),
-  },
-  weapons: const [
-    ShipWeapon(
-      id: 'enemy_weapon_0',
-      name: 'Jaws',
-      nameFr: '',
-      damage: 5,
-      chargeTurns: 1,
-    ),
-  ],
-);
+      hull: hull,
+      maxHull: 100,
+      layers: 0,
+      rooms: {
+        ShipRoom.helm: RoomState(level: helm),
+        ShipRoom.guns: const RoomState(level: 1),
+        ShipRoom.bulwark: const RoomState(level: 0),
+        ShipRoom.hold: RoomState(level: hold),
+      },
+      weapons: const [
+        ShipWeapon(
+          id: 'enemy_weapon_0',
+          name: 'Jaws',
+          nameFr: '',
+          damage: 5,
+          chargeTurns: 1,
+        ),
+      ],
+    );
 
 /// Every roll comes up 0: whatever can steer does, nothing slips a shot.
 class _Zero implements Random {
@@ -81,14 +81,15 @@ ShipBattle _battle(
   BeastProfile beast, {
   ShipState? enemy,
   List<String> parts = const ['ballista'],
-}) => ShipBattle(
-  player: _eel(parts: parts),
-  enemy: enemy ?? _beast(),
-  crew: [_hand('player', player: true), _hand('kelda')],
-  random: Random(1),
-  beast: beast,
-  rules: const ShipBattleRules(weather: false, seaEvents: false),
-);
+}) =>
+    ShipBattle(
+      player: _eel(parts: parts),
+      enemy: enemy ?? _beast(),
+      crew: [_hand('player', player: true), _hand('kelda')],
+      random: Random(1),
+      beast: beast,
+      rules: const ShipBattleRules(weather: false, seaEvents: false),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -449,17 +450,16 @@ void main() {
     });
 
     test('the round it dives, it breaches and sends nothing over the rail', () {
-      ShipBattle alongside(BeastProfile beast) =>
-          ShipBattle(
-              player: _eel(),
-              enemy: _beast(),
-              crew: [_hand('player', player: true), _hand('grosh')],
-              random: _Zero(),
-              boarding: const BoardingProfile(crew: ['kraken_arm'], chance: 1),
-              habit: EnemyHabit.boarder,
-              beast: beast,
-              rules: const ShipBattleRules(weather: false, seaEvents: false),
-            )
+      ShipBattle alongside(BeastProfile beast) => ShipBattle(
+            player: _eel(),
+            enemy: _beast(),
+            crew: [_hand('player', player: true), _hand('grosh')],
+            random: _Zero(),
+            boarding: const BoardingProfile(crew: ['kraken_arm'], chance: 1),
+            habit: EnemyHabit.boarder,
+            beast: beast,
+            rules: const ShipBattleRules(weather: false, seaEvents: false),
+          )
             ..range = ShipRange.close
             // Its third round alongside: a boarder's arms come over.
             ..roundsAlongside = 2;

@@ -20,7 +20,8 @@ void main() {
   const ids = ['catacomb_ghoul', 'harbor_rat', 'cultist_acolyte'];
   for (final floor in [13, 23]) {
     for (final count in [1, 2, 3]) {
-      testWidgets('floor $floor, $count foes, 360x640 with bars, French: '
+      testWidgets(
+          'floor $floor, $count foes, 360x640 with bars, French: '
           'nothing stands on a plate', (tester) async {
         await tester.runAsync(loadAppFonts);
         rootBundle.clear();

@@ -151,8 +151,8 @@ class SimCharacter {
     required this.knownSpells,
     required this.potions,
     required this.startingGold,
-  }) : currentHealth = maxHealth,
-       mana = maxManaFor(wisdom: wisdom);
+  })  : currentHealth = maxHealth,
+        mana = maxManaFor(wisdom: wisdom);
 
   /// Mirrors `PlayerSessionNotifier.startNewGame`: New Game Defaults plus
   /// the race's and profession's bonuses, the profession's starting die
@@ -170,8 +170,7 @@ class SimCharacter {
     // The game's own new-game rules (character_start.dart).
     final totals = newCharacterTotals(gameConfig, race, profession);
     final dieId = startingDiceIdFor(profession);
-    final faces =
-        ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
+    final faces = ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
             ?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
     final startingSpells = <SpellSpec>[
@@ -237,16 +236,16 @@ class SimCharacter {
 
   /// The character's score in [ability].
   int abilityScore(String ability) => switch (ability) {
-    'strength' => strength,
-    'dexterity' => dexterity,
-    'constitution' => constitution,
-    'intelligence' => intelligence,
-    'wisdom' => wisdom,
-    'charisma' => charisma,
-    'luck' => luck,
-    'perception' => perception,
-    _ => 0,
-  };
+        'strength' => strength,
+        'dexterity' => dexterity,
+        'constitution' => constitution,
+        'intelligence' => intelligence,
+        'wisdom' => wisdom,
+        'charisma' => charisma,
+        'luck' => luck,
+        'perception' => perception,
+        _ => 0,
+      };
 
   /// The faces of the die in play -- the starting die, or the sage die
   /// once a caster buys one.
@@ -298,8 +297,7 @@ class SimCharacter {
   bool Function(
     List<Map<String, dynamic>> faces,
     Map<String, String> assignments,
-  )?
-  dieTrial;
+  )? dieTrial;
 
   /// Whether die [id], worth more than the one in play (simDieValue), also
   /// passes its [dieTrial]: the worth leaves out the profession's core, the
@@ -327,8 +325,7 @@ class SimCharacter {
   /// player has none).
   void rollBestDie(Map<String, dynamic> skills, {double margin = 0.01}) {
     final caster = knownSpells.isNotEmpty;
-    final now =
-        simDieValue(
+    final now = simDieValue(
           diceFaces,
           diceSkillAssignments,
           skills,
@@ -337,15 +334,12 @@ class SimCharacter {
           maxHealth: maxHealth,
         ) +
         margin;
-    final better =
-        <
-          ({
-            String id,
-            List<Map<String, dynamic>> faces,
-            Map<String, String> placed,
-            double value,
-          })
-        >[];
+    final better = <({
+      String id,
+      List<Map<String, dynamic>> faces,
+      Map<String, String> placed,
+      double value,
+    })>[];
     for (final id in ownedDice.keys.toList()..sort()) {
       if (id == diceId) continue;
       final faces = ownedDice[id]!;
@@ -408,8 +402,11 @@ class SimCharacter {
       maxHealth: maxHealth,
     );
     var matchOwned = currentMatches;
-    ({String id, List<Map<String, dynamic>> faces, Map<String, String> placed})?
-    pick;
+    ({
+      String id,
+      List<Map<String, dynamic>> faces,
+      Map<String, String> placed
+    })? pick;
     for (final id in ownedDice.keys.toList()..sort()) {
       if (id == diceId) continue;
       final faces = ownedDice[id]!;
@@ -574,7 +571,8 @@ class SimCharacter {
   GearEffects gearEffects(
     Map<String, dynamic> items,
     Map<String, ItemSet> itemSets,
-  ) => gearEffectsFor(equippedItemIds, items, itemSets);
+  ) =>
+      gearEffectsFor(equippedItemIds, items, itemSets);
 
   /// The alignment the hero's gear answers to (an aligned item's bonus,
   /// see alignmentGearBonusFor): the walk sets it from its alignment score.
@@ -586,18 +584,19 @@ class SimCharacter {
     Map<String, dynamic> items,
     String element, {
     Map<String, ItemSet> itemSets = const {},
-  }) => strikeDamageFor(
-    baseDamage: baseDamage,
-    equippedItemIds: equippedItemIds,
-    items: items,
-    element: element,
-    gearAttack: gearEffects(items, itemSets).attackDamage,
-    strength: strength,
-    dexterity: dexterity,
-    constitution: constitution,
-    intelligence: intelligence,
-    alignmentLabel: alignmentLabel,
-  );
+  }) =>
+      strikeDamageFor(
+        baseDamage: baseDamage,
+        equippedItemIds: equippedItemIds,
+        items: items,
+        element: element,
+        gearAttack: gearEffects(items, itemSets).attackDamage,
+        strength: strength,
+        dexterity: dexterity,
+        constitution: constitution,
+        intelligence: intelligence,
+        alignmentLabel: alignmentLabel,
+      );
 
   int armor(
     Map<String, dynamic> items, {
@@ -712,9 +711,8 @@ class SimCharacter {
       if (roll != null) {
         roll.freshDraw(RollBanOn.pick);
         if (roll.built.isNotEmpty) {
-          final main = shares.entries
-              .reduce((a, b) => b.value > a.value ? b : a)
-              .key;
+          final main =
+              shares.entries.reduce((a, b) => b.value > a.value ? b : a).key;
           offer = roll.workStatPick(
             offer,
             wanted: shares.keys.toSet(),
@@ -876,8 +874,7 @@ class SimCharacter {
     int purse,
   ) {
     final caster = knownSpells.isNotEmpty;
-    var best =
-        simDieValue(
+    var best = simDieValue(
           diceFaces,
           diceSkillAssignments,
           skills,
@@ -934,15 +931,13 @@ class SimCharacter {
     List<MapEntry<String, Map<String, dynamic>>> stock,
     Map<String, int> quantities,
     int purse,
-  })
-  _openShop(
+  }) _openShop(
     Map<String, dynamic> shop,
     Map<String, dynamic> items,
     Map<String, SpellSpec> spells,
     int gold,
   ) {
-    final quantities =
-        (shop['stockQuantities'] as Map?)?.map(
+    final quantities = (shop['stockQuantities'] as Map?)?.map(
           (k, v) => MapEntry(k.toString(), (v as num?)?.toInt() ?? 1),
         ) ??
         const <String, int>{};
@@ -958,11 +953,12 @@ class SimCharacter {
   List<MapEntry<String, Map<String, dynamic>>> _shopItems(
     Map<String, dynamic> shop,
     Map<String, dynamic> items,
-  ) => [
-    for (final raw in allShopStock(shop))
-      if (items[raw] is Map<String, dynamic>)
-        MapEntry(raw, items[raw] as Map<String, dynamic>),
-  ];
+  ) =>
+      [
+        for (final raw in allShopStock(shop))
+          if (items[raw] is Map<String, dynamic>)
+            MapEntry(raw, items[raw] as Map<String, dynamic>),
+      ];
 
   /// Buys the spellbooks in [stock] that teach a spell the profession may
   /// still learn and the [purse] pays for; returns the gold left.
@@ -1091,20 +1087,20 @@ class SimCharacter {
 
     // Gear, the best gain first, while the purse lasts.
     bool canWear(Map<String, dynamic> item) => meetsItemStatRequirement(
-      item,
-      strength: strength,
-      dexterity: dexterity,
-      constitution: constitution,
-      intelligence: intelligence,
-    );
+          item,
+          strength: strength,
+          dexterity: dexterity,
+          constitution: constitution,
+          intelligence: intelligence,
+        );
     Map<String, String> bestWith(Iterable<String> extra) => simBestLoadout(
-      worn: equippedBySlot,
-      owned: {...ownedItemIds, ...extra},
-      items: items,
-      sets: itemSets,
-      canWear: canWear,
-      caster: caster,
-    );
+          worn: equippedBySlot,
+          owned: {...ownedItemIds, ...extra},
+          items: items,
+          sets: itemSets,
+          canWear: canWear,
+          caster: caster,
+        );
     double valueOf(Map<String, String> loadout) =>
         simLoadoutValue(loadout.values, items, itemSets, caster: caster);
     while (true) {
@@ -1146,29 +1142,28 @@ class SimCharacter {
   /// in place. [pickRandom] and [rolls] are shared too: a Random can't be
   /// copied (the Tower never draws from it). `test/sim_character_copy_test`
   /// fails when a field is added here and not to this copy.
-  SimCharacter copy() =>
-      SimCharacter._(
-          raceId: raceId,
-          professionId: professionId,
-          preferredStat: preferredStat,
-          maxHealth: maxHealth,
-          baseDamage: baseDamage,
-          baseArmor: baseArmor,
-          strength: strength,
-          dexterity: dexterity,
-          constitution: constitution,
-          intelligence: intelligence,
-          wisdom: wisdom,
-          luck: luck,
-          charisma: charisma,
-          perception: perception,
-          diceFaces: List.of(diceFaces),
-          diceSkillAssignments: Map.of(diceSkillAssignments),
-          unlockedSkillIds: Set.of(unlockedSkillIds),
-          knownSpells: List.of(knownSpells),
-          potions: potions,
-          startingGold: startingGold,
-        )
+  SimCharacter copy() => SimCharacter._(
+        raceId: raceId,
+        professionId: professionId,
+        preferredStat: preferredStat,
+        maxHealth: maxHealth,
+        baseDamage: baseDamage,
+        baseArmor: baseArmor,
+        strength: strength,
+        dexterity: dexterity,
+        constitution: constitution,
+        intelligence: intelligence,
+        wisdom: wisdom,
+        luck: luck,
+        charisma: charisma,
+        perception: perception,
+        diceFaces: List.of(diceFaces),
+        diceSkillAssignments: Map.of(diceSkillAssignments),
+        unlockedSkillIds: Set.of(unlockedSkillIds),
+        knownSpells: List.of(knownSpells),
+        potions: potions,
+        startingGold: startingGold,
+      )
         ..level = level
         ..xp = xp
         ..currentHealth = currentHealth

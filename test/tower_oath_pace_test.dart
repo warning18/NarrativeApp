@@ -18,14 +18,14 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed, {bool pace = true}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'rogue',
-    clanPool: towerStartClanPool,
-    data: data,
-    events: 0,
-    rules: 1,
-  ).copyWith(clanOathPace: pace);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'rogue',
+        clanPool: towerStartClanPool,
+        data: data,
+        events: 0,
+        rules: 1,
+      ).copyWith(clanOathPace: pace);
   TowerReward gift(String clan) =>
       TowerReward(TowerRewardKind.skill, id: 'x', clan: clan);
 
@@ -91,10 +91,13 @@ void main() {
       final before = towerClanPoolOf(race, calling, data, fourth: false);
       expect(before, hasLength(3), reason: key);
       expect(before, isNot(contains(value)), reason: key);
-      expect(towerClanPoolOf(race, calling, data).toSet(), {
-        ...before,
-        value,
-      }, reason: key);
+      expect(
+          towerClanPoolOf(race, calling, data).toSet(),
+          {
+            ...before,
+            value,
+          },
+          reason: key);
     }
   });
 

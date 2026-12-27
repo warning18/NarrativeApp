@@ -34,16 +34,16 @@ class DeckCrew {
 
 /// The crew of [party] (see walkingPartyProvider), the hero first.
 List<DeckCrew> deckCrewOf(List<WalkingPartyMember> party) => [
-  for (final m in party)
-    DeckCrew(m.id, m.isHero ? Palette.red46 : walkPlaceholderColour(m.id)),
-];
+      for (final m in party)
+        DeckCrew(m.id, m.isHero ? Palette.red46 : walkPlaceholderColour(m.id)),
+    ];
 
 /// How far along the hull, as a fraction of her length from the stern,
 /// each of [count] crew stands: the hero first, a little forward of the middle
 /// (toward the bow), the others behind, 0.2 of her length apart.
 List<double> deckCrewAt(int count) => [
-  for (var i = 0; i < count; i++) 0.66 - 0.2 * i,
-];
+      for (var i = 0; i < count; i++) 0.66 - 0.2 * i,
+    ];
 
 /// Where crew [index] of [count] stands across a scene [width] scene
 /// pixels wide, for a ship of [length] pixels (see seaShipX).

@@ -99,8 +99,8 @@ class _ChartCalqueNotifier extends StateNotifier<ChartCalque> {
 
 final chartCalqueProvider =
     StateNotifierProvider<_ChartCalqueNotifier, ChartCalque>(
-      (ref) => _ChartCalqueNotifier(),
-    );
+  (ref) => _ChartCalqueNotifier(),
+);
 
 const String chartWeatherPrefsKey = 'world_map_weather';
 
@@ -161,5 +161,5 @@ class _ChartWeatherWorldOnlyNotifier extends StateNotifier<bool> {
 
 final chartWeatherWorldOnlyProvider =
     StateNotifierProvider<_ChartWeatherWorldOnlyNotifier, bool>(
-      (ref) => _ChartWeatherWorldOnlyNotifier(),
-    );
+  (ref) => _ChartWeatherWorldOnlyNotifier(),
+);

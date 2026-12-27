@@ -82,25 +82,25 @@ const Map<String, dynamic> _narrativeSample = {
 
 /// All 88 records in Narrative's shape: the sample, and the rest filled in.
 Map<String, dynamic> _all88() => {
-  for (final id in _companions)
-    for (final trigger in _wave15)
-      '${id}_$trigger': {
-        'remarkID': '${id}_$trigger',
-        'companionID': id,
-        'trigger': trigger,
-        'lines': ['$id on $trigger, one', '$id on $trigger, two'],
-        'lines_fr': ['$id sur $trigger, un', '$id sur $trigger, deux'],
-      },
-  ..._narrativeSample,
-};
+      for (final id in _companions)
+        for (final trigger in _wave15)
+          '${id}_$trigger': {
+            'remarkID': '${id}_$trigger',
+            'companionID': id,
+            'trigger': trigger,
+            'lines': ['$id on $trigger, one', '$id on $trigger, two'],
+            'lines_fr': ['$id sur $trigger, un', '$id sur $trigger, deux'],
+          },
+      ..._narrativeSample,
+    };
 
 Map<String, dynamic> _lines(String id, RemarkKind kind) => {
-  '${id}_${kind.name}': {
-    'companionID': id,
-    'trigger': kind.name,
-    'lines': ['$id a', '$id b'],
-  },
-};
+      '${id}_${kind.name}': {
+        'companionID': id,
+        'trigger': kind.name,
+        'lines': ['$id a', '$id b'],
+      },
+    };
 
 AllyState _ally(String id) =>
     AllyState(companionId: id, currentHealth: AllyState.fullHealthSentinel);
@@ -138,25 +138,38 @@ void main() {
     test('a party member with lines speaks; nobody when none has any', () {
       final book = RemarkBook(_lines('malrik', RemarkKind.templeMended));
       const memory = RemarkMemory();
-      final said = momentRemark(book, memory, const [
-        'maren',
-        'malrik',
-      ], RemarkKind.templeMended);
+      final said = momentRemark(
+          book,
+          memory,
+          const [
+            'maren',
+            'malrik',
+          ],
+          RemarkKind.templeMended);
       expect(said.remark?.companionId, 'malrik');
       expect(said.remark?.kind, RemarkKind.templeMended);
       expect(said.remark!.lineFor(book, french: false), isNotEmpty);
 
-      final none = momentRemark(book, memory, const [
-        'maren',
-        'malrik',
-      ], RemarkKind.templeBlessed);
+      final none = momentRemark(
+          book,
+          memory,
+          const [
+            'maren',
+            'malrik',
+          ],
+          RemarkKind.templeBlessed);
       expect(none.remark, isNull);
       expect(identical(none.memory, memory), isTrue);
       // Lines, but not in the party: nobody.
       expect(
-        momentRemark(book, memory, const [
-          'maren',
-        ], RemarkKind.templeMended).remark,
+        momentRemark(
+                book,
+                memory,
+                const [
+                  'maren',
+                ],
+                RemarkKind.templeMended)
+            .remark,
         isNull,
       );
     });
@@ -171,10 +184,14 @@ void main() {
         lastSpokeAt: {'maren': 2, 'malrik': 8},
         lastRemarkAt: 8,
       );
-      final said = momentRemark(book, memory, const [
-        'malrik',
-        'maren',
-      ], RemarkKind.riskyTaken);
+      final said = momentRemark(
+          book,
+          memory,
+          const [
+            'malrik',
+            'maren',
+          ],
+          RemarkKind.riskyTaken);
       expect(said.remark?.companionId, 'maren');
     });
 
@@ -213,10 +230,14 @@ void main() {
         ..._lines('maren', RemarkKind.builtStarWell),
         ..._lines('malrik', RemarkKind.builtStarWell),
       });
-      final said = momentRemark(book, const RemarkMemory(), const [
-        'malrik',
-        'maren',
-      ], RemarkKind.builtStarWell);
+      final said = momentRemark(
+          book,
+          const RemarkMemory(),
+          const [
+            'malrik',
+            'maren',
+          ],
+          RemarkKind.builtStarWell);
       expect(said.remark?.companionId, 'malrik');
     });
   });

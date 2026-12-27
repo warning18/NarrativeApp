@@ -19,10 +19,10 @@ String towerStallRefusalKey(TowerStoreGood g, int wallet) {
     TowerStoreGoodKind.salve => 'tower_merchant_no_use_health',
     TowerStoreGoodKind.potions => 'tower_merchant_no_use_bag',
     _ => switch (g.id) {
-      'relic_light' => 'tower_merchant_no_use_health',
-      'skill_fuse' => 'tower_merchant_no_use_fuse',
-      'skill_rank' => 'tower_merchant_no_use_rank',
-      _ => 'tower_merchant_no_use',
-    },
+        'relic_light' => 'tower_merchant_no_use_health',
+        'skill_fuse' => 'tower_merchant_no_use_fuse',
+        'skill_rank' => 'tower_merchant_no_use_rank',
+        _ => 'tower_merchant_no_use',
+      },
   };
 }

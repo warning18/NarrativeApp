@@ -32,7 +32,9 @@ void main() {
   ) async {
     final ids = (jsonDecode(
       File('assets/gamedata/enemies.json').readAsStringSync(),
-    ) as Map).keys.cast<String>();
+    ) as Map)
+        .keys
+        .cast<String>();
     final tall = <String>[];
     await tester.runAsync(() async {
       for (final id in ids) {

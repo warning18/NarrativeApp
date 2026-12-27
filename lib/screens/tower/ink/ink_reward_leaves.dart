@@ -202,8 +202,7 @@ class RewardLeavesPainter extends CustomPainter {
         if (img == null) continue;
         final phase = tb[i * 7 + 3];
         final y = (t * tb[i * 7 + 2] + phase * span) % span - 30;
-        final x =
-            tb[i * 7 + 1] * (size.width - _clear) +
+        final x = tb[i * 7 + 1] * (size.width - _clear) +
             math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4];
         final px = inkSeasonFallX(x, size.width);
         canvas.save();

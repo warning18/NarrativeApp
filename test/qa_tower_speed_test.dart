@@ -31,8 +31,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 import 'support/tower_sweep.dart';
 
-const _header =
-    'seed,pouch,unlocks,policy,calling,race,status,floor,rounds,'
+const _header = 'seed,pouch,unlocks,policy,calling,race,status,floor,rounds,'
     'fights,tables_lu,tables_loot,taken,refused,stat_taken,gear_taken,'
     'purse_taken,gamble_taken,pouch_steps,table_rerolls,ev_check,ev_rival,'
     'ev_shortcut,ev_shortcut_declined,ev_parley_talked,ev_parley,'
@@ -94,9 +93,8 @@ void main() {
       final seed = int.parse(parts[0]);
       final unlocks = parts[1];
       final policy = parts[2];
-      final progress = unlocks == 'all'
-          ? towerAllUnlocked
-          : const TowerProgress();
+      final progress =
+          unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
       final callings = progress.professions.toList()..sort();
       final custom = _custom(policy);
       sweepPouchChoice = const {'first', 'speed', 'refuse'}.contains(policy)
@@ -126,9 +124,8 @@ void main() {
     var rows = 0;
     for (var seed = first; seed < first + count; seed++) {
       for (final unlocks in const ['none', 'all']) {
-        final progress = unlocks == 'all'
-            ? towerAllUnlocked
-            : const TowerProgress();
+        final progress =
+            unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
         final callings = progress.professions.toList()..sort();
         final calling = callings[seed % callings.length];
         for (final policy in policies) {

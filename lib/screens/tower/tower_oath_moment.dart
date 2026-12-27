@@ -66,9 +66,9 @@ class _State extends ConsumerState<TowerOathMoment> {
   }
 
   List<int> get _oaths => [
-    for (var i = 0; i < widget.run.offer.length; i++)
-      if (widget.run.offer[i].kind == TowerRewardKind.clanOath) i,
-  ];
+        for (var i = 0; i < widget.run.offer.length; i++)
+          if (widget.run.offer[i].kind == TowerRewardKind.clanOath) i,
+      ];
 
   void _swear(int i) {
     if (_done) return;
@@ -277,32 +277,32 @@ class _State extends ConsumerState<TowerOathMoment> {
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: [
-                                                    for (
-                                                      var s = 0;
-                                                      s < step;
-                                                      s++
-                                                    )
+                                                    for (var s = 0;
+                                                        s < step;
+                                                        s++)
                                                       Container(
                                                         width: 12,
                                                         height: 12,
-                                                        margin:
-                                                            const EdgeInsets.only(
-                                                              right: 4,
-                                                            ),
-                                                        decoration: BoxDecoration(
+                                                        margin: const EdgeInsets
+                                                            .only(
+                                                          right: 4,
+                                                        ),
+                                                        decoration:
+                                                            BoxDecoration(
                                                           color: s < now
                                                               ? inkPaper
                                                               : Colors
-                                                                    .transparent,
+                                                                  .transparent,
                                                           border: Border.all(
                                                             color: s < now
                                                                 ? inkPaper
                                                                 : inkGrey,
                                                           ),
                                                           borderRadius:
-                                                              BorderRadius.circular(
-                                                                2,
-                                                              ),
+                                                              BorderRadius
+                                                                  .circular(
+                                                            2,
+                                                          ),
                                                         ),
                                                       ),
                                                   ],
@@ -317,11 +317,11 @@ class _State extends ConsumerState<TowerOathMoment> {
                                     // the two boxes (#1861).
                                     if (dieId != null)
                                       if (towerNoInkLine(
-                                            ref,
-                                            widget.run,
-                                            widget.data,
-                                            dieId,
-                                          )
+                                        ref,
+                                        widget.run,
+                                        widget.data,
+                                        dieId,
+                                      )
                                           case final noInk?)
                                         Padding(
                                           padding: const EdgeInsets.only(
@@ -406,11 +406,11 @@ class _Box extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      border: Border.all(color: inkSlate),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: child,
-  );
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          border: Border.all(color: inkSlate),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: child,
+      );
 }

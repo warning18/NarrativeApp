@@ -4,8 +4,10 @@ part of '../fight_screen.dart';
 /// the skills set on them), so a test can hold the played fight's die
 /// against the hero's sheet and the simulator (rules 28's Empty Face).
 @visibleForTesting
-({List<Map<String, dynamic>> faces, Map<String, String> assignments})?
-debugFightPlayerDie;
+({
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments
+})? debugFightPlayerDie;
 
 /// Building the enemies and the party, and starting the fight.
 extension _FightSetup on _FightScreenState {
@@ -45,8 +47,7 @@ extension _FightSetup on _FightScreenState {
     // affix, no doctrine, no condition (its own lesson screens aside).
     final plain = lesson || modifiers.calmOpening;
     // The opening's rolls (fight_opening.dart), the bot's too.
-    _isElite =
-        !plain &&
+    _isElite = !plain &&
         rollFightElite(
           enemies: entries,
           forceElite: modifiers.forceElite,
@@ -58,13 +59,12 @@ extension _FightSetup on _FightScreenState {
     final session = ref.read(playerSessionProvider);
     _threat =
         modifiers.isTest || modifiers.isZoneBoss || lesson || modifiers.tower
-        ? 0
-        : session.threatIn(ref.read(reachedChapterProvider));
+            ? 0
+            : session.threatIn(ref.read(reachedChapterProvider));
     _light = _lightHere();
     // On the feature ladder no condition is rolled before the ambush at
     // 1140 (feature_unlocks.dart); a forced one stands.
-    _condition =
-        modifiers.forcedCondition ??
+    _condition = modifiers.forcedCondition ??
         (plain ||
                 modifiers.conditionTold ||
                 !session.featureOpen(GameFeature.conditions)
@@ -79,11 +79,11 @@ extension _FightSetup on _FightScreenState {
     // in the Tower, the floor's on rules 13 (modifiers.sky), else none.
     _sky = lesson || modifiers.isTest || modifiers.tower
         ? (modifiers.tower && modifiers.towerSkyPairs
-              ? WeatherEffects.towerPair(modifiers.sky)
-              : WeatherEffects.of(
-                  modifiers.tower ? modifiers.sky : null,
-                  storm: modifiers.tower && modifiers.skyStorm,
-                ))
+            ? WeatherEffects.towerPair(modifiers.sky)
+            : WeatherEffects.of(
+                modifiers.tower ? modifiers.sky : null,
+                storm: modifiers.tower && modifiers.skyStorm,
+              ))
         : WeatherEffects.of(ref.read(skyHereProvider)?.today().kind);
     _setTheGround(lesson: lesson);
 
@@ -110,8 +110,7 @@ extension _FightSetup on _FightScreenState {
 
     // What the fight asks besides the slaughter (v1.212): set by the
     // encounter, else rolled for an ordinary fight.
-    final goalEligible =
-        !lesson &&
+    final goalEligible = !lesson &&
         !modifiers.isTest &&
         !modifiers.isZoneBoss &&
         !modifiers.isHunt &&
@@ -122,21 +121,18 @@ extension _FightSetup on _FightScreenState {
         !modifiers.forceElite &&
         !_isElite &&
         !entries.any((e) => isBossEnemy(e.key, e.value));
-    _goal =
-        modifiers.forcedGoal ??
+    _goal = modifiers.forcedGoal ??
         rollFightGoal(
           eligible: goalEligible,
           enemyCount: entries.length,
-          canYield:
-              entries.length == 1 &&
+          canYield: entries.length == 1 &&
               canYieldFaction(entries.first.value['faction']?.toString()),
           random: _random,
         );
 
     // The pack's squad (v1.215, see squad.dart): none for a lesson, a test
     // or a boss.
-    final roles =
-        modifiers.forcedSquad ??
+    final roles = modifiers.forcedSquad ??
         (lesson || modifiers.isTest || _chapter < squadFirstChapter
             ? List<SquadRole?>.filled(entries.length, null)
             : rollSquadRoles(
@@ -179,8 +175,7 @@ extension _FightSetup on _FightScreenState {
     if (_goal.kind == FightGoalKind.rout) {
       if (_enemies.length >= 2) {
         _enemies[captainIndex([for (final e in _enemies) e.maxHealth])]
-                .isCaptain =
-            true;
+            .isCaptain = true;
       } else {
         _goal = FightGoal.slay;
       }
@@ -208,8 +203,7 @@ extension _FightSetup on _FightScreenState {
     // after the name, agreed: "Sentinelle du Chœur venimeuse") so the player
     // always knows what they're facing; a hunt's named quarry keeps its own
     // name and shows its affixes as chips instead (enemy_title.dart).
-    final titledName =
-        nameOverride ??
+    final titledName = nameOverride ??
         enemyTitledName(
           baseName,
           lang: lang,
@@ -217,9 +211,8 @@ extension _FightSetup on _FightScreenState {
           elite: _isElite,
           feminine: enemyFeminineFr(raw),
         );
-    final data = titledName != baseName
-        ? {...raw, 'enemyName': titledName}
-        : raw;
+    final data =
+        titledName != baseName ? {...raw, 'enemyName': titledName} : raw;
     String displayName;
     // The plain name for a plate too narrow for the title (three foes).
     String plateName;
@@ -291,21 +284,21 @@ extension _FightSetup on _FightScreenState {
     final moves =
         (raw['skillMoves'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
     return _EnemyMember(
-        key: 'enemy_$index',
-        enemyId: id,
-        displayName: displayName,
-        plateName: plateName,
-        data: data,
-        maxHealth: maxHealth,
-        damage: damage,
-        guile: (raw['guile'] as num?)?.toInt() ?? 0,
-        hasReactiveMoves: moves.any(
-          (m) => m['condition']?.toString() == 'OnHitByElement',
-        ),
-        currentHealth: maxHealth,
-        affixes: affixes,
-        faction: raw['faction']?.toString() ?? '',
-      )
+      key: 'enemy_$index',
+      enemyId: id,
+      displayName: displayName,
+      plateName: plateName,
+      data: data,
+      maxHealth: maxHealth,
+      damage: damage,
+      guile: (raw['guile'] as num?)?.toInt() ?? 0,
+      hasReactiveMoves: moves.any(
+        (m) => m['condition']?.toString() == 'OnHitByElement',
+      ),
+      currentHealth: maxHealth,
+      affixes: affixes,
+      faction: raw['faction']?.toString() ?? '',
+    )
       ..phases = parseBossPhases(raw)
       ..role = role
       ..response = _chapter < squadFirstChapter
@@ -489,14 +482,13 @@ extension _FightSetup on _FightScreenState {
           currentHealth: AllyState.fullHealthSentinel,
         ),
       );
-      final race =
-          races[companion['raceId']?.toString() ?? '']
+      final race = races[companion['raceId']?.toString() ?? '']
               as Map<String, dynamic>? ??
           const {};
       final profession =
           professions[companion['professionId']?.toString() ?? '']
-              as Map<String, dynamic>? ??
-          const {};
+                  as Map<String, dynamic>? ??
+              const {};
       final base = deriveAllyBaseStats(
         gameConfig: gameConfig,
         race: race,
@@ -504,8 +496,7 @@ extension _FightSetup on _FightScreenState {
       );
       // A devoted companion fights harder, a wary one holds back.
       final tier = approvalTierFor(allyState.approval);
-      final allyHealth =
-          _partyBonus.scaleMaxHealth(
+      final allyHealth = _partyBonus.scaleMaxHealth(
             scaledMaxHealth(base.maxHealth, _playerLevel),
           ) *
           approvalHealthPercent(tier) ~/
@@ -676,8 +667,8 @@ extension _FightSetup on _FightScreenState {
         id,
         true,
         partyCapacity: basePartyCapacity,
-        requiredHouseId: (_companions[id] as Map?)?['requiredHouseId']
-            ?.toString(),
+        requiredHouseId:
+            (_companions[id] as Map?)?['requiredHouseId']?.toString(),
         companions: _companions,
       );
     }

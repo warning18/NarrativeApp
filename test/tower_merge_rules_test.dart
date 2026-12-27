@@ -25,20 +25,22 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start({String professionId = 'rogue'}) => towerStart(
-    seed: 7,
-    raceId: 'human',
-    professionId: professionId,
-    data: data,
-  );
+        seed: 7,
+        raceId: 'human',
+        professionId: professionId,
+        data: data,
+      );
 
   // A rogue knows its backstab from the start; the poison blade taken.
   TowerRun rogue({int floor = 2}) => start().copyWith(
-    floor: floor,
-    status: TowerStatus.choosing,
-    levelUps: {
-      1: [const TowerReward(TowerRewardKind.skill, id: 'rogue_poison_blade')],
-    },
-  );
+        floor: floor,
+        status: TowerStatus.choosing,
+        levelUps: {
+          1: [
+            const TowerReward(TowerRewardKind.skill, id: 'rogue_poison_blade')
+          ],
+        },
+      );
 
   test('a new climb plays them; a climb saved before does not', () {
     expect(towerMergeRulesLive, isTrue);
@@ -271,9 +273,8 @@ void main() {
           expect(id, towerMergeResultOf('$original', data, merge: true));
           if (id.startsWith('tower_')) copies++;
         }
-        final n = hero.diceSkillAssignments.values
-            .where(merged.contains)
-            .length;
+        final n =
+            hero.diceSkillAssignments.values.where(merged.contains).length;
         if (n >= 2) both++;
       }
     }

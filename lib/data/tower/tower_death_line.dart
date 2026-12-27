@@ -82,14 +82,14 @@ List<String> towerDeathGroupsOf(TowerKiller killer, {bool descent = false}) {
 /// The groups of the killing blow's facts: the status that ticked it, the
 /// hex, its element and its foe's kind.
 List<String> _blowGroupsOf(TowerKiller killer) => [
-  if (killer.tick == 'poison') 'poison',
-  if (killer.tick == 'burn') 'fire',
-  if (killer.hexed) 'hex',
-  if (killer.tick.isEmpty && killer.foeKind.isNotEmpty) ...[
-    towerDeathElementGroups[killer.element] ?? 'physical',
-    if (towerDeathLineCounts.containsKey(killer.foeKind)) killer.foeKind,
-  ],
-];
+      if (killer.tick == 'poison') 'poison',
+      if (killer.tick == 'burn') 'fire',
+      if (killer.hexed) 'hex',
+      if (killer.tick.isEmpty && killer.foeKind.isNotEmpty) ...[
+        towerDeathElementGroups[killer.element] ?? 'physical',
+        if (towerDeathLineCounts.containsKey(killer.foeKind)) killer.foeKind,
+      ],
+    ];
 
 /// The Green Descent's gate kept by wardens (descentGuardians).
 const int _descentWardenDepth = 6;

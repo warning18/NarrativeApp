@@ -53,10 +53,10 @@ class WorldCamera {
   /// are left out); a seam is put on the border of every two neighbours
   /// whose kits differ.
   WorldCamera(Iterable<RegionStrip> zones, {this.seamHalf = worldSeamHalf})
-    : _zones = [
-        for (final z in zones)
-          if (z.strip == StripKind.land) z,
-      ] {
+      : _zones = [
+          for (final z in zones)
+            if (z.strip == StripKind.land) z,
+        ] {
     for (var i = 1; i < _zones.length; i++) {
       final a = _zones[i - 1], b = _zones[i];
       if (a.kit == b.kit) continue;

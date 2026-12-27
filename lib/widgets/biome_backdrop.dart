@@ -93,9 +93,9 @@ class BiomeBackdropPainter extends CustomPainter {
     ..strokeJoin = StrokeJoin.round;
 
   static Offset _at(Rect area, math.Random rng) => Offset(
-    area.left + rng.nextDouble() * area.width,
-    area.top + rng.nextDouble() * area.height,
-  );
+        area.left + rng.nextDouble() * area.width,
+        area.top + rng.nextDouble() * area.height,
+      );
 
   static int _count(Rect area, double per) =>
       math.max(4, (area.width * area.height / per).round());
@@ -278,8 +278,7 @@ class BiomeBackdropPainter extends CustomPainter {
       var p = start;
       final segments = 4 + rng.nextInt(4);
       for (var s = 0; s < segments; s++) {
-        p =
-            p +
+        p = p +
             Offset(10 + rng.nextDouble() * 14, (rng.nextDouble() - 0.5) * 12);
         points.add(p);
       }

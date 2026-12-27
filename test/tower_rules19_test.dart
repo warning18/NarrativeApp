@@ -26,12 +26,12 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {int rules = towerRulesLive}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        data: data,
+      );
 
   /// A climb of [seed] standing on the landing after [floor], its store
   /// open, [coins] in hand.
@@ -184,7 +184,9 @@ void main() {
     final shown = towerEventOf(
       run,
       data,
-    )!.stock!.firstWhere((s) => s.kind == TowerStockKind.rareCard);
+    )!
+        .stock!
+        .firstWhere((s) => s.kind == TowerStockKind.rareCard);
     expect(shown.cardId, isNotNull);
     final bought = towerBuy(run, data, 'rare');
     expect(bought.coins, run.coins - towerStrangerRarePrice);
@@ -229,7 +231,8 @@ void main() {
     }
   });
 
-  test('the map scrap shows what the landings hold, not the seed\'s draw '
+  test(
+      'the map scrap shows what the landings hold, not the seed\'s draw '
       '(#1616, v2.10.341)', () {
     // Every floor the scrap shows an event on holds it on its landing as the
     // climb stands; a rival never on floors 1 to 3 (rules 22).

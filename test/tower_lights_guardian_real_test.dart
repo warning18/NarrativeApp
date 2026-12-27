@@ -87,11 +87,10 @@ void main() {
       // Into the warden's fight: the flag by the fire, or the Fight button.
       final fight = find.byWidgetPredicate(
         (w) => switch (w.key) {
-          ValueKey<String>(:final value) =>
-            value == 'tower_foe_banner' ||
-                value == 'tower_fight' ||
-                (value.startsWith('tower_fight_') &&
-                    !value.startsWith('tower_fight_faces_')),
+          ValueKey<String>(:final value) => value == 'tower_foe_banner' ||
+              value == 'tower_fight' ||
+              (value.startsWith('tower_fight_') &&
+                  !value.startsWith('tower_fight_faces_')),
           _ => false,
         },
       );

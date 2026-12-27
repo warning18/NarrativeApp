@@ -53,7 +53,7 @@ class _ReturnNoticeHostState extends ConsumerState<ReturnNoticeHost> {
       final french = ref.read(appLanguageProvider) == AppLanguage.fr;
       final name =
           ref.read(geographyProvider).place(next.hubStop)?.nameFor(french) ??
-          '';
+              '';
       _timer?.cancel();
       setState(() => _place = name);
       _timer = Timer(returnNoticeStay, _clear);

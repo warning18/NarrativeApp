@@ -12,19 +12,19 @@ import 'package:narrative_data_app/screens/tower/ink/ink_weather.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 Widget _app(Widget child, {bool reduce = false}) => MaterialApp(
-  theme: ThemeData(fontFamily: InkFonts.prose),
-  home: MediaQuery(
-    data: MediaQueryData(disableAnimations: reduce),
-    child: Scaffold(body: Center(child: child)),
-  ),
-);
+      theme: ThemeData(fontFamily: InkFonts.prose),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduce),
+        child: Scaffold(body: Center(child: child)),
+      ),
+    );
 
 Widget _scope(Widget child, {double fall = 1}) => WeatherScope(
-  id: 'snow_test',
-  kind: WeatherKind.snow,
-  fall: fall,
-  child: child,
-);
+      id: 'snow_test',
+      kind: WeatherKind.snow,
+      fall: fall,
+      child: child,
+    );
 
 SnowField _field(WidgetTester t) => t
     .state<InkWeatherPieceState>(find.byType(InkWeatherPiece).first)

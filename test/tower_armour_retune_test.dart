@@ -45,13 +45,12 @@ void main() {
     );
     const rules = towerRulesMax;
     for (final p in callings) {
-      final ratio =
-          towerRulesScaleOf(rules, p, floor: 12, armour: true) /
+      final ratio = towerRulesScaleOf(rules, p, floor: 12, armour: true) /
           towerRulesScaleOf(rules, p, floor: 12);
       final expected = towerArmourProfessionScale[p] == null
           ? 1.0
           : towerArmourProfessionScale[p]! /
-                towerRetuneSurvivalProfessionScale[p]!;
+              towerRetuneSurvivalProfessionScale[p]!;
       expect(ratio, closeTo(expected, 1e-12), reason: p);
       expect(
         towerHealthPerUnlockFor('human', p, rules: rules, armour: true) /

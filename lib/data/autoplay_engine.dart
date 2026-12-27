@@ -115,12 +115,12 @@ class AutoplayResult {
   final int forcedWins;
 
   AutoplayResult _withAttempts(int attempts) => AutoplayResult(
-    status: status,
-    stepsApplied: stepsApplied,
-    stuckEnemyName: stuckEnemyName,
-    attempts: attempts,
-    forcedWins: forcedWins,
-  );
+        status: status,
+        stepsApplied: stepsApplied,
+        stuckEnemyName: stuckEnemyName,
+        attempts: attempts,
+        forcedWins: forcedWins,
+      );
 }
 
 /// The shortest forward path of (nodeId the choice starts from, the choice
@@ -202,9 +202,7 @@ Future<void> _maybeCreateCharacter(
   professionId = professions.containsKey(professionId)
       ? professionId!
       : professionIds[random.nextInt(professionIds.length)];
-  await ref
-      .read(playerSessionProvider.notifier)
-      .startNewGame(
+  await ref.read(playerSessionProvider.notifier).startNewGame(
         raceId: raceId,
         race: races[raceId] as Map<String, dynamic>,
         professionId: professionId,
@@ -410,11 +408,12 @@ AutoplayResult _stuckAt(
   Map<String, dynamic> enemy,
   String? enemyId,
   int stepsApplied,
-) => AutoplayResult(
-  status: AutoplayStatus.stuckInCombat,
-  stepsApplied: stepsApplied,
-  stuckEnemyName: enemy['enemyName']?.toString() ?? enemyId,
-);
+) =>
+    AutoplayResult(
+      status: AutoplayStatus.stuckInCombat,
+      stepsApplied: stepsApplied,
+      stuckEnemyName: enemy['enemyName']?.toString() ?? enemyId,
+    );
 
 Future<bool> _simulateFight({
   required WidgetRef ref,
@@ -444,12 +443,10 @@ Future<bool> _simulateFight({
     constitution: session.constitution,
     intelligence: session.intelligence,
   );
-  final playerDamage =
-      session.baseDamage +
+  final playerDamage = session.baseDamage +
       equipmentBonusFor(session.equippedItemIds, items, 'attackDamage') +
       playerScalingBonus.damageBonus;
-  final playerArmor =
-      session.baseArmor +
+  final playerArmor = session.baseArmor +
       equipmentBonusFor(session.equippedItemIds, items, 'armor') +
       playerScalingBonus.armorBonus;
   final assignments = limitedFaceAssignments(
@@ -473,9 +470,8 @@ Future<bool> _simulateFight({
     skills: skills,
     playerDamage: playerDamage,
     playerArmor: playerArmor,
-    playerHealth: session.currentHealth > 0
-        ? session.currentHealth
-        : session.maxHealth,
+    playerHealth:
+        session.currentHealth > 0 ? session.currentHealth : session.maxHealth,
     playerMaxHealth: session.maxHealth,
     enemy: {...enemy, 'damage': enemyDamage},
     enemyMaxHealth: enemyMaxHealth,
@@ -507,9 +503,7 @@ Future<bool> _simulateFight({
       if (itemId != null && itemId.isNotEmpty) loot.add(itemId);
     }
   }
-  await ref
-      .read(playerSessionProvider.notifier)
-      .applyCombatResult(
+  await ref.read(playerSessionProvider.notifier).applyCombatResult(
         hpAfter: playerHealth,
         enemyId: enemyId,
         goldGain: goldGain,
@@ -822,8 +816,7 @@ Future<AutoplayResult> autoplayToChapter(
       chapter: targetChapter,
       items: items,
       professions: professions,
-      shops:
-          shops ??
+      shops: shops ??
           await ref.read(gameDbRepositoryProvider(shopsSchema)).loadRecords(),
     );
   }
@@ -896,12 +889,10 @@ Future<void> _seatAutoplayParty(
   Map<String, dynamic>? houses,
 }) async {
   final notifier = ref.read(playerSessionProvider.notifier);
-  final records =
-      houses ??
+  final records = houses ??
       await ref.read(gameDbRepositoryProvider(housesSchema)).loadRecords();
-  final companions = await ref
-      .read(gameDbRepositoryProvider(companionsSchema))
-      .loadRecords();
+  final companions =
+      await ref.read(gameDbRepositoryProvider(companionsSchema)).loadRecords();
   for (final ally in ref.read(playerSessionProvider).recruitedAllies) {
     final s = ref.read(playerSessionProvider);
     final capacity = partyCapacityFor(s.builtHouseIds, records);
@@ -934,14 +925,11 @@ Future<void> buildAwaitedHarbour(
   )) {
     return;
   }
-  final records =
-      houses ??
+  final records = houses ??
       await ref.read(gameDbRepositoryProvider(housesSchema)).loadRecords();
   final harbour = records[harborHouseId];
   if (harbour is! Map<String, dynamic>) return;
-  await ref
-      .read(playerSessionProvider.notifier)
-      .buildHouse(
+  await ref.read(playerSessionProvider.notifier).buildHouse(
         harborHouseId,
         (harbour['buildCost'] as num?)?.toInt() ?? 0,
         requiredFlags: requiredFlagsOf(harbour),
@@ -1046,8 +1034,7 @@ Future<void> applyAutoplayBuild(
   final dieId = before.equippedDiceId;
   final faces = build.faceAssignments;
   if (dieId == null || faces == null) return;
-  final current =
-      ref.read(playerSessionProvider).diceSkillAssignments[dieId] ??
+  final current = ref.read(playerSessionProvider).diceSkillAssignments[dieId] ??
       const <String, String>{};
   for (final index in current.keys.toList()..sort()) {
     if (!faces.containsKey(index)) {
@@ -1119,9 +1106,8 @@ Future<void> _crossLand(
   Random random,
 ) async {
   if (!choice.crossesLand) return;
-  final routes = await ref
-      .read(gameDbRepositoryProvider(landRoutesSchema))
-      .loadRecords();
+  final routes =
+      await ref.read(gameDbRepositoryProvider(landRoutesSchema)).loadRecords();
   final route = landRouteFor(routes, choice.landRouteId!);
   if (route == null) return;
   final events = landEventsFrom(
@@ -1258,9 +1244,8 @@ Future<AutoplayResult> _playTowardChapter(
     ];
     final choices = ungated.isNotEmpty ? ungated : node.choices;
     final nonEndingChoices = choices.where((c) => !c.isEnding).toList();
-    final candidatePool = nonEndingChoices.isNotEmpty
-        ? nonEndingChoices
-        : choices;
+    final candidatePool =
+        nonEndingChoices.isNotEmpty ? nonEndingChoices : choices;
 
     bool meetsRequirements(StoryChoice c) {
       final target = story.nodeFor(c.nextId);

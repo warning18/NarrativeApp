@@ -169,13 +169,13 @@ void main() {
       for (final road in roads) {
         for (var at = 0; at < 10; at++) {
           RoadEventKind? event(double share) => roadEventFor(
-            story: story,
-            fromNodeId: road.from,
-            toNodeId: road.to,
-            historyLength: at,
-            chapter: 3,
-            hazardShare: share,
-          );
+                story: story,
+                fromNodeId: road.from,
+                toNodeId: road.to,
+                historyLength: at,
+                chapter: 3,
+                hazardShare: share,
+              );
           final plain = event(0);
           final rough = event(roadHazardShare);
           if (rough == RoadEventKind.hazard) {
@@ -196,7 +196,8 @@ void main() {
       );
     });
 
-    test('a chapter condition keeps scaling, and a full champion share leaves '
+    test(
+        'a chapter condition keeps scaling, and a full champion share leaves '
         'no room for hazards', () {
       var hazards = 0;
       for (final road in roads.take(60)) {
@@ -224,11 +225,11 @@ void main() {
       for (final road in roads.take(40)) {
         for (final at in [3, 17]) {
           BiomeHazard? pick() => roadHazardFor(
-            _desert,
-            fromNodeId: road.from,
-            toNodeId: road.to,
-            historyLength: at,
-          );
+                _desert,
+                fromNodeId: road.from,
+                toNodeId: road.to,
+                historyLength: at,
+              );
           expect(pick(), same(pick()));
           picked.add(pick()!.id);
         }
@@ -338,12 +339,12 @@ void main() {
       final pool = championPoolFor(enemies, 3);
       expect(pool.length, greaterThanOrEqualTo(3));
       Map<String, dynamic> tagged(List<String> ids) => {
-        for (final entry in enemies.entries)
-          entry.key: {
-            ...(entry.value as Map<String, dynamic>),
-            'biomes': ids.contains(entry.key) ? ['desert'] : <String>[],
-          },
-      };
+            for (final entry in enemies.entries)
+              entry.key: {
+                ...(entry.value as Map<String, dynamic>),
+                'biomes': ids.contains(entry.key) ? ['desert'] : <String>[],
+              },
+          };
       final two = pool.take(2).toList();
       expect(championPoolFor(tagged(two), 3, biome: 'desert'), two);
       // Fewer than two live there: the chapter's own pool.

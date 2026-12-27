@@ -43,56 +43,56 @@ const _bayer = [
 /// The layers, back to front. [progress] brings the goal's tower nearer as
 /// the days go.
 List<SideLayer> ruinsLayers({double progress = 0}) => [
-  const SideLayer(0, _sky),
-  const SideLayer(0.05, _sun),
-  SideLayer(0.12, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 40,
-      amp: 1.6,
-      wave: 0.06,
-      phase: 1.3,
-      fill: _RuinsLook.skyline,
-      rim: _RuinsLook.skylineRim,
-    );
-    _skyline(c, s, u, scroll);
-    _tower(c, s, u, progress);
-  }),
-  SideLayer(0.3, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 46,
-      amp: 2.2,
-      wave: 0.05,
-      phase: 0.6,
-      fill: _RuinsLook.hill,
-      rim: _RuinsLook.hillRim,
-    );
-    _walls(c, s, u, scroll);
-  }),
-  SideLayer(0.8, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 54,
-      amp: 3,
-      wave: 0.035,
-      phase: 2.4,
-      fill: _RuinsLook.near,
-      rim: _RuinsLook.nearRim,
-    );
-    _rubble(c, s, u, scroll);
-  }),
-  const SideLayer(1.0, _path),
-];
+      const SideLayer(0, _sky),
+      const SideLayer(0.05, _sun),
+      SideLayer(0.12, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 40,
+          amp: 1.6,
+          wave: 0.06,
+          phase: 1.3,
+          fill: _RuinsLook.skyline,
+          rim: _RuinsLook.skylineRim,
+        );
+        _skyline(c, s, u, scroll);
+        _tower(c, s, u, progress);
+      }),
+      SideLayer(0.3, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 46,
+          amp: 2.2,
+          wave: 0.05,
+          phase: 0.6,
+          fill: _RuinsLook.hill,
+          rim: _RuinsLook.hillRim,
+        );
+        _walls(c, s, u, scroll);
+      }),
+      SideLayer(0.8, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 54,
+          amp: 3,
+          wave: 0.035,
+          phase: 2.4,
+          fill: _RuinsLook.near,
+          rim: _RuinsLook.nearRim,
+        );
+        _rubble(c, s, u, scroll);
+      }),
+      const SideLayer(1.0, _path),
+    ];
 
 void _sky(Canvas canvas, Size size, double scroll, double t, double u) {
   // Dithered bands from the top to the horizon.

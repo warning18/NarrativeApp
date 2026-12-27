@@ -70,10 +70,9 @@ Map<String, dynamic> _gamedata(String name) =>
 
 /// The number [pattern] catches in the full log's sheet.
 int _logged(RegExp pattern) {
-  for (final element
-      in find
-          .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
-          .evaluate()) {
+  for (final element in find
+      .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
+      .evaluate()) {
     final match = pattern.firstMatch((element.widget as Text).data ?? '');
     if (match != null) return int.parse(match.group(1)!);
   }
@@ -117,9 +116,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               // Not a mage: the Ash Well empties the mana a fight starts with

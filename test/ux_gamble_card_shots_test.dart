@@ -20,12 +20,12 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 TextStyle _p(double s, Color c, {FontWeight? w}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: s,
-  height: 1.25,
-  color: c,
-  fontWeight: w,
-);
+      fontFamily: InkFonts.prose,
+      fontSize: s,
+      height: 1.25,
+      color: c,
+      fontWeight: w,
+    );
 TextStyle _d(double s, Color c) =>
     TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
@@ -39,41 +39,41 @@ class _Back extends StatelessWidget {
   final bool peek;
   @override
   Widget build(BuildContext context) => Container(
-    width: 122,
-    height: 201,
-    decoration: BoxDecoration(
-      color: inkBlack,
-      border: Border.all(color: inkPaper, width: 1.5),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(8.5),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(7),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: inkDark,
-                border: Border.all(color: inkGrey, width: 1),
+        width: 122,
+        height: 201,
+        decoration: BoxDecoration(
+          color: inkBlack,
+          border: Border.all(color: inkPaper, width: 1.5),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8.5),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(7),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: inkDark,
+                    border: Border.all(color: inkGrey, width: 1),
+                  ),
+                ),
               ),
-            ),
+              if (band != null)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(height: 9, color: band),
+                ),
+              if (peek)
+                const Positioned(top: 0, left: 0, right: 0, child: _FacePeek()),
+              Center(child: Text('?', style: _d(44, inkPaper))),
+            ],
           ),
-          if (band != null)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Container(height: 9, color: band),
-            ),
-          if (peek)
-            const Positioned(top: 0, left: 0, right: 0, child: _FacePeek()),
-          Center(child: Text('?', style: _d(44, inkPaper))),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 /// The top slice of the real face showing through (a hint of the family).
@@ -81,15 +81,15 @@ class _FacePeek extends StatelessWidget {
   const _FacePeek();
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 52,
-    child: ClipRect(
-      child: Align(
-        alignment: Alignment.topCenter,
-        heightFactor: 52 / 201,
-        child: _face(),
-      ),
-    ),
-  );
+        height: 52,
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 52 / 201,
+            child: _face(),
+          ),
+        ),
+      );
 }
 
 Widget _face({String name = 'Court Die', String text = 'd6 · 1 2 2 3 4 5'}) =>
@@ -107,69 +107,69 @@ Widget _face({String name = 'Court Die', String text = 'd6 · 1 2 2 3 4 5'}) =>
     );
 
 Widget _skill() => const SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: TowerCardStyle.skill,
-    kind: 'Skill',
-    name: 'Parry',
-    text: 'Block the next blow.',
-    nudge: '+1 DEX',
-    vignette: 'assets/visuals/none.png',
-    badge: Icon(Icons.shield, size: 16, color: inkBlack),
-  ),
-);
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: TowerCardStyle.skill,
+        kind: 'Skill',
+        name: 'Parry',
+        text: 'Block the next blow.',
+        nudge: '+1 DEX',
+        vignette: 'assets/visuals/none.png',
+        badge: Icon(Icons.shield, size: 16, color: inkBlack),
+      ),
+    );
 
 Widget _gear() => const SizedBox(
-  width: 122,
-  height: 201,
-  child: TowerStyledCard(
-    style: TowerCardStyle.gear,
-    kind: 'Gear',
-    name: 'Ash Cloak',
-    text: '+2 armour.',
-    vignette: 'assets/visuals/none.png',
-    badge: Icon(Icons.checkroom, size: 16, color: inkBlack),
-  ),
-);
+      width: 122,
+      height: 201,
+      child: TowerStyledCard(
+        style: TowerCardStyle.gear,
+        kind: 'Gear',
+        name: 'Ash Cloak',
+        text: '+2 armour.',
+        vignette: 'assets/visuals/none.png',
+        badge: Icon(Icons.checkroom, size: 16, color: inkBlack),
+      ),
+    );
 
 Widget _fit(Widget c, double w) => SizedBox(
-  width: w,
-  height: w * 201 / 122,
-  child: FittedBox(child: c),
-);
+      width: w,
+      height: w * 201 / 122,
+      child: FittedBox(child: c),
+    );
 
 Widget _row(List<Widget> cards, double w, {List<String>? caps}) => Row(
-  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    for (var i = 0; i < cards.length; i++)
-      Column(
-        children: [
-          _fit(cards[i], w),
-          if (caps != null) ...[
-            const SizedBox(height: 4),
-            Text(caps[i], style: _p(10.5, inkGrey)),
-          ],
-        ],
-      ),
-  ],
-);
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < cards.length; i++)
+          Column(
+            children: [
+              _fit(cards[i], w),
+              if (caps != null) ...[
+                const SizedBox(height: 4),
+                Text(caps[i], style: _p(10.5, inkGrey)),
+              ],
+            ],
+          ),
+      ],
+    );
 
 Widget _head(String t, String sub) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Text(t, style: _d(17, inkPaper)),
-    Text(sub, style: _p(11.5, inkGrey)),
-    const SizedBox(height: 8),
-  ],
-);
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(t, style: _d(17, inkPaper)),
+        Text(sub, style: _p(11.5, inkGrey)),
+        const SizedBox(height: 8),
+      ],
+    );
 
 Widget _flip(double scaleX, bool showFace) => Transform(
-  alignment: Alignment.center,
-  transform: Matrix4.diagonal3Values(scaleX, 1, 1),
-  child: showFace ? _face() : const _Back(),
-);
+      alignment: Alignment.center,
+      transform: Matrix4.diagonal3Values(scaleX, 1, 1),
+      child: showFace ? _face() : const _Back(),
+    );
 
 class _Sheet extends StatelessWidget {
   const _Sheet(this.width);

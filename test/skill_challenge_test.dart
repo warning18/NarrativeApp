@@ -12,7 +12,8 @@ import 'player_session_provider_test.dart' show baseSession;
 
 void main() {
   group('resolveSkillChallenge', () {
-    test('wins the moment successesNeeded is reached, even with failures '
+    test(
+        'wins the moment successesNeeded is reached, even with failures '
         'mixed in along the way', () {
       final session = baseSession(luck: 0);
       // DC 10, rolls (as 1-20): 3 (fail), 15 (success), 4 (fail), 16
@@ -32,7 +33,8 @@ void main() {
       expect(result.success, isTrue);
     });
 
-    test('loses the moment maxFailures is reached, even short of '
+    test(
+        'loses the moment maxFailures is reached, even short of '
         'successesNeeded', () {
       final session = baseSession(luck: 0);
       // DC 10, rolls: 3 (fail), 4 (fail) -- maxFailures 2 is hit on the

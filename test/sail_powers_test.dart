@@ -31,7 +31,8 @@ void main() {
   final enemyShips = _loadJson('assets/gamedata/enemy_ships.json');
 
   group('the painted sails', () {
-    test('five powers, each sail painted in a real race\'s medium, no power '
+    test(
+        'five powers, each sail painted in a real race\'s medium, no power '
         'painted twice the same way, with French', () {
       final pairs = <String, String>{};
       final powers = <SailPower>{};
@@ -63,7 +64,8 @@ void main() {
       expect(media, races.keys.toSet());
     });
 
-    test('every power is painted by at least two peoples, so a choice of '
+    test(
+        'every power is painted by at least two peoples, so a choice of '
         'sail is a choice of version', () {
       final byPower = <SailPower, Set<String>>{};
       for (final part in parts.values) {
@@ -118,13 +120,14 @@ void main() {
 
   group('what the sails do', () {
     List<SeaEvent> voyage(int seed, {int length = 4}) => buildVoyage(
-      random: Random(seed),
-      length: length,
-      enemyShips: enemyShips,
-      chapter: 4,
-    );
+          random: Random(seed),
+          length: length,
+          enemyShips: enemyShips,
+          chapter: 4,
+        );
 
-    test('flight lifts the Eel over every storm and raider, never to an '
+    test(
+        'flight lifts the Eel over every storm and raider, never to an '
         'empty voyage', () {
       for (var seed = 0; seed < 40; seed++) {
         final events = voyage(seed);

@@ -66,8 +66,7 @@ Future<void> _shot(
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 void main() {
   final shots = Platform.environment['L3_SHOTS'];
@@ -112,19 +111,17 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     Future<void> freshSave() => tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
-            PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'ownedDiceIds': ['starter_die'],
-              'equippedDiceId': 'starter_die',
-              'maxHealth': 900,
-              'currentHealth': 900,
-            }),
-          ),
-    );
+          () => container.read(playerSessionProvider.notifier).loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'warrior',
+                  'ownedDiceIds': ['starter_die'],
+                  'equippedDiceId': 'starter_die',
+                  'maxHealth': 900,
+                  'currentHealth': 900,
+                }),
+              ),
+        );
     Future<void> push(
       Map<String, dynamic> enemy,
       EncounterModifiers mods,

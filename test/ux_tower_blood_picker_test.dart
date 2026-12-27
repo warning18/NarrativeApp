@@ -98,13 +98,13 @@ void main() {
     expect(towerHasMapScrap(start.copyWith(floor: 3, mapUntil: 7)), isTrue);
     expect(towerHasMapScrap(start.copyWith(floor: 8, mapUntil: 7)), isFalse);
     Future<void> chip(TowerRun run) => tester.pumpWidget(
-      ProviderScope(
-        overrides: [towerDataProvider.overrideWith((ref) => data)],
-        child: MaterialApp(
-          home: Scaffold(body: TowerMapScrapChip(run: run)),
-        ),
-      ),
-    );
+          ProviderScope(
+            overrides: [towerDataProvider.overrideWith((ref) => data)],
+            child: MaterialApp(
+              home: Scaffold(body: TowerMapScrapChip(run: run)),
+            ),
+          ),
+        );
     await chip(start);
     await tester.pump();
     expect(find.byKey(const Key('tower_map_chip')), findsNothing);

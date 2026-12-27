@@ -176,7 +176,8 @@ void main() {
     }
   });
 
-  test('a rested party almost always makes the crash crossing; a spent one '
+  test(
+      'a rested party almost always makes the crash crossing; a spent one '
       'is carried back able to set out again', () {
     var arrived = 0;
     for (var seed = 0; seed < 1000; seed++) {
@@ -341,9 +342,7 @@ void main() {
     await tester.runAsync(() async {
       ref.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await ref
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      await ref.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -453,9 +452,7 @@ void main() {
       await tester.runAsync(() async {
         ref.read(playerSessionProvider.notifier);
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        await ref
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        await ref.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',

@@ -38,11 +38,11 @@ List<_Case> _cases() {
   // QA_SKILLS_FOES=3 sets every case against three foes.
   final foes = int.tryParse(_env['QA_SKILLS_FOES'] ?? '');
   void add(String kind, String id, String calling) => out.add((
-    kind: kind,
-    id: id,
-    calling: calling,
-    foes: foes ?? 1 + n++ % 3,
-  ));
+        kind: kind,
+        id: id,
+        calling: calling,
+        foes: foes ?? 1 + n++ % 3,
+      ));
   gameData('skills').forEach((id, v) {
     final skill = v as Map<String, dynamic>;
     final calling = skill['restrictedProfessionID'] as String? ?? '';
@@ -58,9 +58,8 @@ List<_Case> _cases() {
   );
   final moves = <String>{
     for (final e in gameData('enemies').values)
-      for (final m
-          in (e as Map<String, dynamic>)['skillMoves'] as List? ??
-              const <dynamic>[])
+      for (final m in (e as Map<String, dynamic>)['skillMoves'] as List? ??
+          const <dynamic>[])
         (m as Map<String, dynamic>)['skillID'] as String,
   };
   for (final id in moves) {
@@ -101,9 +100,9 @@ void main() {
     final log = File('$folder/log-$part.txt')..writeAsStringSync('');
     var on = '';
     FlutterError.onError = (d) => log.writeAsStringSync(
-      '$on: ERROR ${d.exceptionAsString().split('\n').first}\n',
-      mode: FileMode.append,
-    );
+          '$on: ERROR ${d.exceptionAsString().split('\n').first}\n',
+          mode: FileMode.append,
+        );
     for (final (i, c) in _cases().indexed) {
       if (i % parts != part - 1) continue;
       on = '${c.kind} ${c.id}';

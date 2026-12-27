@@ -96,8 +96,7 @@ String skillDisplayName(
   AppLanguage language = AppLanguage.en,
 }) {
   // A Tower copy reads as its original (its numbers differ, not its name).
-  final original =
-      _towerOf[skillId] ??
+  final original = _towerOf[skillId] ??
       (skillId.startsWith(_towerCopyPrefix) && !_skillNames.containsKey(skillId)
           ? skillId.substring(_towerCopyPrefix.length)
           : null);
@@ -141,9 +140,8 @@ String skillDescriptionOf(
     return v is String && v.trim().isNotEmpty ? v : null;
   }
 
-  final own = calling == null || calling.isEmpty
-      ? null
-      : 'description_$calling';
+  final own =
+      calling == null || calling.isEmpty ? null : 'description_$calling';
   if (language == AppLanguage.fr) {
     final french =
         (own == null ? null : text('${own}_fr')) ?? text('description_fr');
@@ -205,12 +203,12 @@ bool isTowerEmptyFace(
 /// The Tower's Empty Face (rules 28) in place of [face], its weight kept:
 /// a Skill face of no skill ('tower_blank'), number 0.
 Map<String, dynamic> emptyFaceOf(Map<String, dynamic> face) => {
-  'faceName': 'Empty Face',
-  'type': 'Skill',
-  'linkedSkillID': 'tower_blank',
-  'value': 0,
-  'weight': face['weight'] ?? 1.0,
-};
+      'faceName': 'Empty Face',
+      'type': 'Skill',
+      'linkedSkillID': 'tower_blank',
+      'value': 0,
+      'weight': face['weight'] ?? 1.0,
+    };
 
 /// Whether [face] is an open Skill face: a Skill face with no skill of its
 /// own (or the generic Heavy Attack), not fixed. Where the simulator's
@@ -325,8 +323,7 @@ int facesCastingSkill(
   var count = 0;
   for (var i = 0; i < faces.length; i++) {
     if (i == exceptIndex) continue;
-    final counted =
-        kept[i.toString()] ??
+    final counted = kept[i.toString()] ??
         ((assignments[i.toString()]?.isNotEmpty ?? false) &&
                 isAssignableFace(faces[i])
             ? null
@@ -383,12 +380,12 @@ String? faceSkillId(Map<String, dynamic> face, String? assignedSkillId) {
 
 /// The label key of a basic action.
 String basicFaceLabelKey(String type) => switch (type) {
-  'Attack' => 'face_attack_label',
-  'Defend' => 'face_guard_label',
-  'Heal' => 'face_heal_label',
-  'Mana' => 'face_mana_label',
-  _ => 'miss_label',
-};
+      'Attack' => 'face_attack_label',
+      'Defend' => 'face_guard_label',
+      'Heal' => 'face_heal_label',
+      'Mana' => 'face_mana_label',
+      _ => 'miss_label',
+    };
 
 /// A face's name: the skill it casts, or its basic action ("Attack",
 /// "Guard", "Heal", "Mana", "Miss"). The die's own flavor name is not
@@ -487,8 +484,7 @@ String dieMadeForLabel(
 /// holds the die can cast them, unlocked or not -- a bought die's Meteor
 /// face works for a warrior too, instead of fizzling.
 List<String> dieSignatureSkillIds(Map<String, dynamic>? die) {
-  final faces =
-      (die?['faces'] as List?)?.cast<Map<String, dynamic>>() ??
+  final faces = (die?['faces'] as List?)?.cast<Map<String, dynamic>>() ??
       const <Map<String, dynamic>>[];
   return [
     for (final face in faces)
@@ -528,14 +524,11 @@ String dieDisplayName(String diceId, {AppLanguage language = AppLanguage.en}) {
 /// Every face of [die] by name, with its number where it has one:
 /// "Attack 6 · Guard 5 · Heavy Attack · ...".
 String dieFacesSummary(Map<String, dynamic>? die, AppLanguage language) {
-  final faces =
-      (die?['faces'] as List?)?.cast<Map<String, dynamic>>() ??
+  final faces = (die?['faces'] as List?)?.cast<Map<String, dynamic>>() ??
       const <Map<String, dynamic>>[];
-  return faces
-      .map((face) {
-        final name = faceDisplayName(face, language: language);
-        final value = (face['value'] as num?)?.toInt() ?? 0;
-        return face['type'] == 'Skill' || value == 0 ? name : '$name $value';
-      })
-      .join(' · ');
+  return faces.map((face) {
+    final name = faceDisplayName(face, language: language);
+    final value = (face['value'] as num?)?.toInt() ?? 0;
+    return face['type'] == 'Skill' || value == 0 ? name : '$name $value';
+  }).join(' · ');
 }

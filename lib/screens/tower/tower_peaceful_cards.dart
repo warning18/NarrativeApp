@@ -291,32 +291,31 @@ class TowerParleyCard extends ConsumerWidget {
   final VoidCallback? onFight;
 
   Widget _odds(WidgetRef ref, ThemeData theme, String signed) => _ParleyOdds(
-    chance: chance,
-    ability: ability,
-    line:
-        '${tr(ref, '${ability}_label')} · '
-        '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
-    abbrev: tr(ref, abilityAbbrevKey(ability)),
-    tip: tr(
-      ref,
-      'stat_mark_tip',
-    ).replaceAll('{ability}', tr(ref, '${ability}_label')),
-  );
+        chance: chance,
+        ability: ability,
+        line: '${tr(ref, '${ability}_label')} · '
+            '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
+        abbrev: tr(ref, abilityAbbrevKey(ability)),
+        tip: tr(
+          ref,
+          'stat_mark_tip',
+        ).replaceAll('{ability}', tr(ref, '${ability}_label')),
+      );
 
   List<Widget> _passFail(WidgetRef ref) => [
-    TowerEventOutcome(
-      Icons.check_circle_outline,
-      inkPaper,
-      tr(ref, 'tower_parley_pass'),
-      _sub(ref, 'tower_parley_pass_text', {'n': landsOn}),
-    ),
-    TowerEventOutcome(
-      Icons.sports_mma,
-      inkRed,
-      tr(ref, 'tower_parley_fail'),
-      tr(ref, 'tower_parley_fail_text'),
-    ),
-  ];
+        TowerEventOutcome(
+          Icons.check_circle_outline,
+          inkPaper,
+          tr(ref, 'tower_parley_pass'),
+          _sub(ref, 'tower_parley_pass_text', {'n': landsOn}),
+        ),
+        TowerEventOutcome(
+          Icons.sports_mma,
+          inkRed,
+          tr(ref, 'tower_parley_fail'),
+          tr(ref, 'tower_parley_fail_text'),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -333,8 +332,8 @@ class TowerParleyCard extends ConsumerWidget {
           figure: towerOfficerClans.contains(clanId)
               ? const TowerNpcFigure('guardian')
               : foeId == null
-              ? null
-              : TowerFoeFigure(foeId!, size: towerParleyFoeSize),
+                  ? null
+                  : TowerFoeFigure(foeId!, size: towerParleyFoeSize),
           children: [
             TowerEventTag(
               PixelGlyphs.towerParley,
@@ -386,7 +385,7 @@ class TowerParleyCard extends ConsumerWidget {
             first: oathPass || TowerEventPin.of(context)
                 ? tr(ref, 'tower_parley_talk')
                 : '${tr(ref, 'tower_parley_talk')}  ·  '
-                      '${tr(ref, '${ability}_label')} $signed',
+                    '${tr(ref, '${ability}_label')} $signed',
             onFirst: onTalk,
             firstPre: oathPass ? const [] : [_odds(ref, theme, signed)],
             firstLines: [
@@ -536,12 +535,11 @@ class TowerMerchantRoom extends ConsumerWidget {
             children: [
               _Head(
                 figure: switch (keeper) {
-                  null || TowerKeeper.bearded =>
-                    stranger || rare != null
-                        ? const _KeeperFigure(TowerKeeper.hooded)
-                        : atFire
-                        ? const _KeeperFigure(TowerKeeper.bearded)
-                        : const TowerNpcFigure('chandler'),
+                  null || TowerKeeper.bearded => stranger || rare != null
+                      ? const _KeeperFigure(TowerKeeper.hooded)
+                      : atFire
+                          ? const _KeeperFigure(TowerKeeper.bearded)
+                          : const TowerNpcFigure('chandler'),
                   final k => _KeeperFigure(k),
                 },
                 children: [
@@ -557,11 +555,11 @@ class TowerMerchantRoom extends ConsumerWidget {
                       rare != null
                           ? 'tower_rare_${rare}_name'
                           : stranger
-                          ? 'tower_stranger_name'
-                          : towerKeyFor(
-                              'tower_merchant_title',
-                              descent: descent,
-                            ),
+                              ? 'tower_stranger_name'
+                              : towerKeyFor(
+                                  'tower_merchant_title',
+                                  descent: descent,
+                                ),
                     ),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontFamily: InkFonts.display,
@@ -573,11 +571,11 @@ class TowerMerchantRoom extends ConsumerWidget {
                       rare != null
                           ? 'tower_rare_${rare}_body'
                           : stranger
-                          ? 'tower_stranger_body'
-                          : towerKeyFor(
-                              'tower_merchant_body',
-                              descent: descent,
-                            ),
+                              ? 'tower_stranger_body'
+                              : towerKeyFor(
+                                  'tower_merchant_body',
+                                  descent: descent,
+                                ),
                     ),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -622,11 +620,12 @@ class TowerMerchantRoom extends ConsumerWidget {
                     item.glyph != null
                         ? PixelGlyph(item.glyph!, size: IconSize.s32)
                         : item.iconId == null
-                        ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
-                        : PixelIcon(
-                            ItemIcons.pathFor(item.iconId!),
-                            size: IconSize.s32,
-                          ),
+                            ? Icon(item.icon,
+                                size: IconSize.s32, color: inkPaper)
+                            : PixelIcon(
+                                ItemIcons.pathFor(item.iconId!),
+                                size: IconSize.s32,
+                              ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -674,8 +673,8 @@ class TowerMerchantRoom extends ConsumerWidget {
                             key: Key('tower_stall_buy_${item.id}'),
                             onPressed:
                                 item.bought || !item.affordable || onBuy == null
-                                ? null
-                                : () => onBuy!(item.id),
+                                    ? null
+                                    : () => onBuy!(item.id),
                             child: Text(
                               tr(
                                 ref,
@@ -756,17 +755,17 @@ class TowerBargainCard extends ConsumerWidget {
 
   /// The key of [part] of this Bargain's texts.
   String _key(String part) => towerKeyFor(
-    _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part',
-    descent: descent,
-  );
+        _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part',
+        descent: descent,
+      );
 
   String _gainText(WidgetRef ref) =>
       healthFull && deal == TowerBargainDeal.ember
-      ? tr(ref, 'tower_bargain_ember_gain_full')
-      : _sub(ref, _key('gain_text'), {
-          'n': dealGain,
-          'stat': tr(ref, '${towerCroupierStat}_label'),
-        });
+          ? tr(ref, 'tower_bargain_ember_gain_full')
+          : _sub(ref, _key('gain_text'), {
+              'n': dealGain,
+              'stat': tr(ref, '${towerCroupierStat}_label'),
+            });
   String _costText(WidgetRef ref) =>
       _sub(ref, _key('cost_text'), {'n': dealCost});
 

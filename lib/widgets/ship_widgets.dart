@@ -37,8 +37,8 @@ Map<String, dynamic>? playerShipRecord(
   final id = ships.containsKey(hullId)
       ? hullId
       : (ships.containsKey(_playerShipId)
-            ? _playerShipId
-            : (ships.keys.isEmpty ? null : ships.keys.first));
+          ? _playerShipId
+          : (ships.keys.isEmpty ? null : ships.keys.first));
   return id == null ? null : ships[id] as Map<String, dynamic>?;
 }
 
@@ -79,9 +79,8 @@ class ShipStatusCard extends ConsumerWidget {
     final ports = ref.watch(localizedDbProvider(portsSchema)).value;
     final busy =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
-    final ship = ships == null
-        ? null
-        : playerShipRecord(ships, session.shipHullId);
+    final ship =
+        ships == null ? null : playerShipRecord(ships, session.shipHullId);
     if (ship == null || parts == null || ports == null) {
       return const SizedBox.shrink();
     }
@@ -203,20 +202,20 @@ class ShipStatusCard extends ConsumerWidget {
                   key: const Key('ship_repair'),
                   onPressed:
                       (repairCost == 0 || session.gold < repairCost || busy)
-                      ? null
-                      : () async {
-                          final ok = await ref
-                              .read(playerSessionProvider.notifier)
-                              .repairShip(repairCost);
-                          if (!ok || !context.mounted) return;
-                          unawaited(
-                            showImmersiveNotice(
-                              context,
-                              icon: Icons.build_outlined,
-                              message: tr(ref, 'ship_sound_label'),
-                            ),
-                          );
-                        },
+                          ? null
+                          : () async {
+                              final ok = await ref
+                                  .read(playerSessionProvider.notifier)
+                                  .repairShip(repairCost);
+                              if (!ok || !context.mounted) return;
+                              unawaited(
+                                showImmersiveNotice(
+                                  context,
+                                  icon: Icons.build_outlined,
+                                  message: tr(ref, 'ship_sound_label'),
+                                ),
+                              );
+                            },
                   icon: const Icon(Icons.build_outlined),
                   label: Text(
                     repairCost == 0
@@ -294,40 +293,36 @@ class PortChart extends ConsumerWidget {
     final fr = ref.watch(appLanguageProvider) == AppLanguage.fr;
     final session = ref.watch(playerSessionProvider);
     final ports = ref.watch(localizedDbProvider(portsSchema)).value;
-    final zones =
-        ref.watch(localizedDbProvider(zonesSchema)).value ??
+    final zones = ref.watch(localizedDbProvider(zonesSchema)).value ??
         const <String, dynamic>{};
     final chapter = ref.watch(reachedChapterProvider);
     final busy =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
     if (ports == null) return const SizedBox.shrink();
     final currentPortId = currentPortIdFor(ports, session.currentPortId);
-    final portIds =
-        ports.keys
-            .where((id) => ports[id] is Map<String, dynamic>)
-            .where((id) => id != currentPortId)
-            .where(
-              (id) =>
-                  homeOnChart || !portIsHome(ports[id] as Map<String, dynamic>),
-            )
-            .where(
-              (id) => portUnlocked(
-                ports[id] as Map<String, dynamic>,
-                chapter: chapter,
-                flags: session.flags,
-              ),
-            )
-            .toList()
-          ..sort((a, b) {
-            final pa = ports[a] as Map<String, dynamic>;
-            final pb = ports[b] as Map<String, dynamic>;
-            // The way home first, then by chapter.
-            if (portIsHome(pa) != portIsHome(pb))
-              return portIsHome(pa) ? -1 : 1;
-            final ca = portChapter(pa);
-            final cb = portChapter(pb);
-            return ca != cb ? ca.compareTo(cb) : a.compareTo(b);
-          });
+    final portIds = ports.keys
+        .where((id) => ports[id] is Map<String, dynamic>)
+        .where((id) => id != currentPortId)
+        .where(
+          (id) => homeOnChart || !portIsHome(ports[id] as Map<String, dynamic>),
+        )
+        .where(
+          (id) => portUnlocked(
+            ports[id] as Map<String, dynamic>,
+            chapter: chapter,
+            flags: session.flags,
+          ),
+        )
+        .toList()
+      ..sort((a, b) {
+        final pa = ports[a] as Map<String, dynamic>;
+        final pb = ports[b] as Map<String, dynamic>;
+        // The way home first, then by chapter.
+        if (portIsHome(pa) != portIsHome(pb)) return portIsHome(pa) ? -1 : 1;
+        final ca = portChapter(pa);
+        final cb = portChapter(pb);
+        return ca != cb ? ca.compareTo(cb) : a.compareTo(b);
+      });
     if (portIds.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -478,9 +473,8 @@ class ShipAtSea extends ConsumerWidget {
               top: (height - shipHeight) / 2,
               height: shipHeight,
               child: Align(
-                alignment: beside == null
-                    ? Alignment.topCenter
-                    : Alignment.topLeft,
+                alignment:
+                    beside == null ? Alignment.topCenter : Alignment.topLeft,
                 child: SizedBox(
                   width: shipWidth,
                   height: shipHeight,

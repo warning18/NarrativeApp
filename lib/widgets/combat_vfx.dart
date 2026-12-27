@@ -52,14 +52,14 @@ class VfxBurst {
     this.painted,
     this.scale = 1,
     required this.seed,
-  }) : tier = vfxTierFor(power),
-       durationMs = painted != null
-           ? (painted.plan.ms * vfxPace * timeScale).round()
-           : (vfxDurationMs(style) *
-                     vfxDurationFactor(vfxTierFor(power)) *
-                     timeScale)
-                 .round(),
-       particles = _makeParticles(seed);
+  })  : tier = vfxTierFor(power),
+        durationMs = painted != null
+            ? (painted.plan.ms * vfxPace * timeScale).round()
+            : (vfxDurationMs(style) *
+                    vfxDurationFactor(vfxTierFor(power)) *
+                    timeScale)
+                .round(),
+        particles = _makeParticles(seed);
 
   final VfxStyle style;
   final VfxPalette palette;
@@ -308,9 +308,8 @@ class CombatVfxController extends ChangeNotifier {
     PaintedFx? painted,
     double scale = 1,
   }) {
-    final palette = painted != null
-        ? paintedPalette(painted)
-        : paletteFor(style, element);
+    final palette =
+        painted != null ? paintedPalette(painted) : paletteFor(style, element);
     if (painted != null) {
       PixelVfxTints.requestAssets(paintedAssetsFor(painted), palette);
     } else {
@@ -487,25 +486,24 @@ class _VfxRecoilState extends State<VfxRecoil>
         final moves = impact != null && live && impact.hit && impact.knock > 0;
         final dir = impact?.dir ?? Offset.zero;
         final away = dir == Offset.zero ? const Offset(1, 0) : dir;
-        final push = t < 0.3
-            ? _easeOut(t / 0.3)
-            : 1 - _easeInOut((t - 0.3) / 0.7);
+        final push =
+            t < 0.3 ? _easeOut(t / 0.3) : 1 - _easeInOut((t - 0.3) / 0.7);
         final jolt = t < 0.3
             ? (sin(t * pi * 24) > 0 ? 1.0 : -1.0) * (impact?.shake ?? 0)
             : 0.0;
         final offset = !live
             ? Offset.zero
             : moves
-            ? away * impact.knock * push + Offset(jolt, 0)
-            : impact.hit
-            ? Offset(swing, 0)
-            : Offset(0, -sin(t * pi) * 3);
+                ? away * impact.knock * push + Offset(jolt, 0)
+                : impact.hit
+                    ? Offset(swing, 0)
+                    : Offset(0, -sin(t * pi) * 3);
         final flash = live && widget.flash
             ? moves
-                  ? Colors.white.withValues(alpha: t < 0.25 ? 0.4 : 0.0)
-                  : Color(
-                      impact.palette.primary,
-                    ).withValues(alpha: (impact.hit ? 0.35 : 0.2) * fade * fade)
+                ? Colors.white.withValues(alpha: t < 0.25 ? 0.4 : 0.0)
+                : Color(
+                    impact.palette.primary,
+                  ).withValues(alpha: (impact.hit ? 0.35 : 0.2) * fade * fade)
             : Colors.transparent;
         return Transform.translate(
           offset: offset,
@@ -663,8 +661,8 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
           dir: (burst.painted?.plan.nudgeDown ?? false)
               ? const Offset(0, 1)
               : away.distance == 0
-              ? Offset.zero
-              : away / away.distance,
+                  ? Offset.zero
+                  : away / away.distance,
           knock: knock.knock,
           shake: knock.shake,
         ),
@@ -819,16 +817,16 @@ class _VfxPainter extends CustomPainter {
     // platform's, and where that is not loaded it drew as a solid block
     // (QA's pale and red rectangles by the cards, v1.915).
     TextPainter layout(TextStyle style) => TextPainter(
-      text: TextSpan(
-        text: burst.text,
-        style: style.copyWith(
-          fontFamily: InkFonts.system,
-          fontSize: size,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+          text: TextSpan(
+            text: burst.text,
+            style: style.copyWith(
+              fontFamily: InkFonts.system,
+              fontSize: size,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
     // A dark outline under the number: a pale "-2" on a pale foe kept its
     // minus only by luck.
     final outline = layout(
@@ -924,11 +922,11 @@ Offset? _figureTextOffset(
   final slot = burst.textSlot;
   final half = box.width * 0.28;
   Offset beside(bool right, int row) => Offset(
-    right
-        ? head.dx + half + jitter.abs() * 0.3
-        : head.dx - half - text.width - jitter.abs() * 0.3,
-    head.dy - text.height / 2 + row * text.height - rise,
-  );
+        right
+            ? head.dx + half + jitter.abs() * 0.3
+            : head.dx - half - text.width - jitter.abs() * 0.3,
+        head.dy - text.height / 2 + row * text.height - rise,
+      );
   // The hand is on the side a figure faces: a foe faces left.
   final foe = hand.dx < box.center.dx;
   if (foe) return beside(slot.isEven, slot ~/ 2);

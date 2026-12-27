@@ -15,26 +15,25 @@ enum JourneyWeather { none, ash, rain, snow, dust, fog }
 /// The chapter's own weather, as the story was first drawn: ash over the
 /// burning chapters, rain over the drowned ones, snow over the frost.
 JourneyWeather journeyWeatherFor(int chapter) => switch (chapter) {
-  1 || 2 || 3 => JourneyWeather.ash,
-  4 || 6 => JourneyWeather.rain,
-  5 => JourneyWeather.snow,
-  _ => JourneyWeather.none,
-};
+      1 || 2 || 3 => JourneyWeather.ash,
+      4 || 6 => JourneyWeather.rain,
+      5 => JourneyWeather.snow,
+      _ => JourneyWeather.none,
+    };
 
 /// The weather drawn over [chapter]'s map under [sky]: what the sky
 /// brings when it brings something; under a clear or a plain cloudy sky,
 /// the ash of a burning chapter still falls, and nothing else.
 JourneyWeather journeyWeatherOf(WeatherKind? sky, int chapter) => switch (sky) {
-  WeatherKind.rain => JourneyWeather.rain,
-  WeatherKind.snow => JourneyWeather.snow,
-  WeatherKind.dust => JourneyWeather.dust,
-  WeatherKind.ash => JourneyWeather.ash,
-  WeatherKind.fog => JourneyWeather.fog,
-  _ =>
-    journeyWeatherFor(chapter) == JourneyWeather.ash
-        ? JourneyWeather.ash
-        : JourneyWeather.none,
-};
+      WeatherKind.rain => JourneyWeather.rain,
+      WeatherKind.snow => JourneyWeather.snow,
+      WeatherKind.dust => JourneyWeather.dust,
+      WeatherKind.ash => JourneyWeather.ash,
+      WeatherKind.fog => JourneyWeather.fog,
+      _ => journeyWeatherFor(chapter) == JourneyWeather.ash
+          ? JourneyWeather.ash
+          : JourneyWeather.none,
+    };
 
 /// A chapter's weather over [size] at [t] seconds (ash, rain or snow),
 /// drawn from time alone: the Journey map, the Story tab and the sea use it.
@@ -56,8 +55,8 @@ void paintJourneyWeather(
       final y = (0.1 + _weatherHash(k) * 0.8) * size.height;
       final x =
           ((_weatherHash(k + 5) + t * 0.012 * (1 + _weatherHash(k + 9))) % 1.3 -
-              0.15) *
-          size.width;
+                  0.15) *
+              size.width;
       bank.color = weatherColour.withValues(alpha: 0.16);
       canvas.drawOval(
         Rect.fromCenter(
@@ -240,9 +239,9 @@ class JourneyFxPainter extends CustomPainter {
     final farRow = steps.any((s) => s.row >= 1);
     final top = farRow
         ? steps
-              .where((s) => s.row >= 1)
-              .map((s) => s.centre.dy)
-              .reduce(math.min)
+            .where((s) => s.row >= 1)
+            .map((s) => s.centre.dy)
+            .reduce(math.min)
         : 60.0;
     for (var j = 0; j < 3; j++) {
       final period = 11.0 + j * 3;
@@ -310,8 +309,7 @@ class JourneyFxPainter extends CustomPainter {
         );
         for (var k = 0; k < 4; k++) {
           final p = ((t / 2) + k / 4 + _hash(seed + k) * 0.1) % 1.0;
-          final pos =
-              c +
+          final pos = c +
               Offset(
                 (_hash(seed + k + 3) - 0.5) * 30 + p * 6,
                 -stepRadius - p * 46,
@@ -345,8 +343,7 @@ class JourneyFxPainter extends CustomPainter {
         // Fireflies round it.
         for (var k = 0; k < 4; k++) {
           final a = t * (0.6 + k * 0.13) + k * 1.7;
-          final pos =
-              c +
+          final pos = c +
               Offset(
                 math.cos(a) * (stepRadius + 10 + k * 3),
                 math.sin(a * 1.3) * (stepRadius + 6),
@@ -372,8 +369,7 @@ class JourneyFxPainter extends CustomPainter {
           if (p < 0.55 || p > 0.8) continue;
           final q = (p - 0.55) / 0.25;
           final ang = k * 2.1;
-          final pos =
-              c +
+          final pos = c +
               Offset(
                 math.cos(ang) * (stepRadius + 6),
                 math.sin(ang) * (stepRadius + 6),
@@ -424,8 +420,7 @@ class JourneyFxPainter extends CustomPainter {
         // The Void seeping up.
         for (var k = 0; k < 5; k++) {
           final p = ((t / 3) + k / 5) % 1.0;
-          final pos =
-              c +
+          final pos = c +
               Offset(
                 (_hash(seed + k) - 0.5) * 26 + math.sin(p * 6 + k) * 6,
                 -stepRadius * 0.6 - p * 60,

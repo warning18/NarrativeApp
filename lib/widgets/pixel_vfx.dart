@@ -185,13 +185,13 @@ const Map<VfxStyle, List<PixelLayer>> pixelPlans = {
 
 /// Every strip a style may use, for preloading.
 Set<String> pixelAssetsFor(VfxStyle style) => {
-  for (final l in pixelPlans[style] ?? const <PixelLayer>[]) l.asset,
-};
+      for (final l in pixelPlans[style] ?? const <PixelLayer>[]) l.asset,
+    };
 
 /// Every strip any style uses, for the fight to start loading.
 Set<String> get allPixelVfxAssets => {
-  for (final style in VfxStyle.values) ...pixelAssetsFor(style),
-};
+      for (final style in VfxStyle.values) ...pixelAssetsFor(style),
+    };
 
 // ------------------------------------------------------------------ tints
 
@@ -374,9 +374,8 @@ bool paintPixelBurst(
     final first = l.frameFrom.clamp(0, strip - 1);
     final end = l.frameTo < 0 ? strip : l.frameTo.clamp(first + 1, strip);
     final frames = end - first;
-    final progress = l.loop && frames < 8
-        ? (lt * frames * 2.4) % frames
-        : lt * frames;
+    final progress =
+        l.loop && frames < 8 ? (lt * frames * 2.4) % frames : lt * frames;
     final i = first + progress.floor().clamp(0, frames - 1);
     final k = unit * l.size;
     var pos = at;
@@ -387,7 +386,7 @@ bool paintPixelBurst(
       case PixelMotion.travel:
         final from = to == null
             ? (sourceRect?.center ??
-                  Offset(rect.left - s * 1.2, c.dy - s * 0.8))
+                Offset(rect.left - s * 1.2, c.dy - s * 0.8))
             : at;
         final dest = to ?? c;
         pos = Offset.lerp(from, dest, _easeInOut(lt))!;
@@ -415,9 +414,9 @@ bool paintPixelBurst(
     );
     final drawPaint = out > 0
         ? (Paint()
-            ..filterQuality = FilterQuality.none
-            ..isAntiAlias = false
-            ..color = Color.fromRGBO(0, 0, 0, 1 - out))
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false
+          ..color = Color.fromRGBO(0, 0, 0, 1 - out))
         : paint;
     canvas.drawImageRect(
       image,
@@ -530,8 +529,7 @@ class _PixelMomentState extends State<PixelMoment>
             layers: widget.layers,
             palette: widget.palette,
             clock: _t,
-            delayShare:
-                widget.delay.inMilliseconds /
+            delayShare: widget.delay.inMilliseconds /
                 (widget.duration + widget.delay).inMilliseconds,
           ),
         ),

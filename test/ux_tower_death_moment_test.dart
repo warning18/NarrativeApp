@@ -9,18 +9,19 @@ import 'package:narrative_data_app/screens/tower/tower_death_moment.dart';
 import 'support/pump.dart';
 
 Widget _host(VoidCallback onContinue, {bool still = false}) => MaterialApp(
-  home: MediaQuery(
-    data: MediaQueryData(size: const Size(360, 780), disableAnimations: still),
-    child: Scaffold(
-      body: TowerDeathMoment(
-        title: 'You died',
-        line: 'The stair won. It usually does.',
-        continueLabel: 'Continue',
-        onContinue: onContinue,
+      home: MediaQuery(
+        data: MediaQueryData(
+            size: const Size(360, 780), disableAnimations: still),
+        child: Scaffold(
+          body: TowerDeathMoment(
+            title: 'You died',
+            line: 'The stair won. It usually does.',
+            continueLabel: 'Continue',
+            onContinue: onContinue,
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 double _opacityOf(WidgetTester tester, Key key) => tester
     .widget<Opacity>(

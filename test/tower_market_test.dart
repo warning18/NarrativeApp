@@ -16,11 +16,11 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
 
   /// The climb of [seed] on the landing after [floor], its store open.
   TowerRun atStore(int seed, int floor) =>

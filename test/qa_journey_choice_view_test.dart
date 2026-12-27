@@ -43,9 +43,9 @@ int _visibleChoices(ProviderContainer c, String id) {
 
 /// The numbers of the Journey spots (journey_step_N) on the map now.
 List<int> _spots(WidgetTester tester) => [
-  for (var i = 0; i < 12; i++)
-    if (_key('journey_step_$i').evaluate().isNotEmpty) i,
-];
+      for (var i = 0; i < 12; i++)
+        if (_key('journey_step_$i').evaluate().isNotEmpty) i,
+    ];
 
 /// Opens the Journey on scene [id] with nothing over the map: the new
 /// place's card and the chapter's notice closed.
@@ -92,9 +92,12 @@ Future<void> _roomSpots(
     await _arrive(tester, container, id);
     expect(_visibleChoices(container, id), count, reason: 'scene $id');
     expect(_key('journey_room'), findsOneWidget, reason: 'scene $id');
-    expect(_spots(tester), [
-      for (var i = 0; i < count; i++) i,
-    ], reason: 'scene $id: every choice is a spot of the room plan');
+    expect(
+        _spots(tester),
+        [
+          for (var i = 0; i < count; i++) i,
+        ],
+        reason: 'scene $id: every choice is a spot of the room plan');
     expect(
       _key('journey_open_choices'),
       findsNothing,

@@ -75,8 +75,8 @@ void main() {
         critChance: 5,
         thornsPercent: 20,
       );
-      final over = perkEffectsFor(const {'heavyHand': 1, 'keenEye': 1})
-          .over(gear);
+      final over =
+          perkEffectsFor(const {'heavyHand': 1, 'keenEye': 1}).over(gear);
       expect(over.attackDamage, 4);
       expect(over.critChance, 10);
       expect(over.thornsPercent, 20);

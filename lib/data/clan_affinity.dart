@@ -33,34 +33,34 @@ class ClanAffinityMatrix {
 
   /// The clans that sponsor [raceId]'s heritage.
   List<String> clansOfRace(String raceId) => [
-    for (final c in clanIds)
-      if (raceLevel(c, raceId) > 0) c,
-  ];
+        for (final c in clanIds)
+          if (raceLevel(c, raceId) > 0) c,
+      ];
 
   /// The clans that sponsor at least one branch of [professionId].
   List<String> clansOfProfession(String professionId) => [
-    for (final c in clanIds)
-      if (professionLevel(c, professionId) > 0) c,
-  ];
+        for (final c in clanIds)
+          if (professionLevel(c, professionId) > 0) c,
+      ];
 
   /// What breaks the matrix's consistency, in words: a clan with no people
   /// or no class, a people with fewer than two clans (a character always
   /// has a fallback patron), a class with fewer than three clans (its
   /// three branches stay with three different patrons).
   List<String> issues() => [
-    for (final c in clanIds) ...[
-      if (raceIds.every((r) => raceLevel(c, r) == 0))
-        'Clan "$c" favors no race.',
-      if (professionIds.every((p) => professionLevel(c, p) == 0))
-        'Clan "$c" favors no class.',
-    ],
-    for (final r in raceIds)
-      if (clansOfRace(r).length < 2)
-        'Race "$r" has fewer than two clans behind it.',
-    for (final p in professionIds)
-      if (clansOfProfession(p).length < 3)
-        'Class "$p" has fewer than three clans behind it.',
-  ];
+        for (final c in clanIds) ...[
+          if (raceIds.every((r) => raceLevel(c, r) == 0))
+            'Clan "$c" favors no race.',
+          if (professionIds.every((p) => professionLevel(c, p) == 0))
+            'Clan "$c" favors no class.',
+        ],
+        for (final r in raceIds)
+          if (clansOfRace(r).length < 2)
+            'Race "$r" has fewer than two clans behind it.',
+        for (final p in professionIds)
+          if (clansOfProfession(p).length < 3)
+            'Class "$p" has fewer than three clans behind it.',
+      ];
 }
 
 /// The matrix of [data]'s clans over [raceIds] and [professionIds], from

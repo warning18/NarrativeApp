@@ -85,8 +85,7 @@ void main() {
           expect(
             card.kind,
             TowerRewardKind.clanOath,
-            reason:
-                'seed ${run.seed}, floor $f: ${card.kind.name} taken as '
+            reason: 'seed ${run.seed}, floor $f: ${card.kind.name} taken as '
                 'the floor\'s own card on rules 2',
           );
         }
@@ -113,16 +112,14 @@ void main() {
               expect(
                 card.id,
                 towerPityOathClan(run.clanPool, pool),
-                reason:
-                    'seed ${run.seed}, floor $f: the floor-15 oath of '
+                reason: 'seed ${run.seed}, floor $f: the floor-15 oath of '
                     '${card.id} at standing $pool',
               );
             } else {
               expect(
                 before[card.id] ?? 0,
                 step,
-                reason:
-                    'seed ${run.seed}, floor $f: the oath of ${card.id} '
+                reason: 'seed ${run.seed}, floor $f: the oath of ${card.id} '
                     'was taken at standing ${before[card.id]}',
               );
             }
@@ -148,8 +145,7 @@ void main() {
         expect(
           run.clanIds.length,
           sworn,
-          reason:
-              'seed ${run.seed}: sworn clans ${run.clanIds} but $sworn '
+          reason: 'seed ${run.seed}: sworn clans ${run.clanIds} but $sworn '
               'oaths taken',
         );
         // The cards with no clan move nothing.
@@ -157,10 +153,13 @@ void main() {
           for (final (_, card) in cards)
             if (card.clan.isNotEmpty) card,
         ];
-        expect(towerStandingOf(run, data), {
-          for (final c in run.clanPool)
-            c: towerStandingFrom(onlyGifts, data.clans)[c] ?? 0,
-        }, reason: 'seed ${run.seed}: a card with no clan moved standing');
+        expect(
+            towerStandingOf(run, data),
+            {
+              for (final c in run.clanPool)
+                c: towerStandingFrom(onlyGifts, data.clans)[c] ?? 0,
+            },
+            reason: 'seed ${run.seed}: a card with no clan moved standing');
         if (run.clanIds.isNotEmpty) {
           expect(
             towerLeadingClan(run, data),
@@ -207,7 +206,8 @@ void main() {
     expect(refusals, greaterThanOrEqualTo(0));
   });
 
-  test('old saves load: no clan on any card, standing 0; one still going is '
+  test(
+      'old saves load: no clan on any card, standing 0; one still going is '
       'closed as a retreat', () {
     // A save from before the clans' offers is a rules-1 climb (no "rules" in
     // its JSON, its gifts in "taken"): the app still reads it

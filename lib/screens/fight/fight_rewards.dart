@@ -93,8 +93,7 @@ extension _FightRewards on _FightScreenState {
       enemyNames: [for (final e in _enemies) e.displayName],
       isElite: _isElite,
       isHunt: widget.modifiers.isHunt,
-      isBoss:
-          widget.modifiers.isZoneBoss ||
+      isBoss: widget.modifiers.isZoneBoss ||
           _enemies.any((e) => e.phases.isNotEmpty),
       phasesCrossed: _phasesCrossed,
       knockedOutAllyName: _lastKnockedOutAllyName,
@@ -131,8 +130,7 @@ extension _FightRewards on _FightScreenState {
     // and bosses are bosses, but the Tower has its own oath cards, and the
     // story's offer dialog, queued on the Tower's detached session, waited
     // for ever over the won fight.
-    final bossBeaten =
-        !widget.modifiers.isTest &&
+    final bossBeaten = !widget.modifiers.isTest &&
         !widget.modifiers.tower &&
         (widget.modifiers.isZoneBoss ||
             defeated.any(
@@ -145,9 +143,9 @@ extension _FightRewards on _FightScreenState {
     final titanBlood = widget.modifiers.isTest
         ? 0
         : widget.modifiers.isHunt ||
-              (_isElite && _random.nextDouble() < eliteTitanBloodChance)
-        ? 1
-        : 0;
+                (_isElite && _random.nextDouble() < eliteTitanBloodChance)
+            ? 1
+            : 0;
     // An Elite always drops its trophy on top of the spoils chest -- the
     // guaranteed "that was worth it" payoff for the harder fight, on top
     // of the reward multiplier applied per enemy and the chest's own
@@ -169,13 +167,11 @@ extension _FightRewards on _FightScreenState {
     final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
     final professions =
         ref.read(localizedDbProvider(professionsSchema)).value ?? const {};
-    final preferredScalingStat =
-        (professions[session.professionId]
+    final preferredScalingStat = (professions[session.professionId]
                 as Map<String, dynamic>?)?['preferredScalingStat']
             ?.toString() ??
         '';
-    final rewardMultiplier =
-        widget.modifiers.rewardMultiplier *
+    final rewardMultiplier = widget.modifiers.rewardMultiplier *
         chapterRewardMultiplier(_chapter) *
         goalRewardMultiplier(_goal.kind);
     final tally = _tallyDefeated(
@@ -195,8 +191,7 @@ extension _FightRewards on _FightScreenState {
     );
     // On the feature ladder the lesson (105) brings no chest: the next
     // fight won does (feature_unlocks.dart).
-    final noChest =
-        spared ||
+    final noChest = spared ||
         widget.modifiers.tower ||
         (widget.modifiers.tutorial && !session.featureOpen(GameFeature.chest));
     final chest = noChest
@@ -250,9 +245,8 @@ extension _FightRewards on _FightScreenState {
     }
 
     final lang = ref.read(appLanguageProvider);
-    final chestBanter = chest.isBigChest
-        ? _rollBanter(kind: _BanterKind.chest)
-        : null;
+    final chestBanter =
+        chest.isBigChest ? _rollBanter(kind: _BanterKind.chest) : null;
     // The saved auto-open choice, even on the first chest after a start.
     await ref.read(chestAutoOpenProvider.notifier).loaded;
     if (!mounted) return;
@@ -327,9 +321,8 @@ extension _FightRewards on _FightScreenState {
         flawless: !_potionUsed && !_anyKnockedOut,
         chargesBroken: _chargesBroken,
         weaknessHits: _weaknessHits,
-        markedBeaten: defeated
-            .where((e) => _isElite || e.affixes.isNotEmpty)
-            .length,
+        markedBeaten:
+            defeated.where((e) => _isElite || e.affixes.isNotEmpty).length,
       ),
     );
     // The chapter's goals (chapter_goals.dart, v2.5.0): a fight won may
@@ -542,8 +535,7 @@ extension _FightRewards on _FightScreenState {
     bool firstKill,
     bool hasBoss,
     List<String> signatureIds,
-  })
-  _tallyDefeated(
+  }) _tallyDefeated(
     List<_EnemyMember> defeated,
     PlayerSession session,
     Map<String, dynamic> items,
@@ -592,7 +584,7 @@ extension _FightRewards on _FightScreenState {
       final lootTable = enemy.yielded
           ? const <Map<String, dynamic>>[]
           : (enemy.data['lootTable'] as List?)?.cast<Map<String, dynamic>>() ??
-                const [];
+              const [];
       for (final entry in lootTable) {
         final itemId = entry['itemID']?.toString();
         if (itemId == null || itemId.isEmpty) continue;
@@ -634,8 +626,7 @@ extension _FightRewards on _FightScreenState {
       bool firstKill,
       bool hasBoss,
       List<String> signatureIds,
-    })
-    tally,
+    }) tally,
     String preferredScalingStat,
   ) {
     var bestAllyLuck = 0;
@@ -725,18 +716,18 @@ extension _FightRewards on _FightScreenState {
     final lostXp = widget.modifiers.isTest
         ? 0
         : (_enemies.fold<int>(
-                    0,
-                    (sum, e) =>
-                        sum +
-                        scaledReward(
-                          (e.data['xpReward'] as num?)?.toInt() ?? 0,
-                          _playerLevel,
-                        ),
-                  ) *
-                  widget.modifiers.rewardMultiplier *
-                  chapterRewardMultiplier(_chapter) *
-                  lostFightXpShare)
-              .round();
+                  0,
+                  (sum, e) =>
+                      sum +
+                      scaledReward(
+                        (e.data['xpReward'] as num?)?.toInt() ?? 0,
+                        _playerLevel,
+                      ),
+                ) *
+                widget.modifiers.rewardMultiplier *
+                chapterRewardMultiplier(_chapter) *
+                lostFightXpShare)
+            .round();
     await notifier.applyCombatResult(
       xpGain: lostXp,
       keepWounds: keepWounds,
@@ -897,9 +888,7 @@ extension _FightRewards on _FightScreenState {
       );
       if (!mounted) return false;
     }
-    await ref
-        .read(playerSessionProvider.notifier)
-        .settleHunter(
+    await ref.read(playerSessionProvider.notifier).settleHunter(
           hunter.enemyId,
           hunterClan: hunter.data['hunterClan'].toString(),
           alignment: alignment,
@@ -931,9 +920,8 @@ extension _FightRewards on _FightScreenState {
   Future<void> _leaveAfterVictory() async {
     const step = Duration(milliseconds: 100);
     var shown = Duration.zero;
-    final hold = widget.towerWinLoot == null
-        ? victoryAutoLeaveDelay
-        : _towerWinHold();
+    final hold =
+        widget.towerWinLoot == null ? victoryAutoLeaveDelay : _towerWinHold();
     while (true) {
       if (!mounted || _leaving) return;
       final route = ModalRoute.of(context);
@@ -960,12 +948,12 @@ extension _FightRewards on _FightScreenState {
 
   /// The battle, which a tap leaves once the fight is won and settled.
   Widget _victoryTapArea(Widget child) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    onTap: _over && _won && _settled && !widget.modifiers.practice
-        ? _leaveFight
-        : null,
-    child: child,
-  );
+        behavior: HitTestBehavior.translucent,
+        onTap: _over && _won && _settled && !widget.modifiers.practice
+            ? _leaveFight
+            : null,
+        child: child,
+      );
 
   /// The end-of-fight button: back to the story on a win, retreat (or the
   /// permadeath flow) on a loss.
@@ -976,8 +964,8 @@ extension _FightRewards on _FightScreenState {
         _won
             ? tr(ref, 'victory_return_button')
             : widget.modifiers.lossContinues
-            ? tr(ref, 'defeat_continue_button')
-            : tr(ref, 'retreat_button'),
+                ? tr(ref, 'defeat_continue_button')
+                : tr(ref, 'retreat_button'),
       ),
     );
   }
@@ -1000,24 +988,19 @@ extension _FightRewards on _FightScreenState {
           ref.read(localizedDbProvider(racesSchema)).value ?? const {};
       final professions =
           ref.read(localizedDbProvider(professionsSchema)).value ?? const {};
-      final result = await ref
-          .read(playerSessionProvider.notifier)
-          .applyPermadeath(
-            race:
-                races[playerSession.raceId] as Map<String, dynamic>? ??
-                const {},
-            profession:
-                professions[playerSession.professionId]
-                    as Map<String, dynamic>? ??
-                const {},
-          );
+      final result =
+          await ref.read(playerSessionProvider.notifier).applyPermadeath(
+                race: races[playerSession.raceId] as Map<String, dynamic>? ??
+                    const {},
+                profession: professions[playerSession.professionId]
+                        as Map<String, dynamic>? ??
+                    const {},
+              );
       // The same character starts the story over: from the first scene
       // after character creation, never through it (creating a character
       // wipes the one who just died, level and all).
       final story = ref.read(storyDataProvider).value;
-      ref
-          .read(storyPlayProvider.notifier)
-          .restart(
+      ref.read(storyPlayProvider.notifier).restart(
             story == null
                 ? StoryRepository.startNodeId
                 : firstSceneAfterCreation(story),
@@ -1042,8 +1025,8 @@ extension _FightRewards on _FightScreenState {
             killerName: _lastStruckBy.isNotEmpty
                 ? _lastStruckBy
                 : _enemies.isEmpty
-                ? ''
-                : _enemies.first.displayName,
+                    ? ''
+                    : _enemies.first.displayName,
             narrationSeed: _random.nextInt(1 << 20),
           ),
         ),

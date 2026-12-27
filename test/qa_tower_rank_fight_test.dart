@@ -62,10 +62,8 @@ void main() {
           ),
         );
         final hits = <FightHitEvent>[];
-        final heard = fight.container
-            .read(fightEventsProvider)
-            .hits
-            .listen(hits.add);
+        final heard =
+            fight.container.read(fightEventsProvider).hits.listen(hits.add);
         // A critical is luck: the first plain strike.
         FightHitEvent? plain;
         for (var round = 0; round < 6 && plain == null; round++) {
@@ -89,7 +87,8 @@ void main() {
             baseDamage: 4,
             wardRanks: true,
             rankFloor: true,
-          )!.value,
+          )!
+              .value,
         );
         await fight.end();
       }
@@ -104,10 +103,14 @@ void main() {
   test('a climb begun now takes the rule into its fights', () {
     final run = climb152(3).copyWith(floor: 4);
     final floor = towerFloorOf(run, data152);
-    final screen = towerFightScreen(run, floor, {
-      for (final id in floor.enemyIds)
-        id: data152.enemies[id] as Map<String, dynamic>,
-    }, data: data152);
+    final screen = towerFightScreen(
+        run,
+        floor,
+        {
+          for (final id in floor.enemyIds)
+            id: data152.enemies[id] as Map<String, dynamic>,
+        },
+        data: data152);
     expect(run.rankFloor, isTrue);
     expect(screen.modifiers.towerRankFloor, isTrue);
   });

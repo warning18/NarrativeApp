@@ -52,22 +52,22 @@ class TowerEndTally extends ConsumerWidget {
       }
     }
     Widget line(String key, Object n, {Key? k}) => Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Row(
-        children: [
-          Expanded(child: Text(tr(ref, key), style: row)),
-          Text(
-            '$n',
-            key: k,
-            style: row?.copyWith(fontWeight: FontWeight.w700),
+          padding: const EdgeInsets.only(bottom: 2),
+          child: Row(
+            children: [
+              Expanded(child: Text(tr(ref, key), style: row)),
+              Text(
+                '$n',
+                key: k,
+                style: row?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
     final heatMarks = run.heat > 0
         ? tr(ref, 'tower_end_heat')
-              .replaceAll('{heat}', towerHeatName(ref, run.heat))
-              .replaceAll('{n}', towerHeatMarksText(ref, run.heat))
+            .replaceAll('{heat}', towerHeatName(ref, run.heat))
+            .replaceAll('{n}', towerHeatMarksText(ref, run.heat))
         : null;
     final next = after.treeFull ? after.nextPerk : null;
     return Column(

@@ -47,9 +47,7 @@ void main() {
     // Chapter 4 done with two goals of three met.
     final met = [for (final g in chapterGoalTable[4]!.take(2)) g.id];
     await tester.runAsync(
-      () => c
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => c.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -81,10 +79,8 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump(const Duration(milliseconds: 250));
-      shown = find
-          .byKey(const Key('chapter_chest_dialog'))
-          .evaluate()
-          .isNotEmpty;
+      shown =
+          find.byKey(const Key('chapter_chest_dialog')).evaluate().isNotEmpty;
     }
     expect(shown, isTrue, reason: 'the chest did not come after the card');
     expect(
@@ -135,10 +131,8 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump(const Duration(milliseconds: 250));
-      shown2 = find
-          .byKey(const Key('chapter_chest_dialog'))
-          .evaluate()
-          .isNotEmpty;
+      shown2 =
+          find.byKey(const Key('chapter_chest_dialog')).evaluate().isNotEmpty;
     }
     expect(shown2, isTrue, reason: "chapter 5's chest did not come");
     expect(

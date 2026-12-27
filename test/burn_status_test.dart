@@ -29,13 +29,14 @@ void main() {
     int tier = 0,
     int base = 10,
     int dealt = 10,
-  }) => burnForStrike(
-    faceType: 'Skill',
-    element: 'Fire',
-    skill: skill(id, tier),
-    baseDamage: base,
-    dealt: dealt,
-  );
+  }) =>
+      burnForStrike(
+        faceType: 'Skill',
+        element: 'Fire',
+        skill: skill(id, tier),
+        baseDamage: base,
+        dealt: dealt,
+      );
 
   test('Burn is live (v2.10.326); switched off, nothing burns', () {
     expect(burnLive, isTrue);

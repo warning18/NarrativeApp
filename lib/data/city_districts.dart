@@ -46,10 +46,11 @@ List<String> lockedDistrictsOf(
   String cityId,
   Iterable<String> flags,
   Iterable<String> completedQuestIds,
-) => [
-  for (final d in districtsOfCity(geo, cityId))
-    if (districtLocked(geo, d.id, flags, completedQuestIds)) d.id,
-];
+) =>
+    [
+      for (final d in districtsOfCity(geo, cityId))
+        if (districtLocked(geo, d.id, flags, completedQuestIds)) d.id,
+    ];
 
 /// The ways of [node] that lead into a locked district other than the one
 /// [node] stands in (see [wayDistricts], [districtLocked]), as indices
@@ -214,9 +215,9 @@ JourneyTownView? townMoveView(Geography geo, String? fromId, String? toId) {
 
 /// [cityId]'s districts, in geography.json's order.
 List<GeoPlace> districtsOfCity(Geography geo, String cityId) => [
-  for (final child in geo.childrenOf(cityId))
-    if (child.level == GeoLevel.district) child,
-];
+      for (final child in geo.childrenOf(cityId))
+        if (child.level == GeoLevel.district) child,
+    ];
 
 /// The district each of [node]'s ways leads into, by the way's index in
 /// [StoryNode.choices]: the district of the scene it leads to when that
@@ -243,10 +244,12 @@ List<int> waysInDistrict(
   StoryData story,
   StoryNode node,
   String districtId,
-) => [
-  for (final MapEntry(:key, :value) in wayDistricts(geo, story, node).entries)
-    if (value == districtId) key,
-]..sort();
+) =>
+    [
+      for (final MapEntry(:key, :value)
+          in wayDistricts(geo, story, node).entries)
+        if (value == districtId) key,
+    ]..sort();
 
 /// The districts of [cityId] the party has found: one a scene it played
 /// stands in ([visitedNodeIds]), one it walked into ([flags], see

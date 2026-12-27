@@ -12,8 +12,8 @@ import '../../data/tower/tower_run.dart';
 /// calling).
 Set<BastionSkill> towerBastionKitOf(TowerRun run, SimCharacter hero) =>
     carverBastionFor(hero.professionId)
-    ? bastionKitAt(run.floor)
-    : const <BastionSkill>{};
+        ? bastionKitAt(run.floor)
+        : const <BastionSkill>{};
 
 /// [faces] as the fight rolls them for a hero holding [kit], the skills
 /// [assignments] set on them; [faces] itself when the kit changes nothing.
@@ -21,7 +21,8 @@ List<Map<String, dynamic>> towerFacesAsRolled(
   List<Map<String, dynamic>> faces,
   Map<String, String> assignments,
   Set<BastionSkill> kit,
-) => kit.isEmpty ? faces : bastionFaces(faces, assignments, kit);
+) =>
+    kit.isEmpty ? faces : bastionFaces(faces, assignments, kit);
 
 /// Where Bastion Slam goes when a skill is placed on face [at]: null when the
 /// Slam is not on that face (nothing to say), -1 when it is lost, else the

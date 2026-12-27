@@ -285,11 +285,11 @@ EffectWordArt _record(String text, EffectWordKind k) {
   final f = _fams[k]!;
   final r = _Rng(text.hashCode & 0xffff | 1);
   TextStyle ts(Paint fg) => TextStyle(
-    fontFamily: 'Knewave',
-    fontSize: sz,
-    height: 1.0,
-    foreground: fg,
-  );
+        fontFamily: 'Knewave',
+        fontSize: sz,
+        height: 1.0,
+        foreground: fg,
+      );
   final probe = [
     for (final l in letters)
       TextPainter(
@@ -308,8 +308,7 @@ EffectWordArt _record(String text, EffectWordKind k) {
     size * 2.6,
   );
   // The skew is part of the lettering: each kind leans its own way.
-  final lean =
-      switch (k) {
+  final lean = switch (k) {
         EffectWordKind.dodge => -0.45,
         EffectWordKind.momentum => -0.3,
         EffectWordKind.parry => -0.1,
@@ -364,9 +363,9 @@ EffectWordArt _record(String text, EffectWordKind k) {
         ..maskFilter = blur;
       for (final pnt in [fill, line]) {
         TextPainter(
-            text: TextSpan(text: p.ch, style: ts(pnt)),
-            textDirection: TextDirection.ltr,
-          )
+          text: TextSpan(text: p.ch, style: ts(pnt)),
+          textDirection: TextDirection.ltr,
+        )
           ..layout()
           ..paint(canvas, Offset.zero);
       }
@@ -401,8 +400,7 @@ EffectWordArt _record(String text, EffectWordKind k) {
     final t = i / 25;
     final yy = midY + size * (0.1 + t * 0.46) + r.range(-1.5, 1.5);
     final a = startX - size * r.range(0.0, 0.3);
-    final b =
-        startX +
+    final b = startX +
         total +
         size * r.range(0.0, 0.45) -
         (t > 0.6 ? size * r.range(0, 1.2) : 0);
@@ -456,9 +454,8 @@ EffectWordArt _record(String text, EffectWordKind k) {
       for (var j = 0; j < 4; j++) {
         final yy = p.y + r.range(0.0, size * 0.95);
         final len = r.range(size * 0.2, size * 0.6);
-        final xx = j.isEven
-            ? p.x - 2
-            : p.x + size * 0.3 + r.range(0, size * 0.2);
+        final xx =
+            j.isEven ? p.x - 2 : p.x + size * 0.3 + r.range(0, size * 0.2);
         canvas.drawLine(
           Offset(xx, yy),
           Offset(xx + len * (j.isEven ? 1 : -1) * 0.8, yy - len * 0.12),
@@ -674,8 +671,7 @@ EffectWordArt _record(String text, EffectWordKind k) {
     for (var i = 0; i < 14; i++) {
       final ang = r.range(0, math.pi * 2);
       final dist = size * r.range(0.85, 1.6);
-      final cx =
-          startX +
+      final cx = startX +
           total / 2 +
           math.cos(ang) * (total / 2 + size * 0.15) * (dist / (size * 1.6));
       final cy = midY + math.sin(ang) * size * 0.95 * (dist / (size * 1.6));
@@ -1102,9 +1098,8 @@ class _WordsPainter extends CustomPainter {
           : Rect.fromPoints(to(panelG.topLeft), to(panelG.bottomRight));
       final head = FigureAnchors.pointOf(p.figure, FigureAnchor.head);
       if (panel == null && head == null) continue;
-      final span = panel != null
-          ? panel.width * _panelSpan
-          : EffectWordLayer.wordWidth;
+      final span =
+          panel != null ? panel.width * _panelSpan : EffectWordLayer.wordWidth;
       final k = span / p.art.textWidth;
       var at = panel != null ? panel.center : to(head!);
       // Keep the word on the screen, whatever the figure's place.
@@ -1261,7 +1256,7 @@ class EffectWords extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => EffectWordLayer(
-    controller: controller,
-    reducedMotion: MediaQuery.of(context).disableAnimations,
-  );
+        controller: controller,
+        reducedMotion: MediaQuery.of(context).disableAnimations,
+      );
 }

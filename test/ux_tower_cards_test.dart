@@ -48,7 +48,8 @@ void main() {
     (const Size(320, 640), AppLanguage.fr, 1.3, false, false),
   ]) {
     final name = '${cfg.$1.width.toInt()}-${cfg.$2.name}-x${cfg.$3}';
-    testWidgets('the Tower cards $name: ${cfg.$4 ? 'tarot' : 'rows'}, then '
+    testWidgets(
+        'the Tower cards $name: ${cfg.$4 ? 'tarot' : 'rows'}, then '
         '${cfg.$5 ? 'tarot' : 'rows'}', (tester) async {
       await tester.runAsync(loadAppFonts);
       mockTts();

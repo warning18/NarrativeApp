@@ -21,14 +21,15 @@ TowerRun guardClimb(
   int seed, {
   int events = towerEventsLive,
   int rules = towerRulesLive,
-}) => towerStart(
-  seed: seed,
-  raceId: 'human',
-  professionId: 'warrior',
-  events: events,
-  rules: rules,
-  data: guardData,
-);
+}) =>
+    towerStart(
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: events,
+      rules: rules,
+      data: guardData,
+    );
 
 /// [base] having just won [floor], its hand still to be picked.
 TowerRun guardWon(TowerRun base, int floor) {
@@ -54,17 +55,18 @@ TowerRun guardFork(
   int k,
   List<String> doors, {
   List<String> taken = const [],
-}) => towerDealDoors(
-  guardClimb(5).copyWith(
-    floor: towerForkFloors[k] + 1,
-    crest: towerForkFloors[k],
-    doors: taken,
-    doorOffer: doors,
-    health: 15,
-    coins: 60,
-  ),
-  data: guardData,
-);
+}) =>
+    towerDealDoors(
+      guardClimb(5).copyWith(
+        floor: towerForkFloors[k] + 1,
+        crest: towerForkFloors[k],
+        doors: taken,
+        doorOffer: doors,
+        health: 15,
+        coins: 60,
+      ),
+      data: guardData,
+    );
 
 /// A floor won and its choices made as the engine plays them (the first
 /// pouch opened, its first card taken, the gear put on), or null when the

@@ -102,12 +102,10 @@ void main() {
     final cityWalk = find.byKey(const ValueKey('journey_city_walk_skip'));
     final skip = find.byKey(const ValueKey('journey_road_skip'));
     expect(cityWalk, findsOneWidget, reason: 'the party walks there first');
-    for (
-      var i = 0;
-      i < 120 &&
-          find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 120 &&
+            find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
+        i++) {
       if (cityWalk.evaluate().isNotEmpty) {
         await tester.tap(cityWalk);
       } else if (skip.evaluate().isNotEmpty) {

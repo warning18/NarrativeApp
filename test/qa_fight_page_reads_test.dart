@@ -29,12 +29,13 @@ Map<String, dynamic> _plain(
   String id, {
   String? move,
   Map<String, dynamic> also = const {},
-}) => foe(
-  id,
-  health: 300,
-  move: move,
-  also: {'weakTo': <String>[], 'resists': <String>[], ...also},
-);
+}) =>
+    foe(
+      id,
+      health: 300,
+      move: move,
+      also: {'weakTo': <String>[], 'resists': <String>[], ...also},
+    );
 
 void main() {
   final was = simpleFightPage;
@@ -218,11 +219,11 @@ void main() {
     }
 
     Set<String> marks(List<FightPlateStatus> of) => {
-      for (final s in of)
-        if (s.icon == Icons.science_outlined) 'poison',
-      for (final s in of)
-        if (s.icon == Icons.trending_down) 'weaken',
-    };
+          for (final s in of)
+            if (s.icon == Icons.science_outlined) 'poison',
+          for (final s in of)
+            if (s.icon == Icons.trending_down) 'weaken',
+        };
     for (var round = 0; round < 7; round++) {
       await scene.until(() => scene.page.canRoll);
       await scene.tick(10);

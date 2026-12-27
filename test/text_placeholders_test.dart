@@ -35,11 +35,9 @@ void main() {
   test('spells.json: amount, effect name, multiplier, mana, status', () {
     final spell = SpellSpec.fromJson('spell_test', {
       'spellName': 'Test Bolt',
-      'description':
-          'Your damage plus {damage}, times {multiplier}; '
+      'description': 'Your damage plus {damage}, times {multiplier}; '
           'costs {mana}. Stuns {duration} round.',
-      'description_fr':
-          'Vos dégâts plus {damage}, fois {multiplier} ; '
+      'description_fr': 'Vos dégâts plus {damage}, fois {multiplier} ; '
           'coûte {mana}. Étourdit {duration} tour.',
       'manaCost': 2,
       'effect': 'Damage',
@@ -107,11 +105,9 @@ void main() {
         'damageMultiplier': 1.25,
         'splashShare': 0.5,
         'statusDuration': 2,
-        'description':
-            '+{damage}, x{multiplier}; {splash}% to the others '
+        'description': '+{damage}, x{multiplier}; {splash}% to the others '
             'for {duration} turns.',
-        'description_fr':
-            '+{damage}, x{multiplier} ; {splash} % aux autres '
+        'description_fr': '+{damage}, x{multiplier} ; {splash} % aux autres '
             'pendant {duration} tours.',
       },
     });
@@ -147,8 +143,7 @@ void main() {
       expect(
         unresolvedPlaceholdersIn(name, _table(name)),
         isEmpty,
-        reason:
-            '$name.json names a number its record does not have '
+        reason: '$name.json names a number its record does not have '
             '(see docs/proposals/text-placeholders.md)',
       );
     }

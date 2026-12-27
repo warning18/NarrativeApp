@@ -34,10 +34,14 @@ void main() {
 
   test('the counterpart is the item worn in the same slot', () {
     expect(
-      equippedCounterpart('new_sword', items['new_sword'], [
-        'old_sword',
-        'helm',
-      ], items),
+      equippedCounterpart(
+          'new_sword',
+          items['new_sword'],
+          [
+            'old_sword',
+            'helm',
+          ],
+          items),
       'old_sword',
     );
     expect(
@@ -45,9 +49,13 @@ void main() {
       isNull,
     );
     expect(
-      equippedCounterpart('potion_minor', items['potion_minor'], [
-        'old_sword',
-      ], items),
+      equippedCounterpart(
+          'potion_minor',
+          items['potion_minor'],
+          [
+            'old_sword',
+          ],
+          items),
       isNull,
       reason: 'a potion is not worn',
     );

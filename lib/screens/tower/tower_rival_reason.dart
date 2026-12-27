@@ -30,8 +30,7 @@ String? towerRivalReasonLine(WidgetRef ref) {
         'tower_rival_reason_clan',
       ).replaceAll('{clan}', towerClanName(ref, reason.id));
     case TowerRivalReasonKind.hunter:
-      final enemies =
-          ref.watch(localizedDbProvider(enemiesSchema)).value ??
+      final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
           const <String, dynamic>{};
       final name = towerEnemyName(enemies[reason.id], reason.id);
       return tr(ref, 'tower_rival_reason_hunter').replaceAll('{enemy}', name);
@@ -55,10 +54,10 @@ class TowerRivalWhy extends ConsumerWidget {
       key: const Key('tower_rival_reason'),
       textAlign: centered ? TextAlign.center : TextAlign.start,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: inkGold,
-        fontFamily: InkFonts.prose,
-        fontStyle: FontStyle.italic,
-      ),
+            color: inkGold,
+            fontFamily: InkFonts.prose,
+            fontStyle: FontStyle.italic,
+          ),
     );
     return Padding(padding: const EdgeInsets.only(top: 6), child: text);
   }

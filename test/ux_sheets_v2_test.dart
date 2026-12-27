@@ -23,7 +23,8 @@ void main() {
       (const Size(384, 832), (41.0, 48.0), AppLanguage.en),
       (const Size(360, 640), (24.0, 48.0), AppLanguage.fr),
     ]) {
-      testWidgets('$what ${size.width.toInt()}x${size.height.toInt()}: '
+      testWidgets(
+          '$what ${size.width.toInt()}x${size.height.toInt()}: '
           'over the strip, nobody covered', (tester) async {
         await tester.runAsync(loadAppFonts);
         rootBundle.clear();
@@ -55,17 +56,18 @@ void main() {
         if (what == 'die') await scene.roll();
         await scene.tick(8);
         final figures = [
-          for (final e
-              in find
-                  .byWidgetPredicate((w) => w is FigureAnchorMark)
-                  .evaluate())
+          for (final e in find
+              .byWidgetPredicate((w) => w is FigureAnchorMark)
+              .evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
         ];
-        await tester.tap(switch (what) {
-          'hero' => keyed((k) => k.startsWith('party_slot_')).first,
-          'foe' => keyed((k) => k.startsWith('simple_foe_')).first,
-          _ => keyed((k) => k.startsWith('die_tile_')).first,
-        }, warnIfMissed: false);
+        await tester.tap(
+            switch (what) {
+              'hero' => keyed((k) => k.startsWith('party_slot_')).first,
+              'foe' => keyed((k) => k.startsWith('simple_foe_')).first,
+              _ => keyed((k) => k.startsWith('die_tile_')).first,
+            },
+            warnIfMissed: false);
         if (what == 'die') {
           await tester.longPress(keyed((k) => k.startsWith('die_tile_')).first);
         }
@@ -197,38 +199,40 @@ void main() {
           tester
               .element(keyed((k) => k == 'simple_strip').first)
               .visitAncestorElements((a) {
-                if (a.widget is Stack) {
-                  a.visitChildElements((c) {
-                    if (c.widget.key == const Key('simple_strip') ||
-                        find
-                            .descendant(
-                              of: find.byElementPredicate((x) => x == c),
-                              matching: line,
-                            )
-                            .evaluate()
-                            .isNotEmpty) {
-                      order.add(
-                        c.widget.key == const Key('simple_strip')
-                            ? 'strip'
-                            : 'line',
-                      );
-                    }
-                  });
-                  return false;
+            if (a.widget is Stack) {
+              a.visitChildElements((c) {
+                if (c.widget.key == const Key('simple_strip') ||
+                    find
+                        .descendant(
+                          of: find.byElementPredicate((x) => x == c),
+                          matching: line,
+                        )
+                        .evaluate()
+                        .isNotEmpty) {
+                  order.add(
+                    c.widget.key == const Key('simple_strip')
+                        ? 'strip'
+                        : 'line',
+                  );
                 }
-                return true;
               });
-          expect(order, [
-            'strip',
-            'line',
-          ], reason: 'the summary is under the strip: $order');
+              return false;
+            }
+            return true;
+          });
+          expect(
+              order,
+              [
+                'strip',
+                'line',
+              ],
+              reason: 'the summary is under the strip: $order');
           expect(stripBox.overlaps(tester.getRect(line.first)), isTrue);
           final box = tester.getRect(line.first).inflate(2);
           final others = [
-            for (final e
-                in find
-                    .byWidgetPredicate((w) => w is FigureAnchorMark)
-                    .evaluate())
+            for (final e in find
+                .byWidgetPredicate((w) => w is FigureAnchorMark)
+                .evaluate())
               tester.getRect(find.byElementPredicate((x) => x == e)),
             for (final k in ['party_slot_player', 'enemy_slot_enemy_0'])
               if (keyed((x) => x == k).evaluate().isNotEmpty)

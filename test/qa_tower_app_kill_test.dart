@@ -72,9 +72,10 @@ void main() {
     expect(
       f,
       findsWidgets,
-      reason:
-          'no "$key" on the screen: ${[for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(30).join(' | ')}',
+      reason: 'no "$key" on the screen: ${[
+        for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+      ].take(30).join(' | ')}',
     );
     await tester.ensureVisible(f.first);
     await tester.pump(const Duration(milliseconds: 200));
@@ -303,8 +304,8 @@ void main() {
             w.key == const Key('foe_dice_tray') ||
             (w.key is ValueKey<String> &&
                 (w.key! as ValueKey<String>).value.startsWith(
-                  'foe_die_acting_',
-                )),
+                      'foe_die_acting_',
+                    )),
       );
       if (foesAct.evaluate().isNotEmpty) {
         // wait

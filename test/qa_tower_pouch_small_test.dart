@@ -48,8 +48,7 @@ void main() {
     );
   }
 
-  TowerRun levelUp(String calling) =>
-      towerStart(
+  TowerRun levelUp(String calling) => towerStart(
         seed: 5,
         raceId: 'human',
         professionId: calling,
@@ -77,8 +76,7 @@ void main() {
         (Size(360, 740), AppLanguage.en, 1.3),
         (Size(320, 568), AppLanguage.en, 1.0),
       ]) {
-        final id =
-            '$name ${size.width.toInt()}x${size.height.toInt()} '
+        final id = '$name ${size.width.toInt()}x${size.height.toInt()} '
             '${lang.name} x$scale';
         final run = make();
         expect(run.atPouchStep, isTrue, reason: id);

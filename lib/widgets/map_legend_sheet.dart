@@ -29,44 +29,44 @@ Future<void> showMapLegendSheet(
         final ink = InkColors.of(context);
         final calque = ref.watch(chartCalqueProvider);
         Widget row(Widget mark, String key) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(
-            children: [
-              SizedBox(width: 44, child: Center(child: mark)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(tr(ref, key), style: theme.textTheme.bodySmall),
-              ),
-            ],
-          ),
-        );
-        Widget dot(double size, Color colour, {bool ring = false}) => Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ring ? null : colour,
-            border: ring ? Border.all(color: colour, width: 2) : null,
-          ),
-        );
-        Widget line(Color colour, {bool dashed = false}) => SizedBox(
-          width: 36,
-          height: 4,
-          child: dashed
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (var i = 0; i < 4; i++)
-                      Container(width: 6, height: 3, color: colour),
-                  ],
-                )
-              : DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colour,
-                    borderRadius: BorderRadius.circular(2),
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  SizedBox(width: 44, child: Center(child: mark)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(tr(ref, key), style: theme.textTheme.bodySmall),
                   ),
-                ),
-        );
+                ],
+              ),
+            );
+        Widget dot(double size, Color colour, {bool ring = false}) => Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: ring ? null : colour,
+                border: ring ? Border.all(color: colour, width: 2) : null,
+              ),
+            );
+        Widget line(Color colour, {bool dashed = false}) => SizedBox(
+              width: 36,
+              height: 4,
+              child: dashed
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (var i = 0; i < 4; i++)
+                          Container(width: 6, height: 3, color: colour),
+                      ],
+                    )
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colour,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+            );
         return SafeArea(
           child: SingleChildScrollView(
             key: const Key('map_legend_sheet'),
@@ -152,7 +152,9 @@ Future<void> showMapLegendSheet(
 /// whole road walked again ([replay]).
 class MapJourneysPick {
   const MapJourneysPick.to(Landmark this.to) : replay = false;
-  const MapJourneysPick.replay() : to = null, replay = true;
+  const MapJourneysPick.replay()
+      : to = null,
+        replay = true;
 
   final Landmark? to;
   final bool replay;

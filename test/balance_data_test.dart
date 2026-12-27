@@ -209,9 +209,8 @@ void main() {
         final hunts = enemy['hunterAlignment']?.toString() ?? '';
         if (hunts.isEmpty) continue;
         for (final entry in enemy['lootTable'] as List) {
-          final item =
-              items[(entry as Map<String, dynamic>)['itemID']]
-                  as Map<String, dynamic>;
+          final item = items[(entry as Map<String, dynamic>)['itemID']]
+              as Map<String, dynamic>;
           final alignment = item['alignment']?.toString() ?? '';
           expect(
             alignment.isEmpty || alignment == hunts,

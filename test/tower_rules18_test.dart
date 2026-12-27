@@ -39,12 +39,12 @@ void main() {
   test('a climb plays the sky of its own rules', () {
     towerWeatherOverride = true;
     TowerRun start(int seed, int rules) => towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'mage',
-      rules: rules,
-      data: data,
-    );
+          seed: seed,
+          raceId: 'human',
+          professionId: 'mage',
+          rules: rules,
+          data: data,
+        );
     var differ = 0;
     for (var seed = 1; seed <= 60; seed++) {
       for (final at in [3, 5, 12, 15, 24]) {

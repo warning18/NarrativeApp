@@ -199,13 +199,11 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
   void initState() {
     super.initState();
     if (!widget.heroHint) return;
-    SharedPreferences.getInstance()
-        .then((p) {
-          if (mounted && !(p.getBool(towerInventoryHintKey) ?? false)) {
-            setState(() => _heroDue = true);
-          }
-        })
-        .catchError((_) {});
+    SharedPreferences.getInstance().then((p) {
+      if (mounted && !(p.getBool(towerInventoryHintKey) ?? false)) {
+        setState(() => _heroDue = true);
+      }
+    }).catchError((_) {});
   }
 
   void _measure(String? target) {
@@ -436,20 +434,20 @@ class _Dock extends ConsumerWidget {
                           named.isNotEmpty
                               ? named
                               : tr(ref, 'practice_coach_name'),
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: Palette.practiceEdge,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
+                                    color: Palette.practiceEdge,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           tr(ref, _textKeyOf(id)),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Palette.practiceInk,
-                                height: 1.2,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Palette.practiceInk,
+                                    height: 1.2,
+                                  ),
                         ),
                         Align(
                           alignment: Alignment.centerRight,

@@ -108,14 +108,13 @@ class TowerNight extends ConsumerWidget {
     final runSeed = state?.run?.seed ?? 0;
     final floorSky = sky
         ? (state?.run == null
-              ? towerSkyOf(runSeed, floorNow)
-              : towerSkyOfRun(state!.run, floorNow))
+            ? towerSkyOf(runSeed, floorNow)
+            : towerSkyOfRun(state!.run, floorNow))
         : null;
     final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
     // The season of the floor (a light accent under its weather: none on a
     // storm, ash or snow floor).
-    final seasonOnFloor =
-        towerSeasonsLive &&
+    final seasonOnFloor = towerSeasonsLive &&
             drift &&
             floorSky != null &&
             towerSeasonFits(floorSky)
@@ -124,8 +123,8 @@ class TowerNight extends ConsumerWidget {
     final env = floorNow <= 10
         ? EnvDecor.towerNight
         : floorNow <= 20
-        ? EnvDecor.towerStone
-        : EnvDecor.towerVoid;
+            ? EnvDecor.towerStone
+            : EnvDecor.towerVoid;
     // The pieces are small and loaded ahead (main.dart); until they are
     // there the Tower wears its plain bevel, so no panel is drawn bare.
     final ready = FrameImages.ready(material, env);
@@ -165,13 +164,12 @@ class TowerNight extends ConsumerWidget {
           id: 'tower',
           season: seasonOnFloor,
           kind: snow ? (floorSky?.kind ?? WeatherKind.snow) : WeatherKind.clear,
-          fall:
-              floorSky?.fall ??
+          fall: floorSky?.fall ??
               (floorNow <= 10
                   ? 0.4
                   : floorNow <= 20
-                  ? 0.7
-                  : 1.0),
+                      ? 0.7
+                      : 1.0),
           child: Stack(
             fit: StackFit.passthrough,
             children: [
@@ -245,7 +243,8 @@ Widget _behindSeason(
   BuildContext context,
   Set<WidgetState> states,
   Widget? child,
-) => InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
+) =>
+    InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
 
 /// The fight's theme (no frames) with its dialogs in the iron pop-up frame,
 /// [pixel] logical pixels per art pixel; [t] as it is when null.
@@ -341,13 +340,13 @@ class _FoePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-    image,
-    Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-    Offset.zero & size,
-    Paint()
-      ..filterQuality = FilterQuality.none
-      ..isAntiAlias = false,
-  );
+        image,
+        Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+        Offset.zero & size,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false,
+      );
 
   @override
   bool shouldRepaint(_FoePainter old) => old.image != image;

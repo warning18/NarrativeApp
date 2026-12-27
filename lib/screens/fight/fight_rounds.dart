@@ -9,9 +9,8 @@ extension _FightRounds on _FightScreenState {
   String _skyNote(PlayerActionResult result, AppLanguage lang) {
     final strikes = result.damageDealt > 0;
     final plain = strikes ? result.damageDealt : result.healingDone;
-    final said = strikes
-        ? _sky.strike(plain)
-        : (plain * _sky.healFactor).round();
+    final said =
+        strikes ? _sky.strike(plain) : (plain * _sky.healFactor).round();
     return said == plain ? '' : ' (${_skyName(lang)}$said)';
   }
 
@@ -29,17 +28,17 @@ extension _FightRounds on _FightScreenState {
     DiceFaceResult face,
     int raw, {
     bool count = true,
-  }) => _healOf(
-    actor,
-    HealSource.face,
-    raw,
-    count: count,
-    noHealFaces:
-        actor.isPlayer &&
-        face.type == 'Heal' &&
-        _core.has(Spec.briarGuard) &&
-        _core.mods.noHealFaces,
-  );
+  }) =>
+      _healOf(
+        actor,
+        HealSource.face,
+        raw,
+        count: count,
+        noHealFaces: actor.isPlayer &&
+            face.type == 'Heal' &&
+            _core.has(Spec.briarGuard) &&
+            _core.mods.noHealFaces,
+      );
 
   /// What [raw] healing from [source], given by [actor], heals this round
   /// (heal_rules.dart): the shrine, the ground's rule, and the fatigue
@@ -50,16 +49,17 @@ extension _FightRounds on _FightScreenState {
     int raw, {
     bool count = true,
     bool noHealFaces = false,
-  }) => healDealt(
-    source: source,
-    raw: raw,
-    noHealFaces: noHealFaces,
-    sky: _sky.healFactor,
-    shrine: _condition == BattlefieldCondition.shrine,
-    watchfire: actor.isPlayer && _core.core == ProfessionCore.watchfire,
-    roundRule: (amount) => _length.rule.heal(amount, _roundsStarted),
-    fatigue: (amount) => _length.tire(actor.id, amount, count: count),
-  );
+  }) =>
+      healDealt(
+        source: source,
+        raw: raw,
+        noHealFaces: noHealFaces,
+        sky: _sky.healFactor,
+        shrine: _condition == BattlefieldCondition.shrine,
+        watchfire: actor.isPlayer && _core.core == ProfessionCore.watchfire,
+        roundRule: (amount) => _length.rule.heal(amount, _roundsStarted),
+        fatigue: (amount) => _length.tire(actor.id, amount, count: count),
+      );
 
   /// Milliseconds between one party member's effect and the next, so a
   /// round of dice reads as a sequence rather than one flash. The Tower plays
@@ -109,9 +109,8 @@ extension _FightRounds on _FightScreenState {
   void _carverCarveFace(DiceFaceResult face, Map<String, dynamic> skills) {
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-                  ? 'heavy_attack'
-                  : face.linkedSkillID]
-              as Map<String, dynamic>?
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
         : null;
     if (!carverFaceStrikes(face.type, skill)) return;
     final cut = carverCarve(_core.fury);
@@ -147,8 +146,7 @@ extension _FightRounds on _FightScreenState {
         ? skills[face.linkedSkillID] as Map<String, dynamic>?
         : null;
     final kindles = !rolledAway && kindlerFaceKindles(face.type, skill);
-    final ward =
-        rolledAway &&
+    final ward = rolledAway &&
         face.type == 'Defend' &&
         !_kindlerWardUsed &&
         kindlerStarter('ward');
@@ -173,9 +171,8 @@ extension _FightRounds on _FightScreenState {
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-                  ? 'heavy_attack'
-                  : face.linkedSkillID]
-              as Map<String, dynamic>?
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
         : null;
     return carverFaceStrikes(face.type, skill);
   }
@@ -214,9 +211,8 @@ extension _FightRounds on _FightScreenState {
     if (face.type == 'Empty') return;
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-                  ? 'heavy_attack'
-                  : face.linkedSkillID]
-              as Map<String, dynamic>?
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
         : null;
     if (carverFaceStrikes(face.type, skill)) {
       final patience = trackerStarter('patience') && !_trackerPatienceUsed;
@@ -244,9 +240,8 @@ extension _FightRounds on _FightScreenState {
   }) {
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-                  ? 'heavy_attack'
-                  : face.linkedSkillID]
-              as Map<String, dynamic>?
+            ? 'heavy_attack'
+            : face.linkedSkillID] as Map<String, dynamic>?
         : null;
     final strikes = carverFaceStrikes(face.type, skill);
     if (strikes && !rolledAway) {
@@ -336,17 +331,17 @@ extension _FightRounds on _FightScreenState {
 
   /// Bastion's art named [art] (carver_bastion.dart), if it is one.
   BastionSkill? _bastionArt(String art) => switch (art) {
-    'brace' => BastionSkill.brace,
-    'shoulderIn' => BastionSkill.shoulderIn,
-    'ram' => BastionSkill.ram,
-    _ => null,
-  };
+        'brace' => BastionSkill.brace,
+        'shoulderIn' => BastionSkill.shoulderIn,
+        'ram' => BastionSkill.ram,
+        _ => null,
+      };
 
   int _bastionArtCost(BastionSkill art) => switch (art) {
-    BastionSkill.brace => bastionBraceCost,
-    BastionSkill.shoulderIn => bastionShoulderCost,
-    _ => bastionRamCost,
-  };
+        BastionSkill.brace => bastionBraceCost,
+        BastionSkill.shoulderIn => bastionShoulderCost,
+        _ => bastionRamCost,
+      };
 
   /// Whether the player may use Bastion's [art] now: in the kit, not used
   /// this round, the Fury to pay it, between rolls.
@@ -448,8 +443,8 @@ extension _FightRounds on _FightScreenState {
       final face = actor.isPlayer && _core.core == ProfessionCore.trail
           ? _trailFace(faces)
           : actor.isPlayer && _practiceLeft.isNotEmpty
-          ? _practiceFace(faces)
-          : rollDie(faces, _random);
+              ? _practiceFace(faces)
+              : rollDie(faces, _random);
       rolled[actor.id] = _landedFace(actor, face);
     }
     if (rolled.isEmpty) return;
@@ -482,8 +477,7 @@ extension _FightRounds on _FightScreenState {
 
     final rollNumber = _rollCount + 1;
     final forced = rollNumber >= _rollCap;
-    final hexed =
-        widget.modifiers.towerDecFixes &&
+    final hexed = widget.modifiers.towerDecFixes &&
         _hexPending &&
         rollNumber == 1 &&
         !forced;
@@ -637,8 +631,8 @@ extension _FightRounds on _FightScreenState {
       _selectedActorId = _selectedTargets.containsKey('player')
           ? 'player'
           : _companionsAutoAim || _selectedTargets.isEmpty
-          ? null
-          : _selectedTargets.keys.first;
+              ? null
+              : _selectedTargets.keys.first;
     }
   }
 
@@ -745,20 +739,18 @@ extension _FightRounds on _FightScreenState {
       // The Lantern Vanguard's heavy blow is Fire (specialisations.dart).
       final element =
           actor.isPlayer && _core.heavy && _core.has(Spec.lanternVanguard)
-          ? vanguardElement
-          : _elementFor(face, availableSkills);
+              ? vanguardElement
+              : _elementFor(face, availableSkills);
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
       // A Water or Ice skill puts its player's own burn out.
       if (face.type == 'Skill') {
         actor.statusEffects = selfDouse(actor.statusEffects, element);
       }
       final extras = result.extras;
-      final pierce =
-          face.hasKeyword(FaceKeyword.pierce) ||
+      final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
           (actor.isPlayer && _core.piercing);
-      final fxDelay =
-          fxIndex++ * _fxStagger +
+      final fxDelay = fxIndex++ * _fxStagger +
           (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);
       var dealt = 0;
       var drainedFx = 0;
@@ -785,12 +777,12 @@ extension _FightRounds on _FightScreenState {
       final kind = result.damageDealt > 0
           ? _LogKind.playerDamage
           : healing > 0
-          ? _LogKind.playerHeal
-          : result.blockAmount > 0
-          ? _LogKind.playerBlock
-          : result.manaGained > 0
-          ? _LogKind.mana
-          : _LogKind.info;
+              ? _LogKind.playerHeal
+              : result.blockAmount > 0
+                  ? _LogKind.playerBlock
+                  : result.manaGained > 0
+                      ? _LogKind.mana
+                      : _LogKind.info;
 
       if (result.isCritical) lastCritActorId = actor.id;
       // Any member's Mana face feeds the one shared pool.
@@ -888,8 +880,7 @@ extension _FightRounds on _FightScreenState {
               (actor.isPlayer && _core.verdict && face.type == 'Defend'))) {
         block *= 2;
       }
-      actor.block =
-          (parryEnemy != null ? 0 : block) +
+      actor.block = (parryEnemy != null ? 0 : block) +
           (_spellBlock[actor.id] ?? 0) +
           signShield;
       // The weak links' Fury (step 3c): the Vigil's Defend face, the
@@ -974,8 +965,7 @@ extension _FightRounds on _FightScreenState {
         // vanishing into a corpse while the log claims a hit.
         final key = _selectedTargets[actor.id];
         final picked = key == null ? null : _enemyByKey(key);
-        redirected =
-            _enemies.length > 1 &&
+        redirected = _enemies.length > 1 &&
             target != null &&
             picked != null &&
             !picked.isAlive;
@@ -1102,7 +1092,7 @@ extension _FightRounds on _FightScreenState {
             element: element,
             skill: face.type == 'Skill'
                 ? availableSkills[_effectiveSkillId(face)]
-                      as Map<String, dynamic>?
+                    as Map<String, dynamic>?
                 : null,
             baseDamage: actor.baseDamage,
             dealt: landed,
@@ -1121,7 +1111,7 @@ extension _FightRounds on _FightScreenState {
           power: stackPowerOf(
             face.type == 'Skill'
                 ? availableSkills[_effectiveSkillId(face)]
-                      as Map<String, dynamic>?
+                    as Map<String, dynamic>?
                 : null,
             element,
           ),
@@ -1142,9 +1132,8 @@ extension _FightRounds on _FightScreenState {
             newEntries,
             lang,
             limit: extras.splashTargets,
-            logKey: extras.splashTargets > 0
-                ? 'skill_chain_hits'
-                : 'splash_hits',
+            logKey:
+                extras.splashTargets > 0 ? 'skill_chain_hits' : 'splash_hits',
             face: face,
             skills: availableSkills,
             crit: result.isCritical,
@@ -1177,10 +1166,9 @@ extension _FightRounds on _FightScreenState {
           if (extras.secondStatus != null) extras.secondStatus!,
         ];
         if (laid.isNotEmpty) {
-          for (final enemy
-              in extras.statusAll
-                  ? _enemies.where((e) => e.isAlive).toList()
-                  : [target]) {
+          for (final enemy in extras.statusAll
+              ? _enemies.where((e) => e.isAlive).toList()
+              : [target]) {
             for (final status in laid) {
               enemy.statusEffects = applyStatusEffect(
                 enemy.statusEffects,
@@ -1270,8 +1258,7 @@ extension _FightRounds on _FightScreenState {
       // This action's own bars drop after its number (the Tower).
       if (_hpLag) {
         hpSteps.add((
-          atMs:
-              (fxIndex - 1) * playerActMs +
+          atMs: (fxIndex - 1) * playerActMs +
               playerActGlowMs +
               playerFlightMs +
               playerNumberMs,
@@ -1294,9 +1281,8 @@ extension _FightRounds on _FightScreenState {
     _applyDuos(newEntries, lang);
     _feedSignKills(newEntries, lang);
 
-    _guardianId = _party.where((m) => !m.isKnockedOut).length > 1
-        ? guardianId
-        : null;
+    _guardianId =
+        _party.where((m) => !m.isKnockedOut).length > 1 ? guardianId : null;
     _checkChargeBreaks(newEntries, lang);
     _applyEnemyResponses(played, results, newEntries, lang);
     // A phase the round's blows crossed is said once the last has landed, as
@@ -1309,14 +1295,14 @@ extension _FightRounds on _FightScreenState {
       afterMs: !_effectsOn || _quick || fxIndex == 0
           ? 0
           : _hpLag
-          ? _foeTime(
-              (fxIndex - 1) * playerActMs +
-                  playerActGlowMs +
-                  playerFlightMs +
-                  playerNumberMs +
-                  playerBarMs,
-            ).inMilliseconds
-          : (fxIndex - 1) * _fxStagger + (450 * PaceNow.action).round(),
+              ? _foeTime(
+                  (fxIndex - 1) * playerActMs +
+                      playerActGlowMs +
+                      playerFlightMs +
+                      playerNumberMs +
+                      playerBarMs,
+                ).inMilliseconds
+              : (fxIndex - 1) * _fxStagger + (450 * PaceNow.action).round(),
     );
 
     if (hitsLanded > 0) {
@@ -1406,14 +1392,14 @@ extension _FightRounds on _FightScreenState {
         milliseconds: _quick
             ? 60
             : _effectsOn
-            ? (_hpLag
-                  ? fxIndex * _fxStagger
-                  : max(
-                      (400 * PaceNow.action).round(),
-                      (fxIndex - 1) * _fxStagger +
-                          (450 * PaceNow.action).round(),
-                    ))
-            : (400 * PaceNow.action).round(),
+                ? (_hpLag
+                    ? fxIndex * _fxStagger
+                    : max(
+                        (400 * PaceNow.action).round(),
+                        (fxIndex - 1) * _fxStagger +
+                            (450 * PaceNow.action).round(),
+                      ))
+                : (400 * PaceNow.action).round(),
       ),
     );
     if (!mounted) return;
@@ -1582,9 +1568,9 @@ extension _FightRounds on _FightScreenState {
             _LogEntry(
               member.isPlayer
                   ? '${trFor(lang, 'you_take_damage_prefix')} $poison '
-                        '${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.'
+                      '${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.'
                   : '${member.displayName} ${trFor(lang, 'takes_damage_word')} '
-                        '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.',
+                      '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.',
               _LogKind.enemyDamage,
             ),
           );
@@ -1666,14 +1652,12 @@ extension _FightRounds on _FightScreenState {
     _spellBlock.clear();
     // An ambush's first party round (the enemies struck first): the spare
     // die opens it here, else in [_startFight].
-    final spareWon =
-        !playerDied &&
+    final spareWon = !playerDied &&
         !sellswordWon &&
         _roundsStarted == 1 &&
         _spareDieOpens(newEntries, lang, skills, items);
     // What is left of the Watchfire burns as the round turns.
-    final fireWon =
-        !playerDied &&
+    final fireWon = !playerDied &&
         !sellswordWon &&
         !spareWon &&
         _burnWatchfire(newEntries, lang);
@@ -1808,19 +1792,18 @@ extension _FightRounds on _FightScreenState {
           result.damageDealt > 0
               ? _LogKind.playerDamage
               : healing > 0
-              ? _LogKind.playerHeal
-              : result.blockAmount > 0
-              ? _LogKind.playerBlock
-              : result.manaGained > 0
-              ? _LogKind.mana
-              : _LogKind.info,
+                  ? _LogKind.playerHeal
+                  : result.blockAmount > 0
+                      ? _LogKind.playerBlock
+                      : result.manaGained > 0
+                          ? _LogKind.mana
+                          : _LogKind.info,
         ),
       );
       final strike = face.type == 'Attack' || face.type == 'Skill';
       final target = strike ? _strikeTargetFor(player) : null;
       if (target != null && result.damageDealt > 0) {
-        final pierce =
-            face.hasKeyword(FaceKeyword.pierce) ||
+        final pierce = face.hasKeyword(FaceKeyword.pierce) ||
             result.extras.pierces ||
             _core.piercing;
         final damage = pierce

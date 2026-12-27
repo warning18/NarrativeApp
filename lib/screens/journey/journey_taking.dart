@@ -23,8 +23,8 @@ extension _JourneyTaking on _JourneyViewState {
     final current = _reading
         ? ArrivalView.page
         : _arrival
-        ? ArrivalView.sheet
-        : null;
+            ? ArrivalView.sheet
+            : null;
     // Where the party stands before it sets out.
     final home = _partyChart;
     final homePlan = _partyPlan, homeDistrict = _partyDistrict;
@@ -67,8 +67,7 @@ extension _JourneyTaking on _JourneyViewState {
         // A long road the choice crosses (land_routes.json) is played on
         // the crossing screen: the chart flight only sets out, and the
         // crossing rises over it (crossing_rise_route.dart).
-        final crossing =
-            step.choice.crossesLand &&
+        final crossing = step.choice.crossesLand &&
             ref.read(appModeProvider) != AppMode.edit;
         walked = await chart.walkTo(_pinIdx.indexOf(index), setOut: crossing);
         if (crossing && walked != null) {
@@ -139,8 +138,7 @@ extension _JourneyTaking on _JourneyViewState {
               final play = ref.read(storyPlayProvider);
               final view = arrivalViewOf(
                 flow,
-                mainStory:
-                    ref
+                mainStory: ref
                         .read(storyStopsProvider)
                         ?.isMainStoryScene(play.currentNodeId) ??
                     true,
@@ -261,18 +259,17 @@ extension _JourneyTaking on _JourneyViewState {
     if (way == null) return;
     final to = _wayPin(chart, way);
     final district = ref.read(partyDistrictProvider);
-    final from =
-        _markAtPlace ??
+    final from = _markAtPlace ??
         chart.here ??
         (district == null ? null : chart.districtById(district)?.centre);
     if (from == null) return;
     final span = cityWalkDuration((to - from).distance);
     if (span == Duration.zero) return;
     void follow() => _cityWalkAt.value = Offset.lerp(
-      from,
-      to,
-      Curves.easeInOut.transform(_cityWalk.value),
-    );
+          from,
+          to,
+          Curves.easeInOut.transform(_cityWalk.value),
+        );
     _cityWalk
       ..duration = span
       ..value = 0

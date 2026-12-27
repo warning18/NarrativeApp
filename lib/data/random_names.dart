@@ -118,9 +118,8 @@ const Map<String, List<String>> _namesByRace = {
   ],
 };
 
-final List<String> _allNames = _namesByRace.values
-    .expand((names) => names)
-    .toList();
+final List<String> _allNames =
+    _namesByRace.values.expand((names) => names).toList();
 
 /// A random character name, drawn from [raceId]'s own name pool when
 /// recognized, or the combined pool of every race otherwise (an unknown or

@@ -102,15 +102,15 @@ void main() {
   group('skill lists', () {
     test('a warrior never fits a mage\'s skills, and the other way round', () {
       List<String> fitting(String profession) => [
-        for (final e in skills.entries)
-          if ((e.value as Map<String, dynamic>)['enemyOnly'] != true &&
-              skillFitsCharacter(
-                e.value as Map<String, dynamic>,
-                raceId: 'human',
-                professionId: profession,
-              ))
-            e.key,
-      ];
+            for (final e in skills.entries)
+              if ((e.value as Map<String, dynamic>)['enemyOnly'] != true &&
+                  skillFitsCharacter(
+                    e.value as Map<String, dynamic>,
+                    raceId: 'human',
+                    professionId: profession,
+                  ))
+                e.key,
+          ];
       final warrior = fitting('warrior');
       final mage = fitting('mage');
       expect(warrior, isNot(contains('fireball')));

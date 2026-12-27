@@ -20,12 +20,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(String calling, {int rules = towerRulesLive}) => towerStart(
-    seed: 7,
-    raceId: 'human',
-    professionId: calling,
-    rules: rules,
-    data: data,
-  );
+        seed: 7,
+        raceId: 'human',
+        professionId: calling,
+        rules: rules,
+        data: data,
+      );
 
   test('rules 28 onwards, 29 live; a new climb has the Empty Face', () {
     expect(towerRulesLive, 33);
@@ -42,7 +42,8 @@ void main() {
     );
   });
 
-  test('the Empty Face takes the starter die second Slash, the apprentice die '
+  test(
+      'the Empty Face takes the starter die second Slash, the apprentice die '
       'Arcane Jab; the people technique stays', () {
     for (final (calling, index) in [
       ('warrior', 1),
@@ -200,14 +201,15 @@ void main() {
     );
   });
 
-  test('Bastion Slam: Heavy Blow, else on a rules-28 die its last plain '
+  test(
+      'Bastion Slam: Heavy Blow, else on a rules-28 die its last plain '
       'Attack, never the Empty Face', () {
     Map<String, dynamic> f(String type, [String linked = '']) => {
-      'faceName': type,
-      'type': type,
-      'value': 1,
-      'linkedSkillID': linked,
-    };
+          'faceName': type,
+          'type': type,
+          'value': 1,
+          'linkedSkillID': linked,
+        };
     final starter = [
       f('Attack'),
       f('Skill', 'tower_blank'),

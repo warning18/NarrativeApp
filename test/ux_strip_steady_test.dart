@@ -19,7 +19,8 @@ void main() {
     (const Size(384, 832), (41.0, 48.0)),
     (const Size(360, 640), (24.0, 48.0)),
   ]) {
-    testWidgets('${size.width.toInt()}x${size.height.toInt()}: the Spells '
+    testWidgets(
+        '${size.width.toInt()}x${size.height.toInt()}: the Spells '
         'button does not move between the turns', (tester) async {
       await tester.runAsync(loadAppFonts);
       rootBundle.clear();

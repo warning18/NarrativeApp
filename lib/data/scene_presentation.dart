@@ -65,7 +65,8 @@ class ScenePresentation {
     required StoryData story,
     required Geography geography,
     required StoryStops stops,
-  }) => ScenePresentation._(story, geography, stops).._index();
+  }) =>
+      ScenePresentation._(story, geography, stops).._index();
 
   final StoryData _story;
   final Geography _geography;

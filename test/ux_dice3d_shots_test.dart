@@ -50,19 +50,19 @@ Future<void> _loadFonts() async {
 }
 
 List<DieCubeFace> _faces(int n) => [
-  for (var i = 0; i < n; i++)
-    DieCubeFace(
-      glyph: Text(
-        '${i + 1}',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
+      for (var i = 0; i < n; i++)
+        DieCubeFace(
+          glyph: Text(
+            '${i + 1}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          color: FaceKind.values[i % 6].color,
         ),
-      ),
-      color: FaceKind.values[i % 6].color,
-    ),
-];
+    ];
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -86,7 +86,8 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       File('$shots/$name.png').writeAsBytesSync(bytes);
@@ -94,17 +95,16 @@ void main() {
 
     //SLOWFLAG
     double board(int n) => switch (n) {
-      4 => 60,
-      6 => 60,
-      8 => 70,
-      10 => 74,
-      12 => 80,
-      _ => 87,
-    };
+          4 => 60,
+          6 => 60,
+          8 => 70,
+          10 => 74,
+          12 => 80,
+          _ => 87,
+        };
     Widget die(String id, int n, double size, {double? roll}) {
-      final animation = roll == null
-          ? null
-          : AlwaysStoppedAnimation<double>(roll);
+      final animation =
+          roll == null ? null : AlwaysStoppedAnimation<double>(roll);
       return SizedBox(
         width: size * 1.5,
         height: size * 1.5,

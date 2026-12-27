@@ -20,11 +20,10 @@ void main() {
     // The phone's own families.
     const system = {'monospace', 'serif', 'sans-serif'};
     final unknown = <String>[];
-    for (final file
-        in Directory('lib')
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.dart'))) {
+    for (final file in Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))) {
       for (final m in RegExp(
         "fontFamily:\\s*'([^']+)'",
       ).allMatches(file.readAsStringSync())) {

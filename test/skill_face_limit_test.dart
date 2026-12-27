@@ -29,8 +29,8 @@ void main() {
   final skills = _data('skills');
   final dice = _data('dice');
   // Attack, Attack, Skill (Heavy Blow), Guard, Skill, Skill.
-  final starter = (dice['starter_die']['faces'] as List)
-      .cast<Map<String, dynamic>>();
+  final starter =
+      (dice['starter_die']['faces'] as List).cast<Map<String, dynamic>>();
   // The same die with plain faces added after its own, to a d8 and a d12.
   List<Map<String, dynamic>> widened(List<Map<String, dynamic>> faces, int n) =>
       [
@@ -66,13 +66,16 @@ void main() {
   });
 
   test('a save with too many copies keeps the first ones only', () {
-    final kept = limitedFaceAssignments(starterD8, const {
-      '0': 'warrior_shield_bash',
-      '4': 'warrior_shield_bash',
-      '5': 'warrior_shield_bash',
-      '3': 'final_stand',
-      '1': 'final_stand',
-    }, skills);
+    final kept = limitedFaceAssignments(
+        starterD8,
+        const {
+          '0': 'warrior_shield_bash',
+          '4': 'warrior_shield_bash',
+          '5': 'warrior_shield_bash',
+          '3': 'final_stand',
+          '1': 'final_stand',
+        },
+        skills);
     expect(kept, {
       '0': 'warrior_shield_bash',
       '4': 'warrior_shield_bash',
@@ -80,12 +83,15 @@ void main() {
     });
     // On the d6 itself, two copies of Shield Bash still fit.
     expect(
-      limitedFaceAssignments(starter, const {
-        '0': 'warrior_shield_bash',
-        '4': 'warrior_shield_bash',
-        '5': 'warrior_shield_bash',
-        '1': 'final_stand',
-      }, skills),
+      limitedFaceAssignments(
+          starter,
+          const {
+            '0': 'warrior_shield_bash',
+            '4': 'warrior_shield_bash',
+            '5': 'warrior_shield_bash',
+            '1': 'final_stand',
+          },
+          skills),
       {
         '0': 'warrior_shield_bash',
         '4': 'warrior_shield_bash',
@@ -97,37 +103,50 @@ void main() {
   test('a die\'s fixed faces count first; its open faces don\'t', () {
     // Kelda's iron die has Shield Bash on face 5, its signature: on the d6
     // and widened to a d8, one more fits, and no third.
-    final ironD6 = (dice['iron_die']['faces'] as List)
-        .cast<Map<String, dynamic>>();
+    final ironD6 =
+        (dice['iron_die']['faces'] as List).cast<Map<String, dynamic>>();
     final iron = widened(ironD6, 8);
     expect(
-      limitedFaceAssignments(ironD6, const {
-        '0': 'warrior_shield_bash',
-        '3': 'warrior_shield_bash',
-      }, skills),
+      limitedFaceAssignments(
+          ironD6,
+          const {
+            '0': 'warrior_shield_bash',
+            '3': 'warrior_shield_bash',
+          },
+          skills),
       {'0': 'warrior_shield_bash'},
     );
     expect(
-      limitedFaceAssignments(iron, const {
-        '0': 'warrior_shield_bash',
-        '3': 'warrior_shield_bash',
-      }, skills),
+      limitedFaceAssignments(
+          iron,
+          const {
+            '0': 'warrior_shield_bash',
+            '3': 'warrior_shield_bash',
+          },
+          skills),
       {'0': 'warrior_shield_bash'},
     );
     expect(
-      facesCastingSkill('warrior_shield_bash', iron, const {
-        '0': 'warrior_shield_bash',
-      }, skills),
+      facesCastingSkill(
+          'warrior_shield_bash',
+          iron,
+          const {
+            '0': 'warrior_shield_bash',
+          },
+          skills),
       2,
     );
     // The starter's open faces left as Heavy Blow don't use the three a
     // common skill takes (on the starter widened to a d12).
-    final kept = limitedFaceAssignments(widened(starter, 12), const {
-      '0': 'heavy_attack',
-      '1': 'heavy_attack',
-      '3': 'heavy_attack',
-      '4': 'heavy_attack',
-    }, skills);
+    final kept = limitedFaceAssignments(
+        widened(starter, 12),
+        const {
+          '0': 'heavy_attack',
+          '1': 'heavy_attack',
+          '3': 'heavy_attack',
+          '4': 'heavy_attack',
+        },
+        skills);
     expect(kept, {
       '0': 'heavy_attack',
       '1': 'heavy_attack',
@@ -147,16 +166,26 @@ void main() {
     );
     expect(canSetSkillOnFace('final_stand', 5, starterD8, two, skills), isTrue);
     expect(
-      canSetSkillOnFace('final_stand', 5, starterD8, const {
-        '4': 'final_stand',
-      }, skills),
+      canSetSkillOnFace(
+          'final_stand',
+          5,
+          starterD8,
+          const {
+            '4': 'final_stand',
+          },
+          skills),
       isFalse,
     );
     // On the d6, two copies: a second Shield Bash fits, a third doesn't.
     expect(
-      canSetSkillOnFace('warrior_shield_bash', 4, starter, const {
-        '0': 'warrior_shield_bash',
-      }, skills),
+      canSetSkillOnFace(
+          'warrior_shield_bash',
+          4,
+          starter,
+          const {
+            '0': 'warrior_shield_bash',
+          },
+          skills),
       isTrue,
     );
     expect(
@@ -182,9 +211,7 @@ void main() {
     );
     await settleApp(tester);
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'dwarf',
               'professionId': 'warrior',
@@ -239,17 +266,15 @@ void main() {
     await tester.tap(find.byKey(const Key('pick_skill_dwarf_stoneskin')));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
-      container
-          .read(playerSessionProvider)
-          .diceSkillAssignments['starter_die']?['3'],
+      container.read(playerSessionProvider).diceSkillAssignments['starter_die']
+          ?['3'],
       isNull,
     );
     await tester.tap(find.byKey(const Key('face_set_button')));
     await settleApp(tester);
     expect(
-      container
-          .read(playerSessionProvider)
-          .diceSkillAssignments['starter_die']?['3'],
+      container.read(playerSessionProvider).diceSkillAssignments['starter_die']
+          ?['3'],
       'dwarf_stoneskin',
     );
     await tester.pump(const Duration(seconds: 3));

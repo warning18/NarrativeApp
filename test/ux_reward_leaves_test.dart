@@ -6,16 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_reward_leaves.dart';
 
 Widget _host(int rarity, {bool reduce = false}) => MediaQuery(
-  data: MediaQueryData(disableAnimations: reduce),
-  child: Directionality(
-    textDirection: TextDirection.ltr,
-    child: SizedBox(
-      width: 360,
-      height: 640,
-      child: InkRewardLeaves(rarity: rarity),
-    ),
-  ),
-);
+      data: MediaQueryData(disableAnimations: reduce),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: SizedBox(
+          width: 360,
+          height: 640,
+          child: InkRewardLeaves(rarity: rarity),
+        ),
+      ),
+    );
 
 void main() {
   test(
@@ -42,10 +42,7 @@ void main() {
   ) async {
     await t.pumpWidget(_host(0));
     expect(
-      find
-          .byType(CustomPaint)
-          .evaluate()
-          .where(
+      find.byType(CustomPaint).evaluate().where(
             (e) =>
                 e.widget.key is ValueKey &&
                 '${e.widget.key}'.contains('reward'),

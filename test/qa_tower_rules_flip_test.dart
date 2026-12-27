@@ -54,8 +54,7 @@ void main() {
         expect(
           File('test/tower_rules${n}_test.dart').existsSync(),
           isTrue,
-          reason:
-              'rules $n is live or was and has no test/tower_rules${n}_'
+          reason: 'rules $n is live or was and has no test/tower_rules${n}_'
               'test.dart: the flip to rules $towerRulesLive needs one',
         );
       }
@@ -78,9 +77,8 @@ void main() {
     for (var rules = first; rules <= towerRulesLive; rules++) {
       for (var seed = 1; seed <= 12; seed++) {
         for (final unlocks in const ['none', 'all']) {
-          final progress = unlocks == 'all'
-              ? towerAllUnlocked
-              : const TowerProgress();
+          final progress =
+              unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
           final callings = progress.professions.toList()..sort();
           final rec = jsonDecode(
             jsonEncode(
@@ -111,14 +109,15 @@ void main() {
 
   /// A climb as the game starts one now, on [rules].
   TowerRun started(int rules) => towerStart(
-    seed: 1,
-    raceId: 'human',
-    professionId: 'warrior',
-    data: data,
-    rules: rules,
-  );
+        seed: 1,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        rules: rules,
+      );
 
-  test('a climb on every playable rules, the rules of v2.10.200 on, runs to '
+  test(
+      'a climb on every playable rules, the rules of v2.10.200 on, runs to '
       'its end and reads back at each choice', () {
     // The switches are the game's: a climb begun now plays the seven rules,
     // on any rules, and its save says so.
@@ -162,7 +161,8 @@ void main() {
 
   // NEEDS THE OFF BRANCH (see 3 in the header): the seven switches off for
   // these climbs only, put back whatever happens.
-  test('an old save, begun before v2.10.200, on every rules from 1 runs to '
+  test(
+      'an old save, begun before v2.10.200, on every rules from 1 runs to '
       'its end and reads back at each choice', () {
     towerSkillFaceOverride = false;
     towerRiskyGambleOverride = false;

@@ -38,19 +38,18 @@ const _armour = {
 };
 
 List<String> _texts(Finder of) => [
-  if (of.evaluate().isNotEmpty)
-    for (final e
-        in find
+      if (of.evaluate().isNotEmpty)
+        for (final e in find
             .descendant(
               of: of.first,
               matching: find.byType(Text),
               matchRoot: true,
             )
             .evaluate())
-      (e.widget as Text).data ??
-          (e.widget as Text).textSpan?.toPlainText() ??
-          '',
-];
+          (e.widget as Text).data ??
+              (e.widget as Text).textSpan?.toPlainText() ??
+              '',
+    ];
 
 /// What foe [i]'s plate says of its next blow; null for no number. A heavy
 /// blow wears a count (1 = next round) or, landing this round, a red box.
@@ -86,15 +85,15 @@ List<String> _texts(Finder of) => [
 
 /// The loss on the hero's plate ("−17"); 0 when it shows none.
 int _heroLoss() => int.parse(
-  (_texts(
-            find.descendant(
-              of: keyed((k) => k == 'party_slot_player'),
-              matching: keyed((k) => k == 'fight_plate_loss'),
-            ),
-          ).firstOrNull ??
-          '0')
-      .replaceAll('\u2212', ''),
-);
+      (_texts(
+                find.descendant(
+                  of: keyed((k) => k == 'party_slot_player'),
+                  matching: keyed((k) => k == 'fight_plate_loss'),
+                ),
+              ).firstOrNull ??
+              '0')
+          .replaceAll('\u2212', ''),
+    );
 
 void main() {
   final was = simpleFightPage;
@@ -109,7 +108,7 @@ void main() {
   /// Plays 14 rounds of [still] and says where a number told is not the
   /// number dealt; [exact] counts the blows that were told and landed so.
   Future<({List<String> wrong, int exact, int heavy, int raised, int ahead})>
-  play(
+      play(
     WidgetTester tester,
     Still still, {
     bool allWindUp = false,
@@ -161,9 +160,8 @@ void main() {
       if (scene.won != null) break;
       // What the hero's plate told is what landed (a dodge is luck, a
       // warrior's Perception may block half: neither is counted).
-      final blows = scene.hits
-          .where((h) => h.kind == FightHitKind.foeMove)
-          .toList();
+      final blows =
+          scene.hits.where((h) => h.kind == FightHitKind.foeMove).toList();
       final dodged = blows.any((h) => h.dodged);
       final landed = blows.fold<int>(0, (a, h) => a + h.amount);
       if (!felled && !dodged) {
@@ -515,21 +513,22 @@ void main() {
       'floor 2, read at the category tier: $count foe(s) tell how much',
       (tester) async {
         Still still() => Still(
-          'category',
-          (_) async {},
-          floor: 2,
-          read: 5,
-          armourMeter: true,
-          faces: faces,
-          foes: [
-            for (var i = 0; i < count; i++)
-              (
-                'street_bandit',
-                foe('street_bandit', health: 4000, also: const {'damage': 9}),
-              ),
-          ],
-          session: const {...hero, 'perception': 2},
-        );
+              'category',
+              (_) async {},
+              floor: 2,
+              read: 5,
+              armourMeter: true,
+              faces: faces,
+              foes: [
+                for (var i = 0; i < count; i++)
+                  (
+                    'street_bandit',
+                    foe('street_bandit',
+                        health: 4000, also: const {'damage': 9}),
+                  ),
+              ],
+              session: const {...hero, 'perception': 2},
+            );
         // Before the first roll: a number on every plate.
         final scene = await openStill(
           tester,
@@ -746,7 +745,8 @@ void main() {
 
   // The same words whether the foe resists or not: "?" gives nothing away.
   for (final resists in [true, false]) {
-    testWidgets('an element not tried yet: the sure loss and "?" '
+    testWidgets(
+        'an element not tried yet: the sure loss and "?" '
         '(${resists ? 'resisted' : 'not resisted'})', (tester) async {
       final scene = await openStill(
         tester,
@@ -787,9 +787,8 @@ void main() {
       scene.hits.clear();
       await scene.confirm();
       await scene.until(() => scene.page.canRoll);
-      final dealt = scene.hits
-          .firstWhere((h) => h.kind == FightHitKind.strike)
-          .amount;
+      final dealt =
+          scene.hits.firstWhere((h) => h.kind == FightHitKind.strike).amount;
       expect(dealt, greaterThanOrEqualTo(sure), reason: 'never less than told');
       if (resists) expect(dealt, sure);
       await scene.roll();

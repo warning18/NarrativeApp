@@ -127,11 +127,11 @@ class StandingSign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    key: Key('standing_sign_${tier.name}'),
-    width: size,
-    height: size,
-    child: CustomPaint(painter: _StandingSignPainter(tier)),
-  );
+        key: Key('standing_sign_${tier.name}'),
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _StandingSignPainter(tier)),
+      );
 }
 
 class _StandingSignPainter extends CustomPainter {

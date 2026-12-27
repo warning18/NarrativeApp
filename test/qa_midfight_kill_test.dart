@@ -30,16 +30,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(390, 844));
     Widget app() => ProviderScope(
-      overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp(),
-    );
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+          child: const MyApp(),
+        );
     await tester.pumpWidget(app());
     await settleApp(tester);
     var c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     await tester.runAsync(
-      () => c
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => c.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -53,9 +51,7 @@ void main() {
     final enemies = jsonDecode(
       File('assets/gamedata/enemies.json').readAsStringSync(),
     ) as Map<String, dynamic>;
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
               enemyId: 'harbor_rat',

@@ -273,14 +273,14 @@ void main() {
     const trials = 12;
 
     SimCharacter make(String race, String prof) => SimCharacter.create(
-      raceId: race,
-      race: races[race] as Map<String, dynamic>,
-      professionId: prof,
-      profession: professions[prof] as Map<String, dynamic>,
-      gameConfig: gameConfig,
-      dice: dice,
-      spells: spells,
-    );
+          raceId: race,
+          race: races[race] as Map<String, dynamic>,
+          professionId: prof,
+          profession: professions[prof] as Map<String, dynamic>,
+          gameConfig: gameConfig,
+          dice: dice,
+          spells: spells,
+        );
 
     MapEntry<String, Map<String, dynamic>> foe(String id, {double hp = 1}) {
       final raw = Map<String, dynamic>.from(enemies[id] as Map);

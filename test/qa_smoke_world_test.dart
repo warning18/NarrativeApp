@@ -80,22 +80,22 @@ void main() {
     addTearDown(clock.dispose);
 
     Widget worldMove() => SizedBox(
-      height: 460,
-      child: JourneyWorldMap(
-        level: JourneyMapLevel.world,
-        palette: ChartPalette.of(MapLook.night),
-        here: null,
-        discovered: const {},
-        legs: const [],
-        ahead: null,
-        shopPlaces: const {},
-        campPlaces: const {},
-        chapterColor: (_) => Colors.amber,
-        onLayers: () {},
-        move: move,
-        moveClock: clock,
-      ),
-    );
+          height: 460,
+          child: JourneyWorldMap(
+            level: JourneyMapLevel.world,
+            palette: ChartPalette.of(MapLook.night),
+            here: null,
+            discovered: const {},
+            legs: const [],
+            ahead: null,
+            shopPlaces: const {},
+            campPlaces: const {},
+            chapterColor: (_) => Colors.amber,
+            onLayers: () {},
+            move: move,
+            moveClock: clock,
+          ),
+        );
 
     await runSmoke(tester, [
       SmokeCase(

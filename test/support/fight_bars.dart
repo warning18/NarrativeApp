@@ -15,12 +15,13 @@ typedef FightBar = ({int current, int max, int pending, bool unsure});
 
 /// Every fighter's, in the page's order.
 List<FightBar> fightBars(WidgetTester tester) => [
-  for (final b in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
-    (current: b.current, max: b.max, pending: b.pending, unsure: false),
-  for (final p in tester.widgetList<FightFoePlate>(find.byType(FightFoePlate)))
-    (current: p.hp, max: p.maxHp, pending: p.preview, unsure: p.unsure),
-  for (final p in tester.widgetList<FightHeroPlate>(
-    find.byType(FightHeroPlate),
-  ))
-    (current: p.hp, max: p.maxHp, pending: p.incoming, unsure: false),
-];
+      for (final b in tester.widgetList<InkHpBar>(find.byType(InkHpBar)))
+        (current: b.current, max: b.max, pending: b.pending, unsure: false),
+      for (final p
+          in tester.widgetList<FightFoePlate>(find.byType(FightFoePlate)))
+        (current: p.hp, max: p.maxHp, pending: p.preview, unsure: p.unsure),
+      for (final p in tester.widgetList<FightHeroPlate>(
+        find.byType(FightHeroPlate),
+      ))
+        (current: p.hp, max: p.maxHp, pending: p.incoming, unsure: false),
+    ];

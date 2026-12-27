@@ -594,7 +594,11 @@ void main() {
         );
         // A record without an id names no one.
         expect(
-          npcIntrigueLines(const {'npcName': 'Nobody'}, [_lantern], const [
+          npcIntrigueLines(const {
+            'npcName': 'Nobody'
+          }, [
+            _lantern
+          ], const [
             'intrigue_hooded_lantern_stage_2',
           ], false),
           isEmpty,

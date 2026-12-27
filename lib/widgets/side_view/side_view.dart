@@ -31,8 +31,7 @@ class SideLayer {
     double scroll,
     double t,
     double unit,
-  )
-  paint;
+  ) paint;
 }
 
 /// The weather's particles over a scene (the game's `WeatherKind`, plus the
@@ -234,8 +233,7 @@ void sideHills(
   final offset = scroll / unit;
   for (var i = 0; i < cols; i++) {
     final wx = (i + offset) * wave;
-    final h =
-        base +
+    final h = base +
         amp * math.sin(wx + phase) +
         amp * 0.45 * math.sin(wx * 2.3 + phase * 1.7);
     final top = h.roundToDouble();
@@ -272,7 +270,8 @@ void paintSideParticles(
   double t,
   double unit, {
   bool soft = false,
-}) => _paintSideParticles(canvas, size, kind, intensity, t, unit, soft);
+}) =>
+    _paintSideParticles(canvas, size, kind, intensity, t, unit, soft);
 
 void _paintSideParticles(
   Canvas canvas,
@@ -291,8 +290,8 @@ void _paintSideParticles(
         canvas.drawRect(
           Rect.fromLTWH(0, 0, w, h),
           Paint()
-            ..color = const Color(0xFFD9A25E)
-                .withValues(alpha: 0.22 * intensity),
+            ..color =
+                const Color(0xFFD9A25E).withValues(alpha: 0.22 * intensity),
         );
       }
       final paint = Paint();
@@ -421,8 +420,8 @@ void _paintSideParticles(
         canvas.drawRect(
           Rect.fromLTWH(x - w * 0.4, y, w * 1.2, h * 0.14),
           Paint()
-            ..color = const Color(0xFFDDE3E1)
-                .withValues(alpha: 0.18 * intensity),
+            ..color =
+                const Color(0xFFDDE3E1).withValues(alpha: 0.18 * intensity),
         );
       }
     case SideParticles.motes:

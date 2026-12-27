@@ -82,8 +82,8 @@ void main() {
         (w) =>
             w.key is ValueKey &&
             (w.key! as ValueKey).value.toString().startsWith(
-              'tower_oath_motto_',
-            ),
+                  'tower_oath_motto_',
+                ),
       ),
       findsOneWidget,
     );
@@ -213,8 +213,8 @@ void main() {
         (w) =>
             w.key is ValueKey &&
             (w.key! as ValueKey).value.toString().startsWith(
-              'tower_oath_swear_',
-            ),
+                  'tower_oath_swear_',
+                ),
       );
       for (final (name, f) in [('Not now', no), ('Swear', swear)]) {
         expect(f.hitTestable(), findsOneWidget, reason: '$clan: $name');

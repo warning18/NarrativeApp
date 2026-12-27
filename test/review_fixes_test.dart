@@ -211,9 +211,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final zones = await container
-        .read(gameDbProvider(zonesSchema).notifier)
-        .whenLoaded();
+    final zones =
+        await container.read(gameDbProvider(zonesSchema).notifier).whenLoaded();
     expect(zones, contains('z_beyond_the_tear'));
   });
 }

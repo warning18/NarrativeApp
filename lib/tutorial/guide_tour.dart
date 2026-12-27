@@ -291,10 +291,10 @@ const String _demonSit =
 /// another: the neutral one): the portrait a coach's bubble may wear (the
 /// practice fight's, v2.10.393; UX-2 draws it).
 String guidePortraitAsset(String alignment) => switch (alignment) {
-  'Good' => _angelSit,
-  'Evil' => _demonSit,
-  _ => _neutralSit,
-};
+      'Good' => _angelSit,
+      'Evil' => _demonSit,
+      _ => _neutralSit,
+    };
 
 /// The tour itself, full screen over the app: the rest of the screen
 /// dimmed around the lit part, the guide dog, and what it says in a
@@ -402,9 +402,8 @@ class _GuideTourState extends ConsumerState<GuideTour>
       await Scrollable.ensureVisible(
         target,
         alignment: 0.25,
-        duration: _reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 300),
+        duration:
+            _reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
       );
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted || id != _moveId) return;
@@ -584,22 +583,20 @@ class _GuideTourState extends ConsumerState<GuideTour>
                 final walking = _started && !_arrived && delta.distance > 1;
                 final frames = _walkFrames(delta, alignment);
                 // The angel and demon only walk east: west is east mirrored.
-                final flip =
-                    walking &&
+                final flip = walking &&
                     (alignment == 'Good' || alignment == 'Evil') &&
                     delta.dx < 0 &&
                     delta.dx.abs() >= delta.dy.abs();
                 final sprite = walking
-                    ? frames[(_gait.value * frames.length).floor() %
-                          frames.length]
+                    ? frames[
+                        (_gait.value * frames.length).floor() % frames.length]
                     : switch (alignment) {
                         'Good' => _angelSit,
                         'Evil' => _demonSit,
                         _ => _neutralSit,
                       };
-                final spriteSize = walking
-                    ? _dogSize
-                    : _dogSize * _sitNative / _walkNative;
+                final spriteSize =
+                    walking ? _dogSize : _dogSize * _sitNative / _walkNative;
                 final (bubbleLeft, bubbleWidth) = _bubbleBox(screen.width);
                 // The bubble stays between the Skip button and the bottom of
                 // the screen (the navigation bar), whatever its words.
@@ -645,9 +642,8 @@ class _GuideTourState extends ConsumerState<GuideTour>
 
                 final bubble = SpeechBubble(
                   nextKey: const Key('tutorial_next'),
-                  speaker: name.isEmpty
-                      ? tr(ref, 'tut_guide_default_name')
-                      : name,
+                  speaker:
+                      name.isEmpty ? tr(ref, 'tut_guide_default_name') : name,
                   fullText: text,
                   shown: text.substring(0, math.min(_chars, text.length)),
                   counter: '${_step + 1} / ${_steps.length}',

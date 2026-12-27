@@ -160,8 +160,8 @@ class _SimulatorBatchesNotifier extends StateNotifier<List<_SimBatch>> {
 
 final _simulatorBatchesProvider =
     StateNotifierProvider<_SimulatorBatchesNotifier, List<_SimBatch>>(
-      (ref) => _SimulatorBatchesNotifier(),
-    );
+  (ref) => _SimulatorBatchesNotifier(),
+);
 
 class PlaythroughSimulatorScreen extends ConsumerStatefulWidget {
   const PlaythroughSimulatorScreen({super.key});
@@ -214,9 +214,8 @@ class _PlaythroughSimulatorScreenState
 
   /// The races and professions [_playToChapter]'s pickers offer.
   Future<void> _loadCharacterRecords() async {
-    final races = await ref
-        .read(gameDbRepositoryProvider(racesSchema))
-        .loadRecords();
+    final races =
+        await ref.read(gameDbRepositoryProvider(racesSchema)).loadRecords();
     final professions = await ref
         .read(gameDbRepositoryProvider(professionsSchema))
         .loadRecords();
@@ -256,21 +255,16 @@ class _PlaythroughSimulatorScreenState
 
     setState(() => _autoplayRunning = true);
     final story = await ref.read(storyDataProvider.future);
-    final dice = await ref
-        .read(gameDbRepositoryProvider(diceSchema))
-        .loadRecords();
-    final skills = await ref
-        .read(gameDbRepositoryProvider(skillsSchema))
-        .loadRecords();
-    final items = await ref
-        .read(gameDbRepositoryProvider(itemsSchema))
-        .loadRecords();
-    final enemies = await ref
-        .read(gameDbRepositoryProvider(enemiesSchema))
-        .loadRecords();
-    final races = await ref
-        .read(gameDbRepositoryProvider(racesSchema))
-        .loadRecords();
+    final dice =
+        await ref.read(gameDbRepositoryProvider(diceSchema)).loadRecords();
+    final skills =
+        await ref.read(gameDbRepositoryProvider(skillsSchema)).loadRecords();
+    final items =
+        await ref.read(gameDbRepositoryProvider(itemsSchema)).loadRecords();
+    final enemies =
+        await ref.read(gameDbRepositoryProvider(enemiesSchema)).loadRecords();
+    final races =
+        await ref.read(gameDbRepositoryProvider(racesSchema)).loadRecords();
     final professions = await ref
         .read(gameDbRepositoryProvider(professionsSchema))
         .loadRecords();
@@ -314,9 +308,8 @@ class _PlaythroughSimulatorScreenState
     final message = switch (result.status) {
       AutoplayStatus.alreadyThere => t('autoplay_already_there'),
       AutoplayStatus.noPathFound => t('autoplay_no_path'),
-      AutoplayStatus.stuckInCombat =>
-        '${t('autoplay_stuck_prefix')} '
-            '${result.stuckEnemyName} (${result.stepsApplied} ${t('autoplay_steps_suffix')})',
+      AutoplayStatus.stuckInCombat => '${t('autoplay_stuck_prefix')} '
+          '${result.stuckEnemyName} (${result.stepsApplied} ${t('autoplay_steps_suffix')})',
       AutoplayStatus.reachedTarget =>
         '${t('autoplay_reached_prefix')} (${result.stepsApplied} ${t('autoplay_steps_suffix')}'
             '${result.attempts > 1 ? ', ${t('autoplay_attempt_label')} ${result.attempts}' : ''}'
@@ -369,9 +362,8 @@ class _PlaythroughSimulatorScreenState
   Future<void> _run() async {
     setState(() => _running = true);
     final story = await ref.read(storyDataProvider.future);
-    final enemies = await ref
-        .read(gameDbRepositoryProvider(enemiesSchema))
-        .loadRecords();
+    final enemies =
+        await ref.read(gameDbRepositoryProvider(enemiesSchema)).loadRecords();
     Future<Map<String, dynamic>> load(DbSchema schema) =>
         ref.read(gameDbRepositoryProvider(schema)).loadRecords();
     final sim = _SimContext(
@@ -611,9 +603,9 @@ class _PlaythroughSimulatorScreenState
           label: Text(
             _autoplayRunning
                 ? (_autoplayAttempt > 1
-                      ? '${tr(ref, 'autoplay_running')} '
-                            '${tr(ref, 'autoplay_attempt_label')} $_autoplayAttempt'
-                      : tr(ref, 'autoplay_running'))
+                    ? '${tr(ref, 'autoplay_running')} '
+                        '${tr(ref, 'autoplay_attempt_label')} $_autoplayAttempt'
+                    : tr(ref, 'autoplay_running'))
                 : tr(ref, 'play_to_chapter_button'),
           ),
         ),
@@ -631,16 +623,18 @@ class _PlaythroughSimulatorScreenState
       String field,
       String? value,
       void Function(String?) onChanged,
-    ) => DropdownButton<String?>(
-      value: records.containsKey(value) ? value : null,
-      hint: Text(tr(ref, 'ptc_random')),
-      items: [
-        DropdownMenuItem(value: null, child: Text(tr(ref, 'ptc_random'))),
-        for (final id in records.keys)
-          DropdownMenuItem(value: id, child: Text(nameOf(records, id, field))),
-      ],
-      onChanged: _autoplayNewGame ? onChanged : null,
-    );
+    ) =>
+        DropdownButton<String?>(
+          value: records.containsKey(value) ? value : null,
+          hint: Text(tr(ref, 'ptc_random')),
+          items: [
+            DropdownMenuItem(value: null, child: Text(tr(ref, 'ptc_random'))),
+            for (final id in records.keys)
+              DropdownMenuItem(
+                  value: id, child: Text(nameOf(records, id, field))),
+          ],
+          onChanged: _autoplayNewGame ? onChanged : null,
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -746,18 +740,18 @@ class _PlaythroughSimulatorScreenState
     final showFullControls = batches.isEmpty || _controlsExpanded;
     final reversedBatches = batches.reversed.toList();
     List<Widget> resultCards() => [
-      for (var i = 0; i < reversedBatches.length; i++)
-        _BatchCard(
-          key: ValueKey(reversedBatches[i].id),
-          batch: reversedBatches[i],
-          shops: shops,
-          quests: quests,
-          companions: companions,
-          professions: professions,
-          spells: spells,
-          initiallyExpanded: i == 0,
-        ),
-    ];
+          for (var i = 0; i < reversedBatches.length; i++)
+            _BatchCard(
+              key: ValueKey(reversedBatches[i].id),
+              batch: reversedBatches[i],
+              shops: shops,
+              quests: quests,
+              companions: companions,
+              professions: professions,
+              spells: spells,
+              initiallyExpanded: i == 0,
+            ),
+        ];
 
     return Scaffold(
       appBar: AppBar(

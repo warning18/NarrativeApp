@@ -43,13 +43,13 @@ class TowerNoInkChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: towerNoInkChip,
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      child: Text(text, style: inkProse(size, towerNoInkText, height: 1.2)),
-    ),
-  );
+        decoration: BoxDecoration(
+          color: towerNoInkChip,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          child: Text(text, style: inkProse(size, towerNoInkText, height: 1.2)),
+        ),
+      );
 }

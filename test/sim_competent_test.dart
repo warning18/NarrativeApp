@@ -23,13 +23,13 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 Map<String, dynamic> _gear(String slot, {int attack = 0, int armor = 0}) => {
-  'itemType': slot == 'Weapon' ? 'Weapon' : 'Armor',
-  'isEquippable': true,
-  'equipSlot': slot,
-  'attackDamage': attack,
-  'armor': armor,
-  'cost': 10,
-};
+      'itemType': slot == 'Weapon' ? 'Weapon' : 'Armor',
+      'isEquippable': true,
+      'equipSlot': slot,
+      'attackDamage': attack,
+      'armor': armor,
+      'cost': 10,
+    };
 
 final _items = <String, dynamic>{
   'rusty_sword': _gear('Weapon', attack: 1),
@@ -52,12 +52,12 @@ final _sets = parseItemSets({
 });
 
 Map<String, dynamic> _face(String type, {int value = 1, String skill = ''}) => {
-  'type': type,
-  'value': value,
-  'linkedSkillID': skill,
-  'weight': 1.0,
-  'element': 'None',
-};
+      'type': type,
+      'value': value,
+      'linkedSkillID': skill,
+      'weight': 1.0,
+      'element': 'None',
+    };
 
 final _dice = <String, dynamic>{
   'own_die': {
@@ -145,15 +145,15 @@ StoryData _story() {
 final _tables = simTables();
 
 List<SimRunSummary> _warriorRun(SimPolicy policy) => simulatePlaythroughs(
-  _story(),
-  tables: _tables,
-  gameConfig: _table('game_config'),
-  plan: const [
-    (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
-  ],
-  seed: 7,
-  policy: policy,
-);
+      _story(),
+      tables: _tables,
+      gameConfig: _table('game_config'),
+      plan: const [
+        (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
+      ],
+      seed: 7,
+      policy: policy,
+    );
 
 /// A hash of the ways taken that does not change between Dart versions.
 int _stableHash(Iterable<String> parts) {
@@ -502,8 +502,8 @@ void main() {
     test('rolls a plainly better die it owns, with no trial', () {
       final g = _growth(policy: SimPolicy.typical);
       final c = g.character;
-      c.ownedDice['war_die'] = ((_dice['war_die'] as Map)['faces'] as List)
-          .cast();
+      c.ownedDice['war_die'] =
+          ((_dice['war_die'] as Map)['faces'] as List).cast();
       // The walk sets a die trial for the competent player only.
       expect(c.dieTrial, isNull);
       g.prepareForFight();
@@ -533,22 +533,34 @@ void main() {
 
   group('the typical player, whole runs (seed 7, four professions)', () {
     List<SimRunSummary> runs(SimPolicy policy) => simulatePlaythroughs(
-      _story(),
-      tables: _tables,
-      gameConfig: _table('game_config'),
-      plan: const [
-        (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
-        (strategy: SimStrategy.favorGood, raceId: null, professionId: 'mage'),
-        (strategy: SimStrategy.favorEvil, raceId: null, professionId: 'rogue'),
-        (
-          strategy: SimStrategy.maximizeGold,
-          raceId: null,
-          professionId: 'ranger',
-        ),
-      ],
-      seed: 7,
-      policy: policy,
-    );
+          _story(),
+          tables: _tables,
+          gameConfig: _table('game_config'),
+          plan: const [
+            (
+              strategy: SimStrategy.random,
+              raceId: null,
+              professionId: 'warrior'
+            ),
+            (
+              strategy: SimStrategy.favorGood,
+              raceId: null,
+              professionId: 'mage'
+            ),
+            (
+              strategy: SimStrategy.favorEvil,
+              raceId: null,
+              professionId: 'rogue'
+            ),
+            (
+              strategy: SimStrategy.maximizeGold,
+              raceId: null,
+              professionId: 'ranger',
+            ),
+          ],
+          seed: 7,
+          policy: policy,
+        );
     // Encounters won on the first try, and tries lost, over the runs.
     ({int firstTry, int lost}) tally(List<SimRunSummary> rs) {
       var firstTry = 0, lost = 0;

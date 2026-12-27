@@ -61,7 +61,9 @@ void main() {
     final door = towerDoorViewOf(
       run,
       data,
-    )!.doors.firstWhere((d) => d.kind == TowerDoorKind.shrine);
+    )!
+        .doors
+        .firstWhere((d) => d.kind == TowerDoorKind.shrine);
     late String text;
     await tester.pumpWidget(
       ProviderScope(

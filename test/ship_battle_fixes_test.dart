@@ -16,16 +16,17 @@ import 'package:narrative_data_app/providers/combat_settings_provider.dart';
 ShipState _ship({
   Map<ShipRoom, int> levels = const {},
   List<ShipWeapon> weapons = const [],
-}) => ShipState(
-  hull: 100,
-  maxHull: 100,
-  layers: 0,
-  rooms: {
-    for (final room in ShipRoom.values)
-      room: RoomState(level: levels[room] ?? 1),
-  },
-  weapons: weapons,
-);
+}) =>
+    ShipState(
+      hull: 100,
+      maxHull: 100,
+      layers: 0,
+      rooms: {
+        for (final room in ShipRoom.values)
+          room: RoomState(level: levels[room] ?? 1),
+      },
+      weapons: weapons,
+    );
 
 const _gun = ShipWeapon(
   id: 'gun',
@@ -43,16 +44,16 @@ const _slowGun = ShipWeapon(
 );
 
 ShipCrew _member(String id, {bool player = false}) => ShipCrew(
-  id: id,
-  name: id,
-  strength: 3,
-  dexterity: 3,
-  constitution: 3,
-  wisdom: 3,
-  health: 40,
-  maxHealth: 50,
-  isPlayer: player,
-);
+      id: id,
+      name: id,
+      strength: 3,
+      dexterity: 3,
+      constitution: 3,
+      wisdom: 3,
+      health: 40,
+      maxHealth: 50,
+      isPlayer: player,
+    );
 
 void main() {
   group('the clock setting', () {
@@ -130,16 +131,16 @@ void main() {
 
     test('knocking the helm out is logged, aimed at it or elsewhere', () {
       ShipBattle battle(Map<ShipRoom, int> levels) => ShipBattle(
-        player: _ship(weapons: [_gun.withAmmo(ShipAmmo.chain)]),
-        enemy: _ship(levels: levels),
-        crew: [_member('player', player: true)],
-        random: Random(1),
-        rules: ShipBattleRules.classic,
-      );
+            player: _ship(weapons: [_gun.withAmmo(ShipAmmo.chain)]),
+            enemy: _ship(levels: levels),
+            crew: [_member('player', player: true)],
+            random: Random(1),
+            rules: ShipBattleRules.classic,
+          );
 
       bool helmDownLogged(ShipBattle b) => b.log.any(
-        (l) => l.key == 'ship_log_room_down' && l.room == ShipRoom.helm,
-      );
+            (l) => l.key == 'ship_log_room_down' && l.room == ShipRoom.helm,
+          );
 
       // Its own pip and the tear: a two-pip helm goes down.
       final onHelm = battle(const {ShipRoom.helm: 2});
@@ -159,12 +160,12 @@ void main() {
     final liora = _member('liora');
     final malrik = _member('malrik');
     ShipBattle battle(List<ShipWeapon> weapons) => ShipBattle(
-      player: _ship(weapons: weapons),
-      enemy: _ship(),
-      crew: [_member('player', player: true), liora, malrik],
-      random: Random(2),
-      rules: ShipBattleRules.classic,
-    );
+          player: _ship(weapons: weapons),
+          enemy: _ship(),
+          crew: [_member('player', player: true), liora, malrik],
+          random: Random(2),
+          rules: ShipBattleRules.classic,
+        );
     final silent = battle(const [_slowGun]);
     expect(silent.anyShotReady, isFalse);
     expect(silent.canOrder(liora), isFalse);

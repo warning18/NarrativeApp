@@ -43,18 +43,19 @@ Map<String, dynamic> _plain(
   int health = 900,
   String? move,
   Map<String, dynamic> also = const {},
-}) => foe(
-  id,
-  health: health,
-  move: move,
-  also: {
-    'weakTo': <String>[],
-    'resists': <String>[],
-    'damage': 1,
-    'phases': <dynamic>[],
-    ...also,
-  },
-);
+}) =>
+    foe(
+      id,
+      health: health,
+      move: move,
+      also: {
+        'weakTo': <String>[],
+        'resists': <String>[],
+        'damage': 1,
+        'phases': <dynamic>[],
+        ...also,
+      },
+    );
 
 void main() {
   final was = simpleFightPage;
@@ -77,20 +78,21 @@ void main() {
     List<Map<String, dynamic>>? faces,
     Map<String, dynamic>? record,
     String calling = 'warrior',
-  }) => openStill(
-    tester,
-    Still(
-      'signs',
-      (_) async {},
-      calling: calling,
-      faces: faces ?? [guard],
-      floor: id == _giant ? 20 : 3,
-      foes: [(id, record ?? _plain(id))],
-      session: _sturdy,
-    ),
-    _en,
-    '',
-  );
+  }) =>
+      openStill(
+        tester,
+        Still(
+          'signs',
+          (_) async {},
+          calling: calling,
+          faces: faces ?? [guard],
+          floor: id == _giant ? 20 : 3,
+          foes: [(id, record ?? _plain(id))],
+          session: _sturdy,
+        ),
+        _en,
+        '',
+      );
 
   /// Something on the page says [key]'s words: a text, a tooltip, a label.
   bool says(Scene scene, String key) {
@@ -123,11 +125,11 @@ void main() {
     );
     await scene.roll();
     List<FightFoePlate> plates() => [
-      for (var i = 0; i < 3; i++)
-        tester.widget<FightFoePlate>(
-          keyed((k) => k == 'enemy_slot_enemy_$i').first,
-        ),
-    ];
+          for (var i = 0; i < 3; i++)
+            tester.widget<FightFoePlate>(
+              keyed((k) => k == 'enemy_slot_enemy_$i').first,
+            ),
+        ];
     final said = [for (final p in plates()) p.preview];
     final before = [for (final p in plates()) p.hp];
     await scene.confirm();
@@ -150,9 +152,8 @@ void main() {
           record: _plain(id, health: health),
         );
         await scene.roll();
-        final word = tester
-            .widget<Text>(keyed((k) => k == 'simple_strike_word'))
-            .data!;
+        final word =
+            tester.widget<Text>(keyed((k) => k == 'simple_strike_word')).data!;
         final ko = trFor(_en, 'preview_lethal_label');
         expect(word.endsWith(' $ko'), falls, reason: '"$word", $health left');
         await scene.confirm();
@@ -173,9 +174,8 @@ void main() {
       var heavy = '';
       for (var i = 0; i < 12 && scene.won == null; i++) {
         await scene.roll();
-        final word = tester
-            .widget<Text>(keyed((k) => k == 'simple_strike_word'))
-            .data!;
+        final word =
+            tester.widget<Text>(keyed((k) => k == 'simple_strike_word')).data!;
         final left = int.parse(
           scene.now['foes']!.split(' ').last.split('/').first,
         );
@@ -196,7 +196,8 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('$page: the hero\'s sheet speaks of this page, and opens '
+    testWidgets(
+        '$page: the hero\'s sheet speaks of this page, and opens '
         'the log', (tester) async {
       final scene = await open(tester, id);
       await scene.round();
@@ -254,8 +255,8 @@ void main() {
         seen[round] = says(scene, 'tide_soon_mark')
             ? 'soon'
             : says(scene, 'tide_mark')
-            ? 'up'
-            : '';
+                ? 'up'
+                : '';
         await scene.round();
       }
       for (final MapEntry(key: round, value: said) in seen.entries) {
@@ -264,8 +265,8 @@ void main() {
           round >= tideStartRound
               ? 'up'
               : tideStartRound - round <= 3
-              ? 'soon'
-              : '',
+                  ? 'soon'
+                  : '',
           reason: 'round $round of $seen',
         );
       }
@@ -308,8 +309,8 @@ void main() {
       );
       await scene.roll();
       FightFoePlate plate() => tester.widget<FightFoePlate>(
-        keyed((k) => k == 'enemy_slot_enemy_1').first,
-      );
+            keyed((k) => k == 'enemy_slot_enemy_1').first,
+          );
       final (ko, hp, said) = (plate().ko, plate().hp, plate().preview);
       await scene.confirm();
       await scene.until(() => scene.won != null || scene.page.canRoll);
@@ -350,9 +351,8 @@ void main() {
     );
     int health() => int.parse(scene.now['hero']!.split('/').first);
     final before = health();
-    final foretold = tester
-        .widget<FightHeroPlate>(find.byType(FightHeroPlate))
-        .incoming;
+    final foretold =
+        tester.widget<FightHeroPlate>(find.byType(FightHeroPlate)).incoming;
     await scene.confirm();
     await scene.until(() => scene.won != null || scene.page.canRoll);
     expect(scene.won, isNull, reason: 'it resisted: the case meant');
@@ -375,7 +375,7 @@ void main() {
           ...runPrefs152(climb152(9, events: 0).copyWith(floor: 1)),
           'tower_discovery_v1': veteran
               ? '{"unlocked":["stats","gear","dice","gold","marks","weather",'
-                    '"kept","fast","odds","flag"]}'
+                  '"kept","fast","odds","flag"]}'
               : '{"unlocked":["stats","gear","dice","gold","flag"]}',
           'tower_inventory_hint_seen': true,
           'fight_face_tip_seen': true,

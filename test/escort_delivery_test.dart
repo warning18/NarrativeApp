@@ -24,15 +24,14 @@ import 'support/mocks.dart';
 
 Map<String, dynamic> _zone(String id) =>
     (jsonDecode(File('assets/gamedata/zones.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 /// A seed whose expedition opens on one of [keys]: the screen first rolls
 /// the alignment event (for a Neutral party, a light hunter's roll under
 /// [hunterChanceFor], then a temptation's under [temptationChance]: no
 /// event over both), then draws the stage.
 int _seedOpeningOn(ExpeditionKind kind, Set<String> keys) {
-  for (var seed = 0; ; seed++) {
+  for (var seed = 0;; seed++) {
     final random = Random(seed);
     if (random.nextDouble() < hunterChanceFor(0)) continue;
     if (random.nextDouble() < temptationChance) continue;
@@ -68,9 +67,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson(const {
               'raceId': 'human',
               'professionId': 'warrior',
@@ -144,8 +141,8 @@ void main() {
     expect(find.text('Wagons’ load 100%'), findsOneWidget);
     final costly =
         find.text('Make room for them (a crate left)').evaluate().isNotEmpty
-        ? find.text('Make room for them (a crate left)')
-        : find.text('Raise the alarm');
+            ? find.text('Make room for them (a crate left)')
+            : find.text('Raise the alarm');
     await tester.tap(costly);
     await settleApp(tester);
     expect(find.text('Wagons’ load 95%'), findsOneWidget);
@@ -181,8 +178,8 @@ void main() {
     final shut = find.textContaining('not enough gold (0 in the purse)');
     expect(shut, findsOneWidget);
     ElevatedButton button(Finder label) => tester.widget<ElevatedButton>(
-      find.ancestor(of: label, matching: find.byType(ElevatedButton)),
-    );
+          find.ancestor(of: label, matching: find.byType(ElevatedButton)),
+        );
     expect(button(shut).onPressed, isNull);
     final open = find.descendant(
       of: find.byType(ElevatedButton),

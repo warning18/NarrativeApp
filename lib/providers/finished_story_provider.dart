@@ -51,9 +51,8 @@ class FinishedStoryNotifier extends StateNotifier<_FinishedStory> {
       final run = data['lastRun'];
       state = _FinishedStory(
         count: (data['count'] as num?)?.toInt() ?? 0,
-        lastRun: run is Map<String, dynamic>
-            ? PlayerSession.fromJson(run)
-            : null,
+        lastRun:
+            run is Map<String, dynamic> ? PlayerSession.fromJson(run) : null,
         lastKey: data['lastKey']?.toString() ?? '',
         loaded: true,
       );
@@ -76,8 +75,7 @@ class FinishedStoryNotifier extends StateNotifier<_FinishedStory> {
   /// screen) refreshes the snapshot without counting another story.
   Future<void> record(PlayerSession run, String endingNodeId) async {
     await ready;
-    final key =
-        '${run.newGamePlusCycle}|${run.characterName}|'
+    final key = '${run.newGamePlusCycle}|${run.characterName}|'
         '${run.raceId}|${run.professionId}|$endingNodeId';
     final encoded = json.encode(run.toJson());
     if (key == state.lastKey &&
@@ -105,5 +103,5 @@ class FinishedStoryNotifier extends StateNotifier<_FinishedStory> {
 
 final finishedStoryProvider =
     StateNotifierProvider<FinishedStoryNotifier, _FinishedStory>(
-      (ref) => FinishedStoryNotifier(),
-    );
+  (ref) => FinishedStoryNotifier(),
+);

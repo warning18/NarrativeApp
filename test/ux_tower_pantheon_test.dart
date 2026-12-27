@@ -13,10 +13,10 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 TowerPouch clan(String id) => TowerPouch(
-  kind: TowerPouchKind.clan,
-  id: id,
-  spec: towerClanPouchSpecs[id],
-);
+      kind: TowerPouchKind.clan,
+      id: id,
+      spec: towerClanPouchSpecs[id],
+    );
 
 void main() {
   test('which pouches hang in the pantheon, and where', () {
@@ -77,11 +77,14 @@ void main() {
     tester,
   ) async {
     final opened = <int>[];
-    await boot(tester, [
-      clan('dominion'),
-      clan('crows'),
-      clan('penitents'),
-    ], opened.add);
+    await boot(
+        tester,
+        [
+          clan('dominion'),
+          clan('crows'),
+          clan('penitents'),
+        ],
+        opened.add);
     expect(find.byKey(const Key('tower_pantheon')), findsOneWidget);
     for (var i = 0; i < 3; i++) {
       expect(find.byKey(Key('tower_pouch_$i')), findsOneWidget);

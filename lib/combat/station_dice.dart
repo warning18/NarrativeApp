@@ -38,9 +38,9 @@ class CrewDie {
 
   /// The faces [room] can use, in the die's order.
   List<StationFace> forRoom(ShipRoom room) => [
-    for (final f in faces)
-      if (_stationFaceKinds[room]!.contains(f.kind)) f,
-  ];
+        for (final f in faces)
+          if (_stationFaceKinds[room]!.contains(f.kind)) f,
+      ];
 }
 
 /// How a landed face works: a share of the round's shots (in or out) it

@@ -10,7 +10,8 @@ import 'skill_fight_harness.dart' show settle;
 
 void main() {
   for (final tower in [false, true]) {
-    testWidgets('${tower ? 'a Tower' : 'a story'} fight: the spells list '
+    testWidgets(
+        '${tower ? 'a Tower' : 'a story'} fight: the spells list '
         '${tower ? 'tells each effect' : 'has no effect sign'}', (
       tester,
     ) async {

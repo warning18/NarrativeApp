@@ -10,20 +10,20 @@ import 'package:narrative_data_app/widgets/detail_dialog.dart';
 import 'package:narrative_data_app/widgets/stat_sheet.dart';
 
 Widget _host(void Function(BuildContext) open) => ProviderScope(
-  child: MaterialApp(
-    home: Scaffold(
-      body: Builder(
-        builder: (context) => Center(
-          child: GestureDetector(
-            key: const Key('held'),
-            onLongPress: () => open(context),
-            child: const SizedBox(width: 120, height: 60, child: Text('x')),
+      child: MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: GestureDetector(
+                key: const Key('held'),
+                onLongPress: () => open(context),
+                child: const SizedBox(width: 120, height: 60, child: Text('x')),
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 Future<void> _frames(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {

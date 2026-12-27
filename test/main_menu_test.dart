@@ -143,9 +143,7 @@ void main() {
     expect(find.byKey(const Key('menu_new_game_plus')), findsNothing);
 
     await tester.runAsync(
-      () => container
-          .read(finishedStoryProvider.notifier)
-          .record(
+      () => container.read(finishedStoryProvider.notifier).record(
             PlayerSession.fromJson({
               'raceId': 'elf',
               'professionId': 'mage',
@@ -194,19 +192,19 @@ void main() {
     }
 
     String session(String name, {int cycle = 0}) => json.encode({
-      'raceId': 'dwarf',
-      'professionId': 'warrior',
-      'characterName': name,
-      'newGamePlusCycle': cycle,
-      'enemyKillCounts': <String, dynamic>{},
-    });
+          'raceId': 'dwarf',
+          'professionId': 'warrior',
+          'characterName': name,
+          'newGamePlusCycle': cycle,
+          'enemyKillCounts': <String, dynamic>{},
+        });
 
     String slot(String name, String nodeId, {int cycle = 0}) => json.encode({
-      'session': json.decode(session(name, cycle: cycle)),
-      'currentNodeId': nodeId,
-      'history': ['0', '100'],
-      'savedAt': '2026-09-20T18:00:00.000',
-    });
+          'session': json.decode(session(name, cycle: cycle)),
+          'currentNodeId': nodeId,
+          'history': ['0', '100'],
+          'savedAt': '2026-09-20T18:00:00.000',
+        });
 
     testWidgets('a game already on an ending offers New Game+', (tester) async {
       final container = await openMenu(tester, {

@@ -52,12 +52,13 @@ ChoiceGate choiceGateFor(
   StoryChoice choice,
   PlayerSession session,
   CoastWorld world,
-) => choicePoliticsGate(
-  choice,
-  politics: session.politics,
-  flags: session.flags,
-  world: world,
-);
+) =>
+    choicePoliticsGate(
+      choice,
+      politics: session.politics,
+      flags: session.flags,
+      world: world,
+    );
 
 /// Whether [choice] is out of sight for [session]: its flags hide it, or
 /// its politics gate fails and it has no locked text to show instead.
@@ -88,19 +89,18 @@ Future<CoastChange> applyStoryPoliticsNow(
   final data = await loadClanData(ref);
   final events = await _loadPoliticsEvents(ref);
   final companions = await _companions(ref);
-  final change = await ref
-      .read(playerSessionProvider.notifier)
-      .applyStoryPolitics(
-        politics,
-        nodeId: nodeId,
-        key: key,
-        cause: cause,
-        data: data,
-        geography: ref.read(geographyProvider),
-        events: events,
-        companions: companions,
-        chapter: ref.read(reachedChapterProvider),
-      );
+  final change =
+      await ref.read(playerSessionProvider.notifier).applyStoryPolitics(
+            politics,
+            nodeId: nodeId,
+            key: key,
+            cause: cause,
+            data: data,
+            geography: ref.read(geographyProvider),
+            events: events,
+            companions: companions,
+            chapter: ref.read(reachedChapterProvider),
+          );
   if (change.applied && change.mustered) {
     ref.read(hostMusteredNoticeProvider.notifier).state = true;
   }
@@ -119,9 +119,7 @@ Future<InfluenceResult> applyQuestInfluenceNow(
 }) async {
   final data = await loadClanData(ref);
   final geography = await loadGeography(ref);
-  return ref
-      .read(playerSessionProvider.notifier)
-      .applyQuestInfluence(
+  return ref.read(playerSessionProvider.notifier).applyQuestInfluence(
         quest,
         data: data,
         geography: geography,
@@ -139,9 +137,7 @@ Future<CoastChange> applyThroneEditNow(
 ) async {
   final data = await loadClanData(ref);
   final events = await _loadPoliticsEvents(ref);
-  return ref
-      .read(playerSessionProvider.notifier)
-      .applyThroneEdit(
+  return ref.read(playerSessionProvider.notifier).applyThroneEdit(
         politics,
         data: data,
         events: events,
@@ -201,9 +197,7 @@ Future<CoastChange> fireCoastEventNow(WidgetRef ref, String eventId) async {
   final events = await _loadPoliticsEvents(ref);
   final data = await loadClanData(ref);
   final companions = await _companions(ref);
-  return ref
-      .read(playerSessionProvider.notifier)
-      .firePoliticsEvent(
+  return ref.read(playerSessionProvider.notifier).firePoliticsEvent(
         eventId,
         data: data,
         geography: ref.read(geographyProvider),

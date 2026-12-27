@@ -209,8 +209,8 @@ Future<bool> walkToDistrict(WidgetRef ref, String districtId) async {
 /// list of places.
 final _standingAtPlaceProvider =
     StateProvider<({String nodeId, String districtId, String placeId})?>(
-      (ref) => null,
-    );
+  (ref) => null,
+);
 
 /// The id of the place (WayPlace.id) the party stands at in its district
 /// (see [_standingAtPlaceProvider]), or null when it is at the list.

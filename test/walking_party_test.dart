@@ -13,8 +13,8 @@ AllyState _ally(String id) =>
     AllyState(companionId: id, currentHealth: AllyState.fullHealthSentinel);
 
 List<String> _ids(List<WalkingPartyMember> party) => [
-  for (final m in party) m.id,
-];
+      for (final m in party) m.id,
+    ];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -66,9 +66,7 @@ void main() {
     addTearDown(container.dispose);
     expect(_ids(container.read(walkingPartyProvider)), ['hero']);
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    await container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    await container.read(playerSessionProvider.notifier).loadSession(
           baseSession(
             recruitedAllies: [_ally('maren')],
             activeAllyIds: const ['maren'],

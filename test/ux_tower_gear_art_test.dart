@@ -59,8 +59,8 @@ void main() {
     expect(art, findsWidgets, reason: 'the gear cards show their items');
     for (final e in art.evaluate()) {
       final id = (e.widget.key as ValueKey<String>).value.substring(
-        'tower_gear_art_'.length,
-      );
+            'tower_gear_art_'.length,
+          );
       expect(
         ItemIcons.allIds.contains(id),
         isTrue,

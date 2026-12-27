@@ -39,9 +39,9 @@ void main() {
     await t.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'),
-          (c) async => 1,
-        );
+      const MethodChannel('flutter_tts'),
+      (c) async => 1,
+    );
     final run = towerStart(
       seed: 3,
       raceId: 'human',

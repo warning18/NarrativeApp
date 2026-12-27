@@ -96,7 +96,8 @@ void main() {
     },
   );
 
-  test("the Tower's calling picker names by the Tower name; the story's "
+  test(
+      "the Tower's calling picker names by the Tower name; the story's "
       'keeps professionName', () {
     final story = ChoiceBook(
       races: const {},

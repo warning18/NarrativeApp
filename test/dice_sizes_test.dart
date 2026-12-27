@@ -292,11 +292,11 @@ const Map<String, List<_Face>> _before = {
 };
 
 _Face _face(Map<String, dynamic> f) => (
-  f['type'] as String,
-  (f['value'] as num).toInt(),
-  f['linkedSkillID'] as String? ?? '',
-  (f['weight'] as num).toDouble(),
-);
+      f['type'] as String,
+      (f['value'] as num).toInt(),
+      f['linkedSkillID'] as String? ?? '',
+      (f['weight'] as num).toDouble(),
+    );
 
 List<Map<String, dynamic>> _facesOf(Map<String, dynamic> dice, String id) =>
     ((dice[id] as Map<String, dynamic>)['faces'] as List)
@@ -362,8 +362,8 @@ void main() {
             for (final f in old)
               if (f.$1 != 'Skill') f.$2,
           ];
-          final average = (plain.reduce((a, b) => a + b) / plain.length)
-              .round();
+          final average =
+              (plain.reduce((a, b) => a + b) / plain.length).round();
           for (var i = old.length; i < faces.length; i++) {
             final f = faces[i];
             if (retuned.containsKey(i)) {
@@ -504,9 +504,14 @@ void main() {
         isTrue,
       );
       expect(
-        canSetSkillOnFace('warrior_shield_bash', 1, iron, const {
-          '0': 'warrior_shield_bash',
-        }, skills),
+        canSetSkillOnFace(
+            'warrior_shield_bash',
+            1,
+            iron,
+            const {
+              '0': 'warrior_shield_bash',
+            },
+            skills),
         isFalse,
       );
       // Placed over the signature face itself, it is one of the copies.
@@ -519,44 +524,44 @@ void main() {
 
   group('old saves', () {
     Map<String, dynamic> oldSave() => {
-      'saveVersion': 6,
-      'raceId': 'human',
-      'professionId': 'mage',
-      'gold': 100,
-      'ownedDiceIds': ['starter_die', 'flame_die', 'stone_die'],
-      'equippedDiceId': 'flame_die',
-      'unlockedSkillIds': ['fireball', 'heavy_attack', 'wrath_of_dawn'],
-      'inventoryItemIds': <String>[],
-      'diceSkillAssignments': {
-        'flame_die': {'1': 'wrath_of_dawn', '5': 'heavy_attack'},
-        'stone_die': {
-          '1': 'fireball',
-          '4': 'heavy_attack',
-          '5': 'wrath_of_dawn',
-        },
-      },
-      'diceUpgrades': {
-        'flame_die': {
-          '1': {'hones': 1},
-        },
-        'stone_die': {
-          '0': {'hones': 1},
-          '1': {'hones': 2, 'keyword': 'steady'},
-          '4': {'recastType': 'Attack'},
-          '5': {'keyword': 'cleave'},
-        },
-        'sable:shadow_die': {
-          '4': {'hones': 1},
-        },
-      },
-      'recruitedAllies': [
-        {
-          'companionId': 'sable',
-          'currentHealth': 10,
-          'diceSkillAssignments': {'1': 'rogue_backstab', '5': 'fireball'},
-        },
-      ],
-    };
+          'saveVersion': 6,
+          'raceId': 'human',
+          'professionId': 'mage',
+          'gold': 100,
+          'ownedDiceIds': ['starter_die', 'flame_die', 'stone_die'],
+          'equippedDiceId': 'flame_die',
+          'unlockedSkillIds': ['fireball', 'heavy_attack', 'wrath_of_dawn'],
+          'inventoryItemIds': <String>[],
+          'diceSkillAssignments': {
+            'flame_die': {'1': 'wrath_of_dawn', '5': 'heavy_attack'},
+            'stone_die': {
+              '1': 'fireball',
+              '4': 'heavy_attack',
+              '5': 'wrath_of_dawn',
+            },
+          },
+          'diceUpgrades': {
+            'flame_die': {
+              '1': {'hones': 1},
+            },
+            'stone_die': {
+              '0': {'hones': 1},
+              '1': {'hones': 2, 'keyword': 'steady'},
+              '4': {'recastType': 'Attack'},
+              '5': {'keyword': 'cleave'},
+            },
+            'sable:shadow_die': {
+              '4': {'hones': 1},
+            },
+          },
+          'recruitedAllies': [
+            {
+              'companionId': 'sable',
+              'currentHealth': 10,
+              'diceSkillAssignments': {'1': 'rogue_backstab', '5': 'fireball'},
+            },
+          ],
+        };
 
     test('a d6 that grew keeps its picks and work on the same faces', () {
       final session = PlayerSession.fromJson(oldSave());
@@ -723,9 +728,7 @@ void main() {
     test('handing in the Candle Count gives it', () async {
       final container = await _session({'raceId': 'human'});
       addTearDown(container.dispose);
-      await container
-          .read(playerSessionProvider.notifier)
-          .completeQuest(
+      await container.read(playerSessionProvider.notifier).completeQuest(
             'q_ch5_candle_count',
             rewardDiceId:
                 (_table('quests')['q_ch5_candle_count'] as Map)['rewardDiceID']
@@ -917,8 +920,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       // Rolled again, the coin spent, and the outcome follows.
       final element = tester.element(find.byType(LandCrossingScreen));
-      final session = ProviderScope.containerOf(element)
-          .read(playerSessionProvider);
+      final session =
+          ProviderScope.containerOf(element).read(playerSessionProvider);
       expect(session.inventoryItemIds, isNot(contains(fateCoinId)));
       expect(find.byKey(const Key('crossing_fate_coin')), findsNothing);
       expect(find.textContaining('The coin lands'), findsOneWidget);

@@ -80,9 +80,9 @@ void main() {
   ];
   StoryChoice choiceTo(String nodeId, String target) =>
       nodes[nodeId]!.choices.singleWhere(
-        (c) => c.nextId == target,
-        orElse: () => fail('$nodeId does not lead to $target'),
-      );
+            (c) => c.nextId == target,
+            orElse: () => fail('$nodeId does not lead to $target'),
+          );
 
   test(
     'chapter 1 has no padding: 52 scenes, all reachable but the parked alley',
@@ -233,8 +233,7 @@ void main() {
       for (final choice in node.choices) {
         for (final flag in choice.flagsToAdd) {
           // A `feat_` flag is read by the feature unlocks, not the story.
-          final read =
-              flagsRead.contains(flag) ||
+          final read = flagsRead.contains(flag) ||
               flag.startsWith('feat_') ||
               hubPrefixes.any((p) => p.isNotEmpty && flag.startsWith(p));
           expect(
@@ -288,9 +287,8 @@ void main() {
 
     for (final (hub, lost, sign) in [('110', '115', -1), ('120', '125', 1)]) {
       test('$hub: one more fight each, no healing, paid; stop after any', () {
-        final links = nodes[hub]!.choices
-            .where((c) => c.triggersCombat)
-            .toList();
+        final links =
+            nodes[hub]!.choices.where((c) => c.triggersCombat).toList();
         expect(links, hasLength(3));
         String? previous;
         for (final link in links) {
@@ -321,12 +319,12 @@ void main() {
         () {
           // Every link won so far is gold lost; the first fight's included.
           final first = nodes['105']!.choices.singleWhere(
-            (c) =>
-                c.loseNextId == lost &&
-                c.showIfFlags.single.contains(
-                  hub == '110' ? 'tables' : 'rescue',
-                ),
-          );
+                (c) =>
+                    c.loseNextId == lost &&
+                    c.showIfFlags.single.contains(
+                      hub == '110' ? 'tables' : 'rescue',
+                    ),
+              );
           final links = [
             first,
             ...nodes[hub]!.choices.where((c) => c.triggersCombat),
@@ -343,9 +341,8 @@ void main() {
             };
             final shown = crawl.where((c) => !c.isHiddenFor(held)).toList();
             expect(shown, hasLength(1), reason: 'lost at link $lostAt');
-            final won = links
-                .take(lostAt)
-                .fold<int>(0, (sum, l) => sum + l.goldMod);
+            final won =
+                links.take(lostAt).fold<int>(0, (sum, l) => sum + l.goldMod);
             expect(shown.single.goldMod, -won, reason: 'lost at link $lostAt');
           }
         },
@@ -558,8 +555,8 @@ void main() {
     // hearing in Saltmouth, not also at the Wells.
     expect(nodes['1210']!.choices.single.politics, isNull);
     final vess = nodes['2015']!.choices.singleWhere(
-      (c) => c.nextId == '2015_vess',
-    );
+          (c) => c.nextId == '2015_vess',
+        );
     expect(vess.hideIfFlags, contains('q_ch1_vess_in_the_dark_accepted'));
     expect(vess.hideIfFlags, isNot(contains('met_vess')));
   });

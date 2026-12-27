@@ -40,13 +40,14 @@ TextStyle inkProse(
   Color color, {
   double? height = 1.2,
   FontWeight? weight,
-}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: size,
-  height: height,
-  color: color,
-  fontWeight: weight,
-);
+}) =>
+    TextStyle(
+      fontFamily: InkFonts.prose,
+      fontSize: size,
+      height: height,
+      color: color,
+      fontWeight: weight,
+    );
 
 /// A title in the ink look: [InkFonts.display] at [size] in [color].
 TextStyle inkDisplay(double size, Color color, {double? height = 1.1}) =>
@@ -137,16 +138,17 @@ class InkColors extends ThemeExtension<InkColors> {
     Color? heal,
     Color? seam,
     Color? ash,
-  }) => InkColors(
-    gold: gold ?? this.gold,
-    blood: blood ?? this.blood,
-    ember: ember ?? this.ember,
-    tide: tide ?? this.tide,
-    voidColor: voidColor ?? this.voidColor,
-    heal: heal ?? this.heal,
-    seam: seam ?? this.seam,
-    ash: ash ?? this.ash,
-  );
+  }) =>
+      InkColors(
+        gold: gold ?? this.gold,
+        blood: blood ?? this.blood,
+        ember: ember ?? this.ember,
+        tide: tide ?? this.tide,
+        voidColor: voidColor ?? this.voidColor,
+        heal: heal ?? this.heal,
+        seam: seam ?? this.seam,
+        ash: ash ?? this.ash,
+      );
 
   @override
   InkColors lerp(ThemeExtension<InkColors>? other, double t) {
@@ -298,48 +300,49 @@ ThemeData buildAppTheme(ColorScheme scheme, {FrameStyle? frames}) {
   final framed = frames;
   final parchment = scheme.brightness == Brightness.light;
   ButtonStyle frameButton(bool primary) => ButtonStyle(
-    backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-    shadowColor: const WidgetStatePropertyAll(Colors.transparent),
-    foregroundColor: WidgetStatePropertyAll(
-      primary ? const Color(0xFFF4E8CF) : const Color(0xFFE8DCC0),
-    ),
-    shape: WidgetStateProperty.resolveWith((states) {
-      final off = states.contains(WidgetState.disabled);
-      final down = states.contains(WidgetState.pressed);
-      // Only the wood tier keeps the honey primary face: the bronze,
-      // sapphire and gold ones read as one flat colour, so iron, silver
-      // and gilt wear the kit's steel face.
-      final honey = primary && framed!.material == FrameMaterial.wood;
-      return FrameBorder(
-        piece: honey
-            ? (off
-                  ? FramePiece.buttonPrimaryDisabled
-                  : down
-                  ? FramePiece.buttonPrimaryPressed
-                  : FramePiece.buttonPrimary)
-            : (off
-                  ? FramePiece.buttonSecondaryDisabled
-                  : down
-                  ? FramePiece.buttonSecondaryPressed
-                  : FramePiece.buttonSecondary),
-        material: framed!.material,
-        env: EnvDecor.none,
-        pixel: framed.compactScale,
-        fillCenter: true,
-        plate: switch (framed.material) {
-          FrameMaterial.wood => off ? Palette.brown13 : const Color(0xFF3B2814),
-          // The silver face has an engraved line across its middle,
-          // which would run through the label.
-          FrameMaterial.silver =>
-            off ? const Color(0xFF3A3F47) : const Color(0xFF3E4856),
-          _ => null,
-        },
+        backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+        foregroundColor: WidgetStatePropertyAll(
+          primary ? const Color(0xFFF4E8CF) : const Color(0xFFE8DCC0),
+        ),
+        shape: WidgetStateProperty.resolveWith((states) {
+          final off = states.contains(WidgetState.disabled);
+          final down = states.contains(WidgetState.pressed);
+          // Only the wood tier keeps the honey primary face: the bronze,
+          // sapphire and gold ones read as one flat colour, so iron, silver
+          // and gilt wear the kit's steel face.
+          final honey = primary && framed!.material == FrameMaterial.wood;
+          return FrameBorder(
+            piece: honey
+                ? (off
+                    ? FramePiece.buttonPrimaryDisabled
+                    : down
+                        ? FramePiece.buttonPrimaryPressed
+                        : FramePiece.buttonPrimary)
+                : (off
+                    ? FramePiece.buttonSecondaryDisabled
+                    : down
+                        ? FramePiece.buttonSecondaryPressed
+                        : FramePiece.buttonSecondary),
+            material: framed!.material,
+            env: EnvDecor.none,
+            pixel: framed.compactScale,
+            fillCenter: true,
+            plate: switch (framed.material) {
+              FrameMaterial.wood =>
+                off ? Palette.brown13 : const Color(0xFF3B2814),
+              // The silver face has an engraved line across its middle,
+              // which would run through the label.
+              FrameMaterial.silver =>
+                off ? const Color(0xFF3A3F47) : const Color(0xFF3E4856),
+              _ => null,
+            },
+          );
+        }),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
       );
-    }),
-    padding: const WidgetStatePropertyAll(
-      EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    ),
-  );
   return base.copyWith(
     pageTransitionsTheme: _inkTransitions,
     textTheme: textTheme,
@@ -439,9 +442,8 @@ ThemeData buildAppTheme(ColorScheme scheme, {FrameStyle? frames}) {
       elevation: 0,
       shape: framed != null
           ? FrameBorder(
-              piece: parchment
-                  ? FramePiece.panelParchment
-                  : FramePiece.panelDark,
+              piece:
+                  parchment ? FramePiece.panelParchment : FramePiece.panelDark,
               material: framed.material,
               env: framed.env,
               pixel: framed.compactScale,

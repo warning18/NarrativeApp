@@ -49,15 +49,16 @@ void main() {
     int rules = 7,
     List<String> pool = towerStartClanPool,
     String professionId = 'warrior',
-  }) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: professionId,
-    clanPool: pool,
-    events: towerEventsLive,
-    rules: rules,
-    data: data,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: professionId,
+        clanPool: pool,
+        events: towerEventsLive,
+        rules: rules,
+        data: data,
+      );
 
   TowerRun win(TowerRun run) {
     final hero = towerHeroOf(run, data);
@@ -221,7 +222,8 @@ void main() {
       );
     });
 
-    test('Supplies: two bundles and a piece of gear; Purse: two pieces and the '
+    test(
+        'Supplies: two bundles and a piece of gear; Purse: two pieces and the '
         'large purse with its catch', () {
       expect(towerSuppliesGear, isTrue);
       expect(towerPursePieces, 2);
@@ -264,7 +266,8 @@ void main() {
       expect(piece.pendingGear?.itemId, purse.offer[0].id);
     });
 
-    test('the Supplies\' piece at the table\'s tier, the Purse\'s a tier '
+    test(
+        'the Supplies\' piece at the table\'s tier, the Purse\'s a tier '
         'under', () {
       String rarity(String id) =>
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
@@ -331,7 +334,7 @@ void main() {
     });
 
     TowerRun gambleStep() {
-      for (var seed = 1; ; seed++) {
+      for (var seed = 1;; seed++) {
         final run = win(start(seed: seed));
         if (towerPouchesOf(run, data).any((p) => p.isGamble)) return run;
       }
@@ -752,8 +755,8 @@ void main() {
       for (final table in [TowerTableKind.loot, TowerTableKind.levelUp]) {
         final run = toStep(start(), table)!;
         TowerRun reload(TowerRun r) => TowerRun.fromJson(
-          jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>,
-        );
+              jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>,
+            );
         final step = reload(run);
         expect(step.atPouchStep, isTrue);
         expect(towerPouchesOf(step, data), towerPouchesOf(run, data));
@@ -845,13 +848,13 @@ void main() {
         for (var seed = 1; seed <= 3; seed++) {
           var steps = 0;
           TowerRun play({TowerPouchChoice? pouchChoice}) => playTowerRun(
-            seed: seed,
-            data: data,
-            progress: towerAllUnlocked,
-            events: towerEventsLive,
-            rules: 7,
-            pouchChoice: pouchChoice,
-          );
+                seed: seed,
+                data: data,
+                progress: towerAllUnlocked,
+                events: towerEventsLive,
+                rules: 7,
+                pouchChoice: pouchChoice,
+              );
           final mine = play(
             pouchChoice: (run, pouches, bot) {
               steps++;
@@ -961,9 +964,9 @@ void main() {
             tables: data.clans,
           );
           final first = towerOpenPouch(run, data, i).offer.firstWhere(
-            (c) => c.kind == TowerRewardKind.skill,
-            orElse: () => const TowerReward(TowerRewardKind.die),
-          );
+                (c) => c.kind == TowerRewardKind.skill,
+                orElse: () => const TowerReward(TowerRewardKind.die),
+              );
           if (first.kind != TowerRewardKind.skill || gifts.contains(first.id)) {
             continue;
           }

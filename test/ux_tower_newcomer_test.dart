@@ -92,7 +92,7 @@ void main() {
           'tutorial_enabled': false,
           'tower_discovery_v1': veteran
               ? '{"unlocked":["stats","gear","dice","gold","marks","weather",'
-                    '"kept","fast","odds"]}'
+                  '"kept","fast","odds"]}'
               : '{"unlocked":["stats","gear","dice","gold","weather","flag"]}',
           'tower_inventory_hint_seen': true,
           'fight_face_tip_seen': true,

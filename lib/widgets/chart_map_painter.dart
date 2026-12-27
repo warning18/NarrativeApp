@@ -94,15 +94,15 @@ class ChartMapPainter extends CustomPainter {
     this.zoomOf,
     this.fogOf,
     Listenable? view,
-  }) : _fixedGlobe = globe,
-       super(
-         repaint: Listenable.merge([
-           frame,
-           walk,
-           _ready,
-           if (view != null) view,
-         ]),
-       );
+  })  : _fixedGlobe = globe,
+        super(
+          repaint: Listenable.merge([
+            frame,
+            walk,
+            _ready,
+            if (view != null) view,
+          ]),
+        );
 
   final ValueNotifier<int> frame;
   final Animation<double> walk;
@@ -206,8 +206,8 @@ class ChartMapPainter extends CustomPainter {
   int get _lod => _zoom < 1.8
       ? 0
       : _zoom < 4.5
-      ? 1
-      : 2;
+          ? 1
+          : 2;
 
   /// How much the screen scales what is drawn, on top of [_k]: the flat
   /// chart sits in a viewer that scales the canvas by the zoom, so names and
@@ -611,27 +611,27 @@ class ChartMapPainter extends CustomPainter {
   static Color climateTint(ChartCalque calque, double value) {
     final List<(double, Color)> stops = switch (calque) {
       ChartCalque.height => const [
-        (0.0, Color(0xFF3F7A4E)),
-        (0.18, Color(0xFF7FA05A)),
-        (0.38, Color(0xFFC9B46A)),
-        (0.6, Color(0xFFB07A48)),
-        (0.8, Color(0xFF8A6652)),
-        (1.0, Color(0xFFF2F2F2)),
-      ],
+          (0.0, Color(0xFF3F7A4E)),
+          (0.18, Color(0xFF7FA05A)),
+          (0.38, Color(0xFFC9B46A)),
+          (0.6, Color(0xFFB07A48)),
+          (0.8, Color(0xFF8A6652)),
+          (1.0, Color(0xFFF2F2F2)),
+        ],
       ChartCalque.humidity => const [
-        (0.0, Color(0xFFCB9A55)),
-        (0.3, Color(0xFFB7B46E)),
-        (0.55, Color(0xFF7FA66A)),
-        (0.8, Color(0xFF4E8F8E)),
-        (1.0, Color(0xFF3A6FA8)),
-      ],
+          (0.0, Color(0xFFCB9A55)),
+          (0.3, Color(0xFFB7B46E)),
+          (0.55, Color(0xFF7FA66A)),
+          (0.8, Color(0xFF4E8F8E)),
+          (1.0, Color(0xFF3A6FA8)),
+        ],
       _ => const [
-        (0.0, Color(0xFF5B7FD9)),
-        (0.3, Color(0xFF9FC4E6)),
-        (0.5, Color(0xFFE6E0B4)),
-        (0.72, Color(0xFFE59A4A)),
-        (1.0, Color(0xFFBF3A2B)),
-      ],
+          (0.0, Color(0xFF5B7FD9)),
+          (0.3, Color(0xFF9FC4E6)),
+          (0.5, Color(0xFFE6E0B4)),
+          (0.72, Color(0xFFE59A4A)),
+          (1.0, Color(0xFFBF3A2B)),
+        ],
     };
     final v = value.clamp(0.0, 1.0);
     for (var i = 0; i + 1 < stops.length; i++) {
@@ -685,9 +685,8 @@ class ChartMapPainter extends CustomPainter {
     // Contours: of height on the height calque, of moisture on its own.
     if (calque == ChartCalque.warmth) return;
     final humid = calque == ChartCalque.humidity;
-    final levels = humid
-        ? const [0.35, 0.55, 0.75]
-        : const [0.2, 0.35, 0.5, 0.65, 0.8];
+    final levels =
+        humid ? const [0.35, 0.55, 0.75] : const [0.2, 0.35, 0.5, 0.65, 0.8];
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.35
@@ -804,13 +803,11 @@ class ChartMapPainter extends CustomPainter {
       for (var x = 0; x < w; x++) {
         final p = Offset((x + 0.5) / _shadePx, (y + 0.5) / _shadePx);
         if (!climate.isLand(p)) continue;
-        final gx =
-            (height(p + const Offset(0.7, 0)) -
+        final gx = (height(p + const Offset(0.7, 0)) -
                 height(p - const Offset(0.7, 0))) /
             1.4 *
             _reliefExaggeration;
-        final gy =
-            (height(p + const Offset(0, 0.7)) -
+        final gy = (height(p + const Offset(0, 0.7)) -
                 height(p - const Offset(0, 0.7))) /
             1.4 *
             _reliefExaggeration;
@@ -860,34 +857,33 @@ class ChartMapPainter extends CustomPainter {
   ChartMapPainter _flatTwin() {
     final zoom = _zoom;
     return ChartMapPainter(
-        frame: frame,
-        walk: walk,
-        geography: geography,
-        palette: palette,
-        language: language,
-        discovered: discovered,
-        legs: legs,
-        ahead: ahead,
-        selectedId: selectedId,
-        here: here,
-        walking: walking,
-        walkPath: walkPath,
-        chapterFilter: chapterFilter,
-        reduceMotion: reduceMotion,
-        chapterColor: chapterColor,
-        fog: fog,
-        calque: calque,
-        clanColours: clanColours,
-        standingOf: standingOf,
-        shopPlaces: shopPlaces,
-        campPlaces: campPlaces,
-        townTints: townTints,
-        townTintsFrom: townTintsFrom,
-        townFade: townFade,
-        detail: detail,
-        zoomOf: () => zoom,
-      )
-      .._whole = const Rect.fromLTWH(
+      frame: frame,
+      walk: walk,
+      geography: geography,
+      palette: palette,
+      language: language,
+      discovered: discovered,
+      legs: legs,
+      ahead: ahead,
+      selectedId: selectedId,
+      here: here,
+      walking: walking,
+      walkPath: walkPath,
+      chapterFilter: chapterFilter,
+      reduceMotion: reduceMotion,
+      chapterColor: chapterColor,
+      fog: fog,
+      calque: calque,
+      clanColours: clanColours,
+      standingOf: standingOf,
+      shopPlaces: shopPlaces,
+      campPlaces: campPlaces,
+      townTints: townTints,
+      townTintsFrom: townTintsFrom,
+      townFade: townFade,
+      detail: detail,
+      zoomOf: () => zoom,
+    ).._whole = const Rect.fromLTWH(
         0,
         0,
         worldMapWidth * 1.0,
@@ -999,9 +995,9 @@ class ChartMapPainter extends CustomPainter {
   static const int _meshRows =
       worldMapHeight ~/ 3 + (worldMapHeight % 3 == 0 ? 1 : 2);
   static Offset _meshPoint(int i, int j) => Offset(
-    math.min(i * _meshStep, worldMapWidth * 1.0),
-    math.min(j * _meshStep, worldMapHeight * 1.0),
-  );
+        math.min(i * _meshStep, worldMapWidth * 1.0),
+        math.min(j * _meshStep, worldMapHeight * 1.0),
+      );
   static final Map<ChartGeography, Float32List> _meshLifts = {};
   static final Map<int, Float32List> _meshTexture = {};
 
@@ -1088,9 +1084,8 @@ class ChartMapPainter extends CustomPainter {
             // it is shrunk, it stays smooth (hard, it would shimmer).
             // The change falls on the step where the skin itself gets
             // finer.
-            filterQuality: _lod >= 1
-                ? FilterQuality.none
-                : FilterQuality.medium,
+            filterQuality:
+                _lod >= 1 ? FilterQuality.none : FilterQuality.medium,
           ),
       );
     }
@@ -1348,8 +1343,7 @@ class ChartMapPainter extends CustomPainter {
         );
         for (final p in line) {
           for (var j = 0; j < 2; j++) {
-            final at =
-                p +
+            final at = p +
                 Offset(
                   rng.nextDouble() * 3 - 1.5,
                   rng.nextDouble() * 2.5 - 1.25,
@@ -1408,14 +1402,16 @@ class ChartMapPainter extends CustomPainter {
         palette.sea,
         palette.coast,
         0.6,
-      )!.withValues(alpha: 0.85)
+      )!
+          .withValues(alpha: 0.85)
       ..strokeWidth = 0.28;
     final far = Paint()
       ..color = Color.lerp(
         palette.sea,
         palette.coast,
         0.5,
-      )!.withValues(alpha: 0.5)
+      )!
+          .withValues(alpha: 0.5)
       ..strokeWidth = 0.25;
     // Which side is the sea: the first edge's left normal, tested once.
     var sign = 1.0;
@@ -1573,9 +1569,9 @@ class ChartMapPainter extends CustomPainter {
         i.isEven
             ? (Paint()..color = ink)
             : (Paint()
-                ..color = ink
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 0.3),
+              ..color = ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.3),
       );
     }
     final caption = _layout(
@@ -1988,13 +1984,14 @@ class ChartMapPainter extends CustomPainter {
     required int seed,
     int bends = 3,
     double amp = 0.16,
-  }) => _wound[(a, b, seed, bends, amp)] ??= windingRoad(
-    a,
-    b,
-    seed: seed,
-    bends: bends,
-    amp: amp,
-  );
+  }) =>
+      _wound[(a, b, seed, bends, amp)] ??= windingRoad(
+        a,
+        b,
+        seed: seed,
+        bends: bends,
+        amp: amp,
+      );
 
   TextPainter _layout(String text, TextStyle style) {
     final key = (text, style);
@@ -2069,12 +2066,12 @@ class ChartMapPainter extends CustomPainter {
     int rank(Landmark l) => l.id == standing?.id
         ? 0
         : l.id == selectedId
-        ? 1
-        : l.id == goalId
-        ? 2
-        : l.big
-        ? 3
-        : 4;
+            ? 1
+            : l.id == goalId
+                ? 2
+                : l.big
+                    ? 3
+                    : 4;
     final order = [for (final (i, l) in reached.indexed) (rank(l), i, l)]
       ..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
     for (final (rk, _, l) in order) {
@@ -2165,18 +2162,18 @@ class ChartMapPainter extends CustomPainter {
               color: palette.label.withValues(alpha: 0.75),
             )
           : label.sea
-          ? TextStyle(
-              fontFamily: InkFonts.prose,
-              fontStyle: FontStyle.italic,
-              fontSize: _font(7, 12),
-              color: palette.label,
-            )
-          : TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: _font(8, 12.5),
-              letterSpacing: 1.5 * t,
-              color: palette.label,
-            );
+              ? TextStyle(
+                  fontFamily: InkFonts.prose,
+                  fontStyle: FontStyle.italic,
+                  fontSize: _font(7, 12),
+                  color: palette.label,
+                )
+              : TextStyle(
+                  fontFamily: InkFonts.display,
+                  fontSize: _font(8, 12.5),
+                  letterSpacing: 1.5 * t,
+                  color: palette.label,
+                );
       final painter = _layout(text, style);
       final size = Size(painter.width, painter.height);
       if (!_vis(Offset(label.x, label.y))) continue;
@@ -2284,9 +2281,8 @@ class ChartMapPainter extends CustomPainter {
       if (!_vis(f.at)) continue;
       final featureAt = _at(f.at);
       final seat = f.kind == ChartFeatureKind.seat;
-      final colour = seat
-          ? (clanColours[f.clan] ?? palette.label)
-          : palette.place;
+      final colour =
+          seat ? (clanColours[f.clan] ?? palette.label) : palette.place;
       final lines = [
         if (f.landmark.isEmpty)
           (
@@ -2577,8 +2573,7 @@ class ChartMapPainter extends CustomPainter {
       canvas.saveLayer(whole, Paint());
       final fogPaint = Paint()
         ..color = palette.fog.withValues(
-          alpha:
-              (fog == ChartFog.uncharted ? 0.94 : 0.9) *
+          alpha: (fog == ChartFog.uncharted ? 0.94 : 0.9) *
               (fogOf?.call() ?? 1).clamp(0.0, 1.0),
         );
       if (globe case final g?) {
@@ -2678,8 +2673,7 @@ class ChartMapPainter extends CustomPainter {
     // The road walked, a cased road in each chapter's colour, its dashes
     // moving along; a sea leg is a dashed wake.
     for (final (a, b) in legs) {
-      final on =
-          (_active(a) && _active(b)) ||
+      final on = (_active(a) && _active(b)) ||
           (chapterFilter != 0 &&
               (a.chapter == chapterFilter || b.chapter == chapterFilter));
       final from = geography.of(a), to = geography.of(b);
@@ -2695,11 +2689,10 @@ class ChartMapPainter extends CustomPainter {
           amp: seaLeg ? 0.08 : 0.16,
         ),
       );
-      final colour =
-          (chapterFilter == 0 || a.chapter == chapterFilter
-                  ? chapterColor(a.chapter)
-                  : chapterColor(b.chapter))
-              .withValues(alpha: on ? 0.95 : 0.3);
+      final colour = (chapterFilter == 0 || a.chapter == chapterFilter
+              ? chapterColor(a.chapter)
+              : chapterColor(b.chapter))
+          .withValues(alpha: on ? 0.95 : 0.3);
       _road(
         canvas,
         path,
@@ -2719,11 +2712,10 @@ class ChartMapPainter extends CustomPainter {
       final p = _at(geography.of(l));
       final isHere = l.id == standing?.id;
       final opacity = _active(l) ? 1.0 : 0.35;
-      final color =
-          (_voidPlaces.contains(l.id)
-                  ? palette.voidColor
-                  : chapterColor(l.chapter))
-              .withValues(alpha: opacity);
+      final color = (_voidPlaces.contains(l.id)
+              ? palette.voidColor
+              : chapterColor(l.chapter))
+          .withValues(alpha: opacity);
       final base = l.atSea ? 2.4 * m : (l.big ? 3.6 : 2.6) * m;
       // Held to a readable size on a chart looked at close: a plate under
       // the mark (so it reads on dark and light ground) at least 24 px across
@@ -2810,9 +2802,8 @@ class ChartMapPainter extends CustomPainter {
       if (!_vis(geography.of(l))) continue;
       final p = _at(geography.of(l));
       final isGoal = l.id == goalId;
-      final colour = isGoal
-          ? palette.mark
-          : palette.place.withValues(alpha: 0.9);
+      final colour =
+          isGoal ? palette.mark : palette.place.withValues(alpha: 0.9);
       canvas.drawCircle(
         p,
         _atLeast(2.8 * m, 12),

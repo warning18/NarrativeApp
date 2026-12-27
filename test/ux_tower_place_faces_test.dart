@@ -29,28 +29,28 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
 
-  testWidgets('a face holding a skill shows that skill on the wheel and in the '
+  testWidgets(
+      'a face holding a skill shows that skill on the wheel and in the '
       'strip', (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
-    var run =
-        towerStart(
-          seed: 5,
-          raceId: 'human',
-          professionId: 'warrior',
-          data: data,
-        ).copyWith(
-          skillFace: true,
-          floor: 4,
-          taken: {
-            1: const TowerReward(TowerRewardKind.skill, id: 'precision_thrust'),
-            2: const TowerReward(
-              TowerRewardKind.skill,
-              id: 'improvised_strike',
-            ),
-            3: const TowerReward(TowerRewardKind.skill, id: 'ruthless_edge'),
-          },
-        );
+    var run = towerStart(
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(
+      skillFace: true,
+      floor: 4,
+      taken: {
+        1: const TowerReward(TowerRewardKind.skill, id: 'precision_thrust'),
+        2: const TowerReward(
+          TowerRewardKind.skill,
+          id: 'improvised_strike',
+        ),
+        3: const TowerReward(TowerRewardKind.skill, id: 'ruthless_edge'),
+      },
+    );
     // The first two skills go on numbered faces (an Attack face holds a skill).
     for (var n = 0; n < 2; n++) {
       final faces = towerSkillFacesOf(
@@ -86,9 +86,8 @@ void main() {
     await tester.pump();
     // Every held skill is named on the wheel (the one chosen shows the new
     // skill, and the strip names what it loses).
-    final strip = tester
-        .widget<Text>(find.byKey(const Key('tower_place_line')))
-        .data!;
+    final strip =
+        tester.widget<Text>(find.byKey(const Key('tower_place_line'))).data!;
     var named = 0;
     for (final f in held) {
       final name = skillDisplayName(f.skillId!, language: AppLanguage.en);

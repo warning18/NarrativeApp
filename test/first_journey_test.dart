@@ -220,10 +220,12 @@ Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
 
 /// The Journey reading scene [id] as its page.
 Finder _page(String id) => find.byWidgetPredicate(
-  (w) =>
-      w.key is ValueKey<String> &&
-      (w.key! as ValueKey<String>).value.startsWith('journey_reading_${id}_'),
-);
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>)
+              .value
+              .startsWith('journey_reading_${id}_'),
+    );
 
 final _cityChart = find.byKey(const ValueKey('journey_city_chart'));
 final _backToMap = find.byKey(const ValueKey('journey_continue'));
@@ -647,7 +649,8 @@ void main() {
     });
   });
 
-  testWidgets('a save made in the intro resumes in it, with no way to the map; '
+  testWidgets(
+      'a save made in the intro resumes in it, with no way to the map; '
       'once the hero is made, the map is there (v1.692)', (tester) async {
     await _continueSave(
       tester,
@@ -725,7 +728,8 @@ void main() {
     },
   );
 
-  testWidgets('the Journey tour waits for the first step outside, starts there '
+  testWidgets(
+      'the Journey tour waits for the first step outside, starts there '
       'once, and the "New:" card waits behind it', (tester) async {
     final container = await _continueSave(
       tester,
@@ -745,9 +749,7 @@ void main() {
     // A feature opens on the way out (the Quests list), its card waiting.
     final session = container.read(playerSessionProvider);
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             session.copyWith(
               flags: [...session.flags, GameFeature.quests.flag],
             ),

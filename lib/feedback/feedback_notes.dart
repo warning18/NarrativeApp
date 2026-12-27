@@ -42,9 +42,8 @@ import '../screens/tower/tower_sky.dart' show towerDriftOn, towerSkyOfRun;
 /// default for now.
 final feedbackEnabledProvider =
     StateNotifierProvider<PersistedFlagNotifier, bool>(
-      (ref) =>
-          PersistedFlagNotifier('feedback_notes_enabled', defaultValue: true),
-    );
+  (ref) => PersistedFlagNotifier('feedback_notes_enabled', defaultValue: true),
+);
 
 /// One line of a note: a fixed label and its value.
 typedef FeedbackLine = (String label, String value);
@@ -78,27 +77,27 @@ class FeedbackNote {
   final List<FeedbackLine> fight;
 
   Map<String, dynamic> toJson() => {
-    'comment': comment,
-    'screen': screen,
-    'time': time.toIso8601String(),
-    'lines': [
-      for (final l in lines) [l.$1, l.$2],
-    ],
-    'tower': [
-      for (final l in tower) [l.$1, l.$2],
-    ],
-    if (fight.isNotEmpty)
-      'fight': [
-        for (final l in fight) [l.$1, l.$2],
-      ],
-  };
+        'comment': comment,
+        'screen': screen,
+        'time': time.toIso8601String(),
+        'lines': [
+          for (final l in lines) [l.$1, l.$2],
+        ],
+        'tower': [
+          for (final l in tower) [l.$1, l.$2],
+        ],
+        if (fight.isNotEmpty)
+          'fight': [
+            for (final l in fight) [l.$1, l.$2],
+          ],
+      };
 
   static FeedbackNote? fromJson(Object? json) {
     if (json is! Map) return null;
     List<FeedbackLine> pairs(Object? v) => [
-      for (final p in (v as List?) ?? const [])
-        if (p is List && p.length >= 2) ('${p[0]}', '${p[1]}'),
-    ];
+          for (final p in (v as List?) ?? const [])
+            if (p is List && p.length >= 2) ('${p[0]}', '${p[1]}'),
+        ];
     return FeedbackNote(
       comment: '${json['comment'] ?? ''}',
       screen: '${json['screen'] ?? ''}',
@@ -197,8 +196,8 @@ class FeedbackNotesNotifier extends StateNotifier<List<FeedbackNote>> {
 
 final feedbackNotesProvider =
     StateNotifierProvider<FeedbackNotesNotifier, List<FeedbackNote>>(
-      (ref) => FeedbackNotesNotifier(),
-    );
+  (ref) => FeedbackNotesNotifier(),
+);
 
 // ---------------------------------------------------------------------------
 // Which screen the player is on.
@@ -212,8 +211,8 @@ class FeedbackRouteObserver extends NavigatorObserver {
   final ValueNotifier<int> version = ValueNotifier(0);
 
   void _changed() => WidgetsBinding.instance.addPostFrameCallback(
-    (_) => version.value = version.value + 1,
-  );
+        (_) => version.value = version.value + 1,
+      );
 
   /// The top page route (a screen, not a dialog or a sheet), or null.
   PageRoute<dynamic>? get topPage {
@@ -273,8 +272,8 @@ class FeedbackSlots {
   bool has(Route<dynamic> route) => _held.containsKey(route);
 
   void _changed() => WidgetsBinding.instance.addPostFrameCallback(
-    (_) => version.value = version.value + 1,
-  );
+        (_) => version.value = version.value + 1,
+      );
 
   void add(Route<dynamic> route) {
     _held[route] = (_held[route] ?? 0) + 1;
@@ -349,8 +348,7 @@ FeedbackNote captureFeedback(
   final fight = ref.read(combatActiveProvider);
   final tab = ref.read(homeTabIndexProvider);
   final run = ref.read(towerProvider).value?.run;
-  final towerScreen =
-      screenType.startsWith('Tower') ||
+  final towerScreen = screenType.startsWith('Tower') ||
       (run != null && !run.isOver && (fight || screenType == 'FightScreen'));
   final palette = ref.read(appPaletteProvider);
   final screen = feedbackScreenWords(screenType);
@@ -377,10 +375,9 @@ FeedbackNote captureFeedback(
     ],
     tower: towerScreen && run != null ? _towerLines(ref, run) : const [],
     fight: [
-      for (final e
-          in (ref.read(fightSnapshotProvider).read() ??
-                  const <String, String>{})
-              .entries)
+      for (final e in (ref.read(fightSnapshotProvider).read() ??
+              const <String, String>{})
+          .entries)
         (e.key, e.value),
     ],
   );

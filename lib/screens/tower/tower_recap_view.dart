@@ -59,8 +59,7 @@ TowerRecapWords towerRecapWordsOf(
   bool descent = false,
 }) {
   final lang = ref.watch(appLanguageProvider);
-  final enemies =
-      ref.watch(localizedDbProvider(enemiesSchema)).value ??
+  final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
       const <String, dynamic>{};
   String foeName(String id) =>
       id.isEmpty ? '' : towerEnemyName(enemies[id], id);
@@ -77,8 +76,8 @@ TowerRecapWords towerRecapWordsOf(
     foe: foeName(killer.foeId),
     place: killer.round > 0
         ? tr(ref, towerKeyFor('tower_recap_place', descent: descent))
-              .replaceAll('{floor}', '${killer.floor}')
-              .replaceAll('{round}', '${killer.round}')
+            .replaceAll('{floor}', '${killer.floor}')
+            .replaceAll('{round}', '${killer.round}')
         : tr(
             ref,
             towerKeyFor('tower_recap_floor', descent: descent),
@@ -111,41 +110,41 @@ class _Blows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (var i = 0; i < blows.length; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 3),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  blows[i].line,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: i == blows.length - 1
-                      ? style.copyWith(color: last, fontWeight: FontWeight.w800)
-                      : style,
-                ),
-              ),
-              Text(
-                '−${blows[i].damage}',
-                style:
-                    (i == blows.length - 1
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < blows.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      blows[i].line,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: i == blows.length - 1
+                          ? style.copyWith(
+                              color: last, fontWeight: FontWeight.w800)
+                          : style,
+                    ),
+                  ),
+                  Text(
+                    '−${blows[i].damage}',
+                    style: (i == blows.length - 1
                             ? style.copyWith(
                                 color: last,
                                 fontWeight: FontWeight.w800,
                               )
                             : style)
                         .copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-    ],
-  );
+            ),
+        ],
+      );
 }
 
 /// The recap as a panel of the end screen: the picture and the killer on

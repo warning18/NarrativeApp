@@ -137,7 +137,8 @@ class StoryStops {
     required Geography geography,
     Map<String, CityPlanRecord> cityPlans = const {},
     Map<String, dynamic> ports = const {},
-  }) => StoryStops._(story, geography, cityPlans, ports).._index();
+  }) =>
+      StoryStops._(story, geography, cityPlans, ports).._index();
 
   final StoryData _story;
   final Geography _geography;
@@ -247,8 +248,7 @@ class StoryStops {
     if (isHub(to) && hubsOfErrand(from.id).contains(to) && _inTown(a, b)) {
       return FlowReturnToHub(b, to);
     }
-    final branch =
-        to != choice.nextId &&
+    final branch = to != choice.nextId &&
         (to == choice.failNextId || to == choice.loseNextId);
     final shape = choiceShape(
       from,

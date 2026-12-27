@@ -91,16 +91,17 @@ void main() {
     addTearDown(() => FlutterError.onError = before);
     final prefsFile = File('$dir/prefs.json');
     Map<String, Object> read() => {
-      'app_language': env('QA_HAND_LANG', 'en'),
-      'tutorial_enabled': false,
-      if (prefsFile.existsSync())
-        for (final e in (jsonDecode(
-          prefsFile.readAsStringSync(),
-        ) as Map<String, dynamic>).entries)
-          e.key: e.value is List
-              ? (e.value as List).cast<String>()
-              : e.value as Object,
-    };
+          'app_language': env('QA_HAND_LANG', 'en'),
+          'tutorial_enabled': false,
+          if (prefsFile.existsSync())
+            for (final e in (jsonDecode(
+              prefsFile.readAsStringSync(),
+            ) as Map<String, dynamic>)
+                .entries)
+              e.key: e.value is List
+                  ? (e.value as List).cast<String>()
+                  : e.value as Object,
+        };
     SharedPreferences.setMockInitialValues(read());
     final bars = [
       for (final b in env('QA_HAND_BARS', '24,48').split(',')) double.parse(b),
@@ -170,10 +171,9 @@ void main() {
         lines.add('"$t" $x,$y');
       }
       final keys = <String>{};
-      for (final e
-          in find
-              .byWidgetPredicate((w) => w.key is ValueKey<String>)
-              .evaluate()) {
+      for (final e in find
+          .byWidgetPredicate((w) => w.key is ValueKey<String>)
+          .evaluate()) {
         final p = place(e);
         if (p != null) {
           keys.add('${(e.widget.key as ValueKey<String>).value}@$p');

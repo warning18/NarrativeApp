@@ -213,9 +213,8 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
     final lookRecords = ref.watch(localizedDbProvider(shipLooksSchema)).value;
     final enemyShips = ref.watch(localizedDbProvider(enemyShipsSchema)).value;
     final ports = ref.watch(localizedDbProvider(portsSchema)).value;
-    final ship = ships == null
-        ? null
-        : playerShipRecord(ships, session.shipHullId);
+    final ship =
+        ships == null ? null : playerShipRecord(ships, session.shipHullId);
 
     Widget body;
     if (ships == null || parts == null) {
@@ -232,36 +231,35 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
         final floor = familyFloor[family];
         if (floor == null || cost < floor) familyFloor[family] = cost;
       }
-      final partIds =
-          parts.keys
-              .where(
-                (id) => HarborScreen.partOffered(
-                  id,
-                  parts[id] as Map<String, dynamic>,
-                  session,
-                ),
-              )
-              .toList()
-            ..sort((a, b) {
-              final pa = parts[a] as Map<String, dynamic>;
-              final pb = parts[b] as Map<String, dynamic>;
-              final sa = slotTypeOptions.indexOf(
-                pa['slotType']?.toString() ?? '',
-              );
-              final sb = slotTypeOptions.indexOf(
-                pb['slotType']?.toString() ?? '',
-              );
-              if (sa != sb) return sa.compareTo(sb);
-              final fa = familyFloor[pa['family']?.toString() ?? a] ?? 0;
-              final fb = familyFloor[pb['family']?.toString() ?? b] ?? 0;
-              if (fa != fb) return fa.compareTo(fb);
-              final ta = (pa['tier'] as num?)?.toInt() ?? 1;
-              final tb = (pb['tier'] as num?)?.toInt() ?? 1;
-              if (ta != tb) return ta.compareTo(tb);
-              return ((pa['cost'] as num?)?.toInt() ?? 0).compareTo(
-                (pb['cost'] as num?)?.toInt() ?? 0,
-              );
-            });
+      final partIds = parts.keys
+          .where(
+            (id) => HarborScreen.partOffered(
+              id,
+              parts[id] as Map<String, dynamic>,
+              session,
+            ),
+          )
+          .toList()
+        ..sort((a, b) {
+          final pa = parts[a] as Map<String, dynamic>;
+          final pb = parts[b] as Map<String, dynamic>;
+          final sa = slotTypeOptions.indexOf(
+            pa['slotType']?.toString() ?? '',
+          );
+          final sb = slotTypeOptions.indexOf(
+            pb['slotType']?.toString() ?? '',
+          );
+          if (sa != sb) return sa.compareTo(sb);
+          final fa = familyFloor[pa['family']?.toString() ?? a] ?? 0;
+          final fb = familyFloor[pb['family']?.toString() ?? b] ?? 0;
+          if (fa != fb) return fa.compareTo(fb);
+          final ta = (pa['tier'] as num?)?.toInt() ?? 1;
+          final tb = (pb['tier'] as num?)?.toInt() ?? 1;
+          if (ta != tb) return ta.compareTo(tb);
+          return ((pa['cost'] as num?)?.toInt() ?? 0).compareTo(
+            (pb['cost'] as num?)?.toInt() ?? 0,
+          );
+        });
       final beastIds = enemyShips == null
           ? const <String>[]
           : [
@@ -437,8 +435,7 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
                       beastNames: {
                         if (enemyShips != null)
                           for (final id in beastIdsIn(enemyShips))
-                            id:
-                                (enemyShips[id]
+                            id: (enemyShips[id]
                                         as Map<String, dynamic>)['displayName']
                                     ?.toString() ??
                                 id,
@@ -459,7 +456,9 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
           const SizedBox(height: 2),
           Text(
             tr(ref, 'hull_hint'),
-            style: Theme.of(context).textTheme.bodySmall
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
                 ?.copyWith(color: InkColors.of(context).ash),
           ),
           const SizedBox(height: 6),
@@ -501,9 +500,9 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
                           '${tr(ref, 'slots_filled').replaceAll('{used}', '${slotsUsed(parts, session.shipPartIds, slot)}').replaceAll('{cap}', '${slotCapacity(ship, slot)}')}'
                       .toUpperCase(),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    letterSpacing: 1,
-                    color: InkColors.of(context).ash,
-                  ),
+                        letterSpacing: 1,
+                        color: InkColors.of(context).ash,
+                      ),
                 ),
               ),
               for (final partId in partIds)
@@ -549,8 +548,7 @@ class _HarborScreenState extends ConsumerState<HarborScreen> {
                 beastId: id,
                 record: enemyShips[id] as Map<String, dynamic>,
                 state: session.seaBeasts[id]!,
-                atHome:
-                    ports != null &&
+                atHome: ports != null &&
                     currentPortIdFor(ports, session.currentPortId) ==
                         homePortId(ports),
                 fr: fr,
@@ -628,9 +626,8 @@ class _HullCard extends ConsumerWidget {
       '${shipSlotLabel(ref, 'Sail')} ${slots('sailSlots')}',
       if (flying) tr(ref, 'hull_flying_label'),
     ];
-    final price = cost == 0
-        ? tr(ref, 'free_label')
-        : '$cost ${tr(ref, 'gold_label')}';
+    final price =
+        cost == 0 ? tr(ref, 'free_label') : '$cost ${tr(ref, 'gold_label')}';
     Widget? action;
     if (current) {
       action = null;
@@ -659,8 +656,8 @@ class _HullCard extends ConsumerWidget {
             color: current
                 ? ink.heal
                 : trying
-                ? ink.gold
-                : InkColors.of(context).seam,
+                    ? ink.gold
+                    : InkColors.of(context).seam,
             width: current || trying ? 2 : 1,
           ),
         ),
@@ -684,37 +681,39 @@ class _HullCard extends ConsumerWidget {
                               ),
                             )
                           : !unlocked
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                PixelGlyph(
-                                  PixelGlyphs.lock,
-                                  size: IconSize.s16,
-                                  color: ink.ash,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    tr(
-                                      ref,
-                                      'look_locked_note',
-                                    ).replaceAll('{n}', '$chapter'),
-                                    style: theme.textTheme.labelSmall?.copyWith(
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    PixelGlyph(
+                                      PixelGlyphs.lock,
+                                      size: IconSize.s16,
                                       color: ink.ash,
                                     ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : owned
-                          ? Text(
-                              tr(ref, 'hull_owned_note'),
-                              textAlign: TextAlign.end,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: ink.heal,
-                              ),
-                            )
-                          : const SizedBox.shrink(),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        tr(
+                                          ref,
+                                          'look_locked_note',
+                                        ).replaceAll('{n}', '$chapter'),
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: ink.ash,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : owned
+                                  ? Text(
+                                      tr(ref, 'hull_owned_note'),
+                                      textAlign: TextAlign.end,
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: ink.heal,
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
                     ),
                   ),
                 ],
@@ -922,13 +921,12 @@ class _PartCard extends ConsumerWidget {
     final replacing = sameKind.isNotEmpty
         ? [sameKind.first]
         : (slot == 'Sail' &&
-              slotCapacity(ship, 'Sail') == 1 &&
-              sails.isNotEmpty &&
-              sails.first.partId != partId)
-        ? [sails.first.partId]
-        : const <String>[];
-    final fits =
-        canInstallPart(
+                slotCapacity(ship, 'Sail') == 1 &&
+                sails.isNotEmpty &&
+                sails.first.partId != partId)
+            ? [sails.first.partId]
+            : const <String>[];
+    final fits = canInstallPart(
           ship: ship,
           parts: parts,
           installedPartIds: installed,
@@ -945,8 +943,7 @@ class _PartCard extends ConsumerWidget {
                   slot)
                 id,
           ];
-    final matchesMedium =
-        slot == 'Sail' &&
+    final matchesMedium = slot == 'Sail' &&
         sailMediumOf(part) == ref.read(playerSessionProvider).raceId;
     final description = fr
         ? (part['description_fr']?.toString() ?? '')
@@ -961,9 +958,8 @@ class _PartCard extends ConsumerWidget {
       if (!unlocked)
         tr(ref, 'part_locked_note').replaceAll('{n}', '$unlockChapter'),
     ].where((line) => line.isNotEmpty).join('\n');
-    final price = cost == 0
-        ? tr(ref, 'free_label')
-        : '$cost ${tr(ref, 'gold_label')}';
+    final price =
+        cost == 0 ? tr(ref, 'free_label') : '$cost ${tr(ref, 'gold_label')}';
     // The button sits under the text, so a long description keeps the
     // card's width on a phone.
     Widget? action;
@@ -972,9 +968,8 @@ class _PartCard extends ConsumerWidget {
     } else if (fits) {
       action = ElevatedButton(
         key: Key('install_$partId'),
-        onPressed: gold < cost
-            ? null
-            : () => _fit(context, ref, cost, replacing),
+        onPressed:
+            gold < cost ? null : () => _fit(context, ref, cost, replacing),
         child: Text('${tr(ref, 'install_button')} ($price)'),
       );
     } else if (swapCandidates.isNotEmpty) {
@@ -1069,12 +1064,12 @@ class _PartCard extends ConsumerWidget {
                     !unlocked
                         ? Icons.lock_outline
                         : isInstalled
-                        ? Icons.check_circle
-                        : trophy
-                        ? Icons.emoji_events_outlined
-                        : (slot == 'Sail'
-                              ? Icons.brush_outlined
-                              : Icons.handyman_outlined),
+                            ? Icons.check_circle
+                            : trophy
+                                ? Icons.emoji_events_outlined
+                                : (slot == 'Sail'
+                                    ? Icons.brush_outlined
+                                    : Icons.handyman_outlined),
                     size: IconSize.s16,
                     color: isInstalled ? ink.heal : ink.ash,
                   ),
@@ -1172,7 +1167,9 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.labelSmall
+        style: Theme.of(context)
+            .textTheme
+            .labelSmall
             ?.copyWith(color: color, fontSize: 10),
       ),
     );

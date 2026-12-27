@@ -142,9 +142,9 @@ void main() {
       final parentDir = Directory(parent.isEmpty ? '.' : parent);
       final siblings = parentDir.existsSync()
           ? parentDir
-                .listSync()
-                .map((e) => e.path.replaceFirst('./', ''))
-                .where((p) => p.startsWith(prefix))
+              .listSync()
+              .map((e) => e.path.replaceFirst('./', ''))
+              .where((p) => p.startsWith(prefix))
           : const <String>[];
       expect(
         inFolder || File(prefix).existsSync() || siblings.isNotEmpty,
@@ -159,20 +159,18 @@ void main() {
     final reached = _closure(group.gated.map((n) => 'test/$n'))
         .where((p) => p.startsWith('lib/'));
     expect(reached, isNotEmpty);
-    final uncovered =
-        reached
-            .where(
-              (p) =>
-                  !group.triggers.any(p.startsWith) &&
-                  !_presentation.any(p.startsWith),
-            )
-            .toList()
-          ..sort();
+    final uncovered = reached
+        .where(
+          (p) =>
+              !group.triggers.any(p.startsWith) &&
+              !_presentation.any(p.startsWith),
+        )
+        .toList()
+      ..sort();
     expect(
       uncovered,
       isEmpty,
-      reason:
-          'The gated tests import these files, but no trigger in '
+      reason: 'The gated tests import these files, but no trigger in '
           'tool/sim_gate.txt covers them: a change there would skip the '
           'tests on a pull request. Add a trigger (or, for presentation '
           'only, a folder to _presentation here):\n${uncovered.join('\n')}',
@@ -203,8 +201,7 @@ void main() {
     expect(
       read,
       isEmpty,
-      reason:
-          'The screen smoke tests now import these files themselves, which '
+      reason: 'The screen smoke tests now import these files themselves, which '
           'tool/sim_gate.txt ignores: a change there would skip them on a '
           'pull request. Remove the ignore:\n${read.join('\n')}',
     );

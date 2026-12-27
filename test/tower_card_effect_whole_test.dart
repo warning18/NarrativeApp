@@ -43,15 +43,15 @@ void main() {
 
   /// A climb whose hero holds [id] at rank [tier].
   TowerRun ranked(String id, int tier) => start.copyWith(
-    floor: 3,
-    levelUps: {
-      1: [
-        TowerReward(TowerRewardKind.skill, id: id),
-        for (var i = 0; i < tier; i++)
-          TowerReward(TowerRewardKind.rankUp, id: id),
-      ],
-    },
-  );
+        floor: 3,
+        levelUps: {
+          1: [
+            TowerReward(TowerRewardKind.skill, id: id),
+            for (var i = 0; i < tier; i++)
+              TowerReward(TowerRewardKind.rankUp, id: id),
+          ],
+        },
+      );
 
   for (final lang in AppLanguage.values) {
     testWidgets('every effect is whole on the card (${lang.name})', (
@@ -130,12 +130,11 @@ void main() {
                     r.localToGlobal(Offset.zero) & r.textSize,
                   ),
               // The small words are no RichText: their painted height.
-              for (final e
-                  in find
-                      .byWidgetPredicate(
-                        (w) => w.runtimeType.toString() == '_FitWords',
-                      )
-                      .evaluate())
+              for (final e in find
+                  .byWidgetPredicate(
+                    (w) => w.runtimeType.toString() == '_FitWords',
+                  )
+                  .evaluate())
                 fitWords(e.renderObject! as RenderBox),
             ];
             wordsSeen += texts.any((t) => t.$1.startsWith(rankWord)) ? 1 : 0;

@@ -29,9 +29,9 @@ class _AimBarPainter extends CustomPainter {
     canvas.save();
     canvas.clipRRect(bar);
     void band(double from, double to, Color color) => canvas.drawRect(
-      Rect.fromLTRB(from * size.width, 0, to * size.width, size.height),
-      Paint()..color = color,
-    );
+          Rect.fromLTRB(from * size.width, 0, to * size.width, size.height),
+          Paint()..color = color,
+        );
     band(0, 1, wide.withValues(alpha: 0.55));
     band(
       0.5 - aimSteadyHalfWidth,
@@ -280,82 +280,82 @@ Color _roomColor(BuildContext context, ShipRoom room) {
 IconData _weaponIcon(ShipWeapon weapon) => weapon.incendiary
     ? Icons.local_fire_department
     : weapon.piercing
-    ? Icons.bolt
-    : Icons.gps_fixed;
+        ? Icons.bolt
+        : Icons.gps_fixed;
 
 IconData _weatherIcon(SeaWeather weather) => switch (weather) {
-  SeaWeather.calm => Icons.wb_sunny_outlined,
-  SeaWeather.tailwind => Icons.air,
-  SeaWeather.crosswind => Icons.cyclone,
-  SeaWeather.squall => Icons.thunderstorm_outlined,
-  SeaWeather.fog => Icons.foggy,
-};
+      SeaWeather.calm => Icons.wb_sunny_outlined,
+      SeaWeather.tailwind => Icons.air,
+      SeaWeather.crosswind => Icons.cyclone,
+      SeaWeather.squall => Icons.thunderstorm_outlined,
+      SeaWeather.fog => Icons.foggy,
+    };
 
 Color _weatherColor(InkColors ink, SeaWeather weather) => switch (weather) {
-  SeaWeather.calm => ink.gold,
-  SeaWeather.tailwind => ink.tide,
-  SeaWeather.crosswind => ink.voidColor,
-  SeaWeather.squall => ink.ash,
-  SeaWeather.fog => ink.ash,
-};
+      SeaWeather.calm => ink.gold,
+      SeaWeather.tailwind => ink.tide,
+      SeaWeather.crosswind => ink.voidColor,
+      SeaWeather.squall => ink.ash,
+      SeaWeather.fog => ink.ash,
+    };
 
 IconData _ammoIcon(ShipAmmo ammo) => switch (ammo) {
-  ShipAmmo.round => Icons.circle,
-  ShipAmmo.chain => Icons.link,
-  ShipAmmo.grape => Icons.grain,
-  ShipAmmo.heated => Icons.local_fire_department_outlined,
-};
+      ShipAmmo.round => Icons.circle,
+      ShipAmmo.chain => Icons.link,
+      ShipAmmo.grape => Icons.grain,
+      ShipAmmo.heated => Icons.local_fire_department_outlined,
+    };
 
 /// A room's mark in the push sheet: what the room does.
 IconData _roomIcon(ShipRoom room) => switch (room) {
-  ShipRoom.helm => Icons.explore_outlined,
-  ShipRoom.guns => Icons.gps_fixed,
-  ShipRoom.bulwark => Icons.shield_outlined,
-  ShipRoom.hold => Icons.handyman_outlined,
-};
+      ShipRoom.helm => Icons.explore_outlined,
+      ShipRoom.guns => Icons.gps_fixed,
+      ShipRoom.bulwark => Icons.shield_outlined,
+      ShipRoom.hold => Icons.handyman_outlined,
+    };
 
 /// An intent's mark (see ShipIntent): the enemy stands above the Eel on
 /// the sea, so closing in points down at her and pulling away up.
 IconData _intentIcon(ShipIntent intent) => switch (intent) {
-  ShipIntent.volley => Icons.gps_fixed,
-  ShipIntent.closeIn => Icons.south,
-  ShipIntent.pullAway => Icons.north,
-  ShipIntent.ram => Icons.keyboard_double_arrow_down,
-  ShipIntent.board => Icons.sports_kabaddi,
-  ShipIntent.mend => Icons.build,
-  ShipIntent.brace => Icons.shield,
-  ShipIntent.flee => Icons.sailing,
-  ShipIntent.dive => Icons.water,
-};
+      ShipIntent.volley => Icons.gps_fixed,
+      ShipIntent.closeIn => Icons.south,
+      ShipIntent.pullAway => Icons.north,
+      ShipIntent.ram => Icons.keyboard_double_arrow_down,
+      ShipIntent.board => Icons.sports_kabaddi,
+      ShipIntent.mend => Icons.build,
+      ShipIntent.brace => Icons.shield,
+      ShipIntent.flee => Icons.sailing,
+      ShipIntent.dive => Icons.water,
+    };
 
 /// Red for what will hurt, the tide's blue for an opening, gold for a
 /// move to answer with the helm.
 Color _intentColor(InkColors ink, ShipIntent intent) => switch (intent) {
-  ShipIntent.volley => ink.ember,
-  ShipIntent.ram || ShipIntent.board || ShipIntent.dive => ink.blood,
-  ShipIntent.mend || ShipIntent.brace => ink.tide,
-  ShipIntent.closeIn || ShipIntent.pullAway || ShipIntent.flee => ink.gold,
-};
+      ShipIntent.volley => ink.ember,
+      ShipIntent.ram || ShipIntent.board || ShipIntent.dive => ink.blood,
+      ShipIntent.mend || ShipIntent.brace => ink.tide,
+      ShipIntent.closeIn || ShipIntent.pullAway || ShipIntent.flee => ink.gold,
+    };
 
 IconData _habitIcon(EnemyHabit habit) => switch (habit) {
-  EnemyHabit.none => Icons.sailing,
-  EnemyHabit.flee => Icons.directions_run,
-  EnemyHabit.marksman => Icons.my_location,
-  EnemyHabit.ram => Icons.double_arrow,
-  EnemyHabit.boarder => Icons.sports_kabaddi,
-};
+      EnemyHabit.none => Icons.sailing,
+      EnemyHabit.flee => Icons.directions_run,
+      EnemyHabit.marksman => Icons.my_location,
+      EnemyHabit.ram => Icons.double_arrow,
+      EnemyHabit.boarder => Icons.sports_kabaddi,
+    };
 
 IconData _orderIcon(CrewOrder order) => switch (order) {
-  CrewOrder.allHands => Icons.handyman,
-  CrewOrder.brace => Icons.shield_moon_outlined,
-  CrewOrder.grapple => Icons.anchor,
-  CrewOrder.bless => Icons.volunteer_activism,
-  CrewOrder.shoreUp => Icons.add_moderator,
-  CrewOrder.markHelm => Icons.gps_not_fixed,
-  CrewOrder.cutRigging => Icons.content_cut,
-  CrewOrder.eagleEye => Icons.visibility,
-  CrewOrder.voidWard => Icons.blur_on,
-};
+      CrewOrder.allHands => Icons.handyman,
+      CrewOrder.brace => Icons.shield_moon_outlined,
+      CrewOrder.grapple => Icons.anchor,
+      CrewOrder.bless => Icons.volunteer_activism,
+      CrewOrder.shoreUp => Icons.add_moderator,
+      CrewOrder.markHelm => Icons.gps_not_fixed,
+      CrewOrder.cutRigging => Icons.content_cut,
+      CrewOrder.eagleEye => Icons.visibility,
+      CrewOrder.voidWard => Icons.blur_on,
+    };
 
 /// How a dice fight on a deck ended (see _ShipBattlePanelState._deckFight).
 enum _DeckFight { won, lost, fled }

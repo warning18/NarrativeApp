@@ -47,14 +47,14 @@ class CoreStarterPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    spec.assetOf(size: size),
-    key: Key('starter_picture_${spec.id}_$size'),
-    width: size.toDouble(),
-    height: size.toDouble(),
-    filterQuality: FilterQuality.none,
-    errorBuilder: (_, __, ___) =>
-        Icon(spec.icon, size: size <= 16 ? IconSize.inline : IconSize.s24),
-  );
+        spec.assetOf(size: size),
+        key: Key('starter_picture_${spec.id}_$size'),
+        width: size.toDouble(),
+        height: size.toDouble(),
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) =>
+            Icon(spec.icon, size: size <= 16 ? IconSize.inline : IconSize.s24),
+      );
 }
 
 /// A calling's bar on the fight's bottom bar (the rogue's Edge, the

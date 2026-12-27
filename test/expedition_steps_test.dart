@@ -183,7 +183,8 @@ void main() {
     expect(rest.node.choices[1].healAmount, 0);
   });
 
-  test('expedition_steps.json, once written, names real zones, foes and '
+  test(
+      'expedition_steps.json, once written, names real zones, foes and '
       'abilities', () {
     final file = File('assets/gamedata/expedition_steps.json');
     if (!file.existsSync()) return;

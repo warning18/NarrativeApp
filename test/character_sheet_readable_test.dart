@@ -56,9 +56,7 @@ void main() {
             .setLanguage(AppLanguage.en),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'elf',
                 'professionId': 'warrior',
@@ -145,11 +143,9 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: RaceProfessionScreen())),
     );
-    for (
-      var i = 0;
-      i < 40 && find.byKey(const Key('choice_card_human')).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 40 && find.byKey(const Key('choice_card_human')).evaluate().isEmpty;
+        i++) {
       await _settle(tester, 1);
     }
     // Nothing picked, no summary; a pick opens its card, and the second step

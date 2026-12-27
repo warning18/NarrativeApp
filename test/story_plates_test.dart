@@ -13,11 +13,14 @@ void main() {
   ) as Map<String, dynamic>;
   final clans = (jsonDecode(
     File('assets/gamedata/factions.json').readAsStringSync(),
-  ) as Map<String, dynamic>).keys.toSet();
+  ) as Map<String, dynamic>)
+      .keys
+      .toSet();
   final subclanClans = {
     for (final MapEntry(:key, :value) in (jsonDecode(
       File('assets/gamedata/subclans.json').readAsStringSync(),
-    ) as Map<String, dynamic>).entries)
+    ) as Map<String, dynamic>)
+        .entries)
       key: (value as Map)['clan']?.toString() ?? '',
   };
   final choices = [

@@ -147,20 +147,21 @@ void main() {
       num crows, {
       String profession = 'warrior',
       List<String> held = const [],
-    }) => OfferContext(
-      data: data,
-      politics: setStandingValue(
-        PoliticsState.empty,
-        'crows',
-        crows,
-        'edit',
-        data: data,
-      ).state,
-      professionId: profession,
-      raceId: 'human',
-      specs: specs,
-      heldSpecIds: held,
-    );
+    }) =>
+        OfferContext(
+          data: data,
+          politics: setStandingValue(
+            PoliticsState.empty,
+            'crows',
+            crows,
+            'edit',
+            data: data,
+          ).state,
+          professionId: profession,
+          raceId: 'human',
+          specs: specs,
+          heldSpecIds: held,
+        );
     expect(offerableSpecsFor('crows', ctx(20)), ['berserker']);
     expect(offerableSpecsFor('crows', ctx(10)), isEmpty);
     expect(offerableSpecsFor('crows', ctx(20, held: ['berserker'])), isEmpty);
@@ -240,9 +241,8 @@ void main() {
         .split(',')
         .where((id) => id.isNotEmpty)
         .toSet();
-    for (final info
-        in infos.values.toList()
-          ..sort((a, b) => a.professionId.compareTo(b.professionId))) {
+    for (final info in infos.values.toList()
+      ..sort((a, b) => a.professionId.compareTo(b.professionId))) {
       if (only.isNotEmpty && !only.contains(info.id)) continue;
       final base = core[info.professionId]!;
       final spec = measure(info.professionId, [info.id]);

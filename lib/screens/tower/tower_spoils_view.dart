@@ -115,9 +115,9 @@ class TowerSpoilsView extends ConsumerWidget {
               tr(ref, 'tower_spoils_none'),
               key: const Key('tower_spoils_none'),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    fontStyle: FontStyle.italic,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             )
           : null,
     );
@@ -133,7 +133,7 @@ class TowerSpoilsView extends ConsumerWidget {
     final note = consumableNote(id, item, lang);
     final worn = note == null
         ? '${item?['description'] ?? ''}\n${trFor(lang, 'tower_spoils_worn')}'
-              .trim()
+            .trim()
         : '$note\n${trFor(lang, 'tower_spoils_bag')}';
     return LootReward(
       id: '$i',
@@ -225,8 +225,8 @@ class TowerPickConfirm extends ConsumerWidget {
                     gamble
                         ? tr(ref, 'tower_gamble_confirm_title')
                         : loot
-                        ? tr(ref, lootT).replaceAll('{n}', '${run.floor}')
-                        : tr(ref, 'tower_confirm_title'),
+                            ? tr(ref, lootT).replaceAll('{n}', '${run.floor}')
+                            : tr(ref, 'tower_confirm_title'),
                     maxLines: 2,
                     style: theme.textTheme.headlineSmall,
                   ),

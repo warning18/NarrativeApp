@@ -172,12 +172,12 @@ class SimQuestLog {
   }
 
   PlayerSession _session(Set<String> flags) => PlayerSession.fromJson({
-    'flags': flags.toList(),
-    'enemyKillCounts': kills,
-    'questKillBaselines': baselines,
-    'inventoryItemIds': inventory.toList(),
-    'talkedToNpcIds': talked.toList(),
-  });
+        'flags': flags.toList(),
+        'enemyKillCounts': kills,
+        'questKillBaselines': baselines,
+        'inventoryItemIds': inventory.toList(),
+        'talkedToNpcIds': talked.toList(),
+      });
 
   /// The active quests whose objectives are all met.
   List<String> ready(Set<String> flags) {
@@ -253,14 +253,14 @@ class SimQuestLog {
     if (choices.isNotEmpty) {
       picked = switch (bias) {
         SimTurnInBias.good => choices.reduce(
-          (a, b) => b.alignmentFor(align0) > a.alignmentFor(align0) ? b : a,
-        ),
+            (a, b) => b.alignmentFor(align0) > a.alignmentFor(align0) ? b : a,
+          ),
         SimTurnInBias.evil => choices.reduce(
-          (a, b) => b.alignmentFor(align0) < a.alignmentFor(align0) ? b : a,
-        ),
+            (a, b) => b.alignmentFor(align0) < a.alignmentFor(align0) ? b : a,
+          ),
         SimTurnInBias.gold => choices.reduce(
-          (a, b) => b.goldFor(gold0) > a.goldFor(gold0) ? b : a,
-        ),
+            (a, b) => b.goldFor(gold0) > a.goldFor(gold0) ? b : a,
+          ),
         SimTurnInBias.any => choices[random.nextInt(choices.length)],
       };
     }

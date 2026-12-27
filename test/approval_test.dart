@@ -36,10 +36,10 @@ Future<PlayerSessionNotifier> _notifierWith(PlayerSession session) async {
 }
 
 AllyState _ally(String id, {int approval = startingApproval}) => AllyState(
-  companionId: id,
-  currentHealth: AllyState.fullHealthSentinel,
-  approval: approval,
-);
+      companionId: id,
+      currentHealth: AllyState.fullHealthSentinel,
+      approval: approval,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

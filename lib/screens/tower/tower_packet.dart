@@ -82,14 +82,14 @@ class TowerPacket extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = towerPacketHeightFor(pouch, width);
     Widget image(String state) => Image.asset(
-      _asset(pouch, state),
-      width: width,
-      fit: BoxFit.fitWidth,
-      alignment: Alignment.bottomCenter,
-      filterQuality: FilterQuality.none,
-      gaplessPlayback: true,
-      errorBuilder: (_, __, ___) => SizedBox(width: width, height: height),
-    );
+          _asset(pouch, state),
+          width: width,
+          fit: BoxFit.fitWidth,
+          alignment: Alignment.bottomCenter,
+          filterQuality: FilterQuality.none,
+          gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => SizedBox(width: width, height: height),
+        );
     final Widget shown;
     if (open < 0.18) {
       // A small tremble before the seal gives.

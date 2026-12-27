@@ -84,8 +84,7 @@ class TowerEventCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Clan rank (a trial): the ranks this climb keeps, for the greetings and
     // the gold strips of the clan's own cards.
-    final ranks =
-        ref.watch(
+    final ranks = ref.watch(
           towerProvider.select((s) {
             final run = s.value?.run;
             return run != null && run.clanRank ? run.clanRanks : null;
@@ -242,7 +241,9 @@ class TowerEventRecap extends ConsumerWidget {
         Expanded(
           child: Text(
             text,
-            style: Theme.of(context).textTheme.bodySmall
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
                 ?.copyWith(color: inkPaper),
           ),
         ),
@@ -714,24 +715,25 @@ class _ShortcutCard extends ConsumerWidget {
     WidgetRef ref,
     String Function(String) sub,
     int skip,
-  ) => [
-    TowerEventOutcome(
-      Icons.north,
-      inkPaper,
-      tr(ref, 'tower_event_shortcut_win'),
-      sub(
-        skip == 1
-            ? 'tower_event_shortcut_win_one'
-            : 'tower_event_shortcut_win_many',
-      ),
-    ),
-    TowerEventOutcome(
-      Icons.south,
-      inkRed,
-      tr(ref, 'tower_event_shortcut_lose'),
-      tr(ref, 'tower_event_shortcut_lose_text'),
-    ),
-  ];
+  ) =>
+      [
+        TowerEventOutcome(
+          Icons.north,
+          inkPaper,
+          tr(ref, 'tower_event_shortcut_win'),
+          sub(
+            skip == 1
+                ? 'tower_event_shortcut_win_one'
+                : 'tower_event_shortcut_win_many',
+          ),
+        ),
+        TowerEventOutcome(
+          Icons.south,
+          inkRed,
+          tr(ref, 'tower_event_shortcut_lose'),
+          tr(ref, 'tower_event_shortcut_lose_text'),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -978,14 +980,10 @@ class TowerEventResultLine extends ConsumerStatefulWidget {
 }
 
 class _TowerEventResultLineState extends ConsumerState<TowerEventResultLine> {
-  late bool _landed =
-      widget.result.roll == null ||
+  late bool _landed = widget.result.roll == null ||
       !widget.rolls ||
       WidgetsBinding
-          .instance
-          .platformDispatcher
-          .accessibilityFeatures
-          .disableAnimations;
+          .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 
   @override
   Widget build(BuildContext context) {
@@ -1005,11 +1003,13 @@ class _TowerEventResultLineState extends ConsumerState<TowerEventResultLine> {
         .replaceAll('{paid}', '${result.paid}');
     final headline = switch ((result.kind, result.passed)) {
       (TowerEventKind.test, false) => sub(
-        result.to == result.from ? 'tower_event_fell_same' : 'tower_event_fell',
-      ),
+          result.to == result.from
+              ? 'tower_event_fell_same'
+              : 'tower_event_fell',
+        ),
       (TowerEventKind.test, true) => sub(
-        'tower_event_held_${towerSetbackAbilityOf(result.from)}',
-      ),
+          'tower_event_held_${towerSetbackAbilityOf(result.from)}',
+        ),
       (TowerEventKind.rival, true) => sub('tower_event_outran'),
       (TowerEventKind.rival, false) => sub('tower_event_rival_lost'),
       // A lost shortcut ends the run, so only a won one shows here.
@@ -1017,31 +1017,31 @@ class _TowerEventResultLineState extends ConsumerState<TowerEventResultLine> {
       (TowerEventKind.parley, false) => sub('tower_event_parley_failed'),
       // No roll: the guardian knew the oath.
       (TowerEventKind.parley, true) => sub(
-        result.roll == null
-            ? 'tower_event_parley_sworn'
-            : 'tower_event_parley_passed',
-      ),
+          result.roll == null
+              ? 'tower_event_parley_sworn'
+              : 'tower_event_parley_passed',
+        ),
       (TowerEventKind.merchant, _) => sub('tower_event_merchant_paid'),
       (TowerEventKind.bargain, final taken) => sub(
-        _bargainLineKey(ref, widget.deal, taken),
-      ),
+          _bargainLineKey(ref, widget.deal, taken),
+        ),
     };
     final rolled = result.roll == null
         ? null
         : tr(
-                ref,
-                result.kind == TowerEventKind.test
-                    ? 'tower_event_rolled_against'
-                    : 'tower_event_rolled',
-              )
-              .replaceAll('{roll}', '${result.roll}')
-              .replaceAll('{total}', '${result.total}')
-              .replaceAll('{dc}', '${towerSetbackDcOf(result.from)}');
+            ref,
+            result.kind == TowerEventKind.test
+                ? 'tower_event_rolled_against'
+                : 'tower_event_rolled',
+          )
+            .replaceAll('{roll}', '${result.roll}')
+            .replaceAll('{total}', '${result.total}')
+            .replaceAll('{dc}', '${towerSetbackDcOf(result.from)}');
     final signedMod = check == null
         ? ''
         : (check.modifier >= 0
-              ? '+ ${check.modifier}'
-              : '- ${-check.modifier}');
+            ? '+ ${check.modifier}'
+            : '- ${-check.modifier}');
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1049,8 +1049,8 @@ class _TowerEventResultLineState extends ConsumerState<TowerEventResultLine> {
           result.kind == TowerEventKind.shortcut
               ? Icons.north
               : failed
-              ? (fell ? Icons.south : Icons.close)
-              : (skipped ? Icons.north : Icons.check),
+                  ? (fell ? Icons.south : Icons.close)
+                  : (skipped ? Icons.north : Icons.check),
           color: color,
           size: IconSize.s16,
         ),

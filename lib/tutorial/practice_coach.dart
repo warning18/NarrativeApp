@@ -75,21 +75,21 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
   bool get _last => _index == _steps.length - 1;
 
   bool _done(PracticeStep step) => switch (step.until) {
-    null => false,
-    // Or the round played it already (a last reroll confirming by
-    // itself spends the full meter): with no Next, never stuck.
-    PracticeUntil.meterFull =>
-      practiceMeterFull(widget.calling) ||
-          widget.signals.countOf(PracticeUntil.confirmed) >
-              (_baseline[PracticeUntil.confirmed] ?? 0),
-    // A reroll or a stroke the player skips: the round confirmed moves
-    // the lesson on all the same (never stuck while rounds go by).
-    PracticeUntil.rerolled || PracticeUntil.spellCast =>
-      widget.signals.countOf(step.until!) > (_baseline[step.until!] ?? 0) ||
-          widget.signals.countOf(PracticeUntil.confirmed) >
-              (_baseline[PracticeUntil.confirmed] ?? 0),
-    final cue => widget.signals.countOf(cue) > (_baseline[cue] ?? 0),
-  };
+        null => false,
+        // Or the round played it already (a last reroll confirming by
+        // itself spends the full meter): with no Next, never stuck.
+        PracticeUntil.meterFull => practiceMeterFull(widget.calling) ||
+            widget.signals.countOf(PracticeUntil.confirmed) >
+                (_baseline[PracticeUntil.confirmed] ?? 0),
+        // A reroll or a stroke the player skips: the round confirmed moves
+        // the lesson on all the same (never stuck while rounds go by).
+        PracticeUntil.rerolled ||
+        PracticeUntil.spellCast =>
+          widget.signals.countOf(step.until!) > (_baseline[step.until!] ?? 0) ||
+              widget.signals.countOf(PracticeUntil.confirmed) >
+                  (_baseline[PracticeUntil.confirmed] ?? 0),
+        final cue => widget.signals.countOf(cue) > (_baseline[cue] ?? 0),
+      };
 
   void _check() {
     if (!mounted) return;
@@ -98,8 +98,7 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
       _newPage = true;
       _steps = practiceStepsNewPageFor(widget.calling);
     }
-    final on =
-        _fightOn ||
+    final on = _fightOn ||
         tutorialTargetRect('fight.actions') != null ||
         strip != null;
     // The fight over, won or lost (it goes on with no button): straight to
@@ -128,7 +127,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         PracticeUntil.rerolled ||
         PracticeUntil.meterFull ||
         PracticeUntil.confirmed ||
-        PracticeUntil.held => true,
+        PracticeUntil.held =>
+          true,
         _ => false,
       };
       rollFirst = needsDie && roll && !confirm;
@@ -139,9 +139,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     }
     if (rollFirst != _rollFirst) setState(() => _rollFirst = rollFirst);
     final target = _step.target == null ? null : _targetRect(_step.target!);
-    final veiled = _newPage
-        ? '${_redButtons().join()}|${_roundLines().join()}'
-        : '';
+    final veiled =
+        _newPage ? '${_redButtons().join()}|${_roundLines().join()}' : '';
     if (on != _fightOn || target != _target || veiled != _veiled) {
       _veiled = veiled;
       setState(() {
@@ -281,45 +280,45 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
 
   /// A part of the new fight page ('page.*').
   Rect? _pageRect(String id) => switch (id) {
-    'page.roll' => _globalOf(_button(tr(ref, 'roll_dice_button'))),
-    'page.reroll' => _globalOf(_button(tr(ref, 'reroll_button'))),
-    'page.confirm' => _globalOf(_button(tr(ref, 'confirm_roll_button'))),
-    // The die alone, in the middle of its row (the row holds the
-    // buttons too).
-    'page.die' => () {
-      final row = _keyedType('FightDieRow');
-      final rect = _globalOf(row);
-      if (row == null || rect == null) return null;
-      final side = ((row.widget as dynamic).dieSize as num).toDouble();
-      return Rect.fromCenter(
-        center: rect.center,
-        width: side + 8,
-        height: side + 8,
-      );
-    }(),
-    'page.gauge' => _globalOf(
-      _keyed('simple_fury_tap') ?? _keyed('simple_gauge_tap'),
-    ),
-    'page.foe' => () {
-      // The foe's plate: its name, its health and its next blow.
-      final parts = [
-        _globalOf(_keyed('fight_plate_name')),
-        _globalOf(_keyed('fight_plate_hp')),
-        _globalOf(_keyed('fight_plate_next')),
-      ].nonNulls.toList();
-      if (parts.isEmpty) return null;
-      return parts.reduce((a, b) => a.expandToInclude(b));
-    }(),
-    'page.spells' => _globalOf(_keyed('spells_button')),
-    _ => null,
-  };
+        'page.roll' => _globalOf(_button(tr(ref, 'roll_dice_button'))),
+        'page.reroll' => _globalOf(_button(tr(ref, 'reroll_button'))),
+        'page.confirm' => _globalOf(_button(tr(ref, 'confirm_roll_button'))),
+        // The die alone, in the middle of its row (the row holds the
+        // buttons too).
+        'page.die' => () {
+            final row = _keyedType('FightDieRow');
+            final rect = _globalOf(row);
+            if (row == null || rect == null) return null;
+            final side = ((row.widget as dynamic).dieSize as num).toDouble();
+            return Rect.fromCenter(
+              center: rect.center,
+              width: side + 8,
+              height: side + 8,
+            );
+          }(),
+        'page.gauge' => _globalOf(
+            _keyed('simple_fury_tap') ?? _keyed('simple_gauge_tap'),
+          ),
+        'page.foe' => () {
+            // The foe's plate: its name, its health and its next blow.
+            final parts = [
+              _globalOf(_keyed('fight_plate_name')),
+              _globalOf(_keyed('fight_plate_hp')),
+              _globalOf(_keyed('fight_plate_next')),
+            ].nonNulls.toList();
+            if (parts.isEmpty) return null;
+            return parts.reduce((a, b) => a.expandToInclude(b));
+          }(),
+        'page.spells' => _globalOf(_keyed('spells_button')),
+        _ => null,
+      };
 
   /// The game's own red buttons that can be pressed now (Roll, Confirm), on
   /// the screen: veiled while Next is asked.
   List<Rect> _redButtons() => [
-    for (final k in ['roll_dice_button', 'confirm_roll_button'])
-      _globalOf(_button(tr(ref, k))),
-  ].nonNulls.toList();
+        for (final k in ['roll_dice_button', 'confirm_roll_button'])
+          _globalOf(_button(tr(ref, k))),
+      ].nonNulls.toList();
 
   /// What the veils covered at the last build (a button that turns live
   /// after the dice land asks for a new one).
@@ -342,9 +341,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
   }
 
   Rect? _targetRect(String id) {
-    final global = id.startsWith('page.')
-        ? _pageRect(id)
-        : tutorialTargetRect(id);
+    final global =
+        id.startsWith('page.') ? _pageRect(id) : tutorialTargetRect(id);
     final box = context.findRenderObject();
     if (global == null || box is! RenderBox || !box.hasSize) return null;
     return global.shift(-box.localToGlobal(Offset.zero));
@@ -397,20 +395,17 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
           // strip sheet, so the line never lies on the scene (the foe's plate
           // stands right under the title bar there).
           final words = tr(ref, _step.textKey);
-          final long =
-              _step.until == null &&
+          final long = _step.until == null &&
               !_last &&
               top != null &&
               _linesBesideButtons(words, size.width) > 4;
           final pad0 = MediaQuery.paddingOf(context);
           final t0 = _target;
-          final sheetLeavesPart =
-              t0 == null ||
+          final sheetLeavesPart = t0 == null ||
               top == null ||
               t0.bottom < top ||
               size.height - pad0.bottom - t0.bottom >= 140;
-          final sheet =
-              _step.sheet ||
+          final sheet = _step.sheet ||
               (_step.until == null &&
                   size.height < 700 &&
                   _target != null &&
@@ -513,7 +508,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
                 PracticeUntil.rerolled ||
                 PracticeUntil.meterFull ||
                 PracticeUntil.confirmed ||
-                PracticeUntil.held => true,
+                PracticeUntil.held =>
+                  true,
                 _ => false,
               };
               if (!needsDice && t != null && t.top >= top && t.top > foot) {
@@ -575,8 +571,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
             counter: _last
                 ? ''
                 : tr(ref, 'practice_counter')
-                      .replaceAll('{n}', '${_index + 1}')
-                      .replaceAll('{total}', '${_steps.length}'),
+                    .replaceAll('{n}', '${_index + 1}')
+                    .replaceAll('{total}', '${_steps.length}'),
             nextLabel: _step.until != null && !_last
                 ? ''
                 : tr(ref, _last ? 'practice_end' : 'practice_next'),

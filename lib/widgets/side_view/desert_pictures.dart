@@ -39,22 +39,23 @@ abstract final class DesertPictures {
 
   /// Starts loading (once).
   static Future<void> preload([AssetBundle? bundle]) => _loading ??= () async {
-    final b = bundle ?? rootBundle;
-    try {
-      for (final p in [sky, far, mid, near]) {
-        final data = await b.load(
-          'assets/visuals/crossing/desert/${p.name}.png',
-        );
-        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-        _images[p.name] = (await codec.getNextFrame()).image;
-      }
-      ready.value = true;
-    } catch (_) {
-      // No pictures: the code kit stays.
-      _images.clear();
-      _loading = null;
-    }
-  }();
+        final b = bundle ?? rootBundle;
+        try {
+          for (final p in [sky, far, mid, near]) {
+            final data = await b.load(
+              'assets/visuals/crossing/desert/${p.name}.png',
+            );
+            final codec =
+                await ui.instantiateImageCodec(data.buffer.asUint8List());
+            _images[p.name] = (await codec.getNextFrame()).image;
+          }
+          ready.value = true;
+        } catch (_) {
+          // No pictures: the code kit stays.
+          _images.clear();
+          _loading = null;
+        }
+      }();
 
   /// For tests: forget the loaded images.
   @visibleForTesting

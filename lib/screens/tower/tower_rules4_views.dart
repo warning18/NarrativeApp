@@ -232,10 +232,10 @@ Future<void> towerShowGambleReveal(
   const width = 216.0;
   const height = width * towerStyledCardHeight / towerStyledCardWidth;
   Widget sized(Widget card) => SizedBox(
-    width: width,
-    height: height,
-    child: FittedBox(child: card),
-  );
+        width: width,
+        height: height,
+        child: FittedBox(child: card),
+      );
   final face = sized(
     _towerOutcomeCard(ref, outcome, key: const Key('tower_gamble_reveal')),
   );

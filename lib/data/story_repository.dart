@@ -72,12 +72,12 @@ class StoryRepository {
 }
 
 StoryData _storyFrom(String raw) => StoryData({
-  for (final entry in (json.decode(raw) as Map<String, dynamic>).entries)
-    entry.key: StoryNode.fromJson(
-      entry.key,
-      entry.value as Map<String, dynamic>,
-    ),
-});
+      for (final entry in (json.decode(raw) as Map<String, dynamic>).entries)
+        entry.key: StoryNode.fromJson(
+          entry.key,
+          entry.value as Map<String, dynamic>,
+        ),
+    });
 
 /// The first scene after character creation: where the story picks up when
 /// the same character starts over (permadeath), skipping the creation step

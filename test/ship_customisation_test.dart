@@ -106,8 +106,8 @@ void main() {
         final versions = entry.value
           ..sort(
             (a, b) => (a['tier'] as num).toInt().compareTo(
-              (b['tier'] as num).toInt(),
-            ),
+                  (b['tier'] as num).toInt(),
+                ),
           );
         for (var i = 1; i < versions.length; i++) {
           final lower = versions[i - 1], higher = versions[i];
@@ -119,8 +119,7 @@ void main() {
           expect(
             (higher['cost'] as num).toInt(),
             greaterThanOrEqualTo((lower['cost'] as num).toInt()),
-            reason:
-                '${entry.key}: ${higher['partID']} after '
+            reason: '${entry.key}: ${higher['partID']} after '
                 '${lower['partID']}',
           );
           expect(
@@ -147,11 +146,11 @@ void main() {
 
     test('a hull part adds hull, but only within the ship\'s slots', () {
       ShipState fit(List<String> ids) => buildPlayerShip(
-        ship: eel,
-        parts: parts,
-        installedPartIds: ids,
-        currentHull: -1,
-      );
+            ship: eel,
+            parts: parts,
+            installedPartIds: ids,
+            currentHull: -1,
+          );
       final bare = fit(['ballista']);
       expect(bare.maxHull, 100);
       expect(fit(['ballista', 'oak_planking']).maxHull, 112);
@@ -196,11 +195,11 @@ void main() {
 
     test('a shield version adds the pips its words say', () {
       ShipState fit(String id) => buildPlayerShip(
-        ship: eel,
-        parts: parts,
-        installedPartIds: ['ballista', id],
-        currentHull: -1,
-      );
+            ship: eel,
+            parts: parts,
+            installedPartIds: ['ballista', id],
+            currentHull: -1,
+          );
       expect(fit('blackiron_plating').room(ShipRoom.bulwark).level, 3);
       expect(fit('dwarven_bulwark').room(ShipRoom.bulwark).level, 4);
       final screens = fit('shuttered_gunports');
@@ -361,7 +360,8 @@ void main() {
           int chapter, {
           Set<String> slain = const {},
           List<String> owned = const [],
-        }) => lookOffered(look, chapter: chapter, slain: slain, owned: owned);
+        }) =>
+            lookOffered(look, chapter: chapter, slain: slain, owned: owned);
         expect(offered(oxblood, 1), isFalse);
         expect(offered(oxblood, 2), isTrue);
         expect(offered(all['hull_tarred_oak']!, 0), isTrue);

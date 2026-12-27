@@ -34,9 +34,8 @@ class TitleDetailView extends StatelessWidget {
     String t(String key) => trFor(language, key);
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
-    final clanColor = faction == null
-        ? ink.gold
-        : Color(faction!.color | 0xFF000000);
+    final clanColor =
+        faction == null ? ink.gold : Color(faction!.color | 0xFF000000);
     final accent = title.negative ? ink.blood : clanColor;
     final bannerId = faction == null ? null : clanBannerId(title.factionId);
     final effects = [

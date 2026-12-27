@@ -358,8 +358,7 @@ class SignEffect {
     final kind = _signEffectKindNamed(json['kind']?.toString());
     if (kind == null) return null;
     int number(String key) => (json[key] as num?)?.round() ?? 0;
-    final status =
-        _statusNamed(json['status']?.toString()) ??
+    final status = _statusNamed(json['status']?.toString()) ??
         (kind == SignEffectKind.guardStatus ? StatusEffectType.weaken : null);
     return SignEffect(
       kind: kind,
@@ -368,8 +367,8 @@ class SignEffect {
       value: kind == SignEffectKind.mendCleanse
           ? max(1, number('value'))
           : number('value') != 0 || !_chanceValueKinds.contains(kind)
-          ? number('value')
-          : number('chance'),
+              ? number('value')
+              : number('chance'),
       element: json['element']?.toString() ?? '',
       status: status,
       chance: number('chance'),
@@ -464,10 +463,10 @@ String _pick(AppLanguage language, String en, String fr) =>
     language == AppLanguage.fr && fr.trim().isNotEmpty ? fr : en;
 
 List<String> _strings(Object? raw) => [
-  if (raw is List)
-    for (final e in raw)
-      if (e.toString().trim().isNotEmpty) e.toString(),
-];
+      if (raw is List)
+        for (final e in raw)
+          if (e.toString().trim().isNotEmpty) e.toString(),
+    ];
 
 int? _optionalInt(Object? raw) {
   if (raw is num) return raw.round();
@@ -535,8 +534,8 @@ class Patron {
 
   List<String> greetingsFor(AppLanguage language) =>
       language == AppLanguage.fr && greetingsFr.isNotEmpty
-      ? greetingsFr
-      : greetings;
+          ? greetingsFr
+          : greetings;
 
   /// Greeting [index] in [language] (wrapping round), '' when there is
   /// none.
@@ -555,24 +554,23 @@ class Patron {
   }
 
   factory Patron.fromJson(String id, Map<String, dynamic> json) => Patron(
-    id: id,
-    name: json['name']?.toString() ?? id,
-    nameFr: json['name_fr']?.toString() ?? '',
-    kind:
-        PatronKind.values
-            .where((k) => k.name == json['kind']?.toString())
-            .firstOrNull ??
-        PatronKind.clan,
-    color: parsePatronColor(json['color']),
-    icon: json['icon']?.toString() ?? '',
-    intro: json['intro']?.toString() ?? '',
-    introFr: json['intro_fr']?.toString() ?? '',
-    greetings: _strings(json['greetings']),
-    greetingsFr: _strings(json['greetings_fr']),
-    unlockFlag: json['unlockFlag']?.toString().trim() ?? '',
-    minAlignment: _optionalInt(json['minAlignment']),
-    maxAlignment: _optionalInt(json['maxAlignment']),
-  );
+        id: id,
+        name: json['name']?.toString() ?? id,
+        nameFr: json['name_fr']?.toString() ?? '',
+        kind: PatronKind.values
+                .where((k) => k.name == json['kind']?.toString())
+                .firstOrNull ??
+            PatronKind.clan,
+        color: parsePatronColor(json['color']),
+        icon: json['icon']?.toString() ?? '',
+        intro: json['intro']?.toString() ?? '',
+        introFr: json['intro_fr']?.toString() ?? '',
+        greetings: _strings(json['greetings']),
+        greetingsFr: _strings(json['greetings_fr']),
+        unlockFlag: json['unlockFlag']?.toString().trim() ?? '',
+        minAlignment: _optionalInt(json['minAlignment']),
+        maxAlignment: _optionalInt(json['maxAlignment']),
+      );
 }
 
 /// One sign as written in signs.json.
@@ -639,8 +637,7 @@ class SignDef {
     return SignDef(
       id: id,
       patronId: json['patron']?.toString() ?? '',
-      slot:
-          SignSlot.values
+      slot: SignSlot.values
               .where((s) => s.name == json['slot']?.toString())
               .firstOrNull ??
           SignSlot.passive,
@@ -660,23 +657,23 @@ class SignDef {
 /// factions.json parsed as patrons, by id: every record (a key starting
 /// with `_` is a note, not a faction).
 Map<String, Patron> parsePatrons(Map<String, dynamic> db) => {
-  for (final entry in db.entries)
-    if (entry.value is Map && !entry.key.startsWith('_'))
-      entry.key: Patron.fromJson(
-        entry.key,
-        (entry.value as Map).cast<String, dynamic>(),
-      ),
-};
+      for (final entry in db.entries)
+        if (entry.value is Map && !entry.key.startsWith('_'))
+          entry.key: Patron.fromJson(
+            entry.key,
+            (entry.value as Map).cast<String, dynamic>(),
+          ),
+    };
 
 /// signs.json parsed, by id.
 Map<String, SignDef> parseSigns(Map<String, dynamic> db) => {
-  for (final entry in db.entries)
-    if (entry.value is Map)
-      entry.key: SignDef.fromJson(
-        entry.key,
-        (entry.value as Map).cast<String, dynamic>(),
-      ),
-};
+      for (final entry in db.entries)
+        if (entry.value is Map)
+          entry.key: SignDef.fromJson(
+            entry.key,
+            (entry.value as Map).cast<String, dynamic>(),
+          ),
+    };
 
 // --- What the session keeps -----------------------------------------------
 
@@ -706,18 +703,18 @@ class HeldSign {
       );
 
   Map<String, dynamic> toJson() => {
-    'signId': signId,
-    'rarity': rarity.name,
-    'level': level,
-    if (pactFightsLeft > 0) 'pactFightsLeft': pactFightsLeft,
-  };
+        'signId': signId,
+        'rarity': rarity.name,
+        'level': level,
+        if (pactFightsLeft > 0) 'pactFightsLeft': pactFightsLeft,
+      };
 
   factory HeldSign.fromJson(Map<String, dynamic> json) => HeldSign(
-    signId: json['signId']?.toString() ?? '',
-    rarity: _rarityNamed(json['rarity']?.toString()),
-    level: ((json['level'] as num?)?.toInt() ?? 1).clamp(1, maxSignLevel),
-    pactFightsLeft: max(0, (json['pactFightsLeft'] as num?)?.toInt() ?? 0),
-  );
+        signId: json['signId']?.toString() ?? '',
+        rarity: _rarityNamed(json['rarity']?.toString()),
+        level: ((json['level'] as num?)?.toInt() ?? 1).clamp(1, maxSignLevel),
+        pactFightsLeft: max(0, (json['pactFightsLeft'] as num?)?.toInt() ?? 0),
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -780,9 +777,10 @@ SignRarity rollSignRarity({
 String? otherworldClaimOf(
   List<String> patronsThisLife,
   Map<String, Patron> patrons,
-) => patronsThisLife
-    .where((id) => patrons[id]?.kind == PatronKind.otherworld)
-    .firstOrNull;
+) =>
+    patronsThisLife
+        .where((id) => patrons[id]?.kind == PatronKind.otherworld)
+        .firstOrNull;
 
 /// Whether [patron] may offer at all this life: the story lets them (see
 /// [Patron.reachable]), and they aren't closed off -- the Choir once the
@@ -861,12 +859,13 @@ const SignRarity shroudBloodRarity = SignRarity.heroic;
 /// not held yet.
 List<HeldSign> withStoryBoons(List<HeldSign> held, Iterable<String> flags) =>
     flags.contains(_shroudBloodFlag) &&
-        !held.any((h) => h.signId == shroudBloodSignId)
-    ? [
-        ...held,
-        const HeldSign(signId: shroudBloodSignId, rarity: shroudBloodRarity),
-      ]
-    : held;
+            !held.any((h) => h.signId == shroudBloodSignId)
+        ? [
+            ...held,
+            const HeldSign(
+                signId: shroudBloodSignId, rarity: shroudBloodRarity),
+          ]
+        : held;
 
 /// The held sign in [slot] (never a passive: those are many), if any.
 HeldSign? heldInSlot(
@@ -891,9 +890,8 @@ HeldSign? heldInSlot(
   final old = heldInSlot(sign.slot, held, signs);
   final taken = HeldSign(
     signId: sign.id,
-    rarity: old == null || rarity.index >= old.rarity.index
-        ? rarity
-        : old.rarity,
+    rarity:
+        old == null || rarity.index >= old.rarity.index ? rarity : old.rarity,
     level: old?.level ?? 1,
     pactFightsLeft: sign.pact?.fights ?? 0,
   );
@@ -910,10 +908,10 @@ HeldSign? heldInSlot(
 /// The alignment a character moves by taking [sign]: up for a Choir vow,
 /// down for a Pit pact.
 int alignmentShiftFor(SignDef sign) => switch (sign.patronId) {
-  choirPatronId => otherworldAlignmentShift,
-  pitPatronId => -otherworldAlignmentShift,
-  _ => 0,
-};
+      choirPatronId => otherworldAlignmentShift,
+      pitPatronId => -otherworldAlignmentShift,
+      _ => 0,
+    };
 
 /// A Choir vow keeps only while the alignment score is at or above
 /// [_vowAlignmentFloor]; below it, the sign falls silent.
@@ -927,9 +925,9 @@ bool _signGiftActive(HeldSign held, SignDef sign, int alignment) =>
 
 /// [held] one fight on: every running pact one fight shorter.
 List<HeldSign> countDownPacts(List<HeldSign> held) => [
-  for (final h in held)
-    h.pactPending ? h.copyWith(pactFightsLeft: h.pactFightsLeft - 1) : h,
-];
+      for (final h in held)
+        h.pactPending ? h.copyWith(pactFightsLeft: h.pactFightsLeft - 1) : h,
+    ];
 
 /// [held] with [signId] raised one level by Titan's Blood, or null when it
 /// can't be (not held, already at [maxSignLevel]).
@@ -1179,8 +1177,8 @@ class SignEffects {
   /// [keep] false for a preview), else rounded.
   static int _banked(int value, int percent, FractionBank? bank, bool keep) =>
       bank == null || percent <= 0 || value <= 0
-      ? _percent(value, percent)
-      : value + bank.share(value, percent, keep: keep);
+          ? _percent(value, percent)
+          : value + bank.share(value, percent, keep: keep);
 
   /// The damage bonus (%) on the player's strikes this moment: the
   /// Attack-face bonus when [attackFace], a low-health sign under
@@ -1228,8 +1226,9 @@ class SignEffects {
   /// 1.
   int guardValue(int faceValue, {FractionBank? bank, bool keep = true}) =>
       faceValue <= 0
-      ? faceValue
-      : max(1, _banked(faceValue + guardFlat, guardBlockPercent, bank, keep));
+          ? faceValue
+          : max(
+              1, _banked(faceValue + guardFlat, guardBlockPercent, bank, keep));
 
   /// A Heal face's number with the mend signs in, for a healer whose
   /// Wisdom adds [wisdomBonus] (which the engine adds again on top); the
@@ -1239,9 +1238,11 @@ class SignEffects {
     int wisdomBonus, {
     FractionBank? bank,
     bool keep = true,
-  }) => mendPercent == 0
-      ? faceValue
-      : _banked(faceValue + wisdomBonus, mendPercent, bank, keep) - wisdomBonus;
+  }) =>
+      mendPercent == 0
+          ? faceValue
+          : _banked(faceValue + wisdomBonus, mendPercent, bank, keep) -
+              wisdomBonus;
 
   /// A Mana face's number with the spell signs in.
   int manaValue(int faceValue) => faceValue + manaFlat;
@@ -1267,7 +1268,8 @@ class SignEffects {
     required int current,
     required int base,
     required int fightMax,
-  }) => current >= base ? fightMax : min(current, fightMax);
+  }) =>
+      current >= base ? fightMax : min(current, fightMax);
 
   /// What a pact's starting-health curse takes off [health] of [maxHealth]
   /// (never the last point).
@@ -1282,16 +1284,16 @@ class SignEffects {
 
   /// [gear] with the signs that act like gear laid over it.
   GearEffects over(GearEffects gear) => GearEffects(
-    attackDamage: gear.attackDamage,
-    armor: gear.armor + armor,
-    critChance: gear.critChance + critChance,
-    dodgeChance: gear.dodgeChance + dodgeChance,
-    blockChance: gear.blockChance + blockChance,
-    lifestealPercent: gear.lifestealPercent + lifestealPercent,
-    thornsPercent: gear.thornsPercent + thornsPercent,
-    manaOnHit: gear.manaOnHit + manaOnHit,
-    secondWind: gear.secondWind || secondWind,
-  );
+        attackDamage: gear.attackDamage,
+        armor: gear.armor + armor,
+        critChance: gear.critChance + critChance,
+        dodgeChance: gear.dodgeChance + dodgeChance,
+        blockChance: gear.blockChance + blockChance,
+        lifestealPercent: gear.lifestealPercent + lifestealPercent,
+        thornsPercent: gear.thornsPercent + thornsPercent,
+        manaOnHit: gear.manaOnHit + manaOnHit,
+        secondWind: gear.secondWind || secondWind,
+      );
 
   /// The healing a party member gets from the player's Heal face that
   /// healed [healing] (see [mendPartyPercent]).
@@ -1303,9 +1305,10 @@ class SignEffects {
     required int healing,
     required int currentHealth,
     required int maxHealth,
-  }) => mendShield <= 0
-      ? 0
-      : min(mendShield, max(0, currentHealth + healing - maxHealth));
+  }) =>
+      mendShield <= 0
+          ? 0
+          : min(mendShield, max(0, currentHealth + healing - maxHealth));
 
   /// Health the party gets back after a won fight, of [maxHealth].
   int afterFightHeal(int maxHealth) => afterFightHealPercent <= 0
@@ -1320,12 +1323,12 @@ class SignEffects {
   /// [poisonExtraTurns] longer.
   StatusEffect playerInflicted(StatusEffect status) =>
       poisonExtraTurns <= 0 || status.type != StatusEffectType.poison
-      ? status
-      : StatusEffect(
-          type: status.type,
-          remainingTurns: status.remainingTurns + poisonExtraTurns,
-          magnitude: status.magnitude,
-        );
+          ? status
+          : StatusEffect(
+              type: status.type,
+              remainingTurns: status.remainingTurns + poisonExtraTurns,
+              magnitude: status.magnitude,
+            );
 
   /// The gold a fight's Crow's Price stole on [hits] hits landed.
   int crowsGold(int hits) => crowsPrice * min(hits, crowsPriceMaxHits);
@@ -1662,10 +1665,11 @@ List<String> signEffectLines(
   SignRarity rarity,
   int level,
   AppLanguage language,
-) => [
-  for (final effect in sign.effects)
-    signEffectText(effect.scaled(rarity, level), language),
-];
+) =>
+    [
+      for (final effect in sign.effects)
+        signEffectText(effect.scaled(rarity, level), language),
+    ];
 
 /// A pact's curse as the player reads it, for [fights] more fights.
 String pactCurseText(SignPact pact, AppLanguage language, {int? fights}) =>

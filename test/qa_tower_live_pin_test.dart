@@ -401,8 +401,7 @@ void main() {
     expect(
       m,
       none,
-      reason:
-          'live Tower, no unlocks: top ${m.top}, floor 20 ${m.floor20}, '
+      reason: 'live Tower, no unlocks: top ${m.top}, floor 20 ${m.floor20}, '
           'floor sum ${m.floorSum} (mean ${m.floorSum / 500})',
     );
   });
@@ -412,8 +411,7 @@ void main() {
     expect(
       m,
       all,
-      reason:
-          'live Tower, all unlocks: top ${m.top}, floor 20 ${m.floor20}, '
+      reason: 'live Tower, all unlocks: top ${m.top}, floor 20 ${m.floor20}, '
           'floor sum ${m.floorSum} (mean ${m.floorSum / 500})',
     );
   });

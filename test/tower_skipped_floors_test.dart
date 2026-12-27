@@ -154,9 +154,8 @@ void main() {
       final view = towerEventOf(door, data)!;
       // Fork 1's landing is floor 8: the gate of 10 is two floors up.
       expect(view.landsOn, 10);
-      final chose = id == 'shortcut'
-          ? towerChooseShortcut(door, data, true)
-          : door;
+      final chose =
+          id == 'shortcut' ? towerChooseShortcut(door, data, true) : door;
       final won = towerAfterFight(
         chose,
         data,

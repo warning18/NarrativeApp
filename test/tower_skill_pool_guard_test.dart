@@ -29,7 +29,9 @@ void main() {
   final data = towerDataFromAssets();
   final races = (jsonDecode(
     File('assets/gamedata/races.json').readAsStringSync(),
-  ) as Map<String, dynamic>).keys.toList();
+  ) as Map<String, dynamic>)
+      .keys
+      .toList();
   final forbidden = <String>{
     for (final MapEntry(:key, :value) in data.skills.entries)
       if (value is Map &&
@@ -47,7 +49,8 @@ void main() {
   final clans = <String>{
     ...towerClanPouchSpecs.keys,
     ...data.clans.sponsors.keys,
-  }.toList()..sort();
+  }.toList()
+    ..sort();
 
   test('the guard knows every kind', () {
     expect(forbidden, contains('plague_bite'));

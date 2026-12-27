@@ -54,8 +54,8 @@ const int bossAttackFps = 10;
 /// The strip of [clip] ('idle' or 'attack') of [enemyId], or null.
 String? bossAnimAsset(String enemyId, String clip) =>
     bossAnimIds.contains(enemyId)
-    ? 'assets/visuals/boss_south/${enemyId}_${clip}_${bossAnimFrames}f.png'
-    : null;
+        ? 'assets/visuals/boss_south/${enemyId}_${clip}_${bossAnimFrames}f.png'
+        : null;
 
 /// The idle frames in order: 0..7 then 6..1, a ping-pong breath.
 const List<int> bossIdleOrder = [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1];

@@ -275,7 +275,7 @@ void main() {
       final before = towerOathStandingOf(run, data152)[clan] ?? 0;
       final after =
           towerOathStandingOf(towerPick(run, data152, card), data152)[clan] ??
-          0;
+              0;
       final moved = after - before;
       expect(moved, greaterThan(0));
       final rig = await _open(tester, run);
@@ -305,5 +305,6 @@ void main() {
 
 String? _nudge(TowerRun run, TowerReward card) =>
     card.kind == TowerRewardKind.skill || card.kind == TowerRewardKind.rankUp
-    ? towerNudgeOn(towerHeroOf(run, data152), card, data152, rules: run.rules)
-    : null;
+        ? towerNudgeOn(towerHeroOf(run, data152), card, data152,
+            rules: run.rules)
+        : null;

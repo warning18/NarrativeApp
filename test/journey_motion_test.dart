@@ -58,19 +58,20 @@ void main() {
       int? selected,
       (Offset, double)? rattle,
       ValueNotifier<double>? time,
-    }) => JourneyFxPainter(
-      time: time ?? clock,
-      steps: steps,
-      here: here,
-      hereRadius: 26,
-      stepRadius: 22,
-      mark: const Color(0xFF102030),
-      fog: const Color(0xFFEEEEEE),
-      weather: weather,
-      weatherColour: const Color(0xFF8FC3CF),
-      selected: selected,
-      rattle: rattle,
-    );
+    }) =>
+        JourneyFxPainter(
+          time: time ?? clock,
+          steps: steps,
+          here: here,
+          hereRadius: 26,
+          stepRadius: 22,
+          mark: const Color(0xFF102030),
+          fog: const Color(0xFFEEEEEE),
+          weather: weather,
+          weatherColour: const Color(0xFF8FC3CF),
+          selected: selected,
+          rattle: rattle,
+        );
     final same = painter();
     // The same fields, the same clock: the ticks redraw it, a rebuild
     // need not.

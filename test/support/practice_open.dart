@@ -26,8 +26,8 @@ String? practiceStepOnScreen() {
     return key is ValueKey<String> && key.value.startsWith('practice_step_');
   }).evaluate()) {
     return (e.widget.key! as ValueKey<String>).value.substring(
-      'practice_step_'.length,
-    );
+          'practice_step_'.length,
+        );
   }
   return null;
 }

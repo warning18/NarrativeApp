@@ -33,17 +33,18 @@ StoryNode _node(
   String id,
   List<Map<String, dynamic>> choices, [
   Map<String, dynamic> extra = const {},
-]) => StoryNode.fromJson(id, {
-  'description': 'Scene $id.',
-  'choices': choices,
-  ...extra,
-});
+]) =>
+    StoryNode.fromJson(id, {
+      'description': 'Scene $id.',
+      'choices': choices,
+      ...extra,
+    });
 
 void main() {
   group('where a way really lands (v1.224)', () {
     StoryNode plain(String id, String to) => _node(id, [
-      {'text': 'On', 'next_id': to},
-    ]);
+          {'text': 'On', 'next_id': to},
+        ]);
     final story = StoryData({
       'a': plain('a', 'b'),
       'b': plain('b', 'c'),
@@ -257,7 +258,8 @@ void main() {
       }
     });
 
-    test('with the world known, a way to another district of the same city '
+    test(
+        'with the world known, a way to another district of the same city '
         'reads through; one that leaves the city is a stop (v1.209)', () {
       // A gate scene filed under the White Wells' landmark (1200) and
       // Saltmouth's wharf (2015_dockside): two landmarks, which the
@@ -383,7 +385,8 @@ void main() {
     PlayerSession session(List<String> flags) =>
         PlayerSession.fromJson({'flags': flags});
 
-    test('a flag set on the way through a plain scene is credited to the '
+    test(
+        'a flag set on the way through a plain scene is credited to the '
         'choice the player pressed', () {
       // 5003's "Confront them" leads into 5004, read straight through,
       // whose own way on sets court_fled.
@@ -395,7 +398,8 @@ void main() {
       expect(echoCause(story, 'no_such_flag'), isNull);
     });
 
-    test('the same scene, session and story read again give the same parts; '
+    test(
+        'the same scene, session and story read again give the same parts; '
         'a new session reads afresh', () {
       final altar = story.nodeFor('5004_altar')!;
       final fled = session(['court_fled']);

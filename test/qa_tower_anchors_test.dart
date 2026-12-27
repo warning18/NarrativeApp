@@ -87,12 +87,11 @@ void main() {
     expect(find.byType(FightScreen), findsOneWidget, reason: 'no fight');
     await tester.pump(const Duration(milliseconds: 200));
     // The sprites load off the main loop.
-    for (
-      var i = 0;
-      i < 80 &&
-          FigureAnchors.figures.where(FigureAnchors.hasSprite).length < sprites;
-      i++
-    ) {
+    for (var i = 0;
+        i < 80 &&
+            FigureAnchors.figures.where(FigureAnchors.hasSprite).length <
+                sprites;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 150)),
       );
@@ -138,8 +137,7 @@ void main() {
       expect(
         box.inflate(0.5).contains(hit.center),
         isTrue,
-        reason:
-            'the hit point is outside the sprite at $width: '
+        reason: 'the hit point is outside the sprite at $width: '
             '${hit.center} $box',
       );
       boxes.add(box);
@@ -152,8 +150,7 @@ void main() {
               o.height <= 0 ||
               o.width * o.height < 0.15 * boxes[i].width * boxes[i].height,
           isTrue,
-          reason:
-              'two sprites on top of each other at $width: '
+          reason: 'two sprites on top of each other at $width: '
               '${boxes[i]} ${boxes[j]}',
         );
       }
@@ -161,14 +158,16 @@ void main() {
   }
 
   for (final width in [384.0, 320.0]) {
-    testWidgets('the rival fight, ambush, at ${width.toInt()}: hits land on '
+    testWidgets(
+        'the rival fight, ambush, at ${width.toInt()}: hits land on '
         'the sprites', (tester) async {
       final run = climb152(708856306).copyWith(floor: 2);
       // The hero and the rival, a sprite each, at both widths.
       await check(tester, run, width, least: 2, sprites: 2);
     });
 
-    testWidgets('a fight of three foes at ${width.toInt()}: hits land on the '
+    testWidgets(
+        'a fight of three foes at ${width.toInt()}: hits land on the '
         'sprites', (tester) async {
       final run = threeFoes();
       expect(run, isNotNull, reason: 'no three-foe floor');

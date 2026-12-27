@@ -33,27 +33,27 @@ enum RoomKind {
   plain;
 
   static RoomKind of(String kind) => switch (kind) {
-    'den' => den,
-    'tavern' => tavern,
-    'inn' => inn,
-    'house' => house,
-    'hall' => hall,
-    'keep' => keep,
-    'temple' => temple,
-    'shop' => shop,
-    'warehouse' => warehouse,
-    'cellar' => cellar,
-    'cave' => cave,
-    'tower' => tower,
-    'casino' => casino,
-    'barracks' => barracks,
-    'library' => library,
-    'prison' => prison,
-    'forge' => forge,
-    'theatre' => theatre,
-    'baths' => baths,
-    _ => plain,
-  };
+        'den' => den,
+        'tavern' => tavern,
+        'inn' => inn,
+        'house' => house,
+        'hall' => hall,
+        'keep' => keep,
+        'temple' => temple,
+        'shop' => shop,
+        'warehouse' => warehouse,
+        'cellar' => cellar,
+        'cave' => cave,
+        'tower' => tower,
+        'casino' => casino,
+        'barracks' => barracks,
+        'library' => library,
+        'prison' => prison,
+        'forge' => forge,
+        'theatre' => theatre,
+        'baths' => baths,
+        _ => plain,
+      };
 
   /// What a building's name says it is (v1.210): a 'Gilded Casino' is laid
   /// as a casino, 'North Barracks' as barracks, 'Saint Orla's Chapel' as a
@@ -321,7 +321,8 @@ class RoomPlan implements PlacePlan {
       double w,
       double h, {
       double angle = 0,
-    }) => furniture.add(Furniture(k, c, Size(w, h), angle: angle));
+    }) =>
+        furniture.add(Furniture(k, c, Size(w, h), angle: angle));
 
     switch (kind) {
       case RoomKind.den:
@@ -915,13 +916,13 @@ class RoomPlan implements PlacePlan {
           ..['top'] = const Offset(600, 440)
           ..['hearth'] = const Offset(330, 500);
       case RoomKind.plain ||
-          RoomKind.casino ||
-          RoomKind.barracks ||
-          RoomKind.library ||
-          RoomKind.prison ||
-          RoomKind.forge ||
-          RoomKind.theatre ||
-          RoomKind.baths:
+            RoomKind.casino ||
+            RoomKind.barracks ||
+            RoomKind.library ||
+            RoomKind.prison ||
+            RoomKind.forge ||
+            RoomKind.theatre ||
+            RoomKind.baths:
         const box = Rect.fromLTWH(250, 250, 500, 500);
         outline = _corners(box);
         rooms.add(const Room('room', box));
@@ -1415,18 +1416,19 @@ class RoomPlan implements PlacePlan {
   }
 
   static List<Offset> _corners(Rect r) => [
-    r.topLeft,
-    r.topRight,
-    r.bottomRight,
-    r.bottomLeft,
-  ];
+        r.topLeft,
+        r.topRight,
+        r.bottomRight,
+        r.bottomLeft,
+      ];
 
   static List<Offset> _circle(Offset c, double r, int n) => [
-    for (var i = 0; i < n; i++)
-      c +
-          Offset(math.cos(i * 2 * math.pi / n), math.sin(i * 2 * math.pi / n)) *
-              r,
-  ];
+        for (var i = 0; i < n; i++)
+          c +
+              Offset(math.cos(i * 2 * math.pi / n),
+                      math.sin(i * 2 * math.pi / n)) *
+                  r,
+      ];
 
   /// A box's edges broken into an uneven wall.
   static List<Offset> _rough(Rect r, math.Random rng, double amp) {

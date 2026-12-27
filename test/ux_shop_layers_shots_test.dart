@@ -98,18 +98,18 @@ const _shops = [
 ];
 
 TextStyle _display(double s, Color c) => TextStyle(
-  fontFamily: InkFonts.display,
-  fontSize: s,
-  height: 1.05,
-  color: c,
-);
+      fontFamily: InkFonts.display,
+      fontSize: s,
+      height: 1.05,
+      color: c,
+    );
 TextStyle _prose(double s, Color c, {bool italic = false}) => TextStyle(
-  fontFamily: InkFonts.prose,
-  fontSize: s,
-  height: 1.25,
-  color: c,
-  fontStyle: italic ? FontStyle.italic : null,
-);
+      fontFamily: InkFonts.prose,
+      fontSize: s,
+      height: 1.25,
+      color: c,
+      fontStyle: italic ? FontStyle.italic : null,
+    );
 
 /// Background -> NPC -> stall, in the stall's own pixels scaled by [k]. The
 /// NPC's feet stand at y 52 of the stall (under the counter top at 40), and

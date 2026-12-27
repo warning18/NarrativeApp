@@ -161,10 +161,9 @@ Future<_Result?> _realFight(
   await settle(tester);
   // The app loads its own session as it starts: the hero is given after.
   await tester.runAsync(
-    () =>
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-            .read(playerSessionProvider.notifier)
-            .loadSession(session),
+    () => ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+        .read(playerSessionProvider.notifier)
+        .loadSession(session),
   );
   await settle(tester);
   final records = <String, Map<String, dynamic>>{
@@ -225,8 +224,7 @@ Future<_Result?> _realFight(
       // the screen allows it (the Reroll button's enabled).
       if (_play != 'naive') {
         final cube = find.byKey(const ValueKey('die_cube_player'));
-        final empty =
-            cube.evaluate().isNotEmpty &&
+        final empty = cube.evaluate().isNotEmpty &&
             tester.widget<Die3D>(cube).fx == DieFx.fizzle;
         final rollsLeftBtn = find.byWidgetPredicate(
           (w) =>
@@ -289,8 +287,13 @@ Future<_Result?> _realFight(
   }
   if (won == null) {
     debugPrint(
-      'STUCK floor ${floor.floor}: ${[for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t when t.isNotEmpty) t].take(60).join(' | ')} || buttons: ${[for (final e in find.byType(ButtonStyleButton).evaluate()) '${find.descendant(of: find.byWidget(e.widget), matching: find.byType(Text)).evaluate().map((t) => (t.widget as Text).data).join('/')}:${(e.widget as ButtonStyleButton).enabled}']}',
+      'STUCK floor ${floor.floor}: ${[
+        for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String t when t.isNotEmpty) t
+      ].take(60).join(' | ')} || buttons: ${[
+        for (final e in find.byType(ButtonStyleButton).evaluate())
+          '${find.descendant(of: find.byWidget(e.widget), matching: find.byType(Text)).evaluate().map((t) => (t.widget as Text).data).join('/')}:${(e.widget as ButtonStyleButton).enabled}'
+      ]}',
     );
     return null;
   }

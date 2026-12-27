@@ -19,7 +19,8 @@ Map<String, dynamic> _shipped() =>
         as Map<String, dynamic>;
 
 void main() {
-  test('every key of game_config.json has a field, its default the shipped '
+  test(
+      'every key of game_config.json has a field, its default the shipped '
       'value', () {
     final shipped = _shipped();
     expect([for (final f in gameConfigFields) f.key], shipped.keys.toList());
@@ -28,7 +29,8 @@ void main() {
     }
   });
 
-  testWidgets('a save keeps the keys the form does not show, and a blank field '
+  testWidgets(
+      'a save keeps the keys the form does not show, and a blank field '
       'saves as its default', (tester) async {
     // An override saved before v1.761, with a key the form has no field for.
     SharedPreferences.setMockInitialValues({

@@ -47,7 +47,9 @@ void main() {
     expect(notifier.state.history, isEmpty);
   });
 
-  test('loadState unions the restored path into the visited set without dropping later progress', () {
+  test(
+      'loadState unions the restored path into the visited set without dropping later progress',
+      () {
     final notifier = StoryPlayNotifier('100');
     notifier.choose('200');
     notifier.choose('999'); // progress beyond the checkpoint being restored

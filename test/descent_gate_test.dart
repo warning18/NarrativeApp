@@ -37,12 +37,12 @@ void main() {
     expect(towerCoresOf(old), isFalse);
     // A Tower climb: the cores from rules 22, as before.
     TowerRun climb(int rules) => towerStart(
-      seed: 6,
-      raceId: 'human',
-      professionId: 'ranger',
-      rules: rules,
-      data: data,
-    );
+          seed: 6,
+          raceId: 'human',
+          professionId: 'ranger',
+          rules: rules,
+          data: data,
+        );
     expect(climb(towerRulesLive).descentGate, isFalse);
     expect(towerCoresOf(climb(towerRulesLive)), isTrue);
     expect(towerCoresOf(climb(16)), isFalse);
@@ -120,14 +120,15 @@ void main() {
     );
   });
 
-  test("option A (v2.10.470): an Inker's Edge and a Tracker's Aim sleep in a "
+  test(
+      "option A (v2.10.470): an Inker's Edge and a Tracker's Aim sleep in a "
       'gated descent; every other core plays, and a climb keeps them', () {
     TowerRun start(String calling) => descentStart(
-      seed: 6,
-      raceId: 'human',
-      professionId: calling,
-      data: data,
-    );
+          seed: 6,
+          raceId: 'human',
+          professionId: calling,
+          data: data,
+        );
     for (final calling in ['rogue', 'ranger']) {
       final run = start(calling);
       expect(towerCoreSleepsOf(run), isTrue, reason: calling);

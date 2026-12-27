@@ -6,22 +6,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/tower/tower_tarot_card.dart';
 
 Widget _card({Widget? footer, Widget? tag}) => MaterialApp(
-  home: Scaffold(
-    body: Center(
-      child: TowerTarotCard(
-        width: 100,
-        kind: 'Skill',
-        name: 'Steady Aim',
-        text: 'Take the extra second to make it count.',
-        vignette: 'assets/visuals/tower_cards/skill_book.png',
-        icon: const SizedBox(width: 22, height: 22),
-        rarity: 2,
-        footer: footer,
-        tag: tag,
+      home: Scaffold(
+        body: Center(
+          child: TowerTarotCard(
+            width: 100,
+            kind: 'Skill',
+            name: 'Steady Aim',
+            text: 'Take the extra second to make it count.',
+            vignette: 'assets/visuals/tower_cards/skill_book.png',
+            icon: const SizedBox(width: 22, height: 22),
+            rarity: 2,
+            footer: footer,
+            tag: tag,
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 void main() {
   testWidgets('a footer sits whole inside the card', (tester) async {

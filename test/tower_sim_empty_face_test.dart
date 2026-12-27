@@ -118,8 +118,7 @@ void main() {
     expect(
       debugSimEmptyFaceKeptEarly,
       0,
-      reason:
-          'the bot kept an Empty Face $debugSimEmptyFaceKeptEarly '
+      reason: 'the bot kept an Empty Face $debugSimEmptyFaceKeptEarly '
           'times with a roll left (rolled $debugSimEmptyFaceRolled)',
     );
   });

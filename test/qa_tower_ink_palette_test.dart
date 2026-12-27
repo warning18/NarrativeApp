@@ -61,8 +61,7 @@ void main() {
           final a = data.getUint8(i + 3);
           if (a == 0) continue;
           if (a < 255) half++;
-          final rgb =
-              (data.getUint8(i) << 16) |
+          final rgb = (data.getUint8(i) << 16) |
               (data.getUint8(i + 1) << 8) |
               data.getUint8(i + 2);
           // The painted grounds: Apollo; every other picture: the ink palette.
@@ -75,7 +74,10 @@ void main() {
         }
         if (bad.isNotEmpty) {
           foreign.add(
-            '${f.path}: ${[for (final c in bad.take(4)) '#${c.toRadixString(16).padLeft(6, '0').toUpperCase()}'].join(' ')}${bad.length > 4 ? ' (+${bad.length - 4})' : ''}',
+            '${f.path}: ${[
+              for (final c in bad.take(4))
+                '#${c.toRadixString(16).padLeft(6, '0').toUpperCase()}'
+            ].join(' ')}${bad.length > 4 ? ' (+${bad.length - 4})' : ''}',
           );
         }
         if (half > 0) semi.add('${f.path}: $half half-transparent pixels');

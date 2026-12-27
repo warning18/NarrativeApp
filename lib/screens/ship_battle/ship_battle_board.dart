@@ -68,8 +68,7 @@ extension _ShipBattleBoard on _ShipBattlePanelState {
         // closest range at full size and nearly no water between them; at
         // each longer range they are drawn smaller (see [seaZoomFor]) and the
         // water between them opens, so being close or far reads at a glance.
-        final byHeight =
-            max(0.0, height - top - bottom - 2 * label) *
+        final byHeight = max(0.0, height - top - bottom - 2 * label) *
             0.9 /
             (topShipBoxHeight(1, enemyLook) + topShipBoxHeight(1, eelLook));
         final full = min(min(width * 0.72, 290.0), byHeight);
@@ -83,8 +82,7 @@ extension _ShipBattleBoard on _ShipBattlePanelState {
         );
         // The range is how much of the open water lies between them; the
         // rest is split above and below.
-        final gap =
-            spare *
+        final gap = spare *
             switch (_battle.range) {
               ShipRange.close => 0.03,
               ShipRange.medium => 0.5,
@@ -278,7 +276,7 @@ extension _ShipBattleBoard on _ShipBattlePanelState {
                         !_over &&
                         (_battle.range == ShipRange.long || _battle.escape > 0)
                     ? '${trFor(lang, 'ship_range_${_battle.range.name}_title')} · '
-                          '${trFor(lang, 'ship_escape_label').replaceAll('{n}', '${escapeNeeded - _battle.escape}')}'
+                        '${trFor(lang, 'ship_escape_label').replaceAll('{n}', '${escapeNeeded - _battle.escape}')}'
                     : trFor(lang, 'ship_range_${_battle.range.name}_title'),
                 key: const Key('ship_range_label'),
                 maxLines: 1,
@@ -452,8 +450,7 @@ extension _ShipBattleBoard on _ShipBattlePanelState {
     final color = _roomColor(context, room);
     final crew = isPlayer ? _battle.crewById(_battle.stations[room]) : null;
     final armed = _battle.weaponById(_armedWeaponId);
-    final canFireHere =
-        !isPlayer &&
+    final canFireHere = !isPlayer &&
         armed != null &&
         _battle.canFire(armed) &&
         !_busy &&
@@ -561,9 +558,8 @@ extension _ShipBattleBoard on _ShipBattlePanelState {
         ],
       ),
     );
-    final stationRoll = crew == null || !isPlayer
-        ? null
-        : _battle.stationRoll(crew.id);
+    final stationRoll =
+        crew == null || !isPlayer ? null : _battle.stationRoll(crew.id);
     final die = stationRoll == null
         ? null
         : Padding(
@@ -581,18 +577,18 @@ extension _ShipBattleBoard on _ShipBattlePanelState {
     final token = crew == null
         ? null
         : isPlayer && !_busy && !_over
-        ? _draggableToken(crew, size: 15)
-        : _crewToken(crew, size: 15);
+            ? _draggableToken(crew, size: 15)
+            : _crewToken(crew, size: 15);
     // Labels sit on small dark chips so the room's art shows around them:
     // the name at the top, the pips and marks along the bottom.
     Widget chip(Widget child) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(3),
-      ),
-      child: child,
-    );
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: child,
+        );
     // The name is written by the ship (see _roomLabelRow) and the room's
     // state painted on its deck: the tile adds who mans it at the top and
     // its pips and marks at the bottom. Each has half a tile at most: on a
@@ -653,8 +649,8 @@ extension _ShipBattleBoard on _ShipBattlePanelState {
         },
         onLongPress:
             canFireHere && ref.watch(aimedShotsProvider) != AimedShots.off
-            ? () => _startAim(room)
-            : null,
+                ? () => _startAim(room)
+                : null,
         behavior: HitTestBehavior.opaque,
         child: Container(
           padding: const EdgeInsets.all(2),

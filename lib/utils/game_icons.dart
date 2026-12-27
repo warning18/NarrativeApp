@@ -154,22 +154,22 @@ const IconData shopIcon = Icons.storefront;
 /// `kind` (see npcKindOptions in db_schema.dart); a plain figure for a
 /// kind the game does not know, or none.
 IconData npcKindIcon(String? kind) => switch (kind?.trim()) {
-  'inquisitor' => Icons.gavel,
-  'soldier' => Icons.shield,
-  'merchant' => Icons.storefront,
-  'elder' => Icons.elderly,
-  'smuggler' => Icons.theater_comedy,
-  'healer' => Icons.healing,
-  'scholar' => Icons.menu_book,
-  'kin' => Icons.family_restroom,
-  'sailor' => Icons.sailing,
-  'penitent' => Icons.volunteer_activism,
-  'noble' => Icons.workspace_premium,
-  'beast' => Icons.pets,
-  'child' => Icons.child_care,
-  'keeper' => Icons.key,
-  _ => Icons.person_outline,
-};
+      'inquisitor' => Icons.gavel,
+      'soldier' => Icons.shield,
+      'merchant' => Icons.storefront,
+      'elder' => Icons.elderly,
+      'smuggler' => Icons.theater_comedy,
+      'healer' => Icons.healing,
+      'scholar' => Icons.menu_book,
+      'kin' => Icons.family_restroom,
+      'sailor' => Icons.sailing,
+      'penitent' => Icons.volunteer_activism,
+      'noble' => Icons.workspace_premium,
+      'beast' => Icons.pets,
+      'child' => Icons.child_care,
+      'keeper' => Icons.key,
+      _ => Icons.person_outline,
+    };
 const IconData raceIcon = Icons.diversity_3;
 const IconData professionIcon = Icons.work;
 
@@ -217,27 +217,27 @@ Color spellEffectColor(SpellEffectKind effect) {
 /// PR 6): the lighter Apollo tone of the same school, at least 4.5:1 against
 /// the centre for the name and its (i).
 Color spellEffectColorOnIron(SpellEffectKind effect) => switch (effect) {
-  SpellEffectKind.damage => Color(ApolloTones.fire[1]),
-  SpellEffectKind.heal => Palette.apolloLeaf,
-  SpellEffectKind.block => Color(ApolloTones.smoke[1]),
-  SpellEffectKind.status => Color(ApolloTones.voidTones[0]),
-  SpellEffectKind.cleanse => Palette.apolloSky,
-};
+      SpellEffectKind.damage => Color(ApolloTones.fire[1]),
+      SpellEffectKind.heal => Palette.apolloLeaf,
+      SpellEffectKind.block => Color(ApolloTones.smoke[1]),
+      SpellEffectKind.status => Color(ApolloTones.voidTones[0]),
+      SpellEffectKind.cleanse => Palette.apolloSky,
+    };
 
 /// The l10n key naming a spell's effect ("Damage", "Heals", ...).
 String spellEffectLabelKey(SpellEffectKind effect) => switch (effect) {
-  SpellEffectKind.damage => 'spell_effect_damage',
-  SpellEffectKind.heal => 'spell_effect_heal',
-  SpellEffectKind.block => 'spell_effect_block',
-  SpellEffectKind.status => 'spell_effect_status',
-  SpellEffectKind.cleanse => 'spell_effect_cleanse',
-};
+      SpellEffectKind.damage => 'spell_effect_damage',
+      SpellEffectKind.heal => 'spell_effect_heal',
+      SpellEffectKind.block => 'spell_effect_block',
+      SpellEffectKind.status => 'spell_effect_status',
+      SpellEffectKind.cleanse => 'spell_effect_cleanse',
+    };
 
 /// The l10n key naming a spell's target ("one enemy", "the whole party").
 String spellTargetLabelKey(SpellTarget target) => switch (target) {
-  SpellTarget.enemy => 'spell_target_enemy',
-  SpellTarget.allEnemies => 'spell_target_all_enemies',
-  SpellTarget.ally => 'spell_target_ally',
-  SpellTarget.party => 'spell_target_party',
-  SpellTarget.self => 'spell_target_self',
-};
+      SpellTarget.enemy => 'spell_target_enemy',
+      SpellTarget.allEnemies => 'spell_target_all_enemies',
+      SpellTarget.ally => 'spell_target_ally',
+      SpellTarget.party => 'spell_target_party',
+      SpellTarget.self => 'spell_target_self',
+    };

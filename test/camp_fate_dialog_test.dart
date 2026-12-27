@@ -84,11 +84,9 @@ void main() {
     expect(find.textContaining('Three pilgrims'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('fate_choice_shareRations')));
-    for (
-      var i = 0;
-      i < 20 && find.textContaining('They eat in silence').evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 20 && find.textContaining('They eat in silence').evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
@@ -183,12 +181,10 @@ void main() {
     // Two quick taps: the bounty is paid, and the alignment lost, once.
     await tester.tap(handOver);
     await tester.tap(handOver, warnIfMissed: false);
-    for (
-      var i = 0;
-      i < 20 &&
-          find.byKey(const ValueKey('fate_sleep_button')).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 20 &&
+            find.byKey(const ValueKey('fate_sleep_button')).evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );

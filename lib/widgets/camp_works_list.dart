@@ -68,8 +68,8 @@ class CampWorksList extends ConsumerWidget {
   String _itemName(String id) => itemNames[id] ?? id;
 
   List<String> _zoneNames(WorkNeed need) => [
-    for (final id in need.zoneIds) _zoneName(id),
-  ];
+        for (final id in need.zoneIds) _zoneName(id),
+      ];
 
   /// One short line for [need], as a card shows it.
   String _needLine(WidgetRef ref, WorkNeed need) {
@@ -329,28 +329,28 @@ class CampWorksList extends ConsumerWidget {
         final house = (houses[id] as Map?)?.cast<String, dynamic>() ?? const {};
         final cost = (house['buildCost'] as num?)?.toInt() ?? 0;
         Widget row(Widget key, Widget body) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 92, child: key),
-              const SizedBox(width: 8),
-              Expanded(child: body),
-            ],
-          ),
-        );
-        Widget sources(String label, List<String> names) => Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: '$label: ',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 92, child: key),
+                  const SizedBox(width: 8),
+                  Expanded(child: body),
+                ],
               ),
-              TextSpan(text: names.join(', ')),
-            ],
-          ),
-          style: theme.textTheme.bodySmall,
-        );
+            );
+        Widget sources(String label, List<String> names) => Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$label: ',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  TextSpan(text: names.join(', ')),
+                ],
+              ),
+              style: theme.textTheme.bodySmall,
+            );
         return SafeArea(
           child: SingleChildScrollView(
             key: const Key('works_sheet'),
@@ -402,92 +402,92 @@ class CampWorksList extends ConsumerWidget {
                   row(
                     switch (need.kind) {
                       WorkNeedKind.material => Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ItemPixelIcon(
-                            need.id,
-                            'Material',
-                            size: IconSize.s16,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              '${_itemName(need.id)}\n'
-                              '${need.have}/${need.need}',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: ink.ember,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ItemPixelIcon(
+                              need.id,
+                              'Material',
+                              size: IconSize.s16,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${_itemName(need.id)}\n'
+                                '${need.have}/${need.need}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: ink.ember,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
                       // The name and the count on one line, scaled down
                       // rather than stacked on a 320 px phone.
                       WorkNeedKind.gold => FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '${tr(ref, 'gold_field_label')} '
-                          '${need.have}/${need.need}',
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '${tr(ref, 'gold_field_label')} '
+                            '${need.have}/${need.need}',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: ink.ember,
+                            ),
+                          ),
+                        ),
+                      _ => Text(
+                          tr(ref, 'works_sheet_needs'),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: ink.ember,
                           ),
                         ),
-                      ),
-                      _ => Text(
-                        tr(ref, 'works_sheet_needs'),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: ink.ember,
-                        ),
-                      ),
                     },
                     switch (need.kind) {
                       WorkNeedKind.chapter || WorkNeedKind.ally => Text(
-                        _needLine(ref, need),
-                        style: theme.textTheme.bodySmall,
-                      ),
+                          _needLine(ref, need),
+                          style: theme.textTheme.bodySmall,
+                        ),
                       WorkNeedKind.flag => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _zoneNames(need).isEmpty
-                                ? tr(ref, 'works_need_flag_other')
-                                : tr(ref, 'works_need_flag').replaceAll(
-                                    '{zones}',
-                                    _zoneNames(need).join(', '),
-                                  ),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                      WorkNeedKind.gold => Text(
-                        tr(
-                          ref,
-                          'works_sheet_gold_more',
-                        ).replaceAll('{n}', '${need.need - need.have}'),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      WorkNeedKind.material => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (need.zoneIds.isNotEmpty)
-                            sources(
-                              tr(ref, 'works_sheet_expeditions'),
-                              _zoneNames(need),
-                            ),
-                          if (need.shopIds.isNotEmpty)
-                            sources(tr(ref, 'works_sheet_shops'), [
-                              for (final s in need.shopIds) _shopName(s),
-                            ])
-                          else
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              tr(ref, 'works_sheet_no_shop'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: ink.ash,
-                              ),
+                              _zoneNames(need).isEmpty
+                                  ? tr(ref, 'works_need_flag_other')
+                                  : tr(ref, 'works_need_flag').replaceAll(
+                                      '{zones}',
+                                      _zoneNames(need).join(', '),
+                                    ),
+                              style: theme.textTheme.bodySmall,
                             ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      WorkNeedKind.gold => Text(
+                          tr(
+                            ref,
+                            'works_sheet_gold_more',
+                          ).replaceAll('{n}', '${need.need - need.have}'),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      WorkNeedKind.material => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (need.zoneIds.isNotEmpty)
+                              sources(
+                                tr(ref, 'works_sheet_expeditions'),
+                                _zoneNames(need),
+                              ),
+                            if (need.shopIds.isNotEmpty)
+                              sources(tr(ref, 'works_sheet_shops'), [
+                                for (final s in need.shopIds) _shopName(s),
+                              ])
+                            else
+                              Text(
+                                tr(ref, 'works_sheet_no_shop'),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: ink.ash,
+                                ),
+                              ),
+                          ],
+                        ),
                     },
                   ),
                 const SizedBox(height: 8),

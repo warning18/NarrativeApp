@@ -107,11 +107,11 @@ TowerRun towerNoteSlain(TowerRun run, Iterable<String> enemyIds) {
 /// every climb before and the clans the last one antagonised.
 TowerRun towerWithPast(TowerRun run, TowerProgress progress) =>
     progress.kills.isEmpty && progress.lastAntagonised.isEmpty
-    ? run
-    : run.copyWith(
-        pastKills: progress.kills,
-        pastAntagonised: progress.lastAntagonised,
-      );
+        ? run
+        : run.copyWith(
+            pastKills: progress.kills,
+            pastAntagonised: progress.lastAntagonised,
+          );
 
 /// The reason a rival may come on [run]'s floor, or null when none holds:
 /// a clan's grudge first (this climb's antagonised clans, then the last

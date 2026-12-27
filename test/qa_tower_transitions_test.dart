@@ -18,10 +18,9 @@ void main() {
     test('the Tower transitions run only with QA_TRANS', () {});
     return;
   }
-  final callings =
-      (Platform.environment['QA_TRANS_CALLINGS'] ??
-              'warrior,mage,rogue,cleric,ranger')
-          .split(',');
+  final callings = (Platform.environment['QA_TRANS_CALLINGS'] ??
+          'warrior,mage,rogue,cleric,ranger')
+      .split(',');
   final seed = int.parse(Platform.environment['QA_TRANS_SEED'] ?? '7');
   final floors = int.parse(Platform.environment['QA_TRANS_FLOORS'] ?? '30');
   final auto = Platform.environment['QA_TRANS_AUTOROLL'] == '1';

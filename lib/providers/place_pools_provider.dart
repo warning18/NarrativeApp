@@ -16,8 +16,8 @@ final placePoolsProvider = Provider<PlacePools>((ref) {
 /// detours.json once it has loaded (or failed to): for a detour rolled
 /// right after a cold start.
 Future<PlacePools> loadPlacePools(WidgetRef ref) async => PlacePools.fromJson(
-  await ref.read(gameDbProvider(detoursSchema).notifier).whenLoaded(),
-);
+      await ref.read(gameDbProvider(detoursSchema).notifier).whenLoaded(),
+    );
 
 /// detour_scenes.json (detour_scenes.dart) once it has loaded (or failed
 /// to): none when the file is missing, and every detour is today's chain.
@@ -55,9 +55,8 @@ Future<Map<String, List<WrittenStep>>> loadWrittenSteps(WidgetRef ref) async {
 /// zones.json as the simulator reads it: each zone with a written road
 /// (expedition_steps.json) as long as its steps.
 Future<Map<String, dynamic>> loadZonesWithWrittenCounts(WidgetRef ref) async {
-  final zones = await ref
-      .read(gameDbRepositoryProvider(zonesSchema))
-      .loadRecords();
+  final zones =
+      await ref.read(gameDbRepositoryProvider(zonesSchema)).loadRecords();
   Map<String, dynamic> raw;
   try {
     raw = await ref

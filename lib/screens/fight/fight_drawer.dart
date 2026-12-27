@@ -37,11 +37,11 @@ extension _FightDrawer on _FightScreenState {
   /// The spells a Drawer knows in this fight: its own, and Rime's first
   /// build while the orientations are not offered yet (the trial kit).
   List<String> _drawerKnownSpellIds(PlayerSession session) => [
-    ...session.knownSpellIds,
-    if (_rime)
-      for (final id in rimeTrialSpellsAt(widget.modifiers.towerFloor))
-        if (!session.knownSpellIds.contains(id)) id,
-  ];
+        ...session.knownSpellIds,
+        if (_rime)
+          for (final id in rimeTrialSpellsAt(widget.modifiers.towerFloor))
+            if (!session.knownSpellIds.contains(id)) id,
+      ];
 
   /// After a pour that left [overflow] past the top: Rime's melt, or its
   /// landing (once a round).

@@ -22,16 +22,17 @@ ChapterFightFacts _won({
   bool firstTry = true,
   int weakness = 0,
   bool potion = false,
-}) => ChapterFightFacts(
-  won: true,
-  rounds: rounds,
-  healthLeft: health,
-  maxHealth: 100,
-  enemyIds: foes,
-  firstTry: firstTry,
-  weaknessHits: weakness,
-  potionUsed: potion,
-);
+}) =>
+    ChapterFightFacts(
+      won: true,
+      rounds: rounds,
+      healthLeft: health,
+      maxHealth: 100,
+      enemyIds: foes,
+      firstTry: firstTry,
+      weaknessHits: weakness,
+      potionUsed: potion,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

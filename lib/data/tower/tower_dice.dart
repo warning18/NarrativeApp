@@ -55,8 +55,8 @@ List<TowerDieView> towerDiceOf(
       (a, b) => a == hero.diceId
           ? -1
           : b == hero.diceId
-          ? 1
-          : a.compareTo(b),
+              ? 1
+              : a.compareTo(b),
     );
   return [
     for (final id in ids)
@@ -64,8 +64,7 @@ List<TowerDieView> towerDiceOf(
         id: id,
         faces: hero.ownedDice[id]!,
         inPlay: id == hero.diceId,
-        resonates:
-            resonanceOf(
+        resonates: resonanceOf(
               data.dice[id] as Map<String, dynamic>?,
               politics: politics,
               data: clans,
@@ -105,8 +104,8 @@ TowerRun towerChooseDie(TowerRun run, TowerData data, String dieId) {
 /// seen already, or the run was saved before the bag (all seen).
 TowerRun towerMarkDieSeen(TowerRun run, String dieId) =>
     run.dieChoice == null || run.seenDieIds.contains(dieId)
-    ? run
-    : run.copyWith(seenDieIds: {...run.seenDieIds, dieId});
+        ? run
+        : run.copyWith(seenDieIds: {...run.seenDieIds, dieId});
 
 /// [run] with die [dieId] in play for the fight about to begin (2.10.522,
 /// the direct path: the fight page's die picker, before its first roll):

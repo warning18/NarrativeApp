@@ -16,12 +16,12 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {int rules = towerRulesLive}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        data: data,
+      );
 
   test('rules 20 was live; 21 is now the newest', () {
     expect(towerRulesLive, 33);

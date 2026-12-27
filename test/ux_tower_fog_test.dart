@@ -55,8 +55,7 @@ Future<List<int>> _pixels(WidgetTester tester, GlobalKey key, Finder of) async {
     out = [];
     for (var y = rect.top.floor(); y < rect.bottom.ceil(); y++) {
       for (var x = rect.left.floor(); x < rect.right.ceil(); x++) {
-        final i =
-            (((y - origin.dy.round()) * image.width) +
+        final i = (((y - origin.dy.round()) * image.width) +
                 (x - origin.dx.round())) *
             4;
         out.addAll(bytes.sublist(i, i + 4));

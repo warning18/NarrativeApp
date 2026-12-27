@@ -88,10 +88,10 @@ class PlacePools {
   });
 
   factory PlacePools.fromJson(Map<String, dynamic> raw) => PlacePools(
-    places: _poolsFrom(raw['places']),
-    biomes: _poolsFrom(raw['biomes']),
-    themes: _poolsFrom(raw['themes']),
-  );
+        places: _poolsFrom(raw['places']),
+        biomes: _poolsFrom(raw['biomes']),
+        themes: _poolsFrom(raw['themes']),
+      );
 
   static const PlacePools empty = PlacePools();
 

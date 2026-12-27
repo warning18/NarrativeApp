@@ -233,9 +233,8 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
     final session = ref.read(playerSessionProvider);
     final fromPort = ports[widget.fromPortId] as Map<String, dynamic>?;
     final huntId = widget.huntBeastId;
-    final huntRecord = huntId == null
-        ? null
-        : enemyShips[huntId] as Map<String, dynamic>?;
+    final huntRecord =
+        huntId == null ? null : enemyShips[huntId] as Map<String, dynamic>?;
     // A hunt goes out to the beast's own waters.
     final chapter = huntRecord != null
         ? beastWaters(huntRecord).first
@@ -282,12 +281,10 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
       length = shorter;
     }
     // A port she has put in at before, or the way home, is known water.
-    _knownWaters =
-        portIsHome(widget.toPort) ||
+    _knownWaters = portIsHome(widget.toPort) ||
         session.visitedPortIds.contains(widget.toPortId);
     _enemyShips = enemyShips;
-    _events =
-        widget.debugEvents ??
+    _events = widget.debugEvents ??
         [
           ...buildVoyage(
             random: _random,
@@ -330,8 +327,7 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
         );
       }
     }
-    final ship =
-        playerShipRecord(ships, session.shipHullId) ??
+    final ship = playerShipRecord(ships, session.shipHullId) ??
         const <String, dynamic>{};
     _shipRecord = ship;
     _player = buildPlayerShip(
@@ -376,9 +372,8 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
     final description = ship['description']?.toString() ?? '';
     final descriptionFr = ship['description_fr']?.toString() ?? '';
     final shownName = fr && nameFr.isNotEmpty ? nameFr : name;
-    final shownDescription = fr && descriptionFr.isNotEmpty
-        ? descriptionFr
-        : description;
+    final shownDescription =
+        fr && descriptionFr.isNotEmpty ? descriptionFr : description;
     if (shownName.isEmpty && shownDescription.isEmpty) return const [];
     final theme = Theme.of(context);
     return [
@@ -473,9 +468,7 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
   /// A sign of [beastId] found: the crew is one step nearer its lair. The
   /// log says so, and how many signs the Harbor has now.
   Future<void> _gainClue(String beastId, String logKey) async {
-    await ref
-        .read(playerSessionProvider.notifier)
-        .updateSeaBeast(
+    await ref.read(playerSessionProvider.notifier).updateSeaBeast(
           beastId,
           (b) => b.copyWith(seen: true, clues: b.clues + 1),
         );
@@ -531,8 +524,7 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
       session: ref.read(playerSessionProvider),
       random: _random,
     );
-    final line =
-        '${trFor(lang, '${result.ability}_label')} '
+    final line = '${trFor(lang, '${result.ability}_label')} '
         '${trFor(lang, 'check_label')}: '
         '${result.roll} + ${result.modifier} = ${result.total} '
         '${trFor(lang, 'vs_dc_label')} ${result.dc} — '
@@ -551,8 +543,8 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
       action: !success
           ? RemarkKind.checkFailed
           : slipped
-          ? RemarkKind.sneakedPast
-          : RemarkKind.checkPassed,
+              ? RemarkKind.sneakedPast
+              : RemarkKind.checkPassed,
     );
     if (remarks.isEmpty || !mounted) return;
     // The roll and its result on the log first, under the bubble.
@@ -807,9 +799,7 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
       );
       // A hunt spends the signs that led the Eel here once the beast is
       // met, not before: a hunt that never reaches it keeps them.
-      await ref
-          .read(playerSessionProvider.notifier)
-          .updateSeaBeast(
+      await ref.read(playerSessionProvider.notifier).updateSeaBeast(
             id,
             (b) => b.copyWith(seen: true, clues: hunt ? 0 : null),
           );
@@ -902,14 +892,15 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
     required Map<String, dynamic> races,
     required Map<String, dynamic> professions,
     required Map<String, dynamic> gameConfig,
-  }) => buildShipCrew(
-    session: session,
-    companions: companions,
-    races: races,
-    professions: professions,
-    gameConfig: gameConfig,
-    youLabel: trFor(ref.read(appLanguageProvider), 'you_label'),
-  );
+  }) =>
+      buildShipCrew(
+        session: session,
+        companions: companions,
+        races: races,
+        professions: professions,
+        gameConfig: gameConfig,
+        youLabel: trFor(ref.read(appLanguageProvider), 'you_label'),
+      );
 
   /// A beast battle's end: slain, it pays and leaves its trophy; alive,
   /// it carries its wounds away, and a battle fought out and lived through
@@ -985,14 +976,13 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
       // Its trophy goes on the Eel if there is room aboard; if not, it
       // waits at the Harbor, fitted for nothing.
       final partId = beastTrophyPartId(data);
-      final part = partId == null
-          ? null
-          : _parts[partId] as Map<String, dynamic>?;
+      final part =
+          partId == null ? null : _parts[partId] as Map<String, dynamic>?;
       if (part != null) {
         final partName =
             fr && (part['partName_fr']?.toString() ?? '').isNotEmpty
-            ? part['partName_fr'].toString()
-            : part['partName']?.toString() ?? partId!;
+                ? part['partName_fr'].toString()
+                : part['partName']?.toString() ?? partId!;
         final fits = canInstallPart(
           ship: _shipRecord,
           parts: _parts,
@@ -1040,12 +1030,10 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
             ? outcome.log.sublist(outcome.log.length - 3)
             : outcome.log,
       );
-    var gold = outcome.won
-        ? (_enemyData?['goldReward'] as num?)?.toInt() ?? 0
-        : 0;
-    final xp = outcome.won
-        ? (_enemyData?['xpReward'] as num?)?.toInt() ?? 0
-        : 0;
+    var gold =
+        outcome.won ? (_enemyData?['goldReward'] as num?)?.toInt() ?? 0 : 0;
+    final xp =
+        outcome.won ? (_enemyData?['xpReward'] as num?)?.toInt() ?? 0 : 0;
     // A ship taken by boarding gives up her hold: gold, and a part when
     // there is room aboard for it (its worth in gold otherwise).
     String? prizeLine;
@@ -1054,9 +1042,8 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
       final prize = boardingProfileFor(_enemyData ?? const {});
       gold += prize.prizeGold;
       final partId = prize.prizePartId;
-      final part = partId == null
-          ? null
-          : _parts[partId] as Map<String, dynamic>?;
+      final part =
+          partId == null ? null : _parts[partId] as Map<String, dynamic>?;
       if (part != null) {
         final session = ref.read(playerSessionProvider);
         final fits = canInstallPart(
@@ -1258,59 +1245,59 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
               // (A storm day rains over the Eel's water only, see _buildEvent:
               // rain behind the words and the buttons made them hard to read.)
               _VoyagePhase.event => FlipIn(
-                flipKey: _index,
-                child: _buildEvent(
-                  context,
-                  fr: fr,
-                  enemyShips: enemyShips,
-                  parts: parts,
+                  flipKey: _index,
+                  child: _buildEvent(
+                    context,
+                    fr: fr,
+                    enemyShips: enemyShips,
+                    parts: parts,
+                  ),
                 ),
-              ),
               _VoyagePhase.fight => _buildFight(
-                fr: fr,
-                companions: companions,
-                races: races,
-                professions: professions,
-                gameConfig: gameConfig,
-              ),
-              _VoyagePhase.arrived => _buildSummary(
-                context,
-                icon: Icons.anchor,
-                title: trFor(lang, 'voyage_arrived_title'),
-                lines: [portNameFor(widget.toPort, fr)],
-                buttonLabel: trFor(lang, 'go_ashore_button'),
-                result: true,
-                picture: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_seaSpoils != null)
-                      FightSpoilsStrip(
-                        key: const Key('sea_spoils'),
-                        spoils: _seaSpoils!,
-                        goldLabel: trFor(lang, 'gold_label'),
-                      ),
-                    SeaSideScene(
-                      key: const Key('voyage_harbour'),
-                      waters: _waters,
-                      meeting: const SeaMeeting(SeaMeetingKind.harbour),
-                      ship: ref.watch(shipFormProvider),
-                      dress: ref.watch(shipDressProvider),
-                      condition: _hullFraction,
-                      crew: deckCrewOf(ref.watch(walkingPartyProvider)),
-                      phase: ref.watch(dayPhaseProvider),
-                      height: 130,
-                    ),
-                  ],
+                  fr: fr,
+                  companions: companions,
+                  races: races,
+                  professions: professions,
+                  gameConfig: gameConfig,
                 ),
-              ),
+              _VoyagePhase.arrived => _buildSummary(
+                  context,
+                  icon: Icons.anchor,
+                  title: trFor(lang, 'voyage_arrived_title'),
+                  lines: [portNameFor(widget.toPort, fr)],
+                  buttonLabel: trFor(lang, 'go_ashore_button'),
+                  result: true,
+                  picture: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_seaSpoils != null)
+                        FightSpoilsStrip(
+                          key: const Key('sea_spoils'),
+                          spoils: _seaSpoils!,
+                          goldLabel: trFor(lang, 'gold_label'),
+                        ),
+                      SeaSideScene(
+                        key: const Key('voyage_harbour'),
+                        waters: _waters,
+                        meeting: const SeaMeeting(SeaMeetingKind.harbour),
+                        ship: ref.watch(shipFormProvider),
+                        dress: ref.watch(shipDressProvider),
+                        condition: _hullFraction,
+                        crew: deckCrewOf(ref.watch(walkingPartyProvider)),
+                        phase: ref.watch(dayPhaseProvider),
+                        height: 130,
+                      ),
+                    ],
+                  ),
+                ),
               _VoyagePhase.failed => _buildSummary(
-                context,
-                icon: Icons.warning_amber_outlined,
-                title: trFor(lang, 'voyage_failed_title'),
-                lines: [trFor(lang, 'voyage_failed_message')],
-                buttonLabel: trFor(lang, 'back_to_port_button'),
-                result: false,
-              ),
+                  context,
+                  icon: Icons.warning_amber_outlined,
+                  title: trFor(lang, 'voyage_failed_title'),
+                  lines: [trFor(lang, 'voyage_failed_message')],
+                  buttonLabel: trFor(lang, 'back_to_port_button'),
+                  result: false,
+                ),
             },
           ),
         ),
@@ -1351,9 +1338,9 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
             Text(
               trFor(ref.read(appLanguageProvider), 'ships_log_title'),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: InkColors.of(context).ash,
-                letterSpacing: 1,
-              ),
+                    color: InkColors.of(context).ash,
+                    letterSpacing: 1,
+                  ),
             ),
             const SizedBox(height: 4),
             for (final line in lines)
@@ -1388,23 +1375,23 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
   SeaWeather _voyageWeather(SeaEvent event) => event.kind == SeaEventKind.storm
       ? SeaWeather.squall
       : _has(SailPower.windknot)
-      ? SeaWeather.tailwind
-      : SeaWeather.calm;
+          ? SeaWeather.tailwind
+          : SeaWeather.calm;
 
   /// What the day meets, drawn beside the Eel.
   SeaMeeting _meetingFor(SeaEvent event) => switch (event.kind) {
-    SeaEventKind.raider => SeaMeeting(
-      SeaMeetingKind.raider,
-      id: event.enemyShipId,
-    ),
-    SeaEventKind.beast || SeaEventKind.hunt => SeaMeeting(
-      SeaMeetingKind.beast,
-      id: event.enemyShipId,
-    ),
-    SeaEventKind.derelict => const SeaMeeting(SeaMeetingKind.derelict),
-    SeaEventKind.sighting => const SeaMeeting(SeaMeetingKind.sighting),
-    _ => SeaMeeting.none,
-  };
+        SeaEventKind.raider => SeaMeeting(
+            SeaMeetingKind.raider,
+            id: event.enemyShipId,
+          ),
+        SeaEventKind.beast || SeaEventKind.hunt => SeaMeeting(
+            SeaMeetingKind.beast,
+            id: event.enemyShipId,
+          ),
+        SeaEventKind.derelict => const SeaMeeting(SeaMeetingKind.derelict),
+        SeaEventKind.sighting => const SeaMeeting(SeaMeetingKind.sighting),
+        _ => SeaMeeting.none,
+      };
 
   Widget _buildEvent(
     BuildContext context, {
@@ -1556,10 +1543,10 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
                     onPressed: _busy || !_canAfford(event, choice, enemyShips)
                         ? null
                         : () => _resolveEvent(
-                            event,
-                            choice,
-                            enemyShips: enemyShips,
-                          ),
+                              event,
+                              choice,
+                              enemyShips: enemyShips,
+                            ),
                     label: _choiceLabel(event, choice, enemyShips, fr),
                     stake: _stakeFor(event, choice, enemyShips),
                   ),
@@ -1580,8 +1567,10 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
         SeaEventKind.raider => (Icons.sailing, ink.ember),
         SeaEventKind.derelict => (Icons.sailing_outlined, ink.gold),
         SeaEventKind.sighting => (Icons.visibility_outlined, ink.tide),
-        SeaEventKind.beast ||
-        SeaEventKind.hunt => (Icons.tsunami_outlined, ink.blood),
+        SeaEventKind.beast || SeaEventKind.hunt => (
+            Icons.tsunami_outlined,
+            ink.blood
+          ),
       };
 
   /// The crossing as a strip of days: where she left, each day behind her
@@ -1605,9 +1594,9 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
     }
 
     Widget end(IconData icon, Color colour) => Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Icon(icon, size: IconSize.s16, color: colour),
-    );
+          padding: const EdgeInsets.only(top: 4),
+          child: Icon(icon, size: IconSize.s16, color: colour),
+        );
     // A link between two days: it takes the room left, or a fixed width
     // when the strip scrolls.
     Widget link(bool lit, {double? width}) {
@@ -1652,8 +1641,8 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
               now
                   ? trFor(lang, 'route_today')
                   : past && i < _dayResults.length
-                  ? result(_dayResults[i])
-                  : '',
+                      ? result(_dayResults[i])
+                      : '',
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: 10,
@@ -1734,8 +1723,7 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
       final modifier = abilityModifierFor(ability, session);
       final dc = seaChoiceDc(choice, _chapter);
       odds = '${(checkChance(modifier: modifier, dc: dc) * 100).round()}%';
-      check =
-          '${trFor(lang, '${ability}_label')} '
+      check = '${trFor(lang, '${ability}_label')} '
           '${modifier >= 0 ? '+' : '−'}${modifier.abs()} '
           '${trFor(lang, 'vs_dc_label')} $dc · ';
     }
@@ -1748,64 +1736,67 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
     final beast = event.kind == SeaEventKind.beast;
     return switch (choice.action) {
       SeaAction.salvage => (
-        text: t('stake_safe_gold', salvage),
-        odds: null,
-        safe: true,
-      ),
+          text: t('stake_safe_gold', salvage),
+          odds: null,
+          safe: true,
+        ),
       SeaAction.board => (
-        text:
-            '$check${t('stake_board').replaceAll('{gold}', '${(event.gold * boardGoldMultiplier).round()}').replaceAll('{hull}', '$boardFailHullLoss')}',
-        odds: odds,
-        safe: false,
-      ),
-      SeaAction.passBy ||
-      SeaAction.sailOn => (text: t('stake_nothing'), odds: null, safe: true),
+          text:
+              '$check${t('stake_board').replaceAll('{gold}', '${(event.gold * boardGoldMultiplier).round()}').replaceAll('{hull}', '$boardFailHullLoss')}',
+          odds: odds,
+          safe: false,
+        ),
+      SeaAction.passBy || SeaAction.sailOn => (
+          text: t('stake_nothing'),
+          odds: null,
+          safe: true
+        ),
       SeaAction.rideOut => (
-        text: t('stake_lose_hull', storm),
-        odds: null,
-        safe: false,
-      ),
+          text: t('stake_lose_hull', storm),
+          odds: null,
+          safe: false,
+        ),
       SeaAction.pushThrough => (
-        text: '$check${t('stake_push', storm * pushThroughFailMultiplier)}',
-        odds: odds,
-        safe: false,
-      ),
+          text: '$check${t('stake_push', storm * pushThroughFailMultiplier)}',
+          odds: odds,
+          safe: false,
+        ),
       SeaAction.shelter => (text: t('stake_shelter'), odds: null, safe: true),
       SeaAction.repair => (
-        text: t(
-          'stake_repair',
-          min(event.hullDelta, _player!.maxHull - _player!.hull),
+          text: t(
+            'stake_repair',
+            min(event.hullDelta, _player!.maxHull - _player!.hull),
+          ),
+          odds: null,
+          safe: true,
         ),
-        odds: null,
-        safe: true,
-      ),
       SeaAction.rest => (
-        text: t(
-          'stake_rest',
-          max(1, session.maxHealth * restHealPercent ~/ 100),
+          text: t(
+            'stake_rest',
+            max(1, session.maxHealth * restHealPercent ~/ 100),
+          ),
+          odds: null,
+          safe: true,
         ),
-        odds: null,
-        safe: true,
-      ),
       SeaAction.payOff => (
-        text: t(
-          'stake_pay',
-          tributeFor(enemyShips[event.enemyShipId] as Map<String, dynamic>?),
+          text: t(
+            'stake_pay',
+            tributeFor(enemyShips[event.enemyShipId] as Map<String, dynamic>?),
+          ),
+          odds: null,
+          safe: true,
         ),
-        odds: null,
-        safe: true,
-      ),
       SeaAction.outrun => (
-        text:
-            '$check${t('stake_outrun', beast ? beastOutrunFailHullLoss : outrunFailHullLoss)}',
-        odds: odds,
-        safe: false,
-      ),
+          text:
+              '$check${t('stake_outrun', beast ? beastOutrunFailHullLoss : outrunFailHullLoss)}',
+          odds: odds,
+          safe: false,
+        ),
       SeaAction.holdStill => (
-        text: '$check${t('stake_hold_still')}',
-        odds: odds,
-        safe: false,
-      ),
+          text: '$check${t('stake_hold_still')}',
+          odds: odds,
+          safe: false,
+        ),
       SeaAction.fight => (text: t('stake_fight'), odds: null, safe: false),
     };
   }
@@ -1870,8 +1861,8 @@ class _VoyageScreenState extends ConsumerState<VoyageScreen> {
                     color: !enabled
                         ? ink.ash
                         : stake.safe
-                        ? ink.heal
-                        : ink.ash,
+                            ? ink.heal
+                            : ink.ash,
                   ),
                 ),
               ],
@@ -2064,9 +2055,8 @@ List<ShipCrew> buildShipCrew({
       dexterity: session.dexterity,
       constitution: session.constitution,
       wisdom: session.wisdom,
-      health: session.currentHealth > 0
-          ? session.currentHealth
-          : session.maxHealth,
+      health:
+          session.currentHealth > 0 ? session.currentHealth : session.maxHealth,
       maxHealth: session.maxHealth,
       isPlayer: true,
     ),
@@ -2083,9 +2073,8 @@ List<ShipCrew> buildShipCrew({
     );
     final race =
         races[companion['raceId']?.toString() ?? ''] as Map<String, dynamic>? ??
-        const {};
-    final profession =
-        professions[companion['professionId']?.toString() ?? '']
+            const {};
+    final profession = professions[companion['professionId']?.toString() ?? '']
             as Map<String, dynamic>? ??
         const {};
     final base = deriveAllyBaseStats(

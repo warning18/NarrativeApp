@@ -35,22 +35,23 @@ class ElevenLabsVoiceSettings {
     String? voiceId,
     String? apiKey,
     bool clearApiKey = false,
-  }) => ElevenLabsVoiceSettings(
-    enabled: enabled ?? this.enabled,
-    voiceId: voiceId ?? this.voiceId,
-    apiKey: clearApiKey ? null : (apiKey ?? this.apiKey),
-  );
+  }) =>
+      ElevenLabsVoiceSettings(
+        enabled: enabled ?? this.enabled,
+        voiceId: voiceId ?? this.voiceId,
+        apiKey: clearApiKey ? null : (apiKey ?? this.apiKey),
+      );
 }
 
 class _ElevenLabsVoiceSettingsNotifier
     extends StateNotifier<ElevenLabsVoiceSettings> {
   _ElevenLabsVoiceSettingsNotifier()
-    : super(
-        const ElevenLabsVoiceSettings(
-          enabled: false,
-          voiceId: defaultElevenLabsVoiceId,
-        ),
-      ) {
+      : super(
+          const ElevenLabsVoiceSettings(
+            enabled: false,
+            voiceId: defaultElevenLabsVoiceId,
+          ),
+        ) {
     _load();
   }
 
@@ -59,9 +60,8 @@ class _ElevenLabsVoiceSettingsNotifier
     final voiceId = prefs.getString(_elevenLabsVoiceIdPrefsKey);
     state = ElevenLabsVoiceSettings(
       enabled: prefs.getBool(_elevenLabsEnabledPrefsKey) ?? false,
-      voiceId: (voiceId?.isNotEmpty ?? false)
-          ? voiceId!
-          : defaultElevenLabsVoiceId,
+      voiceId:
+          (voiceId?.isNotEmpty ?? false) ? voiceId! : defaultElevenLabsVoiceId,
       apiKey: prefs.getString(_elevenLabsApiKeyPrefsKey),
     );
   }
@@ -106,11 +106,9 @@ class _ElevenLabsVoiceSettingsNotifier
 /// ElevenLabs API key that records it. Each paragraph is recorded once and
 /// stored on the device (see `elevenLabsTtsProvider`), so after that it
 /// plays offline. Off by default; persisted via [SharedPreferences].
-final elevenLabsVoiceSettingsProvider =
-    StateNotifierProvider<
-      _ElevenLabsVoiceSettingsNotifier,
-      ElevenLabsVoiceSettings
-    >((ref) => _ElevenLabsVoiceSettingsNotifier());
+final elevenLabsVoiceSettingsProvider = StateNotifierProvider<
+    _ElevenLabsVoiceSettingsNotifier,
+    ElevenLabsVoiceSettings>((ref) => _ElevenLabsVoiceSettingsNotifier());
 
 class _AutoReadAloudNotifier extends StateNotifier<bool> {
   _AutoReadAloudNotifier() : super(false) {
@@ -136,5 +134,5 @@ class _AutoReadAloudNotifier extends StateNotifier<bool> {
 /// [SharedPreferences].
 final autoReadAloudProvider =
     StateNotifierProvider<_AutoReadAloudNotifier, bool>(
-      (ref) => _AutoReadAloudNotifier(),
-    );
+  (ref) => _AutoReadAloudNotifier(),
+);

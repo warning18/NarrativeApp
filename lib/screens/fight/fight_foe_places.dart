@@ -77,15 +77,19 @@ double foeWingedLift = 1.5;
 /// Pictures only: false puts every foe back on its plain spot (to compare).
 bool foePlacesOn = true;
 
-FoePlace foePlaceOf(FoeStance stance) => switch (foePlacesOn
-    ? stance
-    : FoeStance.standing) {
-  FoeStance.standing => (dx: 0, lift: 0, shadow: false, hover: 0),
-  FoeStance.low => (dx: .08, lift: -.08, shadow: false, hover: 0),
-  FoeStance.large => (dx: .18, lift: 0, shadow: false, hover: 0),
-  FoeStance.floating => (dx: .08, lift: .25, shadow: true, hover: 3),
-  FoeStance.winged => (dx: .42, lift: foeWingedLift, shadow: true, hover: 3),
-};
+FoePlace foePlaceOf(FoeStance stance) =>
+    switch (foePlacesOn ? stance : FoeStance.standing) {
+      FoeStance.standing => (dx: 0, lift: 0, shadow: false, hover: 0),
+      FoeStance.low => (dx: .08, lift: -.08, shadow: false, hover: 0),
+      FoeStance.large => (dx: .18, lift: 0, shadow: false, hover: 0),
+      FoeStance.floating => (dx: .08, lift: .25, shadow: true, hover: 3),
+      FoeStance.winged => (
+          dx: .42,
+          lift: foeWingedLift,
+          shadow: true,
+          hover: 3
+        ),
+    };
 
 /// Pictures only: a foe's look by its place in the fight (a stand-in front
 /// view), to show cases the Tower does not deal today (a winged foe with
@@ -168,18 +172,18 @@ class _FoeHoverState extends State<FoeHover>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    child: widget.child,
-    builder: (context, child) {
-      final t = (_c.value + widget.phase) % 1;
-      // Whole dp, so the pixels stay sharp.
-      final dy = (math.sin(t * 2 * math.pi) * widget.amplitude).round();
-      return Transform.translate(
-        offset: Offset(0, dy.toDouble()),
-        child: child,
+        animation: _c,
+        child: widget.child,
+        builder: (context, child) {
+          final t = (_c.value + widget.phase) % 1;
+          // Whole dp, so the pixels stay sharp.
+          final dy = (math.sin(t * 2 * math.pi) * widget.amplitude).round();
+          return Transform.translate(
+            offset: Offset(0, dy.toDouble()),
+            child: child,
+          );
+        },
       );
-    },
-  );
 }
 
 /// The small soft shadow a flyer leaves on the floor under it, [width] wide.
@@ -189,16 +193,17 @@ class FoeGroundShadow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: Container(
-      key: const Key('foe_ground_shadow'),
-      width: width,
-      height: width / 4,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.elliptical(width / 2, width / 8)),
-        color: Colors.black.withValues(alpha: 0.33),
-      ),
-    ),
-  );
+        child: Container(
+          key: const Key('foe_ground_shadow'),
+          width: width,
+          height: width / 4,
+          decoration: BoxDecoration(
+            borderRadius:
+                BorderRadius.all(Radius.elliptical(width / 2, width / 8)),
+            color: Colors.black.withValues(alpha: 0.33),
+          ),
+        ),
+      );
 }
 
 /// Where each foe's plate goes, as its top-left corner: [preferred] (the
@@ -227,15 +232,15 @@ List<Offset> foePlateSpotsOf({
       // laid over the heads by design, so only its plates are checked.
       (!figuresToo || !figures.any((f) => f.deflate(2).overlaps(r)));
   Rect clampX(Rect r) => r.shift(
-    Offset(
-      r.left < 0
-          ? -r.left
-          : r.right > pageWidth
-          ? pageWidth - r.right
-          : 0,
-      0,
-    ),
-  );
+        Offset(
+          r.left < 0
+              ? -r.left
+              : r.right > pageWidth
+                  ? pageWidth - r.right
+                  : 0,
+          0,
+        ),
+      );
   final out = List<Offset>.filled(figures.length, Offset.zero);
   // The plates that keep the page's row go first; the others find room
   // round them.

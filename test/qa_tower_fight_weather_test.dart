@@ -81,9 +81,7 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
     t.element(find.byType(MaterialApp)),
   );
   await t.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'warrior',
@@ -96,9 +94,8 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
   );
   final enemy = {
     ...jsonDecode(
-          File('assets/gamedata/enemies.json').readAsStringSync(),
-        )['slum_thug']
-        as Map<String, dynamic>,
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    )['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
   };
   final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
@@ -146,7 +143,8 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
   await t.runAsync(() async {
     final b = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await b.toImage();
-    px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer
+    px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!
+        .buffer
         .asUint8List();
   });
   return (px, bar);

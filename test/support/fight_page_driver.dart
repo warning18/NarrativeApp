@@ -15,11 +15,11 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 
 /// The widgets whose key is a string that passes [test].
 Finder keyed(bool Function(String key) test) => find.byWidgetPredicate(
-  (w) => switch (w.key) {
-    ValueKey<String>(:final value) => test(value),
-    _ => false,
-  },
-);
+      (w) => switch (w.key) {
+        ValueKey<String>(:final value) => test(value),
+        _ => false,
+      },
+    );
 
 /// The control keyed [key] when a tap on it would do something.
 Finder? _live(String key) {
@@ -141,11 +141,12 @@ abstract class FightPageDriver {
   static FightPageDriver of(
     WidgetTester tester, [
     AppLanguage lang = AppLanguage.en,
-  ]) => _swipePage
-      ? _written
-            ? SceneFightPage(tester, lang)
-            : SwipeFightPage(tester, lang)
-      : TodayFightPage(tester, lang);
+  ]) =>
+      _swipePage
+          ? _written
+              ? SceneFightPage(tester, lang)
+              : SwipeFightPage(tester, lang)
+          : TodayFightPage(tester, lang);
 
   bool get canRoll;
   bool get canReroll;
@@ -186,11 +187,11 @@ abstract class FightPageDriver {
 
   /// Presses what today's button [words] does.
   Future<bool> say(String words) => switch (words) {
-    'Confirm' => confirm(),
-    final w when w.startsWith('Roll') => roll(),
-    final w when w.startsWith('Reroll') => reroll(),
-    _ => throw ArgumentError(words),
-  };
+        'Confirm' => confirm(),
+        final w when w.startsWith('Roll') => roll(),
+        final w when w.startsWith('Reroll') => reroll(),
+        _ => throw ArgumentError(words),
+      };
 
   Future<bool> press(Finder? f) async {
     if (f == null || f.evaluate().isEmpty) return false;
@@ -202,17 +203,16 @@ abstract class FightPageDriver {
   /// [f] when a tap on it, or on the control inside it, does something now.
   Finder? live(Finder f) {
     if (f.evaluate().isEmpty) return null;
-    for (final e
-        in find
-            .descendant(
-              of: f.first,
-              matching: find.byWidgetPredicate(
-                (w) => w is InkWell || w is GestureDetector,
-              ),
-              matchRoot: true,
-            )
-            .hitTestable()
-            .evaluate()) {
+    for (final e in find
+        .descendant(
+          of: f.first,
+          matching: find.byWidgetPredicate(
+            (w) => w is InkWell || w is GestureDetector,
+          ),
+          matchRoot: true,
+        )
+        .hitTestable()
+        .evaluate()) {
       final w = e.widget;
       if (w is InkWell && w.onTap != null) return f;
       if (w is GestureDetector && w.onTap != null) return f;
@@ -222,12 +222,12 @@ abstract class FightPageDriver {
 
   /// The foes' turn is on: they throw, or one of them acts.
   bool get foesTurn => keyed(
-    (k) =>
-        k == 'foe_dice_tray' ||
-        k == 'foe_turn_banner' ||
-        k == 'simple_foe_turn' ||
-        k.startsWith('foe_die_acting_'),
-  ).evaluate().isNotEmpty;
+        (k) =>
+            k == 'foe_dice_tray' ||
+            k == 'foe_turn_banner' ||
+            k == 'simple_foe_turn' ||
+            k.startsWith('foe_die_acting_'),
+      ).evaluate().isNotEmpty;
 
   /// Every "n / max" health line, in order: written, or spoken where the page
   /// draws a bar with one figure.
@@ -289,8 +289,9 @@ abstract class FightPageDriver {
 
   /// The Carver's first art.
   Future<bool> art() => press(
-    live(keyed((k) => k.startsWith('fury_chip_') && k != 'fury_chip_sheet')),
-  );
+        live(
+            keyed((k) => k.startsWith('fury_chip_') && k != 'fury_chip_sheet')),
+      );
 
   /// Closes a sheet or a dialog left open over the fight.
   Future<void> closeSheet() async {
@@ -307,34 +308,34 @@ abstract class FightPageDriver {
   /// A tap on the scene while something plays: hurries it. Only on the layer
   /// that takes it (both pages have the same): elsewhere it opens a sheet.
   Future<bool> hurry() => press(
-    keyed(
-      (k) =>
-          k == 'tower_tap_skip' ||
-          k == 'foe_turn_skip' ||
-          k == 'foe_dice_tray' ||
-          k == 'colossus_foe_tap',
-    ).hitTestable(),
-  );
+        keyed(
+          (k) =>
+              k == 'tower_tap_skip' ||
+              k == 'foe_turn_skip' ||
+              k == 'foe_dice_tray' ||
+              k == 'colossus_foe_tap',
+        ).hitTestable(),
+      );
 
   /// Everything the page says now: its words, tooltips and spoken labels.
   Set<String> said() => {
-    for (final w in tester.widgetList(
-      find.byWidgetPredicate(
-        (w) => w is Text || w is Tooltip || w is Semantics,
-      ),
-    ))
-      ...switch (w) {
-        Text(:final data, :final textSpan) => [
-          data ?? textSpan?.toPlainText() ?? '',
-        ],
-        Tooltip(:final message) => [message ?? ''],
-        Semantics(:final properties) => [
-          properties.label ?? '',
-          properties.value ?? '',
-        ],
-        _ => const <String>[],
-      },
-  }..remove('');
+        for (final w in tester.widgetList(
+          find.byWidgetPredicate(
+            (w) => w is Text || w is Tooltip || w is Semantics,
+          ),
+        ))
+          ...switch (w) {
+            Text(:final data, :final textSpan) => [
+                data ?? textSpan?.toPlainText() ?? '',
+              ],
+            Tooltip(:final message) => [message ?? ''],
+            Semantics(:final properties) => [
+                properties.label ?? '',
+                properties.value ?? '',
+              ],
+            _ => const <String>[],
+          },
+      }..remove('');
 }
 
 /// The page of 2026: buttons with words under the board.
@@ -515,8 +516,9 @@ class SceneFightPage extends TodayFightPage {
   /// its way.
   @override
   List<String> healthLines() => [
-    for (final e in keyed((k) => k == 'fight_plate_hp').evaluate()) _line(e),
-  ];
+        for (final e in keyed((k) => k == 'fight_plate_hp').evaluate())
+          _line(e),
+      ];
 
   String _line(Element number) {
     Row? around;

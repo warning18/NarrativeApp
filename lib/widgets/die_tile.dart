@@ -103,41 +103,42 @@ extension on DieTile {
   /// Art's blank cut-paper die with the die's own mark drawn on it, and the
   /// skin's glow behind it when the die is in play.
   Widget _cutPaperTile(DieShape shape, DieSkin skin) => SizedBox(
-    key: Key('die_tile_${dieId ?? 'plain'}'),
-    width: size,
-    height: size,
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        if (glowing && skin.glow != null)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(size * 0.22),
-              boxShadow: [
-                BoxShadow(
-                  color: skin.glow!.withValues(alpha: 0.7),
-                  blurRadius: size * 0.16,
+        key: Key('die_tile_${dieId ?? 'plain'}'),
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (glowing && skin.glow != null)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(size * 0.22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: skin.glow!.withValues(alpha: 0.7),
+                      blurRadius: size * 0.16,
+                    ),
+                  ],
                 ),
-              ],
+              ),
+            Image.asset(
+              'assets/visuals/dice/die_d${faces}_cutpaper_44.png',
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.none,
+              isAntiAlias: false,
+              gaplessPlayback: true,
             ),
-          ),
-        Image.asset(
-          'assets/visuals/dice/die_d${faces}_cutpaper_44.png',
-          width: size,
-          height: size,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.none,
-          isAntiAlias: false,
-          gaplessPlayback: true,
+            SizedBox(
+              width: size * 0.62,
+              height: size * 0.62,
+              child:
+                  CustomPaint(painter: _MarkPainter(dieId, _paperInk, shape)),
+            ),
+          ],
         ),
-        SizedBox(
-          width: size * 0.62,
-          height: size * 0.62,
-          child: CustomPaint(painter: _MarkPainter(dieId, _paperInk, shape)),
-        ),
-      ],
-    ),
-  );
+      );
 }
 
 /// The die's art over a facet: [paintDieArt] in the box, with a ring of

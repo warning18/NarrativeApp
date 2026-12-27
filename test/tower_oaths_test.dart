@@ -26,14 +26,14 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
   TowerRun start(int seed, {List<String>? pool}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    clanPool: pool ?? towerStartClanPool,
-    data: data,
-    events: 0,
-    rules: 1,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        clanPool: pool ?? towerStartClanPool,
+        data: data,
+        events: 0,
+        rules: 1,
+      );
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
   int oathIn(TowerRun run) =>
@@ -41,13 +41,13 @@ void main() {
   // [run] on floor [floor] with [clan]'s gifts taken below it up to the
   // oath's step (three gifts of +2).
   TowerRun due(TowerRun run, String clan, {int floor = 4}) => run.copyWith(
-    floor: floor,
-    taken: {
-      ...run.taken,
-      for (var f = floor - 3; f < floor; f++)
-        f: TowerReward(TowerRewardKind.skill, id: 'gift$f', clan: clan),
-    },
-  );
+        floor: floor,
+        taken: {
+          ...run.taken,
+          for (var f = floor - 3; f < floor; f++)
+            f: TowerReward(TowerRewardKind.skill, id: 'gift$f', clan: clan),
+        },
+      );
 
   test('a new run is sworn to none; the first floor won deals the clans', () {
     for (var seed = 1; seed <= 20; seed++) {

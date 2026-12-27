@@ -105,9 +105,7 @@ void main() {
 
       // A game in progress.
       await tester.runAsync(
-        () => c
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => c.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',

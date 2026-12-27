@@ -28,21 +28,21 @@ enum CardTier { common, uncommon, rare, epic, legendary }
 
 /// The tier of a skill's own rarity.
 CardTier tierOfSkill(SkillRarity r) => switch (r) {
-  SkillRarity.common => CardTier.common,
-  SkillRarity.uncommon => CardTier.uncommon,
-  SkillRarity.rare => CardTier.rare,
-  SkillRarity.epic => CardTier.epic,
-  SkillRarity.legendary => CardTier.legendary,
-};
+      SkillRarity.common => CardTier.common,
+      SkillRarity.uncommon => CardTier.uncommon,
+      SkillRarity.rare => CardTier.rare,
+      SkillRarity.epic => CardTier.epic,
+      SkillRarity.legendary => CardTier.legendary,
+    };
 
 /// The tier of any other gift, from the rarity the offer gave it (signs'
 /// scale: common, rare, epic, heroic).
 CardTier tierOfGiftRarity(SignRarity r) => switch (r) {
-  SignRarity.common => CardTier.common,
-  SignRarity.rare => CardTier.rare,
-  SignRarity.epic => CardTier.epic,
-  SignRarity.heroic => CardTier.legendary,
-};
+      SignRarity.common => CardTier.common,
+      SignRarity.rare => CardTier.rare,
+      SignRarity.epic => CardTier.epic,
+      SignRarity.heroic => CardTier.legendary,
+    };
 
 /// Whether [gift] raises something the hero already has (a row under the hand)
 /// rather than being new (a card in it): an ascension, a perk rank, a
@@ -86,14 +86,14 @@ const double _clanCardWidth = 210;
 const double _clanCardHeight = 346;
 
 Widget _art(String path, {double? width, double? height}) => Image.asset(
-  path,
-  width: width,
-  height: height,
-  fit: BoxFit.fill,
-  filterQuality: FilterQuality.none,
-  gaplessPlayback: true,
-  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-);
+      path,
+      width: width,
+      height: height,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.none,
+      gaplessPlayback: true,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    );
 
 /// One gift as a card: the tier's backdrop under the clan's banner and the
 /// gift's plate, the name band in the clan's colour, the tags, the first
@@ -487,7 +487,7 @@ class ClanHandFan extends StatelessWidget {
           double at(int i) => i <= 0
               ? 0
               : even * (i - (i >= roomy && roomy > 0 ? 1 : 0)) +
-                    (i >= roomy && roomy > 0 ? wide : 0);
+                  (i >= roomy && roomy > 0 ? wide : 0);
           final total = restW + at(n - 1);
           final left0 = (width - total) / 2;
           // A card in hand: the others lean half as much and step aside, each
@@ -540,14 +540,14 @@ class ClanHandFan extends StatelessWidget {
             final left = held
                 ? (isUp ? heldLeft : heldSide(i))
                 : apart
-                ? (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
-                    isUp ? 0.0 : lean,
-                    width - (isUp ? upW : restW + lean),
-                  )
-                : (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
-                    0.0,
-                    width - upW,
-                  );
+                    ? (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
+                        isUp ? 0.0 : lean,
+                        width - (isUp ? upW : restW + lean),
+                      )
+                    : (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
+                        0.0,
+                        width - upW,
+                      );
             return AnimatedPositioned(
               key: ValueKey('hand_slot_$i'),
               duration: Motion.fast,
@@ -624,37 +624,38 @@ class ClanHandFan extends StatelessWidget {
     HandCardCover cover, {
     required bool isUp,
     required bool dim,
-  }) => Transform.rotate(
-    angle: angle,
-    alignment: Alignment.bottomCenter,
-    child: AnimatedOpacity(
-      duration: Motion.fast,
-      opacity: dim ? 0.72 : 1,
-      child: _swipable(
-        i,
-        Semantics(
-          button: true,
-          selected: isUp,
-          label: i < names.length ? names[i] : null,
-          child: GestureDetector(
-            key: keys[i],
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap == null ? null : () => onTap!(i),
-            child: SizedBox(
-              width: w,
-              height: w * _clanCardHeight / _clanCardWidth,
-              child: HandCardCover(
-                left: cover.left,
-                right: cover.right,
-                rest: !isUp,
-                child: FittedBox(child: cards[i]),
+  }) =>
+      Transform.rotate(
+        angle: angle,
+        alignment: Alignment.bottomCenter,
+        child: AnimatedOpacity(
+          duration: Motion.fast,
+          opacity: dim ? 0.72 : 1,
+          child: _swipable(
+            i,
+            Semantics(
+              button: true,
+              selected: isUp,
+              label: i < names.length ? names[i] : null,
+              child: GestureDetector(
+                key: keys[i],
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap == null ? null : () => onTap!(i),
+                child: SizedBox(
+                  width: w,
+                  height: w * _clanCardHeight / _clanCardWidth,
+                  child: HandCardCover(
+                    left: cover.left,
+                    right: cover.right,
+                    rest: !isUp,
+                    child: FittedBox(child: cards[i]),
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _spreadHand(BuildContext context, BoxConstraints box) {
     final n = cards.length;
@@ -1004,12 +1005,12 @@ class ClanRaiseRow extends StatelessWidget {
 /// (the Wayfarer's pennant) when it has none.
 Widget clanCardFlag(String? bannerId, {required Widget plain}) =>
     bannerId == null
-    ? plain
-    : SizedBox(
-        width: pixelBannerSize.width,
-        height: pixelBannerSize.height,
-        child: PixelBanner(id: bannerId, scale: 1),
-      );
+        ? plain
+        : SizedBox(
+            width: pixelBannerSize.width,
+            height: pixelBannerSize.height,
+            child: PixelBanner(id: bannerId, scale: 1),
+          );
 
 /// What lies over a card's edges in a hand, as a share of its width: the
 /// card's name plate keeps to what shows (ClanHandFan.spread, 2.10.519).

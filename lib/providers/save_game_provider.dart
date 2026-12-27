@@ -161,7 +161,7 @@ class SavedGamesNotifier extends StateNotifier<List<SaveSlotSummary?>> {
         currentNodeId: data['currentNodeId'] as String,
         history:
             (data['history'] as List?)?.map((e) => e.toString()).toList() ??
-            const <String>[],
+                const <String>[],
       );
     } catch (_) {
       return null;
@@ -189,5 +189,5 @@ class SavedGamesNotifier extends StateNotifier<List<SaveSlotSummary?>> {
 
 final savedGamesProvider =
     StateNotifierProvider<SavedGamesNotifier, List<SaveSlotSummary?>>(
-      (ref) => SavedGamesNotifier(),
-    );
+  (ref) => SavedGamesNotifier(),
+);

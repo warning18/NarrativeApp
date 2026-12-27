@@ -92,8 +92,8 @@ class FaceSkillChoice {
   FaceChoiceEffect get effect => delta.abs() < 0.05
       ? FaceChoiceEffect.same
       : delta > 0
-      ? FaceChoiceEffect.gain
-      : FaceChoiceEffect.loss;
+          ? FaceChoiceEffect.gain
+          : FaceChoiceEffect.loss;
 }
 
 /// What face [faceIndex] of a die of [faces] does with [skillId] on it

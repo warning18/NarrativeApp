@@ -114,7 +114,8 @@ int healthAfterDrinks({
   required int maxHealth,
   required int drinks,
   int potionBonus = 0,
-}) => min(maxHealth, health + drinks * (potionHealAmount + potionBonus));
+}) =>
+    min(maxHealth, health + drinks * (potionHealAmount + potionBonus));
 
 /// What each reward of a loot changes for [session]: [gold] first (when
 /// any), then [itemIds] in their order, each line starting where the
@@ -156,9 +157,8 @@ List<LootRewardChanges> lootChanges(
   final rolls = rollsPerRoundOf(session);
   final known = [...session.knownSpellIds];
   final bag = <String, int>{};
-  int carriedCount(String id) => bag[id] ??= session.inventoryItemIds
-      .where((carried) => carried == id)
-      .length;
+  int carriedCount(String id) => bag[id] ??=
+      session.inventoryItemIds.where((carried) => carried == id).length;
   final drinksLeft = [...drinkItemIds];
 
   for (final id in itemIds) {

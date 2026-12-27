@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 void mockTts() {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(
-        const MethodChannel('flutter_tts'),
-        (call) async => 1,
-      );
+    const MethodChannel('flutter_tts'),
+    (call) async => 1,
+  );
 }

@@ -126,13 +126,13 @@ void main() {
       biomes: _table('biomes'),
     );
     StoryNameMatcher build(bool french) => buildStoryNames(
-      npcs: _table('npcs'),
-      companions: _table('companions'),
-      factions: _table('factions'),
-      subclans: _table('subclans'),
-      geography: geography,
-      french: french,
-    );
+          npcs: _table('npcs'),
+          companions: _table('companions'),
+          factions: _table('factions'),
+          subclans: _table('subclans'),
+          geography: geography,
+          french: french,
+        );
     final en = build(false);
     final runs = _first(
       'Aurel Vane watched Saltmouth for the Lantern Dominion, the Inquisition, the Open Hand and Kelda. The archivist and the Pit were not named.',

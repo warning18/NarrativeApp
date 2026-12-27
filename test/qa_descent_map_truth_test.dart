@@ -105,10 +105,14 @@ void main() {
             path: [for (var d = 1; d < node.depth; d++) '', node.id],
           );
           final floor = descentFloorOf(run, data);
-          final screen = towerFightScreen(run, floor, {
-            for (final id in floor.enemyIds)
-              id: data.enemies[id] as Map<String, dynamic>,
-          }, data: data);
+          final screen = towerFightScreen(
+              run,
+              floor,
+              {
+                for (final id in floor.enemyIds)
+                  id: data.enemies[id] as Map<String, dynamic>,
+              },
+              data: data);
           elite = null;
           await tester.pumpWidget(
             UncontrolledProviderScope(
@@ -129,8 +133,7 @@ void main() {
           for (var i = 0; i < 40 && elite == null; i++) {
             await settleRounds(tester, rounds: 1, realMs: 5);
           }
-          final where =
-              'seed $seed, depth ${node.depth}, node ${node.id} '
+          final where = 'seed $seed, depth ${node.depth}, node ${node.id} '
               '(${floor.enemyIds.join(', ')})';
           expect(elite, isNotNull, reason: '$where: the fight did not open');
           final skull = shown.kindOf(node) == DescentNodeKind.elite;
@@ -145,8 +148,7 @@ void main() {
           final mods = screen.modifiers;
           // A storm reaches the fight as its anomaly, set and not rolled.
           final fall = mods.forcedAnomaly;
-          final fought =
-              '${mods.sky?.name}'
+          final fought = '${mods.sky?.name}'
               '${fall == null ? '' : ', ${fall.anomaly.id} from round ${fall.onset}'}';
           if (mods.sky != told.kind || (fall != null) != told.storm) {
             wrong.add(
@@ -162,8 +164,7 @@ void main() {
           } else {
             final storm = span.storm?.floor == node.depth ? span.storm : null;
             final storms = storm != null;
-            final foretold =
-                '${span.kind.name}'
+            final foretold = '${span.kind.name}'
                 '${storm == null ? '' : ', ${storm.id} from round ${storm.onset}'}';
             if (foretold != fought) {
               wrong.add(

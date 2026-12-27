@@ -55,11 +55,11 @@ void main() {
 
   test('a climb keeps the switch as it began, saved with it', () {
     TowerRun begin() => towerStart(
-      seed: 3,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-    );
+          seed: 3,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        );
     armourMeterOverride = false;
     final off = begin();
     expect(off.armourMeter, isFalse);

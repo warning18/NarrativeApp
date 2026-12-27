@@ -184,11 +184,9 @@ void main() {
       final key = await boot(tester, const TowerFloorScreen(), lang, w, {
         'tower_run_v1': jsonEncode(run.toJson()),
       });
-      for (
-        var i = 0;
-        i < 10 && find.byType(LevelUpScreen).evaluate().isNotEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 10 && find.byType(LevelUpScreen).evaluate().isNotEmpty;
+          i++) {
         Navigator.of(tester.element(find.byType(LevelUpScreen))).pop();
         await settleRounds(tester, rounds: 5, realMs: 20);
       }
@@ -325,11 +323,9 @@ void main() {
       final key = await boot(tester, const TowerFloorScreen(), lang, w, {
         'tower_run_v1': jsonEncode(run.toJson()),
       });
-      for (
-        var i = 0;
-        i < 10 && find.byType(LevelUpScreen).evaluate().isNotEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 10 && find.byType(LevelUpScreen).evaluate().isNotEmpty;
+          i++) {
         Navigator.of(tester.element(find.byType(LevelUpScreen))).pop();
         await settleRounds(tester, rounds: 5, realMs: 20);
       }
@@ -404,8 +400,8 @@ void main() {
     final gone = descentChooseStop(on, data, 0);
     expect(gone.store, shop.depth, reason: 'the store waits below');
     // Down the way that is a fight: the landing shows the trader.
-    final way = descentWaysOf(gone)
-        .firstWhere((n) => descentStopKindOf(n) == null);
+    final way =
+        descentWaysOf(gone).firstWhere((n) => descentStopKindOf(n) == null);
     final below = descentStep(gone, way.id);
     final key0 = await boot(
       tester,

@@ -15,30 +15,31 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 
 TowerRun _dead({TowerKiller? killer, bool descent = false}) => TowerRun(
-  mode: descent ? TowerMode.descent : TowerMode.tower,
-  seed: 1,
-  raceId: 'human',
-  professionId: 'warrior',
-  floor: 12,
-  health: 0,
-  status: TowerStatus.dead,
-  killer: killer,
-);
+      mode: descent ? TowerMode.descent : TowerMode.tower,
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      floor: 12,
+      health: 0,
+      status: TowerStatus.dead,
+      killer: killer,
+    );
 
 TowerKiller _k(
   List<int> left,
   List<int> max, {
   bool boss = false,
   int blow = 0,
-}) => TowerKiller(
-  floor: 12,
-  foeId: 'slum_thug',
-  boss: boss,
-  cause: TowerDeathCause.burst,
-  foeHealthLeft: left,
-  foeMaxHealth: max,
-  biggestBlow: blow,
-);
+}) =>
+    TowerKiller(
+      floor: 12,
+      foeId: 'slum_thug',
+      boss: boss,
+      cause: TowerDeathCause.burst,
+      foeHealthLeft: left,
+      foeMaxHealth: max,
+      biggestBlow: blow,
+    );
 
 void main() {
   test('one more hit: only within the hero\'s real biggest blow', () {

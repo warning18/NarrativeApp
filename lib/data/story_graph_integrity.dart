@@ -104,9 +104,8 @@ StoryGraphReport checkStoryGraphIntegrity(
     final node = nodes[id]!;
     if (node.settlement?.isCamp ?? false) queue.addAll(errands);
 
-    final campChapter = node.settlement?.isCamp ?? false
-        ? node.settlement!.chapter
-        : null;
+    final campChapter =
+        node.settlement?.isCamp ?? false ? node.settlement!.chapter : null;
     if (campChapter != null) {
       for (final place in places) {
         if (place.settlement!.chapter! > campChapter) continue;

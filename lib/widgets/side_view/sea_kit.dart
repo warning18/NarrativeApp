@@ -104,35 +104,35 @@ List<Color> _skyStops(SeaWaters waters, SeaWeather weather) {
   }
   return switch (waters) {
     SeaWaters.open => const [
-      Color(0xFF1D3B55),
-      Color(0xFF3B6E8F),
-      Color(0xFF79AECB),
-      Color(0xFFC4E1EA),
-    ],
+        Color(0xFF1D3B55),
+        Color(0xFF3B6E8F),
+        Color(0xFF79AECB),
+        Color(0xFFC4E1EA),
+      ],
     SeaWaters.shallows => const [
-      Color(0xFF2A6C86),
-      Color(0xFF58A9B4),
-      Color(0xFF9ED3C6),
-      Color(0xFFF0E7BC),
-    ],
+        Color(0xFF2A6C86),
+        Color(0xFF58A9B4),
+        Color(0xFF9ED3C6),
+        Color(0xFFF0E7BC),
+      ],
     SeaWaters.drowned => const [
-      Color(0xFF16231F),
-      Color(0xFF28402F),
-      Color(0xFF4A6648),
-      Color(0xFF86A27A),
-    ],
+        Color(0xFF16231F),
+        Color(0xFF28402F),
+        Color(0xFF4A6648),
+        Color(0xFF86A27A),
+      ],
     SeaWaters.abyss => const [
-      Color(0xFF07050E),
-      Color(0xFF130E24),
-      Color(0xFF2A1F4E),
-      Color(0xFF4F3C86),
-    ],
+        Color(0xFF07050E),
+        Color(0xFF130E24),
+        Color(0xFF2A1F4E),
+        Color(0xFF4F3C86),
+      ],
     SeaWaters.ashen => const [
-      Color(0xFF262A2B),
-      Color(0xFF3F4647),
-      Color(0xFF666E6E),
-      Color(0xFF908F88),
-    ],
+        Color(0xFF262A2B),
+        Color(0xFF3F4647),
+        Color(0xFF666E6E),
+        Color(0xFF908F88),
+      ],
   };
 }
 
@@ -402,67 +402,69 @@ SideLayer _seaActors({
   Animation<double>? arrival,
   DayPhase phase = DayPhase.day,
   bool showShip = true,
-}) => SideLayer(0, (canvas, size, scroll, t, u) {
-  final rough = weather == SeaWeather.squall;
-  final w = size.width / u;
-  final form = ship ?? _defaultForm;
-  final len = sideShipLength(form);
-  final shipX = seaShipX(len, w);
-  final bob = math.sin(t * (rough ? 1.8 : 1.1)) * (rough ? 2.2 : 1.0);
-  final lift = (flying || form.flying) ? 9.0 : 0.0;
-  final sink = sideShipSink(condition);
-  final base = 53 - lift + bob.roundToDouble() + sink;
-  if (lift > 0) {
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset((shipX + len / 2) * u, 61 * u),
-        width: len * u,
-        height: 3 * u,
-      ),
-      Paint()..color = Colors.black.withValues(alpha: 0.25),
-    );
-  }
-  _drawMeeting(canvas, size, u, t, meeting, rough, arrive: arrival?.value ?? 1);
-  // An entrance card shows only what she is about to meet.
-  if (!showShip) return;
-  paintSideShip(
-    canvas,
-    u,
-    x: shipX,
-    base: base,
-    form: form,
-    dress: dress,
-    t: t,
-    rough: rough,
-    condition: condition,
-    crew: crew,
-    lamp: phase == DayPhase.dusk || phase == DayPhase.night,
-  );
-  // The wake: foam along the waterline.
-  if (lift == 0) {
-    final foam = Paint()..color = Colors.white.withValues(alpha: 0.55);
-    for (var k = 0; k < 6; k++) {
-      sidePixels(
+}) =>
+    SideLayer(0, (canvas, size, scroll, t, u) {
+      final rough = weather == SeaWeather.squall;
+      final w = size.width / u;
+      final form = ship ?? _defaultForm;
+      final len = sideShipLength(form);
+      final shipX = seaShipX(len, w);
+      final bob = math.sin(t * (rough ? 1.8 : 1.1)) * (rough ? 2.2 : 1.0);
+      final lift = (flying || form.flying) ? 9.0 : 0.0;
+      final sink = sideShipSink(condition);
+      final base = 53 - lift + bob.roundToDouble() + sink;
+      if (lift > 0) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset((shipX + len / 2) * u, 61 * u),
+            width: len * u,
+            height: 3 * u,
+          ),
+          Paint()..color = Colors.black.withValues(alpha: 0.25),
+        );
+      }
+      _drawMeeting(canvas, size, u, t, meeting, rough,
+          arrive: arrival?.value ?? 1);
+      // An entrance card shows only what she is about to meet.
+      if (!showShip) return;
+      paintSideShip(
         canvas,
         u,
-        foam,
-        shipX - 2 - k * 3 + math.sin(t * 2 + k) * 1.5,
-        53 + bob.roundToDouble() + 2 + sink,
-        3,
-        1,
+        x: shipX,
+        base: base,
+        form: form,
+        dress: dress,
+        t: t,
+        rough: rough,
+        condition: condition,
+        crew: crew,
+        lamp: phase == DayPhase.dusk || phase == DayPhase.night,
       );
-    }
-    sidePixels(
-      canvas,
-      u,
-      foam,
-      shipX + len - 3,
-      55 + bob.roundToDouble(),
-      4,
-      1,
-    );
-  }
-});
+      // The wake: foam along the waterline.
+      if (lift == 0) {
+        final foam = Paint()..color = Colors.white.withValues(alpha: 0.55);
+        for (var k = 0; k < 6; k++) {
+          sidePixels(
+            canvas,
+            u,
+            foam,
+            shipX - 2 - k * 3 + math.sin(t * 2 + k) * 1.5,
+            53 + bob.roundToDouble() + 2 + sink,
+            3,
+            1,
+          );
+        }
+        sidePixels(
+          canvas,
+          u,
+          foam,
+          shipX + len - 3,
+          55 + bob.roundToDouble(),
+          4,
+          1,
+        );
+      }
+    });
 
 /// What the day meets, on the right of the box (the ship is on the left).
 void _drawMeeting(
@@ -478,8 +480,7 @@ void _drawMeeting(
   final bob = math.sin(t * 1.3 + 1.7).roundToDouble();
   // What she meets comes in from the right edge, as the land's encounters
   // walk in from the left; the gulls and the harbour stay where they are.
-  final sliding =
-      arrive < 1 &&
+  final sliding = arrive < 1 &&
       meeting.kind != SeaMeetingKind.none &&
       meeting.kind != SeaMeetingKind.harbour;
   if (sliding) {
@@ -959,83 +960,86 @@ SideLayer _duelActors({
   required bool enemyIsBeast,
   required double range,
   required SeaWeather weather,
-}) => SideLayer(0, (canvas, size, scroll, t, u) {
-  final rough = weather == SeaWeather.squall;
-  final w = size.width / u;
-  final form = ship ?? _defaultForm;
-  final len = sideShipLength(form);
-  // Centre to centre: nearly bow to bow when close, far apart at long.
-  final half = w * (0.12 + 0.18 * range);
-  final eelCx = (w * 0.5 - half).floorToDouble();
-  final enemyCx = (w * 0.5 + half).floorToDouble();
-  final amp = rough ? 2.0 : 1.0;
-  final eelBob = math.sin(t * (rough ? 1.8 : 1.1)) * amp;
-  final foeBob = math.sin(t * (rough ? 1.7 : 1.2) + 2.1) * amp;
-  final lift = form.flying ? 9.0 : 0.0;
-  final eelBase = 53 - lift + eelBob.roundToDouble() + sideShipSink(condition);
-  if (lift > 0) {
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(eelCx * u, 61 * u),
-        width: len * u,
-        height: 3 * u,
-      ),
-      Paint()..color = Colors.black.withValues(alpha: 0.25),
-    );
-  }
-  paintSideShip(
-    canvas,
-    u,
-    x: eelCx - len / 2,
-    base: eelBase,
-    form: form,
-    dress: dress,
-    t: t,
-    rough: rough,
-    condition: condition,
-  );
-  if (enemyIsBeast) {
-    _beast(canvas, u, enemyCx - 20, 55 + foeBob.roundToDouble(), enemyId, t);
-  } else {
-    final enemy = sideEnemyOf(enemyId);
-    final elen = sideShipLength(enemy.form);
-    final base = 53 + foeBob.roundToDouble() + sideShipSink(enemyCondition);
-    if (enemy.glow != null) {
-      canvas.drawCircle(
-        Offset(enemyCx * u, (50 + foeBob) * u),
-        24 * u,
-        Paint()..color = enemy.glow!.withValues(alpha: 0.12),
-      );
-    }
-    canvas.save();
-    canvas.translate(2 * enemyCx * u, 0);
-    canvas.scale(-1, 1);
-    paintSideShip(
-      canvas,
-      u,
-      x: enemyCx - elen / 2,
-      base: base,
-      form: enemy.form,
-      dress: enemy.dress,
-      t: t,
-      rough: rough,
-      condition: enemyCondition,
-    );
-    canvas.restore();
-  }
-  // The foam at each waterline.
-  final foam = Paint()..color = Colors.white.withValues(alpha: 0.5);
-  for (final cx in [eelCx, enemyCx]) {
-    for (var k = 0; k < 4; k++) {
-      sidePixels(
+}) =>
+    SideLayer(0, (canvas, size, scroll, t, u) {
+      final rough = weather == SeaWeather.squall;
+      final w = size.width / u;
+      final form = ship ?? _defaultForm;
+      final len = sideShipLength(form);
+      // Centre to centre: nearly bow to bow when close, far apart at long.
+      final half = w * (0.12 + 0.18 * range);
+      final eelCx = (w * 0.5 - half).floorToDouble();
+      final enemyCx = (w * 0.5 + half).floorToDouble();
+      final amp = rough ? 2.0 : 1.0;
+      final eelBob = math.sin(t * (rough ? 1.8 : 1.1)) * amp;
+      final foeBob = math.sin(t * (rough ? 1.7 : 1.2) + 2.1) * amp;
+      final lift = form.flying ? 9.0 : 0.0;
+      final eelBase =
+          53 - lift + eelBob.roundToDouble() + sideShipSink(condition);
+      if (lift > 0) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(eelCx * u, 61 * u),
+            width: len * u,
+            height: 3 * u,
+          ),
+          Paint()..color = Colors.black.withValues(alpha: 0.25),
+        );
+      }
+      paintSideShip(
         canvas,
         u,
-        foam,
-        cx - len / 2 - 2 - k * 3 + math.sin(t * 2 + k) * 1.2,
-        55 + eelBob.roundToDouble(),
-        3,
-        1,
+        x: eelCx - len / 2,
+        base: eelBase,
+        form: form,
+        dress: dress,
+        t: t,
+        rough: rough,
+        condition: condition,
       );
-    }
-  }
-});
+      if (enemyIsBeast) {
+        _beast(
+            canvas, u, enemyCx - 20, 55 + foeBob.roundToDouble(), enemyId, t);
+      } else {
+        final enemy = sideEnemyOf(enemyId);
+        final elen = sideShipLength(enemy.form);
+        final base = 53 + foeBob.roundToDouble() + sideShipSink(enemyCondition);
+        if (enemy.glow != null) {
+          canvas.drawCircle(
+            Offset(enemyCx * u, (50 + foeBob) * u),
+            24 * u,
+            Paint()..color = enemy.glow!.withValues(alpha: 0.12),
+          );
+        }
+        canvas.save();
+        canvas.translate(2 * enemyCx * u, 0);
+        canvas.scale(-1, 1);
+        paintSideShip(
+          canvas,
+          u,
+          x: enemyCx - elen / 2,
+          base: base,
+          form: enemy.form,
+          dress: enemy.dress,
+          t: t,
+          rough: rough,
+          condition: enemyCondition,
+        );
+        canvas.restore();
+      }
+      // The foam at each waterline.
+      final foam = Paint()..color = Colors.white.withValues(alpha: 0.5);
+      for (final cx in [eelCx, enemyCx]) {
+        for (var k = 0; k < 4; k++) {
+          sidePixels(
+            canvas,
+            u,
+            foam,
+            cx - len / 2 - 2 - k * 3 + math.sin(t * 2 + k) * 1.2,
+            55 + eelBob.roundToDouble(),
+            3,
+            1,
+          );
+        }
+      }
+    });

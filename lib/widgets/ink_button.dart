@@ -61,13 +61,13 @@ class InkButton extends StatelessWidget {
     final fill = paper
         ? inkPaper
         : primary
-        ? red
-        : (onPaper ? inkOnPaper : inkBlack);
+            ? red
+            : (onPaper ? inkOnPaper : inkBlack);
     final line = paper
         ? inkOnPaper
         : primary
-        ? red
-        : (onPaper ? inkOnPaper : seed.paper);
+            ? red
+            : (onPaper ? inkOnPaper : seed.paper);
     // The piece is as wide as the button (left, as the button always sat), not
     // the row it is in: the snow rests on the button, never on a rule of the
     // screen's width.

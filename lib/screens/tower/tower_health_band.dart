@@ -32,10 +32,10 @@ class TowerHealthBand extends ConsumerWidget {
     final hp = towerHealthOf(run, data);
     final share = hp.max <= 0 ? 0.0 : (hp.current / hp.max).clamp(0.0, 1.0);
     final style = Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: inkPaper,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.4,
-    );
+          color: inkPaper,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
+        );
     // Clear of the bookmark tabs at the top right (the band is not inside
     // the page's 16 px margin: the tabs' reach and that margin, and a gap).
     return Padding(

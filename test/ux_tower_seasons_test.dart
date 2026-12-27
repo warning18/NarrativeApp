@@ -59,7 +59,8 @@ void main() {
   // A door climb crosses a season's floors: the painter must not trust a
   // picture map that holds another season's sprites (it threw "Null check
   // operator used on a null value" on `images[name]!`).
-  testWidgets('a painter given another season\'s pictures paints nothing, '
+  testWidgets(
+      'a painter given another season\'s pictures paints nothing, '
       'and does not throw', (t) async {
     rootBundle.clear();
     final autumn = <String, ui.Image>{};

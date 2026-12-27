@@ -107,9 +107,7 @@ void main() {
     usePhone(tester, const Size(600, 1600));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settle(tester);
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<void>(
             builder: (_) => Consumer(
               builder: (context, ref, _) => TextButton(

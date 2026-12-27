@@ -155,27 +155,27 @@ class PracticeStripCoach extends StatelessWidget {
 
   /// Skip: readable (the cream of the words, underlined) and 44 dp to tap.
   Widget _skip(BuildContext context) => TextButton(
-    key: const Key('practice_end'),
-    onPressed: onSkip,
-    style: TextButton.styleFrom(
-      minimumSize: const Size(44, 44),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      foregroundColor: inkPopupText,
-    ),
-    child: Text(
-      skipLabel,
-      style: _words(context, 13).copyWith(
-        decoration: TextDecoration.underline,
-        decorationColor: inkPopupText,
-      ),
-    ),
-  );
+        key: const Key('practice_end'),
+        onPressed: onSkip,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          foregroundColor: inkPopupText,
+        ),
+        child: Text(
+          skipLabel,
+          style: _words(context, 13).copyWith(
+            decoration: TextDecoration.underline,
+            decorationColor: inkPopupText,
+          ),
+        ),
+      );
 
   Widget _next() => InkPopupButton(
-    key: const Key('practice_next'),
-    label: nextLabel,
-    onPressed: onNext,
-  );
+        key: const Key('practice_next'),
+        label: nextLabel,
+        onPressed: onNext,
+      );
 
   /// One short line at the top of the scene, under the title bar; on a short
   /// phone in the first of [lineRooms] it fits in.

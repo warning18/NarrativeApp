@@ -66,8 +66,7 @@ const int _startingDieManaFaceIndex = 1;
   int wisdom,
   int perception,
   int gold,
-})
-newCharacterTotals(
+}) newCharacterTotals(
   Map<String, dynamic> defaults,
   Map<String, dynamic> race,
   Map<String, dynamic> profession,

@@ -37,17 +37,18 @@ ShipState _ship({
   Map<ShipRoom, int> levels = const {},
   List<ShipWeapon> weapons = const [],
   int crew = 1,
-}) => ShipState(
-  hull: hull,
-  maxHull: maxHull,
-  layers: layers,
-  rooms: {
-    for (final room in ShipRoom.values)
-      room: RoomState(level: levels[room] ?? 1),
-  },
-  weapons: weapons,
-  repairsPerRound: crew,
-);
+}) =>
+    ShipState(
+      hull: hull,
+      maxHull: maxHull,
+      layers: layers,
+      rooms: {
+        for (final room in ShipRoom.values)
+          room: RoomState(level: levels[room] ?? 1),
+      },
+      weapons: weapons,
+      repairsPerRound: crew,
+    );
 
 const _gun = ShipWeapon(
   id: 'gun',
@@ -72,16 +73,16 @@ const _theirGun = ShipWeapon(
 );
 
 ShipCrew _member(String id, {bool player = false}) => ShipCrew(
-  id: id,
-  name: id,
-  strength: 3,
-  dexterity: 3,
-  constitution: 3,
-  wisdom: 3,
-  health: 40,
-  maxHealth: 50,
-  isPlayer: player,
-);
+      id: id,
+      name: id,
+      strength: 3,
+      dexterity: 3,
+      constitution: 3,
+      wisdom: 3,
+      health: 40,
+      maxHealth: 50,
+      isPlayer: player,
+    );
 
 final _you = _member('player', player: true);
 
@@ -94,17 +95,17 @@ ShipBattle _battle({
   ShipBattleRules rules = ShipBattleRules.classic,
   EnemyHabit habit = EnemyHabit.none,
   BoardingProfile boarding = const BoardingProfile(),
-}) => ShipBattle(
-  player: player ?? _ship(weapons: const [_gun]),
-  enemy:
-      enemy ??
-      _ship(levels: const {ShipRoom.helm: 0}, weapons: const [_theirGun]),
-  crew: crew ?? [_you],
-  random: random ?? _Rolls(),
-  rules: rules,
-  habit: habit,
-  boarding: boarding,
-);
+}) =>
+    ShipBattle(
+      player: player ?? _ship(weapons: const [_gun]),
+      enemy: enemy ??
+          _ship(levels: const {ShipRoom.helm: 0}, weapons: const [_theirGun]),
+      crew: crew ?? [_you],
+      random: random ?? _Rolls(),
+      rules: rules,
+      habit: habit,
+      boarding: boarding,
+    );
 
 void main() {
   group('weather', () {
@@ -324,13 +325,13 @@ void main() {
         levels: const {ShipRoom.helm: 3, ShipRoom.guns: 3, ShipRoom.hold: 2},
       );
       ShotOutcome shoot(ShipAmmo ammo, ShipRoom room) => resolveShot(
-        target: target,
-        weapon: _gun,
-        room: room,
-        evasionPercent: 0,
-        roll: 0.5,
-        mods: ammoMods(ammo),
-      );
+            target: target,
+            weapon: _gun,
+            room: room,
+            evasionPercent: 0,
+            roll: 0.5,
+            mods: ammoMods(ammo),
+          );
       final chain = shoot(ShipAmmo.chain, ShipRoom.guns);
       expect(chain.hullDamage, 6);
       expect(chain.helmDamage, 1);
@@ -680,8 +681,7 @@ void main() {
       expect(
         [for (final r in boarded) r != null],
         [false, false, true, false, false, true, false, false, false],
-        reason:
-            'the third and sixth rounds alongside, shields up or not; '
+        reason: 'the third and sixth rounds alongside, shields up or not; '
             'twice at most',
       );
       expect(b.roundsAlongside, 9);
@@ -725,18 +725,18 @@ void main() {
     test('a heavy hit on the hold holes it; three leaks at most', () {
       var ship = _ship(levels: const {ShipRoom.hold: 9});
       ShotOutcome hit(int damage) => resolveShot(
-        target: ship,
-        weapon: ShipWeapon(
-          id: 'w',
-          name: 'W',
-          nameFr: '',
-          damage: damage,
-          chargeTurns: 1,
-        ),
-        room: ShipRoom.hold,
-        evasionPercent: 0,
-        roll: 0.5,
-      );
+            target: ship,
+            weapon: ShipWeapon(
+              id: 'w',
+              name: 'W',
+              nameFr: '',
+              damage: damage,
+              chargeTurns: 1,
+            ),
+            room: ShipRoom.hold,
+            evasionPercent: 0,
+            roll: 0.5,
+          );
       expect(hit(leakHullThreshold - 1).leakOpened, isFalse);
       for (var i = 0; i < 4; i++) {
         final shot = hit(leakHullThreshold);
@@ -755,9 +755,7 @@ void main() {
 
     test('a hold hand bails a leak after the fire, before the repairs', () {
       final hand = _member('hand');
-      var ship = _ship()
-          .copyWith(leaks: 1)
-          .withRoom(
+      var ship = _ship().copyWith(leaks: 1).withRoom(
             ShipRoom.hold,
             const RoomState(level: 2, damage: 1, onFire: true),
           );
@@ -772,9 +770,7 @@ void main() {
     });
 
     test('the enemy crew plugs a leak after its fires', () {
-      final ship = _ship(crew: 2)
-          .copyWith(leaks: 1)
-          .withRoom(
+      final ship = _ship(crew: 2).copyWith(leaks: 1).withRoom(
             ShipRoom.guns,
             const RoomState(level: 1, damage: 1, onFire: true),
           );
@@ -788,21 +784,21 @@ void main() {
 
   group('the sea', () {
     ShipBattle calm() => _battle(
-      player: _ship(layers: 1, weapons: const [_gun]),
-      enemy: _ship(
-        hull: 60,
-        maxHull: 100,
-        layers: 1,
-        levels: const {ShipRoom.helm: 0},
-        weapons: const [_theirGun],
-      ),
-      rules: const ShipBattleRules(
-        range: false,
-        weather: false,
-        habits: false,
-        flooding: false,
-      ),
-    );
+          player: _ship(layers: 1, weapons: const [_gun]),
+          enemy: _ship(
+            hull: 60,
+            maxHull: 100,
+            layers: 1,
+            levels: const {ShipRoom.helm: 0},
+            weapons: const [_theirGun],
+          ),
+          rules: const ShipBattleRules(
+            range: false,
+            weather: false,
+            habits: false,
+            flooding: false,
+          ),
+        );
 
     test('nothing comes in the first round', () {
       final b = calm();
@@ -889,15 +885,16 @@ void main() {
       ShipBattleRules r = rules,
       List<ShipWeapon> guns = const [_gun],
       int layers = 2,
-    }) => _battle(
-      rules: r,
-      player: _ship(weapons: guns),
-      enemy: _ship(
-        layers: layers,
-        levels: const {ShipRoom.helm: 0, ShipRoom.bulwark: 3},
-        weapons: const [_theirGun],
-      ),
-    );
+    }) =>
+        _battle(
+          rules: r,
+          player: _ship(weapons: guns),
+          enemy: _ship(
+            layers: layers,
+            levels: const {ShipRoom.helm: 0, ShipRoom.bulwark: 3},
+            weapons: const [_theirGun],
+          ),
+        );
 
     test('a stopped shot still shakes the hull, and says so', () {
       final b = shieldBattle();

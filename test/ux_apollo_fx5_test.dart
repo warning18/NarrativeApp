@@ -45,9 +45,8 @@ void main() {
         canvas.drawRect(
           Rect.fromLTWH(0, band * cell * rows, w, cell * rows),
           Paint()
-            ..color = band == 0
-                ? const Color(0xFF1B1A22)
-                : const Color(0xFFEFE8DA),
+            ..color =
+                band == 0 ? const Color(0xFF1B1A22) : const Color(0xFFEFE8DA),
         );
         for (var i = 0; i < cases.length; i++) {
           final c = cases[i];

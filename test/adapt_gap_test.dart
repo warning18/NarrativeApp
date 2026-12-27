@@ -128,8 +128,7 @@ void main() {
         stripped += rate(profession, fight, fight.$4, stripped: true) / cells;
       }
     }
-    final summary =
-        'starter ${starter.toStringAsFixed(2)}, matching '
+    final summary = 'starter ${starter.toStringAsFixed(2)}, matching '
         '${matching.toStringAsFixed(2)}, matching without its element '
         '${stripped.toStringAsFixed(2)}';
     // v1.615: about 0.23, 0.34 and 0.08.

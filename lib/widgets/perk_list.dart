@@ -48,17 +48,17 @@ class PerkList extends ConsumerWidget {
             ),
             onTap: compact
                 ? () => showDetailDialog(
-                    context,
-                    title: tr(ref, perkNameKey(perk)),
-                    description: tr(ref, perkDescKey(perk)),
-                    note: perkInfo[perk]!.maxRank > 1
-                        ? tr(ref, 'perk_rank')
+                      context,
+                      title: tr(ref, perkNameKey(perk)),
+                      description: tr(ref, perkDescKey(perk)),
+                      note: perkInfo[perk]!.maxRank > 1
+                          ? tr(ref, 'perk_rank')
                               .replaceAll('{n}', '${ranks[perk.name]}')
                               .replaceAll('{max}', '${perkInfo[perk]!.maxRank}')
-                        : null,
-                    icon: Icons.stars,
-                    closeLabel: tr(ref, 'close_button'),
-                  )
+                          : null,
+                      icon: Icons.stars,
+                      closeLabel: tr(ref, 'close_button'),
+                    )
                 : null,
             trailing: perkInfo[perk]!.maxRank > 1
                 ? Text(

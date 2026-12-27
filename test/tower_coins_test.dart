@@ -35,17 +35,18 @@ void main() {
     List<String> perks = const [],
     String friend = '',
     int heat = 0,
-  }) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    events: v,
-    perks: perks,
-    friend: friend,
-    heat: heat,
-    data: data,
-    rules: 1,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: v,
+        perks: perks,
+        friend: friend,
+        heat: heat,
+        data: data,
+        rules: 1,
+      );
 
   /// [seed]'s run climbing [floor], at full health.
   TowerRun at(
@@ -137,7 +138,8 @@ void main() {
       int seed, {
       int coins = 30,
       List<String> perks = const [],
-    }) => win(at(seed, 5, perks: perks)).copyWith(coins: coins);
+    }) =>
+        win(at(seed, 5, perks: perks)).copyWith(coins: coins);
 
     test(
       'the reroll draws: 15 a floor, then the last repeats (a known limit)',
@@ -401,11 +403,11 @@ void main() {
         final early = at(seed, 12, perks: [towerPerkEarlyWord]);
         final hero = towerHeroOf(plain, data);
         bool hasOath(TowerRun run) => towerRunOfferFor(
-          run,
-          data,
-          12,
-          hero,
-        ).any((c) => c.kind == TowerRewardKind.clanOath);
+              run,
+              data,
+              12,
+              hero,
+            ).any((c) => c.kind == TowerRewardKind.clanOath);
         expect(hasOath(plain), isFalse, reason: 'seed $seed');
         expect(hasOath(early), isTrue, reason: 'seed $seed');
       }
@@ -508,8 +510,8 @@ void main() {
     });
 
     test('Free hand: the climb\'s first reroll costs nothing', () {
-      final table = win(at(3, 5, perks: [towerPerkFreeHand]))
-          .copyWith(coins: 0);
+      final table =
+          win(at(3, 5, perks: [towerPerkFreeHand])).copyWith(coins: 0);
       expect(towerRerollPriceOf(table), 0);
       final free = towerReroll(table, data);
       expect(free.rerolls, {5: 1});
@@ -540,13 +542,13 @@ void main() {
 
   group('bonuses and looks', () {
     TowerRun won(int heat) => TowerRun(
-      seed: 1,
-      raceId: 'human',
-      professionId: 'warrior',
-      health: 1,
-      status: TowerStatus.won,
-      heat: heat,
-    );
+          seed: 1,
+          raceId: 'human',
+          professionId: 'warrior',
+          health: 1,
+          status: TowerStatus.won,
+          heat: heat,
+        );
 
     test('a first win of all taken at Embers: its +30 and the Heat\'s +20', () {
       const fresh = TowerProgress();
@@ -624,15 +626,15 @@ void main() {
 
   group('the save', () {
     test('a run\'s coins and perks round-trip; an old run has none', () {
-      final run = win(at(3, 5, perks: [towerPerkOldFriend, towerPerkPurse]))
-          .copyWith(
-            coins: 12,
-            coinsEarned: 30,
-            rerolls: {5: 2},
-            banished: {3: 'x'},
-            stallBoons: {10: const TowerReward(TowerRewardKind.spell, id: 'y')},
-            stallOffer: const [TowerReward(TowerRewardKind.die, id: 'z')],
-          );
+      final run =
+          win(at(3, 5, perks: [towerPerkOldFriend, towerPerkPurse])).copyWith(
+        coins: 12,
+        coinsEarned: 30,
+        rerolls: {5: 2},
+        banished: {3: 'x'},
+        stallBoons: {10: const TowerReward(TowerRewardKind.spell, id: 'y')},
+        stallOffer: const [TowerReward(TowerRewardKind.die, id: 'z')],
+      );
       final json = jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>;
       final loaded = TowerRun.fromJson(json);
       expect(loaded.coins, 12);

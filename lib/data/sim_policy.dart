@@ -51,7 +51,7 @@ enum SimPolicy { naive, competent, stubborn, typical }
 int simFlatGearScore(Map<String, dynamic>? item) => item == null
     ? -1
     : ((item['attackDamage'] as num?)?.toInt() ?? 0) +
-          ((item['armor'] as num?)?.toInt() ?? 0);
+        ((item['armor'] as num?)?.toInt() ?? 0);
 
 /// How much more a die's average roll ([simDieValue]) must be worth than
 /// the one in play's for the typical player to roll it, or buy it: a
@@ -229,26 +229,25 @@ Map<String, String> simSkillAssignments({
   }
   int tier(String id) => tiers[id] ?? 0;
   double score(String id) => simSkillScore(
-    applySkillTier(
-      skills[id] as Map<String, dynamic>,
-      tier(id),
-      rankFloor: rankFloor,
-      baseDamage: baseDamage,
-    ),
-  );
-  final ranked =
-      [
-        for (final id in unlocked)
-          if (!placed.contains(id) &&
-              (tier(id) > 0 || !_isManaSkill(skills, id)) &&
-              skills[id] is Map<String, dynamic>)
-            id,
-      ]..sort((a, b) {
-        final byRank = (tier(b) > 0 ? 1 : 0).compareTo(tier(a) > 0 ? 1 : 0);
-        if (byRank != 0) return byRank;
-        final byScore = score(b).compareTo(score(a));
-        return byScore != 0 ? byScore : a.compareTo(b);
-      });
+        applySkillTier(
+          skills[id] as Map<String, dynamic>,
+          tier(id),
+          rankFloor: rankFloor,
+          baseDamage: baseDamage,
+        ),
+      );
+  final ranked = [
+    for (final id in unlocked)
+      if (!placed.contains(id) &&
+          (tier(id) > 0 || !_isManaSkill(skills, id)) &&
+          skills[id] is Map<String, dynamic>)
+        id,
+  ]..sort((a, b) {
+      final byRank = (tier(b) > 0 ? 1 : 0).compareTo(tier(a) > 0 ? 1 : 0);
+      if (byRank != 0) return byRank;
+      final byScore = score(b).compareTo(score(a));
+      return byScore != 0 ? byScore : a.compareTo(b);
+    });
   var next = 0;
   for (final i in open) {
     if (assignments.containsKey('$i')) continue;
@@ -279,8 +278,7 @@ double simDieValue(
   var total = 0.0, weights = 0.0;
   for (var i = 0; i < faces.length; i++) {
     final w = (faces[i]['weight'] as num?)?.toDouble() ?? 1.0;
-    total +=
-        w *
+    total += w *
         simFaceValue(
           faces,
           i,
@@ -349,11 +347,9 @@ double simFaceValue(
   double strike(double blow) {
     var worth = blow;
     if (keywords.contains(FaceKeyword.pain)) {
-      final health = maxHealth > 0
-          ? maxHealth.toDouble()
-          : damage * simHealthPerDamage;
-      worth =
-          blow * painDamageMultiplier -
+      final health =
+          maxHealth > 0 ? maxHealth.toDouble() : damage * simHealthPerDamage;
+      worth = blow * painDamageMultiplier -
           painHealthShare * health * _simHealthWorth;
     }
     if (keywords.contains(FaceKeyword.cleave)) {
@@ -393,16 +389,16 @@ double simFaceValue(
     'Heal' => v * 0.7,
     'Mana' => caster ? v * 1.5 : 0.0,
     'Skill' => () {
-      final linked = face['linkedSkillID']?.toString() ?? '';
-      final id =
-          assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
-      // Rules 28's Empty Face with nothing set: it casts nothing.
-      if (id == 'tower_blank') return 0.0;
-      if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
-      return strike(
-        damage + simSkillScore(skills[id] as Map<String, dynamic>?),
-      );
-    }(),
+        final linked = face['linkedSkillID']?.toString() ?? '';
+        final id =
+            assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
+        // Rules 28's Empty Face with nothing set: it casts nothing.
+        if (id == 'tower_blank') return 0.0;
+        if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
+        return strike(
+          damage + simSkillScore(skills[id] as Map<String, dynamic>?),
+        );
+      }(),
     _ => 0.0,
   };
 }
@@ -416,8 +412,7 @@ double _simGrowthMean(List<Map<String, dynamic>> faces, int i) {
     total += (f['weight'] as num?)?.toDouble() ?? 1.0;
   }
   if (total <= 0) return 0;
-  final uses =
-      simFightRounds *
+  final uses = simFightRounds *
       ((faces[i]['weight'] as num?)?.toDouble() ?? 1.0) /
       total;
   return uses <= 1 ? 0 : growthStep * (uses - 1) / 2;
@@ -484,8 +479,7 @@ double simDieValueAgainst(
     final factor = element == null || foes.isEmpty
         ? 1.0
         : _simElementFactor(element, foes);
-    total +=
-        w *
+    total += w *
         factor *
         simFaceValue(
           faces,
@@ -533,17 +527,17 @@ bool simCanUseDie(
   bool caster = false,
 }) {
   double valueWith(Set<String> known) => simDieValue(
-    faces,
-    simSkillAssignments(
-      faces: faces,
-      current: current,
-      unlocked: known,
-      skills: skills,
-    ),
-    skills,
-    damage: damage,
-    caster: caster,
-  );
+        faces,
+        simSkillAssignments(
+          faces: faces,
+          current: current,
+          unlocked: known,
+          skills: skills,
+        ),
+        skills,
+        damage: damage,
+        caster: caster,
+      );
   final now = valueWith(unlocked);
   ({List<String> inputs, String result})? best;
   var bestValue = now + 0.01;

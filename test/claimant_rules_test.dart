@@ -112,17 +112,21 @@ void main() {
         // A foe that mends itself every turn it can, more than a plain blow
         // takes off: the hero can't win unless the heal stops.
         Map<String, dynamic> foe({required bool once}) => {
-          ...enemies['slum_thug'] as Map<String, dynamic>,
-          'maxHealth': 30,
-          'damage': 1,
-          'phases': const [],
-          'resists': const [],
-          'weakTo': const [],
-          if (once) 'healsOnce': true,
-          'skillMoves': [
-            {'skillID': 'second_wind', 'condition': 'Always', 'priority': 1},
-          ],
-        };
+              ...enemies['slum_thug'] as Map<String, dynamic>,
+              'maxHealth': 30,
+              'damage': 1,
+              'phases': const [],
+              'resists': const [],
+              'weakTo': const [],
+              if (once) 'healsOnce': true,
+              'skillMoves': [
+                {
+                  'skillID': 'second_wind',
+                  'condition': 'Always',
+                  'priority': 1
+                },
+              ],
+            };
         var onceWins = 0, everyWins = 0;
         for (var seed = 0; seed < 10; seed++) {
           SimCharacter hero() {
@@ -149,15 +153,15 @@ void main() {
           }
 
           SimFightOutcome fight(bool once) => simulateSimFight(
-            character: hero(),
-            enemies: [MapEntry('slum_thug', foe(once: once))],
-            chapter: 1,
-            skills: skills,
-            items: _gamedata('items.json'),
-            random: Random(seed),
-            maxRounds: 30,
-            clash: false,
-          );
+                character: hero(),
+                enemies: [MapEntry('slum_thug', foe(once: once))],
+                chapter: 1,
+                skills: skills,
+                items: _gamedata('items.json'),
+                random: Random(seed),
+                maxRounds: 30,
+                clash: false,
+              );
           if (fight(true).won) onceWins++;
           if (fight(false).won) everyWins++;
         }

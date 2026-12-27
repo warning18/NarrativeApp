@@ -76,14 +76,14 @@ class _AnomalyAtmosphereState extends State<AnomalyAtmosphere>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: RepaintBoundary(
-      child: CustomPaint(
-        key: const Key('anomaly_atmosphere'),
-        size: Size.infinite,
-        painter: _AtmospherePainter(widget.family, widget.level, _time),
-      ),
-    ),
-  );
+        child: RepaintBoundary(
+          child: CustomPaint(
+            key: const Key('anomaly_atmosphere'),
+            size: Size.infinite,
+            painter: _AtmospherePainter(widget.family, widget.level, _time),
+          ),
+        ),
+      );
 }
 
 class _AtmospherePainter extends CustomPainter {
@@ -209,8 +209,8 @@ class _AtmospherePainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 6
-            ..color = const Color(0xFFBFD4FF)
-                .withValues(alpha: 0.28 * level * flash)
+            ..color =
+                const Color(0xFFBFD4FF).withValues(alpha: 0.28 * level * flash)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
         );
         canvas.drawPath(
@@ -287,8 +287,7 @@ class _AtmospherePainter extends CustomPainter {
         for (var i = 0; i < 36 * level; i++) {
           final x = _h(i, 8) * s.width + math.sin(t + i) * 6;
           final span = s.height * 0.7;
-          final y =
-              s.height * 0.3 +
+          final y = s.height * 0.3 +
               ((_h(i, 9) * span - t * 26) % span + span) % span;
           canvas.drawRect(
             Rect.fromLTWH(x, y, 2, 2),

@@ -23,10 +23,8 @@ void main() {
       ],
     );
     final burns = <FightWatchfireBurnEvent>[];
-    final sub = fight.container
-        .read(fightEventsProvider)
-        .burns
-        .listen(burns.add);
+    final sub =
+        fight.container.read(fightEventsProvider).burns.listen(burns.add);
     addTearDown(sub.cancel);
     await fight.roll();
     await fight.confirm();

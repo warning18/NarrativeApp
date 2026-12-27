@@ -12,9 +12,10 @@ import 'package:narrative_data_app/widgets/screen_pictures.dart';
 import 'package:narrative_data_app/widgets/street_view/street_view.dart';
 
 Set<String> _stems(String dir) => {
-  for (final f in Directory(dir).listSync())
-    if (f.path.endsWith('.png')) f.uri.pathSegments.last.replaceAll('.png', ''),
-};
+      for (final f in Directory(dir).listSync())
+        if (f.path.endsWith('.png'))
+          f.uri.pathSegments.last.replaceAll('.png', ''),
+    };
 
 void main() {
   test('each id set is the files of its folder', () {
@@ -61,10 +62,10 @@ void main() {
     tester,
   ) async {
     Future<void> show(String memoryId) => tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: OriginSceneBackdrop(memoryId: memoryId)),
-      ),
-    );
+          MaterialApp(
+            home: Scaffold(body: OriginSceneBackdrop(memoryId: memoryId)),
+          ),
+        );
     await show('sparrow');
     expect(find.byType(LifeBand), findsOneWidget);
     expect(find.byType(StreetViewScene), findsNothing);

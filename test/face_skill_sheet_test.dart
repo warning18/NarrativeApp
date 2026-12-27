@@ -17,17 +17,18 @@ FaceSkillOption _option(
   FaceChange change, {
   bool allowed = true,
   String limit = 'on 0/2 faces',
-}) => FaceSkillOption(
-  id: id,
-  name: 'Skill $id',
-  icon: Icons.bolt,
-  iconColour: Colors.red,
-  rarityLabel: 'Common',
-  rarityColour: Colors.grey,
-  change: change,
-  limitLine: limit,
-  allowed: allowed,
-);
+}) =>
+    FaceSkillOption(
+      id: id,
+      name: 'Skill $id',
+      icon: Icons.bolt,
+      iconColour: Colors.red,
+      rarityLabel: 'Common',
+      rarityColour: Colors.grey,
+      change: change,
+      limitLine: limit,
+      allowed: allowed,
+    );
 
 void main() {
   Future<List<String>> open(

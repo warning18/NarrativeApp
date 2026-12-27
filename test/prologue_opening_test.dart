@@ -12,30 +12,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/widgets/prologue_opening.dart';
 
-const _text =
-    'Toute histoire ment. **Celle-ci demande d’abord.** Avant le '
+const _text = 'Toute histoire ment. **Celle-ci demande d’abord.** Avant le '
     'vacarme, une question ?\n\nJe roule **un vieux dé d’os**. Il se porte.';
 
 Widget _app({bool reduced = false, VoidCallback? onGo}) => ProviderScope(
-  child: MaterialApp(
-    home: MediaQuery(
-      data: MediaQueryData(disableAnimations: reduced),
-      child: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: PrologueOpening(
-            text: _text,
-            choices: ElevatedButton(
-              key: const Key('go'),
-              onPressed: onGo ?? () {},
-              child: const Text('Choisissez qui vous êtes…'),
+      child: MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduced),
+          child: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: PrologueOpening(
+                text: _text,
+                choices: ElevatedButton(
+                  key: const Key('go'),
+                  onPressed: onGo ?? () {},
+                  child: const Text('Choisissez qui vous êtes…'),
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 double _opacity(WidgetTester tester, String key) =>
     tester.widget<Opacity>(find.byKey(Key(key))).opacity;
@@ -60,11 +59,9 @@ void main() {
     test(
       'the real opening keeps its three bold phrases, in French and English',
       () {
-        final node =
-            (jsonDecode(
-                  File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
-                ) as Map<String, dynamic>)['0']
-                as Map<String, dynamic>;
+        final node = (jsonDecode(
+          File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+        ) as Map<String, dynamic>)['0'] as Map<String, dynamic>;
         final fr = prologueSentences(node['description_fr'] as String);
         final bold = {
           for (final s in fr)

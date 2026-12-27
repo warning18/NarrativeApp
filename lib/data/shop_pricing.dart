@@ -50,6 +50,7 @@ String stockKeyFor(
   String itemId, {
   String? itemType,
   required int chapter,
-}) => restockingItemTypes.contains(itemType)
-    ? '$shopId::$itemId@$chapter'
-    : '$shopId::$itemId';
+}) =>
+    restockingItemTypes.contains(itemType)
+        ? '$shopId::$itemId@$chapter'
+        : '$shopId::$itemId';

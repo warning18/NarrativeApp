@@ -116,9 +116,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -155,9 +153,7 @@ void main() {
         },
       ],
     };
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
               enemyId: 'slum_thug',
@@ -174,13 +170,11 @@ void main() {
     await settle(tester);
     await pumpUntil(tester, () => shows('Roll Dice'));
 
-    for (
-      var round = 0;
-      round < 4 &&
-          !(ticks.any((t) => t.target.isFoe) &&
-              ticks.any((t) => t.target.isPlayer));
-      round++
-    ) {
+    for (var round = 0;
+        round < 4 &&
+            !(ticks.any((t) => t.target.isFoe) &&
+                ticks.any((t) => t.target.isPlayer));
+        round++) {
       await tapWhenEnabled(tester, 'Roll Dice');
       await pumpUntil(tester, () => shows('Confirm'));
       await tapWhenEnabled(tester, 'Confirm');

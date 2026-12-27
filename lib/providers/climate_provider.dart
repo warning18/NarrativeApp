@@ -43,8 +43,7 @@ final skyHereProvider = Provider<SkyHere?>((ref) {
     ),
   );
   if (play.isInExcursion) return null;
-  final standing =
-      currentLandmark(play.currentNodeId, play.history) ??
+  final standing = currentLandmark(play.currentNodeId, play.history) ??
       landmarkOfScene(play.currentNodeId);
   if (standing == null) return null;
   // The sphere's world, the one the map shows.

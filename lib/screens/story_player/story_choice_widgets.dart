@@ -91,8 +91,7 @@ class _ChoiceButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mainQuestShut = _mainQuestShut(ref, choice, isExcursion);
-    final locked =
-        mainQuestShut ||
+    final locked = mainQuestShut ||
         _isChoiceLocked(
           choice,
           story,
@@ -126,8 +125,7 @@ class _ChoiceButton extends ConsumerWidget {
         : null;
     final roster = isExcursion ? null : _fightRosterFor(choice, enemies);
     // A side job waits a scene or two down this way: say so.
-    final workAhead =
-        !isExcursion &&
+    final workAhead = !isExcursion &&
         !locked &&
         questOfferedAhead(
           choice: choice,
@@ -167,41 +165,41 @@ class _ChoiceButton extends ConsumerWidget {
             ],
           )
         : choice.hasAbilityCheck
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.casino_outlined, size: IconSize.s16),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '$label '
-                  '(${tr(ref, '${choice.checkAbility}_label')} '
-                  'DC ${choice.checkDC ?? 10})',
-                ),
-              ),
-            ],
-          )
-        : _ChoiceLabel(
-            label: label,
-            choice: choice,
-            locked: locked,
-            workAhead: workAhead,
-          );
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.casino_outlined, size: IconSize.s16),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      '$label '
+                      '(${tr(ref, '${choice.checkAbility}_label')} '
+                      'DC ${choice.checkDC ?? 10})',
+                    ),
+                  ),
+                ],
+              )
+            : _ChoiceLabel(
+                label: label,
+                choice: choice,
+                locked: locked,
+                workAhead: workAhead,
+              );
 
     return ElevatedButton(
       style: inkChoiceStyle(context),
       onPressed: locked
           ? null
           : () => _selectChoice(
-              context: context,
-              ref: ref,
-              choice: choice,
-              story: story,
-              session: session,
-              currentNodeId: currentNodeId,
-              isExcursion: isExcursion,
-              french: french,
-            ),
+                context: context,
+                ref: ref,
+                choice: choice,
+                story: story,
+                session: session,
+                currentNodeId: currentNodeId,
+                isExcursion: isExcursion,
+                french: french,
+              ),
       child: Align(
         alignment: Alignment.centerLeft,
         child: hint.isEmpty
@@ -243,23 +241,25 @@ class _PoliticsHintLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: 0.7,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.flag_outlined, size: IconSize.inline),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            hint,
-            key: const Key('politics_hint'),
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(fontStyle: FontStyle.italic),
-          ),
+        opacity: 0.7,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.flag_outlined, size: IconSize.inline),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                hint,
+                key: const Key('politics_hint'),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(fontStyle: FontStyle.italic),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// A plain choice's text, with what it costs or brings underneath as
@@ -358,8 +358,8 @@ class _ReadAloudButton extends ConsumerWidget {
       tooltip: isLoading
           ? tr(ref, 'loading_voice_tooltip')
           : (isSpeaking
-                ? tr(ref, 'stop_reading_tooltip')
-                : tr(ref, 'read_aloud_tooltip')),
+              ? tr(ref, 'stop_reading_tooltip')
+              : tr(ref, 'read_aloud_tooltip')),
       visualDensity: VisualDensity.compact,
       onPressed: () async {
         if (isSpeaking) {
@@ -408,9 +408,13 @@ class _RecordSceneButton extends ConsumerWidget {
           color: recorded ? Theme.of(context).colorScheme.primary : null,
           tooltip: tr(ref, recorded ? 'scene_recorded' : 'record_scene'),
           visualDensity: VisualDensity.compact,
-          onPressed: () => recordNarration(context, ref, {
-            language: paragraphs,
-          }, confirm: false),
+          onPressed: () => recordNarration(
+              context,
+              ref,
+              {
+                language: paragraphs,
+              },
+              confirm: false),
         );
       },
     );

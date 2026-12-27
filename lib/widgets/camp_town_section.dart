@@ -93,8 +93,7 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
       if (spot == null) return;
       final position = _scroll.position;
       final scale = (context.size?.width ?? townWidth) / townWidth;
-      final fromBottom =
-          (townHarborHeight +
+      final fromBottom = (townHarborHeight +
               (spot.$1 + footprint.height / 2) * townRowHeight) *
           scale;
       final target = (fromBottom - position.viewportDimension / 2).clamp(
@@ -112,11 +111,9 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
   /// What a house gives, in a line: its bonuses and the shop it opens, else
   /// its description.
   String _houseDetail(String houseId) {
-    final house =
-        (widget.houses[houseId] ??
-                ref.read(localizedDbProvider(housesSchema)).value?[houseId] ??
-                const <String, dynamic>{})
-            as Map<String, dynamic>;
+    final house = (widget.houses[houseId] ??
+        ref.read(localizedDbProvider(housesSchema)).value?[houseId] ??
+        const <String, dynamic>{}) as Map<String, dynamic>;
     final companionHealth =
         (house['companionHealthBonus'] as num?)?.toInt() ?? 0;
     final health = (house['partyHealthBonus'] as num?)?.toInt() ?? 0;
@@ -125,8 +122,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final shopName = shopId.isEmpty
         ? null
         : (widget.shops[shopId] as Map<String, dynamic>?)?['shopName']
-                  ?.toString() ??
-              shopId;
+                ?.toString() ??
+            shopId;
     final detail = [
       if (companionHealth > 0)
         '+$companionHealth% ${tr(ref, 'companion_health_bonus_label')}',
@@ -145,8 +142,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final detail = isAddition
         ? tr(ref, '${id}_desc')
         : widget.houses.containsKey(id)
-        ? _houseDetail(id)
-        : '';
+            ? _houseDetail(id)
+            : '';
     showModalBottomSheet<void>(
       context: context,
       builder: (context) {
@@ -210,16 +207,19 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final achievementSuffix = newAchievements.isEmpty
         ? ''
         : '\n${trFor(lang, 'achievement_unlocked_prefix')}: '
-              '${newAchievements.map((id) => (widget.achievements[id] as Map<String, dynamic>?)?['achievementName']?.toString() ?? id).join(", ")}';
+            '${newAchievements.map((id) => (widget.achievements[id] as Map<String, dynamic>?)?['achievementName']?.toString() ?? id).join(", ")}';
     if (newAchievements.isNotEmpty) {
       unawaited(
-        announceAchievements(context, [
-          for (final id in newAchievements)
-            (widget.achievements[id]
-                        as Map<String, dynamic>?)?['achievementName']
-                    ?.toString() ??
-                id,
-        ], trFor(lang, 'achievement_unlocked_prefix').toUpperCase()),
+        announceAchievements(
+            context,
+            [
+              for (final id in newAchievements)
+                (widget.achievements[id]
+                            as Map<String, dynamic>?)?['achievementName']
+                        ?.toString() ??
+                    id,
+            ],
+            trFor(lang, 'achievement_unlocked_prefix').toUpperCase()),
       );
     }
     // A companion's word on some houses (Core's speakUpOnMoment), after
@@ -229,8 +229,7 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final notice = showImmersiveNotice(
       context,
       icon: Icons.home,
-      message:
-          '${trFor(lang, 'house_built_prefix')}: '
+      message: '${trFor(lang, 'house_built_prefix')}: '
           '${_nameOf(houseId)}$achievementSuffix',
     );
     if (remark == null) return;
@@ -258,8 +257,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
       _log = spot == null || spot.$1 == 0
           ? tr(ref, 'town_raised_quay').replaceAll('{name}', name)
           : tr(ref, 'town_raised_level')
-                .replaceAll('{name}', name)
-                .replaceAll('{level}', '${spot.$1 + 1}');
+              .replaceAll('{name}', name)
+              .replaceAll('{level}', '${spot.$1 + 1}');
       if (!isTownAddition(id)) _selected = null;
     });
   }
@@ -308,8 +307,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
         whereLine = spot.$1 == 0
             ? tr(ref, 'town_goes_quay').replaceAll('{name}', _nameOf(selected))
             : tr(ref, 'town_goes_level')
-                  .replaceAll('{name}', _nameOf(selected))
-                  .replaceAll('{level}', '${spot.$1 + 1}');
+                .replaceAll('{name}', _nameOf(selected))
+                .replaceAll('{level}', '${spot.$1 + 1}');
       }
     }
 
@@ -417,19 +416,17 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
             ),
             houseList: (works) => CampWorksList(
               works: works,
-              houses:
-                  ref.watch(localizedDbProvider(housesSchema)).value ??
+              houses: ref.watch(localizedDbProvider(housesSchema)).value ??
                   widget.houses,
               shops: widget.shops,
               zones: widget.zones,
               itemNames: _itemNames(),
               companionNames: {
-                for (final e
-                    in (ref
-                                .watch(localizedDbProvider(companionsSchema))
-                                .value ??
-                            const <String, dynamic>{})
-                        .entries)
+                for (final e in (ref
+                            .watch(localizedDbProvider(companionsSchema))
+                            .value ??
+                        const <String, dynamic>{})
+                    .entries)
                   e.key:
                       (e.value as Map?)?['companionName']?.toString() ?? e.key,
               },

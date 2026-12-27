@@ -78,10 +78,10 @@ class ShipBattleOutcome {
 /// seen from the masthead, so the farther apart they lie the smaller each
 /// looks.
 double seaZoomFor(ShipRange range) => switch (range) {
-  ShipRange.close => 1.0,
-  ShipRange.medium => 0.82,
-  ShipRange.long => 0.64,
-};
+      ShipRange.close => 1.0,
+      ShipRange.medium => 0.82,
+      ShipRange.long => 0.64,
+    };
 
 /// Below this height the fight leaves out the strip of the two hulls from
 /// the side, so the sea keeps the room it needs to be tapped.
@@ -309,15 +309,15 @@ class _ShipBattlePanelState extends ConsumerState<ShipBattlePanel>
     for (final member in widget.crew) {
       final String? dieId = member.isPlayer
           ? session.equippedDiceId ??
-                (session.ownedDiceIds.isNotEmpty
-                    ? session.ownedDiceIds.first
-                    : null)
+              (session.ownedDiceIds.isNotEmpty
+                  ? session.ownedDiceIds.first
+                  : null)
           : (companions[member.id] as Map<String, dynamic>?)?['signatureDiceId']
-                ?.toString();
+              ?.toString();
       final raws =
           ((dice[dieId ?? ''] as Map<String, dynamic>?)?['faces'] as List?)
-              ?.cast<Map<String, dynamic>>() ??
-          const <Map<String, dynamic>>[];
+                  ?.cast<Map<String, dynamic>>() ??
+              const <Map<String, dynamic>>[];
       if (raws.isEmpty) continue;
       _dieIds[member.id] = dieId;
       final faces = smithedFaces(
@@ -350,9 +350,8 @@ class _ShipBattlePanelState extends ConsumerState<ShipBattlePanel>
             final kind = face.type == 'Skill'
                 ? skillKind(
                     skills[face.linkedSkillID.isEmpty
-                            ? 'heavy_attack'
-                            : face.linkedSkillID]
-                        as Map<String, dynamic>?,
+                        ? 'heavy_attack'
+                        : face.linkedSkillID] as Map<String, dynamic>?,
                   )
                 : faceKind(face.type);
             return StationFace(face, kind);
@@ -445,10 +444,12 @@ class _ShipBattlePanelState extends ConsumerState<ShipBattlePanel>
     final hintKey = _selectedCrewId != null
         ? 'ship_station_hint'
         : _armedWeaponId != null
-        ? (aimed == AimedShots.off ? 'ship_fire_hint_no_aim' : 'ship_fire_hint')
-        : canBoard
-        ? 'ship_board_hint'
-        : 'ship_station_hint';
+            ? (aimed == AimedShots.off
+                ? 'ship_fire_hint_no_aim'
+                : 'ship_fire_hint')
+            : canBoard
+                ? 'ship_board_hint'
+                : 'ship_station_hint';
     final tip = _pendingTip(ref.watch(tutorialProvider), aimed);
     var hint = trFor(lang, hintKey);
     if (hintKey == 'ship_board_hint') {
@@ -458,8 +459,7 @@ class _ShipBattlePanelState extends ConsumerState<ShipBattlePanel>
       );
     }
     // Low in the water with a way out: that comes before anything else.
-    final runWarning =
-        widget.canFlee &&
+    final runWarning = widget.canFlee &&
         !_over &&
         _battle.player.hull < _battle.player.maxHull * _runWarningShare;
     if (runWarning) hint = trFor(lang, 'ship_run_warning');

@@ -58,9 +58,7 @@ Future<void> _enter(WidgetTester tester, {List<SideLayer>? land}) async {
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'warrior',
@@ -76,9 +74,7 @@ Future<void> _enter(WidgetTester tester, {List<SideLayer>? land}) async {
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
   };
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
             enemyId: 'slum_thug',
@@ -148,9 +144,8 @@ void main() {
       ),
     );
     final painter = paint.painter as dynamic;
-    final boardTop = tester
-        .getTopLeft(find.byKey(const Key('fight_aim_line')))
-        .dy;
+    final boardTop =
+        tester.getTopLeft(find.byKey(const Key('fight_aim_line'))).dy;
     final enemyCard = tester.getRect(_keyStarting('enemy_slot_'));
     final end = painter.b as Offset;
     final start = painter.a as Offset;

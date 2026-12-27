@@ -39,7 +39,8 @@ void main() {
     expect(notifier.state.excursionOriginFor(false), isNull);
   });
 
-  test('a detour begun is saved as the scene it leads to: closed mid-detour, '
+  test(
+      'a detour begun is saved as the scene it leads to: closed mid-detour, '
       'the game reopens there, never before the choice (issue #695)', () async {
     SharedPreferences.setMockInitialValues({});
     final notifier = StoryPlayNotifier('1');

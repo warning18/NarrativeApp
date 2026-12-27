@@ -47,11 +47,12 @@ void main() {
 
   /// Every stop node of the maps of seeds 1 to [seeds], with its seed.
   List<(int, DescentNode)> stops(int seeds, [DescentNodeKind? kind]) => [
-    for (var seed = 1; seed <= seeds; seed++)
-      for (final n in descentMapOf(seed).nodes.values)
-        if (descentStopKindOf(n) != null && (kind == null || n.kind == kind))
-          (seed, n),
-  ];
+        for (var seed = 1; seed <= seeds; seed++)
+          for (final n in descentMapOf(seed).nodes.values)
+            if (descentStopKindOf(n) != null &&
+                (kind == null || n.kind == kind))
+              (seed, n),
+      ];
 
   test('every stop waits for its choice, then plays without a fight', () {
     var played = 0;
@@ -68,8 +69,7 @@ void main() {
         // Moved on, on its table, fighting the node, or on another branch.
         final movedOn = after.floor == run.floor + 1;
         final table = after.status == TowerStatus.choosing;
-        final fights =
-            after.floor == run.floor &&
+        final fights = after.floor == run.floor &&
             after.path.last == node.id &&
             !descentStopPending(after);
         final otherBranch =
@@ -189,10 +189,10 @@ void main() {
 
   test('a depth switches branch once: no back and forth', () {
     int? switchOf(DescentEvent? e) => switch (e) {
-      DescentEvent.lostPath => 0,
-      DescentEvent.bridge => 1,
-      _ => null,
-    };
+          DescentEvent.lostPath => 0,
+          DescentEvent.bridge => 1,
+          _ => null,
+        };
     var switched = 0, twice = 0;
     for (final (seed, node) in stops(20, DescentNodeKind.event)) {
       // A descent begun before the December fixes: a new one draws no such

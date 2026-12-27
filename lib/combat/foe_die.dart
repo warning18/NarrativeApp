@@ -78,8 +78,7 @@ Map<String, double> enemyMoveOddsOf(
   final moves =
       (enemy['skillMoves'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
   // The same order resolveEnemyMove tries them in.
-  final sorted = [...moves]
-    ..sort((a, b) {
+  final sorted = [...moves]..sort((a, b) {
       final pa = (a['priority'] as num?)?.toInt() ?? 0;
       final pb = (b['priority'] as num?)?.toInt() ?? 0;
       return pb.compareTo(pa);
@@ -205,12 +204,12 @@ FoeDieFace foeDieFaceOf(
 
 /// The face showing [move] (a move already rolled).
 FoeDieFace foeDieFaceOfMove(EnemyMoveResult move) => FoeDieFace(
-  skillId: move.skillId,
-  intent: move.intent,
-  category: categoryFor(move),
-  damage: move.damage,
-  element: move.element,
-);
+      skillId: move.skillId,
+      intent: move.intent,
+      category: categoryFor(move),
+      damage: move.damage,
+      element: move.element,
+    );
 
 /// The face [faces] lands on for the move [skillId] already rolled: one of
 /// that move's faces, picked by [seed] (the same each time, so a resume
@@ -244,12 +243,12 @@ class FoeDieFaceView {
   static FoeDieFaceView of(FoeDieFace face, TelegraphTier tier) =>
       switch (tier) {
         TelegraphTier.full => FoeDieFaceView(
-          category: face.category,
-          skillId: face.skillId,
-          intent: face.intent,
-          damage: face.damage,
-          element: face.element,
-        ),
+            category: face.category,
+            skillId: face.skillId,
+            intent: face.intent,
+            damage: face.damage,
+            element: face.element,
+          ),
         TelegraphTier.category => FoeDieFaceView(category: face.category),
         _ => const FoeDieFaceView(),
       };

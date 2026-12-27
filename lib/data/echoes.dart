@@ -67,9 +67,8 @@ Map<String, StoryChoice> _flagSetters(StoryData story) {
     // road is a change of landmark (see passThroughChoiceOf's default).
     final readThrough = passThroughChoiceOf(node, const []);
     for (final choice in node.choices) {
-      final pressed = identical(choice, readThrough)
-          ? ledInto[node.id] ?? choice
-          : choice;
+      final pressed =
+          identical(choice, readThrough) ? ledInto[node.id] ?? choice : choice;
       for (final flag in choice.flagsToAdd) {
         setters.putIfAbsent(flag, () => pressed);
       }
@@ -87,14 +86,14 @@ StoryChoice? echoCause(StoryData story, String flag) =>
 final Map<String, StoryChoice?> _originCauses = {};
 
 StoryChoice? _originCause(String flag) => _originCauses.putIfAbsent(flag, () {
-  final found = originAnswerForFlag(flag);
-  if (found == null) return null;
-  return StoryChoice(
-    text: found.answer.en,
-    textFr: found.answer.fr,
-    nextId: '',
-  );
-});
+      final found = originAnswerForFlag(flag);
+      if (found == null) return null;
+      return StoryChoice(
+        text: found.answer.en,
+        textFr: found.answer.fr,
+        nextId: '',
+      );
+    });
 
 /// A saved echo (see [SceneEcho.key]) as the journal lists it: the scene,
 /// its line and the choice that earned it, in the player's language with

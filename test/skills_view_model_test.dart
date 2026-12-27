@@ -32,10 +32,10 @@ void main() {
   final clans = ClanData.fromTables(factions: _data('factions'));
 
   PlayerSession warrior(Map<String, dynamic> extra) => PlayerSession.fromJson({
-    'raceId': 'human',
-    'professionId': 'warrior',
-    ...extra,
-  });
+        'raceId': 'human',
+        'professionId': 'warrior',
+        ...extra,
+      });
 
   group('the model', () {
     test('known, next and locked follow the branch; the clans offer them', () {
@@ -146,10 +146,10 @@ void main() {
       expect(table.first.key, 'damage_mod_label');
       expect(table.first.values, ['+1', '+1', '+2', '+2']);
       String t(String key) => switch (key) {
-        'summary_damage' => '+{n} damage',
-        'summary_heal' => 'heals {n}',
-        _ => key,
-      };
+            'summary_damage' => '+{n} damage',
+            'summary_heal' => 'heals {n}',
+            _ => key,
+          };
       expect(skillSummary(bash, 1, t), '+1 damage · ×1.1');
       final stance = skills['bulwark_stance'] as Map<String, dynamic>;
       expect(skillSummary(stance, 0, t), 'heals 3 · Earth');

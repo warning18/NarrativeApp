@@ -49,58 +49,62 @@ void main() {
   ) as Map<String, dynamic>;
 
   PlayerSession save(Map<String, dynamic> extra) => PlayerSession.fromJson({
-    'raceId': 'human',
-    'professionId': 'warrior',
-    'ownedDiceIds': ['starter_die'],
-    'equippedDiceId': 'starter_die',
-    ...extra,
-  });
+        'raceId': 'human',
+        'professionId': 'warrior',
+        'ownedDiceIds': ['starter_die'],
+        'equippedDiceId': 'starter_die',
+        ...extra,
+      });
 
   testWidgets('the chapter 1 screens read on a phone, EN and FR', (
     tester,
   ) async {
-    await runSmoke(tester, [
-      const SmokeCase('intro', IntroScreen(), bare: true, prepare: _loadTables),
-      const SmokeCase(
-        'race_profession',
-        RaceProfessionScreen(),
-        bare: true,
-        prepare: _loadTables,
-      ),
-      SmokeCase(
-        'vica_page',
-        const CompanionPage(companionId: 'vica'),
-        session: save({
-          'recruitedAllies': [
-            {'companionId': 'vica'},
-          ],
-          'activeAllyIds': ['vica'],
-        }),
-        prepare: _loadTables,
-        bare: true,
-      ),
-      SmokeCase(
-        'party_formation',
-        PartyFormation(houses: houses),
-        prepare: _loadTables,
-        session: save({
-          'recruitedAllies': [
-            {'companionId': 'vica'},
-            {'companionId': 'kelda'},
-          ],
-          'activeAllyIds': ['vica', 'kelda'],
-        }),
-      ),
-      SmokeCase(
-        'inventory_dice_tab',
-        const InventoryScreen(),
-        prepare: _loadTables,
-        session: save({
-          'ownedDiceIds': ['starter_die', 'hound_die'],
-          'inventoryItemIds': ['potion_minor', 'sword_001'],
-        }),
-        bare: true,
-      ),
-    ], sizes: _phones);
+    await runSmoke(
+        tester,
+        [
+          const SmokeCase('intro', IntroScreen(),
+              bare: true, prepare: _loadTables),
+          const SmokeCase(
+            'race_profession',
+            RaceProfessionScreen(),
+            bare: true,
+            prepare: _loadTables,
+          ),
+          SmokeCase(
+            'vica_page',
+            const CompanionPage(companionId: 'vica'),
+            session: save({
+              'recruitedAllies': [
+                {'companionId': 'vica'},
+              ],
+              'activeAllyIds': ['vica'],
+            }),
+            prepare: _loadTables,
+            bare: true,
+          ),
+          SmokeCase(
+            'party_formation',
+            PartyFormation(houses: houses),
+            prepare: _loadTables,
+            session: save({
+              'recruitedAllies': [
+                {'companionId': 'vica'},
+                {'companionId': 'kelda'},
+              ],
+              'activeAllyIds': ['vica', 'kelda'],
+            }),
+          ),
+          SmokeCase(
+            'inventory_dice_tab',
+            const InventoryScreen(),
+            prepare: _loadTables,
+            session: save({
+              'ownedDiceIds': ['starter_die', 'hound_die'],
+              'inventoryItemIds': ['potion_minor', 'sword_001'],
+            }),
+            bare: true,
+          ),
+        ],
+        sizes: _phones);
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

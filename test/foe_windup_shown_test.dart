@@ -12,14 +12,15 @@ void main() {
     bool holdsCharge = false,
     bool releasing = false,
     EnemyIntent? intent,
-  }) => foeWindupShown(
-    tower: tower,
-    alive: alive,
-    ambushOpening: ambushOpening,
-    holdsCharge: holdsCharge,
-    releasing: releasing,
-    pendingIntent: intent,
-  );
+  }) =>
+      foeWindupShown(
+        tower: tower,
+        alive: alive,
+        ambushOpening: ambushOpening,
+        holdsCharge: holdsCharge,
+        releasing: releasing,
+        pendingIntent: intent,
+      );
 
   test('a wind-up coming shows: winding up, holding, releasing', () {
     expect(shown(intent: EnemyIntent.charge), isTrue);

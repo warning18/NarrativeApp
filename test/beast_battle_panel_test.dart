@@ -46,38 +46,38 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 2000));
     Widget panel({int finsTorn = 0}) => ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: ShipBattlePanel(
-            key: ValueKey(finsTorn),
-            player: _ship(),
-            // A beast has a body of its own, drawn from above.
-            enemy: _ship(hull: 200, maxHull: 240, finsTorn: finsTorn),
-            shipName: 'The Rusty Eel',
-            enemyName: 'The Pale Leviathan',
-            enemyShipId: 'pale_leviathan',
-            crew: const [
-              ShipCrew(
-                id: 'player',
-                name: 'Ada',
-                strength: 3,
-                dexterity: 3,
-                constitution: 3,
-                wisdom: 3,
-                health: 50,
-                maxHealth: 50,
-                isPlayer: true,
+          child: MaterialApp(
+            home: Scaffold(
+              body: ShipBattlePanel(
+                key: ValueKey(finsTorn),
+                player: _ship(),
+                // A beast has a body of its own, drawn from above.
+                enemy: _ship(hull: 200, maxHull: 240, finsTorn: finsTorn),
+                shipName: 'The Rusty Eel',
+                enemyName: 'The Pale Leviathan',
+                enemyShipId: 'pale_leviathan',
+                crew: const [
+                  ShipCrew(
+                    id: 'player',
+                    name: 'Ada',
+                    strength: 3,
+                    dexterity: 3,
+                    constitution: 3,
+                    wisdom: 3,
+                    health: 50,
+                    maxHealth: 50,
+                    isPlayer: true,
+                  ),
+                ],
+                foresight: false,
+                random: Random(4),
+                rules: const ShipBattleRules(seaEvents: false),
+                beast: const BeastProfile(regen: 7, diveEvery: 3, edge: 15),
+                onFinished: (_) {},
               ),
-            ],
-            foresight: false,
-            random: Random(4),
-            rules: const ShipBattleRules(seaEvents: false),
-            beast: const BeastProfile(regen: 7, diveEvery: 3, edge: 15),
-            onFinished: (_) {},
+            ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(panel());
     await tester.pump();
 

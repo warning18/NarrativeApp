@@ -596,20 +596,19 @@ void main() {
             final base = unlocks == 'all'
                 ? towerAllUnlocked
                 : unlocks.startsWith('first')
-                ? TowerProgress(
-                    unlocked: {
-                      for (final u
-                          in ([...towerUnlocks]
+                    ? TowerProgress(
+                        unlocked: {
+                          for (final u in ([...towerUnlocks]
                                 ..sort((a, b) => a.cost.compareTo(b.cost)))
                               .take(int.parse(unlocks.substring(5))))
-                        u.id,
-                    },
-                  )
-                : unlocks.startsWith('only:')
-                ? TowerProgress(
-                    unlocked: unlocks.substring(5).split('+').toSet(),
-                  )
-                : const TowerProgress();
+                            u.id,
+                        },
+                      )
+                    : unlocks.startsWith('only:')
+                        ? TowerProgress(
+                            unlocked: unlocks.substring(5).split('+').toSet(),
+                          )
+                        : const TowerProgress();
             final mastered = masteryMax
                 ? base.copyWith(
                     mastery: {
@@ -637,7 +636,8 @@ void main() {
             final callings = towerOpenCallingsFor(
               progress,
               data.professions.keys,
-            ).toList()..sort();
+            ).toList()
+              ..sort();
             // TOWER_SWEEP_CALLINGS=warrior,mage: only those callings.
             final only = sweepEnv('TOWER_SWEEP_CALLINGS', '');
             if (only.isNotEmpty) {
@@ -662,13 +662,12 @@ void main() {
                 clanId: sworn,
                 // TOWER_SWEEP_RULES=17: the climbs on those rules (a
                 // rules change measured against the one before).
-                rules:
-                    sweepRules ??
+                rules: sweepRules ??
                     (weather
                         ? towerWeatherRules
                         : doors
-                        ? towerDoorRules
-                        : null),
+                            ? towerDoorRules
+                            : null),
               );
               lines.writeln(
                 jsonEncode({
@@ -776,9 +775,8 @@ void _careers(String out, TowerData data) {
           'shop': shop,
           'firstWin': firstWin,
           'spent': spent,
-          'avgMarks': paid.isEmpty
-              ? 0
-              : paid.reduce((a, b) => a + b) / paid.length,
+          'avgMarks':
+              paid.isEmpty ? 0 : paid.reduce((a, b) => a + b) / paid.length,
           'heatWon': progress.heatWon,
           'climbs': paid.length,
         });

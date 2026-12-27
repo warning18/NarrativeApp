@@ -160,24 +160,24 @@ class ShipDress {
 
   @override
   int get hashCode => Object.hashAll([
-    hull,
-    deck,
-    trim,
-    cloth,
-    clothPattern,
-    clothPatternColor,
-    clothEdge,
-    figurehead,
-    figureheadColor,
-    figureheadEye,
-    ensign,
-    ensignColor,
-    ensignDevice,
-    ...mounts,
-    plating,
-    gear,
-    ...sigils,
-  ]);
+        hull,
+        deck,
+        trim,
+        cloth,
+        clothPattern,
+        clothPatternColor,
+        clothEdge,
+        figurehead,
+        figureheadColor,
+        figureheadEye,
+        ensign,
+        ensignColor,
+        ensignDevice,
+        ...mounts,
+        plating,
+        gear,
+        ...sigils,
+      ]);
 }
 
 bool _sameList<T>(List<T> a, List<T> b) {
@@ -337,12 +337,12 @@ const Color _ironTone = Color(0xFF4A484F);
 
 /// A gun's metal by its rarity.
 Color _metalFor(String rarity) => switch (rarity) {
-  'uncommon' => const Color(0xFF6C7480),
-  'rare' => const Color(0xFF8B6B3E),
-  'epic' => const Color(0xFFB88A2C),
-  'legendary' => const Color(0xFFD8A93A),
-  _ => _ironTone,
-};
+      'uncommon' => const Color(0xFF6C7480),
+      'rare' => const Color(0xFF8B6B3E),
+      'epic' => const Color(0xFFB88A2C),
+      'legendary' => const Color(0xFFD8A93A),
+      _ => _ironTone,
+    };
 
 /// How much bigger a version of a gun is than the first.
 double _grow(int tier) => 1 + 0.1 * (tier - 1).clamp(0, 4);

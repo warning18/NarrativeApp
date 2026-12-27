@@ -102,9 +102,7 @@ void main() {
     addTearDown(container.dispose);
     // Some clans hold some places, so the Clans layer has something to say.
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               ...baseSession().toJson(),
               'raceId': 'human',

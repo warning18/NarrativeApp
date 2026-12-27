@@ -110,7 +110,8 @@ void main() {
     late Uint8List bytes;
     await tester.runAsync(() async {
       final image = await b.toImage(pixelRatio: 1);
-      bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+      bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+          .buffer
           .asUint8List();
     });
     File('$shots/node-editor-$tag.png').writeAsBytesSync(bytes);

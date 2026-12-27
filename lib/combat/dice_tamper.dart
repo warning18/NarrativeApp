@@ -21,8 +21,7 @@ int mirrorDamage({required int bestPartyHit, required int enemyDamage}) {
 /// face_keywords.dart) -- a Guard, a Heal or a Mana face becomes an Attack
 /// of the same number, and a skill keeps its skill.
 DiceFaceResult cursedFace(DiceFaceResult face) {
-  final struck =
-      face.type == 'Defend' ||
+  final struck = face.type == 'Defend' ||
           face.type == 'Heal' ||
           face.type == 'Mana' ||
           face.type == 'Empty'

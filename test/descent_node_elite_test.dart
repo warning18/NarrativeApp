@@ -114,8 +114,7 @@ void main() {
         fights++;
         if (told) elites++;
         // What the fight's own chance settles: a lone foe, nothing forced.
-        final standIn =
-            floor.enemyIds.length == 1 &&
+        final standIn = floor.enemyIds.length == 1 &&
             floor.affixes.isEmpty &&
             isRandomDrawEnemy(floor.enemyIds.first);
         if (standIn) {

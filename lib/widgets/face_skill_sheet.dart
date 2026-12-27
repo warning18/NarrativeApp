@@ -143,9 +143,9 @@ class _FaceSkillSheetState extends ConsumerState<FaceSkillSheet> {
         : switch (o.change.kind) {
             FaceChangeKind.gain => ('+${o.change.delta ?? ''}', ink.heal),
             FaceChangeKind.loss => (
-              '−${(o.change.delta ?? 0).abs()}',
-              ink.ember,
-            ),
+                '−${(o.change.delta ?? 0).abs()}',
+                ink.ember,
+              ),
             FaceChangeKind.kind => (tr(ref, 'face_change_kind'), ink.gold),
             FaceChangeKind.same => (tr(ref, 'face_change_same'), ink.ash),
           };
@@ -241,9 +241,8 @@ class _FaceSkillSheetState extends ConsumerState<FaceSkillSheet> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                         side: BorderSide(
-                          color: o.id == _picked
-                              ? ink.gold
-                              : Colors.transparent,
+                          color:
+                              o.id == _picked ? ink.gold : Colors.transparent,
                         ),
                       ),
                       leading: Icon(o.icon, color: o.iconColour),

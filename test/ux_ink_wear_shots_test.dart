@@ -109,15 +109,15 @@ void main() {
       final n = w.toInt();
       for (final (name, kind, fall, secs)
           in <(String, WeatherKind, double, int)>[
-            ('clear', WeatherKind.clear, 0.0, 0),
-            ('snow-band1', WeatherKind.snow, 0.4, 40),
-            ('snow-band2', WeatherKind.snow, 0.7, 40),
-            ('snow-band3', WeatherKind.snow, 1.0, 40),
-            ('sand', WeatherKind.dust, 0.8, 40),
-            ('ash', WeatherKind.ash, 0.8, 40),
-            ('rain', WeatherKind.rain, 0.8, 40),
-            ('fog', WeatherKind.fog, 0.8, 1),
-          ]) {
+        ('clear', WeatherKind.clear, 0.0, 0),
+        ('snow-band1', WeatherKind.snow, 0.4, 40),
+        ('snow-band2', WeatherKind.snow, 0.7, 40),
+        ('snow-band3', WeatherKind.snow, 1.0, 40),
+        ('sand', WeatherKind.dust, 0.8, 40),
+        ('ash', WeatherKind.ash, 0.8, 40),
+        ('rain', WeatherKind.rain, 0.8, 40),
+        ('fog', WeatherKind.fog, 0.8, 1),
+      ]) {
         InkWeatherStore.reset();
         await pumpSheet(t, key, _sheet(kind, fall, w, name));
         await t.pump(Duration(seconds: secs));

@@ -22,162 +22,163 @@ import 'package:narrative_data_app/utils/story_export.dart';
 /// A small world: two continents, three countries, a city with two
 /// districts, a village and a site, and the sea.
 Map<String, dynamic> geoFixture() => {
-  'old': {'level': 'continent', 'parent': '', 'name': 'The Old Land'},
-  'seas': {
-    'level': 'continent',
-    'parent': '',
-    'name': 'The Seas',
-    'name_fr': 'les Mers',
-  },
-  'marches': {
-    'level': 'country',
-    'parent': 'old',
-    'ruler': 'dominion',
-    'biome': 'desert', // not a zone: no biome
-    'name': 'The Marches',
-    'name_fr': 'les Marches',
-  },
-  'waste': {
-    'level': 'country',
-    'parent': 'old',
-    'ruler': '',
-    'name': 'The Waste',
-  },
-  'narrow': {'level': 'country', 'parent': 'seas', 'name': 'Narrow Sea'},
-  'vale': {
-    'level': 'zone',
-    'parent': 'marches',
-    'biome': 'temperate',
-    'ruler': 'dominion', // not a country: no ruler
-    'name': 'The Vale',
-  },
-  'dunes': {
-    'level': 'zone',
-    'parent': 'waste',
-    'biome': 'desert',
-    'name': 'The Dunes',
-  },
-  'water': {
-    'level': 'zone',
-    'parent': 'narrow',
-    'biome': 'sea',
-    'name': 'Open Water',
-  },
-  'alster': {
-    'level': 'location',
-    'parent': 'vale',
-    'kind': 'city',
-    'name': 'Alster',
-    'landmark': '',
-  },
-  'lower_town': {
-    'level': 'district',
-    'parent': 'alster',
-    'kind': 'town', // not a location: no kind
-    'name': 'The Lower Town',
-    'name_fr': 'la Basse-Ville',
-    'landmarks': ['beggar', 'alley'],
-    'landmark': 'hovel',
-  },
-  'stone_bridge': {
-    'level': 'district',
-    'parent': 'alster',
-    'name': 'The Stone Bridge',
-    // Scene 260's landmark (Alster's, v1.534), placed on the bridge
-    // here so a scene with no location finds its landmark's place.
-    'landmark': 'alster',
-  },
-  'wells': {
-    'level': 'location',
-    'parent': 'dunes',
-    'kind': 'village',
-    'name': 'The White Wells',
-  },
-  'wreck': {
-    'level': 'location',
-    'parent': 'dunes',
-    'kind': 'site',
-    'name': 'The Wreck',
-  },
-  'storm': {
-    'level': 'location',
-    'parent': 'water',
-    'kind': 'sea',
-    'name': 'The Storm',
-    'landmark': 'storm',
-  },
-  // Not places: skipped.
-  'planet': {'level': 'planet', 'parent': '', 'name': 'The World'},
-  'broken': 'not a record',
-};
+      'old': {'level': 'continent', 'parent': '', 'name': 'The Old Land'},
+      'seas': {
+        'level': 'continent',
+        'parent': '',
+        'name': 'The Seas',
+        'name_fr': 'les Mers',
+      },
+      'marches': {
+        'level': 'country',
+        'parent': 'old',
+        'ruler': 'dominion',
+        'biome': 'desert', // not a zone: no biome
+        'name': 'The Marches',
+        'name_fr': 'les Marches',
+      },
+      'waste': {
+        'level': 'country',
+        'parent': 'old',
+        'ruler': '',
+        'name': 'The Waste',
+      },
+      'narrow': {'level': 'country', 'parent': 'seas', 'name': 'Narrow Sea'},
+      'vale': {
+        'level': 'zone',
+        'parent': 'marches',
+        'biome': 'temperate',
+        'ruler': 'dominion', // not a country: no ruler
+        'name': 'The Vale',
+      },
+      'dunes': {
+        'level': 'zone',
+        'parent': 'waste',
+        'biome': 'desert',
+        'name': 'The Dunes',
+      },
+      'water': {
+        'level': 'zone',
+        'parent': 'narrow',
+        'biome': 'sea',
+        'name': 'Open Water',
+      },
+      'alster': {
+        'level': 'location',
+        'parent': 'vale',
+        'kind': 'city',
+        'name': 'Alster',
+        'landmark': '',
+      },
+      'lower_town': {
+        'level': 'district',
+        'parent': 'alster',
+        'kind': 'town', // not a location: no kind
+        'name': 'The Lower Town',
+        'name_fr': 'la Basse-Ville',
+        'landmarks': ['beggar', 'alley'],
+        'landmark': 'hovel',
+      },
+      'stone_bridge': {
+        'level': 'district',
+        'parent': 'alster',
+        'name': 'The Stone Bridge',
+        // Scene 260's landmark (Alster's, v1.534), placed on the bridge
+        // here so a scene with no location finds its landmark's place.
+        'landmark': 'alster',
+      },
+      'wells': {
+        'level': 'location',
+        'parent': 'dunes',
+        'kind': 'village',
+        'name': 'The White Wells',
+      },
+      'wreck': {
+        'level': 'location',
+        'parent': 'dunes',
+        'kind': 'site',
+        'name': 'The Wreck',
+      },
+      'storm': {
+        'level': 'location',
+        'parent': 'water',
+        'kind': 'sea',
+        'name': 'The Storm',
+        'landmark': 'storm',
+      },
+      // Not places: skipped.
+      'planet': {'level': 'planet', 'parent': '', 'name': 'The World'},
+      'broken': 'not a record',
+    };
 
 Map<String, dynamic> hazardJson(String id) => {
-  'id': id,
-  'name': id.toUpperCase(),
-  'name_fr': '$id (fr)',
-  'text': 'I met the $id.',
-  'text_fr': 'Je rencontrai le $id.',
-  'push': 'Push through the $id',
-  'push_fr': 'Traverser',
-  'wait': 'Wait out the $id',
-  'wait_fr': 'Attendre',
-};
+      'id': id,
+      'name': id.toUpperCase(),
+      'name_fr': '$id (fr)',
+      'text': 'I met the $id.',
+      'text_fr': 'Je rencontrai le $id.',
+      'push': 'Push through the $id',
+      'push_fr': 'Traverser',
+      'wait': 'Wait out the $id',
+      'wait_fr': 'Attendre',
+    };
 
 Map<String, dynamic> biomeJson(
   String name,
   String pattern, {
   List<String> hazards = const [],
-}) => {
-  'name': name,
-  'name_fr': '$name (fr)',
-  'blurb': 'A $name land.',
-  'fauna': [
-    for (var i = 0; i < 6; i++)
-      {'name': '$name beast $i', 'note': 'It lives.', 'note_fr': 'Il vit.'},
-  ],
-  'flora': [
-    for (var i = 0; i < 6; i++) {'name': '$name plant $i'},
-  ],
-  'weather': [
-    for (var i = 0; i < 3; i++) {'name': '$name sky $i'},
-  ],
-  'hazards': [for (final id in hazards) hazardJson(id)],
-  'palette': {
-    'ground': '#C9A86A',
-    'detail': '#9C7B45',
-    'accent': 'not a colour',
-    'water': '#804F8FA8',
-  },
-  'pattern': pattern,
-};
+}) =>
+    {
+      'name': name,
+      'name_fr': '$name (fr)',
+      'blurb': 'A $name land.',
+      'fauna': [
+        for (var i = 0; i < 6; i++)
+          {'name': '$name beast $i', 'note': 'It lives.', 'note_fr': 'Il vit.'},
+      ],
+      'flora': [
+        for (var i = 0; i < 6; i++) {'name': '$name plant $i'},
+      ],
+      'weather': [
+        for (var i = 0; i < 3; i++) {'name': '$name sky $i'},
+      ],
+      'hazards': [for (final id in hazards) hazardJson(id)],
+      'palette': {
+        'ground': '#C9A86A',
+        'detail': '#9C7B45',
+        'accent': 'not a colour',
+        'water': '#804F8FA8',
+      },
+      'pattern': pattern,
+    };
 
 Map<String, dynamic> biomesFixture() => {
-  'temperate': biomeJson('Temperate', 'fields', hazards: ['flood', 'fog']),
-  'desert': biomeJson('Desert', 'dunes', hazards: ['sandstorm', 'heat']),
-  'sea': biomeJson('Sea', 'nowhere'),
-};
+      'temperate': biomeJson('Temperate', 'fields', hazards: ['flood', 'fog']),
+      'desert': biomeJson('Desert', 'dunes', hazards: ['sandstorm', 'heat']),
+      'sea': biomeJson('Sea', 'nowhere'),
+    };
 
 Geography fixture() =>
     Geography.parse(geography: geoFixture(), biomes: biomesFixture());
 
 StoryNode node(String id, {String? location}) => StoryNode(
-  id: id,
-  description: 'Scene $id',
-  choices: const [],
-  location: location,
-);
+      id: id,
+      description: 'Scene $id',
+      choices: const [],
+      location: location,
+    );
 
 StoryData storyFixture() => StoryData({
-  for (final n in [
-    node('0', location: ''), // the prologue: nowhere
-    node('n_alley', location: 'lower_town'),
-    node('260'), // no location: its landmark's place (the bridge)
-    node('w1', location: 'wells'),
-    node('lost', location: 'nope'), // unknown, and on no landmark
-    node('at_sea', location: 'storm'),
-  ])
-    n.id: n,
-});
+      for (final n in [
+        node('0', location: ''), // the prologue: nowhere
+        node('n_alley', location: 'lower_town'),
+        node('260'), // no location: its landmark's place (the bridge)
+        node('w1', location: 'wells'),
+        node('lost', location: 'nope'), // unknown, and on no landmark
+        node('at_sea', location: 'storm'),
+      ])
+        n.id: n,
+    });
 
 List<String> ids(List<GeoPlace> places) => [for (final p in places) p.id];
 
@@ -479,7 +480,8 @@ void main() {
       },
     );
 
-    test('a road runs through the land it leads to, else the one it leaves; '
+    test(
+        'a road runs through the land it leads to, else the one it leaves; '
         'out of a city, through the city\'s own land (v1.209)', () {
       final geo = fixture();
       final story = storyFixture();

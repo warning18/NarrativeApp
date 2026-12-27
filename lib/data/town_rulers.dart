@@ -158,9 +158,8 @@ Map<String, TownRuler> townRulers(
         if (child.level == GeoLevel.district) child.id,
     ];
     var clanId = holderOf(townId, geography, politics);
-    var source = own.containsKey(townId)
-        ? TownRulerSource.own
-        : TownRulerSource.above;
+    var source =
+        own.containsKey(townId) ? TownRulerSource.own : TownRulerSource.above;
     if (clanId.isEmpty) {
       clanId = _mostHeld([for (final d in districts) own[d] ?? '']);
       source = TownRulerSource.districts;

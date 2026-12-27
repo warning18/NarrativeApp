@@ -62,9 +62,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'ranger',
@@ -93,9 +91,8 @@ void main() {
       '16',
     );
     // What a point does for a ranger: damage and dodge.
-    final does = tester
-        .widget<Text>(find.byKey(const Key('stat_sheet_effects')))
-        .data!;
+    final does =
+        tester.widget<Text>(find.byKey(const Key('stat_sheet_effects'))).data!;
     expect(does, allOf(contains('damage'), contains('dodge')));
     // Where it comes from: the picks add up their paths, the patron's gift is
     // the Open Hand's, and the rows add up to the number.

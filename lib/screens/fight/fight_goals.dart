@@ -161,11 +161,11 @@ extension _FightGoals on _FightScreenState {
       .replaceAll('{pct}', '${(yieldHealthShare * 100).round()}');
 
   IconData get _goalIcon => switch (_goal.kind) {
-    FightGoalKind.hold => Icons.shield_outlined,
-    FightGoalKind.rout => Icons.flag_outlined,
-    FightGoalKind.subdue => Icons.handshake_outlined,
-    FightGoalKind.slay => Icons.sports_martial_arts,
-  };
+        FightGoalKind.hold => Icons.shield_outlined,
+        FightGoalKind.rout => Icons.flag_outlined,
+        FightGoalKind.subdue => Icons.handshake_outlined,
+        FightGoalKind.slay => Icons.sports_martial_arts,
+      };
 
   /// The goal's banner on the setup screen: what the fight asks, so it is
   /// read before the first die is rolled.
@@ -190,13 +190,15 @@ extension _FightGoals on _FightScreenState {
                 Text(
                   '${tr(ref, 'goal_label')}: ${_goalName()}',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colorScheme.onSecondaryContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
+                        color: colorScheme.onSecondaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 Text(
                   _goalText(),
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(color: colorScheme.onSecondaryContainer),
                 ),
               ],
@@ -230,13 +232,15 @@ extension _FightGoals on _FightScreenState {
                 Text(
                   '${tr(ref, 'doctrine_label')}: ${tr(ref, doctrine.nameKey)}',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colorScheme.onErrorContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
+                        color: colorScheme.onErrorContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 Text(
                   tr(ref, doctrine.descriptionKey),
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(color: colorScheme.onErrorContainer),
                 ),
               ],
@@ -250,36 +254,36 @@ extension _FightGoals on _FightScreenState {
   /// The goal's chips during battle: the goal itself (a hold counts its
   /// rounds) and the doctrine.
   List<Widget> _goalChips() => [
-    if (!_goal.isSlay)
-      _telegraphChip(
-        _goalIcon,
-        _goalName(),
-        badge: _goal.kind == FightGoalKind.hold
-            ? '${min(_roundsStarted, _goal.rounds)}/${_goal.rounds}'
-            : null,
-        tip: _goalText(),
-      ),
-    if (_doctrine != null)
-      _telegraphChip(
-        Icons.gavel,
-        tr(ref, _doctrine!.nameKey),
-        tip: tr(ref, _doctrine!.descriptionKey),
-      ),
-  ];
+        if (!_goal.isSlay)
+          _telegraphChip(
+            _goalIcon,
+            _goalName(),
+            badge: _goal.kind == FightGoalKind.hold
+                ? '${min(_roundsStarted, _goal.rounds)}/${_goal.rounds}'
+                : null,
+            tip: _goalText(),
+          ),
+        if (_doctrine != null)
+          _telegraphChip(
+            Icons.gavel,
+            tr(ref, _doctrine!.nameKey),
+            tip: tr(ref, _doctrine!.descriptionKey),
+          ),
+      ];
 
   /// The marks on an enemy's card: the Rout's captain, a thief's purse.
   List<Widget> _goalMarks(_EnemyMember enemy) => [
-    if (enemy.isCaptain && enemy.isAlive)
-      _stateChip(
-        Icons.military_tech,
-        tr(ref, 'goal_captain'),
-        Palette.amberDeep,
-      ),
-    if (enemy.stash > 0 && enemy.isAlive)
-      _stateChip(
-        Icons.savings_outlined,
-        tr(ref, 'plunder_stash_chip').replaceAll('{n}', '${enemy.stash}'),
-        Palette.earth,
-      ),
-  ];
+        if (enemy.isCaptain && enemy.isAlive)
+          _stateChip(
+            Icons.military_tech,
+            tr(ref, 'goal_captain'),
+            Palette.amberDeep,
+          ),
+        if (enemy.stash > 0 && enemy.isAlive)
+          _stateChip(
+            Icons.savings_outlined,
+            tr(ref, 'plunder_stash_chip').replaceAll('{n}', '${enemy.stash}'),
+            Palette.earth,
+          ),
+      ];
 }

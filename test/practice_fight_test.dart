@@ -95,7 +95,8 @@ void main() {
     }
   });
 
-  test('the fight: the Tower on floor 1, nothing kept, a dummy that cannot '
+  test(
+      'the fight: the Tower on floor 1, nothing kept, a dummy that cannot '
       'win', () {
     final m = practiceModifiers(const [0, 1]);
     expect(m.tower, isTrue);
@@ -113,7 +114,8 @@ void main() {
     expect(dummy['goldReward'], 0);
   });
 
-  testWidgets('the first climb asks "first?", the next "again?"; Skip plays '
+  testWidgets(
+      'the first climb asks "first?", the next "again?"; Skip plays '
       'nothing', (tester) async {
     SharedPreferences.setMockInitialValues({});
     practiceOfferOverride = true;

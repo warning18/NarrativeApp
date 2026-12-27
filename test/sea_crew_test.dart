@@ -94,17 +94,17 @@ void main() {
     tester,
   ) async {
     Widget scene({bool reduced = false}) => MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduced),
-        child: const Scaffold(
-          body: SeaSideScene(
-            waters: SeaWaters.open,
-            meeting: SeaMeeting(SeaMeetingKind.raider, id: 'raider_skiff'),
-            crew: [DeckCrew('hero', Color(0xFFC0392B))],
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: const Scaffold(
+              body: SeaSideScene(
+                waters: SeaWaters.open,
+                meeting: SeaMeeting(SeaMeetingKind.raider, id: 'raider_skiff'),
+                crew: [DeckCrew('hero', Color(0xFFC0392B))],
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(scene());
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);
@@ -180,11 +180,9 @@ void main() {
         ),
       ),
     );
-    for (
-      var i = 0;
-      i < 40 && find.byKey(const Key('sea_bubble')).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 40 && find.byKey(const Key('sea_bubble')).evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 150)),
       );

@@ -91,8 +91,8 @@ void main() {
       for (final node in story.values) {
         for (final field in ['description', 'description_fr']) {
           final text = (node as Map<String, dynamic>)[field]?.toString() ?? '';
-          final match = RegExp(r'^\[(CHAP(?:TER|ITRE)[^\]]*)\]')
-              .firstMatch(text);
+          final match =
+              RegExp(r'^\[(CHAP(?:TER|ITRE)[^\]]*)\]').firstMatch(text);
           if (match != null) headings.add(match.group(1)!);
         }
       }

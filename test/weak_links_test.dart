@@ -60,21 +60,22 @@ void main() {
       num standing,
       String profession, {
       List<String> held = const [],
-    }) => OfferContext(
-      data: data,
-      politics: setStandingValue(
-        PoliticsState.empty,
-        clan,
-        standing,
-        'edit',
-        data: data,
-      ).state,
-      professionId: profession,
-      raceId: 'human',
-      specs: specs,
-      specVariants: variants,
-      heldSpecIds: held,
-    );
+    }) =>
+        OfferContext(
+          data: data,
+          politics: setStandingValue(
+            PoliticsState.empty,
+            clan,
+            standing,
+            'edit',
+            data: data,
+          ).state,
+          professionId: profession,
+          raceId: 'human',
+          specs: specs,
+          specVariants: variants,
+          heldSpecIds: held,
+        );
     expect(offerableSpecsFor('vigil', ctx('vigil', 20, 'warrior')), [
       'standfast',
     ]);

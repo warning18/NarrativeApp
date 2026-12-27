@@ -63,12 +63,13 @@ int? towerClanToNextOf(int favour) {
 /// when [on]; none otherwise.
 Map<String, int> towerClanRanksFor(Map<String, int> favour, {bool on = true}) =>
     !on
-    ? const {}
-    : {
-        for (final clan in towerClans)
-          if (towerClanRankOf(favour[clan] ?? 0) case final rank when rank > 0)
-            clan: rank,
-      };
+        ? const {}
+        : {
+            for (final clan in towerClans)
+              if (towerClanRankOf(favour[clan] ?? 0) case final rank
+                  when rank > 0)
+                clan: rank,
+          };
 
 /// [run]'s rank with [clanId] (0 without the trial or the clan).
 int towerClanRankIn(TowerRun run, String clanId) => run.clanRanks[clanId] ?? 0;
@@ -77,18 +78,20 @@ int towerClanRankIn(TowerRun run, String clanId) => run.clanRanks[clanId] ?? 0;
 /// +1, or 0.
 int towerClanParleyEdgeOf(TowerRun run, String clanId) =>
     towerClanRankIn(run, clanId) >= towerClanParleyRank
-    ? towerClanParleyEdge
-    : 0;
+        ? towerClanParleyEdge
+        : 0;
 
 /// The clans a new climb may start sworn to (rank 4), in [towerClans]'
 /// order, among [pool] (the clans open to it).
 List<String> towerClanStartOathsOf(
   Map<String, int> ranks, {
   Iterable<String> pool = towerClans,
-}) => [
-  for (final clan in towerClans)
-    if (pool.contains(clan) && (ranks[clan] ?? 0) >= towerClanStartRank) clan,
-];
+}) =>
+    [
+      for (final clan in towerClans)
+        if (pool.contains(clan) && (ranks[clan] ?? 0) >= towerClanStartRank)
+          clan,
+    ];
 
 /// The cost of Bargain [deal] for [run] at [cost] (its usual): rank 3 with
 /// the character's clan takes it one step lower, a quarter of it and at

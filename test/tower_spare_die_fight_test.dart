@@ -37,16 +37,15 @@ void main() {
   test('the launcher hands the fight the Spare die only when it is held', () {
     final data = towerDataFromAssets();
     // A warrior with a die in the bag (the oath's clan die).
-    final bagged =
-        towerStart(
-          seed: 7,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 10,
-          data: data,
-        ).copyWith(
-          taken: {0: const TowerReward(TowerRewardKind.clanOath, id: 'vigil')},
-        );
+    final bagged = towerStart(
+      seed: 7,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 10,
+      data: data,
+    ).copyWith(
+      taken: {0: const TowerReward(TowerRewardKind.clanOath, id: 'vigil')},
+    );
     final held = bagged.copyWith(
       levelUps: {
         6: [const TowerReward(TowerRewardKind.rare, id: towerRareSpareDie)],
@@ -127,19 +126,17 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     Future<void> loadHero() => tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
-            PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'ownedDiceIds': ['guard_die'],
-              'equippedDiceId': 'guard_die',
-              'maxHealth': 400,
-              'currentHealth': 400,
-            }),
-          ),
-    );
+          () => container.read(playerSessionProvider.notifier).loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'warrior',
+                  'ownedDiceIds': ['guard_die'],
+                  'equippedDiceId': 'guard_die',
+                  'maxHealth': 400,
+                  'currentHealth': 400,
+                }),
+              ),
+        );
     final hits = <FightHitEvent>[];
     final sub = container.read(fightEventsProvider).hits.listen(hits.add);
     addTearDown(sub.cancel);

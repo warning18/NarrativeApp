@@ -37,13 +37,13 @@ void main() {
     tester,
   ) async {
     Widget disc({String? skill}) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: TowerFaceDisc(
-        face: const {'type': 'Skill', 'value': 0},
-        side: 60,
-        skillId: skill,
-      ),
-    );
+          textDirection: TextDirection.ltr,
+          child: TowerFaceDisc(
+            face: const {'type': 'Skill', 'value': 0},
+            side: 60,
+            skillId: skill,
+          ),
+        );
     await tester.pumpWidget(disc());
     expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
     expect(find.byType(SkillPixelIcon), findsNothing);

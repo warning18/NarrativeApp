@@ -79,8 +79,8 @@ List<CraftRecipe> craftRecipesFor({
   int rank(CraftRecipe r) => r.ready
       ? 0
       : r.crafted
-      ? 2
-      : 1;
+          ? 2
+          : 1;
   final order = {for (final (i, r) in recipes.indexed) r.id: i};
   recipes.sort((a, b) {
     final c = rank(a).compareTo(rank(b));

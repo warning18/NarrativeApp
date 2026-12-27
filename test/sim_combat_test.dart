@@ -37,23 +37,23 @@ void main() {
   final spells = parseSpells(_loadGamedata('spells.json'));
 
   SimCharacter mage() => SimCharacter.create(
-    raceId: 'human',
-    race: races['human'] as Map<String, dynamic>,
-    professionId: 'mage',
-    profession: professions['mage'] as Map<String, dynamic>,
-    gameConfig: gameConfig,
-    dice: dice,
-    spells: spells,
-  );
+        raceId: 'human',
+        race: races['human'] as Map<String, dynamic>,
+        professionId: 'mage',
+        profession: professions['mage'] as Map<String, dynamic>,
+        gameConfig: gameConfig,
+        dice: dice,
+        spells: spells,
+      );
   SimCharacter warrior() => SimCharacter.create(
-    raceId: 'dwarf',
-    race: races['dwarf'] as Map<String, dynamic>,
-    professionId: 'warrior',
-    profession: professions['warrior'] as Map<String, dynamic>,
-    gameConfig: gameConfig,
-    dice: dice,
-    spells: spells,
-  );
+        raceId: 'dwarf',
+        race: races['dwarf'] as Map<String, dynamic>,
+        professionId: 'warrior',
+        profession: professions['warrior'] as Map<String, dynamic>,
+        gameConfig: gameConfig,
+        dice: dice,
+        spells: spells,
+      );
 
   group('SimCharacter.create', () {
     test(
@@ -351,19 +351,19 @@ void main() {
       // hitting harder than it takes more from the mirror, as on the fight
       // screen (between half and twice the enemy's own damage).
       Map<String, dynamic> enemy({required bool mirror}) => {
-        ...enemies['slum_thug'] as Map<String, dynamic>,
-        'maxHealth': 30,
-        // A light blow after the chapter-1 floor (the small scale).
-        'damage': 1,
-        'skillMoves': [
-          if (mirror)
-            {
-              'skillID': 'glass_reflection',
-              'condition': 'Always',
-              'priority': 1,
-            },
-        ],
-      };
+            ...enemies['slum_thug'] as Map<String, dynamic>,
+            'maxHealth': 30,
+            // A light blow after the chapter-1 floor (the small scale).
+            'damage': 1,
+            'skillMoves': [
+              if (mirror)
+                {
+                  'skillID': 'glass_reflection',
+                  'condition': 'Always',
+                  'priority': 1,
+                },
+            ],
+          };
       int healthLost({required bool mirror}) {
         var lost = 0;
         for (var seed = 0; seed < 30; seed++) {

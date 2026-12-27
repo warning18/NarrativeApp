@@ -258,10 +258,10 @@ final _rules =
 /// A pouch switch forced by [name] (1 on, 0 off), or null (unset: as the
 /// app).
 bool? _pouchSwitch(String name) => switch (Platform.environment[name]) {
-  '1' => true,
-  '0' => false,
-  _ => null,
-};
+      '1' => true,
+      '0' => false,
+      _ => null,
+    };
 
 /// The first seeds of the in-suite batch (the full batch is TOWER_SEEDS).
 const _guardSeeds = 500;
@@ -277,19 +277,20 @@ List<TowerRun> _play(
   int heat = 0,
   List<String> perks = const [],
   TowerBotCoins coins = TowerBotCoins.full,
-}) => [
-  for (var seed = first; seed < first + count; seed++)
-    playTowerRun(
-      seed: seed,
-      data: _data,
-      progress: progress,
-      events: events ?? _events,
-      heat: heat,
-      perks: perks,
-      coins: coins,
-      rules: rules ?? _rules,
-    ),
-];
+}) =>
+    [
+      for (var seed = first; seed < first + count; seed++)
+        playTowerRun(
+          seed: seed,
+          data: _data,
+          progress: progress,
+          events: events ?? _events,
+          heat: heat,
+          perks: perks,
+          coins: coins,
+          rules: rules ?? _rules,
+        ),
+    ];
 
 int _median(List<int> values) {
   final sorted = [...values]..sort();
@@ -300,33 +301,36 @@ double _share(List<TowerRun> runs, bool Function(TowerRun) test) =>
     runs.where(test).length / runs.length;
 
 Map<String, dynamic> _json(TowerRun run) => {
-  'seed': run.seed,
-  'race': run.raceId,
-  'profession': run.professionId,
-  'clan': run.mainClanId,
-  'clans': run.clanIds,
-  'status': run.status.name,
-  'floorReached': run.floorReached,
-  'floorsCleared': run.floorsCleared,
-  'marks': run.marks,
-  'crest': run.crest,
-  'setbacks': run.setbacks,
-  'refused': run.refused.length,
-  'spoils': run.spoils.values.fold<int>(0, (n, items) => n + items.length),
-  'taken': {for (final e in run.taken.entries) '${e.key}': e.value.kind.name},
-  'coinsEarned': run.coinsEarned,
-  'coinsLeft': run.coins,
-  'rerolls': run.rerolls.values.fold<int>(0, (n, r) => n + r),
-  'stallBoons': run.stallBoons.length,
-  'bought': [for (final ids in run.bought.values) ...ids],
-  'perks': run.perks,
-  'rules': run.rules,
-  'levelUps': run.rules >= 2 ? towerLevelUpsTaken(run) : run.statPicks.length,
-  'loot': {
-    for (final kind in {for (final c in run.loot.values) c.kind.name})
-      kind: run.loot.values.where((c) => c.kind.name == kind).length,
-  },
-};
+      'seed': run.seed,
+      'race': run.raceId,
+      'profession': run.professionId,
+      'clan': run.mainClanId,
+      'clans': run.clanIds,
+      'status': run.status.name,
+      'floorReached': run.floorReached,
+      'floorsCleared': run.floorsCleared,
+      'marks': run.marks,
+      'crest': run.crest,
+      'setbacks': run.setbacks,
+      'refused': run.refused.length,
+      'spoils': run.spoils.values.fold<int>(0, (n, items) => n + items.length),
+      'taken': {
+        for (final e in run.taken.entries) '${e.key}': e.value.kind.name
+      },
+      'coinsEarned': run.coinsEarned,
+      'coinsLeft': run.coins,
+      'rerolls': run.rerolls.values.fold<int>(0, (n, r) => n + r),
+      'stallBoons': run.stallBoons.length,
+      'bought': [for (final ids in run.bought.values) ...ids],
+      'perks': run.perks,
+      'rules': run.rules,
+      'levelUps':
+          run.rules >= 2 ? towerLevelUpsTaken(run) : run.statPicks.length,
+      'loot': {
+        for (final kind in {for (final c in run.loot.values) c.kind.name})
+          kind: run.loot.values.where((c) => c.kind.name == kind).length,
+      },
+    };
 
 void main() {
   towerPouchOverride = _pouchSwitch('TOWER_POUCH');
@@ -405,20 +409,19 @@ void main() {
   // in 2,000 seeds, none in the 500 guard seeds), so the top is read with
   // every unlock, and a climb with none must still reach floor 20 (it was
   // "the top is reachable with no unlock" on rules 1 and 2).
-  test('the top is reachable with every unlock; with none, floor 20 is '
+  test(
+      'the top is reachable with every unlock; with none, floor 20 is '
       'reached', () {
     expect(
       all.where((r) => r.status == TowerStatus.won),
       isNotEmpty,
-      reason:
-          'no run of $_guardSeeds seeds, with every unlock, wins the '
+      reason: 'no run of $_guardSeeds seeds, with every unlock, wins the '
           'top',
     );
     expect(
       none.where((r) => r.floorReached >= 20),
       isNotEmpty,
-      reason:
-          'no run of $_guardSeeds seeds, with no unlocks, reaches '
+      reason: 'no run of $_guardSeeds seeds, with no unlocks, reaches '
           'floor 20',
     );
     // Every floor is fought by someone with every unlock: the climb has no
@@ -444,8 +447,7 @@ void main() {
     final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
     final topAll = towerPouchOn ? _topAllPouches : _topAll;
     final topNone = towerPouchOn ? _topNonePouches : _topNone;
-    String line(String name, List<TowerRun> runs) =>
-        '$name: median floor '
+    String line(String name, List<TowerRun> runs) => '$name: median floor '
         '${_median([for (final r in runs) r.floorReached])}, floor 20 '
         '${(100 * _share(runs, (r) => r.floorReached >= 20)).toStringAsFixed(1)}'
         '%, top '
@@ -467,8 +469,7 @@ void main() {
       expect(
         _share(top, (r) => r.status == TowerStatus.won),
         inInclusiveRange(topNone.min, topNone.max),
-        reason:
-            '$reason; the top with none on ${top.length} seeds '
+        reason: '$reason; the top with none on ${top.length} seeds '
             '${(100 * _share(top, (r) => r.status == TowerStatus.won)).toStringAsFixed(2)}%',
       );
     }
@@ -476,8 +477,7 @@ void main() {
     expect(
       won,
       inInclusiveRange(topAll.min, topAll.max),
-      reason:
-          '$reason; the top with all on ${(allTop ?? all).length} seeds '
+      reason: '$reason; the top with all on ${(allTop ?? all).length} seeds '
           '${(100 * won).toStringAsFixed(2)}%',
     );
     // The unlocks help, they do not rule: all of them never lowers the top.

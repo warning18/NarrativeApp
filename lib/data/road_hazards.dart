@@ -30,7 +30,8 @@ int companionHealthAfterHazard({
   required int stored,
   required int maxHealth,
   required int wound,
-}) => healthAfterHazard(min(stored, maxHealth), wound);
+}) =>
+    healthAfterHazard(min(stored, maxHealth), wound);
 
 /// Pushing on through a hazard: [wound] health from each companion in the
 /// party, never the last point. The character's own wound is the push's
@@ -110,8 +111,7 @@ Future<HazardTaken?> meetRoadHazard(
     toNodeId: toNodeId,
     historyLength: ref.read(storyPlayProvider).history.length,
     chapter: chapter,
-    oddsFactor:
-        (condition?.roadEventOdds ?? 1) *
+    oddsFactor: (condition?.roadEventOdds ?? 1) *
         WeatherEffects.of(ref.read(skyHereProvider)?.today().kind).roadOdds,
     championShare: condition?.championShare ?? 0.4,
     shrineShare: condition?.shrineShare ?? 0.3,

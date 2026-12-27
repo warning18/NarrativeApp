@@ -208,9 +208,12 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(container.read(playerSessionProvider).chapterChestsGiven, [
-        5,
-      ], reason: 'given once, when opened');
+      expect(
+          container.read(playerSessionProvider).chapterChestsGiven,
+          [
+            5,
+          ],
+          reason: 'given once, when opened');
       expect(
         find.byType(SpoilsChestDialog),
         findsOneWidget,

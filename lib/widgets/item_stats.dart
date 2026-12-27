@@ -172,14 +172,15 @@ List<String> itemTraitNotes(
   Map<String, dynamic>? item,
   AppLanguage lang, {
   String? unmetRequirement,
-}) => [
-  for (final trait in itemTraits(
-    item,
-    lang,
-    unmetRequirement: unmetRequirement,
-  ))
-    trait.note(lang),
-];
+}) =>
+    [
+      for (final trait in itemTraits(
+        item,
+        lang,
+        unmetRequirement: unmetRequirement,
+      ))
+        trait.note(lang),
+    ];
 
 /// What a consumable does when used, in plain words: a potion's heal, an
 /// antidote's cure, a charm's effect for one fight, a tome's points. Null
@@ -287,8 +288,8 @@ class ItemStatChips extends StatelessWidget {
     final deltaColor = delta == null || delta == 0
         ? theme.colorScheme.onSurfaceVariant
         : delta > 0
-        ? Palette.goodStrong
-        : theme.colorScheme.error;
+            ? Palette.goodStrong
+            : theme.colorScheme.error;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(

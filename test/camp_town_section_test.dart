@@ -68,9 +68,7 @@ void main() {
     );
     await _loadTables(tester, container);
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               // Kelda's hall costs 100 gold and 2 timber (v1.281.0, materials).
               'gold': 350,
@@ -177,9 +175,7 @@ void main() {
       // Kelda's hall costs 2 timber: one is held.
       await _loadTables(tester, container);
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'gold': 350,
                 'inventoryItemIds': ['material_timber'],
@@ -225,9 +221,7 @@ void main() {
 
       // Held in full, the chip is the plain count.
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'gold': 350,
                 'inventoryItemIds': ['material_timber', 'material_timber'],
@@ -351,9 +345,7 @@ void main() {
     );
     await _loadTables(tester, container);
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'builtHouseIds': ['skillwright'],
               'unlockedSkillIds': ['fireball', 'shadow_step'],

@@ -31,8 +31,7 @@ void main() {
     'an old enemies edit with the removed move fields still loads',
     () async {
       SharedPreferences.setMockInitialValues({
-        'gamedb_enemies':
-            '{"old_foe": {"enemyName": "Old", "skillMoves": ['
+        'gamedb_enemies': '{"old_foe": {"enemyName": "Old", "skillMoves": ['
             '{"skillID": "slash", "condition": "Always", "chance": 100, '
             '"healthThreshold": 0, "attackCountRequirement": 0, '
             '"playerPatternThreshold": 0, "blockThreshold": 0, '

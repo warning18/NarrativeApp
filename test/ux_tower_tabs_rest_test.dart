@@ -37,21 +37,21 @@ void main() {
       if (towerDoorDrawOf(s, 0).contains('rest')) s,
   ].first;
   TowerRun doorStep() => towerDealDoors(
-    towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: 12,
-      data: data,
-    ).copyWith(floor: 4, health: 15, status: TowerStatus.climbing),
-  );
+        towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: 12,
+          data: data,
+        ).copyWith(floor: 4, health: 15, status: TowerStatus.climbing),
+      );
 
   TowerRun clans() => climb152(3).copyWith(
-    floor: 3,
-    status: TowerStatus.choosing,
-    table: TowerTableKind.levelUp,
-    offer: const [],
-  );
+        floor: 3,
+        status: TowerStatus.choosing,
+        table: TowerTableKind.levelUp,
+        offer: const [],
+      );
 
   testWidgets('no words under the tags at rest; the fade once scrolled', (
     tester,
@@ -132,8 +132,8 @@ void main() {
                     (x) =>
                         x.key is ValueKey<String> &&
                         (x.key! as ValueKey<String>).value.startsWith(
-                          'tower_bookmark_',
-                        ),
+                              'tower_bookmark_',
+                            ),
                   ),
                 )
                 .evaluate()
@@ -157,8 +157,7 @@ void main() {
           expect(
             under,
             isEmpty,
-            reason:
-                '$lang ${w.round()}x${h.round()} x$scale $name: '
+            reason: '$lang ${w.round()}x${h.round()} x$scale $name: '
                 'words under the tags',
           );
         }

@@ -44,8 +44,8 @@ const double trackerCalledShot = 1.5;
 /// the top it scatters: to half with [patience], else to 0).
 ({int aim, bool scattered}) trackerCarve(int aim, {bool patience = false}) =>
     aim < trackerAimTop
-    ? (aim: aim + 1, scattered: false)
-    : (aim: patience ? trackerAimTop ~/ 2 : 0, scattered: true);
+        ? (aim: aim + 1, scattered: false)
+        : (aim: patience ? trackerAimTop ~/ 2 : 0, scattered: true);
 
 /// Whether [aim] makes the next strike a Called Shot.
 bool trackerShotReady(int aim) => aim >= trackerAimTop;

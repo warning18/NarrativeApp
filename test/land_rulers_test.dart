@@ -30,22 +30,23 @@ Map<String, dynamic> _event(
   String? ruler,
   String? band,
   int healthPct = -2,
-}) => {
-  'name': name,
-  'name_fr': name,
-  'text': name,
-  'text_fr': name,
-  if (ruler != null) 'ruler': ruler,
-  if (band != null) 'band': band,
-  'choices': [
+}) =>
     {
-      'id': 'go',
-      'text': 'Go',
-      'text_fr': 'Aller',
-      'outcome': {'healthPct': healthPct, 'note': 'n', 'note_fr': 'n'},
-    },
-  ],
-};
+      'name': name,
+      'name_fr': name,
+      'text': name,
+      'text_fr': name,
+      if (ruler != null) 'ruler': ruler,
+      if (band != null) 'band': band,
+      'choices': [
+        {
+          'id': 'go',
+          'text': 'Go',
+          'text_fr': 'Aller',
+          'outcome': {'healthPct': healthPct, 'note': 'n', 'note_fr': 'n'},
+        },
+      ],
+    };
 
 /// A small stand-in for land_events.json's wave 16 events (Narrative's
 /// file): two fen events and the Mire's and the Dominion's three bands.
@@ -112,8 +113,11 @@ void main() {
           expect(roads[road]?.joins(from), isTrue, reason: '$id: $road');
           expect(roads[road]?.joins(to), isTrue, reason: '$id: $road');
         }
-        final prefix =
-            const {'fen': 'fen_', 'frost': 'frost_', 'tear': 'glass_'}[biome] ??
+        final prefix = const {
+              'fen': 'fen_',
+              'frost': 'frost_',
+              'tear': 'glass_'
+            }[biome] ??
             'cliff_';
         expect(
           route.events.keys.every((e) => e.startsWith(prefix)),

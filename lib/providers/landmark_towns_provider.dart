@@ -28,10 +28,10 @@ final landmarkRulersProvider = Provider<Map<String, TownRuler>>((ref) {
       }
     }
     if (votes.isEmpty) continue;
-    final town =
-        (votes.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
-            .first
-            .key;
+    final town = (votes.entries.toList()
+          ..sort((a, b) => b.value.compareTo(a.value)))
+        .first
+        .key;
     final ruler = rulers[town]!;
     if (!ruler.isNeutral) out[landmark.id] = ruler;
   }

@@ -126,9 +126,7 @@ void main() {
           ),
         );
         await settleRounds(tester, rounds: 14, realMs: 60);
-        tester
-            .state<NavigatorState>(find.byType(Navigator).first)
-            .push(
+        tester.state<NavigatorState>(find.byType(Navigator).first).push(
               MaterialPageRoute<void>(builder: (_) => const TowerFloorScreen()),
             );
         await settleRounds(tester, rounds: 14, realMs: 60);

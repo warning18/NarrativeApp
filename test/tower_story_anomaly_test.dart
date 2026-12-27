@@ -162,9 +162,7 @@ void main() {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -188,12 +186,12 @@ void main() {
         rules: 12,
         data: data,
       );
-      final run = [for (var f = 2; f <= 12; f++) start.copyWith(floor: f)]
-          .firstWhere(
-            (r) =>
-                towerFloorOf(r, data).modifiersFor('warrior').forcedCondition ==
-                null,
-          );
+      final run =
+          [for (var f = 2; f <= 12; f++) start.copyWith(floor: f)].firstWhere(
+        (r) =>
+            towerFloorOf(r, data).modifiersFor('warrior').forcedCondition ==
+            null,
+      );
       final floor = towerFloorOf(run, data);
       final records = {
         for (final id in floor.enemyIds)
@@ -217,8 +215,10 @@ void main() {
           await tester.tap(enter, warnIfMissed: false);
         }
         await settleRounds(tester, rounds: 4, realMs: 20);
-        final shown =
-            find.byKey(const Key('fight_board_event')).evaluate().isNotEmpty ||
+        final shown = find
+                .byKey(const Key('fight_board_event'))
+                .evaluate()
+                .isNotEmpty ||
             find.byKey(const Key('fight_anomaly_chip')).evaluate().isNotEmpty;
         navigator.pop();
         await settleRounds(tester, rounds: 3, realMs: 20);

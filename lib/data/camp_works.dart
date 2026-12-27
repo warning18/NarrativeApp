@@ -147,20 +147,21 @@ Map<WorkCategory, List<CampWork>> campWorksOf({
   final allies = recruitedAllyIds.toSet();
 
   List<String> zonesSetting(String flag) => [
-    for (final MapEntry(:key, :value) in zones.entries)
-      if (value is Map && value['rewardFlag']?.toString() == flag) key,
-  ]..sort();
+        for (final MapEntry(:key, :value) in zones.entries)
+          if (value is Map && value['rewardFlag']?.toString() == flag) key,
+      ]..sort();
   List<String> zonesPaying(String itemId) => [
-    for (final MapEntry(:key, :value) in zones.entries)
-      if (value is Map<String, dynamic> &&
-          materialCountsOf(value, 'rewardMaterials').containsKey(itemId))
-        key,
-  ]..sort();
+        for (final MapEntry(:key, :value) in zones.entries)
+          if (value is Map<String, dynamic> &&
+              materialCountsOf(value, 'rewardMaterials').containsKey(itemId))
+            key,
+      ]..sort();
   List<String> shopsStocking(String itemId) => [
-    for (final MapEntry(:key, :value) in shops.entries)
-      if (value is Map<String, dynamic> && allShopStock(value).contains(itemId))
-        key,
-  ]..sort();
+        for (final MapEntry(:key, :value) in shops.entries)
+          if (value is Map<String, dynamic> &&
+              allShopStock(value).contains(itemId))
+            key,
+      ]..sort();
 
   final works = <CampWork>[];
   for (final MapEntry(key: id, :value) in houses.entries) {

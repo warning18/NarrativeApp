@@ -26,25 +26,25 @@ class InkNamePlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Transform(
-    transform: Matrix4.skewX(-inkSkew),
-    child: Container(
-      padding: const EdgeInsets.fromLTRB(8, 3, 8, 4),
-      decoration: BoxDecoration(
-        color: inkBlack,
-        border: Border(
-          left: BorderSide(color: lit ? inkRed : inkPaper, width: 3),
-          bottom: BorderSide(color: lit ? inkRed : inkSlate),
+        transform: Matrix4.skewX(-inkSkew),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 3, 8, 4),
+          decoration: BoxDecoration(
+            color: inkBlack,
+            border: Border(
+              left: BorderSide(color: lit ? inkRed : inkPaper, width: 3),
+              bottom: BorderSide(color: lit ? inkRed : inkSlate),
+            ),
+          ),
+          child: Transform(
+            transform: Matrix4.skewX(inkSkew),
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(color: inkPaper),
+              child: child,
+            ),
+          ),
         ),
-      ),
-      child: Transform(
-        transform: Matrix4.skewX(inkSkew),
-        child: DefaultTextStyle.merge(
-          style: const TextStyle(color: inkPaper),
-          child: child,
-        ),
-      ),
-    ),
-  );
+      );
 }
 
 /// What a band shows for one foe.
@@ -77,32 +77,32 @@ class _Band extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final w = box.maxWidth;
-      return InkSlantPanel(
-        size: Size(w, height),
-        points: [
-          Offset(6, slantTop),
-          Offset(w - 6, 6),
-          Offset(w - 6, height - 6 - slantBottom),
-          Offset(6, height - 6),
-        ],
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              plate,
-              fit: BoxFit.cover,
-              alignment: Alignment.bottomCenter,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (c, e, s) => const ColoredBox(color: inkDeep),
+        builder: (context, box) {
+          final w = box.maxWidth;
+          return InkSlantPanel(
+            size: Size(w, height),
+            points: [
+              Offset(6, slantTop),
+              Offset(w - 6, 6),
+              Offset(w - 6, height - 6 - slantBottom),
+              Offset(6, height - 6),
+            ],
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  plate,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (c, e, s) => const ColoredBox(color: inkDeep),
+                ),
+                builder(w),
+              ],
             ),
-            builder(w),
-          ],
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 /// The foes standing in a row on [plate], each under its nameplate.
@@ -120,100 +120,102 @@ class InkFoeBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Band(
-    plate: plate,
-    height: 150,
-    slantTop: 12,
-    slantBottom: 0,
-    builder: (w) {
-      final n = foes.length.clamp(1, 3);
-      final cell = (w - 24) / n;
-      return Stack(
-        children: [
-          for (var i = 0; i < foes.length && i < 3; i++) ...[
-            Positioned(
-              left: 12 + i * cell,
-              bottom: 8,
-              width: cell,
-              child: Center(
-                child: Builder(
-                  builder: (context) {
-                    final set =
-                        bossEastSprite(foes[i].id) ??
-                        enemyFightSprite(foes[i].id);
-                    return KeyedSubtree(
-                      key: i == 0 ? Key('tower_foe_${foes[i].id}') : null,
-                      child: set != null
-                          ? InkFigure(set, size: 84)
-                          // A foe of the Green Descent has no fight sprite:
-                          // Art's drawing of it, at 3x, stands in its place.
-                          : foes[i].id == 'descent_gardener'
-                          // The Gardener breathes (Art's four frames).
-                          ? const DescentGardenerFigure()
-                          : foes[i].id.startsWith('descent_')
-                          ? SizedBox(
-                              height: 96,
-                              child: EnemyPixelIcon(foes[i].id, size: 96),
-                            )
-                          : const SizedBox(height: 84),
-                    );
-                  },
-                ),
-              ),
-            ),
-            Positioned(
-              left: 14 + i * cell,
-              top: 20,
-              width: cell - 8,
-              child: InkNamePlate(
-                lit: lit,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    foes[i].name,
-                    maxLines: 1,
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(color: inkPaper),
+        plate: plate,
+        height: 150,
+        slantTop: 12,
+        slantBottom: 0,
+        builder: (w) {
+          final n = foes.length.clamp(1, 3);
+          final cell = (w - 24) / n;
+          return Stack(
+            children: [
+              for (var i = 0; i < foes.length && i < 3; i++) ...[
+                Positioned(
+                  left: 12 + i * cell,
+                  bottom: 8,
+                  width: cell,
+                  child: Center(
+                    child: Builder(
+                      builder: (context) {
+                        final set = bossEastSprite(foes[i].id) ??
+                            enemyFightSprite(foes[i].id);
+                        return KeyedSubtree(
+                          key: i == 0 ? Key('tower_foe_${foes[i].id}') : null,
+                          child: set != null
+                              ? InkFigure(set, size: 84)
+                              // A foe of the Green Descent has no fight sprite:
+                              // Art's drawing of it, at 3x, stands in its place.
+                              : foes[i].id == 'descent_gardener'
+                                  // The Gardener breathes (Art's four frames).
+                                  ? const DescentGardenerFigure()
+                                  : foes[i].id.startsWith('descent_')
+                                      ? SizedBox(
+                                          height: 96,
+                                          child: EnemyPixelIcon(foes[i].id,
+                                              size: 96),
+                                        )
+                                      : const SizedBox(height: 84),
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ),
-            if (foes[i].windUpLabel != null)
-              Positioned(
-                left: 14 + i * cell,
-                top: 54,
-                width: cell - 8,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    key: Key('tower_windup_plate_$i'),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: inkRed,
-                      border: Border.all(color: inkPaper, width: 1),
-                    ),
+                Positioned(
+                  left: 14 + i * cell,
+                  top: 20,
+                  width: cell - 8,
+                  child: InkNamePlate(
+                    lit: lit,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
                       child: Text(
-                        foes[i].windUpLabel!,
-                        style: const TextStyle(
-                          color: inkPaper,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        foes[i].name,
+                        maxLines: 1,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(color: inkPaper),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ],
+                if (foes[i].windUpLabel != null)
+                  Positioned(
+                    left: 14 + i * cell,
+                    top: 54,
+                    width: cell - 8,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        key: Key('tower_windup_plate_$i'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: inkRed,
+                          border: Border.all(color: inkPaper, width: 1),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            foes[i].windUpLabel!,
+                            style: const TextStyle(
+                              color: inkPaper,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          );
+        },
       );
-    },
-  );
 }
 
 /// The hero standing on [plate], his health on a nameplate beside him.
@@ -243,59 +245,63 @@ class InkHeroBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Band(
-    key: const Key('tower_hero_figure'),
-    plate: plate,
-    height: 118,
-    slantTop: 0,
-    slantBottom: 12,
-    builder: (w) => Stack(
-      children: [
-        Positioned(
-          left: 14,
-          bottom: 8,
-          child: raceId.isEmpty
-              ? InkFigure(sprite, size: 84)
-              : HeroAnim(
-                  key: const Key('tower_hero_anim'),
-                  raceId: raceId,
-                  professionId: professionId,
-                  ink: true,
-                  walkIn: true,
-                  delayMs: 400,
-                  still: InkFigure(sprite, size: 84),
-                ),
-        ),
-        Positioned(
-          left: 108,
-          right: 18,
-          top: 30,
-          child: InkNamePlate(
-            lit: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(color: inkGrey, letterSpacing: 1),
-                ),
-                const SizedBox(height: 3),
-                InkBar(value: health, height: 6),
-                const SizedBox(height: 3),
-                Text(
-                  healthText,
-                  key: healthKey,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: inkPaper),
-                ),
-              ],
+        key: const Key('tower_hero_figure'),
+        plate: plate,
+        height: 118,
+        slantTop: 0,
+        slantBottom: 12,
+        builder: (w) => Stack(
+          children: [
+            Positioned(
+              left: 14,
+              bottom: 8,
+              child: raceId.isEmpty
+                  ? InkFigure(sprite, size: 84)
+                  : HeroAnim(
+                      key: const Key('tower_hero_anim'),
+                      raceId: raceId,
+                      professionId: professionId,
+                      ink: true,
+                      walkIn: true,
+                      delayMs: 400,
+                      still: InkFigure(sprite, size: 84),
+                    ),
             ),
-          ),
+            Positioned(
+              left: 108,
+              right: 18,
+              top: 30,
+              child: InkNamePlate(
+                lit: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelSmall
+                          ?.copyWith(color: inkGrey, letterSpacing: 1),
+                    ),
+                    const SizedBox(height: 3),
+                    InkBar(value: health, height: 6),
+                    const SizedBox(height: 3),
+                    Text(
+                      healthText,
+                      key: healthKey,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: inkPaper),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// The Gardener's figure in his fight band (Art's idle, four 48 px frames at
@@ -335,23 +341,23 @@ class _DescentGardenerFigureState extends State<DescentGardenerFigure> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    key: Key('descent_gardener_figure_$_frame'),
-    width: _size,
-    height: _size,
-    child: ClipRect(
-      child: Align(
-        alignment: Alignment(-1 + 2 * _frame / (_frames - 1), 0),
-        widthFactor: 1 / _frames,
-        child: Image.asset(
-          'assets/visuals/descent/gardener_idle_east.png',
-          width: _size * _frames,
-          height: _size,
-          fit: BoxFit.fill,
-          filterQuality: FilterQuality.none,
-          errorBuilder: (_, __, ___) =>
-              const SizedBox(width: _size, height: _size),
+        key: Key('descent_gardener_figure_$_frame'),
+        width: _size,
+        height: _size,
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment(-1 + 2 * _frame / (_frames - 1), 0),
+            widthFactor: 1 / _frames,
+            child: Image.asset(
+              'assets/visuals/descent/gardener_idle_east.png',
+              width: _size * _frames,
+              height: _size,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) =>
+                  const SizedBox(width: _size, height: _size),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }

@@ -18,7 +18,8 @@ const _zone = {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a zone card keeps its description for a tap or long press, '
+  testWidgets(
+      'a zone card keeps its description for a tap or long press, '
       'and can begin from there', (tester) async {
     var begun = 0;
     await tester.pumpWidget(

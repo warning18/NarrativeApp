@@ -35,4 +35,5 @@ bool isMergedSkill(
   String skillId,
   Map<String, dynamic> merges,
   Map<String, dynamic> skills,
-) => mergeSourcesOf(skillId, merges, skills) != null;
+) =>
+    mergeSourcesOf(skillId, merges, skills) != null;

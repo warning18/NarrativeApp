@@ -15,9 +15,9 @@ Map<String, dynamic> _data(String name) =>
         as Map<String, dynamic>;
 
 Iterable<Map<String, dynamic>> _records(String name) => [
-  for (final v in _data(name).values)
-    if (v is Map<String, dynamic>) v,
-];
+      for (final v in _data(name).values)
+        if (v is Map<String, dynamic>) v,
+    ];
 
 void main() {
   test('every skill element has Art\'s vignette', () {

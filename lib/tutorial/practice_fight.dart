@@ -48,19 +48,19 @@ const String practiceDummyId = 'practice_dummy';
 /// The dummy: sturdy enough to last the lesson, and its blows are light (1
 /// a round, no skills), so the hero sees its intent and never falls.
 Map<String, dynamic> practiceDummyRecord(String name) => {
-  'enemyName': name,
-  'maxHealth': 40,
-  'damage': 1,
-  'guile': 0,
-  'reaction': 'none',
-  'weakTo': const <String>[],
-  'resists': const <String>[],
-  'xpReward': 0,
-  'goldReward': 0,
-  'lootTable': const <dynamic>[],
-  'skillMoves': const <dynamic>[],
-  'kind': 'construct',
-};
+      'enemyName': name,
+      'maxHealth': 40,
+      'damage': 1,
+      'guile': 0,
+      'reaction': 'none',
+      'weakTo': const <String>[],
+      'resists': const <String>[],
+      'xpReward': 0,
+      'goldReward': 0,
+      'lootTable': const <dynamic>[],
+      'skillMoves': const <dynamic>[],
+      'kind': 'construct',
+    };
 
 /// Each calling's fixed first rolls: face indices of its starting die, in
 /// order, rerolls included, nine landings (three rounds' worth), then the
@@ -179,125 +179,126 @@ const _confirm = [
 
 /// The bubbles of [calling]'s practice, in order.
 List<PracticeStep> practiceStepsFor(String calling) => [
-  ..._opening,
-  PracticeStep('practice_${calling}_meter', target: 'fight.meter'),
-  ..._confirm,
-  ...switch (calling) {
-    'mage' => const [
-      PracticeStep(
-        'practice_mage_spell',
-        target: 'fight.meter',
-        until: PracticeUntil.spellCast,
-      ),
-    ],
-    'cleric' => const [
-      PracticeStep('practice_cleric_burn', target: 'fight.meter'),
-    ],
-    // The payoff told once the meter tops out (Next: the fight may
-    // already have played it, a last reroll confirming by itself).
-    'ranger' => const [
-      PracticeStep(
-        'practice_ranger_full',
-        target: 'fight.meter',
-        until: PracticeUntil.meterFull,
-      ),
-      PracticeStep('practice_ranger_scatter', target: 'fight.meter'),
-      PracticeStep('practice_ranger_shot', target: 'fight.actions'),
-    ],
-    _ => [
-      PracticeStep(
-        'practice_${calling}_full',
-        target: 'fight.meter',
-        until: PracticeUntil.meterFull,
-      ),
-      PracticeStep('practice_${calling}_strike', target: 'fight.actions'),
-    ],
-  },
-  PracticeStep('practice_${calling}_starters', target: 'fight.meter'),
-  const PracticeStep('practice_close'),
-];
+      ..._opening,
+      PracticeStep('practice_${calling}_meter', target: 'fight.meter'),
+      ..._confirm,
+      ...switch (calling) {
+        'mage' => const [
+            PracticeStep(
+              'practice_mage_spell',
+              target: 'fight.meter',
+              until: PracticeUntil.spellCast,
+            ),
+          ],
+        'cleric' => const [
+            PracticeStep('practice_cleric_burn', target: 'fight.meter'),
+          ],
+        // The payoff told once the meter tops out (Next: the fight may
+        // already have played it, a last reroll confirming by itself).
+        'ranger' => const [
+            PracticeStep(
+              'practice_ranger_full',
+              target: 'fight.meter',
+              until: PracticeUntil.meterFull,
+            ),
+            PracticeStep('practice_ranger_scatter', target: 'fight.meter'),
+            PracticeStep('practice_ranger_shot', target: 'fight.actions'),
+          ],
+        _ => [
+            PracticeStep(
+              'practice_${calling}_full',
+              target: 'fight.meter',
+              until: PracticeUntil.meterFull,
+            ),
+            PracticeStep('practice_${calling}_strike', target: 'fight.actions'),
+          ],
+      },
+      PracticeStep('practice_${calling}_starters', target: 'fight.meter'),
+      const PracticeStep('practice_close'),
+    ];
 
 /// The practice on the new fight page (#1747; pictures first): the same
 /// lesson in fewer, shorter steps, each pointing at a part of that page
 /// (`page.*`, found by the coach), the gesture steps waiting for their
 /// gesture. The gauge is explained in its own words (its strip sheet's).
 List<PracticeStep> practiceStepsNewPageFor(String calling) => [
-  const PracticeStep('practice_intro', sheet: true),
-  const PracticeStep(
-    'practice_new_roll',
-    target: 'page.roll',
-    until: PracticeUntil.rolled,
-  ),
-  const PracticeStep('practice_new_face', target: 'page.die'),
-  const PracticeStep(
-    'practice_new_reroll',
-    target: 'page.reroll',
-    until: PracticeUntil.rerolled,
-  ),
-  PracticeStep(practiceGaugeTipKey(calling), target: 'page.gauge', sheet: true),
-  const PracticeStep('practice_new_foe', target: 'page.foe'),
-  const PracticeStep(
-    'practice_new_confirm',
-    target: 'page.confirm',
-    until: PracticeUntil.confirmed,
-  ),
-  ...switch (calling) {
-    'mage' => const [
-      PracticeStep(
-        'practice_mage_spell',
-        target: 'page.spells',
-        until: PracticeUntil.spellCast,
+      const PracticeStep('practice_intro', sheet: true),
+      const PracticeStep(
+        'practice_new_roll',
+        target: 'page.roll',
+        until: PracticeUntil.rolled,
       ),
-    ],
-    'cleric' => const [
-      PracticeStep('practice_cleric_burn', target: 'page.gauge'),
-    ],
-    'ranger' => const [
-      PracticeStep(
-        'practice_ranger_full',
-        target: 'page.gauge',
-        until: PracticeUntil.meterFull,
+      const PracticeStep('practice_new_face', target: 'page.die'),
+      const PracticeStep(
+        'practice_new_reroll',
+        target: 'page.reroll',
+        until: PracticeUntil.rerolled,
       ),
-      PracticeStep('practice_ranger_scatter', target: 'page.gauge'),
-      PracticeStep('practice_ranger_shot', target: 'page.confirm'),
-    ],
-    _ => [
-      PracticeStep(
-        'practice_${calling}_full',
-        target: 'page.gauge',
-        until: PracticeUntil.meterFull,
+      PracticeStep(practiceGaugeTipKey(calling),
+          target: 'page.gauge', sheet: true),
+      const PracticeStep('practice_new_foe', target: 'page.foe'),
+      const PracticeStep(
+        'practice_new_confirm',
+        target: 'page.confirm',
+        until: PracticeUntil.confirmed,
       ),
-      // A Next, not the game's Confirm: the payoff may already have
-      // played, or the dummy fallen, so no Confirm may come.
-      PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
-    ],
-  },
-  const PracticeStep('practice_close_page', sheet: true),
-];
+      ...switch (calling) {
+        'mage' => const [
+            PracticeStep(
+              'practice_mage_spell',
+              target: 'page.spells',
+              until: PracticeUntil.spellCast,
+            ),
+          ],
+        'cleric' => const [
+            PracticeStep('practice_cleric_burn', target: 'page.gauge'),
+          ],
+        'ranger' => const [
+            PracticeStep(
+              'practice_ranger_full',
+              target: 'page.gauge',
+              until: PracticeUntil.meterFull,
+            ),
+            PracticeStep('practice_ranger_scatter', target: 'page.gauge'),
+            PracticeStep('practice_ranger_shot', target: 'page.confirm'),
+          ],
+        _ => [
+            PracticeStep(
+              'practice_${calling}_full',
+              target: 'page.gauge',
+              until: PracticeUntil.meterFull,
+            ),
+            // A Next, not the game's Confirm: the payoff may already have
+            // played, or the dummy fallen, so no Confirm may come.
+            PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
+          ],
+      },
+      const PracticeStep('practice_close_page', sheet: true),
+    ];
 
 /// The words the new page's gauge says when tapped, for [calling]: the
 /// practice reads them out (Fury's for the Carver; the others' own).
 String practiceGaugeTipKey(String calling) => switch (calling) {
-  'warrior' => 'fury_tip_tower',
-  'cleric' => 'watchfire_tip_tower',
-  _ => 'practice_${calling}_meter',
-};
+      'warrior' => 'fury_tip_tower',
+      'cleric' => 'watchfire_tip_tower',
+      _ => 'practice_${calling}_meter',
+    };
 
 /// Whether [calling]'s meter is at its top in the open fight (the Carver's
 /// Fury, the Inker's Edge, the Tracker's Aim; the Kindler's fire lit).
 bool practiceMeterFull(String calling) => switch (calling) {
-  'warrior' => (carverFuryApi?.fury() ?? 0) >= furyMax,
-  'rogue' => () {
-    final api = inkerEdgeApi;
-    return api != null && api.edge() >= api.top;
-  }(),
-  'cleric' => (kindlerFireApi?.fire() ?? 0) > 0,
-  'ranger' => () {
-    final api = trackerAimApi;
-    return api != null && api.aim() >= api.top;
-  }(),
-  _ => false,
-};
+      'warrior' => (carverFuryApi?.fury() ?? 0) >= furyMax,
+      'rogue' => () {
+          final api = inkerEdgeApi;
+          return api != null && api.edge() >= api.top;
+        }(),
+      'cleric' => (kindlerFireApi?.fire() ?? 0) > 0,
+      'ranger' => () {
+          final api = trackerAimApi;
+          return api != null && api.aim() >= api.top;
+        }(),
+      _ => false,
+    };
 
 // --- The fight's signals --------------------------------------------------
 
@@ -407,19 +408,19 @@ Future<void> offerTowerPractice(
 /// Edit Mode test fight (no permadeath, no reward kept) and a lesson (never
 /// Elite, no affix, no battlefield condition), its first rolls [faces].
 EncounterModifiers practiceModifiers(List<int> faces) => EncounterModifiers(
-  tower: true,
-  towerCarver: true,
-  towerFloor: 1,
-  isTest: true,
-  tutorial: true,
-  keepWounds: true,
-  lossContinues: true,
-  calmOpening: true,
-  noAmbush: true,
-  forcedCondition: BattlefieldCondition.highGround,
-  forcedGoal: FightGoal.slay,
-  practiceFaces: faces,
-);
+      tower: true,
+      towerCarver: true,
+      towerFloor: 1,
+      isTest: true,
+      tutorial: true,
+      keepWounds: true,
+      lossContinues: true,
+      calmOpening: true,
+      noAmbush: true,
+      forcedCondition: BattlefieldCondition.highGround,
+      forcedGoal: FightGoal.slay,
+      practiceFaces: faces,
+    );
 
 /// Plays [calling]'s practice fight, for a hero of [raceId]. Nothing it
 /// does is kept: the Tower session it plays under is thrown away after.
@@ -491,5 +492,5 @@ Future<void> playTowerPractice(
 /// For tests: the practice's steps all have their strings.
 @visibleForTesting
 Iterable<String> practiceTextKeys(String calling) => [
-  for (final step in practiceStepsFor(calling)) step.textKey,
-];
+      for (final step in practiceStepsFor(calling)) step.textKey,
+    ];

@@ -89,43 +89,49 @@ List<TownService> townServicesOf(
         s.id,
   };
   TownServiceOpen shop(String id) => (
-    action: TownServiceAction.shop,
-    id: id,
-    unlocked: unlockedShopIds.contains(id),
-  );
+        action: TownServiceAction.shop,
+        id: id,
+        unlocked: unlockedShopIds.contains(id),
+      );
   return [
     for (final pin in record.services)
-      TownService(pin, switch (pin.kind) {
-        'notice_board' => const [
-          (
-            action: TownServiceAction.bountyBoard,
-            id: 'bounty_board',
-            unlocked: true,
-          ),
-        ],
-        'market' => [
-          for (final id in shops)
-            if (!_forgeShopIds.contains(id)) shop(id),
-        ],
-        'forge' => [
-          for (final id in shops)
-            if (_forgeShopIds.contains(id)) shop(id),
-        ],
-        'tavern' => const [
-          (action: TownServiceAction.rest, id: 'rest_night', unlocked: true),
-        ],
-        'temple' => [
-          (
-            action: TownServiceAction.temple,
-            id: pin.district.isNotEmpty ? pin.district : record.cityId,
-            unlocked: true,
-          ),
-        ],
-        'harbour' => [
-          for (final id in ports)
-            (action: TownServiceAction.port, id: id, unlocked: true),
-        ],
-        _ => const [],
-      }),
+      TownService(
+          pin,
+          switch (pin.kind) {
+            'notice_board' => const [
+                (
+                  action: TownServiceAction.bountyBoard,
+                  id: 'bounty_board',
+                  unlocked: true,
+                ),
+              ],
+            'market' => [
+                for (final id in shops)
+                  if (!_forgeShopIds.contains(id)) shop(id),
+              ],
+            'forge' => [
+                for (final id in shops)
+                  if (_forgeShopIds.contains(id)) shop(id),
+              ],
+            'tavern' => const [
+                (
+                  action: TownServiceAction.rest,
+                  id: 'rest_night',
+                  unlocked: true
+                ),
+              ],
+            'temple' => [
+                (
+                  action: TownServiceAction.temple,
+                  id: pin.district.isNotEmpty ? pin.district : record.cityId,
+                  unlocked: true,
+                ),
+              ],
+            'harbour' => [
+                for (final id in ports)
+                  (action: TownServiceAction.port, id: id, unlocked: true),
+              ],
+            _ => const [],
+          }),
   ];
 }

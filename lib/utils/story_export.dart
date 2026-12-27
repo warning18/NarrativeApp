@@ -12,12 +12,13 @@ int _numericPrefix(String id) =>
 /// [story]'s nodes in reading order: by chapter, then by the number their
 /// id starts with, then by id.
 List<StoryNode> _nodesInChapterOrder(StoryData story) =>
-    story.nodes.values.toList()..sort((a, b) {
-      final byChapter = chapterOfNode(a.id).compareTo(chapterOfNode(b.id));
-      if (byChapter != 0) return byChapter;
-      final byNumber = _numericPrefix(a.id).compareTo(_numericPrefix(b.id));
-      return byNumber != 0 ? byNumber : a.id.compareTo(b.id);
-    });
+    story.nodes.values.toList()
+      ..sort((a, b) {
+        final byChapter = chapterOfNode(a.id).compareTo(chapterOfNode(b.id));
+        if (byChapter != 0) return byChapter;
+        final byNumber = _numericPrefix(a.id).compareTo(_numericPrefix(b.id));
+        return byNumber != 0 ? byNumber : a.id.compareTo(b.id);
+      });
 
 /// The light export of every story node, for reading or review: each
 /// node's id, chapter, place (its `location`, when it has one) and text

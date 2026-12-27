@@ -38,16 +38,16 @@ class CityCameraShot {
     Offset? partyAt,
     bool jump = false,
   }) : this(
-         districtId: districtId,
-         zoom: _arrivalZoomIn,
-         centre: partyAt,
-         jump: jump,
-       );
+          districtId: districtId,
+          zoom: _arrivalZoomIn,
+          centre: partyAt,
+          jump: jump,
+        );
 
   /// The chart's closest zoom on [centre] (or the district's middle): the
   /// list of places shows.
   const CityCameraShot.full(String districtId, {Offset? centre})
-    : this(districtId: districtId, centre: centre, full: true);
+      : this(districtId: districtId, centre: centre, full: true);
 
   final String? districtId;
   final double zoom;

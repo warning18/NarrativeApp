@@ -149,20 +149,20 @@ void main() {
 
   /// The health numbers on the bars ("12 / 14"), as a set.
   Set<String> barTexts() => {
-    for (final e
-        in find
+        for (final e in find
             .byWidgetPredicate(
               (w) => w is Text && RegExp(r'^\d+ / \d+$').hasMatch(w.data ?? ''),
             )
             .evaluate())
-      (e.widget as Text).data!,
-  };
+          (e.widget as Text).data!,
+      };
 
   // The foes' dice thrown across the board and the drawn figures: today's
   // page only (the Tower's own has neither, UX-2, 24 December 2026).
   group('today\'s page', () {
     pinTodaysFightPage();
-    testWidgets('an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
+    testWidgets(
+        'an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
         'its number pops before the bar moves', (tester) async {
       // Enter battle is tapped as the first frame of the fight opens: the ambush's
       // throw is watched from there.
@@ -175,10 +175,8 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 50));
         tray = find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
-        banner |= find
-            .byKey(const Key('foe_turn_banner'))
-            .evaluate()
-            .isNotEmpty;
+        banner |=
+            find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
       }
       expect(tray, isTrue, reason: 'the throw plays in an ambush too');
       expect(banner, isTrue);
@@ -218,8 +216,8 @@ void main() {
             (w) =>
                 w.key is ValueKey<String> &&
                 (w.key! as ValueKey<String>).value.startsWith(
-                  'foe_die_acting_',
-                ),
+                      'foe_die_acting_',
+                    ),
           )
           .evaluate()
           .isNotEmpty;
@@ -266,9 +264,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
         if (find.byType(FightFigures).evaluate().length >= 2) break;
       }
-      final figures = tester
-          .widgetList<FightFigures>(find.byType(FightFigures))
-          .toList();
+      final figures =
+          tester.widgetList<FightFigures>(find.byType(FightFigures)).toList();
       expect(figures, isNotEmpty);
       for (final f in figures) {
         for (final k in [...?f.allyKeys, ...?f.foeKeys]) {
@@ -297,8 +294,8 @@ void main() {
             (w) =>
                 w.key is ValueKey<String> &&
                 (w.key! as ValueKey<String>).value.startsWith(
-                  'foe_die_acting_',
-                ),
+                      'foe_die_acting_',
+                    ),
           )
           .evaluate()
           .isNotEmpty;

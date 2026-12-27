@@ -26,12 +26,12 @@ import 'support/pump.dart';
 const _header = 90.0;
 
 Widget _panel(String label, {double height = 70}) => Padding(
-  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-  child: InkPaperPanel(
-    key: ValueKey(label),
-    child: SizedBox(height: height, child: Text(label)),
-  ),
-);
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: InkPaperPanel(
+        key: ValueKey(label),
+        child: SizedBox(height: height, child: Text(label)),
+      ),
+    );
 
 /// The pixels of [image] (rawRgba) inside [rect] that are not [bg]-dark.
 int _lit(ByteData data, int width, Rect rect) {

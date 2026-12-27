@@ -54,12 +54,11 @@ Future<void> _tapWhenEnabled(WidgetTester tester, String label) async {
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)[id]
-        as Map<String, dynamic>;
+        as Map<String, dynamic>)[id] as Map<String, dynamic>;
 
 Finder _tile(String label, {String? badge}) => find.byWidgetPredicate(
-  (w) => w is FightStatusTile && w.label == label && w.badge == badge,
-);
+      (w) => w is FightStatusTile && w.label == label && w.badge == badge,
+    );
 
 void main() {
   setUp(
@@ -87,9 +86,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'rogue',

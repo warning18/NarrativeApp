@@ -40,18 +40,17 @@ void main() {
       tester,
     ) async {
       await tester.runAsync(loadAppFonts);
-      final run =
-          towerStart(
-            seed: 1,
-            raceId: 'human',
-            professionId: 'warrior',
-            data: data152,
-          ).copyWith(
-            floor: 4,
-            status: TowerStatus.choosing,
-            table: TowerTableKind.levelUp,
-            offer: [TowerReward(TowerRewardKind.skill, id: id)],
-          );
+      final run = towerStart(
+        seed: 1,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data152,
+      ).copyWith(
+        floor: 4,
+        status: TowerStatus.choosing,
+        table: TowerTableKind.levelUp,
+        offer: [TowerReward(TowerRewardKind.skill, id: id)],
+      );
       final rig = Rig152(tester, '/tmp/whirl', AppLanguage.en);
       await rig.boot(runPrefs152(run), size: size);
       usePhone(tester, size, bars: (24, 48));

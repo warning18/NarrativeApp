@@ -94,8 +94,7 @@ class CityChartFlat {
     var best = shared.first, bestD = 1e18;
     for (final v in shared) {
       final o = Color(v);
-      final d =
-          (o.r - c.r) * (o.r - c.r) * 0.3 +
+      final d = (o.r - c.r) * (o.r - c.r) * 0.3 +
           (o.g - c.g) * (o.g - c.g) * 0.59 +
           (o.b - c.b) * (o.b - c.b) * 0.11;
       if (d < bestD) {

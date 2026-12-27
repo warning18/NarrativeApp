@@ -156,28 +156,28 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     bool Function()? clansOpen,
     bool Function()? callingsOpen,
     Future<void> Function()? flagsLoaded,
-  }) : _flagsLoaded = flagsLoaded,
-       _autoFirstRoll = autoFirstRoll,
-       _mageMana = mageMana,
-       _earlyDie = earlyDie,
-       _oneStatCard = oneStatCard,
-       _shortWardens = shortWardens,
-       _blowCap = blowCap,
-       _skillFace = skillFace,
-       _calmFirst = calmFirst,
-       _foeRealDice = foeRealDice,
-       _clansOpen = clansOpen,
-       _callingsOpen = callingsOpen,
-       _earlyEmbers = earlyEmbers,
-       _cheapMerchant = cheapMerchant,
-       _freshBargains = freshBargains,
-       _freshDoors = freshDoors,
-       _mastery = mastery,
-       _clanRank = clanRank,
-       _coinSink = coinSink,
-       _riskyGamble = riskyGamble,
-       _presence = presence,
-       super(const AsyncValue.loading()) {
+  })  : _flagsLoaded = flagsLoaded,
+        _autoFirstRoll = autoFirstRoll,
+        _mageMana = mageMana,
+        _earlyDie = earlyDie,
+        _oneStatCard = oneStatCard,
+        _shortWardens = shortWardens,
+        _blowCap = blowCap,
+        _skillFace = skillFace,
+        _calmFirst = calmFirst,
+        _foeRealDice = foeRealDice,
+        _clansOpen = clansOpen,
+        _callingsOpen = callingsOpen,
+        _earlyEmbers = earlyEmbers,
+        _cheapMerchant = cheapMerchant,
+        _freshBargains = freshBargains,
+        _freshDoors = freshDoors,
+        _mastery = mastery,
+        _clanRank = clanRank,
+        _coinSink = coinSink,
+        _riskyGamble = riskyGamble,
+        _presence = presence,
+        super(const AsyncValue.loading()) {
     _load();
   }
 
@@ -346,17 +346,18 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     String? friend,
     String? sworn,
     bool descent = false,
-  }) => _starting ??= _start(
-    data: data,
-    raceId: raceId,
-    professionId: professionId,
-    seed: seed,
-    heat: heat,
-    carte: carte,
-    friend: friend,
-    sworn: sworn,
-    descent: descent,
-  ).whenComplete(() => _starting = null);
+  }) =>
+      _starting ??= _start(
+        data: data,
+        raceId: raceId,
+        professionId: professionId,
+        seed: seed,
+        heat: heat,
+        carte: carte,
+        friend: friend,
+        sworn: sworn,
+        descent: descent,
+      ).whenComplete(() => _starting = null);
 
   Future<TowerRun>? _starting;
 
@@ -400,8 +401,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       data,
       on: _clansOpen?.call(),
     );
-    final oath =
-        sworn != null &&
+    final oath = sworn != null &&
             towerStartOathsFor(
               progress,
               raceId,
@@ -703,18 +703,18 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
 final towerProvider =
     StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
-      (ref) => TowerController(
-        autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
-        foeRealDice: () => ref.read(towerFoeRealDiceProvider),
-        flagsLoaded: () => Future.wait([
-          for (final flag in [
-            towerAutoFirstRollProvider,
-            towerFoeRealDiceProvider,
-          ])
-            ref.read(flag.notifier).loaded,
-        ]),
-      ),
-    );
+  (ref) => TowerController(
+    autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
+    foeRealDice: () => ref.read(towerFoeRealDiceProvider),
+    flagsLoaded: () => Future.wait([
+      for (final flag in [
+        towerAutoFirstRollProvider,
+        towerFoeRealDiceProvider,
+      ])
+        ref.read(flag.notifier).loaded,
+    ]),
+  ),
+);
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's
@@ -766,6 +766,5 @@ typedef TowerFightLauncher = Future<TowerFightResult?> Function(
 /// The fight of a floor: [towerFightFor] plays it for real. Tests give a
 /// fake (or null: not fought).
 final towerFightLauncherProvider = Provider<TowerFightLauncher>(
-  (ref) =>
-      (context, run, data) => towerFightFor(ref, context, run, data),
+  (ref) => (context, run, data) => towerFightFor(ref, context, run, data),
 );

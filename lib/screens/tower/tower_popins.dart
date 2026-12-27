@@ -192,23 +192,23 @@ Widget _eventPicture(TowerEventKind kind) {
 /// The words of an event's card, by its kind (Narrative's teasers
 /// `tower_popin_tease_<kind>`; the name is the event's own title).
 String towerEventKindWord(TowerEventKind kind) => switch (kind) {
-  TowerEventKind.shortcut => 'shortcut',
-  TowerEventKind.parley => 'parley',
-  TowerEventKind.merchant => 'merchant',
-  TowerEventKind.bargain => 'bargain',
-  TowerEventKind.rival => 'rival',
-  _ => 'test',
-};
+      TowerEventKind.shortcut => 'shortcut',
+      TowerEventKind.parley => 'parley',
+      TowerEventKind.merchant => 'merchant',
+      TowerEventKind.bargain => 'bargain',
+      TowerEventKind.rival => 'rival',
+      _ => 'test',
+    };
 
 /// The key of the event's name on its card.
 String towerEventTitleKey(TowerEventKind kind) => switch (kind) {
-  TowerEventKind.shortcut => 'tower_event_shortcut_title',
-  TowerEventKind.parley => 'tower_parley_title',
-  TowerEventKind.merchant => 'tower_merchant_title',
-  TowerEventKind.bargain => 'tower_door_bargain',
-  TowerEventKind.rival => 'tower_event_rival_title',
-  _ => 'tower_event_trial',
-};
+      TowerEventKind.shortcut => 'tower_event_shortcut_title',
+      TowerEventKind.parley => 'tower_parley_title',
+      TowerEventKind.merchant => 'tower_merchant_title',
+      TowerEventKind.bargain => 'tower_door_bargain',
+      TowerEventKind.rival => 'tower_event_rival_title',
+      _ => 'tower_event_trial',
+    };
 
 /// The sudden event's card (B): flips in the middle, waits for a tap.
 class TowerEventIntro extends ConsumerStatefulWidget {

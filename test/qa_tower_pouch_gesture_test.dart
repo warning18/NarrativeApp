@@ -103,7 +103,8 @@ void main() {
     });
   }
 
-  testWidgets('one tap only lifts a pouch, however long it waits, and Take '
+  testWidgets(
+      'one tap only lifts a pouch, however long it waits, and Take '
       'opens it', (tester) async {
     final rig = await open(tester);
     await tester.tap(pouch(1));

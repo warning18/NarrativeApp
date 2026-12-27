@@ -86,14 +86,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
 
     TowerRun runAt(int seed, int floor, {int events = 0}) => TowerRun(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      floor: floor,
-      health: 30,
-      events: events,
-      status: TowerStatus.climbing,
-    );
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          floor: floor,
+          health: 30,
+          events: events,
+          status: TowerStatus.climbing,
+        );
 
     // The first seed whose floor (or landing) meets each kind of event.
     final peaceful = towerDataFromAssets();
@@ -137,19 +137,19 @@ void main() {
     }
 
     Map<String, Object> saved(TowerRun r) => {
-      towerRunPrefsKey: jsonEncode(r.toJson()),
-    };
+          towerRunPrefsKey: jsonEncode(r.toJson()),
+        };
     for (final width in [360.0, 320.0]) {
       final w = width.toInt();
       Future<void> floor(String name, TowerRun r) => show(
-        tester,
-        '$name-$w',
-        width,
-        const MaterialApp(home: TowerFloorScreen()),
-        prefs: saved(r),
-        height: 900,
-        data: towerDataFromAssets(),
-      );
+            tester,
+            '$name-$w',
+            width,
+            const MaterialApp(home: TowerFloorScreen()),
+            prefs: saved(r),
+            height: 900,
+            data: towerDataFromAssets(),
+          );
       await floor('floor-fight', runAt(3, 7));
       await floor('floor-warden', runAt(3, 5));
       await floor('floor-boss', runAt(3, 10));

@@ -39,18 +39,17 @@ void main() {
     ) async {
       await tester.runAsync(loadAppFonts);
       const size = Size(384, 832);
-      final run =
-          towerStart(
-            seed: 1,
-            raceId: 'human',
-            professionId: calling,
-            data: data152,
-          ).copyWith(
-            floor: 4,
-            status: TowerStatus.choosing,
-            table: TowerTableKind.levelUp,
-            offer: [TowerReward(TowerRewardKind.skill, id: id)],
-          );
+      final run = towerStart(
+        seed: 1,
+        raceId: 'human',
+        professionId: calling,
+        data: data152,
+      ).copyWith(
+        floor: 4,
+        status: TowerStatus.choosing,
+        table: TowerTableKind.levelUp,
+        offer: [TowerReward(TowerRewardKind.skill, id: id)],
+      );
       final rig = Rig152(tester, '/tmp/nudge_$calling', AppLanguage.en);
       await rig.boot(runPrefs152(run), size: size);
       usePhone(tester, size, bars: (24, 48));

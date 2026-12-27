@@ -16,11 +16,11 @@ List<MethodCall> _listenToTts() {
   final calls = <MethodCall>[];
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(const MethodChannel('flutter_tts'), (
-        call,
-      ) async {
-        calls.add(call);
-        return 1;
-      });
+    call,
+  ) async {
+    calls.add(call);
+    return 1;
+  });
   return calls;
 }
 

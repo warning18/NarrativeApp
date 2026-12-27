@@ -68,11 +68,11 @@ bool isTownAddition(String id) => townAdditions.any((a) => a.id == id);
 /// - stairs: one, and one more for every two houses;
 /// - floors (plain rooms) are free.
 int? townAdditionLimit(String id, {required int houseCount}) => switch (id) {
-  'add_tower' => 1,
-  'add_store' => 1 + houseCount ~/ 4,
-  'add_stair' => 1 + houseCount ~/ 2,
-  _ => null,
-};
+      'add_tower' => 1,
+      'add_store' => 1 + houseCount ~/ 4,
+      'add_stair' => 1 + houseCount ~/ 2,
+      _ => null,
+    };
 
 /// How many of [id] stand among [pieces] (`PlayerSession.townPieces`).
 int townPieceCount(Iterable<String> pieces, String id) =>
@@ -83,10 +83,11 @@ WorkLimit townAdditionLimitOf(
   String id, {
   required Iterable<String> pieces,
   required int houseCount,
-}) => WorkLimit(
-  built: townPieceCount(pieces, id),
-  limit: townAdditionLimit(id, houseCount: houseCount),
-);
+}) =>
+    WorkLimit(
+      built: townPieceCount(pieces, id),
+      limit: townAdditionLimit(id, houseCount: houseCount),
+    );
 
 TownFootprint footprintOf(String id) {
   for (final addition in townAdditions) {
@@ -142,11 +143,9 @@ class CliffTown {
   void _add(TownPiece piece) {
     pieces.add(piece);
     for (var r = piece.row; r < piece.top; r++) {
-      for (
-        var c = piece.column;
-        c < piece.column + piece.footprint.width;
-        c++
-      ) {
+      for (var c = piece.column;
+          c < piece.column + piece.footprint.width;
+          c++) {
         _occupied.add(_key(r, c));
       }
     }
@@ -195,13 +194,11 @@ class CliffTown {
 
   /// The plots pieces hang over with nothing below.
   List<TownStrut> get struts => [
-    for (final piece in pieces)
-      if (piece.row > 0)
-        for (
-          var c = piece.column;
-          c < piece.column + piece.footprint.width;
-          c++
-        )
-          if (!isOccupied(piece.row - 1, c)) TownStrut(piece.row, c),
-  ];
+        for (final piece in pieces)
+          if (piece.row > 0)
+            for (var c = piece.column;
+                c < piece.column + piece.footprint.width;
+                c++)
+              if (!isOccupied(piece.row - 1, c)) TownStrut(piece.row, c),
+      ];
 }

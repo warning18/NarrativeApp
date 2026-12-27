@@ -68,7 +68,7 @@ void main() {
       int.tryParse(Platform.environment['UX_NPC_SCALE'] ?? '') ?? towerNpcScale;
   towerParleyFoeSize =
       double.tryParse(Platform.environment['UX_NPC_FOE'] ?? '') ??
-      towerParleyFoeSize;
+          towerParleyFoeSize;
   final data = towerDataFromAssets();
 
   /// [seed]'s climb on [floor] with [floor]'s fight won: the landing (sworn
@@ -92,13 +92,12 @@ void main() {
 
   (int, int) storeFloor(TowerEventKind kind) {
     for (var seed = 1; seed < 400; seed++) {
-      for (final floor
-          in kind == TowerEventKind.merchant
-              ? const [10]
-              : [
-                  for (var f = 2; f < 29; f++)
-                    if (f % 5 != 0) f,
-                ]) {
+      for (final floor in kind == TowerEventKind.merchant
+          ? const [10]
+          : [
+              for (var f = 2; f < 29; f++)
+                if (f % 5 != 0) f,
+            ]) {
         if (towerStoreKindOf(landing(seed, floor)) == kind) {
           return (seed, floor);
         }
@@ -116,7 +115,8 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       Directory(shots!).createSync(recursive: true);

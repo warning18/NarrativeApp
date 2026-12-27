@@ -14,12 +14,12 @@ import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/die_solids.dart';
 
 List<DieCubeFace> _faces(int n) => [
-  for (var i = 0; i < n; i++)
-    DieCubeFace(
-      glyph: Text('f$i', key: ValueKey('glyph_$i')),
-      color: FaceKind.values[i % FaceKind.values.length].color,
-    ),
-];
+      for (var i = 0; i < n; i++)
+        DieCubeFace(
+          glyph: Text('f$i', key: ValueKey('glyph_$i')),
+          color: FaceKind.values[i % FaceKind.values.length].color,
+        ),
+    ];
 
 Widget _die(DieShape shape, int n, {double size = 60, bool dim = false}) =>
     Directionality(

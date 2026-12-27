@@ -63,20 +63,19 @@ Future<void> _loadFonts() async {
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final tag = Platform.environment['UX_TAG'] ?? 'shot';
-  final lang = Platform.environment['UX_LANG'] == 'fr'
-      ? AppLanguage.fr
-      : AppLanguage.en;
+  final lang =
+      Platform.environment['UX_LANG'] == 'fr' ? AppLanguage.fr : AppLanguage.en;
   final width =
       double.tryParse(Platform.environment['UX_WIDTH'] ?? '') ?? 412.0;
   final data = towerDataFromAssets();
   TowerRun base(int seed, int floor) => TowerRun(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    floor: floor,
-    health: 40,
-    events: 1,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        floor: floor,
+        health: 40,
+        events: 1,
+      );
   TowerRun settled(TowerRun r) {
     for (var g = 0; g < 64 && towerPendingPicks(r) > 0; g++) {
       final t = towerTakeStatPick(r, data, 0);
@@ -115,7 +114,8 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       Directory(shots!).createSync(recursive: true);

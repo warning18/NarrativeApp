@@ -42,9 +42,7 @@ void main() {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -59,9 +57,7 @@ void main() {
       final thug = (jsonDecode(
         File('assets/gamedata/enemies.json').readAsStringSync(),
       ) as Map<String, dynamic>)['slum_thug'];
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
                 enemyId: 'slum_thug',
@@ -94,8 +90,8 @@ void main() {
               (w) =>
                   w.key is ValueKey &&
                   (w.key as ValueKey).value.toString().startsWith(
-                    'party_slot_',
-                  ),
+                        'party_slot_',
+                      ),
             )
             .first,
       );

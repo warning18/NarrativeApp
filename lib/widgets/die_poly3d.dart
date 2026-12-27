@@ -24,13 +24,13 @@ const double _tumbleTurns = 2.5;
 /// solids are fuller than a cube and a d20's facets are small, so the bigger
 /// sizes are drawn bigger (they overflow the square, which does not clip).
 double dieSolidScale(DieShape shape) => switch (shape) {
-  DieShape.d4 => 1.2,
-  DieShape.d8 => 1.25,
-  DieShape.d10 => 1.3,
-  DieShape.d12 => 1.4,
-  DieShape.d20 => 1.5,
-  _ => 1.0,
-};
+      DieShape.d4 => 1.2,
+      DieShape.d8 => 1.25,
+      DieShape.d10 => 1.3,
+      DieShape.d12 => 1.4,
+      DieShape.d20 => 1.5,
+      _ => 1.0,
+    };
 
 /// How a solid rests: tipped and turned a little from the front facet square
 /// to the viewer, and rolled about the line of sight. The d8 and the d12 sit
@@ -43,21 +43,22 @@ double dieSolidScale(DieShape shape) => switch (shape) {
 /// the next face shows beside it. Before, it was tipped over an edge.
 ({double tip, double turn, double roll, double tilt}) dieRestPoseOf(
   DieShape shape,
-) => switch (shape) {
-  DieShape.d4 => (
-    tip: dieRestTipX,
-    turn: -0.8,
-    roll: -math.pi / 2,
-    tilt: math.acos(1 / 3) - math.pi / 2,
-  ),
-  DieShape.d10 => (
-    tip: dieRestTipX,
-    turn: dieRestTurnY,
-    roll: -math.pi / 2,
-    tilt: 0.0,
-  ),
-  _ => (tip: dieRestTipX, turn: dieRestTurnY, roll: 0.0, tilt: 0.0),
-};
+) =>
+    switch (shape) {
+      DieShape.d4 => (
+          tip: dieRestTipX,
+          turn: -0.8,
+          roll: -math.pi / 2,
+          tilt: math.acos(1 / 3) - math.pi / 2,
+        ),
+      DieShape.d10 => (
+          tip: dieRestTipX,
+          turn: dieRestTurnY,
+          roll: -math.pi / 2,
+          tilt: 0.0,
+        ),
+      _ => (tip: dieRestTipX, turn: dieRestTurnY, roll: 0.0, tilt: 0.0),
+    };
 
 /// The least side, in logical pixels, a facet's glyph box may have to be
 /// drawn (a plaque smaller than this does not read).
@@ -128,10 +129,10 @@ class PolyDie3D extends StatelessWidget {
       ..multiply(_rest(solid));
     final m = model.storage;
     Vec3 rot(Vec3 p) => [
-      m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
-      m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
-      m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
-    ];
+          m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
+          m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
+          m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
+        ];
     const eye = -1 / _perspective;
     final placed = <(double, Widget)>[];
     for (var i = 0; i < solid.faces.length; i++) {
@@ -157,8 +158,8 @@ class PolyDie3D extends StatelessWidget {
       final facing = -nr[2];
       final glyph =
           showGlyphs && facing >= _dieGlyphCosLimit && box >= _dieGlyphMinSide
-          ? box
-          : 0.0;
+              ? box
+              : 0.0;
       final basis = Matrix4(
         u[0],
         u[1],

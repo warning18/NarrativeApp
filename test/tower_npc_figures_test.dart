@@ -13,20 +13,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/screens/tower/tower_peaceful_cards.dart';
 
 Widget host(Widget child) => ProviderScope(
-  child: MaterialApp(
-    home: Scaffold(body: SingleChildScrollView(child: child)),
-  ),
-);
+      child: MaterialApp(
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
+    );
 
 TowerParleyCard parley(String clan, {String? foe}) => TowerParleyCard(
-  ability: 'charisma',
-  dc: 10,
-  modifier: 2,
-  chance: 0.6,
-  landsOn: 5,
-  clanId: clan,
-  foeId: foe,
-);
+      ability: 'charisma',
+      dc: 10,
+      modifier: 2,
+      chance: 0.6,
+      landsOn: 5,
+      clanId: clan,
+      foeId: foe,
+    );
 
 void main() {
   test('the names are the files of the folder', () {

@@ -27,14 +27,14 @@ class WeatherChip extends ConsumerWidget {
   final bool compact;
 
   static IconData iconOf(WeatherKind kind) => switch (kind) {
-    WeatherKind.clear => Icons.wb_sunny_outlined,
-    WeatherKind.cloud => Icons.cloud_outlined,
-    WeatherKind.fog => Icons.blur_on,
-    WeatherKind.rain => Icons.water_drop_outlined,
-    WeatherKind.snow => Icons.ac_unit,
-    WeatherKind.dust => Icons.air,
-    WeatherKind.ash => Icons.grain,
-  };
+        WeatherKind.clear => Icons.wb_sunny_outlined,
+        WeatherKind.cloud => Icons.cloud_outlined,
+        WeatherKind.fog => Icons.blur_on,
+        WeatherKind.rain => Icons.water_drop_outlined,
+        WeatherKind.snow => Icons.ac_unit,
+        WeatherKind.dust => Icons.air,
+        WeatherKind.ash => Icons.grain,
+      };
 
   /// What the day's sky does to the play, as short tags: 'Fire −30%'.
   static String effects(WidgetRef ref, WeatherEffects effects) {
@@ -96,9 +96,8 @@ class WeatherChip extends ConsumerWidget {
     final tags = effects(ref, today);
     final ink = InkColors.of(context);
     if (compact) {
-      final line = tags.isEmpty
-          ? describe(ref, sky)
-          : '${describe(ref, sky)} · $tags';
+      final line =
+          tags.isEmpty ? describe(ref, sky) : '${describe(ref, sky)} · $tags';
       return Semantics(
         container: true,
         label: line,

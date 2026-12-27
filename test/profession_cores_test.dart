@@ -73,7 +73,8 @@ void main() {
     expect(flurryDamage(30, 0), 17);
   });
 
-  test('the Trail deals five of six faces a run, none twice, and shows the '
+  test(
+      'the Trail deals five of six faces a run, none twice, and shows the '
       'next', () {
     final deck = TrailDeck(6, Random(3));
     for (var run = 0; run < 20; run++) {
@@ -101,8 +102,7 @@ void main() {
     });
     final tables = simTables();
     final professions = tables['professions']!.keys.toList()..sort();
-    final runs =
-        int.tryParse(Platform.environment['CORES_RUNS'] ?? '') ??
+    final runs = int.tryParse(Platform.environment['CORES_RUNS'] ?? '') ??
         professions.length * 2;
     Map<String, ({double win, double rounds})> measure(Set<String> off) {
       final summaries = simulatePlaythroughs(

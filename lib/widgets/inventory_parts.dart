@@ -58,11 +58,11 @@ CardTier? itemTierOf(Map<String, dynamic>? item) =>
     };
 
 int _rarityRank(String? rarity) => switch (rarity?.trim()) {
-  'Relic' => 0,
-  'Rare' => 1,
-  'Uncommon' => 2,
-  _ => 3,
-};
+      'Relic' => 0,
+      'Rare' => 1,
+      'Uncommon' => 2,
+      _ => 3,
+    };
 
 /// [ids] (each once) ordered by [sort]; [pack] is the bag in the order the
 /// pieces came in, so the newest is the one last in it. Names are the
@@ -86,14 +86,13 @@ List<String> sortInventoryIds(
       });
     case InventorySort.rarity:
       out.sort((a, b) {
-        final c =
-            _rarityRank(
-              (items[a] as Map<String, dynamic>?)?['rarity']?.toString(),
-            ).compareTo(
-              _rarityRank(
-                (items[b] as Map<String, dynamic>?)?['rarity']?.toString(),
-              ),
-            );
+        final c = _rarityRank(
+          (items[a] as Map<String, dynamic>?)?['rarity']?.toString(),
+        ).compareTo(
+          _rarityRank(
+            (items[b] as Map<String, dynamic>?)?['rarity']?.toString(),
+          ),
+        );
         return c != 0 ? c : nameOf(a).compareTo(nameOf(b));
       });
     case InventorySort.name:
@@ -111,14 +110,14 @@ const String bannerItemId = 'void_banner';
 /// empty, and the mark on a row's line); the Material one shows until Art's
 /// file is in the bundle (see pixel_glyph.dart).
 PixelGlyphs inventorySlotGlyph(String slot) => switch (slot) {
-  'Head' => PixelGlyphs.slotHead,
-  'Top' => PixelGlyphs.slotBody,
-  'Weapon' => PixelGlyphs.slotWeapon,
-  'Bottom' => PixelGlyphs.slotLegs,
-  'Foot' => PixelGlyphs.slotFeet,
-  'Banner' => PixelGlyphs.slotBanner,
-  _ => PixelGlyphs.slotBag,
-};
+      'Head' => PixelGlyphs.slotHead,
+      'Top' => PixelGlyphs.slotBody,
+      'Weapon' => PixelGlyphs.slotWeapon,
+      'Bottom' => PixelGlyphs.slotLegs,
+      'Foot' => PixelGlyphs.slotFeet,
+      'Banner' => PixelGlyphs.slotBanner,
+      _ => PixelGlyphs.slotBag,
+    };
 
 /// The slot's name for the player ("Body" for Top).
 String inventorySlotName(AppLanguage lang, String slot) {
@@ -240,15 +239,14 @@ class InventoryTabBar extends StatelessWidget {
                         children: [
                           Text(
                             trFor(language, inventoryTabLabelKey(tab)),
-                            style:
-                                (narrow
-                                        ? theme.textTheme.bodySmall
-                                        : theme.textTheme.bodyMedium)
-                                    ?.copyWith(
-                                      color: tab == selected
-                                          ? theme.colorScheme.onSurface
-                                          : ink.ash,
-                                    ),
+                            style: (narrow
+                                    ? theme.textTheme.bodySmall
+                                    : theme.textTheme.bodyMedium)
+                                ?.copyWith(
+                              color: tab == selected
+                                  ? theme.colorScheme.onSurface
+                                  : ink.ash,
+                            ),
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -303,7 +301,9 @@ class InventorySortButton extends StatelessWidget {
             const SizedBox(width: 3),
             Text(
               trFor(language, 'inv_sort_${sort.name}'),
-              style: Theme.of(context).textTheme.bodySmall
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
                   ?.copyWith(color: ink.ash),
             ),
           ],
@@ -420,8 +420,8 @@ class InventorySlotTile extends StatelessWidget {
           color: lit
               ? ink.gold
               : filled
-              ? ink.gold.withValues(alpha: 0.6)
-              : ink.seam,
+                  ? ink.gold.withValues(alpha: 0.6)
+                  : ink.seam,
           width: lit ? 2 : 1,
         ),
       ),
@@ -643,8 +643,8 @@ class InventoryRow extends StatelessWidget {
             color: selected
                 ? theme.colorScheme.tertiary
                 : isWorn
-                ? ink.gold
-                : ink.seam,
+                    ? ink.gold
+                    : ink.seam,
           ),
         ),
         child: InkWell(
@@ -700,14 +700,14 @@ class InventoryDieTile extends StatelessWidget {
     final shape = _boneShapes[faces];
     if (shape == null) return null;
     Widget image(int px) => Image.asset(
-      'assets/visuals/dice/die_${shape}_bone_$px.png',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.none,
-      isAntiAlias: false,
-      gaplessPlayback: true,
-    );
+          'assets/visuals/dice/die_${shape}_bone_$px.png',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.none,
+          isAntiAlias: false,
+          gaplessPlayback: true,
+        );
     // The 40 px cut, when the pack has it; the 44 px otherwise.
     if (size <= 40) {
       return Image.asset(
@@ -749,19 +749,18 @@ class InventoryDieTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       // The body is drawn at the tile's full size (not shrunk by the border), so
       // its pixels keep their scale.
-      child:
-          (body == null
+      child: (body == null
               // A shape with no bone body is the live solid at rest.
               ? (size >= 28
-                    ? Center(
-                        child: DieTile(
-                          dieId: dieId,
-                          faces: faces,
-                          size: size * 0.86,
-                          glowing: false,
-                        ),
-                      )
-                    : null)
+                  ? Center(
+                      child: DieTile(
+                        dieId: dieId,
+                        faces: faces,
+                        size: size * 0.86,
+                        glowing: false,
+                      ),
+                    )
+                  : null)
               : OverflowBox(
                   minWidth: size,
                   maxWidth: size,

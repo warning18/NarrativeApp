@@ -58,12 +58,11 @@ void main() {
           final at = floors(seed, h);
           for (var f = 1; f <= towerTop; f++) {
             // Pyre's x1.04 on floors 11 to 30 from Heat 4, on top.
-            final scale =
-                (h == 0
+            final scale = (h == 0
                     ? 1.0
                     : h == 5 && f >= 11
-                    ? 1.12
-                    : 1.05) *
+                        ? 1.12
+                        : 1.05) *
                 (h >= 4 && f >= 11 ? 1.04 : 1.0);
             expect(
               at[f - 1].extra,
@@ -76,7 +75,8 @@ void main() {
     },
   );
 
-  test('Smoke: one more affix on every warden and boss from Heat 2, no more '
+  test(
+      'Smoke: one more affix on every warden and boss from Heat 2, no more '
       'on the ordinary floors', () {
     for (var seed = 1; seed <= seeds; seed++) {
       final one = floors(seed, 1);
@@ -133,8 +133,7 @@ void main() {
     expect(
       aboveThree,
       greaterThan(aboveTwo),
-      reason:
-          'Flame brings no more Elites from floor 11 '
+      reason: 'Flame brings no more Elites from floor 11 '
           '($aboveTwo at Heat 2, $aboveThree at Heat 3)',
     );
   });
@@ -335,8 +334,7 @@ void main() {
       expect(
         top[h],
         lessThanOrEqualTo(top[h - 1] + .06),
-        reason:
-            'the top at Heat $h (${top[h]}) is above Heat ${h - 1} '
+        reason: 'the top at Heat $h (${top[h]}) is above Heat ${h - 1} '
             '(${top[h - 1]}): $top',
       );
     }
@@ -350,10 +348,10 @@ void main() {
 
 /// A run begun and not over.
 TowerRun playUnfinished() => towerStart(
-  seed: 1,
-  raceId: 'human',
-  professionId: 'warrior',
-  data: towerDataFromAssets(),
-  events: 0,
-  rules: 2,
-);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: towerDataFromAssets(),
+      events: 0,
+      rules: 2,
+    );

@@ -29,7 +29,9 @@ void main() {
       roadEncounterFigure(
         'scavengers',
         fightEnemyId: 'wreck_scavenger',
-      )!.sprite?.id,
+      )!
+          .sprite
+          ?.id,
       'wreck_scavenger',
     );
     // A fight with an enemy that has no art yet: a placeholder (sprite
@@ -48,7 +50,8 @@ void main() {
     }
   });
 
-  test('it walks in over 1.4 s, easing to a stop; with animations off it is '
+  test(
+      'it walks in over 1.4 s, easing to a stop; with animations off it is '
       'already there', () {
     final walk = EncounterWalk(sprite: null);
     expect(walk.progressAt(10), 0);

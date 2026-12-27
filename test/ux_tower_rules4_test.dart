@@ -47,13 +47,13 @@ void main() {
 
   final data = towerDataFromAssets();
   TowerRun base({List<String> perks = const []}) => towerStart(
-    seed: 5,
-    raceId: 'human',
-    professionId: 'warrior',
-    perks: perks,
-    rules: 4,
-    data: data,
-  );
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        perks: perks,
+        rules: 4,
+        data: data,
+      );
 
   setUp(() {
     rootBundle.clear();

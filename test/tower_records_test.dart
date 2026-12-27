@@ -76,16 +76,19 @@ void main() {
           ...switch (e) {
             TowerRivalRecord(:final floor, outrun: true) => [floor + 1],
             TowerShortcutRecord(:final floor, :final landedOn?) => [
-              for (var k = floor + 1; k < landedOn; k++) k,
-            ],
+                for (var k = floor + 1; k < landedOn; k++) k,
+              ],
             TowerParleyRecord(:final floor, passed: true) => [floor],
             _ => const <int>[],
           },
       };
       final end = c.run.status == TowerStatus.won ? towerTop : c.run.floor;
-      expect(passed, {
-        for (var k = 1; k <= end; k++) k,
-      }, reason: 'seed ${c.run.seed}');
+      expect(
+          passed,
+          {
+            for (var k = 1; k <= end; k++) k,
+          },
+          reason: 'seed ${c.run.seed}');
     }
   });
 
@@ -117,11 +120,13 @@ void main() {
   test('the bosses and wardens are where the floors put them', () {
     for (final c in climbs) {
       for (final f in c.fights) {
-        expect(f.kind, switch (f.floor % 10) {
-          0 => TowerFloorKind.boss,
-          5 => TowerFloorKind.warden,
-          _ => TowerFloorKind.fight,
-        });
+        expect(
+            f.kind,
+            switch (f.floor % 10) {
+              0 => TowerFloorKind.boss,
+              5 => TowerFloorKind.warden,
+              _ => TowerFloorKind.fight,
+            });
       }
     }
   });

@@ -29,10 +29,9 @@ import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) => Map<String, dynamic>.from(
-  (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>)[id]
-      as Map,
-);
+      (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
+          as Map<String, dynamic>)[id] as Map,
+    );
 
 void main() {
   setUp(rootBundle.clear);
@@ -59,9 +58,7 @@ void main() {
       () => container.read(appLanguageProvider.notifier).setLanguage(lang),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -70,9 +67,7 @@ void main() {
             }),
           ),
     );
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
               enemyId: 'harbor_rat',

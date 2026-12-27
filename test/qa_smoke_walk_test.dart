@@ -28,10 +28,10 @@ Map<String, dynamic> _json(String name) =>
         as Map<String, dynamic>;
 
 AllyState _ally(String id) => AllyState(
-  companionId: id,
-  currentHealth: AllyState.fullHealthSentinel,
-  approval: 10,
-);
+      companionId: id,
+      currentHealth: AllyState.fullHealthSentinel,
+      approval: 10,
+    );
 
 void main() {
   setUpAll(() async {

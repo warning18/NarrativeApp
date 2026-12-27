@@ -16,28 +16,30 @@ import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'support/pump.dart';
 
 ShipState _eel() => ShipState(
-  hull: 100,
-  maxHull: 100,
-  layers: 0,
-  rooms: {for (final room in ShipRoom.values) room: const RoomState(level: 1)},
-  weapons: const [
-    ShipWeapon(
-      id: 'ballista',
-      name: 'Ballista',
-      nameFr: 'Baliste',
-      damage: 12,
-      chargeTurns: 1,
-    ),
-  ],
-);
+      hull: 100,
+      maxHull: 100,
+      layers: 0,
+      rooms: {
+        for (final room in ShipRoom.values) room: const RoomState(level: 1)
+      },
+      weapons: const [
+        ShipWeapon(
+          id: 'ballista',
+          name: 'Ballista',
+          nameFr: 'Baliste',
+          damage: 12,
+          chargeTurns: 1,
+        ),
+      ],
+    );
 
 ShipState _raider() => buildEnemyShip(const {
-  'maxHull': 80,
-  'rooms': {'helm': 0, 'guns': 2, 'bulwark': 0, 'hold': 1},
-  'weapons': [
-    {'weaponName': 'Slow Gun', 'damage': 5, 'chargeTurns': 9},
-  ],
-});
+      'maxHull': 80,
+      'rooms': {'helm': 0, 'guns': 2, 'bulwark': 0, 'hold': 1},
+      'weapons': [
+        {'weaponName': 'Slow Gun', 'damage': 5, 'chargeTurns': 9},
+      ],
+    });
 
 const _you = ShipCrew(
   id: 'player',

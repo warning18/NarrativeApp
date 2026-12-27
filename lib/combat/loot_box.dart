@@ -41,21 +41,21 @@ const Map<ChestTier, int> _chestBaseGold = {
 };
 
 String chestTierLabelKey(ChestTier tier) => switch (tier) {
-  ChestTier.wooden => 'chest_tier_wooden',
-  ChestTier.iron => 'chest_tier_iron',
-  ChestTier.silver => 'chest_tier_silver',
-  ChestTier.gold => 'chest_tier_gold',
-  ChestTier.voidTier => 'chest_tier_void',
-};
+      ChestTier.wooden => 'chest_tier_wooden',
+      ChestTier.iron => 'chest_tier_iron',
+      ChestTier.silver => 'chest_tier_silver',
+      ChestTier.gold => 'chest_tier_gold',
+      ChestTier.voidTier => 'chest_tier_void',
+    };
 
 /// The asset id (also the icon file stem) for [tier].
 String chestTierAssetName(ChestTier tier) => switch (tier) {
-  ChestTier.wooden => 'wooden',
-  ChestTier.iron => 'iron',
-  ChestTier.silver => 'silver',
-  ChestTier.gold => 'gold',
-  ChestTier.voidTier => 'void',
-};
+      ChestTier.wooden => 'wooden',
+      ChestTier.iron => 'iron',
+      ChestTier.silver => 'silver',
+      ChestTier.gold => 'gold',
+      ChestTier.voidTier => 'void',
+    };
 
 ChestTier? chestTierFromName(String? name) {
   if (name == null) return null;
@@ -206,8 +206,7 @@ class LootBoxResult {
 /// same context always gives the same list.
 List<FortuneModifier> fortuneModifiersFor(LootContext context) {
   final mods = <FortuneModifier>[];
-  final luck =
-      context.playerLuck * _luckFortuneWeight +
+  final luck = context.playerLuck * _luckFortuneWeight +
       context.bestAllyLuck * _allyLuckFortuneWeight;
   if (luck != 0) mods.add(FortuneModifier('fortune_luck', luck));
   if (context.isElite) {
@@ -301,12 +300,12 @@ ChestTier finalTierFor(LootContext context, ChestTier rolled) {
 
 /// Slots a chest of [tier] holds (before the Perception extra slot).
 int _slotCountFor(ChestTier tier, Random random) => switch (tier) {
-  ChestTier.wooden => 1,
-  ChestTier.iron => 1 + random.nextInt(2),
-  ChestTier.silver => 2,
-  ChestTier.gold => 2 + random.nextInt(2),
-  ChestTier.voidTier => 3,
-};
+      ChestTier.wooden => 1,
+      ChestTier.iron => 1 + random.nextInt(2),
+      ChestTier.silver => 2,
+      ChestTier.gold => 2 + random.nextInt(2),
+      ChestTier.voidTier => 3,
+    };
 
 /// Gold for a chest of [tier] in [chapter].
 int _chestGoldFor(
@@ -365,8 +364,8 @@ Set<String> gearRaritiesFor(ChestTier tier, {bool rareOnly = false}) {
 
 String _rarityOf(Map<String, dynamic> item) =>
     item['rarity']?.toString().isNotEmpty ?? false
-    ? item['rarity'].toString()
-    : 'Common';
+        ? item['rarity'].toString()
+        : 'Common';
 
 /// Whether [item] is a Rare or a Relic: gear that never ages out of the
 /// chest once introduced, and the scarce draw among charms and tomes.
@@ -468,22 +467,22 @@ Map<String, double> _consumableWeightsFor(
   Map<String, dynamic> items,
 ) {
   Map<String, double> only(Map<String, double> wanted) => {
-    for (final e in wanted.entries)
-      if (items.containsKey(e.key)) e.key: e.value,
-  };
+        for (final e in wanted.entries)
+          if (items.containsKey(e.key)) e.key: e.value,
+      };
   return switch (tier) {
     ChestTier.wooden => only({'potion_minor': 1}),
     ChestTier.iron => only({'potion_minor': 7, 'antidote': 3}),
     ChestTier.silver => only({
-      'potion_minor': 5,
-      'antidote': 2.5,
-      'potion_major': 2.5,
-    }),
+        'potion_minor': 5,
+        'antidote': 2.5,
+        'potion_major': 2.5,
+      }),
     ChestTier.gold || ChestTier.voidTier => only({
-      'potion_major': 6,
-      'antidote': 2,
-      'potion_minor': 2,
-    }),
+        'potion_major': 6,
+        'antidote': 2,
+        'potion_minor': 2,
+      }),
   };
 }
 
@@ -502,9 +501,8 @@ LootBoxResult rollLootBox(
   final rolled = tierForRoll(roll);
   final tier = finalTierFor(context, rolled);
   final floor = _tierFloorFor(context);
-  final floorApplied = floor != null && floor.index > rolled.index
-      ? floor
-      : null;
+  final floorApplied =
+      floor != null && floor.index > rolled.index ? floor : null;
 
   var gold = _chestGoldFor(
     tier,
@@ -602,10 +600,10 @@ LootBoxResult rollLootBox(
 /// chest extends it, anything Silver or better resets it, Iron leaves it
 /// alone.
 int nextPityStreak(int current, ChestTier tier) => switch (tier) {
-  ChestTier.wooden => current + 1,
-  ChestTier.iron => current,
-  _ => 0,
-};
+      ChestTier.wooden => current + 1,
+      ChestTier.iron => current,
+      _ => 0,
+    };
 
 /// The last-[keep] drops list to persist after [dropped] joined it.
 List<String> nextRecentLootIds(

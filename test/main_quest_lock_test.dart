@@ -65,24 +65,22 @@ void main() {
       // Explored and with two of the chapter's quests done, the way opens.
       await tester.runAsync(
         () => notifier.loadSession(
-          container
-              .read(playerSessionProvider)
-              .copyWith(
-                completedZoneIds: const ['z_cinder_row', 'z_scaffold_yards'],
-                completedQuestIds: const [
-                  'q_ch3_ashen_oath',
-                  'q_ch3_void_relic',
-                ],
-                flags: [
-                  ...container.read(playerSessionProvider).flags,
-                  'hub_3005_oath',
-                  'hub_3005_wisp',
-                  'hub_3005_acolyte',
-                  'hub_3005_relic',
-                  'hub_3005_golem',
-                  'hub_3005_stalker',
-                ],
-              ),
+          container.read(playerSessionProvider).copyWith(
+            completedZoneIds: const ['z_cinder_row', 'z_scaffold_yards'],
+            completedQuestIds: const [
+              'q_ch3_ashen_oath',
+              'q_ch3_void_relic',
+            ],
+            flags: [
+              ...container.read(playerSessionProvider).flags,
+              'hub_3005_oath',
+              'hub_3005_wisp',
+              'hub_3005_acolyte',
+              'hub_3005_relic',
+              'hub_3005_golem',
+              'hub_3005_stalker',
+            ],
+          ),
         ),
       );
       await settleApp(tester);

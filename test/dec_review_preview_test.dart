@@ -27,13 +27,13 @@ const _armed = {
 
 /// What each foe's bar says it would lose, by its full health.
 Map<int, int> _shown(WidgetTester tester) => {
-  for (final bar in fightBars(tester)) bar.max: bar.pending,
-};
+      for (final bar in fightBars(tester)) bar.max: bar.pending,
+    };
 
 /// Each foe's health now, by its full health.
 Map<int, int> _left(WidgetTester tester) => {
-  for (final bar in fightBars(tester)) bar.max: bar.current,
-};
+      for (final bar in fightBars(tester)) bar.max: bar.current,
+    };
 
 /// Plays a round and returns what was shown and what was dealt, foe by foe,
 /// the one aimed at first (the hero's own bar left out), and whether a plate
@@ -45,10 +45,8 @@ Future<({List<int> shown, List<int> dealt, bool unsure})> _round(
   await fight.roll();
   final shown = _shown(tester), before = _left(tester);
   final healths = shown.keys.where((h) => h != 400).toList();
-  final unsure = find
-      .byKey(const Key('fight_plate_unsure'))
-      .evaluate()
-      .isNotEmpty;
+  final unsure =
+      find.byKey(const Key('fight_plate_unsure')).evaluate().isNotEmpty;
   // The die says what the bar of the foe it aims at says; under a "?" the
   // bar tells the half a resistance would leave of it.
   final aimed = shown[healths.first]!;
@@ -208,28 +206,29 @@ void main() {
       WidgetTester tester,
       Map<String, dynamic> face,
       Map<String, dynamic> foe,
-    ) => enterDecFight(
-      tester,
-      professionId: 'warrior',
-      faces: [face],
-      foes: [
-        sturdyFoe({
-          'weakTo': <String>[],
-          'resists': <String>[],
-          'damage': 1,
-          ...foe,
-        }),
-      ],
-      session: _armed,
-    );
+    ) =>
+        enterDecFight(
+          tester,
+          professionId: 'warrior',
+          faces: [face],
+          foes: [
+            sturdyFoe({
+              'weakTo': <String>[],
+              'resists': <String>[],
+              'damage': 1,
+              ...foe,
+            }),
+          ],
+          session: _armed,
+        );
 
     // The one foe's health and what the blow says it takes. (The floor
     // scales the health a foe is given: read from its bar; the blow, from the
     // number the die says, its bar only tells what it surely loses.)
     (int, int) foe(WidgetTester tester, DecFight fight) => (
-      _left(tester).entries.firstWhere((e) => e.key != 400).value,
-      int.parse(fight.strike!.split(' ').first),
-    );
+          _left(tester).entries.firstWhere((e) => e.key != 400).value,
+          int.parse(fight.strike!.split(' ').first),
+        );
 
     testWidgets('an element not tried on it yet may be resisted', (
       tester,

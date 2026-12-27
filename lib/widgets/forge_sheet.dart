@@ -84,9 +84,10 @@ class _ForgeSheetViewState extends ConsumerState<ForgeSheetView> {
     final gold = (item['craftGold'] as num?)?.toInt() ?? 0;
     if (session.gold < gold) return false;
     return craftMaterialsFor(item).entries.every(
-      (m) =>
-          session.inventoryItemIds.where((i) => i == m.key).length >= m.value,
-    );
+          (m) =>
+              session.inventoryItemIds.where((i) => i == m.key).length >=
+              m.value,
+        );
   }
 
   /// Asks whether the Bone-Caster's Hut rolls the flawed piece again; true
@@ -188,9 +189,8 @@ class _ForgeSheetViewState extends ConsumerState<ForgeSheetView> {
           pieceName: forgedNameFor(name, roll.tier, lang),
           spent: spent,
           coinLine: coinLine,
-          canForgeAnother: ref
-              .read(playerSessionProvider.notifier)
-              .canCraft(item),
+          canForgeAnother:
+              ref.read(playerSessionProvider.notifier).canCraft(item),
         );
         if (!mounted) break;
       }
@@ -202,11 +202,9 @@ class _ForgeSheetViewState extends ConsumerState<ForgeSheetView> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(playerSessionProvider);
-    final items =
-        ref.watch(localizedDbProvider(itemsSchema)).value ??
+    final items = ref.watch(localizedDbProvider(itemsSchema)).value ??
         const <String, dynamic>{};
-    final shops =
-        ref.watch(localizedDbProvider(shopsSchema)).value ??
+    final shops = ref.watch(localizedDbProvider(shopsSchema)).value ??
         const <String, dynamic>{};
     final lang = ref.watch(appLanguageProvider);
     final theme = Theme.of(context);
@@ -249,9 +247,8 @@ class _ForgeSheetViewState extends ConsumerState<ForgeSheetView> {
     final clans = ref.watch(clanDataProvider);
     final keeper = shops[widget.shopId] as Map<String, dynamic>?;
     final line = keeper?['keeperLine']?.toString() ?? '';
-    final firstSentence = line.contains('. ')
-        ? line.substring(0, line.indexOf('. ') + 1)
-        : line;
+    final firstSentence =
+        line.contains('. ') ? line.substring(0, line.indexOf('. ') + 1) : line;
     final keeperName = keeper?['keeperName']?.toString() ?? '';
 
     String carriedOf(String id) =>
@@ -520,38 +517,38 @@ class _ForgeSheetViewState extends ConsumerState<ForgeSheetView> {
                       ).replaceAll('{n}', '${gold - session.gold}');
                     }
                     Widget need(String text, bool ok) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: ok
-                              ? Palette.goodStrong
-                              : theme.colorScheme.error,
-                        ),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            ok ? Icons.check : Icons.close,
-                            size: IconSize.s16,
-                            color: ok
-                                ? Palette.goodStrong
-                                : theme.colorScheme.error,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
                           ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              text,
-                              style: theme.textTheme.labelMedium,
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: ok
+                                  ? Palette.goodStrong
+                                  : theme.colorScheme.error,
                             ),
+                            borderRadius: BorderRadius.circular(6),
                           ),
-                        ],
-                      ),
-                    );
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                ok ? Icons.check : Icons.close,
+                                size: IconSize.s16,
+                                color: ok
+                                    ? Palette.goodStrong
+                                    : theme.colorScheme.error,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  text,
+                                  style: theme.textTheme.labelMedium,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
                     return Card(
                       key: ValueKey('forge_card_$id'),
                       child: Padding(

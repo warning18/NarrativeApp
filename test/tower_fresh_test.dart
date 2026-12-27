@@ -35,8 +35,8 @@ void main() {
       data: data,
     );
     expect(plain.freshBargains && plain.freshDoors, isTrue);
-    final on = start(1)
-        .copyWith(bargainDeals: {5: 'smith:d6:0:3'}, bargainTaken: {5});
+    final on =
+        start(1).copyWith(bargainDeals: {5: 'smith:d6:0:3'}, bargainTaken: {5});
     final read = TowerRun.fromJson(
       jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>,
     );
@@ -176,12 +176,12 @@ void main() {
     });
 
     TowerRun withDeal(TowerBargainDeal deal, int floor) => start(7).copyWith(
-      floor: floor + 1,
-      store: floor,
-      coins: 50,
-      potions: 2,
-      bargainDeals: {floor: deal.name},
-    );
+          floor: floor + 1,
+          store: floor,
+          coins: 50,
+          potions: 2,
+          bargainDeals: {floor: deal.name},
+        );
 
     test('what each deal does, now and for the climb', () {
       const floor = 14;

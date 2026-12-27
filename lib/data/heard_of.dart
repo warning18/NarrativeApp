@@ -106,10 +106,10 @@ String? mapGoalIn(Iterable<String> flags, Set<String> visited) {
 
 /// [flags] with [landmarkId] as the one map goal (null: none).
 List<String> withMapGoal(Iterable<String> flags, String? landmarkId) => [
-  for (final flag in flags)
-    if (!flag.startsWith(mapGoalPrefix)) flag,
-  if (landmarkId != null) mapGoalFlag(landmarkId),
-];
+      for (final flag in flags)
+        if (!flag.startsWith(mapGoalPrefix)) flag,
+      if (landmarkId != null) mapGoalFlag(landmarkId),
+    ];
 
 /// What the sheet offers for each of [history]'s places heard of, in
 /// [chapter] with [flags] held: see docs/proposals/heard-of-places.md.
@@ -132,8 +132,7 @@ Map<String, HeardOfPlace> heardOfPlacesOf({
 
   final placeOf = <String, StoryNode>{};
   for (final place in loopPlaces(story)) {
-    final landmark =
-        landmarkOfScene(place.id) ??
+    final landmark = landmarkOfScene(place.id) ??
         landmarkOfScene(place.settlement?.arrivalNodeId ?? '');
     if (landmark != null) placeOf.putIfAbsent(landmark.id, () => place);
   }
@@ -163,18 +162,19 @@ Map<String, HeardOfPlace> heardOfPlacesOf({
       String? expeditionId,
       String? portId,
       List<String> waits = const [],
-    }) => HeardOfPlace(
-      landmarkId: id,
-      action: HeardOfAction.markGoal,
-      reason: reason,
-      placeNodeId: place?.id,
-      chapter: inChapter ?? place?.settlement?.chapter,
-      roadIds: [for (final r in roads) r.id],
-      bySea: bySea,
-      expeditionId: expeditionId,
-      expeditionPortId: portId,
-      waitsOnFlags: waits,
-    );
+    }) =>
+        HeardOfPlace(
+          landmarkId: id,
+          action: HeardOfAction.markGoal,
+          reason: reason,
+          placeNodeId: place?.id,
+          chapter: inChapter ?? place?.settlement?.chapter,
+          roadIds: [for (final r in roads) r.id],
+          bySea: bySea,
+          expeditionId: expeditionId,
+          expeditionPortId: portId,
+          waitsOnFlags: waits,
+        );
 
     if (place == null) {
       result[id] = goal(HeardOfReason.storyOnly);
@@ -189,8 +189,7 @@ Map<String, HeardOfPlace> heardOfPlacesOf({
       result[id] = goal(HeardOfReason.laterChapter);
       continue;
     }
-    final found =
-        !place.settlement!.mustDiscover ||
+    final found = !place.settlement!.mustDiscover ||
         held.contains(placeFoundFlag(place.id));
     if (found) {
       result[id] = bySea && !harbourBuilt
@@ -207,17 +206,16 @@ Map<String, HeardOfPlace> heardOfPlacesOf({
     }
 
     // Not found: the expedition that finds it (one not yet cleared first).
-    final finders =
-        [
-          for (final MapEntry(:key, :value) in zones.entries)
-            if (value is Map<String, dynamic> &&
-                zoneDiscoveries(value).contains(place.id))
-              key,
-        ]..sort((a, b) {
-          final byDone =
-              (completed.contains(a) ? 1 : 0) - (completed.contains(b) ? 1 : 0);
-          return byDone != 0 ? byDone : a.compareTo(b);
-        });
+    final finders = [
+      for (final MapEntry(:key, :value) in zones.entries)
+        if (value is Map<String, dynamic> &&
+            zoneDiscoveries(value).contains(place.id))
+          key,
+    ]..sort((a, b) {
+        final byDone =
+            (completed.contains(a) ? 1 : 0) - (completed.contains(b) ? 1 : 0);
+        return byDone != 0 ? byDone : a.compareTo(b);
+      });
     if (finders.isEmpty) {
       result[id] = goal(HeardOfReason.storyOnly);
       continue;

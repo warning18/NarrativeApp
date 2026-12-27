@@ -748,21 +748,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final open = _open == titleKey;
     final summary = switch (titleKey) {
       'language' => Text(
-        ref.watch(appLanguageProvider) == AppLanguage.fr
-            ? 'Fran\u00e7ais'
-            : 'English',
-      ),
-      'theme_mode_section' => Text(
-        tr(ref, 'theme_mode_${ref.watch(themeModeProvider).name}'),
-      ),
-      'app_mode_section_title' => Text(
-        tr(
-          ref,
-          ref.watch(appModeProvider) == AppMode.edit
-              ? 'edit_mode_label'
-              : 'in_game_mode_label',
+          ref.watch(appLanguageProvider) == AppLanguage.fr
+              ? 'Fran\u00e7ais'
+              : 'English',
         ),
-      ),
+      'theme_mode_section' => Text(
+          tr(ref, 'theme_mode_${ref.watch(themeModeProvider).name}'),
+        ),
+      'app_mode_section_title' => Text(
+          tr(
+            ref,
+            ref.watch(appModeProvider) == AppMode.edit
+                ? 'edit_mode_label'
+                : 'in_game_mode_label',
+          ),
+        ),
       'updates_section' => const Text(AppInfo.version),
       _ => null,
     };

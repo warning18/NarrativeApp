@@ -30,8 +30,7 @@ class PlayerStatsBar extends ConsumerWidget {
     final session = ref.watch(playerSessionProvider);
     final scheme = Theme.of(context).colorScheme;
     final ink = InkColors.of(context);
-    final lowHealth =
-        session.maxHealth > 0 &&
+    final lowHealth = session.maxHealth > 0 &&
         session.currentHealth * 10 <= session.maxHealth * 3;
     // From chapter 2 the road has its rules: rations, and the days that
     // gather the chapter's enemies.
@@ -222,11 +221,11 @@ class _PlayerStatusSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(playerSessionProvider);
     Widget row(IconData icon, String label, String value) => ListTile(
-      dense: true,
-      leading: Icon(icon, size: IconSize.s16),
-      title: Text(label),
-      trailing: Text(value, style: Theme.of(context).textTheme.titleSmall),
-    );
+          dense: true,
+          leading: Icon(icon, size: IconSize.s16),
+          title: Text(label),
+          trailing: Text(value, style: Theme.of(context).textTheme.titleSmall),
+        );
     void openPlay() {
       Navigator.of(context).pop();
       ref.read(homeTabIndexProvider.notifier).state = questsTabIndex(

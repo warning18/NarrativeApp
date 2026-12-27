@@ -22,28 +22,28 @@ import 'package:narrative_data_app/widgets/station_die.dart';
 import 'support/pump.dart';
 
 StationFace _face(FaceKind kind, int value, [int index = 0]) => StationFace(
-  DiceFaceResult(
-    faceIndex: index,
-    faceName: '',
-    type: kind.name,
-    value: value,
-    linkedSkillID: '',
-    element: 'None',
-  ),
-  kind,
-);
+      DiceFaceResult(
+        faceIndex: index,
+        faceName: '',
+        type: kind.name,
+        value: value,
+        linkedSkillID: '',
+        element: 'None',
+      ),
+      kind,
+    );
 
 ShipCrew _member(String id, {bool player = false}) => ShipCrew(
-  id: id,
-  name: id,
-  strength: 3,
-  dexterity: 3,
-  constitution: 3,
-  wisdom: 3,
-  health: 40,
-  maxHealth: 50,
-  isPlayer: player,
-);
+      id: id,
+      name: id,
+      strength: 3,
+      dexterity: 3,
+      constitution: 3,
+      wisdom: 3,
+      health: 40,
+      maxHealth: 50,
+      isPlayer: player,
+    );
 
 ShipState _ship({int hull = 100, List<ShipWeapon> weapons = const []}) =>
     ShipState(
@@ -85,20 +85,21 @@ ShipBattle _battle(
   Map<String, CrewDie> dice, {
   ShipState? player,
   ShipState? enemy,
-}) => ShipBattle(
-  player: player ?? _ship(weapons: const [_gun]),
-  enemy: enemy ?? _ship(weapons: const [_theirGun]),
-  crew: [
-    _member('player', player: true),
-    _member('kelda'),
-    _member('grosh'),
-    _member('maren'),
-  ],
-  random: Random(1),
-  rules: ShipBattleRules.classic,
-  crewDice: dice,
-  diceSeed: 7,
-);
+}) =>
+    ShipBattle(
+      player: player ?? _ship(weapons: const [_gun]),
+      enemy: enemy ?? _ship(weapons: const [_theirGun]),
+      crew: [
+        _member('player', player: true),
+        _member('kelda'),
+        _member('grosh'),
+        _member('maren'),
+      ],
+      random: Random(1),
+      rules: ShipBattleRules.classic,
+      crewDice: dice,
+      diceSeed: 7,
+    );
 
 void main() {
   test('a die shows only the faces its room can use', () {
@@ -113,8 +114,8 @@ void main() {
       _face(FaceKind.empty, 0),
     ]);
     List<FaceKind> kinds(ShipRoom r) => [
-      for (final f in die.forRoom(r)) f.kind,
-    ];
+          for (final f in die.forRoom(r)) f.kind,
+        ];
     expect(kinds(ShipRoom.guns), [FaceKind.attack, FaceKind.poison]);
     expect(kinds(ShipRoom.bulwark), [FaceKind.defend]);
     expect(kinds(ShipRoom.hold), [FaceKind.heal, FaceKind.mana]);
@@ -194,7 +195,8 @@ void main() {
     final plain = make(const {})..endRound();
     final healed = make({
       'maren': CrewDie([_face(FaceKind.heal, 10)]),
-    })..endRound();
+    })
+      ..endRound();
     expect(healed.player.hull - plain.player.hull, 5);
     expect(
       healed.log.any((l) => l.key == 'ship_log_hull_patched' && l.n == 5),
@@ -208,7 +210,8 @@ void main() {
     final plain = make(const {})..endRound();
     final wound = make({
       'maren': CrewDie([_face(FaceKind.mana, 4)]),
-    })..endRound();
+    })
+      ..endRound();
     int charge(ShipBattle b) => b.weaponById('slow')!.charge;
     expect(charge(wound) - charge(plain), 1);
   });
@@ -217,7 +220,8 @@ void main() {
     final plain = _battle(const {})..startEnemyPhase();
     final stunned = _battle({
       'player': CrewDie([_face(FaceKind.stun, 0)]),
-    })..startEnemyPhase();
+    })
+      ..startEnemyPhase();
     expect(plain.enemy.weapons.first.isReady, isTrue);
     expect(
       stunned.enemy.weapons.first.charge,
@@ -236,18 +240,18 @@ void main() {
         _face(FaceKind.attack, 5, 1),
       ]);
       Widget app(int turn, StationRoll roll) => MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: StationDie(
-              die: die,
-              roll: roll,
-              turn: turn,
-              accent: Colors.teal,
-              size: 40,
+            home: Scaffold(
+              body: Center(
+                child: StationDie(
+                  die: die,
+                  roll: roll,
+                  turn: turn,
+                  accent: Colors.teal,
+                  size: 40,
+                ),
+              ),
             ),
-          ),
-        ),
-      );
+          );
       final first = rollStationDie(die, 'kelda', ShipRoom.guns, 1, 7);
       await tester.pumpWidget(app(1, first));
       expect(find.byType(Die3D), findsOneWidget);

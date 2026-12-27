@@ -12,31 +12,33 @@ import 'package:narrative_data_app/widgets/fight_block.dart';
 
 void main() {
   Future<void> plate(WidgetTester tester, double width) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: TowerPanelStyle(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: width,
-              child: FightBlock(
-                name: 'Venomous Inquisition Auxiliary',
-                plainName: 'Inquisition Auxiliary',
-                plateColor: enemyGroups['dominion']!.color,
-                group: enemyGroups['dominion'],
-                marks: [
-                  FightMark(icon: elementIcon('Light'), text: '×3', weak: true),
-                  FightMark(icon: elementIcon('Fire'), text: '×3', weak: true),
-                ],
-                head: const SizedBox(),
-                bar: const SizedBox(height: 10),
+        MaterialApp(
+          home: Scaffold(
+            body: TowerPanelStyle(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  child: FightBlock(
+                    name: 'Venomous Inquisition Auxiliary',
+                    plainName: 'Inquisition Auxiliary',
+                    plateColor: enemyGroups['dominion']!.color,
+                    group: enemyGroups['dominion'],
+                    marks: [
+                      FightMark(
+                          icon: elementIcon('Light'), text: '×3', weak: true),
+                      FightMark(
+                          icon: elementIcon('Fire'), text: '×3', weak: true),
+                    ],
+                    head: const SizedBox(),
+                    bar: const SizedBox(height: 10),
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   testWidgets('a narrow plate: the plain name, readable', (tester) async {
     await plate(tester, 160);

@@ -212,13 +212,13 @@ void main() {
       tester,
     ) async {
       Widget meter(double v) => _app(
-        Scaffold(
-          body: Padding(
-            padding: const EdgeInsets.all(20),
-            child: StandingMeter(value: v),
-          ),
-        ),
-      );
+            Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(20),
+                child: StandingMeter(value: v),
+              ),
+            ),
+          );
       await tester.pumpWidget(meter(10));
       expect(tester.hasRunningAnimations, isFalse);
       await tester.pumpWidget(meter(40));
@@ -237,10 +237,10 @@ void main() {
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
       Widget meter(double v) => _app(
-        Scaffold(
-          body: Center(child: StandingMeter(value: v)),
-        ),
-      );
+            Scaffold(
+              body: Center(child: StandingMeter(value: v)),
+            ),
+          );
       await tester.pumpWidget(meter(10));
       await tester.pumpWidget(meter(-60));
       expect(tester.hasRunningAnimations, isFalse);
@@ -271,8 +271,8 @@ void main() {
       expect(find.text('Could not load'), findsOneWidget);
       expect(find.text('boom'), findsOneWidget);
       final text = tester.widget<Text>(find.text('Could not load'));
-      final scheme = Theme.of(tester.element(find.text('Could not load')))
-          .colorScheme;
+      final scheme =
+          Theme.of(tester.element(find.text('Could not load'))).colorScheme;
       expect(text.style?.color, scheme.error);
     });
   });

@@ -49,8 +49,7 @@ void main() {
       expect(
         bad,
         isEmpty,
-        reason:
-            'dice.json: ${bad.length} of ${dice.length} dice outside '
+        reason: 'dice.json: ${bad.length} of ${dice.length} dice outside '
             '{4, 6, 8, 10, 12}: ${describe(bad)}',
       );
       expect(
@@ -70,8 +69,7 @@ void main() {
       if (!_allowed.contains(faces)) bad[e.key] = faces;
       // Calling mastery's dice (tower_mastery.dart) are not in dice.json:
       // each keeps the size of the die it is made from.
-      final from =
-          towerMasteryDice.values
+      final from = towerMasteryDice.values
               .where((d) => d.id == e.key)
               .map((d) => d.base)
               .firstOrNull ??
@@ -86,8 +84,7 @@ void main() {
     expect(
       bad,
       isEmpty,
-      reason:
-          'the Tower rolls ${bad.length} dice outside {4, 6, 8, 10, 12}: '
+      reason: 'the Tower rolls ${bad.length} dice outside {4, 6, 8, 10, 12}: '
           '${describe(bad)}',
     );
     // The Tower's own faces keep the die's size (towerDieFaces says so).

@@ -217,7 +217,8 @@ void main() {
         'deep_fr': {'en': 'x', 'fr': 'y'},
       },
       'Fr': 'not a French key',
-    }, 'r').toList();
+    }, 'r')
+        .toList();
     expect(found.map((f) => f.path), [
       'r.name_fr',
       'r.phases[0].nameFr',

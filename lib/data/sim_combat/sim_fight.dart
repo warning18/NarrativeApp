@@ -188,9 +188,9 @@ class _SimFight {
 
   /// The hero's meter cap: Bastion's Bedrock raises it (carver_bastion.dart).
   int get heroMeterCap => bastionMeterCap(
-    c.maxHealth,
-    bedrock: simBastionKit.contains(BastionSkill.bedrock),
-  );
+        c.maxHealth,
+        bedrock: simBastionKit.contains(BastionSkill.bedrock),
+      );
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
@@ -204,8 +204,8 @@ class _SimFight {
   /// [block] raised by the High Ground, as the fight screen's.
   int highGround(int block) =>
       condition == BattlefieldCondition.highGround && block > 0
-      ? (block * highGroundBlockMultiplier).round()
-      : block;
+          ? (block * highGroundBlockMultiplier).round()
+          : block;
 
   /// A damage-only multiplier on every enemy, after the curve (the fight
   /// screen's EncounterModifiers.damageMultiplier).
@@ -265,9 +265,8 @@ class _SimFight {
           if (e.isAlive) e,
       ];
       if (living.isEmpty) continue;
-      final targets = hit.one
-          ? [living[random.nextInt(living.length)]]
-          : living;
+      final targets =
+          hit.one ? [living[random.nextInt(living.length)]] : living;
       for (final e in targets) {
         final amount = hit.amountFor(e.maxHealth);
         e.health = hit.mend
@@ -378,9 +377,8 @@ class _SimFight {
         final rule? => (amount) => rule.heal(amount, round ?? ctxRound),
         null => null,
       },
-      fatigue: on('fatigue')
-          ? (amount) => fatiguedHeal(amount, healsGiven++)
-          : null,
+      fatigue:
+          on('fatigue') ? (amount) => fatiguedHeal(amount, healsGiven++) : null,
     );
     if (healing > 0) healedBy[source] = (healedBy[source] ?? 0) + healing;
     return healing;
@@ -526,9 +524,9 @@ class _SimFight {
   // wounded member standing, the healer on a tie. 0 is the hero, then the
   // companions in order.
   int healTargetOf(int healer) => defaultHealTarget([
-    (current: c.currentHealth, max: c.maxHealth),
-    for (final a in allies) (current: a.currentHealth, max: a.maxHealth),
-  ], healer);
+        (current: c.currentHealth, max: c.maxHealth),
+        for (final a in allies) (current: a.currentHealth, max: a.maxHealth),
+      ], healer);
   int currentOf(int i) =>
       i == 0 ? c.currentHealth : allies[i - 1].currentHealth;
   int maxOf(int i) => i == 0 ? c.maxHealth : allies[i - 1].maxHealth;

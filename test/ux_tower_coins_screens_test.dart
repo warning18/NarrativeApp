@@ -36,8 +36,7 @@ import 'package:narrative_data_app/widgets/ink_popup.dart';
 
 final _data = towerDataFromAssets();
 
-TowerRun _table({int coins = 20, int heat = 0}) =>
-    towerStart(
+TowerRun _table({int coins = 20, int heat = 0}) => towerStart(
       seed: 5,
       raceId: 'human',
       professionId: 'warrior',
@@ -199,17 +198,18 @@ void main() {
     List<String> worn = const [],
     Set<String> trims = const {},
     String? trim,
-  }) => TowerProgress(
-    marks: marks,
-    runs: 9,
-    wins: 3,
-    bestFloor: 23,
-    unlocked: unlocked,
-    perks: perks,
-    worn: worn,
-    trims: trims,
-    trim: trim,
-  );
+  }) =>
+      TowerProgress(
+        marks: marks,
+        runs: 9,
+        wins: 3,
+        bestFloor: 23,
+        unlocked: unlocked,
+        perks: perks,
+        worn: worn,
+        trims: trims,
+        trim: trim,
+      );
   final allUnlocks = {for (final u in towerUnlocks) u.id};
 
   Future<void> openMarks(WidgetTester t, TowerProgress p, [int? tab]) async {
@@ -295,7 +295,8 @@ void main() {
     );
   });
 
-  testWidgets('Marks round 2: the perks fold while the Unlocks are not all '
+  testWidgets(
+      'Marks round 2: the perks fold while the Unlocks are not all '
       'bought', (t) async {
     await openMarks(t, marks(marks: 500), 1);
     expect(find.byKey(const Key('tower_perks_fold')), findsOneWidget);
@@ -319,7 +320,8 @@ void main() {
     expect(find.byKey(const Key('tower_marks_tab_2')), findsNothing);
   });
 
-  testWidgets('Marks round 2: switched on, the Looks are sealed until every '
+  testWidgets(
+      'Marks round 2: switched on, the Looks are sealed until every '
       'Unlock is bought', (t) async {
     towerLooksTabOn = true;
     await openMarks(t, marks(marks: 100), 2);
@@ -537,9 +539,7 @@ void main() {
 /// it, clear of the frame's ring (consistency PR 2: no button cut by it).
 void _clearOfFrame(WidgetTester t, Finder button) {
   final dialog = find.ancestor(of: button, matching: find.byType(Material));
-  final frame = t
-      .widgetList<Material>(dialog)
-      .firstWhere(
+  final frame = t.widgetList<Material>(dialog).firstWhere(
         (m) => m.shape is InkPopupBorder,
         orElse: () => throw TestFailure('no iron frame around the button'),
       );

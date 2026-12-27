@@ -62,20 +62,20 @@ class PanelFxPlay {
 
   /// How long it lasts.
   double get length => switch (kind) {
-    PanelFxKind.tick => 560,
-    PanelFxKind.hit => switch (skill) {
-      PanelFxSkill.basic => strong ? 560 : 440,
-      PanelFxSkill.fire => strong ? 1100 : 900,
-      PanelFxSkill.poison => 560,
-    },
-  };
+        PanelFxKind.tick => 560,
+        PanelFxKind.hit => switch (skill) {
+            PanelFxSkill.basic => strong ? 560 : 440,
+            PanelFxSkill.fire => strong ? 1100 : 900,
+            PanelFxSkill.poison => 560,
+          },
+      };
 
   /// When the first blow lands.
   double get hitAt => switch (skill) {
-    PanelFxSkill.basic => 110,
-    PanelFxSkill.fire => 260,
-    PanelFxSkill.poison => 90,
-  };
+        PanelFxSkill.basic => 110,
+        PanelFxSkill.fire => 260,
+        PanelFxSkill.poison => 90,
+      };
 }
 
 /// The effects in flight and the clock they run on.
@@ -111,20 +111,21 @@ class PanelFxPlayer extends ChangeNotifier {
     String text = '',
     PanelFxKind kind = PanelFxKind.hit,
     double delayMs = 0,
-  }) => add(
-    PanelFxPlay(
-      skill: skill,
-      kind: kind,
-      onFoe: onFoe,
-      index: index,
-      count: count,
-      startMs: (frozenMs == null ? nowMs : 0) + delayMs,
-      strong: strong,
-      crit: crit,
-      text: text,
-      seed: active.length * 7 + 3,
-    ),
-  );
+  }) =>
+      add(
+        PanelFxPlay(
+          skill: skill,
+          kind: kind,
+          onFoe: onFoe,
+          index: index,
+          count: count,
+          startMs: (frozenMs == null ? nowMs : 0) + delayMs,
+          strong: strong,
+          crit: crit,
+          text: text,
+          seed: active.length * 7 + 3,
+        ),
+      );
 
   /// The time of [p] now.
   double msOf(PanelFxPlay p) => (frozenMs ?? nowMs) - p.startMs;
@@ -143,8 +144,8 @@ class PanelFxPlayer extends ChangeNotifier {
 
   /// Whether a blow has just landed on a side's panel (its snow comes off).
   bool hitOn(bool foe) => active.any(
-    (p) => p.kind == PanelFxKind.hit && p.onFoe == foe && msOf(p) < 150,
-  );
+        (p) => p.kind == PanelFxKind.hit && p.onFoe == foe && msOf(p) < 150,
+      );
 
   /// How far the foes' panel moves now (a pixel or two, only that panel).
   Offset panelOffset(bool foe) {
@@ -223,8 +224,7 @@ class PanelFxShake extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tremble =
-        ref.watch(trembleEnabledProvider) &&
+    final tremble = ref.watch(trembleEnabledProvider) &&
         !MediaQuery.disableAnimationsOf(context);
     return ListenableBuilder(
       listenable: panelFx,
@@ -245,8 +245,7 @@ class PanelFxScreenShake extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tremble =
-        ref.watch(trembleEnabledProvider) &&
+    final tremble = ref.watch(trembleEnabledProvider) &&
         !MediaQuery.disableAnimationsOf(context);
     return ListenableBuilder(
       listenable: panelFx,
@@ -335,8 +334,7 @@ class _PanelFxLayerState extends ConsumerState<PanelFxLayer>
   @override
   Widget build(BuildContext context) {
     final on = ref.watch(combatEffectsEnabledProvider);
-    final tint =
-        ref.watch(trembleEnabledProvider) &&
+    final tint = ref.watch(trembleEnabledProvider) &&
         !MediaQuery.disableAnimationsOf(context);
     if (!on) return const SizedBox.shrink();
     final keys = PanelFxKeys.of(context);
@@ -426,11 +424,11 @@ class _FxPainter extends CustomPainter {
     ..color = c.withValues(alpha: a.clamp(0.0, 1.0));
 
   Rect _snap(Rect r) => Rect.fromLTRB(
-    r.left.roundToDouble(),
-    r.top.roundToDouble(),
-    r.right.roundToDouble(),
-    r.bottom.roundToDouble(),
-  );
+        r.left.roundToDouble(),
+        r.top.roundToDouble(),
+        r.right.roundToDouble(),
+        r.bottom.roundToDouble(),
+      );
 
   Rect _panel(bool onFoe) => onFoe ? foe : party;
 
@@ -548,18 +546,18 @@ class _FxPainter extends CustomPainter {
     final y = origin.dy - 18 * _easeOut(p);
     final a = 1 - _seg(ms, at + life * 0.65, at + life);
     TextPainter mk(Color col) => TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          fontFamily: InkFonts.display,
-          fontSize: size,
-          fontWeight: FontWeight.w700,
-          color: col.withValues(alpha: a),
-          height: 1,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+          text: TextSpan(
+            text: text,
+            style: TextStyle(
+              fontFamily: InkFonts.display,
+              fontSize: size,
+              fontWeight: FontWeight.w700,
+              color: col.withValues(alpha: a),
+              height: 1,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
     final ink = mk(inkBlack);
     final fill = mk(col);
     final o = Offset(origin.dx - fill.width / 2, y);
@@ -639,10 +637,10 @@ class _FxPainter extends CustomPainter {
         final col = i == 0
             ? _fireHi
             : i < 3
-            ? _fireMid
-            : i < 5
-            ? _fireLow
-            : _fireDeep;
+                ? _fireMid
+                : i < 5
+                    ? _fireLow
+                    : _fireDeep;
         _sq(c, at(_easeOut(t) * .6 + t * .4), s, col, 1 - _seg(ms, 240, 280));
       }
       // The muzzle: "You"'s frame flashes as it leaves.
@@ -679,8 +677,8 @@ class _FxPainter extends CustomPainter {
       final col = t < .3
           ? _fireHi
           : t < .6
-          ? _fireMid
-          : _fireLow;
+              ? _fireMid
+              : _fireLow;
       _sq(
         c,
         Offset(sx + dx, sy - vy * dt / 1000),
@@ -702,8 +700,7 @@ class _FxPainter extends CustomPainter {
     );
     if (tint) {
       // The warm vignette.
-      final a =
-          (strong ? 0.26 : 0.10) *
+      final a = (strong ? 0.26 : 0.10) *
           _seg(ms, hit, hit + 90) *
           (1 - _seg(ms, hit + 160, hit + 520));
       if (a > 0) {
@@ -742,8 +739,7 @@ class _FxPainter extends CustomPainter {
       final dt = ms - hit;
       if (dt > life) continue;
       final t = dt / 1000;
-      final pos =
-          spot +
+      final pos = spot +
           Offset(cos(ang) * speed * t, sin(ang) * speed * t + 260 * t * t);
       _sq(
         c,

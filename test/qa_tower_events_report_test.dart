@@ -28,8 +28,7 @@ void main() {
     final seeds =
         int.tryParse(Platform.environment['TOWER_SEEDS'] ?? '') ?? 2000;
     final first = int.tryParse(Platform.environment['TOWER_FIRST'] ?? '') ?? 1;
-    final events =
-        int.tryParse(Platform.environment['TOWER_EVENTS'] ?? '') ??
+    final events = int.tryParse(Platform.environment['TOWER_EVENTS'] ?? '') ??
         towerEventsLive;
     final data = towerDataFromAssets();
     final report = <String, dynamic>{

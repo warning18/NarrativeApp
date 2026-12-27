@@ -47,8 +47,7 @@ void main() {
         key,
   ]..sort();
 
-  TowerRun climb() =>
-      towerStart(
+  TowerRun climb() => towerStart(
         seed: 5,
         raceId: 'human',
         professionId: 'warrior',

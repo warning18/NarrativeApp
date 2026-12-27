@@ -78,42 +78,42 @@ class SeaLook {
   final Color accent;
 
   static SeaLook of(SeaWaters waters) => switch (waters) {
-    SeaWaters.open => const SeaLook(
-      deep: Color(0xFF0E2A3A),
-      shallow: Color(0xFF17435A),
-      wave: Color(0xFF2B6583),
-      foam: Color(0xFFD7EEF4),
-      accent: Color(0xFF7FC3D8),
-    ),
-    SeaWaters.shallows => const SeaLook(
-      deep: Color(0xFF136466),
-      shallow: Color(0xFF2A9C93),
-      wave: Color(0xFF5CC6B6),
-      foam: Color(0xFFF2FBF6),
-      accent: Color(0xFFE3CF94),
-    ),
-    SeaWaters.drowned => const SeaLook(
-      deep: Color(0xFF14261D),
-      shallow: Color(0xFF26402F),
-      wave: Color(0xFF3E6247),
-      foam: Color(0xFFBFD6B8),
-      accent: Color(0xFF6E8F4E),
-    ),
-    SeaWaters.abyss => const SeaLook(
-      deep: Color(0xFF0A0812),
-      shallow: Color(0xFF1C1432),
-      wave: Palette.purple28,
-      foam: Color(0xFFCBB8FF),
-      accent: Palette.purple71,
-    ),
-    SeaWaters.ashen => const SeaLook(
-      deep: Color(0xFF1E2426),
-      shallow: Color(0xFF394346),
-      wave: Color(0xFF5C696B),
-      foam: Palette.paper88,
-      accent: Color(0xFFB9B1A4),
-    ),
-  };
+        SeaWaters.open => const SeaLook(
+            deep: Color(0xFF0E2A3A),
+            shallow: Color(0xFF17435A),
+            wave: Color(0xFF2B6583),
+            foam: Color(0xFFD7EEF4),
+            accent: Color(0xFF7FC3D8),
+          ),
+        SeaWaters.shallows => const SeaLook(
+            deep: Color(0xFF136466),
+            shallow: Color(0xFF2A9C93),
+            wave: Color(0xFF5CC6B6),
+            foam: Color(0xFFF2FBF6),
+            accent: Color(0xFFE3CF94),
+          ),
+        SeaWaters.drowned => const SeaLook(
+            deep: Color(0xFF14261D),
+            shallow: Color(0xFF26402F),
+            wave: Color(0xFF3E6247),
+            foam: Color(0xFFBFD6B8),
+            accent: Color(0xFF6E8F4E),
+          ),
+        SeaWaters.abyss => const SeaLook(
+            deep: Color(0xFF0A0812),
+            shallow: Color(0xFF1C1432),
+            wave: Palette.purple28,
+            foam: Color(0xFFCBB8FF),
+            accent: Palette.purple71,
+          ),
+        SeaWaters.ashen => const SeaLook(
+            deep: Color(0xFF1E2426),
+            shallow: Color(0xFF394346),
+            wave: Color(0xFF5C696B),
+            foam: Palette.paper88,
+            accent: Color(0xFFB9B1A4),
+          ),
+      };
 }
 
 double _hash(int i, [int salt = 0]) {
@@ -124,12 +124,12 @@ double _hash(int i, [int salt = 0]) {
 /// Where the wind blows, in screen terms, for the weather: a tailwind
 /// runs with the Eel (to the right), a crosswind across the ships.
 Offset _windOf(SeaWeather weather) => switch (weather) {
-  SeaWeather.calm => const Offset(6, 0),
-  SeaWeather.tailwind => const Offset(70, 0),
-  SeaWeather.crosswind => const Offset(34, -46),
-  SeaWeather.squall => const Offset(40, 10),
-  SeaWeather.fog => const Offset(10, 0),
-};
+      SeaWeather.calm => const Offset(6, 0),
+      SeaWeather.tailwind => const Offset(70, 0),
+      SeaWeather.crosswind => const Offset(34, -46),
+      SeaWeather.squall => const Offset(40, 10),
+      SeaWeather.fog => const Offset(10, 0),
+    };
 
 /// The water under the ships: its colour, its waves and what lies on or
 /// under it, moving with [t] (seconds). A squall roughens every sea, a
@@ -204,16 +204,14 @@ class SeaSurfacePainter extends CustomPainter {
       final row = ((y - shift) / gap).round();
       final path = Path();
       for (var x = -10.0; x <= size.width + 10; x += 8) {
-        final yy =
-            y +
+        final yy = y +
             math.sin(x / 70 + t * 0.6 * (1 + drift) + row) * 6 * rough +
             math.sin(x / 23 + t * 1.3 + row * 2) * 1.5 * rough;
         x < -5 ? path.moveTo(x, yy) : path.lineTo(x, yy);
       }
       canvas.drawPath(path, line);
       for (var k = 0; k < 4; k++) {
-        final x =
-            (_hash(row, k) * size.width + t * 10 * (1 + drift)) %
+        final x = (_hash(row, k) * size.width + t * 10 * (1 + drift)) %
                 (size.width + 40) -
             20;
         final yy =
@@ -244,15 +242,13 @@ class SeaSurfacePainter extends CustomPainter {
       final path = Path();
       final path2 = Path();
       for (var s = 0.0; s <= size.height; s += 10) {
-        final x =
-            i * size.width / 8 +
+        final x = i * size.width / 8 +
             math.sin(s / 30 + t * 0.9 + i) * 14 +
             math.sin(s / 11 - t * 1.4) * 3;
         s == 0 ? path.moveTo(x, s) : path.lineTo(x, s);
       }
       for (var s = 0.0; s <= size.width; s += 10) {
-        final y =
-            i * size.height / 8 +
+        final y = i * size.height / 8 +
             math.sin(s / 34 - t * 0.8 + i * 2) * 12 +
             math.sin(s / 13 + t * 1.2) * 3;
         s == 0 ? path2.moveTo(s, y) : path2.lineTo(s, y);
@@ -574,8 +570,7 @@ class _SeaDepthsPainter extends CustomPainter {
     final left = _hash(i, 40 + salt) < 0.5;
     final run = (t * speed + _hash(i, 41 + salt) * span) % span - 60;
     final x = left ? run : size.width - run;
-    final y =
-        size.height * (0.08 + 0.84 * _hash(i, 42 + salt)) +
+    final y = size.height * (0.08 + 0.84 * _hash(i, 42 + salt)) +
         math.sin(t * 0.8 + i) * 10;
     final dy = math.cos(t * 0.8 + i) * 0.1;
     return (Offset(x, y), left ? dy : math.pi - dy);
@@ -785,8 +780,7 @@ class _SeaDepthsPainter extends CustomPainter {
       ..strokeWidth = 1
       ..color = Palette.purple71.withValues(alpha: 0.25);
     for (var i = 0; i < 5; i++) {
-      final x =
-          size.width *
+      final x = size.width *
           (i.isEven ? 0.03 + 0.08 * _hash(i, 80) : 0.88 + 0.08 * _hash(i, 80));
       final y = size.height * (0.1 + 0.8 * _hash(i, 81));
       final r = 10 + 10 * _hash(i, 82);
@@ -807,8 +801,7 @@ class _SeaDepthsPainter extends CustomPainter {
   void _angler(Canvas canvas, Size size) {
     final (at, dir) = _swim(size, 90, 7, salt: 11);
     _fish(canvas, at, dir, 34, const Color(0xFF1A1428), alpha: 0.95);
-    final lure =
-        at +
+    final lure = at +
         Offset(math.cos(dir), math.sin(dir)) * 20 +
         Offset(0, -8 + math.sin(t * 2) * 2);
     canvas.drawCircle(
@@ -873,9 +866,8 @@ class SeaWeatherPainter extends CustomPainter {
         for (var i = 0; i < 34; i++) {
           final fall =
               (t * (14 + 8 * _hash(i, 1)) + _hash(i, 2) * size.height) %
-              (size.height + 20);
-          final x =
-              (_hash(i, 3) * size.width +
+                  (size.height + 20);
+          final x = (_hash(i, 3) * size.width +
                   math.sin(t * 0.8 + i) * 12 +
                   fall * 0.25) %
               size.width;
@@ -923,8 +915,7 @@ class SeaWeatherPainter extends CustomPainter {
             _hash(i, 3) * size.height,
           );
           for (var k = 0; k < 4; k++) {
-            final p =
-                base +
+            final p = base +
                 Offset(
                   life * 40 + k * 3,
                   -math.sin(life / 0.35 * math.pi) * (6 + k * 2),
@@ -1039,8 +1030,8 @@ class SeaWeatherPainter extends CustomPainter {
       final y = overEnemy
           ? enemyBand!.top + enemyBand!.height * (0.2 + 0.2 * i)
           : size.height * (0.35 + 0.1 * i);
-      paint.color = const Color(0xFFDDE3E6)
-          .withValues(alpha: overEnemy ? 0.30 : 0.16);
+      paint.color =
+          const Color(0xFFDDE3E6).withValues(alpha: overEnemy ? 0.30 : 0.16);
       canvas.drawOval(
         Rect.fromCenter(center: Offset(x, y), width: 240, height: 56),
         paint,
@@ -1129,17 +1120,17 @@ class TopShipLook {
   /// The Eel on the hull [form] names (see ship_forms.dart), in her own
   /// colours: the same ship, drawn to the hull's outline and rig.
   factory TopShipLook.player(ShipForm form) => TopShipLook(
-    id: rustyEel.id,
-    length: form.length,
-    beam: form.beam,
-    hull: rustyEel.hull,
-    deck: rustyEel.deck,
-    sail: rustyEel.sail,
-    trim: rustyEel.trim,
-    masts: math.max(1, form.masts.length),
-    sails: form.sails,
-    form: form,
-  );
+        id: rustyEel.id,
+        length: form.length,
+        beam: form.beam,
+        hull: rustyEel.hull,
+        deck: rustyEel.deck,
+        sail: rustyEel.sail,
+        trim: rustyEel.trim,
+        masts: math.max(1, form.masts.length),
+        sails: form.sails,
+        form: form,
+      );
 
   final String id;
 
@@ -1931,8 +1922,8 @@ class TopShipPainter extends CustomPainter {
           final at = mast.kind == SailKind.square
               ? Offset(x + belly * 0.4, cy)
               : mast.kind == SailKind.gaff
-              ? Offset(x - len * 0.12 * mast.size, cy + beam * 0.12)
-              : Offset(x + len * 0.06, cy - beam * 0.2);
+                  ? Offset(x - len * 0.12 * mast.size, cy + beam * 0.12)
+                  : Offset(x + len * 0.06, cy - beam * 0.2);
           paintSigil(
             canvas,
             at,

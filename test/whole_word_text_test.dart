@@ -24,18 +24,18 @@ const _keys = [
 void main() {
   const style = TextStyle(fontSize: 11);
   Widget host(String text, {double scale = 1.3}) => MaterialApp(
-    home: MediaQuery(
-      data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-      child: Scaffold(
-        body: Center(
-          child: SizedBox(
-            width: 140,
-            child: WholeWordText(text: text, maxLines: 3, style: style),
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 140,
+                child: WholeWordText(text: text, maxLines: 3, style: style),
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   for (final key in _keys) {
     final label = trFor(AppLanguage.fr, key);

@@ -24,11 +24,11 @@ const double pressDamageMultiplier = 1.3;
 /// The response named [name] in enemies.json ('counter', 'press',
 /// 'hunt_healer'), or [EnemyResponse.none].
 EnemyResponse enemyResponseFromName(String? name) => switch (name) {
-  'counter' => EnemyResponse.counter,
-  'press' => EnemyResponse.press,
-  'hunt_healer' => EnemyResponse.huntHealer,
-  _ => EnemyResponse.none,
-};
+      'counter' => EnemyResponse.counter,
+      'press' => EnemyResponse.press,
+      'hunt_healer' => EnemyResponse.huntHealer,
+      _ => EnemyResponse.none,
+    };
 
 /// True when [damageThisRound] provokes a counter-enemy of [maxHealth].
 bool provokesCounter(int damageThisRound, int maxHealth) =>
@@ -45,8 +45,9 @@ bool provokesPress({required int defenders, required int acting}) =>
 double responseDamageMultiplier({
   required bool provoked,
   required bool pressing,
-}) => provoked
-    ? counterDamageMultiplier
-    : pressing
-    ? pressDamageMultiplier
-    : 1.0;
+}) =>
+    provoked
+        ? counterDamageMultiplier
+        : pressing
+            ? pressDamageMultiplier
+            : 1.0;

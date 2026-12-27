@@ -157,7 +157,8 @@ class LootSheet extends StatelessWidget {
                       final painter = TextPainter(
                         text: TextSpan(
                           text: title,
-                          style: DefaultTextStyle.of(context).style
+                          style: DefaultTextStyle.of(context)
+                              .style
                               .merge(theme.textTheme.headlineSmall),
                         ),
                         textDirection: Directionality.of(context),
@@ -347,9 +348,8 @@ class LootSheet extends StatelessWidget {
                       Switch(
                         key: Key('loot_use_${r.id}'),
                         value: useNow.contains(r.id),
-                        onChanged: r.useEnabled
-                            ? (on) => onUseNow(r.id, on)
-                            : null,
+                        onChanged:
+                            r.useEnabled ? (on) => onUseNow(r.id, on) : null,
                       ),
                     ],
                   ),

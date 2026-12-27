@@ -135,19 +135,20 @@ class RollPowerRow extends ConsumerWidget {
       int left,
       VoidCallback? onTap, {
       double? progress,
-    }) => Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: _PowerButton(
-          key: Key('${keyPrefix}_roll_$key'),
-          icon: icon,
-          name: _nameOf(tr(ref, 'roll_$key')),
-          left: left,
-          onTap: left > 0 ? onTap : null,
-          progress: progress,
-        ),
-      ),
-    );
+    }) =>
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: _PowerButton(
+              key: Key('${keyPrefix}_roll_$key'),
+              icon: icon,
+              name: _nameOf(tr(ref, 'roll_$key')),
+              left: left,
+              onTap: left > 0 ? onTap : null,
+              progress: progress,
+            ),
+          ),
+        );
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       // The powers stand as tall as the tallest (Raise carries a bar).

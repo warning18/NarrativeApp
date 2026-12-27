@@ -31,22 +31,22 @@ const manaFace = {'faceName': 'Focus', 'type': 'Mana', 'value': 1};
 
 /// A foe that only strikes, too sturdy to fall ([changes] over it).
 Map<String, dynamic> sturdyFoe([Map<String, dynamic> changes = const {}]) => {
-  ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
-  'maxHealth': 900,
-  'reaction': '',
-  'skillMoves': <dynamic>[],
-  ...changes,
-};
+      ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
+      'maxHealth': 900,
+      'reaction': '',
+      'skillMoves': <dynamic>[],
+      ...changes,
+    };
 
 /// One move a foe always makes.
 Map<String, dynamic> always(String skillId) => {
-  'skillID': skillId,
-  'condition': 'Chance',
-  'requiredElement': 'None',
-  'chance': 100,
-  'healthThreshold': 0,
-  'priority': 9,
-};
+      'skillID': skillId,
+      'condition': 'Chance',
+      'requiredElement': 'None',
+      'chance': 100,
+      'healthThreshold': 0,
+      'priority': 9,
+    };
 
 class DecFight {
   DecFight(this.tester, this.container);
@@ -133,9 +133,7 @@ Future<DecFight> enterDecFight(
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': professionId,
@@ -148,9 +146,7 @@ Future<DecFight> enterDecFight(
         ),
   );
   final fight = DecFight(tester, container);
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => TowerNight(
             floor: 5,

@@ -76,7 +76,9 @@ void main() {
       expect(mageSpells, greaterThan(0));
     },
   );
-  test('a new climb is on rules 27 or later; a climb on 26 keeps its Carver\'s spells', () {
+  test(
+      'a new climb is on rules 27 or later; a climb on 26 keeps its Carver\'s spells',
+      () {
     expect(
       playTowerRun(
         seed: 1,
@@ -95,9 +97,8 @@ void main() {
         professionId: 'warrior',
         progress: towerAllUnlocked,
         rules: towerCarverNoSpellsRules - 1,
-        onTable: (r, _) => dealt += r.offer
-            .where((c) => c.kind == TowerRewardKind.spell)
-            .length,
+        onTable: (r, _) => dealt +=
+            r.offer.where((c) => c.kind == TowerRewardKind.spell).length,
       );
       expect(run.rules, towerCarverNoSpellsRules - 1);
     }

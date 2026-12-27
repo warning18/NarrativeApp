@@ -34,10 +34,10 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-  home: Scaffold(
-    body: Center(child: SizedBox(width: 200, child: child)),
-  ),
-);
+      home: Scaffold(
+        body: Center(child: SizedBox(width: 200, child: child)),
+      ),
+    );
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -120,13 +120,13 @@ void main() {
     tester,
   ) async {
     Widget card(bool fled) => _wrap(
-      FoeFlight(
-        fled: fled,
-        word: 'Flees!',
-        tag: 'Fled',
-        child: const SizedBox(height: 60, child: Text('Harbour Rat')),
-      ),
-    );
+          FoeFlight(
+            fled: fled,
+            word: 'Flees!',
+            tag: 'Fled',
+            child: const SizedBox(height: 60, child: Text('Harbour Rat')),
+          ),
+        );
     await tester.pumpWidget(card(false));
     expect(find.byKey(const Key('foe_flees_word')), findsNothing);
     expect(find.byKey(const Key('foe_fled_tag')), findsNothing);
@@ -235,9 +235,8 @@ void main() {
           if (shots != null) {
             Directory(shots).createSync(recursive: true);
             await tester.runAsync(() async {
-              final b =
-                  key.currentContext!.findRenderObject()!
-                      as RenderRepaintBoundary;
+              final b = key.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
               final image = await b.toImage(pixelRatio: 2);
               final bytes = await image.toByteData(
                 format: ui.ImageByteFormat.png,

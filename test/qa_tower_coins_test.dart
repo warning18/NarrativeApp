@@ -73,7 +73,8 @@ void main() {
   /// (lib/data/tower/tower_levelup_loot.dart, towerDealTable).
   TowerRun pass(TowerRun run) => towerPick(run, data, null);
 
-  test('a floor pays 1, 2 or 3 by band, an Elite as much again, a warden '
+  test(
+      'a floor pays 1, 2 or 3 by band, an Elite as much again, a warden '
       '3 / 6 / 9, a boss 5 / 10, the top nothing', () {
     for (var seed = 1; seed <= 60; seed++) {
       final floors = towerFloorsFor(
@@ -110,7 +111,8 @@ void main() {
     expect(towerCoinsFor(plain[24]), anyOf(9, 18)); // floor 25, a warden
   });
 
-  test('a reroll costs 3, then 5, 7, 9 on the same table, 3 on a new one; '
+  test(
+      'a reroll costs 3, then 5, 7, 9 on the same table, 3 on a new one; '
       'a banish 4, one a table, five a run; no marks change', () {
     var run = start(3);
     final paid = <int>[];
@@ -127,8 +129,7 @@ void main() {
         expect(
           towerCanBanish(run, i),
           isFalse,
-          reason:
-              'floor $floor: the loot card ${run.offer[i].kind.name} '
+          reason: 'floor $floor: the loot card ${run.offer[i].kind.name} '
               'can be banished',
         );
       }
@@ -336,8 +337,8 @@ void main() {
         final base = const {5, 15, 25}.contains(f)
             ? 3
             : const {10, 20}.contains(f)
-            ? 5
-            : 1;
+                ? 5
+                : 1;
         add('floors', band * (base + 1));
       }
       // Fresher doors and Bargains (v2.10.151): a Cache door and a
@@ -390,8 +391,7 @@ void main() {
       expect(
         run.coinsEarned,
         inInclusiveRange(0, ceiling),
-        reason:
-            'seed ${run.seed} (rules ${run.rules}, Heat ${run.heat}): '
+        reason: 'seed ${run.seed} (rules ${run.rules}, Heat ${run.heat}): '
             'more coins than its sources pay: $by',
       );
       expect(

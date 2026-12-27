@@ -45,8 +45,7 @@ import 'support/tower_data.dart';
 
 final _data = towerDataFromAssets();
 
-TowerRun _table() =>
-    towerStart(
+TowerRun _table() => towerStart(
       seed: 5,
       raceId: 'human',
       professionId: 'warrior',
@@ -117,8 +116,7 @@ Rect? _painted(RenderObject root) {
       final name = o is RenderCustomPaint
           ? '${o.painter.runtimeType} ${o.foregroundPainter.runtimeType}'
           : '';
-      final draws =
-          '${o.runtimeType}' == '_RenderColoredBox' ||
+      final draws = '${o.runtimeType}' == '_RenderColoredBox' ||
           o is RenderPhysicalShape ||
           o is RenderPhysicalModel ||
           o is RenderImage ||
@@ -288,9 +286,8 @@ void main() {
         prefs: {
           towerMarksPrefsKey: jsonEncode(_full.toJson()),
           towerRunPrefsKey: jsonEncode(
-            _table()
-                .copyWith(status: TowerStatus.climbing, offer: const [])
-                .toJson(),
+            _table().copyWith(
+                status: TowerStatus.climbing, offer: const []).toJson(),
           ),
         },
       );

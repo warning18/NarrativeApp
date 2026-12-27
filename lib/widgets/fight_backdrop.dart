@@ -39,206 +39,206 @@ class FightScenery {
   final Color light;
 
   static FightScenery of(FightStage stage) => switch (stage) {
-    FightStage.fields => const FightScenery(
-      skyTop: Color(0xFF6E8CA0),
-      skyLow: Color(0xFFC9D6B8),
-      far: Color(0xFF7C927A),
-      mid: Color(0xFF63794F),
-      ground: Color(0xFF566B42),
-      dark: Color(0xFF3F5030),
-      light: Color(0xFFE5E9C6),
-    ),
-    FightStage.dunes => const FightScenery(
-      skyTop: Color(0xFFD9A15E),
-      skyLow: Color(0xFFF2D9A4),
-      far: Color(0xFFC99A5A),
-      mid: Color(0xFFB8864A),
-      ground: Color(0xFFA9783F),
-      dark: Color(0xFF7F5A2E),
-      light: Color(0xFFFFF1CC),
-    ),
-    FightStage.saltFlats => const FightScenery(
-      skyTop: Color(0xFF9FC1CF),
-      skyLow: Palette.amber91,
-      far: Color(0xFFC9BEA0),
-      mid: Color(0xFFDAD0B6),
-      ground: Color(0xFFD8CAA6),
-      dark: Palette.stone50,
-      light: Palette.white,
-    ),
-    FightStage.waves => const FightScenery(
-      skyTop: Color(0xFF38607E),
-      skyLow: Color(0xFF9CC3D6),
-      far: Palette.cyan34,
-      mid: Color(0xFF28506C),
-      ground: Palette.blue23,
-      dark: Color(0xFF14293A),
-      light: Palette.cyan87,
-    ),
-    FightStage.ash => const FightScenery(
-      skyTop: Color(0xFF6D6963),
-      skyLow: Color(0xFFA79F94),
-      far: Color(0xFF4D4A45),
-      mid: Palette.stone35a,
-      ground: Color(0xFF4A4743),
-      dark: Color(0xFF2E2C29),
-      light: Color(0xFFE9A35B),
-    ),
-    FightStage.terraces => const FightScenery(
-      skyTop: Color(0xFF8E4B3A),
-      skyLow: Color(0xFFE0A27A),
-      far: Palette.red29,
-      mid: Color(0xFF8A4632),
-      ground: Color(0xFF723A2B),
-      dark: Color(0xFF4A241B),
-      light: Palette.orange73a,
-    ),
-    FightStage.cliffs => const FightScenery(
-      skyTop: Color(0xFF7FA3B5),
-      skyLow: Color(0xFFD7E1DC),
-      far: Color(0xFF6E7F76),
-      mid: Color(0xFF52625A),
-      ground: Color(0xFF45544D),
-      dark: Color(0xFF2F3A35),
-      light: Palette.paper85,
-    ),
-    FightStage.reeds => const FightScenery(
-      skyTop: Color(0xFF7A8C80),
-      skyLow: Color(0xFFB9C4A8),
-      far: Color(0xFF56644F),
-      mid: Color(0xFF3E4A3A),
-      ground: Color(0xFF2E3A36),
-      dark: Color(0xFF1E2724),
-      light: Palette.stone66,
-    ),
-    FightStage.snow => const FightScenery(
-      skyTop: Color(0xFFA9BCCC),
-      skyLow: Color(0xFFF0F4F8),
-      far: Palette.stone65a,
-      mid: Color(0xFFC9D3DD),
-      ground: Color(0xFFE3EAF0),
-      dark: Color(0xFFA7B6C4),
-      light: Palette.white,
-    ),
-    FightStage.glass => const FightScenery(
-      skyTop: Color(0xFF8D86A0),
-      skyLow: Color(0xFFD9D4DC),
-      far: Palette.stone43,
-      mid: Color(0xFF857F8E),
-      ground: Palette.stone63,
-      dark: Color(0xFF5A5470),
-      light: Palette.paper89a,
-    ),
-    FightStage.hall => const FightScenery(
-      skyTop: Color(0xFF2C2A33),
-      skyLow: Palette.night30,
-      far: Color(0xFF1F1D25),
-      mid: Color(0xFF34313D),
-      ground: Color(0xFF3A3642),
-      dark: Color(0xFF211F27),
-      light: Color(0xFFE9B96B),
-    ),
-    FightStage.ruins => const FightScenery(
-      skyTop: Color(0xFF6B6560),
-      skyLow: Color(0xFFB8AB9B),
-      far: Color(0xFF55504B),
-      mid: Color(0xFF433F3B),
-      ground: Color(0xFF4C453E),
-      dark: Color(0xFF2A2724),
-      light: Color(0xFFE2C79A),
-    ),
-    FightStage.woods => const FightScenery(
-      skyTop: Color(0xFF7E967F),
-      skyLow: Color(0xFFC3D0B2),
-      far: Color(0xFF58744F),
-      mid: Color(0xFF3F5A3B),
-      ground: Color(0xFF3A4A30),
-      dark: Color(0xFF22301F),
-      light: Color(0xFFF1EBB8),
-    ),
-    FightStage.ford => const FightScenery(
-      skyTop: Color(0xFF7799AE),
-      skyLow: Color(0xFFD4DEC9),
-      far: Color(0xFF7C927A),
-      mid: Color(0xFF63794F),
-      ground: Color(0xFF566B42),
-      dark: Color(0xFF3F5030),
-      light: Color(0xFFCFE6EE),
-    ),
-    FightStage.burntFields => const FightScenery(
-      skyTop: Color(0xFF7A5A4A),
-      skyLow: Color(0xFFD99A68),
-      far: Color(0xFF4A3B33),
-      mid: Color(0xFF3A2F2A),
-      ground: Color(0xFF2F2723),
-      dark: Color(0xFF1B1613),
-      light: Color(0xFFFFB45C),
-    ),
-    FightStage.oasis => const FightScenery(
-      skyTop: Color(0xFFDDA862),
-      skyLow: Color(0xFFF2D9A4),
-      far: Color(0xFFC99A5A),
-      mid: Color(0xFFB8864A),
-      ground: Color(0xFFC79A58),
-      dark: Color(0xFF7F5A2E),
-      light: Color(0xFFFFF1CC),
-    ),
-    FightStage.caravanRoad => const FightScenery(
-      skyTop: Color(0xFFD28E5A),
-      skyLow: Color(0xFFF0CFA0),
-      far: Color(0xFFB98650),
-      mid: Color(0xFFA9783F),
-      ground: Color(0xFFB98B4C),
-      dark: Color(0xFF7F5A2E),
-      light: Color(0xFFFFF1CC),
-    ),
-    FightStage.quay => const FightScenery(
-      skyTop: Color(0xFF2F4A66),
-      skyLow: Color(0xFFC59A78),
-      far: Color(0xFF27425C),
-      mid: Color(0xFF1F364B),
-      ground: Palette.night28,
-      dark: Color(0xFF2C2118),
-      light: Palette.orange71a,
-    ),
-    FightStage.pass => const FightScenery(
-      skyTop: Color(0xFF8AA0AE),
-      skyLow: Color(0xFFDCD3BC),
-      far: Color(0xFF8B8576),
-      mid: Color(0xFF6E685B),
-      ground: Color(0xFF8A8068),
-      dark: Color(0xFF4F4A3E),
-      light: Color(0xFFF1E7C9),
-    ),
-    // Placeholders until UX's board skins (v1.662): grey stone for
-    // the streets, a wet deck under a sea sky.
-    FightStage.cityRoad => const FightScenery(
-      skyTop: Color(0xFF7D8794),
-      skyLow: Color(0xFFC8C3B8),
-      far: Color(0xFF6B6660),
-      mid: Color(0xFF5A554F),
-      ground: Color(0xFF77716A),
-      dark: Color(0xFF3E3A36),
-      light: Color(0xFFE6DCC4),
-    ),
-    FightStage.shipDeck => const FightScenery(
-      skyTop: Color(0xFF5E86A3),
-      skyLow: Color(0xFFB9D0DC),
-      far: Color(0xFF3F6A86),
-      mid: Color(0xFF6E5236),
-      ground: Color(0xFF8A6A47),
-      dark: Color(0xFF4A3622),
-      light: Color(0xFFF0E2C2),
-    ),
-  };
+        FightStage.fields => const FightScenery(
+            skyTop: Color(0xFF6E8CA0),
+            skyLow: Color(0xFFC9D6B8),
+            far: Color(0xFF7C927A),
+            mid: Color(0xFF63794F),
+            ground: Color(0xFF566B42),
+            dark: Color(0xFF3F5030),
+            light: Color(0xFFE5E9C6),
+          ),
+        FightStage.dunes => const FightScenery(
+            skyTop: Color(0xFFD9A15E),
+            skyLow: Color(0xFFF2D9A4),
+            far: Color(0xFFC99A5A),
+            mid: Color(0xFFB8864A),
+            ground: Color(0xFFA9783F),
+            dark: Color(0xFF7F5A2E),
+            light: Color(0xFFFFF1CC),
+          ),
+        FightStage.saltFlats => const FightScenery(
+            skyTop: Color(0xFF9FC1CF),
+            skyLow: Palette.amber91,
+            far: Color(0xFFC9BEA0),
+            mid: Color(0xFFDAD0B6),
+            ground: Color(0xFFD8CAA6),
+            dark: Palette.stone50,
+            light: Palette.white,
+          ),
+        FightStage.waves => const FightScenery(
+            skyTop: Color(0xFF38607E),
+            skyLow: Color(0xFF9CC3D6),
+            far: Palette.cyan34,
+            mid: Color(0xFF28506C),
+            ground: Palette.blue23,
+            dark: Color(0xFF14293A),
+            light: Palette.cyan87,
+          ),
+        FightStage.ash => const FightScenery(
+            skyTop: Color(0xFF6D6963),
+            skyLow: Color(0xFFA79F94),
+            far: Color(0xFF4D4A45),
+            mid: Palette.stone35a,
+            ground: Color(0xFF4A4743),
+            dark: Color(0xFF2E2C29),
+            light: Color(0xFFE9A35B),
+          ),
+        FightStage.terraces => const FightScenery(
+            skyTop: Color(0xFF8E4B3A),
+            skyLow: Color(0xFFE0A27A),
+            far: Palette.red29,
+            mid: Color(0xFF8A4632),
+            ground: Color(0xFF723A2B),
+            dark: Color(0xFF4A241B),
+            light: Palette.orange73a,
+          ),
+        FightStage.cliffs => const FightScenery(
+            skyTop: Color(0xFF7FA3B5),
+            skyLow: Color(0xFFD7E1DC),
+            far: Color(0xFF6E7F76),
+            mid: Color(0xFF52625A),
+            ground: Color(0xFF45544D),
+            dark: Color(0xFF2F3A35),
+            light: Palette.paper85,
+          ),
+        FightStage.reeds => const FightScenery(
+            skyTop: Color(0xFF7A8C80),
+            skyLow: Color(0xFFB9C4A8),
+            far: Color(0xFF56644F),
+            mid: Color(0xFF3E4A3A),
+            ground: Color(0xFF2E3A36),
+            dark: Color(0xFF1E2724),
+            light: Palette.stone66,
+          ),
+        FightStage.snow => const FightScenery(
+            skyTop: Color(0xFFA9BCCC),
+            skyLow: Color(0xFFF0F4F8),
+            far: Palette.stone65a,
+            mid: Color(0xFFC9D3DD),
+            ground: Color(0xFFE3EAF0),
+            dark: Color(0xFFA7B6C4),
+            light: Palette.white,
+          ),
+        FightStage.glass => const FightScenery(
+            skyTop: Color(0xFF8D86A0),
+            skyLow: Color(0xFFD9D4DC),
+            far: Palette.stone43,
+            mid: Color(0xFF857F8E),
+            ground: Palette.stone63,
+            dark: Color(0xFF5A5470),
+            light: Palette.paper89a,
+          ),
+        FightStage.hall => const FightScenery(
+            skyTop: Color(0xFF2C2A33),
+            skyLow: Palette.night30,
+            far: Color(0xFF1F1D25),
+            mid: Color(0xFF34313D),
+            ground: Color(0xFF3A3642),
+            dark: Color(0xFF211F27),
+            light: Color(0xFFE9B96B),
+          ),
+        FightStage.ruins => const FightScenery(
+            skyTop: Color(0xFF6B6560),
+            skyLow: Color(0xFFB8AB9B),
+            far: Color(0xFF55504B),
+            mid: Color(0xFF433F3B),
+            ground: Color(0xFF4C453E),
+            dark: Color(0xFF2A2724),
+            light: Color(0xFFE2C79A),
+          ),
+        FightStage.woods => const FightScenery(
+            skyTop: Color(0xFF7E967F),
+            skyLow: Color(0xFFC3D0B2),
+            far: Color(0xFF58744F),
+            mid: Color(0xFF3F5A3B),
+            ground: Color(0xFF3A4A30),
+            dark: Color(0xFF22301F),
+            light: Color(0xFFF1EBB8),
+          ),
+        FightStage.ford => const FightScenery(
+            skyTop: Color(0xFF7799AE),
+            skyLow: Color(0xFFD4DEC9),
+            far: Color(0xFF7C927A),
+            mid: Color(0xFF63794F),
+            ground: Color(0xFF566B42),
+            dark: Color(0xFF3F5030),
+            light: Color(0xFFCFE6EE),
+          ),
+        FightStage.burntFields => const FightScenery(
+            skyTop: Color(0xFF7A5A4A),
+            skyLow: Color(0xFFD99A68),
+            far: Color(0xFF4A3B33),
+            mid: Color(0xFF3A2F2A),
+            ground: Color(0xFF2F2723),
+            dark: Color(0xFF1B1613),
+            light: Color(0xFFFFB45C),
+          ),
+        FightStage.oasis => const FightScenery(
+            skyTop: Color(0xFFDDA862),
+            skyLow: Color(0xFFF2D9A4),
+            far: Color(0xFFC99A5A),
+            mid: Color(0xFFB8864A),
+            ground: Color(0xFFC79A58),
+            dark: Color(0xFF7F5A2E),
+            light: Color(0xFFFFF1CC),
+          ),
+        FightStage.caravanRoad => const FightScenery(
+            skyTop: Color(0xFFD28E5A),
+            skyLow: Color(0xFFF0CFA0),
+            far: Color(0xFFB98650),
+            mid: Color(0xFFA9783F),
+            ground: Color(0xFFB98B4C),
+            dark: Color(0xFF7F5A2E),
+            light: Color(0xFFFFF1CC),
+          ),
+        FightStage.quay => const FightScenery(
+            skyTop: Color(0xFF2F4A66),
+            skyLow: Color(0xFFC59A78),
+            far: Color(0xFF27425C),
+            mid: Color(0xFF1F364B),
+            ground: Palette.night28,
+            dark: Color(0xFF2C2118),
+            light: Palette.orange71a,
+          ),
+        FightStage.pass => const FightScenery(
+            skyTop: Color(0xFF8AA0AE),
+            skyLow: Color(0xFFDCD3BC),
+            far: Color(0xFF8B8576),
+            mid: Color(0xFF6E685B),
+            ground: Color(0xFF8A8068),
+            dark: Color(0xFF4F4A3E),
+            light: Color(0xFFF1E7C9),
+          ),
+        // Placeholders until UX's board skins (v1.662): grey stone for
+        // the streets, a wet deck under a sea sky.
+        FightStage.cityRoad => const FightScenery(
+            skyTop: Color(0xFF7D8794),
+            skyLow: Color(0xFFC8C3B8),
+            far: Color(0xFF6B6660),
+            mid: Color(0xFF5A554F),
+            ground: Color(0xFF77716A),
+            dark: Color(0xFF3E3A36),
+            light: Color(0xFFE6DCC4),
+          ),
+        FightStage.shipDeck => const FightScenery(
+            skyTop: Color(0xFF5E86A3),
+            skyLow: Color(0xFFB9D0DC),
+            far: Color(0xFF3F6A86),
+            mid: Color(0xFF6E5236),
+            ground: Color(0xFF8A6A47),
+            dark: Color(0xFF4A3622),
+            light: Color(0xFFF0E2C2),
+          ),
+      };
 }
 
 /// How an anomaly is on the screen: not yet, announced, or upon the party.
 double anomalyLevelOf(AnomalyPhase phase) => switch (phase) {
-  AnomalyPhase.omen => 0.3,
-  AnomalyPhase.active => 1.0,
-  _ => 0.0,
-};
+      AnomalyPhase.omen => 0.3,
+      AnomalyPhase.active => 1.0,
+      _ => 0.0,
+    };
 
 /// The fight's backdrop: [stage]'s scenery, [sky]'s weather over it, and
 /// [anomaly] drawn at the level its [phase] asks. Draws nothing that takes
@@ -433,8 +433,8 @@ class _FightBackdropPainter extends CustomPainter {
     this.weather = true,
     this.heavy = false,
     this.plate,
-  }) : _frame = frame,
-       super(repaint: frame);
+  })  : _frame = frame,
+        super(repaint: frame);
 
   final _Frame _frame;
   final FightStage stage;
@@ -519,8 +519,7 @@ void paintFightBackdrop(
   // 25 December: the fog read as a faint darkening, the ash as too little):
   // fog as slow low banks over the ground and the far wall, ash as grey
   // flakes with a few embers. Behind the foes, their bars and the die.
-  final towerSky =
-      heavy &&
+  final towerSky = heavy &&
       stage != FightStage.hall &&
       (sky == WeatherKind.fog || sky == WeatherKind.ash);
   if (weather && towerSky) {
@@ -538,8 +537,8 @@ void paintFightBackdrop(
     final strength = !heavy
         ? 0.6
         : (particles == SideParticles.rain || particles == SideParticles.ash)
-        ? 1.8
-        : 1.0;
+            ? 1.8
+            : 1.0;
     paintSideParticles(
       canvas,
       size,
@@ -726,8 +725,7 @@ void paintTowerFog(Canvas canvas, Size size, double t, double cell) {
       final w = size.width * (0.45 + _h(seed + 1) * 0.35);
       final h = size.height * height * (0.45 + _h(seed + 2) * 0.4);
       final span = size.width + w;
-      final x =
-          ((_h(seed + 3) * span + t * drift * px * (0.6 + _h(seed + 4))) %
+      final x = ((_h(seed + 3) * span + t * drift * px * (0.6 + _h(seed + 4))) %
               span) -
           w;
       final y = size.height * (top + _h(seed + 5) * height * 0.7);

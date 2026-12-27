@@ -45,29 +45,30 @@ void main() {
 
   // An enemy whose every turn is [skillId] (no move: plain light blows).
   Map<String, dynamic> enemy(String? skillId, {int maxHealth = 40}) => {
-    ...enemies['slum_thug'] as Map<String, dynamic>,
-    'maxHealth': maxHealth,
-    'damage': 1,
-    'skillMoves': [
-      if (skillId != null)
-        {'skillID': skillId, 'condition': 'Always', 'priority': 1},
-    ],
-  };
+        ...enemies['slum_thug'] as Map<String, dynamic>,
+        'maxHealth': maxHealth,
+        'damage': 1,
+        'skillMoves': [
+          if (skillId != null)
+            {'skillID': skillId, 'condition': 'Always', 'priority': 1},
+        ],
+      };
 
   SimFightOutcome fight(
     SimCharacter c,
     Map<String, dynamic> foe,
     int seed, {
     int maxRounds = 12,
-  }) => simulateSimFight(
-    character: c,
-    enemies: [MapEntry('slum_thug', foe)],
-    chapter: 1,
-    skills: skills,
-    items: items,
-    random: Random(seed),
-    maxRounds: maxRounds,
-  );
+  }) =>
+      simulateSimFight(
+        character: c,
+        enemies: [MapEntry('slum_thug', foe)],
+        chapter: 1,
+        skills: skills,
+        items: items,
+        random: Random(seed),
+        maxRounds: maxRounds,
+      );
 
   const skillFace = {
     'faceName': 'Heavy Blow',
@@ -128,12 +129,12 @@ void main() {
     // Against a die of Attack faces a Silence changes nothing, so a Hex
     // that takes no die plays out the same fight, roll for roll.
     Map<String, dynamic> attack({required bool steady}) => {
-      'faceName': 'Slash',
-      'type': 'Attack',
-      'value': 2,
-      'element': 'None',
-      if (steady) 'keywords': ['steady'],
-    };
+          'faceName': 'Slash',
+          'type': 'Attack',
+          'value': 2,
+          'element': 'None',
+          if (steady) 'keywords': ['steady'],
+        };
     ({bool won, int rounds, int health}) play(
       Map<String, dynamic> face,
       String move,

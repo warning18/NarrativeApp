@@ -46,8 +46,7 @@ void main() {
       expect(
         unmarked,
         isEmpty,
-        reason:
-            'a price on the way on after a failed check takes what the '
+        reason: 'a price on the way on after a failed check takes what the '
             'purse holds (`shortfallWounds`), or is a `pays` choice shut to a '
             'short purse:\n${unmarked.join('\n')}',
       );

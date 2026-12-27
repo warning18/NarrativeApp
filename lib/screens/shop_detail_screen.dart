@@ -73,8 +73,7 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
       ref.watch(localizedDbProvider(spellsSchema)).value ?? const {},
     );
     final professions = professionsAsync.value ?? const <String, dynamic>{};
-    final races =
-        ref.watch(localizedDbProvider(racesSchema)).value ??
+    final races = ref.watch(localizedDbProvider(racesSchema)).value ??
         const <String, dynamic>{};
     final session = ref.watch(playerSessionProvider);
     final chapter = ref.watch(reachedChapterProvider);
@@ -116,8 +115,7 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
       chapter: chapter,
       items: itemsAsync.value ?? const {},
     );
-    final diceStock =
-        (widget.shop['diceStock'] as List?)
+    final diceStock = (widget.shop['diceStock'] as List?)
             ?.map((e) => e.toString())
             .toList() ??
         const <String>[];
@@ -171,12 +169,13 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
 
               // Potions and scrolls restock each chapter; gear doesn't.
               String stockKey(String itemId) => stockKeyFor(
-                widget.shopId,
-                itemId,
-                itemType: (items[itemId] as Map<String, dynamic>?)?['itemType']
-                    ?.toString(),
-                chapter: chapter,
-              );
+                    widget.shopId,
+                    itemId,
+                    itemType:
+                        (items[itemId] as Map<String, dynamic>?)?['itemType']
+                            ?.toString(),
+                    chapter: chapter,
+                  );
 
               int remainingFor(String itemId) {
                 final limit = stockQuantities[itemId] ?? 1;
@@ -193,31 +192,29 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
               // Listed price, less the buyer's Charisma discount, at the
               // faction's rate.
               int costFor(String itemId) => conditionedPrice(
-                factionPriceFor(
-                      shopPriceFor(
-                        ((items[itemId] as Map<String, dynamic>?)?['cost']
-                                    as num?)
-                                ?.toInt() ??
-                            0,
-                        session.charisma,
-                      ),
-                      tier,
-                    ) ??
-                    0,
-                priceFactor,
-              );
+                    factionPriceFor(
+                          shopPriceFor(
+                            ((items[itemId] as Map<String, dynamic>?)?['cost']
+                                        as num?)
+                                    ?.toInt() ??
+                                0,
+                            session.charisma,
+                          ),
+                          tier,
+                        ) ??
+                        0,
+                    priceFactor,
+                  );
 
-              final availableTypes =
-                  stock
-                      .map(
-                        (id) =>
-                            (items[id] as Map<String, dynamic>?)?['itemType']
-                                ?.toString(),
-                      )
-                      .whereType<String>()
-                      .toSet()
-                      .toList()
-                    ..sort();
+              final availableTypes = stock
+                  .map(
+                    (id) => (items[id] as Map<String, dynamic>?)?['itemType']
+                        ?.toString(),
+                  )
+                  .whereType<String>()
+                  .toSet()
+                  .toList()
+                ..sort();
 
               final filteredStock = _typeFilter == null
                   ? stock
@@ -289,9 +286,8 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                                             '{p}',
                                             percentChange(priceFactor),
                                           ),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall,
+                                      style:
+                                          Theme.of(context).textTheme.bodySmall,
                                     ),
                                   ),
                                 ],
@@ -379,7 +375,9 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                           const SizedBox(height: 6),
                           Text(
                             tr(ref, 'shop_details_hint'),
-                            style: Theme.of(context).textTheme.labelSmall
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -432,11 +430,8 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                               knownSpellIds: session.knownSpellIds,
                             )) {
                               final professionName =
-                                  (professions[spell.professionId]
-                                          as Map<
-                                            String,
-                                            dynamic
-                                          >?)?['professionName']
+                                  (professions[spell.professionId] as Map<
+                                          String, dynamic>?)?['professionName']
                                       ?.toString();
                               spellNote =
                                   '${tr(ref, 'spell_profession_only_prefix')} '
@@ -476,8 +471,7 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                             item,
                             session.alignmentLabel,
                           );
-                          final canWear =
-                              isEquippable &&
+                          final canWear = isEquippable &&
                               (equipSlot ?? '').isNotEmpty &&
                               meetsStats &&
                               meetsAlignment;
@@ -513,23 +507,23 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                                     : Icons.shopping_bag_outlined,
                                 message: spell != null
                                     ? '${trFor(lang, 'spell_learned_prefix')} '
-                                          '${spell.nameFor(lang)}'
+                                        '${spell.nameFor(lang)}'
                                     : itemType == 'Tome'
-                                    ? '${trFor(lang, 'tome_read_prefix')} $itemName. '
-                                          '${consumableNote(itemId, item, lang) ?? ''}'
-                                    : '${trFor(lang, 'bought_prefix')} $itemName '
-                                          '${trFor(lang, 'for_label')} $cost ${trFor(lang, 'gold_label')}',
+                                        ? '${trFor(lang, 'tome_read_prefix')} $itemName. '
+                                            '${consumableNote(itemId, item, lang) ?? ''}'
+                                        : '${trFor(lang, 'bought_prefix')} $itemName '
+                                            '${trFor(lang, 'for_label')} $cost ${trFor(lang, 'gold_label')}',
                                 actionLabel: canWear
                                     ? trFor(lang, 'equip_button')
                                     : null,
                                 onAction: canWear
                                     ? () => ref
-                                          .read(playerSessionProvider.notifier)
-                                          .equipItem(
-                                            itemId,
-                                            slot: equipSlot,
-                                            items: items,
-                                          )
+                                        .read(playerSessionProvider.notifier)
+                                        .equipItem(
+                                          itemId,
+                                          slot: equipSlot,
+                                          items: items,
+                                        )
                                     : null,
                               ),
                             );
@@ -546,25 +540,25 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                               trFor(lang, 'shop_alignment_locked'),
                           ];
                           void openDetails() => showItemDetailsSheet(
-                            context,
-                            itemId: itemId,
-                            item: item,
-                            language: lang,
-                            equipped: worn,
-                            equippedId: wornId,
-                            equippedName: wornName,
-                            priceLine: priceLine,
-                            unmetRequirement: unmetRequirement,
-                            setLine: set == null
-                                ? null
-                                : '${trFor(lang, 'set_label')}: '
-                                      '${set.nameFor(lang)}',
-                            extraNote: extraNote.isEmpty
-                                ? null
-                                : extraNote.join('\n'),
-                            actionLabel: trFor(lang, 'buy_button'),
-                            onAction: canBuy ? buy : null,
-                          );
+                                context,
+                                itemId: itemId,
+                                item: item,
+                                language: lang,
+                                equipped: worn,
+                                equippedId: wornId,
+                                equippedName: wornName,
+                                priceLine: priceLine,
+                                unmetRequirement: unmetRequirement,
+                                setLine: set == null
+                                    ? null
+                                    : '${trFor(lang, 'set_label')}: '
+                                        '${set.nameFor(lang)}',
+                                extraNote: extraNote.isEmpty
+                                    ? null
+                                    : extraNote.join('\n'),
+                                actionLabel: trFor(lang, 'buy_button'),
+                                onAction: canBuy ? buy : null,
+                              );
 
                           final theme = Theme.of(context);
                           final notes = [
@@ -606,8 +600,7 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                                                 child: Text(
                                                   itemName,
                                                   style: theme
-                                                      .textTheme
-                                                      .titleSmall,
+                                                      .textTheme.titleSmall,
                                                 ),
                                               ),
                                               if (wearing) ...[
@@ -644,20 +637,16 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                                               overflow: TextOverflow.ellipsis,
                                               style: theme.textTheme.labelSmall
                                                   ?.copyWith(
-                                                    color:
-                                                        note.startsWith(
-                                                          trFor(
-                                                            lang,
-                                                            'stat_requirement_label',
-                                                          ),
-                                                        )
-                                                        ? theme
-                                                              .colorScheme
-                                                              .error
-                                                        : theme
-                                                              .colorScheme
-                                                              .onSurfaceVariant,
+                                                color: note.startsWith(
+                                                  trFor(
+                                                    lang,
+                                                    'stat_requirement_label',
                                                   ),
+                                                )
+                                                    ? theme.colorScheme.error
+                                                    : theme.colorScheme
+                                                        .onSurfaceVariant,
+                                              ),
                                             ),
                                           if (!meetsAlignment)
                                             Text(
@@ -667,9 +656,8 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                                               ),
                                               style: theme.textTheme.labelSmall
                                                   ?.copyWith(
-                                                    color:
-                                                        theme.colorScheme.error,
-                                                  ),
+                                                color: theme.colorScheme.error,
+                                              ),
                                             ),
                                           if (spellNote != null)
                                             Text(
@@ -745,12 +733,11 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                                         '${trFor(lang, 'die_made_for_prefix')} $madeFor',
                                         style: theme.textTheme.labelSmall
                                             ?.copyWith(
-                                              color: usable
-                                                  ? theme
-                                                        .colorScheme
-                                                        .onSurfaceVariant
-                                                  : theme.colorScheme.error,
-                                            ),
+                                          color: usable
+                                              ? theme
+                                                  .colorScheme.onSurfaceVariant
+                                              : theme.colorScheme.error,
+                                        ),
                                       ),
                                   ],
                                 ),
@@ -761,8 +748,9 @@ class _ShopDetailScreenState extends ConsumerState<ShopDetailScreen> {
                                         color: Palette.good,
                                       )
                                     : ElevatedButton(
-                                        onPressed:
-                                            !canAfford || !usable || refuses
+                                        onPressed: !canAfford ||
+                                                !usable ||
+                                                refuses
                                             ? null
                                             : () async {
                                                 await ref
@@ -922,8 +910,8 @@ class _FactionPriceLine extends StatelessWidget {
     final key = factor == null
         ? 'shop_faction_refuses'
         : factor == 1
-        ? 'shop_faction_fair'
-        : 'shop_faction_line';
+            ? 'shop_faction_fair'
+            : 'shop_faction_line';
     final text = trFor(language, key)
         .replaceAll('{name}', faction.nameFor(language))
         .replaceAll('{tier}', tierWord)
@@ -937,10 +925,10 @@ class _FactionPriceLine extends StatelessWidget {
             factor == null
                 ? Icons.block
                 : factor > 1
-                ? Icons.trending_up
-                : factor < 1
-                ? Icons.trending_down
-                : Icons.balance,
+                    ? Icons.trending_up
+                    : factor < 1
+                        ? Icons.trending_down
+                        : Icons.balance,
             size: IconSize.s16,
             color: Color(tierColor(tier)),
           ),

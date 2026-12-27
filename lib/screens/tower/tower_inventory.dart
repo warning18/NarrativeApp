@@ -39,9 +39,9 @@ const int towerBagCols = 6, towerBagRows = 3;
 
 /// The pieces the hero owns and does not wear: what the bag lists as set aside.
 List<String> towerSetAsideOf(SimCharacter hero) => [
-  for (final id in hero.ownedItemIds)
-    if (!hero.equippedBySlot.values.contains(id)) id,
-]..sort();
+      for (final id in hero.ownedItemIds)
+        if (!hero.equippedBySlot.values.contains(id)) id,
+    ]..sort();
 
 /// What the picker of a bag cell chose: a worn slot or a piece set aside.
 class TowerInventoryView extends ConsumerStatefulWidget {
@@ -117,29 +117,29 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
     }
 
     Widget column(List<String> names) => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final n in names)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                slot(n),
-                const SizedBox(height: 2),
-                Text(
-                  tr(ref, 'forge_slot_$n').toUpperCase(),
-                  style: inkProse(
-                    8.5,
-                    inkGrey,
-                    weight: FontWeight.w700,
-                  ).copyWith(letterSpacing: 0.5),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final n in names)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    slot(n),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(ref, 'forge_slot_$n').toUpperCase(),
+                      style: inkProse(
+                        8.5,
+                        inkGrey,
+                        weight: FontWeight.w700,
+                      ).copyWith(letterSpacing: 0.5),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-      ],
-    );
+              ),
+          ],
+        );
 
     final walk = heroWalkName(hero.raceId, hero.professionId);
 
@@ -175,8 +175,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
 
     // What the bar under the bag reads: a piece set aside against the worn
     // one, or a worn piece's own numbers.
-    final readSlot =
-        _slot ??
+    final readSlot = _slot ??
         [
           ...towerInventoryLeft,
           ...towerInventoryRight,
@@ -283,68 +282,69 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
   }
 
   Widget _emptyCell() => Container(
-    decoration: BoxDecoration(
-      color: inkBlack.withValues(alpha: 0.5),
-      border: Border.all(color: inkGrey.withValues(alpha: 0.5)),
-    ),
-  );
+        decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.5),
+          border: Border.all(color: inkGrey.withValues(alpha: 0.5)),
+        ),
+      );
 
   Widget _supply(String key, String icon, int n) => DecoratedBox(
-    key: Key(key),
-    decoration: BoxDecoration(
-      color: inkBlack,
-      border: Border.all(color: inkGold, width: 1.2),
-    ),
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        Icon(
-          icon == 'potion'
-              ? Icons.local_drink_outlined
-              : Icons.healing_outlined,
-          size: IconSize.s24,
-          color: n > 0 ? inkPaper : inkGrey,
+        key: Key(key),
+        decoration: BoxDecoration(
+          color: inkBlack,
+          border: Border.all(color: inkGold, width: 1.2),
         ),
-        Positioned(
-          right: 3,
-          bottom: 1,
-          child: Text(
-            '×$n',
-            style: inkProse(10, inkPaper, weight: FontWeight.w700),
-          ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              icon == 'potion'
+                  ? Icons.local_drink_outlined
+                  : Icons.healing_outlined,
+              size: IconSize.s24,
+              color: n > 0 ? inkPaper : inkGrey,
+            ),
+            Positioned(
+              right: 3,
+              bottom: 1,
+              child: Text(
+                '×$n',
+                style: inkProse(10, inkPaper, weight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
   Widget _bagPiece(
     String id,
     Map<String, dynamic>? item, {
     required bool on,
     required VoidCallback onTap,
-  }) => GestureDetector(
-    key: Key('tower_bag_$id'),
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: DecoratedBox(
-      decoration: on
-          ? BoxDecoration(
-              color: inkBlack,
-              border: Border.all(color: inkPaper, width: 2.4),
-            )
-          : towerGearRarityDecoration(
-              item?['rarity']?.toString(),
-              fill: inkBlack,
+  }) =>
+      GestureDetector(
+        key: Key('tower_bag_$id'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: on
+              ? BoxDecoration(
+                  color: inkBlack,
+                  border: Border.all(color: inkPaper, width: 2.4),
+                )
+              : towerGearRarityDecoration(
+                  item?['rarity']?.toString(),
+                  fill: inkBlack,
+                ),
+          child: Center(
+            child: ItemPixelIcon(
+              id,
+              item?['itemType']?.toString(),
+              size: IconSize.s32,
             ),
-      child: Center(
-        child: ItemPixelIcon(
-          id,
-          item?['itemType']?.toString(),
-          size: IconSize.s32,
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   /// The bar: the piece's name, then a row for each stat, green when the
   /// piece set aside beats the worn one and red when it falls short.
@@ -355,9 +355,8 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
     required bool aside,
     required Map<String, dynamic>? Function(String?) row,
   }) {
-    final compare = aside
-        ? towerGearCompareOf(widget.run, widget.data, id)
-        : null;
+    final compare =
+        aside ? towerGearCompareOf(widget.run, widget.data, id) : null;
     final worn = compare == null ? null : row(compare.wornId);
     final lines = gearStatLines(
       item,

@@ -73,8 +73,8 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
   final base = small
       ? 8.5
       : power.length > 26
-      ? 9.0
-      : 11.0;
+          ? 9.0
+          : 11.0;
   final want = small || power.length > 26 ? 3 : 2;
   for (var size = base; size >= towerPowerMin; size -= 0.5) {
     // Under its own size, or for a long effect, a third line when it fits.
@@ -131,14 +131,14 @@ bool towerPowerCutOnFace(
   final size = small
       ? 8.5
       : power.length > 26
-      ? 9.0
-      : 11.0;
+          ? 9.0
+          : 11.0;
   final want = small || power.length > 26 ? 3 : 2;
   final tp = TextPainter(
     text: TextSpan(
       text: power,
-      style: DefaultTextStyle.of(context).style
-          .merge(_powerStyle(size, inkBlack)),
+      style:
+          DefaultTextStyle.of(context).style.merge(_powerStyle(size, inkBlack)),
     ),
     textAlign: TextAlign.center,
     textDirection: TextDirection.ltr,
@@ -224,94 +224,94 @@ class _Look {
 }
 
 _Look _lookOf(TowerCardStyle s) => switch (s) {
-  TowerCardStyle.skill => const _Look(
-    stock: inkPaper,
-    ink: inkOnPaper,
-    edge: inkBlack,
-    band: inkBlack,
-    bandInk: inkPaper,
-  ),
-  TowerCardStyle.rankUp => const _Look(
-    stock: inkPaper,
-    ink: inkOnPaper,
-    edge: inkGold,
-    edgeWidth: 4,
-    band: inkGold,
-    bandInk: inkBlack,
-  ),
-  TowerCardStyle.die => const _Look(
-    stock: inkBlack,
-    ink: inkPaper,
-    edge: inkPaper,
-    band: inkPaper,
-    bandInk: inkOnPaper,
-  ),
-  TowerCardStyle.spell => const _Look(
-    stock: inkViolet,
-    ink: inkPaper,
-    edge: inkPaper,
-    twin: true,
-    band: inkPaper,
-    bandInk: inkOnPaper,
-  ),
-  TowerCardStyle.gift => const _Look(
-    stock: inkDark,
-    ink: inkPaper,
-    edge: inkPaper,
-    band: inkDark,
-    bandInk: inkPaper,
-  ),
-  TowerCardStyle.gear => const _Look(
-    stock: inkIron,
-    ink: inkPaper,
-    edge: inkBlack,
-    edgeWidth: 4,
-    rivets: true,
-    band: inkBlack,
-    bandInk: inkPaper,
-  ),
-  TowerCardStyle.bundle => const _Look(
-    stock: inkSand,
-    ink: inkOnPaper,
-    edge: inkOnPaper,
-    dashed: true,
-    band: inkOnPaper,
-    bandInk: inkPaper,
-  ),
-  TowerCardStyle.statPick => const _Look(
-    stock: inkVerdigris,
-    ink: inkPaper,
-    edge: inkPaper,
-    band: inkBlack,
-    bandInk: inkPaper,
-  ),
-  TowerCardStyle.rare => const _Look(
-    stock: inkBlack,
-    ink: inkPaper,
-    edge: inkGold,
-    edgeWidth: 4,
-    twin: true,
-    band: inkGold,
-    bandInk: inkBlack,
-  ),
-  TowerCardStyle.fuse => const _Look(
-    stock: inkRedDeep,
-    ink: inkPaper,
-    edge: inkGold,
-    edgeWidth: 3,
-    band: inkBlack,
-    bandInk: inkPaper,
-  ),
-  TowerCardStyle.purse => const _Look(
-    stock: inkBlack,
-    ink: inkPaper,
-    edge: inkGold,
-    edgeWidth: 3,
-    dashed: true,
-    band: inkGold,
-    bandInk: inkBlack,
-  ),
-};
+      TowerCardStyle.skill => const _Look(
+          stock: inkPaper,
+          ink: inkOnPaper,
+          edge: inkBlack,
+          band: inkBlack,
+          bandInk: inkPaper,
+        ),
+      TowerCardStyle.rankUp => const _Look(
+          stock: inkPaper,
+          ink: inkOnPaper,
+          edge: inkGold,
+          edgeWidth: 4,
+          band: inkGold,
+          bandInk: inkBlack,
+        ),
+      TowerCardStyle.die => const _Look(
+          stock: inkBlack,
+          ink: inkPaper,
+          edge: inkPaper,
+          band: inkPaper,
+          bandInk: inkOnPaper,
+        ),
+      TowerCardStyle.spell => const _Look(
+          stock: inkViolet,
+          ink: inkPaper,
+          edge: inkPaper,
+          twin: true,
+          band: inkPaper,
+          bandInk: inkOnPaper,
+        ),
+      TowerCardStyle.gift => const _Look(
+          stock: inkDark,
+          ink: inkPaper,
+          edge: inkPaper,
+          band: inkDark,
+          bandInk: inkPaper,
+        ),
+      TowerCardStyle.gear => const _Look(
+          stock: inkIron,
+          ink: inkPaper,
+          edge: inkBlack,
+          edgeWidth: 4,
+          rivets: true,
+          band: inkBlack,
+          bandInk: inkPaper,
+        ),
+      TowerCardStyle.bundle => const _Look(
+          stock: inkSand,
+          ink: inkOnPaper,
+          edge: inkOnPaper,
+          dashed: true,
+          band: inkOnPaper,
+          bandInk: inkPaper,
+        ),
+      TowerCardStyle.statPick => const _Look(
+          stock: inkVerdigris,
+          ink: inkPaper,
+          edge: inkPaper,
+          band: inkBlack,
+          bandInk: inkPaper,
+        ),
+      TowerCardStyle.rare => const _Look(
+          stock: inkBlack,
+          ink: inkPaper,
+          edge: inkGold,
+          edgeWidth: 4,
+          twin: true,
+          band: inkGold,
+          bandInk: inkBlack,
+        ),
+      TowerCardStyle.fuse => const _Look(
+          stock: inkRedDeep,
+          ink: inkPaper,
+          edge: inkGold,
+          edgeWidth: 3,
+          band: inkBlack,
+          bandInk: inkPaper,
+        ),
+      TowerCardStyle.purse => const _Look(
+          stock: inkBlack,
+          ink: inkPaper,
+          edge: inkGold,
+          edgeWidth: 3,
+          dashed: true,
+          band: inkGold,
+          bandInk: inkBlack,
+        ),
+    };
 
 class TowerStyledCard extends StatelessWidget {
   const TowerStyledCard({
@@ -445,9 +445,9 @@ class TowerStyledCard extends StatelessWidget {
 
   /// The words under an effect line: smaller, dimmer, in italics.
   TextStyle _wordsStyle(Color ink) => inkProse(
-    small ? 7.5 : 8,
-    ink.withValues(alpha: 0.72),
-  ).copyWith(fontStyle: FontStyle.italic);
+        small ? 7.5 : 8,
+        ink.withValues(alpha: 0.72),
+      ).copyWith(fontStyle: FontStyle.italic);
 
   @override
   Widget build(BuildContext context) {
@@ -565,28 +565,28 @@ class TowerStyledCard extends StatelessWidget {
                             ),
                           )
                         : stats.isNotEmpty
-                        ? _StatRows(stats, statsMore, ink)
-                        // The words shrink, then give lines up with an ellipsis, to
-                        // stay inside their box: at French 320 with the text
-                        // setting at 1.3x they ran under the standing line below.
-                        : FitWordsText(
-                            text,
-                            textAlign: TextAlign.center,
-                            fitHeight: true,
-                            intrinsicSafe: true,
-                            minScale: 0.7,
-                            maxLines: note == null
-                                ? (small ? 7 : 5)
-                                : (_longNote ? 4 : 3),
-                            // Under an effect line the words are its
-                            // colour: smaller, dimmer, in italics.
-                            style: power != null
-                                ? _wordsStyle(ink)
-                                : inkProse(
-                                    small ? 8 : (_longNote ? 8.5 : 9.5),
-                                    ink,
-                                  ),
-                          );
+                            ? _StatRows(stats, statsMore, ink)
+                            // The words shrink, then give lines up with an ellipsis, to
+                            // stay inside their box: at French 320 with the text
+                            // setting at 1.3x they ran under the standing line below.
+                            : FitWordsText(
+                                text,
+                                textAlign: TextAlign.center,
+                                fitHeight: true,
+                                intrinsicSafe: true,
+                                minScale: 0.7,
+                                maxLines: note == null
+                                    ? (small ? 7 : 5)
+                                    : (_longNote ? 4 : 3),
+                                // Under an effect line the words are its
+                                // colour: smaller, dimmer, in italics.
+                                style: power != null
+                                    ? _wordsStyle(ink)
+                                    : inkProse(
+                                        small ? 8 : (_longNote ? 8.5 : 9.5),
+                                        ink,
+                                      ),
+                              );
                     return Column(
                       children: [
                         if (!atRest)
@@ -602,14 +602,13 @@ class TowerStyledCard extends StatelessWidget {
                                   kind.toUpperCase(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style:
-                                      inkProse(
-                                        8,
-                                        ink.withValues(alpha: 0.75),
-                                      ).copyWith(
-                                        letterSpacing: small ? 0.2 : 0.6,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                  style: inkProse(
+                                    8,
+                                    ink.withValues(alpha: 0.75),
+                                  ).copyWith(
+                                    letterSpacing: small ? 0.2 : 0.6,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ],
@@ -658,7 +657,8 @@ class TowerStyledCard extends StatelessWidget {
                                 // effect put the italic line over the oath's row).
                                 final left = room.maxHeight - 2 - taken;
                                 final wordLine = _lineHeight(
-                                  DefaultTextStyle.of(context).style
+                                  DefaultTextStyle.of(context)
+                                      .style
                                       .merge(_wordsStyle(ink)),
                                   scaler,
                                 );
@@ -985,97 +985,96 @@ class TowerCardBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: towerTattooBack,
-    builder: (context, tattoo, _) => halo
-        ? TowerHalo(index: tier, radius: 10, child: _card(tattoo))
-        : _card(tattoo),
-  );
+        valueListenable: towerTattooBack,
+        builder: (context, tattoo, _) => halo
+            ? TowerHalo(index: tier, radius: 10, child: _card(tattoo))
+            : _card(tattoo),
+      );
 
   Widget _card(bool tattoo) => SizedBox(
-    width: towerStyledCardWidth,
-    height: height,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: inkBlack,
-        border: Border.all(color: inkPaper, width: 1.5),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8.5),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(7),
-              child: tattoo
-                  ? ClipRect(
-                      child: TowerTattooBack(size: Size(108, height - 14)),
-                    )
-                  : DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: inkPaper.withValues(alpha: 0.9),
-                          width: 1,
-                        ),
-                      ),
-                      child: ClipRect(
-                        child: CustomPaint(
-                          painter: _DiamondsPainter(
-                            rings: _diamondRings(height - 14),
+        width: towerStyledCardWidth,
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: inkBlack,
+            border: Border.all(color: inkPaper, width: 1.5),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8.5),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(7),
+                  child: tattoo
+                      ? ClipRect(
+                          child: TowerTattooBack(size: Size(108, height - 14)),
+                        )
+                      : DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: inkPaper.withValues(alpha: 0.9),
+                              width: 1,
+                            ),
                           ),
-                          size: Size(108, height - 14),
+                          child: ClipRect(
+                            child: CustomPaint(
+                              painter: _DiamondsPainter(
+                                rings: _diamondRings(height - 14),
+                              ),
+                              size: Size(108, height - 14),
+                            ),
+                          ),
                         ),
+                ),
+                Center(
+                  // On the tattoo the picture is smaller, so the band shows
+                  // down its sides.
+                  child: (emblem == null || !tattoo)
+                      ? emblem
+                      : Transform.scale(scale: 0.74, child: emblem),
+                ),
+                if (emblem == null)
+                  Center(
+                    child: emblem ??
+                        Image.asset(
+                          towerCardSealBlank,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.none,
+                        ),
+                  ),
+                if (band != null && !tattoo)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(height: 9, color: band),
+                  ),
+                if (name != null)
+                  Positioned(
+                    left: 7,
+                    right: 7,
+                    bottom: 7,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      color: inkPaper,
+                      alignment: Alignment.center,
+                      child: Text(
+                        name!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: inkDisplay(11.5, inkOnPaper, height: 1.05),
                       ),
                     ),
-            ),
-            Center(
-              // On the tattoo the picture is smaller, so the band shows
-              // down its sides.
-              child: (emblem == null || !tattoo)
-                  ? emblem
-                  : Transform.scale(scale: 0.74, child: emblem),
-            ),
-            if (emblem == null)
-              Center(
-                child:
-                    emblem ??
-                    Image.asset(
-                      towerCardSealBlank,
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.none,
-                    ),
-              ),
-            if (band != null && !tattoo)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Container(height: 9, color: band),
-              ),
-            if (name != null)
-              Positioned(
-                left: 7,
-                right: 7,
-                bottom: 7,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  color: inkPaper,
-                  alignment: Alignment.center,
-                  child: Text(
-                    name!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: inkDisplay(11.5, inkOnPaper, height: 1.05),
                   ),
-                ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 /// How many rings of diamonds fill a pattern box [boxHeight] tall: 6 on a
@@ -1124,20 +1123,20 @@ class _ContentsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    key: const Key('tower_card_contents'),
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (var i = 0; i < entries.length; i++) ...[
-        if (i > 0) const SizedBox(width: 10),
-        entries[i].icon,
-        if (entries[i].count > 1 || entries[i].always) ...[
-          const SizedBox(width: 3),
-          Text(
-            '×${entries[i].count}',
-            style: inkProse(15, ink).copyWith(fontWeight: FontWeight.w700),
-          ),
+        key: const Key('tower_card_contents'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            entries[i].icon,
+            if (entries[i].count > 1 || entries[i].always) ...[
+              const SizedBox(width: 3),
+              Text(
+                '×${entries[i].count}',
+                style: inkProse(15, ink).copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ],
         ],
-      ],
-    ],
-  );
+      );
 }

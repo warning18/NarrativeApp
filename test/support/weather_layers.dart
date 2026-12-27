@@ -474,9 +474,9 @@ bool _taps(Widget w) =>
 double _area(Rect r) => r.width * r.height;
 
 String? _stringKey(Widget w) => switch (w.key) {
-  ValueKey<String>(:final value) => value,
-  _ => null,
-};
+      ValueKey<String>(:final value) => value,
+      _ => null,
+    };
 
 /// Whether the keyed [e] is a control: it takes a tap itself, or what takes
 /// the tap fills it (inside it), or wraps it closely (around it).
@@ -538,8 +538,7 @@ List<WeatherTarget> weatherTargets(
     if (ro is! RenderBox || !walk.painted(ro)) continue;
     final rect = _globalRect(ro);
     if (rect == null || rect.isEmpty) continue;
-    final pill =
-        pills &&
+    final pill = pills &&
         rect.height <= weatherPillHeight &&
         rect.width <= 0.6 * view.width;
     if (!card) {
@@ -761,9 +760,8 @@ Future<WeatherLook> _look(
   }
   // A cell a painter class (what does each draw at all), and two a text: the
   // pieces' painters over it, the wide layers over it.
-  final names = byPainter
-      ? {for (final l in layers) l.name}.toList()
-      : const [];
+  final names =
+      byPainter ? {for (final l in layers) l.name}.toList() : const [];
   final nameCells = <(String, Offset)>[];
   for (final name in names) {
     nameCells.add((name, Offset(0, y)));

@@ -91,9 +91,10 @@ void main() {
     PlayerSession withStandings(
       Map<String, double> standings, {
       String sworn = '',
-    }) => baseSession().copyWith(
-      politics: PoliticsState(standings: standings, swornFactionId: sworn),
-    );
+    }) =>
+        baseSession().copyWith(
+          politics: PoliticsState(standings: standings, swornFactionId: sworn),
+        );
     expect(
       await newlyFor(withStandings({'vigil': 70}, sworn: 'vigil')),
       contains('sworn_to_a_clan'),
@@ -111,8 +112,8 @@ void main() {
       isNot(contains('hunted_by_a_clan')),
     );
     Map<String, double> trustedBy(int n) => {
-      for (final id in coastClanIds.take(n)) id: 80.0,
-    };
+          for (final id in coastClanIds.take(n)) id: 80.0,
+        };
     expect(
       await newlyFor(withStandings(trustedBy(4))),
       contains('friend_of_four_clans'),

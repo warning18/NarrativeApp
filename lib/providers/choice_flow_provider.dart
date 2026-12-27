@@ -45,5 +45,5 @@ final scenePresentationProvider = Provider<ScenePresentation?>((ref) {
 /// `<place>`" notice; whoever shows the notice clears it (null).
 final lastReturnProvider =
     StateProvider<({String hubNodeId, String hubStop, String fromNodeId})?>(
-      (ref) => null,
-    );
+  (ref) => null,
+);

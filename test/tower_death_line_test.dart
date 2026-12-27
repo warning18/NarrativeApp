@@ -17,15 +17,16 @@ void main() {
     String element = '',
     String tick = '',
     bool hexed = false,
-  }) => TowerKiller(
-    floor: floor,
-    foeId: 'x',
-    cause: TowerDeathCause.values.first,
-    foeKind: foeKind,
-    element: element,
-    tick: tick,
-    hexed: hexed,
-  );
+  }) =>
+      TowerKiller(
+        floor: floor,
+        foeId: 'x',
+        cause: TowerDeathCause.values.first,
+        foeKind: foeKind,
+        element: element,
+        tick: tick,
+        hexed: hexed,
+      );
 
   test('every key the picker can return, in English and French', () {
     final keys = [

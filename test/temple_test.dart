@@ -36,12 +36,12 @@ Future<PlayerSessionNotifier> _notifier(Map<String, dynamic> json) async {
 }
 
 PoliticsState _at(String clan, num standing) => setStandingValue(
-  PoliticsState.storyStart,
-  clan,
-  standing,
-  'test',
-  data: _data,
-).state;
+      PoliticsState.storyStart,
+      clan,
+      standing,
+      'test',
+      data: _data,
+    ).state;
 
 TempleOffer _offer(
   String clan, {
@@ -54,19 +54,20 @@ TempleOffer _offer(
   int alignment = 0,
   Map<String, int> standingChapters = const {},
   bool busy = false,
-}) => templeOfferFor(
-  clanId: clan,
-  data: _data,
-  politics: clan.isEmpty ? PoliticsState.storyStart : _at(clan, standing),
-  chapter: chapter,
-  day: day,
-  gold: gold,
-  alignment: alignment,
-  templeMendDay: mendDay,
-  blessingFights: blessingFights,
-  standingChapters: standingChapters,
-  busy: busy,
-);
+}) =>
+    templeOfferFor(
+      clanId: clan,
+      data: _data,
+      politics: clan.isEmpty ? PoliticsState.storyStart : _at(clan, standing),
+      chapter: chapter,
+      day: day,
+      gold: gold,
+      alignment: alignment,
+      templeMendDay: mendDay,
+      blessingFights: blessingFights,
+      standingChapters: standingChapters,
+      busy: busy,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

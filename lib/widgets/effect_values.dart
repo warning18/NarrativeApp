@@ -60,9 +60,9 @@ class EffectValueText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text.rich(
-    TextSpan(children: effectValueSpans(text, style)),
-    textAlign: textAlign,
-    maxLines: maxLines,
-    overflow: overflow,
-  );
+        TextSpan(children: effectValueSpans(text, style)),
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+      );
 }

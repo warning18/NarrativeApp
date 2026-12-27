@@ -176,7 +176,8 @@ void main() {
       }
     });
 
-    test('an Evil character only ever meets angels, a Neutral one mostly '
+    test(
+        'an Evil character only ever meets angels, a Neutral one mostly '
         'temptations, now and then a hunter (v5.2 step 6)', () {
       var ambushes = 0;
       var temptations = 0;

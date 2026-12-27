@@ -28,22 +28,22 @@ void main() {
   });
 
   Widget stage() => MaterialApp(
-    home: Stack(
-      children: [
-        Positioned(
-          left: 150,
-          top: 300,
-          child: FigureAnchorMark(
-            figure: figure,
-            ally: false,
-            child: SizedBox(key: box, width: 48, height: 48),
-          ),
+        home: Stack(
+          children: [
+            Positioned(
+              left: 150,
+              top: 300,
+              child: FigureAnchorMark(
+                figure: figure,
+                ally: false,
+                child: SizedBox(key: box, width: 48, height: 48),
+              ),
+            ),
+            Positioned.fill(child: CombatVfxLayer(controller: vfx)),
+            Positioned.fill(child: EffectWordLayer(controller: words)),
+          ],
         ),
-        Positioned.fill(child: CombatVfxLayer(controller: vfx)),
-        Positioned.fill(child: EffectWordLayer(controller: words)),
-      ],
-    ),
-  );
+      );
 
   testWidgets('with nothing queued it answers at once', (tester) async {
     usePhone(tester, const Size(412, 860));

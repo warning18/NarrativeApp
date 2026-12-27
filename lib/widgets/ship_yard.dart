@@ -17,12 +17,12 @@ import '../theme/palette.dart';
 
 /// How a rarity is told apart on a card: common grey to legendary amber.
 Color rarityColor(String rarity) => switch (rarity) {
-  'uncommon' => const Color(0xFF66BB6A),
-  'rare' => Palette.cyan64,
-  'epic' => const Color(0xFFB388FF),
-  'legendary' => const Color(0xFFFFB74D),
-  _ => const Color(0xFF9AA0A6),
-};
+      'uncommon' => const Color(0xFF66BB6A),
+      'rare' => Palette.cyan64,
+      'epic' => const Color(0xFFB388FF),
+      'legendary' => const Color(0xFFFFB74D),
+      _ => const Color(0xFF9AA0A6),
+    };
 
 /// A version number as a Roman numeral (1 to 9; more as digits).
 String romanVersion(int n) {
@@ -46,12 +46,12 @@ class ShipYardSideView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SeaSideScene(
-    key: const Key('yard_side_preview'),
-    waters: SeaWaters.open,
-    ship: form,
-    dress: dress,
-    height: height,
-  );
+        key: const Key('yard_side_preview'),
+        waters: SeaWaters.open,
+        ship: form,
+        dress: dress,
+        height: height,
+      );
 }
 
 /// The Eel from above on the open sea, in [dress], gently afloat (still
@@ -100,11 +100,10 @@ class _ShipYardPreviewState extends State<ShipYardPreview>
       _started = false;
       _clock.stop();
     }
-    final look =
-        (widget.form == null
-                ? TopShipLook.rustyEel
-                : TopShipLook.player(widget.form!))
-            .dressed(widget.dress);
+    final look = (widget.form == null
+            ? TopShipLook.rustyEel
+            : TopShipLook.player(widget.form!))
+        .dressed(widget.dress);
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: SizedBox(
@@ -447,8 +446,8 @@ class LookShelf extends ConsumerWidget {
     final label = isWorn
         ? tr(ref, 'look_worn_label')
         : price == 0
-        ? tr(ref, 'look_wear_button')
-        : '${tr(ref, 'look_buy_button')} ($price ${tr(ref, 'gold_label')})';
+            ? tr(ref, 'look_wear_button')
+            : '${tr(ref, 'look_buy_button')} ($price ${tr(ref, 'gold_label')})';
     return ElevatedButton(
       key: Key('wear_${look.id}'),
       onPressed: isWorn || !offered || gold < price ? null : () => onWear(look),
@@ -484,8 +483,8 @@ class _LookTile extends StatelessWidget {
     final edge = isTried
         ? ink.gold
         : isWorn
-        ? ink.heal
-        : rarityColor(look.rarity).withValues(alpha: 0.6);
+            ? ink.heal
+            : rarityColor(look.rarity).withValues(alpha: 0.6);
     return Opacity(
       opacity: locked ? 0.55 : 1,
       child: InkWell(

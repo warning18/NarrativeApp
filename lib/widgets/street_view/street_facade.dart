@@ -23,17 +23,20 @@ FacadeStyle facadeStyleOf(String kind, String name) {
     RoomKind.inn ||
     RoomKind.casino ||
     RoomKind.theatre ||
-    RoomKind.baths => FacadeStyle.tavern,
+    RoomKind.baths =>
+      FacadeStyle.tavern,
     RoomKind.warehouse ||
     RoomKind.cellar ||
-    RoomKind.cave => FacadeStyle.warehouse,
+    RoomKind.cave =>
+      FacadeStyle.warehouse,
     RoomKind.shop || RoomKind.forge || RoomKind.library => FacadeStyle.shop,
     RoomKind.temple => FacadeStyle.temple,
     RoomKind.hall ||
     RoomKind.keep ||
     RoomKind.tower ||
     RoomKind.barracks ||
-    RoomKind.prison => FacadeStyle.fort,
+    RoomKind.prison =>
+      FacadeStyle.fort,
     _ => FacadeStyle.house,
   };
 }
@@ -56,13 +59,15 @@ class FacadeBox {
 /// The building's place in a scene [cols] scene pixels wide: left of
 /// centre, so the party's door and the pins before it share the middle.
 FacadeBox facadeBoxFor(FacadeStyle style, double cols, double base) {
-  final w = math.min(cols * 0.56, switch (style) {
-    FacadeStyle.warehouse => 78.0,
-    FacadeStyle.tavern => 70.0,
-    FacadeStyle.fort => 62.0,
-    FacadeStyle.temple => 52.0,
-    _ => 58.0,
-  });
+  final w = math.min(
+      cols * 0.56,
+      switch (style) {
+        FacadeStyle.warehouse => 78.0,
+        FacadeStyle.tavern => 70.0,
+        FacadeStyle.fort => 62.0,
+        FacadeStyle.temple => 52.0,
+        _ => 58.0,
+      });
   final h = switch (style) {
     FacadeStyle.temple => 40.0,
     FacadeStyle.fort => 38.0,
@@ -92,55 +97,55 @@ class _FacadePalette {
   final Color glass;
 
   static _FacadePalette of(FacadeStyle style) => switch (style) {
-    FacadeStyle.house => const _FacadePalette(
-      wall: Color(0xFFC3B08F),
-      shade: Color(0xFF9C8A6E),
-      roof: Color(0xFF7A4B3B),
-      timber: Color(0xFF4F3B2D),
-      door: Color(0xFF3D2A1D),
-      glass: Color(0xFF6D8FA0),
-    ),
-    FacadeStyle.tavern => const _FacadePalette(
-      wall: Color(0xFFA98E6E),
-      shade: Color(0xFF7F6850),
-      roof: Color(0xFF5E3F36),
-      timber: Color(0xFF3F2E24),
-      door: Color(0xFF2E2018),
-      glass: Color(0xFF5E7A86),
-    ),
-    FacadeStyle.warehouse => const _FacadePalette(
-      wall: Color(0xFF8F8575),
-      shade: Color(0xFF6D6559),
-      roof: Color(0xFF55483E),
-      timber: Color(0xFF3B3028),
-      door: Color(0xFF3A2D22),
-      glass: Color(0xFF58707A),
-    ),
-    FacadeStyle.shop => const _FacadePalette(
-      wall: Color(0xFFBBA383),
-      shade: Color(0xFF93805F),
-      roof: Color(0xFF6C4A3A),
-      timber: Color(0xFF4A3828),
-      door: Palette.orange17,
-      glass: Color(0xFF75929F),
-    ),
-    FacadeStyle.temple => const _FacadePalette(
-      wall: Color(0xFFB4B0A6),
-      shade: Color(0xFF8A877E),
-      roof: Color(0xFF5B5C66),
-      timber: Color(0xFF45464F),
-      door: Color(0xFF3A2C22),
-      glass: Color(0xFF7A8FB0),
-    ),
-    FacadeStyle.fort => const _FacadePalette(
-      wall: Color(0xFF8E8C88),
-      shade: Color(0xFF6A6865),
-      roof: Color(0xFF55555A),
-      timber: Color(0xFF3F3F44),
-      door: Color(0xFF362A20),
-      glass: Color(0xFF4F5A64),
-    ),
-  };
+        FacadeStyle.house => const _FacadePalette(
+            wall: Color(0xFFC3B08F),
+            shade: Color(0xFF9C8A6E),
+            roof: Color(0xFF7A4B3B),
+            timber: Color(0xFF4F3B2D),
+            door: Color(0xFF3D2A1D),
+            glass: Color(0xFF6D8FA0),
+          ),
+        FacadeStyle.tavern => const _FacadePalette(
+            wall: Color(0xFFA98E6E),
+            shade: Color(0xFF7F6850),
+            roof: Color(0xFF5E3F36),
+            timber: Color(0xFF3F2E24),
+            door: Color(0xFF2E2018),
+            glass: Color(0xFF5E7A86),
+          ),
+        FacadeStyle.warehouse => const _FacadePalette(
+            wall: Color(0xFF8F8575),
+            shade: Color(0xFF6D6559),
+            roof: Color(0xFF55483E),
+            timber: Color(0xFF3B3028),
+            door: Color(0xFF3A2D22),
+            glass: Color(0xFF58707A),
+          ),
+        FacadeStyle.shop => const _FacadePalette(
+            wall: Color(0xFFBBA383),
+            shade: Color(0xFF93805F),
+            roof: Color(0xFF6C4A3A),
+            timber: Color(0xFF4A3828),
+            door: Palette.orange17,
+            glass: Color(0xFF75929F),
+          ),
+        FacadeStyle.temple => const _FacadePalette(
+            wall: Color(0xFFB4B0A6),
+            shade: Color(0xFF8A877E),
+            roof: Color(0xFF5B5C66),
+            timber: Color(0xFF45464F),
+            door: Color(0xFF3A2C22),
+            glass: Color(0xFF7A8FB0),
+          ),
+        FacadeStyle.fort => const _FacadePalette(
+            wall: Color(0xFF8E8C88),
+            shade: Color(0xFF6A6865),
+            roof: Color(0xFF55555A),
+            timber: Color(0xFF3F3F44),
+            door: Color(0xFF362A20),
+            glass: Color(0xFF4F5A64),
+          ),
+      };
 }
 
 /// Paints the facade of [style] in [box]. [lit] lights its windows warm
@@ -237,11 +242,11 @@ void paintFacade(
 }
 
 (double, double, double) _doorSize(FacadeStyle style) => switch (style) {
-  FacadeStyle.warehouse => (16.0, 15.0, 0.0),
-  FacadeStyle.temple => (9.0, 15.0, 0.0),
-  FacadeStyle.fort => (9.0, 13.0, 0.0),
-  _ => (8.0, 13.0, 0.0),
-};
+      FacadeStyle.warehouse => (16.0, 15.0, 0.0),
+      FacadeStyle.temple => (9.0, 15.0, 0.0),
+      FacadeStyle.fort => (9.0, 13.0, 0.0),
+      _ => (8.0, 13.0, 0.0),
+    };
 
 void _door(
   Canvas canvas,

@@ -39,15 +39,15 @@ bool towerCarteValid(Set<TowerHeatRule> picks) =>
 /// [towerCarteValid].
 int? towerCarteHeatOf(Set<TowerHeatRule> picks) => towerCarteValid(picks)
     ? towerCarteBase +
-          picks.fold<int>(0, (mask, rule) => mask | 1 << rule.index)
+        picks.fold<int>(0, (mask, rule) => mask | 1 << rule.index)
     : null;
 
 /// The rules [heat] picks, Embers first; empty on the ladder.
 List<TowerHeatRule> towerCartePicksOf(int heat) => [
-  if (towerIsCarte(heat))
-    for (final rule in TowerHeatRule.values)
-      if (towerHeatHas(heat, rule.level)) rule,
-];
+      if (towerIsCarte(heat))
+        for (final rule in TowerHeatRule.values)
+          if (towerHeatHas(heat, rule.level)) rule,
+    ];
 
 /// The marks multiplier of [picks] (1 plus their weights).
 double towerCarteMarksFactor(Set<TowerHeatRule> picks) =>

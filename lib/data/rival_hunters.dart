@@ -50,10 +50,10 @@ Map<String, double> _hunts(PoliticsState state, ClanData data, String sworn) {
       for (final rival in rivalsOf(sworn, state, data))
         if (data.faction(rival)?.isClan ?? false)
           if (switch (state.tierOf(rival, data)) {
-                StandingTier.hunted => rivalHunterChanceHunted,
-                StandingTier.hostile => rivalHunterChanceHostile,
-                _ => 0.0,
-              }
+            StandingTier.hunted => rivalHunterChanceHunted,
+            StandingTier.hostile => rivalHunterChanceHostile,
+            _ => 0.0,
+          }
               case final chance when chance > 0)
             rival: chance,
     // The nemesis (nemesis.dart) hunts at the Hunted odds, sworn or not;
@@ -71,14 +71,15 @@ double rivalHunterChance(
   PoliticsState state,
   ClanData data, {
   Set<String> warded = const {},
-}) => min(
-  hunterChanceCap,
-  rivalHunts(
-    state,
-    data,
-    warded: warded,
-  ).values.fold(0.0, (sum, chance) => sum + chance),
-);
+}) =>
+    min(
+      hunterChanceCap,
+      rivalHunts(
+        state,
+        data,
+        warded: warded,
+      ).values.fold(0.0, (sum, chance) => sum + chance),
+    );
 
 /// [clanId]'s hunters in [enemies] for [chapter]: tier 1 through chapter
 /// 2, either tier from chapter 3, none before its `minChapter`.
@@ -87,21 +88,21 @@ List<String> rivalHunterPool({
   required String clanId,
   required int chapter,
   Set<String> gone = const {},
-}) => [
-  for (final MapEntry(:key, :value) in enemies.entries)
-    if (value is Map<String, dynamic> &&
-        value['hunterClan']?.toString() == clanId &&
-        !gone.contains(key) &&
-        ((value['minChapter'] as num?)?.toInt() ?? 1) <= chapter &&
-        (chapter > 2 || ((value['hunterTier'] as num?)?.toInt() ?? 1) <= 1))
-      key,
-];
+}) =>
+    [
+      for (final MapEntry(:key, :value) in enemies.entries)
+        if (value is Map<String, dynamic> &&
+            value['hunterClan']?.toString() == clanId &&
+            !gone.contains(key) &&
+            ((value['minChapter'] as num?)?.toInt() ?? 1) <= chapter &&
+            (chapter > 2 || ((value['hunterTier'] as num?)?.toInt() ?? 1) <= 1))
+          key,
+    ];
 
 const String _ambushEn = '{name} is waiting on the road ahead. {cry}';
 const String _ambushFr = '{name} vous attend sur la route. {cry}';
 const String _noCryEn = '“You swore to the other side. We remember.”';
-const String _noCryFr =
-    '« Vous avez juré à l’autre camp. Nous nous en '
+const String _noCryFr = '« Vous avez juré à l’autre camp. Nous nous en '
     'souvenons. »';
 const String _reasonEn = '{clan}: your oath to {sworn} is not forgiven.';
 const String _reasonFr =

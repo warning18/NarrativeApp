@@ -380,10 +380,10 @@ const Map<int, String> towerGiantWardens = {
 /// December 2026): floor 15's pool on floors 11-14, floor 25's on 21-24.
 /// Null on any other floor.
 List<String>? towerOldWardenPoolOf(int floor) => switch (floor) {
-  >= 11 && <= 14 => towerWardens[15],
-  >= 21 && <= 24 => towerWardens[25],
-  _ => null,
-};
+      >= 11 && <= 14 => towerWardens[15],
+      >= 21 && <= 24 => towerWardens[25],
+      _ => null,
+    };
 
 /// Those fights' foes scaled by this, so they play as Elites and not on the
 /// wardens' boss curve (fitted on the climbs).
@@ -534,16 +534,16 @@ const Set<int> towerR11ShopFloors = {10, 19, 20};
 /// [floor9], for a climb that has the merchant of floor 9
 /// (tower_floor9_stall.dart, TowerRun.floor9Stall).
 Set<int> towerShopFloorsOf(int rules, {bool floor9 = false}) => {
-  if (floor9) towerFloor9Stall,
-  ...rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors,
-};
+      if (floor9) towerFloor9Stall,
+      ...rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors,
+    };
 
 /// K3's factor on the foes' damage of [floor] against a hero of [raceId]
 /// on rules [rules]: 1 off rules 7's first floors or for another people.
 double towerR7EarlyRaceDamageOf(int rules, int floor, String raceId) =>
     rules >= towerKnobRules && floor >= 1 && floor <= _towerR7EarlyRaceFloors
-    ? _towerR7EarlyRaceDamage[raceId] ?? 1.0
-    : 1.0;
+        ? _towerR7EarlyRaceDamage[raceId] ?? 1.0
+        : 1.0;
 
 /// The first rules of the sweep's retune (docs/proposals/
 /// tower-plan-rules6.md, "Now"). Every knob below named `towerRetune...`
@@ -698,11 +698,11 @@ double towerRulesScaleOf(
     _towerRulesScaleOf(rules, professionId, floor: floor, armour: armour) *
     (rules >= towerLootEveryRules
         ? (floor >= 1 && floor <= towerLootEveryEarlyFloors
-              ? towerLootEveryEarlyScale
-              : (towerLootEveryCallingScale[professionId] ?? 1.0) *
-                    (floor <= towerLootEveryMidFloors
-                        ? towerLootEveryMidScale
-                        : towerLootEveryLateScale))
+            ? towerLootEveryEarlyScale
+            : (towerLootEveryCallingScale[professionId] ?? 1.0) *
+                (floor <= towerLootEveryMidFloors
+                    ? towerLootEveryMidScale
+                    : towerLootEveryLateScale))
         : 1.0);
 
 double _towerRulesScaleOf(
@@ -729,11 +729,11 @@ double _towerRulesScaleOf(
         (towerR7ProfessionScale[professionId] ?? 1.0) *
         (rules >= towerCallingRules
             ? (towerR11ProfessionScaleOverride?[professionId] ??
-                  (rules >= towerKindlerSpellRules
-                      ? towerR24ProfessionScale[professionId]
-                      : null) ??
-                  towerR11ProfessionScale[professionId] ??
-                  1.0)
+                (rules >= towerKindlerSpellRules
+                    ? towerR24ProfessionScale[professionId]
+                    : null) ??
+                towerR11ProfessionScale[professionId] ??
+                1.0)
             : 1.0);
   }
   return _survivalScaleOf(rules, professionId, floor, null, armour: armour);
@@ -758,8 +758,8 @@ double _survivalScaleOf(
           : 1.0) *
       (floor >= 1 && floor <= towerSurvivalScale.length
           ? knob ??
-                (retune ? towerRetuneSurvivalScale[floor] : null) ??
-                towerSurvivalScale[floor - 1]
+              (retune ? towerRetuneSurvivalScale[floor] : null) ??
+              towerSurvivalScale[floor - 1]
           : 1.0) *
       (rules >= towerRoundTwoRules && floor >= _towerRoundTwoUpperFloor
           ? _towerRoundTwoUpperScale
@@ -832,8 +832,7 @@ double towerEarlyDamageFor(
   bool armour = false,
 }) {
   if (!towerEarlyFloorOf(rules, floor) || unlocksOwned <= 0) return 1.0;
-  final health =
-      1 +
+  final health = 1 +
       towerHealthPerUnlockFor(
             raceId,
             professionId,
@@ -887,11 +886,10 @@ double towerHealthPerUnlockFor(
         : towerHealthPerUnlockOf(raceId)) *
     (rules >= towerSurvivalRules
         ? (armour
-              ? towerArmourHealthPerUnlockScale *
-                    (towerArmourProfessionHealthPerUnlock[professionId] ?? 1.0)
-              : towerSurvivalHealthPerUnlockScale *
-                    (towerSurvivalProfessionHealthPerUnlock[professionId] ??
-                        1.0))
+            ? towerArmourHealthPerUnlockScale *
+                (towerArmourProfessionHealthPerUnlock[professionId] ?? 1.0)
+            : towerSurvivalHealthPerUnlockScale *
+                (towerSurvivalProfessionHealthPerUnlock[professionId] ?? 1.0))
         : 1.0) *
     (rules >= towerLootEveryRules ? towerLootEveryHealthPerUnlock : 1.0);
 
@@ -905,12 +903,12 @@ const double towerSurvivalRecoveryShare = .10;
 /// [towerEarlyRecoveryShare] at every Heat).
 double towerRecoveryShareFor(int heat, {required int rules, int floor = 0}) =>
     rules < towerSurvivalRules
-    ? towerRecoveryShareOf(heat)
-    : towerEarlyFloorOf(rules, floor)
-    ? towerEarlyRecoveryShare
-    : towerHeatHas(heat, towerHeatFlame)
-    ? towerHeatRecoveryShare
-    : towerSurvivalRecoveryShare;
+        ? towerRecoveryShareOf(heat)
+        : towerEarlyFloorOf(rules, floor)
+            ? towerEarlyRecoveryShare
+            : towerHeatHas(heat, towerHeatFlame)
+                ? towerHeatRecoveryShare
+                : towerSurvivalRecoveryShare;
 
 /// The foes' scale for [professionId] (1 for the others; on a warden's or
 /// boss's floor, [peak], its [towerProfessionPeakScale] if it has one),
@@ -928,21 +926,19 @@ double towerProfessionScaleOf(
 }) =>
     ((peak
             ? (rules >= towerRetuneRules
-                  ? _towerRetuneProfessionPeakScale
-                  : towerProfessionPeakScale)[professionId]
+                ? _towerRetuneProfessionPeakScale
+                : towerProfessionPeakScale)[professionId]
             : null) ??
         towerProfessionScale[professionId] ??
         1.0) *
     (events >= towerPeacefulEvents
         ? (rules >= towerLootEveryRules
-                  ? towerLootEveryFoeScale
-                  : towerPeacefulFoeScale) *
-              (armour
-                  ? towerArmourPeacefulFoeScale / towerPeacefulFoeScale
-                  : 1.0)
+                ? towerLootEveryFoeScale
+                : towerPeacefulFoeScale) *
+            (armour ? towerArmourPeacefulFoeScale / towerPeacefulFoeScale : 1.0)
         : events >= 1
-        ? towerEventsFoeScale
-        : towerFoeScale);
+            ? towerEventsFoeScale
+            : towerFoeScale);
 
 /// Every foe of the Tower, on top of the floors' extras (v1.857): the
 /// level-up's stat picks are the player's, the main game's way, and spread
@@ -1039,10 +1035,10 @@ const Map<int, double> towerPeacefulExtras = {25: .42, 30: .34};
 double towerClimbScale(int floor) => floor >= 11 && floor <= 20
     ? 1.08
     : floor >= 21 && floor <= 29
-    ? 1.06
-    : floor == 30
-    ? 1.06
-    : 1.0;
+        ? 1.06
+        : floor == 30
+            ? 1.06
+            : 1.0;
 
 /// What the unlocks owned give a run (v1.848, the user's call: unlocks give
 /// some power, not options only). Each one owned at the start: this share
@@ -1961,16 +1957,16 @@ Map<String, dynamic> towerDiceTable(Map<String, dynamic> dice) {
           for (final MapEntry(:key, :value) in dice.entries)
             key: switch ((towerDieFaces[key], value)) {
               (final List<Map<String, Object>> faces, final Map die) => {
-                ...die.cast<String, dynamic>(),
-                'faces': [
-                  for (final face in faces)
-                    {
-                      ...?towerFaceNamed(die, face['from']),
-                      for (final MapEntry(:key, :value) in face.entries)
-                        if (key != 'from') key: value,
-                    },
-                ],
-              },
+                  ...die.cast<String, dynamic>(),
+                  'faces': [
+                    for (final face in faces)
+                      {
+                        ...?towerFaceNamed(die, face['from']),
+                        for (final MapEntry(:key, :value) in face.entries)
+                          if (key != 'from') key: value,
+                      },
+                  ],
+                },
               _ => value,
             },
         };
@@ -2114,8 +2110,8 @@ const List<TowerHeatLevel> towerHeatLevels = [
 /// climb, has none).
 TowerHeatLevel? towerHeatLevelOf(int heat) =>
     !towerIsCarte(heat) && heat >= 1 && heat <= towerHeatMax
-    ? towerHeatLevels[heat - 1]
-    : null;
+        ? towerHeatLevels[heat - 1]
+        : null;
 
 /// The plain climb's name and line keys (heat 0, the picker's first step).
 const String towerHeatPlainKey = 'tower_heat_plain';
@@ -2343,11 +2339,11 @@ double towerHeatScaleOf(int heat, int floor, {int rules = 1}) =>
     _towerHeatScaleOf(heat, floor, rules: rules) *
     (rules >= towerLootEveryRules
         ? (towerHeatHas(heat, _towerHeatEmbers)
-                  ? towerLootEveryEmbersScale
-                  : 1.0) *
-              (towerHeatHas(heat, _towerHeatSmoke)
-                  ? towerLootEverySmokeScale
-                  : 1.0)
+                ? towerLootEveryEmbersScale
+                : 1.0) *
+            (towerHeatHas(heat, _towerHeatSmoke)
+                ? towerLootEverySmokeScale
+                : 1.0)
         : 1.0);
 
 /// Rules 17's own Embers and Smoke on every foe (their loot every 3 floors
@@ -2362,21 +2358,21 @@ double _towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
   final fifteen = rules >= towerHeatRules15;
   return (towerHeatHas(heat, _towerHeatAsh) && floor >= towerHeatUpperFloor
           ? (fifteen
-                ? towerR15HeatAshFoeScale
-                : nine
-                ? towerR9HeatAshFoeScale
-                : retune
-                ? towerRetuneHeatAshFoeScale
-                : towerHeatAshFoeScale)
+              ? towerR15HeatAshFoeScale
+              : nine
+                  ? towerR9HeatAshFoeScale
+                  : retune
+                      ? towerRetuneHeatAshFoeScale
+                      : towerHeatAshFoeScale)
           : towerHeatHas(heat, _towerHeatEmbers)
-          ? (nine
-                ? towerR9HeatFoeScale
-                : rules >= towerHeatRules
-                ? towerR8HeatFoeScale
-                : retune
-                ? towerRetuneHeatFoeScale
-                : towerHeatFoeScale)
-          : 1.0) *
+              ? (nine
+                  ? towerR9HeatFoeScale
+                  : rules >= towerHeatRules
+                      ? towerR8HeatFoeScale
+                      : retune
+                          ? towerRetuneHeatFoeScale
+                          : towerHeatFoeScale)
+              : 1.0) *
       (fifteen &&
               towerHeatHas(heat, _towerHeatAsh) &&
               floor < towerHeatUpperFloor
@@ -2384,10 +2380,10 @@ double _towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
           : 1.0) *
       (towerHeatHas(heat, towerHeatPyre) && floor >= towerHeatUpperFloor
           ? (nine
-                ? towerR9HeatPyreFoeScale
-                : retune
-                ? towerRetuneHeatPyreFoeScale
-                : towerHeatPyreFoeScale)
+              ? towerR9HeatPyreFoeScale
+              : retune
+                  ? towerRetuneHeatPyreFoeScale
+                  : towerHeatPyreFoeScale)
           : 1.0);
 }
 
@@ -2399,15 +2395,16 @@ int towerHeatAffixesOf(
   TowerFloorKind kind, {
   int rules = 1,
   int floor = 0,
-}) => towerHeatHas(heat, _towerHeatSmoke) && kind != TowerFloorKind.fight
-    ? (rules >= towerHeatRules15 &&
-              kind == TowerFloorKind.boss &&
-              floor == towerR15SmokeBossFloor
-          ? towerR15SmokeFirstBossAffixes
-          : rules >= towerRetuneRules
-          ? _towerRetuneHeatPeakAffixes
-          : _towerHeatPeakAffixes)
-    : 0;
+}) =>
+    towerHeatHas(heat, _towerHeatSmoke) && kind != TowerFloorKind.fight
+        ? (rules >= towerHeatRules15 &&
+                kind == TowerFloorKind.boss &&
+                floor == towerR15SmokeBossFloor
+            ? towerR15SmokeFirstBossAffixes
+            : rules >= towerRetuneRules
+                ? _towerRetuneHeatPeakAffixes
+                : _towerHeatPeakAffixes)
+        : 0;
 
 /// The share of max health back after a floor won at [heat].
 double towerRecoveryShareOf(int heat) => towerHeatHas(heat, towerHeatFlame)
@@ -2420,17 +2417,17 @@ double towerRecoveryShareOf(int heat) => towerHeatHas(heat, towerHeatFlame)
 /// [_towerRetuneHeatEliteBonus]; rules 8: [towerR8HeatEliteBonus]).
 double towerEliteChanceOf(int heat, int floor, double base, {int rules = 1}) =>
     towerHeatHas(heat, towerHeatFlame) &&
-        floor >= towerHeatUpperFloor &&
-        floor < towerTop
-    ? base +
-          (rules >= towerHeatRules9
-              ? towerR9HeatEliteBonus
-              : rules >= towerHeatRules
-              ? towerR8HeatEliteBonus
-              : rules >= towerRetuneRules
-              ? _towerRetuneHeatEliteBonus
-              : _towerHeatEliteBonus)
-    : base;
+            floor >= towerHeatUpperFloor &&
+            floor < towerTop
+        ? base +
+            (rules >= towerHeatRules9
+                ? towerR9HeatEliteBonus
+                : rules >= towerHeatRules
+                    ? towerR8HeatEliteBonus
+                    : rules >= towerRetuneRules
+                        ? _towerRetuneHeatEliteBonus
+                        : _towerHeatEliteBonus)
+        : base;
 
 /// The floors whose win offers a boon at [heat].
 Set<int> towerBoonFloorsOf(int heat) => towerHeatHas(heat, towerHeatPyre)
@@ -2457,10 +2454,10 @@ int towerRivalStandingOf(int heat) => towerHeatHas(heat, _towerHeatAsh)
 /// picked rules' weights ([towerCarteWeights]).
 double towerHeatMarksFactor(int heat) => towerIsCarte(heat)
     ? 1 +
-          [
-            for (var level = 1; level <= towerHeatMax; level++)
-              if (towerHeatHas(heat, level)) towerCarteWeights[level - 1],
-          ].fold<double>(0, (sum, w) => sum + w)
+        [
+          for (var level = 1; level <= towerHeatMax; level++)
+            if (towerHeatHas(heat, level)) towerCarteWeights[level - 1],
+        ].fold<double>(0, (sum, w) => sum + w)
     : 1 + towerHeatMarks * heat;
 
 /// Heat à la carte's marks weight of each rule, Embers to Ash (the user's
@@ -2471,17 +2468,17 @@ const List<double> towerCarteWeights = [.20, .20, .25, .25, .40];
 /// rules [rules] 6 and up times [_towerMarksScale] too, rounded down once.
 int towerHeatMarksOf(int marks, int heat, {int rules = 1}) =>
     rules >= towerRetuneRules
-    ? (marks * towerHeatMarksFactor(heat) * _towerMarksScale).floor()
-    : heat <= 0
-    ? marks
-    : (marks * towerHeatMarksFactor(heat)).floor();
+        ? (marks * towerHeatMarksFactor(heat) * _towerMarksScale).floor()
+        : heat <= 0
+            ? marks
+            : (marks * towerHeatMarksFactor(heat)).floor();
 
 /// The curses in force at [heat], lowest first (the curse list's rows: its
 /// levels' line keys; the last is the one [heat] added).
 List<TowerHeatLevel> towerHeatCursesOf(int heat) => [
-  for (final level in towerHeatLevels)
-    if (towerHeatHas(heat, level.heat)) level,
-];
+      for (final level in towerHeatLevels)
+        if (towerHeatHas(heat, level.heat)) level,
+    ];
 
 /// The loot table every [towerLootEvery] floors (the user's "too many card
 /// rewards, make them each 3 floors", 7 December 2026): its pouches and

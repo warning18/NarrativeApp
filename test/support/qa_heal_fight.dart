@@ -85,9 +85,7 @@ Future<List<Heal>> playHeals(
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': professionId,
@@ -110,9 +108,7 @@ Future<List<Heal>> playHeals(
     'skillMoves': <dynamic>[],
     ...enemyPatch,
   };
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
             enemyId: 'slum_thug',
@@ -133,8 +129,8 @@ Future<List<Heal>> playHeals(
   // you recover N HP" line is the face's own number, before the rule.
   int hp() {
     for (final e in find.byType(Text).evaluate()) {
-      final m = RegExp(r'^(\d+) ?/ ?4000$')
-          .firstMatch((e.widget as Text).data ?? '');
+      final m =
+          RegExp(r'^(\d+) ?/ ?4000$').firstMatch((e.widget as Text).data ?? '');
       if (m != null) return int.parse(m.group(1)!);
     }
     fail('the hero\'s health is not on the screen');
@@ -159,11 +155,13 @@ Future<List<Heal>> playHeals(
     }
     await tester.pump(const Duration(milliseconds: 800));
     heals.add(
-      Heal(switch (step) {
-        HealStep.spell => 'spell',
-        HealStep.potion => 'potion',
-        HealStep.round => 'die',
-      }, hp() - before),
+      Heal(
+          switch (step) {
+            HealStep.spell => 'spell',
+            HealStep.potion => 'potion',
+            HealStep.round => 'die',
+          },
+          hp() - before),
     );
   }
   return heals;

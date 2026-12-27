@@ -22,10 +22,10 @@ void main() {
     File('assets/gamedata/city_plans.json').readAsStringSync(),
   ) as Map<String, dynamic>;
   CityChart chartOf(String id) => CityChart.fromRecord(
-    CityPlanRecord.fromJson(id, raw[id] as Map),
-    districtNames: const {},
-    name: id,
-  );
+        CityPlanRecord.fromJson(id, raw[id] as Map),
+        districtNames: const {},
+        name: id,
+      );
 
   test('Saltmouth is drawn flat; the other towns are not yet', () {
     expect(cityChartFlatTowns, {'saltmouth'});

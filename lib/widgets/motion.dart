@@ -12,10 +12,7 @@ bool stillMotion(BuildContext context) =>
         ?.data
         .disableAnimations ??
     WidgetsBinding
-        .instance
-        .platformDispatcher
-        .accessibilityFeatures
-        .disableAnimations;
+        .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 
 extension StillAnimation on AnimationController {
   /// Plays to the end, or lands there at once when motion is off.

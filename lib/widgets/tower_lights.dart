@@ -32,10 +32,10 @@ enum TowerLight {
 /// The guardians: the floors after which the view pulls back for a second.
 bool towerLightsGuardian(int floor, {required bool descent}) => descent
     ? descentSingleDepths[floor] != null &&
-          descentSingleDepths[floor] != DescentNodeKind.fight
+        descentSingleDepths[floor] != DescentNodeKind.fight
     : floor >= 1 &&
-          floor <= towerTop &&
-          towerBudgetOf(floor).kind != TowerFloorKind.fight;
+        floor <= towerTop &&
+        towerBudgetOf(floor).kind != TowerFloorKind.fight;
 
 /// The light of each place, 1 to the top (or the heart); null is dark.
 /// [won] floors burn, the others up to [best] are embers, [fell] is red.
@@ -51,10 +51,10 @@ List<TowerLight?> towerLightsOf({
       n == fell
           ? TowerLight.fell
           : n <= won
-          ? TowerLight.fire
-          : n <= best
-          ? TowerLight.ember
-          : null,
+              ? TowerLight.fire
+              : n <= best
+                  ? TowerLight.ember
+                  : null,
   ];
 }
 
@@ -151,9 +151,15 @@ double _lowestRow(bool descent) => descent ? 298 : 259;
 /// A fire's own colours turned into another light: each channel is the
 /// fire's brightness times [k], plus [o].
 ColorFilter _tone(List<double> k, List<double> o) => ColorFilter.matrix([
-  for (var c = 0; c < 3; c++) ...[k[c] * 0.5, k[c] * 0.4, k[c] * 0.1, 0, o[c]],
-  0, 0, 0, 1, 0, //
-]);
+      for (var c = 0; c < 3; c++) ...[
+        k[c] * 0.5,
+        k[c] * 0.4,
+        k[c] * 0.1,
+        0,
+        o[c]
+      ],
+      0, 0, 0, 1, 0, //
+    ]);
 
 final Map<TowerLight, ColorFilter?> _tones = {
   TowerLight.fire: null,
@@ -214,170 +220,175 @@ class TowerLights extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    key: const Key('tower_lights'),
-    image: true,
-    label: label,
-    child: ExcludeSemantics(
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final w = box.maxWidth, h = box.maxHeight;
-          final s = math.max(
-            w / towerLightsSize.width,
-            h / towerLightsSize.height,
-          );
-          final ph = towerLightsSize.height * s;
-          final ox = (w - towerLightsSize.width * s) / 2;
-          final lights = towerLightsOf(
-            won: won,
-            best: best,
-            fell: fell,
-            descent: descent,
-          );
-          var oy = (h - ph) / 2;
-          final held = focus;
-          if (held != null) {
-            oy =
-                h * focusAt -
-                towerLightsPlace(held, descent: descent).center.dy * s;
-          } else if (footClear > 0) {
-            // The door's sill above what covers the foot, as long as the
-            // picture still reaches the page's foot; it rises past that
-            // only to keep the lowest lights clear.
-            oy = math.max(h - ph, h - footClear - _footRow(descent) * s);
-            final lowest = _lowestRow(descent) * s;
-            if (lowest + oy > h - footClear) oy = h - footClear - lowest;
-          }
-          // The picture never leaves a gap at the top, but under what
-          // covers the page there when a place is held ([topClear]).
-          final low = math.min(0.0, h - (held == null ? footClear : 0) - ph);
-          oy = oy.clamp(low, held == null ? 0.0 : topClear);
-          // The furthest light stays in view: the highest window, the
-          // deepest lamp.
-          final far = lights.lastIndexWhere((l) => l != null) + 1;
-          if (far > 0 && held == null) {
-            final place = towerLightsPlace(far, descent: descent);
-            if (!descent && place.top * s + oy < topClear + 4) {
-              oy = math.min(0.0, topClear + 4 - place.top * s);
-            }
-            if (descent && place.bottom * s + oy > h - footClear - 4) {
-              oy = math.max(low, h - footClear - 4 - place.bottom * s);
-            }
-          }
-          // A whole row under the top edge, or none: a row the edge would
-          // cut is pushed out of view, or pulled whole into it when one of
-          // its windows is lit.
-          if (!descent && held == null) {
-            for (var i = 0; i < towerLightsWindows.length; i += 3) {
-              final top = towerLightsWindows[i].top * s + oy;
-              final bottom = towerLightsWindows[i].bottom * s + oy;
-              if (top >= topClear || bottom <= topClear) continue;
-              final lit = lights.skip(i).take(3).any((l) => l != null);
-              oy = lit
-                  ? math.min(0.0, oy + topClear + 4 - top)
-                  : math.max(low, oy - (bottom - topClear) - 2);
-              break;
-            }
-          }
-          Widget picture(String name) => Image.asset(
-            '$_dir$name',
-            fit: BoxFit.fill,
-            filterQuality: FilterQuality.none,
-            gaplessPlayback: true,
-            errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-          );
-          Widget toned(TowerLight light, Widget child) {
-            final tone = _tones[light];
-            return tone == null
-                ? child
-                : ColorFiltered(colorFilter: tone, child: child);
-          }
+        key: const Key('tower_lights'),
+        image: true,
+        label: label,
+        child: ExcludeSemantics(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final w = box.maxWidth, h = box.maxHeight;
+              final s = math.max(
+                w / towerLightsSize.width,
+                h / towerLightsSize.height,
+              );
+              final ph = towerLightsSize.height * s;
+              final ox = (w - towerLightsSize.width * s) / 2;
+              final lights = towerLightsOf(
+                won: won,
+                best: best,
+                fell: fell,
+                descent: descent,
+              );
+              var oy = (h - ph) / 2;
+              final held = focus;
+              if (held != null) {
+                oy = h * focusAt -
+                    towerLightsPlace(held, descent: descent).center.dy * s;
+              } else if (footClear > 0) {
+                // The door's sill above what covers the foot, as long as the
+                // picture still reaches the page's foot; it rises past that
+                // only to keep the lowest lights clear.
+                oy = math.max(h - ph, h - footClear - _footRow(descent) * s);
+                final lowest = _lowestRow(descent) * s;
+                if (lowest + oy > h - footClear) oy = h - footClear - lowest;
+              }
+              // The picture never leaves a gap at the top, but under what
+              // covers the page there when a place is held ([topClear]).
+              final low =
+                  math.min(0.0, h - (held == null ? footClear : 0) - ph);
+              oy = oy.clamp(low, held == null ? 0.0 : topClear);
+              // The furthest light stays in view: the highest window, the
+              // deepest lamp.
+              final far = lights.lastIndexWhere((l) => l != null) + 1;
+              if (far > 0 && held == null) {
+                final place = towerLightsPlace(far, descent: descent);
+                if (!descent && place.top * s + oy < topClear + 4) {
+                  oy = math.min(0.0, topClear + 4 - place.top * s);
+                }
+                if (descent && place.bottom * s + oy > h - footClear - 4) {
+                  oy = math.max(low, h - footClear - 4 - place.bottom * s);
+                }
+              }
+              // A whole row under the top edge, or none: a row the edge would
+              // cut is pushed out of view, or pulled whole into it when one of
+              // its windows is lit.
+              if (!descent && held == null) {
+                for (var i = 0; i < towerLightsWindows.length; i += 3) {
+                  final top = towerLightsWindows[i].top * s + oy;
+                  final bottom = towerLightsWindows[i].bottom * s + oy;
+                  if (top >= topClear || bottom <= topClear) continue;
+                  final lit = lights.skip(i).take(3).any((l) => l != null);
+                  oy = lit
+                      ? math.min(0.0, oy + topClear + 4 - top)
+                      : math.max(low, oy - (bottom - topClear) - 2);
+                  break;
+                }
+              }
+              Widget picture(String name) => Image.asset(
+                    '$_dir$name',
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.none,
+                    gaplessPlayback: true,
+                    errorBuilder: (context, error, stack) =>
+                        const SizedBox.shrink(),
+                  );
+              Widget toned(TowerLight light, Widget child) {
+                final tone = _tones[light];
+                return tone == null
+                    ? child
+                    : ColorFiltered(colorFilter: tone, child: child);
+              }
 
-          final frame = Rect.fromLTWH(ox, oy, towerLightsSize.width * s, ph);
-          return ClipRect(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Positioned.fill(child: ColoredBox(color: inkDeep)),
-                Positioned.fromRect(
-                  key: const Key('tower_lights_plate'),
-                  rect: frame,
-                  child: picture(descent ? 'stair_dark.png' : 'tower_dark.png'),
-                ),
-                // Where the picture ends above the page's foot (lifted to
-                // keep its lights clear of the buttons), its last rows fade
-                // into the ground: no straight edge.
-                if (frame.bottom < h - 0.5)
-                  Positioned(
-                    key: const Key('tower_lights_fade'),
-                    left: 0,
-                    right: 0,
-                    top: frame.bottom - 14 * s,
-                    height: 14 * s + 1,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [inkDeep.withValues(alpha: 0), inkDeep],
-                          ),
-                        ),
-                      ),
+              final frame =
+                  Rect.fromLTWH(ox, oy, towerLightsSize.width * s, ph);
+              return ClipRect(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Positioned.fill(child: ColoredBox(color: inkDeep)),
+                    Positioned.fromRect(
+                      key: const Key('tower_lights_plate'),
+                      rect: frame,
+                      child: picture(
+                          descent ? 'stair_dark.png' : 'tower_dark.png'),
                     ),
-                  ),
-                if (veil > 0)
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: Theme.of(context).colorScheme.surface
-                          .withValues(alpha: veil),
-                    ),
-                  ),
-                // One layer for each kind of light: the fires' picture cut
-                // to that kind's places, in its tone.
-                for (var k = 0; k < (descent ? _lampLayers : 1); k++)
-                  for (final light in TowerLight.values)
-                    if ([
-                          for (
-                            var i = k;
-                            i < lights.length;
-                            i += descent ? _lampLayers : 1
-                          )
-                            if (lights[i] == light)
-                              towerLightsPlace(i + 1, descent: descent),
-                        ]
-                        case final places when places.isNotEmpty)
-                      Positioned.fromRect(
-                        rect: frame,
-                        child: toned(
-                          light,
-                          ClipPath(
-                            clipper: _Places(places),
-                            child: picture(
-                              descent ? 'stair_fire_$k.png' : 'tower_fire.png',
+                    // Where the picture ends above the page's foot (lifted to
+                    // keep its lights clear of the buttons), its last rows fade
+                    // into the ground: no straight edge.
+                    if (frame.bottom < h - 0.5)
+                      Positioned(
+                        key: const Key('tower_lights_fade'),
+                        left: 0,
+                        right: 0,
+                        top: frame.bottom - 14 * s,
+                        height: 14 * s + 1,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [inkDeep.withValues(alpha: 0), inkDeep],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                if (fresh case final lit? when glow != null)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        key: const Key('tower_lights_glow'),
-                        painter: _Glow(
-                          glow!,
-                          _flameOf(lit, descent) * s + Offset(ox, oy),
-                          s,
+                    if (veil > 0)
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surface
+                              .withValues(alpha: veil),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
-    ),
-  );
+                    // One layer for each kind of light: the fires' picture cut
+                    // to that kind's places, in its tone.
+                    for (var k = 0; k < (descent ? _lampLayers : 1); k++)
+                      for (final light in TowerLight.values)
+                        if ([
+                          for (var i = k;
+                              i < lights.length;
+                              i += descent ? _lampLayers : 1)
+                            if (lights[i] == light)
+                              towerLightsPlace(i + 1, descent: descent),
+                        ]
+                            case final places when places.isNotEmpty)
+                          Positioned.fromRect(
+                            rect: frame,
+                            child: toned(
+                              light,
+                              ClipPath(
+                                clipper: _Places(places),
+                                child: picture(
+                                  descent
+                                      ? 'stair_fire_$k.png'
+                                      : 'tower_fire.png',
+                                ),
+                              ),
+                            ),
+                          ),
+                    if (fresh case final lit? when glow != null)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: CustomPaint(
+                            key: const Key('tower_lights_glow'),
+                            painter: _Glow(
+                              glow!,
+                              _flameOf(lit, descent) * s + Offset(ox, oy),
+                              s,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
 }
 
 /// The places of one kind of light, in the picture's pixels.

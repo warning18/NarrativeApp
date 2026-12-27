@@ -65,9 +65,10 @@ int deliveryPayFor(
   int rewardGold, {
   required int daysUsed,
   required int deadline,
-}) => deliveryOnTime(daysUsed: daysUsed, deadline: deadline)
-    ? rewardGold
-    : (rewardGold / 2).round();
+}) =>
+    deliveryOnTime(daysUsed: daysUsed, deadline: deadline)
+        ? rewardGold
+        : (rewardGold / 2).round();
 
 /// What one choice of an escort's or a delivery's stage does besides its
 /// own effects (gold, alignment, a roll, a fight): to the load, to the
@@ -138,11 +139,12 @@ class StepOutcome {
   ({int cargo, int days, int hurt}) resolve({
     required bool failed,
     required bool fought,
-  }) => (
-    cargo: cargo + (failed ? failCargo : 0) + (fought ? fightCargo : 0),
-    days: days + (failed ? failDays : 0),
-    hurt: failed ? hurtOnFail : 0,
-  );
+  }) =>
+      (
+        cargo: cargo + (failed ? failCargo : 0) + (fought ? fightCargo : 0),
+        days: days + (failed ? failDays : 0),
+        hurt: failed ? hurtOnFail : 0,
+      );
 }
 
 /// One stage of an escort or a delivery: the scene, and what each of its
@@ -161,8 +163,8 @@ class ExpeditionStep {
 
   StepOutcome outcomeFor(int choiceIndex) =>
       choiceIndex >= 0 && choiceIndex < outcomes.length
-      ? outcomes[choiceIndex]
-      : const StepOutcome();
+          ? outcomes[choiceIndex]
+          : const StepOutcome();
 }
 
 /// What a wagon loses in its escort's final fight, the zone's boss.
@@ -181,9 +183,8 @@ ExpeditionStep buildKindStep(
   List<String> packPool = const [],
 }) {
   assert(kind != ExpeditionKind.clear);
-  final scenes = kind == ExpeditionKind.escort
-      ? _escortScenes
-      : _deliveryScenes;
+  final scenes =
+      kind == ExpeditionKind.escort ? _escortScenes : _deliveryScenes;
   final ch = max(1, chapter);
   List<String> foes() {
     if (ch >= 3 && packPool.isNotEmpty && random.nextDouble() < 0.4) {
@@ -250,14 +251,14 @@ class _Scene {
 
 StoryChoice? _fight(String text, String textFr, List<String> foes) =>
     foes.isEmpty
-    ? null
-    : StoryChoice(
-        text: text,
-        textFr: textFr,
-        nextId: '',
-        triggerEnemyIds: foes.length > 1 ? foes : const [],
-        triggerEnemyId: foes.first,
-      );
+        ? null
+        : StoryChoice(
+            text: text,
+            textFr: textFr,
+            nextId: '',
+            triggerEnemyIds: foes.length > 1 ? foes : const [],
+            triggerEnemyId: foes.first,
+          );
 
 StoryChoice? _sneak(
   String text,
@@ -265,18 +266,19 @@ StoryChoice? _sneak(
   String ability,
   int dc,
   List<String> foes,
-) => foes.isEmpty
-    ? null
-    : StoryChoice(
-        text: text,
-        textFr: textFr,
-        nextId: '',
-        triggerEnemyIds: foes.length > 1 ? foes : const [],
-        triggerEnemyId: foes.first,
-        checkAbility: ability,
-        checkDC: dc,
-        avoidFightOnSuccess: true,
-      );
+) =>
+    foes.isEmpty
+        ? null
+        : StoryChoice(
+            text: text,
+            textFr: textFr,
+            nextId: '',
+            triggerEnemyIds: foes.length > 1 ? foes : const [],
+            triggerEnemyId: foes.first,
+            checkAbility: ability,
+            checkDC: dc,
+            avoidFightOnSuccess: true,
+          );
 
 StoryChoice _roll(
   String text,
@@ -284,27 +286,29 @@ StoryChoice _roll(
   String ability,
   int dc, {
   int goldMod = 0,
-}) => StoryChoice(
-  text: text,
-  textFr: textFr,
-  nextId: '',
-  checkAbility: ability,
-  checkDC: dc,
-  goldMod: goldMod,
-);
+}) =>
+    StoryChoice(
+      text: text,
+      textFr: textFr,
+      nextId: '',
+      checkAbility: ability,
+      checkDC: dc,
+      goldMod: goldMod,
+    );
 
 StoryChoice _plain(
   String text,
   String textFr, {
   int goldMod = 0,
   int alignmentMod = 0,
-}) => StoryChoice(
-  text: text,
-  textFr: textFr,
-  nextId: '',
-  goldMod: goldMod,
-  alignmentMod: alignmentMod,
-);
+}) =>
+    StoryChoice(
+      text: text,
+      textFr: textFr,
+      nextId: '',
+      goldMod: goldMod,
+      alignmentMod: alignmentMod,
+    );
 
 /// A toll or a bribe in [chapter].
 int _tollFor(int chapter) => 15 * max(1, chapter);
@@ -708,11 +712,10 @@ final List<_Scene> _deliveryScenes = [
 /// Every scene key of [kind] (for tests and tools).
 @visibleForTesting
 List<String> kindSceneKeys(ExpeditionKind kind) => [
-  for (final s
-      in kind == ExpeditionKind.escort
+      for (final s in kind == ExpeditionKind.escort
           ? _escortScenes
           : kind == ExpeditionKind.delivery
-          ? _deliveryScenes
-          : const <_Scene>[])
-    s.key,
-];
+              ? _deliveryScenes
+              : const <_Scene>[])
+        s.key,
+    ];

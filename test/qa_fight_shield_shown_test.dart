@@ -62,10 +62,9 @@ int _shield(WidgetTester tester, {required bool today}) {
       : keyed((k) => k == 'party_slot_player');
   if (where.evaluate().isEmpty) return 0;
   if (today) {
-    for (final e
-        in find
-            .descendant(of: where.first, matching: find.byType(Text))
-            .evaluate()) {
+    for (final e in find
+        .descendant(of: where.first, matching: find.byType(Text))
+        .evaluate()) {
       final n = RegExp(r'\d+').firstMatch((e.widget as Text).data ?? '');
       if (n != null) return int.parse(n[0]!);
     }

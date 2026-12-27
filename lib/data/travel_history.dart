@@ -143,8 +143,7 @@ TravelHistory travelHistoryOf({
 
   final targets = <String, String>{};
   for (final place in knownPlaces) {
-    final landmark =
-        landmarkOfScene(place.id) ??
+    final landmark = landmarkOfScene(place.id) ??
         landmarkOfScene(place.settlement?.arrivalNodeId ?? '');
     if (landmark == null || !visited.contains(landmark.id)) continue;
     targets.putIfAbsent(landmark.id, () => place.id);
@@ -172,9 +171,8 @@ TravelLeg _legBetween(Landmark from, Landmark to) {
     fromId: from.id,
     toId: to.id,
     roadIds: [for (final r in roads) r.id],
-    kind: roads.any((r) => r.kind == RoadKind.sea)
-        ? RoadKind.sea
-        : RoadKind.land,
+    kind:
+        roads.any((r) => r.kind == RoadKind.sea) ? RoadKind.sea : RoadKind.land,
     chapter: to.chapter,
   );
 }

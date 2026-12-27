@@ -55,8 +55,7 @@ Rect? paintedRect(RenderObject root) {
       final name = o is RenderCustomPaint
           ? '${o.painter.runtimeType} ${o.foregroundPainter.runtimeType}'
           : '';
-      final draws =
-          '${o.runtimeType}' == '_RenderColoredBox' ||
+      final draws = '${o.runtimeType}' == '_RenderColoredBox' ||
           o is RenderPhysicalShape ||
           o is RenderPhysicalModel ||
           o is RenderImage ||

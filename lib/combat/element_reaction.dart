@@ -52,9 +52,9 @@ ElementReaction? reactionBetween(String a, String b) {
 /// The elements still priming an enemy in [round]: [marks] maps an element
 /// to the round it was struck in.
 List<String> activeMarks(Map<String, int> marks, int round) => [
-  for (final entry in marks.entries)
-    if (round - entry.value <= _reactionWindowRounds) entry.key,
-]..sort();
+      for (final entry in marks.entries)
+        if (round - entry.value <= _reactionWindowRounds) entry.key,
+    ]..sort();
 
 /// What a hit of [element] springs on an enemy primed with [marks] in
 /// [round]: the reaction and the element that primed it, or null.
@@ -87,10 +87,10 @@ int reactionBonus(ElementReaction reaction, int landed) {
 
 /// The share of the hit that reaches every other enemy, or 0.
 double reactionSpreadShare(ElementReaction reaction) => switch (reaction) {
-  ElementReaction.conduct => conductChainShare,
-  ElementReaction.firestorm => _firestormSplashShare,
-  _ => 0.0,
-};
+      ElementReaction.conduct => conductChainShare,
+      ElementReaction.firestorm => _firestormSplashShare,
+      _ => 0.0,
+    };
 
 /// l10n key of the reaction's name.
 String reactionLabelKey(ElementReaction reaction) =>
@@ -110,6 +110,6 @@ const List<String> strikeElements = [
 
 /// The elements that react with [element] (in either order), sorted.
 List<String> reactionPartners(String element) => [
-  for (final other in strikeElements)
-    if (reactionBetween(element, other) != null) other,
-]..sort();
+      for (final other in strikeElements)
+        if (reactionBetween(element, other) != null) other,
+    ]..sort();

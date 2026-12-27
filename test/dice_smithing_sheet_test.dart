@@ -56,9 +56,7 @@ void main() {
     );
     // The player carries a Shadow Die, Sable's own signature die.
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'rogue',

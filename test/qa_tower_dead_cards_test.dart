@@ -29,9 +29,8 @@ void main() {
     for (var seed = 1; seed <= 40; seed++) {
       for (final heat in const [0, 3, 5]) {
         for (final unlocks in const ['none', 'all']) {
-          final progress = unlocks == 'all'
-              ? towerAllUnlocked
-              : const TowerProgress();
+          final progress =
+              unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
           final callings = progress.professions.toList()..sort();
           final rec = jsonDecode(
             jsonEncode(
@@ -76,8 +75,7 @@ void main() {
     expect(
       dealt['levelUp:spell'] ?? 0,
       greaterThan(300),
-      reason:
-          'the spell card is not dealt enough to be seen: the guard '
+      reason: 'the spell card is not dealt enough to be seen: the guard '
           'has gone blind; $summary',
     );
     expect(

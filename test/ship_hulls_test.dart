@@ -177,10 +177,10 @@ void main() {
           'sail_wind_knot',
         ];
         List<String> beyond(String id) => partsBeyondSlots(
-          ship: hull(id),
-          parts: parts,
-          installedPartIds: installed,
-        );
+              ship: hull(id),
+              parts: parts,
+              installedPartIds: installed,
+            );
         expect(beyond('rusty_eel'), isEmpty);
         // The longboat has one gun slot, no shield slot.
         expect(beyond('longboat'), ['harpoon_rack', 'iron_plating']);
@@ -281,11 +281,14 @@ void main() {
     test(
       'a battle takes foresight, wind-knot and the void volley from them',
       () {
-        final all = battleSailsOf(parts, [
-          'sail_krakens_eye',
-          'sail_wind_knot',
-          'sail_void_mark',
-        ], 'human');
+        final all = battleSailsOf(
+            parts,
+            [
+              'sail_krakens_eye',
+              'sail_wind_knot',
+              'sail_void_mark',
+            ],
+            'human');
         expect(all.foresight, isTrue);
         expect(all.windKnot, isTrue);
         expect(all.voidPartId, 'sail_void_mark');
@@ -669,9 +672,9 @@ void main() {
 }
 
 ShipState _anyShip() => ShipState(
-  hull: 80,
-  maxHull: 80,
-  layers: 0,
-  rooms: {for (final r in ShipRoom.values) r: const RoomState(level: 1)},
-  weapons: const [],
-);
+      hull: 80,
+      maxHull: 80,
+      layers: 0,
+      rooms: {for (final r in ShipRoom.values) r: const RoomState(level: 1)},
+      weapons: const [],
+    );

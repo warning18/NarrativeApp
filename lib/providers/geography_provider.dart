@@ -27,11 +27,9 @@ final geographyProvider = Provider<Geography>((ref) {
 Future<Geography> loadGeography(WidgetRef ref) async {
   final ready = ref.read(geographyProvider);
   if (!ready.isEmpty) return ready;
-  final places = await ref
-      .read(gameDbProvider(geographySchema).notifier)
-      .whenLoaded();
-  final biomes = await ref
-      .read(gameDbProvider(biomesSchema).notifier)
-      .whenLoaded();
+  final places =
+      await ref.read(gameDbProvider(geographySchema).notifier).whenLoaded();
+  final biomes =
+      await ref.read(gameDbProvider(biomesSchema).notifier).whenLoaded();
   return Geography.parse(geography: places, biomes: biomes);
 }

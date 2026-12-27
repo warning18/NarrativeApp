@@ -106,10 +106,10 @@ class _FuseMomentState extends State<_FuseMoment>
   }
 
   Widget _sized(Widget card, double width) => SizedBox(
-    width: width,
-    height: width * towerStyledCardHeight / towerStyledCardWidth,
-    child: FittedBox(child: card),
-  );
+        width: width,
+        height: width * towerStyledCardHeight / towerStyledCardWidth,
+        child: FittedBox(child: card),
+      );
 
   @override
   Widget build(BuildContext context) {

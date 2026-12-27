@@ -26,18 +26,18 @@ Future<void> _enter(
 ) async {
   final dice = gamedata('dice.json');
   Map<String, dynamic> twenty(String id) => {
-    'diceName': id,
-    'numberOfFaces': 20,
-    'faces': [
-      for (var i = 0; i < 20; i++)
-        {
-          'faceName': 'Face $i',
-          'type': i % 4 == 0 ? 'Defend' : (i % 4 == 1 ? 'Heal' : 'Attack'),
-          'value': 1 + i % 9,
-          'element': 'None',
-        },
-    ],
-  };
+        'diceName': id,
+        'numberOfFaces': 20,
+        'faces': [
+          for (var i = 0; i < 20; i++)
+            {
+              'faceName': 'Face $i',
+              'type': i % 4 == 0 ? 'Defend' : (i % 4 == 1 ? 'Heal' : 'Attack'),
+              'value': 1 + i % 9,
+              'element': 'None',
+            },
+        ],
+      };
   SharedPreferences.setMockInitialValues({
     'gamedb_dice': jsonEncode({
       ...dice,
@@ -60,9 +60,7 @@ Future<void> _enter(
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'warrior',
@@ -83,9 +81,7 @@ Future<void> _enter(
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
   };
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
             enemyId: 'slum_thug',

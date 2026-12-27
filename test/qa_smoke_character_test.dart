@@ -95,17 +95,18 @@ void main() {
     FaceChange change, {
     bool allowed = true,
     String limit = '',
-  }) => FaceSkillOption(
-    id: id,
-    name: name,
-    icon: Icons.bolt,
-    iconColour: Colors.red,
-    rarityLabel: 'Rare',
-    rarityColour: Colors.blue,
-    change: change,
-    limitLine: limit,
-    allowed: allowed,
-  );
+  }) =>
+      FaceSkillOption(
+        id: id,
+        name: name,
+        icon: Icons.bolt,
+        iconColour: Colors.red,
+        rarityLabel: 'Rare',
+        rarityColour: Colors.blue,
+        change: change,
+        limitLine: limit,
+        allowed: allowed,
+      );
 
   testWidgets('the character widgets read on a phone, EN and FR', (
     tester,

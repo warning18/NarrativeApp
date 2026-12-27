@@ -70,10 +70,10 @@ void main() {
 
   testWidgets('the stop shows them', (tester) async {
     Future<void> pump(Widget w) => tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(home: Scaffold(body: w)),
-      ),
-    );
+          ProviderScope(
+            child: MaterialApp(home: Scaffold(body: w)),
+          ),
+        );
     await pump(
       DescentStopScreen(
         stem: 'rest',

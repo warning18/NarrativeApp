@@ -108,8 +108,7 @@ void main() {
         expect(
           line.event,
           landing,
-          reason:
-              'seed $seed floor ${line.floor}: the landing holds '
+          reason: 'seed $seed floor ${line.floor}: the landing holds '
               '$landing, the scrap shows ${line.event}',
         );
       }

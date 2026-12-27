@@ -145,11 +145,11 @@ const Color _woodTrim = Palette.orange38;
 const Color _clothDefault = Color(0xFFE8E0C8);
 
 Color _shade(Color c, double k) => Color.fromARGB(
-  (c.a * 255).round(),
-  (c.r * 255 * k).round().clamp(0, 255),
-  (c.g * 255 * k).round().clamp(0, 255),
-  (c.b * 255 * k).round().clamp(0, 255),
-);
+      (c.a * 255).round(),
+      (c.r * 255 * k).round().clamp(0, 255),
+      (c.g * 255 * k).round().clamp(0, 255),
+      (c.b * 255 * k).round().clamp(0, 255),
+    );
 
 /// Fills the scene pixels whose centres lie inside [pts].
 void _fillPoly(
@@ -213,18 +213,18 @@ void _line(
 
 class _Palette {
   _Palette(ShipDress? dress, {Color? clothOverride})
-    : hull = dress?.hull ?? _woodHull,
-      trim = dress?.trim ?? _woodTrim,
-      deck = dress?.deck ?? Palette.orange44,
-      cloth = clothOverride ?? dress?.cloth ?? _clothDefault,
-      edge = dress?.clothEdge,
-      pattern = dress?.clothPattern ?? 'plain',
-      patternColor = dress?.clothPatternColor,
-      ensign = dress?.ensignColor ?? Palette.red46,
-      figurehead = dress?.figurehead ?? 'none',
-      figureheadColor = dress?.figureheadColor ?? const Color(0xFFD9B36A),
-      figureheadEye = dress?.figureheadEye ?? const Color(0xFF1B1B1B),
-      mast = const Color(0xFF2E1E12);
+      : hull = dress?.hull ?? _woodHull,
+        trim = dress?.trim ?? _woodTrim,
+        deck = dress?.deck ?? Palette.orange44,
+        cloth = clothOverride ?? dress?.cloth ?? _clothDefault,
+        edge = dress?.clothEdge,
+        pattern = dress?.clothPattern ?? 'plain',
+        patternColor = dress?.clothPatternColor,
+        ensign = dress?.ensignColor ?? Palette.red46,
+        figurehead = dress?.figurehead ?? 'none',
+        figureheadColor = dress?.figureheadColor ?? const Color(0xFFD9B36A),
+        figureheadEye = dress?.figureheadEye ?? const Color(0xFF1B1B1B),
+        mast = const Color(0xFF2E1E12);
   final Color hull, trim, deck, cloth, ensign, figureheadColor, figureheadEye;
   final Color? edge, patternColor;
   final String pattern, figurehead;
@@ -306,9 +306,20 @@ void paintSideShip(
     );
   }
   if (condition < 0.8) {
-    _damage(canvas, u, x, base, len, form, pal, t, condition, [
-      for (final b in sails) b.rect,
-    ], top);
+    _damage(
+        canvas,
+        u,
+        x,
+        base,
+        len,
+        form,
+        pal,
+        t,
+        condition,
+        [
+          for (final b in sails) b.rect,
+        ],
+        top);
   }
 }
 
@@ -761,8 +772,8 @@ List<_SailBox> _rig(
   for (final m in form.masts) {
     final mx = (x + len * m.at).floorToDouble();
     firstMast = math.min(firstMast, mx);
-    final hMast = (24 * s * math.pow(m.size, 0.7) + (tall ? 8 : 0))
-        .roundToDouble();
+    final hMast =
+        (24 * s * math.pow(m.size, 0.7) + (tall ? 8 : 0)).roundToDouble();
     final topY = deckY - hMast;
     highest = math.min(highest, topY);
     final ground = deckY + 1;
@@ -898,9 +909,8 @@ void _oars(
   _hull(canvas, u, x, base, len, form, pal);
   final p = _profile(form, len, base);
   _bow(canvas, u, x, base, len, form, pal, p.top.last);
-  final sails = rig
-      ? _rig(canvas, u, x, base, len, form, pal, t, p.top)
-      : <_SailBox>[];
+  final sails =
+      rig ? _rig(canvas, u, x, base, len, form, pal, t, p.top) : <_SailBox>[];
   _oars(canvas, u, x, base, len, form, pal, t, p.top);
   return (sails: sails, top: p.top);
 }

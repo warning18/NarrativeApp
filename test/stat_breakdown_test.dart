@@ -41,16 +41,16 @@ void main() {
   final paths = trainingPathsFrom(_table('training_paths'));
 
   List<StatSource> breakdown(PlayerSession s, String stat) => statBreakdown(
-    s,
-    stat,
-    races: races,
-    professions: professions,
-    gameConfig: gameConfig,
-    items: items,
-    itemSets: itemSets,
-    signs: signs,
-    clans: clans,
-  );
+        s,
+        stat,
+        races: races,
+        professions: professions,
+        gameConfig: gameConfig,
+        items: items,
+        itemSets: itemSets,
+        signs: signs,
+        clans: clans,
+      );
 
   int amountOf(List<StatSource> rows, String kind, [String? id]) => rows
       .where((r) => r.kind == kind && (id == null || r.id == id))
@@ -280,15 +280,18 @@ void main() {
       final fresh = baseSession(maxHealth: 20).copyWith(baseDamage: 2);
       expect(fresh.toJson().containsKey('statSources'), isFalse);
       expect(fresh.toJson().containsKey('tomePicks'), isFalse);
-      final s = fresh
-          .copyWith(
-            professionId: 'warrior',
-            tomePicks: const ['tome_of_insight'],
-          )
-          .withSourcedGains(ledgerPick, 'bruiser', const {'strength': 2})
-          .withSourcedGains(ledgerPatron, 'dominion', const {
+      final s = fresh.copyWith(
+        professionId: 'warrior',
+        tomePicks: const ['tome_of_insight'],
+      ).withSourcedGains(ledgerPick, 'bruiser', const {
+        'strength': 2
+      }).withSourcedGains(
+          ledgerPatron,
+          'dominion',
+          const {
             'charisma': 1,
-          }, maxHealth: 2);
+          },
+          maxHealth: 2);
       expect(s.statSources, {
         'pick:bruiser': {'strength': 2, 'baseDamage': 2},
         'patron:dominion': {'charisma': 1, 'maxHealth': 2},

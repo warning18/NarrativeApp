@@ -60,8 +60,8 @@ class _NodeStyle {
   /// text color would be unreadable.
   Color get onColor =>
       ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-      ? Colors.white
-      : Colors.black87;
+          ? Colors.white
+          : Colors.black87;
 }
 
 /// [quests] is the loaded `quests.json` table, keyed by quest id — used only
@@ -112,42 +112,42 @@ String _nodeKindLabelKey(_NodeKind kind) {
 }
 
 Map<_NodeKind, _NodeStyle> _styles(ColorScheme colorScheme) => {
-  _NodeKind.camp: _NodeStyle(
-    color: Colors.deepOrange.shade300,
-    icon: Icons.local_fire_department,
-    radius: 14,
-  ),
-  _NodeKind.characterCreation: _NodeStyle(
-    color: Colors.purple.shade300,
-    icon: Icons.person,
-    radius: 8,
-  ),
-  _NodeKind.combat: _NodeStyle(
-    color: Colors.red.shade300,
-    icon: Icons.sports_martial_arts,
-    radius: 2,
-  ),
-  _NodeKind.shop: _NodeStyle(
-    color: Colors.green.shade300,
-    icon: Icons.storefront,
-    radius: 20,
-  ),
-  _NodeKind.quest: _NodeStyle(
-    color: Colors.amber.shade300,
-    icon: Icons.assignment,
-    radius: 8,
-  ),
-  _NodeKind.companionQuest: _NodeStyle(
-    color: Colors.teal.shade300,
-    icon: Icons.groups,
-    radius: 8,
-  ),
-  _NodeKind.generic: _NodeStyle(
-    color: colorScheme.surfaceContainerHighest,
-    icon: Icons.circle_outlined,
-    radius: 8,
-  ),
-};
+      _NodeKind.camp: _NodeStyle(
+        color: Colors.deepOrange.shade300,
+        icon: Icons.local_fire_department,
+        radius: 14,
+      ),
+      _NodeKind.characterCreation: _NodeStyle(
+        color: Colors.purple.shade300,
+        icon: Icons.person,
+        radius: 8,
+      ),
+      _NodeKind.combat: _NodeStyle(
+        color: Colors.red.shade300,
+        icon: Icons.sports_martial_arts,
+        radius: 2,
+      ),
+      _NodeKind.shop: _NodeStyle(
+        color: Colors.green.shade300,
+        icon: Icons.storefront,
+        radius: 20,
+      ),
+      _NodeKind.quest: _NodeStyle(
+        color: Colors.amber.shade300,
+        icon: Icons.assignment,
+        radius: 8,
+      ),
+      _NodeKind.companionQuest: _NodeStyle(
+        color: Colors.teal.shade300,
+        icon: Icons.groups,
+        radius: 8,
+      ),
+      _NodeKind.generic: _NodeStyle(
+        color: colorScheme.surfaceContainerHighest,
+        icon: Icons.circle_outlined,
+        radius: 8,
+      ),
+    };
 
 /// Places every node on the fixed grid [slots]/[bandLayout] already
 /// computed, instead of letting an automatic layered-graph algorithm
@@ -277,8 +277,7 @@ class _GraphViewState extends ConsumerState<_GraphView> {
     final playState = ref.watch(storyPlayProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final styles = _styles(colorScheme);
-    final quests =
-        ref.watch(localizedDbProvider(questsSchema)).value ??
+    final quests = ref.watch(localizedDbProvider(questsSchema)).value ??
         const <String, dynamic>{};
     final isEditMode = ref.watch(appModeProvider) == AppMode.edit;
 
@@ -322,8 +321,7 @@ class _GraphViewState extends ConsumerState<_GraphView> {
                     // spoiling what's ahead. Edit Mode always sees
                     // everything, same as every other authoring feature
                     // gated to it.
-                    final isShadowed =
-                        !isEditMode &&
+                    final isShadowed = !isEditMode &&
                         !isCurrent &&
                         !playState.visitedNodeIds.contains(id);
                     if (isShadowed) {
@@ -490,9 +488,9 @@ class _GraphViewState extends ConsumerState<_GraphView> {
                           ? tr(ref, 'chapter_band_prologue')
                           : '${tr(ref, 'chapter_band_prefix')} ${entry.key}',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.primary,
-                      ),
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.primary,
+                          ),
                     ),
                   ),
               ],
@@ -610,9 +608,8 @@ Future<void> _runAutoplay(
   final message = switch (result.status) {
     AutoplayStatus.alreadyThere => t('autoplay_already_there'),
     AutoplayStatus.noPathFound => t('autoplay_no_path'),
-    AutoplayStatus.stuckInCombat =>
-      '${t('autoplay_stuck_prefix')} '
-          '${result.stuckEnemyName} (${result.stepsApplied} ${t('autoplay_steps_suffix')})',
+    AutoplayStatus.stuckInCombat => '${t('autoplay_stuck_prefix')} '
+        '${result.stuckEnemyName} (${result.stepsApplied} ${t('autoplay_steps_suffix')})',
     AutoplayStatus.reachedTarget =>
       '${t('autoplay_reached_prefix')} (${result.stepsApplied} ${t('autoplay_steps_suffix')})',
     // autoplayToNode (the only engine this function drives) never actually
@@ -811,27 +808,29 @@ class _ExportNodesButton extends ConsumerWidget {
     }
 
     Widget option(bool full) => ListTile(
-      leading: Icon(full ? Icons.data_object : Icons.notes),
-      title: Text(tr(ref, full ? 'export_nodes_full' : 'export_nodes_light')),
-      subtitle: Text(
-        tr(ref, full ? 'export_nodes_full_desc' : 'export_nodes_light_desc'),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.copy_outlined),
-            tooltip: tr(ref, 'copy_button'),
-            onPressed: () => copy(full),
+          leading: Icon(full ? Icons.data_object : Icons.notes),
+          title:
+              Text(tr(ref, full ? 'export_nodes_full' : 'export_nodes_light')),
+          subtitle: Text(
+            tr(ref,
+                full ? 'export_nodes_full_desc' : 'export_nodes_light_desc'),
           ),
-          IconButton(
-            icon: const Icon(Icons.save_alt),
-            tooltip: tr(ref, 'export_button'),
-            onPressed: () => save(full),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.copy_outlined),
+                tooltip: tr(ref, 'copy_button'),
+                onPressed: () => copy(full),
+              ),
+              IconButton(
+                icon: const Icon(Icons.save_alt),
+                tooltip: tr(ref, 'export_button'),
+                onPressed: () => save(full),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
 
     await showInkSheet<void>(
       context: context,
@@ -935,11 +934,12 @@ class _Legend extends ConsumerWidget {
                         const SizedBox(width: 6),
                         Text(
                           tr(ref, _nodeKindLabelKey(entry.key)),
-                          style: Theme.of(context).textTheme.bodySmall
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
                               ?.copyWith(
-                                decoration: hidden
-                                    ? TextDecoration.lineThrough
-                                    : null,
+                                decoration:
+                                    hidden ? TextDecoration.lineThrough : null,
                               ),
                         ),
                       ],
@@ -999,7 +999,9 @@ class _Legend extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               tr(ref, 'tap_to_filter'),
-              style: Theme.of(context).textTheme.bodySmall
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
                   ?.copyWith(color: colorScheme.outline),
             ),
           ],

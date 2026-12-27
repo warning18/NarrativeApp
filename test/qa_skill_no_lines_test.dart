@@ -123,11 +123,11 @@ _Draw _classOf(String name, List<dynamic> args) {
     case 'drawPoints' || 'drawRawPoints':
       return args.first == ui.PointMode.points ? _Draw.shape : _Draw.line;
     case 'drawPath' ||
-        'drawArc' ||
-        'drawCircle' ||
-        'drawOval' ||
-        'drawRRect' ||
-        'drawDRRect':
+          'drawArc' ||
+          'drawCircle' ||
+          'drawOval' ||
+          'drawRRect' ||
+          'drawDRRect':
       return stroked ? _Draw.line : _Draw.shape;
     case 'drawVertices' || 'drawShadow':
       return _Draw.shape;
@@ -136,26 +136,26 @@ _Draw _classOf(String name, List<dynamic> args) {
     case 'drawColor' || 'drawPaint':
       return _Draw.fill;
     case 'drawImage' ||
-        'drawImageRect' ||
-        'drawImageNine' ||
-        'drawAtlas' ||
-        'drawRawAtlas' ||
-        'drawPicture':
+          'drawImageRect' ||
+          'drawImageNine' ||
+          'drawAtlas' ||
+          'drawRawAtlas' ||
+          'drawPicture':
       return _Draw.image;
     case 'drawParagraph':
       return _Draw.text;
     case 'save' ||
-        'restore' ||
-        'saveLayer' ||
-        'restoreToCount' ||
-        'translate' ||
-        'rotate' ||
-        'scale' ||
-        'skew' ||
-        'transform' ||
-        'clipRect' ||
-        'clipRRect' ||
-        'clipPath':
+          'restore' ||
+          'saveLayer' ||
+          'restoreToCount' ||
+          'translate' ||
+          'rotate' ||
+          'scale' ||
+          'skew' ||
+          'transform' ||
+          'clipRect' ||
+          'clipRRect' ||
+          'clipPath':
       return _Draw.move;
   }
   return _Draw.unknown;
@@ -293,16 +293,15 @@ _LayerLook _lookAtLayer(CustomPainter painter, Size size) {
 
 /// The painters of a fight's effect layer of type [layer] now on screen.
 List<(CustomPainter, Size)> _paintersOf(Type layer) => [
-  for (final e
-      in find
+      for (final e in find
           .descendant(
             of: find.byType(layer),
             matching: find.byType(CustomPaint),
           )
           .evaluate())
-    if ((e.widget as CustomPaint).painter case final CustomPainter p)
-      (p, (e.renderObject! as RenderBox).size),
-];
+        if ((e.widget as CustomPaint).painter case final CustomPainter p)
+          (p, (e.renderObject! as RenderBox).size),
+    ];
 
 /// What the guard found, grouped by what was drawn and where.
 class _Findings {
@@ -328,11 +327,11 @@ class _Findings {
 
   @override
   String toString() => [
-    for (final g in _groups.entries)
-      '- ${g.key}\n  ${g.value.length} case(s): '
-          '${g.value.take(12).join('; ')}'
-          '${g.value.length > 12 ? '; ...' : ''}',
-  ].join('\n');
+        for (final g in _groups.entries)
+          '- ${g.key}\n  ${g.value.length} case(s): '
+              '${g.value.take(12).join('; ')}'
+              '${g.value.length > 12 ? '; ...' : ''}',
+      ].join('\n');
 }
 
 // ----------------------------------------------------------------- the data
@@ -364,10 +363,9 @@ Future<void> _loadStrips(WidgetTester tester) async {
     }
   }
   bool ready() => palettes.values.every(
-    (sp) =>
-        pixelAssetsFor(sp.$1)
+        (sp) => pixelAssetsFor(sp.$1)
             .every((asset) => PixelVfxTints.of(asset, sp.$2) != null),
-  );
+      );
   await tester.runAsync(() async {
     PixelStrips.preload(allPixelVfxAssets);
     for (var i = 0; i < 400 && !PixelStrips.ready(allPixelVfxAssets); i++) {
@@ -380,8 +378,7 @@ Future<void> _loadStrips(WidgetTester tester) async {
   expect(
     PixelStrips.ready(allPixelVfxAssets) && ready(),
     isTrue,
-    reason:
-        'Art\'s strips or their tints did not load: the effects would '
+    reason: 'Art\'s strips or their tints did not load: the effects would '
         'draw nothing and the guard would check nothing',
   );
   _stripsLoaded = true;
@@ -413,20 +410,19 @@ class _Burst {
   final double power;
   final VfxAccent accent;
 
-  String get fx =>
-      '${style.name}'
+  String get fx => '${style.name}'
       '${accent == VfxAccent.none ? '' : ' + ${accent.name} accent'}, '
       '${vfxTierFor(power).name}';
 
   /// The burst the layer will make of it, for its length.
   int get lifeMs => VfxBurst(
-    style: style,
-    palette: paletteFor(style, element),
-    target: GlobalKey(),
-    text: text,
-    power: power,
-    seed: 1,
-  ).lifeMs;
+        style: style,
+        palette: paletteFor(style, element),
+        target: GlobalKey(),
+        text: text,
+        power: power,
+        seed: 1,
+      ).lifeMs;
 }
 
 /// The effects a skill plays on the effect layer, as the fight asks for them
@@ -638,31 +634,31 @@ Future<_LayerRun> _everySkill(WidgetTester tester) async {
 /// A plain Attack face with each weapon in hand and with none, a plain hit
 /// and a critical, and a foe's plain attack (fight_effects.dart).
 List<_Burst> get _plainAttacks => [
-  for (final weapon in <WeaponFamily?>[null, ...WeaponFamily.values])
-    for (final critical in const [false, true])
+      for (final weapon in <WeaponFamily?>[null, ...WeaponFamily.values])
+        for (final critical in const [false, true])
+          _Burst(
+            'a plain Attack face (${weapon?.name ?? 'no weapon row'})'
+            '${critical ? ', a critical' : ''}',
+            styleForFace('Attack', null, weapon: weapon),
+            text: critical ? '-30' : '-8',
+            textKind: critical ? VfxTextKind.crit : VfxTextKind.damage,
+            power: vfxPowerFor(
+              rarity: 'common',
+              amount: critical ? 30 : 8,
+              targetMaxHealth: 100,
+              critical: critical,
+            ),
+          ),
       _Burst(
-        'a plain Attack face (${weapon?.name ?? 'no weapon row'})'
-        '${critical ? ', a critical' : ''}',
-        styleForFace('Attack', null, weapon: weapon),
-        text: critical ? '-30' : '-8',
-        textKind: critical ? VfxTextKind.crit : VfxTextKind.damage,
-        power: vfxPowerFor(
-          rarity: 'common',
-          amount: critical ? 30 : 8,
-          targetMaxHealth: 100,
-          critical: critical,
-        ),
+        'a foe\'s plain attack',
+        styleForEnemyMove('', _skills),
+        onHero: true,
+        element: 'Enemy',
+        text: '-6',
+        textKind: VfxTextKind.hurt,
+        power: vfxPowerFor(amount: 6, targetMaxHealth: 60),
       ),
-  _Burst(
-    'a foe\'s plain attack',
-    styleForEnemyMove('', _skills),
-    onHero: true,
-    element: 'Enemy',
-    text: '-6',
-    textKind: VfxTextKind.hurt,
-    power: vfxPowerFor(amount: 6, targetMaxHealth: 60),
-  ),
-];
+    ];
 
 /// The effect really played: every burst drew its strip, and its number when
 /// it has one.
@@ -670,8 +666,7 @@ void _expectSeen(_LayerRun run) {
   expect(
     run.unknown.isEmpty,
     isTrue,
-    reason:
-        'the effect layer makes a canvas call this guard has no rule '
+    reason: 'the effect layer makes a canvas call this guard has no rule '
         'for (add it to _classOf):\n${run.unknown}',
   );
   final blind = [
@@ -683,8 +678,7 @@ void _expectSeen(_LayerRun run) {
   expect(
     blind,
     isEmpty,
-    reason:
-        'these effects drew no strip or no number: the recording does '
+    reason: 'these effects drew no strip or no number: the recording does '
         'not see them and would check nothing',
   );
 }
@@ -695,13 +689,13 @@ void _expectSeen(_LayerRun run) {
 /// start. A new kind stops this file from compiling until it is given a
 /// name here, and so is played below.
 String _panelFxOf(PanelFxPlay p) => switch (p.kind) {
-  PanelFxKind.tick => 'poison tick',
-  PanelFxKind.hit => switch (p.skill) {
-    PanelFxSkill.basic => 'basic',
-    PanelFxSkill.fire => 'fire',
-    PanelFxSkill.poison => 'poison fist',
-  },
-};
+      PanelFxKind.tick => 'poison tick',
+      PanelFxKind.hit => switch (p.skill) {
+          PanelFxSkill.basic => 'basic',
+          PanelFxSkill.fire => 'fire',
+          PanelFxSkill.poison => 'poison fist',
+        },
+    };
 
 const _foe0 = FightTarget(FightSide.foe, 0, 'enemy_0');
 const _foe1 = FightTarget(FightSide.foe, 1, 'enemy_1');
@@ -804,8 +798,7 @@ class _FightWatch {
         // Each play in flight, from end to end, on the fight's own painter.
         for (final p in List.of(panelFx.active)) {
           if (_swept.contains(p)) continue;
-          final what =
-              '${_panelFxOf(p)} on '
+          final what = '${_panelFxOf(p)} on '
               '${p.onFoe ? 'foe ${p.index + 1}' : 'the hero'}'
               '${p.strong ? ', strong' : ''}${p.crit ? ', critical' : ''}';
           final seen = _sweepPanel(
@@ -867,9 +860,7 @@ Future<_FightWatch> _storyFight(WidgetTester tester, String skillId) async {
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': _skill(skillId)['restrictedProfessionID'] ?? 'mage',
@@ -885,9 +876,7 @@ Future<_FightWatch> _storyFight(WidgetTester tester, String skillId) async {
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
   };
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
             enemyId: 'slum_thug',
@@ -907,8 +896,7 @@ Future<_FightWatch> _storyFight(WidgetTester tester, String skillId) async {
   expect(
     find.byType(PanelFxLayer),
     findsNothing,
-    reason:
-        'the story\'s fight now has the Tower\'s panel effects: play '
+    reason: 'the story\'s fight now has the Tower\'s panel effects: play '
         'every skill on them here too',
   );
   await story.tapWhenEnabled(tester, 'Roll Dice');
@@ -939,8 +927,7 @@ void main() {
     expect(
       vfxVectorFallback,
       isFalse,
-      reason:
-          'vfxVectorFallback (lib/widgets/combat_vfx.dart) is on: every '
+      reason: 'vfxVectorFallback (lib/widgets/combat_vfx.dart) is on: every '
           'skill would draw its vector effect, lines and all, wherever a '
           'strip is not in yet',
     );
@@ -989,8 +976,7 @@ void main() {
           expect(
             panelFx.active,
             hasLength(1),
-            reason:
-                '$who: the fight started no panel effect for this hit '
+            reason: '$who: the fight started no panel effect for this hit '
                 '(${panelFx.active.length}): the guard knows no path for it',
           );
           final play = panelFx.active.single;
@@ -1018,17 +1004,18 @@ void main() {
           String element, {
           bool strong = false,
           FightHitKind kind = FightHitKind.strike,
-        }) => FightHitEvent(
-          kind: kind,
-          target: strong ? _foe1 : _foe0,
-          source: _heroTarget,
-          amount: strong ? 40 : 12,
-          power: strong ? maxVfxPower : 1.0,
-          crit: strong && kind == FightHitKind.strike,
-          element: element,
-          skillId: id,
-          round: 1,
-        );
+        }) =>
+            FightHitEvent(
+              kind: kind,
+              target: strong ? _foe1 : _foe0,
+              source: _heroTarget,
+              amount: strong ? 40 : 12,
+              power: strong ? maxVfxPower : 1.0,
+              crit: strong && kind == FightHitKind.strike,
+              element: element,
+              skillId: id,
+              round: 1,
+            );
 
         for (final id in _skills.keys) {
           final element = _elementOf(_skill(id));
@@ -1148,15 +1135,13 @@ void main() {
         expect(
           unknown.isEmpty,
           isTrue,
-          reason:
-              'the panel effects make a canvas call this guard has no '
+          reason: 'the panel effects make a canvas call this guard has no '
               'rule for (add it to _classOf):\n$unknown',
         );
         expect(
           blind,
           isEmpty,
-          reason:
-              'these hits drew no frame flash: the recording does not '
+          reason: 'these hits drew no frame flash: the recording does not '
               'see the effect and would check nothing',
         );
         expect(
@@ -1167,8 +1152,7 @@ void main() {
         expect(
           kinds.keys.toSet(),
           {'basic', 'fire', 'poison fist'},
-          reason:
-              'the skills and spells no longer reach the three panel '
+          reason: 'the skills and spells no longer reach the three panel '
               'effects: $kinds',
         );
         expect(plays, _skills.length * 3 + _spells.length * 2 + 23);
@@ -1180,8 +1164,7 @@ void main() {
         expect(
           lines.isEmpty,
           isTrue,
-          reason:
-              'a skill\'s effect draws a generated line on the Tower\'s '
+          reason: 'a skill\'s effect draws a generated line on the Tower\'s '
               'panels (the user, 6 December 2026: "remove the lines code '
               'generated triggered on almost every skill"):\n$lines',
         );
@@ -1214,8 +1197,7 @@ void main() {
         for (var i = 0; i < 40; i++) {
           await fight.step();
         }
-        final seen =
-            'Seen: ${watch.plays.join('; ')}; the effect layer drew '
+        final seen = 'Seen: ${watch.plays.join('; ')}; the effect layer drew '
             'a strip at ${watch.stripLooks} look(s) of ${watch.looks}, a '
             'number at ${watch.numberLooks}, the drips alone at '
             '${watch.dripLooks}.';
@@ -1235,8 +1217,7 @@ void main() {
         expect(
           watch.plays.where((p) => p.startsWith('poison tick')),
           isNotEmpty,
-          reason:
-              'the hero\'s poison never ticked: the Venomous thug no '
+          reason: 'the hero\'s poison never ticked: the Venomous thug no '
               'longer poisons in round 1 of this seed. $seen',
         );
         expect(
@@ -1257,8 +1238,7 @@ void main() {
         expect(
           watch.lines.isEmpty,
           isTrue,
-          reason:
-              'a generated line is drawn by the effect layers of a real '
+          reason: 'a generated line is drawn by the effect layers of a real '
               'Tower fight:\n${watch.lines}\n$seen',
         );
       },
@@ -1281,8 +1261,7 @@ void main() {
           expect(
             run.lines.isEmpty,
             isTrue,
-            reason:
-                'an attack draws a generated line on the fight\'s effect '
+            reason: 'an attack draws a generated line on the fight\'s effect '
                 'layer, story and Tower alike (the user, 6 December 2026: "The '
                 'only ones I wanted to remove from now are the lines on the '
                 'attack, like slashes during combat"):\n${run.lines}',
@@ -1321,8 +1300,7 @@ void main() {
             expect(
               cards,
               hasLength(10),
-              reason:
-                  'the ${accent.name} accent is no longer on ten skills '
+              reason: 'the ${accent.name} accent is no longer on ten skills '
                   '(${cards.length}): count them again',
             );
             expect(
@@ -1331,8 +1309,7 @@ void main() {
                   if (p.accentLines == 0) p.burst.who,
               ],
               isEmpty,
-              reason:
-                  'the ${accent.name} accent of these clan cards no longer '
+              reason: 'the ${accent.name} accent of these clan cards no longer '
                   'draws its lines: the user asked for the attack\'s slashes '
                   'to go, not for the accents',
             );
@@ -1365,8 +1342,7 @@ void main() {
           expect(
             run.lines.isEmpty,
             isTrue,
-            reason:
-                'a style draws a generated line with vfxVectorFallback '
+            reason: 'a style draws a generated line with vfxVectorFallback '
                 'off:\n${run.lines}',
           );
         },
@@ -1384,8 +1360,7 @@ void main() {
           expect(
             watch.stripLooks,
             greaterThan(0),
-            reason:
-                'the story fight\'s effect layer drew no strip in the 4 s '
+            reason: 'the story fight\'s effect layer drew no strip in the 4 s '
                 'after Confirm: the guard would check nothing',
           );
           expect(
@@ -1396,8 +1371,7 @@ void main() {
           expect(
             watch.lines.isEmpty,
             isTrue,
-            reason:
-                'a generated line is drawn by the effect layer of a real '
+            reason: 'a generated line is drawn by the effect layer of a real '
                 'story fight:\n${watch.lines}',
           );
         },
@@ -1421,23 +1395,20 @@ void main() {
           expect(
             watch.stripLooks,
             greaterThan(0),
-            reason:
-                'the story fight\'s effect layer drew no strip in the 4 s '
+            reason: 'the story fight\'s effect layer drew no strip in the 4 s '
                 'after Confirm: the guard would check nothing',
           );
           // The accent stays (the user's decision): it is seen, not judged.
           expect(
             watch.accentLooks,
             greaterThan(0),
-            reason:
-                'the secret technique\'s accent was not drawn in the '
+            reason: 'the secret technique\'s accent was not drawn in the '
                 'story fight',
           );
           expect(
             watch.lines.isEmpty,
             isTrue,
-            reason:
-                'the attack of a clan card draws a generated line in a '
+            reason: 'the attack of a clan card draws a generated line in a '
                 'real story fight (its accent set apart):\n${watch.lines}',
           );
         },
@@ -1449,7 +1420,8 @@ void main() {
 
   // Information only, never run with the rest: what the switched-off vector
   // effects would draw. QA_SKILL_LINES_INFO=1 flutter test <this file>.
-  testWidgets('information: the skills that would draw a line with the vector '
+  testWidgets(
+      'information: the skills that would draw a line with the vector '
       'effects switched on', (tester) async {
     expect(
       PixelStrips.ready(allPixelVfxAssets),
@@ -1475,7 +1447,10 @@ void main() {
       'With vfxVectorFallback on and no strip in, '
       '${run.played.where((p) => p.lined).length} of ${run.played.length} '
       'skills and spells draw a line.\n'
-      '${[for (final e in byStyle.entries) '${e.key} (${e.value.length}): ${e.value.join(', ')}'].join('\n')}\nNo line: ${clean.join('; ')}\n${run.lines}',
+      '${[
+        for (final e in byStyle.entries)
+          '${e.key} (${e.value.length}): ${e.value.join(', ')}'
+      ].join('\n')}\nNo line: ${clean.join('; ')}\n${run.lines}',
     );
   }, skip: !_info);
 }

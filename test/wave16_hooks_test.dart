@@ -26,26 +26,26 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 PlayerSession _session(Map<String, dynamic> json) => PlayerSession.fromJson({
-  'raceId': 'human',
-  'professionId': 'warrior',
-  ...json,
-});
+      'raceId': 'human',
+      'professionId': 'warrior',
+      ...json,
+    });
 
 PlayerSession _roundTrip(PlayerSession s) => PlayerSession.fromJson(
-  jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
-);
+      jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+    );
 
 AllyState _ally(String id) =>
     AllyState(companionId: id, currentHealth: AllyState.fullHealthSentinel);
 
 Map<String, dynamic> _seaLines(String id) => {
-  '${id}_atSea': {
-    'companionID': id,
-    'trigger': 'atSea',
-    'lines': ['$id at sea, one', '$id at sea, two'],
-    'lines_fr': ['$id en mer, un', '$id en mer, deux'],
-  },
-};
+      '${id}_atSea': {
+        'companionID': id,
+        'trigger': 'atSea',
+        'lines': ['$id at sea, one', '$id at sea, two'],
+        'lines_fr': ['$id en mer, un', '$id en mer, deux'],
+      },
+    };
 
 void main() {
   group('the part of the day', () {
@@ -125,9 +125,13 @@ void main() {
   group('a word at sea', () {
     test('a kind a record may have, silent with no lines', () {
       expect(remarkTriggerOptions, contains('atSea'));
-      final said = momentRemark(RemarkBook.empty, const RemarkMemory(), const [
-        'maren',
-      ], RemarkKind.atSea);
+      final said = momentRemark(
+          RemarkBook.empty,
+          const RemarkMemory(),
+          const [
+            'maren',
+          ],
+          RemarkKind.atSea);
       expect(said.remark, isNull);
     });
 
@@ -217,8 +221,8 @@ void main() {
       'penitents',
     ];
     PoliticsState all(int power) => PoliticsState.empty.copyWith(
-      power: {for (final id in mains) id: power},
-    );
+          power: {for (final id in mains) id: power},
+        );
 
     test('the strongest main clan', () {
       expect(strongestPower(PoliticsState.empty, data), 60); // the Dominion

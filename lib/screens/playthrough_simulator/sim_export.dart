@@ -55,8 +55,8 @@ String _runTranscript(
   String casts(Map<String, int> m) => m.isEmpty
       ? 'none'
       : (m.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
-            .map((e) => '${spellName(e.key)} x${e.value}')
-            .join(', ');
+          .map((e) => '${spellName(e.key)} x${e.value}')
+          .join(', ');
   final b = StringBuffer();
   b.writeln(
     '=== Playthrough Transcript${runNumber != null ? ' — Run #$runNumber' : ''} ===',
@@ -130,7 +130,7 @@ String _runTranscript(
       final fight = s.fightWon == null
           ? ''
           : ' — ${s.fightWon! ? 'won' : 'lost'}'
-                '${s.fightAttempts > 1 ? ' (${s.fightAttempts} attempts)' : ''}';
+              '${s.fightAttempts > 1 ? ' (${s.fightAttempts} attempts)' : ''}';
       b.writeln(
         '→ Chose: "${s.choiceText}"${s.enemyId != null ? ' [combat: ${s.enemyId}$fight]' : ''}',
       );

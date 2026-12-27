@@ -16,7 +16,8 @@ import 'package:narrative_data_app/screens/tower/tower_skill_info.dart'
 void main() {
   final skills = (jsonDecode(
     File('assets/gamedata/skills.json').readAsStringSync(),
-  ) as Map).cast<String, dynamic>();
+  ) as Map)
+      .cast<String, dynamic>();
 
   test('no Tower skill text shows a "{", EN and FR, every calling', () {
     final bad = <String>[];

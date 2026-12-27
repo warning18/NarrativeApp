@@ -10,11 +10,11 @@ part of '../combat_vfx.dart';
 /// How far a blow of [style] pushes its target back, in pixels, and how far it
 /// shakes it.
 ({double knock, double shake}) vfxKnockOf(VfxStyle style) => switch (style) {
-  VfxStyle.slash => (knock: 12.0, shake: 2.0),
-  VfxStyle.bolt => (knock: 6.0, shake: 1.0),
-  VfxStyle.fireball => (knock: 12.0, shake: 3.0),
-  _ => (knock: 0.0, shake: 0.0),
-};
+      VfxStyle.slash => (knock: 12.0, shake: 2.0),
+      VfxStyle.bolt => (knock: 6.0, shake: 1.0),
+      VfxStyle.fireball => (knock: 12.0, shake: 3.0),
+      _ => (knock: 0.0, shake: 0.0),
+    };
 
 /// A pixel: a square [size] wide on the 2-pixel grid.
 void _pixel(Canvas canvas, Offset at, Color color, double size) {

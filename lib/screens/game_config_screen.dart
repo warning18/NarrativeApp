@@ -52,8 +52,7 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
     // A blank or unreadable field saves as its default, not as 0.
     final values = <String, dynamic>{..._loaded};
     for (final field in gameConfigFields) {
-      values[field.key] =
-          int.tryParse(_controllers[field.key]!.text.trim()) ??
+      values[field.key] = int.tryParse(_controllers[field.key]!.text.trim()) ??
           field.defaultValue;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -67,7 +66,8 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
     final confirmed = await showInkConfirm(
       context,
       title: 'Reset to defaults?',
-      body: 'This discards your saved New Game Defaults and reloads the bundled values.',
+      body:
+          'This discards your saved New Game Defaults and reloads the bundled values.',
       cancel: 'Cancel',
       confirm: 'Reset',
       filled: false,

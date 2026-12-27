@@ -44,9 +44,8 @@ void main() {
       Future<void> shot(String name) async {
         await tester.pump(const Duration(milliseconds: 400));
         final bytes = await tester.runAsync(() async {
-          final object =
-              boundary.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+          final object = boundary.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
           final image = await object.toImage(pixelRatio: 1.5);
           return image.toByteData(format: ui.ImageByteFormat.png);
         });
@@ -72,9 +71,7 @@ void main() {
             .setLanguage(AppLanguage.en),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson(const {
                 'raceId': 'human',
                 'professionId': 'warrior',

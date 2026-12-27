@@ -288,9 +288,7 @@ void main() {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'characterName': 'Maren',
                 'raceId': 'human',
@@ -326,9 +324,7 @@ void main() {
       // One more ghoul: the goal is reached and the quest completes on its
       // own (Wave 6), with no turn-in to tap.
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               container
                   .read(playerSessionProvider)
                   .copyWith(enemyKillCounts: const {'catacomb_ghoul': 2}),

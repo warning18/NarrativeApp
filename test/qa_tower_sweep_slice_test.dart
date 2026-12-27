@@ -47,9 +47,8 @@ void _slice(String name, {required bool pouches}) {
       for (final heat in const [0, 3, 5]) {
         for (final policy in const ['greedy', 'random', 'refuse']) {
           for (final unlocks in const ['none', 'all']) {
-            final progress = unlocks == 'all'
-                ? towerAllUnlocked
-                : const TowerProgress();
+            final progress =
+                unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
             final callings = progress.professions.toList()..sort();
             final rec = jsonDecode(
               jsonEncode(
@@ -68,8 +67,7 @@ void _slice(String name, {required bool pouches}) {
             climbs++;
             floors += (rec['floorReached'] as int?) ?? 0;
             if (rec['status'] == 'won') won++;
-            final id =
-                'seed $seed heat $heat $policy $unlocks '
+            final id = 'seed $seed heat $heat $policy $unlocks '
                 '${rec['calling']}';
             if (rec['error'] != null) problems.add('$id: ${rec['error']}');
             for (final p in (rec['problems'] as List)) {

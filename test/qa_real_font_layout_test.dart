@@ -35,7 +35,8 @@ void main() {
 
   for (final size in const [Size(360, 640), Size(320, 568)]) {
     for (final french in [false, true]) {
-      testWidgets('the level-up pop-up fits ${size.width.toInt()} px '
+      testWidgets(
+          'the level-up pop-up fits ${size.width.toInt()} px '
           '${french ? 'in French' : 'in English'}', (tester) async {
         final overflows = _collectOverflows(tester);
         usePhone(tester, size);
@@ -75,9 +76,7 @@ void main() {
         );
         // The widest value a row shows: "120 / 120".
         await tester.runAsync(
-          () => container
-              .read(playerSessionProvider.notifier)
-              .loadSession(
+          () => container.read(playerSessionProvider.notifier).loadSession(
                 PlayerSession.fromJson({
                   'statPoints': 3,
                   'currentHealth': 120,

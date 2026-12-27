@@ -151,8 +151,7 @@ void main() {
         expect(
           find.byKey(const Key('tower_foe_banner')).hitTestable(),
           findsNothing,
-          reason:
-              'under the sheet the flag is away: it would give the '
+          reason: 'under the sheet the flag is away: it would give the '
               'result away (QA, 523)',
         );
       }

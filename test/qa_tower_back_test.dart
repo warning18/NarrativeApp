@@ -36,11 +36,11 @@ void main() {
         events: 0,
       );
       TowerRun on(int floor) => TowerRun.fromJson({
-        ...start.toJson(),
-        'rules': towerRulesLive,
-        'weather': true,
-        'floor': floor,
-      });
+            ...start.toJson(),
+            'rules': towerRulesLive,
+            'weather': true,
+            'floor': floor,
+          });
       String? skyOf(TowerRun run) => towerFloorEffectsOf(run, data152)
           .where((e) => e.kind == TowerFloorEffectKind.weather)
           .firstOrNull

@@ -88,9 +88,7 @@ void main() {
         // Faces: a plain one, three picks of a skill (the third is past its
         // limit), a locked-by-limit one, and a long-named skill.
         await tester.runAsync(
-          () => container
-              .read(playerSessionProvider.notifier)
-              .loadSession(
+          () => container.read(playerSessionProvider.notifier).loadSession(
                 PlayerSession.fromJson({
                   'raceId': 'dwarf',
                   'professionId': 'warrior',
@@ -182,9 +180,7 @@ void main() {
           tester.element(find.byType(CampTownSection)),
         );
         await tester.runAsync(
-          () => container
-              .read(playerSessionProvider.notifier)
-              .loadSession(
+          () => container.read(playerSessionProvider.notifier).loadSession(
                 PlayerSession.fromJson({
                   'gold': 400,
                   'builtHouseIds': <String>[],
@@ -231,7 +227,8 @@ void main() {
   for (final size in _sizes) {
     for (final french in [false, true]) {
       final label = '${size.width.toInt()} px ${french ? 'French' : 'English'}';
-      testWidgets('dice loadout: the picked face\'s card keeps its height, '
+      testWidgets(
+          'dice loadout: the picked face\'s card keeps its height, '
           '$label', (tester) async {
         final overflows = _collectOverflows(tester);
         mockTts();
@@ -257,9 +254,7 @@ void main() {
         );
         await settleApp(tester);
         await tester.runAsync(
-          () => container
-              .read(playerSessionProvider.notifier)
-              .loadSession(
+          () => container.read(playerSessionProvider.notifier).loadSession(
                 PlayerSession.fromJson({
                   'raceId': 'human',
                   'professionId': 'cleric',
@@ -347,28 +342,27 @@ void main() {
                 tester.element(find.byType(CampTownSection)),
               );
               await tester.runAsync(
-                () => container
-                    .read(playerSessionProvider.notifier)
-                    .loadSession(
-                      PlayerSession.fromJson({
-                        'gold': 9000,
-                        'enemyKillCounts': <String, int>{},
-                        'flags': [
-                          'scaffold_yards_cleared',
-                          'cinder_row_cleared',
-                          'banner_second_piece_lead',
-                          'ossuary_galleries_cleared',
-                          'dead_heart_cleared',
-                        ],
-                        if (state == 'built')
-                          'builtHouseIds': [
-                            'keldas_hall',
-                            'hammersmith',
-                            'academy',
-                            'harbor',
-                          ],
-                      }),
-                    ),
+                () =>
+                    container.read(playerSessionProvider.notifier).loadSession(
+                          PlayerSession.fromJson({
+                            'gold': 9000,
+                            'enemyKillCounts': <String, int>{},
+                            'flags': [
+                              'scaffold_yards_cleared',
+                              'cinder_row_cleared',
+                              'banner_second_piece_lead',
+                              'ossuary_galleries_cleared',
+                              'dead_heart_cleared',
+                            ],
+                            if (state == 'built')
+                              'builtHouseIds': [
+                                'keldas_hall',
+                                'hammersmith',
+                                'academy',
+                                'harbor',
+                              ],
+                          }),
+                        ),
               );
             }
             await settleApp(tester);
@@ -386,12 +380,11 @@ void main() {
                 await tester.ensureVisible(card);
                 await tester.pump();
                 // Every Text of the card: each word must fit the line it has.
-                for (final p
-                    in find
-                        .descendant(of: card, matching: find.byType(RichText))
-                        .evaluate()
-                        .map((e) => e.renderObject)
-                        .whereType<RenderParagraph>()) {
+                for (final p in find
+                    .descendant(of: card, matching: find.byType(RichText))
+                    .evaluate()
+                    .map((e) => e.renderObject)
+                    .whereType<RenderParagraph>()) {
                   final span = p.text;
                   final style = span.style;
                   final text = span.toPlainText();

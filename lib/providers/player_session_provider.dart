@@ -31,8 +31,7 @@ import '../data/district_attacks.dart'
 import '../data/nemesis.dart'
     show championMinChapter, nemesisQuestIdOf, updateNemesis;
 import '../data/contracts.dart';
-import '../data/district_influence.dart'
-    as influence
+import '../data/district_influence.dart' as influence
     show InfluenceResult, applyQuestInfluence, syncHeldFlags;
 import '../data/detour_pacing.dart' show DetourPacing;
 import '../data/camp_state.dart' show harborHouseId;
@@ -134,8 +133,7 @@ abstract class _SessionNotifierBase extends StateNotifier<PlayerSession> {
     int statPoints,
     bool leveledUp,
     int levelsGained,
-  })
-  _applyXp(int xpGain);
+  }) _applyXp(int xpGain);
   PlayerSession _withPatronGains(PlayerSession session, int levels);
   List<AllyState> _healAndGrowAlliesOnLevelUp(int levelsGained);
 }
@@ -150,44 +148,44 @@ class PlayerSessionNotifier extends _SessionNotifierBase
         _RoadTimeActions,
         _SkillsCombatActions {
   PlayerSessionNotifier()
-    : _detached = false,
-      super(
-        const PlayerSession(
-          level: 1,
-          currentXP: 0,
-          gold: 0,
-          alignmentScore: 0,
-          maxHealth: 20,
-          currentHealth: 20,
-          baseDamage: 2,
-          baseArmor: 0,
-          luck: 0,
-          charisma: 0,
-          strength: 0,
-          dexterity: 0,
-          constitution: 0,
-          intelligence: 0,
-          wisdom: 0,
-          perception: 0,
-          potionCount: 0,
-          statPoints: 0,
-          maxSkillSlots: 3,
-          flags: [],
-          activeQuestIds: [],
-          completedQuestIds: [],
-          inventoryItemIds: [],
-          equippedItemIds: [],
-          unlockedSkillIds: [],
-          unlockedShopIds: [],
-          unlockedQuestIds: [],
-          unlockedEnemyIds: [],
-          diceSkillAssignments: {},
-          raceId: '',
-          professionId: '',
-          ownedDiceIds: [],
-          equippedDiceId: null,
-        ),
-      ) {
+      : _detached = false,
+        super(
+          const PlayerSession(
+            level: 1,
+            currentXP: 0,
+            gold: 0,
+            alignmentScore: 0,
+            maxHealth: 20,
+            currentHealth: 20,
+            baseDamage: 2,
+            baseArmor: 0,
+            luck: 0,
+            charisma: 0,
+            strength: 0,
+            dexterity: 0,
+            constitution: 0,
+            intelligence: 0,
+            wisdom: 0,
+            perception: 0,
+            potionCount: 0,
+            statPoints: 0,
+            maxSkillSlots: 3,
+            flags: [],
+            activeQuestIds: [],
+            completedQuestIds: [],
+            inventoryItemIds: [],
+            equippedItemIds: [],
+            unlockedSkillIds: [],
+            unlockedShopIds: [],
+            unlockedQuestIds: [],
+            unlockedEnemyIds: [],
+            diceSkillAssignments: {},
+            raceId: '',
+            professionId: '',
+            ownedDiceIds: [],
+            equippedDiceId: null,
+          ),
+        ) {
     _load();
   }
 
@@ -468,7 +466,8 @@ class PlayerSessionNotifier extends _SessionNotifierBase
   static Map<String, Map<String, String>> _starterAssignmentsByDie(
     Map<String, String> starterAssignments,
     String startingDiceId,
-  ) => {if (starterAssignments.isNotEmpty) startingDiceId: starterAssignments};
+  ) =>
+      {if (starterAssignments.isNotEmpty) startingDiceId: starterAssignments};
 
   /// Sets the character's name — called once from the lock-in dialog right
   /// after character creation (see RaceProfessionScreen), before the
@@ -576,8 +575,7 @@ class PlayerSessionNotifier extends _SessionNotifierBase
     // The rest before the Lantern Hall (7515_rest, docs/simulation/
     // difficulty-review.md proposal 4): the provisions and the mana
     // refilled; the scene's own heal and potion come with its choice.
-    final rested =
-        flagsToAdd.contains(_restBeforeHallFlag) &&
+    final rested = flagsToAdd.contains(_restBeforeHallFlag) &&
         !state.flags.contains(_restBeforeHallFlag);
     var newActiveQuests = state.activeQuestIds;
     var newKillBaselines = state.questKillBaselines;
@@ -594,8 +592,7 @@ class PlayerSessionNotifier extends _SessionNotifierBase
         questIDToProgress: Map<String, int>.of(state.enemyKillCounts),
       };
     }
-    final newTracked =
-        questIDToProgress != null &&
+    final newTracked = questIDToProgress != null &&
             newActiveQuests.contains(questIDToProgress) &&
             !state.activeQuestIds.contains(state.trackedQuestId)
         ? questIDToProgress
@@ -608,8 +605,7 @@ class PlayerSessionNotifier extends _SessionNotifierBase
     }
     final newGoldRaw = state.gold + goldMod;
     // A forced price the purse can't make is taken in health (#583).
-    final newHealthRaw =
-        state.currentHealth +
+    final newHealthRaw = state.currentHealth +
         healAmount +
         (shortfallWounds
             ? shortfallWound(gold: state.gold, goldMod: goldMod)
@@ -767,9 +763,8 @@ class PlayerSessionNotifier extends _SessionNotifierBase
       recruitedAllies: roster,
       activeAllyIds: active,
       lostAllyIds: lost ? plus(state.lostAllyIds) : state.lostAllyIds,
-      departedAllyIds: lost
-          ? state.departedAllyIds
-          : plus(state.departedAllyIds),
+      departedAllyIds:
+          lost ? state.departedAllyIds : plus(state.departedAllyIds),
     );
     return replacement;
   }
@@ -815,11 +810,9 @@ class PlayerSessionNotifier extends _SessionNotifierBase
   /// points (professions.json `startingSkillPoints`), one offer each.
   static List<OfferTicket> startingOffersFor(Map<String, dynamic> profession) =>
       [
-        for (
-          var i = 0;
-          i < ((profession['startingSkillPoints'] as num?)?.toInt() ?? 0);
-          i++
-        )
+        for (var i = 0;
+            i < ((profession['startingSkillPoints'] as num?)?.toInt() ?? 0);
+            i++)
           const OfferTicket(source: OfferSource.start),
       ];
 
@@ -844,9 +837,9 @@ class PlayerSessionNotifier extends _SessionNotifierBase
 
   /// [levels] offers for the levels just reached.
   static List<OfferTicket> _levelOffers(int levels) => [
-    for (var i = 0; i < levels; i++)
-      const OfferTicket(source: OfferSource.level),
-  ];
+        for (var i = 0; i < levels; i++)
+          const OfferTicket(source: OfferSource.level),
+      ];
 
   /// What a story choice's or an intrigue's outcome does to a companion:
   /// this much approval for `disapproves` (and back for `approves`).
@@ -874,9 +867,10 @@ class PlayerSessionNotifier extends _SessionNotifierBase
     List<String> tomePicks,
     String itemId,
     int picks,
-  ) => picks <= 0
-      ? tomePicks
-      : [...tomePicks, for (var i = 0; i < picks; i++) itemId];
+  ) =>
+      picks <= 0
+          ? tomePicks
+          : [...tomePicks, for (var i = 0; i < picks; i++) itemId];
 
   /// What reading a looted tome grants on the spot -- a Tome-type item
   /// never enters the inventory, exactly like a potion becomes a charge.
@@ -913,8 +907,7 @@ class PlayerSessionNotifier extends _SessionNotifierBase
   List<OfferTicket> offers,
   List<String> carried,
   List<String> spellsLearned,
-})
-lootGrantOf(
+}) lootGrantOf(
   List<String> itemIds,
   Map<String, dynamic> items, {
   required List<String> knownSpellIds,
@@ -1024,8 +1017,8 @@ final roadWardsProvider = Provider<List<RoadWard>>(
 
 final playerSessionProvider =
     StateNotifierProvider<PlayerSessionNotifier, PlayerSession>((ref) {
-      return PlayerSessionNotifier();
-    });
+  return PlayerSessionNotifier();
+});
 
 /// [items] with the materials [materials] counts below zero spends taken
 /// out (a clan's crisis paid in timber and stone, clan_crisis.dart): as

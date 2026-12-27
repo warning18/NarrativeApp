@@ -107,12 +107,10 @@ BattleSails battleSailsOf(
     out = BattleSails(
       foresight: out.foresight || sail.power == SailPower.foresight,
       windKnot: out.windKnot || sail.power == SailPower.windknot,
-      voidPartId: sail.power == SailPower.voidmark
-          ? sail.partId
-          : out.voidPartId,
-      voidStrength: sail.power == SailPower.voidmark
-          ? strength
-          : out.voidStrength,
+      voidPartId:
+          sail.power == SailPower.voidmark ? sail.partId : out.voidPartId,
+      voidStrength:
+          sail.power == SailPower.voidmark ? strength : out.voidStrength,
     );
   }
   return out;

@@ -58,9 +58,8 @@ void main() {
     Future<void> shot(String name) async {
       await tester.pump(const Duration(milliseconds: 300));
       final bytes = await tester.runAsync(() async {
-        final object =
-            boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final object = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -70,29 +69,30 @@ void main() {
     }
 
     List<String> texts([int n = 26]) => [
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
-    ].take(n).toList();
+          for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String t when t.isNotEmpty)
+              t,
+        ].take(n).toList();
     List<String> buttons() => [
-      for (final e in find.byType(ButtonStyleButton).evaluate())
-        if ((e.widget as ButtonStyleButton).enabled)
-          find
-              .descendant(
-                of: find.byWidget(e.widget),
-                matching: find.byType(Text),
-              )
-              .evaluate()
-              .map((t) => (t.widget as Text).data)
-              .join('/'),
-    ];
+          for (final e in find.byType(ButtonStyleButton).evaluate())
+            if ((e.widget as ButtonStyleButton).enabled)
+              find
+                  .descendant(
+                    of: find.byWidget(e.widget),
+                    matching: find.byType(Text),
+                  )
+                  .evaluate()
+                  .map((t) => (t.widget as Text).data)
+                  .join('/'),
+        ];
     String seen() => 'TEXT ${texts().join(' | ')} || BUTTONS ${buttons()}';
     bool has(String key) =>
         find.byKey(ValueKey(key)).evaluate().isNotEmpty ||
         find.byKey(Key(key)).evaluate().isNotEmpty;
     Finder k(String key) =>
         has(key) && find.byKey(ValueKey(key)).evaluate().isNotEmpty
-        ? find.byKey(ValueKey(key))
-        : find.byKey(Key(key));
+            ? find.byKey(ValueKey(key))
+            : find.byKey(Key(key));
 
     await settle(10);
     final container = ProviderScope.containerOf(
@@ -401,8 +401,7 @@ void main() {
               w.key is ValueKey &&
               '${(w.key as ValueKey).value}'.startsWith('journey_step_'),
         );
-        final goOn =
-            has('journey_go') &&
+        final goOn = has('journey_go') &&
             (tester.widget(k('journey_go')) as ButtonStyleButton).enabled;
         if (stepKeys.evaluate().isNotEmpty && !goOn) {
           final n = stepKeys.evaluate().length;
@@ -415,8 +414,7 @@ void main() {
             warnIfMissed: false,
           );
           await settle(8);
-          final now =
-              has('journey_go') &&
+          final now = has('journey_go') &&
               (tester.widget(k('journey_go')) as ButtonStyleButton).enabled;
           await shot('map-selected');
           note('MAP selected go=$now: ${seen()}');

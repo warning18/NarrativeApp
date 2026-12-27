@@ -138,9 +138,8 @@ class _StatPickPickerState extends ConsumerState<StatPickPicker> {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
     final fr = ref.watch(appLanguageProvider) == AppLanguage.fr;
-    final picked = _selected != null && _selected! < offer.length
-        ? _selected
-        : null;
+    final picked =
+        _selected != null && _selected! < offer.length ? _selected : null;
     final chosen = picked == null ? null : offer[picked];
     if (widget.art) {
       return _artBody(context, session, paths, offer, picked, chosen, fr);
@@ -211,8 +210,7 @@ class _StatPickPickerState extends ConsumerState<StatPickPicker> {
             keyPrefix: 'stat_pick',
             rolls: ref.watch(campRollsProvider),
             canBanish: picked != null,
-            canRaise:
-                picked != null &&
+            canRaise: picked != null &&
                 ref
                     .read(playerSessionProvider.notifier)
                     .canRaiseStatPickOffer(picked),
@@ -380,8 +378,7 @@ class _StatPickPickerState extends ConsumerState<StatPickPicker> {
             keyPrefix: 'stat_pick',
             rolls: ref.watch(campRollsProvider),
             canBanish: picked != null,
-            canRaise:
-                picked != null &&
+            canRaise: picked != null &&
                 ref
                     .read(playerSessionProvider.notifier)
                     .canRaiseStatPickOffer(picked),
@@ -417,23 +414,23 @@ class LevelUpTakeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton(
-    key: const Key('stat_pick_take'),
-    onPressed: onPressed,
-    style: FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(52),
-      backgroundColor: inkRed,
-      foregroundColor: Colors.white,
-      disabledBackgroundColor: inkRedDeep.withValues(alpha: 0.55),
-      disabledForegroundColor: Colors.white70,
-      shape: const RoundedRectangleBorder(),
-      textStyle: const TextStyle(
-        fontFamily: InkFonts.system,
-        fontSize: 17,
-        height: 1.1,
-      ),
-    ),
-    child: Text(label),
-  );
+        key: const Key('stat_pick_take'),
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(52),
+          backgroundColor: inkRed,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: inkRedDeep.withValues(alpha: 0.55),
+          disabledForegroundColor: Colors.white70,
+          shape: const RoundedRectangleBorder(),
+          textStyle: const TextStyle(
+            fontFamily: InkFonts.system,
+            fontSize: 17,
+            height: 1.1,
+          ),
+        ),
+        child: Text(label),
+      );
 }
 
 /// One offer on the Level Up screen: paper card, Art's symbol, the gain, then
@@ -472,8 +469,8 @@ class _ArtOfferCard extends ConsumerWidget {
     final frame = selected
         ? inkRed
         : tier == SignRarity.common
-        ? inkDeep
-        : signRarityColor(tier);
+            ? inkDeep
+            : signRarityColor(tier);
     const slate = TextStyle(
       fontFamily: InkFonts.prose,
       fontSize: 11,
@@ -629,18 +626,18 @@ Color _statPickFrameColor(SignRarity tier, InkColors ink) =>
 /// How thick the frame of [tier] is, and how much of its colour tints the
 /// card.
 double _frameWidth(SignRarity tier) => switch (tier) {
-  SignRarity.common => 1,
-  SignRarity.rare => 1.5,
-  SignRarity.epic => 2,
-  SignRarity.heroic => 2.5,
-};
+      SignRarity.common => 1,
+      SignRarity.rare => 1.5,
+      SignRarity.epic => 2,
+      SignRarity.heroic => 2.5,
+    };
 
 double _frameTint(SignRarity tier) => switch (tier) {
-  SignRarity.common => 0,
-  SignRarity.rare => 0.07,
-  SignRarity.epic => 0.11,
-  SignRarity.heroic => 0.15,
-};
+      SignRarity.common => 0,
+      SignRarity.rare => 0.07,
+      SignRarity.epic => 0.11,
+      SignRarity.heroic => 0.15,
+    };
 
 /// "+1" or "+10", as the offer's headline gain.
 String _gainText(int value) => '+$value';

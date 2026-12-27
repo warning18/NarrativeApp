@@ -54,9 +54,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),
     );
-    await container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    await container.read(playerSessionProvider.notifier).loadSession(
           baseSession(
             recruitedAllies: const [
               AllyState(

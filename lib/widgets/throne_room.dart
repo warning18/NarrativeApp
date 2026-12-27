@@ -56,14 +56,15 @@ List<String> earnedClanBannerFactionIds({
   required ClanData data,
   required PoliticsState politics,
   required Iterable<String> flags,
-}) => [
-  for (final id in clanBannerFactionIds)
-    if (id == 'open_hand'
-        ? bannerRaisedIn(flags)
-        : data.faction(id) != null &&
-              politics.tierOf(id, data).isAtLeast(StandingTier.friend))
-      id,
-];
+}) =>
+    [
+      for (final id in clanBannerFactionIds)
+        if (id == 'open_hand'
+            ? bannerRaisedIn(flags)
+            : data.faction(id) != null &&
+                politics.tierOf(id, data).isAtLeast(StandingTier.friend))
+          id,
+    ];
 
 /// The scene's width in logical pixels: a throne at x2, a column of
 /// banners each side of it.
@@ -135,11 +136,11 @@ class _ThroneRoomTabState extends ConsumerState<ThroneRoomTab> {
             'throne_room_held',
           ).replaceAll('{name}', throneFactionName(holder, data, lang))
         : claim.isNotEmpty
-        ? trFor(
-            lang,
-            'throne_your_claim',
-          ).replaceAll('{name}', throneFactionName(claim, data, lang))
-        : trFor(lang, 'throne_room_empty');
+            ? trFor(
+                lang,
+                'throne_your_claim',
+              ).replaceAll('{name}', throneFactionName(claim, data, lang))
+            : trFor(lang, 'throne_room_empty');
 
     return ListView(
       key: const Key('throne_room'),
@@ -435,7 +436,8 @@ class _ThroneRoomState extends State<ThroneRoom>
                             const Color(0xFF7A84A6),
                             const Color(0xFFA6624A),
                             pulse,
-                          )!.withValues(alpha: 0.30),
+                          )!
+                              .withValues(alpha: 0.30),
                           Colors.transparent,
                         ],
                       ),

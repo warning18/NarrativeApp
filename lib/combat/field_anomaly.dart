@@ -79,13 +79,13 @@ FightStage poolStageOf(FightStage stage, String? seed) {
 /// shore).
 extension FightStageKin on FightStage {
   FightStage get kin => switch (this) {
-    FightStage.ruins || FightStage.burntFields => FightStage.ash,
-    FightStage.woods || FightStage.ford => FightStage.fields,
-    FightStage.oasis || FightStage.caravanRoad => FightStage.dunes,
-    FightStage.quay => FightStage.waves,
-    FightStage.pass => FightStage.cliffs,
-    _ => this,
-  };
+        FightStage.ruins || FightStage.burntFields => FightStage.ash,
+        FightStage.woods || FightStage.ford => FightStage.fields,
+        FightStage.oasis || FightStage.caravanRoad => FightStage.dunes,
+        FightStage.quay => FightStage.waves,
+        FightStage.pass => FightStage.cliffs,
+        _ => this,
+      };
 }
 
 /// The stage of a fight on land of [pattern]: a [ship]'s deck first, then
@@ -817,15 +817,13 @@ FieldAnomalyPlan planFor(
 }) {
   return FieldAnomalyPlan(
     anomaly: anomaly,
-    side:
-        side ??
+    side: side ??
         (anomaly.shared
             ? AnomalySide.both
             : random.nextBool()
-            ? AnomalySide.party
-            : AnomalySide.enemies),
-    onset:
-        onset ??
+                ? AnomalySide.party
+                : AnomalySide.enemies),
+    onset: onset ??
         _anomalyEarliestOnset +
             random.nextInt(_anomalyLatestOnset - _anomalyEarliestOnset + 1),
     rounds: rounds ?? (random.nextInt(5) < 2 ? 3 : 2),

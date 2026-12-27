@@ -71,8 +71,7 @@ BiomeHazard? roadHazardFor(
 }) {
   final hazards = biome?.hazards ?? const <BiomeHazard>[];
   if (hazards.isEmpty) return null;
-  final pick =
-      stableHash('$fromNodeId>$toNodeId#$historyLength~hazard') %
+  final pick = stableHash('$fromNodeId>$toNodeId#$historyLength~hazard') %
       hazards.length;
   return hazards[pick];
 }
@@ -344,12 +343,10 @@ StoryNode _hazardNode(String id, BiomeHazard hazard, {required int chapter}) {
   );
 }
 
-const String _hazardNoteEn =
-    '{hazard} on the road. Pushing on costs each of '
+const String _hazardNoteEn = '{hazard} on the road. Pushing on costs each of '
     'you {n} health, never the last; waiting it out costs a day and its '
     'ration.';
-const String _hazardNoteFr =
-    '{hazard} sur la route. Forcer le passage coûte '
+const String _hazardNoteFr = '{hazard} sur la route. Forcer le passage coûte '
     '{n}\u00a0points de vie à chaque membre du groupe, jamais le '
     'dernier\u00a0; attendre coûte une journée et sa ration.';
 const String _hazardPushEn = 'Push on through it';

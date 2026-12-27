@@ -24,37 +24,44 @@ import '../theme/icon_sizes.dart';
 enum DetourKit { desert, ruins }
 
 DetourKit? detourKitOf(String? biome) => switch (biome) {
-  'desert' || 'arid_coast' => DetourKit.desert,
-  'ashlands' || 'tear' || 'volcanic' => DetourKit.ruins,
-  _ => null,
-};
+      'desert' || 'arid_coast' => DetourKit.desert,
+      'ashlands' || 'tear' || 'volcanic' => DetourKit.ruins,
+      _ => null,
+    };
 
 /// The two colours a biome's band runs between (top, ground), and its glyph.
 (Color, Color, IconData) detourBiomeLook(String? biome) => switch (biome) {
-  'fen' => (
-    const Color(0xFF2A3F36),
-    const Color(0xFF6C8A6E),
-    Icons.grass_outlined,
-  ),
-  'frost' => (const Color(0xFF6E8FA8), const Color(0xFFDCE8F0), Icons.ac_unit),
-  'sea_cliffs' ||
-  'sea' => (const Color(0xFF274C63), const Color(0xFF8CB0BE), Icons.waves),
-  'jungle' => (
-    const Color(0xFF1F3A25),
-    const Color(0xFF5E9A5A),
-    Icons.park_outlined,
-  ),
-  'temperate' => (
-    const Color(0xFF3B5367),
-    const Color(0xFFA7B88F),
-    Icons.landscape_outlined,
-  ),
-  _ => (
-    const Color(0xFF2B2438),
-    const Color(0xFF7E6E8F),
-    Icons.explore_outlined,
-  ),
-};
+      'fen' => (
+          const Color(0xFF2A3F36),
+          const Color(0xFF6C8A6E),
+          Icons.grass_outlined,
+        ),
+      'frost' => (
+          const Color(0xFF6E8FA8),
+          const Color(0xFFDCE8F0),
+          Icons.ac_unit
+        ),
+      'sea_cliffs' || 'sea' => (
+          const Color(0xFF274C63),
+          const Color(0xFF8CB0BE),
+          Icons.waves
+        ),
+      'jungle' => (
+          const Color(0xFF1F3A25),
+          const Color(0xFF5E9A5A),
+          Icons.park_outlined,
+        ),
+      'temperate' => (
+          const Color(0xFF3B5367),
+          const Color(0xFFA7B88F),
+          Icons.landscape_outlined,
+        ),
+      _ => (
+          const Color(0xFF2B2438),
+          const Color(0xFF7E6E8F),
+          Icons.explore_outlined,
+        ),
+    };
 
 class DetourSceneBand extends StatelessWidget {
   const DetourSceneBand({
@@ -93,9 +100,8 @@ class DetourSceneBand extends StatelessWidget {
     final place = step == null
         ? ''
         : (french && step.placeFr.isNotEmpty ? step.placeFr : step.place);
-    final title = french && scene.titleFr.isNotEmpty
-        ? scene.titleFr
-        : scene.title;
+    final title =
+        french && scene.titleFr.isNotEmpty ? scene.titleFr : scene.title;
     final progress = count <= 1 ? 1.0 : (at + 1) / count;
     final art = ClipRRect(
       borderRadius: BorderRadius.circular(8),
@@ -109,15 +115,15 @@ class DetourSceneBand extends StatelessWidget {
                 SideViewScene(
                   layers: switch (kit) {
                     DetourKit.desert => withSceneWindow(
-                      desertLayers(progress: progress),
-                      'desert',
-                      (sceneWindowOfId(scene.title) + at) % sceneWindowCount,
-                    ),
+                        desertLayers(progress: progress),
+                        'desert',
+                        (sceneWindowOfId(scene.title) + at) % sceneWindowCount,
+                      ),
                     DetourKit.ruins => withSceneWindow(
-                      ruinsLayers(progress: progress),
-                      'ruins',
-                      (sceneWindowOfId(scene.title) + at) % sceneWindowCount,
-                    ),
+                        ruinsLayers(progress: progress),
+                        'ruins',
+                        (sceneWindowOfId(scene.title) + at) % sceneWindowCount,
+                      ),
                   },
                   moving: false,
                   height: height,

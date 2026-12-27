@@ -19,17 +19,18 @@ Map<String, dynamic> _clan({
   List<String> sponsors = const [],
   List<Map<String, dynamic>> objects = const [],
   Map<String, dynamic>? sworn,
-}) => {
-  'kind': 'clan',
-  'name': 'N',
-  'startStanding': start,
-  'lean': lean,
-  'subclans': subclans,
-  'sponsors': sponsors,
-  'objects': objects,
-  if (sworn != null) 'sworn': sworn,
-  'greetings': ['Hail.'],
-};
+}) =>
+    {
+      'kind': 'clan',
+      'name': 'N',
+      'startStanding': start,
+      'lean': lean,
+      'subclans': subclans,
+      'sponsors': sponsors,
+      'objects': objects,
+      if (sworn != null) 'sworn': sworn,
+      'greetings': ['Hail.'],
+    };
 
 /// Red (warrior and human sponsor, two sub-clans, objects, a Sworn boon)
 /// allied with blue (mage sponsor), rival of gold; green starts Hostile;
@@ -163,24 +164,25 @@ OfferContext _ctx({
   List<String> owned = const [],
   String profession = 'warrior',
   String race = 'human',
-}) => OfferContext(
-  data: _data,
-  politics: politics,
-  signs: _signs,
-  skills: _skills,
-  skillTrees: _trees,
-  items: _items,
-  raceId: race,
-  professionId: profession,
-  knownSkillIds: known,
-  ownedItemIds: owned,
-  flags: flags,
-  alignment: alignment,
-  patronsThisLife: thisLife,
-  heldTitleIds: titles,
-  swornBoonIds: boons,
-  perkRanks: perks,
-);
+}) =>
+    OfferContext(
+      data: _data,
+      politics: politics,
+      signs: _signs,
+      skills: _skills,
+      skillTrees: _trees,
+      items: _items,
+      raceId: race,
+      professionId: profession,
+      knownSkillIds: known,
+      ownedItemIds: owned,
+      flags: flags,
+      alignment: alignment,
+      patronsThisLife: thisLife,
+      heldTitleIds: titles,
+      swornBoonIds: boons,
+      perkRanks: perks,
+    );
 
 PoliticsState _at(Map<String, num> values) {
   var state = PoliticsState.empty;
@@ -235,7 +237,8 @@ void main() {
       expect(eligibleSuitors(_ctx(flags: ['found_tribe'])), contains('tribe'));
     });
 
-    test('the Choir at 10 and up, the Pit at -10 and down, one shuts the '
+    test(
+        'the Choir at 10 and up, the Pit at -10 and down, one shuts the '
         'other out', () {
       expect(eligibleSuitors(_ctx()), isNot(contains('choir')));
       expect(eligibleSuitors(_ctx(alignment: 10)), contains('choir'));
@@ -281,7 +284,9 @@ void main() {
           _level,
           _ctx(politics: politics),
           random,
-        )!.suitors.map((s) => s.factionId);
+        )!
+            .suitors
+            .map((s) => s.factionId);
         if (ids.contains('red')) red++;
         if (ids.contains('gold')) gold++;
       }
@@ -299,7 +304,8 @@ void main() {
       expect(drawSuitor('blue', _ctx(), random)!.subclanId, isEmpty);
     });
 
-    test('a quest\'s clan always comes, one rarity better; a chapter brings '
+    test(
+        'a quest\'s clan always comes, one rarity better; a chapter brings '
         'the Choir when the alignment leans', () {
       final random = Random(7);
       const quest = OfferTicket(
@@ -617,7 +623,8 @@ void main() {
   });
 
   group('titles', () {
-    test('a tier title is earned once reached and kept; the Marked comes and '
+    test(
+        'a tier title is earned once reached and kept; the Marked comes and '
         'goes with the mark', () {
       var politics = _at({'red': 10});
       var titles = titlesEarned(const [], politics, _data);

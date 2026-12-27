@@ -28,20 +28,21 @@ void main() {
   /// What the player sees a card to be: a skill (a rank-up raises the skill
   /// it names), a die, a spell, a clan's oath.
   String gift(TowerReward c) => switch (c.kind) {
-    TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
-    TowerRewardKind.die => 'die:${c.id}',
-    TowerRewardKind.spell => 'spell:${c.id}',
-    TowerRewardKind.clanOath => 'oath:${c.id}',
-    // Rules 2's loot cards (Core's rules PR) and rules 4's gamble and
-    // stat pick: never on these tables.
-    TowerRewardKind.gear ||
-    TowerRewardKind.bundle ||
-    TowerRewardKind.purse ||
-    TowerRewardKind.gamble ||
-    TowerRewardKind.statPick ||
-    TowerRewardKind.rare ||
-    TowerRewardKind.fuse => '${c.kind.name}:${c.id}:${c.amount}',
-  };
+        TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
+        TowerRewardKind.die => 'die:${c.id}',
+        TowerRewardKind.spell => 'spell:${c.id}',
+        TowerRewardKind.clanOath => 'oath:${c.id}',
+        // Rules 2's loot cards (Core's rules PR) and rules 4's gamble and
+        // stat pick: never on these tables.
+        TowerRewardKind.gear ||
+        TowerRewardKind.bundle ||
+        TowerRewardKind.purse ||
+        TowerRewardKind.gamble ||
+        TowerRewardKind.statPick ||
+        TowerRewardKind.rare ||
+        TowerRewardKind.fuse =>
+          '${c.kind.name}:${c.id}:${c.amount}',
+      };
 
   final problems = <String>[];
   var tables = 0;
@@ -56,8 +57,11 @@ void main() {
     for (final c in cards) {
       if (!seen.add(gift(c))) {
         problems.add(
-          '$where: ${[for (final x in cards) '${x.kind.name}:${x.id}'
-                '${x.clan.isEmpty ? '' : '@${x.clan}'}'].join(', ')}',
+          '$where: ${[
+            for (final x in cards)
+              '${x.kind.name}:${x.id}'
+                  '${x.clan.isEmpty ? '' : '@${x.clan}'}'
+          ].join(', ')}',
         );
         return;
       }
@@ -132,8 +136,7 @@ void main() {
     expect(
       problems,
       isEmpty,
-      reason:
-          '${problems.length} tables with a repeated gift, e.g.\n'
+      reason: '${problems.length} tables with a repeated gift, e.g.\n'
           '${problems.take(8).join('\n')}',
     );
   }, timeout: const Timeout(Duration(minutes: 8)));

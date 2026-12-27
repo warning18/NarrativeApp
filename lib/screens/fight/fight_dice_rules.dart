@@ -73,16 +73,16 @@ extension _FightDiceRules on _FightScreenState {
     if (!actor.isPlayer || _signs.isEmpty) return face;
     return switch (face.type) {
       'Defend' => face.withValue(
-        _signs.guardValue(face.value, bank: actor.guardBank, keep: keep),
-      ),
-      'Heal' => face.withValue(
-        _signs.mendValue(
-          face.value,
-          wisdomHealBonusFor(actor.wisdom),
-          bank: actor.mendBank,
-          keep: keep,
+          _signs.guardValue(face.value, bank: actor.guardBank, keep: keep),
         ),
-      ),
+      'Heal' => face.withValue(
+          _signs.mendValue(
+            face.value,
+            wisdomHealBonusFor(actor.wisdom),
+            bank: actor.mendBank,
+            keep: keep,
+          ),
+        ),
       'Mana' => face.withValue(_signs.manaValue(face.value)),
       _ => face,
     };
@@ -96,8 +96,8 @@ extension _FightDiceRules on _FightScreenState {
     AppLanguage lang,
   ) {
     if (_cursedFaces[actor.id]?.contains(face.faceIndex) ?? false) {
-      face = cursedFace(face)
-          .withFaceName(rolledFaceName(cursedFace(face), lang));
+      face =
+          cursedFace(face).withFaceName(rolledFaceName(cursedFace(face), lang));
     }
     if (_silenced && face.type == 'Skill') {
       final silenced = silencedFace(face);
@@ -278,8 +278,7 @@ extension _FightDiceRules on _FightScreenState {
     // The Relicbreaker's mana makes a sure critical of the player's strike;
     // the Ledger Knife's misses raise the chance.
     final strike = played.type == 'Attack' || played.type == 'Skill';
-    final sureCrit =
-        keep &&
+    final sureCrit = keep &&
         actor.isPlayer &&
         strike &&
         _core.has(Spec.relicbreaker) &&
@@ -295,12 +294,11 @@ extension _FightDiceRules on _FightScreenState {
       wisdomManaBonus: wisdomManaBonusFor(actor.wisdom),
       luck: rollCritical
           ? actor.luck +
-                (actor.isPlayer && _luckyCoinArmed ? _luckyCoinLuckBonus : 0)
+              (actor.isPlayer && _luckyCoinArmed ? _luckyCoinLuckBonus : 0)
           : 0,
       random: rollCritical ? _random : null,
       // The Inker's Edge strike: both Flurry hits are sure criticals.
-      forceCritical:
-          surge ||
+      forceCritical: surge ||
           sureCrit ||
           (rollCritical &&
               actor.isPlayer &&
@@ -310,8 +308,8 @@ extension _FightDiceRules on _FightScreenState {
       alignmentLabel: _alignmentLabel,
       critChanceBonus: rollCritical
           ? actor.gear.critChance +
-                perceptionCritBonus(actor.professionId, actor.perception) +
-                (actor.isPlayer ? _core.ledgerChain : 0)
+              perceptionCritBonus(actor.professionId, actor.perception) +
+              (actor.isPlayer ? _core.ledgerChain : 0)
           : 0,
       // With the armour meter, a skill that strikes from armour (Bastion
       // Slam) reads the meter as it stands.
@@ -344,8 +342,7 @@ extension _FightDiceRules on _FightScreenState {
     required int bonus,
     bool keep = false,
   }) {
-    final damage =
-        _totalDamageFor(actor, played, skills, items) +
+    final damage = _totalDamageFor(actor, played, skills, items) +
         (played.type == 'Skill' ? bonus : 0);
     // The player's strike signs: an Attack face's flat damage and its
     // share, and the low-health and first-round shares on any strike.
@@ -429,11 +426,11 @@ extension _FightDiceRules on _FightScreenState {
   }
 
   FaceRole _roleOf(PlayerActionResult result) => faceRoleOf(
-    damage: result.damageDealt,
-    block: result.blockAmount,
-    heal: result.healingDone,
-    mana: result.manaGained,
-  );
+        damage: result.damageDealt,
+        block: result.blockAmount,
+        heal: result.healingDone,
+        mana: result.manaGained,
+      );
 
   /// Whether the face [actor] rolled this round is one of their die's own
   /// signature skill faces (and still casts it: a skill set over it since
@@ -450,14 +447,14 @@ extension _FightDiceRules on _FightScreenState {
 
   /// The duo techniques the acting companions' faces would fire now.
   List<DuoTechnique> _duosNow() => duosFiring([
-    for (final actor in _actingParty)
-      if (!actor.isPlayer)
-        DuoCandidate(
-          companionId: actor.id,
-          approval: actor.approval,
-          onSignatureFace: _onSignatureFace(actor),
-        ),
-  ]);
+        for (final actor in _actingParty)
+          if (!actor.isPlayer)
+            DuoCandidate(
+              companionId: actor.id,
+              approval: actor.approval,
+              onSignatureFace: _onSignatureFace(actor),
+            ),
+      ]);
 
   /// The round as the screen shows it (#1745): [_roundPlan] with the hero's
   /// strike at what Confirm will deal (a full Fury, Edge or Aim counted in,
@@ -485,15 +482,13 @@ extension _FightDiceRules on _FightScreenState {
       final face = played[actor.id];
       final target = base?.target;
       if (base == null || face == null || target == null) continue;
-      final blow =
-          (actor.isPlayer ? payoff : null) ??
+      final blow = (actor.isPlayer ? payoff : null) ??
           (
             damage: base.damage,
             pierces: base.result.extras.pierces,
             payoff: false,
           );
-      final vanguard =
-          actor.isPlayer &&
+      final vanguard = actor.isPlayer &&
           blow.payoff &&
           _core.core == ProfessionCore.fury &&
           _core.has(Spec.lanternVanguard);
@@ -503,23 +498,24 @@ extension _FightDiceRules on _FightScreenState {
         List<int> edges, {
         bool sure = false,
         StrikeLedger? sum,
-      }) => _blowsLanding(
-        target,
-        blow.damage,
-        vanguard
-            ? vanguardElement
-            : _elementFor(face, _skillsForFace(actor, face, skills)),
-        face: face,
-        extras: base.result.extras,
-        combos: plan.combos,
-        pierce: blow.pierces || face.hasKeyword(FaceKeyword.pierce),
-        edge: actor.isPlayer,
-        health: health,
-        guards: guards,
-        edges: edges,
-        sure: sure,
-        sum: sum,
-      );
+      }) =>
+          _blowsLanding(
+            target,
+            blow.damage,
+            vanguard
+                ? vanguardElement
+                : _elementFor(face, _skillsForFace(actor, face, skills)),
+            face: face,
+            extras: base.result.extras,
+            combos: plan.combos,
+            pierce: blow.pierces || face.hasKeyword(FaceKeyword.pierce),
+            edge: actor.isPlayer,
+            health: health,
+            guards: guards,
+            edges: edges,
+            sure: sure,
+            sum: sum,
+          );
       final sure = landing({...health}, {...guards}, [...edges], sure: true);
       // The bar's word and colour ("HEAVY 20") are the Tower's and the
       // Descent's: a story fight shows the number alone.
@@ -544,7 +540,8 @@ extension _FightDiceRules on _FightScreenState {
     Map<String, dynamic> skills,
     Map<String, dynamic> items,
     AppLanguage lang,
-  ) => _shownPlan(skills, items, lang).previews;
+  ) =>
+      _shownPlan(skills, items, lang).previews;
 
   /// The round as the dice stand (see [_RoundPlan]).
   _RoundPlan _roundPlan(
@@ -583,12 +580,12 @@ extension _FightDiceRules on _FightScreenState {
       final damage = target == null
           ? dealt
           : face.hasKeyword(FaceKeyword.pierce)
-          ? dealt
-          : strikeDamageAfterAffixes(
-              dealt,
-              face.type,
-              armored: target.hasAffix(EnemyAffix.armored),
-            );
+              ? dealt
+              : strikeDamageAfterAffixes(
+                  dealt,
+                  face.type,
+                  armored: target.hasAffix(EnemyAffix.armored),
+                );
       // As the round will heal it, nothing counted (_healDealt).
       final healing = _healDealt(actor, face, result.healingDone, count: false);
       var block = result.blockAmount;
@@ -691,10 +688,9 @@ extension _FightDiceRules on _FightScreenState {
     final cleansed = extras.cleanse.isEmpty
         ? const <_PartyMember>[]
         : [
-            for (final member
-                in extras.healAll && extras.cleanse == 'All'
-                    ? _party.where((m) => !m.isKnockedOut)
-                    : [caster])
+            for (final member in extras.healAll && extras.cleanse == 'All'
+                ? _party.where((m) => !m.isKnockedOut)
+                : [caster])
               if (member.statusEffects.isNotEmpty) member,
           ];
     for (final member in cleansed) {
@@ -830,8 +826,7 @@ extension _FightDiceRules on _FightScreenState {
       final second = _memberById(duo.second);
       if (first == null || second == null) continue;
       final power = duoPower(first.baseDamage, second.baseDamage);
-      final target =
-          _strikeTargetFor(first) ??
+      final target = _strikeTargetFor(first) ??
           _strikeTargetFor(second) ??
           _firstLivingEnemy();
       entries.add(
@@ -1062,8 +1057,7 @@ extension _FightDiceRules on _FightScreenState {
     final victimId = hexVictim({
       for (final entry in plan.previews.entries)
         if (!_steadyActorIds.contains(entry.key))
-          entry.key:
-              entry.value.damage +
+          entry.key: entry.value.damage +
               entry.value.healing +
               entry.value.block +
               entry.value.result.manaGained,
@@ -1192,9 +1186,8 @@ extension _FightDiceRules on _FightScreenState {
   void _noteTrailAhead(List<_LogEntry> entries, AppLanguage lang) {
     if (_core.core != ProfessionCore.trail) return;
     final hero = _party.where((m) => m.isPlayer && !m.isKnockedOut);
-    final faces = hero.isEmpty
-        ? const <Map<String, dynamic>>[]
-        : hero.first.dieFaces;
+    final faces =
+        hero.isEmpty ? const <Map<String, dynamic>>[] : hero.first.dieFaces;
     if (faces.isEmpty) return;
     // The Returned see two faces ahead (spec_variants.dart).
     final ahead = _core
@@ -1269,9 +1262,8 @@ extension _FightDiceRules on _FightScreenState {
       if (trackerStarter('hobble')) {
         final key = _selectedTargets[hero.id];
         final picked = key == null ? null : _enemyByKey(key);
-        final foe = picked != null && picked.isAlive
-            ? picked
-            : _firstLivingEnemy();
+        final foe =
+            picked != null && picked.isAlive ? picked : _firstLivingEnemy();
         if (foe != null) {
           foe.statusEffects = applyWeakenOver(foe.statusEffects, pitchSlow);
         }
@@ -1315,9 +1307,8 @@ extension _FightDiceRules on _FightScreenState {
         if (edgeStrike) {
           final key = _selectedTargets[hero.id];
           final picked = key == null ? null : _enemyByKey(key);
-          final foe = picked != null && picked.isAlive
-              ? picked
-              : _firstLivingEnemy();
+          final foe =
+              picked != null && picked.isAlive ? picked : _firstLivingEnemy();
           if (foe != null) {
             if (inkerStarter('twist') &&
                 foe.currentHealth * 2 < foe.maxHealth) {
@@ -1341,8 +1332,7 @@ extension _FightDiceRules on _FightScreenState {
         result = coreResult(
           result,
           damage: flurryDamage(hit(result), hit(second)) + twist,
-          mana:
-              result.manaGained +
+          mana: result.manaGained +
               (_core.has(Spec.relicbreaker)
                   ? _core.crits * _core.mods.relicMana
                   : 0),
@@ -1374,12 +1364,11 @@ extension _FightDiceRules on _FightScreenState {
         if (_core.fury >= furyMax) {
           result = coreResult(
             result,
-            damage:
-                (result.damageDealt *
-                        (_core.has(Spec.lanternVanguard)
-                            ? vanguardHeavyMultiplier
-                            : furyHeavyMultiplier))
-                    .round(),
+            damage: (result.damageDealt *
+                    (_core.has(Spec.lanternVanguard)
+                        ? vanguardHeavyMultiplier
+                        : furyHeavyMultiplier))
+                .round(),
           );
           _core.fury = 0;
           _carverChanged();
@@ -1388,8 +1377,7 @@ extension _FightDiceRules on _FightScreenState {
           // The Lantern Vanguard's heavy blow is Fire and Pierces; the
           // Carver's True Edge (a starter): a heavy blow in a round with no
           // overflow Pierces.
-          _core.piercing =
-              _core.has(Spec.lanternVanguard) ||
+          _core.piercing = _core.has(Spec.lanternVanguard) ||
               (_carver && _carverOverflow == 0 && _carverEdgeOn);
           entries.add(
             _LogEntry(trFor(lang, 'fury_heavy_log'), _LogKind.playerDamage),
@@ -1411,8 +1399,7 @@ extension _FightDiceRules on _FightScreenState {
         if (result.manaGained <= 0) return;
         result = coreResult(
           result,
-          mana:
-              result.manaGained *
+          mana: result.manaGained *
               (_drawer ? drawerAshWellMultiplier : ashWellManaMultiplier),
         );
       case ProfessionCore.trail:
@@ -1590,20 +1577,18 @@ extension _FightDiceRules on _FightScreenState {
     );
     final key = _selectedTargets[actor.id];
     final picked = key == null ? null : _enemyByKey(key);
-    final first = picked != null && picked.isAlive
-        ? picked
-        : _firstLivingEnemy();
+    final first =
+        picked != null && picked.isAlive ? picked : _firstLivingEnemy();
     // Under the Beacon the burn strikes every enemy (specialisations.dart).
     final targets = _core.has(Spec.beacon)
         ? _enemies.where((e) => e.isAlive).toList()
         : [if (first != null) first];
     if (targets.isEmpty) return;
     // The Kindler's heals burn once, not twice (kindler_core.dart).
-    final raw =
-        (healing *
-                (_kindler ? kindlerHealBurnShare : watchfireHealBurnShare) *
-                (_core.has(Spec.beacon) ? _core.mods.beaconBurn : 1))
-            .round();
+    final raw = (healing *
+            (_kindler ? kindlerHealBurnShare : watchfireHealBurnShare) *
+            (_core.has(Spec.beacon) ? _core.mods.beaconBurn : 1))
+        .round();
     for (final target in targets) {
       // The Beacon's burn is Light (specialisations.dart).
       final burn = _burnsLight
@@ -1644,9 +1629,8 @@ extension _FightDiceRules on _FightScreenState {
         h.currentHealth + (burned * _core.mods.ashenMend).round(),
       );
       if (h.statusEffects.isNotEmpty) {
-        h.statusEffects = h.statusEffects
-            .skip(_core.mods.ashenCleanse)
-            .toList();
+        h.statusEffects =
+            h.statusEffects.skip(_core.mods.ashenCleanse).toList();
       }
     }
     entries.add(_LogEntry(trFor(lang, 'spec_ashen_log'), _LogKind.mana));
@@ -1662,10 +1646,9 @@ extension _FightDiceRules on _FightScreenState {
     final targets = _core.has(Spec.beacon)
         ? _enemies.where((e) => e.isAlive).toList()
         : [if (first != null) first];
-    final raw =
-        (watchfireBurn(_core.fire) *
-                (_core.has(Spec.beacon) ? _core.mods.beaconBurn : 1))
-            .round();
+    final raw = (watchfireBurn(_core.fire) *
+            (_core.has(Spec.beacon) ? _core.mods.beaconBurn : 1))
+        .round();
     // The Wickwardens keep the fire one round more, once it is fed.
     if (_core.mods.fireLingers &&
         _core.has(Spec.beacon) &&
@@ -1791,16 +1774,16 @@ extension _FightDiceRules on _FightScreenState {
       for (final id in session.specIds)
         if (specNamed(id) case final spec? when coreOfSpec(spec) == _core.core)
           if (specStrengthAt(
-                session.politics.standingOf(clanOfSpec(spec), clans),
-              )
+            session.politics.standingOf(clanOfSpec(spec), clans),
+          )
               case final strength when strength != SpecStrength.full)
             _LogEntry(
               trFor(
-                    lang,
-                    strength == SpecStrength.half
-                        ? 'spec_halved_log'
-                        : 'spec_asleep_log',
-                  )
+                lang,
+                strength == SpecStrength.half
+                    ? 'spec_halved_log'
+                    : 'spec_asleep_log',
+              )
                   .replaceAll('{spec}', infos[id]?.nameFor(french) ?? id)
                   .replaceAll(
                     '{clan}',

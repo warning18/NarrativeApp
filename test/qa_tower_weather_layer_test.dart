@@ -156,11 +156,12 @@ final Map<String, TowerSky> _skies = () {
   // laid over), then by name.
   int rank(String key) => key == 'clear' ? 0 : 1;
   return Map.fromEntries(
-    out.entries.toList()..sort(
-      (a, b) => rank(a.key) != rank(b.key)
-          ? rank(a.key) - rank(b.key)
-          : a.key.compareTo(b.key),
-    ),
+    out.entries.toList()
+      ..sort(
+        (a, b) => rank(a.key) != rank(b.key)
+            ? rank(a.key) - rank(b.key)
+            : a.key.compareTo(b.key),
+      ),
   );
 }();
 
@@ -260,9 +261,7 @@ class _Case {
   String get overLine {
     final worst = over.entries.toList()
       ..sort((a, b) => b.value.$2.compareTo(a.value.$2));
-    final shown = worst
-        .take(4)
-        .map(
+    final shown = worst.take(4).map(
           (e) =>
               '${e.key} ${e.value.$1} px (${(e.value.$2 * 100).toStringAsFixed(0)}%)'
               ' by ${e.value.$3.join('+')}',
@@ -396,21 +395,21 @@ class _Rig {
 
   /// The picture of the screen now, RGBA.
   Future<Uint8List> picture() async => (await tester.runAsync(() async {
-    final box =
-        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await box.toImage();
-    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    image.dispose();
-    return data!.buffer.asUint8List();
-  }))!;
+        final box = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
+        final image = await box.toImage();
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        image.dispose();
+        return data!.buffer.asUint8List();
+      }))!;
 
   Future<WeatherLook> _look(_Screen s) => lookAtWeather(
-    tester,
-    pills: true,
-    cards: s.cards,
-    prefixes: s.prefixes,
-    layerKeys: s.layerKeys,
-  );
+        tester,
+        pills: true,
+        cards: s.cards,
+        prefixes: s.prefixes,
+        layerKeys: s.layerKeys,
+      );
 
   /// Two looks 400 ms apart (the fall moves), and one more at the end of the
   /// screen's list when it scrolls.
@@ -545,8 +544,7 @@ class _Rig {
   /// rig's screens.
   void verdict({Iterable<String>? skies}) {
     final nothing = <String>[...blind];
-    final wanted =
-        skies ??
+    final wanted = skies ??
         [
           for (final s in _skies.entries)
             if (_draws(s.value)) s.key,
@@ -634,8 +632,7 @@ void main() {
     expect(
       drawing.length,
       greaterThanOrEqualTo(5),
-      reason:
-          'the Tower should deal rain, fog, dust, ash and snow at '
+      reason: 'the Tower should deal rain, fog, dust, ash and snow at '
           'least: $drawing',
     );
     // The clear sky is judged first: its picture is under the others.
@@ -808,9 +805,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 250));
       await r.judge(
-        _Screen('arrival pop-in', [
-          panel.firstWhere(r.has, orElse: () => panel.first),
-        ], cards: panel.toSet()),
+        _Screen(
+            'arrival pop-in',
+            [
+              panel.firstWhere(r.has, orElse: () => panel.first),
+            ],
+            cards: panel.toSet()),
         sky.key,
         once: true,
       );

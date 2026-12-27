@@ -110,8 +110,8 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
         nameKey: descent ? 'descent_floor_warden' : 'tower_floor_warden',
         lineKey: descent
             ? (run.floor == 18
-                  ? 'descent_boss_line_18'
-                  : 'descent_arrival_warden_line')
+                ? 'descent_boss_line_18'
+                : 'descent_arrival_warden_line')
             : towerArrivalWardenLineKey,
         red: true,
         args: n,
@@ -134,8 +134,7 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
             : 'tower_floor_elite',
         // No word of a chest where none is dealt (#1792); an Elite door's
         // waits for the next one.
-        lineKey:
-            towerDoorEliteOf(run) ||
+        lineKey: towerDoorEliteOf(run) ||
                 (towerLootFloorOf(run.rules, run.floor) &&
                     !towerFloorEmptiedOf(run))
             ? towerArrivalEliteLineKey
@@ -180,8 +179,7 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
           id: 'condition_${condition.name}',
           nameKey: conditionLabelKey(condition),
           lineKey: conditionDescriptionKey(condition),
-          red:
-              condition == BattlefieldCondition.ambush ||
+          red: condition == BattlefieldCondition.ambush ||
               condition == BattlefieldCondition.dark,
         ),
     for (final level in towerHeatCursesOf(run.heat))

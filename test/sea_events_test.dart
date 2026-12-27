@@ -140,9 +140,8 @@ void main() {
         chapter: 4,
         knownWaters: true,
       );
-      final raidersAgain = again
-          .where((e) => e.kind == SeaEventKind.raider)
-          .length;
+      final raidersAgain =
+          again.where((e) => e.kind == SeaEventKind.raider).length;
       expect(raidersAgain, lessThanOrEqualTo(1));
       unknown += first.where((e) => e.kind == SeaEventKind.raider).length;
       known += raidersAgain;

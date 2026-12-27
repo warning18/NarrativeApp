@@ -118,23 +118,24 @@ class FaceUpgrade {
     String? recastType,
     int? shift,
     bool? blank,
-  }) => FaceUpgrade(
-    hones: hones ?? this.hones,
-    element: clearElement ? null : element ?? this.element,
-    keyword: keyword ?? this.keyword,
-    recastType: recastType ?? this.recastType,
-    shift: shift ?? this.shift,
-    blank: blank ?? this.blank,
-  );
+  }) =>
+      FaceUpgrade(
+        hones: hones ?? this.hones,
+        element: clearElement ? null : element ?? this.element,
+        keyword: keyword ?? this.keyword,
+        recastType: recastType ?? this.recastType,
+        shift: shift ?? this.shift,
+        blank: blank ?? this.blank,
+      );
 
   Map<String, dynamic> toJson() => {
-    if (hones > 0) 'hones': hones,
-    if (element != null) 'element': element,
-    if (keyword != null) 'keyword': keyword!.name,
-    if (recastType != null) 'recastType': recastType,
-    if (shift != 0) 'shift': shift,
-    if (blank) 'blank': true,
-  };
+        if (hones > 0) 'hones': hones,
+        if (element != null) 'element': element,
+        if (keyword != null) 'keyword': keyword!.name,
+        if (recastType != null) 'recastType': recastType,
+        if (shift != 0) 'shift': shift,
+        if (blank) 'blank': true,
+      };
 
   factory FaceUpgrade.fromJson(Map<String, dynamic> json) {
     final element = _temperElementNamed(json['element']?.toString());
@@ -310,8 +311,8 @@ bool canSmith(
   final baseType = face['type']?.toString() ?? '';
   final type =
       current.recastType != null && smithableBasicTypes.contains(baseType)
-      ? current.recastType!
-      : baseType;
+          ? current.recastType!
+          : baseType;
   switch (work) {
     case SmithingWork.hone:
       return smithableBasicTypes.contains(type) &&
@@ -348,8 +349,8 @@ List<FaceKeyword> inscribableKeywords(
   final baseType = face['type']?.toString() ?? '';
   final type =
       current.recastType != null && smithableBasicTypes.contains(baseType)
-      ? current.recastType!
-      : baseType;
+          ? current.recastType!
+          : baseType;
   final own = faceKeywordsOf(face);
   return [
     for (final keyword in FaceKeyword.values)
@@ -388,8 +389,8 @@ Map<String, DieUpgrades> parseDiceUpgrades(Object? raw) {
 
 /// The session's `diceUpgrades` as JSON.
 Map<String, dynamic> diceUpgradesToJson(Map<String, DieUpgrades> upgrades) => {
-  for (final die in upgrades.entries)
-    die.key: {
-      for (final face in die.value.entries) face.key: face.value.toJson(),
-    },
-};
+      for (final die in upgrades.entries)
+        die.key: {
+          for (final face in die.value.entries) face.key: face.value.toJson(),
+        },
+    };

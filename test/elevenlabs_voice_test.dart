@@ -179,8 +179,7 @@ void main() {
               expect(
                 script,
                 contains(paragraph),
-                reason:
-                    'node ${node.id}, ${session.raceId} '
+                reason: 'node ${node.id}, ${session.raceId} '
                     '${session.professionId} ${session.activeAllyIds}',
               );
             }
@@ -356,15 +355,14 @@ void main() {
           root: () async => root,
           bundledAssets: () async => bundled,
         ),
-        synthesize:
-            ({
-              required String text,
-              required String apiKey,
-              required String voiceId,
-            }) async {
-              requested.add(text);
-              return Uint8List.fromList(utf8.encode('mp3:$text'));
-            },
+        synthesize: ({
+          required String text,
+          required String apiKey,
+          required String voiceId,
+        }) async {
+          requested.add(text);
+          return Uint8List.fromList(utf8.encode('mp3:$text'));
+        },
       );
     });
 

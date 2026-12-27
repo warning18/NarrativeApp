@@ -177,9 +177,8 @@ void main() {
       // Two full class branches and the heritage fit in about twenty
       // points; the third branch is a choice (mastery costs essence).
       final classBranch = branchSkillPointCosts.fold<int>(0, (a, b) => a + b);
-      final heritage = branchSkillPointCosts
-          .take(3)
-          .fold<int>(0, (a, b) => a + b);
+      final heritage =
+          branchSkillPointCosts.take(3).fold<int>(0, (a, b) => a + b);
       expect(3 * classBranch + heritage, greaterThan(24));
     });
   });
@@ -280,9 +279,7 @@ void main() {
     // The saved session loads first; the test's own comes after it.
     await settleApp(tester);
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

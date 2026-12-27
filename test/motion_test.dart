@@ -45,9 +45,9 @@ class _ProbeState extends State<_Probe> with SingleTickerProviderStateMixin {
 }
 
 Widget _under({required bool still, required Widget child}) => MediaQuery(
-  data: MediaQueryData(disableAnimations: still),
-  child: Directionality(textDirection: TextDirection.ltr, child: child),
-);
+      data: MediaQueryData(disableAnimations: still),
+      child: Directionality(textDirection: TextDirection.ltr, child: child),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -74,16 +74,19 @@ void main() {
     expect(c.value, 1);
   });
 
-  testWidgets('the city chart does not breathe with motion off, and does '
+  testWidgets(
+      'the city chart does not breathe with motion off, and does '
       'with it on', (tester) async {
     Widget view() => MaterialApp(
-      theme: buildAppTheme(
-        ThemeData.light().colorScheme.copyWith(brightness: Brightness.light),
-      ),
-      home: Scaffold(
-        body: CityChartView(chart: chart, look: MapLook.night),
-      ),
-    );
+          theme: buildAppTheme(
+            ThemeData.light()
+                .colorScheme
+                .copyWith(brightness: Brightness.light),
+          ),
+          home: Scaffold(
+            body: CityChartView(chart: chart, look: MapLook.night),
+          ),
+        );
     usePhone(tester, const Size(390, 760));
 
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -98,15 +101,13 @@ void main() {
     );
     // The ring's breath (a clock of its own since v2.8.1, 20 beats a
     // second, not a ticker) stands still too.
-    double beat() =>
-        (tester
-                    .widget<CustomPaint>(
-                      find.byKey(const Key('city_chart_party')),
-                    )
-                    .painter!
-                as CityChartPainter)
-            .beat!
-            .value;
+    double beat() => (tester
+            .widget<CustomPaint>(
+              find.byKey(const Key('city_chart_party')),
+            )
+            .painter! as CityChartPainter)
+        .beat!
+        .value;
     final still = beat();
     await tester.pump(const Duration(milliseconds: 300));
     expect(beat(), still, reason: 'no breath while motion is off');
@@ -122,8 +123,7 @@ void main() {
     expect(
       SchedulerBinding.instance.transientCallbackCount,
       0,
-      reason:
-          'and it holds no ticker: the screen is not asked for a '
+      reason: 'and it holds no ticker: the screen is not asked for a '
           'frame at every refresh',
     );
   });

@@ -42,9 +42,8 @@ Future<bool> showInkConfirm(
         contentPadding: ring == 0
             ? null
             : EdgeInsets.fromLTRB(side, title == null ? top : 12, side, 16),
-        actionsPadding: ring == 0
-            ? null
-            : EdgeInsets.fromLTRB(side, 0, side, ring + 6),
+        actionsPadding:
+            ring == 0 ? null : EdgeInsets.fromLTRB(side, 0, side, ring + 6),
         title: title == null ? null : Text(title),
         content: content ?? (body == null ? null : Text(body)),
         actions: [
@@ -102,64 +101,65 @@ Future<T?> showInkChoice<T>(
   Widget? content,
   Key? dialogKey,
   Key? backKey,
-}) => showDialog<T>(
-  context: context,
-  builder: (dialogContext) {
-    final shape = Theme.of(dialogContext).dialogTheme.shape;
-    final ring = shape is FrameBorder ? shape.inset : 0.0;
-    final side = ring == 0 ? 24.0 : ring + 6;
-    final top = ring == 0 ? 24.0 : ring + 8;
-    return AlertDialog(
-      key: dialogKey,
-      titlePadding: ring == 0
-          ? null
-          : EdgeInsets.fromLTRB(side, top, side, body == null ? 12 : 0),
-      contentPadding: ring == 0
-          ? null
-          : EdgeInsets.fromLTRB(side, title == null ? top : 12, side, 8),
-      actionsPadding: ring == 0
-          ? null
-          : EdgeInsets.fromLTRB(side, 0, side, ring + 6),
-      title: title == null ? null : Text(title),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (body != null) ...[Text(body), const SizedBox(height: 12)],
-            if (content != null) ...[content, const SizedBox(height: 12)],
-            for (final c in choices)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: FilledButton(
-                  key: c.key,
-                  onPressed: c.enabled
-                      ? () => Navigator.of(dialogContext).pop(c.value)
-                      : null,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(c.label, textAlign: TextAlign.center),
-                      if (c.sub != null)
-                        Text(
-                          c.sub!,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(dialogContext).textTheme.bodySmall,
-                        ),
-                    ],
+}) =>
+    showDialog<T>(
+      context: context,
+      builder: (dialogContext) {
+        final shape = Theme.of(dialogContext).dialogTheme.shape;
+        final ring = shape is FrameBorder ? shape.inset : 0.0;
+        final side = ring == 0 ? 24.0 : ring + 6;
+        final top = ring == 0 ? 24.0 : ring + 8;
+        return AlertDialog(
+          key: dialogKey,
+          titlePadding: ring == 0
+              ? null
+              : EdgeInsets.fromLTRB(side, top, side, body == null ? 12 : 0),
+          contentPadding: ring == 0
+              ? null
+              : EdgeInsets.fromLTRB(side, title == null ? top : 12, side, 8),
+          actionsPadding:
+              ring == 0 ? null : EdgeInsets.fromLTRB(side, 0, side, ring + 6),
+          title: title == null ? null : Text(title),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (body != null) ...[Text(body), const SizedBox(height: 12)],
+                if (content != null) ...[content, const SizedBox(height: 12)],
+                for (final c in choices)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: FilledButton(
+                      key: c.key,
+                      onPressed: c.enabled
+                          ? () => Navigator.of(dialogContext).pop(c.value)
+                          : null,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(c.label, textAlign: TextAlign.center),
+                          if (c.sub != null)
+                            Text(
+                              c.sub!,
+                              textAlign: TextAlign.center,
+                              style:
+                                  Theme.of(dialogContext).textTheme.bodySmall,
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              key: backKey,
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(back),
+            ),
           ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          key: backKey,
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(back),
-        ),
-      ],
+        );
+      },
     );
-  },
-);

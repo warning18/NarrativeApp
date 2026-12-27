@@ -40,8 +40,7 @@ class _StepDetail extends ConsumerWidget {
         ? ref.watch(localizedDbProvider(enemiesSchema)).value
         : null;
     final ids = choice.allTriggerEnemyIds;
-    final roster =
-        isExcursion ||
+    final roster = isExcursion ||
             enemies == null ||
             ids.isEmpty ||
             ids.any((id) => id.startsWith('@'))

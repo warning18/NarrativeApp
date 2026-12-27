@@ -107,8 +107,7 @@ void main() {
     expect(
       found,
       isEmpty,
-      reason:
-          'Seed the roll (Random(7)), or mark the line `// unseeded-ok` '
+      reason: 'Seed the roll (Random(7)), or mark the line `// unseeded-ok` '
           'with why:\n${found.join('\n')}',
     );
   });

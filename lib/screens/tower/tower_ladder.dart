@@ -155,8 +155,8 @@ class TowerLadderState extends State<TowerLadder>
       final w = isBoss(n)
           ? towerLadderWidth - 4
           : isWarden(n)
-          ? 28.0
-          : 20.0;
+              ? 28.0
+              : 20.0;
       // The guardian's storm ahead (rules 29): drawn inside its own notch,
       // edged in the warning red, so it never leaves the rail. When the next
       // sky's sign stands on that floor, the storm rides its corner instead.
@@ -170,69 +170,70 @@ class TowerLadderState extends State<TowerLadder>
             color: storm
                 ? Palette.warnRed
                 : isBoss(n)
-                ? inkRed
-                : dark,
+                    ? inkRed
+                    : dark,
             width: 1.2,
           ),
-          boxShadow: here
-              ? const [BoxShadow(color: inkRed, blurRadius: 6)]
-              : null,
+          boxShadow:
+              here ? const [BoxShadow(color: inkRed, blurRadius: 6)] : null,
         ),
         // The notch stood on shows no number of its own: the head's tag
         // above carries it.
         child: here
             ? const SizedBox.shrink()
             : storm
-            // Shrunk to fit: a large text size or a short rail must not
-            // push the number or the sign out of the notch.
-            ? FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const _StormMark(),
-                    if (isBoss(n)) ...[
-                      const SizedBox(width: 2),
-                      Text(
-                        '$n',
-                        style: label?.copyWith(color: inkGrey, height: 1),
-                      ),
-                    ],
-                  ],
-                ),
-              )
-            : isBoss(n)
-            ? Text('$n', style: label?.copyWith(color: inkGrey, height: 1))
-            : isWarden(n)
-            // A ward floor: a red diamond in its wider notch, so the
-            // rail shows where the wardens stand (5, 15, 25).
-            ? Transform.rotate(
-                angle: pi / 4,
-                child: Container(
-                  key: Key('tower_ladder_ward_$n'),
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: lit ? inkRed : inkRedDeep,
-                    border: Border.all(
-                      color: lit ? inkPaper : dark,
-                      width: 0.8,
+                // Shrunk to fit: a large text size or a short rail must not
+                // push the number or the sign out of the notch.
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const _StormMark(),
+                        if (isBoss(n)) ...[
+                          const SizedBox(width: 2),
+                          Text(
+                            '$n',
+                            style: label?.copyWith(color: inkGrey, height: 1),
+                          ),
+                        ],
+                      ],
                     ),
-                  ),
-                ),
-              )
-            : widget.skipped.contains(n) && lit
-            // Passed, not fought: a slash in place of the bar.
-            ? CustomPaint(
-                key: Key('tower_ladder_skipped_$n'),
-                size: Size(w * 0.4, 8),
-                painter: const _SlashPainter(),
-              )
-            : Container(
-                width: w * 0.36,
-                height: 4,
-                decoration: BoxDecoration(color: lit ? inkPaper : dark),
-              ),
+                  )
+                : isBoss(n)
+                    ? Text('$n',
+                        style: label?.copyWith(color: inkGrey, height: 1))
+                    : isWarden(n)
+                        // A ward floor: a red diamond in its wider notch, so the
+                        // rail shows where the wardens stand (5, 15, 25).
+                        ? Transform.rotate(
+                            angle: pi / 4,
+                            child: Container(
+                              key: Key('tower_ladder_ward_$n'),
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: lit ? inkRed : inkRedDeep,
+                                border: Border.all(
+                                  color: lit ? inkPaper : dark,
+                                  width: 0.8,
+                                ),
+                              ),
+                            ),
+                          )
+                        : widget.skipped.contains(n) && lit
+                            // Passed, not fought: a slash in place of the bar.
+                            ? CustomPaint(
+                                key: Key('tower_ladder_skipped_$n'),
+                                size: Size(w * 0.4, 8),
+                                painter: const _SlashPainter(),
+                              )
+                            : Container(
+                                width: w * 0.36,
+                                height: 4,
+                                decoration:
+                                    BoxDecoration(color: lit ? inkPaper : dark),
+                              ),
       );
     }
 
@@ -331,21 +332,21 @@ class TowerLadderState extends State<TowerLadder>
                               .roundToDouble(),
                           child: TowerSkySign(kind, now: now),
                         ),
-                      if ((ridden(row), widget.storm) case (
-                        final sky?,
-                        final at?,
-                      ))
+                      if ((ridden(row), widget.storm)
+                          case (
+                            final sky?,
+                            final at?,
+                          ))
                         Positioned(
                           key: const Key('tower_ladder_sky_storm'),
                           // Riding the next sky's sign: a small storm at its right
                           // corner on the side of the storm's floor (the top when
                           // they share it), still inside the rail.
                           left: ((box.maxWidth - 20) / 2 + 13).roundToDouble(),
-                          top:
-                              ((towerTop - sky) * row +
-                                      row / 2 +
-                                      (at < sky ? 3 : -15))
-                                  .roundToDouble(),
+                          top: ((towerTop - sky) * row +
+                                  row / 2 +
+                                  (at < sky ? 3 : -15))
+                              .roundToDouble(),
                           child: const _StormMark(size: 12, edged: true),
                         ),
                     ],
@@ -553,28 +554,28 @@ class _ForkSigns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final row = box.maxHeight / towerTop;
-      final mid = box.maxWidth / 2;
-      Widget at(TowerDoorKind kind, double cx, double y) => Positioned(
-        left: (cx - _forkBox / 2).roundToDouble(),
-        top: (y - _forkBox / 2).roundToDouble(),
-        child: TowerDoorIcon(kind),
+        builder: (context, box) {
+          final row = box.maxHeight / towerTop;
+          final mid = box.maxWidth / 2;
+          Widget at(TowerDoorKind kind, double cx, double y) => Positioned(
+                left: (cx - _forkBox / 2).roundToDouble(),
+                top: (y - _forkBox / 2).roundToDouble(),
+                child: TowerDoorIcon(kind),
+              );
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (final f in forks) ...[
+                if (f.open case final open?)
+                  for (var i = 0; i < open.length; i++)
+                    at(open[i], mid + (i - 1) * _forkStep, _forkY(f.after, row))
+                else if (f.taken case final taken?)
+                  at(taken, mid, _forkY(f.after, row)),
+              ],
+            ],
+          );
+        },
       );
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (final f in forks) ...[
-            if (f.open case final open?)
-              for (var i = 0; i < open.length; i++)
-                at(open[i], mid + (i - 1) * _forkStep, _forkY(f.after, row))
-            else if (f.taken case final taken?)
-              at(taken, mid, _forkY(f.after, row)),
-          ],
-        ],
-      );
-    },
-  );
 }
 
 class _ForkPainter extends CustomPainter {

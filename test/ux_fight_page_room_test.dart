@@ -31,7 +31,8 @@ void main() {
   final cases = [('mage', 'human', 1), ('warrior', 'orc', 3)];
   for (final (size, insets) in phones) {
     for (final (calling, race, count) in cases) {
-      testWidgets('${size.width.toInt()}x${size.height.toInt()} bars '
+      testWidgets(
+          '${size.width.toInt()}x${size.height.toInt()} bars '
           '${insets.$1.toInt()}/${insets.$2.toInt()} $calling vs '
           '$count', (tester) async {
         await tester.runAsync(loadAppFonts);
@@ -70,8 +71,7 @@ void main() {
           expect(
             hero.bottom,
             lessThanOrEqualTo(strip.top + 0.5),
-            reason:
-                '$when: the hero\'s feet are under the strip '
+            reason: '$when: the hero\'s feet are under the strip '
                 '(${hero.bottom} > ${strip.top})',
           );
           expect(hero.top, greaterThan(0), reason: '$when: hero on screen');

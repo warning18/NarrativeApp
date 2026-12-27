@@ -42,7 +42,8 @@ Set<String> towerOpenCallingsFor(
   TowerProgress progress,
   Iterable<String> professions, {
   bool? on,
-}) => (on ?? towerCallingsOpenOn) ? professions.toSet() : progress.professions;
+}) =>
+    (on ?? towerCallingsOpenOn) ? professions.toSet() : progress.professions;
 
 /// The four heroes the matrix gives only three clans, each courted by a
 /// fourth (v2.10.447, the user's go on the clans study; Narrative's lore
@@ -92,12 +93,13 @@ List<String> towerStartPoolFor(
   String professionId,
   TowerData data, {
   bool? on,
-}) => (on ?? towerClansOpenOn)
-    ? towerClanPoolOf(raceId, professionId, data)
-    : [
-        for (final c in towerClans)
-          if (progress.clans.contains(c)) c,
-      ];
+}) =>
+    (on ?? towerClansOpenOn)
+        ? towerClanPoolOf(raceId, professionId, data)
+        : [
+            for (final c in towerClans)
+              if (progress.clans.contains(c)) c,
+          ];
 
 /// The clans a new climb of [raceId] [professionId] may start sworn to
 /// (clan rank 4, tower_clan_rank.dart): the ranked clans of the climb's own
@@ -113,10 +115,12 @@ List<String> towerStartOathsFor(
   TowerData data, {
   bool? clansOpen,
   bool ranked = true,
-}) => towerClanStartOathsOf(
-  towerClanRanksFor(progress.favour, on: ranked),
-  pool: towerStartPoolFor(progress, raceId, professionId, data, on: clansOpen),
-);
+}) =>
+    towerClanStartOathsOf(
+      towerClanRanksFor(progress.favour, on: ranked),
+      pool: towerStartPoolFor(progress, raceId, professionId, data,
+          on: clansOpen),
+    );
 
 /// Whether unlock [unlock] is offered in the Ash Marks shop: not a clan's
 /// with the clans open ([on], towerClansOpenOn: every clan opens with the

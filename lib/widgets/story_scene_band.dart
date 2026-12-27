@@ -89,8 +89,8 @@ const Set<String> storySceneBandIds = {
 /// The band's file for a story node's [location], or null when it has none.
 String? storySceneBandAsset(String? location) =>
     location != null && storySceneBandIds.contains(location)
-    ? 'assets/visuals/scenes/$location.png'
-    : null;
+        ? 'assets/visuals/scenes/$location.png'
+        : null;
 
 /// The 240x100 band at the full width of the story, its pixels kept square
 /// (no smoothing), the page's colour fading in over its foot so the words

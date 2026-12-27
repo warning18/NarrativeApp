@@ -35,10 +35,13 @@ void main() {
     expect(towerFoeBannerFamily('inquisition_soldier'), 'warden');
     expect(towerFoeBannerFamily('cultist_acolyte'), 'cultist');
     for (final f in families) {
-      expect(_size('assets/visuals/tower_banners/banner_$f.png'), (
-        576,
-        96,
-      ), reason: f);
+      expect(
+          _size('assets/visuals/tower_banners/banner_$f.png'),
+          (
+            576,
+            96,
+          ),
+          reason: f);
     }
   });
 

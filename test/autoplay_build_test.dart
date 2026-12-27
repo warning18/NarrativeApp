@@ -66,37 +66,39 @@ PlayerSession _session({
   String profession = 'warrior',
   int strength = 10,
   int statPoints = 2,
-}) => PlayerSession.fromJson({
-  'raceId': 'human',
-  'professionId': profession,
-  'strength': strength,
-  'statPoints': statPoints,
-  'inventoryItemIds': [
-    'rusty_sword',
-    'fine_sword',
-    'giant_maul',
-    'chain',
-    'leather',
-    'potion',
-  ],
-  'equippedItemIds': ['rusty_sword'],
-  'equippedDiceId': 'test_die',
-  'unlockedSkillIds': ['jab', 'cleave', 'doom', 'channel'],
-  'diceSkillAssignments': {
-    'test_die': {'1': 'channel', '2': 'jab'},
-  },
-});
+}) =>
+    PlayerSession.fromJson({
+      'raceId': 'human',
+      'professionId': profession,
+      'strength': strength,
+      'statPoints': statPoints,
+      'inventoryItemIds': [
+        'rusty_sword',
+        'fine_sword',
+        'giant_maul',
+        'chain',
+        'leather',
+        'potion',
+      ],
+      'equippedItemIds': ['rusty_sword'],
+      'equippedDiceId': 'test_die',
+      'unlockedSkillIds': ['jab', 'cleave', 'doom', 'channel'],
+      'diceSkillAssignments': {
+        'test_die': {'1': 'channel', '2': 'jab'},
+      },
+    });
 
 AutoplayBuild _plan(PlayerSession session) => planAutoplayBuild(
-  session,
-  items: _items,
-  skills: _skills,
-  dice: _dice,
-  professions: _professions,
-);
+      session,
+      items: _items,
+      skills: _skills,
+      dice: _dice,
+      professions: _professions,
+    );
 
 void main() {
-  test('stat points go to the profession\'s damage stat, Wisdom when it has '
+  test(
+      'stat points go to the profession\'s damage stat, Wisdom when it has '
       'none', () {
     final build = _plan(_session());
     expect(build.statToRaise, 'strength');
@@ -203,15 +205,15 @@ void main() {
       },
     };
     PlayerSession fresh() => PlayerSession.fromJson({
-      'raceId': 'human',
-      'professionId': 'warrior',
-      'level': 2,
-      'currentXP': 50,
-      'gold': 100,
-      'strength': 1,
-      'inventoryItemIds': ['rusty_sword'],
-      'equippedItemIds': ['rusty_sword'],
-    });
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'level': 2,
+          'currentXP': 50,
+          'gold': 100,
+          'strength': 1,
+          'inventoryItemIds': ['rusty_sword'],
+          'equippedItemIds': ['rusty_sword'],
+        });
 
     test('a weak character reaching chapter 8 is brought to a typical one', () {
       final topUp = planArrivalTopUp(
@@ -230,7 +232,8 @@ void main() {
       expect(topUp.items, ['tower_plate', 'fine_sword']);
     });
 
-    test('a strong character is never lowered, and a reached tier adds '
+    test(
+        'a strong character is never lowered, and a reached tier adds '
         'nothing it already beats', () {
       final strong = PlayerSession.fromJson({
         'raceId': 'human',
@@ -250,7 +253,8 @@ void main() {
     });
   });
 
-  test('on the real data, a level-1 character jumping to chapter 8 gets a '
+  test(
+      'on the real data, a level-1 character jumping to chapter 8 gets a '
       'full kit for its profession', () {
     Map<String, dynamic> table(String name) =>
         jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -299,14 +303,13 @@ void main() {
       await tester.runAsync(() async {
         ref.read(playerSessionProvider.notifier);
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        final walked =
-            PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'level': 2,
-            }).copyWith(
-              pendingOffers: const [OfferTicket(source: OfferSource.boss)],
-            );
+        final walked = PlayerSession.fromJson({
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'level': 2,
+        }).copyWith(
+          pendingOffers: const [OfferTicket(source: OfferSource.boss)],
+        );
         await ref.read(playerSessionProvider.notifier).loadSession(walked);
         await applyArrivalTopUp(
           ref,

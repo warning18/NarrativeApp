@@ -100,16 +100,15 @@ void main() {
     final lines = <String>[];
     for (final profession in ['cleric', 'mage', 'ranger', 'rogue', 'warrior']) {
       final cells = <String>[];
-      for (final rule
-          in rules.isEmpty
-              ? [
-                  ContextRule.tide,
-                  ContextRule.marshMist,
-                  ContextRule.desertHeat,
-                  ContextRule.risingWater,
-                  ContextRule.sanctified,
-                ]
-              : rules) {
+      for (final rule in rules.isEmpty
+          ? [
+              ContextRule.tide,
+              ContextRule.marshMist,
+              ContextRule.desertHeat,
+              ContextRule.risingWater,
+              ContextRule.sanctified,
+            ]
+          : rules) {
         final summaries = simulatePlaythroughs(
           story,
           tables: tables,

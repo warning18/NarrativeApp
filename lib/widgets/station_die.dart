@@ -40,15 +40,14 @@ class StationDie extends StatefulWidget {
 
 class _StationDieState extends State<StationDie>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _roll =
-      AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 650),
-      )..addStatusListener((status) {
-        if (status == AnimationStatus.completed && mounted) {
-          setState(() => _rolling = false);
-        }
-      });
+  late final AnimationController _roll = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  )..addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        setState(() => _rolling = false);
+      }
+    });
   bool _rolling = false;
 
   @override

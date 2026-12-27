@@ -95,9 +95,9 @@ class InkErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkEmptyState(
-    message: message,
-    hint: detail?.toString(),
-    action: action,
-    error: true,
-  );
+        message: message,
+        hint: detail?.toString(),
+        action: action,
+        error: true,
+      );
 }

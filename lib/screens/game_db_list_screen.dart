@@ -65,11 +65,11 @@ class _GameDbListScreenState extends ConsumerState<GameDbListScreen> {
             onPressed: recordsAsync.value == null
                 ? null
                 : () => _showCollectionExportSheet(
-                    context,
-                    ref,
-                    schema,
-                    recordsAsync.value!,
-                  ),
+                      context,
+                      ref,
+                      schema,
+                      recordsAsync.value!,
+                    ),
           ),
           IconButton(
             icon: const Icon(Icons.file_upload_outlined),

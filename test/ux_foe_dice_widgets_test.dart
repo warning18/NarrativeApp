@@ -16,19 +16,19 @@ import 'package:narrative_data_app/widgets/foe_die.dart';
 import 'support/pump.dart';
 
 FoeDieFace _strike(int damage) => FoeDieFace(
-  skillId: '',
-  intent: EnemyIntent.attack,
-  category: MoveCategory.attack,
-  damage: damage,
-  element: '',
-);
+      skillId: '',
+      intent: EnemyIntent.attack,
+      category: MoveCategory.attack,
+      damage: damage,
+      element: '',
+    );
 FoeDieFace _windup(int damage) => FoeDieFace(
-  skillId: 'heavy',
-  intent: EnemyIntent.attack,
-  category: MoveCategory.charge,
-  damage: damage,
-  element: '',
-);
+      skillId: 'heavy',
+      intent: EnemyIntent.attack,
+      category: MoveCategory.charge,
+      damage: damage,
+      element: '',
+    );
 
 FoeDieView _view(
   TelegraphTier tier, {
@@ -36,20 +36,21 @@ FoeDieView _view(
   bool live = false,
   bool broken = false,
   FoeDieFace? next,
-}) => foeDieViewOf(
-  enemyKey: 'e0',
-  enemyId: 'rat',
-  tier: tier,
-  faces: locked
-      ? [_windup(18)]
-      : [_strike(4), _strike(4), _windup(18), _strike(4)],
-  landed: locked ? 0 : 0,
-  targetId: 'hero',
-  locked: locked,
-  live: live,
-  broken: broken,
-  next: next,
-);
+}) =>
+    foeDieViewOf(
+      enemyKey: 'e0',
+      enemyId: 'rat',
+      tier: tier,
+      faces: locked
+          ? [_windup(18)]
+          : [_strike(4), _strike(4), _windup(18), _strike(4)],
+      landed: locked ? 0 : 0,
+      targetId: 'hero',
+      locked: locked,
+      live: live,
+      broken: broken,
+      next: next,
+    );
 
 void main() {
   testWidgets('the icon, the tray and the pop-in follow the read', (

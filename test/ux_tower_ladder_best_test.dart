@@ -8,16 +8,16 @@ import 'package:narrative_data_app/screens/tower/tower_ladder.dart';
 
 void main() {
   Widget app(int floor, int best) => MaterialApp(
-    home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: SizedBox(
-          height: 600,
-          child: TowerLadder(floor: floor, best: best),
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: SizedBox(
+              height: 600,
+              child: TowerLadder(floor: floor, best: best),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   double opacity(WidgetTester t) => t
       .widget<AnimatedOpacity>(find.byKey(const Key('tower_ladder_best')))

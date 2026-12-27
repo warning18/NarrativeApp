@@ -165,9 +165,8 @@ class _OriginStoriesScreenState extends ConsumerState<OriginStoriesScreen> {
             duration: Motion.base,
             child: KeyedSubtree(
               key: ValueKey('$_index/$_showingOutcome'),
-              child: _onSummary
-                  ? _buildSummary(context)
-                  : _buildMemory(context),
+              child:
+                  _onSummary ? _buildSummary(context) : _buildMemory(context),
             ),
           ),
         ),
@@ -180,17 +179,17 @@ class _OriginStoriesScreenState extends ConsumerState<OriginStoriesScreen> {
       '${tr(ref, memory.isChildhood ? 'origin_stage_childhood' : 'origin_stage_youth')}';
 
   String _lessonLabel(OriginAnswer answer) => tr(
-    ref,
-    'origin_teaches',
-  ).replaceAll('{ability}', tr(ref, '${answer.ability}_label'));
+        ref,
+        'origin_teaches',
+      ).replaceAll('{ability}', tr(ref, '${answer.ability}_label'));
 
   String _leanLabel(OriginAnswer answer) {
     final n = answer.alignmentMod.abs();
     final key = answer.alignmentMod > 0
         ? 'origin_lean_good'
         : answer.alignmentMod < 0
-        ? 'origin_lean_evil'
-        : 'origin_lean_neutral';
+            ? 'origin_lean_evil'
+            : 'origin_lean_neutral';
     return tr(ref, key).replaceAll('{n}', '$n');
   }
 
@@ -211,8 +210,7 @@ class _OriginStoriesScreenState extends ConsumerState<OriginStoriesScreen> {
     );
     final recall = memory.recallFor(before.flags.toSet(), before.alignment);
     final sceneKey = 'origin|${memory.id}';
-    final written =
-        storyTextShownAtOnce(context) ||
+    final written = storyTextShownAtOnce(context) ||
         ref.watch(storyTextDoneProvider).contains(sceneKey);
     const side = 20.0;
     return ListView(
@@ -482,11 +480,9 @@ class _OriginStoriesScreenState extends ConsumerState<OriginStoriesScreen> {
                   session.strength + (result.abilities['strength'] ?? 0),
               'dexterity':
                   session.dexterity + (result.abilities['dexterity'] ?? 0),
-              'constitution':
-                  session.constitution +
+              'constitution': session.constitution +
                   (result.abilities['constitution'] ?? 0),
-              'intelligence':
-                  session.intelligence +
+              'intelligence': session.intelligence +
                   (result.abilities['intelligence'] ?? 0),
               'wisdom': session.wisdom + (result.abilities['wisdom'] ?? 0),
               'perception':
@@ -662,8 +658,7 @@ class _Outcome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final written =
-        storyTextShownAtOnce(context) ||
+    final written = storyTextShownAtOnce(context) ||
         ref.watch(storyTextDoneProvider).contains(revealKey);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -724,8 +719,8 @@ class _Outcome extends ConsumerWidget {
                         color: alignmentMod > 0
                             ? colors.tertiary
                             : alignmentMod < 0
-                            ? colors.error
-                            : colors.onSurfaceVariant,
+                                ? colors.error
+                                : colors.onSurfaceVariant,
                       ),
                     ],
                   ),
@@ -776,8 +771,8 @@ class _Tag extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: color),
+            style:
+                Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
           ),
         ],
       ),
@@ -872,8 +867,8 @@ class _SummaryRow extends StatelessWidget {
     final lean = alignmentMod > 0
         ? colors.tertiary
         : alignmentMod < 0
-        ? colors.error
-        : colors.outline;
+            ? colors.error
+            : colors.outline;
     return Material(
       color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
       borderRadius: BorderRadius.circular(12),

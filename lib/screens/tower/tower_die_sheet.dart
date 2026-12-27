@@ -35,14 +35,15 @@ Future<void> showTowerDieSheet(
   BuildContext context,
   TowerData data,
   String dieId,
-) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  constraints: BoxConstraints(
-    maxHeight: MediaQuery.sizeOf(context).height * 0.78,
-  ),
-  builder: (_) => TowerDieSheet(data: data, dieId: dieId),
-);
+) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+      ),
+      builder: (_) => TowerDieSheet(data: data, dieId: dieId),
+    );
 
 class TowerDieSheet extends ConsumerWidget {
   const TowerDieSheet({super.key, required this.data, required this.dieId});

@@ -650,8 +650,7 @@ int _pouchDraw(TowerRun run) =>
   List<TowerReward> offer,
   TowerGambleOutcome? outcome,
   List<TowerGambleOutcome> outcomes,
-})
-towerRedrawPouch(
+}) towerRedrawPouch(
   TowerRun run,
   TowerData data,
   SimCharacter hero,
@@ -699,8 +698,7 @@ towerRedrawPouch(
   List<TowerReward> offer,
   TowerGambleOutcome? outcome,
   List<TowerGambleOutcome> outcomes,
-})
-towerDealPouch(
+}) towerDealPouch(
   TowerRun run,
   TowerData data,
   SimCharacter hero,
@@ -870,11 +868,13 @@ TowerGambleHint towerGambleHintAt(TowerRun run, SimCharacter hero, int index) {
 
 /// The clan stat cards [run] has taken (at most [towerStatCardCap]).
 int towerStatCardsTaken(TowerRun run) => [
-  for (final cards in run.levelUps.values)
-    for (final c in cards)
-      if (c != null && c.kind == TowerRewardKind.statPick && c.clan.isNotEmpty)
-        c,
-].length;
+      for (final cards in run.levelUps.values)
+        for (final c in cards)
+          if (c != null &&
+              c.kind == TowerRewardKind.statPick &&
+              c.clan.isNotEmpty)
+            c,
+    ].length;
 
 // ---------------------------------------------------------------------------
 // The deals.
@@ -991,18 +991,19 @@ List<String> _giftsOf(
   TowerHeroView view,
   String clan,
   Map<String, int> standing,
-) => [
-  for (final id in towerClanSkillsFor(
-    clan,
-    raceId: view.raceId,
-    professionId: view.professionId,
-    standing: standing[clan] ?? 0,
-    unlocked: view.unlockedSkillIds,
-    skills: data.skills,
-    tables: data.clans,
-  ))
-    if (!view.takenIds.contains(id)) id,
-];
+) =>
+    [
+      for (final id in towerClanSkillsFor(
+        clan,
+        raceId: view.raceId,
+        professionId: view.professionId,
+        standing: standing[clan] ?? 0,
+        unlocked: view.unlockedSkillIds,
+        skills: data.skills,
+        tables: data.clans,
+      ))
+        if (!view.takenIds.contains(id)) id,
+    ];
 
 /// [clan]'s die when it may be in its pouch: standing
 /// [towerPouchDieStanding] or more, the hero not owning it nor having
@@ -1040,14 +1041,12 @@ List<TowerReward> _clanCards(
   final standings = towerStandingOf(run, data);
   final standing = standings[clan] ?? 0;
   final rank = towerLevelUpsTaken(run);
-  final count =
-      _towerPouchCards +
+  final count = _towerPouchCards +
       (run.wears(towerPerkFourthCard) && rank < towerFourthCardTables
           ? towerFourthCardExtra
           : 0);
-  final rarityBonus = towerKeenEyeRaisesRarity(run) && rank == 0
-      ? towerKeenEyeSteps
-      : 0;
+  final rarityBonus =
+      towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0;
   final given = <String>{};
   final cards = <TowerReward>[];
 
@@ -1067,14 +1066,12 @@ List<TowerReward> _clanCards(
 
   // A skill of the Tower's pool at the floor's rarity or below.
   String? poolSkill() {
-    for (
-      var step = min(
-        towerRarityStep(run.floor, random) + rarityBonus,
-        maxRarityStep,
-      );
-      step >= 0;
-      step--
-    ) {
+    for (var step = min(
+      towerRarityStep(run.floor, random) + rarityBonus,
+      maxRarityStep,
+    );
+        step >= 0;
+        step--) {
       final stepPool = [
         for (final MapEntry(:key, :value) in data.skills.entries)
           if (towerSkillInPool(view, key, value, step)) key,
@@ -1240,10 +1237,9 @@ List<TowerReward> _clanCards(
     // A card with none to give is dealt as another kind, by its weight.
     final order = switch (kind) {
       _CardKind.skill => [_CardKind.skill, _CardKind.gear, _CardKind.stat],
-      _CardKind.stat =>
-        spec.skill >= spec.gear
-            ? [_CardKind.stat, _CardKind.skill, _CardKind.gear]
-            : [_CardKind.stat, _CardKind.gear, _CardKind.skill],
+      _CardKind.stat => spec.skill >= spec.gear
+          ? [_CardKind.stat, _CardKind.skill, _CardKind.gear]
+          : [_CardKind.stat, _CardKind.gear, _CardKind.skill],
       _CardKind.gear => [_CardKind.gear, _CardKind.skill, _CardKind.stat],
     };
     for (final k in order) {

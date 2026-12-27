@@ -19,14 +19,14 @@ import 'package:narrative_data_app/widgets/town_handover.dart';
 import 'support/pump.dart';
 
 TownRuler _town(String id, String clan, {bool district = false}) => TownRuler(
-  placeId: id,
-  cityId: district ? 'candlehold' : id,
-  clanId: clan,
-  source: clan.isEmpty ? TownRulerSource.none : TownRulerSource.own,
-  color: 0xFF336699,
-  accent: shadeColor(0xFF336699),
-  isDistrict: district,
-);
+      placeId: id,
+      cityId: district ? 'candlehold' : id,
+      clanId: clan,
+      source: clan.isEmpty ? TownRulerSource.none : TownRulerSource.own,
+      color: 0xFF336699,
+      accent: shadeColor(0xFF336699),
+      isDistrict: district,
+    );
 
 void main() {
   test('a town with another ruler than the one seen has changed hands', () {

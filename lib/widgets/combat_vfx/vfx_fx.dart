@@ -14,10 +14,10 @@ class _Fx {
     this.sourceRect,
     this.t,
     this.frame,
-  ) : c = rect.center,
-      s = min(rect.width, rect.height).clamp(40.0, 110.0) * burst.scale,
-      primary = Color(burst.palette.primary),
-      secondary = Color(burst.palette.secondary);
+  )   : c = rect.center,
+        s = min(rect.width, rect.height).clamp(40.0, 110.0) * burst.scale,
+        primary = Color(burst.palette.primary),
+        secondary = Color(burst.palette.secondary);
 
   final Canvas canvas;
 
@@ -45,12 +45,12 @@ class _Fx {
   /// [count] particles as many as the tier throws, within the burst's
   /// supply.
   int _n(int count) => max(
-    1,
-    min(
-      p.length,
-      (count * vfxCountFactor(tier) * (frame.crowded ? 0.6 : 1)).round(),
-    ),
-  );
+        1,
+        min(
+          p.length,
+          (count * vfxCountFactor(tier) * (frame.crowded ? 0.6 : 1)).round(),
+        ),
+      );
 
   /// A light touch glows less.
   double get _glowK => tier == VfxTier.light ? 0.65 : 1.0;

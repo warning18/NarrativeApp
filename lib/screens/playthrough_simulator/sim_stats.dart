@@ -49,7 +49,8 @@ String _spellDisplayName(
   String id,
   Map<String, SpellSpec> spells,
   AppLanguage lang,
-) => spells[id]?.nameFor(lang) ?? id;
+) =>
+    spells[id]?.nameFor(lang) ?? id;
 
 String _professionDisplayName(String id, Map<String, dynamic> professions) =>
     (professions[id] as Map<String, dynamic>?)?['professionName']?.toString() ??

@@ -82,8 +82,8 @@ class _PracticeHintState extends State<PracticeHint>
   /// text size, the title line, the counter row, the padding and the tail.
   double _bubbleHeight(double width) {
     final scaler = MediaQuery.textScalerOf(context);
-    final style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(height: 1.25);
+    final style =
+        Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.25);
     final painter = TextPainter(
       text: TextSpan(text: widget.text, style: style),
       textDirection: Directionality.of(context),
@@ -173,9 +173,8 @@ class _PracticeHintState extends State<PracticeHint>
     final width = math.min(size.width - 24, 340.0);
     final left = (size.width - width) / 2;
     final dogOn = w.portrait != null;
-    final (dogAt, above) = dogOn
-        ? _place(_bubbleHeight(width))
-        : (Offset.zero, false);
+    final (dogAt, above) =
+        dogOn ? _place(_bubbleHeight(width)) : (Offset.zero, false);
     if (dogOn && dogAt != _wanted) {
       _wanted = dogAt;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -187,11 +186,10 @@ class _PracticeHintState extends State<PracticeHint>
     final tailX = dogOn
         ? (_to.dx + vicaDogSize / 2 - left).clamp(24.0, width - 24)
         : (t == null
-              ? width / 2
-              : (t.center.dx - left).clamp(24.0, width - 24));
-    final bubbleAbove = dogOn
-        ? above
-        : (t != null && t.center.dy > size.height / 2);
+            ? width / 2
+            : (t.center.dx - left).clamp(24.0, width - 24));
+    final bubbleAbove =
+        dogOn ? above : (t != null && t.center.dy > size.height / 2);
     final bubble = SizedBox(
       key: w.stepKey,
       width: width,
@@ -470,12 +468,12 @@ class _Bubble extends StatelessWidget {
   // The tail only points: a touch on it reaches what it points at (the die
   // a gesture step asks to hold, 2.10.445).
   Widget _tail({required bool up}) => IgnorePointer(
-    child: SizedBox(
-      height: 14,
-      width: double.infinity,
-      child: CustomPaint(painter: _TailPainter(tailX, up)),
-    ),
-  );
+        child: SizedBox(
+          height: 14,
+          width: double.infinity,
+          child: CustomPaint(painter: _TailPainter(tailX, up)),
+        ),
+      );
 }
 
 class _TailPainter extends CustomPainter {

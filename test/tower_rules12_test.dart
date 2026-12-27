@@ -29,18 +29,18 @@ void main() {
   tearDown(() => towerDoorsOverride = null);
 
   TowerRun start({int seed = 7, int rules = 12, int heat = 0}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    heat: heat,
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        heat: heat,
+        data: data,
+      );
 
   /// [seed]'s climb standing on fork [k]'s landing, its doors dealt.
   TowerRun atFork(int seed, int k, {int heat = 0}) => towerDealDoors(
-    start(seed: seed, heat: heat).copyWith(floor: towerForkFloors[k] + 1),
-  );
+        start(seed: seed, heat: heat).copyWith(floor: towerForkFloors[k] + 1),
+      );
 
   /// The first seed whose fork [k] offers door [id].
   (TowerRun, int) withDoor(String id, {int k = 0, int heat = 0}) {
@@ -290,12 +290,12 @@ void main() {
     () {
       towerDoorsOverride = false;
       TowerRun at(String calling, int rules, int floor) => towerStart(
-        seed: 3,
-        raceId: 'human',
-        professionId: calling,
-        rules: rules,
-        data: data,
-      ).copyWith(floor: floor);
+            seed: 3,
+            raceId: 'human',
+            professionId: calling,
+            rules: rules,
+            data: data,
+          ).copyWith(floor: floor);
       expect(towerCallingBandScale['ranger'], (9, .93, 1.01));
       for (final (floor, scale) in [
         (1, .93),
@@ -365,8 +365,8 @@ void main() {
     expect(towerDoorTiersOf(passedOn.copyWith(crest: tested.floor)), 0);
     // No setback left: the door holds no skill test.
     for (var seed = 1; seed < 100; seed++) {
-      final spent = start(seed: seed)
-          .copyWith(floor: 4, setbacks: towerSetbacksPerRun);
+      final spent =
+          start(seed: seed).copyWith(floor: 4, setbacks: towerSetbacksPerRun);
       expect(towerDoorOfferOf(spent), isNot(contains('test')));
     }
     // A parley: its guardian the fork's clan.

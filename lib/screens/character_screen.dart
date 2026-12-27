@@ -116,36 +116,36 @@ class _CharacterHeader extends ConsumerWidget {
         : (session.currentXP / session.xpToNextLevel).clamp(0.0, 1.0);
 
     Widget vital(String label, String value, Color color) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: ShapeDecoration(
-          color: theme.colorScheme.surface,
-          shape: PixelChipBorder(
-            side: BorderSide(color: color, width: 1.5),
-            step: 2,
-            steps: 2,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
-            ),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: ShapeDecoration(
+              color: theme.colorScheme.surface,
+              shape: PixelChipBorder(
+                side: BorderSide(color: color, width: 1.5),
+                step: 2,
+                steps: 2,
               ),
             ),
-          ],
-        ),
-      ),
-    );
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
+                ),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -322,8 +322,7 @@ class _CharacterTabs extends ConsumerWidget {
     final session = ref.watch(playerSessionProvider);
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
-    final gifts =
-        session.heldTitleIds.length +
+    final gifts = session.heldTitleIds.length +
         session.perkRanks.values.where((r) => r > 0).length +
         session.heldSigns.length;
     final waiting = session.pendingOffers.length;
@@ -459,14 +458,14 @@ class _GiftsTab extends ConsumerWidget {
     final perks = session.perkRanks.values.where((r) => r > 0).length;
 
     Widget card(Key key, Widget child) => Material(
-      key: key,
-      color: theme.colorScheme.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(4),
-        side: BorderSide(color: ink.seam),
-      ),
-      child: Padding(padding: const EdgeInsets.all(12), child: child),
-    );
+          key: key,
+          color: theme.colorScheme.surfaceContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(4),
+            side: BorderSide(color: ink.seam),
+          ),
+          child: Padding(padding: const EdgeInsets.all(12), child: child),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -510,7 +509,7 @@ class _GiftsTab extends ConsumerWidget {
                       child: Text(
                         waiting > 0
                             ? '${tr(ref, 'offer_open_button')} · '
-                                  '${tr(ref, 'offer_pending').replaceAll('{n}', '$waiting')}'
+                                '${tr(ref, 'offer_pending').replaceAll('{n}', '$waiting')}'
                             : tr(ref, 'offers_row_none'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -588,13 +587,14 @@ class _PagesTab extends ConsumerWidget {
       Widget page, {
       String? note,
       GameFeature? feature,
-    }) => _PageTile(
-      icon: icon,
-      label: label,
-      note: note,
-      page: page,
-      feature: feature,
-    );
+    }) =>
+        _PageTile(
+          icon: icon,
+          label: label,
+          note: note,
+          page: page,
+          feature: feature,
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -839,7 +839,7 @@ class _ManaSpellsCard extends ConsumerWidget {
           known.isEmpty
               ? tr(ref, 'no_spells_hint')
               : '${tr(ref, 'spells_label')}: '
-                    '${known.map((s) => s.nameFor(lang)).join(' · ')}',
+                  '${known.map((s) => s.nameFor(lang)).join(' · ')}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
@@ -997,9 +997,7 @@ class _DebugStatsEditorState extends ConsumerState<_DebugStatsEditor> {
 
   void _apply() {
     int? parse(String key) => int.tryParse(_controllers[key]!.text.trim());
-    ref
-        .read(playerSessionProvider.notifier)
-        .debugSetStats(
+    ref.read(playerSessionProvider.notifier).debugSetStats(
           level: parse('level'),
           currentXP: parse('currentXP'),
           gold: parse('gold'),
@@ -1175,9 +1173,8 @@ class _ShroudPiece extends ConsumerWidget {
   /// tap (or a hold) away.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final label = found
-        ? tr(ref, 'banner_piece_$id')
-        : tr(ref, 'banner_piece_unfound');
+    final label =
+        found ? tr(ref, 'banner_piece_$id') : tr(ref, 'banner_piece_unfound');
     return Semantics(
       label: label,
       child: Tooltip(

@@ -83,9 +83,8 @@ class FightPickCard extends StatelessWidget {
                     ),
                     title: Text(o.name),
                     value: on,
-                    onChanged: disabled
-                        ? null
-                        : (v) => onToggle(o.id, v ?? false),
+                    onChanged:
+                        disabled ? null : (v) => onToggle(o.id, v ?? false),
                   );
                 },
               ),

@@ -13,7 +13,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 void main() {
   final skills = (jsonDecode(
     File('assets/gamedata/skills.json').readAsStringSync(),
-  ) as Map<String, dynamic>).cast<String, dynamic>();
+  ) as Map<String, dynamic>)
+      .cast<String, dynamic>();
   final copies = {
     for (final MapEntry(:key, :value) in skills.entries)
       if (value is Map && value['towerOf'] is String)
@@ -25,7 +26,8 @@ void main() {
   });
 
   for (final registered in [false, true]) {
-    test('every Tower copy reads as its original '
+    test(
+        'every Tower copy reads as its original '
         '(${registered ? 'the skills table loaded' : 'before it loads'})', () {
       if (registered) registerSkillNames(skills);
       for (final MapEntry(key: copy, value: original) in copies.entries) {

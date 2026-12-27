@@ -39,8 +39,7 @@ import 'support/tower_data.dart';
 
 final _data = towerDataFromAssets();
 
-TowerRun _table() =>
-    towerStart(
+TowerRun _table() => towerStart(
       seed: 5,
       raceId: 'human',
       professionId: 'warrior',
@@ -89,8 +88,7 @@ void main() {
         settleRounds(tester, rounds: n, realMs: 30);
 
     for (final (size, lang, scale) in configs) {
-      final tag =
-          '${size.width.toInt()}x${size.height.toInt()} ${lang.name} '
+      final tag = '${size.width.toInt()}x${size.height.toInt()} ${lang.name} '
           '${scale}x';
       usePhone(tester, size);
       tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -161,11 +159,9 @@ void main() {
         final lists = find.byWidgetPredicate(
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         );
-        for (
-          var i = 0;
-          i < 30 && f.evaluate().isEmpty && lists.evaluate().isNotEmpty;
-          i++
-        ) {
+        for (var i = 0;
+            i < 30 && f.evaluate().isEmpty && lists.evaluate().isNotEmpty;
+            i++) {
           await tester.drag(lists.first, const Offset(0, -200));
           await tester.pump(const Duration(milliseconds: 100));
         }

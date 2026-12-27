@@ -13,10 +13,12 @@ import 'package:narrative_data_app/widgets/fight_sprites.dart';
 
 void main() {
   test('every descent foe has its figure', () {
-    final enemies =
-        (jsonDecode(
-          File('assets/gamedata/enemies.json').readAsStringSync(),
-        ) as Map).keys.whereType<String>().where(
+    final enemies = (jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map)
+        .keys
+        .whereType<String>()
+        .where(
           (id) => id.startsWith('descent_') && id != 'descent_gardener',
         );
     expect(enemies, hasLength(13));

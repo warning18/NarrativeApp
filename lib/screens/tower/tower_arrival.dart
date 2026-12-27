@@ -94,11 +94,11 @@ bool towerArrivalSkyOnly(List<TowerFloorEffect> effects) =>
 /// The weather's rows of [run]'s floor (its sky and a certain storm): what a
 /// tap on the sky box opens.
 List<TowerFloorEffect> towerSkyRowsOf(TowerRun run, TowerData data) => [
-  for (final e in towerFloorEffectsOf(run, data))
-    if (e.kind == TowerFloorEffectKind.weather ||
-        e.kind == TowerFloorEffectKind.storm)
-      e,
-];
+      for (final e in towerFloorEffectsOf(run, data))
+        if (e.kind == TowerFloorEffectKind.weather ||
+            e.kind == TowerFloorEffectKind.storm)
+          e,
+    ];
 
 /// Where the pop-in's panel starts: under the floor's header and its Stats,
 /// Gear and Dice chips (the L3 of v2.10.152 found them over its first row).
@@ -208,8 +208,9 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     final panel = !_plain
         ? _panel()
         : widget.dicePerceptionHint
-        ? Column(mainAxisSize: MainAxisSize.min, children: [_banner(), _hint()])
-        : _banner();
+            ? Column(
+                mainAxisSize: MainAxisSize.min, children: [_banner(), _hint()])
+            : _banner();
     return Listener(
       // A tap anywhere closes it and goes on to what is under it.
       behavior: HitTestBehavior.translucent,
@@ -243,38 +244,38 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   }
 
   Widget _banner() => Container(
-    key: const Key('tower_arrival_banner'),
-    padding: inkPopupInside(
-      context,
-      gap: 4,
-      thin: true,
-    ).add(const EdgeInsets.symmetric(horizontal: 10)),
-    decoration: inkPopupPanel(context, thin: true),
-    child: Text(
-      tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${widget.floor}'),
-      style: const TextStyle(
-        fontFamily: InkFonts.display,
-        fontSize: 20,
-        color: inkPaper,
-      ),
-    ),
-  );
+        key: const Key('tower_arrival_banner'),
+        padding: inkPopupInside(
+          context,
+          gap: 4,
+          thin: true,
+        ).add(const EdgeInsets.symmetric(horizontal: 10)),
+        decoration: inkPopupPanel(context, thin: true),
+        child: Text(
+          tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${widget.floor}'),
+          style: const TextStyle(
+            fontFamily: InkFonts.display,
+            fontSize: 20,
+            color: inkPaper,
+          ),
+        ),
+      );
 
   Widget _hint() => Padding(
-    padding: const EdgeInsets.only(top: 12, left: 22, right: 22),
-    child: Text(
-      tr(ref, 'tower_perception_dice_hint_long'),
-      key: const Key('tower_arrival_perception_hint'),
-      textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontFamily: InkFonts.prose,
-        fontSize: 12.5,
-        height: 1.25,
-        fontStyle: FontStyle.italic,
-        color: inkGrey,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(top: 12, left: 22, right: 22),
+        child: Text(
+          tr(ref, 'tower_perception_dice_hint_long'),
+          key: const Key('tower_arrival_perception_hint'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: InkFonts.prose,
+            fontSize: 12.5,
+            height: 1.25,
+            fontStyle: FontStyle.italic,
+            color: inkGrey,
+          ),
+        ),
+      );
 
   /// The picture over the rows: the storm's if there is one, else the
   /// weather's (null without either).
@@ -294,114 +295,115 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   }
 
   Widget _panel() => Container(
-    key: const Key('tower_arrival_panel'),
-    margin: const EdgeInsets.symmetric(horizontal: 22),
-    padding: inkPopupInside(context),
-    decoration: inkPopupPanel(context),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: SingleChildScrollView(
-            key: const Key('tower_arrival_scroll'),
-            controller: _scroll,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_vignette case final v?)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: SizedBox(
-                      width: 192,
-                      height: 128,
-                      child: TowerSandStreaks(
-                        vignette: v,
-                        child: Image.asset(
-                          'assets/visuals/tower_arrival/weather_$v.png',
-                          key: const Key('tower_arrival_vignette'),
+        key: const Key('tower_arrival_panel'),
+        margin: const EdgeInsets.symmetric(horizontal: 22),
+        padding: inkPopupInside(context),
+        decoration: inkPopupPanel(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                key: const Key('tower_arrival_scroll'),
+                controller: _scroll,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_vignette case final v?)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: SizedBox(
                           width: 192,
                           height: 128,
-                          fit: BoxFit.fill,
-                          filterQuality: FilterQuality.none,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          child: TowerSandStreaks(
+                            vignette: v,
+                            child: Image.asset(
+                              'assets/visuals/tower_arrival/weather_$v.png',
+                              key: const Key('tower_arrival_vignette'),
+                              width: 192,
+                              height: 128,
+                              fit: BoxFit.fill,
+                              filterQuality: FilterQuality.none,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                for (final (i, e) in widget.effects.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        PixelIcon(
-                          towerArrivalAsset(e.kind),
-                          size: IconSize.s32,
-                          fallback: const SizedBox(
-                            width: IconSize.s32,
-                            height: IconSize.s32,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _words(e.nameKey, e.args),
-                                key: Key('tower_arrival_row_$i'),
-                                style: TextStyle(
-                                  fontFamily: InkFonts.display,
-                                  fontSize: 17,
-                                  color: e.red ? inkRed : inkPaper,
-                                ),
+                    for (final (i, e) in widget.effects.indexed)
+                      Padding(
+                        padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            PixelIcon(
+                              towerArrivalAsset(e.kind),
+                              size: IconSize.s32,
+                              fallback: const SizedBox(
+                                width: IconSize.s32,
+                                height: IconSize.s32,
                               ),
-                              // The values in it (a weather's "+20%") are bold, green
-                              // for a rise and red for a drop (the user's note 24).
-                              EffectValueText(
-                                _words(e.lineKey, e.args),
-                                style: const TextStyle(
-                                  fontFamily: InkFonts.prose,
-                                  fontSize: 13,
-                                  height: 1.25,
-                                  color: inkPaper,
-                                ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _words(e.nameKey, e.args),
+                                    key: Key('tower_arrival_row_$i'),
+                                    style: TextStyle(
+                                      fontFamily: InkFonts.display,
+                                      fontSize: 17,
+                                      color: e.red ? inkRed : inkPaper,
+                                    ),
+                                  ),
+                                  // The values in it (a weather's "+20%") are bold, green
+                                  // for a rise and red for a drop (the user's note 24).
+                                  EffectValueText(
+                                    _words(e.lineKey, e.args),
+                                    style: const TextStyle(
+                                      fontFamily: InkFonts.prose,
+                                      fontSize: 13,
+                                      height: 1.25,
+                                      color: inkPaper,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                if (widget.dicePerceptionHint) _hint(),
-              ],
-            ),
-          ),
-        ),
-        if (_stays && !_scrolls)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Text(
-              tr(ref, 'tower_arrival_tap'),
-              key: const Key('tower_arrival_tap'),
-              style: const TextStyle(
-                fontFamily: InkFonts.prose,
-                fontSize: 12.5,
-                fontStyle: FontStyle.italic,
-                color: inkSand,
+                      ),
+                    if (widget.dicePerceptionHint) _hint(),
+                  ],
+                ),
               ),
             ),
-          ),
-        if (_scrolls)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: FilledButton(
-              key: const Key('tower_arrival_ok'),
-              onPressed: _close,
-              child: Text(tr(ref, 'tower_arrival_ok')),
-            ),
-          ),
-      ],
-    ),
-  );
+            if (_stays && !_scrolls)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  tr(ref, 'tower_arrival_tap'),
+                  key: const Key('tower_arrival_tap'),
+                  style: const TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: 12.5,
+                    fontStyle: FontStyle.italic,
+                    color: inkSand,
+                  ),
+                ),
+              ),
+            if (_scrolls)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: FilledButton(
+                  key: const Key('tower_arrival_ok'),
+                  onPressed: _close,
+                  child: Text(tr(ref, 'tower_arrival_ok')),
+                ),
+              ),
+          ],
+        ),
+      );
 }

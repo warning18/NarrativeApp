@@ -24,8 +24,8 @@ void main() {
 
   Map<String, dynamic>? place(String id) =>
       geography[id] is Map<String, dynamic>
-      ? geography[id] as Map<String, dynamic>
-      : null;
+          ? geography[id] as Map<String, dynamic>
+          : null;
 
   test('every scene that names a location names a place of the geography', () {
     final found = <String>[];

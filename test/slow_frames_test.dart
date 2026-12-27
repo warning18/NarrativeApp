@@ -122,9 +122,9 @@ void main() {
       final routes = container.read(slowFrameRoutesProvider);
       final meter = container.read(slowFrameMeterProvider);
       Route<void> route(String? name) => MaterialPageRoute<void>(
-        settings: RouteSettings(name: name),
-        builder: (_) => const SizedBox(),
-      );
+            settings: RouteSettings(name: name),
+            builder: (_) => const SizedBox(),
+          );
 
       routes.didPush(route('/'), null);
       expect(meter.screen(), 'Main menu');
@@ -162,11 +162,11 @@ void main() {
       final copied = <String>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-            if (call.method == 'Clipboard.setData') {
-              copied.add((call.arguments as Map)['text'] as String);
-            }
-            return null;
-          });
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
       addTearDown(
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(SystemChannels.platform, null),
@@ -187,9 +187,7 @@ void main() {
       expect(meter.running, isFalse);
       expect(find.byKey(const Key('slow_frames_chip')), findsNothing);
 
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
           );
       await tester.pump(const Duration(milliseconds: 500));

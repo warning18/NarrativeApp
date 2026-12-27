@@ -3,7 +3,9 @@ import 'package:narrative_data_app/models/ally_state.dart';
 
 void main() {
   group('deriveAllyBaseStats', () {
-    test('derives ability scores from gameConfig defaults + race + profession bonus', () {
+    test(
+        'derives ability scores from gameConfig defaults + race + profession bonus',
+        () {
       final base = deriveAllyBaseStats(
         gameConfig: const {
           'maxHealth': 100,
@@ -51,14 +53,15 @@ void main() {
       int dexterity = 0,
       int constitution = 0,
       int intelligence = 0,
-    }) => equipmentScalingBonusFor(
-      equipped,
-      items,
-      strength: strength,
-      dexterity: dexterity,
-      constitution: constitution,
-      intelligence: intelligence,
-    );
+    }) =>
+        equipmentScalingBonusFor(
+          equipped,
+          items,
+          strength: strength,
+          dexterity: dexterity,
+          constitution: constitution,
+          intelligence: intelligence,
+        );
 
     test(
       'retired: an item\'s scalingStat adds nothing (the damage stat does)',
@@ -131,7 +134,9 @@ void main() {
       );
     });
 
-    test('falling short on the primary stat blocks it even with everything else high', () {
+    test(
+        'falling short on the primary stat blocks it even with everything else high',
+        () {
       expect(
         meetsItemStatRequirement(
           heavySword,

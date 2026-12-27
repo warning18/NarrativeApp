@@ -40,21 +40,21 @@ TowerRun _run(int heat, {TowerStatus status = TowerStatus.climbing}) =>
 
 // A save with no Heat won reads its wins as won at the plain climb.
 String _progress(int heatWon) => jsonEncode(
-  TowerProgress(
-    marks: 120,
-    bestFloor: 14,
-    runs: 9,
-    wins: heatWon < 0 ? 0 : 3,
-    heatWon: heatWon,
-  ).toJson(),
-);
+      TowerProgress(
+        marks: 120,
+        bestFloor: 14,
+        runs: 9,
+        wins: heatWon < 0 ? 0 : 3,
+        heatWon: heatWon,
+      ).toJson(),
+    );
 
 /// The Heat step of a save that has won at [heatWon] (the door's picker).
 Widget _step(int heatWon) => TowerHeatStepScreen(
-  progress: TowerProgress.fromJson(
-    jsonDecode(_progress(heatWon)) as Map<String, dynamic>,
-  ),
-);
+      progress: TowerProgress.fromJson(
+        jsonDecode(_progress(heatWon)) as Map<String, dynamic>,
+      ),
+    );
 
 Future<void> _settle(WidgetTester t) => settleRounds(t, rounds: 12, realMs: 30);
 
@@ -241,9 +241,7 @@ void main() {
 /// it, clear of the frame's ring (consistency PR 2: no button cut by it).
 void _clearOfFrame(WidgetTester t, Finder button) {
   final dialog = find.ancestor(of: button, matching: find.byType(Material));
-  final frame = t
-      .widgetList<Material>(dialog)
-      .firstWhere(
+  final frame = t.widgetList<Material>(dialog).firstWhere(
         (m) => m.shape is InkPopupBorder,
         orElse: () => throw TestFailure('no iron frame around the button'),
       );

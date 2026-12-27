@@ -11,7 +11,8 @@ import 'package:narrative_data_app/providers/walking_party_provider.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('five session changes that touch no roll, ward or companion notify '
+  test(
+      'five session changes that touch no roll, ward or companion notify '
       'none of the three', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();

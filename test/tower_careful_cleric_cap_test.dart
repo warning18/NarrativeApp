@@ -51,8 +51,7 @@ void main() {
     expect(
       pin.top,
       lessThanOrEqualTo(_seeds * _ceiling),
-      reason:
-          'the careful cleric wins ${pin.top} of $_seeds, over the '
+      reason: 'the careful cleric wins ${pin.top} of $_seeds, over the '
           '${(100 * _ceiling).round()} % the user allows',
     );
     // On 240 seeds, before (tower_careful_pin_test.dart):

@@ -173,7 +173,8 @@ void main() {
   });
 
   group('the ward set', () {
-    test('spends its charges; refused without the cairn, the charges, a '
+    test(
+        'spends its charges; refused without the cairn, the charges, a '
         'length or a hunter', () async {
       final n = await notifierWith();
       expect(await n.wardRoad('compact', 4, data), isFalse);

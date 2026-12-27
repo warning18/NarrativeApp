@@ -25,12 +25,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun climb(int rules) => towerStart(
-    seed: 5,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    data: data,
-  ).copyWith(floor: 6, health: 9);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        data: data,
+      ).copyWith(floor: 6, health: 9);
 
   setUp(() => towerRetireOldRulesOn = true);
   tearDown(() => towerRetireOldRulesOn = false);

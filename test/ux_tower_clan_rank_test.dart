@@ -223,8 +223,8 @@ class TowerClanEndCardHost extends StatelessWidget {
   final TowerProgress progress;
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SingleChildScrollView(
-      child: TowerClanEndCard(run: run, progress: progress),
-    ),
-  );
+        body: SingleChildScrollView(
+          child: TowerClanEndCard(run: run, progress: progress),
+        ),
+      );
 }

@@ -174,12 +174,12 @@ void main() {
   group('the pacing', () {
     const road = DetourRoad(chapter: 3, biome: 'ashlands');
     RoadTurn turn(DetourPacing p, DetourRoad r, {int seed = 0}) => planRoad(
-      pacing: p,
-      road: r,
-      scenes: const {},
-      flags: const {},
-      random: Random(seed),
-    );
+          pacing: p,
+          road: r,
+          scenes: const {},
+          flags: const {},
+          random: Random(seed),
+        );
 
     test('no road between two scenes of one place (D1)', () {
       // Two scenes of the camp, then the camp and a place of its chapter.
@@ -236,7 +236,8 @@ void main() {
       expect(t.next.owed, isFalse);
     });
 
-    test('a crisis owes its detour, paid after the cooldown, lapsing with '
+    test(
+        'a crisis owes its detour, paid after the cooldown, lapsing with '
         'the chapter', () {
       var p = const DetourPacing(chapter: 3, quiet: 10);
       // A crisis rolls the odds of a road at rest: some seed owes.
@@ -302,7 +303,8 @@ void main() {
       },
     );
 
-    test('the landmark comes on the chapter\'s first free road, wherever '
+    test(
+        'the landmark comes on the chapter\'s first free road, wherever '
         'it is', () {
       // A road whose biome no landmark names.
       const elsewhere = DetourRoad(chapter: 5, biome: 'arid_coast');
@@ -356,7 +358,8 @@ void main() {
       expect(t.scene, isNull);
     });
 
-    test('a scene may name several biomes or places, and need several '
+    test(
+        'a scene may name several biomes or places, and need several '
         'flags', () {
       final read = detourScenesFrom({
         'two': {
@@ -435,19 +438,19 @@ void main() {
 
     bool detour(SimRoad r) => r.kind == 'scene' || r.kind == 'chain';
 
-    test('every chapter with roads at rest gets detours, chapter 4 its share, '
+    test(
+        'every chapter with roads at rest gets detours, chapter 4 its share, '
         'the last chapter none', () {
       for (var chapter = 2; chapter <= 8; chapter++) {
-        final reached = results
-            .where((r) => (r.furthestChapter ?? 0) >= chapter)
-            .toList();
+        final reached =
+            results.where((r) => (r.furthestChapter ?? 0) >= chapter).toList();
         double mean(bool Function(SimRoad) f) => reached.isEmpty
             ? 0
             : [
-                    for (final r in reached)
-                      r.roads.where((x) => x.chapter == chapter && f(x)).length,
-                  ].reduce((a, b) => a + b) /
-                  reached.length;
+                  for (final r in reached)
+                    r.roads.where((x) => x.chapter == chapter && f(x)).length,
+                ].reduce((a, b) => a + b) /
+                reached.length;
         final detours = mean(detour);
         if (chapter > lastDetourChapter) {
           expect(detours, 0, reason: 'chapter $chapter');
@@ -467,7 +470,8 @@ void main() {
       );
     });
 
-    test('each chapter\'s landmark is met in every run that walks a free '
+    test(
+        'each chapter\'s landmark is met in every run that walks a free '
         'road at rest there', () {
       for (var chapter = 2; chapter <= lastDetourChapter; chapter++) {
         final walked = [
@@ -547,14 +551,13 @@ String _report(List<SimRunSummary> results) {
     )
     ..writeln('|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (var chapter = 2; chapter <= 8; chapter++) {
-    final reached = results
-        .where((r) => (r.furthestChapter ?? 0) >= chapter)
-        .toList();
+    final reached =
+        results.where((r) => (r.furthestChapter ?? 0) >= chapter).toList();
     if (reached.isEmpty) continue;
     int count(bool Function(SimRoad) f) => [
-      for (final r in reached)
-        r.roads.where((x) => x.chapter == chapter && f(x)).length,
-    ].fold(0, (a, b) => a + b);
+          for (final r in reached)
+            r.roads.where((x) => x.chapter == chapter && f(x)).length,
+        ].fold(0, (a, b) => a + b);
     final roads = count((x) => x.kind != 'owed');
     final detours = count((x) => x.kind == 'scene' || x.kind == 'chain');
     final withOne = reached

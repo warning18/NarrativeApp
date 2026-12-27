@@ -47,12 +47,13 @@ class TutorialSettings {
     Set<String>? seen,
     bool? voice,
     bool? loaded,
-  }) => TutorialSettings(
-    enabled: enabled ?? this.enabled,
-    seen: seen ?? this.seen,
-    voice: voice ?? this.voice,
-    loaded: loaded ?? this.loaded,
-  );
+  }) =>
+      TutorialSettings(
+        enabled: enabled ?? this.enabled,
+        seen: seen ?? this.seen,
+        voice: voice ?? this.voice,
+        loaded: loaded ?? this.loaded,
+      );
 }
 
 class _TutorialNotifier extends StateNotifier<TutorialSettings> {
@@ -126,8 +127,8 @@ class _TutorialNotifier extends StateNotifier<TutorialSettings> {
 
 final tutorialProvider =
     StateNotifierProvider<_TutorialNotifier, TutorialSettings>(
-      (ref) => _TutorialNotifier(),
-    );
+  (ref) => _TutorialNotifier(),
+);
 
 /// Whether tours start by themselves when a feature is first reached. Off
 /// under `flutter test`, where a tour would cover what a test taps; tests

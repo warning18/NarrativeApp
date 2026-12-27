@@ -41,8 +41,8 @@ void main() {
     final data = towerDataFromAssets();
     final callings =
         (env['QA_SAVES_CALLINGS'] ?? 'warrior,mage,rogue,cleric,ranger').split(
-          ',',
-        );
+      ',',
+    );
     final seeds = int.parse(env['QA_SAVES_SEEDS'] ?? '60');
     final planFile = env['QA_SAVES_PLAN'];
     final plan = planFile == null

@@ -46,8 +46,7 @@ void main() {
     }, roster);
   });
 
-  TowerRun on(int seed, DescentNode node) =>
-      descentStart(
+  TowerRun on(int seed, DescentNode node) => descentStart(
         seed: seed,
         raceId: 'human',
         professionId: 'warrior',

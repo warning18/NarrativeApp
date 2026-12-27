@@ -159,20 +159,20 @@ class TowerFloor {
 
   /// This floor as the calm first fight: its foes as drawn, plain.
   TowerFloor calmed() => TowerFloor(
-    floor: floor,
-    kind: kind,
-    chapter: chapter,
-    extra: extra,
-    enemyIds: enemyIds,
-    events: events,
-    heat: heat,
-    rules: rules,
-    foeScale: foeScale,
-    calm: true,
-    armour: armour,
-    quietEarly: quietEarly,
-    lateDamage: lateDamage,
-  );
+        floor: floor,
+        kind: kind,
+        chapter: chapter,
+        extra: extra,
+        enemyIds: enemyIds,
+        events: events,
+        heat: heat,
+        rules: rules,
+        foeScale: foeScale,
+        calm: true,
+        armour: armour,
+        quietEarly: quietEarly,
+        lateDamage: lateDamage,
+      );
 
   /// 1..[towerTop].
   final int floor;
@@ -248,48 +248,48 @@ class TowerFloor {
 
   /// This floor with its foes [scale] times stronger (on top of [foeScale]).
   TowerFloor scaledBy(double scale) => TowerFloor(
-    floor: floor,
-    kind: kind,
-    chapter: chapter,
-    extra: extra,
-    enemyIds: enemyIds,
-    affixes: affixes,
-    elite: elite,
-    elitePack: elitePack,
-    eliteTold: eliteTold,
-    eliteXpUnpaid: eliteXpUnpaid,
-    events: events,
-    heat: heat,
-    rules: rules,
-    foeScale: foeScale * scale,
-    calm: calm,
-    armour: armour,
-    quietEarly: quietEarly,
-    lateDamage: lateDamage,
-  );
+        floor: floor,
+        kind: kind,
+        chapter: chapter,
+        extra: extra,
+        enemyIds: enemyIds,
+        affixes: affixes,
+        elite: elite,
+        elitePack: elitePack,
+        eliteTold: eliteTold,
+        eliteXpUnpaid: eliteXpUnpaid,
+        events: events,
+        heat: heat,
+        rules: rules,
+        foeScale: foeScale * scale,
+        calm: calm,
+        armour: armour,
+        quietEarly: quietEarly,
+        lateDamage: lateDamage,
+      );
 
   /// This floor with its Elite settled ([eliteTold]): [elite], or as drawn;
   /// [xpUnpaid]: a drawn Elite's XP an ordinary floor's ([eliteXpUnpaid]).
   TowerFloor withEliteTold(bool elite, {bool xpUnpaid = false}) => TowerFloor(
-    floor: floor,
-    kind: kind,
-    chapter: chapter,
-    extra: extra,
-    enemyIds: enemyIds,
-    affixes: affixes,
-    elite: elite,
-    elitePack: elitePack,
-    eliteTold: true,
-    eliteXpUnpaid: xpUnpaid && elite && !this.elite,
-    events: events,
-    heat: heat,
-    rules: rules,
-    foeScale: foeScale,
-    calm: calm,
-    armour: armour,
-    quietEarly: quietEarly,
-    lateDamage: lateDamage,
-  );
+        floor: floor,
+        kind: kind,
+        chapter: chapter,
+        extra: extra,
+        enemyIds: enemyIds,
+        affixes: affixes,
+        elite: elite,
+        elitePack: elitePack,
+        eliteTold: true,
+        eliteXpUnpaid: xpUnpaid && elite && !this.elite,
+        events: events,
+        heat: heat,
+        rules: rules,
+        foeScale: foeScale,
+        calm: calm,
+        armour: armour,
+        quietEarly: quietEarly,
+        lateDamage: lateDamage,
+      );
 
   /// Whether the foes strike first here (rules 5's early floors,
   /// towerEarlyFloorOf, until rules 22: towerForcedAmbushOf): the app's
@@ -315,7 +315,7 @@ class TowerFloor {
     final scaled = floor < 11
         ? 1.0
         : towerUpperDamageScale ??
-              (rules >= towerUpperFoeRules ? towerUpperFoeDamage : lateDamage);
+            (rules >= towerUpperFoeRules ? towerUpperFoeDamage : lateDamage);
     return scaled *
         (rules >= towerKnobRules
             ? early * towerR7EarlyRaceDamageOf(rules, floor, raceId)
@@ -327,7 +327,7 @@ class TowerFloor {
   double get topHealthScale => floor < 21
       ? 1.0
       : towerTopHealthScale ??
-            (rules >= towerUpperFoeRules ? towerUpperFoeHealth : 1.0);
+          (rules >= towerUpperFoeRules ? towerUpperFoeHealth : 1.0);
 
   /// What the fight screen is handed for this floor, for a hero of
   /// [professionId] (the Tower's context: no scene, no chest, no gold or
@@ -365,85 +365,86 @@ class TowerFloor {
     bool decFixes = false,
     bool wardRanks = false,
     bool rankFloor = false,
-  }) => EncounterModifiers(
-    chapter: chapter,
-    difficultyMultiplier: extraFor(professionId) * (weather?.foeScale ?? 1.0),
-    damageMultiplier: damageFor(raceId, professionId, unlocksOwned),
-    forcedCondition: ambush ? BattlefieldCondition.ambush : condition,
-    conditionTold: conditionTold,
-    forcedAffixes: affixes,
-    forceElite: elite,
-    eliteTold: eliteTold,
-    // The calm first fight: no Elite or affix rolled, no condition.
-    calmOpening: calm,
-    // Rules 22: no Ambush rolled on floors 1 to 3 (towerAmbushRollOf).
-    noAmbush: !towerAmbushRollOf(
-      quietEarly ? towerQuietEarlyRules : rules,
-      floor,
-    ),
-    keepWounds: true,
-    lossContinues: true,
-    tower: true,
-    openingDieFaces: openingDieFaces,
-    openingDieAssignments: openingDieAssignments,
-    autoFirstRoll: autoFirstRoll,
-    // The foes' dice (foe_die.dart): a picture of their rolls.
-    foeDice: foeDiceOn,
-    foeRealDice: foeRealDice,
-    // Armour as a fight meter (the climb's switch, armour_meter.dart).
-    armourMeter: armourMeter,
-    // The Carver, for a climb on its rules (tower_tables.dart).
-    towerCarver: carver,
-    towerKindlerSpells: kindlerSpells,
-    towerCoreSleeps: coreSleeps,
-    // The December review's rule fixes (TowerRun.decFixes).
-    towerDecFixes: decFixes,
-    towerWardRanks: wardRanks,
-    towerRankFloor: rankFloor,
-    // A gentler start (tower_gentle_start.dart).
-    foeDiceRead: foeDiceRead,
-    towerBlowCap: blowCap,
-    // Presence on an ordinary floor only: never a warden or a boss.
-    towerPresence: kind == TowerFloorKind.fight ? presence : 0,
-    // Builds and pace (tower_pace.dart).
-    towerMageMana: mageMana,
-    // The Drawer's trial kit, dealt by floor as the sweeps grant it.
-    towerFloor: floor,
-    healthMultiplier:
-        topHealthScale *
-        towerUpperSlopeOf(
-          on: upperSlope,
-          floor: floor,
-          topScale: topHealthScale,
-        ) *
-        (shortWardens && kind == TowerFloorKind.warden
-            ? towerWardenHealthScale
-            : 1.0) *
-        towerFirstLegateScaleOf(
-          firstLegate: firstLegate,
-          floor: floor,
-          kind: kind,
+  }) =>
+      EncounterModifiers(
+        chapter: chapter,
+        difficultyMultiplier:
+            extraFor(professionId) * (weather?.foeScale ?? 1.0),
+        damageMultiplier: damageFor(raceId, professionId, unlocksOwned),
+        forcedCondition: ambush ? BattlefieldCondition.ambush : condition,
+        conditionTold: conditionTold,
+        forcedAffixes: affixes,
+        forceElite: elite,
+        eliteTold: eliteTold,
+        // The calm first fight: no Elite or affix rolled, no condition.
+        calmOpening: calm,
+        // Rules 22: no Ambush rolled on floors 1 to 3 (towerAmbushRollOf).
+        noAmbush: !towerAmbushRollOf(
+          quietEarly ? towerQuietEarlyRules : rules,
+          floor,
         ),
-    sky: weather?.sky.kind,
-    skyStorm: weather?.effects.storm ?? false,
-    towerSkyPairs: weather?.pairs ?? false,
-    forcedAnomaly: weather?.anomaly,
-  );
+        keepWounds: true,
+        lossContinues: true,
+        tower: true,
+        openingDieFaces: openingDieFaces,
+        openingDieAssignments: openingDieAssignments,
+        autoFirstRoll: autoFirstRoll,
+        // The foes' dice (foe_die.dart): a picture of their rolls.
+        foeDice: foeDiceOn,
+        foeRealDice: foeRealDice,
+        // Armour as a fight meter (the climb's switch, armour_meter.dart).
+        armourMeter: armourMeter,
+        // The Carver, for a climb on its rules (tower_tables.dart).
+        towerCarver: carver,
+        towerKindlerSpells: kindlerSpells,
+        towerCoreSleeps: coreSleeps,
+        // The December review's rule fixes (TowerRun.decFixes).
+        towerDecFixes: decFixes,
+        towerWardRanks: wardRanks,
+        towerRankFloor: rankFloor,
+        // A gentler start (tower_gentle_start.dart).
+        foeDiceRead: foeDiceRead,
+        towerBlowCap: blowCap,
+        // Presence on an ordinary floor only: never a warden or a boss.
+        towerPresence: kind == TowerFloorKind.fight ? presence : 0,
+        // Builds and pace (tower_pace.dart).
+        towerMageMana: mageMana,
+        // The Drawer's trial kit, dealt by floor as the sweeps grant it.
+        towerFloor: floor,
+        healthMultiplier: topHealthScale *
+            towerUpperSlopeOf(
+              on: upperSlope,
+              floor: floor,
+              topScale: topHealthScale,
+            ) *
+            (shortWardens && kind == TowerFloorKind.warden
+                ? towerWardenHealthScale
+                : 1.0) *
+            towerFirstLegateScaleOf(
+              firstLegate: firstLegate,
+              floor: floor,
+              kind: kind,
+            ),
+        sky: weather?.sky.kind,
+        skyStorm: weather?.effects.storm ?? false,
+        towerSkyPairs: weather?.pairs ?? false,
+        forcedAnomaly: weather?.anomaly,
+      );
 }
 
 /// The ordinary foes of band [chapter] (§3): in the chapter or before it,
 /// not a boss, not a hunter's own, not the story's.
 List<String> towerPoolOf(int chapter, Map<String, dynamic> enemies) => [
-  for (final MapEntry(:key, :value) in enemies.entries)
-    if (value is Map<String, dynamic> &&
-        ((value['minChapter'] as num?)?.toInt() ?? 1) <= chapter &&
-        !isBossEnemy(key, value) &&
-        value['hunterOnly'] != true &&
-        !isDescentOnlyEnemy(value) &&
-        !key.endsWith('_turned') &&
-        !towerExcludedEnemies.contains(key))
-      key,
-]..sort();
+      for (final MapEntry(:key, :value) in enemies.entries)
+        if (value is Map<String, dynamic> &&
+            ((value['minChapter'] as num?)?.toInt() ?? 1) <= chapter &&
+            !isBossEnemy(key, value) &&
+            value['hunterOnly'] != true &&
+            !isDescentOnlyEnemy(value) &&
+            !key.endsWith('_turned') &&
+            !towerExcludedEnemies.contains(key))
+          key,
+    ]..sort();
 
 int _healthOf(String id, Map<String, dynamic> enemies) =>
     ((enemies[id] as Map?)?['maxHealth'] as num?)?.toInt() ?? 0;
@@ -512,17 +513,15 @@ List<TowerFloor> towerFloorsFor(
 /// enemies table is matched by identity: the Tower's tables are read once
 /// and never changed.
 final List<
-  ({
-    Map<String, dynamic> enemies,
-    int seed,
-    int events,
-    int heat,
-    int rules,
-    bool armour,
-    List<TowerFloor> floors,
-  })
->
-_floorsBuilt = [];
+    ({
+      Map<String, dynamic> enemies,
+      int seed,
+      int events,
+      int heat,
+      int rules,
+      bool armour,
+      List<TowerFloor> floors,
+    })> _floorsBuilt = [];
 
 /// The most sets of floors [towerFloorsFor] keeps: a climb asks for at
 /// most three (its own, the spoils' and the shortcut preview's arguments).
@@ -545,18 +544,16 @@ TowerFloor _floorOf(
   List<String>? drawnOut,
 ]) {
   final budget = towerBudgetOf(floor);
-  final climb =
-      towerClimbScale(floor) *
+  final climb = towerClimbScale(floor) *
       (events >= towerPeacefulEvents
           ? towerPeacefulExtras[floor] ??
-                towerEventsExtras[floor] ??
-                budget.extra
+              towerEventsExtras[floor] ??
+              budget.extra
           : events >= 1
-          ? towerEventsExtras[floor] ?? budget.extra
-          : budget.extra);
-  final extra = heat > 0
-      ? climb * towerHeatScaleOf(heat, floor, rules: rules)
-      : climb;
+              ? towerEventsExtras[floor] ?? budget.extra
+              : budget.extra);
+  final extra =
+      heat > 0 ? climb * towerHeatScaleOf(heat, floor, rules: rules) : climb;
   // Smoke: one affix more on a warden's or a boss's floor.
   final more = towerHeatAffixesOf(
     heat,
@@ -567,8 +564,7 @@ TowerFloor _floorOf(
   final random = towerRandom(seed, floor, TowerStream.foes);
   final affixRandom = towerRandom(seed, floor, TowerStream.affix);
   List<EnemyAffix> affixes(bool pack) {
-    final count =
-        budget.minAffixes +
+    final count = budget.minAffixes +
         more +
         affixRandom.nextInt(budget.maxAffixes - budget.minAffixes + 1);
     final pool = [
@@ -627,8 +623,7 @@ TowerFloor _floorOf(
           .toList();
       final size =
           budget.minFoes + random.nextInt(budget.maxFoes - budget.minFoes + 1);
-      final pack =
-          size > 1 &&
+      final pack = size > 1 &&
           packs.isNotEmpty &&
           (budget.minFoes > 1 || random.nextDouble() < budget.packChance);
       final List<String> ids;
@@ -642,8 +637,7 @@ TowerFloor _floorOf(
       ids.sort(
         (a, b) => _healthOf(b, enemies).compareTo(_healthOf(a, enemies)),
       );
-      final elite =
-          !pack &&
+      final elite = !pack &&
           random.nextDouble() <
               towerEliteChanceOf(heat, floor, budget.eliteChance, rules: rules);
       // Rules 26: a lone Elite on the floors leading to a giant is one of
@@ -651,8 +645,7 @@ TowerFloor _floorOf(
       // from this floor's own stream so nothing else moves.
       // Floors 21-24 hold only packs, so the Elite roll is made there after
       // the pack's draw, and a hit puts the old warden in the pack's place.
-      final packElite =
-          pack &&
+      final packElite = pack &&
           budget.minFoes > 1 &&
           rules >= towerGiantWardensRules &&
           towerOldWardenPoolOf(floor) != null &&

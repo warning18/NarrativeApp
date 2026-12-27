@@ -94,12 +94,13 @@ class TowerDiscoveryState {
     Set<String>? unlocked,
     List<String>? pending,
     bool? showAll,
-  }) => TowerDiscoveryState(
-    loaded: loaded ?? this.loaded,
-    unlocked: unlocked ?? this.unlocked,
-    pending: pending ?? this.pending,
-    showAll: showAll ?? this.showAll,
-  );
+  }) =>
+      TowerDiscoveryState(
+        loaded: loaded ?? this.loaded,
+        unlocked: unlocked ?? this.unlocked,
+        pending: pending ?? this.pending,
+        showAll: showAll ?? this.showAll,
+      );
 
   /// Whether [id] is on the screen.
   bool shows(String id) =>
@@ -132,15 +133,13 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
       return;
     }
     // Never seen: a player with Tower data already knows the Tower.
-    final knows =
-        prefs.containsKey(towerRunPrefsKey) ||
+    final knows = prefs.containsKey(towerRunPrefsKey) ||
         prefs.containsKey(towerMarksPrefsKey);
     state = state.copyWith(
       loaded: true,
       showAll: showAll,
-      unlocked: knows
-          ? {...towerDiscoveryIds, ...towerDiscoveryLaterIds}
-          : const {},
+      unlocked:
+          knows ? {...towerDiscoveryIds, ...towerDiscoveryLaterIds} : const {},
     );
     await _save();
   }
@@ -197,8 +196,8 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
 
 final towerDiscoveryProvider =
     StateNotifierProvider<TowerDiscovery, TowerDiscoveryState>(
-      (ref) => TowerDiscovery(),
-    );
+  (ref) => TowerDiscovery(),
+);
 
 /// Whether [id] is on the screen (watching, so the screen redraws when it
 /// arrives).

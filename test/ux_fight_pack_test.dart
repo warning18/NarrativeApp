@@ -55,7 +55,9 @@ void main() {
   final ids = [for (final e in longest.take(3)) e.$1];
   final dice = (jsonDecode(
     File('assets/gamedata/dice.json').readAsStringSync(),
-  ) as Map<String, dynamic>).keys.toList();
+  ) as Map<String, dynamic>)
+      .keys
+      .toList();
 
   testWidgets('a pack of three foes reads on a phone, EN and FR', (
     tester,
@@ -76,20 +78,21 @@ void main() {
     // As the story's fight is opened (loadedGameDb): the records in the
     // language read.
     Widget fight() => Consumer(
-      builder: (context, ref, _) {
-        final db = ref.watch(localizedDbProvider(enemiesSchema)).value;
-        if (db == null) return const SizedBox.shrink();
-        return FightScreen(
-          enemyId: ids.first,
-          enemy: db[ids.first] as Map<String, dynamic>,
-          additionalEnemyIds: ids.skip(1).toList(),
-          additionalEnemies: {
-            for (final id in ids.skip(1)) id: db[id] as Map<String, dynamic>,
+          builder: (context, ref, _) {
+            final db = ref.watch(localizedDbProvider(enemiesSchema)).value;
+            if (db == null) return const SizedBox.shrink();
+            return FightScreen(
+              enemyId: ids.first,
+              enemy: db[ids.first] as Map<String, dynamic>,
+              additionalEnemyIds: ids.skip(1).toList(),
+              additionalEnemies: {
+                for (final id in ids.skip(1))
+                  id: db[id] as Map<String, dynamic>,
+              },
+              random: Random(7),
+            );
           },
-          random: Random(7),
         );
-      },
-    );
     await runSmoke(
       tester,
       [

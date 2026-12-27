@@ -33,21 +33,21 @@ class TowerRuleTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
-    decoration: BoxDecoration(
-      color: inkBlack.withValues(alpha: 0.78),
-      border: Border.all(color: inkSlate),
-      borderRadius: BorderRadius.circular(3),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: IconSize.inline, color: inkPaper),
-        const SizedBox(width: 4),
-        Flexible(child: Text(words, style: inkProse(11, inkPaper))),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+        decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.78),
+          border: Border.all(color: inkSlate),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: IconSize.inline, color: inkPaper),
+            const SizedBox(width: 4),
+            Flexible(child: Text(words, style: inkProse(11, inkPaper))),
+          ],
+        ),
+      );
 }
 
 /// The die's swap mark on the fight page before its first roll: a tap opens
@@ -61,36 +61,36 @@ class TowerDieSwapMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    child: GestureDetector(
-      key: const Key('tower_die_swap'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      // 32 dp to tap, a 22 dp disc drawn.
-      child: SizedBox(
-        width: 32,
-        height: 32,
-        child: Center(
-          child: Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              color: inkBlack,
-              border: Border.all(color: inkGold, width: 1.5),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.swap_horiz,
-              size: IconSize.s16,
-              color: inkGold,
+        button: true,
+        label: label,
+        child: GestureDetector(
+          key: const Key('tower_die_swap'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          // 32 dp to tap, a 22 dp disc drawn.
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: Center(
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: inkBlack,
+                  border: Border.all(color: inkGold, width: 1.5),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.swap_horiz,
+                  size: IconSize.s16,
+                  color: inkGold,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 /// One die the hero may fight with: its id, name and faces as they roll.

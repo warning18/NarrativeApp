@@ -443,7 +443,7 @@ void _screw(Canvas canvas, Offset c, double r, double t) {
   for (var k = 0; k < 2; k++) {
     final d =
         Offset(math.cos(a + k * math.pi / 2), math.sin(a + k * math.pi / 2)) *
-        r;
+            r;
     canvas.drawLine(
       c - d,
       c + d,

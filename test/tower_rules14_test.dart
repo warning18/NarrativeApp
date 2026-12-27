@@ -17,12 +17,12 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(String calling, int rules) => towerStart(
-    seed: 7,
-    raceId: 'human',
-    professionId: calling,
-    rules: rules,
-    data: data,
-  );
+        seed: 7,
+        raceId: 'human',
+        professionId: calling,
+        rules: rules,
+        data: data,
+      );
 
   /// The late wall's share of [calling]'s foes on [floor]: rules 14's
   /// band scale over rules 13's, the same floor.
@@ -59,8 +59,8 @@ void main() {
         final expected = floor == wall
             ? 0.93
             : floor >= from && floor < wall
-            ? before
-            : 1.0;
+                ? before
+                : 1.0;
         expect(
           wallOn(calling, floor),
           closeTo(expected, 1e-9),

@@ -29,10 +29,9 @@ Future<bool> showChapterChest(
   int chapter,
 ) async {
   final lang = ref.read(appLanguageProvider);
-  final met =
-      (ref.read(playerSessionProvider).chapterGoalsMet['$chapter'] ??
-              const <String>[])
-          .length;
+  final met = (ref.read(playerSessionProvider).chapterGoalsMet['$chapter'] ??
+          const <String>[])
+      .length;
   final open = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
@@ -48,8 +47,7 @@ Future<bool> showChapterChest(
     chapter,
     items: items,
     random: Random(),
-    preferredScalingStat:
-        (professions[session.professionId]
+    preferredScalingStat: (professions[session.professionId]
                 as Map<String, dynamic>?)?['preferredScalingStat']
             ?.toString() ??
         '',

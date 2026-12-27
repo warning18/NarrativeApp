@@ -28,8 +28,7 @@ void main() {
     InkSprites.reset();
   });
 
-  TowerRun table(List<TowerReward> offer) =>
-      towerStart(
+  TowerRun table(List<TowerReward> offer) => towerStart(
         seed: 1,
         raceId: 'human',
         professionId: 'rogue',

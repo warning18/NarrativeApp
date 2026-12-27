@@ -85,8 +85,7 @@ void main() {
       final calm = await _turn(tester, tapKey: null);
       final board = await _turn(tester, tapKey: 'board');
       final grey = await _turn(tester, tapKey: 'fight_grey_row');
-      final report =
-          'untouched ${calm.$1} ms, board taps ${board.$1} ms, '
+      final report = 'untouched ${calm.$1} ms, board taps ${board.$1} ms, '
           'grey row taps ${grey.$1} ms';
       expect(calm.$1, greaterThan(10000), reason: report);
       expect(board.$1, lessThan(5000), reason: report);
@@ -114,8 +113,7 @@ void main() {
       final before = await twoTurns();
       towerWordsOverlapFoe = true;
       final after = await twoTurns();
-      final report =
-          'waiting for the words ${before.$1} ms, overlapping '
+      final report = 'waiting for the words ${before.$1} ms, overlapping '
           '${after.$1} ms';
       expect(after.$1, lessThanOrEqualTo(before.$1), reason: report);
       expect(after.$2, before.$2, reason: 'the same blows: $report');

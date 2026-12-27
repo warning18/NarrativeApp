@@ -69,9 +69,7 @@ Future<void> _enter(WidgetTester tester, GlobalKey boundary, Size size) async {
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'warrior',
@@ -87,9 +85,7 @@ Future<void> _enter(WidgetTester tester, GlobalKey boundary, Size size) async {
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
   };
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
             enemyId: 'slum_thug',
@@ -177,8 +173,7 @@ void main() {
       expect(
         onTray,
         greaterThan(20),
-        reason:
-            'the aim colour is on the dice tray at $size '
+        reason: 'the aim colour is on the dice tray at $size '
             '(the line is drawn)',
       );
 
@@ -196,8 +191,7 @@ void main() {
       expect(
         onGround,
         greaterThan(40),
-        reason:
-            'the aim line is on the screen above the dice tray at '
+        reason: 'the aim line is on the screen above the dice tray at '
             '$size ($onGround pixels of the aim colour in $ground), not '
             "cut off at the tray's top edge",
       );
@@ -211,8 +205,7 @@ void main() {
       expect(
         atCard,
         greaterThan(4),
-        reason:
-            'the aim line reaches the target card at $size '
+        reason: 'the aim line reaches the target card at $size '
             '($atCard pixels in $nearCard)',
       );
     }

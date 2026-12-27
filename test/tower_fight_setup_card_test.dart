@@ -37,9 +37,7 @@ void main() {
           tester.element(find.byType(MaterialApp)),
         );
         await tester.runAsync(
-          () => container
-              .read(playerSessionProvider.notifier)
-              .loadSession(
+          () => container.read(playerSessionProvider.notifier).loadSession(
                 PlayerSession.fromJson({
                   'raceId': 'human',
                   'professionId': 'warrior',
@@ -53,9 +51,7 @@ void main() {
           enemy: sturdyFoe(),
           modifiers: EncounterModifiers(tower: tower, calmOpening: true),
         );
-        tester
-            .state<NavigatorState>(find.byType(Navigator).first)
-            .push(
+        tester.state<NavigatorState>(find.byType(Navigator).first).push(
               MaterialPageRoute<bool>(
                 builder: (_) => tower
                     ? TowerNight(

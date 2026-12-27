@@ -46,8 +46,7 @@ void main() {
     final picked = <String>[];
     while (todo.isNotEmpty) {
       final best = foes.entries.reduce(
-        (a, b) =>
-            a.value.intersection(todo).length >=
+        (a, b) => a.value.intersection(todo).length >=
                 b.value.intersection(todo).length
             ? a
             : b,
@@ -76,18 +75,16 @@ void main() {
       () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
     );
     Future<void> session(Map<String, int> kills) => tester.runAsync(
-      () => c
-          .read(playerSessionProvider.notifier)
-          .loadSession(
-            PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'ownedDiceIds': ['starter_die'],
-              'equippedDiceId': 'starter_die',
-              'enemyKillCounts': kills,
-            }),
-          ),
-    );
+          () => c.read(playerSessionProvider.notifier).loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'warrior',
+                  'ownedDiceIds': ['starter_die'],
+                  'equippedDiceId': 'starter_die',
+                  'enemyKillCounts': kills,
+                }),
+              ),
+        );
 
     int marks(String kind) => find
         .byWidgetPredicate(
@@ -103,9 +100,7 @@ void main() {
       // Beating the kind teaches only resistances: a foe with none is met once.
       for (final met in [false, if (resist > 0) true]) {
         await session(met ? {id: 1} : <String, int>{});
-        tester
-            .state<NavigatorState>(find.byType(Navigator).first)
-            .push(
+        tester.state<NavigatorState>(find.byType(Navigator).first).push(
               MaterialPageRoute<bool>(
                 builder: (_) => FightScreen(
                   enemyId: id,

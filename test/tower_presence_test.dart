@@ -19,7 +19,8 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() => towerPresenceOverride = false);
 
-  test('Charisma to Presence: the score itself (the small scale), never '
+  test(
+      'Charisma to Presence: the score itself (the small scale), never '
       'under 0', () {
     expect(
       [

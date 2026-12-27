@@ -181,9 +181,8 @@ void main() {
       // "Fury", and over the Kindler's Watchfire).
       final told = keyed((k) => k.startsWith('simple_struck_line_'));
       if (told.evaluate().isNotEmpty) {
-        final own = find
-            .descendant(of: told, matching: find.byType(Text))
-            .evaluate();
+        final own =
+            find.descendant(of: told, matching: find.byType(Text)).evaluate();
         final line = tester.getRect(told.first).deflate(2);
         for (final e in find.byType(Text).hitTestable().evaluate()) {
           final said = (e.widget as Text).data ?? '';
@@ -256,10 +255,9 @@ void main() {
           for (final k in ['spells_close', 'strip_sheet_close'])
             // The drawn round in the 48 dp that take the tap.
             if (up(k)) tester.getRect(key(k).first).deflate(9),
-          for (final e
-              in find
-                  .byWidgetPredicate((w) => w is BottomSheet || w is Dialog)
-                  .evaluate())
+          for (final e in find
+              .byWidgetPredicate((w) => w is BottomSheet || w is Dialog)
+              .evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
         ];
         for (final MapEntry(key: who, value: r) in figures.entries) {
@@ -372,37 +370,38 @@ void main() {
   }
 
   List<(String, Map<String, dynamic>)> pack(int n) => [
-    for (final id in ['harbor_rat', 'street_bandit', 'white_soldier'].take(n))
-      (id, foe(id, health: 400, move: _venom)),
-  ];
+        for (final id
+            in ['harbor_rat', 'street_bandit', 'white_soldier'].take(n))
+          (id, foe(id, health: 400, move: _venom)),
+      ];
   const life = {'maxHealth': 900, 'currentHealth': 900};
   const limit = Timeout(Duration(minutes: 9));
 
   for (final (name, calling, foes, spells, rounds, floor, descent, sky, anomaly)
       in [
-        ('mage-3', 'mage', 3, 8, 6, 4, false, WeatherKind.rain, null),
-        ('mage-1', 'mage', 1, 2, 1, 4, false, WeatherKind.rain, null),
-        ('mage-2', 'mage', 2, 4, 1, 23, false, WeatherKind.fog, 'fog_bank'),
-        (
-          'descent-ranger-3',
-          'ranger',
-          3,
-          2,
-          1,
-          12,
-          true,
-          WeatherKind.snow,
-          null,
-        ),
-        ('rogue-2', 'rogue', 2, 3, 1, 8, false, WeatherKind.ash, null),
-        ('cleric-3', 'cleric', 3, 5, 1, 14, false, WeatherKind.rain, null),
-        ('warrior-3', 'warrior', 3, 1, 1, 27, false, WeatherKind.rain, null),
-        ('warrior-1', 'warrior', 1, 0, 1, 2, false, WeatherKind.rain, null),
-        ('rogue-0', 'rogue', 2, 0, 1, 8, false, WeatherKind.rain, null),
-        ('ranger-0', 'ranger', 2, 0, 1, 8, false, WeatherKind.rain, null),
-        ('cleric-0', 'cleric', 2, 0, 1, 8, false, WeatherKind.rain, null),
-        ('mage-0', 'mage', 2, 0, 1, 8, false, WeatherKind.rain, null),
-      ]) {
+    ('mage-3', 'mage', 3, 8, 6, 4, false, WeatherKind.rain, null),
+    ('mage-1', 'mage', 1, 2, 1, 4, false, WeatherKind.rain, null),
+    ('mage-2', 'mage', 2, 4, 1, 23, false, WeatherKind.fog, 'fog_bank'),
+    (
+      'descent-ranger-3',
+      'ranger',
+      3,
+      2,
+      1,
+      12,
+      true,
+      WeatherKind.snow,
+      null,
+    ),
+    ('rogue-2', 'rogue', 2, 3, 1, 8, false, WeatherKind.ash, null),
+    ('cleric-3', 'cleric', 3, 5, 1, 14, false, WeatherKind.rain, null),
+    ('warrior-3', 'warrior', 3, 1, 1, 27, false, WeatherKind.rain, null),
+    ('warrior-1', 'warrior', 1, 0, 1, 2, false, WeatherKind.rain, null),
+    ('rogue-0', 'rogue', 2, 0, 1, 8, false, WeatherKind.rain, null),
+    ('ranger-0', 'ranger', 2, 0, 1, 8, false, WeatherKind.rain, null),
+    ('cleric-0', 'cleric', 2, 0, 1, 8, false, WeatherKind.rain, null),
+    ('mage-0', 'mage', 2, 0, 1, 8, false, WeatherKind.rain, null),
+  ]) {
     if (!_all && !_quick.contains(name)) continue;
     testWidgets('$name: nothing opened hides a fighter or a plate', (
       tester,
@@ -426,10 +425,9 @@ void main() {
     }, timeout: limit);
   }
 
-  for (final calling
-      in _all
-          ? ['mage', 'ranger', 'warrior', 'rogue', 'cleric']
-          : ['mage', 'warrior', 'cleric']) {
+  for (final calling in _all
+      ? ['mage', 'ranger', 'warrior', 'rogue', 'cleric']
+      : ['mage', 'warrior', 'cleric']) {
     testWidgets(
       'a giant, $calling: nothing opened hides a fighter or a plate',
       (tester) async {

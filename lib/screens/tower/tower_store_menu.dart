@@ -85,43 +85,45 @@ class TowerStoreMenu extends ConsumerWidget {
   final void Function(int dieIndex, int face)? onTrueCut;
 
   String _name(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
-    TowerStoreGoodKind.salve => tr(ref, 'tower_merchant_salve'),
-    TowerStoreGoodKind.potions => tr(ref, 'tower_merchant_potions'),
-    TowerStoreGoodKind.boon => tr(ref, 'tower_merchant_boon'),
-    TowerStoreGoodKind.extraBoon => tr(ref, 'tower_merchant_extra_boon'),
-    TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith'),
-    // The Hooded Stranger's wares (minimal rows, Core's hooks: UX-2
-    // draws them, Narrative words them).
-    _ => tr(ref, 'tower_ware_${g.id}'),
-  };
+        TowerStoreGoodKind.salve => tr(ref, 'tower_merchant_salve'),
+        TowerStoreGoodKind.potions => tr(ref, 'tower_merchant_potions'),
+        TowerStoreGoodKind.boon => tr(ref, 'tower_merchant_boon'),
+        TowerStoreGoodKind.extraBoon => tr(ref, 'tower_merchant_extra_boon'),
+        TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith'),
+        // The Hooded Stranger's wares (minimal rows, Core's hooks: UX-2
+        // draws them, Narrative words them).
+        _ => tr(ref, 'tower_ware_${g.id}'),
+      };
 
   String _text(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
-    TowerStoreGoodKind.salve => _fill(ref, 'tower_merchant_salve_text', {
-      'n': (towerSalveShare * 100).round(),
-    }),
-    TowerStoreGoodKind.potions => _fill(ref, 'tower_merchant_potions_text', {
-      'n': g.amount,
-    }),
-    TowerStoreGoodKind.boon ||
-    TowerStoreGoodKind.extraBoon => tr(ref, 'tower_merchant_boon_text'),
-    TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith_text'),
-    // No card to give a hero who already carries one: the ware alone.
-    TowerStoreGoodKind.rareCard when g.cardId == null => tr(
-      ref,
-      'tower_ware_rare_desc',
-    ),
-    TowerStoreGoodKind.rareCard =>
-      '${tr(ref, 'tower_rare_${g.cardId}_name')}'
-          ' · ${tr(ref, 'tower_ware_rare_desc')}',
-    TowerStoreGoodKind.bloodPrice => _fill(ref, 'tower_ware_blood_desc', {
-      'n': (towerBloodShare * 100).round(),
-    }),
-    // A rare merchant's Relic, Sigil or die (rules 23): its name first.
-    TowerStoreGoodKind.rareWare when g.cardId != null =>
-      '${_cardName(ref, g.cardId!)}'
-          ' · ${_fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount})}',
-    _ => _fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount}),
-  };
+        TowerStoreGoodKind.salve => _fill(ref, 'tower_merchant_salve_text', {
+            'n': (towerSalveShare * 100).round(),
+          }),
+        TowerStoreGoodKind.potions =>
+          _fill(ref, 'tower_merchant_potions_text', {
+            'n': g.amount,
+          }),
+        TowerStoreGoodKind.boon ||
+        TowerStoreGoodKind.extraBoon =>
+          tr(ref, 'tower_merchant_boon_text'),
+        TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith_text'),
+        // No card to give a hero who already carries one: the ware alone.
+        TowerStoreGoodKind.rareCard when g.cardId == null => tr(
+            ref,
+            'tower_ware_rare_desc',
+          ),
+        TowerStoreGoodKind.rareCard =>
+          '${tr(ref, 'tower_rare_${g.cardId}_name')}'
+              ' · ${tr(ref, 'tower_ware_rare_desc')}',
+        TowerStoreGoodKind.bloodPrice => _fill(ref, 'tower_ware_blood_desc', {
+            'n': (towerBloodShare * 100).round(),
+          }),
+        // A rare merchant's Relic, Sigil or die (rules 23): its name first.
+        TowerStoreGoodKind.rareWare when g.cardId != null =>
+          '${_cardName(ref, g.cardId!)}'
+              ' · ${_fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount})}',
+        _ => _fill(ref, 'tower_ware_${g.id}_desc', {'n': g.amount}),
+      };
 
   /// The name of the piece of gear or the die [id] a rare ware is.
   String _cardName(WidgetRef ref, String id) {
@@ -131,63 +133,63 @@ class TowerStoreMenu extends ConsumerWidget {
   }
 
   String _price(WidgetRef ref, int n) => _fill(
-    ref,
-    n == 1 ? 'tower_merchant_price_one' : 'tower_merchant_price',
-    {'n': n},
-  );
+        ref,
+        n == 1 ? 'tower_merchant_price_one' : 'tower_merchant_price',
+        {'n': n},
+      );
 
   /// What [g] costs: its coins, or the Stranger's blood price in max health.
   String _cost(WidgetRef ref, TowerStoreGood g) =>
       g.kind == TowerStoreGoodKind.bloodPrice
-      ? _fill(ref, 'tower_merchant_blood_price', {'n': g.healthCost})
-      : _price(ref, g.price);
+          ? _fill(ref, 'tower_merchant_blood_price', {'n': g.healthCost})
+          : _price(ref, g.price);
 
   Widget _picture(TowerStoreGood g) => switch (g.kind) {
-    TowerStoreGoodKind.salve => PixelIcon(
-      ItemIcons.pathFor('salve'),
-      size: IconSize.s32,
-    ),
-    TowerStoreGoodKind.potions => PixelIcon(
-      ItemIcons.pathFor('potion_bundle'),
-      size: IconSize.s32,
-    ),
-    TowerStoreGoodKind.smith => const Icon(
-      Icons.hardware,
-      size: IconSize.s32,
-      color: inkPaper,
-    ),
-    TowerStoreGoodKind.rareCard => const PixelGlyph(
-      PixelGlyphs.towerWareRare32,
-      size: IconSize.s32,
-    ),
-    TowerStoreGoodKind.sealedGear => const PixelGlyph(
-      PixelGlyphs.towerWareSealed32,
-      size: IconSize.s32,
-    ),
-    TowerStoreGoodKind.weatherCharm => const PixelGlyph(
-      PixelGlyphs.towerWareCharm32,
-      size: IconSize.s32,
-    ),
-    TowerStoreGoodKind.mapScrap => const PixelGlyph(
-      PixelGlyphs.towerWareMap32,
-      size: IconSize.s32,
-    ),
-    TowerStoreGoodKind.bloodPrice => const PixelGlyph(
-      PixelGlyphs.towerWareBlood32,
-      size: IconSize.s32,
-    ),
-    // A rare merchant's ware (rules 23, v2.10.408): the picture the game
-    // already draws for it when there is one (the relic's and the
-    // Sigil's item, the mastery die's plate, a die for the clan's), else
-    // Art's own (the Scribe's three, the two knots, the candle's end).
-    TowerStoreGoodKind.rareWare => _rarePicture(g),
-    // The Knot-Mender's two knots on one face (towerTrueCut).
-    TowerStoreGoodKind.trueCut => const PixelGlyph(
-      PixelGlyphs.towerWareDiceCut32,
-      size: IconSize.s32,
-    ),
-    _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
-  };
+        TowerStoreGoodKind.salve => PixelIcon(
+            ItemIcons.pathFor('salve'),
+            size: IconSize.s32,
+          ),
+        TowerStoreGoodKind.potions => PixelIcon(
+            ItemIcons.pathFor('potion_bundle'),
+            size: IconSize.s32,
+          ),
+        TowerStoreGoodKind.smith => const Icon(
+            Icons.hardware,
+            size: IconSize.s32,
+            color: inkPaper,
+          ),
+        TowerStoreGoodKind.rareCard => const PixelGlyph(
+            PixelGlyphs.towerWareRare32,
+            size: IconSize.s32,
+          ),
+        TowerStoreGoodKind.sealedGear => const PixelGlyph(
+            PixelGlyphs.towerWareSealed32,
+            size: IconSize.s32,
+          ),
+        TowerStoreGoodKind.weatherCharm => const PixelGlyph(
+            PixelGlyphs.towerWareCharm32,
+            size: IconSize.s32,
+          ),
+        TowerStoreGoodKind.mapScrap => const PixelGlyph(
+            PixelGlyphs.towerWareMap32,
+            size: IconSize.s32,
+          ),
+        TowerStoreGoodKind.bloodPrice => const PixelGlyph(
+            PixelGlyphs.towerWareBlood32,
+            size: IconSize.s32,
+          ),
+        // A rare merchant's ware (rules 23, v2.10.408): the picture the game
+        // already draws for it when there is one (the relic's and the
+        // Sigil's item, the mastery die's plate, a die for the clan's), else
+        // Art's own (the Scribe's three, the two knots, the candle's end).
+        TowerStoreGoodKind.rareWare => _rarePicture(g),
+        // The Knot-Mender's two knots on one face (towerTrueCut).
+        TowerStoreGoodKind.trueCut => const PixelGlyph(
+            PixelGlyphs.towerWareDiceCut32,
+            size: IconSize.s32,
+          ),
+        _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
+      };
 
   Widget _rarePicture(TowerStoreGood g) {
     final card = g.cardId;
@@ -328,8 +330,7 @@ class TowerStoreMenu extends ConsumerWidget {
             sub: f.honesLeft > 0
                 ? _fill(ref, 'tower_merchant_smith_to', {
                     'from': f.value,
-                    'to':
-                        f.value +
+                    'to': f.value +
                         (cut ? min(towerTrueCutHones, f.honesLeft) : 1),
                   })
                 : tr(ref, 'tower_merchant_smith_none'),
@@ -340,8 +341,8 @@ class TowerStoreMenu extends ConsumerWidget {
     (cut
             ? onTrueCut
             : blood
-            ? onBlood
-            : onSmith)
+                ? onBlood
+                : onSmith)
         ?.call(die.index, face);
   }
 
@@ -388,12 +389,12 @@ class TowerStoreMenu extends ConsumerWidget {
                                 color: g.soldOut
                                     ? theme.colorScheme.onSurfaceVariant
                                     : g.affordable
-                                    ? inkPaper
-                                    // Red for coins short only: a
-                                    // good of no use now is grey.
-                                    : towerStallShort(g, wallet)
-                                    ? inkRed
-                                    : inkGrey,
+                                        ? inkPaper
+                                        // Red for coins short only: a
+                                        // good of no use now is grey.
+                                        : towerStallShort(g, wallet)
+                                            ? inkRed
+                                            : inkGrey,
                               ),
                             ),
                           ],

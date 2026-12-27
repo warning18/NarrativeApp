@@ -137,9 +137,13 @@ void main() {
     await dismissPopins(tester);
     expect(rig.has('tower_event_face'), isTrue, reason: 'no Face it button');
     expect(await rig.tapKey('tower_event_face'), isTrue);
-    await watch(tester, rig, [
-      'tower_check_roll',
-      'tower_ambush_banner',
-    ], frames: 240);
+    await watch(
+        tester,
+        rig,
+        [
+          'tower_check_roll',
+          'tower_ambush_banner',
+        ],
+        frames: 240);
   });
 }

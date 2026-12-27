@@ -83,9 +83,7 @@ void main() {
         () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$3),
       );
       await tester.runAsync(
-        () => c
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => c.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -98,29 +96,27 @@ void main() {
         final errors = <String>[];
         final old = FlutterError.onError;
         FlutterError.onError = (d) => errors.add(
-          d
-              .toString()
-              .split('\n')
-              .where(
-                (l) =>
-                    l.contains('overflowed') ||
-                    l.contains('error-causing') ||
-                    l.contains('creator') ||
-                    l.contains('file:'),
-              )
-              .take(2)
-              .join(' | '),
-        );
-        tester
-            .state<NavigatorState>(find.byType(Navigator).first)
-            .push(
+              d
+                  .toString()
+                  .split('\n')
+                  .where(
+                    (l) =>
+                        l.contains('overflowed') ||
+                        l.contains('error-causing') ||
+                        l.contains('creator') ||
+                        l.contains('file:'),
+                  )
+                  .take(2)
+                  .join(' | '),
+            );
+        tester.state<NavigatorState>(find.byType(Navigator).first).push(
               MaterialPageRoute<bool>(
                 builder: (_) => FightScreen(
                   enemyId: e.key,
                   enemy: {
                     ...(cfg.$3 == AppLanguage.fr
                         ? frenchOverlay({e.key: e.value})[e.key]
-                              as Map<String, dynamic>
+                            as Map<String, dynamic>
                         : e.value),
                     'skillMoves': const <dynamic>[],
                   },

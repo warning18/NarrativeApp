@@ -37,7 +37,8 @@ void main() {
       (15, false, 'fr', calling, 640.0),
   ];
   for (final (floor, descent, lang, calling, height) in cases) {
-    testWidgets('${descent ? 'depth' : 'floor'} $floor, $lang, $calling: '
+    testWidgets(
+        '${descent ? 'depth' : 'floor'} $floor, $lang, $calling: '
         'fits 360x${height.round()}', (tester) async {
       rootBundle.clear();
       InkSprites.reset();
@@ -98,19 +99,16 @@ void main() {
       await tapKey('tower_continue');
       final fight = find.byWidgetPredicate(
         (w) => switch (w.key) {
-          ValueKey<String>(:final value) =>
-            value == 'tower_fight' ||
-                (value.startsWith('tower_fight_') &&
-                    !value.startsWith('tower_fight_faces_')),
+          ValueKey<String>(:final value) => value == 'tower_fight' ||
+              (value.startsWith('tower_fight_') &&
+                  !value.startsWith('tower_fight_faces_')),
           _ => false,
         },
       );
-      for (
-        var i = 0;
-        i < 12 &&
-            find.byKey(const Key('fight_enter_battle')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 12 &&
+              find.byKey(const Key('fight_enter_battle')).evaluate().isEmpty;
+          i++) {
         if (fight.evaluate().isNotEmpty) {
           await tester.ensureVisible(fight.first);
           await tester.pump();
@@ -138,11 +136,9 @@ void main() {
       );
       expect(tester.takeException(), isNull, reason: 'before the roll');
       // Roll once the hero's turn is on (a giant may act first).
-      for (
-        var i = 0;
-        i < 12 && find.byKey(const Key('colossus_keep')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 12 && find.byKey(const Key('colossus_keep')).evaluate().isEmpty;
+          i++) {
         for (final k in ['colossus_foe_tap', 'colossus_roll']) {
           final f = find.byKey(Key(k));
           if (f.evaluate().isNotEmpty) {
@@ -198,8 +194,7 @@ void main() {
         expect(
           size * drawn / laid,
           greaterThanOrEqualTo(9.99),
-          reason:
-              '${e.widget.key} words drawn at '
+          reason: '${e.widget.key} words drawn at '
               '${(size * drawn / laid).toStringAsFixed(1)} dp',
         );
       }

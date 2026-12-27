@@ -83,9 +83,8 @@ void main() {
         final said = <(String, Rect)>[
           for (final e in find.byType(RichText).hitTestable().evaluate())
             if ((e.widget as RichText).text.toPlainText().trim()
-                    // (An icon is a letter of its own font, U+E000 on.)
-                    case final String t
-                when t.isNotEmpty && t.runes.first < 0xE000)
+                // (An icon is a letter of its own font, U+E000 on.)
+                case final String t when t.isNotEmpty && t.runes.first < 0xE000)
               (t, tester.getRect(find.byWidget(e.widget))),
         ];
         final health = [

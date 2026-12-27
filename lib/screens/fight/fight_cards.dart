@@ -58,8 +58,7 @@ extension _FightCards on _FightScreenState {
     final actor = id == null ? null : _memberById(id);
     final face = id == null ? null : _currentFaces[id];
     if (actor == null || face == null) return null;
-    final skills =
-        ref.read(localizedDbProvider(skillsSchema)).value ??
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value ??
         const <String, dynamic>{};
     final e = _elementFor(face, _availableSkillsFor(actor, skills));
     return e == 'None' ? null : e;
@@ -128,8 +127,7 @@ extension _FightCards on _FightScreenState {
     int meterAfter,
     Map<String, int> losses,
     bool unbroken,
-  })
-  _incomingBreakdown(_PartyMember member, Map<String, dynamic> items) {
+  }) _incomingBreakdown(_PartyMember member, Map<String, dynamic> items) {
     if (member.isKnockedOut) {
       return (
         net: 0,
@@ -323,9 +321,8 @@ extension _FightCards on _FightScreenState {
     }
     final armour = _armourOf(target, items);
     // The Briar Guard's armour comes back as the round opens.
-    final left = now.losses.isEmpty
-        ? _meterAtFoesTurn(target, plan)
-        : now.meterAfter;
+    final left =
+        now.losses.isEmpty ? _meterAtFoesTurn(target, plan) : now.meterAfter;
     var meter = target.isPlayer && _core.has(Spec.briarGuard)
         ? briarMeterRegained(left, target.armourOpening)
         : left;
@@ -352,7 +349,7 @@ extension _FightCards on _FightScreenState {
             );
       final resist =
           _elementalResist(move.move.element, target.equippedItemIds, items) +
-          armourMeterFlatCut(armour);
+              armourMeterFlatCut(armour);
       final soak = _metered(
         target,
         max(0, blow - resist),
@@ -392,8 +389,7 @@ extension _FightCards on _FightScreenState {
         foeDamage: e.damage,
         dealt: loss,
       );
-      final laid =
-          move.inflictedStatus ??
+      final laid = move.inflictedStatus ??
           (e.hasAffix(EnemyAffix.venomous) ? _venomousPoison : null);
       if (laid != null) {
         effects = applyStatusEffect(
@@ -409,8 +405,7 @@ extension _FightCards on _FightScreenState {
 
   /// A told blow in the foe's sheet: its strength, then what the hero would
   /// lose of it when his armour takes a part ("29 damage, 17 after armour").
-  String _toldSentence(int raw, int? loss) =>
-      '$raw ${tr(ref, 'damage_word')}'
+  String _toldSentence(int raw, int? loss) => '$raw ${tr(ref, 'damage_word')}'
       '${loss == null || loss == raw ? '' : ', ${tr(ref, 'told_after_armour').replaceAll('{n}', '$loss')}'}';
 
   /// A member's health bar; the blow the party can read is drawn on it as
@@ -534,12 +529,12 @@ extension _FightCards on _FightScreenState {
         // The Tower's ink: a foe red, a friend slate grey, red when low.
         ? (foe || ratio <= 0.25 || thin ? inkRed : inkSlate)
         : foe
-        ? (ratio > 0.5
-              ? Palette.alert
-              : (ratio > 0.25 ? Palette.hot : Palette.flame))
-        : (ratio > 0.5
-              ? Palette.good
-              : (ratio > 0.25 ? Palette.flame : Palette.alert));
+            ? (ratio > 0.5
+                ? Palette.alert
+                : (ratio > 0.25 ? Palette.hot : Palette.flame))
+            : (ratio > 0.5
+                ? Palette.good
+                : (ratio > 0.25 ? Palette.flame : Palette.alert));
     return ClipRRect(
       borderRadius: BorderRadius.circular(inked ? 0 : height / 2),
       child: Container(
@@ -783,10 +778,9 @@ extension _FightCards on _FightScreenState {
         MoveCategory.guard => tr(ref, 'telegraph_category_guard'),
         MoveCategory.charge => tr(ref, 'telegraph_category_charge'),
         MoveCategory.rally => tr(ref, 'telegraph_category_rally'),
-        MoveCategory.tamper =>
-          tier == TelegraphTier.full && tamper != null
-              ? tr(ref, tamperLabelKey(tamper))
-              : tr(ref, 'telegraph_category_tamper'),
+        MoveCategory.tamper => tier == TelegraphTier.full && tamper != null
+            ? tr(ref, tamperLabelKey(tamper))
+            : tr(ref, 'telegraph_category_tamper'),
         _ => enemy.displayName,
       };
       content = Column(
@@ -837,8 +831,8 @@ extension _FightCards on _FightScreenState {
                   hitsParty
                       ? targetName
                       : showCategory
-                      ? stanceLabel
-                      : enemy.displayName,
+                          ? stanceLabel
+                          : enemy.displayName,
                   style: textStyle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -958,9 +952,8 @@ extension _FightCards on _FightScreenState {
   Future<void> _showEnemySheet(_EnemyMember enemy) {
     final lang = ref.read(appLanguageProvider);
     final pending = enemy.pendingMove;
-    final tier = pending == null
-        ? TelegraphTier.none
-        : _effectiveTierFor(enemy);
+    final tier =
+        pending == null ? TelegraphTier.none : _effectiveTierFor(enemy);
     final targetName = pending == null
         ? ''
         : _memberById(pending.targetId)?.displayName ?? '?';
@@ -971,33 +964,33 @@ extension _FightCards on _FightScreenState {
         : '${trFor(lang, 'intent_target_prefix')} $targetName';
     final categoryLabel = pending == null
         ? ''
-        : trFor(lang, switch (categoryFor(pending.move)) {
-            MoveCategory.attack => 'telegraph_category_attack',
-            MoveCategory.healSelf => 'telegraph_category_heal',
-            MoveCategory.statusDebuff => 'telegraph_category_debuff',
-            MoveCategory.guard => 'telegraph_category_guard',
-            MoveCategory.charge => 'telegraph_category_charge',
-            MoveCategory.rally => 'telegraph_category_rally',
-            MoveCategory.tamper =>
-              pending.move.tamper != null
+        : trFor(
+            lang,
+            switch (categoryFor(pending.move)) {
+              MoveCategory.attack => 'telegraph_category_attack',
+              MoveCategory.healSelf => 'telegraph_category_heal',
+              MoveCategory.statusDebuff => 'telegraph_category_debuff',
+              MoveCategory.guard => 'telegraph_category_guard',
+              MoveCategory.charge => 'telegraph_category_charge',
+              MoveCategory.rally => 'telegraph_category_rally',
+              MoveCategory.tamper => pending.move.tamper != null
                   ? tamperLabelKey(pending.move.tamper!)
                   : 'telegraph_category_tamper',
-            MoveCategory.mirror => 'tamper_mirror',
-          });
+              MoveCategory.mirror => 'tamper_mirror',
+            });
     final intentText = switch (tier) {
       TelegraphTier.none => trFor(lang, 'intent_unknown_desc'),
       TelegraphTier.target => '$targetPhrase.',
       TelegraphTier.category => '$targetPhrase ($categoryLabel).',
-      TelegraphTier.full =>
-        pending!.move.tamper != null
-            ? '$categoryLabel: ${pending.move.message} '
-                  '(${trFor(lang, tamperDescriptionKey(pending.move.tamper!))})'
-            : pending.release || pending.move.intent == EnemyIntent.attack
-            ? '$targetPhrase: '
+      TelegraphTier.full => pending!.move.tamper != null
+          ? '$categoryLabel: ${pending.move.message} '
+              '(${trFor(lang, tamperDescriptionKey(pending.move.tamper!))})'
+          : pending.release || pending.move.intent == EnemyIntent.attack
+              ? '$targetPhrase: '
                   '${pending.move.message} '
                   '(${_toldSentence(_toldFace(enemy, foeDieFaceOfMove(pending.move)).damage, _toldLoss(enemy))}'
                   '${pending.move.element != 'None' ? ', ${elementLabel(pending.move.element, lang)}' : ''}).'
-            : '$categoryLabel: ${pending.move.message}',
+              : '$categoryLabel: ${pending.move.message}',
     };
     final stateLines = <String>[
       if (enemy.staggered) trFor(lang, 'intent_staggered_label'),
@@ -1144,11 +1137,11 @@ extension _FightCards on _FightScreenState {
                   Text(
                     enemy.currentPhase == null
                         ? '${trFor(lang, 'phases_label')}: ${enemy.phases.length} '
-                              '· ${trFor(lang, 'phases_hint')}'
+                            '· ${trFor(lang, 'phases_hint')}'
                         : '${trFor(lang, 'phase_chip_prefix')} '
-                              '${enemy.phaseIndex}/${enemy.phases.length} — '
-                              '${enemy.currentPhase!.nameFor(lang)}: '
-                              '${enemy.currentPhase!.messageFor(lang)}',
+                            '${enemy.phaseIndex}/${enemy.phases.length} — '
+                            '${enemy.currentPhase!.nameFor(lang)}: '
+                            '${enemy.currentPhase!.messageFor(lang)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: Palette.arcane,
                     ),

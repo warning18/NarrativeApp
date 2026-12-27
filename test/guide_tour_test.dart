@@ -377,9 +377,7 @@ void main() {
     // No tour before there is a character to follow.
     expect(find.byKey(const Key('guide_dog')), findsNothing);
     await tester.runAsync(
-      () => _container(tester)
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => _container(tester).read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

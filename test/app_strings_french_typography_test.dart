@@ -51,8 +51,7 @@ void main() {
     expect(
       faults,
       isEmpty,
-      reason:
-          'run: python3 tool/fix_fr_typography.py --write '
+      reason: 'run: python3 tool/fix_fr_typography.py --write '
           '(then dart format lib/l10n/app_strings.dart)',
     );
   });

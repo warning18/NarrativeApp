@@ -36,11 +36,11 @@ void _paint(
 }
 
 Widget _host(Widget child, {bool still = false}) => MaterialApp(
-  home: MediaQuery(
-    data: MediaQueryData(disableAnimations: still),
-    child: Scaffold(body: SizedBox(width: 360, height: 640, child: child)),
-  ),
-);
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: still),
+        child: Scaffold(body: SizedBox(width: 360, height: 640, child: child)),
+      ),
+    );
 
 void main() {
   group('painting', () {

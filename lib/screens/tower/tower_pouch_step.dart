@@ -38,8 +38,8 @@ double towerPouchHeightOf(TowerPouch pouch) => towerPacketsOn
     // A packet keeps its picture's shape (tower_packet.dart).
     ? towerPacketHeightFor(pouch, towerStyledCardWidth)
     : pouch.kind == TowerPouchKind.clan
-    ? towerPouchBackHeight
-    : towerPouchSmallHeight;
+        ? towerPouchBackHeight
+        : towerPouchSmallHeight;
 
 /// Whether a pouch is picked first (it lifts, its line and a Take button
 /// under it) and opened by Take (v2.10.280, the user's pick: the fanned hand);
@@ -65,13 +65,14 @@ double _handLeft(
   double width,
   double mid,
   double spread,
-) => box.maxWidth / 2 - width / 2 + (i - mid) * spread;
+) =>
+    box.maxWidth / 2 - width / 2 + (i - mid) * spread;
 
 /// The words on a pouch: a clan's name, or the loot pouch's kind.
 String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
     pouch.kind == TowerPouchKind.clan
-    ? towerClanName(ref, pouch.id)
-    : tr(ref, 'tower_pouch_${pouch.id}');
+        ? towerClanName(ref, pouch.id)
+        : tr(ref, 'tower_pouch_${pouch.id}');
 
 /// The line under a pouch: a loot pouch's hint, or a clan's standing and the
 /// stats its stat card can give this calling.
@@ -121,20 +122,20 @@ Color _towerPouchTint(WidgetRef ref, TowerPouch pouch) {
 /// The emblem at a pouch back's heart, 98 card units wide.
 Widget _towerPouchEmblem(TowerPouch pouch) {
   Widget framed(Widget child, double height) => Container(
-    width: 98,
-    height: height,
-    decoration: BoxDecoration(
-      color: inkPaper,
-      border: Border.all(color: inkBlack, width: 2),
-    ),
-    child: child,
-  );
+        width: 98,
+        height: height,
+        decoration: BoxDecoration(
+          color: inkPaper,
+          border: Border.all(color: inkBlack, width: 2),
+        ),
+        child: child,
+      );
   Widget image(String asset) => Image.asset(
-    asset,
-    fit: BoxFit.fill,
-    filterQuality: FilterQuality.none,
-    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-  );
+        asset,
+        fit: BoxFit.fill,
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
   switch (pouch.kind) {
     case TowerPouchKind.clan:
       return framed(image('assets/visuals/tower_pouches/${pouch.id}.png'), 114);
@@ -155,7 +156,8 @@ Widget towerPacketOf(
   TowerPouch pouch,
   double width, {
   double open = 0,
-}) => TowerPacket(pouch: pouch, width: width, open: open);
+}) =>
+    TowerPacket(pouch: pouch, width: width, open: open);
 
 /// One pouch's tall back, [width] logical pixels wide.
 class TowerPouchBack extends ConsumerWidget {
@@ -174,24 +176,24 @@ class TowerPouchBack extends ConsumerWidget {
   /// under it says what is inside); it stays for screen readers.
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
-    label: towerPouchLabel(ref, pouch),
-    child: ExcludeSemantics(
-      child: towerPacketsOn ? towerPacketOf(ref, pouch, width) : _back(ref),
-    ),
-  );
+        label: towerPouchLabel(ref, pouch),
+        child: ExcludeSemantics(
+          child: towerPacketsOn ? towerPacketOf(ref, pouch, width) : _back(ref),
+        ),
+      );
 
   Widget _back(WidgetRef ref) => SizedBox(
-    width: width,
-    height: width * towerPouchHeightOf(pouch) / towerStyledCardWidth,
-    child: FittedBox(
-      child: TowerCardBack(
-        height: towerPouchHeightOf(pouch),
-        band: _towerPouchTint(ref, pouch),
-        name: plate ? towerPouchLabel(ref, pouch) : null,
-        emblem: _towerPouchEmblem(pouch),
-      ),
-    ),
-  );
+        width: width,
+        height: width * towerPouchHeightOf(pouch) / towerStyledCardWidth,
+        child: FittedBox(
+          child: TowerCardBack(
+            height: towerPouchHeightOf(pouch),
+            band: _towerPouchTint(ref, pouch),
+            name: plate ? towerPouchLabel(ref, pouch) : null,
+            emblem: _towerPouchEmblem(pouch),
+          ),
+        ),
+      );
 }
 
 /// The pouches of a table, side by side; a tap on one opens it. On Full the
@@ -370,54 +372,53 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
 
         // One pouch's back, leaning from a pivot at its foot.
         Widget back(int i, double mid) => TowerSwipeToChoose(
-          // A swipe up takes it, as it does a card of a table (note 25).
-          onChosen: () => _open(i),
-          child: GestureDetector(
-            key: Key('tower_pouch_$i'),
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => down(i),
-            onTapCancel: () => setState(() => _down = -1),
-            onTap: () => tap(i),
-            child: Transform.rotate(
-              angle: (i - mid) * (towerPacketsOn ? _packetTilt : _fanTilt),
-              alignment: Alignment.bottomCenter,
-              child: TowerPouchBack(pouch: pouches[i], width: width),
-            ),
-          ),
-        );
+              // A swipe up takes it, as it does a card of a table (note 25).
+              onChosen: () => _open(i),
+              child: GestureDetector(
+                key: Key('tower_pouch_$i'),
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (_) => down(i),
+                onTapCancel: () => setState(() => _down = -1),
+                onTap: () => tap(i),
+                child: Transform.rotate(
+                  angle: (i - mid) * (towerPacketsOn ? _packetTilt : _fanTilt),
+                  alignment: Alignment.bottomCenter,
+                  child: TowerPouchBack(pouch: pouches[i], width: width),
+                ),
+              ),
+            );
         // The hint under its card (a tap on it opens the pouch too).
         Widget hint(int i) => GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => tap(i),
-          child: Container(
-            width: (box.maxWidth - 8) / pouches.length - 8,
-            // At least 8 dp between two packets' words, on a soft ink
-            // ground so a lamp or a door behind never muddles them.
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-            decoration: towerPacketsOn
-                ? BoxDecoration(
-                    color: inkBlack.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(4),
-                  )
-                : null,
-            child: FitWordsText(
-              _hint(ref, pouches[i]),
-              textAlign: TextAlign.center,
-              maxLines: 4,
-              scale: hintScale,
-              style: hintStyle.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              behavior: HitTestBehavior.opaque,
+              onTap: () => tap(i),
+              child: Container(
+                width: (box.maxWidth - 8) / pouches.length - 8,
+                // At least 8 dp between two packets' words, on a soft ink
+                // ground so a lamp or a door behind never muddles them.
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                decoration: towerPacketsOn
+                    ? BoxDecoration(
+                        color: inkBlack.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(4),
+                      )
+                    : null,
+                child: FitWordsText(
+                  _hint(ref, pouches[i]),
+                  textAlign: TextAlign.center,
+                  maxLines: 4,
+                  scale: hintScale,
+                  style: hintStyle.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-            ),
-          ),
-        );
+            );
         return AnimatedBuilder(
           animation: _exit,
           builder: (context, _) {
             final mid = (pouches.length - 1) / 2;
-            final cardHeight =
-                width *
+            final cardHeight = width *
                 pouches.map(towerPouchHeightOf).reduce(math.max) /
                 towerStyledCardWidth;
             // The linear value: the tear and the fall have their own curves.
@@ -431,8 +432,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                   key: const Key('tower_pouch_tear'),
                   child: towerPacketsOn
                       ? Transform.rotate(
-                          angle:
-                              (i - (pouches.length - 1) / 2) *
+                          angle: (i - (pouches.length - 1) / 2) *
                               (towerPacketsOn ? _packetTilt : _fanTilt),
                           alignment: Alignment.bottomCenter,
                           child: towerPacketOf(
@@ -470,9 +470,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
             final tornCentre = _taken < 0
                 ? 0.0
                 : (_handLeft(_taken, box, width, mid, spread) + width / 2) /
-                          box.maxWidth *
-                          2 -
-                      1;
+                        box.maxWidth *
+                        2 -
+                    1;
 
             // A held hand: the backs overlap and lean, the one under the finger
             // lifts and is drawn last; the hints stand level under them.
@@ -576,9 +576,8 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                         if (towerPouchTakeOn)
                           Opacity(
                             // The line and Take leave as the card tears.
-                            opacity: _taken < 0
-                                ? 1
-                                : (1 - v * 3).clamp(0.0, 1.0),
+                            opacity:
+                                _taken < 0 ? 1 : (1 - v * 3).clamp(0.0, 1.0),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -611,9 +610,8 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                                     foregroundColor: inkPaper,
                                     minimumSize: const Size(160, 44),
                                   ),
-                                  onPressed: _picked < 0
-                                      ? null
-                                      : () => _open(_picked),
+                                  onPressed:
+                                      _picked < 0 ? null : () => _open(_picked),
                                   child: Text(tr(ref, 'tower_pouch_take')),
                                 ),
                               ],

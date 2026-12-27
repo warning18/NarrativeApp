@@ -112,8 +112,8 @@ void main() {
   });
 
   testWidgets('the page at depth 3 shows no ambush tag', (tester) async {
-    final (seed, node) = early(DescentNodeKind.fight)
-        .firstWhere((e) => e.$2.depth == 3);
+    final (seed, node) =
+        early(DescentNodeKind.fight).firstWhere((e) => e.$2.depth == 3);
     final run = on(seed, node);
     mockTts();
     SharedPreferences.setMockInitialValues({

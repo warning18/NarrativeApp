@@ -76,7 +76,7 @@ class _InkMistState extends State<InkMist> {
 
 class _MistPainter extends CustomPainter {
   _MistPainter(this.frames, this.fall, this.still, this.wisp)
-    : super(repaint: frames);
+      : super(repaint: frames);
 
   final ValueNotifier<double> frames;
   final double fall;

@@ -21,8 +21,7 @@ void main() {
       (const Size(360, 640), (24.0, 48.0)),
       (const Size(360, 800), (41.0, 48.0)),
     ]) {
-      final tag =
-          '${giant ? 'giant' : 'plain'} '
+      final tag = '${giant ? 'giant' : 'plain'} '
           '${size.width.toInt()}x${size.height.toInt()}';
       testWidgets('$tag: Close stands clear of the rings', (tester) async {
         await tester.runAsync(loadAppFonts);

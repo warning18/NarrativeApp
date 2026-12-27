@@ -17,16 +17,15 @@ import 'pixel_banner.dart';
 String _resonanceLineFor(Resonance state, String clan, AppLanguage language) {
   String t(String key) => trFor(language, key);
   return switch (state) {
-    Resonance.lit =>
-      t('clan_die_resonance_lit')
-          .replaceAll('{n}', '$resonanceBonus')
-          .replaceAll('{max}', '$resonanceMaxFace'),
+    Resonance.lit => t('clan_die_resonance_lit')
+        .replaceAll('{n}', '$resonanceBonus')
+        .replaceAll('{max}', '$resonanceMaxFace'),
     Resonance.notMainClan => t(
-      'clan_die_resonance_main',
-    ).replaceAll('{clan}', clan),
+        'clan_die_resonance_main',
+      ).replaceAll('{clan}', clan),
     Resonance.standingLow => t(
-      'clan_die_resonance_standing',
-    ).replaceAll('{clan}', clan),
+        'clan_die_resonance_standing',
+      ).replaceAll('{clan}', clan),
     Resonance.none => '',
   };
 }
@@ -41,8 +40,7 @@ class ClanDieGift extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final die =
-        this.die ??
+    final die = this.die ??
         ref.watch(gameDbProvider(diceSchema)).value?[dieId]
             as Map<String, dynamic>?;
     final clanId = clanOfDie(die);

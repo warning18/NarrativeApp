@@ -39,56 +39,56 @@ class _LevelUpDialog extends ConsumerWidget {
 
   /// The medal over turning rays and a pixel flourish, once.
   Widget _medal(InkColors ink) => SizedBox(
-    width: 120,
-    height: 96,
-    child: Stack(
-      alignment: Alignment.center,
-      clipBehavior: Clip.none,
-      children: [
-        Positioned.fill(child: RayBurst(colour: ink.gold)),
-        const Positioned(
-          left: -12,
-          top: -24,
-          width: 144,
-          height: 144,
-          child: PixelMoment(
-            key: Key('level_up_burst'),
-            palette: PixelMoment.gold,
-            duration: Duration(milliseconds: 1500),
-            layers: [
-              PixelMomentLayer('vfx_crit', span: 0.55),
-              PixelMomentLayer('vfx_shout', t0: 0.15, span: 0.6),
-              PixelMomentLayer('vfx_heal', t0: 0.3, span: 0.7),
-            ],
-          ),
-        ),
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color.lerp(ink.gold, Colors.white, 0.35)!, ink.gold],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: ink.gold.withValues(alpha: 0.35),
-                blurRadius: 16,
-                spreadRadius: 2,
+        width: 120,
+        height: 96,
+        child: Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(child: RayBurst(colour: ink.gold)),
+            const Positioned(
+              left: -12,
+              top: -24,
+              width: 144,
+              height: 144,
+              child: PixelMoment(
+                key: Key('level_up_burst'),
+                palette: PixelMoment.gold,
+                duration: Duration(milliseconds: 1500),
+                layers: [
+                  PixelMomentLayer('vfx_crit', span: 0.55),
+                  PixelMomentLayer('vfx_shout', t0: 0.15, span: 0.6),
+                  PixelMomentLayer('vfx_heal', t0: 0.3, span: 0.7),
+                ],
               ),
-            ],
-          ),
-          child: const Icon(
-            Icons.military_tech,
-            size: IconSize.s32,
-            color: Color(0xFF14110A),
-          ),
+            ),
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color.lerp(ink.gold, Colors.white, 0.35)!, ink.gold],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: ink.gold.withValues(alpha: 0.35),
+                    blurRadius: 16,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.military_tech,
+                size: IconSize.s32,
+                color: Color(0xFF14110A),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
   /// The patron's gift of this level, from the clan log's entry of today:
   /// "Clan of X's favour: +1 Strength, +5 max health". Nothing when the
@@ -115,9 +115,8 @@ class _LevelUpDialog extends ConsumerWidget {
     if (text.isEmpty) return const [];
     final faction = ref.watch(clanDataProvider).faction(gift.factionId);
     final clan = faction?.shortFor(lang) ?? '';
-    final colour = faction == null
-        ? ink.gold
-        : Color(faction.color | 0xFF000000);
+    final colour =
+        faction == null ? ink.gold : Color(faction.color | 0xFF000000);
     return [
       Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -224,9 +223,8 @@ class _LevelUpDialog extends ConsumerWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   key: const Key('level_up_close'),
-                  onPressed: hasPoints
-                      ? null
-                      : () => Navigator.of(context).maybePop(),
+                  onPressed:
+                      hasPoints ? null : () => Navigator.of(context).maybePop(),
                   child: Text(tr(ref, 'close_button')),
                 ),
               ),

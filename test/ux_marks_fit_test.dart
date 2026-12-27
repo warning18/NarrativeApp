@@ -36,28 +36,28 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       Widget block(String n, int i) => SizedBox(
-        width: slot,
-        height: 86,
-        child: FightBlock(
-          name: n,
-          plateColor: enemyGroups['dominion']!.color,
-          group: enemyGroups['dominion'],
-          rank: i == 0 ? FightRank.boss : FightRank.normal,
-          marks: [
-            FightMark(
-              icon: elementIcon('Light'),
-              text: '×3',
-              weak: true,
-              lit: i == 1,
+            width: slot,
+            height: 86,
+            child: FightBlock(
+              name: n,
+              plateColor: enemyGroups['dominion']!.color,
+              group: enemyGroups['dominion'],
+              rank: i == 0 ? FightRank.boss : FightRank.normal,
+              marks: [
+                FightMark(
+                  icon: elementIcon('Light'),
+                  text: '×3',
+                  weak: true,
+                  lit: i == 1,
+                ),
+                FightMark(icon: elementIcon('Fire'), text: '×3', weak: true),
+                if (i != 2)
+                  FightMark(icon: elementIcon('Ice'), text: '×½', weak: false),
+              ],
+              head: const SizedBox(),
+              bar: const SizedBox(height: 10),
             ),
-            FightMark(icon: elementIcon('Fire'), text: '×3', weak: true),
-            if (i != 2)
-              FightMark(icon: elementIcon('Ice'), text: '×½', weak: false),
-          ],
-          head: const SizedBox(),
-          bar: const SizedBox(height: 10),
-        ),
-      );
+          );
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,

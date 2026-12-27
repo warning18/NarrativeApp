@@ -15,8 +15,8 @@ import 'ink/ink_weather.dart' show inkWeatherClockOf;
 int towerPlateBandOf(int floor) => floor <= 10
     ? 1
     : floor <= 20
-    ? 2
-    : 3;
+        ? 2
+        : 3;
 
 /// The picture of [band] (1 to 3).
 String towerBackdropAsset(int band) =>
@@ -116,23 +116,23 @@ String towerFightDicePlate(int floor) =>
 /// 20, 30) each have their own; null for an ordinary floor.
 String? towerFloorPlate(int floor) =>
     towerSpecialPlatesOn && towerSpecialPlateKeys.containsKey(floor)
-    ? null
-    : switch (floor) {
-        5 || 15 || 25 => 'assets/visuals/tower_ink/tower_ward$floor.png',
-        10 || 20 || 30 => 'assets/visuals/tower_ink/tower_boss$floor.png',
-        _ => null,
-      };
+        ? null
+        : switch (floor) {
+            5 || 15 || 25 => 'assets/visuals/tower_ink/tower_ward$floor.png',
+            10 || 20 || 30 => 'assets/visuals/tower_ink/tower_boss$floor.png',
+            _ => null,
+          };
 
 /// The picture of a floor's event while it is on offer (TowerEventView's
 /// `background`: 'parley', 'merchant' (the shop, the Stair-Chandler's) or
 /// 'bargain' (the Tally-Clerk's alcove)); null for the floor's own. One line per plate, so a plate is swapped
 /// by changing a file name here (the user picks among Art's versions).
 String? towerEventPlate(String background) => switch (background) {
-  'parley' => 'assets/visuals/tower_ink/tower_parley.png',
-  'merchant' => 'assets/visuals/tower_ink/tower_shop.png',
-  'bargain' => 'assets/visuals/tower_ink/tower_bargain.png',
-  _ => null,
-};
+      'parley' => 'assets/visuals/tower_ink/tower_parley.png',
+      'merchant' => 'assets/visuals/tower_ink/tower_shop.png',
+      'bargain' => 'assets/visuals/tower_ink/tower_bargain.png',
+      _ => null,
+    };
 
 /// The Green Descent's plate of [depth] (Art's six, 180 x 320), by what the
 /// depth holds (Core's reading of descent_map.dart): the Overgrown Hall 1-4, the
@@ -143,14 +143,14 @@ String descentPlate(int depth) {
   final name = depth >= 24
       ? 'gardener'
       : depth >= 19
-      ? 'cistern'
-      : depth >= 13
-      ? 'hand'
-      : depth >= 9
-      ? 'nave'
-      : depth >= 5
-      ? 'rootstair'
-      : 'hall';
+          ? 'cistern'
+          : depth >= 13
+              ? 'hand'
+              : depth >= 9
+                  ? 'nave'
+                  : depth >= 5
+                      ? 'rootstair'
+                      : 'hall';
   return 'assets/visuals/descent/descent_$name.png';
 }
 
@@ -199,8 +199,8 @@ class TowerBackdrop extends StatelessWidget {
               (descent
                   ? descentPlate(floor)
                   : towerFloorPlate(floor) ??
-                        towerPlateAsset(floor) ??
-                        towerBackdropAsset(towerPlateBandOf(floor))),
+                      towerPlateAsset(floor) ??
+                      towerBackdropAsset(towerPlateBandOf(floor))),
           key: const Key('tower_backdrop'),
           fit: BoxFit.cover,
           filterQuality: FilterQuality.none,

@@ -41,10 +41,10 @@ void closeMapRoute(NavigatorState nav, Route<dynamic>? route) {
 
 /// Each landmark where a shop opens in [story].
 Set<String> shopPlacesOf(StoryData story) => {
-  for (final node in story.nodes.values)
-    if (node.choices.any((c) => (c.unlockShopId ?? '').isNotEmpty))
-      if (landmarkOfScene(node.id) case final landmark?) landmark.id,
-};
+      for (final node in story.nodes.values)
+        if (node.choices.any((c) => (c.unlockShopId ?? '').isNotEmpty))
+          if (landmarkOfScene(node.id) case final landmark?) landmark.id,
+    };
 
 /// Each landmark's kind of place, from the settlements the story puts
 /// there (a town's hub, a camp).
@@ -126,10 +126,9 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
     final zoneName = heard?.expeditionId == null
         ? null
         : (ref
-                      .read(localizedDbProvider(zonesSchema))
-                      .value?[heard!.expeditionId]
-                  as Map?)?['zoneName']
-              ?.toString();
+                .read(localizedDbProvider(zonesSchema))
+                .value?[heard!.expeditionId] as Map?)?['zoneName']
+            ?.toString();
     // "First: {zone}": the expedition that opens the way to the one that
     // finds this place (it sets the flag the other waits on).
     String? firstZone;
@@ -146,10 +145,11 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
       }
     }
     Text note(String key, {Color? colour, String? text}) => Text(
-      text ?? tr(ref, key),
-      key: Key(key),
-      style: theme.textTheme.labelMedium?.copyWith(color: colour ?? ink.ash),
-    );
+          text ?? tr(ref, key),
+          key: Key(key),
+          style:
+              theme.textTheme.labelMedium?.copyWith(color: colour ?? ink.ash),
+        );
     final reasonLine = heard == null || heard.setsOut
         ? null
         : switch (heard.reason!) {
@@ -245,7 +245,7 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
                       onPressed: busy
                           ? null
                           : () =>
-                                Navigator.of(sheet).pop(_MapSheetChoice.setOut),
+                              Navigator.of(sheet).pop(_MapSheetChoice.setOut),
                       child: Text(tr(ref, 'map_set_out')),
                     ),
                   if (!here && heard == null && nodeId != null)
@@ -254,7 +254,7 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
                       onPressed: busy
                           ? null
                           : () =>
-                                Navigator.of(sheet).pop(_MapSheetChoice.travel),
+                              Navigator.of(sheet).pop(_MapSheetChoice.travel),
                       child: Text(tr(ref, 'map_travel_here')),
                     ),
                 ],
@@ -310,7 +310,7 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
     final standing = play.isInExcursion
         ? currentLandmark(play.currentNodeId, play.history)
         : currentLandmark(play.currentNodeId, play.history) ??
-              landmarkOfScene(play.currentNodeId);
+            landmarkOfScene(play.currentNodeId);
     final discovered = discoveredLandmarkIds([
       ...play.history,
       play.currentNodeId,
@@ -329,10 +329,10 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
       }
     }
     Color chapterColor(int n) => switch (look) {
-      MapLook.night => mapChapter(n).dark,
-      MapLook.parchment => mapChapter(n).light,
-      MapLook.shroud => Palette.stone65,
-    };
+          MapLook.night => mapChapter(n).dark,
+          MapLook.parchment => mapChapter(n).light,
+          MapLook.shroud => Palette.stone65,
+        };
     // The chapters reached, for the chips: each picks that chapter's places
     // and roads out, and turns the chart to its first place.
     final reachedLandmarks = [
@@ -341,7 +341,8 @@ class _FullMapScreenState extends ConsumerState<FullMapScreen> {
     ];
     final chaptersReached = {
       for (final l in reachedLandmarks) l.chapter,
-    }.toList()..sort();
+    }.toList()
+      ..sort();
     return TutorialTrigger(
       topic: TutorialTopic.map,
       child: Scaffold(

@@ -13,14 +13,14 @@ import 'package:narrative_data_app/widgets/spoils_chest_dialog.dart';
 import 'support/pump.dart';
 
 LootBoxResult _result(ChestTier tier) => LootBoxResult(
-  tier: tier,
-  roll: 17,
-  modifiers: const [FortuneModifier('fortune_luck', 3)],
-  gold: 12,
-  itemIds: const [],
-  extraSlot: false,
-  floorApplied: ChestTier.silver,
-);
+      tier: tier,
+      roll: 17,
+      modifiers: const [FortuneModifier('fortune_luck', 3)],
+      gold: 12,
+      itemIds: const [],
+      extraSlot: false,
+      floorApplied: ChestTier.silver,
+    );
 
 Future<void> _open(
   WidgetTester tester,

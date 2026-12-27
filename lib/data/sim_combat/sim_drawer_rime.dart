@@ -152,8 +152,7 @@ extension _SimFightRime on _SimFight {
   }
 
   /// Brittle: what a hit of [amount] by the hero adds on [e].
-  int rimeHitBonus(_SimEnemy e, int amount) =>
-      rime &&
+  int rimeHitBonus(_SimEnemy e, int amount) => rime &&
           rimeSkills.contains(DrawerRimeSkill.brittle) &&
           isFrozen(e.statusEffects)
       ? (amount * rimeBrittleShare).round()

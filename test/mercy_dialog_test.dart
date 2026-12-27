@@ -46,10 +46,10 @@ Future<void> _shot(WidgetTester tester, String name) async {
 }
 
 Widget _app(Widget home) => MaterialApp(
-  theme: buildAppTheme(const ColorScheme.dark()),
-  builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
-  home: home,
-);
+      theme: buildAppTheme(const ColorScheme.dark()),
+      builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
+      home: home,
+    );
 
 void main() {
   setUpAll(() async {
@@ -162,9 +162,7 @@ void main() {
       'day': day,
     });
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             base.copyWith(politics: base.politics.copyWith(standingLog: log)),
           ),
     );

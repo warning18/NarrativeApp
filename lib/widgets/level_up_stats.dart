@@ -52,17 +52,18 @@ class _LevelUpStatsState extends ConsumerState<LevelUpStats> {
       String value,
       String statKey,
       String descKey,
-    ) => _StatRow(
-      label: tr(ref, labelKey),
-      icon: icon,
-      value: value,
-      statKey: statKey,
-      description: tr(ref, descKey),
-      closeLabel: tr(ref, 'close_button'),
-      plusLabel: tr(ref, 'plus_one_point'),
-      // Points go to stat picks now (stat_pick_picker.dart).
-      onSpend: null,
-    );
+    ) =>
+        _StatRow(
+          label: tr(ref, labelKey),
+          icon: icon,
+          value: value,
+          statKey: statKey,
+          description: tr(ref, descKey),
+          closeLabel: tr(ref, 'close_button'),
+          plusLabel: tr(ref, 'plus_one_point'),
+          // Points go to stat picks now (stat_pick_picker.dart).
+          onSpend: null,
+        );
 
     // What the eight abilities add up to in a fight, in a line under the
     // radar: the radar only draws the abilities.
@@ -72,42 +73,43 @@ class _LevelUpStatsState extends ConsumerState<LevelUpStats> {
       String value,
       String label, [
       String? after,
-    ]) => Expanded(
-      child: Column(
-        key: Key(key),
-        children: [
-          Icon(icon, size: IconSize.s16, color: ink.gold),
-          const SizedBox(height: 2),
-          // Lining figures (the display face draws a 0 as a circle).
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: value),
-                if (after != null)
-                  TextSpan(
-                    text: ' \u2192 $after',
-                    style: const TextStyle(
-                      color: inkRed,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-              ],
-            ),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontFamily: InkFonts.prose,
-              fontFeatures: const [FontFeature.liningFigures()],
-              color: ink.gold,
-            ),
+    ]) =>
+        Expanded(
+          child: Column(
+            key: Key(key),
+            children: [
+              Icon(icon, size: IconSize.s16, color: ink.gold),
+              const SizedBox(height: 2),
+              // Lining figures (the display face draws a 0 as a circle).
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: value),
+                    if (after != null)
+                      TextSpan(
+                        text: ' \u2192 $after',
+                        style: const TextStyle(
+                          color: inkRed,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                ),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontFamily: InkFonts.prose,
+                  fontFeatures: const [FontFeature.liningFigures()],
+                  color: ink.gold,
+                ),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
+              ),
+            ],
           ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
-          ),
-        ],
-      ),
-    );
+        );
 
     // While a pick waits, the picker's own radar is the one on the page (it
     // draws the pick over the hero's shape): this one is for when none waits.
@@ -331,7 +333,9 @@ class _Caption extends StatelessWidget {
       padding: EdgeInsets.only(top: first ? 0 : 18, bottom: 6),
       child: Text(
         text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall
+        style: Theme.of(context)
+            .textTheme
+            .labelSmall
             ?.copyWith(color: ink.ash, letterSpacing: 1.2),
       ),
     );
@@ -364,12 +368,12 @@ class _StatRow extends StatelessWidget {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
     void explain() => showDetailDialog(
-      context,
-      title: label,
-      description: description,
-      icon: icon,
-      closeLabel: closeLabel,
-    );
+          context,
+          title: label,
+          description: description,
+          icon: icon,
+          closeLabel: closeLabel,
+        );
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(

@@ -23,12 +23,12 @@ import '../../theme/palette.dart';
 enum CityWayKind { quest, fight, check, shop, road }
 
 CityWayKind _wayKind(String raw) => switch (raw) {
-  'quest' => CityWayKind.quest,
-  'fight' => CityWayKind.fight,
-  'check' => CityWayKind.check,
-  'shop' => CityWayKind.shop,
-  _ => CityWayKind.road,
-};
+      'quest' => CityWayKind.quest,
+      'fight' => CityWayKind.fight,
+      'check' => CityWayKind.check,
+      'shop' => CityWayKind.shop,
+      _ => CityWayKind.road,
+    };
 
 /// A district: a quarter of the city with its own colour and ambiance.
 class CityChartDistrict {
@@ -141,11 +141,12 @@ class CityChartRuler {
 Map<String, CityChartRuler> cityChartRulersOf(
   CityChart chart,
   Map<String, TownRuler> rulers,
-) => {
-  for (final d in chart.districts)
-    if (rulers[d.id] case final r? when !r.isNeutral)
-      d.id: CityChartRuler(fill: Color(r.color), accent: Color(r.accent)),
-};
+) =>
+    {
+      for (final d in chart.districts)
+        if (rulers[d.id] case final r? when !r.isNeutral)
+          d.id: CityChartRuler(fill: Color(r.color), accent: Color(r.accent)),
+    };
 
 /// Who holds a district and how firmly (wave 18): the holding clan's colours,
 /// its [hold] of the district (0 to 1, its influence over 100), the strongest
@@ -346,9 +347,9 @@ class CityChart {
 
   /// The ways pinned in district [id].
   List<CityChartWay> waysIn(String id) => [
-    for (final w in ways)
-      if (districts[w.district].id == id) w,
-  ];
+        for (final w in ways)
+          if (districts[w.district].id == id) w,
+      ];
 
   static Future<CityChart> load(AssetBundle bundle, String asset) async =>
       CityChart.fromJson(
@@ -495,9 +496,10 @@ class CityChart {
         ..translateByDouble(b.at.dx, b.at.dy, 0, 1)
         ..rotateZ(a);
       bridges.addPath(
-        Path()..addRect(
-          Rect.fromCenter(center: Offset.zero, width: b.length, height: 13),
-        ),
+        Path()
+          ..addRect(
+            Rect.fromCenter(center: Offset.zero, width: b.length, height: 13),
+          ),
         Offset.zero,
         matrix4: m.storage,
       );
@@ -590,8 +592,8 @@ class CityChart {
 
   factory CityChart.fromJson(Map<String, dynamic> j) {
     List<double> nums(Object? raw) => [
-      for (final v in raw as List) (v as num).toDouble(),
-    ];
+          for (final v in raw as List) (v as num).toDouble(),
+        ];
     Path ringPath(Path p, List<double> flat) {
       if (flat.length < 6) return p;
       p.moveTo(flat[0], flat[1]);

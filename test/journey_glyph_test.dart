@@ -102,12 +102,13 @@ void main() {
       Set<String> active = none,
       Set<String> done = none,
       Set<String> main = const {'q_main'},
-    }) => journeyQuestTieOf(
-      _choice(json),
-      active: active,
-      done: done,
-      mainIds: main,
-    );
+    }) =>
+        journeyQuestTieOf(
+          _choice(json),
+          active: active,
+          done: done,
+          mainIds: main,
+        );
     expect(tie({}), isNull);
     expect(tie({'mainQuest': true}), JourneyQuestTie.main);
     // A way offering a quest not taken yet.

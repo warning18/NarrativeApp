@@ -81,9 +81,7 @@ void main() {
             .setLanguage(AppLanguage.en),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -117,9 +115,8 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
       }
       await tester.runAsync(() async {
-        final boundary =
-            _shotKey.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final boundary = _shotKey.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$dir/$name-$tag.png')

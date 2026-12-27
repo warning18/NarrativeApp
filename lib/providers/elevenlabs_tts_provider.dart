@@ -128,8 +128,8 @@ class NarrationRecordings {
   NarrationRecordings({
     Future<Directory> Function()? root,
     Future<Set<String>> Function()? bundledAssets,
-  }) : _root = root ?? getApplicationDocumentsDirectory,
-       _loadBundled = bundledAssets ?? _loadBundledNarration;
+  })  : _root = root ?? getApplicationDocumentsDirectory,
+        _loadBundled = bundledAssets ?? _loadBundledNarration;
 
   final Future<Directory> Function() _root;
   final Future<Set<String>> Function() _loadBundled;
@@ -141,12 +141,12 @@ class NarrationRecordings {
   /// The recordings shipped inside the app, read once. An app without any
   /// (or a test host without an asset manifest) has none.
   Future<Set<String>> bundled() => _bundled ??= () async {
-    try {
-      return await _loadBundled();
-    } catch (_) {
-      return <String>{};
-    }
-  }();
+        try {
+          return await _loadBundled();
+        } catch (_) {
+          return <String>{};
+        }
+      }();
 
   String clipIdFor(String text, {required String voiceId}) =>
       narrationClipId(text: text, voiceId: voiceId, modelId: elevenLabsModelId);
@@ -226,7 +226,8 @@ class NarrationRecordings {
   Future<String> folderPath({
     required String voiceId,
     required AppLanguage language,
-  }) async => (await _dir(voiceId, language)).path;
+  }) async =>
+      (await _dir(voiceId, language)).path;
 
   /// How many recordings ship inside the app in [language], every voice
   /// together.
@@ -280,9 +281,9 @@ class ElevenLabsTtsNotifier extends StateNotifier<VoicePlaybackState> {
   ElevenLabsTtsNotifier({
     NarrationRecordings? recordings,
     ElevenLabsSynthesize? synthesize,
-  }) : recordings = recordings ?? NarrationRecordings(),
-       _synthesize = synthesize ?? _synthesizeWithElevenLabs,
-       super(VoicePlaybackState.idle);
+  })  : recordings = recordings ?? NarrationRecordings(),
+        _synthesize = synthesize ?? _synthesizeWithElevenLabs,
+        super(VoicePlaybackState.idle);
 
   final NarrationRecordings recordings;
   final ElevenLabsSynthesize _synthesize;
@@ -493,8 +494,8 @@ class ElevenLabsTtsNotifier extends StateNotifier<VoicePlaybackState> {
 
 final elevenLabsTtsProvider =
     StateNotifierProvider<ElevenLabsTtsNotifier, VoicePlaybackState>(
-      (ref) => ElevenLabsTtsNotifier(),
-    );
+  (ref) => ElevenLabsTtsNotifier(),
+);
 
 /// Bumped when the recording tools make or delete recordings, so the
 /// "recorded" marks and counts they show read the folder again.

@@ -17,26 +17,27 @@ void main() {
   ) async {
     usePhone(tester, const Size(360, 780));
     Widget hint({String title = 'Vica', String? portrait}) => MaterialApp(
-      home: Scaffold(
-        body: LayoutBuilder(
-          builder: (context, box) => PracticeHint(
-            size: box.biggest,
-            target: null,
-            title: title,
-            portrait: portrait,
-            text: 'Roll your die.',
-            counter: '1 of 6',
-            nextLabel: 'Next',
-            skipLabel: 'Skip',
-            onNext: () {},
-            onSkip: () {},
+          home: Scaffold(
+            body: LayoutBuilder(
+              builder: (context, box) => PracticeHint(
+                size: box.biggest,
+                target: null,
+                title: title,
+                portrait: portrait,
+                text: 'Roll your die.',
+                counter: '1 of 6',
+                nextLabel: 'Next',
+                skipLabel: 'Skip',
+                onNext: () {},
+                onSkip: () {},
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(
       hint(
-        portrait: 'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png',
+        portrait:
+            'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png',
       ),
     );
     // She walks in first (v2.10.404), then speaks beside the lit part.
@@ -149,23 +150,23 @@ void main() {
     const sit =
         'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png';
     Widget hint(Rect? target, String text) => MaterialApp(
-      home: Scaffold(
-        body: LayoutBuilder(
-          builder: (context, box) => PracticeHint(
-            size: box.biggest,
-            target: target,
-            title: 'Vica',
-            portrait: sit,
-            text: text,
-            counter: '1 of 6',
-            nextLabel: 'Next',
-            skipLabel: 'Skip',
-            onNext: () {},
-            onSkip: () {},
+          home: Scaffold(
+            body: LayoutBuilder(
+              builder: (context, box) => PracticeHint(
+                size: box.biggest,
+                target: target,
+                title: 'Vica',
+                portrait: sit,
+                text: text,
+                counter: '1 of 6',
+                nextLabel: 'Next',
+                skipLabel: 'Skip',
+                onNext: () {},
+                onSkip: () {},
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(hint(const Rect.fromLTWH(40, 120, 280, 60), 'Hi.'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));

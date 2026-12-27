@@ -25,15 +25,16 @@ TowerProgress _progress(
   int heatWon, {
   Map<String, int> best = const {},
   Set<String> won = const {},
-}) => TowerProgress(
-  marks: 120,
-  bestFloor: 14,
-  runs: 9,
-  wins: heatWon < 0 ? 0 : 3,
-  heatWon: heatWon,
-  carteBest: best,
-  carteWon: won,
-);
+}) =>
+    TowerProgress(
+      marks: 120,
+      bestFloor: 14,
+      runs: 9,
+      wins: heatWon < 0 ? 0 : 3,
+      heatWon: heatWon,
+      carteBest: best,
+      carteWon: won,
+    );
 
 void main() {
   testWidgets('the door asks the Heat on a step of its own', (t) async {
@@ -71,13 +72,12 @@ void main() {
                 body: Center(
                   child: TextButton(
                     key: const Key('go'),
-                    onPressed: () async => answer = await Navigator.of(context)
-                        .push<int>(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                TowerHeatStepScreen(progress: progress),
-                          ),
-                        ),
+                    onPressed: () async =>
+                        answer = await Navigator.of(context).push<int>(
+                      MaterialPageRoute(
+                        builder: (_) => TowerHeatStepScreen(progress: progress),
+                      ),
+                    ),
                     child: const Text('go'),
                   ),
                 ),

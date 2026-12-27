@@ -26,10 +26,10 @@ enum PortraitCue { hit, lunge, death }
 
 /// How long each lasts, in milliseconds.
 int portraitCueMs(PortraitCue cue, {bool boss = false}) => switch (cue) {
-  PortraitCue.hit => 520,
-  PortraitCue.lunge => (760 * vfxPace).round(),
-  PortraitCue.death => boss ? 1500 : 1100,
-};
+      PortraitCue.hit => 520,
+      PortraitCue.lunge => (760 * vfxPace).round(),
+      PortraitCue.death => boss ? 1500 : 1100,
+    };
 
 /// An enemy sprite's 32x32 pixels (RGBA), read once from its portrait.
 class PortraitPixels {
@@ -65,13 +65,13 @@ class PortraitPixels {
       for (var y = 0; y < side; y++) {
         for (var x = 0; x < side; x++) {
           final sx = ((x + 0.5) * image.width / side).floor().clamp(
-            0,
-            image.width - 1,
-          );
+                0,
+                image.width - 1,
+              );
           final sy = ((y + 0.5) * image.height / side).floor().clamp(
-            0,
-            image.height - 1,
-          );
+                0,
+                image.height - 1,
+              );
           final from = (sy * image.width + sx) * 4;
           final to = (y * side + x) * 4;
           for (var k = 0; k < 4; k++) {
@@ -423,9 +423,8 @@ class _PortraitPainter extends CustomPainter {
               (1 - y / 31) * 0.5 +
               _bayer[y % 4][x % 4] / 16 * 0.4 +
               _hash(x * 31 + y, 4) * 0.05;
-          final fadeOut = i >= 6
-              ? ((i - 5.5) / 5.5).clamp(0.0, 1.0) * 0.9
-              : 0.0;
+          final fadeOut =
+              i >= 6 ? ((i - 5.5) / 5.5).clamp(0.0, 1.0) * 0.9 : 0.0;
           bool shown(int x, int y) =>
               p <= vanish(x, y) && _bayer[y % 4][x % 4] / 16 >= fadeOut;
           sprite(keep: shown, lighten: i < 5 ? 0.18 * (1 - p) : 0);
@@ -467,8 +466,8 @@ class _PortraitPainter extends CustomPainter {
                 w: e < 0.35
                     ? 3
                     : e < 0.6
-                    ? 2
-                    : 1,
+                        ? 2
+                        : 1,
               );
             }
             for (var k = 0; k < 12; k++) {

@@ -109,9 +109,7 @@ void main() {
     );
     Future<void> newSession(Map<String, dynamic> extra) async {
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -139,9 +137,8 @@ void main() {
     Future<void> shot(String name) async {
       await tester.pump(const Duration(milliseconds: 300));
       final bytes = await tester.runAsync(() async {
-        final object =
-            boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final object = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -212,14 +209,14 @@ void main() {
       final badge = _key('journey_open_choices').evaluate().isEmpty
           ? null
           : find
-                .descendant(
-                  of: _key('journey_open_choices'),
-                  matching: find.byType(Text),
-                )
-                .evaluate()
-                .map((e) => (e.widget as Text).data)
-                .whereType<String>()
-                .firstWhere((t) => int.tryParse(t) != null, orElse: () => '?');
+              .descendant(
+                of: _key('journey_open_choices'),
+                matching: find.byType(Text),
+              )
+              .evaluate()
+              .map((e) => (e.widget as Text).data)
+              .whereType<String>()
+              .firstWhere((t) => int.tryParse(t) != null, orElse: () => '?');
       return {
         'scene': id,
         'choices': visible.length,
@@ -227,14 +224,14 @@ void main() {
         'surface': _key('journey_room').evaluate().isNotEmpty
             ? 'room'
             : _key('journey_city_chart').evaluate().isNotEmpty
-            ? 'town chart'
-            : _key('journey_world_map').evaluate().isNotEmpty
-            ? 'land map'
-            : _key('journey_ground').evaluate().isNotEmpty
-            ? 'ground'
-            : _key('journey_reading_exit').evaluate().isNotEmpty
-            ? 'page'
-            : '?',
+                ? 'town chart'
+                : _key('journey_world_map').evaluate().isNotEmpty
+                    ? 'land map'
+                    : _key('journey_ground').evaluate().isNotEmpty
+                        ? 'ground'
+                        : _key('journey_reading_exit').evaluate().isNotEmpty
+                            ? 'page'
+                            : '?',
         'spots': spots.length,
         'banners': cv == null ? null : cv.banners.length + cv.numbers.length,
         'cards': badge,
@@ -264,11 +261,9 @@ void main() {
       }
       // A layout error the screen threw while it was drawn is a finding: it
       // goes to the notes, not to the test's failure.
-      for (
-        var e = tester.takeException();
-        e != null;
-        e = tester.takeException()
-      ) {
+      for (var e = tester.takeException();
+          e != null;
+          e = tester.takeException()) {
         final all = '$e';
         final overflow = RegExp(r'overflowed by [0-9.]+ pixels on the \w+')
             .allMatches(all)
@@ -440,8 +435,8 @@ void main() {
 
     // ---- 1.819: callbacks and revisits ----
     Future<void> language(AppLanguage l) => tester.runAsync(
-      () => container.read(appLanguageProvider.notifier).setLanguage(l),
-    );
+          () => container.read(appLanguageProvider.notifier).setLanguage(l),
+        );
     List<String> callbackFlags(String id) {
       final node = container.read(storyDataProvider).value!.nodeFor(id)!;
       return [for (final c in node.flagCallbacks) c.flag];
@@ -642,9 +637,7 @@ void main() {
         ...enemyPatch,
       };
       if (!pushed) {
-        tester
-            .state<NavigatorState>(find.byType(Navigator).first)
-            .push(
+        tester.state<NavigatorState>(find.byType(Navigator).first).push(
               MaterialPageRoute<bool>(
                 builder: (_) => FightScreen(
                   enemyId: enemyId,
@@ -903,8 +896,8 @@ void main() {
         final tag = flags.length > 2
             ? '-price35'
             : flags.isNotEmpty
-            ? '-price15'
-            : '';
+                ? '-price15'
+                : '';
         await shot('priority-$id$tag-district');
         debugPrint(
           'PRIORITY $id $flags journey_step_ marks=$steps chartBanners='
@@ -1021,9 +1014,7 @@ void main() {
         'skillMoves': <dynamic>[],
         'maxHealth': 900,
       };
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
                 enemyId: 'slum_thug',
@@ -1130,9 +1121,7 @@ void main() {
         'maxHealth': 1,
         'minHealth': 1,
       };
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
                 enemyId: 'slum_thug',
@@ -1193,7 +1182,13 @@ void main() {
         await tester.tap(find.text(tab).last);
         await settle();
         debugPrint(
-          'KEYS $tab: ${keysOf(['character_', 'camp_', 'home_', 'skill', 'other_'])}',
+          'KEYS $tab: ${keysOf([
+                'character_',
+                'camp_',
+                'home_',
+                'skill',
+                'other_'
+              ])}',
         );
         await shot('keys-$tab');
       }

@@ -228,8 +228,7 @@ String _giftEffect(
       return perk == null ? '' : trFor(lang, perkDescKey(perk));
     case GiftKind.spec:
       final fr = lang == AppLanguage.fr;
-      final text =
-          tables.specs[gift.id]?.giftFor(fr) ??
+      final text = tables.specs[gift.id]?.giftFor(fr) ??
           tables.specVariants[gift.id]?.textFor(fr);
       return text == null ? '' : firstSentence(text);
     case GiftKind.die:
@@ -317,26 +316,25 @@ List<({String text, double delta})> standingPreviewParts(
     return i < 0 ? order.length : i;
   }
 
-  final deltas =
-      suitorPreview(
-        suitor,
-        ticket,
-        politics: politics,
-        data: data,
-        flags: flags,
-      ).entries.toList()..sort((a, b) {
-        if (a.key == suitor.factionId) return -1;
-        if (b.key == suitor.factionId) return 1;
-        if ((a.value > 0) != (b.value > 0)) return a.value > 0 ? -1 : 1;
-        final bySize = b.value.abs().compareTo(a.value.abs());
-        return bySize != 0 ? bySize : rank(a.key).compareTo(rank(b.key));
-      });
+  final deltas = suitorPreview(
+    suitor,
+    ticket,
+    politics: politics,
+    data: data,
+    flags: flags,
+  ).entries.toList()
+    ..sort((a, b) {
+      if (a.key == suitor.factionId) return -1;
+      if (b.key == suitor.factionId) return 1;
+      if ((a.value > 0) != (b.value > 0)) return a.value > 0 ? -1 : 1;
+      final bySize = b.value.abs().compareTo(a.value.abs());
+      return bySize != 0 ? bySize : rank(a.key).compareTo(rank(b.key));
+    });
   return [
     for (final e in deltas)
       (
         // A no-break space: "+6 Compact" never splits across lines.
-        text:
-            '${formatStandingDelta(e.value, language: lang)}\u00a0'
+        text: '${formatStandingDelta(e.value, language: lang)}\u00a0'
             '${data.faction(e.key)?.shortFor(lang) ?? e.key}',
         delta: e.value,
       ),
@@ -346,9 +344,8 @@ List<({String text, double delta})> standingPreviewParts(
 /// The alignment [suitor]'s gift moves: the faction's or sub-clan's lean,
 /// and a vow's or a pact's ±3.
 int _alignmentNudgeOf(Suitor suitor, OfferTables tables) {
-  final sign = suitor.gift.kind == GiftKind.sign
-      ? tables.signs[suitor.gift.id]
-      : null;
+  final sign =
+      suitor.gift.kind == GiftKind.sign ? tables.signs[suitor.gift.id] : null;
   return leanOf(suitor, tables.data) +
       (sign == null ? 0 : alignmentShiftFor(sign));
 }
@@ -550,9 +547,7 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await ref
-          .read(playerSessionProvider.notifier)
-          .declineSoloOffer(
+      await ref.read(playerSessionProvider.notifier).declineSoloOffer(
             widget.tables,
             placeHolder: ref.read(holderHereProvider),
           );
@@ -752,11 +747,9 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
                       RollPowerRow(
                         keyPrefix: 'offer',
                         rolls: ref.watch(campRollsProvider),
-                        canBanish:
-                            selected != null &&
+                        canBanish: selected != null &&
                             suitorBanishable(selected, offer),
-                        canRaise:
-                            selected != null &&
+                        canRaise: selected != null &&
                             ref
                                     .read(playerSessionProvider.notifier)
                                     .raisePreview(
@@ -800,34 +793,33 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
                           selected == null
                               ? trFor(lang, 'offer_take_button')
                               : trFor(lang, 'offer_take_named')
-                                    .replaceAll(
-                                      '{gift}',
-                                      _giftName(
-                                        selected.gift,
-                                        tables: widget.tables,
-                                        localizedItems:
-                                            ref
-                                                .watch(
-                                                  localizedDbProvider(
-                                                    itemsSchema,
-                                                  ),
-                                                )
-                                                .value ??
-                                            const {},
-                                        lang: lang,
-                                      ),
-                                    )
-                                    .replaceAll(
-                                      '{clan}',
-                                      _midSentence(
-                                        _suitorName(
-                                          selected,
-                                          widget.tables.data,
-                                          lang,
-                                        ),
+                                  .replaceAll(
+                                    '{gift}',
+                                    _giftName(
+                                      selected.gift,
+                                      tables: widget.tables,
+                                      localizedItems: ref
+                                              .watch(
+                                                localizedDbProvider(
+                                                  itemsSchema,
+                                                ),
+                                              )
+                                              .value ??
+                                          const {},
+                                      lang: lang,
+                                    ),
+                                  )
+                                  .replaceAll(
+                                    '{clan}',
+                                    _midSentence(
+                                      _suitorName(
+                                        selected,
+                                        widget.tables.data,
                                         lang,
                                       ),
+                                      lang,
                                     ),
+                                  ),
                           key: const Key('offer_take_label'),
                           textAlign: TextAlign.center,
                           maxLines: 2,
@@ -1195,8 +1187,7 @@ class _OfferGifts extends ConsumerWidget {
       String backdropId,
       String? standing,
       bool good,
-    })
-    parts(Suitor suitor) {
+    }) parts(Suitor suitor) {
       final color = _suitorColor(suitor, data);
       final gift = suitor.gift;
       final preview = standingPreviewParts(
@@ -1208,9 +1199,8 @@ class _OfferGifts extends ConsumerWidget {
         flags: session.flags,
       );
       final skill = skills[gift.id];
-      final bannerId = suitor.isWayfarer
-          ? null
-          : clanBannerId(suitor.factionId);
+      final bannerId =
+          suitor.isWayfarer ? null : clanBannerId(suitor.factionId);
       return (
         tier: gift.kind == GiftKind.skill && skill is Map<String, dynamic>
             ? tierOfSkill(skillRarity(skill))
@@ -1340,9 +1330,8 @@ class _OfferGifts extends ConsumerWidget {
                         standing: p.standing,
                         standingGood: p.good,
                         selected: s.factionId == selected,
-                        onTap: onPick == null
-                            ? null
-                            : () => onPick!(s.factionId),
+                        onTap:
+                            onPick == null ? null : () => onPick!(s.factionId),
                       ),
                     ),
                   );
@@ -1457,13 +1446,13 @@ class _OfferHall extends ConsumerWidget {
     final alignKey = nudge > 0
         ? 'offer_align_good'
         : nudge < 0
-        ? 'offer_align_evil'
-        : 'offer_align_none';
+            ? 'offer_align_evil'
+            : 'offer_align_none';
     final alignColor = nudge > 0
         ? good
         : nudge < 0
-        ? bad
-        : theme.colorScheme.onSurfaceVariant;
+            ? bad
+            : theme.colorScheme.onSurfaceVariant;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1755,15 +1744,15 @@ Widget _giftGlyph(OfferGift gift, Color color, {double size = IconSize.s32}) {
   final mark = Icon(fallback, size: size, color: color);
   return switch (gift.kind) {
     GiftKind.object => PixelIcon(
-      ItemIcons.pathFor(gift.id),
-      size: size,
-      fallback: mark,
-    ),
+        ItemIcons.pathFor(gift.id),
+        size: size,
+        fallback: mark,
+      ),
     GiftKind.skill => PixelIcon(
-      SkillIcons.pathFor(gift.id),
-      size: size,
-      fallback: mark,
-    ),
+        SkillIcons.pathFor(gift.id),
+        size: size,
+        fallback: mark,
+      ),
     _ => mark,
   };
 }
@@ -1854,18 +1843,20 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.18),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: color.withValues(alpha: 0.7)),
-    ),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.labelSmall
-          ?.copyWith(fontWeight: FontWeight.w700),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color.withValues(alpha: 0.7)),
+        ),
+        child: Text(
+          text,
+          style: Theme.of(context)
+              .textTheme
+              .labelSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      );
 }
 
 /// What a gift does, in its own words: a sign's effect lines (and what it
@@ -1894,20 +1885,19 @@ class _GiftBody extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
     final muted = small?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     Widget lines(Iterable<String> texts, {TextStyle? style}) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final t in texts)
-          if (t.trim().isNotEmpty) Text(t, style: style ?? small),
-      ],
-    );
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final t in texts)
+              if (t.trim().isNotEmpty) Text(t, style: style ?? small),
+          ],
+        );
     switch (gift.kind) {
       case GiftKind.sign:
         final sign = tables.signs[gift.id];
         if (sign == null) return const SizedBox.shrink();
         final replaces = heldInSlot(sign.slot, session.heldSigns, tables.signs);
-        final replaced = replaces == null
-            ? null
-            : tables.signs[replaces.signId];
+        final replaced =
+            replaces == null ? null : tables.signs[replaces.signId];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

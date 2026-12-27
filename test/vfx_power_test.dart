@@ -163,12 +163,12 @@ void main() {
     test('a mighty burst plays longer than a light one', () {
       for (final style in VfxStyle.values) {
         VfxBurst burst(double power) => VfxBurst(
-          style: style,
-          palette: paletteFor(style, 'Fire'),
-          target: GlobalKey(),
-          power: power,
-          seed: 1,
-        );
+              style: style,
+              palette: paletteFor(style, 'Fire'),
+              target: GlobalKey(),
+              power: power,
+              seed: 1,
+            );
         final light = burst(0.7);
         final mighty = burst(1.7);
         expect(light.tier, VfxTier.light);
@@ -323,13 +323,12 @@ void main() {
           power: vfxPowerOfTier(tier),
         );
         await tester.pump();
-        final duration = (vfxDurationMs(style) * vfxDurationFactor(tier))
-            .round();
+        final duration =
+            (vfxDurationMs(style) * vfxDurationFactor(tier)).round();
         final at = (duration * (vfxImpactAt(style) + 0.15)).round();
         await tester.pump(Duration(milliseconds: at));
-        final render =
-            boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final render = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final count = await tester.runAsync(() async {
           final image = await render.toImage();
           final bytes = await image.toByteData(

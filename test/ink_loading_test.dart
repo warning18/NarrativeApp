@@ -34,11 +34,10 @@ void main() {
   test('no screen draws a bare CircularProgressIndicator()', () {
     final bare = RegExp(r'CircularProgressIndicator\(\s*\)');
     final found = <String>[];
-    for (final file
-        in Directory('lib/screens')
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.dart'))) {
+    for (final file in Directory('lib/screens')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))) {
       if (bare.hasMatch(file.readAsStringSync())) found.add(file.path);
     }
     expect(

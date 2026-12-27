@@ -56,17 +56,17 @@ Map<String, dynamic> gameData(String name) =>
 final _enemies = gameData('enemies');
 
 Map<String, dynamic> attack([String element = 'None', int value = 2]) => {
-  'faceName': element == 'None' ? 'Slash' : element,
-  'type': 'Attack',
-  'value': value,
-  if (element != 'None') 'element': element,
-};
+      'faceName': element == 'None' ? 'Slash' : element,
+      'type': 'Attack',
+      'value': value,
+      if (element != 'None') 'element': element,
+    };
 Map<String, dynamic> skillFace(String id) => {
-  'faceName': id,
-  'type': 'Skill',
-  'value': 2,
-  'linkedSkillID': id,
-};
+      'faceName': id,
+      'type': 'Skill',
+      'value': 2,
+      'linkedSkillID': id,
+    };
 const guard = {'faceName': 'Guard', 'type': 'Defend', 'value': 9};
 
 /// A foe's record: always the same move, [health] of health.
@@ -75,28 +75,29 @@ Map<String, dynamic> foe(
   int health = 60,
   String? move,
   Map<String, dynamic> also = const {},
-}) => {
-  ..._enemies[id] as Map<String, dynamic>,
-  if (_env['QA_STILLS_LANG'] == 'fr')
-    'enemyName': (_enemies[id] as Map)['enemyName_fr'],
-  if (_env['QA_STILLS_LANG'] == 'fr' &&
-      (_enemies[id] as Map).containsKey('towerName_fr'))
-    'towerName': (_enemies[id] as Map)['towerName_fr'],
-  'maxHealth': health,
-  'reaction': '',
-  'skillMoves': [
-    if (move != null)
-      {
-        'skillID': move,
-        'condition': 'Chance',
-        'requiredElement': 'None',
-        'chance': 100,
-        'healthThreshold': 0,
-        'priority': 9,
-      },
-  ],
-  ...also,
-};
+}) =>
+    {
+      ..._enemies[id] as Map<String, dynamic>,
+      if (_env['QA_STILLS_LANG'] == 'fr')
+        'enemyName': (_enemies[id] as Map)['enemyName_fr'],
+      if (_env['QA_STILLS_LANG'] == 'fr' &&
+          (_enemies[id] as Map).containsKey('towerName_fr'))
+        'towerName': (_enemies[id] as Map)['towerName_fr'],
+      'maxHealth': health,
+      'reaction': '',
+      'skillMoves': [
+        if (move != null)
+          {
+            'skillID': move,
+            'condition': 'Chance',
+            'requiredElement': 'None',
+            'chance': 100,
+            'healthThreshold': 0,
+            'priority': 9,
+          },
+      ],
+      ...also,
+    };
 
 /// A fight on screen, and what a scene does with it.
 class Scene {
@@ -336,9 +337,7 @@ Future<void> pushStill(
     () => c.read(appLanguageProvider.notifier).setLanguage(lang),
   );
   await tester.runAsync(
-    () => c
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => c.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': still.calling,
@@ -358,9 +357,7 @@ Future<void> pushStill(
   addTearDown(a.cancel);
   addTearDown(b.cancel);
   final (id, record) = still.foes.first;
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => TowerNight(
             floor: still.floor,
@@ -372,16 +369,15 @@ Future<void> pushStill(
             child: FightPlateOverride(
               asset: still.descent
                   ? simpleFightPlate(floor: still.floor, descent: true) ??
-                        descentPlate(still.floor)
+                      descentPlate(still.floor)
                   : simpleFightPlate(floor: still.floor, descent: false) ??
-                        towerFloorPlate(still.floor) ??
-                        towerBackdropAsset(towerPlateBandOf(still.floor)),
+                      towerFloorPlate(still.floor) ??
+                      towerBackdropAsset(towerPlateBandOf(still.floor)),
               boardStage: FightStage.hall,
               floor: still.floor,
               child: FightScreen(
-                towerWinLoot: still.winLoot == null
-                    ? null
-                    : () => still.winLoot,
+                towerWinLoot:
+                    still.winLoot == null ? null : () => still.winLoot,
                 enemyId: id,
                 enemy: record,
                 onFirstRoll: still.onFirstRoll,
@@ -399,8 +395,8 @@ Future<void> pushStill(
                   forcedCondition: still.ambush
                       ? BattlefieldCondition.ambush
                       : still.dark
-                      ? BattlefieldCondition.dark
-                      : null,
+                          ? BattlefieldCondition.dark
+                          : null,
                   forcedGoal: FightGoal.slay,
                   towerFloor: still.floor,
                   forceElite: still.elite,

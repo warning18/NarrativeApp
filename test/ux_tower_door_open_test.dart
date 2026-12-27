@@ -43,8 +43,7 @@ void main() {
       Future<void> Function(String, Finder) move,
       Future<void> Function(String) grab,
       Future<void> Function([int]) settle,
-    )
-    go,
+    ) go,
   ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
@@ -98,9 +97,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => c
-          .read(appLanguageProvider.notifier)
-          .setLanguage(
+      () => c.read(appLanguageProvider.notifier).setLanguage(
             AppLanguage.values.byName(
               const String.fromEnvironment('LANG', defaultValue: 'en'),
             ),

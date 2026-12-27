@@ -41,7 +41,8 @@ void main() {
         final b =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       return bytes;
@@ -62,9 +63,7 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
         );
         await tester.runAsync(
-          () => container
-              .read(playerSessionProvider.notifier)
-              .loadSession(
+          () => container.read(playerSessionProvider.notifier).loadSession(
                 PlayerSession.fromJson({
                   'raceId': hero[0],
                   'professionId': hero[1],

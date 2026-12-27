@@ -219,13 +219,15 @@ final DbSchema itemsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'uniqueValue',
-      label: 'Unique Effect Value (% for lifesteal/crit/dodge/thorns, points for mana)',
+      label:
+          'Unique Effect Value (% for lifesteal/crit/dodge/thorns, points for mana)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'lootChapter',
-      label: 'Loot Chapter (earliest chapter a spoils chest drops this; 0 = never)',
+      label:
+          'Loot Chapter (earliest chapter a spoils chest drops this; 0 = never)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
@@ -439,8 +441,7 @@ final DbSchema skillsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'manaGain',
-      label:
-          'Mana Gain (a mana skill: mana added to the pool, plus the '
+      label: 'Mana Gain (a mana skill: mana added to the pool, plus the '
           'Wisdom bonus)',
       type: FieldType.integer,
       defaultValue: 0,
@@ -526,7 +527,8 @@ final DbSchema skillsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'subclanId',
-      label: 'Sub-clan (offered once it is your friend, by its clan, in its voice)',
+      label:
+          'Sub-clan (offered once it is your friend, by its clan, in its voice)',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -734,7 +736,8 @@ final DbSchema skillTreesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'skillIds',
-      label: 'Skills, in the order they are learned (each after the one before it)',
+      label:
+          'Skills, in the order they are learned (each after the one before it)',
       type: FieldType.referenceList,
       referenceSchemaId: 'skills',
     ),
@@ -784,7 +787,8 @@ final DbSchema racesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'powerMedium',
-      label: 'Power Medium (how this race wears its power: banner, paint, mark, ink)',
+      label:
+          'Power Medium (how this race wears its power: banner, paint, mark, ink)',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -953,16 +957,14 @@ final DbSchema professionsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'startingDiceId',
-      label:
-          'Starting Die (owned and equipped at character creation; '
+      label: 'Starting Die (owned and equipped at character creation; '
           'empty = the starter die)',
       type: FieldType.reference,
       referenceSchemaId: 'dice',
     ),
     FieldSchema(
       key: 'manaSkillID',
-      label:
-          'Mana Skill (a caster\'s starting mana skill, set on the '
+      label: 'Mana Skill (a caster\'s starting mana skill, set on the '
           'starting die\'s Channeling face; empty = none)',
       type: FieldType.reference,
       referenceSchemaId: 'skills',
@@ -1087,16 +1089,14 @@ final DbSchema spellsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'amount',
-      label:
-          'Amount (flat damage added to the caster\'s own / healing / '
+      label: 'Amount (flat damage added to the caster\'s own / healing / '
           'block; healing and block grow with level)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'damageMultiplier',
-      label:
-          'Damage Multiplier (Damage spells: (caster damage + Amount + '
+      label: 'Damage Multiplier (Damage spells: (caster damage + Amount + '
           'stat/2) x this)',
       type: FieldType.decimal,
       defaultValue: 1.0,
@@ -1160,7 +1160,8 @@ final DbSchema itemSetsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'bonuses',
-      label: 'Bonuses [{pieces, attackDamage, armor, critChance, dodgeChance, thorns, lifestealPercent, manaOnHit, description, descriptionFr}]',
+      label:
+          'Bonuses [{pieces, attackDamage, armor, critChance, dodgeChance, thorns, lifestealPercent, manaOnHit, description, descriptionFr}]',
       type: FieldType.json,
     ),
   ],
@@ -1193,8 +1194,7 @@ final DbSchema titlesSchema = DbSchema(
       key: 'source',
       label: 'Source',
       type: FieldType.text,
-      help:
-          'offer, tier:known, tier:trusted, tier:sworn, '
+      help: 'offer, tier:known, tier:trusted, tier:sworn, '
           'mark:foe:<sub-clan>, quest or intrigue.',
     ),
     FieldSchema(
@@ -1232,8 +1232,7 @@ final DbSchema signsSchema = DbSchema(
       label: 'Slot',
       type: FieldType.enumeration,
       enumOptions: [for (final s in SignSlot.values) s.name],
-      help:
-          'strike, guard, mend and spell: one held at a time each (a new '
+      help: 'strike, guard, mend and spell: one held at a time each (a new '
           'one replaces it). passive: any number.',
     ),
     FieldSchema(key: 'name', label: 'Name', type: FieldType.text),
@@ -1252,8 +1251,7 @@ final DbSchema signsSchema = DbSchema(
       key: 'effects',
       label: 'Effects [{kind, value, ...}]',
       type: FieldType.json,
-      help:
-          'Each {"kind": ..., "value": N}; the text shown is written from '
+      help: 'Each {"kind": ..., "value": N}; the text shown is written from '
           'these. strikeElement adds "element"; strikeStatus, guardStatus '
           'and spellStatus take "status" (poison, weaken, stun), "chance", '
           '"duration", "magnitude"; strikeKeyword takes "keyword" (cleave, '
@@ -1279,8 +1277,7 @@ final DbSchema signsSchema = DbSchema(
       key: 'pact',
       label: 'Pact (the Pit)',
       type: FieldType.json,
-      help:
-          '{"curse": "enemyDamagePercent" | "startHealthPercentLoss" | '
+      help: '{"curse": "enemyDamagePercent" | "startHealthPercentLoss" | '
           '"goldPercentLoss", "value": N, "fights": 3}: the curse holds '
           'for that many fights, then the gift. Empty for none.',
     ),

@@ -40,13 +40,11 @@ class CharacterDieBadge extends ConsumerWidget {
     final dice = ref.watch(localizedDbProvider(diceSchema)).value;
     final die = dieId == null ? null : dice?[dieId] as Map<String, dynamic>?;
     if (dieId == null || die == null) return const SizedBox.shrink();
-    final faces =
-        (die['numberOfFaces'] as num?)?.toInt() ??
+    final faces = (die['numberOfFaces'] as num?)?.toInt() ??
         (die['faces'] as List?)?.length ??
         6;
-    final more = owned
-        .where((id) => id != dieId && dice!.containsKey(id))
-        .length;
+    final more =
+        owned.where((id) => id != dieId && dice!.containsKey(id)).length;
     return Tooltip(
       message: tr(ref, 'tile_dice'),
       child: GestureDetector(

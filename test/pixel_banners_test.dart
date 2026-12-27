@@ -60,7 +60,8 @@ void main() {
     }
   });
 
-  test('the six pieces are the ids the story grants, each named in both '
+  test(
+      'the six pieces are the ids the story grants, each named in both '
       'languages', () {
     for (final id in shroudPieceIds) {
       for (final lang in AppLanguage.values) {
@@ -86,9 +87,7 @@ void main() {
       tester.element(find.byType(CharacterScreen)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

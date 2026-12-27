@@ -110,7 +110,8 @@ void main() {
       );
     });
 
-    test('she sits down when the party would be empty, and is benched only '
+    test(
+        'she sits down when the party would be empty, and is benched only '
         'by seating someone else', () {
       expect(
         withPermanentSeated(
@@ -195,7 +196,8 @@ void main() {
       expect(n.state.recruitedAllies, hasLength(1));
     });
 
-    test('the camp cannot bench her alone; benching the last other one '
+    test(
+        'the camp cannot bench her alone; benching the last other one '
         'seats her', () async {
       final n = await _notifierWith({'professionId': 'mage'});
       await _join(n, const ['1150_vica']);
@@ -229,7 +231,8 @@ void main() {
       expect(n.state.activeAllyIds, ['vica']);
     });
 
-    test('a choice taking `*` or her by name leaves her be; scorn does not '
+    test(
+        'a choice taking `*` or her by name leaves her be; scorn does not '
         'send her away', () async {
       final n = await _notifierWith({'professionId': 'rogue'});
       await _join(n, const ['1200']);

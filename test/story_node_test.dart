@@ -45,7 +45,8 @@ void main() {
       expect(choice.triggersCombat, isFalse);
     });
 
-    test('an empty triggerEnemyId string falls through to empty, not a '
+    test(
+        'an empty triggerEnemyId string falls through to empty, not a '
         'single blank entry', () {
       const choice = StoryChoice(
         text: 'Move on',

@@ -22,9 +22,9 @@ Map<String, dynamic> _json(String path) =>
 void main() {
   group('drawing the conditions', () {
     List<ChapterConditionId> run(int seed) => [
-      for (var c = 2; c <= 6; c++)
-        chapterConditionFor(seed: seed, chapter: c)!.id,
-    ];
+          for (var c = 2; c <= 6; c++)
+            chapterConditionFor(seed: seed, chapter: c)!.id,
+        ];
 
     test('a run always meets the same conditions', () {
       expect(run(42), run(42));
@@ -73,12 +73,12 @@ void main() {
 
     test('an old save without a seed draws from its character', () {
       int seed(int runSeed) => conditionSeedFor(
-        runSeed: runSeed,
-        characterName: 'Ada',
-        raceId: 'elf',
-        professionId: 'ranger',
-        cycle: 0,
-      );
+            runSeed: runSeed,
+            characterName: 'Ada',
+            raceId: 'elf',
+            professionId: 'ranger',
+            cycle: 0,
+          );
       expect(seed(0), seed(0));
       expect(seed(0), isNot(0));
       expect(seed(12345), 12345);
@@ -118,8 +118,7 @@ void main() {
       'every condition changes something, and says so in both languages',
       () {
         for (final c in chapterConditions) {
-          final changes =
-              c.shopPrice != 1 ||
+          final changes = c.shopPrice != 1 ||
               c.rationPrice != 1 ||
               c.roadEventOdds != 1 ||
               c.championShare != 0.4 ||

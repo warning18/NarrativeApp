@@ -118,16 +118,16 @@ void main() {
     final data = container.read(clanDataProvider);
     final notifier = container.read(playerSessionProvider.notifier);
     Widget section() => UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            padding: EdgeInsets.all(16),
-            child: Card(child: _ClimbAndLost()),
+          container: container,
+          child: const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: EdgeInsets.all(16),
+                child: Card(child: _ClimbAndLost()),
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(section());
     await tester.pumpAndSettle();
 
@@ -138,9 +138,9 @@ void main() {
     expect(find.text('House · The Quarrymen'), findsOneWidget);
     expect(find.text('Clan 2/3'), findsOneWidget);
     Finder throneRung(IconData icon) => find.descendant(
-      of: find.byKey(const Key('climb_rung_throne_compact')),
-      matching: find.byIcon(icon),
-    );
+          of: find.byKey(const Key('climb_rung_throne_compact')),
+          matching: find.byIcon(icon),
+        );
     expect(throneRung(Icons.circle_outlined), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'fits 360 px');
 
@@ -199,11 +199,11 @@ void main() {
       () => container
           .read(gameDbProvider(subclansSchema).notifier)
           .upsertRecord('fishbasket_line', {
-            'id': 'fishbasket_line',
-            'clan': 'open_hand',
-            'name': 'The Fishbasket Line',
-            'name_fr': 'La Lignée des Paniers',
-          }),
+        'id': 'fishbasket_line',
+        'clan': 'open_hand',
+        'name': 'The Fishbasket Line',
+        'name_fr': 'La Lignée des Paniers',
+      }),
     );
     // The session moves at once; its save follows in the test's own time.
     unawaited(

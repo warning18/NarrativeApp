@@ -127,9 +127,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     final session = ref.watch(playerSessionProvider);
     if (!_tower) {
       _selectedRaceId ??= session.raceId.isNotEmpty ? session.raceId : null;
-      _selectedProfessionId ??= session.professionId.isNotEmpty
-          ? session.professionId
-          : null;
+      _selectedProfessionId ??=
+          session.professionId.isNotEmpty ? session.professionId : null;
     }
 
     final content = racesAsync.when(
@@ -211,37 +210,36 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     final professionIds = professions.keys.toList()..sort();
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
-    final folder = _step == 0
-        ? ChoiceBook.folderRaces
-        : ChoiceBook.folderProfessions;
+    final folder =
+        _step == 0 ? ChoiceBook.folderRaces : ChoiceBook.folderProfessions;
     final ids = _step == 0 ? raceIds : professionIds;
     final pickedHere = _step == 0 ? _selectedRaceId : _selectedProfessionId;
     final both = _selectedRaceId != null && _selectedProfessionId != null;
     final open = pickedHere != null && !_listAll;
 
     void pick(String id) => setState(() {
-      if (_step == 0) {
-        _selectedRaceId = id;
-      } else {
-        _selectedProfessionId = id;
-      }
-      // The card just picked opens; a tap on the open one folds it back
-      // into the list of all of them.
-      _listAll = pickedHere == id && !_listAll;
-    });
+          if (_step == 0) {
+            _selectedRaceId = id;
+          } else {
+            _selectedProfessionId = id;
+          }
+          // The card just picked opens; a tap on the open one folds it back
+          // into the list of all of them.
+          _listAll = pickedHere == id && !_listAll;
+        });
 
     Widget card(String id, {bool compact = false}) => ChoiceCard(
-      book: book,
-      folder: folder,
-      id: id,
-      selected: id == pickedHere,
-      compact: compact,
-      lockedNote: widget.locks[id],
-      showClans: !_tower,
-      // A climb starts at 0 gold: no gold bonus promised (#1842).
-      gold: !_tower,
-      onTap: () => pick(id),
-    );
+          book: book,
+          folder: folder,
+          id: id,
+          selected: id == pickedHere,
+          compact: compact,
+          lockedNote: widget.locks[id],
+          showClans: !_tower,
+          // A climb starts at 0 gold: no gold bonus promised (#1842).
+          gold: !_tower,
+          onTap: () => pick(id),
+        );
 
     final hint = Row(
       children: [
@@ -251,11 +249,11 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               ref,
               _step == 0
                   ? (_tower
-                        ? towerKeyFor(
-                            'tower_hint_people',
-                            descent: widget.descent,
-                          )
-                        : 'rp_hint_people')
+                      ? towerKeyFor(
+                          'tower_hint_people',
+                          descent: widget.descent,
+                        )
+                      : 'rp_hint_people')
                   : 'rp_hint_calling',
             ),
             style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
@@ -297,9 +295,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           tooltip: tr(ref, 'randomize_character_button'),
           icon: const Icon(Icons.casino_outlined),
           onPressed: () => setState(() {
-            final raceOpen = raceIds
-                .where((i) => !widget.locks.containsKey(i))
-                .toList();
+            final raceOpen =
+                raceIds.where((i) => !widget.locks.containsKey(i)).toList();
             final professionOpen = professionIds
                 .where((i) => !widget.locks.containsKey(i))
                 .toList();
@@ -319,22 +316,22 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     // The Tower chooses like a doll: one figure at a time (v2.10.145).
     final shownAt = _tower
         ? (_dollIdx[_step] ??
-                  (pickedHere == null ? 0 : ids.indexOf(pickedHere)))
-              .clamp(0, ids.length - 1)
+                (pickedHere == null ? 0 : ids.indexOf(pickedHere)))
+            .clamp(0, ids.length - 1)
         : 0;
     final shown = _tower ? ids[shownAt] : '';
     final chosenHere = _tower && pickedHere == shown;
     void chooseShown() => setState(() {
-      if (widget.locks.containsKey(shown)) return;
-      if (_step == 0) {
-        _selectedRaceId = shown;
-        _step = 1;
-      } else {
-        _selectedProfessionId = shown;
-      }
-      _listAll = false;
-      _dollIdx.clear();
-    });
+          if (widget.locks.containsKey(shown)) return;
+          if (_step == 0) {
+            _selectedRaceId = shown;
+            _step = 1;
+          } else {
+            _selectedProfessionId = shown;
+          }
+          _listAll = false;
+          _dollIdx.clear();
+        });
     int masteryPoints(String calling) =>
         ref.watch(towerProvider).value?.progress.masteryOf(calling) ?? 0;
     // Calling mastery as the player set it in Settings (on by default).
@@ -357,8 +354,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
       // silhouette that waits for the calling.
       final stageCalling =
           calling ?? (figure.turnable ? heroDollStandIn : null);
-      final waits =
-          _step == 0 &&
+      final waits = _step == 0 &&
           calling == null &&
           !figure.turnable &&
           heroSpriteFor(people, '').id == roninSprite.id;
@@ -369,11 +365,11 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               'tower_doll_waits',
             ).replaceAll('{people}', book.nameOfChoice(folder, shown))
           : keeps
-          ? tr(ref, 'tower_doll_keeps').replaceAll(
-              '{people}',
-              book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!),
-            )
-          : tr(ref, 'tower_doll_swipe_hint');
+              ? tr(ref, 'tower_doll_keeps').replaceAll(
+                  '{people}',
+                  book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!),
+                )
+              : tr(ref, 'tower_doll_swipe_hint');
       return [
         HeroDollStage(
           id: '$_step$shown',
@@ -392,8 +388,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           // The badge only for a figure with no turntable of its own.
           badge: keeps ? book.nameOfChoice(folder, shown) : null,
           // Rank 4's look (calling mastery, the switch on): the weapon accent.
-          accent:
-              _step == 1 &&
+          accent: _step == 1 &&
               masteryOn &&
               towerMasteryRankOf(masteryPoints(shown)) >= 4,
           accentLabel: _step == 1 && masteryOn
@@ -510,8 +505,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                                   _selectedProfessionId == null
                               ? 'rp_missing_both'
                               : _selectedRaceId == null
-                              ? 'rp_missing_people'
-                              : 'rp_missing_calling',
+                                  ? 'rp_missing_people'
+                                  : 'rp_missing_calling',
                         ),
                         key: const Key('rp_missing'),
                         style: Theme.of(context).textTheme.labelMedium,
@@ -533,48 +528,49 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                             ),
                           )
                         : both || pickedHere == null
-                        ? FilledButton.icon(
-                            key: const Key('rp_start'),
-                            onPressed: !both || _starting
-                                ? null
-                                : _tower
-                                ? _climb
-                                : () => _confirmStart(
-                                    context,
-                                    races[_selectedRaceId!]
-                                        as Map<String, dynamic>,
-                                    professions[_selectedProfessionId!]
-                                        as Map<String, dynamic>,
+                            ? FilledButton.icon(
+                                key: const Key('rp_start'),
+                                onPressed: !both || _starting
+                                    ? null
+                                    : _tower
+                                        ? _climb
+                                        : () => _confirmStart(
+                                              context,
+                                              races[_selectedRaceId!]
+                                                  as Map<String, dynamic>,
+                                              professions[
+                                                      _selectedProfessionId!]
+                                                  as Map<String, dynamic>,
+                                            ),
+                                icon: const Icon(Icons.play_arrow),
+                                label: Text(
+                                  tr(
+                                    ref,
+                                    _tower
+                                        ? towerKeyFor(
+                                            'tower_climb',
+                                            descent: widget.descent,
+                                          )
+                                        : 'start_new_game_button',
                                   ),
-                            icon: const Icon(Icons.play_arrow),
-                            label: Text(
-                              tr(
-                                ref,
-                                _tower
-                                    ? towerKeyFor(
-                                        'tower_climb',
-                                        descent: widget.descent,
-                                      )
-                                    : 'start_new_game_button',
+                                ),
+                              )
+                            : FilledButton.tonalIcon(
+                                key: const Key('rp_next'),
+                                onPressed: () => setState(() {
+                                  _step = _step == 0 ? 1 : 0;
+                                  _listAll = false;
+                                }),
+                                icon: const Icon(Icons.arrow_forward),
+                                label: Text(
+                                  tr(
+                                    ref,
+                                    _step == 0
+                                        ? 'rp_next_calling'
+                                        : 'rp_next_people',
+                                  ),
+                                ),
                               ),
-                            ),
-                          )
-                        : FilledButton.tonalIcon(
-                            key: const Key('rp_next'),
-                            onPressed: () => setState(() {
-                              _step = _step == 0 ? 1 : 0;
-                              _listAll = false;
-                            }),
-                            icon: const Icon(Icons.arrow_forward),
-                            label: Text(
-                              tr(
-                                ref,
-                                _step == 0
-                                    ? 'rp_next_calling'
-                                    : 'rp_next_people',
-                              ),
-                            ),
-                          ),
                   ),
                 ],
               ),
@@ -635,9 +631,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
       ),
     );
     if (confirmed != true) return;
-    await ref
-        .read(playerSessionProvider.notifier)
-        .startNewGame(
+    await ref.read(playerSessionProvider.notifier).startNewGame(
           raceId: _selectedRaceId!,
           race: race,
           professionId: _selectedProfessionId!,
@@ -647,8 +641,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     await showImmersiveNotice(
       context,
       icon: Icons.person,
-      message:
-          '${trFor(lang, 'new_character_prefix')}: ${race['raceName']} '
+      message: '${trFor(lang, 'new_character_prefix')}: ${race['raceName']} '
           '${profession['professionName']}',
     );
     if (!mounted) return;
@@ -686,9 +679,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
       ),
     );
     if (result == null || !mounted) return;
-    await ref
-        .read(playerSessionProvider.notifier)
-        .applyOriginMemories(
+    await ref.read(playerSessionProvider.notifier).applyOriginMemories(
           alignmentMod: result.alignment,
           abilities: result.abilities,
           flags: result.flags,
@@ -762,7 +753,9 @@ class _BonusChip extends StatelessWidget {
       ),
       child: Text(
         '${value > 0 ? '+' : ''}$value $label',
-        style: Theme.of(context).textTheme.labelSmall
+        style: Theme.of(context)
+            .textTheme
+            .labelSmall
             ?.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
@@ -955,8 +948,7 @@ class _ChoiceRow extends ConsumerWidget {
                     label: tr(ref, 'granted_skill_label'),
                     skillId: _skillId,
                     name: _skillNameIn(ref.watch(appLanguageProvider)),
-                    description:
-                        (skills[_skillId]
+                    description: (skills[_skillId]
                                 as Map<String, dynamic>?)?['description']
                             ?.toString() ??
                         '',
@@ -1234,8 +1226,7 @@ class _CharacterSheet extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding:
-                padding ??
+            padding: padding ??
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: child,
           ),
@@ -1287,27 +1278,28 @@ class _CharacterSheet extends StatelessWidget {
       String title,
       String description, {
       Key? key,
-    }) => InkWell(
-      key: key,
-      borderRadius: BorderRadius.circular(4),
-      onTap: () => read(title, description, icon: icon),
-      onLongPress: () => read(title, description, icon: icon),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
+    }) =>
+        InkWell(
+          key: key,
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: ink.seam),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: IconSize.s16, color: ink.gold),
-            const SizedBox(width: 5),
-            Text(text, style: theme.textTheme.labelMedium),
-          ],
-        ),
-      ),
-    );
+          onTap: () => read(title, description, icon: icon),
+          onLongPress: () => read(title, description, icon: icon),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: ink.seam),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: IconSize.s16, color: ink.gold),
+                const SizedBox(width: 5),
+                Text(text, style: theme.textTheme.labelMedium),
+              ],
+            ),
+          ),
+        );
 
     final abilities = <(String, int)>[
       ('strength', session.strength),
@@ -1336,60 +1328,61 @@ class _CharacterSheet extends StatelessWidget {
     ];
 
     void openBelongings() => showInkSheet<void>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.8,
-          ),
-          child: ListView(
-            key: const Key('sheet_belongings_list'),
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            children: [
-              Text(
-                t('sheet_belongings_title'),
-                style: theme.textTheme.titleLarge,
+          context: context,
+          builder: (sheetContext) => SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(sheetContext).size.height * 0.8,
               ),
-              const SizedBox(height: 6),
-              for (final (i, (label, value)) in counters.indexed)
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  decoration: BoxDecoration(
-                    border: i == counters.length - 1
-                        ? null
-                        : Border(bottom: BorderSide(color: ink.seam)),
+              child: ListView(
+                key: const Key('sheet_belongings_list'),
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [
+                  Text(
+                    t('sheet_belongings_title'),
+                    style: theme.textTheme.titleLarge,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(label, style: theme.textTheme.bodyLarge),
+                  const SizedBox(height: 6),
+                  for (final (i, (label, value)) in counters.indexed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        border: i == counters.length - 1
+                            ? null
+                            : Border(bottom: BorderSide(color: ink.seam)),
                       ),
-                      const SizedBox(width: 12),
-                      Text(value, style: theme.textTheme.titleSmall),
-                    ],
-                  ),
-                ),
-            ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child:
+                                Text(label, style: theme.textTheme.bodyLarge),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(value, style: theme.textTheme.titleSmall),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     void openElements() => showInkSheet<void>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: ElementsCard(
-            key: const Key('sheet_elements_chart'),
-            t: t,
-            points: elements,
+          context: context,
+          builder: (sheetContext) => SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: ElementsCard(
+                key: const Key('sheet_elements_chart'),
+                t: t,
+                points: elements,
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     return ListView(
       padding: const EdgeInsets.all(16),

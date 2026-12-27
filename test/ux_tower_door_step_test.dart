@@ -117,9 +117,8 @@ void main() {
           if (shots == null) return;
           Directory(shots).createSync(recursive: true);
           await tester.runAsync(() async {
-            final b =
-                key.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
+            final b = key.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,
@@ -216,7 +215,9 @@ void main() {
         final index = towerDoorViewOf(
           fork,
           data,
-        )!.doors.indexWhere((d) => d.id == 'shortcut');
+        )!
+            .doors
+            .indexWhere((d) => d.id == 'shortcut');
         expect(index, greaterThanOrEqualTo(0));
         // What Core's landing leaves (_land): floor 13 fought through the
         // shortcut door and won, the climb on floor 15, floor 14 jumped over.

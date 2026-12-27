@@ -57,8 +57,8 @@ class InkHpBar extends StatelessWidget {
     final fill = poisoned
         ? inkPoison
         : stunned
-        ? inkIce
-        : inkRed;
+            ? inkIce
+            : inkRed;
     final ghost = pending > 0 || tick > 0;
     return ClipRect(
       child: Container(

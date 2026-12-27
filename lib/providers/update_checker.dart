@@ -31,10 +31,10 @@ Map<String, String> _authHeaders(
 /// or Files: see docs/INSTALL_IPHONE.md). Null where the app doesn't
 /// update itself.
 String? get updateFileExtension => switch (defaultTargetPlatform) {
-  TargetPlatform.android => '.apk',
-  TargetPlatform.iOS => '.ipa',
-  _ => null,
-};
+      TargetPlatform.android => '.apk',
+      TargetPlatform.iOS => '.ipa',
+      _ => null,
+    };
 
 /// The first of a release's [assets] (as the GitHub API lists them) whose
 /// name ends with [extension], or null.
@@ -175,13 +175,11 @@ Future<String> downloadUpdate(
   final file = File('${dir.path}/${info.fileName}');
   final sink = file.openWrite();
 
-  await response.stream
-      .map((chunk) {
-        received += chunk.length;
-        if (total > 0) onProgress?.call(received / total);
-        return chunk;
-      })
-      .pipe(sink);
+  await response.stream.map((chunk) {
+    received += chunk.length;
+    if (total > 0) onProgress?.call(received / total);
+    return chunk;
+  }).pipe(sink);
   await sink.close();
 
   return file.path;

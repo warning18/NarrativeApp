@@ -10,8 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('the panel effects have no line stroke', () {
-    final source = File('lib/screens/fight/fight_panel_fx.dart')
-        .readAsStringSync();
+    final source =
+        File('lib/screens/fight/fight_panel_fx.dart').readAsStringSync();
     expect(
       source.contains('drawLine('),
       isFalse,

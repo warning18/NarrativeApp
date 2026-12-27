@@ -52,14 +52,12 @@ void main() {
           findsNothing,
           reason: 'scene $scene',
         );
-        final plan =
-            (tester
-                        .widget<CustomPaint>(
-                          find.byKey(const ValueKey('journey_room')),
-                        )
-                        .painter
-                    as RoomPlanPainter)
-                .plan;
+        final plan = (tester
+                .widget<CustomPaint>(
+                  find.byKey(const ValueKey('journey_room')),
+                )
+                .painter as RoomPlanPainter)
+            .plan;
         expect(plan.kind, kind, reason: 'scene $scene');
         expect(tester.takeException(), isNull, reason: 'scene $scene');
       }

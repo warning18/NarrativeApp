@@ -95,10 +95,8 @@ void main() {
       expect(stops.flowOf(story.nodeFor('100')!, c), const FlowStay());
     }
     // ...and leaving by the door is a map move to the Lower Town.
-    final out = story
-        .nodeFor('106')!
-        .choices
-        .firstWhere((c) => c.nextId == '250');
+    final out =
+        story.nodeFor('106')!.choices.firstWhere((c) => c.nextId == '250');
     expect(
       stops.flowOf(story.nodeFor('106')!, out),
       const FlowMap('alster_lower_town'),
@@ -228,9 +226,7 @@ void main() {
       ['890_trainer'],
     );
     expect(
-      stops
-          .servicesAt('lark_wreck')
-          .where(
+      stops.servicesAt('lark_wreck').where(
             (s) =>
                 s.kind == PlaceServiceKind.shop ||
                 s.kind == PlaceServiceKind.port,

@@ -16,15 +16,15 @@ bool towerOathSworn(TowerRun run) => run.clanIds.isNotEmpty;
 
 /// "Serment 2/4": [n] of the oath's [max].
 String towerOathLabel(WidgetRef ref, int n, int max) => tr(
-  ref,
-  'tower_oath_progress',
-).replaceAll('{n}', '$n').replaceAll('{max}', '$max');
+      ref,
+      'tower_oath_progress',
+    ).replaceAll('{n}', '$n').replaceAll('{max}', '$max');
 
 /// "Estime 3/6": a clan's skill rank.
 String towerRankLabel(WidgetRef ref, int n, int max) => tr(
-  ref,
-  'tower_standing_line',
-).replaceAll('{n}', '$n').replaceAll('{max}', '$max');
+      ref,
+      'tower_standing_line',
+    ).replaceAll('{n}', '$n').replaceAll('{max}', '$max');
 
 /// The line about [clan] for [run]: the oath's way before the oath, the rank
 /// after it.
@@ -99,8 +99,8 @@ class TowerOathPips extends StatelessWidget {
                   color: i < now
                       ? color
                       : i < now + gain
-                      ? inkGold
-                      : color.withValues(alpha: .5),
+                          ? inkGold
+                          : color.withValues(alpha: .5),
                   width: i >= now && i < now + gain ? 1.5 : 1,
                 ),
               ),

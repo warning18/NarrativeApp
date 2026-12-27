@@ -55,12 +55,12 @@ void main() {
   });
 
   PlayerSession camp(Map<String, dynamic> more) => PlayerSession.fromJson({
-    'raceId': 'human',
-    'professionId': 'warrior',
-    'ownedDiceIds': ['starter_die'],
-    'equippedDiceId': 'starter_die',
-    ...more,
-  });
+        'raceId': 'human',
+        'professionId': 'warrior',
+        'ownedDiceIds': ['starter_die'],
+        'equippedDiceId': 'starter_die',
+        ...more,
+      });
 
   testWidgets('the camp tray and the skill tree read on a phone, EN and FR', (
     tester,

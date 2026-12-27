@@ -45,9 +45,7 @@ void main() {
       await tester.runAsync(
         () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.fr),
       );
-      tester
-          .state<NavigatorState>(find.byType(Navigator).first)
-          .push(
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
             MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
           );
       await settleApp(tester);

@@ -55,7 +55,8 @@ void main() {
       late List<int> bytes;
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 1);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       Directory(shots!).createSync(recursive: true);

@@ -293,8 +293,7 @@ void main() {
               );
               final deal = towerBargainDealAt(next, floor);
               drawn++;
-              final where =
-                  'seed $seed floor $floor coins $coins potions '
+              final where = 'seed $seed floor $floor coins $coins potions '
                   '$potions shrine $shrine: ${deal.name}';
               if (floor <= towerBargainTallyOnlyFloorMax) {
                 expect(deal, TowerBargainDeal.tally, reason: where);

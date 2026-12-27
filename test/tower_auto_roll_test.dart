@@ -204,9 +204,9 @@ void main() {
     bool second() => stamped
         ? stamp2.evaluate().isNotEmpty
         : ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-                  .read(fightSnapshotProvider)
-                  .read()?['round'] ==
-              '2';
+                .read(fightSnapshotProvider)
+                .read()?['round'] ==
+            '2';
     for (var i = 0; i < 60 && !second(); i++) {
       await settle(tester, 1);
     }

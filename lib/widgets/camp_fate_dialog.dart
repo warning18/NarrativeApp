@@ -79,13 +79,13 @@ Future<void> showCampFateDie(
 
 extension FateFaceStyle on FateFace {
   IconData get icon => switch (this) {
-    FateFace.windfall => Icons.savings_outlined,
-    FateFace.visitor => Icons.hail,
-    FateFace.rumor => Icons.hearing,
-    FateFace.quarrel => Icons.forum_outlined,
-    FateFace.theft => Icons.back_hand_outlined,
-    FateFace.quiet => Icons.bedtime_outlined,
-  };
+        FateFace.windfall => Icons.savings_outlined,
+        FateFace.visitor => Icons.hail,
+        FateFace.rumor => Icons.hearing,
+        FateFace.quarrel => Icons.forum_outlined,
+        FateFace.theft => Icons.back_hand_outlined,
+        FateFace.quiet => Icons.bedtime_outlined,
+      };
 
   String get labelKey => 'fate_face_$name';
 }
@@ -172,8 +172,8 @@ class _CampFateDialogState extends ConsumerState<CampFateDialog> {
     final ability = widget.roll.face == FateFace.theft
         ? theftCheckAbility
         : choice == FateChoice.makePeace
-        ? peaceCheckAbility
-        : null;
+            ? peaceCheckAbility
+            : null;
     AbilityCheckResult? check;
     if (ability != null) {
       check = rollAbilityCheck(
@@ -300,8 +300,8 @@ class _CampFateDialogState extends ConsumerState<CampFateDialog> {
             choice == FateChoice.sideWithSecond
                 ? roll.quarrelers.last
                 : roll.quarrelers.isEmpty
-                ? ''
-                : roll.quarrelers.first,
+                    ? ''
+                    : roll.quarrelers.first,
           ),
         )
         .replaceAll('{dc}', '${fateCheckDc(chapter)}');
@@ -327,16 +327,16 @@ class _CampFateDialogState extends ConsumerState<CampFateDialog> {
         final second = _companionName(roll.quarrelers.last);
         return switch (_chosen) {
           FateChoice.sideWithFirst => t(
-            'fate_result_side',
-          ).replaceAll('{winner}', first).replaceAll('{loser}', second),
+              'fate_result_side',
+            ).replaceAll('{winner}', first).replaceAll('{loser}', second),
           FateChoice.sideWithSecond => t(
-            'fate_result_side',
-          ).replaceAll('{winner}', second).replaceAll('{loser}', first),
+              'fate_result_side',
+            ).replaceAll('{winner}', second).replaceAll('{loser}', first),
           FateChoice.makePeace => t(
-            (outcome.checkPassed ?? false)
-                ? 'fate_result_peace'
-                : 'fate_result_no_peace',
-          ),
+              (outcome.checkPassed ?? false)
+                  ? 'fate_result_peace'
+                  : 'fate_result_no_peace',
+            ),
           _ => null,
         };
       case FateFace.windfall:
@@ -492,8 +492,7 @@ class _CampFateDialogState extends ConsumerState<CampFateDialog> {
                     child: i == 0
                         ? ElevatedButton(
                             key: ValueKey('fate_choice_${choice.name}'),
-                            onPressed:
-                                !_resolving &&
+                            onPressed: !_resolving &&
                                     fateChoiceOpen(choice, widget.fateContext)
                                 ? () => _resolve(choice)
                                 : null,
@@ -501,8 +500,7 @@ class _CampFateDialogState extends ConsumerState<CampFateDialog> {
                           )
                         : OutlinedButton(
                             key: ValueKey('fate_choice_${choice.name}'),
-                            onPressed:
-                                !_resolving &&
+                            onPressed: !_resolving &&
                                     fateChoiceOpen(choice, widget.fateContext)
                                 ? () => _resolve(choice)
                                 : null,

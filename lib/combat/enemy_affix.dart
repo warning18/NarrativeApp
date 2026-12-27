@@ -79,12 +79,12 @@ const double packLeaderHealthMultiplier = 1.2;
 
 /// l10n key of the affix's one-word display name ("Venomous").
 String affixLabelKey(EnemyAffix affix) => switch (affix) {
-  EnemyAffix.venomous => 'affix_venomous',
-  EnemyAffix.armored => 'affix_armored',
-  EnemyAffix.skittish => 'affix_skittish',
-  EnemyAffix.frenzied => 'affix_frenzied',
-  EnemyAffix.packLeader => 'affix_pack_leader',
-};
+      EnemyAffix.venomous => 'affix_venomous',
+      EnemyAffix.armored => 'affix_armored',
+      EnemyAffix.skittish => 'affix_skittish',
+      EnemyAffix.frenzied => 'affix_frenzied',
+      EnemyAffix.packLeader => 'affix_pack_leader',
+    };
 
 /// l10n key of the affix's one-line rules text.
 String affixDescriptionKey(EnemyAffix affix) => '${affixLabelKey(affix)}_desc';

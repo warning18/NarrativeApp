@@ -100,8 +100,7 @@ Map<String, DieUpgrades> towerSessionDieUpgradesOf(
         continue;
       }
       if (raw[i]['type'] != held[i]['type']) continue;
-      final by =
-          ((held[i]['value'] as num?)?.toInt() ?? 0) -
+      final by = ((held[i]['value'] as num?)?.toInt() ?? 0) -
           ((raw[i]['value'] as num?)?.toInt() ?? 0);
       if (by != 0) work['$i'] = FaceUpgrade(shift: by);
     }

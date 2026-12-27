@@ -14,28 +14,28 @@ void main() {
   setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
 
   Widget app(Widget body) => ProviderScope(
-    child: MaterialApp(
-      theme: buildAppTheme(
-        ColorScheme.fromSeed(
-          seedColor: Colors.amber,
-          brightness: Brightness.dark,
-        ),
-      ),
-      home: Scaffold(
-        appBar: AppBar(
-          actions: const [TourInfoButton(topic: TutorialTopic.dice)],
-        ),
-        body: const Padding(
-          padding: EdgeInsets.all(16),
-          child: HelpTitle(
-            key: Key('help'),
-            title: 'Faces',
-            help: 'Each face casts the skill it shows.',
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: Scaffold(
+            appBar: AppBar(
+              actions: const [TourInfoButton(topic: TutorialTopic.dice)],
+            ),
+            body: const Padding(
+              padding: EdgeInsets.all(16),
+              child: HelpTitle(
+                key: Key('help'),
+                title: 'Faces',
+                help: 'Each face casts the skill it shows.',
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   testWidgets('holding a section name shows its explanation', (tester) async {
     SharedPreferences.setMockInitialValues({});

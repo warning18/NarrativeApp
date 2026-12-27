@@ -47,11 +47,11 @@ void main() {
 
   // A lost climb of the human mage, floor 12: 11 floors, a Warden, a boss.
   TowerRun ended({bool on = false}) => towerStart(
-    seed: 3,
-    raceId: 'human',
-    professionId: 'mage',
-    data: data,
-  ).copyWith(floor: 12, status: TowerStatus.dead, mastery: on);
+        seed: 3,
+        raceId: 'human',
+        professionId: 'mage',
+        data: data,
+      ).copyWith(floor: 12, status: TowerStatus.dead, mastery: on);
 
   Future<GlobalKey> openEnd(
     WidgetTester tester,

@@ -46,11 +46,11 @@ class TowerCallingTiles extends ConsumerWidget {
   final void Function(String calling) onTap;
 
   List<String> get _ordered => [
-    for (final c in order)
-      if (callings.contains(c)) c,
-    for (final c in callings)
-      if (!order.contains(c)) c,
-  ];
+        for (final c in order)
+          if (callings.contains(c)) c,
+        for (final c in callings)
+          if (!order.contains(c)) c,
+      ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

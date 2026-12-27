@@ -54,13 +54,14 @@ void main() {
     int rules = 10,
     String raceId = 'human',
     String professionId = 'rogue',
-  }) => towerStart(
-    seed: seed,
-    raceId: raceId,
-    professionId: professionId,
-    rules: rules,
-    data: data,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: raceId,
+        professionId: professionId,
+        rules: rules,
+        data: data,
+      );
 
   TowerReward rare(String id) => TowerReward(TowerRewardKind.rare, id: id);
 
@@ -273,9 +274,9 @@ void main() {
               tables++;
               expect(run.atPouchStep, isTrue);
               List<TowerReward> rareOf(TowerRun opened) => [
-                for (final c in opened.offer)
-                  if (towerIsRareCard(c)) c,
-              ];
+                    for (final c in opened.offer)
+                      if (towerIsRareCard(c)) c,
+                  ];
               final opened = [
                 for (var i = 0; i < pouches.length; i++)
                   towerOpenPouch(run, data, i),
@@ -423,12 +424,12 @@ void main() {
         expect(towerGrudgePointsOf(without), 0);
         final stat = towerHeroOf(run, data).preferredStat;
         int of(SimCharacter h) => switch (stat) {
-          'strength' => h.strength,
-          'dexterity' => h.dexterity,
-          'intelligence' => h.intelligence,
-          'wisdom' => h.wisdom,
-          _ => h.perception,
-        };
+              'strength' => h.strength,
+              'dexterity' => h.dexterity,
+              'intelligence' => h.intelligence,
+              'wisdom' => h.wisdom,
+              _ => h.perception,
+            };
         expect(of(towerHeroOf(run, data)) - of(towerHeroOf(without, data)), 3);
       },
     );
@@ -516,9 +517,8 @@ void main() {
               items: data.items,
               random: Random(s),
               spareFaces: withSpare ? h.ownedDice[spare]! : const [],
-              spareAssignments: withSpare
-                  ? towerSpareDiePlaced(h, spare!, data)
-                  : const {},
+              spareAssignments:
+                  withSpare ? towerSpareDiePlaced(h, spare!, data) : const {},
             );
           }
 
@@ -533,12 +533,14 @@ void main() {
   group('the fuse card', () {
     // A rogue knows its backstab from the start; the poison blade taken.
     TowerRun rogue({int floor = 8}) => start(professionId: 'rogue').copyWith(
-      floor: floor,
-      status: TowerStatus.choosing,
-      levelUps: {
-        2: [const TowerReward(TowerRewardKind.skill, id: 'rogue_poison_blade')],
-      },
-    );
+          floor: floor,
+          status: TowerStatus.choosing,
+          levelUps: {
+            2: [
+              const TowerReward(TowerRewardKind.skill, id: 'rogue_poison_blade')
+            ],
+          },
+        );
 
     test('holding both inputs, a Level Up table deals it (from floor 6)', () {
       towerFuseCardOverride = true;

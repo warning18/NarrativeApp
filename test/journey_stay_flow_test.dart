@@ -203,9 +203,9 @@ void main() {
 /// picks the card, a second takes it.
 Future<void> takeCard(WidgetTester tester, String text) async {
   Finder card() => find.ancestor(
-    of: find.textContaining(text, findRichText: true),
-    matching: find.byType(ChoiceCard),
-  );
+        of: find.textContaining(text, findRichText: true),
+        matching: find.byType(ChoiceCard),
+      );
   if (card().evaluate().isEmpty) {
     final chips = find.byWidgetPredicate(
       (w) =>

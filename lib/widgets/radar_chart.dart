@@ -180,9 +180,8 @@ class RadarChart extends StatelessWidget {
                   axis.value!,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontSize: 16,
-                    fontWeight: axis.valueColor == null
-                        ? null
-                        : FontWeight.w700,
+                    fontWeight:
+                        axis.valueColor == null ? null : FontWeight.w700,
                     color: axis.valueColor ?? scheme.onSurface,
                   ),
                 ),

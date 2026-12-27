@@ -23,12 +23,12 @@ final chapterLoopsProvider = Provider<List<ChapterLoop>>((ref) {
 /// else of the story's state (an excursion queued doesn't move a chapter).
 final _storyPlaceProvider =
     Provider<({String currentNodeId, List<String> history})>(
-      (ref) => ref.watch(
-        storyPlayProvider.select(
-          (p) => (currentNodeId: p.currentNodeId, history: p.history),
-        ),
-      ),
-    );
+  (ref) => ref.watch(
+    storyPlayProvider.select(
+      (p) => (currentNodeId: p.currentNodeId, history: p.history),
+    ),
+  ),
+);
 
 /// The open chapter the story is in (see [currentLoop]), if any.
 final currentLoopProvider = Provider<ChapterLoop?>((ref) {

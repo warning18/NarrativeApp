@@ -103,9 +103,8 @@ List<String> towerGearLostLines(
     itemId,
   ];
   for (final active in activeSetsFor(equipped, sets)) {
-    final now = active.set.tiers
-        .where((t) => t.pieces <= active.piecesWorn)
-        .lastOrNull;
+    final now =
+        active.set.tiers.where((t) => t.pieces <= active.piecesWorn).lastOrNull;
     final then = active.set.piecesWornIn(after);
     if (now != null && then < now.pieces) {
       lost.add(

@@ -15,27 +15,28 @@ void main() {
     EffectWordsController c,
     GlobalKey figure, {
     bool still = false,
-  }) => MaterialApp(
-    home: MediaQuery(
-      data: MediaQueryData(disableAnimations: still),
-      child: Stack(
-        children: [
-          Positioned(
-            left: 150,
-            top: 300,
-            child: FigureAnchorMark(
-              figure: figure,
-              ally: false,
-              child: const SizedBox(width: 48, height: 48),
-            ),
+  }) =>
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: still),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 150,
+                top: 300,
+                child: FigureAnchorMark(
+                  figure: figure,
+                  ally: false,
+                  child: const SizedBox(width: 48, height: 48),
+                ),
+              ),
+              Positioned.fill(
+                child: EffectWordLayer(controller: c, reducedMotion: still),
+              ),
+            ],
           ),
-          Positioned.fill(
-            child: EffectWordLayer(controller: c, reducedMotion: still),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   testWidgets('a word shows on the figure, then is gone', (tester) async {
     usePhone(tester, const Size(412, 860));
@@ -53,7 +54,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('one strict line: a word starts after the one before it ends,'
+  testWidgets(
+      'one strict line: a word starts after the one before it ends,'
       ' even on another fighter', (tester) async {
     usePhone(tester, const Size(412, 860));
     final c = EffectWordsController();

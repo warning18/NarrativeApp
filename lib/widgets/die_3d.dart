@@ -47,40 +47,40 @@ class DieCubeFace {
 /// A die not yet rolled shows this on its front: a pale plaque with a "?",
 /// in place of the face it will land on.
 Widget dieUnrolledMark() => Container(
-  key: const ValueKey('die_unrolled_mark'),
-  width: 30,
-  height: 30,
-  alignment: Alignment.center,
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    color: Palette.amber88.withValues(alpha: 0.92),
-    border: Border.all(color: Palette.goldDark, width: 2),
-  ),
-  child: const Text(
-    '?',
-    style: TextStyle(
-      fontSize: 20,
-      fontWeight: FontWeight.bold,
-      height: 1,
-      color: Palette.goldDark,
-    ),
-  ),
-);
+      key: const ValueKey('die_unrolled_mark'),
+      width: 30,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Palette.amber88.withValues(alpha: 0.92),
+        border: Border.all(color: Palette.goldDark, width: 2),
+      ),
+      child: const Text(
+        '?',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          height: 1,
+          color: Palette.goldDark,
+        ),
+      ),
+    );
 
 /// The burst a face lets go when it lands.
 enum DieFx { strike, ward, bloom, arcs, miasma, shock, drain, fizzle }
 
 /// The burst fitted to [kind].
 DieFx dieFxOf(FaceKind kind) => switch (kind) {
-  FaceKind.attack => DieFx.strike,
-  FaceKind.defend => DieFx.ward,
-  FaceKind.heal => DieFx.bloom,
-  FaceKind.mana => DieFx.arcs,
-  FaceKind.poison => DieFx.miasma,
-  FaceKind.stun => DieFx.shock,
-  FaceKind.weaken => DieFx.drain,
-  FaceKind.empty => DieFx.fizzle,
-};
+      FaceKind.attack => DieFx.strike,
+      FaceKind.defend => DieFx.ward,
+      FaceKind.heal => DieFx.bloom,
+      FaceKind.mana => DieFx.arcs,
+      FaceKind.poison => DieFx.miasma,
+      FaceKind.stun => DieFx.shock,
+      FaceKind.weaken => DieFx.drain,
+      FaceKind.empty => DieFx.fizzle,
+    };
 
 /// Where the die rests: the landed face stands almost square to the viewer,
 /// tipped and turned just enough for an edge of the top and of a side to
@@ -270,13 +270,13 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
   /// tool/gen_pixel_fx.py): the kind's burst, the element's tint, a mark
   /// for each rule word, and the special landings.
   List<String> _pixelNames(DieFx? fx) => [
-    if (fx != null) 'die_${fx.name}',
-    if (widget.element != 'None') 'el_${widget.element.toLowerCase()}',
-    for (final keyword in widget.keywords) 'kw_${keyword.name}',
-    if (widget.surge) 'die_surge',
-    if (widget.cursed) 'die_curse',
-    if (widget.big) 'die_glint',
-  ];
+        if (fx != null) 'die_${fx.name}',
+        if (widget.element != 'None') 'el_${widget.element.toLowerCase()}',
+        for (final keyword in widget.keywords) 'kw_${keyword.name}',
+        if (widget.surge) 'die_surge',
+        if (widget.cursed) 'die_curse',
+        if (widget.big) 'die_glint',
+      ];
 
   DieSkin get _skin =>
       widget.skin ?? DieSkin('', _faceStone, widget.accent, DiePattern.none);
@@ -416,8 +416,7 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
                           // The Tower's ink draws the rings and sparks only: the
                           // pixel strips' filled flash, flattened to one colour,
                           // was a solid disc over the die.
-                          child:
-                              PixelStrips.ready(_pixelNames(fx)) &&
+                          child: PixelStrips.ready(_pixelNames(fx)) &&
                                   !TowerPanelStyle.of(context)
                               // The landing in pixel art.
                               ? CustomPaint(
@@ -427,12 +426,11 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
                                     progress: _burst.value,
                                     // The Tower's smaller die takes the next size
                                     // down, so the ring stays clear of the labels.
-                                    scale:
-                                        (widget.compactBurst
-                                                ? (size * 2.6 / 40).floor()
-                                                : (size * 2.6 / 40).round())
-                                            .clamp(1, 4)
-                                            .toDouble(),
+                                    scale: (widget.compactBurst
+                                            ? (size * 2.6 / 40).floor()
+                                            : (size * 2.6 / 40).round())
+                                        .clamp(1, 4)
+                                        .toDouble(),
                                   ),
                                 )
                               // Until its strips are in, the drawn one.
@@ -474,14 +472,13 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
       ..rotateX(dieRestTipX)
       ..rotateY(dieRestTurnY);
     // A hop that dies away as it settles, with the shadow shrinking under it.
-    final squash = own != null && widget.rolling
-        ? (widget.squashAt?.call(t) ?? 0.0)
-        : 0.0;
+    final squash =
+        own != null && widget.rolling ? (widget.squashAt?.call(t) ?? 0.0) : 0.0;
     final hop = own == null && widget.rolling && widget.roll != null
         ? size *
-              0.7 *
-              math.pow(math.sin(math.pi * math.min(1, t * 1.6)), 2) *
-              (1 - t)
+            0.7 *
+            math.pow(math.sin(math.pi * math.min(1, t * 1.6)), 2) *
+            (1 - t)
         : 0.0;
     final placed = [
       for (var i = 0; i < 6; i++) CubeFacePlacement.of(i, model, size / 2),
@@ -549,14 +546,14 @@ class _Die3DState extends State<Die3D> with TickerProviderStateMixin {
   bool get _unrolled => widget.dim && !widget.rolling;
 
   Widget _face(DieCubeFace face, CubeFacePlacement p) => DieFaceTile(
-    face: p.slot == 0 && _unrolled
-        ? DieCubeFace(glyph: dieUnrolledMark(), color: face.color)
-        : face,
-    size: widget.size,
-    skin: _skin,
-    skinned: widget.skin != null,
-    placement: p,
-  );
+        face: p.slot == 0 && _unrolled
+            ? DieCubeFace(glyph: dieUnrolledMark(), color: face.color)
+            : face,
+        size: widget.size,
+        skin: _skin,
+        skinned: widget.skin != null,
+        placement: p,
+      );
 }
 
 /// How far the stone tile is enlarged so its raised rim falls outside the
@@ -654,10 +651,10 @@ class DieFaceTile extends StatelessWidget {
     final px = size <= 36
         ? 32
         : size <= 56
-        ? 48
-        : size <= 90
-        ? 64
-        : 128;
+            ? 48
+            : size <= 90
+                ? 64
+                : 128;
     final file =
         'assets/visuals/dice/faces/stone_${2 + placement.slot % 5}_$px.png';
     final inset = size * 0.12;
@@ -767,14 +764,14 @@ class CubeFacePlacement {
     final toFace = [centre[0], centre[1], centre[2] - eye];
     final facing =
         normal[0] * toFace[0] + normal[1] * toFace[1] + normal[2] * toFace[2] <
-        0;
+            0;
     // A lamp above, to the left and in front of the cube.
     const lamp = [-0.35, -0.55, -0.76];
     final lit =
         (normal[0] * lamp[0] + normal[1] * lamp[1] + normal[2] * lamp[2]).clamp(
-          0.0,
-          1.0,
-        );
+      0.0,
+      1.0,
+    );
     final matrix = (Matrix4.identity()..setEntry(3, 2, _perspective))
         .multiplied(model)
         .multiplied(orient)
@@ -991,8 +988,7 @@ class DieBurstPainter extends CustomPainter {
           final dx = (_hash(i, 3) - 0.5) * u * 1.3;
           final start = _hash(i, 4) * 0.3;
           final k = ((t - start) / (1 - start)).clamp(0.0, 1.0);
-          final p =
-              c +
+          final p = c +
               Offset(
                 dx + math.sin(k * 5 + i) * u * 0.08,
                 u * 0.25 - k * u * 1.15,
@@ -1060,8 +1056,7 @@ class DieBurstPainter extends CustomPainter {
           for (var k = 1; k <= 4; k++) {
             final r = u * (0.3 + 0.28 * k) * (0.5 + out * 0.5);
             final jag = (k.isEven ? 1 : -1) * u * 0.12;
-            p =
-                c +
+            p = c +
                 Offset(
                   math.cos(a) * r - math.sin(a) * jag,
                   math.sin(a) * r + math.cos(a) * jag,

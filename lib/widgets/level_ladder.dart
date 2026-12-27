@@ -76,8 +76,8 @@ class LevelLadder extends ConsumerWidget {
       final colour = on
           ? _ladderLitColour(palette)
           : canTake
-          ? _ladderOpenColour(palette)
-          : _ladderClosedColour(palette);
+              ? _ladderOpenColour(palette)
+              : _ladderClosedColour(palette);
       return InkWell(
         key: Key('journey_tab_${r.name}'),
         onTap: canTake && !busy && !on ? () => onPick(r) : null,

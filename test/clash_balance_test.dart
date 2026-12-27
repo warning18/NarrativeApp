@@ -84,8 +84,7 @@ void main() {
       expect(
         gap.abs(),
         lessThan(chapter == 'Chapter 1' ? 0.25 : 0.31),
-        reason:
-            '$chapter: plain ${plain[chapter]!.toStringAsFixed(3)}, '
+        reason: '$chapter: plain ${plain[chapter]!.toStringAsFixed(3)}, '
             'clash ${other.toStringAsFixed(3)}',
       );
     }

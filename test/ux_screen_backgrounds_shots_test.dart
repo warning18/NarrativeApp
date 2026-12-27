@@ -93,9 +93,8 @@ void main() {
 
         final headerKey = GlobalKey();
         Future<void> shot(String file, {GlobalKey? of}) async {
-          final b =
-              (of ?? key).currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+          final b = (of ?? key).currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
           late Uint8List bytes;
           await tester.runAsync(() async {
             final image = await b.toImage(pixelRatio: 2);
@@ -180,24 +179,24 @@ void main() {
               builder: (context) {
                 final surface = Theme.of(context).colorScheme.surface;
                 Widget header(String id) => SizedBox(
-                  height: 210,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      OriginSceneBackdrop(memoryId: id),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            stops: const [0.3, 0.78],
-                            colors: [Colors.transparent, surface],
+                      height: 210,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          OriginSceneBackdrop(memoryId: id),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                stops: const [0.3, 0.78],
+                                colors: [Colors.transparent, surface],
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
+                    );
                 return SingleChildScrollView(
                   child: Column(
                     children: [

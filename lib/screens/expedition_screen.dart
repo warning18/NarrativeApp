@@ -177,12 +177,12 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
   /// Every fight in this zone carries the zone's chapter (for the chapter
   /// difficulty curve and the chest's loot window) and its tier multiplier.
   EncounterModifiers _zoneModifiers(EncounterModifiers base) => base.copyWith(
-    chapter: _zoneChapter,
-    difficultyMultiplier: zoneTierMultiplier(zoneTier(widget.zone)),
-    hostFight: base.hostFight || widget.hostFight,
-    forcedStage: _zoneStage,
-    placeId: _zonePlace,
-  );
+        chapter: _zoneChapter,
+        difficultyMultiplier: zoneTierMultiplier(zoneTier(widget.zone)),
+        hostFight: base.hostFight || widget.hostFight,
+        forcedStage: _zoneStage,
+        placeId: _zonePlace,
+      );
 
   /// Where the zone's fights happen (v1.921): the place the zone lies at,
   /// for the fight's background; null when the zone names none.
@@ -271,9 +271,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
       rollsSinceAmbush: session.alignmentRollsSinceAmbush,
     );
     unawaited(
-      ref
-          .read(playerSessionProvider.notifier)
-          .noteAlignmentRoll(
+      ref.read(playerSessionProvider.notifier).noteAlignmentRoll(
             ambushed:
                 alignmentEvent != null && isHunterAmbushChain(alignmentEvent),
           ),
@@ -326,9 +324,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
     final location = widget.zone['location']?.toString();
     return SubNodeEngine.buildNode(
       random: _random,
-      flavor: ref
-          .read(placePoolsProvider)
-          .flavorAt(
+      flavor: ref.read(placePoolsProvider).flavorAt(
             chain: placeChainOf(geo, location),
             biomeId: placeBiomeOf(geo, location),
             theme: theme,
@@ -438,14 +434,13 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
     final countsTowardZone = !_isBonusNode(_current);
     final isBoss = _isBossNode(_current);
     // What this choice costs an escort's wagons or a delivery's days.
-    final step = _step != null && identical(_step!.node, _current)
-        ? _step
-        : null;
+    final step =
+        _step != null && identical(_step!.node, _current) ? _step : null;
     final stepOutcome = step != null
         ? step.outcomeFor(_current!.choices.indexOf(choice))
         : isBoss && _kind == ExpeditionKind.escort
-        ? escortBossOutcome
-        : null;
+            ? escortBossOutcome
+            : null;
 
     // A check on the road (v1.162): sneak past, dig deeper, scavenge. A
     // failed one forfeits the choice's reward; a sneak that works leaves
@@ -463,8 +458,7 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
       await showAbilityRoll(
         context,
         result: result,
-        message:
-            '${trFor(lang, '${result.ability}_label')} '
+        message: '${trFor(lang, '${result.ability}_label')} '
             '${trFor(lang, 'check_label')}: '
             '${result.roll} + ${result.modifier} = ${result.total} '
             '${trFor(lang, 'vs_dc_label')} ${result.dc} — '
@@ -491,14 +485,13 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
         action: !result.success
             ? RemarkKind.checkFailed
             : fightAvoided
-            ? RemarkKind.sneakedPast
-            : RemarkKind.checkPassed,
+                ? RemarkKind.sneakedPast
+                : RemarkKind.checkPassed,
       );
     }
 
-    final enemyIds = fightAvoided
-        ? const <String>[]
-        : choice.allTriggerEnemyIds;
+    final enemyIds =
+        fightAvoided ? const <String>[] : choice.allTriggerEnemyIds;
     if (enemyIds.isNotEmpty) {
       final resolvedEnemies = {
         for (final eid in enemyIds) eid: enemies[eid] as Map<String, dynamic>?,
@@ -580,8 +573,8 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
             quarryId: quarryId,
             quarryBaseName:
                 (enemies[quarryId] as Map<String, dynamic>?)?['enemyName']
-                    ?.toString() ??
-                quarryId,
+                        ?.toString() ??
+                    quarryId,
             random: _random,
           ),
         );
@@ -717,9 +710,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
       if (cost.days != 0) {
         notes.add(
           trFor(
-                lang,
-                cost.days > 0 ? 'delivery_day_lost' : 'delivery_day_saved',
-              )
+            lang,
+            cost.days > 0 ? 'delivery_day_lost' : 'delivery_day_saved',
+          )
               .replaceAll('{used}', '$_daysUsed')
               .replaceAll('{deadline}', '$_deadline'),
         );
@@ -782,11 +775,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
         if (!flags.contains(placeFoundFlag(id))) id,
     ];
     if (fresh.isEmpty) return const [];
-    await ref
-        .read(playerSessionProvider.notifier)
-        .applyChoiceEffects(
-          flagsToAdd: [for (final id in fresh) placeFoundFlag(id)],
-        );
+    await ref.read(playerSessionProvider.notifier).applyChoiceEffects(
+      flagsToAdd: [for (final id in fresh) placeFoundFlag(id)],
+    );
     final story = ref.read(storyDataProvider).value;
     final lang = ref.read(appLanguageProvider);
     return [
@@ -960,9 +951,8 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
       final professions =
           ref.read(localizedDbProvider(professionsSchema)).value ?? const {};
       final companion = companions[rewardAllyId] as Map<String, dynamic>?;
-      final race =
-          races[companion?['raceId']?.toString() ?? '']
-              as Map<String, dynamic>?;
+      final race = races[companion?['raceId']?.toString() ?? '']
+          as Map<String, dynamic>?;
       final profession =
           professions[companion?['professionId']?.toString() ?? '']
               as Map<String, dynamic>?;
@@ -1021,23 +1011,28 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
       final achievements =
           ref.read(localizedDbProvider(achievementsSchema)).value ?? const {};
       unawaited(
-        announceAchievements(context, [
-          for (final id in newAchievements)
-            (achievements[id] as Map<String, dynamic>?)?['achievementName']
-                    ?.toString() ??
-                id,
-        ], trFor(lang, 'achievement_unlocked_prefix').toUpperCase()),
+        announceAchievements(
+            context,
+            [
+              for (final id in newAchievements)
+                (achievements[id] as Map<String, dynamic>?)?['achievementName']
+                        ?.toString() ??
+                    id,
+            ],
+            trFor(lang, 'achievement_unlocked_prefix').toUpperCase()),
       );
     }
     setState(() {
       _phase = _ExpeditionPhase.completed;
       _rewardCard = zoneClearedCard(
         lang: lang,
-        kind: trFor(lang, switch (_kind) {
-          ExpeditionKind.escort => 'escort_done_title',
-          ExpeditionKind.delivery => 'delivery_done_title',
-          ExpeditionKind.clear => 'zone_cleared_prefix',
-        }),
+        kind: trFor(
+            lang,
+            switch (_kind) {
+              ExpeditionKind.escort => 'escort_done_title',
+              ExpeditionKind.delivery => 'delivery_done_title',
+              ExpeditionKind.clear => 'zone_cleared_prefix',
+            }),
         title: widget.zone['zoneName']?.toString() ?? '',
         chapter: _zoneChapter,
         lines: rows,
@@ -1067,9 +1062,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
 
   String _choiceLabel(StoryChoice choice) =>
       ref.watch(appLanguageProvider) == AppLanguage.fr &&
-          (choice.textFr?.isNotEmpty ?? false)
-      ? choice.textFr!
-      : choice.text;
+              (choice.textFr?.isNotEmpty ?? false)
+          ? choice.textFr!
+          : choice.text;
 
   @override
   Widget build(BuildContext context) {
@@ -1082,9 +1077,8 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
     final enemies = enemiesAsync.value;
     // The zone's written road and the place's lines: empty for good when
     // their files are missing (see place_pools_provider.dart).
-    final stepsLoading = ref
-        .watch(gameDbProvider(expeditionStepsSchema))
-        .isLoading;
+    final stepsLoading =
+        ref.watch(gameDbProvider(expeditionStepsSchema)).isLoading;
     final poolsLoading = ref.watch(gameDbProvider(detoursSchema)).isLoading;
 
     if (shops == null ||
@@ -1131,30 +1125,30 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
                       child: switch (_phase) {
                         // Each event dealt like a card turning over.
                         _ExpeditionPhase.event => FlipIn(
-                          flipKey: _index,
-                          child: _buildEvent(
-                            context,
-                            shops: shops,
-                            enemies: enemies,
-                            lang: lang,
-                          ),
-                        ),
-                        // The zone's pay as a reward card (see reward_cards.dart).
-                        _ExpeditionPhase.completed => Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 460),
-                            child: RewardCard(
-                              key: const Key('zone_reward_card'),
-                              data: _rewardCard,
-                              onDone: () => Navigator.of(context).pop(true),
+                            flipKey: _index,
+                            child: _buildEvent(
+                              context,
+                              shops: shops,
+                              enemies: enemies,
+                              lang: lang,
                             ),
                           ),
-                        ),
+                        // The zone's pay as a reward card (see reward_cards.dart).
+                        _ExpeditionPhase.completed => Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 460),
+                              child: RewardCard(
+                                key: const Key('zone_reward_card'),
+                                data: _rewardCard,
+                                onDone: () => Navigator.of(context).pop(true),
+                              ),
+                            ),
+                          ),
                         _ExpeditionPhase.retreated => _buildSummary(
-                          context,
-                          icon: Icons.directions_walk,
-                          title: trFor(lang, 'expedition_ended_title'),
-                        ),
+                            context,
+                            icon: Icons.directions_walk,
+                            title: trFor(lang, 'expedition_ended_title'),
+                          ),
                       },
                     ),
                   ),
@@ -1188,8 +1182,8 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
           _isBossNode(node)
               ? trFor(lang, 'expedition_boss_label')
               : _isMidpointNode(node)
-              ? trFor(lang, 'expedition_midpoint_label')
-              : '${trFor(lang, 'expedition_progress_label')} ${_index + 1} / $_expeditionCount',
+                  ? trFor(lang, 'expedition_midpoint_label')
+                  : '${trFor(lang, 'expedition_progress_label')} ${_index + 1} / $_expeditionCount',
           style: Theme.of(context).textTheme.labelMedium,
         ),
         if (_kind != ExpeditionKind.clear) ...[
@@ -1213,7 +1207,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
                     case final note?) ...[
                   Text(
                     note,
-                    style: Theme.of(context).textTheme.bodySmall
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
                         ?.copyWith(fontStyle: FontStyle.italic),
                   ),
                   const SizedBox(height: 12),
@@ -1221,7 +1217,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
                 if (_aftermath != null && _aftermath!.isNotEmpty) ...[
                   Text(
                     _aftermath!,
-                    style: Theme.of(context).textTheme.bodyLarge
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
                         ?.copyWith(height: 1.5, fontStyle: FontStyle.italic),
                   ),
                   const SizedBox(height: 16),
@@ -1229,7 +1227,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
                 if (_checkOutcome != null && _checkOutcome!.isNotEmpty) ...[
                   Text(
                     _checkOutcome!,
-                    style: Theme.of(context).textTheme.bodyLarge
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
                         ?.copyWith(height: 1.5, fontStyle: FontStyle.italic),
                   ),
                   const SizedBox(height: 16),
@@ -1238,7 +1238,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
                   Text(
                     _kindNote!,
                     key: const ValueKey('expedition_kind_note'),
-                    style: Theme.of(context).textTheme.bodyMedium
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
                         ?.copyWith(color: Theme.of(context).colorScheme.error),
                   ),
                   const SizedBox(height: 16),
@@ -1249,7 +1251,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
                       node.descriptionFor(lang == AppLanguage.fr),
                     ),
                   ),
-                  style: Theme.of(context).textTheme.bodyLarge
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
                       ?.copyWith(height: 1.5),
                 ),
               ],
@@ -1267,8 +1271,8 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
               choice.affordableWith(gold)
                   ? _choiceLabel(choice)
                   : trFor(lang, 'choice_gold_short_lock')
-                        .replaceAll('{choice}', _choiceLabel(choice))
-                        .replaceAll('{gold}', '$gold'),
+                      .replaceAll('{choice}', _choiceLabel(choice))
+                      .replaceAll('{gold}', '$gold'),
             ),
           ),
           const SizedBox(height: 8),
@@ -1288,8 +1292,8 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
   String _goalLine(AppLanguage lang, Map<String, dynamic> enemies) {
     final bossName =
         (enemies[_bossEnemyId] as Map<String, dynamic>?)?['enemyName']
-            ?.toString() ??
-        '';
+                ?.toString() ??
+            '';
     final key = switch (_kind) {
       ExpeditionKind.escort => 'expedition_goal_escort',
       ExpeditionKind.delivery => 'expedition_goal_delivery',
@@ -1350,7 +1354,9 @@ class _ExpeditionScreenState extends ConsumerState<ExpeditionScreen> {
           trFor(lang, 'delivery_days_line')
               .replaceAll('{used}', '$_daysUsed')
               .replaceAll('{deadline}', '$_deadline'),
-          style: Theme.of(context).textTheme.labelMedium
+          style: Theme.of(context)
+              .textTheme
+              .labelMedium
               ?.copyWith(color: late ? scheme.error : null),
         ),
         const SizedBox(width: 8),

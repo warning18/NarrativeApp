@@ -150,8 +150,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 1,
     nameEn: 'Alster',
     nameFr: 'Alster',
-    blurbEn: 'The Dominion’s river city, where the story starts: the card tables of the Blind Beggar, Weaver’s Alley and the Stone Bridge, the family house where the Inquisitor-General waits, the Black Hold and the sewers under its Corpse Chute. The painted ships of the High Quay are the only way out.',
-    blurbFr: 'La ville fluviale du Domaine, où tout commence\u00a0: les tables de cartes du Mendiant Aveugle, la Ruelle du Tisserand et le Pont de Pierre, la maison de famille où attend l’Inquisiteur général, la Geôle Noire et les égouts sous sa Goulotte aux Cadavres. Les navires peints du Haut Quai sont la seule issue.',
+    blurbEn:
+        'The Dominion’s river city, where the story starts: the card tables of the Blind Beggar, Weaver’s Alley and the Stone Bridge, the family house where the Inquisitor-General waits, the Black Hold and the sewers under its Corpse Chute. The painted ships of the High Quay are the only way out.',
+    blurbFr:
+        'La ville fluviale du Domaine, où tout commence\u00a0: les tables de cartes du Mendiant Aveugle, la Ruelle du Tisserand et le Pont de Pierre, la maison de famille où attend l’Inquisiteur général, la Geôle Noire et les égouts sous sa Goulotte aux Cadavres. Les navires peints du Haut Quai sont la seule issue.',
     scenes: [
       // The Lower Town: the Blind Beggar, Weaver's Alley, the family house.
       '0', '100_dice', '100', '105', '106', '110', '115', '120', '125',
@@ -179,8 +181,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 1,
     nameEn: 'The wreck of the Lark',
     nameFr: 'L’épave de l’Alouette',
-    blurbEn: 'The first storm snuffed the sign on the sail, and the Lark fell into the Waste. Her crew are dead, her cargo looted, and a tear in the world hangs over the sand.',
-    blurbFr: 'La première tempête a éteint le signe de la voile, et l’Alouette est tombée dans la Désolation. Son équipage est mort, sa cargaison pillée, et une déchirure du monde pend au-dessus du sable.',
+    blurbEn:
+        'The first storm snuffed the sign on the sail, and the Lark fell into the Waste. Her crew are dead, her cargo looted, and a tear in the world hangs over the sand.',
+    blurbFr:
+        'La première tempête a éteint le signe de la voile, et l’Alouette est tombée dans la Désolation. Son équipage est mort, sa cargaison pillée, et une déchirure du monde pend au-dessus du sable.',
     scenes: ['965', '1100', '1101', '1101_scarred'],
   ),
   const Landmark(
@@ -188,8 +192,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 1,
     nameEn: 'The sleeper’s face',
     nameFr: 'Le visage du dormeur',
-    blurbEn: 'A stone face as big as a house, half buried in the dunes, with a sign on its brow like the one on your die. Water seeps from under its jaw, and the wreck’s looters camp in its shadow.',
-    blurbFr: 'Un visage de pierre grand comme une maison, à demi enfoui dans les dunes, un signe au front pareil à celui de votre dé. De l’eau suinte sous sa mâchoire, et les pilleurs de l’épave campent dans son ombre.',
+    blurbEn:
+        'A stone face as big as a house, half buried in the dunes, with a sign on its brow like the one on your die. Water seeps from under its jaw, and the wreck’s looters camp in its shadow.',
+    blurbFr:
+        'Un visage de pierre grand comme une maison, à demi enfoui dans les dunes, un signe au front pareil à celui de votre dé. De l’eau suinte sous sa mâchoire, et les pilleurs de l’épave campent dans son ombre.',
     scenes: ['1120', '1125', '1130', '1140', '1140_spotted'],
     fights: ['wreck_scavenger', 'wreck_scavenger'],
   ),
@@ -198,8 +204,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 1,
     nameEn: 'The White Wells',
     nameFr: 'Les Puits blancs',
-    blurbEn: 'An oasis of white clay huts round a green pool, a salt caravan and a few merchants. Rest, and hear of a city to the south where the Waste meets the sea. Who walks south with you sets your origin: Guardian, Rat or Broken.',
-    blurbFr: 'Une oasis de cases d’argile blanche autour d’une mare verte, une caravane de sel et quelques marchands. Reposez-vous, et entendez parler d’une ville au sud, là où la Désolation rejoint la mer. Qui marche vers le sud avec vous fixe votre origine\u00a0: Gardien, Rat ou Brisé.',
+    blurbEn:
+        'An oasis of white clay huts round a green pool, a salt caravan and a few merchants. Rest, and hear of a city to the south where the Waste meets the sea. Who walks south with you sets your origin: Guardian, Rat or Broken.',
+    blurbFr:
+        'Une oasis de cases d’argile blanche autour d’une mare verte, une caravane de sel et quelques marchands. Reposez-vous, et entendez parler d’une ville au sud, là où la Désolation rejoint la mer. Qui marche vers le sud avec vous fixe votre origine\u00a0: Gardien, Rat ou Brisé.',
     scenes: ['1150_vica', '1200', '1210', '1000', '1001', '1002'],
   ),
   // Saltmouth (v1.536): one place on the world chart, like Alster. Its
@@ -212,8 +220,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 2,
     nameEn: 'Saltmouth',
     nameFr: 'Bouche-de-Sel',
-    blurbEn: 'Where the Waste comes down to the sea: white walls on a headland, a stone giant to its knees in the harbour mouth, and the Inquisition searching every caravan at the landward gate. Inside lie Smugglers’ Wharf and its market, Tern Row and its paper boats, the Lantern Alleys, the card games of Card Row, and the ship-breaker’s yard, where the Rusty Eel waits for someone to patch her.',
-    blurbFr: 'Là où la Désolation descend jusqu’à la mer\u00a0: des murs blancs sur un promontoire, un géant de pierre dans l’eau jusqu’aux genoux à l’entrée du port, et l’Inquisition qui fouille chaque caravane à la porte de la terre. Dedans\u00a0: le Quai des Contrebandiers et son marché, Tern Row et ses bateaux de papier, les Ruelles aux lanternes, les parties de cartes de la Rangée des cartes, et le chantier des démolisseurs, où le Rusty Eel attend qu’on le colmate.',
+    blurbEn:
+        'Where the Waste comes down to the sea: white walls on a headland, a stone giant to its knees in the harbour mouth, and the Inquisition searching every caravan at the landward gate. Inside lie Smugglers’ Wharf and its market, Tern Row and its paper boats, the Lantern Alleys, the card games of Card Row, and the ship-breaker’s yard, where the Rusty Eel waits for someone to patch her.',
+    blurbFr:
+        'Là où la Désolation descend jusqu’à la mer\u00a0: des murs blancs sur un promontoire, un géant de pierre dans l’eau jusqu’aux genoux à l’entrée du port, et l’Inquisition qui fouille chaque caravane à la porte de la terre. Dedans\u00a0: le Quai des Contrebandiers et son marché, Tern Row et ses bateaux de papier, les Ruelles aux lanternes, les parties de cartes de la Rangée des cartes, et le chantier des démolisseurs, où le Rusty Eel attend qu’on le colmate.',
     scenes: [
       // The Landward Gate.
       '2001', '2000', '2005', '2020', '2021', //
@@ -258,8 +268,10 @@ final List<Landmark> worldMapLandmarks = [
     atSea: true,
     nameEn: 'The crossing',
     nameFr: 'La traversée',
-    blurbEn: 'Three weeks of open sea toward the Ashen Coast. On the twelfth night the storm hits: cut the stores, cut the refugees’ tow-line, or lash yourself to the tiller.',
-    blurbFr: 'Trois semaines de haute mer vers la Côte de Cendre. La douzième nuit, la tempête frappe\u00a0: sacrifier les vivres, couper l’amarre des réfugiés, ou vous attacher à la barre.',
+    blurbEn:
+        'Three weeks of open sea toward the Ashen Coast. On the twelfth night the storm hits: cut the stores, cut the refugees’ tow-line, or lash yourself to the tiller.',
+    blurbFr:
+        'Trois semaines de haute mer vers la Côte de Cendre. La douzième nuit, la tempête frappe\u00a0: sacrifier les vivres, couper l’amarre des réfugiés, ou vous attacher à la barre.',
     scenes: ['2999'],
   ),
   const Landmark(
@@ -267,8 +279,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 3,
     nameEn: 'The Cove Camp',
     nameFr: 'Le camp de la crique',
-    blurbEn: 'Landfall after twenty days. In a cove hidden from the Spire the survivors start building without anyone deciding to: your base, where every chapter opens, between every trip, until the night the Host of the Lantern Throne musters on its shingle for the tear.',
-    blurbFr: 'La terre, après vingt jours. Dans une crique cachée de la Flèche, les survivants se mettent à bâtir sans que personne l’ait décidé\u00a0: votre base, où chaque chapitre commence, entre chaque voyage, jusqu’à la nuit où l’Ost du Trône de la Lanterne se rassemble sur ses galets avant la déchirure.',
+    blurbEn:
+        'Landfall after twenty days. In a cove hidden from the Spire the survivors start building without anyone deciding to: your base, where every chapter opens, between every trip, until the night the Host of the Lantern Throne musters on its shingle for the tear.',
+    blurbFr:
+        'La terre, après vingt jours. Dans une crique cachée de la Flèche, les survivants se mettent à bâtir sans que personne l’ait décidé\u00a0: votre base, où chaque chapitre commence, entre chaque voyage, jusqu’à la nuit où l’Ost du Trône de la Lanterne se rassemble sur ses galets avant la déchirure.',
     scenes: [
       '3001', '3001_camp', '4999_camp', '6002_siege', '6002_siege_2', //
       '6002_siege_breach', '6002_siege_end', '6002_camp', '7001', '7400',
@@ -303,8 +317,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 3,
     nameEn: 'The Ashen Quarter',
     nameFr: 'Le Quartier des Cendres',
-    blurbEn: 'Chapter 3’s hub, a day’s walk from the camp: a town the Inquisition burned itself. The Ashen Oath, the Void Relic contract, Maren’s confession, Grosh the mercenary, Reya’s wall of names, and a message to Lysa.',
-    blurbFr: 'Le carrefour du chapitre 3, à une journée de marche du camp\u00a0: une ville que l’Inquisition a brûlée elle-même. Le Serment de Cendres, le contrat de la Relique du Néant, la confession de Maren, Grosh le mercenaire, le mur des noms de Reya, et un message pour Lysa.',
+    blurbEn:
+        'Chapter 3’s hub, a day’s walk from the camp: a town the Inquisition burned itself. The Ashen Oath, the Void Relic contract, Maren’s confession, Grosh the mercenary, Reya’s wall of names, and a message to Lysa.',
+    blurbFr:
+        'Le carrefour du chapitre 3, à une journée de marche du camp\u00a0: une ville que l’Inquisition a brûlée elle-même. Le Serment de Cendres, le contrat de la Relique du Néant, la confession de Maren, Grosh le mercenaire, le mur des noms de Reya, et un message pour Lysa.',
     scenes: [
       '3005', '3005_tribunal_gold', '3005_oath', '3005_acolyte',
       '3005_relic', //
@@ -336,8 +352,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 3,
     nameEn: 'Emberwick',
     nameFr: 'Braiseval',
-    blurbEn: 'A hollow of the old slag heaps where the ironworkers’ families went when the golems outlasted their masters: kilns, a well, tithe-takers from the Spire, and a smith’s widow who still hears his hymn.',
-    blurbFr: 'Un creux des vieux terrils où les familles des forgerons se sont repliées quand les golems ont survécu à leurs maîtres\u00a0: des fours, un puits, des collecteurs de dîme de la Flèche, et une veuve de forgeron qui entend encore son cantique.',
+    blurbEn:
+        'A hollow of the old slag heaps where the ironworkers’ families went when the golems outlasted their masters: kilns, a well, tithe-takers from the Spire, and a smith’s widow who still hears his hymn.',
+    blurbFr:
+        'Un creux des vieux terrils où les familles des forgerons se sont repliées quand les golems ont survécu à leurs maîtres\u00a0: des fours, un puits, des collecteurs de dîme de la Flèche, et une veuve de forgeron qui entend encore son cantique.',
     scenes: [
       '3100', '3100_tithe', '3100_kiln', '3100_kiln_failed', //
       '3100_widow', '3100_widow_later', '3100_bread',
@@ -352,8 +370,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 3,
     nameEn: 'Akagiri',
     nameFr: 'Akagiri',
-    blurbEn: 'The oni village on the terraces above the hot springs, at the top of the Exorcists’ Road: bells on every eave, a smith with a sawn-off horn, brewers who bet on their guests, and the Horn-Taker’s chest of proofs.',
-    blurbFr: 'Le village des oni sur les terrasses au-dessus des sources chaudes, en haut de la Route des Exorcistes\u00a0: des cloches à chaque avant-toit, un forgeron à la corne sciée, des brasseurs qui parient sur leurs invités, et le coffre de preuves du Preneur de Cornes.',
+    blurbEn:
+        'The oni village on the terraces above the hot springs, at the top of the Exorcists’ Road: bells on every eave, a smith with a sawn-off horn, brewers who bet on their guests, and the Horn-Taker’s chest of proofs.',
+    blurbFr:
+        'Le village des oni sur les terrasses au-dessus des sources chaudes, en haut de la Route des Exorcistes\u00a0: des cloches à chaque avant-toit, un forgeron à la corne sciée, des brasseurs qui parient sur leurs invités, et le coffre de preuves du Preneur de Cornes.',
     scenes: [
       '3200', '3200_circle', '3200_brew', '3200_brew_failed', //
       '3200_smith', '3200_smith_later', '3200_blade', '3200_springs',
@@ -366,8 +386,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 3,
     nameEn: 'The Spire of Judgment',
     nameFr: 'La Flèche du Jugement',
-    blurbEn: 'The Inquisition’s mother-house. Go over the cloister roofs and through the stained glass, or through the Hall of Records by bribe or violence. The High Warden’s white standard is grey underneath: a piece of the Shroud.',
-    blurbFr: 'La maison mère de l’Inquisition. Passez par les toits du cloître et à travers les vitraux, ou par la Salle des Archives, en soudoyant ou par la force. L’étendard blanc du Haut Gardien est gris en dessous\u00a0: un morceau du Linceul.',
+    blurbEn:
+        'The Inquisition’s mother-house. Go over the cloister roofs and through the stained glass, or through the Hall of Records by bribe or violence. The High Warden’s white standard is grey underneath: a piece of the Shroud.',
+    blurbFr:
+        'La maison mère de l’Inquisition. Passez par les toits du cloître et à travers les vitraux, ou par la Salle des Archives, en soudoyant ou par la force. L’étendard blanc du Haut Gardien est gris en dessous\u00a0: un morceau du Linceul.',
     scenes: [
       '3002', '3010', '3010_rope_fail', '3020', '3030', '3040', '3050',
       '4999_drawn', '4999', //
@@ -380,8 +402,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 4,
     nameEn: 'Wrack’s End',
     nameFr: 'Bout-du-Varech',
-    blurbEn: 'Wreckers and weed-cutters on the cliff above the Drowned Stair, in houses built from hulls, with false lamps on the point and the drowned climbing toward them.',
-    blurbFr: 'Des pilleurs d’épaves et des coupeurs de varech sur la falaise au-dessus de l’Escalier Noyé, dans des maisons bâties avec des coques, de fausses lampes sur la pointe et les noyés qui grimpent vers elles.',
+    blurbEn:
+        'Wreckers and weed-cutters on the cliff above the Drowned Stair, in houses built from hulls, with false lamps on the point and the drowned climbing toward them.',
+    blurbFr:
+        'Des pilleurs d’épaves et des coupeurs de varech sur la falaise au-dessus de l’Escalier Noyé, dans des maisons bâties avec des coques, de fausses lampes sur la pointe et les noyés qui grimpent vers elles.',
     scenes: [
       '5100', '5100_anvil_deaf_vote', '5100_drowned', '5100_salvage',
       '5100_lysa_raid', '5100_lysa_mask',
@@ -406,8 +430,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 4,
     nameEn: 'The Kindly Hill',
     nameFr: 'La Colline des Bienveillants',
-    blurbEn: 'A green hill in the grey fen where it is always a summer evening: the Good Folk’s riddle-table, a clock that shows what a visit costs, and Nell, this year’s teind to the Hollow Court, knitting a grey shawl.',
-    blurbFr: 'Une colline verte dans le marais gris, où c’est toujours un soir d’été\u00a0: la table aux énigmes des Bienveillants, une horloge qui montre ce que coûte une visite, et Nell, la dîme de cette année pour la Cour Creuse, qui tricote un châle gris.',
+    blurbEn:
+        'A green hill in the grey fen where it is always a summer evening: the Good Folk’s riddle-table, a clock that shows what a visit costs, and Nell, this year’s teind to the Hollow Court, knitting a grey shawl.',
+    blurbFr:
+        'Une colline verte dans le marais gris, où c’est toujours un soir d’été\u00a0: la table aux énigmes des Bienveillants, une horloge qui montre ce que coûte une visite, et Nell, la dîme de cette année pour la Cour Creuse, qui tricote un châle gris.',
     scenes: [
       '5200', '5200_barrows', '5200_riddles', '5200_riddles_failed', //
       '5200_nell', '5200_nell_later', '5200_sleep',
@@ -425,8 +451,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 4,
     nameEn: 'The Drowned Cloister',
     nameFr: 'Le Cloître noyé',
-    blurbEn: 'Chapter 4’s hub, knee-deep in black water. The Court’s former archivist, a deserter, a ghoul-bitten sapper and Tobin the choir dwarf, before the Drowned Stair.',
-    blurbFr: 'Le carrefour du chapitre 4, dans une eau noire jusqu’aux genoux. L’ancienne archiviste de la Cour, un déserteur, un sapeur mordu par une goule et Tobin, le nain du chœur, avant l’Escalier Noyé.',
+    blurbEn:
+        'Chapter 4’s hub, knee-deep in black water. The Court’s former archivist, a deserter, a ghoul-bitten sapper and Tobin the choir dwarf, before the Drowned Stair.',
+    blurbFr:
+        'Le carrefour du chapitre 4, dans une eau noire jusqu’aux genoux. L’ancienne archiviste de la Cour, un déserteur, un sapeur mordu par une goule et Tobin, le nain du chœur, avant l’Escalier Noyé.',
     scenes: [
       '5010', '5010_archivist', '5010_archivist_words', '5010_ghouls', //
       '5010_deserter_dive_fail',
@@ -452,8 +480,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 4,
     nameEn: 'The Hollow Court',
     nameFr: 'La Cour Creuse',
-    blurbEn: 'Inked inquisitors around a black altar and the Shroud’s twin. Their ledger of the taken has your parents on page two, and a dozen sleepers lie wrapped in the grey you need. Its truth is read on the steps outside, in daylight.',
-    blurbFr: 'Des inquisiteurs tatoués autour d’un autel noir et du jumeau du Linceul. Leur registre des disparus porte vos parents en page deux, et une douzaine de dormeurs gisent enveloppés du gris qu’il vous faut. Sa vérité se lit sur les marches, dehors, au grand jour.',
+    blurbEn:
+        'Inked inquisitors around a black altar and the Shroud’s twin. Their ledger of the taken has your parents on page two, and a dozen sleepers lie wrapped in the grey you need. Its truth is read on the steps outside, in daylight.',
+    blurbFr:
+        'Des inquisiteurs tatoués autour d’un autel noir et du jumeau du Linceul. Leur registre des disparus porte vos parents en page deux, et une douzaine de dormeurs gisent enveloppés du gris qu’il vous faut. Sa vérité se lit sur les marches, dehors, au grand jour.',
     scenes: [
       '5003', '5004', '5004b', '5004_altar', '5005', '5006_chase', //
       '5006_cornered', '6001', '6002',
@@ -465,8 +495,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 5,
     nameEn: 'The Reliquary Quarter',
     nameFr: 'Le Quartier des Reliquaires',
-    blurbEn: 'Frost in summer and penitents at the gate. The chart-keeper, the Last Lantern, Malrik’s stall, a confession to answer, Lysa’s fate, and the fourth piece of the Shroud in a girl’s reliquary.',
-    blurbFr: 'Du givre en plein été et des pénitents à la porte. La gardienne des cartes, la Dernière Lanterne, l’étal de Malrik, une confession à laquelle répondre, le sort de Lysa, et le quatrième morceau du Linceul dans le reliquaire d’une fillette.',
+    blurbEn:
+        'Frost in summer and penitents at the gate. The chart-keeper, the Last Lantern, Malrik’s stall, a confession to answer, Lysa’s fate, and the fourth piece of the Shroud in a girl’s reliquary.',
+    blurbFr:
+        'Du givre en plein été et des pénitents à la porte. La gardienne des cartes, la Dernière Lanterne, l’étal de Malrik, une confession à laquelle répondre, le sort de Lysa, et le quatrième morceau du Linceul dans le reliquaire d’une fillette.',
     scenes: [
       '6010_gate', '6010', '6010_chartkeeper', '6010_chart_bought', //
       '6010_chartkeeper_words', '6010_lysa', '6010_lysa_later',
@@ -501,8 +533,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 5,
     nameEn: 'Rimewell',
     nameFr: 'Puits-de-Givre',
-    blurbEn: 'A pilgrims’ halt on the road into the Black Reliquary, where the tear’s frost came first: a bell that counts the taken, a road-keeper’s lantern, and stale bread shared with whoever is still walking.',
-    blurbFr: 'Une halte de pèlerins sur la route du Reliquaire Noir, où le givre de la déchirure est arrivé en premier\u00a0: une cloche qui compte les disparus, la lanterne d’une gardienne de la route, et un pain rassis partagé avec ceux qui marchent encore.',
+    blurbEn:
+        'A pilgrims’ halt on the road into the Black Reliquary, where the tear’s frost came first: a bell that counts the taken, a road-keeper’s lantern, and stale bread shared with whoever is still walking.',
+    blurbFr:
+        'Une halte de pèlerins sur la route du Reliquaire Noir, où le givre de la déchirure est arrivé en premier\u00a0: une cloche qui compte les disparus, la lanterne d’une gardienne de la route, et un pain rassis partagé avec ceux qui marchent encore.',
     scenes: [
       '6100', '6100_will_scribe', '6100_charter_signing', '6100_bell',
       '6100_bell_failed',
@@ -534,8 +568,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 5,
     nameEn: 'Highhearth',
     nameFr: 'Haut-Âtre',
-    blurbEn: 'The last forty giants, below the Frost Quarry: they cut the stone for the Reliquary and were paid by being written out of scripture. A fire six hundred years old, a first child in eleven years, and a tally-stone of names.',
-    blurbFr: 'Les quarante derniers géants, sous la Carrière de Givre\u00a0: ils ont taillé la pierre du Reliquaire et ont été payés en étant rayés des Écritures. Un feu vieux de six cents ans, un premier enfant en onze ans, et une pierre de compte couverte de noms.',
+    blurbEn:
+        'The last forty giants, below the Frost Quarry: they cut the stone for the Reliquary and were paid by being written out of scripture. A fire six hundred years old, a first child in eleven years, and a tally-stone of names.',
+    blurbFr:
+        'Les quarante derniers géants, sous la Carrière de Givre\u00a0: ils ont taillé la pierre du Reliquaire et ont été payés en étant rayés des Écritures. Un feu vieux de six cents ans, un premier enfant en onze ans, et une pierre de compte couverte de noms.',
     scenes: [
       '6200', '6200_gate', '6200_birth', '6200_birth_failed', //
       '6200_eldest', '6200_eldest_later', '6200_hearth',
@@ -551,8 +587,10 @@ final List<Landmark> worldMapLandmarks = [
     big: true,
     nameEn: 'The dead heart',
     nameFr: 'Le cœur mort',
-    blurbEn: 'The tear the ledger names. Something wearing the faces of everyone you killed stands in front of it. Beyond, the Void thanks you for bringing the Shroud whole.',
-    blurbFr: 'La déchirure que nomme le registre. Devant elle se dresse une chose qui porte les visages de tous ceux que vous avez tués. Au-delà, le Néant vous remercie d’avoir apporté le Linceul entier.',
+    blurbEn:
+        'The tear the ledger names. Something wearing the faces of everyone you killed stands in front of it. Beyond, the Void thanks you for bringing the Shroud whole.',
+    blurbFr:
+        'La déchirure que nomme le registre. Devant elle se dresse une chose qui porte les visages de tous ceux que vous avez tués. Au-delà, le Néant vous remercie d’avoir apporté le Linceul entier.',
     scenes: ['6003', '6003b', '6004'],
     fights: ['void_manifestation'],
   ),
@@ -561,8 +599,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 6,
     nameEn: 'The White Anchorage',
     nameFr: 'Le Mouillage Blanc',
-    blurbEn: 'A town built from the White Fleet’s wrecks by the crusaders who washed up in them: a chaplain who knows where the flagship lies, a chandlery, the grey sickness, and a last company still at war.',
-    blurbFr: 'Une ville bâtie avec les épaves de la Flotte Blanche par les croisés qui s’y sont échoués\u00a0: un aumônier qui sait où gît le vaisseau amiral, une chandlerie, le mal gris, et une dernière compagnie encore en guerre.',
+    blurbEn:
+        'A town built from the White Fleet’s wrecks by the crusaders who washed up in them: a chaplain who knows where the flagship lies, a chandlery, the grey sickness, and a last company still at war.',
+    blurbFr:
+        'Une ville bâtie avec les épaves de la Flotte Blanche par les croisés qui s’y sont échoués\u00a0: un aumônier qui sait où gît le vaisseau amiral, une chandlerie, le mal gris, et une dernière compagnie encore en guerre.',
     scenes: [
       '7100', '7100_will_seal', '7100_charter_choice', '7100_chaplain',
       '7100_chandlery',
@@ -587,8 +627,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 6,
     nameEn: 'Greyhithe',
     nameFr: 'Grisegrève',
-    blurbEn: 'A fishing village the tear ate somewhere else and coughed up on the Hollow Shore, grey faces and all, where the eldest cannot remember her daughter’s name.',
-    blurbFr: 'Un village de pêcheurs que la déchirure a dévoré ailleurs et recraché sur la Rive Creuse, visages gris compris, où l’aînée ne se rappelle pas le nom de sa fille.',
+    blurbEn:
+        'A fishing village the tear ate somewhere else and coughed up on the Hollow Shore, grey faces and all, where the eldest cannot remember her daughter’s name.',
+    blurbFr:
+        'Un village de pêcheurs que la déchirure a dévoré ailleurs et recraché sur la Rive Creuse, visages gris compris, où l’aînée ne se rappelle pas le nom de sa fille.',
     scenes: [
       '7200', '7200_nets', '7200_reflection', '7200_elder', //
       '7200_will_heir', '7200_will_courier', '7200_will_houses',
@@ -617,8 +659,10 @@ final List<Landmark> worldMapLandmarks = [
     atSea: true,
     nameEn: 'The White Fleet’s grave',
     nameFr: 'Le tombeau de la Flotte Blanche',
-    blurbEn: 'Forty hulls on a floor of glass off the point, and the flagship among them, its Admiral on the quarterdeck and the fifth piece of the Shroud as its mainsail.',
-    blurbFr: 'Quarante coques sur un fond de verre au large de la pointe, et le vaisseau amiral parmi elles, son Amiral sur la dunette et la cinquième pièce du Linceul en guise de grand-voile.',
+    blurbEn:
+        'Forty hulls on a floor of glass off the point, and the flagship among them, its Admiral on the quarterdeck and the fifth piece of the Shroud as its mainsail.',
+    blurbFr:
+        'Quarante coques sur un fond de verre au large de la pointe, et le vaisseau amiral parmi elles, son Amiral sur la dunette et la cinquième pièce du Linceul en guise de grand-voile.',
     scenes: ['7300'],
     fights: ['white_admiral'],
   ),
@@ -627,8 +671,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 6,
     nameEn: 'The Hollow Shore',
     nameFr: 'La Rive Creuse',
-    blurbEn: 'Grey sand drawn out of the dead heart, and the tear now a door. Reflections on the sand, the legate’s pact, the Admiralty’s vote and the grey hand; then, past the Host’s battle, the Sovereign’s price and its sixth piece, four endings (the city, the seeker, the dawn, or the crown), and the night the whole Banner turns back.',
-    blurbFr: 'Un sable gris tiré du cœur mort, et la déchirure devenue porte. Des reflets sur le sable, le pacte du légat, la voix de l’Amirauté et la main grise\u00a0; puis, après la bataille de l’Ost, le prix du Souverain et sa sixième pièce, quatre fins (la ville, le chercheur, l’aube ou la couronne), et la nuit où la Bannière entière revient en arrière.',
+    blurbEn:
+        'Grey sand drawn out of the dead heart, and the tear now a door. Reflections on the sand, the legate’s pact, the Admiralty’s vote and the grey hand; then, past the Host’s battle, the Sovereign’s price and its sixth piece, four endings (the city, the seeker, the dawn, or the crown), and the night the whole Banner turns back.',
+    blurbFr:
+        'Un sable gris tiré du cœur mort, et la déchirure devenue porte. Des reflets sur le sable, le pacte du légat, la voix de l’Amirauté et la main grise\u00a0; puis, après la bataille de l’Ost, le prix du Souverain et sa sixième pièce, quatre fins (la ville, le chercheur, l’aube ou la couronne), et la nuit où la Bannière entière revient en arrière.',
     scenes: [
       '7002', '7002_reflections', '7002_rest', '7002_pact', //
       '7002_betrayal', '7002_crew', //
@@ -644,8 +690,10 @@ final List<Landmark> worldMapLandmarks = [
     big: true,
     nameEn: 'Candlehold',
     nameFr: 'Candlehold',
-    blurbEn: 'The Dominion’s capital across the sea, a city grown around one lamp on the First Lantern’s cliff. Raise a banner at its gate, find a way in under it, face whoever holds the Lantern Hall, and be crowned on the Lantern Throne.',
-    blurbFr: 'La capitale du Domaine de l’autre côté de la mer, une ville poussée autour d’une seule lampe sur la falaise de la Première Lanterne. Levez une bannière à sa porte, trouvez un chemin sous elle, affrontez qui tient la Salle de la Lanterne, et recevez la couronne sur le Trône de la Lanterne.',
+    blurbEn:
+        'The Dominion’s capital across the sea, a city grown around one lamp on the First Lantern’s cliff. Raise a banner at its gate, find a way in under it, face whoever holds the Lantern Hall, and be crowned on the Lantern Throne.',
+    blurbFr:
+        'La capitale du Domaine de l’autre côté de la mer, une ville poussée autour d’une seule lampe sur la falaise de la Première Lanterne. Levez une bannière à sa porte, trouvez un chemin sous elle, affrontez qui tient la Salle de la Lanterne, et recevez la couronne sur le Trône de la Lanterne.',
     scenes: [
       '7500', '7510_dominion', '7510_vigil', '7510_compact', '7510_mire', //
       '7510_crows', '7510_penitents', '7510_open_hand', '7510_seen',
@@ -667,8 +715,10 @@ final List<Landmark> worldMapLandmarks = [
     chapter: 8,
     nameEn: 'The Battle of the Hollow Shore',
     nameFr: 'La bataille de la Rive Creuse',
-    blurbEn: 'Where the Host of the Lantern Throne came ashore to meet the tear’s answer to the crowning: the Tear-Herald, wearing every face the tear has taken, and a mile of reflections drawn up behind it, with only the last mile left to cross alone.',
-    blurbFr: 'Là où l’Ost du Trône de la Lanterne débarqua pour affronter la réponse de la déchirure au couronnement\u00a0: le Héraut de la Déchirure, qui porte tous les visages qu’elle a pris, et une lieue de reflets rangés derrière lui, avec la dernière lieue à traverser sans personne.',
+    blurbEn:
+        'Where the Host of the Lantern Throne came ashore to meet the tear’s answer to the crowning: the Tear-Herald, wearing every face the tear has taken, and a mile of reflections drawn up behind it, with only the last mile left to cross alone.',
+    blurbFr:
+        'Là où l’Ost du Trône de la Lanterne débarqua pour affronter la réponse de la déchirure au couronnement\u00a0: le Héraut de la Déchirure, qui porte tous les visages qu’elle a pris, et une lieue de reflets rangés derrière lui, avec la dernière lieue à traverser sans personne.',
     scenes: ['7810', '7002_approach', '7002_alarm'],
     fights: ['tear_herald', 'hollow_reflection', 'unmade_knight'],
   ),
@@ -743,9 +793,8 @@ List<(Landmark, Landmark)> roadLegs(
   final legs = <(Landmark, Landmark)>[];
   final seen = <String>{};
   void add(Landmark a, Landmark b) {
-    final key = a.id.compareTo(b.id) < 0
-        ? '${a.id}|${b.id}'
-        : '${b.id}|${a.id}';
+    final key =
+        a.id.compareTo(b.id) < 0 ? '${a.id}|${b.id}' : '${b.id}|${a.id}';
     if (seen.add(key)) legs.add((a, b));
   }
 
@@ -808,9 +857,8 @@ int journeyWalkStart(
   var remaining = t.clamp(0.0, 1.0) * total;
   for (var i = 0; i < lengths.length; i++) {
     if (remaining <= lengths[i] || i == lengths.length - 1) {
-      final f = lengths[i] == 0
-          ? 1.0
-          : (remaining / lengths[i]).clamp(0.0, 1.0);
+      final f =
+          lengths[i] == 0 ? 1.0 : (remaining / lengths[i]).clamp(0.0, 1.0);
       final (ax, ay) = points[i];
       final (bx, by) = points[i + 1];
       return (ax + (bx - ax) * f, ay + (by - ay) * f);

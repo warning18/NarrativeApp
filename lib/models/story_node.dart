@@ -71,8 +71,7 @@ class StoryChoice {
       text: json['text'] as String? ?? '',
       spot: json['spot']?.toString(),
       place: json['place']?.toString(),
-      nextId:
-          (json['next_id'] ?? json['nextEventId'] ?? json['nextEventID'])
+      nextId: (json['next_id'] ?? json['nextEventId'] ?? json['nextEventID'])
               as String? ??
           '',
       goldMod: (json['goldMod'] as num?)?.toInt() ?? 0,
@@ -80,12 +79,11 @@ class StoryChoice {
       healAmount: (json['healAmount'] as num?)?.toInt() ?? 0,
       flagsToAdd:
           (json['flagsToAdd'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       questIDToProgress: json['questIDToProgress'] as String?,
       lockedText: json['lockedText'] as String?,
       triggerEnemyId: json['triggerEnemyId'] as String?,
-      triggerEnemyIds:
-          (json['triggerEnemyIds'] as List?)
+      triggerEnemyIds: (json['triggerEnemyIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -104,20 +102,19 @@ class StoryChoice {
       failNoteFr: json['failNote_fr'] as String?,
       loseNote: json['loseNote'] as String?,
       loseNoteFr: json['loseNote_fr'] as String?,
-      challengeSuccessesNeeded: (json['challengeSuccessesNeeded'] as num?)
-          ?.toInt(),
+      challengeSuccessesNeeded:
+          (json['challengeSuccessesNeeded'] as num?)?.toInt(),
       challengeMaxFailures: (json['challengeMaxFailures'] as num?)?.toInt(),
       huntName: json['huntName'] as String?,
       huntAffixes:
           (json['huntAffixes'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       chestFloor: json['chestFloor'] as String?,
       isHunterAmbush: json['isHunterAmbush'] as bool? ?? false,
       launchZoneId: json['launchZoneId'] as String?,
       grantsBannerPieceId: json['grantsBannerPieceId'] as String?,
       grantItemId: json['grantItemId'] as String?,
-      grantMaterials:
-          (json['grantMaterials'] as Map?)?.map(
+      grantMaterials: (json['grantMaterials'] as Map?)?.map(
             (id, count) =>
                 MapEntry(id.toString(), (count as num?)?.toInt() ?? 0),
           ) ??
@@ -132,18 +129,17 @@ class StoryChoice {
       forcedCondition: json['forcedCondition'] as String?,
       forcedAnomaly: json['forcedAnomaly'] as String?,
       forcedStage: json['forcedStage'] as String?,
-      approvalMods:
-          (json['approvalMods'] as Map?)?.map(
+      approvalMods: (json['approvalMods'] as Map?)?.map(
             (id, delta) =>
                 MapEntry(id.toString(), (delta as num?)?.toInt() ?? 0),
           ) ??
           const {},
       hideIfFlags:
           (json['hideIfFlags'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       showIfFlags:
           (json['showIfFlags'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       roadEvent: json['roadEvent'] as String?,
       shipBattleId: json['shipBattleId'] as String?,
       landRouteId: json['landRouteId'] as String?,
@@ -451,80 +447,87 @@ class StoryChoice {
       french && (lockedTextFr?.isNotEmpty ?? false) ? lockedTextFr : lockedText;
 
   Map<String, dynamic> toJson() => {
-    'text': text,
-    if (textFr != null && textFr!.isNotEmpty) 'text_fr': textFr,
-    if (reply.isNotEmpty) 'reply': reply,
-    if (replyFr.isNotEmpty) 'reply_fr': replyFr,
-    'next_id': nextId,
-    if (spot != null) 'spot': spot,
-    if (place != null) 'place': place,
-    if (goldMod != 0) 'goldMod': goldMod,
-    if (alignmentMod != 0) 'alignmentMod': alignmentMod,
-    if (healAmount != 0) 'healAmount': healAmount,
-    if (flagsToAdd.isNotEmpty) 'flagsToAdd': flagsToAdd,
-    if (questIDToProgress != null && questIDToProgress!.isNotEmpty)
-      'questIDToProgress': questIDToProgress,
-    if (lockedText != null && lockedText!.isNotEmpty) 'lockedText': lockedText,
-    if (lockedTextFr != null && lockedTextFr!.isNotEmpty)
-      'lockedText_fr': lockedTextFr,
-    if (triggerEnemyId != null && triggerEnemyId!.isNotEmpty)
-      'triggerEnemyId': triggerEnemyId,
-    if (triggerEnemyIds.isNotEmpty) 'triggerEnemyIds': triggerEnemyIds,
-    if (unlockShopId != null && unlockShopId!.isNotEmpty)
-      'unlockShopId': unlockShopId,
-    if (unlockQuestId != null && unlockQuestId!.isNotEmpty)
-      'unlockQuestId': unlockQuestId,
-    if (opensCharacterCreation)
-      'opensCharacterCreation': opensCharacterCreation,
-    if (checkAbility != null && checkAbility!.isNotEmpty)
-      'checkAbility': checkAbility,
-    if (checkDC != null) 'checkDC': checkDC,
-    if (failNextId != null && failNextId!.isNotEmpty) 'failNextId': failNextId,
-    if (loseNextId != null && loseNextId!.isNotEmpty) 'loseNextId': loseNextId,
-    if (failNote != null && failNote!.isNotEmpty) 'failNote': failNote,
-    if (failNoteFr != null && failNoteFr!.isNotEmpty) 'failNote_fr': failNoteFr,
-    if (loseNote != null && loseNote!.isNotEmpty) 'loseNote': loseNote,
-    if (loseNoteFr != null && loseNoteFr!.isNotEmpty) 'loseNote_fr': loseNoteFr,
-    if (challengeSuccessesNeeded != null)
-      'challengeSuccessesNeeded': challengeSuccessesNeeded,
-    if (challengeMaxFailures != null)
-      'challengeMaxFailures': challengeMaxFailures,
-    if (huntName != null && huntName!.isNotEmpty) 'huntName': huntName,
-    if (huntAffixes.isNotEmpty) 'huntAffixes': huntAffixes,
-    if (chestFloor != null && chestFloor!.isNotEmpty) 'chestFloor': chestFloor,
-    if (isHunterAmbush) 'isHunterAmbush': isHunterAmbush,
-    if (hideIfFlags.isNotEmpty) 'hideIfFlags': hideIfFlags,
-    if (showIfFlags.isNotEmpty) 'showIfFlags': showIfFlags,
-    if (launchesZone) 'launchZoneId': launchZoneId,
-    if (grantsBannerPieceId != null && grantsBannerPieceId!.isNotEmpty)
-      'grantsBannerPieceId': grantsBannerPieceId,
-    if (grantsItem) 'grantItemId': grantItemId,
-    if (grantsMaterials) 'grantMaterials': grantMaterials,
-    if (loseAllyId != null && loseAllyId!.isNotEmpty) 'loseAllyId': loseAllyId,
-    if (mainQuest) 'mainQuest': mainQuest,
-    if (pays) 'pays': pays,
-    if (shortfallWounds) 'shortfallWounds': shortfallWounds,
-    if (about.isNotEmpty) 'about': about,
-    if (travels) 'travelPlaceId': travelPlaceId,
-    if (avoidFightOnSuccess) 'avoidFightOnSuccess': avoidFightOnSuccess,
-    if (forcedCondition != null && forcedCondition!.isNotEmpty)
-      'forcedCondition': forcedCondition,
-    if (forcedAnomaly != null && forcedAnomaly!.isNotEmpty)
-      'forcedAnomaly': forcedAnomaly,
-    if (forcedStage != null && forcedStage!.isNotEmpty)
-      'forcedStage': forcedStage,
-    if (approvalMods.isNotEmpty) 'approvalMods': approvalMods,
-    if (roadEvent != null && roadEvent!.isNotEmpty) 'roadEvent': roadEvent,
-    if (triggersShipBattle) 'shipBattleId': shipBattleId,
-    if (crossesLand) 'landRouteId': landRouteId,
-    if (politics != null) 'politics': politics!.toJson(),
-    if (politicsIf.isNotEmpty) 'politicsIf': politicsIf,
-    if (hostFight) 'hostFight': hostFight,
-    if (noHeal) 'noHeal': noHeal,
-    if (tutorialFight) 'tutorialFight': tutorialFight,
-    if (luckyDieReveal) 'luckyDieReveal': luckyDieReveal,
-    if (returnToCamp) 'returnToCamp': returnToCamp,
-  };
+        'text': text,
+        if (textFr != null && textFr!.isNotEmpty) 'text_fr': textFr,
+        if (reply.isNotEmpty) 'reply': reply,
+        if (replyFr.isNotEmpty) 'reply_fr': replyFr,
+        'next_id': nextId,
+        if (spot != null) 'spot': spot,
+        if (place != null) 'place': place,
+        if (goldMod != 0) 'goldMod': goldMod,
+        if (alignmentMod != 0) 'alignmentMod': alignmentMod,
+        if (healAmount != 0) 'healAmount': healAmount,
+        if (flagsToAdd.isNotEmpty) 'flagsToAdd': flagsToAdd,
+        if (questIDToProgress != null && questIDToProgress!.isNotEmpty)
+          'questIDToProgress': questIDToProgress,
+        if (lockedText != null && lockedText!.isNotEmpty)
+          'lockedText': lockedText,
+        if (lockedTextFr != null && lockedTextFr!.isNotEmpty)
+          'lockedText_fr': lockedTextFr,
+        if (triggerEnemyId != null && triggerEnemyId!.isNotEmpty)
+          'triggerEnemyId': triggerEnemyId,
+        if (triggerEnemyIds.isNotEmpty) 'triggerEnemyIds': triggerEnemyIds,
+        if (unlockShopId != null && unlockShopId!.isNotEmpty)
+          'unlockShopId': unlockShopId,
+        if (unlockQuestId != null && unlockQuestId!.isNotEmpty)
+          'unlockQuestId': unlockQuestId,
+        if (opensCharacterCreation)
+          'opensCharacterCreation': opensCharacterCreation,
+        if (checkAbility != null && checkAbility!.isNotEmpty)
+          'checkAbility': checkAbility,
+        if (checkDC != null) 'checkDC': checkDC,
+        if (failNextId != null && failNextId!.isNotEmpty)
+          'failNextId': failNextId,
+        if (loseNextId != null && loseNextId!.isNotEmpty)
+          'loseNextId': loseNextId,
+        if (failNote != null && failNote!.isNotEmpty) 'failNote': failNote,
+        if (failNoteFr != null && failNoteFr!.isNotEmpty)
+          'failNote_fr': failNoteFr,
+        if (loseNote != null && loseNote!.isNotEmpty) 'loseNote': loseNote,
+        if (loseNoteFr != null && loseNoteFr!.isNotEmpty)
+          'loseNote_fr': loseNoteFr,
+        if (challengeSuccessesNeeded != null)
+          'challengeSuccessesNeeded': challengeSuccessesNeeded,
+        if (challengeMaxFailures != null)
+          'challengeMaxFailures': challengeMaxFailures,
+        if (huntName != null && huntName!.isNotEmpty) 'huntName': huntName,
+        if (huntAffixes.isNotEmpty) 'huntAffixes': huntAffixes,
+        if (chestFloor != null && chestFloor!.isNotEmpty)
+          'chestFloor': chestFloor,
+        if (isHunterAmbush) 'isHunterAmbush': isHunterAmbush,
+        if (hideIfFlags.isNotEmpty) 'hideIfFlags': hideIfFlags,
+        if (showIfFlags.isNotEmpty) 'showIfFlags': showIfFlags,
+        if (launchesZone) 'launchZoneId': launchZoneId,
+        if (grantsBannerPieceId != null && grantsBannerPieceId!.isNotEmpty)
+          'grantsBannerPieceId': grantsBannerPieceId,
+        if (grantsItem) 'grantItemId': grantItemId,
+        if (grantsMaterials) 'grantMaterials': grantMaterials,
+        if (loseAllyId != null && loseAllyId!.isNotEmpty)
+          'loseAllyId': loseAllyId,
+        if (mainQuest) 'mainQuest': mainQuest,
+        if (pays) 'pays': pays,
+        if (shortfallWounds) 'shortfallWounds': shortfallWounds,
+        if (about.isNotEmpty) 'about': about,
+        if (travels) 'travelPlaceId': travelPlaceId,
+        if (avoidFightOnSuccess) 'avoidFightOnSuccess': avoidFightOnSuccess,
+        if (forcedCondition != null && forcedCondition!.isNotEmpty)
+          'forcedCondition': forcedCondition,
+        if (forcedAnomaly != null && forcedAnomaly!.isNotEmpty)
+          'forcedAnomaly': forcedAnomaly,
+        if (forcedStage != null && forcedStage!.isNotEmpty)
+          'forcedStage': forcedStage,
+        if (approvalMods.isNotEmpty) 'approvalMods': approvalMods,
+        if (roadEvent != null && roadEvent!.isNotEmpty) 'roadEvent': roadEvent,
+        if (triggersShipBattle) 'shipBattleId': shipBattleId,
+        if (crossesLand) 'landRouteId': landRouteId,
+        if (politics != null) 'politics': politics!.toJson(),
+        if (politicsIf.isNotEmpty) 'politicsIf': politicsIf,
+        if (hostFight) 'hostFight': hostFight,
+        if (noHeal) 'noHeal': noHeal,
+        if (tutorialFight) 'tutorialFight': tutorialFight,
+        if (luckyDieReveal) 'luckyDieReveal': luckyDieReveal,
+        if (returnToCamp) 'returnToCamp': returnToCamp,
+      };
 
   /// Every enemy id this choice triggers combat against -- [triggerEnemyIds]
   /// when set (a multi-enemy pack), otherwise [triggerEnemyId] wrapped as a
@@ -637,7 +640,7 @@ class StoryNode {
   factory StoryNode.fromJson(String id, Map<String, dynamic> json) {
     final choicesJson =
         (json['choices'] ?? json['possibleChoices']) as List<dynamic>? ??
-        const [];
+            const [];
     final taxonomy = json['context_taxonomy'] as Map<String, dynamic>?;
     final automations = json['automations'] as Map<String, dynamic>?;
     return StoryNode(
@@ -651,7 +654,7 @@ class StoryNode {
       reqAlignmentMax: (json['reqAlignmentMax'] as num?)?.toInt(),
       reqFlags:
           (json['reqFlags'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       reqCharisma: (json['reqCharisma'] as num?)?.toInt() ?? 0,
       descriptionFr: json['description_fr'] as String?,
       uiTheme: taxonomy?['ui_theme'] as String?,
@@ -702,18 +705,17 @@ class StoryNode {
               ),
       },
       // `true`, or a kind's name (campErrandKinds): `"attack"`.
-      campErrand:
-          json['campErrand'] == true ||
+      campErrand: json['campErrand'] == true ||
           _campErrandKinds.contains(json['campErrand']),
       campErrandKind: _campErrandKinds.contains(json['campErrand'])
           ? json['campErrand'] as String
           : '',
       showIfFlags:
           (json['showIfFlags'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       hideIfFlags:
           (json['hideIfFlags'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
+              const [],
       campErrandText: json['campErrandText']?.toString(),
       campErrandTextFr: json['campErrandText_fr']?.toString(),
     );
@@ -819,14 +821,13 @@ class StoryNode {
         FlagCallback(
           flag: flag,
           line: NarrationLine(en: en, fr: entry['fr']?.toString()),
-          unlessFlags:
-              (entry['unlessFlags'] as List?)
+          unlessFlags: (entry['unlessFlags'] as List?)
                   ?.map((e) => e.toString())
                   .toList() ??
               const [],
           andFlags:
               (entry['andFlags'] as List?)?.map((e) => e.toString()).toList() ??
-              const [],
+                  const [],
           priority: switch (entry['priority']) {
             final num priority => priority.toInt(),
             _ => 0,
@@ -999,8 +1000,9 @@ class StoryNode {
 
   /// The callback paragraphs the player's [flags] have earned, in order.
   List<String> callbacksFor(Iterable<String> flags, bool french) => [
-    for (final callback in firedCallbacks(flags)) callback.line.textFor(french),
-  ];
+        for (final callback in firedCallbacks(flags))
+          callback.line.textFor(french),
+      ];
 
   /// The callbacks the player's [flags] have earned, in order; with a
   /// [callbackCap], only that many: the highest [FlagCallback.priority]
@@ -1016,8 +1018,7 @@ class StoryNode {
     ];
     final cap = callbackCap;
     if (cap == null || fired.length <= cap) return fired;
-    final order = [for (var i = 0; i < fired.length; i++) i]
-      ..sort((a, b) {
+    final order = [for (var i = 0; i < fired.length; i++) i]..sort((a, b) {
         final byPriority = fired[b].priority.compareTo(fired[a].priority);
         return byPriority != 0 ? byPriority : a.compareTo(b);
       });
@@ -1065,85 +1066,86 @@ class StoryNode {
       reqCharisma > 0;
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'description': description,
-    if (descriptionFr != null && descriptionFr!.isNotEmpty)
-      'description_fr': descriptionFr,
-    if (revisitDescription != null && revisitDescription!.isNotEmpty)
-      'revisit_description': revisitDescription,
-    if (revisitDescriptionFr != null && revisitDescriptionFr!.isNotEmpty)
-      'revisit_description_fr': revisitDescriptionFr,
-    if (uiTheme != null || mood != null || speaker != null)
-      'context_taxonomy': {
-        if (uiTheme != null) 'ui_theme': uiTheme,
-        if (mood != null) 'mood': mood,
-        if (speaker != null) 'speaker': speaker,
-      },
-    // Where the story file keeps it: after the taxonomy (v1.197).
-    if (location != null) 'location': location,
-    if (spot != null) 'spot': spot,
-    if (facing.isNotEmpty) 'facing': facing,
-    if (prompt.isNotEmpty) 'prompt': prompt,
-    if (promptFr.isNotEmpty) 'prompt_fr': promptFr,
-    if (aboutLabels.isNotEmpty)
-      'aboutLabels': {
-        for (final MapEntry(:key, :value) in aboutLabels.entries)
-          key: {'en': value.en, 'fr': value.fr},
-      },
-    if (scriptTrigger != null && scriptTrigger!.isNotEmpty)
-      'automations': {'script_trigger': scriptTrigger},
-    if (authoringComment != null && authoringComment!.isNotEmpty)
-      'authoring_comment': authoringComment,
-    if (reqGold != 0) 'reqGold': reqGold,
-    if (reqAlignmentScore != null) 'reqAlignmentScore': reqAlignmentScore,
-    if (reqAlignmentMax != null) 'reqAlignmentMax': reqAlignmentMax,
-    if (reqFlags.isNotEmpty) 'reqFlags': reqFlags,
-    if (reqCharisma != 0) 'reqCharisma': reqCharisma,
-    if (isTimed) 'time_limit': timeLimit,
-    if (isTimed && timeoutChoice != 0) 'timeout_choice': timeoutChoice,
-    if (noDetour) 'noDetour': noDetour,
-    if (pageTurn) 'page_turn': pageTurn,
-    if (scene.isNotEmpty) 'scene': scene,
-    if (campErrand)
-      'campErrand': campErrandKind.isEmpty ? campErrand : campErrandKind,
-    if (showIfFlags.isNotEmpty) 'showIfFlags': showIfFlags,
-    if (hideIfFlags.isNotEmpty) 'hideIfFlags': hideIfFlags,
-    if (campErrandText != null && campErrandText!.isNotEmpty)
-      'campErrandText': campErrandText,
-    if (campErrandTextFr != null && campErrandTextFr!.isNotEmpty)
-      'campErrandText_fr': campErrandTextFr,
-    if (politicsOnEnter != null) 'politicsOnEnter': politicsOnEnter!.toJson(),
-    if (alignmentEpilogues.isNotEmpty)
-      'alignment_epilogues': {
-        for (final entry in alignmentEpilogues.entries)
-          entry.key: {
-            'en': entry.value.en,
-            if (entry.value.fr != null && entry.value.fr!.isNotEmpty)
-              'fr': entry.value.fr,
+        'id': id,
+        'description': description,
+        if (descriptionFr != null && descriptionFr!.isNotEmpty)
+          'description_fr': descriptionFr,
+        if (revisitDescription != null && revisitDescription!.isNotEmpty)
+          'revisit_description': revisitDescription,
+        if (revisitDescriptionFr != null && revisitDescriptionFr!.isNotEmpty)
+          'revisit_description_fr': revisitDescriptionFr,
+        if (uiTheme != null || mood != null || speaker != null)
+          'context_taxonomy': {
+            if (uiTheme != null) 'ui_theme': uiTheme,
+            if (mood != null) 'mood': mood,
+            if (speaker != null) 'speaker': speaker,
           },
-      },
-    if (flagCallbacks.isNotEmpty)
-      'flag_callbacks': [
-        for (final callback in flagCallbacks)
-          {
-            'flag': callback.flag,
-            ...callback.line.toJson(),
-            if (callback.unlessFlags.isNotEmpty)
-              'unlessFlags': callback.unlessFlags,
-            if (callback.andFlags.isNotEmpty) 'andFlags': callback.andFlags,
-            if (callback.priority != 0) 'priority': callback.priority,
+        // Where the story file keeps it: after the taxonomy (v1.197).
+        if (location != null) 'location': location,
+        if (spot != null) 'spot': spot,
+        if (facing.isNotEmpty) 'facing': facing,
+        if (prompt.isNotEmpty) 'prompt': prompt,
+        if (promptFr.isNotEmpty) 'prompt_fr': promptFr,
+        if (aboutLabels.isNotEmpty)
+          'aboutLabels': {
+            for (final MapEntry(:key, :value) in aboutLabels.entries)
+              key: {'en': value.en, 'fr': value.fr},
           },
-      ],
-    if (callbackCap != null) 'callback_cap': callbackCap,
-    if (personaVariants.isNotEmpty)
-      'persona_variants': {
-        for (final entry in personaVariants.entries)
-          entry.key: entry.value.toJson(),
-      },
-    if (hubProgress != null) 'hub_progress': hubProgress!.toJson(),
-    if (settlement != null) 'settlement': settlement!.toJson(),
-    'choices': choices.map((c) => c.toJson()).toList(),
-  };
+        if (scriptTrigger != null && scriptTrigger!.isNotEmpty)
+          'automations': {'script_trigger': scriptTrigger},
+        if (authoringComment != null && authoringComment!.isNotEmpty)
+          'authoring_comment': authoringComment,
+        if (reqGold != 0) 'reqGold': reqGold,
+        if (reqAlignmentScore != null) 'reqAlignmentScore': reqAlignmentScore,
+        if (reqAlignmentMax != null) 'reqAlignmentMax': reqAlignmentMax,
+        if (reqFlags.isNotEmpty) 'reqFlags': reqFlags,
+        if (reqCharisma != 0) 'reqCharisma': reqCharisma,
+        if (isTimed) 'time_limit': timeLimit,
+        if (isTimed && timeoutChoice != 0) 'timeout_choice': timeoutChoice,
+        if (noDetour) 'noDetour': noDetour,
+        if (pageTurn) 'page_turn': pageTurn,
+        if (scene.isNotEmpty) 'scene': scene,
+        if (campErrand)
+          'campErrand': campErrandKind.isEmpty ? campErrand : campErrandKind,
+        if (showIfFlags.isNotEmpty) 'showIfFlags': showIfFlags,
+        if (hideIfFlags.isNotEmpty) 'hideIfFlags': hideIfFlags,
+        if (campErrandText != null && campErrandText!.isNotEmpty)
+          'campErrandText': campErrandText,
+        if (campErrandTextFr != null && campErrandTextFr!.isNotEmpty)
+          'campErrandText_fr': campErrandTextFr,
+        if (politicsOnEnter != null)
+          'politicsOnEnter': politicsOnEnter!.toJson(),
+        if (alignmentEpilogues.isNotEmpty)
+          'alignment_epilogues': {
+            for (final entry in alignmentEpilogues.entries)
+              entry.key: {
+                'en': entry.value.en,
+                if (entry.value.fr != null && entry.value.fr!.isNotEmpty)
+                  'fr': entry.value.fr,
+              },
+          },
+        if (flagCallbacks.isNotEmpty)
+          'flag_callbacks': [
+            for (final callback in flagCallbacks)
+              {
+                'flag': callback.flag,
+                ...callback.line.toJson(),
+                if (callback.unlessFlags.isNotEmpty)
+                  'unlessFlags': callback.unlessFlags,
+                if (callback.andFlags.isNotEmpty) 'andFlags': callback.andFlags,
+                if (callback.priority != 0) 'priority': callback.priority,
+              },
+          ],
+        if (callbackCap != null) 'callback_cap': callbackCap,
+        if (personaVariants.isNotEmpty)
+          'persona_variants': {
+            for (final entry in personaVariants.entries)
+              entry.key: entry.value.toJson(),
+          },
+        if (hubProgress != null) 'hub_progress': hubProgress!.toJson(),
+        if (settlement != null) 'settlement': settlement!.toJson(),
+        'choices': choices.map((c) => c.toJson()).toList(),
+      };
 }
 
 /// One bilingual sentence or paragraph of narration.
@@ -1156,9 +1158,9 @@ class NarrationLine {
   String textFor(bool french) => french && (fr?.isNotEmpty ?? false) ? fr! : en;
 
   Map<String, dynamic> toJson() => {
-    'en': en,
-    if (fr != null && fr!.isNotEmpty) 'fr': fr,
-  };
+        'en': en,
+        if (fr != null && fr!.isNotEmpty) 'fr': fr,
+      };
 }
 
 /// A paragraph a node shows only to a player holding [flag] and every
@@ -1276,17 +1278,17 @@ class Settlement {
   }
 
   Map<String, dynamic> toJson() => {
-    'kind': kind,
-    'name': name,
-    if (nameFr != null && nameFr!.isNotEmpty) 'name_fr': nameFr,
-    if (portId != null) 'portId': portId,
-    if (landingPortId != null) 'landingPortId': landingPortId,
-    if (chapter != null) 'chapter': chapter,
-    if (mustDiscover) 'mustDiscover': true,
-    if (blurb != null) 'blurb': blurb,
-    if (blurbFr != null) 'blurb_fr': blurbFr,
-    if (arrivalNodeId != null) 'arrivalNodeId': arrivalNodeId,
-  };
+        'kind': kind,
+        'name': name,
+        if (nameFr != null && nameFr!.isNotEmpty) 'name_fr': nameFr,
+        if (portId != null) 'portId': portId,
+        if (landingPortId != null) 'landingPortId': landingPortId,
+        if (chapter != null) 'chapter': chapter,
+        if (mustDiscover) 'mustDiscover': true,
+        if (blurb != null) 'blurb': blurb,
+        if (blurbFr != null) 'blurb_fr': blurbFr,
+        if (arrivalNodeId != null) 'arrivalNodeId': arrivalNodeId,
+      };
 }
 
 /// The flag that marks the place at [placeNodeId] found (see
@@ -1334,11 +1336,12 @@ class HubProgress {
   }
 
   Map<String, dynamic> toJson() => {
-    'prefix': prefix,
-    'lines': [
-      for (final line in lines) {'after': line.after, ...line.line.toJson()},
-    ],
-  };
+        'prefix': prefix,
+        'lines': [
+          for (final line in lines)
+            {'after': line.after, ...line.line.toJson()},
+        ],
+      };
 }
 
 class HubProgressLine {

@@ -144,9 +144,8 @@ class _Burst {
     required this.start,
     required this.particles,
     this.align = Alignment.center,
-  }) : end =
-           start +
-           particles.fold<double>(0, (m, p) => math.max(m, p.delay + p.life));
+  }) : end = start +
+            particles.fold<double>(0, (m, p) => math.max(m, p.delay + p.life));
 
   final GlobalKey? anchor;
   final Rect fallback;
@@ -633,8 +632,7 @@ class _ShipFxLayerState extends State<ShipFxLayer>
 
   void _wake() {
     if (!mounted) return;
-    final wanted =
-        !_still &&
+    final wanted = !_still &&
         (widget.controller._busy || _ambientShows || _ambient.isNotEmpty);
     if (wanted && !_ticker.isActive) {
       _last = Duration.zero;
@@ -846,8 +844,7 @@ class _ShipFxPainter extends CustomPainter {
       final t = now - burst.start - p.delay;
       if (t < 0 || t > p.life) continue;
       final k = t / p.life;
-      final pos =
-          centre +
+      final pos = centre +
           p.origin +
           p.velocity * t +
           Offset(0, 0.5 * p.gravity * t * t);

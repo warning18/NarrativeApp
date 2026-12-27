@@ -26,17 +26,17 @@ void main() {
     );
     towerPouchOverride = null;
     TowerRun withGifts(Map<int, String> clans) => start.copyWith(
-      floor: clans.length + 1,
-      taken: {
-        ...start.taken,
-        for (final MapEntry(:key, :value) in clans.entries)
-          key: TowerReward(
-            TowerRewardKind.skill,
-            id: 'second_wind',
-            clan: value,
-          ),
-      },
-    );
+          floor: clans.length + 1,
+          taken: {
+            ...start.taken,
+            for (final MapEntry(:key, :value) in clans.entries)
+              key: TowerReward(
+                TowerRewardKind.skill,
+                id: 'second_wind',
+                clan: value,
+              ),
+          },
+        );
 
     test('none before a clan stands at 4', () {
       expect(towerLeadingClan(start, tower), isNull);

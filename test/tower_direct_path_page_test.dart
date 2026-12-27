@@ -32,22 +32,23 @@ void main() {
     WidgetTester tester,
     void Function() onCommit, {
     bool ambush = false,
-  }) => openStill(
-    tester,
-    Still(
-      'direct',
-      (_) async {},
-      floor: 12,
-      faces: faces,
-      ambush: ambush,
-      onFirstRoll: onCommit,
-      foes: [('street_bandit', foe('street_bandit', health: 4000))],
-      session: hero,
-    ),
-    AppLanguage.en,
-    '',
-    size: const Size(384, 832),
-  );
+  }) =>
+      openStill(
+        tester,
+        Still(
+          'direct',
+          (_) async {},
+          floor: 12,
+          faces: faces,
+          ambush: ambush,
+          onFirstRoll: onCommit,
+          foes: [('street_bandit', foe('street_bandit', health: 4000))],
+          session: hero,
+        ),
+        AppLanguage.en,
+        '',
+        size: const Size(384, 832),
+      );
 
   bool onPage() => find.byType(FightScreen).evaluate().isNotEmpty;
 

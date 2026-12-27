@@ -32,7 +32,8 @@ String npcPlaceName(
   Geography geography,
   String placeId,
   AppLanguage language,
-) => geography.place(placeId)?.nameFor(language == AppLanguage.fr) ?? '';
+) =>
+    geography.place(placeId)?.nameFor(language == AppLanguage.fr) ?? '';
 
 /// A person's faction as a small coloured tag (see [npcFactionTag]);
 /// nothing when they have none.

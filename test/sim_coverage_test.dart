@@ -34,14 +34,15 @@ void main() {
     final professions = tables['professions']!.keys.toList()..sort();
     List<({SimStrategy strategy, String? raceId, String? professionId})> plan(
       SimStrategy strategy,
-    ) => [
-      for (var i = 0; i < runs; i++)
-        (
-          strategy: strategy,
-          raceId: null,
-          professionId: professions[i % professions.length],
-        ),
-    ];
+    ) =>
+        [
+          for (var i = 0; i < runs; i++)
+            (
+              strategy: strategy,
+              raceId: null,
+              professionId: professions[i % professions.length],
+            ),
+        ];
 
     ({List<SimRunSummary> results, SimCoverage coverage}) play(
       SimStrategy strategy, {
@@ -90,10 +91,8 @@ void main() {
       for (var i = 0; i < rs.length; i++) {
         fresh.add({
           'newNodes': rs[i].visitedNodes.difference(seenNodes).length,
-          'newChoices': rs[i].choicesTaken
-              .toSet()
-              .difference(seenChoices)
-              .length,
+          'newChoices':
+              rs[i].choicesTaken.toSet().difference(seenChoices).length,
           'newQuests': rs[i].questIds.difference(seenQuests).length,
         });
         seenNodes.addAll(rs[i].visitedNodes);

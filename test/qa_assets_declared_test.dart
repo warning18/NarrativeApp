@@ -53,8 +53,7 @@ void main() {
     expect(
       missing,
       isEmpty,
-      reason:
-          'These folders hold images pubspec.yaml does not list, so the '
+      reason: 'These folders hold images pubspec.yaml does not list, so the '
           'build leaves them out (a folder entry is not recursive). List '
           'them, or, if they are source art, add them to _sourceOnly in '
           'this test:\n${missing.join('\n')}',

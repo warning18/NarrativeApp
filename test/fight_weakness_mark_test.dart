@@ -25,10 +25,9 @@ import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) => Map<String, dynamic>.from(
-  (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>)[id]
-      as Map,
-);
+      (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
+          as Map<String, dynamic>)[id] as Map,
+    );
 
 void main() {
   testWidgets('a foe never met wears its weakness mark on the nameplate', (
@@ -59,9 +58,7 @@ void main() {
     // No kill of its kind, and the starting Perception: before v1.994 the
     // weakness stayed hidden until a hit found it.
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -75,9 +72,7 @@ void main() {
       'weakTo': ['Fire'],
       'skillMoves': <dynamic>[],
     };
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
               enemyId: 'harbor_rat',
@@ -101,9 +96,8 @@ void main() {
     final shots = Platform.environment['UX_SHOTS'];
     if (shots != null) {
       await tester.runAsync(() async {
-        final render =
-            boundary.currentContext!.findRenderObject()
-                as RenderRepaintBoundary;
+        final render = boundary.currentContext!.findRenderObject()
+            as RenderRepaintBoundary;
         final image = await render.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         Directory(shots).createSync(recursive: true);

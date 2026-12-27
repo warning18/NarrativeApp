@@ -327,13 +327,12 @@ class _StoryView extends ConsumerWidget {
       // session, which the providers being rebuilt now read.
       await Future<void>.delayed(Duration.zero);
       if (!context.mounted) return;
-      final offered = await ref
-          .read(playerSessionProvider.notifier)
-          .grantChapterOffer(
-            next,
-            data: ref.read(clanDataProvider),
-            geography: ref.read(geographyProvider),
-          );
+      final offered =
+          await ref.read(playerSessionProvider.notifier).grantChapterOffer(
+                next,
+                data: ref.read(clanDataProvider),
+                geography: ref.read(geographyProvider),
+              );
       // The coast moved while the party was away (v1.195): the events the
       // new chapter brings, told on its card. (Gone from the screen, the
       // next day's tick fires them, see HomeShell.)
@@ -379,8 +378,7 @@ class _StoryView extends ConsumerWidget {
       for (final remark in pendingRemarks)
         if (remark.lineFor(remarkBook, french: french).isNotEmpty)
           (
-            speaker:
-                (companionNames[remark.companionId]
+            speaker: (companionNames[remark.companionId]
                         as Map<String, dynamic>?)?['companionName']
                     ?.toString() ??
                 remark.companionId,
@@ -394,9 +392,8 @@ class _StoryView extends ConsumerWidget {
       if (roadNote != null && roadNote.isNotEmpty) roadNote,
       if (rolledOutcome != null && rolledOutcome.isNotEmpty) rolledOutcome,
     ];
-    final checkOutcome = outcomeLines.isEmpty
-        ? null
-        : outcomeLines.join('\n\n');
+    final checkOutcome =
+        outcomeLines.isEmpty ? null : outcomeLines.join('\n\n');
     // What opens the scene before its own text, read aloud with it.
     final opening = [
       if (pendingAftermath != null && pendingAftermath.isNotEmpty)
@@ -473,8 +470,7 @@ class _StoryView extends ConsumerWidget {
     // Journey tab tells the same scene, so what the story says on arrival
     // shows over it too.
     final storyTab = ref.watch(homeTabIndexProvider);
-    final storyOnScreen =
-        (storyTab == 0 ||
+    final storyOnScreen = (storyTab == 0 ||
             (storyTab == journeyTabIndex &&
                 ref.watch(appModeProvider) != AppMode.edit)) &&
         !(ref.watch(partyAtCampProvider) &&
@@ -573,8 +569,8 @@ class _StoryView extends ConsumerWidget {
     // so the place reads as a checklist rather than shrinking.
     final doneChoices = isHubNode
         ? node.choices
-              .where((c) => c.hideIfFlags.any(session.flags.contains))
-              .toList()
+            .where((c) => c.hideIfFlags.any(session.flags.contains))
+            .toList()
         : const <StoryChoice>[];
 
     // A town or camp's scene is read once: on arrival it fills the screen
@@ -584,8 +580,7 @@ class _StoryView extends ConsumerWidget {
     // away. Text the reader hasn't seen (a new progress line, a
     // companion's remark) opens it again, and the last fight's aftermath
     // stays under the folded place.
-    final canFoldNarration =
-        isHubNode &&
+    final canFoldNarration = isHubNode &&
         node.settlement != null &&
         !playState.isInExcursion &&
         !isStoryEnding(node);
@@ -595,14 +590,14 @@ class _StoryView extends ConsumerWidget {
     final hubFold = !canFoldNarration
         ? null
         : storedFold?.visitKey == hubVisitKey
-        ? storedFold!
-        : _HubNarrationFold.onArrival(
-            hubVisitKey,
-            readBefore: session.readSceneKeys.any(
-              (k) => k.startsWith('${node.id}#'),
-            ),
-            readNow: session.readSceneKeys.contains(sceneKey),
-          );
+            ? storedFold!
+            : _HubNarrationFold.onArrival(
+                hubVisitKey,
+                readBefore: session.readSceneKeys.any(
+                  (k) => k.startsWith('${node.id}#'),
+                ),
+                readNow: session.readSceneKeys.contains(sceneKey),
+              );
     final narrationFolded = (hubFold?.folded ?? false) && !fullscreenReading;
     // The scene's words write themselves out when it is new (Edit Mode shows
     // them at once); the choices come once they have. A folded place shows
@@ -623,9 +618,8 @@ class _StoryView extends ConsumerWidget {
     final revealKey = isEditing
         ? null
         : '${node.id}|${playState.history.length}|${playState.isInExcursion}'
-              '${page > 0 ? '#p$page' : ''}';
-    final pageWritten =
-        revealKey == null ||
+            '${page > 0 ? '#p$page' : ''}';
+    final pageWritten = revealKey == null ||
         storyTextShownAtOnce(context) ||
         ref.watch(storyTextDoneProvider).contains(revealKey);
     final choicesReady = narrationFolded || (pageWritten && lastPage);
@@ -667,9 +661,8 @@ class _StoryView extends ConsumerWidget {
         icon: const Icon(Icons.menu_book_outlined, size: IconSize.s16),
         tooltip: tr(ref, 'journal_title'),
         visualDensity: VisualDensity.compact,
-        onPressed: () =>
-            Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const JournalScreen())),
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const JournalScreen())),
       ),
       _ReadAloudButton(
         paragraphs: readAloudParagraphs(
@@ -744,14 +737,11 @@ class _StoryView extends ConsumerWidget {
                               Expanded(
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(8),
-                                  onTap: () =>
-                                      ref
-                                              .read(
-                                                _statusBarCollapsedProvider
-                                                    .notifier,
-                                              )
-                                              .state =
-                                          false,
+                                  onTap: () => ref
+                                      .read(
+                                        _statusBarCollapsedProvider.notifier,
+                                      )
+                                      .state = false,
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 12,
@@ -921,9 +911,8 @@ class _StoryView extends ConsumerWidget {
                                     moodLabel: _moodLabel(ref, node.mood),
                                     epilogue: lastPage ? epilogue : null,
                                     speakerLabel: speakerLabel,
-                                    aftermath: firstPage
-                                        ? pendingAftermath
-                                        : null,
+                                    aftermath:
+                                        firstPage ? pendingAftermath : null,
                                     aftermathHeading: tr(
                                       ref,
                                       'aftermath_heading',
@@ -936,7 +925,8 @@ class _StoryView extends ConsumerWidget {
                                   );
                                   return TutorialTarget(
                                     id: 'story.text',
-                                    child: NotificationListener<ScrollNotification>(
+                                    child: NotificationListener<
+                                        ScrollNotification>(
                                       onNotification: (notification) {
                                         if (notification
                                                 is ScrollUpdateNotification &&
@@ -944,26 +934,23 @@ class _StoryView extends ConsumerWidget {
                                                 0) {
                                           if (!statusBarCollapsed) {
                                             ref
-                                                    .read(
-                                                      _statusBarCollapsedProvider
-                                                          .notifier,
-                                                    )
-                                                    .state =
-                                                true;
+                                                .read(
+                                                  _statusBarCollapsedProvider
+                                                      .notifier,
+                                                )
+                                                .state = true;
                                           }
                                         }
                                         return false;
                                       },
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
-                                        onDoubleTap: () =>
-                                            ref
-                                                    .read(
-                                                      _fullscreenReadingProvider
-                                                          .notifier,
-                                                    )
-                                                    .state =
-                                                !fullscreenReading,
+                                        onDoubleTap: () => ref
+                                            .read(
+                                              _fullscreenReadingProvider
+                                                  .notifier,
+                                            )
+                                            .state = !fullscreenReading,
                                         child: AnimatedSwitcher(
                                           duration: Motion.base,
                                           switchInCurve: Curves.easeOut,
@@ -1006,12 +993,12 @@ class _StoryView extends ConsumerWidget {
                                                         _DetourContextCard(
                                                           origin: playState
                                                               .excursionOriginFor(
-                                                                french,
-                                                              ),
+                                                            french,
+                                                          ),
                                                           note: node
                                                               .contextNoteFor(
-                                                                french,
-                                                              ),
+                                                            french,
+                                                          ),
                                                         ),
                                                       // The place's picture over the scene's words.
                                                       if (!playState
@@ -1076,127 +1063,149 @@ class _StoryView extends ConsumerWidget {
                                     transitionBuilder: _nodeTransition,
                                     child: !choicesReady
                                         ? pageContinue ??
-                                              const SizedBox.shrink(
-                                                key: ValueKey(
-                                                  'choices_waiting',
-                                                ),
-                                              )
+                                            const SizedBox.shrink(
+                                              key: ValueKey(
+                                                'choices_waiting',
+                                              ),
+                                            )
                                         : readingScene
-                                        ? _EnterPlaceButton(
-                                            key: ValueKey(
-                                              '${node.id}_${playState.isInExcursion}_enter',
-                                            ),
-                                            place: node.settlement!,
-                                            again: hubFold.readBefore,
-                                            french: french,
-                                            onEnter: enterPlace,
-                                          )
-                                        : isHubNode && !isStoryEnding(node)
-                                        ? KeyedSubtree(
-                                            key: ValueKey(
-                                              '${node.id}_${playState.isInExcursion}_choices',
-                                            ),
-                                            child: _HubSections(
-                                              node: node,
-                                              choices: visibleChoices,
-                                              done: doneChoices,
-                                              story: story,
-                                              session: session,
-                                              currentNodeId:
-                                                  playState.currentNodeId,
-                                              isExcursion:
-                                                  playState.isInExcursion,
-                                              french: french,
-                                              maxHeight: choiceBudget,
-                                              onReread: hubFold == null
-                                                  ? null
-                                                  : () => setNarrationFolded(
-                                                      false,
+                                            ? _EnterPlaceButton(
+                                                key: ValueKey(
+                                                  '${node.id}_${playState.isInExcursion}_enter',
+                                                ),
+                                                place: node.settlement!,
+                                                again: hubFold.readBefore,
+                                                french: french,
+                                                onEnter: enterPlace,
+                                              )
+                                            : isHubNode && !isStoryEnding(node)
+                                                ? KeyedSubtree(
+                                                    key: ValueKey(
+                                                      '${node.id}_${playState.isInExcursion}_choices',
                                                     ),
-                                            ),
-                                          )
-                                        : ConstrainedBox(
-                                            key: ValueKey(
-                                              '${node.id}_${playState.isInExcursion}_choices',
-                                            ),
-                                            constraints: BoxConstraints(
-                                              maxHeight: choiceBudget,
-                                            ),
-                                            child: SingleChildScrollView(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.stretch,
-                                                children: [
-                                                  if (node.choices.isEmpty ||
-                                                      isStoryEnding(node))
-                                                    _EndingView(
-                                                      title: tr(ref, 'the_end'),
-                                                      // A written ending (its only way on is "begin
-                                                      // again") closes the story; a node with no choice
-                                                      // at all is a branch left unfinished.
-                                                      message: tr(
-                                                        ref,
-                                                        isStoryEnding(node)
-                                                            ? 'story_end_message'
-                                                            : 'branch_end_message',
-                                                      ),
-                                                      restartLabel:
-                                                          isStoryEnding(node)
-                                                          ? node.choices.first
-                                                                .textFor(french)
-                                                          : tr(
-                                                              ref,
-                                                              'restart_story',
-                                                            ),
-                                                      onRestart: () =>
-                                                          notifier.restart(
-                                                            StoryRepository
-                                                                .startNodeId,
-                                                          ),
+                                                    child: _HubSections(
+                                                      node: node,
+                                                      choices: visibleChoices,
+                                                      done: doneChoices,
+                                                      story: story,
                                                       session: session,
-                                                      onNewGamePlus:
-                                                          session.raceId.isEmpty
+                                                      currentNodeId: playState
+                                                          .currentNodeId,
+                                                      isExcursion: playState
+                                                          .isInExcursion,
+                                                      french: french,
+                                                      maxHeight: choiceBudget,
+                                                      onReread: hubFold == null
                                                           ? null
                                                           : () =>
-                                                                _startNewGamePlus(
-                                                                  context,
-                                                                  ref,
+                                                              setNarrationFolded(
+                                                                false,
+                                                              ),
+                                                    ),
+                                                  )
+                                                : ConstrainedBox(
+                                                    key: ValueKey(
+                                                      '${node.id}_${playState.isInExcursion}_choices',
+                                                    ),
+                                                    constraints: BoxConstraints(
+                                                      maxHeight: choiceBudget,
+                                                    ),
+                                                    child:
+                                                        SingleChildScrollView(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .stretch,
+                                                        children: [
+                                                          if (node.choices
+                                                                  .isEmpty ||
+                                                              isStoryEnding(
+                                                                  node))
+                                                            _EndingView(
+                                                              title: tr(ref,
+                                                                  'the_end'),
+                                                              // A written ending (its only way on is "begin
+                                                              // again") closes the story; a node with no choice
+                                                              // at all is a branch left unfinished.
+                                                              message: tr(
+                                                                ref,
+                                                                isStoryEnding(
+                                                                        node)
+                                                                    ? 'story_end_message'
+                                                                    : 'branch_end_message',
+                                                              ),
+                                                              restartLabel:
+                                                                  isStoryEnding(
+                                                                          node)
+                                                                      ? node
+                                                                          .choices
+                                                                          .first
+                                                                          .textFor(
+                                                                              french)
+                                                                      : tr(
+                                                                          ref,
+                                                                          'restart_story',
+                                                                        ),
+                                                              onRestart: () =>
+                                                                  notifier
+                                                                      .restart(
+                                                                StoryRepository
+                                                                    .startNodeId,
+                                                              ),
+                                                              session: session,
+                                                              onNewGamePlus: session
+                                                                      .raceId
+                                                                      .isEmpty
+                                                                  ? null
+                                                                  : () =>
+                                                                      _startNewGamePlus(
+                                                                        context,
+                                                                        ref,
+                                                                      ),
+                                                            )
+                                                          else
+                                                            for (var i = 0;
+                                                                i <
+                                                                    visibleChoices
+                                                                        .length;
+                                                                i++)
+                                                              Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                  bottom: 8,
                                                                 ),
-                                                    )
-                                                  else
-                                                    for (
-                                                      var i = 0;
-                                                      i < visibleChoices.length;
-                                                      i++
-                                                    )
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets.only(
-                                                              bottom: 8,
-                                                            ),
-                                                        child: _StaggeredReveal(
-                                                          delay: Duration(
-                                                            milliseconds:
-                                                                60 * i,
-                                                          ),
-                                                          child: _ChoiceButton(
-                                                            choice:
-                                                                visibleChoices[i],
-                                                            story: story,
-                                                            session: session,
-                                                            currentNodeId:
-                                                                playState
-                                                                    .currentNodeId,
-                                                            isExcursion: playState
-                                                                .isInExcursion,
-                                                            french: french,
-                                                          ),
-                                                        ),
+                                                                child:
+                                                                    _StaggeredReveal(
+                                                                  delay:
+                                                                      Duration(
+                                                                    milliseconds:
+                                                                        60 * i,
+                                                                  ),
+                                                                  child:
+                                                                      _ChoiceButton(
+                                                                    choice:
+                                                                        visibleChoices[
+                                                                            i],
+                                                                    story:
+                                                                        story,
+                                                                    session:
+                                                                        session,
+                                                                    currentNodeId:
+                                                                        playState
+                                                                            .currentNodeId,
+                                                                    isExcursion:
+                                                                        playState
+                                                                            .isInExcursion,
+                                                                    french:
+                                                                        french,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                        ],
                                                       ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
+                                                    ),
+                                                  ),
                                   ),
                                 ),
                               ),

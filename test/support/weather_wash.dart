@@ -84,10 +84,10 @@ WeatherWash weatherWash(
 
 /// What is wrong with the wash [e] of the weather [name]: over a cap.
 List<String> weatherWashFaults(String name, WeatherWash e) => [
-  if (e.bar > weatherWashBarCap) '$name covers the action bar: $e',
-  if (e.slab > weatherWashSlabRows) '$name draws a slab over the board: $e',
-  if (e.screen > weatherWashScreenCap) '$name washes the screen: $e',
-];
+      if (e.bar > weatherWashBarCap) '$name covers the action bar: $e',
+      if (e.slab > weatherWashSlabRows) '$name draws a slab over the board: $e',
+      if (e.screen > weatherWashScreenCap) '$name washes the screen: $e',
+    ];
 
 /// [picture] (RGBA) with [layer] (premultiplied RGBA, the same size) laid
 /// over it.

@@ -202,9 +202,10 @@ mixin _ShopForgeActions on _SessionNotifierBase {
     final gold = (item['craftGold'] as num?)?.toInt() ?? 0;
     if (state.gold < gold) return false;
     return craftMaterialsFor(item).entries.every(
-      (m) =>
-          state.inventoryItemIds.where((id) => id == m.key).length >= m.value,
-    );
+          (m) =>
+              state.inventoryItemIds.where((id) => id == m.key).length >=
+              m.value,
+        );
   }
 
   /// Forges [itemId] from [item]'s recipe (docs/proposals/forge-roll.md):
@@ -303,9 +304,12 @@ mixin _ShopForgeActions on _SessionNotifierBase {
     pack[pack.indexOf(pieceId)] = newId;
     return s.copyWith(
       inventoryItemIds: pack,
-      itemOrigins: withItemOrigins(s.itemOrigins, [
-        newId,
-      ], s.itemOrigins[pieceId]),
+      itemOrigins: withItemOrigins(
+          s.itemOrigins,
+          [
+            newId,
+          ],
+          s.itemOrigins[pieceId]),
     );
   }
 
@@ -336,8 +340,7 @@ mixin _ShopForgeActions on _SessionNotifierBase {
     String? recastType,
   }) async {
     if (faceIndex < 0 || faceIndex >= faces.length) return false;
-    final dieUpgrades =
-        state.upgradesOfDie(dieId, companionId: companionId) ??
+    final dieUpgrades = state.upgradesOfDie(dieId, companionId: companionId) ??
         const <String, FaceUpgrade>{};
     final current = dieUpgrades[faceIndex.toString()] ?? FaceUpgrade.none;
     final face = faces[faceIndex];
@@ -452,9 +455,8 @@ mixin _ShopForgeActions on _SessionNotifierBase {
   Future<void> unequipItem(String itemId) async {
     if (!state.equippedItemIds.contains(itemId)) return;
     state = state.copyWith(
-      equippedItemIds: state.equippedItemIds
-          .where((id) => id != itemId)
-          .toList(),
+      equippedItemIds:
+          state.equippedItemIds.where((id) => id != itemId).toList(),
     );
     await _persist();
   }

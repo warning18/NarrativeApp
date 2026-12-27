@@ -114,13 +114,13 @@ Color? hexColor(Object? value) {
 
 /// Every look on file, by id, in file order.
 Map<String, ShipLook> shipLooksFrom(Map<String, dynamic> records) => {
-  for (final entry in records.entries)
-    if (entry.value is Map<String, dynamic>)
-      entry.key: ShipLook.fromRecord(
-        entry.key,
-        entry.value as Map<String, dynamic>,
-      ),
-};
+      for (final entry in records.entries)
+        if (entry.value is Map<String, dynamic>)
+          entry.key: ShipLook.fromRecord(
+            entry.key,
+            entry.value as Map<String, dynamic>,
+          ),
+    };
 
 /// The default look of [category]: the one the data marks, else the first.
 ShipLook? _defaultLookOf(Map<String, ShipLook> looks, String category) {

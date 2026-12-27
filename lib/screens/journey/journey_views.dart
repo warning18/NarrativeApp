@@ -8,23 +8,23 @@ part of '../journey_screen.dart';
 /// with no change (setState is called as _update).
 extension _JourneyViews on _JourneyViewState {
   CityChartText _cityText() => CityChartText(
-    wholeCity: tr(ref, 'city_whole'),
-    unexplored: tr(ref, 'city_unexplored'),
-    go: tr(ref, 'city_go'),
-    walk: tr(ref, 'city_walk'),
-    here: tr(ref, 'city_here'),
-    zoomIn: tr(ref, 'city_zoom_in'),
-    zoomOut: tr(ref, 'city_zoom_out'),
-    waysOne: tr(ref, 'city_ways_one'),
-    waysMany: tr(ref, 'city_ways_many'),
-    kinds: {
-      CityWayKind.quest: tr(ref, 'city_kind_quest'),
-      CityWayKind.fight: tr(ref, 'city_kind_fight'),
-      CityWayKind.check: tr(ref, 'city_kind_check'),
-      CityWayKind.shop: tr(ref, 'city_kind_shop'),
-      CityWayKind.road: tr(ref, 'city_kind_road'),
-    },
-  );
+        wholeCity: tr(ref, 'city_whole'),
+        unexplored: tr(ref, 'city_unexplored'),
+        go: tr(ref, 'city_go'),
+        walk: tr(ref, 'city_walk'),
+        here: tr(ref, 'city_here'),
+        zoomIn: tr(ref, 'city_zoom_in'),
+        zoomOut: tr(ref, 'city_zoom_out'),
+        waysOne: tr(ref, 'city_ways_one'),
+        waysMany: tr(ref, 'city_ways_many'),
+        kinds: {
+          CityWayKind.quest: tr(ref, 'city_kind_quest'),
+          CityWayKind.fight: tr(ref, 'city_kind_fight'),
+          CityWayKind.check: tr(ref, 'city_kind_check'),
+          CityWayKind.shop: tr(ref, 'city_kind_shop'),
+          CityWayKind.road: tr(ref, 'city_kind_road'),
+        },
+      );
 
   /// The town in view or the district (the chart frames it again).
   void _setTown(bool town, {bool resetFocus = false}) {

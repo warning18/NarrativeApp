@@ -16,7 +16,8 @@ void main() {
 
   // #1741: a boon bought here shows its three cards in the Market's room (the
   // same table as a floor's stall), the shop closing to let them show.
-  testWidgets('a boon bought at the trader deals its three cards on the table', (
+  testWidgets('a boon bought at the trader deals its three cards on the table',
+      (
     tester,
   ) async {
     await tester.runAsync(loadAppFonts);

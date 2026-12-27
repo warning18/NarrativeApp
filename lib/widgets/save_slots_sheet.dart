@@ -96,9 +96,7 @@ class SaveSlotsSheet extends ConsumerWidget {
       if (!overwrite) return;
     }
     final playState = ref.read(storyPlayProvider);
-    await ref
-        .read(savedGamesProvider.notifier)
-        .save(
+    await ref.read(savedGamesProvider.notifier).save(
           slot: slot,
           session: ref.read(playerSessionProvider),
           currentNodeId: playState.currentNodeId,

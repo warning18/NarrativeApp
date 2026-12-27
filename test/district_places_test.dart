@@ -24,15 +24,16 @@ void main() {
     List<WayPlaceEntry> entries, {
     List<bool> locked = const [false, false, false],
     Iterable<int> shown = const [0, 1, 2],
-  }) => placeInfosOf(
-    entries: entries,
-    nodeChoices: choices,
-    stepChoices: steps,
-    stepLocked: locked,
-    stepLabels: const ['do a', 'do c', 'do d'],
-    shown: shown,
-    nameOf: (p) => p.isHere ? 'Here' : p.id,
-  );
+  }) =>
+      placeInfosOf(
+        entries: entries,
+        nodeChoices: choices,
+        stepChoices: steps,
+        stepLocked: locked,
+        stepLabels: const ['do a', 'do c', 'do d'],
+        shown: shown,
+        nameOf: (p) => p.isHere ? 'Here' : p.id,
+      );
 
   group('placeInfosOf', () {
     test('maps the scene\'s ways to the steps left after the hidden ones', () {
@@ -112,8 +113,8 @@ void main() {
 
   group('the pieces', () {
     Widget host(Widget child) => MaterialApp(
-      home: Scaffold(body: Center(child: child)),
-    );
+          home: Scaffold(body: Center(child: child)),
+        );
     const named = PlaceInfo(
       id: 'building:b1',
       name: 'The harbor master’s office',

@@ -12,13 +12,15 @@ AllyState _ally(String id) =>
 PlayerSession _session({
   List<String> active = const ['sable', 'liora'],
   List<String> built = const [],
-}) => PlayerSession.fromJson({
-  'recruitedAllies': [
-    for (final id in ['sable', 'liora', 'kelda', 'vess']) _ally(id).toJson(),
-  ],
-  'activeAllyIds': active,
-  'builtHouseIds': built,
-});
+}) =>
+    PlayerSession.fromJson({
+      'recruitedAllies': [
+        for (final id in ['sable', 'liora', 'kelda', 'vess'])
+          _ally(id).toJson(),
+      ],
+      'activeAllyIds': active,
+      'builtHouseIds': built,
+    });
 
 void main() {
   test('the seated ones by default', () {

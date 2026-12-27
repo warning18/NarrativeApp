@@ -18,10 +18,10 @@ import 'support/pump.dart';
 String t(String key) => trFor(AppLanguage.en, key);
 
 Widget host(Widget child) => MaterialApp(
-  home: Scaffold(
-    body: SingleChildScrollView(child: Center(child: child)),
-  ),
-);
+      home: Scaffold(
+        body: SingleChildScrollView(child: Center(child: child)),
+      ),
+    );
 
 void main() {
   group('geometry', () {

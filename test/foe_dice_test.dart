@@ -67,14 +67,13 @@ void main() {
         for (final id in {...odds.keys, ...seen.keys}) {
           final want = skills.containsKey(id) || id.isEmpty
               ? (odds[id] ?? 0) +
-                    (id.isEmpty
-                        ? [
-                            for (final e in odds.entries)
-                              if (e.key.isNotEmpty &&
-                                  !skills.containsKey(e.key))
-                                e.value,
-                          ].fold<double>(0, (a, b) => a + b)
-                        : 0)
+                  (id.isEmpty
+                      ? [
+                          for (final e in odds.entries)
+                            if (e.key.isNotEmpty && !skills.containsKey(e.key))
+                              e.value,
+                        ].fold<double>(0, (a, b) => a + b)
+                      : 0)
               : 0.0;
           expect(
             (seen[id] ?? 0) / rolls,
@@ -128,15 +127,15 @@ void main() {
     );
     final at = foeDieLandedFaceOf(faces, '', 3)!;
     FoeDieView view(TelegraphTier tier, {bool live = false}) => foeDieViewOf(
-      enemyKey: 'e0',
-      enemyId: 'white_soldier',
-      tier: tier,
-      faces: faces,
-      landed: at,
-      targetId: 'hero',
-      live: live,
-      next: faces.first,
-    );
+          enemyKey: 'e0',
+          enemyId: 'white_soldier',
+          tier: tier,
+          faces: faces,
+          landed: at,
+          targetId: 'hero',
+          live: live,
+          next: faces.first,
+        );
 
     test('none: nothing at all', () {
       final v = view(TelegraphTier.none);

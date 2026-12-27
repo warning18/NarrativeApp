@@ -57,9 +57,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 600));
     });
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

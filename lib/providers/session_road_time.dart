@@ -113,9 +113,8 @@ mixin _RoadTimeActions on _SessionNotifierBase {
       politics.swornFactionId.isEmpty &&
           coastClanIds
                   .where(
-                    (id) =>
-                        standingTierFor(politics.standings[id] ?? 0)
-                            .isAtLeast(StandingTier.trusted),
+                    (id) => standingTierFor(politics.standings[id] ?? 0)
+                        .isAtLeast(StandingTier.trusted),
                   )
                   .length >=
               _trustedClansForFriend,
@@ -159,8 +158,7 @@ mixin _RoadTimeActions on _SessionNotifierBase {
       }
       // Meeting a shop's stall on the road never takes it away from the
       // scene where the story placed it.
-      final keepsItsPlace =
-          shopUnlockNodeId == roadShopNodeId &&
+      final keepsItsPlace = shopUnlockNodeId == roadShopNodeId &&
           newShopUnlockNodeIds.containsKey(shopId);
       if (shopUnlockNodeId != null &&
           shopUnlockNodeId.isNotEmpty &&
@@ -305,8 +303,9 @@ mixin _RoadTimeActions on _SessionNotifierBase {
   /// was counting another's.
   PlayerSession _clockedIn(PlayerSession session, int chapter) =>
       session.clockChapter == chapter
-      ? session
-      : session.copyWith(clockChapter: chapter, chapterStartDay: session.day);
+          ? session
+          : session.copyWith(
+              clockChapter: chapter, chapterStartDay: session.day);
 
   /// One step on the road in [chapter]: a ration eaten (or, with none
   /// left, hunger's bite, see [hungerDamage]) and [watches] of the day
@@ -354,9 +353,8 @@ mixin _RoadTimeActions on _SessionNotifierBase {
   /// watch of the day, [days] later.
   Future<void> passDays(int days, {required int chapter}) async {
     if (days <= 0) return;
-    final session = roadRulesApply(chapter)
-        ? _clockedIn(state, chapter)
-        : state;
+    final session =
+        roadRulesApply(chapter) ? _clockedIn(state, chapter) : state;
     state = session.copyWith(day: session.day + days);
     await _persist();
   }
@@ -429,19 +427,20 @@ mixin _RoadTimeActions on _SessionNotifierBase {
     required ClanData data,
     required int chapter,
     bool busy = false,
-  }) => templeOfferFor(
-    clanId: clanId,
-    data: data,
-    politics: state.politics,
-    chapter: chapter,
-    day: state.day,
-    gold: state.gold,
-    alignment: state.alignmentScore,
-    templeMendDay: state.templeMendDay,
-    blessingFights: state.blessingFights,
-    standingChapters: state.templeStandingChapters,
-    busy: busy,
-  );
+  }) =>
+      templeOfferFor(
+        clanId: clanId,
+        data: data,
+        politics: state.politics,
+        chapter: chapter,
+        day: state.day,
+        gold: state.gold,
+        alignment: state.alignmentScore,
+        templeMendDay: state.templeMendDay,
+        blessingFights: state.blessingFights,
+        standingChapters: state.templeStandingChapters,
+        busy: busy,
+      );
 
   /// Mending at the temple [clanId] keeps: the whole party to full health,
   /// mana unchanged, no time passing, for the offer's price. False, and
@@ -542,9 +541,8 @@ mixin _RoadTimeActions on _SessionNotifierBase {
     bool npcs = false,
     Iterable<String> npcIds = const [],
   }) async {
-    final seenNpcs = npcs
-        ? {...state.seenNpcIds, ...npcIds}.toList()
-        : state.seenNpcIds;
+    final seenNpcs =
+        npcs ? {...state.seenNpcIds, ...npcIds}.toList() : state.seenNpcIds;
     state = state.copyWith(
       seenShopIds: shops ? state.unlockedShopIds : state.seenShopIds,
       seenQuestIds: quests ? state.unlockedQuestIds : state.seenQuestIds,

@@ -77,9 +77,8 @@ class _CityDistrictView extends ConsumerWidget {
   /// would be left out of them.
   List<PlaceInfo>? _placeInfos(WidgetRef ref, List<int> shown) {
     final city = ref.watch(currentCityProvider);
-    final record = city == null
-        ? null
-        : ref.watch(cityPlanRecordsProvider).value?[city];
+    final record =
+        city == null ? null : ref.watch(cityPlanRecordsProvider).value?[city];
     final nodeId = ref.watch(storyPlayProvider.select((p) => p.currentNodeId));
     final node = ref.watch(storyDataProvider).value?.nodeFor(nodeId);
     if (record == null || node == null) return null;
@@ -119,9 +118,8 @@ class _CityDistrictView extends ConsumerWidget {
     // A way hangs as a banner in its category's colour (see
     // journey_banner_pin.dart); only the fights and rolls keep a numbered
     // round pin, and their row its number.
-    final chartInk = look == MapLook.parchment
-        ? InkColors.light
-        : InkColors.dark;
+    final chartInk =
+        look == MapLook.parchment ? InkColors.light : InkColors.dark;
     final chartDark = journeyInkIsDark(chartInk);
     final chartPalette = ChartPalette.of(look);
     final banners = <String, PinBanner>{};
@@ -141,8 +139,8 @@ class _CityDistrictView extends ConsumerWidget {
           steps[i].locked
               ? chartPalette.label
               : look == MapLook.shroud && cat != JourneyPinCat.main
-              ? chartPalette.place
-              : cat.colorOn(chartInk, dark: chartDark),
+                  ? chartPalette.place
+                  : cat.colorOn(chartInk, dark: chartDark),
         );
       }
     }
@@ -150,8 +148,7 @@ class _CityDistrictView extends ConsumerWidget {
     // In the party's own district the ways are taken at places (v1.586,
     // way_places.dart): a list of places, pins without words and a card.
     // (Not in a building's street: its own view, see street_view.dart.)
-    final inStreet =
-        street != null &&
+    final inStreet = street != null &&
         focus != null &&
         focus == hereDistrict &&
         street!.parent == hereDistrict;
@@ -199,20 +196,20 @@ class _CityDistrictView extends ConsumerWidget {
     }
 
     Widget numberDot(int n) => Container(
-      width: 20,
-      height: 20,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: ink.gold),
-      child: Text(
-        '$n',
-        style: const TextStyle(
-          fontFamily: InkFonts.system,
-          fontSize: 11,
-          height: 1,
-          color: Palette.night9,
-        ),
-      ),
-    );
+          width: 20,
+          height: 20,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: ink.gold),
+          child: Text(
+            '$n',
+            style: const TextStyle(
+              fontFamily: InkFonts.system,
+              fontSize: 11,
+              height: 1,
+              color: Palette.night9,
+            ),
+          ),
+        );
 
     // A way's pin in the street (v1.544): its banner, else its kind's disc.
     Widget streetPinOf(int i) {
@@ -272,10 +269,10 @@ class _CityDistrictView extends ConsumerWidget {
 
     final lookedAt = focus == null
         ? townRulers[chart.districts
-                  .map((d) => townRulers[d.id]?.cityId)
-                  .whereType<String>()
-                  .firstOrNull ??
-              '']
+                .map((d) => townRulers[d.id]?.cityId)
+                .whereType<String>()
+                .firstOrNull ??
+            '']
         : townRulers[focus];
     final rows = <Widget>[];
     // The name of the place a way hangs at: its building, else the place
@@ -342,14 +339,15 @@ class _CityDistrictView extends ConsumerWidget {
       // several ways is one closed row with a count (way_pin_groups.dart).
       groups = groupWaysByPin([
         for (final i in shown)
-          WayPinEntry(i, switch (chart.ways
-              .where((w) => w.id == '$i')
-              .firstOrNull) {
-            final way? when way.at != null =>
-              'at:${way.at!.dx.round()},${way.at!.dy.round()}',
-            final way? => 'b:${way.building}',
-            null => 'step:$i',
-          }, leads: banners['$i'] != null),
+          WayPinEntry(
+              i,
+              switch (chart.ways.where((w) => w.id == '$i').firstOrNull) {
+                final way? when way.at != null =>
+                  'at:${way.at!.dx.round()},${way.at!.dy.round()}',
+                final way? => 'b:${way.building}',
+                null => 'step:$i',
+              },
+              leads: banners['$i'] != null),
       ]);
       if (infos == null && groups.isNotEmpty) {
         rows.add(
@@ -594,8 +592,8 @@ class _CityDistrictView extends ConsumerWidget {
             onTap: () => standing.locked
                 ? focusOrExplain(d.id)
                 : known
-                ? onFocus(d.id)
-                : onWalk(d.id),
+                    ? onFocus(d.id)
+                    : onWalk(d.id),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
@@ -634,10 +632,10 @@ class _CityDistrictView extends ConsumerWidget {
                     d.id == hereDistrict
                         ? text.here
                         : standing.locked
-                        ? ''
-                        : !known
-                        ? text.unexplored
-                        : (n == 0 ? '' : text.ways(n)),
+                            ? ''
+                            : !known
+                                ? text.unexplored
+                                : (n == 0 ? '' : text.ways(n)),
                     style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
                   ),
                 ],
@@ -651,149 +649,148 @@ class _CityDistrictView extends ConsumerWidget {
     // With places, the map has the room alone until it is fully zoomed (the
     // handle, or a pinch): then the list rises under it (v1.586).
     Widget layout(bool full) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          flex: 11,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Walked off to another district, the street is left.
-                if (inStreet)
-                  StreetViewScene(
-                    kind: street!.kind,
-                    name: street!.name,
-                    phase: ref.watch(dayPhaseProvider),
-                    sky: ref.watch(skyHereProvider)?.today().kind,
-                    pins: [
-                      for (final i in shown)
-                        StreetPin(
-                          index: i,
-                          label: steps[i].label,
-                          locked: steps[i].locked,
-                          tag: steps[i].tag == null
-                              ? null
-                              : ChoiceTagChip(
-                                  key: ValueKey('journey_pin_tag_$i'),
-                                  tag: steps[i].tag!,
-                                  locked: steps[i].locked,
-                                ),
-                          child: streetPinOf(i),
-                        ),
-                    ],
-                    onPick: onOpen,
-                  )
-                else
-                  // Its own layer (Maps' perf review): a drag of the
-                  // plan repaints the plan, not the Journey around it.
-                  RepaintBoundary(
-                    child: ValueListenableBuilder<Offset?>(
-                      valueListenable: partyWalk,
-                      builder: (context, walkAt, _) => CityChartView(
-                        key: const ValueKey('journey_city_chart'),
-                        camera: places.camera,
-                        buildingNames: infos == null,
-                        partyAt:
-                            walkAt ?? (standing == null ? null : placeMark),
-                        chart: chart,
-                        look: look,
-                        text: text,
-                        explored: explored,
-                        hereDistrict: hereDistrict,
-                        focus: focus,
-                        focusToken: focusToken,
-                        controls: false,
-                        cards: false,
-                        numbers: numbers,
-                        banners: banners,
-                        bannersDark: chartDark,
-                        onFocus: focusOrExplain,
-                        locked: shutDistricts,
-                        holds: holds,
-                        onPick: (w) {
-                          final i = int.tryParse(w.id);
-                          if (i == null || i >= steps.length) return;
-                          // With places, a pin shows its place's card (a
-                          // second tap folds it); Go takes the party there.
-                          final place = infos?.where(
-                            (p) => p.steps.contains(i),
-                          );
-                          if (place == null || place.isEmpty) {
-                            final group = groups
-                                .where((g) => g.members.contains(i))
-                                .firstOrNull;
-                            if (group != null && group.isPin) {
-                              onOpenPin(group.members, pinName(group.lead));
-                            } else {
-                              onOpen(i);
-                            }
-                          } else {
-                            final id = place.first.id;
-                            places.card.value = places.card.value == id
-                                ? null
-                                : id;
-                          }
-                        },
-                        onPickFog: (_) {},
-                        rulers: rulers,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 11,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Walked off to another district, the street is left.
+                    if (inStreet)
+                      StreetViewScene(
+                        kind: street!.kind,
+                        name: street!.name,
                         phase: ref.watch(dayPhaseProvider),
-                        services: [
-                          for (final s in townServices)
-                            CityChartService(
-                              id: s.id,
-                              kind: s.kind,
-                              at: s.pin.at,
-                              district: s.pin.district,
-                              opens: s.opensSomething,
-                              // The notice board says what waits on it.
-                              badge: s.kind == 'notice_board'
-                                  ? boardContracts.length
-                                  : 0,
-                              urgent: boardContracts.any((c) => c.done),
+                        sky: ref.watch(skyHereProvider)?.today().kind,
+                        pins: [
+                          for (final i in shown)
+                            StreetPin(
+                              index: i,
+                              label: steps[i].label,
+                              locked: steps[i].locked,
+                              tag: steps[i].tag == null
+                                  ? null
+                                  : ChoiceTagChip(
+                                      key: ValueKey('journey_pin_tag_$i'),
+                                      tag: steps[i].tag!,
+                                      locked: steps[i].locked,
+                                    ),
+                              child: streetPinOf(i),
                             ),
                         ],
-                        onService: (picked) => showTownServiceSheet(
-                          context,
-                          townServices.firstWhere((s) => s.id == picked.id),
+                        onPick: onOpen,
+                      )
+                    else
+                      // Its own layer (Maps' perf review): a drag of the
+                      // plan repaints the plan, not the Journey around it.
+                      RepaintBoundary(
+                        child: ValueListenableBuilder<Offset?>(
+                          valueListenable: partyWalk,
+                          builder: (context, walkAt, _) => CityChartView(
+                            key: const ValueKey('journey_city_chart'),
+                            camera: places.camera,
+                            buildingNames: infos == null,
+                            partyAt:
+                                walkAt ?? (standing == null ? null : placeMark),
+                            chart: chart,
+                            look: look,
+                            text: text,
+                            explored: explored,
+                            hereDistrict: hereDistrict,
+                            focus: focus,
+                            focusToken: focusToken,
+                            controls: false,
+                            cards: false,
+                            numbers: numbers,
+                            banners: banners,
+                            bannersDark: chartDark,
+                            onFocus: focusOrExplain,
+                            locked: shutDistricts,
+                            holds: holds,
+                            onPick: (w) {
+                              final i = int.tryParse(w.id);
+                              if (i == null || i >= steps.length) return;
+                              // With places, a pin shows its place's card (a
+                              // second tap folds it); Go takes the party there.
+                              final place = infos?.where(
+                                (p) => p.steps.contains(i),
+                              );
+                              if (place == null || place.isEmpty) {
+                                final group = groups
+                                    .where((g) => g.members.contains(i))
+                                    .firstOrNull;
+                                if (group != null && group.isPin) {
+                                  onOpenPin(group.members, pinName(group.lead));
+                                } else {
+                                  onOpen(i);
+                                }
+                              } else {
+                                final id = place.first.id;
+                                places.card.value =
+                                    places.card.value == id ? null : id;
+                              }
+                            },
+                            onPickFog: (_) {},
+                            rulers: rulers,
+                            phase: ref.watch(dayPhaseProvider),
+                            services: [
+                              for (final s in townServices)
+                                CityChartService(
+                                  id: s.id,
+                                  kind: s.kind,
+                                  at: s.pin.at,
+                                  district: s.pin.district,
+                                  opens: s.opensSomething,
+                                  // The notice board says what waits on it.
+                                  badge: s.kind == 'notice_board'
+                                      ? boardContracts.length
+                                      : 0,
+                                  urgent: boardContracts.any((c) => c.done),
+                                ),
+                            ],
+                            onService: (picked) => showTownServiceSheet(
+                              context,
+                              townServices.firstWhere((s) => s.id == picked.id),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ...overlays,
-                if (infos != null && hereDistrict != null)
-                  PlacesMapLayer(
-                    controller: places,
-                    infos: infos,
-                    districtId: hereDistrict!,
-                    partyAt: standing == null ? chart.here : placeMark,
-                    showHandle: standing == null,
-                    onGo: goPlace,
-                  ),
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Align(alignment: Alignment.centerLeft, child: tabs),
-        ),
-        if (infos == null || standing != null || full)
-          Expanded(
-            flex: 9,
-            // The Journey's tour shows the rows as the ways to pick (v1.565).
-            child: TutorialTarget(
-              id: 'journey.pick',
-              child: ListView(
-                key: const ValueKey('journey_city_list'),
-                padding: EdgeInsets.zero,
-                children: rows,
+                    ...overlays,
+                    if (infos != null && hereDistrict != null)
+                      PlacesMapLayer(
+                        controller: places,
+                        infos: infos,
+                        districtId: hereDistrict!,
+                        partyAt: standing == null ? chart.here : placeMark,
+                        showHandle: standing == null,
+                        onGo: goPlace,
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-      ],
-    );
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Align(alignment: Alignment.centerLeft, child: tabs),
+            ),
+            if (infos == null || standing != null || full)
+              Expanded(
+                flex: 9,
+                // The Journey's tour shows the rows as the ways to pick (v1.565).
+                child: TutorialTarget(
+                  id: 'journey.pick',
+                  child: ListView(
+                    key: const ValueKey('journey_city_list'),
+                    padding: EdgeInsets.zero,
+                    children: rows,
+                  ),
+                ),
+              ),
+          ],
+        );
     if (infos == null) return layout(true);
     return ValueListenableBuilder<bool>(
       valueListenable: places.camera.fullZoom,

@@ -112,11 +112,9 @@ void main() {
       ),
     );
     var overGuard = 0, overStrike = 0;
-    for (
-      var turn = 0;
-      turn < 9 && (overGuard == 0 || overStrike == 0);
-      turn++
-    ) {
+    for (var turn = 0;
+        turn < 9 && (overGuard == 0 || overStrike == 0);
+        turn++) {
       await fight.roll();
       if (trackerAimApi!.aim() == trackerAimTop) {
         final strike = fight.dice.contains('Attack');

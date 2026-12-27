@@ -108,10 +108,10 @@ class _Diary {
   final unseen = <String>[];
   final errors = <String>[];
   Map<String, Object> toJson() => {
-    'lines': lines,
-    'unseen': unseen,
-    'errors': errors,
-  };
+        'lines': lines,
+        'unseen': unseen,
+        'errors': errors,
+      };
 }
 
 /// Something that happened, and the words that would tell it.
@@ -169,9 +169,8 @@ Future<_Diary> _play(
     final all = target.isFoe
         ? [for (final f in now()['foes']!.split(', ')) f.split(' ').last]
         : [now()['hero']!];
-    final [left, max] = all[target.isFoe ? target.index : 0]
-        .split('/')
-        .toList();
+    final [left, max] =
+        all[target.isFoe ? target.index : 0].split('/').toList();
     return RegExp('(^|\\D)$left(\\D[^/]*)?/ ?$max(\\D|\$)');
   }
 
@@ -207,9 +206,9 @@ Future<_Diary> _play(
         words: switch (e.kind) {
           FightStatusKind.burned => [label('status_burn_label')],
           FightStatusKind.chilled => [
-            label('status_chill_label'),
-            label('frost_label'),
-          ],
+              label('status_chill_label'),
+              label('frost_label'),
+            ],
           FightStatusKind.frozen => [label('status_frozen_label')],
           FightStatusKind.charged => [label('status_shock_label')],
           FightStatusKind.shocked => [label('status_shocked_label')],
@@ -267,8 +266,7 @@ Future<_Diary> _play(
       // A status by its name (a word, a tooltip, a spoken label), a loss by
       // the health its target shows.
       final words = [...h.words, if (h.hurt case final t?) health(t)];
-      h.seen =
-          said.any((s) => words.any((w) => w.hasMatch(s))) ||
+      h.seen = said.any((s) => words.any((w) => w.hasMatch(s))) ||
           // A foe that falls may leave the page: its going is seen.
           (h.hurt != null && h.hurt!.isFoe && fallen(h.hurt!)) ||
           // So is the blow that wins: the fight closes itself, at once with

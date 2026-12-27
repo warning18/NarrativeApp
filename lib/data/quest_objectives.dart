@@ -40,7 +40,7 @@ List<ObjectiveStatus> objectiveStatusesFor(
   final grandfathered = session.grandfatheredQuestIds.contains(questId);
   final objectives =
       (questRecord['objectives'] as List?)?.cast<Map<String, dynamic>>() ??
-      const [];
+          const [];
   return [
     for (final objective in objectives)
       _statusFor(
@@ -60,11 +60,12 @@ bool allObjectivesMet(
   String questId,
   Map<String, dynamic> questRecord,
   PlayerSession session,
-) => objectiveStatusesFor(
-  questId,
-  questRecord,
-  session,
-).every((status) => status.met);
+) =>
+    objectiveStatusesFor(
+      questId,
+      questRecord,
+      session,
+    ).every((status) => status.met);
 
 /// The foes a Kill [objective] counts: its `targetEnemyIDs` (any of them,
 /// e.g. every hunter of one side), or its single `targetEnemyID`.

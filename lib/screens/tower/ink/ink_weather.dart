@@ -542,8 +542,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final box = snowBox(_boxKey);
     if (box == null) return null;
     final inset = widget.edgeInset ?? const EdgeInsets.fromLTRB(4, 0, 4, 0);
-    final e =
-        widget.edge ??
+    final e = widget.edge ??
         (
           Offset(inset.left, inset.top),
           Offset(math.max(inset.left, box.size.width - inset.right), inset.top),
@@ -681,8 +680,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final season = clock?.season;
     // A season settles on the piece: leaves and petals on its top edge, frost
     // at its corners (ink_season_settle.dart).
-    final settled =
-        clock == null ||
+    final settled = clock == null ||
             season == null ||
             !inkSeasonSettles(season) ||
             (season != TowerSeason.winter && !towerSeasonLeavesOn)
@@ -784,8 +782,7 @@ double _inkDriftProfile(double x, int seed, double wind) {
   final base = math
       .pow(math.sin(math.pi * math.pow(x, math.log(0.5) / math.log(peak))), 0.8)
       .toDouble();
-  final lump =
-      0.78 +
+  final lump = 0.78 +
       0.22 * math.sin(x * 5.3 + seed * 1.7) * math.cos(x * 2.1 + seed) +
       0.12 * math.sin(x * 11.0 + seed * 0.6);
   return (base * lump).clamp(0.0, 1.2);

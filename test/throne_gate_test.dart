@@ -28,12 +28,13 @@ StoryChoice _choice(
   Map<String, dynamic>? gate,
   String? locked,
   String next = '2',
-}) => StoryChoice.fromJson({
-  'text': text,
-  'next_id': next,
-  if (gate != null) 'politicsIf': gate,
-  if (locked != null) 'lockedText': locked,
-});
+}) =>
+    StoryChoice.fromJson({
+      'text': text,
+      'next_id': next,
+      if (gate != null) 'politicsIf': gate,
+      if (locked != null) 'lockedText': locked,
+    });
 
 PlayerSession _session({PoliticsState politics = PoliticsState.empty}) =>
     PlayerSession.fromJson(const {}).copyWith(politics: politics);

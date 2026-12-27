@@ -14,11 +14,11 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {bool stall = true}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'rogue',
-    data: data,
-  ).copyWith(floor9Stall: stall);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'rogue',
+        data: data,
+      ).copyWith(floor9Stall: stall);
 
   TowerRun atNine(int seed, {bool stall = true}) =>
       start(seed, stall: stall).copyWith(floor: 10, store: 9, coins: 8);

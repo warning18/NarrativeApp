@@ -27,15 +27,16 @@ Map<String, dynamic> _gear(
   String id, {
   String rarity = 'Rare',
   int lootChapter = 1,
-}) => {
-  'id': id,
-  'itemName': id,
-  'itemType': 'Weapon',
-  'isEquippable': true,
-  'equipSlot': 'Weapon',
-  'rarity': rarity,
-  'lootChapter': lootChapter,
-};
+}) =>
+    {
+      'id': id,
+      'itemName': id,
+      'itemType': 'Weapon',
+      'isEquippable': true,
+      'equipSlot': 'Weapon',
+      'rarity': rarity,
+      'lootChapter': lootChapter,
+    };
 
 const LootContext _context = LootContext(chapter: 5);
 

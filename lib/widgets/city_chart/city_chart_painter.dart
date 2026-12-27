@@ -241,8 +241,7 @@ class CityChartPainter extends CustomPainter {
         d.blocks,
         fill
           ..color = (ruler?.fill ?? d.colour).withValues(
-            alpha:
-                ((dark ? 0.13 : 0.16) + (ruler == null ? 0 : 0.07)) * dim +
+            alpha: ((dark ? 0.13 : 0.16) + (ruler == null ? 0 : 0.07)) * dim +
                 0.02,
           ),
       );
@@ -517,12 +516,12 @@ class CityChartPainter extends CustomPainter {
     fill.color = chart.districts.isEmpty
         ? p.road
         : chart.districts
-              .firstWhere(
-                (d) => d.id == 'alleys',
-                orElse: () => chart.districts.first,
-              )
-              .colour
-              .withValues(alpha: 0.18);
+            .firstWhere(
+              (d) => d.id == 'alleys',
+              orElse: () => chart.districts.first,
+            )
+            .colour
+            .withValues(alpha: 0.18);
     for (final l in chart.lanterns) {
       canvas.drawCircle(l, 6, fill);
     }
@@ -923,10 +922,10 @@ class CityChartPainter extends CustomPainter {
         final tp = _text(d.name, 12.5, p.place, family: InkFonts.display);
         final w = (tp.width + 14) * inv, h = (tp.height + 8) * inv;
         Rect at(double dy) => Rect.fromCenter(
-          center: d.centre + Offset(0, dy * inv),
-          width: w,
-          height: h,
-        );
+              center: d.centre + Offset(0, dy * inv),
+              width: w,
+              height: h,
+            );
         final step = tp.height + 10;
         for (final dy in [
           0.0,
@@ -1095,11 +1094,11 @@ class CityChartPainter extends CustomPainter {
       )..layout(maxWidth: 124);
       final w = tp.width + 6, h = tp.height + 2;
       Rect box(Offset c) => Rect.fromLTWH(
-        b.at.dx + (c.dx - 3) * inv,
-        b.at.dy + (c.dy - 1) * inv,
-        w * inv,
-        h * inv,
-      );
+            b.at.dx + (c.dx - 3) * inv,
+            b.at.dy + (c.dy - 1) * inv,
+            w * inv,
+            h * inv,
+          );
       final picked = b.key == pickedKey;
       Offset? spot;
       Offset? inView;
@@ -1132,14 +1131,14 @@ class CityChartPainter extends CustomPainter {
 
   /// The icon of a service pin.
   static IconData serviceIcon(String kind) => switch (kind) {
-    'notice_board' => Icons.assignment_outlined,
-    'market' => Icons.storefront_outlined,
-    'tavern' => Icons.local_bar_outlined,
-    'temple' => Icons.temple_buddhist_outlined,
-    'forge' => Icons.hardware_outlined,
-    'harbour' => Icons.anchor,
-    _ => Icons.place_outlined,
-  };
+        'notice_board' => Icons.assignment_outlined,
+        'market' => Icons.storefront_outlined,
+        'tavern' => Icons.local_bar_outlined,
+        'temple' => Icons.temple_buddhist_outlined,
+        'forge' => Icons.hardware_outlined,
+        'harbour' => Icons.anchor,
+        _ => Icons.place_outlined,
+      };
 
   /// The pins' half-size on the screen.
   static const double serviceRadius = 11;
@@ -1197,8 +1196,8 @@ class CityChartPainter extends CustomPainter {
           ..color = picked
               ? p.mark
               : s.opens
-              ? p.label
-              : p.label.withValues(alpha: 0.45),
+                  ? p.label
+                  : p.label.withValues(alpha: 0.45),
       );
       if (s.kind == 'notice_board') {
         _noticeBoardGlyph(canvas, s.opens);

@@ -27,7 +27,8 @@ void main() {
 
   Map<String, TownRuler> rulers([
     PoliticsState politics = PoliticsState.empty,
-  ]) => townRulers(geography, politics, factions, planIds: planIds);
+  ]) =>
+      townRulers(geography, politics, factions, planIds: planIds);
 
   test('every town with a city plan gets a ruler or neutral', () {
     final now = rulers();

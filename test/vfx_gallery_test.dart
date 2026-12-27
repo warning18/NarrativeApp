@@ -54,11 +54,9 @@ void main() {
       reason: 'numbers are painted, not widgets',
     );
     // A real skill: its power as a fight would give it.
-    for (
-      var i = 0;
-      i < 10 && find.text('Cinnabar Blot').evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 10 && find.text('Cinnabar Blot').evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );

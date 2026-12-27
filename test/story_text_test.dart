@@ -22,37 +22,38 @@ const _text =
     'Aurel Vane held **forty crowns** for the Lantern Dominion.\n\nIn Saltmouth, nobody asked why.';
 
 ProviderContainer _container() => ProviderContainer(
-  overrides: [
-    storyNameMatcherProvider.overrideWith(
-      (ref, french) => StoryNameMatcher({
-        'Aurel Vane': StoryNameKind.person,
-        'Saltmouth': StoryNameKind.place,
-        'Lantern Dominion': StoryNameKind.clan,
-      }),
-    ),
-  ],
-);
+      overrides: [
+        storyNameMatcherProvider.overrideWith(
+          (ref, french) => StoryNameMatcher({
+            'Aurel Vane': StoryNameKind.person,
+            'Saltmouth': StoryNameKind.place,
+            'Lantern Dominion': StoryNameKind.clan,
+          }),
+        ),
+      ],
+    );
 
 Widget _app(
   String? key, {
   String text = _text,
   required ProviderContainer container,
-}) => UncontrolledProviderScope(
-  container: container,
-  child: MaterialApp(
-    theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
-    home: Scaffold(
-      body: SingleChildScrollView(
-        child: StoryText(
-          text: text,
-          style: const TextStyle(fontSize: 17),
-          revealKey: key,
-          firstSentenceBold: false,
+}) =>
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StoryText(
+              text: text,
+              style: const TextStyle(fontSize: 17),
+              revealKey: key,
+              firstSentenceBold: false,
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 /// The spans of the story text, with their colours.
 List<TextSpan> _spans(WidgetTester tester) {
@@ -238,12 +239,12 @@ void main() {
       ),
     );
     Future<void> save(String name) => tester.runAsync(() async {
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 2);
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('$dir/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
-    });
+          final boundary =
+              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final image = await boundary.toImage(pixelRatio: 2);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$dir/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
     await tester.pump(const Duration(milliseconds: 500));
     await save('story-text-writing');
     await tester.pump(const Duration(seconds: 5));

@@ -142,9 +142,9 @@ bool npcDiscovered(
 }) {
   if (session.talkedToNpcIds.contains(npcId)) return true;
   List<String> list(String key) => [
-    for (final e in (npc[key] as List?) ?? const [])
-      if (e.toString().trim().isNotEmpty) e.toString().trim(),
-  ];
+        for (final e in (npc[key] as List?) ?? const [])
+          if (e.toString().trim().isNotEmpty) e.toString().trim(),
+      ];
   final metNodes = list('metNodes');
   final metFlags = list('metFlags');
   final shopId = npc['shopId']?.toString().trim() ?? '';
@@ -162,9 +162,8 @@ bool npcDiscovered(
     return true;
   }
   if (metNodes.isNotEmpty) {
-    final visited = visitedNodeIds is Set<String>
-        ? visitedNodeIds
-        : visitedNodeIds.toSet();
+    final visited =
+        visitedNodeIds is Set<String> ? visitedNodeIds : visitedNodeIds.toSet();
     if (metNodes.any(visited.contains)) return true;
   }
   return metFlags.any(session.flags.contains);
@@ -190,8 +189,9 @@ List<String> questDisplayOrder(
     return 3;
   }
 
-  return questIds.toList()..sort((a, b) {
-    final byRank = rank(a).compareTo(rank(b));
-    return byRank != 0 ? byRank : a.compareTo(b);
-  });
+  return questIds.toList()
+    ..sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0 ? byRank : a.compareTo(b);
+    });
 }

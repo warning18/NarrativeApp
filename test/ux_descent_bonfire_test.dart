@@ -130,9 +130,8 @@ void main() {
           );
           await tester.pump(const Duration(milliseconds: 100));
         }
-        final drawn =
-            (tester.state(find.byType(TowerBonfireStage)) as dynamic).drawn
-                as Set<String>;
+        final drawn = (tester.state(find.byType(TowerBonfireStage)) as dynamic)
+            .drawn as Set<String>;
         final where = '${entry.key} at 360 x ${height.toInt()}';
         expect(drawn, containsAll(['fire', 'hero']), reason: where);
         if (entry.key != 'fight') {

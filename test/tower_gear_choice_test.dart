@@ -26,12 +26,12 @@ void main() {
   tearDown(() => towerGearChoiceOverride = null);
 
   TowerRun start(int seed, {int rules = 2}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        data: data,
+      );
   TowerRun won(TowerRun run) {
     final hero = towerHeroOf(run, data);
     return towerAfterFight(
@@ -58,11 +58,11 @@ void main() {
 
   /// [run]'s loot table with card 0 made gear [id].
   TowerRun withGear(TowerRun run, String id) => run.copyWith(
-    offer: [
-      TowerReward(TowerRewardKind.gear, id: id),
-      ...run.offer.skip(1),
-    ],
-  );
+        offer: [
+          TowerReward(TowerRewardKind.gear, id: id),
+          ...run.offer.skip(1),
+        ],
+      );
 
   /// [run] played on to its next loot table (Level Ups refused, stores
   /// left, fights won).
@@ -223,8 +223,8 @@ void main() {
         TowerGambleOutcome.twin,
       ]) {
         final run = towerAllWorn(table, data).copyWith(
-          offer: [...table.offer]
-            ..[0] = const TowerReward(TowerRewardKind.gamble),
+          offer: [...table.offer]..[0] =
+              const TowerReward(TowerRewardKind.gamble),
           gambleOutcome: outcome,
         );
         final after = towerPick(run, data, 0);

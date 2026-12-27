@@ -26,10 +26,10 @@ Finder _step(int i) => find.byKey(ValueKey('journey_step_$i'));
 
 /// The last pin on the map: a hub's last way on walks the party to a place.
 Finder _lastStep() => find.byKey(
-  ValueKey(
-    'journey_step_${List.generate(40, (i) => 39 - i).firstWhere((i) => _step(i).evaluate().isNotEmpty)}',
-  ),
-);
+      ValueKey(
+        'journey_step_${List.generate(40, (i) => 39 - i).firstWhere((i) => _step(i).evaluate().isNotEmpty)}',
+      ),
+    );
 
 /// A choice acted out where the party stands is a card under the map.
 Finder _card(int i) => find.byKey(ValueKey('journey_choice_card_$i'));
@@ -43,11 +43,12 @@ Future<void> _openChoices(WidgetTester tester) async {
 
 /// The part of the Journey tab the tour calls [id] (see TutorialTarget).
 Rect _target(WidgetTester tester, String id) => tester.getRect(
-  find.byWidgetPredicate((w) => w is TutorialTarget && w.id == id).first,
-);
+      find.byWidgetPredicate((w) => w is TutorialTarget && w.id == id).first,
+    );
 
 void main() {
-  testWidgets('one clock for a timed scene, room for the map, and a walk that '
+  testWidgets(
+      'one clock for a timed scene, room for the map, and a walk that '
       'always ends', (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
@@ -75,9 +76,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -210,8 +209,8 @@ void main() {
         (w) =>
             w.key is ValueKey<String> &&
             (w.key! as ValueKey<String>).value.startsWith(
-              'journey_reading_300',
-            ),
+                  'journey_reading_300',
+                ),
       ),
       findsOneWidget,
     );

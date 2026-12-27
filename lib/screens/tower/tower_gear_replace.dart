@@ -61,9 +61,9 @@ class TowerGearReplace extends ConsumerWidget {
     final newName = '${fresh?['itemName'] ?? itemId}';
     final wornName = '${worn?['itemName'] ?? ''}';
     String sub(String key) => tr(
-      ref,
-      key,
-    ).replaceAll('{new}', newName).replaceAll('{worn}', wornName);
+          ref,
+          key,
+        ).replaceAll('{new}', newName).replaceAll('{worn}', wornName);
     final empty = compare.wornId == null;
 
     Widget tile(

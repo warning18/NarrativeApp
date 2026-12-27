@@ -13,12 +13,12 @@ import 'package:narrative_data_app/widgets/enemy_groups.dart';
 import 'package:narrative_data_app/widgets/fight_block.dart';
 
 Widget _slot(Widget block, {double w = 160}) => MaterialApp(
-  home: Scaffold(
-    body: Center(
-      child: SizedBox(width: w, height: 72, child: block),
-    ),
-  ),
-);
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(width: w, height: 72, child: block),
+        ),
+      ),
+    );
 
 Widget _block({
   EnemyGroup? group,
@@ -26,18 +26,19 @@ Widget _block({
   int? armor,
   int? damage,
   String name = 'Inquisition Soldier',
-}) => FightBlock(
-  name: name,
-  plateColor: group?.color ?? Colors.teal,
-  group: group,
-  rank: rank,
-  armor: armor,
-  damage: damage,
-  head: const SizedBox.shrink(),
-  bar: const SizedBox(height: 14),
-  chips: const [Icon(Icons.shield, size: 16), Icon(Icons.bolt, size: 16)],
-  intent: const Text('Strike 6', style: TextStyle(fontSize: 8)),
-);
+}) =>
+    FightBlock(
+      name: name,
+      plateColor: group?.color ?? Colors.teal,
+      group: group,
+      rank: rank,
+      armor: armor,
+      damage: damage,
+      head: const SizedBox.shrink(),
+      bar: const SizedBox(height: 14),
+      chips: const [Icon(Icons.shield, size: 16), Icon(Icons.bolt, size: 16)],
+      intent: const Text('Strike 6', style: TextStyle(fontSize: 8)),
+    );
 
 void main() {
   final enemies = jsonDecode(

@@ -56,7 +56,7 @@ FightScreen towerFightScreen(
   VoidCallback? onFirstRoll,
   bool reopened = false,
   Widget Function(BuildContext context, double maxHeight, VoidCallback close)?
-  dieSheet,
+      dieSheet,
   void Function(bool won)? onFinished,
   TowerData? data,
   String? Function()? deathLine,
@@ -253,10 +253,10 @@ Future<TowerFightResult?> towerFightFor(
             child: FightPlateOverride(
               asset: run.isDescent
                   ? simpleFightPlate(floor: run.floor, descent: true) ??
-                        descentPlate(run.floor)
+                      descentPlate(run.floor)
                   : simpleFightPlate(floor: run.floor, descent: false) ??
-                        towerFloorPlate(run.floor) ??
-                        towerBackdropAsset(towerPlateBandOf(run.floor)),
+                      towerFloorPlate(run.floor) ??
+                      towerBackdropAsset(towerPlateBandOf(run.floor)),
               boardStage: FightStage.hall,
               floor: run.floor,
               child: screen,

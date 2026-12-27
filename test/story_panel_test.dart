@@ -25,7 +25,9 @@ void main() {
     }
   });
 
-  test('an ornament keeps its size on a wide panel, and is left out of a narrow one', () {
+  test(
+      'an ornament keeps its size on a wide panel, and is left out of a narrow one',
+      () {
     // The gem on top of the rare frame: 14 art pixels.
     final wide = frameSlices(CardTier.rare, const Size(300, 120), k);
     final gem = wide.where(
@@ -43,10 +45,10 @@ void main() {
 
   test('the legendary leaves sit on a tall panel only', () {
     bool leaves(Size size) => frameSlices(
-      CardTier.legendary,
-      size,
-      k,
-    ).any((s) => s.src.top == 25 && s.src.bottom == 44);
+          CardTier.legendary,
+          size,
+          k,
+        ).any((s) => s.src.top == 25 && s.src.bottom == 44);
     expect(leaves(const Size(300, 260)), isTrue);
     expect(leaves(const Size(300, 80)), isFalse);
   });
@@ -120,14 +122,14 @@ void main() {
     (tester) async {
       await tester.runAsync(StoryFrames.instance.preload);
       Widget of(ChoiceWeight w) => MaterialApp(
-        home: Scaffold(
-          body: storyWeightFrame(
-            weight: w,
-            clan: const Color(0xFF2F62B5),
-            child: const Text('words'),
-          ),
-        ),
-      );
+            home: Scaffold(
+              body: storyWeightFrame(
+                weight: w,
+                clan: const Color(0xFF2F62B5),
+                child: const Text('words'),
+              ),
+            ),
+          );
       await tester.pumpWidget(of(ChoiceWeight.plain));
       expect(find.byType(StoryFrame), findsNothing);
       await tester.pumpWidget(of(ChoiceWeight.weighty));

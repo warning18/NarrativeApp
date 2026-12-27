@@ -40,7 +40,8 @@ import '../theme/icon_sizes.dart';
 String? _destinationPortIdFor(
   Settlement? settlement,
   Map<String, dynamic> ports,
-) => landingPortIdFor(settlement, ports);
+) =>
+    landingPortIdFor(settlement, ports);
 
 /// Whether a trip to [destinationPortId] (null: the camp's shore) is a
 /// walk from where the Eel is moored now.
@@ -339,9 +340,8 @@ class PlaceCard extends ConsumerWidget {
     final busy =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
     final progress = placeProgress(place, session.flags);
-    final companionHere = ref
-        .watch(companionLeadsProvider)
-        .containsKey(place.id);
+    final companionHere =
+        ref.watch(companionLeadsProvider).containsKey(place.id);
     final route = _routeLabelTo(
       ref,
       _destinationPortIdFor(settlement, ports),
@@ -350,8 +350,7 @@ class PlaceCard extends ConsumerWidget {
     );
     final theme = Theme.of(context);
     final blurb = settlement.blurbFor(fr);
-    final landmark =
-        landmarkOfScene(place.id) ??
+    final landmark = landmarkOfScene(place.id) ??
         landmarkOfScene(settlement.arrivalNodeId ?? '');
     return Card(
       child: ListTile(
@@ -449,10 +448,8 @@ class CampAwayView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final fr = ref.watch(appLanguageProvider) == AppLanguage.fr;
     final play = ref.watch(storyPlayProvider);
-    final node = ref
-        .watch(storyDataProvider)
-        .value
-        ?.nodeFor(play.currentNodeId);
+    final node =
+        ref.watch(storyDataProvider).value?.nodeFor(play.currentNodeId);
     final flags = ref.watch(playerSessionProvider.select((s) => s.flags));
     final savedPortId = ref.watch(
       playerSessionProvider.select((s) => s.currentPortId),
@@ -460,8 +457,8 @@ class CampAwayView extends ConsumerWidget {
     final ports = ref.watch(localizedDbProvider(portsSchema)).value ?? const {};
     final place =
         canReturnToCampFrom(node, inExcursion: play.isInExcursion, flags: flags)
-        ? node!.settlement
-        : null;
+            ? node!.settlement
+            : null;
     final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -483,24 +480,23 @@ class CampAwayView extends ConsumerWidget {
           place == null
               ? tr(ref, 'camp_away_body')
               : tr(ref, 'camp_away_town_body')
-                    .replaceAll('{place}', place.nameFor(fr))
-                    .replaceAll(
-                      '{route}',
-                      _routeLabelTo(
-                        ref,
-                        null,
-                        ports: ports,
-                        savedPortId: savedPortId,
-                      ),
+                  .replaceAll('{place}', place.nameFor(fr))
+                  .replaceAll(
+                    '{route}',
+                    _routeLabelTo(
+                      ref,
+                      null,
+                      ports: ports,
+                      savedPortId: savedPortId,
                     ),
+                  ),
           style: theme.textTheme.bodyMedium,
         ),
         if (place != null) ...[
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const Key('camp_return'),
-            onPressed:
-                ref.watch(combatActiveProvider) ||
+            onPressed: ref.watch(combatActiveProvider) ||
                     ref.watch(expeditionActiveProvider)
                 ? null
                 : () => returnToCamp(context, ref),

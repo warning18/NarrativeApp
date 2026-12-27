@@ -50,9 +50,7 @@ void main() {
     // Saltmouth's two locked districts open, so the bazaar's way is not
     // greyed (v1.616): this test is about the scene's fold, not the locks.
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

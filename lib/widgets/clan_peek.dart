@@ -88,29 +88,29 @@ class ClanDetailsCard extends ConsumerWidget {
     final leanKey = lean > 0
         ? 'offer_align_good'
         : lean < 0
-        ? 'offer_align_evil'
-        : 'offer_align_none';
+            ? 'offer_align_evil'
+            : 'offer_align_none';
     final leanColor = lean > 0
         ? Palette.green43
         : lean < 0
-        ? theme.colorScheme.error
-        : theme.colorScheme.onSurfaceVariant;
+            ? theme.colorScheme.error
+            : theme.colorScheme.onSurfaceVariant;
     final motto = faction.mottoFor(lang);
     final stands = faction.standsForIn(lang);
     final intro = faction.introFor(lang);
     final ruling = faction.rulingFor(lang);
     final subs = [for (final s in data.subclansOf(factionId)) s.nameFor(lang)];
     Widget heading(String key) => Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 3),
-      child: Text(
-        tr(ref, key).toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: color,
-          fontFamily: InkFonts.system,
-          letterSpacing: 1,
-        ),
-      ),
-    );
+          padding: const EdgeInsets.only(top: 10, bottom: 3),
+          child: Text(
+            tr(ref, key).toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: color,
+              fontFamily: InkFonts.system,
+              letterSpacing: 1,
+            ),
+          ),
+        );
     return Material(
       key: Key('clan_details_$factionId'),
       color: theme.colorScheme.surface,
@@ -338,19 +338,20 @@ Future<void> showClanDetails(
   BuildContext context, {
   required String factionId,
   String greeting = '',
-}) => showDialog<void>(
-  context: context,
-  builder: (dialogContext) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
-        child: ClanDetailsCard(
-          factionId: factionId,
-          greeting: greeting,
-          onClose: () => Navigator.of(dialogContext).pop(),
+}) =>
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: ClanDetailsCard(
+              factionId: factionId,
+              greeting: greeting,
+              onClose: () => Navigator.of(dialogContext).pop(),
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );

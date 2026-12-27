@@ -21,14 +21,15 @@ CampWork _work(
   WorkState state, {
   List<WorkNeed> needs = const [],
   WorkCategory category = WorkCategory.sea,
-}) => CampWork(
-  houseId: 'h',
-  category: category,
-  tier: 1,
-  chapter: 1,
-  state: state,
-  needs: needs,
-);
+}) =>
+    CampWork(
+      houseId: 'h',
+      category: category,
+      tier: 1,
+      chapter: 1,
+      state: state,
+      needs: needs,
+    );
 
 void main() {
   setUpAll(() async {
@@ -112,9 +113,7 @@ void main() {
       await tester.pump();
     }
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'gold': 350,
               'inventoryItemIds': ['material_timber', 'material_timber'],

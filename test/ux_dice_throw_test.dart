@@ -17,11 +17,11 @@ const _seats = [
 
 /// The throw of one die in the way [kind].
 DiceThrowPlan _one(DiceThrowKind kind, {int seed = 3}) => DiceThrowPlan.build(
-  seats: const [DiceThrowSeat(Offset(165, 120), 30)],
-  board: _board,
-  seed: seed,
-  kinds: [kind],
-);
+      seats: const [DiceThrowSeat(Offset(165, 120), 30)],
+      board: _board,
+      seed: seed,
+      kinds: [kind],
+    );
 
 /// The largest angle die 0 turns by, about any one axis.
 double _mostTurn(DiceThrowPlan p) {
@@ -261,12 +261,12 @@ void main() {
     );
     addTearDown(c.dispose);
     List<DieCubeFace> faces() => [
-      for (var i = 0; i < 6; i++)
-        DieCubeFace(
-          glyph: Text('f$i', key: ValueKey('glyph_$i')),
-          color: FaceKind.values[i % FaceKind.values.length].color,
-        ),
-    ];
+          for (var i = 0; i < 6; i++)
+            DieCubeFace(
+              glyph: Text('f$i', key: ValueKey('glyph_$i')),
+              color: FaceKind.values[i % FaceKind.values.length].color,
+            ),
+        ];
     await t.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,

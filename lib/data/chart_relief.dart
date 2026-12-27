@@ -496,8 +496,7 @@ class ChartRelief {
         final p = spot(4);
         if (p == null) continue;
         for (var j = 0; j < lo + rng.nextInt(hi - lo + 1); j++) {
-          final q =
-              p +
+          final q = p +
               Offset(rng.nextDouble() * 4 - 2, rng.nextDouble() * 2.6 - 1.3);
           if (!pointInPolygon(q, poly)) continue;
           out.add(

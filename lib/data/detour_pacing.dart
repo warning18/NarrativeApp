@@ -112,13 +112,13 @@ class DetourPacing {
   final List<String> met;
 
   Map<String, dynamic> toJson() => {
-    'chapter': chapter,
-    'roads': roads,
-    'quiet': quiet,
-    'cooldown': cooldown,
-    'owed': owed,
-    'met': met,
-  };
+        'chapter': chapter,
+        'roads': roads,
+        'quiet': quiet,
+        'cooldown': cooldown,
+        'owed': owed,
+        'met': met,
+      };
 
   DetourPacing copyWith({
     int? chapter,
@@ -127,14 +127,15 @@ class DetourPacing {
     int? cooldown,
     bool? owed,
     List<String>? met,
-  }) => DetourPacing(
-    chapter: chapter ?? this.chapter,
-    roads: roads ?? this.roads,
-    quiet: quiet ?? this.quiet,
-    cooldown: cooldown ?? this.cooldown,
-    owed: owed ?? this.owed,
-    met: met ?? this.met,
-  );
+  }) =>
+      DetourPacing(
+        chapter: chapter ?? this.chapter,
+        roads: roads ?? this.roads,
+        quiet: quiet ?? this.quiet,
+        cooldown: cooldown ?? this.cooldown,
+        owed: owed ?? this.owed,
+        met: met ?? this.met,
+      );
 
   /// The pacing counted in [newChapter]: a new chapter starts its roads
   /// afresh, and an owed detour lapses with the chapter that owed it.
@@ -299,14 +300,15 @@ List<DetourScene> scenesFitting(
   DetourRoad road, {
   required Set<String> flags,
   List<String> met = const [],
-}) => [
-  for (final scene in scenes.values)
-    if (!met.contains(scene.id) &&
-        scene.opensFor(chapter: road.chapter, flags: flags) &&
-        scene.isCity == (road.kind == DetourRoadKind.streets) &&
-        scene.where.fits(biomeId: road.biome, chain: road.chain))
-      scene,
-];
+}) =>
+    [
+      for (final scene in scenes.values)
+        if (!met.contains(scene.id) &&
+            scene.opensFor(chapter: road.chapter, flags: flags) &&
+            scene.isCity == (road.kind == DetourRoadKind.streets) &&
+            scene.where.fits(biomeId: road.biome, chain: road.chain))
+          scene,
+    ];
 
 /// The landmark of [chapter] not met yet, if any (the first by id).
 DetourScene? landmarkOf(
@@ -376,17 +378,17 @@ RoadTurn planRoad({
     );
   }
   RoadTurn detour(DetourScene? scene, {required bool paysOwed}) => RoadTurn(
-    RoadTurnKind.detour,
-    p.copyWith(
-      quiet: 0,
-      cooldown: _detourCooldownRoads,
-      owed: !paysOwed && p.owed,
-      met: scene == null ? p.met : [...p.met, scene.id],
-    ),
-    scene: scene,
-    landmark: scene?.isLandmark ?? false,
-    paysOwed: paysOwed,
-  );
+        RoadTurnKind.detour,
+        p.copyWith(
+          quiet: 0,
+          cooldown: _detourCooldownRoads,
+          owed: !paysOwed && p.owed,
+          met: scene == null ? p.met : [...p.met, scene.id],
+        ),
+        scene: scene,
+        landmark: scene?.isLandmark ?? false,
+        paysOwed: paysOwed,
+      );
 
   final landmark = road.detoursOpen
       ? landmarkOf(scenes, chapter: road.chapter, flags: flags, met: p.met)
@@ -444,7 +446,8 @@ Random detourRandomFor({
   required String toNodeId,
   required int historyLength,
   int salt = 0,
-}) => Random(_hash('detour:$fromNodeId>$toNodeId#$historyLength:$salt'));
+}) =>
+    Random(_hash('detour:$fromNodeId>$toNodeId#$historyLength:$salt'));
 
 int _hash(String text) {
   var h = 0x811c9dc5;

@@ -100,10 +100,10 @@ void main() {
     usePhone(tester, const Size(1440, 1000), pixelRatio: 2);
     final key = GlobalKey();
     List<WalkingPartyMember> group(int from) => [
-      const WalkingPartyMember(id: heroWalkerId, spriteKey: heroWalkerId),
-      for (final id in ids.skip(from).take(2))
-        WalkingPartyMember(id: id, spriteKey: 'companion_$id'),
-    ];
+          const WalkingPartyMember(id: heroWalkerId, spriteKey: heroWalkerId),
+          for (final id in ids.skip(from).take(2))
+            WalkingPartyMember(id: id, spriteKey: 'companion_$id'),
+        ];
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(

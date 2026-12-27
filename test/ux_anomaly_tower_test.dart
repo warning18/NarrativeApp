@@ -73,9 +73,7 @@ void main() {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -165,8 +163,8 @@ void main() {
           final image = await render.toImage(pixelRatio: 1.5);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File(
-              '$shots/fx-$id${omen ? '-omen' : ''}${Platform.environment['UX_LANG'] == 'fr' ? '-fr' : ''}.png',
-            )
+            '$shots/fx-$id${omen ? '-omen' : ''}${Platform.environment['UX_LANG'] == 'fr' ? '-fr' : ''}.png',
+          )
             ..createSync(recursive: true)
             ..writeAsBytesSync(bytes!.buffer.asUint8List());
         });

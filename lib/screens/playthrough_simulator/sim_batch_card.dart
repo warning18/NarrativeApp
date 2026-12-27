@@ -109,7 +109,9 @@ class _BatchCardState extends ConsumerState<_BatchCard> {
                 ),
                 Text(
                   '${g.nodeCount}',
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ],
@@ -168,14 +170,14 @@ class _BatchCardState extends ConsumerState<_BatchCard> {
                     onPressed: results.isEmpty
                         ? null
                         : () => _copyToClipboard(
-                            context,
-                            ref,
-                            _fullBatchTranscript(
-                              tr(ref, _strategyLabelKey(batch.strategy)),
-                              results,
-                              spells: widget.spells,
+                              context,
+                              ref,
+                              _fullBatchTranscript(
+                                tr(ref, _strategyLabelKey(batch.strategy)),
+                                results,
+                                spells: widget.spells,
+                              ),
                             ),
-                          ),
                   ),
                   PopupMenuButton<String>(
                     icon: const Icon(Icons.ios_share_outlined),
@@ -510,7 +512,9 @@ class _BatchCardState extends ConsumerState<_BatchCard> {
                           children: [
                             Text(
                               '${g.label} · ${g.runsReaching}/${results.length}',
-                              style: Theme.of(context).textTheme.bodyMedium
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
                             Text(
@@ -561,14 +565,12 @@ class _BatchCardState extends ConsumerState<_BatchCard> {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),
-                  for (
-                    var i = 0;
-                    i <
-                        (_showAllRuns
-                            ? results.length
-                            : results.length.clamp(0, _runListPreviewCount));
-                    i++
-                  )
+                  for (var i = 0;
+                      i <
+                          (_showAllRuns
+                              ? results.length
+                              : results.length.clamp(0, _runListPreviewCount));
+                      i++)
                     InkWell(
                       onTap: () => _viewRun(
                         results[i],

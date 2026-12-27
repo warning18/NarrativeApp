@@ -97,24 +97,24 @@ class _InkStormLayerState extends State<InkStormLayer>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: RepaintBoundary(
-      child: CustomPaint(
-        key: Key(widget.sand ? 'tower_sandstorm' : 'tower_storm'),
-        size: Size.infinite,
-        painter: _StormPainter(
-          time,
-          widget.seed,
-          frameReduce ?? false,
-          widget.sand,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            key: Key(widget.sand ? 'tower_sandstorm' : 'tower_storm'),
+            size: Size.infinite,
+            painter: _StormPainter(
+              time,
+              widget.seed,
+              frameReduce ?? false,
+              widget.sand,
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _StormPainter extends CustomPainter {
   _StormPainter(this.time, this.seed, this.still, this.sand)
-    : super(repaint: time);
+      : super(repaint: time);
 
   final ValueNotifier<double> time;
   final int seed;
@@ -127,17 +127,17 @@ class _StormPainter extends CustomPainter {
   static final Map<int, Float64List> _tables = {};
 
   static Float64List _table(int seed) => _tables.putIfAbsent(seed, () {
-    final r = math.Random(seed);
-    final t = Float64List(_drops * 5);
-    for (var i = 0; i < _drops; i++) {
-      t[i * 5] = r.nextDouble();
-      t[i * 5 + 1] = 760 + r.nextDouble() * 420;
-      t[i * 5 + 2] = 12 + r.nextDouble() * 12;
-      t[i * 5 + 3] = r.nextDouble();
-      t[i * 5 + 4] = r.nextDouble() < 0.4 ? 1 : 0;
-    }
-    return t;
-  });
+        final r = math.Random(seed);
+        final t = Float64List(_drops * 5);
+        for (var i = 0; i < _drops; i++) {
+          t[i * 5] = r.nextDouble();
+          t[i * 5 + 1] = 760 + r.nextDouble() * 420;
+          t[i * 5 + 2] = 12 + r.nextDouble() * 12;
+          t[i * 5 + 3] = r.nextDouble();
+          t[i * 5 + 4] = r.nextDouble() < 0.4 ? 1 : 0;
+        }
+        return t;
+      });
 
   static final Paint _near = Paint()
     ..strokeCap = StrokeCap.butt
@@ -239,14 +239,14 @@ class _InkEmberLayerState extends State<InkEmberLayer>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: RepaintBoundary(
-      child: CustomPaint(
-        key: const Key('tower_embers'),
-        size: Size.infinite,
-        painter: _EmberPainter(time, widget.count, frameReduce ?? false),
-      ),
-    ),
-  );
+        child: RepaintBoundary(
+          child: CustomPaint(
+            key: const Key('tower_embers'),
+            size: Size.infinite,
+            painter: _EmberPainter(time, widget.count, frameReduce ?? false),
+          ),
+        ),
+      );
 }
 
 class _EmberPainter extends CustomPainter {
@@ -260,16 +260,16 @@ class _EmberPainter extends CustomPainter {
   static final Map<int, Float64List> _tables = {};
 
   static Float64List _table(int count) => _tables.putIfAbsent(count, () {
-    final r = math.Random(count * 31 + 5);
-    final t = Float64List(count * 4);
-    for (var i = 0; i < count; i++) {
-      t[i * 4] = r.nextDouble();
-      t[i * 4 + 1] = 26 + r.nextDouble() * 44;
-      t[i * 4 + 2] = r.nextDouble();
-      t[i * 4 + 3] = (2 + r.nextInt(2)).toDouble();
-    }
-    return t;
-  });
+        final r = math.Random(count * 31 + 5);
+        final t = Float64List(count * 4);
+        for (var i = 0; i < count; i++) {
+          t[i * 4] = r.nextDouble();
+          t[i * 4 + 1] = 26 + r.nextDouble() * 44;
+          t[i * 4 + 2] = r.nextDouble();
+          t[i * 4 + 3] = (2 + r.nextInt(2)).toDouble();
+        }
+        return t;
+      });
 
   static final List<Color> _colours = [
     Palette.emberDark,
@@ -360,41 +360,42 @@ class _DriftPainter extends CustomPainter {
   static final Map<WeatherKind, Float64List> _tables = {};
 
   static Float64List _table(WeatherKind kind) => _tables.putIfAbsent(kind, () {
-    final r = math.Random(kind.index * 17 + 3);
-    switch (kind) {
-      case WeatherKind.rain:
-        final t = Float64List(48 * 5);
-        for (var i = 0; i < 48; i++) {
-          t[i * 5] = r.nextDouble();
-          t[i * 5 + 1] = 620 + r.nextDouble() * 300;
-          t[i * 5 + 2] = 9 + r.nextDouble() * 8;
-          t[i * 5 + 3] = r.nextDouble();
+        final r = math.Random(kind.index * 17 + 3);
+        switch (kind) {
+          case WeatherKind.rain:
+            final t = Float64List(48 * 5);
+            for (var i = 0; i < 48; i++) {
+              t[i * 5] = r.nextDouble();
+              t[i * 5 + 1] = 620 + r.nextDouble() * 300;
+              t[i * 5 + 2] = 9 + r.nextDouble() * 8;
+              t[i * 5 + 3] = r.nextDouble();
+            }
+            return t;
+          case WeatherKind.ash:
+            final t = Float64List(56 * 5);
+            for (var i = 0; i < 56; i++) {
+              t[i * 5] = r.nextDouble();
+              t[i * 5 + 1] = 16 + r.nextDouble() * 24;
+              t[i * 5 + 2] = r.nextDouble();
+              t[i * 5 + 3] = r.nextBool() ? 2 : 3;
+              t[i * 5 + 4] = 0.35 + 0.4 * r.nextDouble();
+            }
+            return t;
+          default:
+            // Dust: a thick haze of sand motes, 2 to 4 px, some streaked by
+            // the wind (the user: "a thicker, clearly visible dust drift").
+            final t = Float64List(_dustCount * 5);
+            for (var i = 0; i < _dustCount; i++) {
+              t[i * 5] = r.nextDouble();
+              t[i * 5 + 1] = 16 + r.nextDouble() * 34;
+              t[i * 5 + 2] = r.nextDouble();
+              t[i * 5 + 3] = 0.3 + 0.45 * r.nextDouble();
+              t[i * 5 + 4] =
+                  2.0 + 2 * r.nextInt(2) + (r.nextInt(5) == 0 ? 2 : 0);
+            }
+            return t;
         }
-        return t;
-      case WeatherKind.ash:
-        final t = Float64List(56 * 5);
-        for (var i = 0; i < 56; i++) {
-          t[i * 5] = r.nextDouble();
-          t[i * 5 + 1] = 16 + r.nextDouble() * 24;
-          t[i * 5 + 2] = r.nextDouble();
-          t[i * 5 + 3] = r.nextBool() ? 2 : 3;
-          t[i * 5 + 4] = 0.35 + 0.4 * r.nextDouble();
-        }
-        return t;
-      default:
-        // Dust: a thick haze of sand motes, 2 to 4 px, some streaked by
-        // the wind (the user: "a thicker, clearly visible dust drift").
-        final t = Float64List(_dustCount * 5);
-        for (var i = 0; i < _dustCount; i++) {
-          t[i * 5] = r.nextDouble();
-          t[i * 5 + 1] = 16 + r.nextDouble() * 34;
-          t[i * 5 + 2] = r.nextDouble();
-          t[i * 5 + 3] = 0.3 + 0.45 * r.nextDouble();
-          t[i * 5 + 4] = 2.0 + 2 * r.nextInt(2) + (r.nextInt(5) == 0 ? 2 : 0);
-        }
-        return t;
-    }
-  });
+      });
 
   static final Paint _rain = Paint()
     ..isAntiAlias = false

@@ -34,11 +34,11 @@ class ElementPoints {
       [...damage.values, ...resist.values].fold(0, (m, v) => v > m ? v : m);
 
   List<double> damageInOrder() => [
-    for (final e in elementChartOrder) (damage[e] ?? 0).toDouble(),
-  ];
+        for (final e in elementChartOrder) (damage[e] ?? 0).toDouble(),
+      ];
   List<double> resistInOrder() => [
-    for (final e in elementChartOrder) (resist[e] ?? 0).toDouble(),
-  ];
+        for (final e in elementChartOrder) (resist[e] ?? 0).toDouble(),
+      ];
 }
 
 /// What [equippedItemIds] give in each element, off the items table.

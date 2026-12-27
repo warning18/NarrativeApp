@@ -131,13 +131,13 @@ class _IntroScreenState extends ConsumerState<IntroScreen>
     if (_clock.value < lastBeat - 0.001) {
       _clock
           .animateTo(
-            lastBeat,
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOut,
-          )
+        lastBeat,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      )
           .then((_) {
-            if (mounted && !_done) _clock.forward();
-          });
+        if (mounted && !_done) _clock.forward();
+      });
     } else {
       _finish();
     }
@@ -339,17 +339,17 @@ class _IntroScreenState extends ConsumerState<IntroScreen>
   // 3: the city on alert: calm streets, the white ships far off (plate 2, a
   // slow pan down toward the street). No shell.
   Widget _city(double p) => IntroPlate(
-    1,
-    zoom: 1.12,
-    anchor: Alignment(0, -0.9 + 1.8 * Curves.easeInOut.transform(p)),
-  );
+        1,
+        zoom: 1.12,
+        anchor: Alignment(0, -0.9 + 1.8 * Curves.easeInOut.transform(p)),
+      );
 
   // 4: down to the Blind Beggar (plate 3, a slow push in on its door).
   Widget _tavernFront(double p) => IntroPlate(
-    2,
-    zoom: 1.02 + 0.1 * Curves.easeInOut.transform(p),
-    anchor: const Alignment(-0.3, 0.6),
-  );
+        2,
+        zoom: 1.02 + 0.1 * Curves.easeInOut.transform(p),
+        anchor: const Alignment(-0.3, 0.6),
+      );
 
   // 5: the die falls from the top, bounces on the floor, rolls to the middle.
   Widget _dieFalls(double p) {
@@ -486,8 +486,8 @@ class _IntroScreenState extends ConsumerState<IntroScreen>
     final write = storyTextShownAtOnce(context) || _still
         ? text.length
         : (((seconds - start) / _typeSeconds(text)).clamp(0.0, 1.0) *
-                  text.length)
-              .round();
+                text.length)
+            .round();
     final fadeIn = ((seconds - start) / 0.3).clamp(0.0, 1.0);
     final fadeOut = ((end - seconds) / 0.3).clamp(0.0, 1.0);
     final scaffold = Theme.of(context).colorScheme.onSurface;

@@ -67,24 +67,24 @@ class InkPopupLook extends ThemeExtension<InkPopupLook> {
 /// [inset] clear of the edge, the width of the corner rivets.
 class InkPopupBorder extends OutlinedBorder {
   const InkPopupBorder({this.pixel = 2})
-    : piece = InkPopupPiece.frame,
-      super(side: BorderSide.none);
+      : piece = InkPopupPiece.frame,
+        super(side: BorderSide.none);
 
   /// The bottom sheet's frame (sheet_9slice_24x16): the top corners, the top
   /// and the sides, its foot open on the screen's edge.
   const InkPopupBorder.sheet({this.pixel = 2})
-    : piece = InkPopupPiece.sheet,
-      super(side: BorderSide.none);
+      : piece = InkPopupPiece.sheet,
+        super(side: BorderSide.none);
 
   /// The thin one-line notice (notice_9slice_16x12): a toast.
   const InkPopupBorder.notice({this.pixel = 2})
-    : piece = InkPopupPiece.notice,
-      super(side: BorderSide.none);
+      : piece = InkPopupPiece.notice,
+        super(side: BorderSide.none);
 
   /// The tooltip's body (tooltip_9slice_16).
   const InkPopupBorder.tooltip({this.pixel = 2})
-    : piece = InkPopupPiece.tooltip,
-      super(side: BorderSide.none);
+      : piece = InkPopupPiece.tooltip,
+        super(side: BorderSide.none);
 
   final double pixel;
 
@@ -267,9 +267,8 @@ EdgeInsets inkPopupInside(
   bool thin = false,
 }) {
   final pixel = InkPopupLook.of(context)?.pixel ?? inkPopupPixel(context);
-  final border = thin
-      ? InkPopupBorder.notice(pixel: pixel)
-      : InkPopupBorder(pixel: pixel);
+  final border =
+      thin ? InkPopupBorder.notice(pixel: pixel) : InkPopupBorder(pixel: pixel);
   final edge = (border.dimensions as EdgeInsets).top;
   return EdgeInsets.all(border.inset - edge + gap);
 }
@@ -336,13 +335,13 @@ class InkPopupFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _NineSlice(
-    asset: '$_dir/frame_9slice_24.png',
-    size: const Size(24, 24),
-    insets: const EdgeInsets.all(8),
-    pad: pad,
-    times: times,
-    child: child,
-  );
+        asset: '$_dir/frame_9slice_24.png',
+        size: const Size(24, 24),
+        insets: const EdgeInsets.all(8),
+        pad: pad,
+        times: times,
+        child: child,
+      );
 }
 
 /// The bottom sheet (sheet_9slice_24x16): top corners, top and side edges,
@@ -361,13 +360,13 @@ class InkPopupSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _NineSlice(
-    asset: '$_dir/sheet_9slice_24x16.png',
-    size: const Size(24, 16),
-    insets: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-    pad: pad,
-    times: times,
-    child: child,
-  );
+        asset: '$_dir/sheet_9slice_24x16.png',
+        size: const Size(24, 16),
+        insets: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        pad: pad,
+        times: times,
+        child: child,
+      );
 }
 
 /// The thin one-line notice (notice_9slice_16x12, 4 on every side).
@@ -385,13 +384,13 @@ class InkPopupNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _NineSlice(
-    asset: '$_dir/notice_9slice_16x12.png',
-    size: const Size(16, 12),
-    insets: const EdgeInsets.all(4),
-    pad: pad,
-    times: times,
-    child: child,
-  );
+        asset: '$_dir/notice_9slice_16x12.png',
+        size: const Size(16, 12),
+        insets: const EdgeInsets.all(4),
+        pad: pad,
+        times: times,
+        child: child,
+      );
 }
 
 /// A tooltip's body (tooltip_9slice_16, 5 on every side) with its tail
@@ -475,7 +474,7 @@ class _InkPopupButtonState extends State<InkPopupButton> {
     final name = !on
         ? 'btn_disabled'
         : '${widget.kind == InkPopupButtonKind.take ? 'btn_take' : 'btn_second'}'
-              '${_down ? '_pressed' : ''}';
+            '${_down ? '_pressed' : ''}';
     return Semantics(
       button: true,
       enabled: on,

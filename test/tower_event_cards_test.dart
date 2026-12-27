@@ -24,13 +24,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun run(int seed, int floor) => TowerRun(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    floor: floor,
-    health: 40,
-    events: 1,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        floor: floor,
+        health: 40,
+        events: 1,
+      );
 
   /// A seed and floor whose event is [kind].
   (int, int) floorWith(TowerEventKind kind) {
@@ -43,10 +43,10 @@ void main() {
   }
 
   Widget host(Widget child) => ProviderScope(
-    child: MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    ),
-  );
+        child: MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: child)),
+        ),
+      );
 
   testWidgets('a setback shows Core\'s odds, its DC and where a fall lands', (
     tester,

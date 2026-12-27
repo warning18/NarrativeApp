@@ -58,10 +58,10 @@ TowerSeason seasonOfFloor(int floor) {
   return floor <= 10
       ? TowerSeason.spring
       : floor <= 15
-      ? TowerSeason.summer
-      : floor <= 20
-      ? TowerSeason.autumn
-      : TowerSeason.winter;
+          ? TowerSeason.summer
+          : floor <= 20
+              ? TowerSeason.autumn
+              : TowerSeason.winter;
 }
 
 /// Tests and pictures only: the season of every floor.
@@ -230,7 +230,7 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
 /// The painter; public so pictures can drive its time by hand.
 class InkSeasonPainter extends CustomPainter {
   InkSeasonPainter(this.season, this.time, this.images, {this.behind})
-    : super(repaint: time);
+      : super(repaint: time);
 
   /// The boxes (in this painter's coordinates) that what falls goes behind: a
   /// leaf or a petal inside one is not drawn, as if the panel lay over it.
@@ -294,8 +294,7 @@ class InkSeasonPainter extends CustomPainter {
       if (summer) y = span - y; // summer leaves drift up
       y -= 20;
       // Falling leaves keep off the floor ladder's column on the left.
-      final x =
-          tb[i * 7 + 1] * (w - _ladderClear) +
+      final x = tb[i * 7 + 1] * (w - _ladderClear) +
           math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4] +
           (summer ? t * 6 : 0);
       final px = inkSeasonFallX(x, w);

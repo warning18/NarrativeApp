@@ -12,7 +12,8 @@ Map<String, dynamic> _faction(
   String kind, {
   int start = 0,
   List<String> subclans = const [],
-}) => {'kind': kind, 'name': 'N', 'startStanding': start, 'subclans': subclans};
+}) =>
+    {'kind': kind, 'name': 'N', 'startStanding': start, 'subclans': subclans};
 
 /// Four clans: red allied with blue (7), red and green rivals (2), blue
 /// and gold trading (6), gold and green at war (2); a tribe with no

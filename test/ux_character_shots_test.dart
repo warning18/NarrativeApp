@@ -53,9 +53,7 @@ void main() {
             .setLanguage(fr ? AppLanguage.fr : AppLanguage.en),
       );
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson(const {
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -112,14 +110,14 @@ void main() {
       }
       final theme = '${dark ? 'dark' : 'light'}${fr ? '-fr' : ''}';
       Future<void> save(String name) => tester.runAsync(() async {
-        final render =
-            boundary.currentContext!.findRenderObject()
+            final render = boundary.currentContext!.findRenderObject()
                 as RenderRepaintBoundary;
-        final image = await render.toImage(pixelRatio: 2);
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        File('$shots/$name-$theme.png')
-            .writeAsBytesSync(bytes!.buffer.asUint8List());
-      });
+            final image = await render.toImage(pixelRatio: 2);
+            final bytes =
+                await image.toByteData(format: ui.ImageByteFormat.png);
+            File('$shots/$name-$theme.png')
+                .writeAsBytesSync(bytes!.buffer.asUint8List());
+          });
       await save('character');
       for (final (key, name) in const [
         ('character_view_detail', 'detail'),

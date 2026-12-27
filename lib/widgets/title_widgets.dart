@@ -40,15 +40,16 @@ class TitleChips extends ConsumerWidget {
     ];
 
     void read(TitleDef title) => showTitleSheet(
-      context,
-      title: title,
-      faction: data.faction(title.factionId),
-      language: lang,
-      worn: session.activeTitleId == title.id,
-      onToggle: () => ref
-          .read(playerSessionProvider.notifier)
-          .setActiveTitle(session.activeTitleId == title.id ? '' : title.id),
-    );
+          context,
+          title: title,
+          faction: data.faction(title.factionId),
+          language: lang,
+          worn: session.activeTitleId == title.id,
+          onToggle: () => ref
+              .read(playerSessionProvider.notifier)
+              .setActiveTitle(
+                  session.activeTitleId == title.id ? '' : title.id),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,8 +84,8 @@ class TitleChips extends ConsumerWidget {
                     final color = title.negative
                         ? ink.blood
                         : worn
-                        ? ink.gold
-                        : theme.colorScheme.onSurface;
+                            ? ink.gold
+                            : theme.colorScheme.onSurface;
                     return Semantics(
                       button: true,
                       selected: worn,
@@ -96,8 +97,8 @@ class TitleChips extends ConsumerWidget {
                         onTap: title.negative
                             ? () => read(title)
                             : () => ref
-                                  .read(playerSessionProvider.notifier)
-                                  .setActiveTitle(worn ? '' : title.id),
+                                .read(playerSessionProvider.notifier)
+                                .setActiveTitle(worn ? '' : title.id),
                         onLongPress: () => read(title),
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 32),

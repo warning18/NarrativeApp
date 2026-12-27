@@ -56,10 +56,10 @@ class DbSchema {
 String visualAssetFolder(DbSchema schema) => 'assets/visuals/${schema.id}/';
 
 FieldSchema _visualAssetFieldSchema(String schemaId) => FieldSchema(
-  key: 'visualAsset',
-  label: 'Visual Asset (filename in assets/visuals/$schemaId/)',
-  type: FieldType.image,
-);
+      key: 'visualAsset',
+      label: 'Visual Asset (filename in assets/visuals/$schemaId/)',
+      type: FieldType.image,
+    );
 
 const List<String> _itemTypeOptions = [
   'Weapon',

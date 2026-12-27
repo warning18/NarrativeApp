@@ -25,14 +25,14 @@ import 'support/tower_data.dart';
 
 void main() {
   Widget card(void Function() onTap) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      key: const Key('c'),
-      width: 100,
-      height: 200,
-      color: Colors.red,
-    ),
-  );
+        onTap: onTap,
+        child: Container(
+          key: const Key('c'),
+          width: 100,
+          height: 200,
+          color: Colors.red,
+        ),
+      );
 
   Future<void> host(WidgetTester t, Widget w, {bool reduce = false}) async {
     await t.pumpWidget(
@@ -192,11 +192,9 @@ void main() {
         if (take.evaluate().isNotEmpty) await t.tap(take);
         await settle(5);
       }
-      for (
-        var i = 0;
-        i < 12 && find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 12 && find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
+          i++) {
         final take = find.byKey(const Key('loot_sheet_take'));
         if (take.evaluate().isNotEmpty) await t.tap(take);
         await settle(5);

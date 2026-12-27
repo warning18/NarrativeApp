@@ -11,16 +11,17 @@ class TowerMerchantHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    key: const Key('tower_merchant_hint'),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-    decoration: BoxDecoration(
-      color: inkBlack.withValues(alpha: 0.88),
-      border: Border.all(color: inkGold, width: 1.5),
-    ),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGold),
-    ),
-  );
+        key: const Key('tower_merchant_hint'),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.88),
+          border: Border.all(color: inkGold, width: 1.5),
+        ),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style:
+              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGold),
+        ),
+      );
 }

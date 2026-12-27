@@ -24,23 +24,24 @@ Widget _app(
   bool alive = true,
   bool animate = true,
   bool boss = false,
-}) => MaterialApp(
-  home: Scaffold(
-    body: Center(
-      child: KeyedSubtree(
-        key: anchor,
-        child: PixelEnemyPortrait(
-          enemyId: 'slum_thug',
-          alive: alive,
-          controller: controller,
-          anchor: anchor,
-          animate: animate,
-          boss: boss,
+}) =>
+    MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: KeyedSubtree(
+            key: anchor,
+            child: PixelEnemyPortrait(
+              enemyId: 'slum_thug',
+              alive: alive,
+              controller: controller,
+              anchor: anchor,
+              animate: animate,
+              boss: boss,
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 bool _has(String key) => find.byKey(ValueKey(key)).evaluate().isNotEmpty;
 

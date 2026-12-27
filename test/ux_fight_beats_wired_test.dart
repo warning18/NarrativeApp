@@ -56,11 +56,10 @@ void main() {
       );
     }
     expect(find.byType(FightScreen), findsOneWidget);
-    for (
-      var i = 0;
-      i < 80 && FigureAnchors.figures.where(FigureAnchors.hasSprite).length < 2;
-      i++
-    ) {
+    for (var i = 0;
+        i < 80 &&
+            FigureAnchors.figures.where(FigureAnchors.hasSprite).length < 2;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 150)),
       );

@@ -169,10 +169,10 @@ void main() {
 
   test('a seed gives the same map; seeds differ; rules are kept', () {
     String shape(DescentMap m) => [
-      for (final n
-          in m.nodes.values.toList()..sort((a, b) => a.id.compareTo(b.id)))
-        '${n.id}:${n.kind.name}>${n.next.join(',')}',
-    ].join(' ');
+          for (final n
+              in m.nodes.values.toList()..sort((a, b) => a.id.compareTo(b.id)))
+            '${n.id}:${n.kind.name}>${n.next.join(',')}',
+        ].join(' ');
     final again = descentMapOf(seeds.first);
     expect(identical(again, maps.first), isTrue);
     expect(shape(again), shape(maps.first));

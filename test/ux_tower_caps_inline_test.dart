@@ -15,12 +15,12 @@ import 'package:narrative_data_app/screens/tower/ink/ink_weather.dart';
 import 'support/pump.dart';
 
 Widget _panel(String label) => Padding(
-  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-  child: InkPaperPanel(
-    key: ValueKey(label),
-    child: SizedBox(height: 120, child: Text(label)),
-  ),
-);
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: InkPaperPanel(
+        key: ValueKey(label),
+        child: SizedBox(height: 120, child: Text(label)),
+      ),
+    );
 
 void main() {
   testWidgets('ash, dust, leaves and frost keep to their piece\'s box', (

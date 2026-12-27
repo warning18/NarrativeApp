@@ -17,14 +17,15 @@ FateContext _camp({
   int provisions = 10,
   List<String> companions = const ['grosh', 'maren'],
   List<String> places = const ['5100'],
-}) => FateContext(
-  chapter: chapter,
-  gold: gold,
-  provisions: provisions,
-  provisionsMax: 12,
-  companionIds: companions,
-  rumorPlaceIds: places,
-);
+}) =>
+    FateContext(
+      chapter: chapter,
+      gold: gold,
+      provisions: provisions,
+      provisionsMax: 12,
+      companionIds: companions,
+      rumorPlaceIds: places,
+    );
 
 FateRoll _landOn(FateFace face, FateContext context) {
   for (var seed = 0; seed < 5000; seed++) {

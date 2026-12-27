@@ -12,12 +12,12 @@ import 'package:narrative_data_app/widgets/dice_throw.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 
 List<DieCubeFace> _faces() => [
-  for (final k in FaceKind.values.take(6))
-    DieCubeFace(
-      glyph: Icon(k.icon, size: 20, color: k.color),
-      color: k.color,
-    ),
-];
+      for (final k in FaceKind.values.take(6))
+        DieCubeFace(
+          glyph: Icon(k.icon, size: 20, color: k.color),
+          color: k.color,
+        ),
+    ];
 
 void main() {
   test('only the slash, the bolt and the fireball have moves', () {
@@ -126,17 +126,17 @@ void main() {
       );
       addTearDown(roll.dispose);
       Widget die(bool rolling, DieFx fx) => MaterialApp(
-        home: Center(
-          child: Die3D(
-            faces: _faces(),
-            accent: Colors.red,
-            roll: roll,
-            rolling: rolling,
-            fx: fx,
-            still: still,
-          ),
-        ),
-      );
+            home: Center(
+              child: Die3D(
+                faces: _faces(),
+                accent: Colors.red,
+                roll: roll,
+                rolling: rolling,
+                fx: fx,
+                still: still,
+              ),
+            ),
+          );
       const glow = ValueKey('die_gold_glow');
       await tester.pumpWidget(die(true, DieFx.strike));
       expect(find.byKey(glow), findsNothing);

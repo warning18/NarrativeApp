@@ -87,11 +87,9 @@ void main() {
       Future<void> settle([int n = 30]) =>
           settleRounds(tester, rounds: n, realMs: 20);
       await settle();
-      for (
-        var i = 0;
-        i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+          i++) {
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
           Navigator.of(tester.element(level)).pop();

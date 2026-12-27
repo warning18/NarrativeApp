@@ -35,22 +35,21 @@ void main() {
         mockTts();
         SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
         usePhone(tester, size);
-        final run =
-            towerStart(
-              seed: 3,
-              raceId: 'human',
-              professionId: 'warrior',
-              data: data,
-            ).copyWith(
-              floor: 9,
-              status: TowerStatus.dead,
-              killer: const TowerKiller(
-                floor: 9,
-                foeId: 'slum_thug',
-                round: 4,
-                cause: TowerDeathCause.attrition,
-              ),
-            );
+        final run = towerStart(
+          seed: 3,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        ).copyWith(
+          floor: 9,
+          status: TowerStatus.dead,
+          killer: const TowerKiller(
+            floor: 9,
+            foeId: 'slum_thug',
+            round: 4,
+            cause: TowerDeathCause.attrition,
+          ),
+        );
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
@@ -80,7 +79,8 @@ void main() {
     );
   }
 
-  testWidgets('no lit window behind the way on: French, 360x640, text 1.3, the '
+  testWidgets(
+      'no lit window behind the way on: French, 360x640, text 1.3, the '
       'rows above and under the gold line are near black', (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
@@ -91,22 +91,21 @@ void main() {
     usePhone(tester, const Size(360, 640));
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final run =
-        towerStart(
-          seed: 3,
-          raceId: 'human',
-          professionId: 'warrior',
-          data: data,
-        ).copyWith(
-          floor: 12,
-          status: TowerStatus.dead,
-          killer: const TowerKiller(
-            floor: 12,
-            foeId: 'slum_thug',
-            round: 2,
-            cause: TowerDeathCause.attrition,
-          ),
-        );
+    final run = towerStart(
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(
+      floor: 12,
+      status: TowerStatus.dead,
+      killer: const TowerKiller(
+        floor: 12,
+        foeId: 'slum_thug',
+        round: 2,
+        cause: TowerDeathCause.attrition,
+      ),
+    );
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -152,8 +151,7 @@ void main() {
         for (var y = from.round(); y < to.round(); y++) {
           for (var x = 0; x < image.width; x++) {
             final i = (y * image.width + x) * 4;
-            final luma =
-                bytes.getUint8(i) * 0.5 +
+            final luma = bytes.getUint8(i) * 0.5 +
                 bytes.getUint8(i + 1) * 0.4 +
                 bytes.getUint8(i + 2) * 0.1;
             seen++;
@@ -169,8 +167,7 @@ void main() {
     expect(
       bright,
       lessThan(0.01),
-      reason:
-          'bright pixels around the gold line: lit windows show '
+      reason: 'bright pixels around the gold line: lit windows show '
           'behind it',
     );
   });

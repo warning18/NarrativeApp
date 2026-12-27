@@ -40,8 +40,8 @@ class _GithubTokenNotifier extends StateNotifier<String?> {
 
 final githubTokenProvider =
     StateNotifierProvider<_GithubTokenNotifier, String?>(
-      (ref) => _GithubTokenNotifier(),
-    );
+  (ref) => _GithubTokenNotifier(),
+);
 
 /// One repo file to create/update, with its final pretty-printed content.
 class GitFileChange {
@@ -105,9 +105,9 @@ Future<List<GitFileChange>> collectLocalDataEdits() async {
 }
 
 Map<String, String> _headers(String token) => {
-  'Authorization': 'Bearer $token',
-  'Accept': 'application/vnd.github+json',
-};
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/vnd.github+json',
+    };
 
 /// Pushes [changes] to a new branch [branchName] created off [_baseBranch],
 /// one commit per file via the Contents API. Throws a descriptive
@@ -134,10 +134,8 @@ Future<GitPushResult> pushEditsToGitHub({
       'Check that your token is valid and has access to this repository.',
     );
   }
-  final baseSha =
-      (json.decode(baseRefResponse.body)
-              as Map<String, dynamic>)['object']['sha']
-          as String;
+  final baseSha = (json.decode(baseRefResponse.body)
+      as Map<String, dynamic>)['object']['sha'] as String;
 
   final createRefResponse = await http.post(
     Uri.parse('https://api.github.com/repos/$_owner/$_repo/git/refs'),
@@ -164,9 +162,8 @@ Future<GitPushResult> pushEditsToGitHub({
       headers: _headers(token),
     );
     if (existingResponse.statusCode == 200) {
-      existingSha =
-          (json.decode(existingResponse.body) as Map<String, dynamic>)['sha']
-              as String?;
+      existingSha = (json.decode(existingResponse.body)
+          as Map<String, dynamic>)['sha'] as String?;
     }
 
     final putResponse = await http.put(
@@ -315,8 +312,7 @@ Future<String> _baseCommitSha(String token) async {
   final ref = await _getJson(
     token,
     'https://api.github.com/repos/$_owner/$_repo/git/ref/heads/$_baseBranch',
-    what:
-        'read the base branch. Check that your token is valid and has '
+    what: 'read the base branch. Check that your token is valid and has '
         'access to this repository',
   );
   return (ref['object'] as Map<String, dynamic>)['sha'] as String;

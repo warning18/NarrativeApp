@@ -89,7 +89,7 @@ class _BubbleState extends ConsumerState<_Bubble> {
       final book = ref.read(remarkBookProvider);
       final companions =
           ref.read(localizedDbProvider(companionsSchema)).value ??
-          const <String, dynamic>{};
+              const <String, dynamic>{};
       final all = <SpokenLine>[];
       for (final id in companions.keys) {
         for (final kind in RemarkKind.values.where(
@@ -173,11 +173,9 @@ Future<void> _typed(WidgetTester tester) async {
 /// The bubble tapped away the way a player does (the words, then the
 /// bubble), and the screen let go.
 Future<void> _dismissed(WidgetTester tester) async {
-  for (
-    var i = 0;
-    i < 6 && find.byType(CompanionRemarkOverlay).evaluate().isNotEmpty;
-    i++
-  ) {
+  for (var i = 0;
+      i < 6 && find.byType(CompanionRemarkOverlay).evaluate().isNotEmpty;
+      i++) {
     await tester.tap(find.byKey(const Key('remark_next')));
     await tester.pump(const Duration(milliseconds: 400));
   }
@@ -209,10 +207,10 @@ void main() {
   );
 
   AllyState ally(String id) => AllyState(
-    companionId: id,
-    currentHealth: AllyState.fullHealthSentinel,
-    approval: 10,
-  );
+        companionId: id,
+        currentHealth: AllyState.fullHealthSentinel,
+        approval: 10,
+      );
 
   PlayerSession party(Map<String, dynamic> more, {int gold = 900}) =>
       PlayerSession.fromJson({

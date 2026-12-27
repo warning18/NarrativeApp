@@ -101,17 +101,17 @@ void main() {
     final enemies = _data('enemies');
     final quests = _data('quests');
     List<StoryNode>? detour(int seed) => SubNodeEngine.maybeGenerate(
-      random: Random(seed),
-      chapter: 3,
-      shops: shops,
-      enemies: enemies,
-      quests: quests,
-      unlockedShopIds: const [],
-      unlockedEnemyIds: const [],
-      unlockedQuestIds: const [],
-      completedQuestIds: const [],
-      triggerChance: 1,
-    );
+          random: Random(seed),
+          chapter: 3,
+          shops: shops,
+          enemies: enemies,
+          quests: quests,
+          unlockedShopIds: const [],
+          unlockedEnemyIds: const [],
+          unlockedQuestIds: const [],
+          completedQuestIds: const [],
+          triggerChance: 1,
+        );
     SubNodeEngine.resetFlavorMemory();
     final first = [for (var seed = 0; seed < 20; seed++) _shape(detour(seed))];
     // The recent-lines memory is full of the first pass now; the chains
@@ -132,13 +132,14 @@ void main() {
       String alignment, {
       List<String> unlocked = const [],
       List<String> completed = const [],
-    }) => SubNodeEngine.filterQuestPool(
-      quests: quests,
-      chapter: 4,
-      unlockedQuestIds: unlocked,
-      completedQuestIds: completed,
-      alignmentLabel: alignment,
-    );
+    }) =>
+        SubNodeEngine.filterQuestPool(
+          quests: quests,
+          chapter: 4,
+          unlockedQuestIds: unlocked,
+          completedQuestIds: completed,
+          alignmentLabel: alignment,
+        );
 
     test('a Neutral character is never offered an aligned recruit quest', () {
       expect(pool('Neutral'), unorderedEquals(['q_open', 'q_untagged']));
@@ -403,7 +404,7 @@ Map<String, dynamic> _data(String name) =>
 /// What a detour chain is, leaving its wording aside: each node's choices'
 /// fights, gold and checks.
 List<String> _shape(List<StoryNode>? chain) => [
-  for (final node in chain ?? const <StoryNode>[])
-    for (final c in node.choices)
-      '${c.allTriggerEnemyIds.join('+')}|${c.goldMod}|${c.checkAbility}',
-];
+      for (final node in chain ?? const <StoryNode>[])
+        for (final c in node.choices)
+          '${c.allTriggerEnemyIds.join('+')}|${c.goldMod}|${c.checkAbility}',
+    ];

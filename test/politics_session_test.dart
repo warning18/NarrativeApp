@@ -202,7 +202,8 @@ void main() {
         data: _data,
         events: _events,
         chapter: 5,
-      )).applied,
+      ))
+          .applied,
       isFalse,
     );
     await notifier.markCoastNewsRead();
@@ -235,9 +236,12 @@ void main() {
       expect(notifier.state.heldTitleIds, ['drawer']);
       await notifier.setOpenHandStage(6, data: _data);
       expect(openHandStageFrom(notifier.state.flags), 6);
-      expect(notifier.state.heldTitleIds, [
-        'drawer',
-      ], reason: 'the last title wants the banner raised');
+      expect(
+          notifier.state.heldTitleIds,
+          [
+            'drawer',
+          ],
+          reason: 'the last title wants the banner raised');
       await notifier.setStoryFlag(bannerRaisedFlag, true, data: _data);
       expect(notifier.state.heldTitleIds, ['drawer', 'last_of_the_open_hand']);
       await notifier.setOpenHandStage(0, data: _data);
@@ -248,7 +252,8 @@ void main() {
     },
   );
 
-  test('"Your own hand" taken: a sign, and the Dominion -2 once the banner '
+  test(
+      '"Your own hand" taken: a sign, and the Dominion -2 once the banner '
       'is raised', () async {
     final signs = parseSigns(const {
       'hand_mend': {

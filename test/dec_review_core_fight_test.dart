@@ -33,19 +33,20 @@ const _echoGuard = {
 };
 
 Map<String, dynamic> _skillFace(String id) => {
-  'faceName': id,
-  'type': 'Skill',
-  'value': 0,
-  'linkedSkillID': id,
-};
+      'faceName': id,
+      'type': 'Skill',
+      'value': 0,
+      'linkedSkillID': id,
+    };
 
 /// The foes' health, in their order.
 List<int> _foes(DecFight fight) => [
-  for (final m in RegExp(
-    r' (\d+)/\d+',
-  ).allMatches(fight.container.read(fightSnapshotProvider).read()!['foes']!))
-    int.parse(m.group(1)!),
-];
+      for (final m in RegExp(
+        r' (\d+)/\d+',
+      ).allMatches(
+          fight.container.read(fightSnapshotProvider).read()!['foes']!))
+        int.parse(m.group(1)!),
+    ];
 
 void main() {
   group('an Echo feeds the Edge as the face it plays', () {
@@ -112,8 +113,7 @@ void main() {
     var warned = false;
     for (var turn = 0; turn < 9 && !warned; turn++) {
       await fight.roll();
-      warned =
-          trackerAimApi!.aim() == trackerAimTop &&
+      warned = trackerAimApi!.aim() == trackerAimTop &&
           trackerAimApi!.nextScatters();
       if (!warned) await fight.confirm();
     }
@@ -278,11 +278,11 @@ void main() {
 
   test('the ground\'s percentage says what it counts on for a strike', () {
     FieldAnomalyPlan plan(String id, AnomalySide side) => FieldAnomalyPlan(
-      anomaly: fieldAnomalyById(id)!,
-      side: side,
-      onset: 2,
-      rounds: 2,
-    );
+          anomaly: fieldAnomalyById(id)!,
+          side: side,
+          onset: 2,
+          rounds: 2,
+        );
     for (final lang in AppLanguage.values) {
       final note = trFor(lang, 'ground_strike_note');
       expect(note, isNot('ground_strike_note'));

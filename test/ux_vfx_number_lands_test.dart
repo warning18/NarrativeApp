@@ -15,17 +15,18 @@ VfxBurst _burst(
   String? skill,
   bool hit = true,
   bool landed = false,
-}) => VfxBurst(
-  style: style,
-  palette: paletteFor(style, 'None'),
-  target: GlobalKey(),
-  text: '-5',
-  textKind: hit ? VfxTextKind.damage : VfxTextKind.heal,
-  hit: hit,
-  landed: landed,
-  painted: skill == null ? null : paintedFxFor(skill),
-  seed: 1,
-);
+}) =>
+    VfxBurst(
+      style: style,
+      palette: paletteFor(style, 'None'),
+      target: GlobalKey(),
+      text: '-5',
+      textKind: hit ? VfxTextKind.damage : VfxTextKind.heal,
+      hit: hit,
+      landed: landed,
+      painted: skill == null ? null : paintedFxFor(skill),
+      seed: 1,
+    );
 
 void main() {
   test('a fireball\'s number waits for the ball to land', () {

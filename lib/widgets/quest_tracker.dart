@@ -50,8 +50,7 @@ class _QuestTrackerBarState extends ConsumerState<QuestTrackerBar> {
   }
 
   void _noteGoal(String questId, String signature) {
-    final moved =
-        _lastQuestId == questId &&
+    final moved = _lastQuestId == questId &&
         _lastSignature != null &&
         _lastSignature != signature;
     _lastQuestId = questId;
@@ -70,9 +69,8 @@ class _QuestTrackerBarState extends ConsumerState<QuestTrackerBar> {
     final quests =
         ref.watch(localizedDbProvider(questsSchema)).value ?? const {};
     final questId = followedQuestIdOf(session);
-    final quest = questId == null
-        ? null
-        : quests[questId] as Map<String, dynamic>?;
+    final quest =
+        questId == null ? null : quests[questId] as Map<String, dynamic>?;
     if (questId == null || quest == null) return const SizedBox.shrink();
     final goal = questGoalFor(questId, quest, session);
     _noteGoal(questId, goal.signature);
@@ -82,7 +80,7 @@ class _QuestTrackerBarState extends ConsumerState<QuestTrackerBar> {
     final accent = goal.ready ? Palette.goodDeep : colors.primary;
     final objectives =
         (quest['objectives'] as List?)?.cast<Map<String, dynamic>>() ??
-        const [];
+            const [];
     if (widget.compact) {
       final name = quest['questName']?.toString() ?? questId;
       final words = goal.ready
@@ -368,12 +366,11 @@ class _QuestSheet extends ConsumerWidget {
                       child: Text(
                         status.required > 1
                             ? '${status.description} '
-                                  '(${status.current}/${status.required})'
+                                '(${status.current}/${status.required})'
                             : status.description,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          decoration: status.met
-                              ? TextDecoration.lineThrough
-                              : null,
+                          decoration:
+                              status.met ? TextDecoration.lineThrough : null,
                         ),
                       ),
                     ),

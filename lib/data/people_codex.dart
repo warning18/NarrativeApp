@@ -21,9 +21,9 @@ import 'politics_events.dart'
 import 'quest_tracking.dart';
 
 List<String> _stringList(Object? raw) => [
-  for (final e in (raw as List?) ?? const [])
-    if (e.toString().trim().isNotEmpty) e.toString().trim(),
-];
+      for (final e in (raw as List?) ?? const [])
+        if (e.toString().trim().isNotEmpty) e.toString().trim(),
+    ];
 
 /// [npc]'s chapter (1 when unset).
 int npcChapter(Map<String, dynamic> npc) =>
@@ -153,18 +153,19 @@ List<String> discoveredNpcIds(
   PlayerSession session, {
   required int currentChapter,
   Iterable<String> visitedNodeIds = const [],
-}) => [
-  for (final entry in records.entries)
-    if (entry.value is Map<String, dynamic> &&
-        npcDiscovered(
+}) =>
+    [
+      for (final entry in records.entries)
+        if (entry.value is Map<String, dynamic> &&
+            npcDiscovered(
+              entry.key,
+              entry.value as Map<String, dynamic>,
+              session,
+              currentChapter,
+              visitedNodeIds: visitedNodeIds,
+            ))
           entry.key,
-          entry.value as Map<String, dynamic>,
-          session,
-          currentChapter,
-          visitedNodeIds: visitedNodeIds,
-        ))
-      entry.key,
-];
+    ];
 
 /// [npcIds] grouped by chapter, chapters in order, each group sorted by
 /// id.

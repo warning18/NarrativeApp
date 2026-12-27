@@ -35,20 +35,17 @@ class ShipScreen extends ConsumerWidget {
     final savedPortId = ref.watch(
       playerSessionProvider.select((s) => s.currentPortId),
     );
-    final mooredId = ports == null
-        ? null
-        : currentPortIdFor(ports, savedPortId);
-    final moored = mooredId == null
-        ? null
-        : ports![mooredId] as Map<String, dynamic>?;
+    final mooredId =
+        ports == null ? null : currentPortIdFor(ports, savedPortId);
+    final moored =
+        mooredId == null ? null : ports![mooredId] as Map<String, dynamic>?;
     final ashore = moored != null && !portIsHome(moored);
     // Sailed out from the camp, the way home comes first; opened from Edit
     // Mode, it is on the chart with the rest.
     final sailedOut = embedded && presence == CampPresence.sailedOut;
     final homeId = ports == null ? null : homePortId(ports);
-    final homePort = homeId == null
-        ? null
-        : ports![homeId] as Map<String, dynamic>?;
+    final homePort =
+        homeId == null ? null : ports![homeId] as Map<String, dynamic>?;
     final busy =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
     final theme = Theme.of(context);
@@ -81,11 +78,11 @@ class ShipScreen extends ConsumerWidget {
               onPressed: busy
                   ? null
                   : () => sailTo(
-                      context,
-                      ref,
-                      toPortId: homeId,
-                      toPort: homePort,
-                    ),
+                        context,
+                        ref,
+                        toPortId: homeId,
+                        toPort: homePort,
+                      ),
               icon: const Icon(Icons.local_fire_department_outlined),
               label: Text(tr(ref, 'sail_home_title')),
             ),

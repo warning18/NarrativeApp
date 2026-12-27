@@ -83,18 +83,18 @@ extension StatBreakdownTotals on List<StatSource> {
 
   /// The rows of [kind].
   List<StatSource> ofKind(String kind) => [
-    for (final r in this)
-      if (r.kind == kind) r,
-  ];
+        for (final r in this)
+          if (r.kind == kind) r,
+      ];
 }
 
 /// The New Game Defaults' fallback for [stat] when game_config.json has
 /// none: the ones PlayerSessionNotifier.startNewGame uses.
 int _defaultFor(String stat) => switch (stat) {
-  'maxHealth' => 20,
-  'baseDamage' => 2,
-  _ => 0,
-};
+      'maxHealth' => 20,
+      'baseDamage' => 2,
+      _ => 0,
+    };
 
 /// The race's or profession's bonus field for [stat].
 String _bonusField(String stat) =>
@@ -102,19 +102,19 @@ String _bonusField(String stat) =>
 
 /// The session's stored value of [stat] (see [breakdownStats]).
 int storedStatOf(PlayerSession s, String stat) => switch (stat) {
-  'strength' => s.strength,
-  'dexterity' => s.dexterity,
-  'constitution' => s.constitution,
-  'intelligence' => s.intelligence,
-  'wisdom' => s.wisdom,
-  'perception' => s.perception,
-  'luck' => s.luck,
-  'charisma' => s.charisma,
-  'maxHealth' => s.maxHealth,
-  'baseDamage' => s.baseDamage,
-  'baseArmor' => s.baseArmor,
-  _ => throw ArgumentError.value(stat, 'stat', 'not a breakdown stat'),
-};
+      'strength' => s.strength,
+      'dexterity' => s.dexterity,
+      'constitution' => s.constitution,
+      'intelligence' => s.intelligence,
+      'wisdom' => s.wisdom,
+      'perception' => s.perception,
+      'luck' => s.luck,
+      'charisma' => s.charisma,
+      'maxHealth' => s.maxHealth,
+      'baseDamage' => s.baseDamage,
+      'baseArmor' => s.baseArmor,
+      _ => throw ArgumentError.value(stat, 'stat', 'not a breakdown stat'),
+    };
 
 /// Where [stat] (one of [breakdownStats]) of [s] comes from, as rows whose
 /// kept ones add up to the stored number and all of them to the fight's
@@ -220,7 +220,7 @@ List<StatSource> _lentRows(
         id,
         damage
             ? equipmentBonusFor([id], items, 'attackDamage') +
-                  aligned.damageBonus
+                aligned.damageBonus
             : equipmentBonusFor([id], items, 'armor') + aligned.armorBonus,
       );
     }
@@ -259,11 +259,11 @@ List<StatSource> _lentRows(
   if (parts.isEmpty) return rows;
   final stored = storedStatOf(s, stat);
   int lentBy(SignEffects e) => switch (stat) {
-    'maxHealth' => e.maxHealthFor(stored) - stored,
-    'baseDamage' => e.stat(damageStatOf(s.professionId)),
-    'baseArmor' => e.armor,
-    _ => e.stat(stat),
-  };
+        'maxHealth' => e.maxHealthFor(stored) - stored,
+        'baseDamage' => e.stat(damageStatOf(s.professionId)),
+        'baseArmor' => e.armor,
+        _ => e.stat(stat),
+      };
   final all = signEffectsFor(
     s.heldSigns,
     signs,
@@ -292,9 +292,10 @@ SignEffects _extraEffects(
   List<SignEffect> effects,
   Map<String, SignDef> signs,
   PlayerSession s,
-) => signEffectsFor(
-  const [],
-  signs,
-  alignment: s.alignmentScore,
-  extra: effects,
-);
+) =>
+    signEffectsFor(
+      const [],
+      signs,
+      alignment: s.alignmentScore,
+      extra: effects,
+    );

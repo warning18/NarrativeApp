@@ -86,9 +86,12 @@ void main() {
           road.kind == RoadKind.sea ? WorldLegKind.sea : WorldLegKind.road,
           reason: road.id,
         );
-        expect(path.stops.map((s) => s.name), [
-          for (final s in road.stopsFrom(a)) s.nameEn,
-        ], reason: road.id);
+        expect(
+            path.stops.map((s) => s.name),
+            [
+              for (final s in road.stopsFrom(a)) s.nameEn,
+            ],
+            reason: road.id);
         var last = 0.0;
         for (final s in path.stops) {
           expect(s.along, greaterThan(last), reason: road.id);

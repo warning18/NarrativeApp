@@ -21,8 +21,7 @@ import 'package:narrative_data_app/widgets/return_notice.dart';
 
 import 'qa_smoke_harness.dart';
 
-const _long =
-    'Follow the smuggler through the flooded cellars beneath the '
+const _long = 'Follow the smuggler through the flooded cellars beneath the '
     'Lantern Hall and trust that the tide keeps its word';
 
 void main() {

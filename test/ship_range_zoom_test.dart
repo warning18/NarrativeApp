@@ -15,12 +15,12 @@ import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'support/pump.dart';
 
 ShipState _ship({List<ShipWeapon> weapons = const []}) => ShipState(
-  hull: 100,
-  maxHull: 100,
-  layers: 0,
-  rooms: {for (final r in ShipRoom.values) r: const RoomState(level: 1)},
-  weapons: weapons,
-);
+      hull: 100,
+      maxHull: 100,
+      layers: 0,
+      rooms: {for (final r in ShipRoom.values) r: const RoomState(level: 1)},
+      weapons: weapons,
+    );
 
 void main() {
   test('the ships shrink as the range grows', () {

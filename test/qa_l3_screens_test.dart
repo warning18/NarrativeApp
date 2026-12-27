@@ -67,8 +67,7 @@ void main() {
   });
 
   testWidgets('the L3 screens, at the sizes of a phone', (tester) async {
-    final cfgText =
-        Platform.environment['QA_L3_CFG'] ??
+    final cfgText = Platform.environment['QA_L3_CFG'] ??
         '412x892:en:1,360x740:en:1,320x568:en:1,360x740:fr:1,320x568:fr:1,'
             '360x740:en:1.3,320x568:en:1.3,360x740:fr:1.3,320x568:fr:1.3';
     final only = (Platform.environment['QA_L3_ONLY'] ?? '')
@@ -82,10 +81,9 @@ void main() {
       ).readAsStringSync(),
     ) as Map<String, dynamic>;
     final fight = builds['7810'] as Map<String, dynamic>;
-    final build =
-        (fight['byProfession']
-                as Map<String, dynamic>)[fight['mostCommonProfession']]
-            as Map<String, dynamic>;
+    final build = (fight['byProfession']
+            as Map<String, dynamic>)[fight['mostCommonProfession']]
+        as Map<String, dynamic>;
     final save = Map<String, dynamic>.from(build['save'] as Map);
     final assigned = save['diceSkillAssignments'];
     if (assigned is Map && assigned.values.any((v) => v is! Map)) {
@@ -188,9 +186,8 @@ void main() {
 
     Future<void> picture(String cfg, String name) async {
       final bytes = await tester.runAsync(() async {
-        final object =
-            boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final object = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });

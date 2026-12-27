@@ -57,13 +57,13 @@ void main() {
       );
       // The health shown is the health left: the first number of the plate.
       int health() => int.parse(
-        RegExp(r'\d+')
-            .firstMatch(
-              texts('party_slot_player')
-                  .firstWhere((t) => RegExp(r'^\d').hasMatch(t)),
-            )!
-            .group(0)!,
-      );
+            RegExp(r'\d+')
+                .firstMatch(
+                  texts('party_slot_player')
+                      .firstWhere((t) => RegExp(r'^\d').hasMatch(t)),
+                )!
+                .group(0)!,
+          );
       final wrong = <String>[];
       var told = 0;
       for (var round = 1; round <= 12; round++) {

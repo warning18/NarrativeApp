@@ -106,11 +106,9 @@ void main() {
       var land = 0.0, all = 0.0;
       for (var band = 0; band < 12; band++) {
         var bandLand = 0, bandSea = 0;
-        for (
-          var lon = -180.0 + band * 30 + 1;
-          lon < -180 + (band + 1) * 30;
-          lon += 2
-        ) {
+        for (var lon = -180.0 + band * 30 + 1;
+            lon < -180 + (band + 1) * 30;
+            lon += 2) {
           for (var lat = -80.0; lat <= 80; lat += 2) {
             final p = GlobeView.chartOf(
               lon * math.pi / 180,

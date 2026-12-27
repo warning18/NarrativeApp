@@ -14,8 +14,8 @@ import 'package:narrative_data_app/screens/tower/tower_packet.dart'
 import 'support/tower_guard_runs.dart';
 
 List<String> _pictures(TowerRun run) => [
-  for (final p in towerPouchesOf(run, guardData)) towerPacketAssetOf(p),
-];
+      for (final p in towerPouchesOf(run, guardData)) towerPacketAssetOf(p),
+    ];
 
 void main() {
   test('the win shows the very packets of the next page, floor by floor', () {

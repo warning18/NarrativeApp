@@ -14,7 +14,8 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test('a new descent meets the rare keepers, an old one none, never the '
+  test(
+      'a new descent meets the rare keepers, an old one none, never the '
       'Stranger', () {
     var kept = 0, stalls = 0;
     for (var seed = 1; seed <= 300; seed++) {

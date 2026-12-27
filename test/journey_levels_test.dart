@@ -72,12 +72,10 @@ void main() {
     // skips each.
     final cityWalk = find.byKey(const ValueKey('journey_city_walk_skip'));
     final skip = find.byKey(const ValueKey('journey_road_skip'));
-    for (
-      var i = 0;
-      i < 120 &&
-          find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 120 &&
+            find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
+        i++) {
       if (cityWalk.evaluate().isNotEmpty) {
         await tester.tap(cityWalk);
       } else if (skip.evaluate().isNotEmpty) {
@@ -91,12 +89,13 @@ void main() {
     expect(find.byKey(const ValueKey('journey_continue')), findsOneWidget);
     expect(find.byKey(chart), findsNothing);
     // Continue brings the map back (a scene that goes on has its own).
-    for (
-      var i = 0;
-      i < 4 &&
-          find.byKey(const ValueKey('journey_continue')).evaluate().isNotEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 4 &&
+            find
+                .byKey(const ValueKey('journey_continue'))
+                .evaluate()
+                .isNotEmpty;
+        i++) {
       await tester.tap(find.byKey(const ValueKey('journey_continue')));
       await tester.pump(const Duration(milliseconds: 600));
     }
@@ -145,11 +144,9 @@ void main() {
     // The − button on the whole town looks out at the land under the fog
     // (v1.201: the levels are zoomed between); the steps wait behind.
     // (A scene inside a building steps out into its streets first.)
-    for (
-      var i = 0;
-      i < 2 && find.byType(JourneyWorldMap).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 2 && find.byType(JourneyWorldMap).evaluate().isEmpty;
+        i++) {
       await tester.tap(find.byKey(const Key('journey_place_zoom_out')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
@@ -200,11 +197,9 @@ void main() {
     expect(globeNow().zoom, closeTo(fill, 0.01));
     // Zoomed in as far as the chart goes, on the party's place, the
     // streets come back; − looks out again.
-    for (
-      var i = 0;
-      i < 8 && find.byKey(const Key('journey_zoom_in')).evaluate().isNotEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 8 && find.byKey(const Key('journey_zoom_in')).evaluate().isNotEmpty;
+        i++) {
       await tester.tap(find.byKey(const Key('journey_zoom_in')));
       await tester.pump(const Duration(milliseconds: 400));
     }

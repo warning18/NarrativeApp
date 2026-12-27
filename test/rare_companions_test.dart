@@ -20,11 +20,11 @@ void main() {
       ),
   };
   List<StoryChoice> shown(String nodeId, Set<String> flags) => [
-    for (final c in nodes[nodeId]!.choices)
-      if (c.showIfFlags.every(flags.contains) &&
-          !c.hideIfFlags.any(flags.contains))
-        c,
-  ];
+        for (final c in nodes[nodeId]!.choices)
+          if (c.showIfFlags.every(flags.contains) &&
+              !c.hideIfFlags.any(flags.contains))
+            c,
+      ];
   bool winsMarker(StoryChoice c) =>
       c.flagsToAdd.contains('sable_marker_won') ||
       (nodes[c.nextId]?.choices ?? const []).any(
@@ -60,16 +60,16 @@ void main() {
 
     test('the wharf only remembers her marker once she was met', () {
       final line = nodes['2015']!.flagCallbacks.singleWhere(
-        (cb) => cb.flag == 'sable_marker_won',
-      );
+            (cb) => cb.flag == 'sable_marker_won',
+          );
       expect(line.andFlags, contains('hub_2015_sable'));
     });
   });
 
   test('Vess waits for every Bundle bearer at the wharf', () {
     final vess = nodes['2015']!.choices.singleWhere(
-      (c) => c.nextId == '2015_vess',
-    );
+          (c) => c.nextId == '2015_vess',
+        );
     expect(vess.showIfFlags, ['void_banner_bearer']);
     final setters = {
       for (final node in nodes.values)

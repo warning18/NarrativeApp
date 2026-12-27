@@ -44,9 +44,9 @@ class TowerPlay {
   final List<String> trace;
   final List<String> overflows;
   List<String> get stuck => [
-    for (final l in trace)
-      if (l.startsWith('STUCK')) l,
-  ];
+        for (final l in trace)
+          if (l.startsWith('STUCK')) l,
+      ];
 }
 
 /// [play] went through the stages of a climb on the game's rules: each of
@@ -187,21 +187,21 @@ Future<TowerPlay> playTower(
   }
 
   List<String> texts([int n = 30]) => [
-    for (final e in find.byType(Text).evaluate())
-      if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
-  ].take(n).toList();
+        for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
+      ].take(n).toList();
   List<String> buttons() => [
-    for (final e in find.byType(ButtonStyleButton).evaluate())
-      if ((e.widget as ButtonStyleButton).enabled)
-        find
-            .descendant(
-              of: find.byWidget(e.widget),
-              matching: find.byType(Text),
-            )
-            .evaluate()
-            .map((t) => (t.widget as Text).data)
-            .join('/'),
-  ];
+        for (final e in find.byType(ButtonStyleButton).evaluate())
+          if ((e.widget as ButtonStyleButton).enabled)
+            find
+                .descendant(
+                  of: find.byWidget(e.widget),
+                  matching: find.byType(Text),
+                )
+                .evaluate()
+                .map((t) => (t.widget as Text).data)
+                .join('/'),
+      ];
   String seen() => 'TEXT ${texts().join(' | ')} || BUTTONS ${buttons()}';
 
   Future<void> tapKey(String k) async {
@@ -355,9 +355,8 @@ Future<TowerPlay> playTower(
       );
       if (newDots.evaluate().isNotEmpty && !swappedDie) {
         final dotKey = '${newDots.evaluate().first.widget.key}';
-        final id = RegExp('tower_die_new_([a-z_]+)')
-            .firstMatch(dotKey)
-            ?.group(1);
+        final id =
+            RegExp('tower_die_new_([a-z_]+)').firstMatch(dotKey)?.group(1);
         note('PANEL new die "$id" on floor $floorsPlayed');
         if (id != null) {
           await tapKey('tower_die_$id');
@@ -389,7 +388,8 @@ Future<TowerPlay> playTower(
           !inFight() &&
           !(tester.widget(
             find.byKey(const Key('tower_fight')).first,
-          ) as ButtonStyleButton).enabled) {
+          ) as ButtonStyleButton)
+              .enabled) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 250)),
         );
@@ -463,12 +463,10 @@ Future<TowerPlay> playTower(
           if (ready()) {
             await tester.tap(back.first);
             var left = 0;
-            for (
-              ;
-              left < 160 &&
-                  find.text(t('victory_return_button')).evaluate().isNotEmpty;
-              left++
-            ) {
+            for (;
+                left < 160 &&
+                    find.text(t('victory_return_button')).evaluate().isNotEmpty;
+                left++) {
               await tester.runAsync(
                 () => Future<void>.delayed(const Duration(milliseconds: 250)),
               );
@@ -526,8 +524,8 @@ Future<TowerPlay> playTower(
                 (w) =>
                     w.key is ValueKey<String> &&
                     (w.key! as ValueKey<String>).value.startsWith(
-                      'party_slot_',
-                    ),
+                          'party_slot_',
+                        ),
               );
               if (plate.evaluate().length != 1) {
                 note('FINDING plates: ${plate.evaluate().length} hero plates');
@@ -559,8 +557,8 @@ Future<TowerPlay> playTower(
                 (w) =>
                     w.key is ValueKey<String> &&
                     (w.key! as ValueKey<String>).value.startsWith(
-                      'party_slot_',
-                    ),
+                          'party_slot_',
+                        ),
               ),
               matching: find.byKey(const Key('fight_plate_hp')),
             ),
@@ -660,11 +658,9 @@ Future<TowerPlay> playTower(
       // small phone, big text): the player waits for it, and so does this.
       final place = find.byKey(const Key('tower_place_confirm'));
       var covered = 0;
-      for (
-        ;
-        covered < 40 && place.hitTestable().evaluate().isEmpty;
-        covered++
-      ) {
+      for (;
+          covered < 40 && place.hitTestable().evaluate().isEmpty;
+          covered++) {
         await tester.pump(const Duration(milliseconds: 250));
       }
       if (covered > 0) {
@@ -779,8 +775,7 @@ Future<TowerPlay> playTower(
         if (vertical.evaluate().isEmpty) break;
         await tester.drag(vertical.first, Offset(0, -size.height * 0.4));
         await tester.pump(const Duration(milliseconds: 150));
-        found =
-            has('tower_fight') ||
+        found = has('tower_fight') ||
             has('tower_end_floor') ||
             has('tower_confirm') ||
             has('tower_place_confirm') ||
@@ -798,7 +793,10 @@ Future<TowerPlay> playTower(
       continue;
     }
     note(
-      'STUCK at step $step: no known screen. ${seen()} || KEYS ${[for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate()) '${e.widget.key}'].where((k) => k.contains('tower_')).join(' ')}',
+      'STUCK at step $step: no known screen. ${seen()} || KEYS ${[
+        for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
+          '${e.widget.key}'
+      ].where((k) => k.contains('tower_')).join(' ')}',
     );
     await shot('stuck');
     break;

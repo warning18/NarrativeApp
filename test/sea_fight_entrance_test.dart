@@ -160,27 +160,27 @@ void main() {
     usePhone(tester, const Size(1080, 700), pixelRatio: 2);
     final key = GlobalKey();
     Widget card(String id, String name, String line, bool beast) => Expanded(
-      child: FightEntrance(
-        enemyId: id,
-        name: name,
-        line: line,
-        boss: beast,
-        art: SizedBox(
-          width: 240,
-          child: SeaSideScene(
-            waters: SeaWaters.open,
-            meeting: SeaMeeting(
-              beast ? SeaMeetingKind.beast : SeaMeetingKind.raider,
-              id: id,
+          child: FightEntrance(
+            enemyId: id,
+            name: name,
+            line: line,
+            boss: beast,
+            art: SizedBox(
+              width: 240,
+              child: SeaSideScene(
+                waters: SeaWaters.open,
+                meeting: SeaMeeting(
+                  beast ? SeaMeetingKind.beast : SeaMeetingKind.raider,
+                  id: id,
+                ),
+                showShip: false,
+                moving: false,
+                height: 100,
+              ),
             ),
-            showShip: false,
-            moving: false,
-            height: 100,
+            child: const SizedBox.expand(),
           ),
-        ),
-        child: const SizedBox.expand(),
-      ),
-    );
+        );
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(

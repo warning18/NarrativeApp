@@ -90,8 +90,7 @@ void main() {
     expect(
       find.byType(FightScreen),
       findsOneWidget,
-      reason:
-          'Fight on floor $floorNo ($foes) did nothing: the launcher '
+      reason: 'Fight on floor $floorNo ($foes) did nothing: the launcher '
           'gave up on a floor with a repeated foe',
     );
   });

@@ -57,13 +57,13 @@ void main() {
   tearDown(() => simpleFightPage = was);
 
   Finder figure(String key) => find.descendant(
-    of: keyed((k) => k == key),
-    matching: find.byWidgetPredicate(
-      (w) =>
-          w is CustomPaint &&
-          '${w.painter.runtimeType}' == '_SceneFigurePainter',
-    ),
-  );
+        of: keyed((k) => k == key),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              '${w.painter.runtimeType}' == '_SceneFigurePainter',
+        ),
+      );
 
   /// How much the page looks like [key]'s own picture where it stands: 1 the
   /// very same, 0 nothing of it; null, no picture is there to paint.
@@ -72,16 +72,14 @@ void main() {
     final at = figure(key);
     if (at.evaluate().isEmpty) return null;
     final rect = tester.getRect(at.first);
-    final frame =
-        (tester.widget<CustomPaint>(at.first).painter as dynamic).frame
-            as dynamic;
+    final frame = (tester.widget<CustomPaint>(at.first).painter as dynamic)
+        .frame as dynamic;
     final sprite = frame.image as ui.Image;
     final box = frame.box as Rect;
     return tester.runAsync(() async {
-      final page =
-          await (scene.boundary.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary)
-              .toImage();
+      final page = await (scene.boundary.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary)
+          .toImage();
       final got = (await page.toByteData())!,
           own = (await sprite.toByteData())!;
       double lum(ByteData d, int width, int x, int y) {
@@ -167,8 +165,7 @@ void main() {
           },
         );
       }
-      final where =
-          'fight ${i + 1} ($calling, ${foes.length} foes, '
+      final where = 'fight ${i + 1} ($calling, ${foes.length} foes, '
           '${sky.name}, ${screen.width.round()}x${screen.height.round()})';
       final said = <String>[];
       for (final k in keys) {

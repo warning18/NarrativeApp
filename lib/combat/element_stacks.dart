@@ -126,20 +126,22 @@ class StackOutcome {
 List<StatusEffect> _without(
   List<StatusEffect> effects,
   Set<StatusEffectType> types,
-) => [
-  for (final e in effects)
-    if (!types.contains(e.type)) e,
-];
+) =>
+    [
+      for (final e in effects)
+        if (!types.contains(e.type)) e,
+    ];
 
 List<StatusEffect> _withStacks(
   List<StatusEffect> effects,
   StatusEffectType type,
   int stacks,
-) => [
-  ..._without(effects, {type}),
-  if (stacks > 0)
-    StatusEffect(type: type, remainingTurns: 1 << 20, magnitude: stacks),
-];
+) =>
+    [
+      ..._without(effects, {type}),
+      if (stacks > 0)
+        StatusEffect(type: type, remainingTurns: 1 << 20, magnitude: stacks),
+    ];
 
 /// What a hit of [element] that dealt [landed] does to the stacks of the
 /// fighter it struck ([effects]): [power] stacks (a skill's `dot` power),

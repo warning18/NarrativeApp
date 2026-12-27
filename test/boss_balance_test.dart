@@ -153,7 +153,8 @@ void main() {
       );
     }
 
-    test('void_manifestation win rate rises with player level '
+    test(
+        'void_manifestation win rate rises with player level '
         '(grinding is a real way past the climax)', () {
       final enemy = enemies['void_manifestation'] as Map<String, dynamic>;
       final rateAtFour = _winRate(enemy, skills, starterFaces, 4);
@@ -293,7 +294,8 @@ void main() {
 
     for (final MapEntry(key: boss, value: (chapter, target))
         in targets.entries) {
-      test('$boss (chapter $chapter) is won about ${(target * 100).round()}% '
+      test(
+          '$boss (chapter $chapter) is won about ${(target * 100).round()}% '
           'of the time', () {
         final (fought, lost) = tally[boss] ?? (0, 0);
         // A claimant is met only in the runs that backed its claim, and
@@ -322,7 +324,10 @@ void main() {
       final rate = all == 0 ? 0.0 : (all - allLost) / all;
       debugPrint(
         'champions: ${(100 * rate).toStringAsFixed(1)}% of $all '
-        '(${[for (final e in champions.entries) '${e.key} ${e.value.$1 - e.value.$2}/${e.value.$1}'].join(', ')})',
+        '(${[
+          for (final e in champions.entries)
+            '${e.key} ${e.value.$1 - e.value.$2}/${e.value.$1}'
+        ].join(', ')})',
       );
       expect(all, greaterThanOrEqualTo(40), reason: 'too few met');
       expect(rate, closeTo(0.5, 0.12));
@@ -352,7 +357,8 @@ void main() {
       );
     });
 
-    test('the bosses are won about half the time on average, early ones '
+    test(
+        'the bosses are won about half the time on average, early ones '
         'more often than late ones', () {
       double rate(String boss) {
         final (fought, lost) = tally[boss]!;
@@ -389,8 +395,7 @@ void main() {
           (a, b) => a.value <= b.value ? a : b,
         );
         final spread = best.value - worst.value;
-        final noise =
-            2 *
+        final noise = 2 *
             sqrt(
               pow(professionError[best.key]!, 2) +
                   pow(professionError[worst.key]!, 2),
@@ -398,8 +403,7 @@ void main() {
         expect(
           spread,
           lessThanOrEqualTo(_spreadLimit + noise),
-          reason:
-              'the professions are $spread points apart, allowed '
+          reason: 'the professions are $spread points apart, allowed '
               '$_spreadLimit + ${noise.toStringAsFixed(1)} ($summary)',
         );
         for (final e in professionWin.entries) {
@@ -433,8 +437,7 @@ const double _spreadLimit = 8;
 double _standardError(List<double> rates) {
   if (rates.length < 2) return 0;
   final mean = rates.reduce((a, b) => a + b) / rates.length;
-  final variance =
-      rates.map((r) => pow(r - mean, 2)).reduce((a, b) => a + b) /
+  final variance = rates.map((r) => pow(r - mean, 2)).reduce((a, b) => a + b) /
       (rates.length - 1);
   return sqrt(variance / rates.length);
 }

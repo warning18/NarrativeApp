@@ -34,7 +34,8 @@ void main() {
       expect(result, [incoming]);
     });
 
-    test('refreshes (replaces) an existing effect of the same type rather '
+    test(
+        'refreshes (replaces) an existing effect of the same type rather '
         'than stacking it', () {
       const original = StatusEffect(
         type: StatusEffectType.poison,

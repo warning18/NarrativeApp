@@ -49,7 +49,9 @@ class TowerWardenWord extends ConsumerWidget {
           line,
           key: const Key('tower_warden_word'),
           maxLines: 1,
-          style: Theme.of(context).textTheme.titleSmall
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
               ?.copyWith(color: inkGold, fontWeight: FontWeight.w700),
         ),
       ),

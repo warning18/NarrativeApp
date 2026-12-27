@@ -210,14 +210,14 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     }
 
     Widget arrow(int delta) => IconButton.filled(
-      key: Key(delta < 0 ? 'rp_doll_prev' : 'rp_doll_next'),
-      style: IconButton.styleFrom(
-        backgroundColor: inkBlack.withValues(alpha: 0.7),
-        foregroundColor: inkPaper,
-      ),
-      icon: Icon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
-      onPressed: () => widget.onStep(delta),
-    );
+          key: Key(delta < 0 ? 'rp_doll_prev' : 'rp_doll_next'),
+          style: IconButton.styleFrom(
+            backgroundColor: inkBlack.withValues(alpha: 0.7),
+            foregroundColor: inkPaper,
+          ),
+          icon: Icon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
+          onPressed: () => widget.onStep(delta),
+        );
 
     // A swipe that starts outside the figure's box changes the choice; on the
     // figure it turns it (when it turns), else it changes the choice too.
@@ -277,9 +277,8 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
               key: ValueKey('${widget.id}_${widget.calling}'),
               behavior: HitTestBehavior.opaque,
               onHorizontalDragUpdate: turns ? (d) => _turn(d.delta.dx) : null,
-              onHorizontalDragEnd: turns
-                  ? (_) => setState(() => _drag = 0)
-                  : null,
+              onHorizontalDragEnd:
+                  turns ? (_) => setState(() => _drag = 0) : null,
               child: Container(
                 key: const Key('rp_doll_figure'),
                 padding: const EdgeInsets.only(bottom: 12),

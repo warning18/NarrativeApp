@@ -28,12 +28,12 @@ Map<String, dynamic> _gamedata(String name) =>
         as Map<String, dynamic>;
 
 SeaEvent _day(SeaEventKind kind) => SeaEvent(
-  kind: kind,
-  description: kind.name,
-  descriptionFr: kind.name,
-  choiceText: '',
-  choiceTextFr: '',
-);
+      kind: kind,
+      description: kind.name,
+      descriptionFr: kind.name,
+      choiceText: '',
+      choiceTextFr: '',
+    );
 
 void main() {
   group('a face, a strike, a spell', () {
@@ -245,13 +245,13 @@ void main() {
           )
           .key;
       ShipState build({int hull = 0, int guns = 0}) => buildPlayerShip(
-        ship: eel,
-        parts: parts,
-        installedPartIds: [gun],
-        currentHull: -1,
-        hullPercent: hull,
-        gunPercent: guns,
-      );
+            ship: eel,
+            parts: parts,
+            installedPartIds: [gun],
+            currentHull: -1,
+            hullPercent: hull,
+            gunPercent: guns,
+          );
       final plain = build();
       final signed = build(hull: 10, guns: 10);
       expect(signed.maxHull, (plain.maxHull * 1.1).round());
@@ -311,8 +311,7 @@ void main() {
       int signsTaken,
       int offersTaken,
       int skillsLearned,
-    })
-    walk({required bool signs}) =>
+    }) walk({required bool signs}) =>
         // The walk's tables are the point here: signs off means no clan tables.
         // sim-tables-ok: expedition_steps: a minimal world on purpose
         // sim-tables-ok: training_paths: a minimal world on purpose
@@ -418,15 +417,15 @@ void main() {
 
     test('in the simulator, the Writ spares a blow and the Crows steal', () {
       SimCharacter warrior() => SimCharacter.create(
-        raceId: 'human',
-        race: _gamedata('races.json')['human'] as Map<String, dynamic>,
-        professionId: 'warrior',
-        profession:
-            _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
-        gameConfig: _gamedata('game_config.json'),
-        dice: _gamedata('dice.json'),
-        spells: parseSpells(_gamedata('spells.json')),
-      );
+            raceId: 'human',
+            race: _gamedata('races.json')['human'] as Map<String, dynamic>,
+            professionId: 'warrior',
+            profession: _gamedata('professions.json')['warrior']
+                as Map<String, dynamic>,
+            gameConfig: _gamedata('game_config.json'),
+            dice: _gamedata('dice.json'),
+            spells: parseSpells(_gamedata('spells.json')),
+          );
       final brute =
           _gamedata('enemies.json')['harbor_rat'] as Map<String, dynamic>;
       var spared = 0;
@@ -477,15 +476,15 @@ void main() {
       ),
     );
     SimCharacter warrior() => SimCharacter.create(
-      raceId: 'human',
-      race: _gamedata('races.json')['human'] as Map<String, dynamic>,
-      professionId: 'warrior',
-      profession:
-          _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
-      gameConfig: _gamedata('game_config.json'),
-      dice: _gamedata('dice.json'),
-      spells: parseSpells(_gamedata('spells.json')),
-    );
+          raceId: 'human',
+          race: _gamedata('races.json')['human'] as Map<String, dynamic>,
+          professionId: 'warrior',
+          profession:
+              _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
+          gameConfig: _gamedata('game_config.json'),
+          dice: _gamedata('dice.json'),
+          spells: parseSpells(_gamedata('spells.json')),
+        );
 
     test('the offers: one a level, a boss and a chapter, all taken', () {
       final c = warrior();

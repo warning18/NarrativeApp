@@ -141,11 +141,11 @@ bool isFleeing(ShipState enemy) => enemy.hull <= enemy.maxHull * _fleeHullShare;
 /// until it is hurt, then runs; a marksman keeps its distance; a rammer
 /// and a boarder come alongside.
 ShipRange preferredRange(EnemyHabit habit, ShipState enemy) => switch (habit) {
-  EnemyHabit.flee => isFleeing(enemy) ? ShipRange.long : ShipRange.close,
-  EnemyHabit.marksman => ShipRange.long,
-  EnemyHabit.ram || EnemyHabit.boarder => ShipRange.close,
-  EnemyHabit.none => ShipRange.medium,
-};
+      EnemyHabit.flee => isFleeing(enemy) ? ShipRange.long : ShipRange.close,
+      EnemyHabit.marksman => ShipRange.long,
+      EnemyHabit.ram || EnemyHabit.boarder => ShipRange.close,
+      EnemyHabit.none => ShipRange.medium,
+    };
 
 /// The chance an enemy's helm steers it one range toward the one it likes
 /// in a round: 30% a working helm pip, at most 90%. A slow barge drifts; a
@@ -163,10 +163,10 @@ ShipRange stepToward(ShipRange from, ShipRange to) {
 const int _rangeEvasionStep = 10;
 
 int _rangeEvasion(ShipRange range) => switch (range) {
-  ShipRange.close => -_rangeEvasionStep,
-  ShipRange.medium => 0,
-  ShipRange.long => _rangeEvasionStep,
-};
+      ShipRange.close => -_rangeEvasionStep,
+      ShipRange.medium => 0,
+      ShipRange.long => _rangeEvasionStep,
+    };
 
 const int _tailwindEvasion = 10;
 const int _crosswindEvasion = 10;
@@ -396,9 +396,9 @@ const double _intentHelmBase = 0.5;
 const double _intentHelmPerPip = 0.2;
 
 double intentHelmChance(ShipState enemy) => min(
-  1.0,
-  _intentHelmBase + _intentHelmPerPip * enemy.room(ShipRoom.helm).working,
-);
+      1.0,
+      _intentHelmBase + _intentHelmPerPip * enemy.room(ShipRoom.helm).working,
+    );
 
 /// A raider that turns tail waits for a friend on the horizon unless it
 /// is below this share of its hull.
@@ -563,8 +563,8 @@ class ShipBattle {
     this.beast,
     this.crewDice = const {},
     int? diceSeed,
-  }) : crew = List.of(crew),
-       _diceSeed = diceSeed {
+  })  : crew = List.of(crew),
+        _diceSeed = diceSeed {
     // Everyone starts somewhere useful: the player at the helm, the next
     // hand at the guns, the next at the bulwark, the last in the hold.
     for (var i = 0; i < this.crew.length && i < ShipRoom.values.length; i++) {
@@ -725,9 +725,9 @@ class ShipBattle {
   }
 
   Stations get stationsMap => {
-    for (final entry in stations.entries)
-      if (crewById(entry.value) != null) entry.key: crewById(entry.value)!,
-  };
+        for (final entry in stations.entries)
+          if (crewById(entry.value) != null) entry.key: crewById(entry.value)!,
+      };
 
   ShipRoom? stationOf(String crewId) {
     for (final entry in stations.entries) {
@@ -868,17 +868,16 @@ class ShipBattle {
       rules.escalation ? leakEvasion * ship.leaks : 0;
 
   int get playerEvasion => battleEvasion(
-    player,
-    helmsman: helmsman,
-    range: range,
-    weather: weather,
-    eel: true,
-    windKnot: windKnot,
-    bonus:
-        (quick ? quickOrdersEvasion : 0) +
-        (helmPushed ? pushEvasion : 0) -
-        heavyEvasion(player),
-  );
+        player,
+        helmsman: helmsman,
+        range: range,
+        weather: weather,
+        eel: true,
+        windKnot: windKnot,
+        bonus: (quick ? quickOrdersEvasion : 0) +
+            (helmPushed ? pushEvasion : 0) -
+            heavyEvasion(player),
+      );
 
   int get enemyEvasion => helmMarked
       ? 0
@@ -928,8 +927,7 @@ class ShipBattle {
     }
     player = chargeWeapons(
       player,
-      gunnerAboard:
-          stations.containsKey(ShipRoom.guns) &&
+      gunnerAboard: stations.containsKey(ShipRoom.guns) &&
           !busyRooms.contains(ShipRoom.guns),
     );
     planEnemyTurn();
@@ -1018,13 +1016,11 @@ class ShipBattle {
         steers && range == ShipRange.medium && want == ShipRange.close;
     if (boarding.canBoard && (alongside || comingAlongside)) {
       final tries = enemyBoardTries + (enemyBoardingSpent ? 1 : 0);
-      final eager =
-          rules.habits &&
+      final eager = rules.habits &&
           habit == EnemyHabit.boarder &&
           (roundsAlongside + 1) % _boarderEvery == 0 &&
           tries < _boarderMaxTries;
-      final nerve =
-          !eager &&
+      final nerve = !eager &&
           !enemyBoardingSpent &&
           tries < _boarderMaxTries &&
           (boardRoll ?? random.nextDouble)() < boarding.chance;
@@ -1047,9 +1043,8 @@ class ShipBattle {
     }
     if (steers && want != range) {
       return (
-        intent: want.index < range.index
-            ? ShipIntent.closeIn
-            : ShipIntent.pullAway,
+        intent:
+            want.index < range.index ? ShipIntent.closeIn : ShipIntent.pullAway,
         toward: want,
       );
     }
@@ -1068,8 +1063,7 @@ class ShipBattle {
     if (!rules.range) return range;
     final guns = enemy.room(ShipRoom.guns);
     final gunsHurt = guns.damage > 0 && guns.working <= 1;
-    final noReach =
-        enemy.weapons.isNotEmpty &&
+    final noReach = enemy.weapons.isNotEmpty &&
         enemy.weapons.every((w) => !w.reaches(range));
     if (gunsHurt || noReach) {
       return boarding.canBoard ? ShipRange.close : _bestReach();
@@ -1264,8 +1258,7 @@ class ShipBattle {
     }
     final critical = eagleEye || aim == AimResult.perfect;
     final focused = (focus[room] ?? 0) > 0;
-    final gap =
-        shieldBreakOn &&
+    final gap = shieldBreakOn &&
         aim == AimResult.perfect &&
         enemy.layers > 0 &&
         !weapon.piercing;
@@ -1392,9 +1385,9 @@ class ShipBattle {
   /// The chance in percent that pushing [room] now strains it (see
   /// [pushStrainFor]): a hand standing there, not busy, steadies it.
   int pushStrainChance(ShipRoom room) => pushStrainFor(
-    pushes: pushes,
-    manned: stations.containsKey(room) && !busyRooms.contains(room),
-  );
+        pushes: pushes,
+        manned: stations.containsKey(room) && !busyRooms.contains(room),
+      );
 
   /// Drives [room] past its limit for the turn: the guns bring every
   /// weapon a step of charge closer, the helm slips [pushEvasion] more
@@ -1512,12 +1505,10 @@ class ShipBattle {
       CrewOrder.brace => !braced,
       CrewOrder.grapple =>
         beast == null && boarding.canBoard && !boardingSpent && !grappled,
-      CrewOrder.bless =>
-        player.rooms.values.any((r) => r.onFire) ||
-            crew.any((c) => c.health < c.maxHealth),
-      CrewOrder.shoreUp =>
-        player.room(ShipRoom.bulwark).damage > 0 ||
-            player.layers < player.maxLayers,
+      CrewOrder.bless => player.rooms.values.any((r) => r.onFire) ||
+          crew.any((c) => c.health < c.maxHealth),
+      CrewOrder.shoreUp => player.room(ShipRoom.bulwark).damage > 0 ||
+          player.layers < player.maxLayers,
       CrewOrder.markHelm => !helmMarked && anyShotReady,
       CrewOrder.cutRigging => enemy.weapons.any((w) => w.charge > 0),
       CrewOrder.eagleEye => !eagleEye && anyShotReady,
@@ -1683,9 +1674,8 @@ class ShipBattle {
     } else if (rules.range && steers && !(beast != null && ran)) {
       // A beast does not give chase to a ship that is running: it is its
       // water she is leaving. The turn she stays to fight, it comes on.
-      final want = rules.habits
-          ? preferredRange(habit, enemy)
-          : ShipRange.medium;
+      final want =
+          rules.habits ? preferredRange(habit, enemy) : ShipRange.medium;
       if (want != range && random.nextDouble() < enemySteerChance(enemy)) {
         _enemySteps(stepToward(range, want));
       }
@@ -1860,8 +1850,7 @@ class ShipBattle {
     if (!alongside) return null;
     roundsAlongside++;
     final tries = enemyBoardTries + (enemyBoardingSpent ? 1 : 0);
-    final eager =
-        rules.habits &&
+    final eager = rules.habits &&
         habit == EnemyHabit.boarder &&
         roundsAlongside % _boarderEvery == 0 &&
         tries < _boarderMaxTries;
@@ -1888,8 +1877,7 @@ class ShipBattle {
       return null;
     }
     final tries = enemyBoardTries + (enemyBoardingSpent ? 1 : 0);
-    final eager =
-        rules.habits &&
+    final eager = rules.habits &&
         habit == EnemyHabit.boarder &&
         roundsAlongside % _boarderEvery == 0 &&
         tries < _boarderMaxTries;
@@ -1928,8 +1916,7 @@ class ShipBattle {
     final rain = weather == SeaWeather.squall;
     final mine = combat.endRound(
       player,
-      bulwarkCrewed:
-          stations.containsKey(ShipRoom.bulwark) &&
+      bulwarkCrewed: stations.containsKey(ShipRoom.bulwark) &&
           !busyRooms.contains(ShipRoom.bulwark),
       rain: rain,
     );
@@ -2058,8 +2045,7 @@ class ShipBattle {
       List<ShipRoom> burned,
       List<ShipRoom> quenched,
       int flooded,
-    })
-    result,
+    }) result,
     BattleSide side,
   ) {
     if (result.quenched.isNotEmpty) _add('ship_log_squall_quench', side: side);
@@ -2164,15 +2150,16 @@ class ShipBattle {
     String? crew,
     int? n,
     ShipRange? range,
-  }) => log.add(
-    BattleLine(
-      key,
-      side: side,
-      weapon: weapon,
-      room: room,
-      crew: crew,
-      n: n,
-      range: range,
-    ),
-  );
+  }) =>
+      log.add(
+        BattleLine(
+          key,
+          side: side,
+          weapon: weapon,
+          room: room,
+          crew: crew,
+          n: n,
+          range: range,
+        ),
+      );
 }

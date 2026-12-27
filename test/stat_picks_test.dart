@@ -163,7 +163,8 @@ void main() {
         );
       }
       // The points a pick is worth on average.
-      double expectedPoints(int luck) => statPickOdds(luck).entries
+      double expectedPoints(int luck) => statPickOdds(luck)
+          .entries
           .fold(0.0, (sum, e) => sum + e.value / 100 * statPickPointsOf(e.key));
       expect(expectedPoints(0), closeTo(1.124, 1e-9));
       expect(expectedPoints(15), closeTo(1.349, 1e-9));

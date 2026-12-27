@@ -49,12 +49,13 @@ void main() {
       bool onTheRoad = false,
       bool hasFailScene = false,
       bool isSneak = false,
-    }) => checkOutcomeNeedsTelling(
-      success: success,
-      onTheRoad: onTheRoad,
-      hasFailScene: hasFailScene,
-      isSneak: isSneak,
-    );
+    }) =>
+        checkOutcomeNeedsTelling(
+          success: success,
+          onTheRoad: onTheRoad,
+          hasFailScene: hasFailScene,
+          isSneak: isSneak,
+        );
     expect(tells(success: true, onTheRoad: true), isTrue);
     expect(tells(success: false, onTheRoad: true), isTrue);
     expect(tells(success: true, onTheRoad: true, isSneak: true), isTrue);

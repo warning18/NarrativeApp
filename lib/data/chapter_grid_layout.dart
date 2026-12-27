@@ -124,9 +124,8 @@ Map<String, GridSlot> computeChapterGridSlots(
         }
       }
     }
-    var maxSeen = depth.values.isEmpty
-        ? 0
-        : depth.values.reduce((a, b) => a > b ? a : b);
+    var maxSeen =
+        depth.values.isEmpty ? 0 : depth.values.reduce((a, b) => a > b ? a : b);
     for (final id in nodes) {
       if (!depth.containsKey(id)) {
         maxSeen += 1;
@@ -172,8 +171,7 @@ Map<String, GridSlot> computeChapterGridSlots(
           return rows.reduce((a, b) => a + b) / rows.length;
         }
 
-        members = [...byDepth[d]!]
-          ..sort((a, b) {
+        members = [...byDepth[d]!]..sort((a, b) {
             final cmp = barycenter(a).compareTo(barycenter(b));
             return cmp != 0 ? cmp : a.compareTo(b);
           });

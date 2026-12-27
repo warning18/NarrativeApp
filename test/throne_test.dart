@@ -15,12 +15,12 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 
 Map<String, dynamic> _host(String kind, int value) => {
-  'effects': [
-    {'kind': kind, 'value': value},
-  ],
-  'line': 'They come.',
-  'line_fr': 'Ils viennent.',
-};
+      'effects': [
+        {'kind': kind, 'value': value},
+      ],
+      'line': 'They come.',
+      'line_fr': 'Ils viennent.',
+    };
 
 /// The Dominion (rival of the Vigil), the Vigil and the Compact (allies),
 /// the Mire, a tribe, the Choir and the Pit, and the Open Hand with its
@@ -122,13 +122,14 @@ CoastChange _apply(
   PoliticsState politics = PoliticsState.empty,
   List<String> flags = const [],
   List<String> signPatrons = const [],
-}) => applyStoryPolitics(
-  StoryPolitics.tryParse(json)!,
-  cause: 'story:t',
-  politics: politics,
-  flags: flags,
-  world: _w(signPatrons: signPatrons),
-);
+}) =>
+    applyStoryPolitics(
+      StoryPolitics.tryParse(json)!,
+      cause: 'story:t',
+      politics: politics,
+      flags: flags,
+      world: _w(signPatrons: signPatrons),
+    );
 
 PoliticsState _standing(
   Map<String, num> values, {
@@ -388,7 +389,8 @@ void main() {
       expect(change.flags, isNot(contains('nobody_came')));
     });
 
-    test('flags the story set too change nothing; a claim still drops '
+    test(
+        'flags the story set too change nothing; a claim still drops '
         'the last one\'s', () {
       // 7500 sets claim_<id> by flagsToAdd beside its claim.
       final first = _apply(
@@ -465,12 +467,13 @@ void main() {
       Map<String, dynamic> conditions,
       PoliticsState politics, {
       List<String> flags = const [],
-    }) => politicsIfHolds(
-      conditions,
-      politics: politics,
-      flags: flags,
-      world: _w(),
-    );
+    }) =>
+        politicsIfHolds(
+          conditions,
+          politics: politics,
+          flags: flags,
+          world: _w(),
+        );
 
     test('claim: an id, any, none, or a list', () {
       final claimed = PoliticsState.empty.copyWith(claim: 'vigil');
@@ -590,11 +593,11 @@ void main() {
 
     test('a choice failing its gate is hidden, or locked with a text', () {
       StoryChoice choice({String? locked}) => StoryChoice.fromJson({
-        'text': 'Walk before us',
-        'next_id': '2',
-        'politicsIf': {'claim': 'any'},
-        if (locked != null) 'lockedText': locked,
-      });
+            'text': 'Walk before us',
+            'next_id': '2',
+            'politicsIf': {'claim': 'any'},
+            if (locked != null) 'lockedText': locked,
+          });
       ChoiceGate gate(StoryChoice c, PoliticsState p) =>
           choicePoliticsGate(c, politics: p, flags: const [], world: _w());
       expect(gate(choice(), PoliticsState.empty), ChoiceGate.hidden);
@@ -655,7 +658,8 @@ void main() {
   });
 
   group('the Host', () {
-    test('allies: Trusted or pledged, never Hostile; the otherworld by '
+    test(
+        'allies: Trusted or pledged, never Hostile; the otherworld by '
         'its signs', () {
       var politics = _standing({
         'compact': 26,
@@ -710,10 +714,9 @@ void main() {
       expect(sum(SignEffectKind.partyStartBlock), 0);
       expect(sum(SignEffectKind.partyMaxHealthPercent), 3);
       // The Houses' bonus stops at its caps.
-      int houses(int n, SignEffectKind kind) =>
-          houseEffects(n)
-              .where((e) => e.kind == kind)
-              .fold(0, (total, e) => total + e.value);
+      int houses(int n, SignEffectKind kind) => houseEffects(n)
+          .where((e) => e.kind == kind)
+          .fold(0, (total, e) => total + e.value);
       expect(houses(0, SignEffectKind.partyStartBlock), 0);
       expect(houses(12, SignEffectKind.partyStartBlock), houseBlockMax);
       expect(houses(12, SignEffectKind.partyMaxHealthPercent), houseHealthMax);
@@ -784,7 +787,8 @@ void main() {
   });
 
   group('the words', () {
-    test('the hint names the claim, the one given up, a pledge and the '
+    test(
+        'the hint names the claim, the one given up, a pledge and the '
         'Throne', () {
       final claim = StoryPolitics.tryParse({'claim': 'compact'});
       expect(

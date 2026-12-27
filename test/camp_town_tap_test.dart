@@ -53,9 +53,7 @@ void main() {
       tester.element(find.byType(CampTownSection)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'gold': 0,
               'builtHouseIds': ['hammersmith'],

@@ -106,8 +106,7 @@ Future<void> learnSkill(
     showImmersiveNotice(
       context,
       icon: Icons.auto_awesome,
-      message:
-          '${trFor(lang, 'unlocked_prefix')}: '
+      message: '${trFor(lang, 'unlocked_prefix')}: '
           '${skillDisplayName(id, language: lang)}',
     ),
   );
@@ -159,27 +158,27 @@ class _SkillSheet extends ConsumerWidget {
     ].join(' · ');
 
     Widget chip(String label, Color colour, {IconData? icon}) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        border: Border.all(color: colour),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: IconSize.s16, color: colour),
-            const SizedBox(width: 4),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(color: colour),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            border: Border.all(color: colour),
+            borderRadius: BorderRadius.circular(8),
           ),
-        ],
-      ),
-    );
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: IconSize.s16, color: colour),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(color: colour),
+                ),
+              ),
+            ],
+          ),
+        );
 
     final table = model.isPlayer
         ? tierTable(skill)
@@ -377,16 +376,14 @@ class _TierTable extends StatelessWidget {
               ),
               child: Text(
                 text,
-                style:
-                    (header
-                            ? theme.textTheme.labelSmall
-                            : theme.textTheme.labelLarge)
-                        ?.copyWith(
-                          color:
-                              header || (current != null && column > current!)
-                              ? ink.ash
-                              : null,
-                        ),
+                style: (header
+                        ? theme.textTheme.labelSmall
+                        : theme.textTheme.labelLarge)
+                    ?.copyWith(
+                  color: header || (current != null && column > current!)
+                      ? ink.ash
+                      : null,
+                ),
               ),
             ),
           );
@@ -458,9 +455,9 @@ class _DiceLine extends ConsumerWidget {
     final text = count == 0 || dieId == null
         ? tr(ref, 'skill_not_on_die')
         : (count == 1
-                  ? tr(ref, 'skill_on_die_one')
-                  : tr(ref, 'skill_on_die_many').replaceAll('{n}', '$count'))
-              .replaceAll('{die}', dieName);
+                ? tr(ref, 'skill_on_die_one')
+                : tr(ref, 'skill_on_die_many').replaceAll('{n}', '$count'))
+            .replaceAll('{die}', dieName);
     return InkWell(
       key: const Key('skill_dice_link'),
       borderRadius: BorderRadius.circular(8),
@@ -508,10 +505,10 @@ class _Action extends ConsumerWidget {
     final ink = InkColors.of(context);
     final lang = ref.watch(appLanguageProvider);
     Text note(String text) => Text(
-      text,
-      textAlign: TextAlign.center,
-      style: theme.textTheme.titleSmall?.copyWith(color: ink.ash),
-    );
+          text,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleSmall?.copyWith(color: ink.ash),
+        );
 
     switch (entry.status) {
       case SkillStatus.known:
@@ -529,8 +526,8 @@ class _Action extends ConsumerWidget {
               onPressed: short > 0
                   ? null
                   : () => ref
-                        .read(playerSessionProvider.notifier)
-                        .upgradeSkillTier(entry.id),
+                      .read(playerSessionProvider.notifier)
+                      .upgradeSkillTier(entry.id),
               icon: const Icon(Icons.arrow_upward),
               label: Text(
                 tr(ref, 'raise_tier_button')
@@ -616,14 +613,15 @@ class _Action extends ConsumerWidget {
           label: Text(
             have >= points
                 ? (points == 1
-                      ? tr(ref, 'learn_for_point')
-                      : tr(
-                          ref,
-                          'learn_for_points',
-                        ).replaceAll('{n}', '$points'))
+                    ? tr(ref, 'learn_for_point')
+                    : tr(
+                        ref,
+                        'learn_for_points',
+                      ).replaceAll('{n}', '$points'))
                 : have == 0
-                ? tr(ref, 'no_skill_points')
-                : tr(ref, 'skill_points_needed').replaceAll('{n}', '$points'),
+                    ? tr(ref, 'no_skill_points')
+                    : tr(ref, 'skill_points_needed')
+                        .replaceAll('{n}', '$points'),
           ),
         );
     }

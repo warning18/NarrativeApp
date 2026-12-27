@@ -100,10 +100,11 @@ class _Disc {
   /// The skills drawn other than [skill] (by SkillPixelIcon, or by a
   /// picture that is not [skill]'s).
   Set<String> othersThan(String? skill) => {
-    ...skills.where((id) => id != skill),
-    if (skills.isEmpty)
-      ...assets.where((a) => skill == null || a != SkillIcons.pathFor(skill)),
-  };
+        ...skills.where((id) => id != skill),
+        if (skills.isEmpty)
+          ...assets
+              .where((a) => skill == null || a != SkillIcons.pathFor(skill)),
+      };
 
   String get signature =>
       '${skills.toList()..sort()} ${assets.toList()..sort()} '
@@ -259,14 +260,13 @@ void main() {
           if (w.properties.label case final label?) label,
       ],
       [
-        for (final e
-            in find
-                .descendant(
-                  of: disc,
-                  matching: find.byWidgetPredicate((w) => w.key is ValueKey),
-                  matchRoot: true,
-                )
-                .evaluate())
+        for (final e in find
+            .descendant(
+              of: disc,
+              matching: find.byWidgetPredicate((w) => w.key is ValueKey),
+              matchRoot: true,
+            )
+            .evaluate())
           '${(e.widget.key! as ValueKey).value}',
       ],
     );
@@ -301,38 +301,33 @@ void main() {
         expect(
           disc.names(skill),
           isTrue,
-          reason:
-              '$face: the fight rolls ${skillDisplayName(skill)} '
+          reason: '$face: the fight rolls ${skillDisplayName(skill)} '
               '($skill) there, the Dice tab does not show it; its disc: '
               '$disc',
         );
         expect(
           disc.othersThan(skill),
           isEmpty,
-          reason:
-              '$face shows another skill than the one the fight '
+          reason: '$face shows another skill than the one the fight '
               'rolls ($skill); its disc: $disc',
         );
       } else {
         expect(
           disc.texts,
           isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
-          reason:
-              '$face is a plain ${want.type} but its disc says empty: '
+          reason: '$face is a plain ${want.type} but its disc says empty: '
               '$disc',
         );
         expect(
           disc.texts,
           contains(want.value),
-          reason:
-              '$face is a plain ${want.type} ${want.value} in the '
+          reason: '$face is a plain ${want.type} ${want.value} in the '
               'fight; its disc: $disc',
         );
         expect(
           disc.othersThan(null),
           isEmpty,
-          reason:
-              '$face is a plain ${want.type} ${want.value} in the '
+          reason: '$face is a plain ${want.type} ${want.value} in the '
               'fight, the Dice tab shows a skill on it; its disc: $disc',
         );
       }
@@ -401,8 +396,7 @@ void main() {
     expect(
       discsBefore[target].drawsNumber(old.type, old.value),
       isTrue,
-      reason:
-          'before the card, face ${target + 1} is drawn as its '
+      reason: 'before the card, face ${target + 1} is drawn as its '
           'number: ${discsBefore[target]}',
     );
 
@@ -442,16 +436,14 @@ void main() {
       expect(
         disc.names(skill),
         isTrue,
-        reason:
-            'the $calling placed $name ($skill) on face ${target + 1} '
+        reason: 'the $calling placed $name ($skill) on face ${target + 1} '
             'of $die ($when): its disc in the Dice tab does not show it '
             '(the face was ${old.type} ${old.value}); the disc: $disc',
       );
       expect(
         disc.drawsNumber(old.type, old.value),
         isFalse,
-        reason:
-            'face ${target + 1} of $die carries $name ($when), its '
+        reason: 'face ${target + 1} of $die carries $name ($when), its '
             'disc still draws the old ${old.type} ${old.value}: $disc',
       );
       expect(
@@ -501,8 +493,7 @@ void main() {
       expect(
         discOf(i).skills.difference(own),
         isEmpty,
-        reason:
-            'face ${i + 1} of $other (in the bag) shows a skill of '
+        reason: 'face ${i + 1} of $other (in the bag) shows a skill of '
             'the die in play: ${discOf(i)}',
       );
     }

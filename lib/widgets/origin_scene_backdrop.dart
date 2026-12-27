@@ -30,8 +30,8 @@ class OriginBackdrop {
   }) : place = OriginPlace.street;
 
   const OriginBackdrop.wild(this.place, {this.phase = DayPhase.day, this.sky})
-    : kind = '',
-      name = '';
+      : kind = '',
+        name = '';
 
   final OriginPlace place;
 
@@ -147,32 +147,33 @@ class OriginSceneBackdrop extends StatelessWidget {
       height: height,
       child: switch (b.place) {
         OriginPlace.street => StreetViewScene(
-          kind: b.kind,
-          name: b.name,
-          phase: b.phase,
-          sky: b.sky,
-          party: false,
-        ),
-        OriginPlace.frost => SideViewScene(
-          layers: withSceneWindow(frostLayers(progress: 0.3), 'frost', version),
-          particles: SideParticles.snow,
-          moving: false,
-          height: height,
-        ),
-        OriginPlace.fen => SideViewScene(
-          layers: withSceneWindow(fenLayers(progress: 0.3), 'fen', version),
-          moving: false,
-          height: height,
-        ),
-        OriginPlace.sea => SideViewScene(
-          layers: withSceneWindow(
-            seaLayers(waters: SeaWaters.shallows),
-            'sea-shallows',
-            version,
+            kind: b.kind,
+            name: b.name,
+            phase: b.phase,
+            sky: b.sky,
+            party: false,
           ),
-          moving: false,
-          height: height,
-        ),
+        OriginPlace.frost => SideViewScene(
+            layers:
+                withSceneWindow(frostLayers(progress: 0.3), 'frost', version),
+            particles: SideParticles.snow,
+            moving: false,
+            height: height,
+          ),
+        OriginPlace.fen => SideViewScene(
+            layers: withSceneWindow(fenLayers(progress: 0.3), 'fen', version),
+            moving: false,
+            height: height,
+          ),
+        OriginPlace.sea => SideViewScene(
+            layers: withSceneWindow(
+              seaLayers(waters: SeaWaters.shallows),
+              'sea-shallows',
+              version,
+            ),
+            moving: false,
+            height: height,
+          ),
       },
     );
   }

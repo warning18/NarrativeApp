@@ -178,9 +178,8 @@ void main() {
       );
     }
     // Word, packet and coins on one axis (the page's middle).
-    final middle = tester
-        .getCenter(find.byKey(const Key('simple_victory_word')))
-        .dx;
+    final middle =
+        tester.getCenter(find.byKey(const Key('simple_victory_word'))).dx;
     expect(
       tester.getCenter(find.byKey(const Key('simple_win_packet_0'))).dx,
       closeTo(middle, 1),

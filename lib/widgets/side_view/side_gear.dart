@@ -19,8 +19,7 @@ void _paintSigils(
   List<ShipSigil> sigils,
   double t,
 ) {
-  final bySize = [...sails]
-    ..sort(
+  final bySize = [...sails]..sort(
       (a, b) => (b.rect.width * b.rect.height).compareTo(
         a.rect.width * a.rect.height,
       ),
@@ -162,9 +161,9 @@ void _plating(
       // Iron plates riveted along the side, more of her covered at each tier.
       final from = (len * 0.10).floor();
       final to = (len * (0.38 + 0.2 * tier)).floor().clamp(
-        from + 4,
-        len.floor() - 2,
-      );
+            from + 4,
+            len.floor() - 2,
+          );
       final plate = Paint()..color = _iron;
       final edge = Paint()..color = _ironDark;
       final rivet = Paint()..color = const Color(0xFFB9C0C8);

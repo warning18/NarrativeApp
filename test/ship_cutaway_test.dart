@@ -20,20 +20,22 @@ import 'package:narrative_data_app/widgets/ship_cutaway.dart';
 import 'support/pump.dart';
 
 ShipState _eel({int level = 1}) => ShipState(
-  hull: 100,
-  maxHull: 100,
-  layers: 0,
-  rooms: {for (final room in ShipRoom.values) room: RoomState(level: level)},
-  weapons: const [
-    ShipWeapon(
-      id: 'ballista',
-      name: 'Ballista',
-      nameFr: 'Baliste',
-      damage: 12,
-      chargeTurns: 1,
-    ),
-  ],
-);
+      hull: 100,
+      maxHull: 100,
+      layers: 0,
+      rooms: {
+        for (final room in ShipRoom.values) room: RoomState(level: level)
+      },
+      weapons: const [
+        ShipWeapon(
+          id: 'ballista',
+          name: 'Ballista',
+          nameFr: 'Baliste',
+          damage: 12,
+          chargeTurns: 1,
+        ),
+      ],
+    );
 
 ShipState _enemy({int maxHull = 80, int? hull}) {
   final ship = buildEnemyShip({

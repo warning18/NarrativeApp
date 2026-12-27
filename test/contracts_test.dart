@@ -24,15 +24,16 @@ Contract _contract(
   int required = 2,
   int progress = 0,
   String target = '',
-}) => Contract(
-  id: 'c_${kind.name}',
-  kind: kind,
-  targetEnemyId: target,
-  required: required,
-  progress: progress,
-  rewardGold: 80,
-  rewardEssence: 200,
-);
+}) =>
+    Contract(
+      id: 'c_${kind.name}',
+      kind: kind,
+      targetEnemyId: target,
+      required: required,
+      progress: progress,
+      rewardGold: 80,
+      rewardEssence: 200,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -359,9 +360,12 @@ void main() {
           hpAfter: 100,
           enemyIds: const ['bone_warden'],
         );
-        await notifier.noteQuestOfferedBeforeFight('q_bounty', {
-          'bone_warden': 3,
-        }, quest: bounty);
+        await notifier.noteQuestOfferedBeforeFight(
+            'q_bounty',
+            {
+              'bone_warden': 3,
+            },
+            quest: bounty);
         expect(notifier.state.questKillBaselines['q_bounty'], {
           'bone_warden': 3,
         });

@@ -155,9 +155,8 @@ class SimRolls {
         _use('bans');
       }
     }
-    while (built.contains(RollPower.reroll) &&
-        reroll > 0 &&
-        !cards.any(wants)) {
+    while (
+        built.contains(RollPower.reroll) && reroll > 0 && !cards.any(wants)) {
       final again = redraw(cards.first.tier);
       if (again.isEmpty) break;
       cards = again;

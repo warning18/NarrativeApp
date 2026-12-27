@@ -198,7 +198,8 @@ List<TowerStoreGood> towerStoreGoodsOf(TowerRun run, TowerData data) {
           TowerStockKind.bloodPrice => TowerStoreGoodKind.bloodPrice,
           TowerStockKind.trueCut => TowerStoreGoodKind.trueCut,
           TowerStockKind.potions ||
-          TowerStockKind.boon => TowerStoreGoodKind.potions,
+          TowerStockKind.boon =>
+            TowerStoreGoodKind.potions,
           _ => TowerStoreGoodKind.rareWare,
         },
         id: stock.id,

@@ -24,11 +24,12 @@ import 'support/pump.dart';
 
 /// The app as main.dart draws it: between the bars, 12 dp under.
 Widget _app(Widget home) => MaterialApp(
-  builder: (context, child) => SafeArea(
-    child: Padding(padding: const EdgeInsets.only(bottom: 12), child: child),
-  ),
-  home: home,
-);
+      builder: (context, child) => SafeArea(
+        child:
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: child),
+      ),
+      home: home,
+    );
 
 void main() {
   const bars = (41.0, 48.0);

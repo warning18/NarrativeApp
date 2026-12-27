@@ -69,8 +69,7 @@ void main() {
     expect(
       missing,
       isEmpty,
-      reason:
-          'a place with a scene and no x: add its zone to '
+      reason: 'a place with a scene and no x: add its zone to '
           'stripZoneOrder (region_strip.dart)',
     );
     // And a scene the story doesn't have has none.
@@ -167,19 +166,18 @@ void main() {
       ];
       expect(districts.length, greaterThan(1));
       int firstScene(String district) => story.nodes.keys.toList().indexWhere(
-        (id) =>
-            geo
-                .ancestorAt(
-                  geo.placeOfNode(story.nodeFor(id))?.id,
-                  GeoLevel.district,
-                )
-                ?.id ==
-            district,
-      );
+            (id) =>
+                geo
+                    .ancestorAt(
+                      geo.placeOfNode(story.nodeFor(id))?.id,
+                      GeoLevel.district,
+                    )
+                    ?.id ==
+                district,
+          );
       final byStory = [...districts]
         ..sort((a, b) => firstScene(a).compareTo(firstScene(b)));
-      final byX = [...districts]
-        ..sort(
+      final byX = [...districts]..sort(
           (a, b) => strips
               .positionOfPlace(a)!
               .x

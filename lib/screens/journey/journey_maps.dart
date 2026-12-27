@@ -308,8 +308,7 @@ class _JourneyChartState extends State<_JourneyChart>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Only on screen, and not with the system's reduced motion.
-    final animate =
-        !MediaQuery.of(context).disableAnimations &&
+    final animate = !MediaQuery.of(context).disableAnimations &&
         Visibility.of(context) &&
         TickerMode.valuesOf(context).enabled;
     if (animate == _animate) return;
@@ -341,8 +340,8 @@ class _JourneyChartState extends State<_JourneyChart>
   /// Whether a mark on the chart breathes: a round mark (a fight or a
   /// roll, not a banner pin) that is not locked (see the marks' build).
   bool get _hasIdleGlyphs => widget.steps.any(
-    (s) => !s.locked && journeyPinCatOf(s.kind, s.questTie) == null,
-  );
+        (s) => !s.locked && journeyPinCatOf(s.kind, s.questTie) == null,
+      );
 
   /// The idle glyphs' clock runs only while the chart animates and a mark
   /// that breathes is on it: no frames asked for otherwise.
@@ -496,9 +495,8 @@ class _JourneyChartState extends State<_JourneyChart>
       // A way out of the place: the map zooms out to the world chart and
       // the party walks the road to where it leads.
       final place = widget.place;
-      final target = index < widget.steps.length
-          ? widget.steps[index].chartTarget
-          : null;
+      final target =
+          index < widget.steps.length ? widget.steps[index].chartTarget : null;
       if (place != null && target != null && _animate && mounted) {
         // A road with more to pass takes longer to walk.
         final stops = widget.steps[index].route?.stops.length ?? 0;
@@ -620,10 +618,10 @@ class _JourneyChartState extends State<_JourneyChart>
                 steps.length > 16
                     ? 560
                     : steps.length > 7
-                    ? 400
-                    : steps.length > 3
-                    ? 300
-                    : 220,
+                        ? 400
+                        : steps.length > 3
+                            ? 300
+                            : 220,
               );
               final plan = _anchors;
               if (plan != null) {
@@ -725,9 +723,8 @@ class _JourneyChartState extends State<_JourneyChart>
                 for (final i in later) {
                   // Only a journey out of the city goes to the edge; a way
                   // to another spot of this city stays by the party.
-                  final bearing = steps[i].chartTarget != null
-                      ? steps[i].bearing
-                      : null;
+                  final bearing =
+                      steps[i].chartTarget != null ? steps[i].bearing : null;
                   final wanted = bearing != null
                       ? journeyEdgeSpot(here, bearing, Size(width, present))
                       : here;
@@ -762,9 +759,9 @@ class _JourneyChartState extends State<_JourneyChart>
                       _rowMax,
                     );
               Offset centreOf(_Step step) => Offset(
-                step.slot.x * width,
-                hereY - rowGap * (step.slot.row + 1),
-              );
+                    step.slot.x * width,
+                    hereY - rowGap * (step.slot.row + 1),
+                  );
               centres = [for (final step in steps) centreOf(step)];
               _openAt = math.max(0, present - box.maxHeight);
               _planScale = null;
@@ -913,8 +910,7 @@ class _JourneyChartState extends State<_JourneyChart>
                         arrivalPlan != null &&
                         planScale != null &&
                         planOrigin != null) {
-                      final start =
-                          planOrigin +
+                      final start = planOrigin +
                           arrivalPlan.anchorOf(cameFrom) * planScale;
                       final metric = _road(start, here).computeMetrics().first;
                       arriving = metric
@@ -927,8 +923,8 @@ class _JourneyChartState extends State<_JourneyChart>
                     final now = _clock.value;
                     final walkingKind =
                         walking != null && walking < steps.length
-                        ? steps[walking].kind
-                        : null;
+                            ? steps[walking].kind
+                            : null;
                     final selectedIndex = walking ?? widget.selected;
                     Path? selectedRoad;
                     if (widget.selected != null &&
@@ -996,8 +992,8 @@ class _JourneyChartState extends State<_JourneyChart>
                                   _room != null
                                       ? 'journey_room'
                                       : widget.place?.plan != null
-                                      ? 'journey_streets'
-                                      : 'journey_ground',
+                                          ? 'journey_streets'
+                                          : 'journey_ground',
                                 ),
                                 painter: widget.place == null
                                     ? _ReliefPainter(
@@ -1007,44 +1003,47 @@ class _JourneyChartState extends State<_JourneyChart>
                                         seed: widget.terrainSeed,
                                       )
                                     : _room != null && _planScale != null
-                                    ? RoomPlanPainter(
-                                        plan: _room!,
-                                        scale: _planScale!,
-                                        origin: _planOrigin!,
-                                        palette: palette,
-                                        ember: widget.ink.ember,
-                                      )
-                                    : widget.place?.chart != null &&
-                                          _planScale != null
-                                    ? CityChartPainter(
-                                        chart: widget.place!.chart!,
-                                        palette: palette,
-                                        scale: _planScale!,
-                                        offset: _planOrigin!,
-                                        fitted: _planFitted,
-                                        explored: widget.place!.explored,
-                                        hereDistrict:
-                                            widget.place!.hereDistrict.isEmpty
-                                            ? null
-                                            : widget.place!.hereDistrict,
-                                        focusDistrict:
-                                            _planScale! / _planFitted >=
-                                                cityChartDetailZoom
-                                            ? widget.place!.hereDistrict
-                                            : null,
-                                      )
-                                    : widget.place!.loading
-                                    ? null
-                                    : PlacePlanPainter(
-                                        kind: widget.place!.kind,
-                                        seed: widget.place!.seed,
-                                        here: here,
-                                        spots: centres,
-                                        palette: palette,
-                                        ember: widget.ink.ember,
-                                        glyphs: widget.place!.glyphs,
-                                        water: widget.place!.water,
-                                      ),
+                                        ? RoomPlanPainter(
+                                            plan: _room!,
+                                            scale: _planScale!,
+                                            origin: _planOrigin!,
+                                            palette: palette,
+                                            ember: widget.ink.ember,
+                                          )
+                                        : widget.place?.chart != null &&
+                                                _planScale != null
+                                            ? CityChartPainter(
+                                                chart: widget.place!.chart!,
+                                                palette: palette,
+                                                scale: _planScale!,
+                                                offset: _planOrigin!,
+                                                fitted: _planFitted,
+                                                explored:
+                                                    widget.place!.explored,
+                                                hereDistrict: widget.place!
+                                                        .hereDistrict.isEmpty
+                                                    ? null
+                                                    : widget
+                                                        .place!.hereDistrict,
+                                                focusDistrict: _planScale! /
+                                                            _planFitted >=
+                                                        cityChartDetailZoom
+                                                    ? widget.place!.hereDistrict
+                                                    : null,
+                                              )
+                                            : widget.place!.loading
+                                                ? null
+                                                : PlacePlanPainter(
+                                                    kind: widget.place!.kind,
+                                                    seed: widget.place!.seed,
+                                                    here: here,
+                                                    spots: centres,
+                                                    palette: palette,
+                                                    ember: widget.ink.ember,
+                                                    glyphs:
+                                                        widget.place!.glyphs,
+                                                    water: widget.place!.water,
+                                                  ),
                               ),
                             ),
                           ),
@@ -1119,8 +1118,7 @@ class _JourneyChartState extends State<_JourneyChart>
                                         _ => palette.place,
                                       },
                                       selectedRoad: selectedRoad,
-                                      selected:
-                                          walking == null &&
+                                      selected: walking == null &&
                                               selectedIndex != null &&
                                               selectedIndex < steps.length &&
                                               !steps[selectedIndex].locked &&
@@ -1130,8 +1128,7 @@ class _JourneyChartState extends State<_JourneyChart>
                                       footprints: _footprints,
                                       footprintColour: palette.place,
                                       dust: _dust,
-                                      dice:
-                                          traveller != null &&
+                                      dice: traveller != null &&
                                               (walkingKind ==
                                                       JourneyStepKind.check ||
                                                   walkingKind ==
@@ -1144,8 +1141,7 @@ class _JourneyChartState extends State<_JourneyChart>
                                             )
                                           : null,
                                       diceColour: widget.ink.tide,
-                                      rattle:
-                                          _rattle == null ||
+                                      rattle: _rattle == null ||
                                               _rattle!.$1 >= centres.length
                                           ? null
                                           : (centres[_rattle!.$1], _rattle!.$2),
@@ -1498,18 +1494,19 @@ class _JourneyChartState extends State<_JourneyChart>
   }
 
   Widget _partyMark(ChartPalette palette) => Container(
-    width: _hereRadius * 2,
-    height: _hereRadius * 2,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: palette.mark,
-      border: Border.all(color: palette.land, width: 3),
-      boxShadow: [
-        BoxShadow(color: palette.mark.withValues(alpha: 0.35), blurRadius: 12),
-      ],
-    ),
-    child: Icon(Icons.person_pin, color: palette.land, size: IconSize.s32),
-  );
+        width: _hereRadius * 2,
+        height: _hereRadius * 2,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: palette.mark,
+          border: Border.all(color: palette.land, width: 3),
+          boxShadow: [
+            BoxShadow(
+                color: palette.mark.withValues(alpha: 0.35), blurRadius: 12),
+          ],
+        ),
+        child: Icon(Icons.person_pin, color: palette.land, size: IconSize.s32),
+      );
 
   Widget _hereMark(Offset here, {required bool faded}) {
     final palette = widget.palette;
@@ -1653,9 +1650,8 @@ class _JourneyChartState extends State<_JourneyChart>
                             color: palette.place.withValues(
                               alpha: step.locked ? 0.55 : 1,
                             ),
-                            fontWeight: isSelected
-                                ? FontWeight.w500
-                                : FontWeight.w400,
+                            fontWeight:
+                                isSelected ? FontWeight.w500 : FontWeight.w400,
                           ),
                         ),
                         if (step.leadsTo != null)
@@ -1702,19 +1698,18 @@ class _JourneyChartState extends State<_JourneyChart>
     final bannerColour = cat == null
         ? colour
         : step.locked
-        ? palette.label
-        : widget.greyed && cat != JourneyPinCat.main
-        ? palette.place
-        : cat.colorOn(widget.ink, dark: dark);
+            ? palette.label
+            : widget.greyed && cat != JourneyPinCat.main
+                ? palette.place
+                : cat.colorOn(widget.ink, dark: dark);
     // A new scene: the mark pops in once its road reaches it, and the
     // words fade up after.
     final pop = _markReveal(i);
     final popScale = pop >= 1 ? 1.0 : Curves.easeOutBack.transform(pop);
     // A shut way tapped shakes its padlock.
     final rattle = _rattle;
-    final rattleAge = rattle != null && rattle.$1 == i
-        ? _clock.value - rattle.$2
-        : 1.0;
+    final rattleAge =
+        rattle != null && rattle.$1 == i ? _clock.value - rattle.$2 : 1.0;
     final shake = rattleAge < 0.45
         ? math.sin(rattleAge * 42) * 0.35 * (1 - rattleAge / 0.45)
         : 0.0;
@@ -1744,9 +1739,8 @@ class _JourneyChartState extends State<_JourneyChart>
                 : null,
             child: AnimatedScale(
               scale: (isSelected ? 1.15 : 1) * popScale,
-              duration: pop >= 1
-                  ? const Duration(milliseconds: 160)
-                  : Duration.zero,
+              duration:
+                  pop >= 1 ? const Duration(milliseconds: 160) : Duration.zero,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [

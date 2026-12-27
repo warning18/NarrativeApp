@@ -40,12 +40,15 @@ Future<void> setAllyInParty(
   final achievements =
       ref.read(localizedDbProvider(achievementsSchema)).value ?? const {};
   unawaited(
-    announceAchievements(context, [
-      for (final id in earned)
-        (achievements[id] as Map<String, dynamic>?)?['achievementName']
-                ?.toString() ??
-            id,
-    ], tr(ref, 'achievement_unlocked_prefix').toUpperCase()),
+    announceAchievements(
+        context,
+        [
+          for (final id in earned)
+            (achievements[id] as Map<String, dynamic>?)?['achievementName']
+                    ?.toString() ??
+                id,
+        ],
+        tr(ref, 'achievement_unlocked_prefix').toUpperCase()),
   );
   unawaited(
     showImmersiveNotice(
@@ -73,8 +76,8 @@ Future<void> setAllyInParty(
       !session.builtHouseIds.contains(requiredHouseId)) {
     final houseName =
         (houses[requiredHouseId] as Map<String, dynamic>?)?['houseName']
-            ?.toString() ??
-        requiredHouseId;
+                ?.toString() ??
+            requiredHouseId;
     return (
       canJoin: false,
       reason: '${tr(ref, 'requires_house_prefix')}: $houseName',

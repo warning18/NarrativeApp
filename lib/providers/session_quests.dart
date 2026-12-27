@@ -141,9 +141,8 @@ mixin _QuestActions on _SessionNotifierBase {
 
   /// Pays a met contract's gold and essence and takes it off the board.
   Future<void> claimContract(String contractId) async {
-    final contract = state.contracts
-        .where((c) => c.id == contractId)
-        .firstOrNull;
+    final contract =
+        state.contracts.where((c) => c.id == contractId).firstOrNull;
     if (contract == null || !contract.done) return;
     state = state.copyWith(
       gold: state.gold + contract.rewardGold,
@@ -178,9 +177,8 @@ mixin _QuestActions on _SessionNotifierBase {
     Map<String, dynamic>? rewardItem,
     ItemOrigin? origin,
   }) async {
-    final newActive = state.activeQuestIds
-        .where((id) => id != questId)
-        .toList();
+    final newActive =
+        state.activeQuestIds.where((id) => id != questId).toList();
     final newCompleted = <String>{...state.completedQuestIds, questId}.toList();
     final newInventory = [...state.inventoryItemIds];
     var newOrigins = state.itemOrigins;
@@ -228,9 +226,8 @@ mixin _QuestActions on _SessionNotifierBase {
       currentXP: leveled.xp,
       maxHealth: leveled.maxHealth,
       baseDamage: leveled.baseDamage,
-      currentHealth: leveled.leveledUp
-          ? leveled.maxHealth
-          : state.currentHealth,
+      currentHealth:
+          leveled.leveledUp ? leveled.maxHealth : state.currentHealth,
       statPoints: leveled.statPoints,
       // Each level reached brings an offer (see offers.dart).
       pendingOffers: [
@@ -248,9 +245,8 @@ mixin _QuestActions on _SessionNotifierBase {
           : state.questKillBaselines,
       // A quest turned in is no longer followed; the next active one
       // stands in until the player picks another.
-      trackedQuestId: state.trackedQuestId == questId
-          ? ''
-          : state.trackedQuestId,
+      trackedQuestId:
+          state.trackedQuestId == questId ? '' : state.trackedQuestId,
       completedQuestIds: newCompleted,
       inventoryItemIds: newInventory,
       itemOrigins: newOrigins,

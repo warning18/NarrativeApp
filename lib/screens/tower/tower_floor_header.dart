@@ -44,8 +44,8 @@ class TowerFloorHeader extends ConsumerWidget {
     final band = floor <= 10
         ? 1
         : floor <= 20
-        ? 2
-        : 3;
+            ? 2
+            : 3;
     final title = run.isDescent
         ? tr(
             ref,
@@ -75,16 +75,16 @@ class TowerFloorHeader extends ConsumerWidget {
           ],
           builder: (shrink) {
             Widget fit(Widget text) => InkSeasonBehind(
-              minWidth: 0,
-              tight: true,
-              child: shrink
-                  ? FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: text,
-                    )
-                  : text,
-            );
+                  minWidth: 0,
+                  tight: true,
+                  child: shrink
+                      ? FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: text,
+                        )
+                      : text,
+                );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

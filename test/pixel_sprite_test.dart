@@ -180,22 +180,22 @@ void main() {
     );
     addTearDown(roll.dispose);
     Widget die(bool rolling) => MaterialApp(
-      home: Center(
-        child: Die3D(
-          faces: [
-            for (final k in FaceKind.values.take(6))
-              DieCubeFace(glyph: Icon(k.icon, size: 20), color: k.color),
-          ],
-          accent: Colors.red,
-          roll: roll,
-          rolling: rolling,
-          fx: DieFx.strike,
-          big: true,
-          element: 'Fire',
-          keywords: const {},
-        ),
-      ),
-    );
+          home: Center(
+            child: Die3D(
+              faces: [
+                for (final k in FaceKind.values.take(6))
+                  DieCubeFace(glyph: Icon(k.icon, size: 20), color: k.color),
+              ],
+              accent: Colors.red,
+              roll: roll,
+              rolling: rolling,
+              fx: DieFx.strike,
+              big: true,
+              element: 'Fire',
+              keywords: const {},
+            ),
+          ),
+        );
     await tester.pumpWidget(die(true));
     await tester.pumpWidget(die(false));
     await tester.pump(const Duration(milliseconds: 300));
@@ -242,12 +242,10 @@ void main() {
     await tester.tap(find.byType(PixelIcon).first);
     // The colours turn and stop on its own, the lid shakes, then the burst
     // plays (v1.267: the rarity is told when the colours stop).
-    for (
-      var i = 0;
-      i < 80 &&
-          find.byKey(const ValueKey('pixel_chest_gold')).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 80 &&
+            find.byKey(const ValueKey('pixel_chest_gold')).evaluate().isEmpty;
+        i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const ValueKey('pixel_chest_gold')), findsOneWidget);

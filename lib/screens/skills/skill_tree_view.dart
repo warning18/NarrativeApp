@@ -55,7 +55,7 @@ class SkillTreeView extends ConsumerWidget {
                     description: mastered == null
                         ? tr(ref, 'skill_tree_intro')
                         : '${tr(ref, 'skill_tree_intro')}\n\n'
-                              '${tr(ref, 'skill_tree_mastered').replaceAll('{branch}', mastered)}',
+                            '${tr(ref, 'skill_tree_mastered').replaceAll('{branch}', mastered)}',
                     closeLabel: tr(ref, 'close_button'),
                   ),
                   child: Text(
@@ -342,8 +342,8 @@ class SkillNode extends ConsumerWidget {
               child: Center(
                 child: entry.known
                     ? (entry.tierable
-                          ? TierPips(tier: entry.tier)
-                          : const SizedBox.shrink())
+                        ? TierPips(tier: entry.tier)
+                        : const SizedBox.shrink())
                     : _SponsorLabel(entry: entry),
               ),
             ),
@@ -467,8 +467,8 @@ class _MasteryNode extends ConsumerWidget {
                   isMastered
                       ? tr(ref, 'mastery_label')
                       : tr(ref, 'mastery_cost_label')
-                            .replaceAll('{n}', '$branchMasteryEssenceCost')
-                            .replaceFirst(' · ', '\n'),
+                          .replaceAll('{n}', '$branchMasteryEssenceCost')
+                          .replaceFirst(' · ', '\n'),
                   key: Key('mastery_text_${branch.id}'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(

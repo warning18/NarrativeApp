@@ -96,16 +96,17 @@ class DiceFaceResult {
     String? element,
     String? channeledFrom,
     Set<FaceKeyword>? keywords,
-  }) => DiceFaceResult(
-    faceIndex: faceIndex,
-    faceName: faceName ?? this.faceName,
-    type: type ?? this.type,
-    value: value ?? this.value,
-    linkedSkillID: linkedSkillID ?? this.linkedSkillID,
-    element: element ?? this.element,
-    channeledFrom: channeledFrom ?? this.channeledFrom,
-    keywords: keywords ?? this.keywords,
-  );
+  }) =>
+      DiceFaceResult(
+        faceIndex: faceIndex,
+        faceName: faceName ?? this.faceName,
+        type: type ?? this.type,
+        value: value ?? this.value,
+        linkedSkillID: linkedSkillID ?? this.linkedSkillID,
+        element: element ?? this.element,
+        channeledFrom: channeledFrom ?? this.channeledFrom,
+        keywords: keywords ?? this.keywords,
+      );
 
   DiceFaceResult withLinkedSkillID(String linkedSkillID) =>
       _copy(linkedSkillID: linkedSkillID);
@@ -124,11 +125,11 @@ class DiceFaceResult {
   /// 'Heal' or 'Empty') of [value]: what a Silence leaves of a skill, or a
   /// Curse of a guard.
   DiceFaceResult asBasic(String type, {int? value}) => _copy(
-    type: type,
-    value: value ?? this.value,
-    linkedSkillID: '',
-    channeledFrom: '',
-  );
+        type: type,
+        value: value ?? this.value,
+        linkedSkillID: '',
+        channeledFrom: '',
+      );
 
   /// This basic face turned into [skillId], cast at channeled power.
   DiceFaceResult channeling(String skillId) =>
@@ -136,9 +137,8 @@ class DiceFaceResult {
 }
 
 DiceFaceResult rollDie(List<Map<String, dynamic>> faces, Random random) {
-  final weights = faces
-      .map((f) => (f['weight'] as num?)?.toDouble() ?? 1.0)
-      .toList();
+  final weights =
+      faces.map((f) => (f['weight'] as num?)?.toDouble() ?? 1.0).toList();
   final totalWeight = weights.fold<double>(0, (sum, w) => sum + w);
 
   var roll = totalWeight <= 0 ? 0.0 : random.nextDouble() * totalWeight;
@@ -221,12 +221,13 @@ double dodgeChanceFor(
   int dexterity, {
   int perception = 0,
   String? professionId,
-}) => min(
-  dodgeCap,
-  5 +
-      dexterity * dodgePerDexterity +
-      perceptionDodgeBonus(professionId, perception),
-);
+}) =>
+    min(
+      dodgeCap,
+      5 +
+          dexterity * dodgePerDexterity +
+          perceptionDodgeBonus(professionId, perception),
+    );
 
 /// A critical hit multiplies the face's already-computed damage by this
 /// much -- shared by every damaging face type so a crit means the same
@@ -312,8 +313,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: 0,
         blockAmount: 0,
         isCritical: crit,
-        message:
-            '${face.faceName}$colon ${t('you_deal_prefix')} $damage '
+        message: '${face.faceName}$colon ${t('you_deal_prefix')} $damage '
             '${t('damage_word')}${crit ? ' ${t('critical_hit_suffix')}' : ''}.',
       );
     case 'Defend':
@@ -325,9 +325,8 @@ PlayerActionResult resolvePlayerFace(
             '${face.faceName}$colon ${t('you_brace_prefix')} ${face.value} ${t('block_word')}.',
       );
     case 'Skill':
-      final effectiveSkillId = face.linkedSkillID.isEmpty
-          ? 'heavy_attack'
-          : face.linkedSkillID;
+      final effectiveSkillId =
+          face.linkedSkillID.isEmpty ? 'heavy_attack' : face.linkedSkillID;
       final skill = skills[effectiveSkillId] as Map<String, dynamic>?;
       if (skill == null && face.isChanneled) {
         // A skill the actor can no longer use leaves the basic face as it
@@ -377,12 +376,11 @@ PlayerActionResult resolvePlayerFace(
       // Damage that leans on the caster's armor (Bastion Slam), struck once
       // for each of the skill's blows.
       final armorBonus = (armor * extras.damageFromArmor).round();
-      var skillDamage =
-          ((baseDamage + damageMod + armorBonus) *
-                  multiplier *
-                  alignmentMultiplier *
-                  extras.strikes)
-              .round();
+      var skillDamage = ((baseDamage + damageMod + armorBonus) *
+              multiplier *
+              alignmentMultiplier *
+              extras.strikes)
+          .round();
       // A skill set on a basic face works at channeled power, but never
       // below what the face did on its own: an Attack face still hits for
       // its attack, a Heal face still heals its amount.
@@ -552,14 +550,12 @@ EnemyMoveResult resolveEnemyMove({
   String t(String key) => trFor(language, key);
   final moves =
       (enemy['skillMoves'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
-  final healthPercent = enemyMaxHealth <= 0
-      ? 100.0
-      : (enemyCurrentHealth / enemyMaxHealth) * 100;
+  final healthPercent =
+      enemyMaxHealth <= 0 ? 100.0 : (enemyCurrentHealth / enemyMaxHealth) * 100;
   final enemyName = enemy['enemyName']?.toString() ?? t('the_enemy_label');
   final baseDamage = (enemy['damage'] as num?)?.toInt() ?? 0;
 
-  final sortedMoves = [...moves]
-    ..sort((a, b) {
+  final sortedMoves = [...moves]..sort((a, b) {
       final priorityA = (a['priority'] as num?)?.toInt() ?? 0;
       final priorityB = (b['priority'] as num?)?.toInt() ?? 0;
       return priorityB.compareTo(priorityA);
@@ -581,8 +577,7 @@ EnemyMoveResult resolveEnemyMove({
         // every current entry) then decides whether it fires this turn,
         // same as a plain Chance move -- otherwise a wounded enemy nukes
         // every single turn regardless of what its data says.
-        matches =
-            healthPercent <= healthThreshold &&
+        matches = healthPercent <= healthThreshold &&
             random.nextDouble() * 100 <= chance;
       case 'OnHitByElement':
         matches = elementsHitThisRound.contains(
@@ -604,39 +599,38 @@ EnemyMoveResult resolveEnemyMove({
       final damage = switch (intent) {
         EnemyIntent.attack => applyWeaken(strike, activeEffects),
         EnemyIntent.charge => applyWeaken(
-          (strike *
-                  ((skill['chargeMultiplier'] as num?)?.toDouble() ??
-                      defaultChargeMultiplier))
-              .round(),
-          activeEffects,
-        ),
+            (strike *
+                    ((skill['chargeMultiplier'] as num?)?.toDouble() ??
+                        defaultChargeMultiplier))
+                .round(),
+            activeEffects,
+          ),
         _ => 0,
       };
       // A player skill an enemy borrows says "you" to the player; its
       // enemy-voiced line reads right from the other side of the fight.
       final enemyLine = language == AppLanguage.fr
           ? skill['enemyBattleMessage_fr']?.toString() ??
-                skill['enemyBattleMessage']?.toString()
+              skill['enemyBattleMessage']?.toString()
           : skill['enemyBattleMessage']?.toString();
       return EnemyMoveResult(
         damage: damage,
-        message:
-            enemyLine ??
+        message: enemyLine ??
             skill['battleMessage']?.toString() ??
             '$enemyName ${t('attacks_suffix')}',
         inflictedStatus:
             intent == EnemyIntent.attack || intent == EnemyIntent.charge
-            ? _inflictedStatusFrom(skill)
-            : null,
+                ? _inflictedStatusFrom(skill)
+                : null,
         element: skill['element']?.toString() ?? 'None',
         healAmount: (skill['healAmount'] as num?)?.toInt() ?? 0,
         skillId: skillId,
         intent: intent,
         guardAmount: intent == EnemyIntent.guard
             ? (baseDamage *
-                      ((skill['guardMultiplier'] as num?)?.toDouble() ??
-                          defaultGuardMultiplier))
-                  .round()
+                    ((skill['guardMultiplier'] as num?)?.toDouble() ??
+                        defaultGuardMultiplier))
+                .round()
             : 0,
         rallyPercent: intent == EnemyIntent.rally
             ? (skill['rallyPercent'] as num?)?.toInt() ?? defaultRallyPercent
@@ -644,10 +638,10 @@ EnemyMoveResult resolveEnemyMove({
         tamper: diceTamperNamed(skill['tamper']?.toString()),
         releaseMessage: intent == EnemyIntent.charge
             ? (language == AppLanguage.fr
-                      ? skill['releaseMessage_fr']?.toString()
-                      : null) ??
-                  skill['releaseMessage']?.toString() ??
-                  ''
+                    ? skill['releaseMessage_fr']?.toString()
+                    : null) ??
+                skill['releaseMessage']?.toString() ??
+                ''
             : '',
       );
     }
@@ -894,8 +888,7 @@ Map<String, dynamic>? _rankFloored(
   required int baseDamage,
 }) {
   final natural = _applySkillTier(skill, tier, wardRanks: wardRanks);
-  final strikes =
-      ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
+  final strikes = ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
       ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0) > 1.0;
   int damageOf(Map<String, dynamic> s) =>
       ((baseDamage + ((s['damageMod'] as num?)?.toInt() ?? 0)) *
@@ -937,8 +930,7 @@ Map<String, dynamic>? _rankFloored(
     return {
       ...natural,
       'manaGain': mana + tier,
-      'damageMultiplier':
-          (natural['baseMultiplier'] as num?)?.toDouble() ??
+      'damageMultiplier': (natural['baseMultiplier'] as num?)?.toDouble() ??
           ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0),
     };
   }
@@ -1011,8 +1003,7 @@ SkillPower? skillPowerAt(
   final extras = SkillExtras.fromRecord(s);
   // The kind is the skill's own (its base record): a tier raises a heal's
   // multiplier too, and that does not make it a strike.
-  final strikes =
-      ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
+  final strikes = ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
       ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0) > 1.0;
   if (strikes) {
     return SkillPower(
@@ -1172,9 +1163,8 @@ DifficultyCurve difficultyCurveFor({
 }) {
   final chapterHealth = chapterDifficultyMultiplier(chapter) * zoneMultiplier;
   final cycle = newGamePlusMultiplier(newGamePlusCycle);
-  final baseHealth = isBoss
-      ? bossHealthBaseMultiplier
-      : enemyHealthBaseMultiplier(chapter);
+  final baseHealth =
+      isBoss ? bossHealthBaseMultiplier : enemyHealthBaseMultiplier(chapter);
   final baseDamage = isBoss
       ? bossDamageBaseMultiplierFor(chapter)
       : enemyDamageBaseMultiplier(chapter);
@@ -1321,31 +1311,31 @@ class BossPhase {
 
   String nameFor(AppLanguage language) =>
       language == AppLanguage.fr && (nameFr?.isNotEmpty ?? false)
-      ? nameFr!
-      : name;
+          ? nameFr!
+          : name;
 
   String messageFor(AppLanguage language) =>
       language == AppLanguage.fr && (messageFr?.isNotEmpty ?? false)
-      ? messageFr!
-      : message;
+          ? messageFr!
+          : message;
 
   factory BossPhase.fromJson(Map<String, dynamic> json) => BossPhase(
-    healthThresholdPercent: (json['healthThreshold'] as num?)?.toInt() ?? 50,
-    name: json['name']?.toString() ?? '',
-    nameFr: json['nameFr']?.toString(),
-    message: json['message']?.toString() ?? '',
-    messageFr: json['messageFr']?.toString(),
-    damageMultiplier: (json['damageMultiplier'] as num?)?.toDouble() ?? 1.0,
-    healPercent: (json['healPercent'] as num?)?.toInt() ?? 0,
-    cleanse: json['cleanse'] == true,
-    addMoves:
-        (json['addMoves'] as List?)
-            ?.whereType<Map>()
-            .map((m) => m.cast<String, dynamic>())
-            .toList() ??
-        const [],
-    replaceMoves: json['replaceMoves'] == true,
-  );
+        healthThresholdPercent:
+            (json['healthThreshold'] as num?)?.toInt() ?? 50,
+        name: json['name']?.toString() ?? '',
+        nameFr: json['nameFr']?.toString(),
+        message: json['message']?.toString() ?? '',
+        messageFr: json['messageFr']?.toString(),
+        damageMultiplier: (json['damageMultiplier'] as num?)?.toDouble() ?? 1.0,
+        healPercent: (json['healPercent'] as num?)?.toInt() ?? 0,
+        cleanse: json['cleanse'] == true,
+        addMoves: (json['addMoves'] as List?)
+                ?.whereType<Map>()
+                .map((m) => m.cast<String, dynamic>())
+                .toList() ??
+            const [],
+        replaceMoves: json['replaceMoves'] == true,
+      );
 }
 
 /// [enemy]'s phases, highest threshold first (the order they are crossed
@@ -1358,8 +1348,8 @@ List<BossPhase> parseBossPhases(Map<String, dynamic> enemy) {
       .map((m) => BossPhase.fromJson(m.cast<String, dynamic>()))
       .toList();
   return [...raw]..sort(
-    (a, b) => b.healthThresholdPercent.compareTo(a.healthThresholdPercent),
-  );
+      (a, b) => b.healthThresholdPercent.compareTo(a.healthThresholdPercent),
+    );
 }
 
 /// How many of [phases] an enemy at [currentHealth] of [maxHealth] has

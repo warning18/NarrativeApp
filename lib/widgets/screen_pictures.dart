@@ -51,8 +51,8 @@ const Set<String> expeditionBandIds = {
 String lifeBandStemOf(String memoryId) => memoryId.startsWith('mark_')
     ? 'mark'
     : memoryId.startsWith('calling_')
-    ? 'calling'
-    : memoryId;
+        ? 'calling'
+        : memoryId;
 
 String? lifeBandAsset(String memoryId) {
   final stem = lifeBandStemOf(memoryId);
@@ -90,8 +90,9 @@ class LifeBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.expand(
-    child: _pixels(asset, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
-  );
+        child: _pixels(asset,
+            fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
+      );
 }
 
 /// A plate laid under a screen: it covers the screen (cropped in the middle)
@@ -105,15 +106,16 @@ class ScreenPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      _pixels(asset, fit: BoxFit.cover),
-      ColoredBox(
-        color: Theme.of(context).scaffoldBackgroundColor
-            .withValues(alpha: veil),
-      ),
-    ],
-  );
+        fit: StackFit.expand,
+        children: [
+          _pixels(asset, fit: BoxFit.cover),
+          ColoredBox(
+            color: Theme.of(context)
+                .scaffoldBackgroundColor
+                .withValues(alpha: veil),
+          ),
+        ],
+      );
 }
 
 /// An expedition zone's band across the top of its screen, fading into the

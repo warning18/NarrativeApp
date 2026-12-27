@@ -76,11 +76,14 @@ void main() {
     final now = descent(), before = descent(rules: 31);
     for (var depth = 1; depth <= descentDepths; depth++) {
       final kind = towerRewardKindOf(now, depth);
-      expect(kind, switch (depth) {
-        6 || 18 => TowerFloorKind.warden,
-        12 || 24 => TowerFloorKind.boss,
-        _ => TowerFloorKind.fight,
-      }, reason: 'depth $depth');
+      expect(
+          kind,
+          switch (depth) {
+            6 || 18 => TowerFloorKind.warden,
+            12 || 24 => TowerFloorKind.boss,
+            _ => TowerFloorKind.fight,
+          },
+          reason: 'depth $depth');
       // Before: the Tower's floors.
       expect(towerRewardKindOf(before, depth), towerBudgetOf(depth).kind);
     }
@@ -157,7 +160,9 @@ void main() {
   test("its map tells every Elite; a descent begun before doesn't (#1860)", () {
     for (final (rules, told) in [(towerRulesLive, true), (31, false)]) {
       final start = descent(rules: rules);
-      final node = descentMapOfRun(start).nodes.values
+      final node = descentMapOfRun(start)
+          .nodes
+          .values
           .firstWhere((n) => n.kind == DescentNodeKind.fight && n.depth > 1);
       final run = start.copyWith(
         floor: node.depth,

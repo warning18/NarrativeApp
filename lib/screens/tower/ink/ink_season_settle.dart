@@ -69,9 +69,9 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
 
   /// How many leaves or petals rest now (what the tests read).
   int get resting => math.min(
-    settledCount(widget.season, _seconds, widget.clock),
-    inkSettleMost(widget.seed, widget.season == TowerSeason.autumn ? 3 : 2),
-  );
+        settledCount(widget.season, _seconds, widget.clock),
+        inkSettleMost(widget.seed, widget.season == TowerSeason.autumn ? 3 : 2),
+      );
 
   double get _seconds => widget.clock.seconds.value - _baseline;
 
@@ -291,8 +291,8 @@ class _SettlePainter extends CustomPainter {
       // Twigs: diagonals from the edges into the panel, ending in a bright dot.
       for (var tw = 0; tw < 4; tw++) {
         final from = 3 + tw * 4.5 + r.nextDouble() * 2;
-        final len = (reach * 0.55 * (0.6 + 0.6 * r.nextDouble()))
-            .floorToDouble();
+        final len =
+            (reach * 0.55 * (0.6 + 0.6 * r.nextDouble())).floorToDouble();
         if (len < 2 || from > reach) continue;
         final onX = tw.isEven;
         for (var d = 1.0; d <= len; d += 1.5) {

@@ -14,8 +14,8 @@ Color _labelColor(WidgetTester tester, String text) =>
 
 void main() {
   Widget host(Widget child) => MaterialApp(
-    home: Scaffold(body: Center(child: child)),
-  );
+        home: Scaffold(body: Center(child: child)),
+      );
 
   testWidgets('the label is in the colour given, fully opaque', (tester) async {
     await tester.pumpWidget(

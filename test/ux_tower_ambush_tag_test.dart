@@ -66,12 +66,12 @@ void main() {
   }
 
   TowerRun rules5(int floor) => towerStart(
-    seed: 5,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: 5,
-    data: data,
-  ).copyWith(floor: floor);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: 5,
+        data: data,
+      ).copyWith(floor: floor);
 
   for (final (w, lang, text) in [
     (412.0, 'en', 'Ambush: foes strike first'),
@@ -85,9 +85,8 @@ void main() {
       expect(tester.takeException(), isNull);
       if (shots != null) {
         await tester.runAsync(() async {
-          final b =
-              shotKey.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+          final b = shotKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 1.5);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$shots/ambush-tag-$lang-${w.toInt()}.png')

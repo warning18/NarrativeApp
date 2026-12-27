@@ -7,16 +7,16 @@ import '../theme/pixel_chip.dart';
 
 /// The icon of an ability (one of abilityScoreKeys).
 IconData abilityIcon(String key) => switch (key) {
-  'strength' => Icons.fitness_center,
-  'dexterity' => Icons.directions_run,
-  'constitution' => Icons.health_and_safety,
-  'intelligence' => Icons.psychology,
-  'wisdom' => Icons.visibility,
-  'perception' => Icons.radar,
-  'luck' => Icons.auto_awesome,
-  'charisma' => Icons.forum,
-  _ => Icons.auto_awesome,
-};
+      'strength' => Icons.fitness_center,
+      'dexterity' => Icons.directions_run,
+      'constitution' => Icons.health_and_safety,
+      'intelligence' => Icons.psychology,
+      'wisdom' => Icons.visibility,
+      'perception' => Icons.radar,
+      'luck' => Icons.auto_awesome,
+      'charisma' => Icons.forum,
+      _ => Icons.auto_awesome,
+    };
 
 /// A rounded tag: an icon and a short [label] in [color].
 class AbilityPill extends StatelessWidget {
@@ -48,7 +48,9 @@ class AbilityPill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium
+            style: Theme.of(context)
+                .textTheme
+                .labelMedium
                 ?.copyWith(color: color, fontSize: 13),
           ),
         ],

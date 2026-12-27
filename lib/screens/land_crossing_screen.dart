@@ -93,14 +93,14 @@ Future<bool> runLandCrossing(
   final rise = ref.read(crossingRiseProvider);
   ref.read(crossingRiseProvider.notifier).state = false;
   Widget screen(BuildContext _) => LandCrossingScreen(
-    route: ruler.route,
-    events: known,
-    ruler: ruler.clanId,
-    rulers: rulerPool(known, ruler.clanId, ruler.band),
-    random: ref.read(landCrossingRandomProvider),
-    stripPath: stripPath,
-    camera: camera,
-  );
+        route: ruler.route,
+        events: known,
+        ruler: ruler.clanId,
+        rulers: rulerPool(known, ruler.clanId, ruler.band),
+        random: ref.read(landCrossingRandomProvider),
+        stripPath: stripPath,
+        camera: camera,
+      );
   final arrived = await Navigator.of(context).push<bool>(
     rise
         ? CrossingRiseRoute<bool>(
@@ -159,7 +159,7 @@ List<double> stripPathOf(RegionStrips strips, Geography geo, LandRoute route) {
 /// the band the party's standing with them puts it in, and the route as
 /// crossed (a clan's own road meets it more often: crossingRuler).
 Future<({LandRoute route, String clanId, RulerBand band, bool clanRoad})>
-crossingRulerOf(WidgetRef ref, LandRoute route) async {
+    crossingRulerOf(WidgetRef ref, LandRoute route) async {
   final geography = await loadGeography(ref);
   final clans = await loadClanData(ref);
   return crossingRuler(route, geography, ref.read(politicsProvider), clans);
@@ -218,11 +218,11 @@ SideParticles crossingParticles({
     WeatherKind.ash => SideParticles.ash,
     WeatherKind.fog => SideParticles.fog,
     _ => switch (terrain) {
-      'ruins' => SideParticles.ash,
-      'frost' => SideParticles.snow,
-      'fen' || 'sea_cliffs' => SideParticles.fog,
-      _ => SideParticles.shimmer,
-    },
+        'ruins' => SideParticles.ash,
+        'frost' => SideParticles.snow,
+        'fen' || 'sea_cliffs' => SideParticles.fog,
+        _ => SideParticles.shimmer,
+      },
   };
 }
 
@@ -499,8 +499,7 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen>
   /// Rolls [result]'s die under the choices and waits for it to land and
   /// its sum to be read; returns the check's line.
   Future<String> _showRoll(AbilityCheckResult result, AppLanguage lang) async {
-    final checkLine =
-        '${trFor(lang, '${result.ability}_label')} '
+    final checkLine = '${trFor(lang, '${result.ability}_label')} '
         '${trFor(lang, 'check_label')}: '
         '${result.roll} + ${result.modifier} = ${result.total} '
         '${trFor(lang, 'vs_dc_label')} ${result.dc} — '
@@ -722,8 +721,7 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen>
     final session = ref.watch(playerSessionProvider);
     final theme = Theme.of(context);
     final event = _event;
-    final done =
-        _phase == _Phase.arrived ||
+    final done = _phase == _Phase.arrived ||
         _phase == _Phase.failed ||
         _phase == _Phase.turnedBack;
     final health = session.maxHealth <= 0
@@ -811,7 +809,8 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen>
           _Phase.arrived => tr(ref, 'crossing_arrived'),
           _Phase.failed => tr(ref, 'crossing_failed'),
           _ => tr(ref, 'crossing_turned_back'),
-        }.replaceAll('{n}', '$_daysSpent');
+        }
+            .replaceAll('{n}', '$_daysSpent');
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -843,11 +842,12 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen>
     final progress = _phase == _Phase.arrived
         ? 1.0
         : _drawn.isEmpty
-        ? 0.0
-        : ((_day + (_phase == _Phase.result ? 1 : 0)) / _drawn.length).clamp(
-            0.0,
-            1.0,
-          );
+            ? 0.0
+            : ((_day + (_phase == _Phase.result ? 1 : 0)) / _drawn.length)
+                .clamp(
+                0.0,
+                1.0,
+              );
     final phase = ref.watch(dayPhaseProvider);
     final storm = _phase == _Phase.event && crossingIsStorm(event?.id);
     final sky = ref.watch(skyHereProvider)?.today().kind;
@@ -858,12 +858,10 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen>
     );
     // The road's ruler (Core's v1.512): its colour under the title, and its
     // name and flag on the screen, so the player sees why this road's events.
-    final rulerClan = widget.ruler.isEmpty
-        ? null
-        : ref.watch(factionsProvider)[widget.ruler];
-    final rulerColour = rulerClan == null
-        ? null
-        : Color(rulerClan.patron.color);
+    final rulerClan =
+        widget.ruler.isEmpty ? null : ref.watch(factionsProvider)[widget.ruler];
+    final rulerColour =
+        rulerClan == null ? null : Color(rulerClan.patron.color);
     final hud = Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
@@ -1027,8 +1025,8 @@ class _LandCrossingScreenState extends ConsumerState<LandCrossingScreen>
                                     ),
                                     phase,
                                   ),
-                                  reduceMotion: MediaQuery.of(context)
-                                      .disableAnimations,
+                                  reduceMotion:
+                                      MediaQuery.of(context).disableAnimations,
                                 ),
                           overlay: hourWash(phase),
                           actors: desertActors(

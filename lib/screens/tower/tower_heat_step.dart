@@ -42,8 +42,8 @@ class TowerHeatStepScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TowerNight(
-    child: _HeatStepBody(progress: progress, descent: descent),
-  );
+        child: _HeatStepBody(progress: progress, descent: descent),
+      );
 }
 
 class _HeatStepBody extends ConsumerStatefulWidget {
@@ -139,8 +139,8 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
           onTap: full
               ? null
               : () => setState(() {
-                  on ? _picks.remove(rule) : _picks.add(rule);
-                }),
+                    on ? _picks.remove(rule) : _picks.add(rule);
+                  }),
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             decoration: BoxDecoration(

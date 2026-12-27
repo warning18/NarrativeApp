@@ -98,10 +98,9 @@ void main() {
     ('boon-reward-2', boon2),
   ];
 
-  for (final width
-      in (Platform.environment['UX_WIDTHS'] ?? '412,360')
-          .split(',')
-          .map(double.parse)) {
+  for (final width in (Platform.environment['UX_WIDTHS'] ?? '412,360')
+      .split(',')
+      .map(double.parse)) {
     testWidgets('cut-paper screens at ${width.toInt()}', skip: shots == null, (
       tester,
     ) async {
@@ -155,11 +154,10 @@ void main() {
           await settle(5);
         }
         if (name.contains('reward') || name == 'clan-offer') {
-          for (
-            var i = 0;
-            i < 40 && find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
-            i++
-          ) {
+          for (var i = 0;
+              i < 40 &&
+                  find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
+              i++) {
             await settle(3);
           }
           final card = find.byKey(const Key('tower_card_1'));

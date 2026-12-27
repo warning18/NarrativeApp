@@ -76,23 +76,25 @@ Widget _app(
   ProviderContainer container,
   Widget home, {
   Brightness brightness = Brightness.light,
-}) => UncontrolledProviderScope(
-  container: container,
-  child: MaterialApp(
-    theme: buildAppTheme(
-      ColorScheme.fromSeed(
-        seedColor: const Color(0xFF8C7A57),
-        brightness: brightness,
+}) =>
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(
+          ColorScheme.fromSeed(
+            seedColor: const Color(0xFF8C7A57),
+            brightness: brightness,
+          ),
+        ),
+        home: Scaffold(body: home),
       ),
-    ),
-    home: Scaffold(body: home),
-  ),
-);
+    );
 
 void main() {
   group('the breadcrumb', () {
     for (final french in [false, true]) {
-      testWidgets('fits a 360 px phone, opened on the place '
+      testWidgets(
+          'fits a 360 px phone, opened on the place '
           '(${french ? 'FR' : 'EN'})', (tester) async {
         _phone(tester);
         final geo = fixture();
@@ -145,7 +147,8 @@ void main() {
 
   group('This land', () {
     for (final french in [false, true]) {
-      testWidgets('the zone, its biome, its country and ruler, at 360 px '
+      testWidgets(
+          'the zone, its biome, its country and ruler, at 360 px '
           '(${french ? 'FR' : 'EN'})', (tester) async {
         _phone(tester, height: 640);
         final container = await _container(
@@ -214,7 +217,8 @@ void main() {
     }
 
     for (final french in [false, true]) {
-      testWidgets('a place says its danger, light, holder, kind and walk'
+      testWidgets(
+          'a place says its danger, light, holder, kind and walk'
           ' (${french ? 'fr' : 'en'})', (tester) async {
         _phone(tester, height: 640);
         final geo = geoFixture();

@@ -17,11 +17,11 @@ const _back = StoryChoice(
 
 Map<String, StoryNode> _nodes() {
   StoryNode camp(String id, int chapter, String next) => StoryNode(
-    id: id,
-    description: 'The camp.',
-    settlement: Settlement(kind: 'camp', name: id, chapter: chapter),
-    choices: [StoryChoice(text: 'On', nextId: next)],
-  );
+        id: id,
+        description: 'The camp.',
+        settlement: Settlement(kind: 'camp', name: id, chapter: chapter),
+        choices: [StoryChoice(text: 'On', nextId: next)],
+      );
   return {
     '0': const StoryNode(
       id: '0',
@@ -117,9 +117,9 @@ void main() {
 
   test('an errand is listed only while its flags let it show', () {
     List<String> ids(Set<String> flags) => [
-      for (final c in campErrandChoices(nodes.values))
-        if (!c.isHiddenFor(flags)) c.nextId,
-    ];
+          for (final c in campErrandChoices(nodes.values))
+            if (!c.isHiddenFor(flags)) c.nextId,
+        ];
     expect(ids({}), ['errand_tom']);
     expect(ids({'mira_joined'}), ['errand_mira', 'errand_tom']);
     expect(ids({'mira_joined', 'mira_errand_done'}), ['errand_tom']);

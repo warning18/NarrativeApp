@@ -10,14 +10,15 @@ TowerRun _run(
   String calling,
   int heat, {
   TowerStatus status = TowerStatus.won,
-}) => TowerRun(
-  seed: 1,
-  raceId: 'human',
-  professionId: calling,
-  health: 10,
-  status: status,
-  heat: heat,
-);
+}) =>
+    TowerRun(
+      seed: 1,
+      raceId: 'human',
+      professionId: calling,
+      health: 10,
+      status: status,
+      heat: heat,
+    );
 
 void main() {
   group('a win', () {

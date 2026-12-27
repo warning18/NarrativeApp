@@ -33,9 +33,10 @@ void main() {
     (false, <String, Object>{}),
     (true, <String, Object>{'app_mode': 'edit'}),
   ]) {
-    testWidgets('#1841: in a Tower fight the button that wins it is '
+    testWidgets(
+        '#1841: in a Tower fight the button that wins it is '
         '${chosen ? 'there for who turned edit mode on' : 'not there for a '
-                  'player who never touched the mode'}', (tester) async {
+            'player who never touched the mode'}', (tester) async {
       final start = climb152(3);
       final run = start.copyWith(health: towerHeroOf(start, data152).maxHealth);
       final rig = Rig152(tester, '', AppLanguage.en);

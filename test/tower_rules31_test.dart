@@ -18,20 +18,20 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun climb({int rules = towerRulesLive}) => towerStart(
-    seed: 1,
-    raceId: 'human',
-    professionId: 'mage',
-    data: data,
-    rules: rules,
-  );
+        seed: 1,
+        raceId: 'human',
+        professionId: 'mage',
+        data: data,
+        rules: rules,
+      );
 
   TowerRun descent({int rules = towerRulesLive}) => descentStart(
-    seed: 1,
-    raceId: 'human',
-    professionId: 'mage',
-    data: data,
-    rules: rules,
-  );
+        seed: 1,
+        raceId: 'human',
+        professionId: 'mage',
+        data: data,
+        rules: rules,
+      );
 
   /// (anomalies on ordinary floors, storms) over [seeds] climbs of [rules].
   (int, int) count(

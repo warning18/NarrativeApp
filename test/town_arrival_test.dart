@@ -35,24 +35,25 @@ void main() {
 
   // A scene played in the town itself, in none of its districts.
   String townScene(String city) => [
-    for (final id in raw.keys)
-      if (geo.locationOfNode(story.nodeFor(id))?.id == city &&
-          districtOfNode(geo, story.nodeFor(id)) == null)
-        id,
-  ].first;
+        for (final id in raw.keys)
+          if (geo.locationOfNode(story.nodeFor(id))?.id == city &&
+              districtOfNode(geo, story.nodeFor(id)) == null)
+            id,
+      ].first;
 
   Set<String> found(
     String city, {
     List<String> flags = const [],
     String? scene,
-  }) => foundDistricts(
-    geo,
-    story,
-    cityId: city,
-    visitedNodeIds: const [],
-    currentNodeId: scene ?? townScene(city),
-    flags: flags,
-  );
+  }) =>
+      foundDistricts(
+        geo,
+        story,
+        cityId: city,
+        visitedNodeIds: const [],
+        currentNodeId: scene ?? townScene(city),
+        flags: flags,
+      );
 
   test('a town scene with districts opens on one found district', () {
     var checked = 0;

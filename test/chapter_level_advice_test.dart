@@ -36,10 +36,10 @@ void main() {
 
     test('an absent, empty or nonsense field is no recommendation', () {
       ChapterLoop? read(Object? level) => ChapterLoop.fromJson('x', {
-        'chapter': 4,
-        'campNodeId': 'c',
-        if (level != null) 'recommendedLevel': level,
-      });
+            'chapter': 4,
+            'campNodeId': 'c',
+            if (level != null) 'recommendedLevel': level,
+          });
       expect(read(null)!.recommendedLevel, isNull);
       expect(read(0)!.recommendedLevel, isNull);
       expect(read('')!.recommendedLevel, isNull);

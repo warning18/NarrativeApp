@@ -56,9 +56,7 @@ Future<void> _enter(WidgetTester tester, {required int perception}) async {
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'warrior',
@@ -76,9 +74,7 @@ Future<void> _enter(WidgetTester tester, {required int perception}) async {
     'guile': 0,
     'skillMoves': <dynamic>[],
   };
-  tester
-      .state<NavigatorState>(find.byType(Navigator).first)
-      .push(
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(
         MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
             enemyId: 'slum_thug',
@@ -125,8 +121,8 @@ void main() {
       await _shot(tester, 'fight-incoming-estimate');
       // The round, the momentum and the condition each open a pop-in on a tap.
       Finder tile(String label) => find.byWidgetPredicate(
-        (w) => w is FightStatusTile && w.label == label,
-      );
+            (w) => w is FightStatusTile && w.label == label,
+          );
       Future<void> open(String label) async {
         await tester.tap(tile(label));
         await tester.pump(const Duration(milliseconds: 300));

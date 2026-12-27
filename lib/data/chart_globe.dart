@@ -67,8 +67,7 @@ class GlobeView {
 
   double get zoom => radius / baseRadius;
 
-  String get key =>
-      '${lon0.toStringAsFixed(4)},${lat0.toStringAsFixed(4)},'
+  String get key => '${lon0.toStringAsFixed(4)},${lat0.toStringAsFixed(4)},'
       '${radius.toStringAsFixed(2)},${centre.dx.toStringAsFixed(1)},'
       '${centre.dy.toStringAsFixed(1)}';
 
@@ -77,14 +76,15 @@ class GlobeView {
     double? lat0,
     double? radius,
     Offset? centre,
-  }) => GlobeView(
-    lon0: lon0 ?? this.lon0,
-    lat0: lat0 ?? this.lat0,
-    radius: radius ?? this.radius,
-    centre: centre ?? this.centre,
-    lonSpan: lonSpan,
-    latSpan: latSpan,
-  );
+  }) =>
+      GlobeView(
+        lon0: lon0 ?? this.lon0,
+        lat0: lat0 ?? this.lat0,
+        radius: radius ?? this.radius,
+        centre: centre ?? this.centre,
+        lonSpan: lonSpan,
+        latSpan: latSpan,
+      );
 
   /// The highest latitude a view looks at: off the poles on a band chart;
   /// right over them on the whole sphere (the pole buttons, board 11).
@@ -105,10 +105,11 @@ class GlobeView {
     Offset p, {
     double lonSpan = bandLonSpan,
     double latSpan = bandLatSpan,
-  }) => (
-    (p.dx / worldMapWidth - 0.5) * lonSpan,
-    (0.5 - p.dy / worldMapHeight) * latSpan,
-  );
+  }) =>
+      (
+        (p.dx / worldMapWidth - 0.5) * lonSpan,
+        (0.5 - p.dy / worldMapHeight) * latSpan,
+      );
 
   /// The chart point at [lon], [lat]; on the whole sphere a longitude past
   /// the seam comes round to the chart's other edge.

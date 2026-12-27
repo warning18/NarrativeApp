@@ -11,15 +11,15 @@ import 'ink/ink_palette.dart';
 /// gold for a win, slate for a climb left.
 (Color, Color) towerEndBandColors({required bool won, required bool left}) =>
     won
-    ? (const Color(0xFF6E5518), const Color(0xFF2E2410))
-    : left
-    ? (const Color(0xFF3A4A50), const Color(0xFF1C262B))
-    : (const Color(0xFF7A0F14), const Color(0xFF3A090C));
+        ? (const Color(0xFF6E5518), const Color(0xFF2E2410))
+        : left
+            ? (const Color(0xFF3A4A50), const Color(0xFF1C262B))
+            : (const Color(0xFF7A0F14), const Color(0xFF3A090C));
 
 /// The text theme of the end screen's cards: paper on ink.
-TextTheme towerEndText(BuildContext context) =>
-    Theme.of(context).textTheme
-        .apply(bodyColor: inkPaper, displayColor: inkPaper);
+TextTheme towerEndText(BuildContext context) => Theme.of(context)
+    .textTheme
+    .apply(bodyColor: inkPaper, displayColor: inkPaper);
 
 /// The floor's band across the top: where the climb ended, and its line.
 class TowerEndBand extends StatelessWidget {
@@ -42,46 +42,46 @@ class TowerEndBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: MediaQuery.sizeOf(context).height < 700
-        ? const EdgeInsets.fromLTRB(20, 12, 20, 10)
-        : const EdgeInsets.fromLTRB(20, 20, 20, 18),
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [colors.$1, colors.$2],
-      ),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          key: titleKey,
-          style: const TextStyle(
-            fontFamily: InkFonts.display,
-            fontSize: 30,
-            height: 1.1,
-            color: inkPaper,
+        width: double.infinity,
+        padding: MediaQuery.sizeOf(context).height < 700
+            ? const EdgeInsets.fromLTRB(20, 12, 20, 10)
+            : const EdgeInsets.fromLTRB(20, 20, 20, 18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [colors.$1, colors.$2],
           ),
         ),
-        const SizedBox(height: 6),
-        if (extra != null) extra!,
-        Text(
-          line,
-          key: lineKey,
-          style: TextStyle(
-            fontFamily: InkFonts.prose,
-            fontSize: 16,
-            height: 1.25,
-            fontStyle: FontStyle.italic,
-            color: inkPaper.withValues(alpha: 0.92),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              key: titleKey,
+              style: const TextStyle(
+                fontFamily: InkFonts.display,
+                fontSize: 30,
+                height: 1.1,
+                color: inkPaper,
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (extra != null) extra!,
+            Text(
+              line,
+              key: lineKey,
+              style: TextStyle(
+                fontFamily: InkFonts.prose,
+                fontSize: 16,
+                height: 1.25,
+                fontStyle: FontStyle.italic,
+                color: inkPaper.withValues(alpha: 0.92),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }
 
 /// A card of the end screen: dark, a red rule on top, its title in red.

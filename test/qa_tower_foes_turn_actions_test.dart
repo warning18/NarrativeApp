@@ -77,10 +77,10 @@ class _Means {
   final String health;
 
   int? of(String signal) => switch (signal) {
-    'mana' => mana,
-    'potions' => potions,
-    _ => antidotes,
-  };
+        'mana' => mana,
+        'potions' => potions,
+        _ => antidotes,
+      };
 }
 
 /// Whether the potions are rings with a spoken label, no written button.
@@ -112,11 +112,11 @@ class _Bar {
   /// The first line of every tooltip on screen (and of what is spoken: a page
   /// without words says its counts so).
   Iterable<String> get _tips => {
-    for (final e in find.byType(Tooltip).evaluate())
-      ((e.widget as Tooltip).message ?? '').split('\n').first,
-    if (_drawn(fight))
-      for (final s in fight.page.said()) s.split('\n').first,
-  };
+        for (final e in find.byType(Tooltip).evaluate())
+          ((e.widget as Tooltip).message ?? '').split('\n').first,
+        if (_drawn(fight))
+          for (final s in fight.page.said()) s.split('\n').first,
+      };
 
   static int? _count(Iterable<String> tips, RegExp pattern) {
     for (final tip in tips) {
@@ -280,8 +280,8 @@ int _manaCostOf(String c) {
     File('assets/gamedata/spells.json').readAsStringSync(),
   ) as Map<String, dynamic>;
   final id = {_bolt: 'spell_arcane_bolt', _ward: 'spell_mana_ward'}[c]!;
-  final cost = ((spells[id] as Map<String, dynamic>)['manaCost'] as num)
-      .toInt();
+  final cost =
+      ((spells[id] as Map<String, dynamic>)['manaCost'] as num).toInt();
   return ashWellDiscountFor('mage') ? ashWellSpellCost(cost) : cost;
 }
 
@@ -299,10 +299,10 @@ String _courseText(List<({int at, int? value})> course) =>
 String _phase(FoesLook l) => l.banner
     ? 'the foes\' dice rolling ("Foes\' turn")'
     : l.acting
-    ? 'a foe acting'
-    : l.between
-    ? 'the beat between two foes'
-    : 'the foes\' turn just over';
+        ? 'a foe acting'
+        : l.between
+            ? 'the beat between two foes'
+            : 'the foes\' turn just over';
 
 /// The untouched plays kept for the cases that share one (the same floor,
 /// the same seed, the same scene): played once in a run of the whole file.
@@ -338,7 +338,7 @@ Future<void> _guard(
     if (foesPrintTrace) {
       debugPrint(
         '$name, ${poking ? 'tapped (${bar.taps}, targets picked '
-                  '${bar.picks})' : 'untouched'}: '
+            '${bar.picks})' : 'untouched'}: '
         '${foesPicture(fight.trace)}; mana '
         '${_courseText(bar.course('mana', 0))}; potions '
         '${_courseText(bar.course('potions', 0))}; antidotes '
@@ -360,23 +360,20 @@ Future<void> _guard(
   expect(
     control.play.count((l) => l.banner),
     greaterThanOrEqualTo(minBanner),
-    reason:
-        '$name, untouched: "Foes\' turn" was not seen for $minBanner '
+    reason: '$name, untouched: "Foes\' turn" was not seen for $minBanner '
         'steps: the guard would check nothing. $seen',
   );
   expect(
     control.play.count((l) => l.acting),
     greaterThanOrEqualTo(minActing),
-    reason:
-        '$name, untouched: no foe was seen acting for $minActing '
+    reason: '$name, untouched: no foe was seen acting for $minActing '
         'steps: the guard would check nothing. $seen',
   );
   if (between) {
     expect(
       control.play.count((l) => l.between && !l.acting),
       greaterThan(0),
-      reason:
-          '$name, untouched: the beat between two foes was not seen. '
+      reason: '$name, untouched: the beat between two foes was not seen. '
           '$seen',
     );
   }
@@ -384,8 +381,7 @@ Future<void> _guard(
     expect(
       control.bar.shown[c] ?? 0,
       greaterThanOrEqualTo(20),
-      reason:
-          '$name, untouched: $c was not on the bar for 20 steps of the '
+      reason: '$name, untouched: $c was not on the bar for 20 steps of the '
           'foes\' turn (${control.bar.shown[c] ?? 0}): the guard would '
           'check nothing of it. $seen',
     );
@@ -491,8 +487,7 @@ Future<void> _guard(
       c == _antidote
           ? isNull
           : before.of(signal)! - (signal == 'mana' ? _manaCostOf(c) : 1),
-      reason:
-          '$name: once the foes\' turn is over, $c is used on a tap '
+      reason: '$name: once the foes\' turn is over, $c is used on a tap '
           '($signal ${before.of(signal)} before, '
           '${after.of(signal) ?? 'off the bar'} after)',
     );
@@ -550,9 +545,8 @@ void runCases({required bool real}) {
         // it acts. With their own dice the poison comes on a Skill face, at
         // the foe's odds: no seed in 24 gave it in the round watched, so the
         // antidote is judged by the move-list run alone.
-        controls: real
-            ? const [_potion, _bolt]
-            : const [_potion, _antidote, _bolt],
+        controls:
+            real ? const [_potion, _bolt] : const [_potion, _antidote, _bolt],
         scene: (fight, poking) async {
           // Round 1 is played untouched: its throw is case 1's.
           await fight.playHand();
@@ -592,8 +586,7 @@ void runCases({required bool real}) {
     (tester) async {
       await _guard(
         tester,
-        name:
-            'Plain floor, the Bolt tried as the hand is played, then during '
+        name: 'Plain floor, the Bolt tried as the hand is played, then during '
             'the foes\' turn',
         floor: foesPlainFloor,
         minBanner: 20,
@@ -625,8 +618,7 @@ void runCases({required bool real}) {
               expect(
                 bolt.evaluate().isEmpty && sheet.evaluate().isEmpty,
                 isTrue,
-                reason:
-                    'the spells opened while the hand was played, before '
+                reason: 'the spells opened while the hand was played, before '
                     'the foes\' turn. ${foesPicture(fight.trace, from)}',
               );
             }

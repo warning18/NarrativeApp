@@ -104,9 +104,8 @@ void main() {
   test('the heirloom quest and Vess wait until the party is out of Alster', () {
     final quests = _json('assets/gamedata/quests.json');
     for (final id in ['q_retrieve_banner', 'q_ch1_vess_in_the_dark']) {
-      final objective =
-          ((quests[id] as Map)['objectives'] as List).single
-              as Map<String, dynamic>;
+      final objective = ((quests[id] as Map)['objectives'] as List).single
+          as Map<String, dynamic>;
       expect(objective['type'], 'Flag', reason: id);
       expect(objective['targetFlag'], 'void_banner_bearer', reason: id);
     }

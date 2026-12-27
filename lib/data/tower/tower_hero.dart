@@ -54,9 +54,9 @@ class TowerData {
     this.factions = const {},
     this.merges = const {},
     this.skillTrees = const {},
-  }) : dice = towerMasteryDiceTable(towerDiceTable(dice)),
-       enemies = towerEnemyTable(enemies),
-       spellSpecs = parseSpells(spells);
+  })  : dice = towerMasteryDiceTable(towerDiceTable(dice)),
+        enemies = towerEnemyTable(enemies),
+        spellSpecs = parseSpells(spells);
 
   /// From the tables keyed by file name (as `gameDbProvider` or a test
   /// reads them).
@@ -188,17 +188,16 @@ SimCharacter towerFreshHero(
   final people = towerPeoplePoints[raceId] ?? 0;
   if (people > 0) hero.addAbilities({hero.preferredStat: people});
   if (unlocksOwned > 0) {
-    hero.maxHealth =
-        (hero.maxHealth *
-                (1 +
-                    towerHealthPerUnlockFor(
-                          raceId,
-                          professionId,
-                          rules: rules,
-                          armour: armour,
-                        ) *
-                        unlocksOwned))
-            .round();
+    hero.maxHealth = (hero.maxHealth *
+            (1 +
+                towerHealthPerUnlockFor(
+                      raceId,
+                      professionId,
+                      rules: rules,
+                      armour: armour,
+                    ) *
+                    unlocksOwned))
+        .round();
     hero.currentHealth = hero.maxHealth;
   }
   return hero;
@@ -220,15 +219,15 @@ int towerLevelTo(SimCharacter hero, int level) {
 
 /// The hero's abilities as the stat picks read them.
 Map<String, int> _abilitiesOf(SimCharacter hero) => {
-  'strength': hero.strength,
-  'dexterity': hero.dexterity,
-  'constitution': hero.constitution,
-  'intelligence': hero.intelligence,
-  'wisdom': hero.wisdom,
-  'perception': hero.perception,
-  'luck': hero.luck,
-  'charisma': hero.charisma,
-};
+      'strength': hero.strength,
+      'dexterity': hero.dexterity,
+      'constitution': hero.constitution,
+      'intelligence': hero.intelligence,
+      'wisdom': hero.wisdom,
+      'perception': hero.perception,
+      'luck': hero.luck,
+      'charisma': hero.charisma,
+    };
 
 /// The [n]th stat pick of the run of [seed] (from 0), as [hero] stands
 /// before it: the main game's own draw (drawStatPick, three offers and one
@@ -238,15 +237,16 @@ List<StatPickOffer> towerStatPickDraw(
   int seed,
   int n,
   TowerData data,
-) => drawStatPick(
-  paths: data.trainingPaths,
-  random: towerRandom(seed, n + 1, TowerStream.pick),
-  professionId: hero.professionId,
-  raceId: hero.raceId,
-  luck: hero.luck,
-  taken: hero.trainingTaken,
-  stats: _abilitiesOf(hero),
-);
+) =>
+    drawStatPick(
+      paths: data.trainingPaths,
+      random: towerRandom(seed, n + 1, TowerStream.pick),
+      professionId: hero.professionId,
+      raceId: hero.raceId,
+      luck: hero.luck,
+      taken: hero.trainingTaken,
+      stats: _abilitiesOf(hero),
+    );
 
 /// [pick] taken by [hero]: its gains, its path counted (as the session's
 /// takeStatPick and the simulator's takeStatPicks).
@@ -375,11 +375,7 @@ String _gearChoiceKey(TowerRun run, int floor) =>
       true => '=tk',
       false => '=td',
       null => '',
-    }}${run.pendingGear?.floor == floor
-        ? run.pendingGear!.twin
-              ? '=t?'
-              : '=?'
-        : ''}';
+    }}${run.pendingGear?.floor == floor ? run.pendingGear!.twin ? '=t?' : '=?' : ''}';
 
 void _wear(SimCharacter hero, String itemId, TowerData data) {
   final item = data.items[itemId] as Map<String, dynamic>?;
@@ -417,8 +413,8 @@ void towerApplyEmptyFace(SimCharacter hero) {
       'starter_die' =>
         faces.length > 1 && faces[1]['faceName'] == 'Slash' ? 1 : -1,
       'apprentice_die' || 'mage_mastery_die' => faces.indexWhere(
-        (f) => f['faceName'] == 'Arcane Jab',
-      ),
+          (f) => f['faceName'] == 'Arcane Jab',
+        ),
       _ => -1,
     };
     if (i < 0) return faces;
@@ -735,47 +731,47 @@ void _keep(Map<String, SimCharacter> built, String key, SimCharacter hero) {
 
 /// What the offer reads of [hero] in [run].
 TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
-  raceId: run.raceId,
-  professionId: run.professionId,
-  clanIds: run.clanIds,
-  health: hero.currentHealth,
-  maxHealth: hero.maxHealth,
-  equippedItemIds: hero.equippedItemIds.toSet(),
-  ownedDiceIds: hero.ownedDice.keys.toSet(),
-  unlockedSkillIds: hero.unlockedSkillIds,
-  knownSpellIds: {for (final s in hero.knownSpells) s.id},
-  diceFaces: hero.diceFaces,
-  diceSkillAssignments: hero.diceSkillAssignments,
-  skillTiers: hero.skillTiers,
-  skillFace: run.skillFace,
-  basicSkills: run.basicSkills,
-  castsSpells: towerCastsSpells(run.professionId, run.rules),
-  baseDamage: hero.baseDamage,
-  wardRanks: run.wardRanks,
-  rankFloor: run.rankFloor,
-  // The cards taken, the stall's boons and the cards banished (v2.10.0):
-  // none is offered again.
-  takenIds: {
-    for (final r in run.taken.values)
-      if (r.id.isNotEmpty) r.id,
-    for (final r in run.stallBoons.values)
-      if (r.id.isNotEmpty) r.id,
-    for (final cards in run.stallExtra.values)
-      for (final r in cards)
-        if (r.id.isNotEmpty) r.id,
-    // Rules 2's Level Up cards.
-    for (final cards in run.levelUps.values)
-      for (final r in cards)
-        if (r != null && r.id.isNotEmpty) r.id,
-    // Rules 4: a gamble's cards and Old friend's gear.
-    for (final cards in run.gambles.values)
-      for (final r in cards)
-        if (r.kind != TowerRewardKind.gamble && r.id.isNotEmpty) r.id,
-    if (run.startGear case final gear?) gear.id,
-    ...run.banishedIds,
-    // Rules 10 (tower_rare_cards.dart): the skills fused away, and with
-    // the filler cut the skills the climb almost never deals.
-    ...towerFusedSkillsOf(hero),
-    if (run.fillerCut && towerPoolTrimOn) ...towerPoolTrim,
-  },
-);
+      raceId: run.raceId,
+      professionId: run.professionId,
+      clanIds: run.clanIds,
+      health: hero.currentHealth,
+      maxHealth: hero.maxHealth,
+      equippedItemIds: hero.equippedItemIds.toSet(),
+      ownedDiceIds: hero.ownedDice.keys.toSet(),
+      unlockedSkillIds: hero.unlockedSkillIds,
+      knownSpellIds: {for (final s in hero.knownSpells) s.id},
+      diceFaces: hero.diceFaces,
+      diceSkillAssignments: hero.diceSkillAssignments,
+      skillTiers: hero.skillTiers,
+      skillFace: run.skillFace,
+      basicSkills: run.basicSkills,
+      castsSpells: towerCastsSpells(run.professionId, run.rules),
+      baseDamage: hero.baseDamage,
+      wardRanks: run.wardRanks,
+      rankFloor: run.rankFloor,
+      // The cards taken, the stall's boons and the cards banished (v2.10.0):
+      // none is offered again.
+      takenIds: {
+        for (final r in run.taken.values)
+          if (r.id.isNotEmpty) r.id,
+        for (final r in run.stallBoons.values)
+          if (r.id.isNotEmpty) r.id,
+        for (final cards in run.stallExtra.values)
+          for (final r in cards)
+            if (r.id.isNotEmpty) r.id,
+        // Rules 2's Level Up cards.
+        for (final cards in run.levelUps.values)
+          for (final r in cards)
+            if (r != null && r.id.isNotEmpty) r.id,
+        // Rules 4: a gamble's cards and Old friend's gear.
+        for (final cards in run.gambles.values)
+          for (final r in cards)
+            if (r.kind != TowerRewardKind.gamble && r.id.isNotEmpty) r.id,
+        if (run.startGear case final gear?) gear.id,
+        ...run.banishedIds,
+        // Rules 10 (tower_rare_cards.dart): the skills fused away, and with
+        // the filler cut the skills the climb almost never deals.
+        ...towerFusedSkillsOf(hero),
+        if (run.fillerCut && towerPoolTrimOn) ...towerPoolTrim,
+      },
+    );

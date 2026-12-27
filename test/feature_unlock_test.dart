@@ -27,32 +27,32 @@ class _Bars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SizedBox(height: 130),
-      // A bar's button: gone until it opens.
-      FeatureGate(
-        feature: GameFeature.politics,
-        child: Row(
-          children: [
-            Icon(Icons.balance, key: Key('bar_politics')),
-            UnlockDot(feature: GameFeature.politics),
-          ],
-        ),
-      ),
-      // A part of a screen: greyed with a lock.
-      FeatureGate(
-        feature: GameFeature.quests,
-        locked: FeatureLockedTile(feature: GameFeature.quests),
-        child: Row(
-          children: [
-            Text('Quests list', key: Key('part_quests')),
-            UnlockDot(feature: GameFeature.quests),
-          ],
-        ),
-      ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 130),
+          // A bar's button: gone until it opens.
+          FeatureGate(
+            feature: GameFeature.politics,
+            child: Row(
+              children: [
+                Icon(Icons.balance, key: Key('bar_politics')),
+                UnlockDot(feature: GameFeature.politics),
+              ],
+            ),
+          ),
+          // A part of a screen: greyed with a lock.
+          FeatureGate(
+            feature: GameFeature.quests,
+            locked: FeatureLockedTile(feature: GameFeature.quests),
+            child: Row(
+              children: [
+                Text('Quests list', key: Key('part_quests')),
+                UnlockDot(feature: GameFeature.quests),
+              ],
+            ),
+          ),
+        ],
+      );
 }
 
 Future<ProviderContainer> _pump(
@@ -212,9 +212,7 @@ void main() {
   testWidgets('a fight in progress holds the card back', (tester) async {
     final container = await _pump(tester);
     container.read(combatActiveProvider.notifier).state = true;
-    await container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    await container.read(playerSessionProvider.notifier).loadSession(
           baseSession().copyWith(
             flags: const [featureLadderFlag, 'feat_chest'],
           ),

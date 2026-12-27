@@ -78,12 +78,10 @@ void main() {
 
   test('the wharf keeps its activities in town and its way onward last', () {
     final wharf = story.nodeFor('2015')!;
-    final local = wharf.choices
-        .where((c) => isLocalChoice(c, wharf.id))
-        .toList();
-    final onward = wharf.choices
-        .where((c) => !isLocalChoice(c, wharf.id))
-        .toList();
+    final local =
+        wharf.choices.where((c) => isLocalChoice(c, wharf.id)).toList();
+    final onward =
+        wharf.choices.where((c) => !isLocalChoice(c, wharf.id)).toList();
     expect(
       local.map((c) => c.nextId),
       containsAll(['2015_bazaar', '2015_apothecary', '2015_ternrow']),

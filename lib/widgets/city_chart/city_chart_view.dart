@@ -325,15 +325,14 @@ class _CityChartViewState extends State<CityChartView>
     final box = d?.box ?? widget.chart.bounds;
     // A district is framed with room for its banners and names.
     final framed = d == null ? null : _framed(box, _size);
-    final frame =
-        framed?.$1 ??
+    final frame = framed?.$1 ??
         math.min(_size.width / box.width, _size.height / box.height);
     final scale = shot.full ? _maxScale : frame * shot.zoom;
     final centre = shot.centre ?? box.center;
     final offset =
         framed != null && shot.centre == null && shot.zoom == 1 && !shot.full
-        ? framed.$2
-        : Offset(_size.width / 2, _size.height / 2) - centre * scale;
+            ? framed.$2
+            : Offset(_size.width / 2, _size.height / 2) - centre * scale;
     if (shot.jump || !_animate) {
       final s = scale.clamp(_minScale, _maxScale);
       _redraw(() {
@@ -512,33 +511,34 @@ class _CityChartViewState extends State<CityChartView>
     double pulse = 0,
     ValueListenable<double>? beat,
     CityChartLayer layer = CityChartLayer.all,
-  }) => CityChartPainter(
-    layer: layer,
-    chart: widget.chart,
-    palette: ChartPalette.of(widget.look),
-    scale: _scale,
-    offset: _offset,
-    fitted: _fitted,
-    explored: widget.explored,
-    hereDistrict: widget.hereDistrict,
-    hereWayId: widget.hereWayId,
-    partyAt: widget.partyAt,
-    goalWayId: widget.goalWayId,
-    selectedWayId: _pickedWay?.id,
-    services: widget.services,
-    rulers: widget.rulers,
-    locked: widget.locked,
-    holds: widget.holds,
-    selectedServiceId: _pickedService?.id,
-    focusDistrict: _focus,
-    numbers: widget.numbers,
-    banners: widget.banners,
-    bannersDark: widget.bannersDark,
-    pulse: pulse,
-    beat: beat,
-    phase: widget.phase,
-    buildingNames: widget.buildingNames,
-  );
+  }) =>
+      CityChartPainter(
+        layer: layer,
+        chart: widget.chart,
+        palette: ChartPalette.of(widget.look),
+        scale: _scale,
+        offset: _offset,
+        fitted: _fitted,
+        explored: widget.explored,
+        hereDistrict: widget.hereDistrict,
+        hereWayId: widget.hereWayId,
+        partyAt: widget.partyAt,
+        goalWayId: widget.goalWayId,
+        selectedWayId: _pickedWay?.id,
+        services: widget.services,
+        rulers: widget.rulers,
+        locked: widget.locked,
+        holds: widget.holds,
+        selectedServiceId: _pickedService?.id,
+        focusDistrict: _focus,
+        numbers: widget.numbers,
+        banners: widget.banners,
+        bannersDark: widget.bannersDark,
+        pulse: pulse,
+        beat: beat,
+        phase: widget.phase,
+        buildingNames: widget.buildingNames,
+      );
 
   /// Where the pin of way [wayId] is, in this widget's own coordinates, and
   /// whether a tap there reaches it (the district shown, the pins drawn):
@@ -860,8 +860,8 @@ class _CityChartViewState extends State<CityChartView>
         way != null
             ? 'city_chart_way_card'
             : fog != null
-            ? 'city_chart_fog_card'
-            : 'city_chart_district_card',
+                ? 'city_chart_fog_card'
+                : 'city_chart_district_card',
       ),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -889,8 +889,8 @@ class _CityChartViewState extends State<CityChartView>
                   way != null
                       ? '${d.name} · ${text.kinds[way.kind]}${here ? ' · ${text.here}' : ''}'
                       : fog != null
-                      ? text.unexplored
-                      : text.ways(chart.waysIn(d.id).length),
+                          ? text.unexplored
+                          : text.ways(chart.waysIn(d.id).length),
                   style: TextStyle(color: palette.label, fontSize: 12.5),
                 ),
               ],
@@ -930,27 +930,29 @@ class _CityChartViewState extends State<CityChartView>
     required IconData icon,
     required String label,
     required VoidCallback onTap,
-  }) => Material(
-    color: palette.fog.withValues(alpha: 0.92),
-    shape: PixelChipBorder(side: BorderSide(color: palette.coast)),
-    child: InkWell(
-      key: key,
-      customBorder: const PixelChipBorder(),
-      onTap: onTap,
-      child: Padding(
-        // 44 px high: a thumb's size.
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: IconSize.s16, color: palette.place),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: palette.place, fontSize: 12.5)),
-          ],
+  }) =>
+      Material(
+        color: palette.fog.withValues(alpha: 0.92),
+        shape: PixelChipBorder(side: BorderSide(color: palette.coast)),
+        child: InkWell(
+          key: key,
+          customBorder: const PixelChipBorder(),
+          onTap: onTap,
+          child: Padding(
+            // 44 px high: a thumb's size.
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: IconSize.s16, color: palette.place),
+                const SizedBox(width: 6),
+                Text(label,
+                    style: TextStyle(color: palette.place, fontSize: 12.5)),
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _round({
     required Key key,
@@ -958,23 +960,24 @@ class _CityChartViewState extends State<CityChartView>
     required IconData icon,
     required String tooltip,
     required VoidCallback onTap,
-  }) => Tooltip(
-    message: tooltip,
-    child: Material(
-      // The same button as on the Journey's maps: square, a thumb wide.
-      color: palette.land.withValues(alpha: 0.9),
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: palette.coast, width: 2),
-      ),
-      child: InkWell(
-        key: key,
-        onTap: onTap,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, size: IconSize.s16, color: palette.place),
+  }) =>
+      Tooltip(
+        message: tooltip,
+        child: Material(
+          // The same button as on the Journey's maps: square, a thumb wide.
+          color: palette.land.withValues(alpha: 0.9),
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: palette.coast, width: 2),
+          ),
+          child: InkWell(
+            key: key,
+            onTap: onTap,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(icon, size: IconSize.s16, color: palette.place),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }

@@ -62,10 +62,9 @@ void main() {
   /// merchant, a scan of seeds for a bargain).
   TowerRun storeOf(TowerEventKind kind) {
     for (var seed = 1; seed < 400; seed++) {
-      for (final floor
-          in kind == TowerEventKind.merchant
-              ? const [10]
-              : [for (var f = 2; f < 29; f++) f]) {
+      for (final floor in kind == TowerEventKind.merchant
+          ? const [10]
+          : [for (var f = 2; f < 29; f++) f]) {
         if (floor % 5 == 0 && kind == TowerEventKind.bargain) continue;
         final run = landing(seed, floor);
         if (towerStoreKindOf(run) == kind) return run;
@@ -75,10 +74,10 @@ void main() {
   }
 
   Widget host(Widget child) => ProviderScope(
-    child: MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    ),
-  );
+        child: MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: child)),
+        ),
+      );
 
   testWidgets('the stall shows Core\'s stock, prices and wallet', (
     tester,

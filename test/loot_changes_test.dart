@@ -53,11 +53,11 @@ Future<PlayerSession> _take(
 
 /// The last 'after' of every line of [rewards], by kind and subject.
 Map<String, int> _finals(List<LootRewardChanges> rewards) => {
-  for (final r in rewards)
-    for (final c in r.changes)
-      if (c.kind != LootChangeKind.nothing)
-        '${c.kind.name}:${c.subjectId ?? ''}': c.after,
-};
+      for (final r in rewards)
+        for (final c in r.changes)
+          if (c.kind != LootChangeKind.nothing)
+            '${c.kind.name}:${c.subjectId ?? ''}': c.after,
+    };
 
 int _valueOf(PlayerSession s, String key) {
   final [kind, subject] = key.split(':');
@@ -73,10 +73,9 @@ int _valueOf(PlayerSession s, String key) {
     LootChangeKind.offers => s.pendingOffers.length,
     // A charm's rolls are the next fight's, read from the bag: the rule's
     // rolls and one more per Knucklebone armed.
-    LootChangeKind.rollsPerRound =>
-      rollsPerRoundOf(s) +
-          charmExtraRolls('charm_fourth_roll') *
-              (s.inventoryItemIds.contains('charm_fourth_roll') ? 1 : 0),
+    LootChangeKind.rollsPerRound => rollsPerRoundOf(s) +
+        charmExtraRolls('charm_fourth_roll') *
+            (s.inventoryItemIds.contains('charm_fourth_roll') ? 1 : 0),
     LootChangeKind.nothing => 0,
   };
 }

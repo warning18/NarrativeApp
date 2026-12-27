@@ -59,57 +59,60 @@ List<StatEffect> statPickEffects(
       : (kind: _StatEffectKind.storyChecks, amount: 0);
   return switch (stat) {
     'strength' => [
-      if (damage) (kind: _StatEffectKind.damage, amount: amount),
-      if (!damage) checks,
-    ],
+        if (damage) (kind: _StatEffectKind.damage, amount: amount),
+        if (!damage) checks,
+      ],
     'dexterity' => [
-      if (damage) (kind: _StatEffectKind.damage, amount: amount),
-      (kind: _StatEffectKind.dodge, amount: amount * dodgePerDexterity),
-    ],
+        if (damage) (kind: _StatEffectKind.damage, amount: amount),
+        (kind: _StatEffectKind.dodge, amount: amount * dodgePerDexterity),
+      ],
     'constitution' => [
-      (kind: _StatEffectKind.health, amount: amount * healthPerConstitution),
-    ],
+        (kind: _StatEffectKind.health, amount: amount * healthPerConstitution),
+      ],
     'intelligence' => [
-      if (damage) (kind: _StatEffectKind.damage, amount: amount),
-      if (!damage && !tower) checks,
-    ],
+        if (damage) (kind: _StatEffectKind.damage, amount: amount),
+        if (!damage && !tower) checks,
+      ],
     'wisdom' => [(kind: _StatEffectKind.mana, amount: amount)],
     'perception' => [
-      if (professionId == 'warrior')
-        (kind: _StatEffectKind.block, amount: amount * blockPerPerception),
-      if (sharpEyed(professionId)) ...[
-        (kind: _StatEffectKind.crit, amount: amount * perceptionCritPerPoint),
-        (kind: _StatEffectKind.dodge, amount: amount * perceptionDodgePerPoint),
+        if (professionId == 'warrior')
+          (kind: _StatEffectKind.block, amount: amount * blockPerPerception),
+        if (sharpEyed(professionId)) ...[
+          (kind: _StatEffectKind.crit, amount: amount * perceptionCritPerPoint),
+          (
+            kind: _StatEffectKind.dodge,
+            amount: amount * perceptionDodgePerPoint
+          ),
+        ],
+        (kind: _StatEffectKind.readFoes, amount: 0),
       ],
-      (kind: _StatEffectKind.readFoes, amount: 0),
-    ],
     'luck' => [
-      (kind: _StatEffectKind.crit, amount: amount * critPerLuck),
-      (kind: _StatEffectKind.rarerPicks, amount: 0),
-    ],
+        (kind: _StatEffectKind.crit, amount: amount * critPerLuck),
+        (kind: _StatEffectKind.rarerPicks, amount: 0),
+      ],
     'charisma' when tower => [checks],
     'charisma' => [
-      (
-        kind: _StatEffectKind.shopPrices,
-        amount: amount * charismaDiscountPerPoint * 100,
-      ),
-    ],
+        (
+          kind: _StatEffectKind.shopPrices,
+          amount: amount * charismaDiscountPerPoint * 100,
+        ),
+      ],
     _ => const [],
   };
 }
 
 /// The short name of [stat] on a card ("DEX", "FOR").
 String _statAbbrevKey(String stat) => switch (stat) {
-  'strength' => 'str_abbrev',
-  'dexterity' => 'dex_abbrev',
-  'constitution' => 'con_abbrev',
-  'intelligence' => 'int_abbrev',
-  'wisdom' => 'wis_abbrev',
-  'perception' => 'per_abbrev',
-  'luck' => 'luck_abbrev',
-  'charisma' => 'cha_abbrev',
-  _ => stat,
-};
+      'strength' => 'str_abbrev',
+      'dexterity' => 'dex_abbrev',
+      'constitution' => 'con_abbrev',
+      'intelligence' => 'int_abbrev',
+      'wisdom' => 'wis_abbrev',
+      'perception' => 'per_abbrev',
+      'luck' => 'luck_abbrev',
+      'charisma' => 'cha_abbrev',
+      _ => stat,
+    };
 
 String _number(num n) {
   final rounded = (n * 10).round() / 10;
@@ -222,15 +225,16 @@ StatPickPreview statPickPreview(
   Map<String, ItemSet> itemSets = const {},
   SignEffects signs = SignEffects.none,
   Map<String, SpellSpec> spells = const {},
-}) => statPickPreviewOf(
-  session,
-  {stat: amount},
-  tower: tower,
-  items: items,
-  itemSets: itemSets,
-  signs: signs,
-  spells: spells,
-);
+}) =>
+    statPickPreviewOf(
+      session,
+      {stat: amount},
+      tower: tower,
+      items: items,
+      itemSets: itemSets,
+      signs: signs,
+      spells: spells,
+    );
 
 /// What a pick of [gains] (ability -> points; an offer's `gains`) changes
 /// for [session]'s hero (the story's, or the Tower's: towerSessionOf), each

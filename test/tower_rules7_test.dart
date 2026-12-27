@@ -41,15 +41,16 @@ void main() {
     List<String> perks = const [],
     String raceId = 'human',
     String professionId = 'warrior',
-  }) => towerStart(
-    seed: seed,
-    raceId: raceId,
-    professionId: professionId,
-    perks: perks,
-    events: towerEventsLive,
-    rules: rules,
-    data: data,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: raceId,
+        professionId: professionId,
+        perks: perks,
+        events: towerEventsLive,
+        rules: rules,
+        data: data,
+      );
 
   /// [run] read back as if it had begun on [rules] (the same state).
   TowerRun asRules(TowerRun run, int rules) =>
@@ -91,7 +92,7 @@ void main() {
             final knob = towerR7SurvivalScale[floor];
             final boss =
                 (floor == towerR7BossFloor ? towerR7BossScale[p] ?? 1.0 : 1.0) *
-                (towerR7ProfessionScale[p] ?? 1.0);
+                    (towerR7ProfessionScale[p] ?? 1.0);
             final expected = knob == null
                 ? six * boss
                 : six / towerSurvivalScale[floor - 1] * knob * boss;
@@ -108,8 +109,7 @@ void main() {
         // The warrior since v2.10.344 (#1617).
         expect(towerR7BossScale, {'warrior': .90, 'rogue': .90, 'ranger': .84});
         for (final p in callings) {
-          final ten =
-              towerRulesScaleOf(7, p, floor: 10) /
+          final ten = towerRulesScaleOf(7, p, floor: 10) /
               towerRulesScaleOf(6, p, floor: 10) /
               (towerR7SurvivalScale[10]! / towerSurvivalScale[9]) /
               (towerR7ProfessionScale[p] ?? 1.0);
@@ -129,8 +129,7 @@ void main() {
       final seven = towerFloorsFor(seed, data.enemies, events: 2, rules: 7);
       for (var f = 0; f < 6; f++) {
         for (final unlocks in [0, 10]) {
-          final elf =
-              seven[f].damageFor('elf', 'warrior', unlocks) /
+          final elf = seven[f].damageFor('elf', 'warrior', unlocks) /
               six[f].damageFor('elf', 'warrior', unlocks);
           expect(elf, closeTo(f < 4 ? .85 : 1.0, 1e-9), reason: 'floor $f');
           expect(

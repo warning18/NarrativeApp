@@ -242,13 +242,13 @@ const TowerSky _clear = TowerSky(WeatherKind.clear);
 // On rules 17, the user's climb's (the floor-by-floor sky: rules 18 deals
 // the sky in spells, and the user's floor 11 is clear there).
 TowerRun _climb(int seed, {int events = towerEventsLive}) => towerStart(
-  seed: seed,
-  raceId: 'human',
-  professionId: 'warrior',
-  events: events,
-  rules: 17,
-  data: _data,
-);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: events,
+      rules: 17,
+      data: _data,
+    );
 
 /// [base] having just won [floor], its hand still to be picked.
 TowerRun _won(TowerRun base, int floor) {
@@ -259,15 +259,15 @@ TowerRun _won(TowerRun base, int floor) {
 
 /// The landing of fork [k] with [doors] dealt.
 TowerRun _fork(int k, List<String> doors) => towerDealDoors(
-  _climb(5).copyWith(
-    floor: towerForkFloors[k] + 1,
-    crest: towerForkFloors[k],
-    doorOffer: doors,
-    health: 15,
-    coins: 60,
-  ),
-  data: _data,
-);
+      _climb(5).copyWith(
+        floor: towerForkFloors[k] + 1,
+        crest: towerForkFloors[k],
+        doorOffer: doors,
+        health: 15,
+        coins: 60,
+      ),
+      data: _data,
+    );
 
 // ---------------------------------------------------------------------------
 // The measure.
@@ -321,8 +321,8 @@ class _Case {
 
   /// The weather guard's caps the sky breaks, at any instant.
   Set<String> get washFaults => {
-    for (final l in looks) ...weatherWashFaults(name, l.wash),
-  };
+        for (final l in looks) ...weatherWashFaults(name, l.wash),
+      };
 
   String get line {
     String pct(double v) => '${(v * 100).toStringAsFixed(2)}%';
@@ -388,13 +388,13 @@ class _Rig {
   }
 
   Future<Uint8List> picture() async => (await tester.runAsync(() async {
-    final box =
-        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await box.toImage();
-    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    image.dispose();
-    return data!.buffer.asUint8List();
-  }))!;
+        final box = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
+        final image = await box.toImage();
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        image.dispose();
+        return data!.buffer.asUint8List();
+      }))!;
 
   /// The ink of [layers] alone, at the strength they have: premultiplied
   /// RGBA, the screen's size.
@@ -442,8 +442,7 @@ class _Rig {
     bool leaves = true,
     Future<void> Function()? reach,
   }) async {
-    final snow =
-        (sky ?? towerSkyFor(_userSeed, _userFloor, rules: 17)).kind ==
+    final snow = (sky ?? towerSkyFor(_userSeed, _userFloor, rules: 17)).kind ==
         WeatherKind.snow;
     towerSeasonOverride = season;
     towerSeasonsLive = leaves;
@@ -471,7 +470,7 @@ class _Rig {
   /// finds, and the ink of the painters over the whole screen, all at that
   /// instant.
   Future<List<(Uint8List, WeatherLook, List<WeatherLayer>, Uint8List?)>>
-  _instants() async {
+      _instants() async {
     final out = <(Uint8List, WeatherLook, List<WeatherLayer>, Uint8List?)>[];
     for (var i = 0; i < 3; i++) {
       if (i > 0) await tester.pump(const Duration(milliseconds: 700));
@@ -513,14 +512,14 @@ class _Rig {
 
     if (record) {
       first ??= () => judge(
-        screen,
-        mustShow,
-        sky,
-        name: name,
-        season: season,
-        reach: reach,
-        record: false,
-      );
+            screen,
+            mustShow,
+            sky,
+            name: name,
+            season: season,
+            reach: reach,
+            record: false,
+          );
     }
 
     if (!clear.containsKey(key)) {
@@ -624,8 +623,7 @@ class _Rig {
     expect(
       again?.line,
       was.line,
-      reason:
-          'the first case, judged again at the end of the test, does '
+      reason: 'the first case, judged again at the end of the test, does '
           'not give the same numbers: a case leaves something to the next '
           '(see the header: the state every case starts from)',
     );
@@ -774,8 +772,7 @@ void main() {
       expect(
         _mustDraw.containsKey(kind),
         isTrue,
-        reason:
-            'WeatherKind.${kind.name} has no case in this guard: say in '
+        reason: 'WeatherKind.${kind.name} has no case in this guard: say in '
             '_mustDraw whether it draws, and give it its floors',
       );
       expect(_skies.values.any((s) => s.kind == kind), isTrue);
@@ -785,8 +782,7 @@ void main() {
       expect(
         _airFloors.containsKey(towerSkyKeyOf(sky)),
         isTrue,
-        reason:
-            'the sky "${towerSkyKeyOf(sky)}" has no floor in '
+        reason: 'the sky "${towerSkyKeyOf(sky)}" has no floor in '
             '_airFloors',
       );
     }
@@ -810,16 +806,14 @@ void main() {
         'snow 1.00',
         'storm 1.00',
       },
-      reason:
-          'Core\'s table deals other skies or falls than this guard '
+      reason: 'Core\'s table deals other skies or falls than this guard '
           'was written for: check their floors',
     );
     // An overcast sky has no look: the table must not deal it.
     expect(
       _dealtSkies.values.any((s) => s.kind == WeatherKind.cloud),
       isFalse,
-      reason:
-          'the table deals an overcast sky, which paints nothing: it '
+      reason: 'the table deals an overcast sky, which paints nothing: it '
           'needs a look (UX), then a floor here',
     );
     // The user's floor: plain dust at 0.75, in summer; a sandstorm is floors
@@ -845,8 +839,7 @@ void main() {
         'landing',
         const ['tower_fight'],
         null,
-        name:
-            'its own sky '
+        name: 'its own sky '
             '(${_name(towerSkyOf(run.seed, run.floor, rules: run.rules))})',
         shot: 'user_case',
       );
@@ -914,11 +907,14 @@ void main() {
       await r.boot(_fork(0, const ['shrine', 'cache', 'parley']));
       expect(await r.tap('tower_continue', rounds: 12), isTrue);
       for (final sky in _skies.values) {
-        await r.judge('door fork', const [
-          'tower_door_0',
-          'tower_door_1',
-          'tower_door_2',
-        ], sky);
+        await r.judge(
+            'door fork',
+            const [
+              'tower_door_0',
+              'tower_door_1',
+              'tower_door_2',
+            ],
+            sky);
       }
       await r.sameAgain();
 

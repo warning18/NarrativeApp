@@ -53,7 +53,8 @@ void main() {
     expect(TowerRun.fromJson(fresh.toJson()).decFixes, isTrue);
   });
 
-  test('#1852: a new skill is offered an empty face, then a plain one, never a '
+  test(
+      '#1852: a new skill is offered an empty face, then a plain one, never a '
       'face the die loses by', () {
     var overOpen = 0, asked = 0;
     for (final calling in data.professions.keys) {
@@ -90,13 +91,13 @@ void main() {
         final caster = hero.knownSpells.isNotEmpty;
         // What the die gains by it on each face (a caster's mana left out).
         double worth(Map<String, String> assigned) => simDieValue(
-          hero.diceFaces,
-          assigned,
-          data.skills,
-          damage: hero.baseDamage,
-          caster: caster,
-          maxHealth: hero.maxHealth,
-        );
+              hero.diceFaces,
+              assigned,
+              data.skills,
+              damage: hero.baseDamage,
+              caster: caster,
+              maxHealth: hero.maxHealth,
+            );
         final base = worth(hero.diceSkillAssignments);
         double gain(TowerSkillFace f) =>
             worth({...hero.diceSkillAssignments, '${f.index}': id}) - base;
@@ -112,8 +113,8 @@ void main() {
             better.contains(TowerSkillFaceKind.open)
                 ? TowerSkillFaceKind.open
                 : better.contains(TowerSkillFaceKind.number)
-                ? TowerSkillFaceKind.number
-                : TowerSkillFaceKind.skill,
+                    ? TowerSkillFaceKind.number
+                    : TowerSkillFaceKind.skill,
             reason: '$calling, $id: ${faces.map((f) => f.kind.name)}',
           );
           expect(gain(first), greaterThan(0), reason: 'never a weaker die');

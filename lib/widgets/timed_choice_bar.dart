@@ -51,9 +51,9 @@ class _TimedChoiceBarState extends ConsumerState<TimedChoiceBar>
 
   /// How much of the clock the scene has used, as the shared clock has it.
   double get _spent => math.min(
-    1,
-    _shared.elapsedOn(widget.scene).inMicroseconds / _limit.inMicroseconds,
-  );
+        1,
+        _shared.elapsedOn(widget.scene).inMicroseconds / _limit.inMicroseconds,
+      );
 
   @override
   void initState() {

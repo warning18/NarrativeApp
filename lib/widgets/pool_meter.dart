@@ -121,8 +121,7 @@ class _PoolMeterState extends State<PoolMeter> {
           ),
       ],
     );
-    final label =
-        spendLine ??
+    final label = spendLine ??
         switch (state) {
           DrawerPoolState.full => widget.showFull ? fullLabel : null,
           DrawerPoolState.over => '$overLabel +$overflow',
@@ -131,10 +130,10 @@ class _PoolMeterState extends State<PoolMeter> {
     final labelColor = spendLine != null
         ? Palette.flame
         : state == DrawerPoolState.over
-        ? overColor
-        : spilt
-        ? overColor.withValues(alpha: 0.55)
-        : Palette.goldDark;
+            ? overColor
+            : spilt
+                ? overColor.withValues(alpha: 0.55)
+                : Palette.goldDark;
     return Row(
       key: const Key('pool_meter'),
       mainAxisSize: MainAxisSize.min,
@@ -187,8 +186,8 @@ class _PoolMeterState extends State<PoolMeter> {
           color: spending
               ? Palette.flame.withValues(alpha: 0.25)
               : filled
-              ? manaColor
-              : manaColor.withValues(alpha: 0.2),
+                  ? manaColor
+                  : manaColor.withValues(alpha: 0.2),
           border: spending ? Border.all(color: Palette.flame, width: 1) : null,
         ),
       ),
@@ -314,8 +313,8 @@ class _FrostPipsState extends State<FrostPips> {
                   color: iced || i < widget.stacks
                       ? ice
                       : _melted
-                      ? Palette.hot.withValues(alpha: 0.0)
-                      : ice.withValues(alpha: 0.2),
+                          ? Palette.hot.withValues(alpha: 0.0)
+                          : ice.withValues(alpha: 0.2),
                   border: Border.all(
                     color: _melted ? Colors.grey : ice,
                     width: 0.8,

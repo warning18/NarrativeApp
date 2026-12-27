@@ -99,9 +99,8 @@ void main() {
     );
     if (shots != null) {
       await tester.runAsync(() async {
-        final b =
-            boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+        final b = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
         final image = await b.toImage(pixelRatio: 3);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$shots/door_signs.png')

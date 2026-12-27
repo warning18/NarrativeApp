@@ -86,7 +86,11 @@ void main() {
     expect(actions[ChoiceAction.fight], greaterThan(100));
     // ignore: avoid_print
     print(
-      'choices $total: ${[for (final m in ChoiceMove.values) '${m.name} ${moves[m] ?? 0}'].join(', ')}; ${[for (final a in ChoiceAction.values) '${a.name} ${actions[a] ?? 0}'].join(', ')}; acted out here $here',
+      'choices $total: ${[
+        for (final m in ChoiceMove.values) '${m.name} ${moves[m] ?? 0}'
+      ].join(', ')}; ${[
+        for (final a in ChoiceAction.values) '${a.name} ${actions[a] ?? 0}'
+      ].join(', ')}; acted out here $here',
     );
   });
 

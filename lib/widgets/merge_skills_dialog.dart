@@ -129,8 +129,8 @@ class _CraftRecipeCard extends StatelessWidget {
     final color = recipe.crafted
         ? ink.heal
         : recipe.ready
-        ? ink.gold
-        : ink.seam;
+            ? ink.gold
+            : ink.seam;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
@@ -153,8 +153,8 @@ class _CraftRecipeCard extends StatelessWidget {
                     state: recipe.crafted
                         ? _TileState.spent
                         : missingIds.contains(skill.id)
-                        ? _TileState.missing
-                        : _TileState.known,
+                            ? _TileState.missing
+                            : _TileState.known,
                     knownTag: t('craft_known_tag'),
                     missingTag: t('craft_missing_tag'),
                   ),
@@ -196,22 +196,22 @@ class _Sign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 22),
-    child: SizedBox(
-      width: 22,
-      child: text == null
-          ? Icon(Icons.arrow_forward, size: IconSize.s16, color: color)
-          : Text(
-              text!,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: InkFonts.system,
-                fontSize: 20,
-                color: color,
-              ),
-            ),
-    ),
-  );
+        padding: const EdgeInsets.only(top: 22),
+        child: SizedBox(
+          width: 22,
+          child: text == null
+              ? Icon(Icons.arrow_forward, size: IconSize.s16, color: color)
+              : Text(
+                  text!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: InkFonts.system,
+                    fontSize: 20,
+                    color: color,
+                  ),
+                ),
+        ),
+      );
 }
 
 /// A skill's icon on a framed tile with its name under it and, in the
@@ -294,8 +294,7 @@ class _SkillTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.labelLarge?.copyWith(
             // A long word (Détermination) shrinks rather than breaks.
-            fontSize:
-                skill.name
+            fontSize: skill.name
                         .split(' ')
                         .fold(0, (m, w) => w.length > m ? w.length : m) >
                     11
@@ -357,10 +356,8 @@ Future<void> _confirmAndMerge(
     ),
   );
   if (confirmed != true) return;
-  await ref
-      .read(playerSessionProvider.notifier)
-      .mergeSkills(
-        inputSkillIds: [for (final s in recipe.inputs) s.id],
-        resultSkillId: recipe.result.id,
-      );
+  await ref.read(playerSessionProvider.notifier).mergeSkills(
+    inputSkillIds: [for (final s in recipe.inputs) s.id],
+    resultSkillId: recipe.result.id,
+  );
 }

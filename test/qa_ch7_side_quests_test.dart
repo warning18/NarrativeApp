@@ -34,22 +34,22 @@ void main() {
 
   // The party stands at 7400 with the claim flag the sail needs.
   bool open(Set<String> flags, List<String> done) => mainQuestOpen(
-    loop: loop,
-    story: story,
-    activityCount: 0,
-    questCount: chapterQuestCount(
-      chapter: 7,
-      quests: quests,
-      completedQuestIds: done,
-    ),
-    flags: flags,
-    visitedNodeIds: const [],
-  );
+        loop: loop,
+        story: story,
+        activityCount: 0,
+        questCount: chapterQuestCount(
+          chapter: 7,
+          quests: quests,
+          completedQuestIds: done,
+        ),
+        flags: flags,
+        visitedNodeIds: const [],
+      );
 
   List<String> hub(Set<String> flags) => [
-    for (final c in story.nodeFor('7400')!.choices)
-      if (!c.isHiddenFor(flags)) c.nextId,
-  ];
+        for (final c in story.nodeFor('7400')!.choices)
+          if (!c.isHiddenFor(flags)) c.nextId,
+      ];
 
   // A save with objective tracking (a save from before it grandfathers every
   // active quest, which then counts as met).

@@ -21,11 +21,11 @@ import 'ink/ink_weather.dart' show InkSeasonBehind;
 /// The strings' stem of [view]'s stop: `rest`, `shop`, `treasure` or the
 /// event's id.
 String descentStopStem(DescentStopView view) => switch (view.kind) {
-  DescentStopKind.event => descentEventId(view.event!),
-  DescentStopKind.rest => 'rest',
-  DescentStopKind.shop => 'shop',
-  DescentStopKind.treasure => 'treasure',
-};
+      DescentStopKind.event => descentEventId(view.event!),
+      DescentStopKind.rest => 'rest',
+      DescentStopKind.shop => 'shop',
+      DescentStopKind.treasure => 'treasure',
+    };
 
 /// The key of what choice [option] gave ([passed]: a check's outcome), or
 /// null when the stop says nothing of it (the trader and the treasure go

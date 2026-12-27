@@ -36,14 +36,14 @@ Future<void> _shot(WidgetTester tester, String name) async {
 }
 
 Widget _host(Widget Function(BuildContext) build) => MaterialApp(
-  theme: buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.dark)),
-  home: Scaffold(
-    body: RepaintBoundary(
-      key: _shotKey,
-      child: Builder(builder: build),
-    ),
-  ),
-);
+      theme: buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.dark)),
+      home: Scaffold(
+        body: RepaintBoundary(
+          key: _shotKey,
+          child: Builder(builder: build),
+        ),
+      ),
+    );
 
 RewardCardData _quest(
   BuildContext context, {

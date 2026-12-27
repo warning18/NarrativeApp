@@ -29,16 +29,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
     await tester.tap(find.text('Journey').last);
-    for (
-      var i = 0;
-      i < 60 &&
-          (i < 8 ||
-              find
-                  .byKey(const ValueKey('journey_city_list'))
-                  .evaluate()
-                  .isEmpty);
-      i++
-    ) {
+    for (var i = 0;
+        i < 60 &&
+            (i < 8 ||
+                find
+                    .byKey(const ValueKey('journey_city_list'))
+                    .evaluate()
+                    .isEmpty);
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 200)),
       );
@@ -71,8 +69,8 @@ void main() {
         (w) =>
             w.key is ValueKey<String> &&
             (w.key! as ValueKey<String>).value.startsWith(
-              'journey_city_pin_count_',
-            ),
+                  'journey_city_pin_count_',
+                ),
       ),
       findsNothing,
     );

@@ -102,20 +102,20 @@ void main() {
       tester,
     ) async {
       Future<void> show(PowerTier tier) => tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(
-            child: SizedBox(
-              width: 64,
-              height: 128,
-              child: PowerCloth(
-                tier: tier,
-                child: const ColoredBox(color: Color(0xFFAA3333)),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Center(
+                child: SizedBox(
+                  width: 64,
+                  height: 128,
+                  child: PowerCloth(
+                    tier: tier,
+                    child: const ColoredBox(color: Color(0xFFAA3333)),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      );
+          );
       for (final tier in PowerTier.values) {
         await show(tier);
         expect(find.byKey(Key('power_cloth_${tier.name}')), findsOneWidget);
@@ -133,8 +133,7 @@ void main() {
         );
         expect(hair, full ? findsNothing : findsOneWidget, reason: tier.name);
         if (!full) {
-          final top =
-              tester.getTopLeft(hair).dy -
+          final top = tester.getTopLeft(hair).dy -
               tester.getTopLeft(find.byType(PowerCloth)).dy;
           expect(
             top,
@@ -148,15 +147,15 @@ void main() {
 
   group('on a banner', () {
     Widget host(PoliticsState politics, Widget child) => ProviderScope(
-      overrides: [
-        clanDataProvider.overrideWithValue(data),
-        politicsProvider.overrideWithValue(politics),
-      ],
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Center(child: child),
-      ),
-    );
+          overrides: [
+            clanDataProvider.overrideWithValue(data),
+            politicsProvider.overrideWithValue(politics),
+          ],
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(child: child),
+          ),
+        );
 
     testWidgets(
       'a clan wears the disc of its standing and the cloth of its power',

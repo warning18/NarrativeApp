@@ -16,8 +16,7 @@ List<String> shopStockFor(Map<String, dynamic> shop, {required int chapter}) {
   if (pool.isEmpty) return _ids(shop['initialStock']);
   if (draw <= 0 || draw >= pool.length) return pool;
   final seed = stableHash('${shop['shopID']}@$chapter');
-  final order = [...pool]
-    ..sort((a, b) {
+  final order = [...pool]..sort((a, b) {
       final ha = stableHash('$seed:$a'), hb = stableHash('$seed:$b');
       return ha != hb ? ha.compareTo(hb) : a.compareTo(b);
     });
@@ -87,7 +86,8 @@ String? shopKeeperLine(
     StandingTier.hostile ||
     StandingTier.resented ||
     StandingTier.unfriendly ||
-    StandingTier.wary => line('keeperLineWary'),
+    StandingTier.wary =>
+      line('keeperLineWary'),
     StandingTier.trusted => line('keeperLineTrusted'),
     StandingTier.sworn => line('keeperLineSworn') ?? line('keeperLineTrusted'),
     _ => null,

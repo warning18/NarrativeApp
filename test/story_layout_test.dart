@@ -107,9 +107,7 @@ void main() {
     final hub = story.nodeFor('2015')!;
     final finished = hub.choices.firstWhere((c) => c.hideIfFlags.isNotEmpty);
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

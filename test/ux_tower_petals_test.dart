@@ -130,9 +130,10 @@ void main() {
   }
 
   String skillOf(String rarity) => ([
-    for (final MapEntry(:key, :value) in data.skills.entries)
-      if (value is Map && value['rarity'] == rarity) key,
-  ]..sort()).first;
+        for (final MapEntry(:key, :value) in data.skills.entries)
+          if (value is Map && value['rarity'] == rarity) key,
+      ]..sort())
+          .first;
 
   testWidgets('petals go behind every card: gear and skills', (tester) async {
     final run = table('sword_t1').copyWith(

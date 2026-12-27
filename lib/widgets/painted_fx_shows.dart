@@ -719,8 +719,7 @@ void paintShow(
           fill(const Color(0xFF3C3E4C), 0.7 * (1 - k)),
         );
       }
-      final cl =
-          ((ms - 500) / 250).clamp(0.0, 1.0) *
+      final cl = ((ms - 500) / 250).clamp(0.0, 1.0) *
           (ms > 1150 ? (1 - (ms - 1150) / 250).clamp(0.0, 1.0) : 1.0);
       if (cl > 0) {
         final x = c.dx + s * 1.0, y = c.dy;
@@ -783,8 +782,7 @@ void paintShow(
           );
         }
       }
-      final scald =
-          ((ms - 800) / 400).clamp(0.0, 1.0) *
+      final scald = ((ms - 800) / 400).clamp(0.0, 1.0) *
           (ms > 1400 ? (1 - (ms - 1400) / 300).clamp(0.0, 1.0) : 1.0);
       if (scald > 0) {
         canvas.drawRect(
@@ -894,8 +892,7 @@ void paintShow(
           );
         }
       }
-      final haze =
-          ((ms - 300) / 400).clamp(0.0, 1.0) *
+      final haze = ((ms - 300) / 400).clamp(0.0, 1.0) *
           (ms > 1200 ? (1 - (ms - 1200) / 300).clamp(0.0, 1.0) : 1.0);
       if (haze > 0) {
         canvas.drawRect(

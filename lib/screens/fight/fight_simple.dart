@@ -95,7 +95,8 @@ bool simpleFightPageOf({
   required bool tower,
   required bool giant,
   bool tutorial = false,
-}) => simpleFightPage && tower && !giant;
+}) =>
+    simpleFightPage && tower && !giant;
 
 /// Where the far floor of each fight plate is: its height as a fraction of the
 /// plate's, and the left and right limits of where a foe may stand, as
@@ -240,8 +241,7 @@ Future<void> precacheFightFigures({
   required Iterable<String> enemyIds,
 }) {
   // The chosen hero's own back view first (as the page draws it).
-  final hero =
-      heroDollNorthAsset(raceId, callingId) ??
+  final hero = heroDollNorthAsset(raceId, callingId) ??
       heroNorthAsset(heroWalkName(raceId, callingId)) ??
       'assets/visuals/colossus/hero_back.png';
   return Future.wait([
@@ -272,8 +272,7 @@ Future<BossFrame> _plainFrameOf(String asset) =>
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
-            lum +=
-                (0.2126 * bytes[i] +
+            lum += (0.2126 * bytes[i] +
                     0.7152 * bytes[i + 1] +
                     0.0722 * bytes[i + 2]) /
                 255;
@@ -397,10 +396,10 @@ extension _FightSimple on _FightScreenState {
       widget.modifiers.tower && !towerShows(ref, 'odds');
 
   bool get _simple => simpleFightPageOf(
-    tower: widget.modifiers.tower,
-    giant: _colossus != null,
-    tutorial: widget.modifiers.tutorial,
-  );
+        tower: widget.modifiers.tower,
+        giant: _colossus != null,
+        tutorial: widget.modifiers.tutorial,
+      );
 
   Widget _buildSimpleBattle(
     Map<String, dynamic> dice,
@@ -439,12 +438,10 @@ extension _FightSimple on _FightScreenState {
               false),
     );
     final rollsLeft = max(0, _rollCap - _rollCount);
-    final allLocked =
-        acting.isNotEmpty &&
+    final allLocked = acting.isNotEmpty &&
         acting.every((a) => _lockedActorIds.contains(a.id));
-    final heroBlow = _awaitingDecision && !_rolling && preview != null
-        ? preview.shown
-        : 0;
+    final heroBlow =
+        _awaitingDecision && !_rolling && preview != null ? preview.shown : 0;
     final pad = MediaQuery.paddingOf(context);
     final tight = box.height < 700;
     final dieZone = _dieZoneOf(box);
@@ -457,8 +454,7 @@ extension _FightSimple on _FightScreenState {
     TextStyle ts(double s, {Color c = fxPaper}) => _simpleText(s, c);
     final strip = _buildSimpleStrip(session, skills, items, ts);
 
-    final turnTop =
-        pad.top +
+    final turnTop = pad.top +
         42 +
         (_floorWord() == null ? 0 : 28) +
         (_stackedRuleTags(box, ts).isEmpty ? 0 : 28);
@@ -793,12 +789,12 @@ extension _FightSimple on _FightScreenState {
                     // Only the foes' turn is named: the lit button says
                     // it is yours.
                     : foesTurn
-                    ? Text(
-                        tr(ref, 'simple_foe_turn'),
-                        key: const Key('simple_foe_turn'),
-                        style: ts(14, c: fxWindUp),
-                      )
-                    : const SizedBox.shrink(),
+                        ? Text(
+                            tr(ref, 'simple_foe_turn'),
+                            key: const Key('simple_foe_turn'),
+                            style: ts(14, c: fxWindUp),
+                          )
+                        : const SizedBox.shrink(),
               ),
             ),
           ),
@@ -808,8 +804,7 @@ extension _FightSimple on _FightScreenState {
         if (!_tagsStack)
           Positioned(
             top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
-            left:
-                10 +
+            left: 10 +
                 (_turnWordHidden || !foesTurn ? 0 : _turnWordWidth(ts) + 8),
             right: 60,
             child: Material(
@@ -1191,8 +1186,7 @@ extension _FightSimple on _FightScreenState {
     final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
-    final heroAsset =
-        heroDollNorthAsset(ids.race, ids.calling) ??
+    final heroAsset = heroDollNorthAsset(ids.race, ids.calling) ??
         heroNorthAsset(name) ??
         'assets/visuals/colossus/hero_back.png';
     // No crowding: one foe in the middle of the plate's limits, two well
@@ -1225,8 +1219,8 @@ extension _FightSimple on _FightScreenState {
               opacity: e.fled
                   ? .4
                   : _foeStillShown(e)
-                  ? 1
-                  : 0,
+                      ? 1
+                      : 0,
               child: GestureDetector(
                 key: Key('simple_foe_${e.key}'),
                 behavior: HitTestBehavior.opaque,
@@ -1246,8 +1240,7 @@ extension _FightSimple on _FightScreenState {
                         child: _HitFlash(
                           hp: e.currentHealth,
                           child: _SceneFigure(
-                            asset:
-                                bossSouthAsset(e.enemyId) ??
+                            asset: bossSouthAsset(e.enemyId) ??
                                 _frontAssetOf(e.enemyId) ??
                                 enemyFightSprite(e.enemyId)?.idleAsset,
                             k: kf,
@@ -1406,13 +1399,14 @@ extension _FightSimple on _FightScreenState {
 
   /// The width of the foes' turn word, so the tags after it make room.
   double _turnWordWidth(TextStyle Function(double, {Color c}) ts) => [
-    for (final k in const ['simple_foe_turn'])
-      (TextPainter(
-        text: TextSpan(text: tr(ref, k), style: ts(14)),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout()).width,
-  ].reduce(max);
+        for (final k in const ['simple_foe_turn'])
+          (TextPainter(
+            text: TextSpan(text: tr(ref, k), style: ts(14)),
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+          )..layout())
+              .width,
+      ].reduce(max);
 
   /// The rules at work that the old page shows as chips, said as small tags on
   /// the new pages: a waiting Hex (the best die is thrown again), Silence (the
@@ -1474,12 +1468,13 @@ extension _FightSimple on _FightScreenState {
   Widget _ruleTagMark(
     ({String label, Color color, IconData icon, String tip}) t,
     TextStyle Function(double, {Color c}) ts,
-  ) => GestureDetector(
-    key: Key('rule_tag_${t.icon.codePoint}'),
-    behavior: HitTestBehavior.opaque,
-    onTap: () => _fightNotice(context, icon: t.icon, message: t.tip),
-    child: Text(t.label, style: ts(12, c: t.color)),
-  );
+  ) =>
+      GestureDetector(
+        key: Key('rule_tag_${t.icon.codePoint}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _fightNotice(context, icon: t.icon, message: t.tip),
+        child: Text(t.label, style: ts(12, c: t.color)),
+      );
 
   /// Whether the rules' tags stand in the corner stack (under the weather and
   /// the floor's word) rather than beside the turn word.
@@ -1487,8 +1482,8 @@ extension _FightSimple on _FightScreenState {
 
   /// The rules' tags of the corner stack: those that fit the line there.
   List<({String label, Color color, IconData icon, String tip})>
-  _stackedRuleTags(Size box, TextStyle Function(double, {Color c}) ts) =>
-      _tagsStack ? _ruleTagsFit(box.width - 8 - 64, ts) : const [];
+      _stackedRuleTags(Size box, TextStyle Function(double, {Color c}) ts) =>
+          _tagsStack ? _ruleTagsFit(box.width - 8 - 64, ts) : const [];
 
   /// The rule tags that fit in [room] dp (the Tide gives way first).
   List<({String label, Color color, IconData icon, String tip})> _ruleTagsFit(
@@ -1503,7 +1498,8 @@ extension _FightSimple on _FightScreenState {
               text: TextSpan(text: t.label, style: ts(12)),
               textDirection: TextDirection.ltr,
               textScaler: MediaQuery.textScalerOf(context),
-            )..layout()).width *
+            )..layout())
+                .width *
             11 /
             9 +
         8;
@@ -1549,53 +1545,53 @@ extension _FightSimple on _FightScreenState {
   /// A fighter's statuses as the plates draw them: an icon, the turns left,
   /// the name for a long press.
   List<FightPlateStatus> _plateStatuses(List<StatusEffect> effects) => [
-    for (final s in effects)
-      FightPlateStatus(
-        icon: switch (s.type) {
-          StatusEffectType.poison => Icons.science_outlined,
-          StatusEffectType.burn => Icons.local_fire_department,
-          StatusEffectType.chill => Icons.ac_unit,
-          StatusEffectType.shock => Icons.bolt,
-          StatusEffectType.frozen => Icons.severe_cold,
-          StatusEffectType.stun => Icons.flash_off,
-          StatusEffectType.weaken => Icons.trending_down,
-        },
-        // Chill and Shock last "until used": their count is the stacks.
-        // A Burn's turns are the sky's (a rain storm: one, #1826).
-        count: s.type == StatusEffectType.burn
-            ? nextTickFor(effects, s.type, sky: _sky).turnsLeft
-            : s.remainingTurns >= 1000
-            ? s.magnitude
-            : s.remainingTurns,
-        color: switch (s.type) {
-          StatusEffectType.poison => Colors.lightGreenAccent,
-          StatusEffectType.burn => Colors.deepOrangeAccent,
-          StatusEffectType.chill => Colors.lightBlueAccent,
-          StatusEffectType.shock => Colors.yellowAccent,
-          StatusEffectType.frozen => Colors.cyanAccent,
-          StatusEffectType.stun => Colors.amberAccent,
-          StatusEffectType.weaken => Colors.purpleAccent,
-        },
-        tip: tr(ref, 'status_${s.type.name}_label'),
-        body: fightEffectBody(
-          ref.read(appLanguageProvider),
-          switch (s.type) {
-            StatusEffectType.poison => FightEffect.poison,
-            StatusEffectType.burn => FightEffect.burn,
-            StatusEffectType.chill => FightEffect.chill,
-            StatusEffectType.shock => FightEffect.shock,
-            StatusEffectType.frozen => FightEffect.frozen,
-            StatusEffectType.stun => stunChipOf(s),
-            StatusEffectType.weaken => FightEffect.weaken,
-          },
-          n: s.magnitude,
-          turns: s.remainingTurns >= 1000 ? 0 : s.remainingTurns,
-          tick: s.type == StatusEffectType.burn
-              ? nextTickFor(effects, s.type, sky: _sky)
-              : null,
-        ),
-      ),
-  ];
+        for (final s in effects)
+          FightPlateStatus(
+            icon: switch (s.type) {
+              StatusEffectType.poison => Icons.science_outlined,
+              StatusEffectType.burn => Icons.local_fire_department,
+              StatusEffectType.chill => Icons.ac_unit,
+              StatusEffectType.shock => Icons.bolt,
+              StatusEffectType.frozen => Icons.severe_cold,
+              StatusEffectType.stun => Icons.flash_off,
+              StatusEffectType.weaken => Icons.trending_down,
+            },
+            // Chill and Shock last "until used": their count is the stacks.
+            // A Burn's turns are the sky's (a rain storm: one, #1826).
+            count: s.type == StatusEffectType.burn
+                ? nextTickFor(effects, s.type, sky: _sky).turnsLeft
+                : s.remainingTurns >= 1000
+                    ? s.magnitude
+                    : s.remainingTurns,
+            color: switch (s.type) {
+              StatusEffectType.poison => Colors.lightGreenAccent,
+              StatusEffectType.burn => Colors.deepOrangeAccent,
+              StatusEffectType.chill => Colors.lightBlueAccent,
+              StatusEffectType.shock => Colors.yellowAccent,
+              StatusEffectType.frozen => Colors.cyanAccent,
+              StatusEffectType.stun => Colors.amberAccent,
+              StatusEffectType.weaken => Colors.purpleAccent,
+            },
+            tip: tr(ref, 'status_${s.type.name}_label'),
+            body: fightEffectBody(
+              ref.read(appLanguageProvider),
+              switch (s.type) {
+                StatusEffectType.poison => FightEffect.poison,
+                StatusEffectType.burn => FightEffect.burn,
+                StatusEffectType.chill => FightEffect.chill,
+                StatusEffectType.shock => FightEffect.shock,
+                StatusEffectType.frozen => FightEffect.frozen,
+                StatusEffectType.stun => stunChipOf(s),
+                StatusEffectType.weaken => FightEffect.weaken,
+              },
+              n: s.magnitude,
+              turns: s.remainingTurns >= 1000 ? 0 : s.remainingTurns,
+              tick: s.type == StatusEffectType.burn
+                  ? nextTickFor(effects, s.type, sky: _sky)
+                  : null,
+            ),
+          ),
+      ];
 
   /// The foes' plates in one row above the group, never touching, and the
   /// hero's above him.
@@ -1617,8 +1613,7 @@ extension _FightSimple on _FightScreenState {
     // A guardian's plate is a little larger than the others (when the plates
     // still fit side by side).
     final plateW = FightFoePlate.widthFor(n, box.width);
-    final guardianExtra =
-        _guardianPlate &&
+    final guardianExtra = _guardianPlate &&
             n < 3 &&
             box.width - 12 - (n - 1) * 4 - n * plateW >= 12
         ? 12.0
@@ -1644,8 +1639,8 @@ extension _FightSimple on _FightScreenState {
     final midRaise = squeezed
         ? 0.0
         : foes.any((e) => e.affixes.isNotEmpty || _plateTag(e) != null)
-        ? 90.0
-        : 76.0;
+            ? 90.0
+            : 76.0;
     if (squeezed && plateX.length == 3) {
       // Three plates side by side across the width (113 dp each): none is
       // raised, so none leaves the screen's top, and each keeps its name.
@@ -1671,7 +1666,7 @@ extension _FightSimple on _FightScreenState {
     final foeAimedKey = (!aimOn || !heroStrikes)
         ? null
         : (_towerAimedFoeKey() ??
-              (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
+            (foes.length == 1 ? foes.first.key : _selectedTargets[hero.id]));
     // Where a plate's bottom edge stands (from the top): over its own foe, below
     // the corner marks and the turn word (a high flyer's plate never leaves
     // the screen).
@@ -1691,8 +1686,7 @@ extension _FightSimple on _FightScreenState {
             ),
             width: widthOf(e),
             // Three foes: the middle plate stands a row higher.
-            bottom:
-                box.height -
+            bottom: box.height -
                 plateTop(i, e) +
                 (foes.length >= 3 && i == 1 ? midRaise : 0) -
                 // The short screen's row of three sits a little lower, clear
@@ -1709,8 +1703,8 @@ extension _FightSimple on _FightScreenState {
                 affixes: e.affixes.isEmpty || squeezed
                     ? null
                     : e.affixes
-                          .map((a) => tr(ref, affixLabelKey(a)))
-                          .join(', '),
+                        .map((a) => tr(ref, affixLabelKey(a)))
+                        .join(', '),
                 elements: e.isAlive ? _elementMarks(e) : const [],
                 inlineElements: squeezed,
                 rolling: _foePhase,
@@ -1719,8 +1713,8 @@ extension _FightSimple on _FightScreenState {
                 // lands (1 next turn, 0 now), not a sentence.
                 heavyLabel:
                     e.chargedBlow != null || (e.pendingMove?.release ?? false)
-                    ? '0'
-                    : '1',
+                        ? '0'
+                        : '1',
                 hp: _shownHp('e:${e.key}', e.currentHealth),
                 maxHp: e.maxHealth,
                 // The aimed foe loses the blow (a resistance not yet met may
@@ -1730,16 +1724,16 @@ extension _FightSimple on _FightScreenState {
                 preview: heroBlow <= 0
                     ? 0
                     : (foes.length == 1 || foeAimedKey == e.key)
-                    ? min(heroPreview?.sureDamage ?? heroBlow, e.currentHealth)
-                    : min(_splashLoss(heroPreview, e), e.currentHealth),
+                        ? min(heroPreview?.sureDamage ?? heroBlow,
+                            e.currentHealth)
+                        : min(_splashLoss(heroPreview, e), e.currentHealth),
                 unsure: heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
                 stopped: e.isAlive && _toldStopped(e),
                 previewMax: heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
                     ? min(heroPreview!.shownOn(e), e.currentHealth)
                     : 0,
                 // A blow that surely fells it says KO after the arrow.
-                ko:
-                    heroBlow > 0 &&
+                ko: heroBlow > 0 &&
                     e.isAlive &&
                     ((foes.length == 1 || foeAimedKey == e.key)
                         ? (heroPreview?.lethal ?? false)
@@ -1748,16 +1742,15 @@ extension _FightSimple on _FightScreenState {
                 // shown yet (a big hit always is), as on today's page.
                 next:
                     _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
-                    ? null
-                    : _plateNext(e),
+                        ? null
+                        : _plateNext(e),
                 statuses: _plateStatuses(e.statusEffects),
                 guard: e.guard,
                 guardTip: tr(ref, 'effect_block_label'),
                 aimed: foeAimedKey == e.key,
                 dead: !e.isAlive,
                 narrow: narrow,
-                onNextTap: () =>
-                    foes.length >= 2 &&
+                onNextTap: () => foes.length >= 2 &&
                         _awaitingDecision &&
                         !_rolling &&
                         !_over &&
@@ -1771,8 +1764,7 @@ extension _FightSimple on _FightScreenState {
           ),
       Positioned(
         // To the right of the hero at his shoulders, below the cut.
-        left:
-            box.width * .22 +
+        left: box.width * .22 +
             heroHalfWidthPx(
                   heroIdsOf(context).race,
                   heroIdsOf(context).calling,
@@ -1793,8 +1785,7 @@ extension _FightSimple on _FightScreenState {
             hp: _shownHp('m:${hero.id}', hero.currentHealth),
             maxHp: hero.maxHealth,
             // The forecast drops the blow of a lone foe the strike kills.
-            incoming:
-                foes.length == 1 &&
+            incoming: foes.length == 1 &&
                     heroBlow > 0 &&
                     (heroPreview?.lethal ?? false)
                 ? 0
@@ -1805,10 +1796,9 @@ extension _FightSimple on _FightScreenState {
             armour: _armourMeterOn
                 ? hero.armourMeter
                 : hero.armor +
-                      equipmentBonusFor(hero.equippedItemIds, items, 'armor'),
-            armourMax: _armourMeterOn
-                ? max(hero.armourOpening, hero.armourMeter)
-                : 0,
+                    equipmentBonusFor(hero.equippedItemIds, items, 'armor'),
+            armourMax:
+                _armourMeterOn ? max(hero.armourOpening, hero.armourMeter) : 0,
             armourAfter: _armourMeterOn
                 ? _incomingBreakdown(hero, items).meterAfter
                 : -1,
@@ -1831,9 +1821,13 @@ extension _FightSimple on _FightScreenState {
   /// middle, two apart, three over the width with the middle one further
   /// back); a flyer or a low foe takes its own place (fight_foe_places.dart).
   List<
-    ({String look, FoeStance stance, double cx, double feetY, double floorY})
-  >
-  _foeSpots(Size box) {
+      ({
+        String look,
+        FoeStance stance,
+        double cx,
+        double feetY,
+        double floorY
+      })> _foeSpots(Size box) {
     final foes = _enemies;
     final kf = _sceneScales(box).kf;
     final floorLine = farFloorOf(_plateHere());
@@ -1841,13 +1835,12 @@ extension _FightSimple on _FightScreenState {
     final xs = switch (foes.length) {
       1 => [floorLine.left + span * .5],
       2 => [floorLine.left + span * .22, floorLine.left + span * .78],
-      _ =>
-        floorLine.three ??
-            [
-              floorLine.left - span * .06,
-              floorLine.left + span * .5,
-              floorLine.left + span * 1.06,
-            ],
+      _ => floorLine.three ??
+          [
+            floorLine.left - span * .06,
+            floorLine.left + span * .5,
+            floorLine.left + span * 1.06,
+          ],
     };
     final far = _farOf(box);
     return [
@@ -1884,15 +1877,13 @@ extension _FightSimple on _FightScreenState {
                     ) !=
                     FoeStance.winged,
           );
-          final crowded =
-              stance != FoeStance.winged &&
+          final crowded = stance != FoeStance.winged &&
               [
                 for (var j = 0; j < foes.length; j++)
                   if (j != i) xs[min(j, xs.length - 1)] * box.width,
               ].any((x) => (x - spot.cx).abs() < 52 * kf);
-          final tallest = foes
-              .map((f) => foeTopPxOf(f.enemyId))
-              .fold(54.0, max);
+          final tallest =
+              foes.map((f) => foeTopPxOf(f.enemyId)).fold(54.0, max);
           final rowTop =
               far - tallest * kf - (foes.length >= 3 ? 14 : 0) - 4 - 76 - 6;
           return (
@@ -1907,9 +1898,9 @@ extension _FightSimple on _FightScreenState {
                   : spot.feetY,
               stance == FoeStance.winged
                   ? MediaQuery.paddingOf(context).top +
-                        134 +
-                        foeTopPxOf(e.enemyId) * kf +
-                        4
+                      134 +
+                      foeTopPxOf(e.enemyId) * kf +
+                      4
                   : 0.0,
             ),
             floorY: floorY,
@@ -1945,8 +1936,7 @@ extension _FightSimple on _FightScreenState {
       final seen = widget.modifiers.tower && towerMovesAlwaysTold
           ? _seenThroughKey(e)
           : null;
-      text =
-          '${name == null || name.isEmpty ? kind : '$name \u2014 $kind'}'
+      text = '${name == null || name.isEmpty ? kind : '$name \u2014 $kind'}'
           '${seen == null ? '' : ' ${tr(ref, seen)}'}';
     }
     _fightNotice(context, icon: icon, message: text);
@@ -1987,9 +1977,8 @@ extension _FightSimple on _FightScreenState {
     ];
     final block = Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: onStrip
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+      crossAxisAlignment:
+          onStrip ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         for (final (i, l) in lines.indexed)
           Text(
@@ -2066,11 +2055,11 @@ extension _FightSimple on _FightScreenState {
     final bits = _outcomeBits(acting.first, preview, heroBlow);
     if (bits.length > 1) {
       IconData icon(String k) => switch (k) {
-        'heal' => Icons.favorite,
-        'guard' => Icons.shield_outlined,
-        'mana' => manaIcon,
-        _ => Icons.bolt,
-      };
+            'heal' => Icons.favorite,
+            'guard' => Icons.shield_outlined,
+            'mana' => manaIcon,
+            _ => Icons.bolt,
+          };
       return FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
@@ -2097,11 +2086,11 @@ extension _FightSimple on _FightScreenState {
       onTap: parts == null
           ? null
           : () => _fightNotice(
-              context,
-              icon: Icons.calculate_outlined,
-              message: _partsLines(parts),
-              duration: const Duration(milliseconds: 4200),
-            ),
+                context,
+                icon: Icons.calculate_outlined,
+                message: _partsLines(parts),
+                duration: const Duration(milliseconds: 4200),
+              ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(word, key: const Key('simple_strike_word'), style: ts(17)),
@@ -2160,8 +2149,7 @@ extension _FightSimple on _FightScreenState {
         bool crit,
         bool heavy,
         int round,
-      })
-      s, {
+      }) s, {
       bool named = true,
     }) {
       // "You dodged Bandit" stands whole, with no name before it.
@@ -2184,10 +2172,10 @@ extension _FightSimple on _FightScreenState {
       return named && _enemies.length > 1
           ? '${s.name}: ${parts.join(', ')}'
           : s.heavy
-          ? parts.join(', ')
-          : '${tr(ref, 'simple_struck_blow')}'
-                '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00a0: ' : ': '}'
-                '${parts.join(', ')}';
+              ? parts.join(', ')
+              : '${tr(ref, 'simple_struck_blow')}'
+                  '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00a0: ' : ': '}'
+                  '${parts.join(', ')}';
     }
 
     // Two lines at most with the ground's line above: blows in one total.
@@ -2371,8 +2359,7 @@ extension _FightSimple on _FightScreenState {
   /// The foes' feet line on this screen.
   double _farOf(Size box) {
     final crop = _cropOf(box);
-    final line =
-        -crop +
+    final line = -crop +
         (box.height + crop) * farFloorOf(_plateHere()).y -
         simpleFoeLiftOf(box.height) -
         _stepRoom[_stepNow];
@@ -2381,8 +2368,7 @@ extension _FightSimple on _FightScreenState {
     // (which stands 70 under the feet) behind the die strip: the foes' feet
     // never stand lower than the hero's head + 16, the line Art's page plates
     // already keep.
-    final heroFeet =
-        box.height -
+    final heroFeet = box.height -
         MediaQuery.paddingOf(context).bottom -
         _dieZoneOf(box) -
         _heroGapOf(box);
@@ -2432,10 +2418,10 @@ extension _FightSimple on _FightScreenState {
     final shown = _previewShown(skills, items, ref.read(appLanguageProvider));
     // Every die takes the same footprint whatever its shape or class.
     Widget norm(Widget tile, double c) => SizedBox(
-      width: c + 8,
-      height: c + 8,
-      child: FittedBox(fit: BoxFit.contain, child: tile),
-    );
+          width: c + 8,
+          height: c + 8,
+          child: FittedBox(fit: BoxFit.contain, child: tile),
+        );
     final Widget die = rolled
         ? FittedBox(
             fit: BoxFit.scaleDown,
@@ -2519,8 +2505,7 @@ extension _FightSimple on _FightScreenState {
                         if (_justHurried) return;
                         _confirmRoll(skills, items);
                       },
-                onRoll:
-                    (!anyDie ||
+                onRoll: (!anyDie ||
                         _over ||
                         _rolling ||
                         _settlingRound ||
@@ -2717,8 +2702,8 @@ extension _FightSimple on _FightScreenState {
         note: () => (_aimApi?.nextScatters() ?? false)
             ? tr(ref, 'aim_scatter_warn')
             : _trackerShotOnTable()
-            ? tr(ref, 'aim_called_shot')
-            : null,
+                ? tr(ref, 'aim_called_shot')
+                : null,
       );
     }
     // An Inker's Edge or a Tracker's Aim asleep in the Green Descent: one
@@ -2766,16 +2751,16 @@ extension _FightSimple on _FightScreenState {
     final infoKey = _inker
         ? 'edge_label'
         : _kindler
-        ? 'fire_label'
-        : 'aim_label';
+            ? 'fire_label'
+            : 'aim_label';
     final castable = known.where(_canPaySpell).length;
     Widget button(Widget child) => Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 46, minWidth: 46),
-        child: Center(child: child),
-      ),
-    );
+          padding: const EdgeInsets.only(right: 8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46, minWidth: 46),
+            child: Center(child: child),
+          ),
+        );
     final hasButtons = known.isNotEmpty || _drawer;
     return (
       top: SizedBox(
@@ -2861,8 +2846,8 @@ extension _FightSimple on _FightScreenState {
   String? _trackerNote() => (_aimApi?.nextScatters() ?? false)
       ? tr(ref, 'aim_scatter_warn')
       : _trackerShotOnTable()
-      ? tr(ref, 'aim_called_shot')
-      : null;
+          ? tr(ref, 'aim_called_shot')
+          : null;
 
   Widget _compactCore(
     TextStyle Function(double, {Color c}) ts, {
@@ -3048,8 +3033,8 @@ extension _FightSimple on _FightScreenState {
     // The skill's own name leads when the face has one ("Cleave 7").
     final named =
         face != null && face.faceName.isNotEmpty && face.faceName != face.type
-        ? face.faceName
-        : null;
+            ? face.faceName
+            : null;
     // What the face does, in order: damage, heal, guard, mana.
     final bits = <({String kind, int n})>[
       if (heroBlow > 0 &&
@@ -3076,22 +3061,21 @@ extension _FightSimple on _FightScreenState {
       return face.faceName;
     }
     // A blow that fells its foe for certain says so (the KO rule included).
-    final ko = (p?.lethal ?? false)
-        ? ' ${tr(ref, 'preview_lethal_label')}'
-        : '';
+    final ko =
+        (p?.lethal ?? false) ? ' ${tr(ref, 'preview_lethal_label')}' : '';
     // A full bar says its calling's word: HEAVY, AIM (the Called Shot), EDGE.
     final payoffWord = _tracker
         ? tr(ref, 'aim_label').toUpperCase()
         : _inker
-        ? tr(ref, 'edge_label').toUpperCase()
-        : tr(ref, 'fury_heavy');
+            ? tr(ref, 'edge_label').toUpperCase()
+            : tr(ref, 'fury_heavy');
     String plain(({String kind, int n}) b) => switch (b.kind) {
-      'heavy' => '$payoffWord ${b.n}$ko',
-      'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}$ko',
-      'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
-      'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
-      _ => '${_manaWord()} +${b.n}',
-    };
+          'heavy' => '$payoffWord ${b.n}$ko',
+          'hit' => '${named ?? tr(ref, 'colossus_strike')} ${b.n}$ko',
+          'heal' => '${tr(ref, 'face_kind_heal')} ${b.n}',
+          'guard' => '${tr(ref, 'face_kind_defend')} ${b.n}',
+          _ => '${_manaWord()} +${b.n}',
+        };
     if (bits.length == 1) {
       final b = bits.first;
       // "Ember Ward: Block 4": the name leads a heal or a guard.
@@ -3104,12 +3088,13 @@ extension _FightSimple on _FightScreenState {
     }
     // Several things: each named, short ("Stoneskin: hits 42, heals 6").
     String each(({String kind, int n}) b) => switch (b.kind) {
-      'heavy' => '${payoffWord.toLowerCase()} ${b.n}$ko',
-      'hit' => '${tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}')}$ko',
-      'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),
-      'guard' => tr(ref, 'simple_word_guards').replaceAll('{n}', '${b.n}'),
-      _ => '${_manaWord().toLowerCase()} +${b.n}',
-    };
+          'heavy' => '${payoffWord.toLowerCase()} ${b.n}$ko',
+          'hit' =>
+            '${tr(ref, 'simple_word_hits').replaceAll('{n}', '${b.n}')}$ko',
+          'heal' => tr(ref, 'simple_word_heals').replaceAll('{n}', '${b.n}'),
+          'guard' => tr(ref, 'simple_word_guards').replaceAll('{n}', '${b.n}'),
+          _ => '${_manaWord().toLowerCase()} +${b.n}',
+        };
     final list = bits.map(each).join(', ');
     return named == null ? list : '$named: $list';
   }
@@ -3121,8 +3106,8 @@ extension _FightSimple on _FightScreenState {
   /// The names of a fighter's statuses (Burn, Chill, Frozen...), for the line's
   /// screen-reader label.
   List<String> _statusNames(List<StatusEffect> effects) => [
-    for (final s in effects) tr(ref, 'status_${s.type.name}_label'),
-  ];
+        for (final s in effects) tr(ref, 'status_${s.type.name}_label'),
+      ];
 
   /// The key of the foe the picked die is aimed at, or null.
   String? _towerAimedFoeKey() {
@@ -3133,29 +3118,29 @@ extension _FightSimple on _FightScreenState {
 }
 
 TextStyle _simpleText(double s, Color c) => TextStyle(
-  fontFamily: 'PixelifySans',
-  fontSize: s,
-  color: c,
-  fontWeight: FontWeight.w600,
-  shadows: const [
-    Shadow(color: fxShadow, offset: Offset(1, 0)),
-    Shadow(color: fxShadow, offset: Offset(-1, 0)),
-    Shadow(color: fxShadow, offset: Offset(0, 1)),
-    Shadow(color: fxShadow, offset: Offset(0, -1)),
-  ],
-);
+      fontFamily: 'PixelifySans',
+      fontSize: s,
+      color: c,
+      fontWeight: FontWeight.w600,
+      shadows: const [
+        Shadow(color: fxShadow, offset: Offset(1, 0)),
+        Shadow(color: fxShadow, offset: Offset(-1, 0)),
+        Shadow(color: fxShadow, offset: Offset(0, 1)),
+        Shadow(color: fxShadow, offset: Offset(0, -1)),
+      ],
+    );
 
 /// [child] centred over [rect]'s top edge, [gap] above it.
 Widget _simpleLabel(Rect rect, Widget child, {double gap = 4}) => Positioned(
-  left: rect.center.dx - 60,
-  width: 120,
-  bottom: null,
-  top: rect.top - gap,
-  child: FractionalTranslation(
-    translation: const Offset(0, -1),
-    child: Center(child: child),
-  ),
-);
+      left: rect.center.dx - 60,
+      width: 120,
+      bottom: null,
+      top: rect.top - gap,
+      child: FractionalTranslation(
+        translation: const Offset(0, -1),
+        child: Center(child: child),
+      ),
+    );
 
 /// One thin line: the health bar, blue dots for guard and orange for
 /// afflictions under it, the number beside it when asked.
@@ -3173,15 +3158,15 @@ Widget _simpleLine(
 }) {
   final frac = maxHp <= 0 ? 0.0 : (hp / maxHp).clamp(0.0, 1.0);
   Widget dot(Color c) => Container(
-    width: 7,
-    height: 7,
-    margin: const EdgeInsets.only(right: 3),
-    decoration: BoxDecoration(
-      color: c,
-      shape: BoxShape.circle,
-      border: Border.all(color: fxOutline, width: 1),
-    ),
-  );
+        width: 7,
+        height: 7,
+        margin: const EdgeInsets.only(right: 3),
+        decoration: BoxDecoration(
+          color: c,
+          shape: BoxShape.circle,
+          border: Border.all(color: fxOutline, width: 1),
+        ),
+      );
   final bar = SizedBox(
     width: w,
     height: 7,
@@ -3259,46 +3244,47 @@ Widget _simpleRing(
   String label,
   Key key,
   TextStyle Function(double, {Color c}) ts,
-) => Semantics(
-  button: true,
-  enabled: enabled,
-  label: '$label ($count)',
-  excludeSemantics: true,
-  child: Opacity(
-    opacity: enabled ? 1 : .45,
-    child: GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: enabled ? onTap : null,
-      child: SizedBox(
-        width: 48,
-        height: 48,
-        child: Center(
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: inkBlack,
-              shape: BoxShape.circle,
-              border: Border.all(color: fxPaper, width: 2),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(ic, size: IconSize.s24, color: fxPaper),
-                Positioned(
-                  right: 4,
-                  bottom: 2,
-                  child: Text('$count', style: ts(10)),
+) =>
+    Semantics(
+      button: true,
+      enabled: enabled,
+      label: '$label ($count)',
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: enabled ? 1 : .45,
+        child: GestureDetector(
+          key: key,
+          behavior: HitTestBehavior.opaque,
+          onTap: enabled ? onTap : null,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: inkBlack,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: fxPaper, width: 2),
                 ),
-              ],
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(ic, size: IconSize.s24, color: fxPaper),
+                    Positioned(
+                      right: 4,
+                      bottom: 2,
+                      child: Text('$count', style: ts(10)),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 /// Builds [builder] over the sprite of [figure] (the box FigureAnchors reads),
 /// in this widget's own coordinates, and follows it while it moves (a figure's
@@ -3360,12 +3346,11 @@ class _SimpleFollowState extends State<_SimpleFollow> {
 /// A foe's own figure as the fight draws it (its front view, cropped to the
 /// figure): the end screen's recap shows the one that killed the hero.
 Widget foeFigureOf(String enemyId, {double k = 2}) => _SceneFigure(
-  asset:
-      bossSouthAsset(enemyId) ??
-      _frontAssetOf(enemyId) ??
-      enemyFightSprite(enemyId)?.idleAsset,
-  k: k,
-);
+      asset: bossSouthAsset(enemyId) ??
+          _frontAssetOf(enemyId) ??
+          enemyFightSprite(enemyId)?.idleAsset,
+      k: k,
+    );
 
 class _SceneFigure extends StatelessWidget {
   const _SceneFigure({required this.asset, required this.k});
@@ -3385,45 +3370,45 @@ class _SceneFigure extends StatelessWidget {
       : _picture(asset!);
 
   Widget _picture(String asset) => FutureBuilder<BossFrame>(
-    future: _plainFrameOf(asset),
-    // Decoded already (by the fire): drawn on the first frame.
-    initialData: _plainFramesDone[asset],
-    builder: (context, snap) {
-      final f = snap.data;
-      // Before the picture loads, a box of about its size, so the effects
-      // and numbers aimed at it already land on the figure's place.
-      if (f == null) return SizedBox(width: 24 * k, height: 44 * k);
-      final w = f.box.width * k, h = f.box.height * k;
-      return SizedBox(
-        width: w,
-        height: h,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // A soft shadow under the feet.
-            Positioned(
-              left: w * .1,
-              width: w * .8,
-              bottom: -3 * k / 2,
-              height: 3 * k,
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Color(0x55000000),
-                  borderRadius: BorderRadius.all(Radius.elliptical(60, 20)),
+        future: _plainFrameOf(asset),
+        // Decoded already (by the fire): drawn on the first frame.
+        initialData: _plainFramesDone[asset],
+        builder: (context, snap) {
+          final f = snap.data;
+          // Before the picture loads, a box of about its size, so the effects
+          // and numbers aimed at it already land on the figure's place.
+          if (f == null) return SizedBox(width: 24 * k, height: 44 * k);
+          final w = f.box.width * k, h = f.box.height * k;
+          return SizedBox(
+            width: w,
+            height: h,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // A soft shadow under the feet.
+                Positioned(
+                  left: w * .1,
+                  width: w * .8,
+                  bottom: -3 * k / 2,
+                  height: 3 * k,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0x55000000),
+                      borderRadius: BorderRadius.all(Radius.elliptical(60, 20)),
+                    ),
+                  ),
                 ),
-              ),
+                Positioned.fill(
+                  child: CustomPaint(
+                    key: const Key('fight_figure_painted'),
+                    painter: _SceneFigurePainter(f),
+                  ),
+                ),
+              ],
             ),
-            Positioned.fill(
-              child: CustomPaint(
-                key: const Key('fight_figure_painted'),
-                painter: _SceneFigurePainter(f),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 class _SilhouettePainter extends CustomPainter {
@@ -3558,16 +3543,16 @@ class _HitFlashState extends State<_HitFlash>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    child: widget.child,
-    builder: (context, child) => ColorFiltered(
-      colorFilter: ColorFilter.mode(
-        Colors.white.withValues(
-          alpha: _c.isAnimating ? .75 * (1 - _c.value) : 0,
+        animation: _c,
+        child: widget.child,
+        builder: (context, child) => ColorFiltered(
+          colorFilter: ColorFilter.mode(
+            Colors.white.withValues(
+              alpha: _c.isAnimating ? .75 * (1 - _c.value) : 0,
+            ),
+            BlendMode.srcATop,
+          ),
+          child: child,
         ),
-        BlendMode.srcATop,
-      ),
-      child: child,
-    ),
-  );
+      );
 }

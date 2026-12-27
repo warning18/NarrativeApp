@@ -70,11 +70,9 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pumpAndSettle();
-    final saved =
-        container
-                .read(gameDbProvider(companionRemarksSchema))
-                .value!['sable_kindDisapproved']
-            as Map<String, dynamic>;
+    final saved = container
+        .read(gameDbProvider(companionRemarksSchema))
+        .value!['sable_kindDisapproved'] as Map<String, dynamic>;
     expect(saved['lines'], lines);
     expect(saved['lines_fr'], record['lines_fr']);
     expect(saved['companionID'], 'sable');
@@ -100,11 +98,9 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pumpAndSettle();
-    final edited =
-        container
-                .read(gameDbProvider(companionRemarksSchema))
-                .value!['sable_kindDisapproved']
-            as Map<String, dynamic>;
+    final edited = container
+        .read(gameDbProvider(companionRemarksSchema))
+        .value!['sable_kindDisapproved'] as Map<String, dynamic>;
     expect(edited['lines'], [
       'Generous, expensive, generous.',
       'Charity, love, pays nothing.',

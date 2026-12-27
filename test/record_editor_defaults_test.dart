@@ -82,8 +82,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         Finder field(String label) => find.byWidgetPredicate(
-          (w) => w is TextField && (w.decoration?.labelText ?? '') == label,
-        );
+              (w) => w is TextField && (w.decoration?.labelText ?? '') == label,
+            );
         if (damageMod != null) {
           await tester.scrollUntilVisible(
             field('Damage Mod'),

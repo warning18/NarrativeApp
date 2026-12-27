@@ -111,19 +111,20 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
   /// in the foes' violet when it is the landed one, a star on the plaque
   /// otherwise; never the bolt, which is the plain blow (v2.10.400).
   Widget _skillGlyph(String? skillId) => Container(
-    key: const ValueKey('foe_die_skill_face'),
-    width: 34,
-    height: 34,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: Palette.amber88.withValues(alpha: 0.92),
-      border: Border.all(color: foeDieColor, width: 2),
-    ),
-    child: skillId == null || skillId.isEmpty
-        ? const Icon(Icons.auto_awesome, size: IconSize.s16, color: foeDieColor)
-        : SkillPixelIcon(skillId, size: IconSize.s32),
-  );
+        key: const ValueKey('foe_die_skill_face'),
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Palette.amber88.withValues(alpha: 0.92),
+          border: Border.all(color: foeDieColor, width: 2),
+        ),
+        child: skillId == null || skillId.isEmpty
+            ? const Icon(Icons.auto_awesome,
+                size: IconSize.s16, color: foeDieColor)
+            : SkillPixelIcon(skillId, size: IconSize.s32),
+      );
 
   List<DieCubeFace> _facesOf(
     String dieId,
@@ -255,21 +256,21 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
     final real = widget.throws[v.enemyKey];
     final hidden =
         !(foeRealAlwaysLabel && widget.fullFaces[v.enemyKey] != null) &&
-        (v.tier == TelegraphTier.none ||
-            v.tier == TelegraphTier.target ||
-            v.live);
+            (v.tier == TelegraphTier.none ||
+                v.tier == TelegraphTier.target ||
+                v.live);
     final lift = plan.lift(0, u);
     final pos = plan.position(0, u) - Offset(0, lift);
     const tileW = foeRealCube + 24;
     final face = landed && !hidden ? foeLandedFaceOf(v) : null;
     final label = landed
         ? (foeRealAlwaysLabel && widget.fullFaces[v.enemyKey] != null
-              ? foeFaceLabel(ref, widget.fullFaces[v.enemyKey])
-              : v.tier == TelegraphTier.full && face != null
-              ? foeFaceLabel(ref, face)
-              : v.tier == TelegraphTier.category && face != null
-              ? foeFaceLabel(ref, face)
-              : '?')
+            ? foeFaceLabel(ref, widget.fullFaces[v.enemyKey])
+            : v.tier == TelegraphTier.full && face != null
+                ? foeFaceLabel(ref, face)
+                : v.tier == TelegraphTier.category && face != null
+                    ? foeFaceLabel(ref, face)
+                    : '?')
         : '';
     final dieId = real?.dieId;
     final cube = Die3D(
@@ -353,7 +354,9 @@ class _FoeRealDieThrowState extends ConsumerState<FoeRealDieThrow>
                             key: ValueKey('foe_die_label_${v.enemyKey}'),
                             textAlign: TextAlign.center,
                             maxLines: 1,
-                            style: Theme.of(context).textTheme.labelMedium
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
                                 ?.copyWith(
                                   color: inkPaper,
                                   fontWeight: FontWeight.w700,

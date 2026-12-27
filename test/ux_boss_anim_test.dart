@@ -42,17 +42,17 @@ void main() {
   ) async {
     InkSprites.reset();
     Widget figure(String id, {bool attacking = false}) => MaterialApp(
-      home: Material(
-        child: Center(
-          child: BossAnimFigure(
-            asset: 'assets/visuals/boss_south/$id.png',
-            enemyId: id,
-            attacking: attacking,
-            height: 200,
+          home: Material(
+            child: Center(
+              child: BossAnimFigure(
+                asset: 'assets/visuals/boss_south/$id.png',
+                enemyId: id,
+                attacking: attacking,
+                height: 200,
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(figure('claimant_morrow'));
     await tester.runAsync(() async {
       for (var i = 0; i < 60; i++) {

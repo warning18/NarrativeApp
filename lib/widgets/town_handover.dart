@@ -23,9 +23,9 @@ class TownHandover {
 /// Who rules each town of [rulers] (town id -> clan id, '' for no one); the
 /// districts are left out.
 Map<String, String> townRulerIds(Map<String, TownRuler> rulers) => {
-  for (final e in rulers.entries)
-    if (!e.value.isDistrict) e.key: e.value.clanId,
-};
+      for (final e in rulers.entries)
+        if (!e.value.isDistrict) e.key: e.value.clanId,
+    };
 
 /// The towns of [rulers] whose ruler is not the one in [seen]. A save that
 /// has seen none (an old save, or the first look) has nothing changed, and

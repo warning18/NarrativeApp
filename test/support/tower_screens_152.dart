@@ -239,9 +239,9 @@ class Rig152 {
 
   /// All the texts on the screen, for the log.
   String texts([int n = 40]) => [
-    for (final e in find.byType(Text).evaluate())
-      if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
-  ].take(n).join(' | ');
+        for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
+      ].take(n).join(' | ');
 
   void flush() {
     final out = File('$root/_overflow.txt');
@@ -275,11 +275,12 @@ Map<String, Object> runPrefs152(
   TowerRun run, {
   bool arrival = false,
   Map<String, Object> more = const {},
-}) => {
-  towerRunPrefsKey: jsonEncode(run.toJson()),
-  if (!arrival) 'tower_arrival_seen': arrivalSeen152(run),
-  ...more,
-};
+}) =>
+    {
+      towerRunPrefsKey: jsonEncode(run.toJson()),
+      if (!arrival) 'tower_arrival_seen': arrivalSeen152(run),
+      ...more,
+    };
 
 TowerRun climb152(
   int seed, {
@@ -287,14 +288,15 @@ TowerRun climb152(
   String calling = 'warrior',
   int events = towerEventsLive,
   int rules = towerRulesLive,
-}) => towerStart(
-  seed: seed,
-  raceId: race,
-  professionId: calling,
-  events: events,
-  rules: rules,
-  data: data152,
-);
+}) =>
+    towerStart(
+      seed: seed,
+      raceId: race,
+      professionId: calling,
+      events: events,
+      rules: rules,
+      data: data152,
+    );
 
 /// [run] won on [floor] and its tables left: the next landing (the helper of
 /// tower_store_cards_test).

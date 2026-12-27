@@ -109,22 +109,24 @@ Future<void> _setUp(WidgetTester tester) async {
 
 /// The Journey reading scene [id] as its page.
 Finder _page(String id) => find.byWidgetPredicate(
-  (w) =>
-      w.key is ValueKey<String> &&
-      (w.key! as ValueKey<String>).value.startsWith('journey_reading_${id}_'),
-);
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>)
+              .value
+              .startsWith('journey_reading_${id}_'),
+    );
 
 Finder _card(int i) => find.byKey(ValueKey('journey_choice_card_$i'));
 
 /// Scrolls the page's cards to card [i] (the list builds what it shows).
 Future<void> _seeCard(WidgetTester tester, int i) => tester.scrollUntilVisible(
-  _card(i),
-  60,
-  scrollable: find.descendant(
-    of: find.byKey(const ValueKey('journey_choice_cards')),
-    matching: find.byType(Scrollable),
-  ),
-);
+      _card(i),
+      60,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('journey_choice_cards')),
+        matching: find.byType(Scrollable),
+      ),
+    );
 
 final _chooseFirst = find.byKey(const ValueKey('journey_choose_first'));
 
@@ -446,7 +448,8 @@ void main() {
     },
   );
 
-  testWidgets('a card into the wreck holds the party on its page; a card taken '
+  testWidgets(
+      'a card into the wreck holds the party on its page; a card taken '
       'there lifts the lock', (tester) async {
     await _setUp(tester);
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
@@ -463,9 +466,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

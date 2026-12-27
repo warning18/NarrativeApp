@@ -25,57 +25,58 @@ class TowerPouchTear extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final w = box.maxWidth.isFinite ? box.maxWidth : 100.0;
-      final fall = Curves.easeIn.transform(
-        ((t - _crack * 0.6) / (1 - _crack * 0.6)).clamp(0.0, 1.0),
-      );
-      final drop = fall * w * 2.4;
-      final apart = w * 0.62 * Curves.easeOut.transform(fall.clamp(0.0, 1.0));
-      Widget half(int side) => Transform.translate(
-        offset: Offset(side * apart, drop),
-        child: Transform.rotate(
-          angle: side * 0.34 * fall,
-          alignment: Alignment(side * -0.4, 1),
-          child: ClipPath(
-            clipper: _TearClipper(side, seed, 1),
-            child: Stack(
-              fit: StackFit.passthrough,
-              children: [
-                child,
-                // The cut's dark edge shadow, on this half only.
+        builder: (context, box) {
+          final w = box.maxWidth.isFinite ? box.maxWidth : 100.0;
+          final fall = Curves.easeIn.transform(
+            ((t - _crack * 0.6) / (1 - _crack * 0.6)).clamp(0.0, 1.0),
+          );
+          final drop = fall * w * 2.4;
+          final apart =
+              w * 0.62 * Curves.easeOut.transform(fall.clamp(0.0, 1.0));
+          Widget half(int side) => Transform.translate(
+                offset: Offset(side * apart, drop),
+                child: Transform.rotate(
+                  angle: side * 0.34 * fall,
+                  alignment: Alignment(side * -0.4, 1),
+                  child: ClipPath(
+                    clipper: _TearClipper(side, seed, 1),
+                    child: Stack(
+                      fit: StackFit.passthrough,
+                      children: [
+                        child,
+                        // The cut's dark edge shadow, on this half only.
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: CustomPaint(painter: _CutEdgePainter(seed)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              half(-1),
+              half(1),
+              // The crack: a bright jagged line growing down the middle.
+              if (t < _crack * 1.6)
                 Positioned.fill(
                   child: IgnorePointer(
-                    child: CustomPaint(painter: _CutEdgePainter(seed)),
+                    child: CustomPaint(
+                      painter: _CrackPainter(
+                        seed,
+                        (t / _crack).clamp(0.0, 1.0),
+                        1 - t / (_crack * 1.6),
+                      ),
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+            ],
+          );
+        },
       );
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          half(-1),
-          half(1),
-          // The crack: a bright jagged line growing down the middle.
-          if (t < _crack * 1.6)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _CrackPainter(
-                    seed,
-                    (t / _crack).clamp(0.0, 1.0),
-                    1 - t / (_crack * 1.6),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      );
-    },
-  );
 }
 
 /// Art's painted cut (9 December), read off the torn frame of its strip: the
@@ -174,8 +175,8 @@ const List<double> _artCut = [
 
 /// The torn line's x per step down a card [width] wide: Art's cut, scaled.
 List<double> _tearLine(int seed, double width, double height) => [
-  for (final v in _artCut) width / 2 + v * width / 122,
-];
+      for (final v in _artCut) width / 2 + v * width / 122,
+    ];
 
 class _TearClipper extends CustomClipper<Path> {
   _TearClipper(this.side, this.seed, this.unused);
@@ -216,8 +217,8 @@ class _CrackPainter extends CustomPainter {
     final step = size.height / (xs.length - 1);
     final reach = size.height * grown;
     final paint = Paint()
-      ..color = const Color(0xFFF4E8C8)
-          .withValues(alpha: opacity.clamp(0.0, 1.0))
+      ..color =
+          const Color(0xFFF4E8C8).withValues(alpha: opacity.clamp(0.0, 1.0))
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke;
     final path = Path()..moveTo(xs[0], 0);

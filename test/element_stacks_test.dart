@@ -16,14 +16,15 @@ void main() {
     int power = 1,
     bool resists = false,
     WeatherEffects? sky,
-  }) => stackAfterHit(
-    e,
-    'Ice',
-    landed: 5,
-    power: power,
-    resists: resists,
-    sky: sky,
-  ).effects;
+  }) =>
+      stackAfterHit(
+        e,
+        'Ice',
+        landed: 5,
+        power: power,
+        resists: resists,
+        sky: sky,
+      ).effects;
 
   test('all off: no hit stacks, no foe crits', () {
     // Chill and Shock live since v2.10.326; foe crits off (the user's

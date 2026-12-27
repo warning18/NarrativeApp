@@ -95,13 +95,13 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
     final sel = (_sel != null && offered[_sel]?.locked == false)
         ? _sel!
         : (pick >= 0
-              ? pick
-              : offered.values
-                    .firstWhere(
-                      (f) => !f.locked,
-                      orElse: () => offered.values.first,
-                    )
-                    .index);
+            ? pick
+            : offered.values
+                .firstWhere(
+                  (f) => !f.locked,
+                  orElse: () => offered.values.first,
+                )
+                .index);
     // A Bastion Carver's die as the fight rolls it (#1902): its Carved Guard
     // at its real value. The Slam is found apart (slamNow, slamTo) and drawn
     // on its face as a held skill.
@@ -322,9 +322,9 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
       final tier = cur.tier > 0 ? ' ${cur.tier}' : '';
       line = tr(ref, towerKeyFor('tower_place_lost', descent: run.isDescent))
           .replaceAll(
-            '{what}',
-            '${skillDisplayName(cur.skillId!, language: lang)}$tier',
-          );
+        '{what}',
+        '${skillDisplayName(cur.skillId!, language: lang)}$tier',
+      );
     } else {
       line = tr(
         ref,
@@ -493,69 +493,70 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
           ),
         ];
         Widget scroll(double room) => SingleChildScrollView(
-          key: const Key('tower_place_scroll'),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Column(
-                key: _top,
+              key: const Key('tower_place_scroll'),
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    // On one line, a size down if it must: the skill's
-                    // effect line under its name takes that room (D), and
-                    // the buttons stay clear of the phone's bar.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        tr(ref, 'tower_place_title'),
-                        key: const Key('tower_place_title'),
-                        maxLines: 1,
-                        style: const TextStyle(
-                          fontFamily: InkFonts.display,
-                          fontSize: 26,
-                          height: 1.1,
-                          color: inkPaper,
+                  Column(
+                    key: _top,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                        // On one line, a size down if it must: the skill's
+                        // effect line under its name takes that room (D), and
+                        // the buttons stay clear of the phone's bar.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            tr(ref, 'tower_place_title'),
+                            key: const Key('tower_place_title'),
+                            maxLines: 1,
+                            style: const TextStyle(
+                              fontFamily: InkFonts.display,
+                              fontSize: 26,
+                              height: 1.1,
+                              color: inkPaper,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  InkSeasonBehind(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: inkDark.withValues(alpha: 0.92),
-                        border: Border.all(color: inkGold, width: 2),
-                      ),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onDoubleTap: () =>
-                            showTowerSkillInfo(context, ref, skillId),
-                        child: Row(
-                          children: [
-                            SkillPixelIcon(skillId, size: IconSize.s32),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    key: const Key('tower_place_skill'),
-                                    style: const TextStyle(
-                                      fontFamily: InkFonts.display,
-                                      fontSize: 17,
-                                      color: inkPaper,
-                                    ),
-                                  ),
-                                  // What it does, the card's own words
-                                  // (D: the same line everywhere).
-                                  if (towerCardPowerLine(
+                      InkSeasonBehind(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: inkDark.withValues(alpha: 0.92),
+                            border: Border.all(color: inkGold, width: 2),
+                          ),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onDoubleTap: () =>
+                                showTowerSkillInfo(context, ref, skillId),
+                            child: Row(
+                              children: [
+                                SkillPixelIcon(skillId, size: IconSize.s32),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        key: const Key('tower_place_skill'),
+                                        style: const TextStyle(
+                                          fontFamily: InkFonts.display,
+                                          fontSize: 17,
+                                          color: inkPaper,
+                                        ),
+                                      ),
+                                      // What it does, the card's own words
+                                      // (D: the same line everywhere).
+                                      if (towerCardPowerLine(
                                         ref,
                                         run,
                                         data,
@@ -564,75 +565,75 @@ class _TowerPlaceSkillState extends ConsumerState<TowerPlaceSkill> {
                                           id: skillId,
                                         ),
                                       )
-                                      case final power?)
-                                    Text(
-                                      power,
-                                      key: const Key('tower_place_power'),
-                                      style: const TextStyle(
-                                        fontFamily: InkFonts.prose,
-                                        fontSize: 13,
-                                        height: 1.2,
-                                        fontWeight: FontWeight.w700,
-                                        color: inkGold,
+                                          case final power?)
+                                        Text(
+                                          power,
+                                          key: const Key('tower_place_power'),
+                                          style: const TextStyle(
+                                            fontFamily: InkFonts.prose,
+                                            fontSize: 13,
+                                            height: 1.2,
+                                            fontWeight: FontWeight.w700,
+                                            color: inkGold,
+                                          ),
+                                        ),
+                                      Text(
+                                        tr(ref, 'tower_place_hint'),
+                                        style: const TextStyle(
+                                          fontFamily: InkFonts.prose,
+                                          fontSize: 12.5,
+                                          height: 1.25,
+                                          color: inkGrey,
+                                        ),
                                       ),
-                                    ),
-                                  Text(
-                                    tr(ref, 'tower_place_hint'),
-                                    style: const TextStyle(
-                                      fontFamily: InkFonts.prose,
-                                      fontSize: 12.5,
-                                      height: 1.25,
-                                      color: inkGrey,
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: InkSeasonBehind(
+                      child: PlaceRingStage(
+                        count: faces.length,
+                        width: width,
+                        // The room under the title and the box, less a little
+                        // air above the pinned foot.
+                        maxHeight: math.max(
+                          0,
+                          room - (_topH ?? 150) - 12 - (short ? 36 : 0),
+                        ),
+                        die: (side) => RollingDie(
+                          faceCount: faces.length,
+                          face: sel,
+                          size: side,
+                          skin: skin,
+                          dieId: hero.diceId,
+                          glyphOf: (i) => i == sel
+                              ? SkillPixelIcon(skillId, size: side * 0.3)
+                              : towerDieGlyph(
+                                  faces[i],
+                                  skillId: heldSkill(i),
+                                  lang: lang,
+                                ),
+                        ),
+                        plate: plate,
                       ),
                     ),
                   ),
+                  // A short phone pins Place it here alone: the line and the
+                  // two other ways come under the faces (every face in reach
+                  // without scrolling, the line just under them).
+                  if (short) ...stripPart,
+                  if (short) ...otherParts,
                 ],
               ),
-              const SizedBox(height: 8),
-              Center(
-                child: InkSeasonBehind(
-                  child: PlaceRingStage(
-                    count: faces.length,
-                    width: width,
-                    // The room under the title and the box, less a little
-                    // air above the pinned foot.
-                    maxHeight: math.max(
-                      0,
-                      room - (_topH ?? 150) - 12 - (short ? 36 : 0),
-                    ),
-                    die: (side) => RollingDie(
-                      faceCount: faces.length,
-                      face: sel,
-                      size: side,
-                      skin: skin,
-                      dieId: hero.diceId,
-                      glyphOf: (i) => i == sel
-                          ? SkillPixelIcon(skillId, size: side * 0.3)
-                          : towerDieGlyph(
-                              faces[i],
-                              skillId: heldSkill(i),
-                              lang: lang,
-                            ),
-                    ),
-                    plate: plate,
-                  ),
-                ),
-              ),
-              // A short phone pins Place it here alone: the line and the
-              // two other ways come under the faces (every face in reach
-              // without scrolling, the line just under them).
-              if (short) ...stripPart,
-              if (short) ...otherParts,
-            ],
-          ),
-        );
+            );
         // Place it here, Let the die decide and Keep my die stay fixed at the
         // foot, always in reach (360 x 640 with the phone's bars put them
         // below the screen); the die and its faces scroll above them.

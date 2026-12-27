@@ -33,30 +33,30 @@ const double towerSeamRadius = 4;
 Color _towerHeatColor(int heat) => heat <= 0
     ? inkGrey
     : heat >= towerHeatMax
-    ? _ash
-    : _ember;
+        ? _ash
+        : _ember;
 
 /// A level's name; the plain climb for 0.
 String towerHeatName(WidgetRef ref, int heat, {bool descent = false}) =>
     towerIsCarte(heat)
-    // À la carte: the rules picked, "Smoke + Ash".
-    ? [
-        for (final level in towerHeatLevels)
-          if (towerHeatHas(heat, level.heat)) tr(ref, level.nameKey),
-      ].join(' + ')
-    : tr(
-        ref,
-        towerHeatLevelOf(heat)?.nameKey ??
-            towerKeyFor(towerHeatPlainKey, descent: descent),
-      );
+        // À la carte: the rules picked, "Smoke + Ash".
+        ? [
+            for (final level in towerHeatLevels)
+              if (towerHeatHas(heat, level.heat)) tr(ref, level.nameKey),
+          ].join(' + ')
+        : tr(
+            ref,
+            towerHeatLevelOf(heat)?.nameKey ??
+                towerKeyFor(towerHeatPlainKey, descent: descent),
+          );
 
 String _towerHeatLine(WidgetRef ref, int heat, {bool descent = false}) => tr(
-  ref,
-  towerKeyFor(
-    towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey,
-    descent: descent,
-  ),
-);
+      ref,
+      towerKeyFor(
+        towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey,
+        descent: descent,
+      ),
+    );
 
 /// "1.25", "1.5", "2": no trailing zero (the French comma comes from the
 /// reader's language).
@@ -70,17 +70,17 @@ String towerHeatMarksText(WidgetRef ref, int heat) {
 }
 
 String _towerHeatMarksLine(WidgetRef ref, int heat) => tr(
-  ref,
-  'tower_heat_marks',
-).replaceAll('{n}', towerHeatMarksText(ref, heat));
+      ref,
+      'tower_heat_marks',
+    ).replaceAll('{n}', towerHeatMarksText(ref, heat));
 
 Widget _flames(int n, Color color) => Row(
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    for (var i = 0; i < n; i++)
-      const PixelGlyph(PixelGlyphs.towerHeat, size: IconSize.s24),
-  ],
-);
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < n; i++)
+          const PixelGlyph(PixelGlyphs.towerHeat, size: IconSize.s24),
+      ],
+    );
 
 /// The door's picker: the plain climb and the open levels, one row each (its
 /// flames, name, marks, and its curse in one line), the next one locked.
@@ -141,17 +141,18 @@ class TowerHeatPicker extends ConsumerWidget {
                 child: locked
                     ? Icon(Icons.lock_outline, size: IconSize.s16, color: ink)
                     : h == 0
-                    ? Icon(
-                        Icons.horizontal_rule,
-                        size: IconSize.s16,
-                        color: ink,
-                      )
-                    // Up to four 24 px flames in 88 px: they shrink to fit.
-                    : FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: _flames(h, on ? _towerHeatColor(h) : inkPaper),
-                      ),
+                        ? Icon(
+                            Icons.horizontal_rule,
+                            size: IconSize.s16,
+                            color: ink,
+                          )
+                        // Up to four 24 px flames in 88 px: they shrink to fit.
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child:
+                                _flames(h, on ? _towerHeatColor(h) : inkPaper),
+                          ),
               ),
               Expanded(
                 child: Column(
@@ -324,87 +325,89 @@ Future<void> _showTowerHeatCurses(
   BuildContext context,
   WidgetRef ref,
   int heat,
-) => showDialog<void>(
-  context: context,
-  builder: (ctx) {
-    final theme = Theme.of(ctx);
-    final rows = towerHeatCursesOf(heat);
-    final frame = InkPopupBorder(pixel: inkPopupPixel(ctx));
-    return Dialog(
-      backgroundColor: inkPopupFill,
-      shape: frame,
-      child: Padding(
-        // The text keeps clear of the frame's ring.
-        padding: EdgeInsets.symmetric(
-          horizontal: frame.inset + 6,
-          vertical: frame.inset + 4,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              tr(ref, 'tower_heat_curses_title'),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontFamily: InkFonts.display,
-                color: inkPaper,
-              ),
+) =>
+    showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final rows = towerHeatCursesOf(heat);
+        final frame = InkPopupBorder(pixel: inkPopupPixel(ctx));
+        return Dialog(
+          backgroundColor: inkPopupFill,
+          shape: frame,
+          child: Padding(
+            // The text keeps clear of the frame's ring.
+            padding: EdgeInsets.symmetric(
+              horizontal: frame.inset + 6,
+              vertical: frame.inset + 4,
             ),
-            const SizedBox(height: 10),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final l in rows)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr(ref, 'tower_heat_curses_title'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontFamily: InkFonts.display,
+                    color: inkPaper,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final l in rows)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      tr(ref, l.nameKey),
+                                      style:
+                                          theme.textTheme.titleSmall?.copyWith(
+                                        fontFamily: InkFonts.display,
+                                        color: inkPaper,
+                                      ),
+                                    ),
+                                    if (l == rows.last) ...[
+                                      const SizedBox(width: 8),
+                                      InkTag(tr(ref, 'tower_heat_curse_new')),
+                                    ],
+                                  ],
+                                ),
                                 Text(
-                                  tr(ref, l.nameKey),
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontFamily: InkFonts.display,
+                                  tr(ref, l.lineKey),
+                                  style: theme.textTheme.bodySmall?.copyWith(
                                     color: inkPaper,
                                   ),
                                 ),
-                                if (l == rows.last) ...[
-                                  const SizedBox(width: 8),
-                                  InkTag(tr(ref, 'tower_heat_curse_new')),
-                                ],
                               ],
                             ),
-                            Text(
-                              tr(ref, l.lineKey),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: inkPaper,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                // It only closes: a flat line, clear of the frame.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const Key('tower_heat_curses_close'),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(tr(ref, 'tower_continue')),
+                  ),
+                ),
+              ],
             ),
-            // It only closes: a flat line, clear of the frame.
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                key: const Key('tower_heat_curses_close'),
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(tr(ref, 'tower_continue')),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
-  },
-);
 
 /// The end screen's Heat lines (on paper): the level and its marks, the level
 /// opened by a win, or Ash conquered.
@@ -425,7 +428,9 @@ class TowerHeatEndLines extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (heat <= 0 && !openedNew) return const SizedBox.shrink();
-    final style = Theme.of(context).textTheme.bodyMedium
+    final style = Theme.of(context)
+        .textTheme
+        .bodyMedium
         ?.copyWith(color: inkPaper, fontWeight: FontWeight.w700);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

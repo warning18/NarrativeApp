@@ -36,12 +36,12 @@ class IntrigueStage {
   String get key => 'intrigue_stage_${stage.trim().toLowerCase()}';
 
   factory IntrigueStage.fromJson(Map<String, dynamic> json) => IntrigueStage(
-    stage: _text(json['stage']).trim(),
-    chapter: _text(json['chapter']).trim(),
-    text: _text(json['text']),
-    textFr: _text(json['text_fr']),
-    npcId: _text(json['npcId']).trim(),
-  );
+        stage: _text(json['stage']).trim(),
+        chapter: _text(json['chapter']).trim(),
+        text: _text(json['text']),
+        textFr: _text(json['text_fr']),
+        npcId: _text(json['npcId']).trim(),
+      );
 }
 
 /// One thing an intrigue's outcome does: moves standing with a faction
@@ -83,19 +83,19 @@ class IntrigueEffect {
       _pick(language, condition, conditionFr);
 
   factory IntrigueEffect.fromJson(Map<String, dynamic> json) => IntrigueEffect(
-    factionId: _text(json['faction']).trim(),
-    delta: _int(json['delta']),
-    condition: _text(json['condition']),
-    conditionFr: _text(json['condition_fr']),
-    subclanId: _text(json['subclan']).trim(),
-    mark: subclanMarkNamed(json['mark']?.toString()),
-    companionId: _text(json['companion']).trim(),
-    change: _text(json['change']).trim(),
-    titleId: _text(json['title']).trim(),
-    note: _text(json['note'] ?? json['text']),
-    noteFr: _text(json['note_fr'] ?? json['text_fr']),
-    raw: json,
-  );
+        factionId: _text(json['faction']).trim(),
+        delta: _int(json['delta']),
+        condition: _text(json['condition']),
+        conditionFr: _text(json['condition_fr']),
+        subclanId: _text(json['subclan']).trim(),
+        mark: subclanMarkNamed(json['mark']?.toString()),
+        companionId: _text(json['companion']).trim(),
+        change: _text(json['change']).trim(),
+        titleId: _text(json['title']).trim(),
+        note: _text(json['note'] ?? json['text']),
+        noteFr: _text(json['note_fr'] ?? json['text_fr']),
+        raw: json,
+      );
 }
 
 /// One way an intrigue can end; (v1.210) [npcId] names the person it
@@ -164,22 +164,22 @@ class Intrigue {
       _pick(language, premise, premiseFr);
 
   factory Intrigue.fromJson(String id, Map<String, dynamic> json) => Intrigue(
-    id: id,
-    name: _text(json['name']).isEmpty ? id : _text(json['name']),
-    nameFr: _text(json['name_fr']),
-    premise: _text(json['premise']),
-    premiseFr: _text(json['premise_fr']),
-    factionIds: _strings(json['factions']),
-    subclanIds: _strings(json['subclans']),
-    stages: [
-      for (final s in (json['stages'] as List?) ?? const [])
-        if (s is Map) IntrigueStage.fromJson(s.cast<String, dynamic>()),
-    ],
-    outcomes: [
-      for (final o in (json['outcomes'] as List?) ?? const [])
-        if (o is Map) IntrigueOutcome.fromJson(o.cast<String, dynamic>()),
-    ],
-  );
+        id: id,
+        name: _text(json['name']).isEmpty ? id : _text(json['name']),
+        nameFr: _text(json['name_fr']),
+        premise: _text(json['premise']),
+        premiseFr: _text(json['premise_fr']),
+        factionIds: _strings(json['factions']),
+        subclanIds: _strings(json['subclans']),
+        stages: [
+          for (final s in (json['stages'] as List?) ?? const [])
+            if (s is Map) IntrigueStage.fromJson(s.cast<String, dynamic>()),
+        ],
+        outcomes: [
+          for (final o in (json['outcomes'] as List?) ?? const [])
+            if (o is Map) IntrigueOutcome.fromJson(o.cast<String, dynamic>()),
+        ],
+      );
 }
 
 /// The stage [intrigueId] has reached in the story, 1 (Clue) to 6

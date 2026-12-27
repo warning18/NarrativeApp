@@ -56,9 +56,7 @@ void main() {
     var checked = 0;
     for (final (id, name) in _hubs) {
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -110,8 +108,7 @@ void main() {
         expect(
           frame.contains(banner.topLeft) && frame.contains(banner.bottomRight),
           isTrue,
-          reason:
-              '$name: the banner of "${w.id}" is cut by the frame: '
+          reason: '$name: the banner of "${w.id}" is cut by the frame: '
               '$banner in $frame',
         );
         for (final n in names) {

@@ -25,12 +25,12 @@ void main() {
   tearDown(() => towerRareKeeperOverride = null);
 
   TowerRun start(int seed, {int rules = towerRulesLive}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    data: data,
-  );
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        data: data,
+      );
 
   /// The first (seed, floor) whose chance merchant [keeper] keeps.
   (int, int) stallOf(TowerRareKeeper keeper) {
@@ -55,7 +55,8 @@ void main() {
     expect(towerRareMerchantRules, 23);
   });
 
-  test("the draw: each in band takes 4% of the Stranger's half, from the "
+  test(
+      "the draw: each in band takes 4% of the Stranger's half, from the "
       'bottom', () {
     expect(towerRareKeeperOfRoll(.01, 10), TowerRareKeeper.skills);
     expect(towerRareKeeperOfRoll(.05, 10), TowerRareKeeper.dice);
@@ -70,7 +71,8 @@ void main() {
     expect(towerRareKeeperOfRoll(.6, 10), isNull);
   });
 
-  test('never on rules 22, a fixed shop, a Market, a Green Descent; once a '
+  test(
+      'never on rules 22, a fixed shop, a Market, a Green Descent; once a '
       'climb each; the Stranger never where one keeps', () {
     var seen = 0;
     for (var seed = 1; seed <= 3000; seed++) {
@@ -89,11 +91,13 @@ void main() {
         expect(f, inInclusiveRange(band.first, band.last));
         expect(met, isNot(contains(keeper)), reason: 'seed $seed floor $f');
         met.add(keeper);
-        expect(towerKeeperOf(run, f), switch (keeper) {
-          TowerRareKeeper.skills => TowerKeeper.skillSeller,
-          TowerRareKeeper.dice => TowerKeeper.diceSeller,
-          TowerRareKeeper.relics => TowerKeeper.relicSeller,
-        });
+        expect(
+            towerKeeperOf(run, f),
+            switch (keeper) {
+              TowerRareKeeper.skills => TowerKeeper.skillSeller,
+              TowerRareKeeper.dice => TowerKeeper.diceSeller,
+              TowerRareKeeper.relics => TowerKeeper.relicSeller,
+            });
       }
     }
     // Rare: about one chance merchant a climb, 4 to 12% of them.
@@ -162,7 +166,8 @@ void main() {
     expect(identical(towerTrueCut(cut, data, 0, face), cut), isTrue);
   });
 
-  test('the skill seller: a rank chosen, fresh skills, a fuse when a recipe '
+  test(
+      'the skill seller: a rank chosen, fresh skills, a fuse when a recipe '
       'fits', () {
     final (seed, floor) = stallOf(TowerRareKeeper.skills);
     var run = atStall(seed, floor);
@@ -187,7 +192,9 @@ void main() {
     final fuse = towerEventOf(
       atStall(seed, floor),
       data,
-    )!.stock!.firstWhere((s) => s.id == 'skill_fuse');
+    )!
+        .stock!
+        .firstWhere((s) => s.id == 'skill_fuse');
     expect(
       fuse.affordable,
       towerRareFuseCards(
@@ -197,21 +204,28 @@ void main() {
     );
   });
 
-  test('the relic seller: a Relic and the Sigil worn at once; the health '
+  test(
+      'the relic seller: a Relic and the Sigil worn at once; the health '
       'back to full', () {
     final (seed, floor) = stallOf(TowerRareKeeper.relics);
     var run = atStall(seed, floor, coins: 80).copyWith(health: 5);
     final relic = towerEventOf(
       run,
       data,
-    )!.stock!.firstWhere((s) => s.id == 'relic_piece').cardId!;
+    )!
+        .stock!
+        .firstWhere((s) => s.id == 'relic_piece')
+        .cardId!;
     run = towerBuy(run, data, 'relic_piece');
     expect(towerHeroOf(run, data).equippedBySlot.values, contains(relic));
     // Its line, sold, still shows the one bought (#1729).
     String? shown() => towerEventOf(
-      run,
-      data,
-    )!.stock!.firstWhere((s) => s.id == 'relic_piece').cardId;
+          run,
+          data,
+        )!
+            .stock!
+            .firstWhere((s) => s.id == 'relic_piece')
+            .cardId;
     expect(shown(), relic);
     run = towerBuy(run, data, 'relic_sigil');
     expect(shown(), relic);

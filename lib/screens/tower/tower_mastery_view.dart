@@ -26,14 +26,13 @@ String towerMasteryTitle(WidgetRef ref, String calling, int rank) =>
 
 /// The calling's name as the Tower says it (tower_calling_name.dart).
 String _calling(WidgetRef ref, String id) => towerCallingNameIn(
-  ref.watch(localizedDbProvider(professionsSchema)).value ?? const {},
-  id,
-);
+      ref.watch(localizedDbProvider(professionsSchema)).value ?? const {},
+      id,
+    );
 
 String _people(WidgetRef ref, String id) {
-  final row =
-      (ref.watch(localizedDbProvider(racesSchema)).value ?? const {})[id]
-          as Map?;
+  final row = (ref.watch(localizedDbProvider(racesSchema)).value ??
+      const {})[id] as Map?;
   return '${row?['raceName'] ?? id}';
 }
 
@@ -61,8 +60,7 @@ class TowerMasteryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final rank = towerMasteryRankOf(after);
     final lo = rankSpan?.$1 ?? (rank > 0 ? towerMasteryRanks[rank - 1] : 0);
-    final hi =
-        rankSpan?.$2 ??
+    final hi = rankSpan?.$2 ??
         (rank < towerMasteryRanks.length ? towerMasteryRanks[rank] : lo);
     final span = (hi - lo).clamp(1, 1 << 30);
     double part(int v) => ((v - lo) / span).clamp(0.0, 1.0);
@@ -258,13 +256,15 @@ class _OpenLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(color: inkPaper, fontStyle: FontStyle.italic),
-    ),
-  );
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(
+          text,
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(color: inkPaper, fontStyle: FontStyle.italic),
+        ),
+      );
 }
 
 /// The hero choice's rank strip under a calling's card: its rank and title,
@@ -298,11 +298,11 @@ class TowerMasteryStrip extends ConsumerWidget {
             rank < 1
                 ? tr(ref, 'tower_mastery_strip_none')
                 : tr(ref, 'tower_mastery_strip')
-                      .replaceAll('{n}', '$rank')
-                      .replaceAll(
-                        '{title}',
-                        towerMasteryTitle(ref, calling, rank),
-                      ),
+                    .replaceAll('{n}', '$rank')
+                    .replaceAll(
+                      '{title}',
+                      towerMasteryTitle(ref, calling, rank),
+                    ),
             style: theme.textTheme.labelLarge?.copyWith(
               color: inkGold,
               fontFamily: InkFonts.system,

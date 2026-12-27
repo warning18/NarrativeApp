@@ -19,42 +19,42 @@ void main() {
   const ratios = [2.0, 2.625, 3.0];
 
   Widget kit(VoidCallback tap) => MaterialApp(
-    home: Scaffold(
-      backgroundColor: Colors.black,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const InkPopupFrame(child: Text('Frame', key: Key('frame'))),
-            const InkPopupSheet(child: Text('Sheet')),
-            const InkPopupNotice(child: Text('Notice')),
-            const InkPopupTooltip(child: Text('Tooltip')),
-            Row(
+        home: Scaffold(
+          backgroundColor: Colors.black,
+          body: SingleChildScrollView(
+            child: Column(
               children: [
-                Expanded(
-                  child: InkPopupButton(label: 'Take', onPressed: tap),
+                const InkPopupFrame(child: Text('Frame', key: Key('frame'))),
+                const InkPopupSheet(child: Text('Sheet')),
+                const InkPopupNotice(child: Text('Notice')),
+                const InkPopupTooltip(child: Text('Tooltip')),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkPopupButton(label: 'Take', onPressed: tap),
+                    ),
+                    Expanded(
+                      child: InkPopupButton(
+                        label: 'Not now',
+                        kind: InkPopupButtonKind.second,
+                        onPressed: tap,
+                      ),
+                    ),
+                    const Expanded(
+                      child: InkPopupButton(label: 'Locked', onPressed: null),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: InkPopupButton(
-                    label: 'Not now',
-                    kind: InkPopupButtonKind.second,
-                    onPressed: tap,
-                  ),
-                ),
-                const Expanded(
-                  child: InkPopupButton(label: 'Locked', onPressed: null),
+                InkPopupClose(onPressed: tap),
+                const InkPopupFrame(
+                  times: 3,
+                  child: Text('Big frame, three times'),
                 ),
               ],
             ),
-            InkPopupClose(onPressed: tap),
-            const InkPopupFrame(
-              times: 3,
-              child: Text('Big frame, three times'),
-            ),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   for (final ratio in ratios) {
     for (final width in widths) {
@@ -96,18 +96,16 @@ void main() {
 
   testWidgets('a held button shows its pressed picture', (tester) async {
     await tester.pumpWidget(kit(() {}));
-    String take() =>
-        (tester
-                    .widgetList<Image>(
-                      find.descendant(
-                        of: find.byType(InkPopupButton).first,
-                        matching: find.byType(Image),
-                      ),
-                    )
-                    .single
-                    .image
-                as ExactAssetImage)
-            .assetName;
+    String take() => (tester
+            .widgetList<Image>(
+              find.descendant(
+                of: find.byType(InkPopupButton).first,
+                matching: find.byType(Image),
+              ),
+            )
+            .single
+            .image as ExactAssetImage)
+        .assetName;
     expect(take(), endsWith('btn_take.png'));
     final hold = await tester.startGesture(tester.getCenter(find.text('Take')));
     await tester.pump();
@@ -175,11 +173,9 @@ void main() {
   ) async {
     InkPopupBorder.preload();
     await tester.runAsync(() async {
-      for (
-        var i = 0;
-        i < 100 && FrameImages.image('popup_iron', 'frame_9slice_24') == null;
-        i++
-      ) {
+      for (var i = 0;
+          i < 100 && FrameImages.image('popup_iron', 'frame_9slice_24') == null;
+          i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
       expect(FrameImages.image('popup_iron', 'frame_9slice_24'), isNotNull);
@@ -235,12 +231,10 @@ void main() {
   ) async {
     InkPopupBorder.preload();
     await tester.runAsync(() async {
-      for (
-        var i = 0;
-        i < 100 &&
-            FrameImages.image('popup_iron', 'sheet_9slice_24x16') == null;
-        i++
-      ) {
+      for (var i = 0;
+          i < 100 &&
+              FrameImages.image('popup_iron', 'sheet_9slice_24x16') == null;
+          i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
       final recorder = ui.PictureRecorder();

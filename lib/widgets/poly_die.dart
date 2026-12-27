@@ -27,14 +27,14 @@ DieShape dieShapeOf(int faces) {
 /// d20 takes its time. A tap on the roll skips to the end (the widgets that
 /// roll a die offer it).
 Duration dieRollDuration(int faces) => switch (dieShapeOf(faces)) {
-  DieShape.coin => const Duration(milliseconds: 600),
-  DieShape.d4 => const Duration(milliseconds: 700),
-  DieShape.d6 => const Duration(milliseconds: 900),
-  DieShape.d8 => const Duration(milliseconds: 1000),
-  DieShape.d10 => const Duration(milliseconds: 1150),
-  DieShape.d12 => const Duration(milliseconds: 1300),
-  DieShape.d20 => const Duration(milliseconds: 1500),
-};
+      DieShape.coin => const Duration(milliseconds: 600),
+      DieShape.d4 => const Duration(milliseconds: 700),
+      DieShape.d6 => const Duration(milliseconds: 900),
+      DieShape.d8 => const Duration(milliseconds: 1000),
+      DieShape.d10 => const Duration(milliseconds: 1150),
+      DieShape.d12 => const Duration(milliseconds: 1300),
+      DieShape.d20 => const Duration(milliseconds: 1500),
+    };
 
 /// The banner a clan's gift die wears on its front: the clan's colour.
 class DieClan {

@@ -118,12 +118,12 @@ void main() {
         if (!towerSkillOfferable(skill)) return;
         for (var t = 0; t < maxSkillTier; t++) {
           SkillPower? at(int x) => skillPowerAt(
-            skill,
-            x,
-            baseDamage: base,
-            wardRanks: true,
-            rankFloor: true,
-          );
+                skill,
+                x,
+                baseDamage: base,
+                wardRanks: true,
+                rankFloor: true,
+              );
           final a = at(t), b = at(t + 1);
           if (a == null || b == null) continue;
           expect(
@@ -185,8 +185,8 @@ void main() {
       expect(rows.single.to, '${mana + 1}');
     }
     // An older climb: as before.
-    final channel = (data.skills['mage_channel'] as Map)
-        .cast<String, dynamic>();
+    final channel =
+        (data.skills['mage_channel'] as Map).cast<String, dynamic>();
     expect(applySkillTier(channel, 2)['manaGain'], channel['manaGain']);
   });
 }

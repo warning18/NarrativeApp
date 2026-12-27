@@ -223,13 +223,14 @@ class _CliffTownPainter extends CustomPainter {
     double y2,
     Color color,
     double width,
-  ) => _canvas.drawLine(
-    Offset(_ox + x1, _oy + y1),
-    Offset(_ox + x2, _oy + y2),
-    Paint()
-      ..color = color
-      ..strokeWidth = width,
-  );
+  ) =>
+      _canvas.drawLine(
+        Offset(_ox + x1, _oy + y1),
+        Offset(_ox + x2, _oy + y2),
+        Paint()
+          ..color = color
+          ..strokeWidth = width,
+      );
 
   void _outline(double x, double y, double w, double h, Color color) =>
       _canvas.drawRect(

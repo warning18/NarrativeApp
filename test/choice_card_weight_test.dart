@@ -14,22 +14,23 @@ Widget _card({
   CardTier rich = CardTier.epic,
   bool locked = false,
   bool selected = false,
-}) => MaterialApp(
-  home: Scaffold(
-    body: ChoiceCard(
-      icon: Icons.chat_bubble_outline,
-      color: Colors.blue,
-      text: 'Swear that he let it through',
-      goLabel: 'Go',
-      weight: weight,
-      clanColor: const Color(0xFF2F62B5),
-      richTier: rich,
-      locked: locked,
-      selected: selected,
-      tag: const ChoiceTag('Alignment −3', Colors.purple),
-    ),
-  ),
-);
+}) =>
+    MaterialApp(
+      home: Scaffold(
+        body: ChoiceCard(
+          icon: Icons.chat_bubble_outline,
+          color: Colors.blue,
+          text: 'Swear that he let it through',
+          goLabel: 'Go',
+          weight: weight,
+          clanColor: const Color(0xFF2F62B5),
+          richTier: rich,
+          locked: locked,
+          selected: selected,
+          tag: const ChoiceTag('Alignment −3', Colors.purple),
+        ),
+      ),
+    );
 
 void main() {
   testWidgets('plain is the card as it was; weighty and major are framed', (

@@ -194,11 +194,9 @@ void main() {
     'fen_mud': {
       'name': 'The mud that takes boots',
       'name_fr': 'La boue qui prend les bottes',
-      'text':
-          'The boardwalk is gone, and what is left is a long stretch of '
+      'text': 'The boardwalk is gone, and what is left is a long stretch of '
           'black mud that smells of something that died some time ago.',
-      'text_fr':
-          'Le caillebotis a disparu, et il ne reste qu’une longue '
+      'text_fr': 'Le caillebotis a disparu, et il ne reste qu’une longue '
           'étendue de boue noire qui sent quelque chose de mort depuis '
           'longtemps.',
       'choices': [
@@ -232,11 +230,9 @@ void main() {
       await tester.runAsync(() async {
         final sub = container.listen(factionsProvider, (_, __) {});
         addTearDown(sub.close);
-        for (
-          var i = 0;
-          i < 50 && container.read(factionsProvider).isEmpty;
-          i++
-        ) {
+        for (var i = 0;
+            i < 50 && container.read(factionsProvider).isEmpty;
+            i++) {
           await Future<void>.delayed(const Duration(milliseconds: 100));
         }
       });

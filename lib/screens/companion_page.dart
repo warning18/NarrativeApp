@@ -81,60 +81,63 @@ class _CompanionBody extends ConsumerWidget {
       ApprovalTier.neutral => null,
     };
     List<String> deeds(bool liked) => [
-      for (final (field, key) in const [
-        ('approvesGood', 'deed_good'),
-        ('approvesEvil', 'deed_evil'),
-        ('approvesProfit', 'deed_profit'),
-      ])
-        if (((view.record[field] as num?)?.toInt() ?? 0) * (liked ? 1 : -1) > 0)
-          tr(ref, key),
-    ];
+          for (final (field, key) in const [
+            ('approvesGood', 'deed_good'),
+            ('approvesEvil', 'deed_evil'),
+            ('approvesProfit', 'deed_profit'),
+          ])
+            if (((view.record[field] as num?)?.toInt() ?? 0) *
+                    (liked ? 1 : -1) >
+                0)
+              tr(ref, key),
+        ];
 
     Widget chips(List<String> items, Color c, IconData icon) => Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final s in items)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: c.withValues(alpha: 0.1),
-              border: Border.all(color: c.withValues(alpha: 0.6)),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: IconSize.s16, color: c),
-                const SizedBox(width: 4),
-                Text(s, style: theme.textTheme.labelMedium?.copyWith(color: c)),
-              ],
-            ),
-          ),
-      ],
-    );
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final s in items)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: c.withValues(alpha: 0.1),
+                  border: Border.all(color: c.withValues(alpha: 0.6)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: IconSize.s16, color: c),
+                    const SizedBox(width: 4),
+                    Text(s,
+                        style: theme.textTheme.labelMedium?.copyWith(color: c)),
+                  ],
+                ),
+              ),
+          ],
+        );
 
     Widget title(String text, {String? trailing}) => Padding(
-      padding: const EdgeInsets.fromLTRB(2, 16, 2, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: ink.ash,
-                letterSpacing: 1.2,
+          padding: const EdgeInsets.fromLTRB(2, 16, 2, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text.toUpperCase(),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: ink.ash,
+                    letterSpacing: 1.2,
+                  ),
+                ),
               ),
-            ),
+              if (trailing != null)
+                Text(
+                  trailing,
+                  style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
+                ),
+            ],
           ),
-          if (trailing != null)
-            Text(
-              trailing,
-              style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
-            ),
-        ],
-      ),
-    );
+        );
 
     Widget tapRow({
       required Widget leading,
@@ -142,37 +145,39 @@ class _CompanionBody extends ConsumerWidget {
       required String line,
       required VoidCallback onTap,
       Key? key,
-    }) => InkWell(
-      key: key,
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
+    }) =>
+        InkWell(
+          key: key,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: ink.seam),
-        ),
-        child: Row(
-          children: [
-            SizedBox(width: 44, child: Center(child: leading)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(heading, style: theme.textTheme.titleSmall),
-                  Text(
-                    line,
-                    style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
-                  ),
-                ],
-              ),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: ink.seam),
             ),
-            Icon(Icons.chevron_right, color: ink.ash),
-          ],
-        ),
-      ),
-    );
+            child: Row(
+              children: [
+                SizedBox(width: 44, child: Center(child: leading)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(heading, style: theme.textTheme.titleSmall),
+                      Text(
+                        line,
+                        style:
+                            theme.textTheme.bodySmall?.copyWith(color: ink.ash),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: ink.ash),
+              ],
+            ),
+          ),
+        );
 
     void open(Widget screen) =>
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -239,13 +244,13 @@ class _CompanionBody extends ConsumerWidget {
             onPressed: !canBench
                 ? null
                 : () => setAllyInParty(
-                    context,
-                    ref,
-                    companionId: id,
-                    active: false,
-                    partyCapacity: capacity,
-                    requiredHouseId: requiredHouse,
-                  ),
+                      context,
+                      ref,
+                      companionId: id,
+                      active: false,
+                      partyCapacity: capacity,
+                      requiredHouseId: requiredHouse,
+                    ),
             child: Text(tr(ref, 'companion_seat_bench')),
           )
         else
@@ -254,13 +259,13 @@ class _CompanionBody extends ConsumerWidget {
             onPressed: !join.canJoin
                 ? null
                 : () => setAllyInParty(
-                    context,
-                    ref,
-                    companionId: id,
-                    active: true,
-                    partyCapacity: capacity,
-                    requiredHouseId: requiredHouse,
-                  ),
+                      context,
+                      ref,
+                      companionId: id,
+                      active: true,
+                      partyCapacity: capacity,
+                      requiredHouseId: requiredHouse,
+                    ),
             child: Text(tr(ref, 'companion_seat_take')),
           ),
         if (view.active && !canBench)

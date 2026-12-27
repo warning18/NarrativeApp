@@ -253,15 +253,15 @@ mixin _OfferActions on _SessionNotifierBase {
   }
 
   static Map<String, int> _trainingStatsOf(PlayerSession s) => {
-    'strength': s.strength,
-    'dexterity': s.dexterity,
-    'constitution': s.constitution,
-    'intelligence': s.intelligence,
-    'wisdom': s.wisdom,
-    'perception': s.perception,
-    'luck': s.luck,
-    'charisma': s.charisma,
-  };
+        'strength': s.strength,
+        'dexterity': s.dexterity,
+        'constitution': s.constitution,
+        'intelligence': s.intelligence,
+        'wisdom': s.wisdom,
+        'perception': s.perception,
+        'luck': s.luck,
+        'charisma': s.charisma,
+      };
 
   /// The stat pick on the table (docs/proposals/stat-picks.md, see
   /// drawStatPick): the three offers of the next pending pick, drawn once
@@ -338,9 +338,8 @@ mixin _OfferActions on _SessionNotifierBase {
     if (levels <= 0 || !rollPowersOf(s.builtHouseIds).contains(power)) {
       return now;
     }
-    final most = power == RollPower.reroll
-        ? rerollMaxCharges
-        : banishMaxCharges;
+    final most =
+        power == RollPower.reroll ? rerollMaxCharges : banishMaxCharges;
     return min(most, now + levels);
   }
 
@@ -654,8 +653,8 @@ mixin _OfferActions on _SessionNotifierBase {
   /// The seed of [factionId]'s raise, the same until a power is used: the
   /// preview and the raise draw the same card.
   Random _raiseRandom(String factionId) => Random(
-    state.rollNonce * 104729 + stableSeedOf('${state.level}:$factionId'),
-  );
+        state.rollNonce * 104729 + stableSeedOf('${state.level}:$factionId'),
+      );
 
   /// What raising [factionId]'s card would give (raisedSuitor), drawn now
   /// and the same when it is raised; null when there is no Raise charge or
@@ -776,18 +775,19 @@ mixin _OfferActions on _SessionNotifierBase {
     final risk = riskyResultOf(suitor, tables);
     var next = switch (risk?.outcome) {
       null ||
-      RiskyOutcome.gift => _withGift(state, suitor, tables, origin: origin),
+      RiskyOutcome.gift =>
+        _withGift(state, suitor, tables, origin: origin),
       RiskyOutcome.health => state.copyWith(
-        currentHealth: max(1, state.currentHealth - risk!.amount),
-      ),
+          currentHealth: max(1, state.currentHealth - risk!.amount),
+        ),
       RiskyOutcome.gold => state.copyWith(
-        gold: max(0, state.gold - risk!.amount),
-      ),
+          gold: max(0, state.gold - risk!.amount),
+        ),
       RiskyOutcome.curse => state.withCurse(
-        suitor.factionId,
-        risk!.stat,
-        risk.amount,
-      ),
+          suitor.factionId,
+          risk!.stat,
+          risk.amount,
+        ),
     };
     final politics = acceptPolitics(
       suitor,
@@ -856,9 +856,8 @@ mixin _OfferActions on _SessionNotifierBase {
         if (session.heldTitleIds.contains(gift.id)) return session;
         return session.copyWith(
           heldTitleIds: [...session.heldTitleIds, gift.id],
-          activeTitleId: session.activeTitleId.isEmpty
-              ? gift.id
-              : session.activeTitleId,
+          activeTitleId:
+              session.activeTitleId.isEmpty ? gift.id : session.activeTitleId,
         );
       case GiftKind.sworn:
         if (session.swornBoonIds.contains(gift.id)) return session;

@@ -45,12 +45,12 @@ void main() {
   final shotKey = GlobalKey();
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-    seed: seed,
-    data: data,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: towerStretchWeatherRules,
-  );
+        seed: seed,
+        data: data,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: towerStretchWeatherRules,
+      );
   TowerRun at(TowerRun r, int f) =>
       r.copyWith(floor: f, status: TowerStatus.climbing);
 
@@ -105,13 +105,11 @@ void main() {
       );
       await settleRounds(tester, rounds: 30, realMs: 30);
       // The floor's sheet up (its intro done): its main button or its box.
-      for (
-        var i = 0;
-        i < 120 &&
-            find.byKey(const Key('tower_fight')).evaluate().isEmpty &&
-            find.byKey(const Key('tower_sky_box')).evaluate().isEmpty;
-        i++
-      ) {
+      for (var i = 0;
+          i < 120 &&
+              find.byKey(const Key('tower_fight')).evaluate().isEmpty &&
+              find.byKey(const Key('tower_sky_box')).evaluate().isEmpty;
+          i++) {
         await settleRounds(tester, rounds: 2, realMs: 30);
       }
       if (find.text('Compris').evaluate().isNotEmpty) {
@@ -120,9 +118,8 @@ void main() {
       }
       if (shots != null) {
         await tester.runAsync(() async {
-          final b =
-              shotKey.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+          final b = shotKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 2);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$shots/storm-$name.png')
@@ -140,9 +137,8 @@ void main() {
         mark ? findsOneWidget : findsNothing,
       );
       if (line) {
-        final words = tester
-            .widget<Text>(find.byKey(const Key('tower_sky_storm')))
-            .data!;
+        final words =
+            tester.widget<Text>(find.byKey(const Key('tower_sky_storm'))).data!;
         expect(words, contains('${towerSkiesAhead(run).first.storm!.floor}'));
         expect(words, isNot(contains('{')));
       }
@@ -159,8 +155,7 @@ void main() {
         expect(
           tester.getRect(storm).overlaps(tester.getRect(nextSky)),
           isFalse,
-          reason:
-              'storm ${tester.getRect(storm)} next '
+          reason: 'storm ${tester.getRect(storm)} next '
               '${tester.getRect(nextSky)}',
         );
       }

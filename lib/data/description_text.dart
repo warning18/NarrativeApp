@@ -41,8 +41,8 @@ Map<String, num> _placeholderValuesFor(
 
 AppLanguage _languageOf(String field) =>
     field.endsWith('_fr') || field.endsWith('Fr')
-    ? AppLanguage.fr
-    : AppLanguage.en;
+        ? AppLanguage.fr
+        : AppLanguage.en;
 
 /// [records] of table [schemaId] with every placeholder their texts carry
 /// filled, English and French fields alike; the originals are untouched,

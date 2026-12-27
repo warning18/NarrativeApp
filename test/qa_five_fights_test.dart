@@ -100,20 +100,17 @@ void main() {
     await tester.runAsync(
       () => container.read(gameDbProvider(enemiesSchema).notifier).whenLoaded(),
     );
-    final enemies =
-        container.read(localizedDbProvider(enemiesSchema)).value ??
+    final enemies = container.read(localizedDbProvider(enemiesSchema)).value ??
         const <String, dynamic>{};
 
     bool has(String key) => find.byKey(Key(key)).evaluate().isNotEmpty;
 
     for (final id in (ids.isEmpty ? builds.keys.toList() : ids)) {
       final fight = builds[id] as Map<String, dynamic>;
-      final prof =
-          Platform.environment['QA_FIVE_PROF'] ??
+      final prof = Platform.environment['QA_FIVE_PROF'] ??
           fight['mostCommonProfession'] as String;
-      final build =
-          (fight['byProfession'] as Map<String, dynamic>)[prof]
-              as Map<String, dynamic>;
+      final build = (fight['byProfession'] as Map<String, dynamic>)[prof]
+          as Map<String, dynamic>;
       final foes = [for (final e in build['enemies'] as List) '$e'];
       for (var run = 0; run < runs; run++) {
         // Core's builds file keeps `diceSkillAssignments` of the die in use as
@@ -190,9 +187,8 @@ void main() {
         }
         if (outcome == 'timeout') {
           final bytes = await tester.runAsync(() async {
-            final object =
-                boundary.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
+            final object = boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
             final image = await object.toImage();
             return image.toByteData(format: ui.ImageByteFormat.png);
           });
@@ -200,19 +196,32 @@ void main() {
           File('$out/stuck_${id}_$run.png')
               .writeAsBytesSync(bytes!.buffer.asUint8List());
           note(
-            '$id run $run: stuck. On screen: ${[for (final e in find.byType(Text).evaluate())
-              if ((e.widget as Text).data case final String t when t.isNotEmpty) t].take(60).join(' | ')}. Buttons: ${[
-              for (final e in find.byWidgetPredicate((w) => w is ButtonStyleButton).evaluate())
-                if (e.widget is ButtonStyleButton && (e.widget as ButtonStyleButton).enabled) [for (final t in find.descendant(of: find.byWidget(e.widget), matching: find.byType(Text)).evaluate()) (t.widget as Text).data].join('/'),
+            '$id run $run: stuck. On screen: ${[
+              for (final e in find.byType(Text).evaluate())
+                if ((e.widget as Text).data case final String t
+                    when t.isNotEmpty)
+                  t
+            ].take(60).join(' | ')}. Buttons: ${[
+              for (final e in find
+                  .byWidgetPredicate((w) => w is ButtonStyleButton)
+                  .evaluate())
+                if (e.widget is ButtonStyleButton &&
+                    (e.widget as ButtonStyleButton).enabled)
+                  [
+                    for (final t in find
+                        .descendant(
+                            of: find.byWidget(e.widget),
+                            matching: find.byType(Text))
+                        .evaluate())
+                      (t.widget as Text).data
+                  ].join('/'),
             ]}',
           );
         }
         // Leave the fight: chest, offers, the question of mercy, Return.
-        for (
-          var i = 0;
-          i < 120 && find.byType(FightScreen).evaluate().isNotEmpty;
-          i++
-        ) {
+        for (var i = 0;
+            i < 120 && find.byType(FightScreen).evaluate().isNotEmpty;
+            i++) {
           final dialogButtons = find.descendant(
             of: find.byType(Dialog),
             matching: find.byWidgetPredicate(
@@ -287,8 +296,34 @@ void main() {
         }
         if (find.byType(FightScreen).evaluate().isNotEmpty) {
           note(
-            '$id run $run: the fight did not close; popping it. Dialogs: ${{for (final e in find.byWidgetPredicate((w) => '${w.runtimeType}'.contains('Dialog') || '${w.runtimeType}'.contains('Sheet') || '${w.runtimeType}'.contains('Loading')).evaluate()) '${e.widget.runtimeType}'}}. In the dialog: ${[for (final e in find.descendant(of: find.byType(Dialog), matching: find.byType(Text)).evaluate()) (e.widget as Text).data].take(25).join(' | ')}. Return enabled: ${[for (final e in find.ancestor(of: find.text('Victory! Return'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)).evaluate()) (e.widget as ButtonStyleButton).enabled]}. On screen: ${[for (final e in find.byType(Text).evaluate())
-              if ((e.widget as Text).data case final String t when t.isNotEmpty) t].take(30).join(' | ')}',
+            '$id run $run: the fight did not close; popping it. Dialogs: ${{
+              for (final e in find
+                  .byWidgetPredicate((w) =>
+                      '${w.runtimeType}'.contains('Dialog') ||
+                      '${w.runtimeType}'.contains('Sheet') ||
+                      '${w.runtimeType}'.contains('Loading'))
+                  .evaluate())
+                '${e.widget.runtimeType}'
+            }}. In the dialog: ${[
+              for (final e in find
+                  .descendant(
+                      of: find.byType(Dialog), matching: find.byType(Text))
+                  .evaluate())
+                (e.widget as Text).data
+            ].take(25).join(' | ')}. Return enabled: ${[
+              for (final e in find
+                  .ancestor(
+                      of: find.text('Victory! Return'),
+                      matching:
+                          find.byWidgetPredicate((w) => w is ButtonStyleButton))
+                  .evaluate())
+                (e.widget as ButtonStyleButton).enabled
+            ]}. On screen: ${[
+              for (final e in find.byType(Text).evaluate())
+                if ((e.widget as Text).data case final String t
+                    when t.isNotEmpty)
+                  t
+            ].take(30).join(' | ')}',
           );
           // Whatever is still open on top of the fight (an offer) goes with it.
           nav.popUntil((route) => route.isFirst);

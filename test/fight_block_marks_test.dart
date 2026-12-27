@@ -16,41 +16,42 @@ void main() {
   final enemies = jsonDecode(
     File('assets/gamedata/enemies.json').readAsStringSync(),
   ) as Map<String, dynamic>;
-  String longest(String key) =>
-      [for (final e in enemies.values) (e as Map)[key]?.toString() ?? '']
-          .reduce((a, b) => a.length >= b.length ? a : b);
+  String longest(String key) => [
+        for (final e in enemies.values) (e as Map)[key]?.toString() ?? ''
+      ].reduce((a, b) => a.length >= b.length ? a : b);
 
   Widget slot(
     String name,
     double width, {
     required int marks,
     FightRank rank = FightRank.boss,
-  }) => MaterialApp(
-    home: Scaffold(
-      body: Center(
-        child: SizedBox(
-          width: width,
-          height: 86,
-          child: FightBlock(
-            name: name,
-            plateColor: Colors.blue,
-            group: enemyGroups['dominion'],
-            rank: rank,
-            marks: [
-              for (var i = 0; i < marks; i++)
-                FightMark(
-                  icon: elementIcon(i == 0 ? 'Light' : 'Fire'),
-                  text: i == 2 ? '×½' : '×3',
-                  weak: i != 2,
-                ),
-            ],
-            head: const SizedBox(),
-            bar: const SizedBox(height: 10),
+  }) =>
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: width,
+              height: 86,
+              child: FightBlock(
+                name: name,
+                plateColor: Colors.blue,
+                group: enemyGroups['dominion'],
+                rank: rank,
+                marks: [
+                  for (var i = 0; i < marks; i++)
+                    FightMark(
+                      icon: elementIcon(i == 0 ? 'Light' : 'Fire'),
+                      text: i == 2 ? '×½' : '×3',
+                      weak: i != 2,
+                    ),
+                ],
+                head: const SizedBox(),
+                bar: const SizedBox(height: 10),
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   for (final width in [143.0, 163.0]) {
     for (final key in ['enemyName', 'enemyName_fr']) {

@@ -32,5 +32,5 @@ bool get towerPresenceOn => towerPresenceOverride ?? towerPresenceLive;
 /// ordinary one; 0 otherwise.
 int towerPresenceFor(TowerRun run, SimCharacter hero, TowerFloorKind kind) =>
     run.presence && kind == TowerFloorKind.fight
-    ? presenceOf(hero.charisma)
-    : 0;
+        ? presenceOf(hero.charisma)
+        : 0;

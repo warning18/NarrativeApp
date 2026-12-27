@@ -23,7 +23,8 @@ void main() {
     expect(towerGiantWardensRules, 26);
   });
 
-  test("floors 15 and 25: the giant on rules 26, the drawn warden on 25, "
+  test(
+      "floors 15 and 25: the giant on rules 26, the drawn warden on 25, "
       "every other floor the same", () {
     for (var seed = 1; seed <= 20; seed++) {
       final now = towerFloorsFor(seed, enemies, rules: 26);
@@ -48,7 +49,8 @@ void main() {
     }
   });
 
-  test("a giant's strength: its pool's average warden's, fitted on the "
+  test(
+      "a giant's strength: its pool's average warden's, fitted on the "
       "climbs", () {
     for (final MapEntry(key: floor, value: id) in towerGiantWardens.entries) {
       final giant = enemies[id] as Map<String, dynamic>;

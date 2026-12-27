@@ -197,9 +197,9 @@ void main() {
 
   group('the oath', () {
     TowerRun at(int standingGifts, {int floor = 7}) => start(13).copyWith(
-      floor: floor,
-      taken: {for (var f = 1; f <= standingGifts; f++) f: gift('mire')},
-    );
+          floor: floor,
+          taken: {for (var f = 1; f <= standingGifts; f++) f: gift('mire')},
+        );
 
     test('dealt at 6 only, first, beside the gifts or alone', () {
       expect(towerOathDue(at(2), data), isEmpty, reason: 'standing 4');
@@ -267,9 +267,9 @@ void main() {
         run.offer.where((r) => r.kind == TowerRewardKind.clanOath);
     // Mire at 4, the others at 0: no oath due by standing.
     TowerRun unsworn(int floor, {int seed = 17, List<String>? pool}) => start(
-      seed,
-      pool: pool,
-    ).copyWith(floor: floor, taken: {1: gift('mire'), 2: gift('mire')});
+          seed,
+          pool: pool,
+        ).copyWith(floor: floor, taken: {1: gift('mire'), 2: gift('mire')});
 
     test('below floor 15, standing under 6: no oath', () {
       for (var seed = 1; seed <= 20; seed++) {

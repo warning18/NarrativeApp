@@ -11,24 +11,24 @@ import 'package:narrative_data_app/screens/tower/tower_ladder.dart';
 
 void main() {
   Widget app(double height, {required bool open}) => MaterialApp(
-    home: MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
-      child: Scaffold(
-        body: SizedBox(
-          height: height,
-          child: TowerLadder(
-            floor: 13,
-            forks: [
-              TowerForkMark(
-                after: 13,
-                open: open ? TowerDoorKind.values.take(3).toList() : null,
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: SizedBox(
+              height: height,
+              child: TowerLadder(
+                floor: 13,
+                forks: [
+                  TowerForkMark(
+                    after: 13,
+                    open: open ? TowerDoorKind.values.take(3).toList() : null,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   testWidgets('short rail, fork open: no number tag; otherwise it stays', (
     tester,

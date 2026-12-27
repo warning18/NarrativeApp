@@ -73,12 +73,12 @@ class StatusEffect {
   final String? source;
 
   StatusEffect tick() => StatusEffect(
-    type: type,
-    remainingTurns: remainingTurns - 1,
-    magnitude: magnitude,
-    ignoresWeather: ignoresWeather,
-    source: source,
-  );
+        type: type,
+        remainingTurns: remainingTurns - 1,
+        magnitude: magnitude,
+        ignoresWeather: ignoresWeather,
+        source: source,
+      );
 }
 
 /// Applies [incoming], replacing any existing effect of the same type
@@ -92,8 +92,10 @@ const String statusSourceElectricity = 'Electricity';
 
 /// Whether [effects] hold a Stun that Shock set (the plate's electric stun).
 bool isShockStunned(List<StatusEffect> effects) => effects.any(
-  (e) => e.type == StatusEffectType.stun && e.source == statusSourceElectricity,
-);
+      (e) =>
+          e.type == StatusEffectType.stun &&
+          e.source == statusSourceElectricity,
+    );
 
 List<StatusEffect> applyStatusEffect(
   List<StatusEffect> current,
@@ -113,9 +115,8 @@ List<StatusEffect> applyWeakenOver(
   List<StatusEffect> current,
   StatusEffect incoming,
 ) {
-  final held = current
-      .where((e) => e.type == StatusEffectType.weaken)
-      .firstOrNull;
+  final held =
+      current.where((e) => e.type == StatusEffectType.weaken).firstOrNull;
   if (held == null) return applyStatusEffect(current, incoming);
   final best = held.magnitude > incoming.magnitude ? held : incoming;
   return applyStatusEffect(
@@ -140,8 +141,9 @@ int poisonDamageFor(List<StatusEffect> effects) => effects
 /// Whether the fighter loses their turn: a Stun, or Frozen (element_stacks
 /// .dart's Chill).
 bool isStunned(List<StatusEffect> effects) => effects.any(
-  (e) => e.type == StatusEffectType.stun || e.type == StatusEffectType.frozen,
-);
+      (e) =>
+          e.type == StatusEffectType.stun || e.type == StatusEffectType.frozen,
+    );
 
 /// Reduces [damage] by however much active Weaken effects currently cut it
 /// — unchanged with none active. Magnitude is a percent reduction, summed
@@ -149,12 +151,11 @@ bool isStunned(List<StatusEffect> effects) => effects.any(
 /// stacked from different sources) can't flip the result negative.
 int applyWeaken(int damage, List<StatusEffect> effects) {
   // A Chill cuts the hits as a Weaken does (element_stacks.dart).
-  final totalPercent =
-      (effects
-                  .where((e) => e.type == StatusEffectType.weaken)
-                  .fold(0, (sum, e) => sum + e.magnitude) +
-              chillCutPercent(effects))
-          .clamp(0, 100);
+  final totalPercent = (effects
+              .where((e) => e.type == StatusEffectType.weaken)
+              .fold(0, (sum, e) => sum + e.magnitude) +
+          chillCutPercent(effects))
+      .clamp(0, 100);
   if (totalPercent <= 0) return damage;
   return (damage * (1 - totalPercent / 100)).round();
 }
@@ -288,8 +289,7 @@ StatusEffect? burnForStrike({
   final raw = SkillDot.of(skill);
   // A `dot` that trades the hit counts only while the trade is made: else
   // the skill hits in full and burns as any other.
-  final dot =
-      raw != null &&
+  final dot = raw != null &&
           raw.status == StatusEffectType.burn &&
           (raw.multiplier == null || burnTradesOn)
       ? raw
@@ -297,8 +297,7 @@ StatusEffect? burnForStrike({
   if (dealt <= 0 && dot?.multiplier == null) return null;
   final tier = (skill['skillTier'] as num?)?.toInt() ?? 0;
   final damageMod = (skill['damageMod'] as num?)?.toInt() ?? 0;
-  final m =
-      (skill['baseMultiplier'] as num?)?.toDouble() ??
+  final m = (skill['baseMultiplier'] as num?)?.toDouble() ??
       (skill['damageMultiplier'] as num?)?.toDouble() ??
       1.0;
   final strikes = damageMod > 0 || m > 1 || dot != null;
@@ -315,13 +314,13 @@ StatusEffect? burnForStrike({
 
 StatusEffect? _burn(double perTurn, int turns, bool ignoresWeather) =>
     turns <= 0
-    ? null
-    : StatusEffect(
-        type: StatusEffectType.burn,
-        remainingTurns: turns,
-        magnitude: max(1, perTurn.round()),
-        ignoresWeather: ignoresWeather,
-      );
+        ? null
+        : StatusEffect(
+            type: StatusEffectType.burn,
+            remainingTurns: turns,
+            magnitude: max(1, perTurn.round()),
+            ignoresWeather: ignoresWeather,
+          );
 
 /// [current] with [incoming] Burn in: the turns start again, and the
 /// burn keeps the larger of the two per-turn damages, so a small Fire hit
@@ -337,8 +336,7 @@ List<StatusEffect> applyBurn(
       type: StatusEffectType.burn,
       remainingTurns: max(incoming.remainingTurns, burnTurnsLeft(current)),
       magnitude: max(now, incoming.magnitude),
-      ignoresWeather:
-          incoming.ignoresWeather ||
+      ignoresWeather: incoming.ignoresWeather ||
           current.any(
             (e) => e.type == StatusEffectType.burn && e.ignoresWeather,
           ),
@@ -348,9 +346,9 @@ List<StatusEffect> applyBurn(
 
 /// [effects] with every Burn put out (a Water or Ice hit).
 List<StatusEffect> douseBurn(List<StatusEffect> effects) => [
-  for (final effect in effects)
-    if (effect.type != StatusEffectType.burn) effect,
-];
+      for (final effect in effects)
+        if (effect.type != StatusEffectType.burn) effect,
+    ];
 
 /// Whether a hit of [element] puts a Burn out.
 bool dousesBurn(String element) => element == 'Water' || element == 'Ice';
@@ -423,14 +421,15 @@ List<StatusEffect> burnAfterFoeBlow(
 /// goes out (either side, while [burnOn]).
 List<StatusEffect> selfDouse(List<StatusEffect> effects, String element) =>
     burnOn && dousesBurn(element) && burnDamageFor(effects) > 0
-    ? douseBurn(effects)
-    : effects;
+        ? douseBurn(effects)
+        : effects;
 
 /// [effects] with the Burn of [burn] in (null: unchanged).
 List<StatusEffect> burnAfterStrike(
   List<StatusEffect> effects,
   StatusEffect? burn,
-) => burn == null ? effects : applyBurn(effects, burn);
+) =>
+    burn == null ? effects : applyBurn(effects, burn);
 
 /// A rain storm's turn of the round while [burnSkyOn]: every Burn that the
 /// weather reaches goes out. Unchanged under any other sky.
@@ -507,8 +506,7 @@ StatusTick nextTickFor(
   final lasting = effects
       .where((e) => e.type == type)
       .fold(0, (most, e) => max(most, e.remainingTurns));
-  final doused =
-      type == StatusEffectType.burn &&
+  final doused = type == StatusEffectType.burn &&
       sky != null &&
       !identical(stormDouse(effects, sky), effects);
   final turns = doused ? min(1, lasting) : lasting;

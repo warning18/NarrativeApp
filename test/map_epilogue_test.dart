@@ -111,13 +111,11 @@ void main() {
       final geography = container.read(geographyProvider);
       expect(geography.isEmpty, isFalse);
       String firstDistrict(String town) => [
-        for (final c in geography.childrenOf(town))
-          if (c.level == GeoLevel.district) c.id,
-      ].first;
+            for (final c in geography.childrenOf(town))
+              if (c.level == GeoLevel.district) c.id,
+          ].first;
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'human',
                 'professionId': 'warrior',
@@ -169,9 +167,8 @@ void main() {
                 '_OverPainter',
           )
           .single;
-      final marks =
-          ((over.widget as CustomPaint).painter as dynamic).marks
-              as List<Offset>;
+      final marks = ((over.widget as CustomPaint).painter as dynamic).marks
+          as List<Offset>;
       expect(marks, hasLength(7));
       final origin = (over.renderObject! as RenderBox).localToGlobal(
         Offset.zero,

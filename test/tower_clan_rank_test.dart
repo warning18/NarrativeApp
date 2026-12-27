@@ -24,12 +24,12 @@ void main() {
   tearDown(() => towerClanRankOverride = false);
 
   TowerRun start({Map<String, int> favour = const {}}) => towerStart(
-    seed: 4,
-    raceId: 'human',
-    professionId: 'warrior',
-    favour: favour,
-    data: data,
-  );
+        seed: 4,
+        raceId: 'human',
+        professionId: 'warrior',
+        favour: favour,
+        data: data,
+      );
 
   test('off by default; the ranks of a favour', () {
     expect(towerClanRankOn, isFalse);

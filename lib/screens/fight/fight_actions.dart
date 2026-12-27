@@ -113,8 +113,7 @@ extension _FightActions on _FightScreenState {
       items,
       _alignmentLabel,
     );
-    final casterDamage =
-        player.baseDamage +
+    final casterDamage = player.baseDamage +
         equipmentBonusFor(player.equippedItemIds, items, 'attackDamage') +
         scalingBonus.damageBonus +
         alignedBonus.damageBonus +
@@ -134,8 +133,8 @@ extension _FightActions on _FightScreenState {
     // says and as the simulator plays it; a heal or a block stands.
     final amount =
         widget.modifiers.towerDecFixes && spell.effect != SpellEffectKind.damage
-        ? raw
-        : _groundDamage(raw, spell.element, byParty: true);
+            ? raw
+            : _groundDamage(raw, spell.element, byParty: true);
     // A spell sign lifts what spells deal and heal (not their block).
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
@@ -176,12 +175,13 @@ extension _FightActions on _FightScreenState {
 
   /// [spell]'s cost before the Drawer's starters.
   int _baseSpellCost(SpellSpec spell) => max(
-    1,
-    (_core.core == ProfessionCore.ashWell && (!_drawer || drawerAshWellDiscount)
-            ? ashWellSpellCost(_signs.spellCost(spell.manaCost))
-            : _signs.spellCost(spell.manaCost)) -
-        (_core.has(Spec.tempestToll) ? _core.mods.spellDiscount : 0),
-  );
+        1,
+        (_core.core == ProfessionCore.ashWell &&
+                    (!_drawer || drawerAshWellDiscount)
+                ? ashWellSpellCost(_signs.spellCost(spell.manaCost))
+                : _signs.spellCost(spell.manaCost)) -
+            (_core.has(Spec.tempestToll) ? _core.mods.spellDiscount : 0),
+      );
 
   /// What a potion heals on top of its own: a perk's and a sign's.
   int get _potionBonus => _perks.potionBonus + _signs.potionBonus;
@@ -210,16 +210,16 @@ extension _FightActions on _FightScreenState {
     final player = _party.firstWhere((m) => m.isPlayer);
     // The Burden-Bearer: a spell from a full Well hits harder
     // (specialisations.dart).
-    final fullWell =
-        spell.effect == SpellEffectKind.damage &&
+    final fullWell = spell.effect == SpellEffectKind.damage &&
         _core.has(Spec.burdenBearer) &&
         _mana >= _maxMana;
     // Rime's Glacier: block equal to the pool, before it is paid.
     final amount = spell.id == rimeGlacierId
         ? _mana
         : fullWell
-        ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier).round()
-        : _spellAmountNow(spell, items);
+            ? (_spellAmountNow(spell, items) * _core.mods.burdenMultiplier)
+                .round()
+            : _spellAmountNow(spell, items);
     // The Lingering Hex: the spell's status lasts longer (step 3c).
     final rawStatus = spellStatusFor(spell, level: _playerLevel);
     final status = rawStatus != null && _core.has(Spec.lingeringHex)
@@ -232,9 +232,8 @@ extension _FightActions on _FightScreenState {
       case SpellTarget.enemy:
         final living = _enemies.where((e) => e.isAlive).toList();
         if (living.isEmpty) return;
-        final picked = living.length == 1
-            ? living.first
-            : await _pickEnemy(living, spell);
+        final picked =
+            living.length == 1 ? living.first : await _pickEnemy(living, spell);
         if (picked == null) return;
         enemyTargets.add(picked);
       case SpellTarget.allEnemies:
@@ -264,10 +263,10 @@ extension _FightActions on _FightScreenState {
       _LogEntry(
         scrollItemId != null
             ? '${trFor(lang, 'read_scroll_prefix')} ${spell.nameFor(lang)}. '
-                  '${spell.battleMessageFor(lang)}'
+                '${spell.battleMessageFor(lang)}'
             : '${trFor(lang, 'cast_prefix')} ${spell.nameFor(lang)} '
-                  '(-${_spellCost(spell)} ${trFor(lang, 'mana_label')}). '
-                  '${spell.battleMessageFor(lang)}',
+                '(-${_spellCost(spell)} ${trFor(lang, 'mana_label')}). '
+                '${spell.battleMessageFor(lang)}',
         _LogKind.mana,
       ),
     ];
@@ -279,10 +278,10 @@ extension _FightActions on _FightScreenState {
     );
     // A dearer spell plays bigger, and more so the more it does.
     double spellPower({int amount = 0, int maxHealth = 0}) => vfxPowerFor(
-      manaCost: spell.manaCost,
-      amount: amount,
-      targetMaxHealth: maxHealth,
-    );
+          manaCost: spell.manaCost,
+          amount: amount,
+          targetMaxHealth: maxHealth,
+        );
     final casterKey = _memberAimKey(player.id);
     var spellFx = 0;
     for (final enemy in enemyTargets) {
@@ -337,7 +336,7 @@ extension _FightActions on _FightScreenState {
         // steals a few coins).
         final share =
             (_core.has(Spec.tempestToll) ? _core.mods.tempestShare : 0) +
-            (fullWell ? _core.mods.burdenHealShare : 0);
+                (fullWell ? _core.mods.burdenHealShare : 0);
         if (_core.has(Spec.tempestToll) &&
             _core.mods.spellsSteal &&
             damage > 0) {

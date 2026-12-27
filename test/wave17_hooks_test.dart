@@ -19,16 +19,16 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 PlayerSession _session(Map<String, dynamic> json) => PlayerSession.fromJson({
-  'raceId': 'human',
-  'professionId': 'warrior',
-  ...json,
-});
+      'raceId': 'human',
+      'professionId': 'warrior',
+      ...json,
+    });
 
 AllyState _ally(String id, int approval) => AllyState(
-  companionId: id,
-  currentHealth: AllyState.fullHealthSentinel,
-  approval: approval,
-);
+      companionId: id,
+      currentHealth: AllyState.fullHealthSentinel,
+      approval: approval,
+    );
 
 const _race = {'standardSkillID': 'human_resolve'};
 const _profession = {'standardSkillID': 'warrior_technique'};

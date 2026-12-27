@@ -73,13 +73,12 @@ final companionViewsProvider = Provider<List<CompanionView>?>((ref) {
   }
   final views = <CompanionView>[];
   for (final ally in session.recruitedAllies) {
-    final record =
-        companions[ally.companionId] as Map<String, dynamic>? ??
+    final record = companions[ally.companionId] as Map<String, dynamic>? ??
         const <String, dynamic>{};
     final race = races[record['raceId']] as Map<String, dynamic>? ?? const {};
     final profession =
         professions[record['professionId']] as Map<String, dynamic>? ??
-        const {};
+            const {};
     final base = deriveAllyBaseStats(
       gameConfig: config,
       race: race,
@@ -138,10 +137,10 @@ Color tierColorOf(BuildContext context, ApprovalTier tier) {
 /// The guide dog's picture for a hero of [alignment] ('Good', 'Evil', else
 /// neutral): the sitting pose, as in the tutorial.
 String _dogPortraitAsset(String alignment) => switch (alignment) {
-  'Good' => '$companionAssetsRoot/Make_it_with_angel_w/rotations/south.png',
-  'Evil' => '$companionAssetsRoot/Make_it_with_demon_w/rotations/south.png',
-  _ => '$companionAssetsRoot/Sitting_down/rotations/south.png',
-};
+      'Good' => '$companionAssetsRoot/Make_it_with_angel_w/rotations/south.png',
+      'Evil' => '$companionAssetsRoot/Make_it_with_demon_w/rotations/south.png',
+      _ => '$companionAssetsRoot/Sitting_down/rotations/south.png',
+    };
 
 /// A round portrait ringed in the approval tier's colour: the class mark, or
 /// the guide dog's own sprite.
@@ -268,7 +267,9 @@ class TierChip extends ConsumerWidget {
             Text(
               tr(ref, approvalTierKey(tier)),
               key: textKey,
-              style: Theme.of(context).textTheme.labelSmall
+              style: Theme.of(context)
+                  .textTheme
+                  .labelSmall
                   ?.copyWith(color: colour, fontWeight: FontWeight.w700),
             ),
           ],
@@ -363,10 +364,10 @@ class ApprovalMeter extends ConsumerWidget {
                 < 0 => Positioned(right: w - x, child: text),
                 > 0 => Positioned(left: x, child: text),
                 _ => Positioned(
-                  left: x - 40,
-                  width: 80,
-                  child: Center(child: text),
-                ),
+                    left: x - 40,
+                    width: 80,
+                    child: Center(child: text),
+                  ),
               };
             }
 
@@ -401,7 +402,7 @@ class ApprovalMeter extends ConsumerWidget {
 /// their approval tier, filling the portrait's box.
 class _FigurePainter extends CustomPainter {
   _FigurePainter(this.set, this.ground)
-    : super(repaint: FightSpriteImages.loaded);
+      : super(repaint: FightSpriteImages.loaded);
 
   final FightSpriteSet set;
   final Color ground;

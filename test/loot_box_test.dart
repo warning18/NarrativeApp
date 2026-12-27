@@ -15,16 +15,17 @@ Map<String, dynamic> _gear(
   int lootChapter = 1,
   String alignment = '',
   String scalingStat = '',
-}) => {
-  'id': id,
-  'itemName': id,
-  'itemType': 'Weapon',
-  'isEquippable': true,
-  'rarity': rarity,
-  'lootChapter': lootChapter,
-  'alignment': alignment,
-  'scalingStat': scalingStat,
-};
+}) =>
+    {
+      'id': id,
+      'itemName': id,
+      'itemType': 'Weapon',
+      'isEquippable': true,
+      'rarity': rarity,
+      'lootChapter': lootChapter,
+      'alignment': alignment,
+      'scalingStat': scalingStat,
+    };
 
 final Map<String, dynamic> _items = {
   'sword_a': _gear('sword_a'),

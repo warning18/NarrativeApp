@@ -105,9 +105,12 @@ void main() {
       ]);
       expect(node.callbacksFor(const ['saved'], true), ['Vous l\'avez sauvé.']);
       expect(node.callbacksFor(const ['took', 'returned'], false), isEmpty);
-      expect(node.callbacksFor(const ['took'], true), [
-        'You took it.',
-      ], reason: 'no French falls back to English');
+      expect(
+          node.callbacksFor(const ['took'], true),
+          [
+            'You took it.',
+          ],
+          reason: 'no French falls back to English');
     });
 
     test('persona lines come race first, then profession', () {
@@ -135,10 +138,13 @@ void main() {
     });
 
     test('hub progress picks the highest threshold reached', () {
-      expect(node.hubProgress!.lines.map((l) => l.after), [
-        2,
-        4,
-      ], reason: 'sorted ascending');
+      expect(
+          node.hubProgress!.lines.map((l) => l.after),
+          [
+            2,
+            4,
+          ],
+          reason: 'sorted ascending');
       expect(node.hubProgressLineFor(const ['hub_x_a'], false), isNull);
       expect(
         node.hubProgressLineFor(const ['hub_x_a', 'hub_x_b'], false),
@@ -598,10 +604,11 @@ void main() {
       // hints call back on (P1c).
       for (final node in dag.values)
         for (final choice in (node as Map)['choices'] as List)
-          if (((choice as Map)['politics'] as Map?)?['intrigue'] case {
-            'id': final Object id,
-            'stage': final num stage,
-          })
+          if (((choice as Map)['politics'] as Map?)?['intrigue']
+              case {
+                'id': final Object id,
+                'stage': final num stage,
+              })
             intrigueStageFlag(id.toString(), stage.toInt()),
       for (final zone in zones.values)
         if ((zone as Map)['rewardFlag'] != null) zone['rewardFlag'].toString(),
@@ -805,9 +812,9 @@ void main() {
       // The crossing sets out from the muster (v1.196): the Host is led to
       // the Hollow Shore, beats the Tear-Herald, and clears the way.
       final sail = nodes['7800']!.choices.firstWhere(
-        (c) => c.nextId == '7810',
-        orElse: () => fail('the muster no longer leads to the battle'),
-      );
+            (c) => c.nextId == '7810',
+            orElse: () => fail('the muster no longer leads to the battle'),
+          );
       for (final choice in nodes['7810']!.choices) {
         expect(choice.nextId, '7002_approach', reason: choice.text);
         expect(choice.hostFight, isTrue, reason: choice.text);
@@ -815,8 +822,8 @@ void main() {
       }
       expect(
         nodes['7002_approach']!.choices.where(
-          (c) => c.nextId == '7002_confront',
-        ),
+              (c) => c.nextId == '7002_confront',
+            ),
         isNotEmpty,
       );
       expect(sail.launchesZone, isFalse);

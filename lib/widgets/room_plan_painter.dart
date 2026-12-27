@@ -200,10 +200,10 @@ class RoomPlanPainter extends CustomPainter {
           Paint()..color = _dark.withValues(alpha: 0.12),
         );
       case FurnitureKind.longTable ||
-          FurnitureKind.counter ||
-          FurnitureKind.pew ||
-          FurnitureKind.desk ||
-          FurnitureKind.bench:
+            FurnitureKind.counter ||
+            FurnitureKind.pew ||
+            FurnitureKind.desk ||
+            FurnitureKind.bench:
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             r.shift(const Offset(2, 3)),
@@ -281,18 +281,17 @@ class RoomPlanPainter extends CustomPainter {
           mouth.center,
           f.size.height * 0.9,
           Paint()
-            ..shader =
-                RadialGradient(
-                  colors: [
-                    ember.withValues(alpha: 0.45),
-                    ember.withValues(alpha: 0),
-                  ],
-                ).createShader(
-                  Rect.fromCircle(
-                    center: mouth.center,
-                    radius: f.size.height * 0.9,
-                  ),
-                ),
+            ..shader = RadialGradient(
+              colors: [
+                ember.withValues(alpha: 0.45),
+                ember.withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(
+                center: mouth.center,
+                radius: f.size.height * 0.9,
+              ),
+            ),
         );
         canvas.drawCircle(
           mouth.center,

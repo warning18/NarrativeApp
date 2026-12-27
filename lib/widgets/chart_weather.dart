@@ -121,8 +121,8 @@ class _ChartWeatherPainter extends CustomPainter {
     this.sphereMaxScale = double.infinity,
     this.sphereScale,
     this.showOf,
-  }) : _fixedGlobe = globe,
-       super(repaint: turned);
+  })  : _fixedGlobe = globe,
+        super(repaint: turned);
 
   final ChartGeography geography;
   final ChartPalette palette;
@@ -284,8 +284,7 @@ class _ChartWeatherPainter extends CustomPainter {
           case WeatherKind.snow:
             final fall = (phase * (0.25 + h1 * 0.2) + h2) % 1.0;
             final sway = math.sin(phase * 0.8 + m) * 0.3;
-            final a =
-                q +
+            final a = q +
                 o +
                 Offset(sway + wind.dx * 0.2, (fall - 0.5) * step * 1.2) * f;
             canvas.drawCircle(
@@ -361,7 +360,8 @@ class _ChartWeatherPainter extends CustomPainter {
         palette.place,
         palette.fog,
         0.35,
-      )!.withValues(alpha: g == null ? 0.42 : 0.3)
+      )!
+          .withValues(alpha: g == null ? 0.42 : 0.3)
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = (0.22 * math.sqrt(step)).clamp(0.25, 0.6);
@@ -375,9 +375,8 @@ class _ChartWeatherPainter extends CustomPainter {
       // run of cells.
       final mid = (pa + pb) / 2;
       final d = pb - pa;
-      final n = d.distance == 0
-          ? Offset.zero
-          : Offset(-d.dy, d.dx) / d.distance;
+      final n =
+          d.distance == 0 ? Offset.zero : Offset(-d.dy, d.dx) / d.distance;
       final waver = (_hashOf(a, 5) - 0.5) * step * 0.35 * facing(a);
       final path = Path()
         ..moveTo(pa.dx, pa.dy)
@@ -395,8 +394,7 @@ class _ChartWeatherPainter extends CustomPainter {
         final v00 = field[j * cols + i], v10 = field[j * cols + i + 1];
         final v01 = field[(j + 1) * cols + i];
         final v11 = field[(j + 1) * cols + i + 1];
-        final code =
-            (v00 >= level ? 1 : 0) |
+        final code = (v00 >= level ? 1 : 0) |
             (v10 >= level ? 2 : 0) |
             (v11 >= level ? 4 : 0) |
             (v01 >= level ? 8 : 0);

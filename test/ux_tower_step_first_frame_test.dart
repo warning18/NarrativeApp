@@ -43,8 +43,7 @@ void main() {
       Future<void> Function(String, Finder) move,
       Future<void> Function(String) grab,
       Future<void> Function([int]) settle,
-    )
-    go,
+    ) go,
   ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();

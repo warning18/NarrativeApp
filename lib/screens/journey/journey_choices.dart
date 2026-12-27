@@ -62,34 +62,36 @@ extension _JourneyChoices on _JourneyViewState {
   }
 
   Color _groupColor(ChoiceGroup g, InkColors ink) => switch (g) {
-    ChoiceGroup.fight => ink.blood,
-    ChoiceGroup.talkDecide => ink.tide,
-    ChoiceGroup.checksPay => ink.voidColor,
-    ChoiceGroup.go => ink.ash,
-  };
+        ChoiceGroup.fight => ink.blood,
+        ChoiceGroup.talkDecide => ink.tide,
+        ChoiceGroup.checksPay => ink.voidColor,
+        ChoiceGroup.go => ink.ash,
+      };
 
   /// The steps of ring [id] (a [ChoiceGroup]'s name, or 'ways' for the pins),
   /// by their place in the list of steps.
   List<int> _ringSteps(List<_Step> steps, String id) => [
-    for (var i = 0; i < steps.length; i++)
-      if (id == 'ways'
-          ? !steps[i].onCard
-          : steps[i].onCard && steps[i].tags.group.name == id)
-        i,
-  ];
+        for (var i = 0; i < steps.length; i++)
+          if (id == 'ways'
+              ? !steps[i].onCard
+              : steps[i].onCard && steps[i].tags.group.name == id)
+            i,
+      ];
 
   /// The rings of a hub: one for each kind with choices, with their icons.
   List<ChoiceRing> _rings(List<_Step> steps, InkColors ink) => [
-    for (final g in _ringOrder)
-      if (_ringSteps(steps, g.name).isNotEmpty)
-        ChoiceRing(
-          id: g.name,
-          label: tr(ref, 'choice_group_${g.name}'),
-          count: _ringSteps(steps, g.name).length,
-          color: _groupColor(g, ink),
-          icons: [for (final i in _ringSteps(steps, g.name)) _iconOf(steps[i])],
-        ),
-  ];
+        for (final g in _ringOrder)
+          if (_ringSteps(steps, g.name).isNotEmpty)
+            ChoiceRing(
+              id: g.name,
+              label: tr(ref, 'choice_group_${g.name}'),
+              count: _ringSteps(steps, g.name).length,
+              color: _groupColor(g, ink),
+              icons: [
+                for (final i in _ringSteps(steps, g.name)) _iconOf(steps[i])
+              ],
+            ),
+      ];
 
   /// [selected] when it is a card (the scene view has no pins to show).
   _Step? _pickedCard(_Step? selected) =>
@@ -117,8 +119,8 @@ extension _JourneyChoices on _JourneyViewState {
     final name = pick(npc, 'npcName', 'npcName_fr').isNotEmpty
         ? pick(npc, 'npcName', 'npcName_fr')
         : pick(enemy, 'enemyName', 'enemyName_fr').isNotEmpty
-        ? pick(enemy, 'enemyName', 'enemyName_fr')
-        : pick(companion, 'companionName', 'companionName_fr');
+            ? pick(enemy, 'enemyName', 'enemyName_fr')
+            : pick(companion, 'companionName', 'companionName_fr');
     if (name.isEmpty) return null;
     return SceneFaced(id: id, name: name, role: pick(npc, 'role', 'role_fr'));
   }
@@ -170,8 +172,7 @@ extension _JourneyChoices on _JourneyViewState {
     if (prompt.isEmpty && faced == null) return null;
     final onCard = steps.where((s) => s.onCard).toList();
     // Four choices, or a long one: the vignette folds to a line.
-    final folded =
-        onCard.length >= panelChoiceLimit ||
+    final folded = onCard.length >= panelChoiceLimit ||
         onCard.any((s) => s.label.length > 46);
     return SceneVignette(
       heroName: ref.watch(playerSessionProvider).characterName,
@@ -245,7 +246,9 @@ extension _JourneyChoices on _JourneyViewState {
               child: Text(
                 tr(ref, 'choice_hub_hint'),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
                     ?.copyWith(color: ink.ash, fontStyle: FontStyle.italic),
               ),
             ),
@@ -289,24 +292,24 @@ extension _JourneyChoices on _JourneyViewState {
   /// Whether the map shows a banner for any of [steps] (not a card, not a
   /// round mark of a fight or a roll).
   bool _hasBannerPins(List<_Step> steps) => [
-    for (final i in _pinIdx)
-      if (i < steps.length &&
-          journeyPinCatOf(steps[i].kind, steps[i].questTie) != null)
-        i,
-  ].isNotEmpty;
+        for (final i in _pinIdx)
+          if (i < steps.length &&
+              journeyPinCatOf(steps[i].kind, steps[i].questTie) != null)
+            i,
+      ].isNotEmpty;
 
   /// The key button at the map's top right: what the banners mean.
   Widget _legendButton(ChartPalette palette) => Positioned(
-    right: 8,
-    top: 8,
-    child: _MapButton(
-      key: const Key('journey_legend_key'),
-      icon: Icons.vpn_key_outlined,
-      tip: tr(ref, 'journey_legend_tip'),
-      palette: palette,
-      onTap: () => showJourneyLegend(context),
-    ),
-  );
+        right: 8,
+        top: 8,
+        child: _MapButton(
+          key: const Key('journey_legend_key'),
+          icon: Icons.vpn_key_outlined,
+          tip: tr(ref, 'journey_legend_tip'),
+          palette: palette,
+          onTap: () => showJourneyLegend(context),
+        ),
+      );
 
   /// A ring's list (or the pins', "ways") in a sheet over the lower half of
   /// the screen: a tap picks a card (a pin lights its road on the map above)
@@ -356,9 +359,9 @@ extension _JourneyChoices on _JourneyViewState {
                       child: Text(
                         '$title · ${members.length}',
                         style: Theme.of(sheet).textTheme.titleMedium?.copyWith(
-                          fontFamily: InkFonts.display,
-                          color: color,
-                        ),
+                              fontFamily: InkFonts.display,
+                              color: color,
+                            ),
                       ),
                     ),
                     IconButton(
@@ -425,8 +428,8 @@ extension _JourneyChoices on _JourneyViewState {
     final ids = choice.allTriggerEnemyIds;
     final roster =
         enemies == null || ids.isEmpty || ids.any((id) => id.startsWith('@'))
-        ? null
-        : enemyRoster(ids, enemies);
+            ? null
+            : enemyRoster(ids, enemies);
     final to = step.tags.destination;
     final cat = journeyPinCatOf(step.kind, step.questTie);
     // What the choice weighs and the clan it touches (Core's story_plates):
@@ -468,8 +471,8 @@ extension _JourneyChoices on _JourneyViewState {
         // road colour would vanish on a light page.
         color: switch (step.kind) {
           JourneyStepKind.road => Theme.of(
-            context,
-          ).colorScheme.onSurfaceVariant,
+              context,
+            ).colorScheme.onSurfaceVariant,
           JourneyStepKind.mainQuest => ink.gold,
           _ => _colorFor(step.kind, ink, palette, greyed: false),
         },

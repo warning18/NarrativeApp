@@ -47,9 +47,8 @@ void main() {
       final reachedCamp = runs.where((r) => (r.furthestChapter ?? 0) >= 3);
       expect(reachedCamp, isNotEmpty);
       // The founding hands over the harbour's materials: it goes up at once.
-      final harbourInThree = reachedCamp
-          .where((r) => r.housesBuilt['harbor'] == 3)
-          .length;
+      final harbourInThree =
+          reachedCamp.where((r) => r.housesBuilt['harbor'] == 3).length;
       expect(harbourInThree / reachedCamp.length, greaterThan(0.9));
       // Never a house before its tier's chapter, never a companion's.
       for (final r in runs) {

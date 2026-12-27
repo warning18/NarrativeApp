@@ -150,8 +150,7 @@ class _Wear {
 
   TowerSky get sky => TowerSky(fog ? WeatherKind.fog : WeatherKind.clear);
 
-  String get name =>
-      '${season?.name ?? 'no season'}, '
+  String get name => '${season?.name ?? 'no season'}, '
       '${fog ? 'fog' : 'clear'}, Heat $heat';
 
   @override
@@ -218,12 +217,12 @@ class _Case {
 
   /// The texts crossed that are a fault: by the fall, not by the embers.
   Map<String, _Worst> get crossFaults => {
-    for (final e in crossed.entries)
-      if (!(e.value.$3.every(_isEmber)
-          ? _embersMayCrossText
-          : _fallMayCrossText))
-        e.key: e.value,
-  };
+        for (final e in crossed.entries)
+          if (!(e.value.$3.every(_isEmber)
+              ? _embersMayCrossText
+              : _fallMayCrossText))
+            e.key: e.value,
+      };
 
   bool get clean =>
       body.isEmpty && text.isEmpty && washFaults.isEmpty && crossFaults.isEmpty;
@@ -317,8 +316,7 @@ class _Case {
     ].join('; ');
   }
 
-  String get line =>
-      '$screen / $wear: '
+  String get line => '$screen / $wear: '
       '${body.length} of ${controls.length} controls under a piece\'s accent'
       '${body.isEmpty ? '' : ' [${_told(body)}]'}; '
       '${text.length} texts under one'
@@ -327,10 +325,9 @@ class _Case {
   String get fallLine => wash == null
       ? 'nothing falls'
       : '${wide.join('+')}: $wash at +$washAt s; crosses ${crossed.length} '
-            'texts${crossed.isEmpty ? '' : ' [${_told(crossed)}]'}';
+          'texts${crossed.isEmpty ? '' : ' [${_told(crossed)}]'}';
 
-  String get crossLine =>
-      '$screen / $wear: ${crossFaults.length} texts under '
+  String get crossLine => '$screen / $wear: ${crossFaults.length} texts under '
       'what falls [${_told(crossFaults)}]';
 }
 
@@ -481,10 +478,10 @@ class _Rig {
 
   /// The picture of the screen now.
   Future<ui.Image> _image() async => (await tester.runAsync(() async {
-    final box =
-        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    return box.toImage();
-  }))!;
+        final box = boundary.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
+        return box.toImage();
+      }))!;
 
   Future<Uint8List> picture() async {
     final image = await _image();
@@ -948,7 +945,8 @@ void main() {
     },
   );
 
-  testWidgets('a Tower fight wears the embers only: within the caps over its '
+  testWidgets(
+      'a Tower fight wears the embers only: within the caps over its '
       'panels, pills, buttons and dice', (tester) async {
     final r = await _rig(tester);
     const prefixes = ['tower_', 'die_', 'fight_block_', 'foe_die_'];

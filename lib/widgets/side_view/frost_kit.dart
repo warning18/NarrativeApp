@@ -40,82 +40,82 @@ abstract final class _FrostLook {
 
 /// The layers, back to front. [progress] brings the goal's shelter nearer.
 List<SideLayer> frostLayers({double progress = 0}) => [
-  SideLayer(
-    0,
-    (c, s, scroll, t, u) =>
-        kitSky(c, s, u, bands: _FrostLook.sky, ground: _FrostLook.peak),
-  ),
-  SideLayer(
-    0.05,
-    (c, s, scroll, t, u) => kitDisc(
-      c,
-      s,
-      u,
-      cx: 0.72,
-      cy: 40,
-      disc: _FrostLook.sun.withValues(alpha: 0.9),
-      glow: _FrostLook.sun.withValues(alpha: 0.22),
-      radius: 3,
-    ),
-  ),
-  SideLayer(0.12, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 36,
-      amp: 7,
-      wave: 0.07,
-      phase: 0.4,
-      fill: _FrostLook.peak,
-      rim: _FrostLook.peakRim,
-    );
-    _shelter(c, s, u, progress);
-  }),
-  SideLayer(0.3, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 46,
-      amp: 2.4,
-      wave: 0.05,
-      phase: 1.9,
-      fill: _FrostLook.ridge,
-      rim: _FrostLook.ridgeRim,
-    );
-    _pines(c, s, u, scroll);
-  }),
-  SideLayer(0.8, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 55,
-      amp: 3,
-      wave: 0.04,
-      phase: 2.8,
-      fill: _FrostLook.near,
-      rim: _FrostLook.nearRim,
-    );
-    _rocks(c, s, u, scroll);
-  }),
-  SideLayer(
-    1.0,
-    (c, s, scroll, t, u) => kitPath(
-      c,
-      s,
-      scroll,
-      u,
-      body: _FrostLook.path,
-      light: _FrostLook.pathLight,
-      dark: _FrostLook.pathDark,
-    ),
-  ),
-];
+      SideLayer(
+        0,
+        (c, s, scroll, t, u) =>
+            kitSky(c, s, u, bands: _FrostLook.sky, ground: _FrostLook.peak),
+      ),
+      SideLayer(
+        0.05,
+        (c, s, scroll, t, u) => kitDisc(
+          c,
+          s,
+          u,
+          cx: 0.72,
+          cy: 40,
+          disc: _FrostLook.sun.withValues(alpha: 0.9),
+          glow: _FrostLook.sun.withValues(alpha: 0.22),
+          radius: 3,
+        ),
+      ),
+      SideLayer(0.12, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 36,
+          amp: 7,
+          wave: 0.07,
+          phase: 0.4,
+          fill: _FrostLook.peak,
+          rim: _FrostLook.peakRim,
+        );
+        _shelter(c, s, u, progress);
+      }),
+      SideLayer(0.3, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 46,
+          amp: 2.4,
+          wave: 0.05,
+          phase: 1.9,
+          fill: _FrostLook.ridge,
+          rim: _FrostLook.ridgeRim,
+        );
+        _pines(c, s, u, scroll);
+      }),
+      SideLayer(0.8, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 55,
+          amp: 3,
+          wave: 0.04,
+          phase: 2.8,
+          fill: _FrostLook.near,
+          rim: _FrostLook.nearRim,
+        );
+        _rocks(c, s, u, scroll);
+      }),
+      SideLayer(
+        1.0,
+        (c, s, scroll, t, u) => kitPath(
+          c,
+          s,
+          scroll,
+          u,
+          body: _FrostLook.path,
+          light: _FrostLook.pathLight,
+          dark: _FrostLook.pathDark,
+        ),
+      ),
+    ];
 
 /// The goal: a low shelter with a snowed roof, a lit window and a thread of
 /// smoke, nearer with [progress].

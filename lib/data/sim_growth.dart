@@ -200,24 +200,24 @@ class SimGrowth {
   /// (never from the walk's own stream).
   Random? _riskyRandom;
   Random _riskySeeded() => Random(
-    '${character.professionId}${character.raceId}'.codeUnits.fold<int>(
-          0,
-          (a, b) => a * 31 + b & 0x3fffffff,
-        ) ^
-        (character.level * 7919 + gold),
-  );
+        '${character.professionId}${character.raceId}'.codeUnits.fold<int>(
+                  0,
+                  (a, b) => a * 31 + b & 0x3fffffff,
+                ) ^
+            (character.level * 7919 + gold),
+      );
   int skillsLearned = 0;
 
   PerkEffects get perks => perkEffectsFor(perkRanks);
 
   /// The title worn, the bad ones, the boon while sworn.
   List<SignEffect> get clanEffects => clanEffectsFor(
-    activeTitleId: activeTitle,
-    heldTitleIds: titles,
-    swornBoonIds: boons,
-    swornFactionId: politics.swornFactionId,
-    data: tables.clans,
-  );
+        activeTitleId: activeTitle,
+        heldTitleIds: titles,
+        swornBoonIds: boons,
+        swornFactionId: politics.swornFactionId,
+        data: tables.clans,
+      );
 
   /// What the signs, the title and the boon add up to at [alignment]; in
   /// one of the last battles ([host], v1.196) the Host's effects too;
@@ -243,10 +243,10 @@ class SimGrowth {
   /// The Host the last battles field now (the one mustered, else the one
   /// the character would muster).
   Host get host => fieldedHost(
-    politics: politics,
-    data: tables.clans,
-    signPatrons: patronsThisLife,
-  );
+        politics: politics,
+        data: tables.clans,
+        signPatrons: patronsThisLife,
+      );
 
   /// What [host] adds to a fight.
   List<SignEffect> get hostEffectsNow => hostEffects(host, tables.clans);
@@ -306,12 +306,12 @@ class SimGrowth {
   }
 
   CoastWorld _world(int chapter, Geography? geography) => CoastWorld(
-    data: tables.clans,
-    events: tables.events,
-    chapter: max(1, chapter),
-    signPatrons: patronsThisLife,
-    geography: geography,
-  );
+        data: tables.clans,
+        events: tables.events,
+        chapter: max(1, chapter),
+        signPatrons: patronsThisLife,
+        geography: geography,
+      );
 
   /// The politics events due with [flags] held in [chapter] fired, as the
   /// app fires them on a chapter change and a day's tick (runDueEvents,
@@ -354,10 +354,14 @@ class SimGrowth {
     ];
     activeTitle = crowned.isNotEmpty
         ? crowned.first
-        : activeTitleAfter(activeTitle, titles, [
-            ...gained,
-            ...earned.gained,
-          ], tables.clans);
+        : activeTitleAfter(
+            activeTitle,
+            titles,
+            [
+              ...gained,
+              ...earned.gained,
+            ],
+            tables.clans);
     return change.flags;
   }
 
@@ -368,12 +372,13 @@ class SimGrowth {
     StoryChoice choice, {
     required Iterable<String> flags,
     required int chapter,
-  }) => politicsIfHolds(
-    choice.politicsIf,
-    politics: politics,
-    flags: flags,
-    world: CoastWorld(data: tables.clans, chapter: max(1, chapter)),
-  );
+  }) =>
+      politicsIfHolds(
+        choice.politicsIf,
+        politics: politics,
+        flags: flags,
+        world: CoastWorld(data: tables.clans, chapter: max(1, chapter)),
+      );
 
   /// Levels from [before] to [after] reached.
   void levelsReached(int before, int after) {
@@ -546,9 +551,8 @@ class SimGrowth {
           chapter: chapter,
           random: random,
         );
-        final hold = node?.choices
-            .where((c) => c.triggerEnemyId != null)
-            .firstOrNull;
+        final hold =
+            node?.choices.where((c) => c.triggerEnemyId != null).firstOrNull;
         if (hold != null && defend(hold.triggerEnemyId!)) {
           after = applyStoryPolitics(
             hold.politics!,
@@ -597,9 +601,9 @@ class SimGrowth {
   /// The die's open Skill faces: a Skill face with no skill of its own (or
   /// the basic strike), where a learned skill can go.
   List<int> get _openSkillFaces => [
-    for (var i = 0; i < character.diceFaces.length; i++)
-      if (isOpenSkillFace(character.diceFaces[i])) i,
-  ];
+        for (var i = 0; i < character.diceFaces.length; i++)
+          if (isOpenSkillFace(character.diceFaces[i])) i,
+      ];
 
   /// Whether [skillId], learned now, would go on an empty face of the die.
   bool fillsEmptyFace(String skillId) {
@@ -640,41 +644,41 @@ class SimGrowth {
   // --- Offers ---------------------------------------------------------------
 
   OfferContext _context(int alignment, Iterable<String> flags) => OfferContext(
-    data: tables.clans,
-    politics: politics,
-    signs: tables.signs,
-    heldSigns: character.heldSigns,
-    skills: tables.skills,
-    skillTrees: tables.skillTrees,
-    items: tables.items,
-    spells: tables.spells,
-    raceId: character.raceId,
-    professionId: character.professionId,
-    knownSkillIds: {
-      ...character.unlockedSkillIds,
-      for (final e in tables.skills.entries)
-        if (e.value is Map && (e.value as Map)['isUnlocked'] == true) e.key,
-    },
-    ownedItemIds: competent
-        ? {...character.equippedItemIds, ...character.ownedItemIds}.toList()
-        : character.equippedItemIds,
-    knownSpellIds: [for (final s in character.knownSpells) s.id],
-    flags: flags,
-    alignment: alignment,
-    patronsThisLife: patronsThisLife,
-    favour: favour,
-    patronsMet: patronsMet,
-    heldTitleIds: titles,
-    swornBoonIds: boons,
-    perkRanks: perkRanks,
-    luck: character.luck + effects(alignment).stat('luck'),
-    specs: tables.specs,
-    heldSpecIds: character.specIds,
-    specVariants: tables.specVariants,
-    riskyGifts: riskyGifts,
-    dice: tables.dice,
-    ownedDiceIds: character.ownedDice.keys.toList(),
-  );
+        data: tables.clans,
+        politics: politics,
+        signs: tables.signs,
+        heldSigns: character.heldSigns,
+        skills: tables.skills,
+        skillTrees: tables.skillTrees,
+        items: tables.items,
+        spells: tables.spells,
+        raceId: character.raceId,
+        professionId: character.professionId,
+        knownSkillIds: {
+          ...character.unlockedSkillIds,
+          for (final e in tables.skills.entries)
+            if (e.value is Map && (e.value as Map)['isUnlocked'] == true) e.key,
+        },
+        ownedItemIds: competent
+            ? {...character.equippedItemIds, ...character.ownedItemIds}.toList()
+            : character.equippedItemIds,
+        knownSpellIds: [for (final s in character.knownSpells) s.id],
+        flags: flags,
+        alignment: alignment,
+        patronsThisLife: patronsThisLife,
+        favour: favour,
+        patronsMet: patronsMet,
+        heldTitleIds: titles,
+        swornBoonIds: boons,
+        perkRanks: perkRanks,
+        luck: character.luck + effects(alignment).stat('luck'),
+        specs: tables.specs,
+        heldSpecIds: character.specIds,
+        specVariants: tables.specVariants,
+        riskyGifts: riskyGifts,
+        dice: tables.dice,
+        ownedDiceIds: character.ownedDice.keys.toList(),
+      );
 
   /// Whether the first banner came (see [_takeOffers]).
   bool _firstBanner = false;
@@ -730,8 +734,8 @@ class SimGrowth {
         why = favourBest
             ? 'favour-best'
             : keepTo == null
-            ? 'best gift'
-            : 'best gift, kept to $main and allies';
+                ? 'best gift'
+                : 'best gift, kept to $main and allies';
         return preferredSuitor(
           o,
           fillsEmptyFace: fillsEmptyFace,
@@ -819,9 +823,8 @@ class SimGrowth {
           case RiskyOutcome.gold:
             gold = max(0, gold - risk.amount);
           case RiskyOutcome.curse:
-            final old = _curses
-                .where((c) => c.clan == suitor.factionId)
-                .firstOrNull;
+            final old =
+                _curses.where((c) => c.clan == suitor.factionId).firstOrNull;
             if (old != null) {
               character.addAbilities({old.stat: old.amount});
               _curses.remove(old);
@@ -883,12 +886,12 @@ class SimGrowth {
   }
 
   bool _canWear(Map<String, dynamic> item) => meetsItemStatRequirement(
-    item,
-    strength: character.strength,
-    dexterity: character.dexterity,
-    constitution: character.constitution,
-    intelligence: character.intelligence,
-  );
+        item,
+        strength: character.strength,
+        dexterity: character.dexterity,
+        constitution: character.constitution,
+        intelligence: character.intelligence,
+      );
 
   /// The best loadout's worth (simLoadoutValue) with [extra] owned too.
   double _bestGearValue([Iterable<String> extra = const []]) {
@@ -955,9 +958,9 @@ class SimGrowth {
         if (faces == null || faces.isEmpty) return 0;
         final rolled =
             resonanceOf(die, politics: politics, data: tables.clans) ==
-                Resonance.lit
-            ? resonantFaces(faces)
-            : faces;
+                    Resonance.lit
+                ? resonantFaces(faces)
+                : faces;
         final caster = c.knownSpells.isNotEmpty;
         final now = simDieValue(
           c.diceFaces,
@@ -1016,9 +1019,8 @@ class SimGrowth {
     if (offer.suitors.isEmpty) return (suitor: null, reason: '');
     final data = tables.clans;
     final main = mainClanOf(politics);
-    final needed = main.isEmpty
-        ? <String>{}
-        : {main, ...alliesOf(main, politics, data)};
+    final needed =
+        main.isEmpty ? <String>{} : {main, ...alliesOf(main, politics, data)};
     String? turnsHostile(Suitor s) {
       if (needed.isEmpty || s.isWayfarer) return null;
       final after = acceptPolitics(
@@ -1057,8 +1059,8 @@ class SimGrowth {
     double power(Suitor s) => giftPower(s.gift) * (s.risky ? 0.6 : 1);
     double standing(Suitor s) =>
         s.isWayfarer || (data.faction(s.factionId)?.isLost ?? true)
-        ? double.negativeInfinity
-        : politics.standingOf(s.factionId, data);
+            ? double.negativeInfinity
+            : politics.standingOf(s.factionId, data);
     final powers = [for (final s in pool) power(s)];
     final top = powers.reduce(max);
     final tied = [

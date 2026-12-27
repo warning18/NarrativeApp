@@ -120,11 +120,9 @@ void main() {
         }
       }
     }
-    for (
-      var i = 0;
-      i < 30 && find.byType(LandCrossingScreen).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 30 && find.byType(LandCrossingScreen).evaluate().isEmpty;
+        i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );

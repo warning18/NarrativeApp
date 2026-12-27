@@ -22,16 +22,16 @@ Widget _page(BuildContext c) {
   TextStyle prose(double s) =>
       TextStyle(fontFamily: InkFonts.prose, fontSize: s, height: 1.35);
   Widget label(String t) => Padding(
-    padding: const EdgeInsets.only(top: 12, bottom: 6),
-    child: Text(
-      t,
-      style: TextStyle(
-        fontFamily: InkFonts.system,
-        fontSize: 10,
-        color: ink.ash,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(top: 12, bottom: 6),
+        child: Text(
+          t,
+          style: TextStyle(
+            fontFamily: InkFonts.system,
+            fontSize: 10,
+            color: ink.ash,
+          ),
+        ),
+      );
   return Scaffold(
     body: ListView(
       physics: const NeverScrollableScrollPhysics(),
@@ -173,7 +173,8 @@ void main() {
         final b =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
             .asUint8List();
       });
       File('$shots/kit-${dark ? 'dark' : 'light'}.png').writeAsBytesSync(bytes);

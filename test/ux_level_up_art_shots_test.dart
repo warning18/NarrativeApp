@@ -159,9 +159,8 @@ void main() {
 
           Future<void> shoot(String name) async {
             await tester.runAsync(() async {
-              final render =
-                  key.currentContext!.findRenderObject()
-                      as RenderRepaintBoundary;
+              final render = key.currentContext!.findRenderObject()
+                  as RenderRepaintBoundary;
               final image = await render.toImage(pixelRatio: 2);
               final bytes = await image.toByteData(
                 format: ui.ImageByteFormat.png,

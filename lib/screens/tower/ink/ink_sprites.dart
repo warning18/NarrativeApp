@@ -127,19 +127,19 @@ bool _isDescentFoe(String asset) =>
 
 Uint8List _inkOf(String asset, Uint8List rgba, int w, int h) =>
     !_isDescentFoe(asset)
-    ? inkRecolour(rgba, w, h)
-    : switch (descentInk) {
-        DescentInk.tower => inkRecolour(rgba, w, h),
-        DescentInk.own => inkRecolour(rgba, w, h, own: true),
-        DescentInk.green => inkRecolour(
-          rgba,
-          w,
-          h,
-          accent: _descentGreen,
-          green: true,
-          redShare: 0.25,
-        ),
-      };
+        ? inkRecolour(rgba, w, h)
+        : switch (descentInk) {
+            DescentInk.tower => inkRecolour(rgba, w, h),
+            DescentInk.own => inkRecolour(rgba, w, h, own: true),
+            DescentInk.green => inkRecolour(
+                rgba,
+                w,
+                h,
+                accent: _descentGreen,
+                green: true,
+                redShare: 0.25,
+              ),
+          };
 
 class InkSprites {
   InkSprites._();

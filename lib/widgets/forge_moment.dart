@@ -24,11 +24,11 @@ import '../theme/icon_sizes.dart';
 
 /// The colour of a forge tier (the odds bar, the sparks, the word).
 Color forgeTierColor(ForgeTier tier) => switch (tier) {
-  ForgeTier.flawed => const Color(0xFFD9625A),
-  ForgeTier.sound => Palette.stone61,
-  ForgeTier.fine => const Color(0xFF5CCB9A),
-  ForgeTier.masterwork => Palette.goldDark,
-};
+      ForgeTier.flawed => const Color(0xFFD9625A),
+      ForgeTier.sound => Palette.stone61,
+      ForgeTier.fine => const Color(0xFF5CCB9A),
+      ForgeTier.masterwork => Palette.goldDark,
+    };
 
 const Map<ForgeTier, String> _bandLabels = {
   ForgeTier.flawed: '1–4',
@@ -280,9 +280,9 @@ class _ForgeMomentState extends ConsumerState<ForgeMoment>
                 child: Text(
                   label,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.white70,
-                    fontFamily: InkFonts.prose,
-                  ),
+                        color: Colors.white70,
+                        fontFamily: InkFonts.prose,
+                      ),
                 ),
               ),
               Text(
@@ -367,11 +367,11 @@ class _ForgeMomentState extends ConsumerState<ForgeMoment>
   /// The four bands of the d20 total as widths (1–4, 5–14, 15–19, 20+):
   /// the rule's thresholds, not the odds.
   Map<ForgeTier, double> _bandsFor() => const {
-    ForgeTier.flawed: 0.2,
-    ForgeTier.sound: 0.5,
-    ForgeTier.fine: 0.25,
-    ForgeTier.masterwork: 0.05,
-  };
+        ForgeTier.flawed: 0.2,
+        ForgeTier.sound: 0.5,
+        ForgeTier.fine: 0.25,
+        ForgeTier.masterwork: 0.05,
+      };
 
   // Beat 3: the tier is read.
   Widget _tierRead(BuildContext context, AppLanguage lang, Color colour) {
@@ -721,8 +721,7 @@ class _AnvilPainter extends CustomPainter {
       for (var i = 0; i < count; i++) {
         final a = -math.pi * (0.1 + 0.8 * rng.nextDouble());
         final r0 = reach * 0.25 * s;
-        final r1 =
-            reach *
+        final r1 = reach *
             (0.4 + 0.6 * rng.nextDouble()) *
             Curves.easeOut.transform(s);
         final o = Offset(cx - 6, base - 58);

@@ -33,39 +33,41 @@ bool hasSignWaiting(PlayerSession session) =>
 List<String> affordableHouseIds(
   PlayerSession session,
   Map<String, dynamic> houses,
-) => [
-  for (final entry in houses.entries)
-    if (entry.value is Map<String, dynamic> &&
-        houseDiscovered(
-          entry.value as Map<String, dynamic>,
-          session.recruitedAllies.map((a) => a.companionId),
-        ) &&
-        !session.builtHouseIds.contains(entry.key) &&
-        meetsRequiredFlags(
-          entry.value as Map<String, dynamic>,
-          session.flags,
-        ) &&
-        session.gold >=
-            (((entry.value as Map<String, dynamic>)['buildCost'] as num?)
-                    ?.toInt() ??
-                0))
-      entry.key,
-];
+) =>
+    [
+      for (final entry in houses.entries)
+        if (entry.value is Map<String, dynamic> &&
+            houseDiscovered(
+              entry.value as Map<String, dynamic>,
+              session.recruitedAllies.map((a) => a.companionId),
+            ) &&
+            !session.builtHouseIds.contains(entry.key) &&
+            meetsRequiredFlags(
+              entry.value as Map<String, dynamic>,
+              session.flags,
+            ) &&
+            session.gold >=
+                (((entry.value as Map<String, dynamic>)['buildCost'] as num?)
+                        ?.toInt() ??
+                    0))
+          entry.key,
+    ];
 
 /// The active quests whose Complete button is live: every objective met.
 List<String> questsReadyToTurnIn(
   PlayerSession session,
   Map<String, dynamic> quests,
-) => [
-  for (final questId in session.activeQuestIds)
-    if (quests[questId] is Map<String, dynamic> &&
-        allObjectivesMet(
+) =>
+    [
+      for (final questId in session.activeQuestIds)
+        if (quests[questId] is Map<String, dynamic> &&
+            allObjectivesMet(
+              questId,
+              quests[questId] as Map<String, dynamic>,
+              session,
+            ))
           questId,
-          quests[questId] as Map<String, dynamic>,
-          session,
-        ))
-      questId,
-];
+    ];
 
 /// Which in-game tabs have something waiting: a dot on Character for
 /// unspent points, on Camp for a house the purse covers (while the party

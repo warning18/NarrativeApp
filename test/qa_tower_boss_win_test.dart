@@ -114,10 +114,9 @@ void main() {
       // ("Fight with <die>", tower_fight_<id>); the die in play comes first.
       final fight = find.byWidgetPredicate(
         (w) => switch (w.key) {
-          ValueKey<String>(:final value) =>
-            value == 'tower_fight' ||
-                (value.startsWith('tower_fight_') &&
-                    !value.startsWith('tower_fight_faces_')),
+          ValueKey<String>(:final value) => value == 'tower_fight' ||
+              (value.startsWith('tower_fight_') &&
+                  !value.startsWith('tower_fight_faces_')),
           _ => false,
         },
       );
@@ -136,10 +135,11 @@ void main() {
         final end = FightEnd(tester);
         if (await FightPageDriver.of(tester).enter()) await settle(10);
         String onScreen() => [
-          for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String t when t.isNotEmpty)
-              t,
-        ].take(40).join(' | ');
+              for (final e in find.byType(Text).evaluate())
+                if ((e.widget as Text).data case final String t
+                    when t.isNotEmpty)
+                  t,
+            ].take(40).join(' | ');
         for (var i = 0; i < 300 && end.won == null; i++) {
           // The fight's screen loads its foes in the background: on a slow
           // runner "Enter Battle" can come after the first look, so it is
@@ -154,8 +154,7 @@ void main() {
         expect(
           end.won,
           isTrue,
-          reason:
-              'floor $floor: not won after 300 presses'
+          reason: 'floor $floor: not won after 300 presses'
               '${end.won == false ? ' (the hero was beaten)' : ''}'
               '. On screen: ${onScreen()}',
         );
@@ -171,9 +170,16 @@ void main() {
             },
           ),
           isTrue,
-          reason:
-              'floor $floor: the won fight cannot be left (#949). '
-              'Dialogs: ${{for (final e in find.byWidgetPredicate((w) => '${w.runtimeType}'.contains('Dialog') || '${w.runtimeType}'.contains('Sheet') || '${w.runtimeType}'.contains('Loading')).evaluate()) '${e.widget.runtimeType}'}}. On screen: ${onScreen()}',
+          reason: 'floor $floor: the won fight cannot be left (#949). '
+              'Dialogs: ${{
+            for (final e in find
+                .byWidgetPredicate((w) =>
+                    '${w.runtimeType}'.contains('Dialog') ||
+                    '${w.runtimeType}'.contains('Sheet') ||
+                    '${w.runtimeType}'.contains('Loading'))
+                .evaluate())
+              '${e.widget.runtimeType}'
+          }}. On screen: ${onScreen()}',
         );
         final fightScreen = find.byType(FightScreen);
         for (var i = 0; i < 60 && fightScreen.evaluate().isNotEmpty; i++) {
@@ -185,8 +191,7 @@ void main() {
         expect(
           fightScreen,
           findsNothing,
-          reason:
-              'floor $floor: the fight is still on screen after it was '
+          reason: 'floor $floor: the fight is still on screen after it was '
               'left (#949)',
         );
         await settle(6);
@@ -206,8 +211,7 @@ void main() {
         expect(
           has('tower_place_confirm'),
           isFalse,
-          reason:
-              'floor $floor: the new skill is still waiting for its '
+          reason: 'floor $floor: the new skill is still waiting for its '
               'face after "Place it here"',
         );
         skillsPlaced++;
@@ -224,7 +228,11 @@ void main() {
         continue;
       }
       fail(
-        'stuck on an unknown screen at step $step (floor $floor). Keys: ${[for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate()) '${e.widget.key}'].where((k) => k.contains('tower_')).join(' ')}',
+        'stuck on an unknown screen at step $step (floor $floor). Keys: ${[
+          for (final e
+              in find.byWidgetPredicate((w) => w.key != null).evaluate())
+            '${e.widget.key}'
+        ].where((k) => k.contains('tower_')).join(' ')}',
       );
     }
     expect(wardenWon, isTrue, reason: 'floor 5 was never won');

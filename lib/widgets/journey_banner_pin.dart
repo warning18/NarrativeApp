@@ -47,26 +47,26 @@ JourneyPinCat? journeyPinCatOf(JourneyStepKind kind, JourneyQuestTie? tie) {
 
 extension JourneyPinCatLook on JourneyPinCat {
   IconData get icon => switch (this) {
-    JourneyPinCat.main => Icons.flag_outlined,
-    JourneyPinCat.side => Icons.chat_bubble_outline,
-    JourneyPinCat.detour => Icons.explore_outlined,
-    JourneyPinCat.shop => Icons.storefront_outlined,
-    JourneyPinCat.travel => Icons.sailing_outlined,
-    JourneyPinCat.rest => Icons.local_fire_department_outlined,
-    JourneyPinCat.way => Icons.signpost_outlined,
-  };
+        JourneyPinCat.main => Icons.flag_outlined,
+        JourneyPinCat.side => Icons.chat_bubble_outline,
+        JourneyPinCat.detour => Icons.explore_outlined,
+        JourneyPinCat.shop => Icons.storefront_outlined,
+        JourneyPinCat.travel => Icons.sailing_outlined,
+        JourneyPinCat.rest => Icons.local_fire_department_outlined,
+        JourneyPinCat.way => Icons.signpost_outlined,
+      };
 
   /// The cloth's colour on the dark ink or the light one.
   Color colorOn(InkColors ink, {required bool dark}) => switch (this) {
-    JourneyPinCat.main => ink.gold,
-    JourneyPinCat.side => ink.voidColor,
-    JourneyPinCat.detour => ink.ember,
-    JourneyPinCat.shop => ink.tide,
-    JourneyPinCat.travel =>
-      dark ? const Color(0xFF6FA8E8) : const Color(0xFF2F5F9E),
-    JourneyPinCat.rest => ink.heal,
-    JourneyPinCat.way => ink.ash,
-  };
+        JourneyPinCat.main => ink.gold,
+        JourneyPinCat.side => ink.voidColor,
+        JourneyPinCat.detour => ink.ember,
+        JourneyPinCat.shop => ink.tide,
+        JourneyPinCat.travel =>
+          dark ? const Color(0xFF6FA8E8) : const Color(0xFF2F5F9E),
+        JourneyPinCat.rest => ink.heal,
+        JourneyPinCat.way => ink.ash,
+      };
 
   String get nameKey => 'journey_pin_$name';
   String get lineKey => 'journey_pin_${name}_line';

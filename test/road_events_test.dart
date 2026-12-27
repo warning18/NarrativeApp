@@ -51,12 +51,12 @@ void main() {
       for (final road in roads.take(20)) {
         for (final at in [3, 40]) {
           RoadEventKind? event() => roadEventFor(
-            story: story,
-            fromNodeId: road.from,
-            toNodeId: road.to,
-            historyLength: at,
-            chapter: 4,
-          );
+                story: story,
+                fromNodeId: road.from,
+                toNodeId: road.to,
+                historyLength: at,
+                chapter: 4,
+              );
           expect(event(), event());
         }
       }

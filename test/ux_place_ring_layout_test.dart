@@ -38,8 +38,7 @@ void main() {
         for (var i = 0; i < n; i++) {
           for (var j = i + 1; j < n; j++) {
             final a = slots[i], b = slots[j];
-            final gap =
-                (a.at - b.at).distance -
+            final gap = (a.at - b.at).distance -
                 (a.tile + b.tile) / 2 * math.sqrt2 / 1.0;
             // Plates are squares: they may not overlap on both axes.
             final dx = (a.at.dx - b.at.dx).abs() - (a.tile + b.tile) / 2;

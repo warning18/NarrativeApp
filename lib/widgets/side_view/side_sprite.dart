@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 /// One facing of the hero: the walk strip and the standing frame.
 class _Facing {
   _Facing(this.walk, this.idle, this.frameWidth, this.frameHeight)
-    : frames = walk.width ~/ frameWidth;
+      : frames = walk.width ~/ frameWidth;
   final ui.Image walk;
   final ui.Image idle;
   final int frameWidth;
@@ -65,43 +65,45 @@ abstract final class SideSprites {
   /// Starts loading (once); the scene paints the placeholder until it is
   /// done.
   static Future<void> preload([AssetBundle? bundle]) => _loading ??= () async {
-    final b = bundle ?? rootBundle;
-    final name = _wanted;
-    try {
-      Future<_Facing> facing(String side) async {
-        final ronin = name == 'ronin';
-        return _Facing(
-          await _decode(
-            b,
-            ronin ? 'walker/ronin_walk_$side' : 'heroes/${name}_walk_$side',
-          ),
-          await _decode(
-            b,
-            ronin ? 'walker/ronin_idle_$side' : 'heroes/${name}_stand_$side',
-          ),
-          ronin ? frameWidth : 48,
-          ronin ? frameHeight : 48,
-        );
-      }
+        final b = bundle ?? rootBundle;
+        final name = _wanted;
+        try {
+          Future<_Facing> facing(String side) async {
+            final ronin = name == 'ronin';
+            return _Facing(
+              await _decode(
+                b,
+                ronin ? 'walker/ronin_walk_$side' : 'heroes/${name}_walk_$side',
+              ),
+              await _decode(
+                b,
+                ronin
+                    ? 'walker/ronin_idle_$side'
+                    : 'heroes/${name}_stand_$side',
+              ),
+              ronin ? frameWidth : 48,
+              ronin ? frameHeight : 48,
+            );
+          }
 
-      final east = await facing('east');
-      final west = await facing('west');
-      if (name != _wanted) return; // the hero changed while loading
-      _east = east;
-      _west = west;
-      // Twice, so a listener hears it even when it was already true.
-      ready.value = false;
-      ready.value = true;
-    } catch (_) {
-      _loading = null;
-      if (name != 'ronin') {
-        // No walk for this hero: the ronin walks.
-        _wanted = 'ronin';
-        return preload(bundle);
-      }
-      // No sprite: the placeholder stays.
-    }
-  }();
+          final east = await facing('east');
+          final west = await facing('west');
+          if (name != _wanted) return; // the hero changed while loading
+          _east = east;
+          _west = west;
+          // Twice, so a listener hears it even when it was already true.
+          ready.value = false;
+          ready.value = true;
+        } catch (_) {
+          _loading = null;
+          if (name != 'ronin') {
+            // No walk for this hero: the ronin walks.
+            _wanted = 'ronin';
+            return preload(bundle);
+          }
+          // No sprite: the placeholder stays.
+        }
+      }();
 
   /// Paints the hero with her feet at scene pixel ([x], [baseY]); false when
   /// the images are not in yet (the caller paints the placeholder).

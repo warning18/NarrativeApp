@@ -65,16 +65,16 @@ const _bargain = TowerEventView(
 );
 
 TowerEventResult _result(bool pass) => TowerEventResult(
-  kind: TowerEventKind.parley,
-  roll: pass ? 14 : 6,
-  total: pass ? 17 : 9,
-  ability: 'charisma',
-  modifier: 3,
-  dc: 12,
-  passed: pass,
-  from: 4,
-  to: pass ? 6 : 4,
-);
+      kind: TowerEventKind.parley,
+      roll: pass ? 14 : 6,
+      total: pass ? 17 : 9,
+      ability: 'charisma',
+      modifier: 3,
+      dc: 12,
+      passed: pass,
+      from: 4,
+      to: pass ? 6 : 4,
+    );
 
 Future<void> _shot(WidgetTester tester, GlobalKey key, String path) async {
   await tester.runAsync(() async {

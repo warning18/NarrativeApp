@@ -38,24 +38,24 @@ void main() {
       .first;
 
   Widget plan(DayPhase phase) => MaterialApp(
-    home: Scaffold(
-      body: CityChartView(
-        chart: chart,
-        look: MapLook.night,
-        animate: false,
-        phase: phase,
-        services: [
-          CityChartService(
-            id: 'tavern',
-            kind: 'tavern',
-            at: chart.districts.first.centre,
-            district: chart.districts.first.id,
-            opens: true,
+        home: Scaffold(
+          body: CityChartView(
+            chart: chart,
+            look: MapLook.night,
+            animate: false,
+            phase: phase,
+            services: [
+              CityChartService(
+                id: 'tavern',
+                kind: 'tavern',
+                at: chart.districts.first.centre,
+                district: chart.districts.first.id,
+                opens: true,
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   testWidgets('every part of the day paints, and a change repaints', (
     tester,

@@ -30,18 +30,20 @@ class _PaperTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-    decoration: BoxDecoration(
-      border: Border.all(color: inkOnPaper, width: 1),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Text(
-      text,
-      maxLines: 1,
-      style: Theme.of(context).textTheme.labelSmall
-          ?.copyWith(color: inkOnPaper, fontWeight: FontWeight.w700),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        decoration: BoxDecoration(
+          border: Border.all(color: inkOnPaper, width: 1),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          text,
+          maxLines: 1,
+          style: Theme.of(context)
+              .textTheme
+              .labelSmall
+              ?.copyWith(color: inkOnPaper, fontWeight: FontWeight.w700),
+        ),
+      );
 }
 
 /// One gift of a clan, as a card (fanned by `ClanHandFan`). Design A, rounder
@@ -285,39 +287,41 @@ class _VignetteBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 116,
-    width: double.infinity,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        picture ??
-            Image.asset(
-              vignette,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: inkDark),
+        height: 116,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            picture ??
+                Image.asset(
+                  vignette,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) =>
+                      const ColoredBox(color: inkDark),
+                ),
+            Positioned(
+              left: 6,
+              bottom: 6,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: light ? inkPaper : inkBlack.withValues(alpha: 0.9),
+                  border:
+                      Border.all(color: light ? inkBlack : inkPaper, width: 1),
+                ),
+                child: light ? TowerOutlinedIcon(child: icon) : icon,
+              ),
             ),
-        Positioned(
-          left: 6,
-          bottom: 6,
-          child: Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: light ? inkPaper : inkBlack.withValues(alpha: 0.9),
-              border: Border.all(color: light ? inkBlack : inkPaper, width: 1),
-            ),
-            child: light ? TowerOutlinedIcon(child: icon) : icon,
-          ),
+            if (rarity != null)
+              Positioned(
+                right: 6,
+                top: 6,
+                child: TowerSeal(rarity: rarity, size: 24),
+              ),
+          ],
         ),
-        if (rarity != null)
-          Positioned(
-            right: 6,
-            top: 6,
-            child: TowerSeal(rarity: rarity, size: 24),
-          ),
-      ],
-    ),
-  );
+      );
 }
 
 /// A clan's oath, as a wide row under the hand.

@@ -54,18 +54,17 @@ void main() {
       for (final (w, h, scale) in sizes) {
         for (final clan in towerStartClanPool) {
           rootBundle.clear();
-          final run =
-              towerStart(
-                seed: 5,
-                raceId: 'human',
-                professionId: 'warrior',
-                data: data,
-              ).copyWith(
-                floor: 16,
-                status: TowerStatus.choosing,
-                table: TowerTableKind.oath,
-                offer: [TowerReward(TowerRewardKind.clanOath, id: clan)],
-              );
+          final run = towerStart(
+            seed: 5,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data,
+          ).copyWith(
+            floor: 16,
+            status: TowerStatus.choosing,
+            table: TowerTableKind.oath,
+            offer: [TowerReward(TowerRewardKind.clanOath, id: clan)],
+          );
           SharedPreferences.setMockInitialValues({
             towerRunPrefsKey: jsonEncode(run.toJson()),
             'tutorial_enabled': false,

@@ -33,22 +33,23 @@ void main() {
     int chapter = 3,
     List<String> flags = const [campFoundedFlag],
     bool harbour = false,
-  }) => heardOfPlacesOf(
-    history: TravelHistory(
-      stops: const [],
-      legs: const [],
-      visited: visited,
-      heardOf: {id},
-      currentId: null,
-      travelTargets: const {},
-    ),
-    story: story,
-    chapter: chapter,
-    flags: flags,
-    harbourBuilt: harbour,
-    zones: zones,
-    ports: ports,
-  )[id]!;
+  }) =>
+      heardOfPlacesOf(
+        history: TravelHistory(
+          stops: const [],
+          legs: const [],
+          visited: visited,
+          heardOf: {id},
+          currentId: null,
+          travelTargets: const {},
+        ),
+        story: story,
+        chapter: chapter,
+        flags: flags,
+        harbourBuilt: harbour,
+        zones: zones,
+        ports: ports,
+      )[id]!;
 
   test('a landmark with no place scene is the story\'s to reach', () {
     final sleeper = heard('sleeper', visited: {'crash'}, chapter: 1);

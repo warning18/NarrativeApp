@@ -35,9 +35,7 @@ void main() {
       );
       await settleApp(tester);
       await tester.runAsync(
-        () => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(
+        () => container.read(playerSessionProvider.notifier).loadSession(
               PlayerSession.fromJson({
                 'raceId': 'dwarf',
                 'professionId': 'warrior',

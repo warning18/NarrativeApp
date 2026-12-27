@@ -24,13 +24,14 @@ import '../../widgets/merge_ready_plate.dart';
 enum _SkillFilter { all, attack, heal, mana, status }
 
 bool _passes(_SkillFilter filter, FaceKind kind) => switch (filter) {
-  _SkillFilter.all => true,
-  _SkillFilter.attack => kind == FaceKind.attack,
-  _SkillFilter.heal => kind == FaceKind.heal,
-  _SkillFilter.mana => kind == FaceKind.mana,
-  _SkillFilter.status =>
-    kind == FaceKind.poison || kind == FaceKind.stun || kind == FaceKind.weaken,
-};
+      _SkillFilter.all => true,
+      _SkillFilter.attack => kind == FaceKind.attack,
+      _SkillFilter.heal => kind == FaceKind.heal,
+      _SkillFilter.mana => kind == FaceKind.mana,
+      _SkillFilter.status => kind == FaceKind.poison ||
+          kind == FaceKind.stun ||
+          kind == FaceKind.weaken,
+    };
 
 class MySkillsView extends ConsumerStatefulWidget {
   const MySkillsView({super.key, required this.model, this.allyId, this.note});
@@ -194,12 +195,12 @@ class _SkillRow extends ConsumerWidget {
         ),
         onPressed: entry.affordable
             ? () => learnSkill(
-                context,
-                ref,
-                entry.id,
-                allyId: allyId,
-                cost: entry.cost,
-              )
+                  context,
+                  ref,
+                  entry.id,
+                  allyId: allyId,
+                  cost: entry.cost,
+                )
             : null,
         child: Text(tr(ref, 'unlock_button')),
       );
@@ -224,8 +225,8 @@ class _SkillRow extends ConsumerWidget {
                 !entry.tierable
                     ? tr(ref, 'no_tiers_label')
                     : cost == null
-                    ? tr(ref, 'tier_max_label')
-                    : '$cost',
+                        ? tr(ref, 'tier_max_label')
+                        : '$cost',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: cost != null && model.essence >= cost
                       ? ink.voidColor

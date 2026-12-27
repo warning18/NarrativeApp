@@ -22,43 +22,43 @@ import 'geography_test.dart' show biomeJson;
 /// landmarks, one city (Saltmouth is one landmark since v1.536), here on a
 /// headland whose roads hold a hazard.
 Geography _world() => Geography.parse(
-  geography: {
-    'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
-    'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
-    'head': {
-      'level': 'zone',
-      'parent': 'coast',
-      'biome': 'arid_coast',
-      'name': 'Headland',
-    },
-    'saltmouth': {
-      'level': 'location',
-      'parent': 'head',
-      'kind': 'city',
-      'name': 'Saltmouth',
-      'landmark': '',
-    },
-    'gate': {
-      'level': 'district',
-      'parent': 'saltmouth',
-      'name': 'Gate',
-      'landmark': 'reliquary',
-    },
-    'heart': {
-      'level': 'district',
-      'parent': 'saltmouth',
-      'name': 'Dead Heart',
-      'landmark': 'heart',
-    },
-  },
-  biomes: {
-    'arid_coast': biomeJson(
-      'Arid coast',
-      'dunes',
-      hazards: ['sandstorm', 'heat'],
-    ),
-  },
-);
+      geography: {
+        'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
+        'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
+        'head': {
+          'level': 'zone',
+          'parent': 'coast',
+          'biome': 'arid_coast',
+          'name': 'Headland',
+        },
+        'saltmouth': {
+          'level': 'location',
+          'parent': 'head',
+          'kind': 'city',
+          'name': 'Saltmouth',
+          'landmark': '',
+        },
+        'gate': {
+          'level': 'district',
+          'parent': 'saltmouth',
+          'name': 'Gate',
+          'landmark': 'reliquary',
+        },
+        'heart': {
+          'level': 'district',
+          'parent': 'saltmouth',
+          'name': 'Dead Heart',
+          'landmark': 'heart',
+        },
+      },
+      biomes: {
+        'arid_coast': biomeJson(
+          'Arid coast',
+          'dunes',
+          hazards: ['sandstorm', 'heat'],
+        ),
+      },
+    );
 
 void main() {
   setUp(() {
@@ -104,11 +104,9 @@ void main() {
       play.jumpTo('6010_gate');
       final condition = ref.read(chapterConditionProvider);
       var found = false;
-      for (
-        var at = ref.read(storyPlayProvider).history.length;
-        at < 200;
-        at++
-      ) {
+      for (var at = ref.read(storyPlayProvider).history.length;
+          at < 200;
+          at++) {
         if (roadEventFor(
               story: story,
               fromNodeId: '6010_gate',

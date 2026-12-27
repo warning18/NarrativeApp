@@ -64,10 +64,10 @@ List<SpokenLine> approvalReactionWords(
     final field = reaction.leaves
         ? 'leaveLine'
         : after == ApprovalTier.devoted && reaction.delta > 0
-        ? 'devotedLine'
-        : after == ApprovalTier.wary && reaction.delta < 0
-        ? 'warnLine'
-        : null;
+            ? 'devotedLine'
+            : after == ApprovalTier.wary && reaction.delta < 0
+                ? 'warnLine'
+                : null;
     if (field == null) continue;
     final companion =
         companions[reaction.companionId] as Map<String, dynamic>? ?? const {};

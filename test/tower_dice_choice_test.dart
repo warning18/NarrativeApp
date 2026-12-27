@@ -38,27 +38,27 @@ void main() {
   // A human mage sworn to the Dominion from the start (the review's repro:
   // the automatic rule rolls the Dominion's die at once).
   TowerRun sworn({int rules = 1}) => towerStart(
-    seed: 14,
-    raceId: 'human',
-    professionId: 'mage',
-    clanId: 'dominion',
-    data: data,
-    events: 0,
-    rules: rules,
-  );
+        seed: 14,
+        raceId: 'human',
+        professionId: 'mage',
+        clanId: 'dominion',
+        data: data,
+        events: 0,
+        rules: rules,
+      );
   final dominionDie = towerClanDieOf('dominion', data.dice)!;
 
   /// [run] on floor 1 won, [card] the one card on the table, taken.
   TowerRun taking(TowerRun run, TowerReward card) => towerPick(
-    run.copyWith(status: TowerStatus.choosing, offer: [card]),
-    data,
-    0,
-  );
+        run.copyWith(status: TowerStatus.choosing, offer: [card]),
+        data,
+        0,
+      );
 
   /// [run] as a save from before the bag: no 'die', no 'seen'.
   TowerRun oldSave(TowerRun run) => TowerRun.fromJson(
-    {...run.toJson()}..removeWhere((k, _) => k == 'die' || k == 'seen'),
-  );
+        {...run.toJson()}..removeWhere((k, _) => k == 'die' || k == 'seen'),
+      );
 
   test('a new run rolls its calling\'s die, seen; the start\'s dice wait', () {
     final run = sworn();
@@ -216,10 +216,11 @@ void main() {
       await Future<void>.delayed(Duration.zero);
     }
     Future<TowerRun> saved() async => TowerRun.fromJson(
-      jsonDecode(
-        (await SharedPreferences.getInstance()).getString(towerRunPrefsKey)!,
-      ),
-    );
+          jsonDecode(
+            (await SharedPreferences.getInstance())
+                .getString(towerRunPrefsKey)!,
+          ),
+        );
 
     expect((await saved()).dieChoice, 'apprentice_die');
     await tower.chooseDie(dominionDie, data: data);
@@ -227,7 +228,8 @@ void main() {
     expect(container.read(towerProvider).value!.run!.dieChoice, dominionDie);
   });
 
-  test('the Tower rolls its own faces of its three dice; dice.json is as it '
+  test(
+      'the Tower rolls its own faces of its three dice; dice.json is as it '
       'was', () {
     expect(
       towerDieFaces.keys,

@@ -26,14 +26,14 @@ void main() {
   tearDown(() => towerCoinSinkOverride = false);
 
   TowerRun start(int seed, {String clan = '', bool sink = true}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    clanId: clan,
-    events: towerEventsLive,
-    data: data,
-    rules: 1,
-  ).copyWith(coinSink: sink);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        clanId: clan,
+        events: towerEventsLive,
+        data: data,
+        rules: 1,
+      ).copyWith(coinSink: sink);
 
   TowerRun table(TowerRun run, int floor) {
     final on = run.copyWith(

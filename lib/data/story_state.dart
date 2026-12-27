@@ -137,12 +137,12 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
   final factions = ref.watch(factionsProvider);
 
   String personal(String text) => personalizeNarration(
-    text,
-    name: session.characterName,
-    raceId: session.raceId,
-    professionId: session.professionId,
-    french: french,
-  );
+        text,
+        name: session.characterName,
+        raceId: session.raceId,
+        professionId: session.professionId,
+        french: french,
+      );
 
   final node = story.nodeFor(play.currentNodeId);
   final chapter = chapterOfNode(play.currentNodeId);
@@ -150,20 +150,18 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
   final chapterTitle = loop?.title.isNotEmpty ?? false
       ? loop!.title
       : mapChapter == null
-      ? ''
-      : () {
-          final title = mapChapter.title(lang);
-          final split = title.indexOf(':');
-          return split < 0 ? title : title.substring(split + 1).trim();
-        }();
+          ? ''
+          : () {
+              final title = mapChapter.title(lang);
+              final split = title.indexOf(':');
+              return split < 0 ? title : title.substring(split + 1).trim();
+            }();
 
   // Where the party stands.
-  final landmark =
-      currentLandmark(play.currentNodeId, play.history) ??
+  final landmark = currentLandmark(play.currentNodeId, play.history) ??
       landmarkOfScene(play.currentNodeId);
   final place = world.placeOfNode(node) ?? world.placeOfLandmark(landmark?.id);
-  final placeName =
-      node?.settlement?.nameFor(french) ??
+  final placeName = node?.settlement?.nameFor(french) ??
       place?.nameFor(french) ??
       landmark?.name(lang) ??
       '';
@@ -185,9 +183,8 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
   // The threads: each quest in progress, the main one and the followed
   // one first.
   final followed = followedQuestIdOf(session);
-  final mainId = loop == null
-      ? null
-      : _mainQuestId(loop.mainQuestTitle, quests);
+  final mainId =
+      loop == null ? null : _mainQuestId(loop.mainQuestTitle, quests);
   final ids = <String>{
     if (mainId != null && session.activeQuestIds.contains(mainId)) mainId,
     if (followed != null) followed,
@@ -250,9 +247,8 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
     play.currentNodeId,
     french: french,
   );
-  final recent = entries.length <= 3
-      ? entries
-      : entries.sublist(entries.length - 3);
+  final recent =
+      entries.length <= 3 ? entries : entries.sublist(entries.length - 3);
   JournalEntry? lastChosen;
   for (final entry in entries.reversed) {
     if (entry.choiceText != null) {

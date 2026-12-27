@@ -90,7 +90,9 @@ void main() {
   });
   tearDown(() => descentUpdateOverride = null);
 
-  test('a descent on rules 32 foretells its own sky to the 24th depth; an old one none', () {
+  test(
+      'a descent on rules 32 foretells its own sky to the 24th depth; an old one none',
+      () {
     descentUpdateOverride = true;
     for (var seed = 1; seed < 12; seed++) {
       final run = descentStart(

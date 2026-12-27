@@ -288,11 +288,9 @@ void main() {
     // A city looked out from shows the whole town first (v1.350), then the
     // land.
     // (A scene inside a building steps out into its streets first.)
-    for (
-      var i = 0;
-      i < 3 && find.byType(JourneyWorldMap).evaluate().isEmpty;
-      i++
-    ) {
+    for (var i = 0;
+        i < 3 && find.byType(JourneyWorldMap).evaluate().isEmpty;
+        i++) {
       await tester.tap(find.byKey(const Key('journey_place_zoom_out')));
       await settleApp(tester);
     }

@@ -60,11 +60,11 @@ void main() {
     'streaks draw over the picture, and stand still on Reduce Motion',
     (tester) async {
       Widget app({required bool still}) => MediaQuery(
-        data: MediaQueryData(disableAnimations: still),
-        child: const MaterialApp(
-          home: TowerSandStreaks(vignette: 'sandstorm', child: SizedBox()),
-        ),
-      );
+            data: MediaQueryData(disableAnimations: still),
+            child: const MaterialApp(
+              home: TowerSandStreaks(vignette: 'sandstorm', child: SizedBox()),
+            ),
+          );
       await tester.pumpWidget(app(still: true));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('tower_sand_streaks')), findsOneWidget);

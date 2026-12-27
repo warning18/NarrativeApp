@@ -24,18 +24,18 @@ void main() {
     tester,
   ) async {
     Widget disc(int rank) => ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: TowerFaceDisc(
-              face: const {'type': 'Attack', 'value': 3},
-              side: 48,
-              basic: (skillId: 'basic_strike', rank: rank),
+          child: MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: TowerFaceDisc(
+                  face: const {'type': 'Attack', 'value': 3},
+                  side: 48,
+                  basic: (skillId: 'basic_strike', rank: rank),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     await tester.pumpWidget(disc(0));
     expect(
       find.byKey(const Key('tower_face_badge_basic_strike')),

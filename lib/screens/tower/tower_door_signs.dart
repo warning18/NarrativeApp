@@ -42,9 +42,9 @@ class _PixelSign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: Size(16 * scale, 16 * scale),
-    painter: _SignPainter(rows),
-  );
+        size: Size(16 * scale, 16 * scale),
+        painter: _SignPainter(rows),
+      );
 }
 
 class _SignPainter extends CustomPainter {

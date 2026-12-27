@@ -10,12 +10,12 @@ import 'ink/ink_palette.dart';
 
 /// The halo's tint for rarity [index] (0 common to 4 legendary), or null.
 Color? towerHaloTint(int? index) => switch (index ?? 0) {
-  <= 0 => null,
-  1 => const Color(0xFF5E8A74),
-  2 => const Color(0xFF3F6FB0),
-  3 => const Color(0xFF7A4DB0),
-  _ => const Color(0xFFB08430),
-};
+      <= 0 => null,
+      1 => const Color(0xFF5E8A74),
+      2 => const Color(0xFF3F6FB0),
+      3 => const Color(0xFF7A4DB0),
+      _ => const Color(0xFFB08430),
+    };
 
 /// The shadows of rarity [index] at strength [k] (1 is the rest, the
 /// legendary breathes between 0.7 and 1).

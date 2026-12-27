@@ -75,10 +75,11 @@ List<SubClan> _friendHousesOf(
   String factionId,
   PoliticsState politics,
   ClanData data,
-) => [
-  for (final s in data.subclansOf(factionId))
-    if (politics.markOf(s.id) == SubclanMark.friend) s,
-];
+) =>
+    [
+      for (final s in data.subclansOf(factionId))
+        if (politics.markOf(s.id) == SubclanMark.friend) s,
+    ];
 
 /// The rung the character has reached with [factionId]: 3 on the Throne,
 /// 2 its claim, 1 a House found, 0 none.
@@ -126,10 +127,10 @@ class Climb {
   int get rung => crowned
       ? rungThrone
       : claimed
-      ? _rungClan
-      : hasHouse
-      ? rungHouse
-      : 0;
+          ? _rungClan
+          : hasHouse
+              ? rungHouse
+              : 0;
 
   /// Whether anything of it has begun.
   bool get begun => rung > 0 || steps > 0;
@@ -141,13 +142,14 @@ Climb climbFor(
   PoliticsState politics,
   Iterable<String> flags,
   ClanData data,
-) => Climb(
-  factionId: factionId,
-  houses: _friendHousesOf(factionId, politics, data),
-  steps: clanStepsFrom(flags, factionId),
-  claimed: politics.claim == factionId,
-  crowned: politics.throneWinner == factionId,
-);
+) =>
+    Climb(
+      factionId: factionId,
+      houses: _friendHousesOf(factionId, politics, data),
+      steps: clanStepsFrom(flags, factionId),
+      claimed: politics.claim == factionId,
+      crowned: politics.throneWinner == factionId,
+    );
 
 /// The faction whose climb the Character tab follows: the one on the
 /// Throne, else the claim, else the one furthest up (rung, then steps,
@@ -169,8 +171,7 @@ String climbFocusFor(
     final standing = politics.standingOf(faction.id, data);
     // Then its power (clan_power.dart): the stronger clan's climb.
     final power = powerOf(politics, faction.id, data);
-    final better =
-        best == null ||
+    final better = best == null ||
         climb.rung > best.rung ||
         (climb.rung == best.rung &&
             (climb.steps > best.steps ||
@@ -207,9 +208,8 @@ Host hostFor({
   Iterable<String> signPatrons = const [],
   Geography? geography,
 }) {
-  final banner = politics.throneWinner.isNotEmpty
-      ? politics.throneWinner
-      : politics.claim;
+  final banner =
+      politics.throneWinner.isNotEmpty ? politics.throneWinner : politics.claim;
   final otherworld = signPatrons.toSet();
   final strong = geography == null
       ? const <String>{}
@@ -228,8 +228,8 @@ Host hostFor({
               (faction.kind == PatronKind.otherworld
                   ? otherworld.contains(faction.id)
                   : politics
-                        .tierOf(faction.id, data)
-                        .isAtLeast(StandingTier.trusted))))
+                      .tierOf(faction.id, data)
+                      .isAtLeast(StandingTier.trusted))))
         faction.id,
   ];
   final houses = <String>[];
@@ -275,9 +275,10 @@ Host fieldedHost({
   required PoliticsState politics,
   required ClanData data,
   Iterable<String> signPatrons = const [],
-}) => politics.host.mustered
-    ? politics.host
-    : hostFor(politics: politics, data: data, signPatrons: signPatrons);
+}) =>
+    politics.host.mustered
+        ? politics.host
+        : hostFor(politics: politics, data: data, signPatrons: signPatrons);
 
 /// The Houses' bonus: +1 block for the whole party as a fight opens per
 /// [houseBlockPer] Houses (at most [houseBlockMax]), and +1 % max health
@@ -288,35 +289,35 @@ const int houseHealthMax = 6;
 
 /// What [houses] Houses add (see [houseBlockPer]).
 List<SignEffect> houseEffects(int houses) => [
-  if (houses >= houseBlockPer)
-    SignEffect(
-      kind: SignEffectKind.partyStartBlock,
-      value: min(houseBlockMax, houses ~/ houseBlockPer),
-    ),
-  if (houses >= 1)
-    SignEffect(
-      kind: SignEffectKind.partyMaxHealthPercent,
-      value: min(houseHealthMax, houses),
-    ),
-];
+      if (houses >= houseBlockPer)
+        SignEffect(
+          kind: SignEffectKind.partyStartBlock,
+          value: min(houseBlockMax, houses ~/ houseBlockPer),
+        ),
+      if (houses >= 1)
+        SignEffect(
+          kind: SignEffectKind.partyMaxHealthPercent,
+          value: min(houseHealthMax, houses),
+        ),
+    ];
 
 /// Everything [host] adds to a fight: each contingent's effects
 /// (factions.json `host`, the banner's included) and the Houses' bonus.
 /// Taken as written through the Signs pipeline (signEffectsFor's
 /// `extra`).
 List<SignEffect> hostEffects(Host host, ClanData data) => [
-  for (final id in host.contingents) ...?data.faction(id)?.host?.effects,
-  ...houseEffects(host.houses.length),
-];
+      for (final id in host.contingents) ...?data.faction(id)?.host?.effects,
+      ...houseEffects(host.houses.length),
+    ];
 
 /// The flags a muster of [host] sets (see [_hostFlag]): no count flag for
 /// none.
 List<String> hostFlagsFor(Host host) => [
-  for (final id in host.contingents) _hostFlag(id),
-  if (host.houses.isNotEmpty)
-    _hostHousesFlag(min(host.houses.length, _maxHostHousesFlag)),
-  if (host.size > 0) _hostSizeFlag(host.size),
-];
+      for (final id in host.contingents) _hostFlag(id),
+      if (host.houses.isNotEmpty)
+        _hostHousesFlag(min(host.houses.length, _maxHostHousesFlag)),
+      if (host.size > 0) _hostSizeFlag(host.size),
+    ];
 
 final RegExp _hostCount = RegExp(r'^host_(houses|size)_\d+$');
 

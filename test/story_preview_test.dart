@@ -26,13 +26,14 @@ const _light = {
 EncounterModifiers _story({
   List<EnemyAffix> affixes = const [],
   List<SquadRole?>? squad,
-}) => EncounterModifiers(
-  calmOpening: true,
-  forcedAffixes: affixes,
-  forcedSquad: squad,
-  forcedCondition: BattlefieldCondition.highGround,
-  forcedGoal: FightGoal.slay,
-);
+}) =>
+    EncounterModifiers(
+      calmOpening: true,
+      forcedAffixes: affixes,
+      forcedSquad: squad,
+      forcedCondition: BattlefieldCondition.highGround,
+      forcedGoal: FightGoal.slay,
+    );
 
 Map<String, dynamic> _foe([Map<String, dynamic> changes = const {}]) =>
     sturdyFoe({
@@ -68,13 +69,14 @@ void main() {
     Map<String, dynamic> face,
     List<Map<String, dynamic>> foes, {
     EncounterModifiers? modifiers,
-  }) => enterDecFight(
-    tester,
-    professionId: 'warrior',
-    faces: [face],
-    foes: foes,
-    modifiers: modifiers ?? _story(),
-  );
+  }) =>
+      enterDecFight(
+        tester,
+        professionId: 'warrior',
+        faces: [face],
+        foes: foes,
+        modifiers: modifiers ?? _story(),
+      );
 
   testWidgets('a weakness, and a resistance once it is known', (tester) async {
     for (final key in [null, 'weakTo', 'resists']) {

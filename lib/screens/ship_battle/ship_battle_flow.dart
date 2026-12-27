@@ -49,8 +49,7 @@ extension _ShipBattleFlow on _ShipBattlePanelState {
     _update(() {
       _battle.pushRoom(room);
       final keys = {for (final l in _battle.log.sublist(logged)) l.key};
-      final strained =
-          keys.contains('ship_log_push_strain') ||
+      final strained = keys.contains('ship_log_push_strain') ||
           keys.contains('ship_log_push_strain_fire');
       _flashText(
         true,
@@ -212,20 +211,20 @@ extension _ShipBattleFlow on _ShipBattlePanelState {
     ShipRoom room, {
     required bool enemy,
     String suffix = '',
-  }) => trFor(
-    lang,
-    widget.beast != null && enemy
-        ? 'beast_room_${room.name}$suffix'
-        : 'ship_room_${room.name}$suffix',
-  );
+  }) =>
+      trFor(
+        lang,
+        widget.beast != null && enemy
+            ? 'beast_room_${room.name}$suffix'
+            : 'ship_room_${room.name}$suffix',
+      );
 
   /// A log line in the player's language. A line about a beast is worded
   /// for one where a beast has its own (`beast_` + the key): its crew
   /// mends nothing, it bleeds where a ship takes on water.
   String _line(BattleLine line) {
     final lang = ref.read(appLanguageProvider);
-    final aboutBeast =
-        widget.beast != null &&
+    final aboutBeast = widget.beast != null &&
         (line.side == BattleSide.enemy || line.key == 'ship_log_focus');
     final beastKey = 'beast_${line.key}';
     final key = aboutBeast && trFor(AppLanguage.en, beastKey) != beastKey
@@ -311,7 +310,7 @@ extension _ShipBattleFlow on _ShipBattlePanelState {
     final habit = id.startsWith('ship_habit_');
     var text = habit
         ? '${trFor(lang, 'tip_ship_habit').replaceAll('{ship}', widget.enemyName)} '
-              '${trFor(lang, '${id}_hint')}'
+            '${trFor(lang, '${id}_hint')}'
         : trFor(lang, 'tip_$id');
     text = tidyShipLine(text, lang);
     return Padding(
@@ -549,8 +548,8 @@ extension _ShipBattleFlow on _ShipBattlePanelState {
     final sinking = end == BattleEnd.won
         ? false
         : end == BattleEnd.lost
-        ? true
-        : null;
+            ? true
+            : null;
     if (sinking != null && mounted && !_still) {
       // The losing ship goes down before the battle hands its result on.
       _update(() => _sinkingEel = sinking);
@@ -645,12 +644,10 @@ extension _ShipBattleFlow on _ShipBattlePanelState {
     for (final id in widget.boarding.crew) {
       counts[id] = (counts[id] ?? 0) + 1;
     }
-    return counts.entries
-        .map((e) {
-          final name = records[e.key]!['enemyName']?.toString() ?? e.key;
-          return e.value > 1 ? '$name x${e.value}' : name;
-        })
-        .join(', ');
+    return counts.entries.map((e) {
+      final name = records[e.key]!['enemyName']?.toString() ?? e.key;
+      return e.value > 1 ? '$name x${e.value}' : name;
+    }).join(', ');
   }
 
   bool _canBoardThem(Map<String, dynamic>? enemies) =>
@@ -895,10 +892,10 @@ extension _ShipBattleFlow on _ShipBattlePanelState {
     final text = outcome.dodged
         ? trFor(lang, 'ship_slipped_label')
         : outcome.absorbed
-        ? (outcome.hullDamage > 0
-              ? '${trFor(lang, 'ship_blocked_label')} −${outcome.hullDamage}'
-              : trFor(lang, 'ship_blocked_label'))
-        : '−${outcome.hullDamage}';
+            ? (outcome.hullDamage > 0
+                ? '${trFor(lang, 'ship_blocked_label')} −${outcome.hullDamage}'
+                : trFor(lang, 'ship_blocked_label'))
+            : '−${outcome.hullDamage}';
     final key = (onEel, outcome.room);
     final flash = (text, ++_flashCount);
     if (outcome.landed && outcome.hullDamage > 0) {

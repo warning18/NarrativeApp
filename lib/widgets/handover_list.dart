@@ -32,22 +32,22 @@ class HandoverList extends ConsumerWidget {
         ? trFor(language, 'town_handover_no_one')
         : factions[id]?.shortFor(language) ?? id;
     Widget side(String id) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (id.isNotEmpty) ...[
-          ClanFlag(factionId: id, height: 16),
-          const SizedBox(width: 4),
-        ],
-        Flexible(
-          child: Text(
-            clan(id),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium,
-          ),
-        ),
-      ],
-    );
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (id.isNotEmpty) ...[
+              ClanFlag(factionId: id, height: 16),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: Text(
+                clan(id),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium,
+              ),
+            ),
+          ],
+        );
     return Padding(
       key: const Key('handover_list'),
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),

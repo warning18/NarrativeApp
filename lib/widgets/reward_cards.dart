@@ -36,10 +36,11 @@ String chapterArtPath(int chapter) =>
 
 /// An item's own picture on a reward tile, a mark for its absence.
 Widget _rewardItemIcon(String itemId, Color accent) => PixelIcon(
-  ItemIcons.pathFor(itemId),
-  size: IconSize.s32,
-  fallback: Icon(Icons.inventory_2_outlined, size: IconSize.s32, color: accent),
-);
+      ItemIcons.pathFor(itemId),
+      size: IconSize.s32,
+      fallback:
+          Icon(Icons.inventory_2_outlined, size: IconSize.s32, color: accent),
+    );
 
 /// One row for an item: its name, its rarity as a tag and its stats under
 /// it, "NEW" at the right.
@@ -96,15 +97,14 @@ RewardCardData questRewardCard(
   final xpSub = leveledUp
       ? trFor(lang, 'reward_xp_levelup').replaceAll('{n}', '$level')
       : trFor(lang, 'reward_xp_sub')
-            .replaceAll('{before}', '$xpBefore')
-            .replaceAll('{after}', '$xpAfter')
-            .replaceAll('{need}', '$xpNeeded')
-            .replaceAll('{n}', '$level');
+          .replaceAll('{before}', '$xpBefore')
+          .replaceAll('{after}', '$xpAfter')
+          .replaceAll('{need}', '$xpNeeded')
+          .replaceAll('{n}', '$level');
   if (banner) {
     // Card B: the chapter's art on top, gold and XP as two counters.
     return RewardCardData(
-      kind:
-          '${trFor(lang, 'reward_kind_quest')} · '
+      kind: '${trFor(lang, 'reward_kind_quest')} · '
           '${trFor(lang, 'reward_chapter').replaceAll('{n}', '$chapter')}',
       title: questName,
       accent: accent,
@@ -137,8 +137,7 @@ RewardCardData questRewardCard(
     );
   }
   return RewardCardData(
-    kind:
-        '${trFor(lang, 'reward_kind_quest')} · '
+    kind: '${trFor(lang, 'reward_kind_quest')} · '
         '${trFor(lang, 'reward_chapter').replaceAll('{n}', '$chapter')}',
     title: questName,
     accent: accent,
@@ -179,13 +178,14 @@ RewardCardData itemFoundCard({
   required String title,
   required Color accent,
   required List<RewardLine> lines,
-}) => RewardCardData(
-  kind: trFor(lang, 'reward_kind_item'),
-  title: title,
-  accent: accent,
-  button: trFor(lang, 'reward_continue'),
-  lines: lines,
-);
+}) =>
+    RewardCardData(
+      kind: trFor(lang, 'reward_kind_item'),
+      title: title,
+      accent: accent,
+      button: trFor(lang, 'reward_continue'),
+      lines: lines,
+    );
 
 /// A clan's gift taken: the gift's row, and what it did to the standings.
 RewardCardData clanGiftCard({
@@ -194,17 +194,19 @@ RewardCardData clanGiftCard({
   required Color clanColour,
   required RewardLine gift,
   required List<String> standing,
-}) => RewardCardData(
-  kind: trFor(lang, 'reward_kind_clan_gift'),
-  title: clanName,
-  accent: clanColour,
-  button: trFor(lang, 'reward_continue'),
-  lines: [gift],
-  notes: [
-    if (standing.isNotEmpty)
-      RewardNote('${trFor(lang, 'reward_standing')}: ${standing.join(' · ')}'),
-  ],
-);
+}) =>
+    RewardCardData(
+      kind: trFor(lang, 'reward_kind_clan_gift'),
+      title: clanName,
+      accent: clanColour,
+      button: trFor(lang, 'reward_continue'),
+      lines: [gift],
+      notes: [
+        if (standing.isNotEmpty)
+          RewardNote(
+              '${trFor(lang, 'reward_standing')}: ${standing.join(' · ')}'),
+      ],
+    );
 
 /// A zone cleared (or an escort, a delivery done): what it paid, a row each,
 /// and what changed the outcome as notes. Its header wears the zone's
@@ -216,12 +218,13 @@ RewardCardData zoneClearedCard({
   required int chapter,
   required List<RewardLine> lines,
   List<RewardNote> notes = const [],
-}) => RewardCardData(
-  kind:
-      '$kind · ${trFor(lang, 'reward_chapter').replaceAll('{n}', '$chapter')}',
-  title: title,
-  accent: rewardChapterColour(chapter),
-  button: trFor(lang, 'return_to_town_button'),
-  lines: lines,
-  notes: notes,
-);
+}) =>
+    RewardCardData(
+      kind:
+          '$kind · ${trFor(lang, 'reward_chapter').replaceAll('{n}', '$chapter')}',
+      title: title,
+      accent: rewardChapterColour(chapter),
+      button: trFor(lang, 'return_to_town_button'),
+      lines: lines,
+      notes: notes,
+    );

@@ -38,4 +38,5 @@ bool quickResolveOffered({
 bool quickResolveShouldStop({
   required double playerHealthShare,
   required bool anyAllyDown,
-}) => playerHealthShare < _quickResolveStopHealth || anyAllyDown;
+}) =>
+    playerHealthShare < _quickResolveStopHealth || anyAllyDown;

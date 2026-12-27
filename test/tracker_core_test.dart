@@ -18,10 +18,13 @@ void main() {
         scattered: false,
       ));
       expect(trackerCarve(trackerAimTop), (aim: 0, scattered: true));
-      expect(trackerCarve(trackerAimTop, patience: true), (
-        aim: trackerAimTop ~/ 2,
-        scattered: true,
-      ), reason: 'Patience keeps half, once a fight');
+      expect(
+          trackerCarve(trackerAimTop, patience: true),
+          (
+            aim: trackerAimTop ~/ 2,
+            scattered: true,
+          ),
+          reason: 'Patience keeps half, once a fight');
       expect(trackerShotReady(trackerAimTop), isTrue);
       expect(trackerShotReady(trackerAimTop - 1), isFalse);
       expect(trackerCalledShot, 1.5);

@@ -93,8 +93,7 @@ void main() {
       expect(
         found,
         isNotNull,
-        reason:
-            'the $calling of seed $seed no longer reaches floor $floor: '
+        reason: 'the $calling of seed $seed no longer reaches floor $floor: '
             'pick another seed',
       );
       final run = found!.copyWith(
@@ -127,9 +126,9 @@ void main() {
       final roll = trFor(AppLanguage.en, 'roll_dice_button');
       final own = towerHeroOf(run, data152).maxHealth;
       List<FightBar> foes() => [
-        for (final b in fightBars(tester))
-          if (b.max != own) b,
-      ];
+            for (final b in fightBars(tester))
+              if (b.max != own) b,
+          ];
       var rounds = 0;
       for (var i = 0; i < 260 && rounds < last; i++) {
         if (_ready(tester, confirm) case final button?) {
@@ -155,8 +154,7 @@ void main() {
             strikes++;
             final sure = shown.clamp(0, before[k].current);
             final dealt = before[k].current - least[k];
-            final line =
-                '$calling floor ${run.floor} round $rounds: shown '
+            final line = '$calling floor ${run.floor} round $rounds: shown '
                 '$shown, dealt $dealt, health ${before[k].current}';
             if (dealt < sure) {
               short.add(line);
@@ -189,8 +187,7 @@ void main() {
     expect(
       over,
       0,
-      reason:
-          '$over of $strikes strikes dealt more than twice the number '
+      reason: '$over of $strikes strikes dealt more than twice the number '
           'shown: a weakness is left out of it',
     );
   }
@@ -209,10 +206,13 @@ void main() {
   testWidgets('the Inker: a strike takes at least the damage announced', (
     tester,
   ) async {
-    await play(tester, const [
-      ('rogue', 6, 14),
-      ('rogue', 8, 21),
-      ('rogue', 11, 16),
-    ], last: 5);
+    await play(
+        tester,
+        const [
+          ('rogue', 6, 14),
+          ('rogue', 8, 21),
+          ('rogue', 11, 16),
+        ],
+        last: 5);
   }, timeout: const Timeout(Duration(minutes: 4)));
 }

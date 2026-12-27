@@ -76,8 +76,8 @@ void main() {
     final quests = _table('quests');
     expect(
       quests.values.whereType<Map<String, dynamic>>().any(
-        (q) => q['rewardDiceID'] == 'tally_die',
-      ),
+            (q) => q['rewardDiceID'] == 'tally_die',
+          ),
       isTrue,
     );
   });

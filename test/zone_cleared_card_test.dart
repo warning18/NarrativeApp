@@ -36,12 +36,10 @@ void main() {
                 final ink = InkColors.of(context);
                 data = zoneClearedCard(
                   lang: lang,
-                  kind: lang == AppLanguage.fr
-                      ? 'Zone nettoyée'
-                      : 'Zone cleared',
-                  title: lang == AppLanguage.fr
-                      ? 'Les Salines'
-                      : 'The Salt Pans',
+                  kind:
+                      lang == AppLanguage.fr ? 'Zone nettoyée' : 'Zone cleared',
+                  title:
+                      lang == AppLanguage.fr ? 'Les Salines' : 'The Salt Pans',
                   chapter: 2,
                   lines: [
                     RewardLine(

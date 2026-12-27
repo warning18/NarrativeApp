@@ -73,9 +73,9 @@ void main() {
     await tester.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'),
-          (call) async => 1,
-        );
+      const MethodChannel('flutter_tts'),
+      (call) async => 1,
+    );
     SharedPreferences.setMockInitialValues({'app_language': 'en'});
     usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(
@@ -92,9 +92,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -144,9 +142,9 @@ void main() {
     await tester.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('flutter_tts'),
-          (call) async => 1,
-        );
+      const MethodChannel('flutter_tts'),
+      (call) async => 1,
+    );
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
       towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -175,12 +173,12 @@ void main() {
   }
 
   TowerRun start(int rules) => towerStart(
-    seed: 3,
-    raceId: 'human',
-    professionId: 'warrior',
-    rules: rules,
-    data: data,
-  );
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+        data: data,
+      );
 
   testWidgets('scene: floor, coins and dice', skip: shots == null, (
     tester,

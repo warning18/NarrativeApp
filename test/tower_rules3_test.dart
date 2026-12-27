@@ -256,14 +256,14 @@ void main() {
       // towerHeroOf keeps the heroes it built: the same seed, race and
       // unlocks on rules 2 and 3 give two heroes.
       TowerRun of(int rules) => towerStart(
-        seed: 30,
-        raceId: 'human',
-        professionId: 'mage',
-        unlocksOwned: 10,
-        rules: rules,
-        data: data,
-        events: 0,
-      );
+            seed: 30,
+            raceId: 'human',
+            professionId: 'mage',
+            unlocksOwned: 10,
+            rules: rules,
+            data: data,
+            events: 0,
+          );
       final two = towerHeroOf(of(2), data).maxHealth;
       final three = towerHeroOf(of(3), data).maxHealth;
       expect(three, greaterThan(two));

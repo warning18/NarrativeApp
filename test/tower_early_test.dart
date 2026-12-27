@@ -21,11 +21,11 @@ void main() {
 
   final data = towerDataFromAssets();
   TowerRun start({bool embers = false, bool cheap = false}) => towerStart(
-    seed: 4,
-    raceId: 'human',
-    professionId: 'warrior',
-    data: data,
-  ).copyWith(earlyEmbers: embers, cheapMerchant: cheap);
+        seed: 4,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      ).copyWith(earlyEmbers: embers, cheapMerchant: cheap);
 
   test('on since v2.10.162; each saved with the climb as it begins', () {
     // On for a new climb (the user's "all recommended"); this file plays

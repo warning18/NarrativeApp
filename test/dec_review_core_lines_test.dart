@@ -142,9 +142,8 @@ void main() {
               run.copyWith(status: TowerStatus.climbing, floor: 10),
               data,
             );
-            final landed = next.checkPending
-                ? towerResolveCheck(next, data)
-                : next;
+            final landed =
+                next.checkPending ? towerResolveCheck(next, data) : next;
             if (landed.floor > (rules < towerReplayOneRules ? 8 : 9)) continue;
             expect(landed.pedlarAsked, {
               for (final f in run.pedlarAsked)
@@ -286,7 +285,7 @@ void main() {
     'Purse\'s pedlar asks at a merchant\'s fire too, before the fight',
     (tester) async {
       late TowerRun run;
-      for (var seed = 1; ; seed++) {
+      for (var seed = 1;; seed++) {
         run = TowerRun.fromJson({
           ...climb(seed, 7).toJson(),
           'perks': [towerPerkPurse],
@@ -359,9 +358,9 @@ void main() {
               decFixes: true,
             );
             bool leads(TowerRun r) => const {
-              DescentEvent.lostPath,
-              DescentEvent.bridge,
-            }.contains(descentEventAt(r, node));
+                  DescentEvent.lostPath,
+                  DescentEvent.bridge,
+                }.contains(descentEventAt(r, node));
             final before = run.copyWith(decFixes: false);
             if (up.next.length > 1) {
               expect(descentEventAt(run, node), descentEventAt(before, node));

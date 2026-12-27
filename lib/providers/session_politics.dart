@@ -126,15 +126,16 @@ mixin _PoliticsActions on _SessionNotifierBase {
     Map<String, PoliticsEvent> events,
     int? chapter, [
     Geography? geography,
-  ]) => CoastWorld(
-    data: data,
-    events: events,
-    chapter: _politicsChapter(chapter),
-    day: state.day,
-    chapterDay: max(1, state.day - state.chapterStartDay + 1),
-    signPatrons: state.signPatronsThisLife,
-    geography: geography,
-  );
+  ]) =>
+      CoastWorld(
+        data: data,
+        events: events,
+        chapter: _politicsChapter(chapter),
+        day: state.day,
+        chapterDay: max(1, state.day - state.chapterStartDay + 1),
+        signPatrons: state.signPatronsThisLife,
+        geography: geography,
+      );
 
   /// Takes [change] into the session: the politics and flags after it,
   /// the offers it brought (each with its faction guaranteed a place), the
@@ -168,8 +169,7 @@ mixin _PoliticsActions on _SessionNotifierBase {
       }
       next = next.copyWith(
         heldTitleIds: [...next.heldTitleIds, id],
-        activeTitleId:
-            crowned ||
+        activeTitleId: crowned ||
                 (next.activeTitleId.isEmpty &&
                     !(data.titles[id]?.negative ?? false))
             ? id

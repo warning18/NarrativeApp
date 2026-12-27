@@ -24,10 +24,9 @@ import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) => Map<String, dynamic>.from(
-  (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>)[id]
-      as Map,
-);
+      (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
+          as Map<String, dynamic>)[id] as Map,
+    );
 
 void main() {
   testWidgets('a foe never met shows its weaknesses from the start', (
@@ -54,9 +53,7 @@ void main() {
     // No kill of its kind, and the starting Perception: before v1.994 the
     // weakness stayed hidden until a hit found it.
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -70,9 +67,7 @@ void main() {
       'weakTo': ['Fire'],
       'skillMoves': <dynamic>[],
     };
-    tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
           MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
               enemyId: 'harbor_rat',

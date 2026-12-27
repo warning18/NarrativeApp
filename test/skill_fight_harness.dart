@@ -53,9 +53,9 @@ bool shows(String text) =>
     find.textContaining(text, findRichText: true).evaluate().isNotEmpty;
 
 Finder inLog(String text) => find.descendant(
-  of: find.byType(BottomSheet),
-  matching: find.textContaining(text),
-);
+      of: find.byType(BottomSheet),
+      matching: find.textContaining(text),
+    );
 
 Future<void> tapWhenEnabled(WidgetTester tester, String label) async {
   bool enabled() {
@@ -125,9 +125,7 @@ Future<void> playSkillRound(
     tester.element(find.byType(MaterialApp)),
   );
   await tester.runAsync(
-    () => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
+    () => container.read(playerSessionProvider.notifier).loadSession(
           PlayerSession.fromJson({
             'raceId': 'human',
             'professionId': 'mage',

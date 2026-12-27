@@ -32,13 +32,13 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun run() => towerStart(
-    seed: 3,
-    raceId: 'human',
-    professionId: 'warrior',
-    clanId: 'vigil',
-    unlocksOwned: 5,
-    data: data,
-  );
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        clanId: 'vigil',
+        unlocksOwned: 5,
+        data: data,
+      );
 
   test('the session is the Tower hero: its health, dice, potions and clan', () {
     final r = run();

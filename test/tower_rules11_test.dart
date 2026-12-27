@@ -23,13 +23,14 @@ void main() {
     int seed = 7,
     int rules = 11,
     String professionId = 'rogue',
-  }) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: professionId,
-    rules: rules,
-    data: data,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: professionId,
+        rules: rules,
+        data: data,
+      );
 
   test(
     'rules 11 is live; a climb begun on rules 10 or older keeps its rules',
@@ -71,11 +72,11 @@ void main() {
     var older = 0;
     for (var seed = 1; seed <= 40; seed++) {
       TowerEventKind? landing(int rules) => towerStoreKindOf(
-        start(
-          seed: seed,
-          rules: rules,
-        ).copyWith(floor: 20, store: 19, status: TowerStatus.climbing),
-      );
+            start(
+              seed: seed,
+              rules: rules,
+            ).copyWith(floor: 20, store: 19, status: TowerStatus.climbing),
+          );
       expect(landing(11), TowerEventKind.merchant, reason: 'seed $seed');
       if (landing(10) == TowerEventKind.merchant) older++;
     }
@@ -120,13 +121,13 @@ void main() {
       0,
     );
     int maxHealth(int rules, {bool withGift = true}) => towerHeroOf(
-      start(rules: rules).copyWith(
-        levelUps: {
-          1: [if (withGift) gift],
-        },
-      ),
-      data,
-    ).maxHealth;
+          start(rules: rules).copyWith(
+            levelUps: {
+              1: [if (withGift) gift],
+            },
+          ),
+          data,
+        ).maxHealth;
     final ten = maxHealth(10);
     expect(maxHealth(11, withGift: false), ten);
     expect(maxHealth(11), ten + (ten * .10).round());

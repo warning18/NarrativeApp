@@ -175,13 +175,13 @@ class _TailPainter extends CustomPainter {
     final h = size.height;
     final path = down
         ? (Path()
-            ..moveTo(0, -1)
-            ..lineTo(w / 2, h)
-            ..lineTo(w, -1))
+          ..moveTo(0, -1)
+          ..lineTo(w / 2, h)
+          ..lineTo(w, -1))
         : (Path()
-            ..moveTo(0, h + 1)
-            ..lineTo(w / 2, 0)
-            ..lineTo(w, h + 1));
+          ..moveTo(0, h + 1)
+          ..lineTo(w / 2, 0)
+          ..lineTo(w, h + 1));
     canvas.drawPath(path, Paint()..color = fill);
     canvas.drawPath(
       path,

@@ -197,7 +197,8 @@ void main() {
     },
   );
 
-  testWidgets('New Game over a story in progress opens on the first scene, '
+  testWidgets(
+      'New Game over a story in progress opens on the first scene, '
       'with no recap', (tester) async {
     SharedPreferences.setMockInitialValues({
       'player_session': json.encode({
@@ -235,7 +236,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('first launch of a fresh install: New Game opens on the first '
+  testWidgets(
+      'first launch of a fresh install: New Game opens on the first '
       'scene', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await _launch(tester);
@@ -247,7 +249,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a save that never left the first scene opens on it, '
+  testWidgets(
+      'a save that never left the first scene opens on it, '
       'not on the map', (tester) async {
     SharedPreferences.setMockInitialValues({
       'player_session': json.encode({
@@ -332,7 +335,8 @@ void main() {
     },
   );
 
-  test('the prologue\'s way on is acted out on its page; a way across the '
+  test(
+      'the prologue\'s way on is acted out on its page; a way across the '
       'town stays a step on the map', () {
     Map<String, dynamic> table(String name) =>
         jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -374,7 +378,8 @@ void main() {
     expect(ways, greaterThan(50));
   });
 
-  testWidgets('a new game makes its character from the first page and reads on '
+  testWidgets(
+      'a new game makes its character from the first page and reads on '
       'into the Blind Beggar, with no map', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await _launch(tester);
@@ -409,9 +414,7 @@ void main() {
     // Under the character's screen, the Journey is still on the page.
     expect(_mapStep, findsNothing);
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

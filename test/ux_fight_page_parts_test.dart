@@ -38,46 +38,50 @@ void main() {
           usePhone(tester, Size(width, 760));
           final boundary = GlobalKey();
           Widget row(int n) => Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < n; i++) ...[
-                if (i > 0) const SizedBox(width: 4),
-                SizedBox(
-                  width: FightFoePlate.widthFor(n, width),
-                  child: FightFoePlate(
-                    key: Key('plate_${n}_$i'),
-                    name: _names[lang]![i],
-                    hp: 369,
-                    maxHp: 374,
-                    preview: i == 0 ? 12 : 0,
-                    aimed: i == 0,
-                    tag: i == 0 ? (lang == 'fr' ? 'Élite' : 'Elite') : null,
-                    affixes: i == 0
-                        ? (lang == 'fr'
-                              ? 'Venimeux, Blindé, Enragé'
-                              : 'Venomous, Armoured, Frenzied')
-                        : null,
-                    heavy: i == 1,
-                    heavyLabel: lang == 'fr' ? 'Lourd' : 'Heavy',
-                    narrow: FightFoePlate.narrowFor(n, width),
-                    next: i == 1
-                        ? (icon: Icons.hourglass_top, text: '18', windUp: true)
-                        : (icon: Icons.flash_on, text: '7', windUp: false),
-                    guard: i == 2 ? 4 : 0,
-                    statuses: const [
-                      FightPlateStatus(
-                        icon: Icons.water_drop,
-                        count: 3,
-                        color: Color(0xFF75A743),
-                        tip: 'Poison 3',
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < n; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    SizedBox(
+                      width: FightFoePlate.widthFor(n, width),
+                      child: FightFoePlate(
+                        key: Key('plate_${n}_$i'),
+                        name: _names[lang]![i],
+                        hp: 369,
+                        maxHp: 374,
+                        preview: i == 0 ? 12 : 0,
+                        aimed: i == 0,
+                        tag: i == 0 ? (lang == 'fr' ? 'Élite' : 'Elite') : null,
+                        affixes: i == 0
+                            ? (lang == 'fr'
+                                ? 'Venimeux, Blindé, Enragé'
+                                : 'Venomous, Armoured, Frenzied')
+                            : null,
+                        heavy: i == 1,
+                        heavyLabel: lang == 'fr' ? 'Lourd' : 'Heavy',
+                        narrow: FightFoePlate.narrowFor(n, width),
+                        next: i == 1
+                            ? (
+                                icon: Icons.hourglass_top,
+                                text: '18',
+                                windUp: true
+                              )
+                            : (icon: Icons.flash_on, text: '7', windUp: false),
+                        guard: i == 2 ? 4 : 0,
+                        statuses: const [
+                          FightPlateStatus(
+                            icon: Icons.water_drop,
+                            count: 3,
+                            color: Color(0xFF75A743),
+                            tip: 'Poison 3',
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          );
+                    ),
+                  ],
+                ],
+              );
           await tester.pumpWidget(
             MediaQuery(
               data: MediaQueryData(
@@ -115,12 +119,10 @@ void main() {
                             die: const ColoredBox(color: Color(0xFF203040)),
                             dieSize: 96,
                             deciding: true,
-                            rerollLabel: lang == 'fr'
-                                ? 'Relancer (2)'
-                                : 'Reroll (2)',
-                            confirmLabel: lang == 'fr'
-                                ? 'Confirmer'
-                                : 'Confirm',
+                            rerollLabel:
+                                lang == 'fr' ? 'Relancer (2)' : 'Reroll (2)',
+                            confirmLabel:
+                                lang == 'fr' ? 'Confirmer' : 'Confirm',
                             rollLabel: lang == 'fr' ? 'Lancer' : 'Roll Dice',
                             onReroll: () {},
                             onConfirm: () {},
@@ -197,9 +199,8 @@ void main() {
           }
           if (shots != null) {
             await tester.runAsync(() async {
-              final b =
-                  boundary.currentContext!.findRenderObject()!
-                      as RenderRepaintBoundary;
+              final b = boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
               final im = await b.toImage(pixelRatio: 2);
               final bytes = await im.toByteData(format: ui.ImageByteFormat.png);
               Directory(shots).createSync(recursive: true);

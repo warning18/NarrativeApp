@@ -189,9 +189,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           ref.read(appModeProvider) == AppMode.edit) {
         return;
       }
-      ref.read(homeTabIndexProvider.notifier).state = next
-          ? _campTab
-          : _storyTab;
+      ref.read(homeTabIndexProvider.notifier).state =
+          next ? _campTab : _storyTab;
     });
 
     final isEditMode = ref.watch(appModeProvider) == AppMode.edit;
@@ -224,15 +223,15 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final visibleTabs = isEditMode
         ? const [0, journeyTabIndex, 1, 3]
         : storyHidden
-        ? const [_campTab, 1, 3]
-        : const [journeyTabIndex, 1, 2, 3];
+            ? const [_campTab, 1, 3]
+            : const [journeyTabIndex, 1, 2, 3];
     var index = ref.watch(homeTabIndexProvider).clamp(0, screens.length - 1);
     if (!visibleTabs.contains(index)) {
       index = isEditMode
           ? 0
           : storyHidden
-          ? _campTab
-          : journeyTabIndex;
+              ? _campTab
+              : journeyTabIndex;
       // Written back, so what reads the index (a scene's clock, the
       // tours) sees the tab that is shown.
       final shown = index;
@@ -253,11 +252,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       String label, {
       required bool show,
       required String reason,
-    }) => NavigationDestination(
-      icon: Badge(isLabelVisible: show, child: Icon(icon)),
-      label: label,
-      tooltip: show ? '$label · $reason' : label,
-    );
+    }) =>
+        NavigationDestination(
+          icon: Badge(isLabelVisible: show, child: Icon(icon)),
+          label: label,
+          tooltip: show ? '$label · $reason' : label,
+        );
 
     final List<NavigationDestination> destinations = isEditMode
         ? [
@@ -282,42 +282,41 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             for (final tab in visibleTabs)
               switch (tab) {
                 0 => NavigationDestination(
-                  icon: const Icon(Icons.menu_book),
-                  label: tr(ref, 'nav_story'),
-                ),
+                    icon: const Icon(Icons.menu_book),
+                    label: tr(ref, 'nav_story'),
+                  ),
                 journeyTabIndex => NavigationDestination(
-                  icon: const Icon(Icons.alt_route),
-                  label: tr(ref, 'nav_journey'),
-                ),
+                    icon: const Icon(Icons.alt_route),
+                    label: tr(ref, 'nav_journey'),
+                  ),
                 1 => dotted(
-                  Icons.person_outline,
-                  tr(ref, 'nav_character'),
-                  show: badges.character,
-                  reason: tr(ref, 'badge_points_waiting'),
-                ),
-                2 =>
-                  atCampTab
-                      ? dotted(
-                          Icons.local_fire_department_outlined,
-                          tr(ref, 'nav_camp'),
-                          show: badges.camp,
-                          reason: tr(
-                            ref,
-                            badges.campMerge
-                                ? 'badge_merge_ready'
-                                : 'badge_house_affordable',
-                          ),
-                        )
-                      : NavigationDestination(
-                          icon: const Icon(Icons.sailing_outlined),
-                          label: tr(ref, 'nav_ship'),
+                    Icons.person_outline,
+                    tr(ref, 'nav_character'),
+                    show: badges.character,
+                    reason: tr(ref, 'badge_points_waiting'),
+                  ),
+                2 => atCampTab
+                    ? dotted(
+                        Icons.local_fire_department_outlined,
+                        tr(ref, 'nav_camp'),
+                        show: badges.camp,
+                        reason: tr(
+                          ref,
+                          badges.campMerge
+                              ? 'badge_merge_ready'
+                              : 'badge_house_affordable',
                         ),
+                      )
+                    : NavigationDestination(
+                        icon: const Icon(Icons.sailing_outlined),
+                        label: tr(ref, 'nav_ship'),
+                      ),
                 _ => dotted(
-                  Icons.more_horiz,
-                  tr(ref, 'nav_other'),
-                  show: badges.other,
-                  reason: tr(ref, 'badge_quest_ready'),
-                ),
+                    Icons.more_horiz,
+                    tr(ref, 'nav_other'),
+                    show: badges.other,
+                    reason: tr(ref, 'badge_quest_ready'),
+                  ),
               },
           ];
 
@@ -444,8 +443,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 clipBehavior: Clip.none,
                 children: [
                   Badge(
-                    isLabelVisible:
-                        !isEditMode &&
+                    isLabelVisible: !isEditMode &&
                         ref.watch(
                           politicsProvider.select(
                             (p) => p.unreadNews.isNotEmpty,
@@ -476,9 +474,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             icon: Text(language == AppLanguage.fr ? '🇫🇷' : '🇬🇧'),
             tooltip: tr(ref, 'language'),
             onPressed: () {
-              ref
-                  .read(appLanguageProvider.notifier)
-                  .setLanguage(
+              ref.read(appLanguageProvider.notifier).setLanguage(
                     language == AppLanguage.fr
                         ? AppLanguage.en
                         : AppLanguage.fr,
@@ -514,9 +510,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               id: 'home.nav',
               child: NavigationBar(
                 selectedIndex: visibleTabs.indexOf(index),
-                onDestinationSelected: (i) =>
-                    ref.read(homeTabIndexProvider.notifier).state =
-                        visibleTabs[i],
+                onDestinationSelected: (i) => ref
+                    .read(homeTabIndexProvider.notifier)
+                    .state = visibleTabs[i],
                 destinations: destinations,
               ),
             ),

@@ -32,9 +32,9 @@ void main() {
     "(g) the Carver's Tower Face adds 1 to the Guard, whatever its value",
     () {
       List<Map<String, dynamic>> die(int guard) => [
-        {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
-        {'faceName': 'Tower Shield', 'type': 'Defend', 'value': guard},
-      ];
+            {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
+            {'faceName': 'Tower Shield', 'type': 'Defend', 'value': guard},
+          ];
       // A Guard cut to 0 still lands at 2, as before: no climb loses.
       for (final guard in [0, 1, 2, 3]) {
         final faces = bastionFaces(die(guard), const {}, {
@@ -54,17 +54,16 @@ void main() {
     var seen = 0;
     for (var seed = 1; seed <= 300 && seen < 5; seed++) {
       for (var k = 0; k < towerForkFloors.length; k++) {
-        final run =
-            towerStart(
-              seed: seed,
-              raceId: 'human',
-              professionId: 'warrior',
-              data: data,
-            ).copyWith(
-              floor: towerForkFloors[k] + 1,
-              crest: towerForkFloors[k],
-              doors: [for (var i = 0; i < k; i++) towerDoorSkipped],
-            );
+        final run = towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        ).copyWith(
+          floor: towerForkFloors[k] + 1,
+          crest: towerForkFloors[k],
+          doors: [for (var i = 0; i < k; i++) towerDoorSkipped],
+        );
         final offer = towerDoorOfferOf(run);
         final at = offer.indexOf('rival');
         if (at < 0) continue;
@@ -152,8 +151,8 @@ void main() {
     // Unranked, the session carries no work but the Empty Face.
     expect(
       (towerSessionOf(run, data).upgradesOfDie(hero.diceId) ?? {}).values.where(
-        (u) => !u.blank,
-      ),
+            (u) => !u.blank,
+          ),
       isEmpty,
     );
   });

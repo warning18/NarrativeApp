@@ -17,11 +17,15 @@ import 'support/fonts.dart';
 
 /// 446's Tower texts in French (Narrative's words), as the pop-in shows them.
 const _towerTexts = <String, String>{
-  'watchfire_tip_tower': 'Chaque face qui soigne ou donne du mana, et chaque sort lancé, ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
-  'fury_tip_tower': 'Chaque face qui frappe en ajoute 1 dès qu\u2019elle tombe, relances comprises. Un coup reçu aussi, une fois par tour. À 5, la prochaine face offensive est un coup lourd ×2,5.',
-  'block_tip_tower': 'Ajoute 12 à votre jauge d\u2019armure. Les coups vident la jauge d\u2019abord\u00a0; elle passe d\u2019une manche à l\u2019autre, jusqu\u2019à son plafond, et disparaît à la fin du combat.',
+  'watchfire_tip_tower':
+      'Chaque face qui soigne ou donne du mana, et chaque sort lancé, ajoute 1 feu\u00a0; les soins au-delà du plein en ajoutent davantage. Le feu encaisse les coups d\u2019abord, et ce qu\u2019il en reste à la fin de la manche brûle l\u2019ennemi ×2.',
+  'fury_tip_tower':
+      'Chaque face qui frappe en ajoute 1 dès qu\u2019elle tombe, relances comprises. Un coup reçu aussi, une fois par tour. À 5, la prochaine face offensive est un coup lourd ×2,5.',
+  'block_tip_tower':
+      'Ajoute 12 à votre jauge d\u2019armure. Les coups vident la jauge d\u2019abord\u00a0; elle passe d\u2019une manche à l\u2019autre, jusqu\u2019à son plafond, et disparaît à la fin du combat.',
   'face_tip_blocks_tower': 'Ajoute 12 d\u2019armure',
-  'gloss_block_tower (with its impact)': 'Ajoute 12 à la jauge d\u2019armure.\n\nRemplit la jauge d\u2019armure. Les coups la vident d\u2019abord\u00a0; elle passe d\u2019une manche à l\u2019autre, jusqu\u2019à son plafond, et disparaît à la fin du combat.',
+  'gloss_block_tower (with its impact)':
+      'Ajoute 12 à la jauge d\u2019armure.\n\nRemplit la jauge d\u2019armure. Les coups la vident d\u2019abord\u00a0; elle passe d\u2019une manche à l\u2019autre, jusqu\u2019à son plafond, et disparaît à la fin du combat.',
   'gloss_defend_tower':
       'Remplit la jauge d\u2019armure de la valeur de la face.',
   'impact_block_tower': 'Ajoute 12 à la jauge d\u2019armure.',

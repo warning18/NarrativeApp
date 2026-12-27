@@ -22,23 +22,23 @@ SubclanMark nextSubclanMark(SubclanMark mark) =>
 String subclanMarkKey(SubclanMark mark) => 'subclan_mark_${mark.name}';
 
 Map<String, double> _doubles(Object? raw) => {
-  if (raw is Map)
-    for (final e in raw.entries)
-      if (e.value is num) e.key.toString(): (e.value as num).toDouble(),
-};
+      if (raw is Map)
+        for (final e in raw.entries)
+          if (e.value is num) e.key.toString(): (e.value as num).toDouble(),
+    };
 
 Map<String, String> _texts(Object? raw) => {
-  if (raw is Map)
-    for (final e in raw.entries)
-      if (_text(e.value).trim().isNotEmpty)
-        e.key.toString(): _text(e.value).trim(),
-};
+      if (raw is Map)
+        for (final e in raw.entries)
+          if (_text(e.value).trim().isNotEmpty)
+            e.key.toString(): _text(e.value).trim(),
+    };
 
 Map<String, int> _ints(Object? raw) => {
-  if (raw is Map)
-    for (final e in raw.entries)
-      if (e.value is num) e.key.toString(): (e.value as num).round(),
-};
+      if (raw is Map)
+        for (final e in raw.entries)
+          if (e.value is num) e.key.toString(): (e.value as num).round(),
+    };
 
 /// Standing kept to the hundredth, so the save stays readable.
 double _tidy(double value) => (value * 100).round() / 100;
@@ -97,26 +97,26 @@ class StandingLogEntry {
 
   /// The other factions' changes: the ripple, and swearing's cost.
   Map<String, double> get rippleDeltas => {
-    for (final e in deltas.entries)
-      if (e.key != factionId) e.key: e.value,
-  };
+        for (final e in deltas.entries)
+          if (e.key != factionId) e.key: e.value,
+      };
 
   Map<String, dynamic> toJson() => {
-    'chapter': chapter,
-    'day': day,
-    'cause': cause,
-    if (factionId.isNotEmpty) 'faction': factionId,
-    if (deltas.isNotEmpty) 'deltas': deltas,
-    if (after.isNotEmpty) 'after': after,
-    if (subclanId.isNotEmpty) 'subclan': subclanId,
-    if (mark != null) 'mark': mark!.name,
-    if (swore.isNotEmpty) 'swore': swore,
-    if (released.isNotEmpty) 'released': released,
-    if (note.isNotEmpty) 'note': note,
-    if (noteFr.isNotEmpty) 'note_fr': noteFr,
-    if (placeId.isNotEmpty) 'place': placeId,
-    if (how.isNotEmpty) 'how': how,
-  };
+        'chapter': chapter,
+        'day': day,
+        'cause': cause,
+        if (factionId.isNotEmpty) 'faction': factionId,
+        if (deltas.isNotEmpty) 'deltas': deltas,
+        if (after.isNotEmpty) 'after': after,
+        if (subclanId.isNotEmpty) 'subclan': subclanId,
+        if (mark != null) 'mark': mark!.name,
+        if (swore.isNotEmpty) 'swore': swore,
+        if (released.isNotEmpty) 'released': released,
+        if (note.isNotEmpty) 'note': note,
+        if (noteFr.isNotEmpty) 'note_fr': noteFr,
+        if (placeId.isNotEmpty) 'place': placeId,
+        if (how.isNotEmpty) 'how': how,
+      };
 
   factory StandingLogEntry.fromJson(Map<String, dynamic> json) =>
       StandingLogEntry(
@@ -162,34 +162,34 @@ class CoastNews {
   String textFor(AppLanguage language) => _pick(language, text, textFr);
 
   CoastNews markedRead() => CoastNews(
-    eventId: eventId,
-    variant: variant,
-    chapter: chapter,
-    day: day,
-    text: text,
-    textFr: textFr,
-    read: true,
-  );
+        eventId: eventId,
+        variant: variant,
+        chapter: chapter,
+        day: day,
+        text: text,
+        textFr: textFr,
+        read: true,
+      );
 
   Map<String, dynamic> toJson() => {
-    'event': eventId,
-    'variant': variant,
-    'chapter': chapter,
-    'day': day,
-    if (text.isNotEmpty) 'text': text,
-    if (textFr.isNotEmpty) 'text_fr': textFr,
-    if (read) 'read': true,
-  };
+        'event': eventId,
+        'variant': variant,
+        'chapter': chapter,
+        'day': day,
+        if (text.isNotEmpty) 'text': text,
+        if (textFr.isNotEmpty) 'text_fr': textFr,
+        if (read) 'read': true,
+      };
 
   factory CoastNews.fromJson(Map<String, dynamic> json) => CoastNews(
-    eventId: _text(json['event']),
-    variant: _int(json['variant']),
-    chapter: _int(json['chapter']),
-    day: _int(json['day']),
-    text: _text(json['text']),
-    textFr: _text(json['text_fr']),
-    read: json['read'] == true,
-  );
+        eventId: _text(json['event']),
+        variant: _int(json['variant']),
+        chapter: _int(json['chapter']),
+        day: _int(json['day']),
+        text: _text(json['text']),
+        textFr: _text(json['text_fr']),
+        read: json['read'] == true,
+      );
 }
 
 /// A politics event that has fired: the [variant] it took, when, and how
@@ -209,18 +209,18 @@ class FiredEvent {
   final int count;
 
   Map<String, dynamic> toJson() => {
-    'variant': variant,
-    'chapter': chapter,
-    'day': day,
-    if (count != 1) 'count': count,
-  };
+        'variant': variant,
+        'chapter': chapter,
+        'day': day,
+        if (count != 1) 'count': count,
+      };
 
   factory FiredEvent.fromJson(Map<String, dynamic> json) => FiredEvent(
-    variant: _int(json['variant']),
-    chapter: _int(json['chapter']),
-    day: _int(json['day']),
-    count: _int(json['count'], 1),
-  );
+        variant: _int(json['variant']),
+        chapter: _int(json['chapter']),
+        day: _int(json['day']),
+        count: _int(json['count'], 1),
+      );
 }
 
 /// News kept (the oldest go first).
@@ -250,14 +250,14 @@ class RelationLogEntry {
   String get key => relationKey(a, b);
 
   Map<String, dynamic> toJson() => {
-    'chapter': chapter,
-    'day': day,
-    'a': a,
-    'b': b,
-    'from': from,
-    'to': to,
-    'cause': cause,
-  };
+        'chapter': chapter,
+        'day': day,
+        'a': a,
+        'b': b,
+        'from': from,
+        'to': to,
+        'cause': cause,
+      };
 
   factory RelationLogEntry.fromJson(Map<String, dynamic> json) =>
       RelationLogEntry(
@@ -308,20 +308,20 @@ class Host {
 
   /// The same Host, mustered on [chapter]'s [day].
   Host musteredOn(int chapter, int day) => Host(
-    banner: banner,
-    allies: allies,
-    houses: houses,
-    chapter: max(1, chapter),
-    day: day,
-  );
+        banner: banner,
+        allies: allies,
+        houses: houses,
+        chapter: max(1, chapter),
+        day: day,
+      );
 
   Map<String, dynamic> toJson() => {
-    if (banner.isNotEmpty) 'banner': banner,
-    if (allies.isNotEmpty) 'allies': allies,
-    if (houses.isNotEmpty) 'houses': houses,
-    'chapter': chapter,
-    'day': day,
-  };
+        if (banner.isNotEmpty) 'banner': banner,
+        if (allies.isNotEmpty) 'allies': allies,
+        if (houses.isNotEmpty) 'houses': houses,
+        'chapter': chapter,
+        'day': day,
+      };
 
   /// [raw] read; [none] for anything unreadable.
   factory Host.fromJson(Object? raw) {

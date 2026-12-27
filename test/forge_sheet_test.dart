@@ -97,12 +97,12 @@ void main() {
 
   group('the Bone-Caster\'s Hut on the forge', () {
     Map<String, dynamic> forger({bool hut = true, int charges = 1}) => {
-      'raceId': 'human',
-      'gold': 100,
-      'inventoryItemIds': List.filled(4, 'material_iron_ore'),
-      if (hut) 'builtHouseIds': ['bone_casters_hut'],
-      'rerollCharges': charges,
-    };
+          'raceId': 'human',
+          'gold': 100,
+          'inventoryItemIds': List.filled(4, 'material_iron_ore'),
+          if (hut) 'builtHouseIds': ['bone_casters_hut'],
+          'rerollCharges': charges,
+        };
 
     test(
       'a charge rolls the forge again; the piece takes the new tier',

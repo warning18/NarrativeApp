@@ -79,7 +79,8 @@ void main() {
     );
   });
 
-  test('four levels reached Trusted with the Dominion: two gifts, +1 Charisma, '
+  test(
+      'four levels reached Trusted with the Dominion: two gifts, +1 Charisma, '
       '+1 Strength', () async {
     SharedPreferences.setMockInitialValues({});
     final notifier = PlayerSessionNotifier();

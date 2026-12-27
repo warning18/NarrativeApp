@@ -87,14 +87,14 @@ class _DeathScreenState extends ConsumerState<DeathScreen> {
                     delay: const Duration(milliseconds: 350),
                     child: Text(
                       tr(ref, 'you_died_title'),
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(
-                            color: Colors.redAccent,
-                            fontWeight: FontWeight.bold,
-                            shadows: const [
-                              Shadow(color: Color(0xAAFF1744), blurRadius: 14),
-                            ],
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: Colors.redAccent,
+                        fontWeight: FontWeight.bold,
+                        shadows: const [
+                          Shadow(color: Color(0xAAFF1744), blurRadius: 14),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),

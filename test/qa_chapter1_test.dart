@@ -61,7 +61,8 @@ void main() {
     },
   );
 
-  test('every scene a companion joins on is in the graph, and Vica joins at '
+  test(
+      'every scene a companion joins on is in the graph, and Vica joins at '
       'the White Wells', () {
     final companions = _json('assets/gamedata/companions.json');
     for (final c in companions.values) {
@@ -78,7 +79,8 @@ void main() {
     expect(chapter1, containsAll(['1150_vica', '1200']));
   });
 
-  test('a payment in chapter 1 that the story asks (pays) is shut to a purse '
+  test(
+      'a payment in chapter 1 that the story asks (pays) is shut to a purse '
       'too small, and its gold shown by its own tag, not '
       'repeated in the text', () {
     for (final id in chapter1) {

@@ -60,9 +60,9 @@ TakenStep? takenStepAfter({
   required String? placeId,
 }) =>
     flow is FlowStay &&
-        !inExcursion &&
-        sceneChanged &&
-        !choice.opensCharacterCreation &&
-        placeId != null
-    ? (choice: choice, placeId: placeId)
-    : null;
+            !inExcursion &&
+            sceneChanged &&
+            !choice.opensCharacterCreation &&
+            placeId != null
+        ? (choice: choice, placeId: placeId)
+        : null;

@@ -91,17 +91,14 @@ void main() {
             ProviderScope(key: UniqueKey(), child: const MyApp()),
           );
           await settleRounds(tester, rounds: 6, realMs: 20);
-          tester
-              .state<NavigatorState>(find.byType(Navigator).first)
-              .push(
+          tester.state<NavigatorState>(find.byType(Navigator).first).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const TowerStartScreen(),
                 ),
               );
           await settleRounds(tester, rounds: 14, realMs: 30);
 
-          final where =
-              '${size.width.round()}x${size.height.round()}, '
+          final where = '${size.width.round()}x${size.height.round()}, '
               '${descent ? 'a descent' : 'a climb'}';
           final page = Rect.fromLTRB(
             0,

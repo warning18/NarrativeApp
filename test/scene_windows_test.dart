@@ -68,9 +68,9 @@ void main() {
       // 40 units of road over 4 days: each day a different window.
       const path = [100.0, 140.0];
       List<int> days() => [
-        for (var d = 0; d < 4; d++)
-          sceneWindowAt(pathXAt(path, (d + 0.5) / 4)!),
-      ];
+            for (var d = 0; d < 4; d++)
+              sceneWindowAt(pathXAt(path, (d + 0.5) / 4)!),
+          ];
       expect(days(), days());
       expect(days().toSet().length, greaterThan(2));
     });

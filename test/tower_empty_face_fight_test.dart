@@ -46,14 +46,15 @@ void main() {
   List<_Face> read(
     List<Map<String, dynamic>> faces,
     Map<String, String> assigned,
-  ) => [
-    for (var i = 0; i < faces.length; i++)
-      (
-        type: '${faces[i]['type']}',
-        value: (faces[i]['value'] as num?)?.toInt() ?? 0,
-        skill: faceSkillId(faces[i], assigned['$i']),
-      ),
-  ];
+  ) =>
+      [
+        for (var i = 0; i < faces.length; i++)
+          (
+            type: '${faces[i]['type']}',
+            value: (faces[i]['value'] as num?)?.toInt() ?? 0,
+            skill: faceSkillId(faces[i], assigned['$i']),
+          ),
+      ];
 
   // The die as the simulator's fight rolls it (tower_bot.dart), and as the
   // hero's sheet draws it, with the skills that hold.
@@ -131,8 +132,10 @@ void main() {
     if (f.evaluate().isEmpty) {
       // ignore: avoid_print
       print(
-        'no "$key" on: ${[for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(30).join(' | ')}',
+        'no "$key" on: ${[
+          for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+        ].take(30).join(' | ')}',
       );
       return false;
     }
@@ -201,8 +204,7 @@ void main() {
     expect(
       played,
       truth.sim,
-      reason:
-          '$label: the played fight and the '
+      reason: '$label: the played fight and the '
           'simulator roll different faces',
     );
     for (var i = 0; i < played.length; i++) {
@@ -216,11 +218,14 @@ void main() {
     expect(index, greaterThanOrEqualTo(0), reason: '$label: no Empty Face');
     final face = played[index];
     if (wantEmpty) {
-      expect(face, (
-        type: 'Skill',
-        value: 0,
-        skill: towerBlankSkillId,
-      ), reason: '$label: the Empty Face is not empty in the fight');
+      expect(
+          face,
+          (
+            type: 'Skill',
+            value: 0,
+            skill: towerBlankSkillId,
+          ),
+          reason: '$label: the Empty Face is not empty in the fight');
     } else {
       expect(
         face.skill,

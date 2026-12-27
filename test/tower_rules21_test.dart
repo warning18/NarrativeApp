@@ -13,15 +13,15 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerFloor floorOf(int seed, int floor, int rules) => towerFloorOf(
-    towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: rules,
-      data: data,
-    ).copyWith(floor: floor),
-    data,
-  );
+        towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: rules,
+          data: data,
+        ).copyWith(floor: floor),
+        data,
+      );
 
   test('rules 21 was live; 22 is now the newest', () {
     expect(towerRulesLive, 33);
@@ -34,15 +34,13 @@ void main() {
     for (final f in [1, 10, 11, 20, 21, 30]) {
       final before = floorOf(7, f, 20);
       final now = floorOf(7, f, 21);
-      final damage =
-          now.damageFor('human', 'warrior', 0) /
+      final damage = now.damageFor('human', 'warrior', 0) /
           before.damageFor('human', 'warrior', 0);
       expect(damage, closeTo(f >= 11 ? 1.08 : 1.0, 1e-9), reason: 'floor $f');
       expect(now.topHealthScale, f >= 21 ? 1.08 : 1.0, reason: 'floor $f');
       expect(before.topHealthScale, 1.0, reason: 'floor $f');
-      final health = now
-          .modifiersFor('warrior', raceId: 'human')
-          .healthMultiplier;
+      final health =
+          now.modifiersFor('warrior', raceId: 'human').healthMultiplier;
       expect(health, f >= 21 ? 1.08 : 1.0, reason: 'floor $f');
     }
   });

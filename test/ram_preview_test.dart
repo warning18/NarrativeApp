@@ -56,10 +56,8 @@ void main() {
       }
       final before = _bar(tester);
       // Light not tried on the foe yet: the sure loss and "?" (#1918).
-      final unsure = find
-          .byKey(const Key('fight_plate_unsure'))
-          .evaluate()
-          .isNotEmpty;
+      final unsure =
+          find.byKey(const Key('fight_plate_unsure')).evaluate().isNotEmpty;
       expect(unsure, round == 0, reason: 'round $round');
       await fight.confirm();
       final dealt = before.current - _bar(tester).current;

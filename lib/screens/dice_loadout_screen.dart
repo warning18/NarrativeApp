@@ -79,7 +79,7 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
     final session = ref.watch(playerSessionProvider);
     final companions = widget.allyId != null
         ? ref.watch(localizedDbProvider(companionsSchema)).value ??
-              const <String, dynamic>{}
+            const <String, dynamic>{}
         : const <String, dynamic>{};
     final companion = widget.allyId != null
         ? companions[widget.allyId] as Map<String, dynamic>?
@@ -140,9 +140,8 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
       return InkEmptyState(message: tr(ref, 'own_no_dice'));
     }
     if (ally == null) {
-      _selectedDiceId = diceIds.contains(_selectedDiceId)
-          ? _selectedDiceId
-          : diceIds.first;
+      _selectedDiceId =
+          diceIds.contains(_selectedDiceId) ? _selectedDiceId : diceIds.first;
     } else {
       _selectedDiceId = diceIds.first;
     }
@@ -161,7 +160,7 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
     final assignments = ally != null
         ? ally.diceSkillAssignments
         : session.diceSkillAssignments[_selectedDiceId] ??
-              const <String, String>{};
+            const <String, String>{};
     // A skill takes no more faces than its rarity allows: the picks past
     // that (a save from before the limits) do their face's own action.
     final limited = limitedFaceAssignments(faces, assignments, skills);
@@ -186,7 +185,8 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
                 allyOwn.contains(entry.key) ||
                 (entry.value as Map<String, dynamic>)['isUnlocked'] == true))
           entry.key,
-    }.toList()..sort();
+    }.toList()
+      ..sort();
     final language = ref.watch(appLanguageProvider);
     final totalWeight = faces.fold<double>(
       0,
@@ -209,18 +209,18 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
 
     void assignTo(int index, String skillId) => ally != null
         ? ref
-              .read(playerSessionProvider.notifier)
-              .assignSkillToAllyDiceFace(ally.companionId, index, skillId)
+            .read(playerSessionProvider.notifier)
+            .assignSkillToAllyDiceFace(ally.companionId, index, skillId)
         : ref
-              .read(playerSessionProvider.notifier)
-              .assignSkillToDiceFace(_selectedDiceId!, index, skillId);
+            .read(playerSessionProvider.notifier)
+            .assignSkillToDiceFace(_selectedDiceId!, index, skillId);
     void clearAt(int index) => ally != null
         ? ref
-              .read(playerSessionProvider.notifier)
-              .clearAllyDiceFaceSkill(ally.companionId, index)
+            .read(playerSessionProvider.notifier)
+            .clearAllyDiceFaceSkill(ally.companionId, index)
         : ref
-              .read(playerSessionProvider.notifier)
-              .clearDiceFaceSkill(_selectedDiceId!, index);
+            .read(playerSessionProvider.notifier)
+            .clearDiceFaceSkill(_selectedDiceId!, index);
 
     // A tap on a face picks it (the die in the middle rolls to it); a double
     // tap, or its pencil, chooses its skill (v1.242).
@@ -332,11 +332,9 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
                     builder: (context) {
                       final face = faces[index];
                       final open = isAssignableFace(face);
-                      final pickedSkillId = open
-                          ? assignments[index.toString()]
-                          : null;
-                      final overLimit =
-                          pickedSkillId != null &&
+                      final pickedSkillId =
+                          open ? assignments[index.toString()] : null;
+                      final overLimit = pickedSkillId != null &&
                           limited[index.toString()] != pickedSkillId;
                       final assignedSkillId = overLimit ? null : pickedSkillId;
                       // A skill set on the face snaps into place.
@@ -348,7 +346,7 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
                           chance: totalWeight <= 0
                               ? 0
                               : ((face['weight'] as num?)?.toDouble() ?? 1.0) /
-                                    totalWeight,
+                                  totalWeight,
                           showOdds: ref.watch(appModeProvider) == AppMode.edit,
                           picked: index == _faceSel,
                           assignedSkillId: assignedSkillId,
@@ -471,8 +469,7 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
       constitution: session.constitution,
       intelligence: session.intelligence,
     );
-    final baseDamage =
-        session.baseDamage +
+    final baseDamage = session.baseDamage +
         equipmentBonusFor(session.equippedItemIds, items, 'attackDamage') +
         scaling.damageBonus;
     final tiered = <String, dynamic>{
@@ -507,15 +504,14 @@ class _DiceLoadoutScreenState extends ConsumerState<DiceLoadoutScreen> {
             rarityLabel: t(rarity.labelKey),
             rarityColour: rarity.color,
             change: _faceChangeOf(choice, lang),
-            limitLine:
-                (allowed
-                        ? t('skill_faces_count').replaceAll(
-                            '{n}',
-                            '${choice.usedFaces + (choice.block == FaceChoiceBlock.alreadyThere ? 1 : 0)}',
-                          )
-                        : t('skill_faces_full'))
-                    .replaceAll('{rarity}', t(rarity.labelKey))
-                    .replaceAll('{max}', '${choice.maxFaces}'),
+            limitLine: (allowed
+                    ? t('skill_faces_count').replaceAll(
+                        '{n}',
+                        '${choice.usedFaces + (choice.block == FaceChoiceBlock.alreadyThere ? 1 : 0)}',
+                      )
+                    : t('skill_faces_full'))
+                .replaceAll('{rarity}', t(rarity.labelKey))
+                .replaceAll('{max}', '${choice.maxFaces}'),
             allowed: allowed,
           );
         }(),
@@ -619,12 +615,12 @@ String _outputText(FaceOutput o, AppLanguage lang) {
 /// it does.
 FaceChange _faceChangeOf(FaceSkillChoice choice, AppLanguage lang) {
   Set<String> shape(FaceOutput o) => {
-    if (o.damage > 0) 'damage',
-    if (o.heal > 0) 'heal',
-    if (o.block > 0) 'block',
-    if (o.mana > 0) 'mana',
-    if (o.status != null) 'status',
-  };
+        if (o.damage > 0) 'damage',
+        if (o.heal > 0) 'heal',
+        if (o.block > 0) 'block',
+        if (o.mana > 0) 'mana',
+        if (o.status != null) 'status',
+      };
   int total(FaceOutput o) => o.damage + o.heal + o.block + o.mana;
   final b = choice.before, a = choice.after;
   final sameShape =
@@ -871,8 +867,8 @@ class _FaceSlot extends StatelessWidget {
       final border = isInvalidHover
           ? colorScheme.error
           : (isHovering || picked
-                ? colorScheme.primary
-                : kind.color.withValues(alpha: locked ? 0.45 : 0.9));
+              ? colorScheme.primary
+              : kind.color.withValues(alpha: locked ? 0.45 : 0.9));
       return GestureDetector(
         onTap: onTap,
         onDoubleTap: onPick,
@@ -884,8 +880,8 @@ class _FaceSlot extends StatelessWidget {
             color: isInvalidHover
                 ? colorScheme.errorContainer
                 : (isHovering
-                      ? colorScheme.primaryContainer
-                      : kind.color.withValues(alpha: locked ? 0.08 : 0.14)),
+                    ? colorScheme.primaryContainer
+                    : kind.color.withValues(alpha: locked ? 0.08 : 0.14)),
             shape: BoxShape.circle,
             border: Border.all(
               color: border,
@@ -896,9 +892,8 @@ class _FaceSlot extends StatelessWidget {
             children: [
               // The face: its skill's icon, or its own kind over its value.
               Align(
-                alignment: compact
-                    ? Alignment.center
-                    : const Alignment(0, -0.35),
+                alignment:
+                    compact ? Alignment.center : const Alignment(0, -0.35),
                 child: skillId != null
                     ? SkillPixelIcon(skillId, size: IconSize.s32)
                     : Column(
@@ -947,28 +942,29 @@ class _FaceSlot extends StatelessWidget {
                         color: colorScheme.outline,
                       )
                     : compact
-                    ? const SizedBox.shrink()
-                    : onClear != null
-                    ? InkResponse(
-                        onTap: onClear,
-                        radius: 16,
-                        child: Tooltip(
-                          message: trFor(
-                            language,
-                            'clear_assigned_skill_tooltip',
-                          ),
-                          child: const Icon(Icons.close, size: IconSize.s16),
-                        ),
-                      )
-                    : InkResponse(
-                        onTap: onPick,
-                        radius: 16,
-                        child: Icon(
-                          Icons.edit_outlined,
-                          size: IconSize.s16,
-                          color: colorScheme.primary,
-                        ),
-                      ),
+                        ? const SizedBox.shrink()
+                        : onClear != null
+                            ? InkResponse(
+                                onTap: onClear,
+                                radius: 16,
+                                child: Tooltip(
+                                  message: trFor(
+                                    language,
+                                    'clear_assigned_skill_tooltip',
+                                  ),
+                                  child: const Icon(Icons.close,
+                                      size: IconSize.s16),
+                                ),
+                              )
+                            : InkResponse(
+                                onTap: onPick,
+                                radius: 16,
+                                child: Icon(
+                                  Icons.edit_outlined,
+                                  size: IconSize.s16,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
               ),
               Align(
                 alignment: Alignment.topLeft,
@@ -984,13 +980,13 @@ class _FaceSlot extends StatelessWidget {
                         ),
                       )
                     : showOdds && !compact
-                    ? Text(
-                        '${(chance * 100).round()}%',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+                        ? Text(
+                            '${(chance * 100).round()}%',
+                            style: textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
               ),
             ],
           ),
@@ -1150,8 +1146,8 @@ class _DieStage extends StatelessWidget {
     final element = face['element']?.toString() ?? 'None';
     final restriction =
         face['type'] == 'Skill' && !isSignatureFace(face) && element != 'None'
-        ? element
-        : null;
+            ? element
+            : null;
     String t(String key) => trFor(language, key);
     final weight = (face['weight'] as num?)?.toDouble() ?? 1.0;
     return Padding(

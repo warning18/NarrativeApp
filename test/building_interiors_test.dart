@@ -230,8 +230,7 @@ void main() {
       expect(
         planOf(here!).has(spot),
         isTrue,
-        reason:
-            '$key: "$spot" is not a spot of ${here.id} '
+        reason: '$key: "$spot" is not a spot of ${here.id} '
             '(${planOf(here).anchors.keys})',
       );
       spots++;

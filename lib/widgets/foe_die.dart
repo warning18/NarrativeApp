@@ -23,26 +23,26 @@ import 'foe_die_throw.dart' show FoeAmbushTag;
 const Color foeDieColor = Color(0xFF6B46C1);
 
 IconData foeCategoryIcon(MoveCategory c) => switch (c) {
-  MoveCategory.attack => Icons.bolt,
-  MoveCategory.healSelf => Icons.healing,
-  MoveCategory.statusDebuff => Icons.sick,
-  MoveCategory.guard => Icons.shield_outlined,
-  MoveCategory.charge => Icons.hourglass_top,
-  MoveCategory.rally => Icons.campaign,
-  MoveCategory.tamper => Icons.auto_fix_off,
-  MoveCategory.mirror => Icons.flip,
-};
+      MoveCategory.attack => Icons.bolt,
+      MoveCategory.healSelf => Icons.healing,
+      MoveCategory.statusDebuff => Icons.sick,
+      MoveCategory.guard => Icons.shield_outlined,
+      MoveCategory.charge => Icons.hourglass_top,
+      MoveCategory.rally => Icons.campaign,
+      MoveCategory.tamper => Icons.auto_fix_off,
+      MoveCategory.mirror => Icons.flip,
+    };
 
 String foeCategoryKey(MoveCategory c) => switch (c) {
-  MoveCategory.attack => 'telegraph_category_attack',
-  MoveCategory.healSelf => 'telegraph_category_heal',
-  MoveCategory.statusDebuff => 'telegraph_category_debuff',
-  MoveCategory.guard => 'telegraph_category_guard',
-  MoveCategory.charge => 'telegraph_category_charge',
-  MoveCategory.rally => 'telegraph_category_rally',
-  MoveCategory.tamper => 'telegraph_category_tamper',
-  MoveCategory.mirror => 'tamper_mirror',
-};
+      MoveCategory.attack => 'telegraph_category_attack',
+      MoveCategory.healSelf => 'telegraph_category_heal',
+      MoveCategory.statusDebuff => 'telegraph_category_debuff',
+      MoveCategory.guard => 'telegraph_category_guard',
+      MoveCategory.charge => 'telegraph_category_charge',
+      MoveCategory.rally => 'telegraph_category_rally',
+      MoveCategory.tamper => 'telegraph_category_tamper',
+      MoveCategory.mirror => 'tamper_mirror',
+    };
 
 /// The face a [view]'s die landed on, as the read shows it; null while it
 /// shows nothing (face down: none, target, a foe rolled at its own turn).
@@ -106,8 +106,8 @@ class FoeDieGlyph extends StatelessWidget {
     final fill = broken
         ? inkSlate
         : hot
-        ? inkRed
-        : Color.lerp(foeDieColor, inkBlack, .45)!;
+            ? inkRed
+            : Color.lerp(foeDieColor, inkBlack, .45)!;
     final edge = broken ? inkGrey : (hot ? inkPaper : foeDieColor);
     return SizedBox(
       width: size,
@@ -181,12 +181,12 @@ class FoeDieGlyph extends StatelessWidget {
 class _SlashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) => canvas.drawLine(
-    Offset(0, size.height),
-    Offset(size.width, 0),
-    Paint()
-      ..color = inkPaper
-      ..strokeWidth = 2,
-  );
+        Offset(0, size.height),
+        Offset(size.width, 0),
+        Paint()
+          ..color = inkPaper
+          ..strokeWidth = 2,
+      );
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
@@ -666,46 +666,42 @@ Future<void> showFoeDieDetail(
   String q(String? v) => v ?? '?';
   final damage = full && face?.damage != null
       ? (face!.damage! > 0
-            ? tr(
-                ref,
-                'foe_die_before_weaken',
-              ).replaceAll('{n}', '${face.damage}')
-            : '—')
+          ? tr(
+              ref,
+              'foe_die_before_weaken',
+            ).replaceAll('{n}', '${face.damage}')
+          : '—')
       : '?';
-  final element = full
-      ? ((face?.element ?? '').isEmpty ? '—' : face!.element!)
-      : '?';
-  final target = hasTarget && view.targetId != null
-      ? q(targetName(view.targetId!))
-      : '?';
+  final element =
+      full ? ((face?.element ?? '').isEmpty ? '—' : face!.element!) : '?';
+  final target =
+      hasTarget && view.targetId != null ? q(targetName(view.targetId!)) : '?';
   final move = kind && face?.category != null
       ? tr(ref, foeCategoryKey(face!.category!))
       : '?';
   final winding = windUp != FoeWindUp.none && !view.broken;
   final title = winding
       ? '$foeName · ${tr(ref, 'foe_windup_title')}'
-      : '$foeName · ${full
-            ? foeFaceLabel(ref, face)
-            : kind
-            ? foeFaceLabel(ref, face)
-            : '?'}';
+      : '$foeName · ${full ? foeFaceLabel(ref, face) : kind ? foeFaceLabel(ref, face) : '?'}';
   Widget row(String k, String v) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 84,
-          child: Text(
-            k,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: inkGrey),
-          ),
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 84,
+              child: Text(
+                k,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: inkGrey),
+              ),
+            ),
+            Expanded(child: Text(v)),
+          ],
         ),
-        Expanded(child: Text(v)),
-      ],
-    ),
-  );
+      );
   // The die's faces: grouped by move, with their counts (full), by kind
   // (category), or three "?" below.
   final groups = <String, ({FoeDieFaceView face, int n})>{};
@@ -782,8 +778,8 @@ Future<void> showFoeDieDetail(
         const SizedBox(height: 6),
         Text(
           tr(ref, 'foe_die_faces'),
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: inkGrey),
+          style:
+              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGrey),
         ),
         const SizedBox(height: 4),
         facesRow,
@@ -793,7 +789,9 @@ Future<void> showFoeDieDetail(
             child: Text(
               tr(ref, 'tower_perception_dice_hint'),
               key: Key('foe_die_perception_hint_${view.enemyKey}'),
-              style: Theme.of(context).textTheme.bodySmall
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
                   ?.copyWith(color: inkGold, fontStyle: FontStyle.italic),
             ),
           ),

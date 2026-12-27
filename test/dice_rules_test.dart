@@ -24,15 +24,16 @@ DiceFaceResult _face(
   int value, {
   String skill = '',
   Set<FaceKeyword> keywords = const {},
-}) => DiceFaceResult(
-  faceIndex: 0,
-  faceName: type,
-  type: type,
-  value: value,
-  linkedSkillID: skill,
-  element: 'None',
-  keywords: keywords,
-);
+}) =>
+    DiceFaceResult(
+      faceIndex: 0,
+      faceName: type,
+      type: type,
+      value: value,
+      linkedSkillID: skill,
+      element: 'None',
+      keywords: keywords,
+    );
 
 void main() {
   group('face keywords', () {
@@ -244,11 +245,11 @@ void main() {
       for (final companion in companions.values) {
         final die = dice[(companion as Map)['signatureDiceId']] as Map;
         final signature = (die['faces'] as List).cast<Map>().where(
-          (f) =>
-              f['type'] == 'Skill' &&
-              (f['linkedSkillID'] ?? '') != '' &&
-              f['linkedSkillID'] != 'heavy_attack',
-        );
+              (f) =>
+                  f['type'] == 'Skill' &&
+                  (f['linkedSkillID'] ?? '') != '' &&
+                  f['linkedSkillID'] != 'heavy_attack',
+            );
         expect(signature, isNotEmpty, reason: companion['companionID']);
       }
     });
@@ -370,9 +371,8 @@ void main() {
       final enemies = _load('enemies.json');
       final used = <DiceTamper>{};
       for (final enemy in enemies.values) {
-        for (final move
-            in ((enemy as Map)['skillMoves'] as List? ?? const [])
-                .cast<Map>()) {
+        for (final move in ((enemy as Map)['skillMoves'] as List? ?? const [])
+            .cast<Map>()) {
           final skill = skills[move['skillID']] as Map<String, dynamic>?;
           final tamper = diceTamperNamed(skill?['tamper']?.toString());
           if (tamper != null) used.add(tamper);
@@ -381,18 +381,18 @@ void main() {
       expect(used, DiceTamper.values.toSet());
 
       EnemyMoveResult moveWith(String skillId) => resolveEnemyMove(
-        enemy: {
-          'enemyName': 'Test',
-          'damage': 20,
-          'skillMoves': [
-            {'skillID': skillId, 'condition': 'Always', 'priority': 1},
-          ],
-        },
-        skills: skills,
-        enemyCurrentHealth: 100,
-        enemyMaxHealth: 100,
-        random: Random(1),
-      );
+            enemy: {
+              'enemyName': 'Test',
+              'damage': 20,
+              'skillMoves': [
+                {'skillID': skillId, 'condition': 'Always', 'priority': 1},
+              ],
+            },
+            skills: skills,
+            enemyCurrentHealth: 100,
+            enemyMaxHealth: 100,
+            random: Random(1),
+          );
       final hex = moveWith('hex_of_ill_luck');
       expect(hex.intent, EnemyIntent.tamper);
       expect(hex.tamper, DiceTamper.hex);

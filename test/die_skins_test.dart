@@ -13,12 +13,12 @@ import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 
 List<DieCubeFace> _faces() => [
-  for (final k in FaceKind.values.take(6))
-    DieCubeFace(
-      glyph: Icon(k.icon, size: 20, color: k.color),
-      color: k.color,
-    ),
-];
+      for (final k in FaceKind.values.take(6))
+        DieCubeFace(
+          glyph: Icon(k.icon, size: 20, color: k.color),
+          color: k.color,
+        ),
+    ];
 
 void main() {
   test('every die in dice.json has a skin of its own', () {
@@ -70,23 +70,24 @@ void main() {
       bool surge = false,
       bool cursed = false,
       DieFx fx = DieFx.strike,
-    }) => MaterialApp(
-      home: Center(
-        child: Die3D(
-          faces: _faces(),
-          accent: Colors.red,
-          roll: roll,
-          rolling: rolling,
-          fx: fx,
-          skin: dieSkinOf('flame_die'),
-          held: held,
-          keywords: kw,
-          element: element,
-          surge: surge,
-          cursed: cursed,
-        ),
-      ),
-    );
+    }) =>
+        MaterialApp(
+          home: Center(
+            child: Die3D(
+              faces: _faces(),
+              accent: Colors.red,
+              roll: roll,
+              rolling: rolling,
+              fx: fx,
+              skin: dieSkinOf('flame_die'),
+              held: held,
+              keywords: kw,
+              element: element,
+              surge: surge,
+              cursed: cursed,
+            ),
+          ),
+        );
     await tester.pumpWidget(die(rolling: false, held: true));
     expect(find.byKey(const ValueKey('die_held')), findsOneWidget);
     await tester.pumpWidget(die(rolling: false));

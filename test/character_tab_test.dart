@@ -121,7 +121,8 @@ void main() {
 
   for (final size in const [Size(360, 740), Size(320, 640)]) {
     for (final french in [false, true]) {
-      testWidgets('the three tabs fit ${size.width.toInt()} px '
+      testWidgets(
+          'the three tabs fit ${size.width.toInt()} px '
           '${french ? 'in French' : 'in English'}', (tester) async {
         final overflows = _collectOverflows();
         await _open(tester, _tab, size: size, french: french);
@@ -257,7 +258,8 @@ void main() {
 
   for (final size in const [Size(360, 740), Size(320, 640)]) {
     for (final french in [false, true]) {
-      testWidgets('the recap is one row per choice at ${size.width.toInt()} px '
+      testWidgets(
+          'the recap is one row per choice at ${size.width.toInt()} px '
           '${french ? 'in French' : 'in English'}; a tap reads the lore', (
         tester,
       ) async {

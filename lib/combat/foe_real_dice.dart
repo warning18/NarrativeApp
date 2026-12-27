@@ -466,18 +466,18 @@ String foeDieOf(String enemyId, Map<String, dynamic> enemy) {
     'demon' => 'shadow_die',
     'giant' => 'frost_die',
     _ => switch (enemy['faction']?.toString() ?? '') {
-      'dominion' => 'court_die',
-      'vigil' => 'vigil_die',
-      'crows' => 'gambler_die',
-      'compact' => 'cinder_die',
-      'penitents' => 'pilgrim_die',
-      'mire' => 'huntsman_die',
-      'choir' => 'chorus_die',
-      'pit' => 'berserker_die',
-      'giants' => 'frost_die',
-      'tidekin' => 'tide_die',
-      _ => pack ? 'starter_die' : 'iron_die',
-    },
+        'dominion' => 'court_die',
+        'vigil' => 'vigil_die',
+        'crows' => 'gambler_die',
+        'compact' => 'cinder_die',
+        'penitents' => 'pilgrim_die',
+        'mire' => 'huntsman_die',
+        'choir' => 'chorus_die',
+        'pit' => 'berserker_die',
+        'giants' => 'frost_die',
+        'tidekin' => 'tide_die',
+        _ => pack ? 'starter_die' : 'iron_die',
+      },
   };
 }
 
@@ -536,9 +536,8 @@ FoeDieRoll rollFoeDie({
   }
   final type = faces[face].$1;
 
-  final healthPercent = enemyMaxHealth <= 0
-      ? 100.0
-      : enemyCurrentHealth / enemyMaxHealth * 100;
+  final healthPercent =
+      enemyMaxHealth <= 0 ? 100.0 : enemyCurrentHealth / enemyMaxHealth * 100;
   final open = <(Map<String, dynamic>, EnemyIntent)>[];
   for (final m
       in (enemy['skillMoves'] as List?)?.cast<Map<String, dynamic>>() ??
@@ -549,16 +548,16 @@ FoeDieRoll rollFoeDie({
       'OnLowHealth' =>
         healthPercent <= ((m['healthThreshold'] as num?)?.toDouble() ?? 0),
       'OnHitByElement' => elementsHitThisRound.contains(
-        m['requiredElement']?.toString() ?? '',
-      ),
+          m['requiredElement']?.toString() ?? '',
+        ),
       _ => true,
     };
     if (gate) open.add((m, enemyIntentOf(skill)));
   }
   List<Map<String, dynamic>> of(Set<EnemyIntent> intents) => [
-    for (final (m, intent) in open)
-      if (intents.contains(intent)) m,
-  ];
+        for (final (m, intent) in open)
+          if (intents.contains(intent)) m,
+      ];
   final specials = of({
     EnemyIntent.charge,
     EnemyIntent.rally,
@@ -615,8 +614,8 @@ FoeDieRoll rollFoeDie({
             ],
           }
         : skillTurn
-        ? {...enemy, 'skillMoves': specials}
-        : enemy,
+            ? {...enemy, 'skillMoves': specials}
+            : enemy,
     skills: skills,
     enemyCurrentHealth: enemyCurrentHealth,
     enemyMaxHealth: enemyMaxHealth,

@@ -78,8 +78,7 @@ void towerApplyBasicSkills(SimCharacter hero, Map<String, dynamic> skills) {
   for (final die in hero.ownedDice.keys.toList()) {
     hero.ownedDice[die] = towerBasicFaces(hero.ownedDice[die]!, skills, tiers);
   }
-  hero.diceFaces =
-      hero.ownedDice[hero.diceId] ??
+  hero.diceFaces = hero.ownedDice[hero.diceId] ??
       towerBasicFaces(hero.diceFaces, skills, tiers);
 }
 
@@ -101,7 +100,7 @@ List<String> towerBasicRankUps(
     for (final id in count.keys)
       if ((tiers[id] ?? 0) < maxSkillTier) id,
   ]..sort((a, b) {
-    final byCount = count[b]!.compareTo(count[a]!);
-    return byCount != 0 ? byCount : a.compareTo(b);
-  });
+      final byCount = count[b]!.compareTo(count[a]!);
+      return byCount != 0 ? byCount : a.compareTo(b);
+    });
 }

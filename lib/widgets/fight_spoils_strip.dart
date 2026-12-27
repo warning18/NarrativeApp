@@ -61,8 +61,7 @@ class _FightSpoilsStripState extends State<FightSpoilsStrip>
     with SingleTickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration:
-        _spoilsCountTime +
+    duration: _spoilsCountTime +
         _spoilsItemGap * widget.spoils.items.length +
         _spoilsItemTime,
   );
@@ -137,8 +136,7 @@ class _FightSpoilsStripState extends State<FightSpoilsStrip>
 
   /// Item [i] falls in from above once its turn comes.
   Widget _drop(SpoilItem item, int i, double ms) {
-    final start =
-        _spoilsCountTime.inMilliseconds * 0.6 +
+    final start = _spoilsCountTime.inMilliseconds * 0.6 +
         _spoilsItemGap.inMilliseconds * i;
     final p = ((ms - start) / _spoilsItemTime.inMilliseconds).clamp(0.0, 1.0);
     final fall = Curves.bounceOut.transform(p);

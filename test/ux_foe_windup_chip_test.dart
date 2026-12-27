@@ -13,37 +13,37 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
 
 FoeDieView _view({bool broken = false, bool full = false}) => FoeDieView(
-  enemyKey: 'enemy_0',
-  enemyId: 'street_bandit',
-  tier: full ? TelegraphTier.full : TelegraphTier.none,
-  faces: full
-      ? const [
-          FoeDieFaceView(
-            category: MoveCategory.charge,
-            skillId: '',
-            intent: EnemyIntent.charge,
-            damage: 8,
-          ),
-        ]
-      : const [],
-  landedFace: full ? 0 : null,
-  targetId: null,
-  locked: false,
-  live: false,
-  next: null,
-  broken: broken,
-  stunned: false,
-  gone: false,
-);
+      enemyKey: 'enemy_0',
+      enemyId: 'street_bandit',
+      tier: full ? TelegraphTier.full : TelegraphTier.none,
+      faces: full
+          ? const [
+              FoeDieFaceView(
+                category: MoveCategory.charge,
+                skillId: '',
+                intent: EnemyIntent.charge,
+                damage: 8,
+              ),
+            ]
+          : const [],
+      landedFace: full ? 0 : null,
+      targetId: null,
+      locked: false,
+      live: false,
+      next: null,
+      broken: broken,
+      stunned: false,
+      gone: false,
+    );
 
 void main() {
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-    ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(body: Center(child: child)),
-      ),
-    ),
-  );
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(body: Center(child: child)),
+          ),
+        ),
+      );
 
   String en(String key) => trFor(AppLanguage.en, key);
 

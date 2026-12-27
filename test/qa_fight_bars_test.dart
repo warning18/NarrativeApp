@@ -218,9 +218,9 @@ void main() {
               await scene.tick(6);
             }
             final lines = keyed((k) => k.startsWith('compact_'));
-            String words() =>
-                [for (final e in lines.evaluate()) (e.widget as Text).data]
-                    .join(' ');
+            String words() => [
+                  for (final e in lines.evaluate()) (e.widget as Text).data
+                ].join(' ');
             final now = words();
             said.add(now);
             for (final screen in [short, const Size(320, 640)]) {
@@ -289,12 +289,11 @@ void main() {
       for (var f = 1; f <= 30; f++) (false, f),
       for (var d = 1; d <= 24; d++) (true, d),
     ]) {
-      final plate =
-          simpleFightPlate(floor: floor, descent: descent) ??
+      final plate = simpleFightPlate(floor: floor, descent: descent) ??
           (descent
               ? descentPlate(floor)
               : towerFloorPlate(floor) ??
-                    towerBackdropAsset(towerPlateBandOf(floor)));
+                  towerBackdropAsset(towerPlateBandOf(floor)));
       if (!seen.add(plate)) continue;
       // Two foes; the Gardener waits alone at the Descent's end.
       final foes = descent && floor == 24
@@ -328,8 +327,7 @@ void main() {
         // The page the app gives: between the bars, less its own 12 dp.
         final height = screen.height - bars.$1 - bars.$2 - 12;
         final strip = bars.$1 + height - simpleDieZoneOf(height);
-        final where =
-            '${plate.split('/').last} (${descent ? 'depth' : 'floor'}'
+        final where = '${plate.split('/').last} (${descent ? 'depth' : 'floor'}'
             ' $floor) on ${screen.width.round()}x${screen.height.round()}';
         for (final (what, k) in [
           ('hero', 'simple_hero'),

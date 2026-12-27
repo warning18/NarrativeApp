@@ -259,14 +259,19 @@ bool checkOutcomeNeedsTelling({
 
 /// Every ability's lines, for tests.
 List<({String ability, bool success, List<String> en, List<String> fr})>
-get checkOutcomeLinesForTest => [
-  for (final entry in _passed.entries)
-    (ability: entry.key, success: true, en: entry.value.en, fr: entry.value.fr),
-  for (final entry in _failed.entries)
-    (
-      ability: entry.key,
-      success: false,
-      en: entry.value.en,
-      fr: entry.value.fr,
-    ),
-];
+    get checkOutcomeLinesForTest => [
+          for (final entry in _passed.entries)
+            (
+              ability: entry.key,
+              success: true,
+              en: entry.value.en,
+              fr: entry.value.fr
+            ),
+          for (final entry in _failed.entries)
+            (
+              ability: entry.key,
+              success: false,
+              en: entry.value.en,
+              fr: entry.value.fr,
+            ),
+        ];

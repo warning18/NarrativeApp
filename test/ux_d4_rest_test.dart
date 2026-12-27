@@ -59,10 +59,10 @@ void main() {
       ..multiply(rest);
     final m = model.storage;
     Vec3 turned(Vec3 p) => [
-      m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
-      m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
-      m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
-    ];
+          m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
+          m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
+          m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
+        ];
 
     final normals = [for (var i = 0; i < 4; i++) turned(outward(i))];
     // Screen y points down: the resting face's normal is (0, 1, 0).

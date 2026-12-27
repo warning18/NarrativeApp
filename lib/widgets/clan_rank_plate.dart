@@ -30,20 +30,20 @@ final _clanRankProvider = Provider.family<ClanPowerRank?, String>((
 String _rankArrow(int change) => change > 0
     ? '▲'
     : change < 0
-    ? '▼'
-    : '–';
+        ? '▼'
+        : '–';
 
 Color _arrowColor(int change) => change > 0
     ? _plateGold
     : change < 0
-    ? _plateDown
-    : const Color(0xFFB8B2A6);
+        ? _plateDown
+        : const Color(0xFFB8B2A6);
 
 String _arrowKey(int change) => change > 0
     ? 'rank_arrow_up'
     : change < 0
-    ? 'rank_arrow_down'
-    : 'rank_arrow_steady';
+        ? 'rank_arrow_down'
+        : 'rank_arrow_steady';
 
 /// The plate: "#2 ▲". Nothing for a clan with no power.
 class ClanRankPlate extends ConsumerWidget {

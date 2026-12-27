@@ -118,10 +118,9 @@ String towerDieName(WidgetRef ref, String id) {
     final french = dieDisplayName(id, language: lang);
     if (diceNamesFr.containsKey(id)) return french;
   }
-  final row =
-      ((ref.watch(localizedDbProvider(diceSchema)).value ?? const {})[id]
-              as Map?)
-          ?.cast<String, dynamic>();
+  final row = ((ref.watch(localizedDbProvider(diceSchema)).value ??
+          const {})[id] as Map?)
+      ?.cast<String, dynamic>();
   final name = '${row?['diceName'] ?? id}';
   if (!name.contains('_')) return name;
   return name
@@ -313,11 +312,9 @@ void showTowerStandingToast(BuildContext context, String text) {
     builder: (_) => _TowerToast(
       text: text,
       color: bar.backgroundColor ?? theme.colorScheme.inverseSurface,
-      shape:
-          bar.shape ??
+      shape: bar.shape ??
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-      style:
-          bar.contentTextStyle ??
+      style: bar.contentTextStyle ??
           theme.textTheme.bodyMedium!.copyWith(
             color: theme.colorScheme.onInverseSurface,
           ),
@@ -494,12 +491,13 @@ List<String> _towerStandingToast(
   WidgetRef ref,
   Map<String, int> before,
   Map<String, int> after,
-) => [
-  for (final MapEntry(:key, :value) in after.entries)
-    if (value != (before[key] ?? 0))
-      '${value > (before[key] ?? 0) ? tr(ref, 'tower_standing_toast_$key') : towerClanName(ref, key)} '
-          '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
-];
+) =>
+    [
+      for (final MapEntry(:key, :value) in after.entries)
+        if (value != (before[key] ?? 0))
+          '${value > (before[key] ?? 0) ? tr(ref, 'tower_standing_toast_$key') : towerClanName(ref, key)} '
+              '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
+    ];
 
 /// The standing line of a clan's card: "Standing 4/6" ([max] the oath's
 /// step of the run when the line is about the oath: 4 on a climb whose oath
@@ -524,8 +522,7 @@ String towerStandingLabel(WidgetRef ref, int n, {int max = towerOathStep}) =>
   // standing now, as Core counts it): the face shows it as new pips and
   // "+n" (2.10.520: a flat two said +2 where the card moved by 1).
   final before = towerOathStandingOf(run, data)[clan] ?? 0;
-  final after =
-      towerOathStandingOf(
+  final after = towerOathStandingOf(
         run.copyWith(taken: {...run.taken, 1 << 20: reward}),
         data,
       )[clan] ??
@@ -555,11 +552,14 @@ const String towerCardTakenId = 'card_taken';
 /// effect below (its lore is left to the inventory), a purse its coins, a
 /// die its faces.
 bool towerWordsCut(TowerReward reward, String text) => switch (reward.kind) {
-  TowerRewardKind.gamble => true,
-  TowerRewardKind.gear || TowerRewardKind.purse || TowerRewardKind.die => false,
-  TowerRewardKind.spell => text.length > 140,
-  _ => text.length > 110,
-};
+      TowerRewardKind.gamble => true,
+      TowerRewardKind.gear ||
+      TowerRewardKind.purse ||
+      TowerRewardKind.die =>
+        false,
+      TowerRewardKind.spell => text.length > 140,
+      _ => text.length > 110,
+    };
 
 /// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
 /// common card.
@@ -674,8 +674,7 @@ Widget _styledCardFor(
       : 0;
   final t = towerCardText(ref, reward, tier: tier);
   final gift = reward.clan.isNotEmpty;
-  final skillLike =
-      reward.kind == TowerRewardKind.skill ||
+  final skillLike = reward.kind == TowerRewardKind.skill ||
       reward.kind == TowerRewardKind.rankUp;
   final k = switch (reward.kind) {
     TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill',
@@ -698,8 +697,7 @@ Widget _styledCardFor(
     TowerRewardKind.purse => TowerCardStyle.purse,
     _ => TowerCardStyle.die,
   };
-  final loot =
-      reward.kind == TowerRewardKind.gear ||
+  final loot = reward.kind == TowerRewardKind.gear ||
       reward.kind == TowerRewardKind.bundle ||
       reward.kind == TowerRewardKind.purse;
   final String vignette;
@@ -708,23 +706,23 @@ Widget _styledCardFor(
     vignette = towerCardVignette(reward.kind.name);
     badge = switch (reward.kind) {
       TowerRewardKind.bundle => PixelIcon(
-        ItemIcons.pathFor('potion_bundle'),
-        size: IconSize.s16,
-      ),
-      TowerRewardKind.gear => const PixelIcon(
-        'assets/visuals/tower_icons/offer_gear.png',
-        size: IconSize.s16,
-        fallback: Icon(Icons.shield, size: IconSize.s16, color: inkOnPaper),
-      ),
-      _ => const PixelIcon(
-        'assets/visuals/tower_icons/offer_gold.png',
-        size: IconSize.s16,
-        fallback: Icon(
-          Icons.monetization_on,
+          ItemIcons.pathFor('potion_bundle'),
           size: IconSize.s16,
-          color: inkOnPaper,
         ),
-      ),
+      TowerRewardKind.gear => const PixelIcon(
+          'assets/visuals/tower_icons/offer_gear.png',
+          size: IconSize.s16,
+          fallback: Icon(Icons.shield, size: IconSize.s16, color: inkOnPaper),
+        ),
+      _ => const PixelIcon(
+          'assets/visuals/tower_icons/offer_gold.png',
+          size: IconSize.s16,
+          fallback: Icon(
+            Icons.monetization_on,
+            size: IconSize.s16,
+            color: inkOnPaper,
+          ),
+        ),
     };
   } else {
     vignette = towerCardVignette(
@@ -732,8 +730,8 @@ Widget _styledCardFor(
       variant: skillLike
           ? '${data0['element'] ?? ''}'
           : reward.kind == TowerRewardKind.spell
-          ? towerSpellFamily('${data0['effect'] ?? ''}')
-          : null,
+              ? towerSpellFamily('${data0['effect'] ?? ''}')
+              : null,
     );
     final icon = towerCardPicture(
       towerCardIcon(
@@ -762,13 +760,13 @@ Widget _styledCardFor(
           loot
               ? reward.kind.name
               : reward.kind == TowerRewardKind.rankUp
-              ? 'upgrade'
-              : k,
+                  ? 'upgrade'
+                  : k,
           variant: skillLike
               ? '${data0['element'] ?? ''}'
               : reward.kind == TowerRewardKind.spell
-              ? towerSpellFamily('${data0['effect'] ?? ''}')
-              : null,
+                  ? towerSpellFamily('${data0['effect'] ?? ''}')
+                  : null,
         );
   final ground = emblem == null ? null : towerCardGrounds[style];
   final card = TowerStyledCard(
@@ -799,8 +797,7 @@ Widget _styledCardFor(
             alignment: WrapAlignment.center,
           )
         : null,
-    darkBadge:
-        !loot &&
+    darkBadge: !loot &&
         (reward.kind == TowerRewardKind.die ||
             reward.kind == TowerRewardKind.spell ||
             gift),
@@ -825,25 +822,28 @@ Widget _styledCardFor(
     note: reward.kind == TowerRewardKind.gear
         ? _towerGearNote(ref, run, data, reward.id)
         : reward.kind == TowerRewardKind.die
-        ? towerNoInkLine(ref, run, data, reward.id)
-        : reward.kind == TowerRewardKind.clanOath
-        ? switch (towerClanDieOf(reward.id, data.dice)) {
-            final die? => towerNoInkLine(ref, run, data, die),
-            null => null,
-          }
-        : gift
-        ? [
-            towerClanLine(ref, run, data, reward.clan),
-            // Rules 11: a weak branch's gift adds max health (the share is
-            // Core's, towerGiftHealthOf).
-            if (towerGiftHealthOf(reward, data.clans, run.rules) > 0)
-              tr(ref, towerKeyFor('tower_gift_health', descent: run.isDescent)),
-          ].join('\n')
-        : null,
+            ? towerNoInkLine(ref, run, data, reward.id)
+            : reward.kind == TowerRewardKind.clanOath
+                ? switch (towerClanDieOf(reward.id, data.dice)) {
+                    final die? => towerNoInkLine(ref, run, data, die),
+                    null => null,
+                  }
+                : gift
+                    ? [
+                        towerClanLine(ref, run, data, reward.clan),
+                        // Rules 11: a weak branch's gift adds max health (the share is
+                        // Core's, towerGiftHealthOf).
+                        if (towerGiftHealthOf(reward, data.clans, run.rules) >
+                            0)
+                          tr(
+                              ref,
+                              towerKeyFor('tower_gift_health',
+                                  descent: run.isDescent)),
+                      ].join('\n')
+                    : null,
     notePips: gift ? _oathPipsOf(ref, run, data, reward) : null,
     // A caster's die with no Mana face: the warning's rust (#1861).
-    noteColor:
-        reward.kind == TowerRewardKind.die ||
+    noteColor: reward.kind == TowerRewardKind.die ||
             reward.kind == TowerRewardKind.clanOath
         ? towerNoInkOnPaper
         : null,
@@ -853,8 +853,8 @@ Widget _styledCardFor(
     nudge: nudge == null
         ? null
         : nudgeFrom != null
-        ? '${tr(ref, abilityAbbrevKey(nudge))} $nudgeFrom→${nudgeFrom + 1}'
-        : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
+            ? '${tr(ref, abilityAbbrevKey(nudge))} $nudgeFrom→${nudgeFrom + 1}'
+            : '+1 ${tr(ref, abilityAbbrevKey(nudge))}',
     power: towerCardPowerLine(ref, run, data, reward, nudge: nudge),
     cost: towerCardCostLine(ref, run, data, reward),
   );
@@ -891,8 +891,7 @@ String _towerGearKindWord(WidgetRef ref, String itemId, String fallback) {
   final item = (items[itemId] as Map?)?.cast<String, dynamic>();
   final slot = '${item?['equipSlot'] ?? ''}';
   if (item == null || slot.isEmpty) return fallback;
-  final shield =
-      slot == 'Weapon' &&
+  final shield = slot == 'Weapon' &&
       ((item['attackDamage'] as num?) ?? 0) == 0 &&
       ((item['armor'] as num?) ?? 0) > 0;
   return shield
@@ -974,9 +973,9 @@ String _towerGambleHintLine(WidgetRef ref, TowerRun run, TowerData data) {
     TowerGambleHint.good => tr(ref, 'tower_gamble_hint_good'),
     TowerGambleHint.bad => tr(ref, 'tower_gamble_hint_bad'),
     TowerGambleHint.kind => tr(
-      ref,
-      'tower_gamble_hint_kind',
-    ).replaceAll('{name}', tr(ref, 'tower_gamble_${shown?.name}')),
+        ref,
+        'tower_gamble_hint_kind',
+      ).replaceAll('{name}', tr(ref, 'tower_gamble_${shown?.name}')),
   };
 }
 
@@ -1157,8 +1156,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         reward,
         isDie && t.text.isNotEmpty ? 'd${t.text}' : t.text,
       );
-      final skillLike =
-          reward.kind == TowerRewardKind.skill ||
+      final skillLike = reward.kind == TowerRewardKind.skill ||
           reward.kind == TowerRewardKind.rankUp;
       final k = switch (reward.kind) {
         TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill',
@@ -1173,8 +1171,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         variant: skillLike
             ? '${row['element'] ?? ''}'
             : reward.kind == TowerRewardKind.spell
-            ? towerSpellFamily('${row['effect'] ?? ''}')
-            : null,
+                ? towerSpellFamily('${row['effect'] ?? ''}')
+                : null,
       );
       icon = towerCardPicture(
         towerCardIcon(k, reward.id, faces: isDie ? int.tryParse(t.text) : null),
@@ -1204,8 +1202,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           ),
           icon: icon,
           rarity: rarity,
-          lightBadge:
-              reward.kind == TowerRewardKind.skill ||
+          lightBadge: reward.kind == TowerRewardKind.skill ||
               reward.kind == TowerRewardKind.rankUp,
           held: held,
           dim: dimmed,
@@ -1257,9 +1254,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     }
 
     Widget flagOf(String clanId, Color colour) => clanCardFlag(
-      clanBannerId(clanId),
-      plain: SizedBox(width: 40, height: 80, child: ColoredBox(color: colour)),
-    );
+          clanBannerId(clanId),
+          plain:
+              SizedBox(width: 40, height: 80, child: ColoredBox(color: colour)),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1332,8 +1330,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     final row = _row(reward);
                     final rarity = '${row['rarity'] ?? ''}';
                     final idx = towerRarityIndex(rarity) ?? 0;
-                    final isSkill =
-                        reward.kind == TowerRewardKind.skill ||
+                    final isSkill = reward.kind == TowerRewardKind.skill ||
                         reward.kind == TowerRewardKind.rankUp;
                     return TowerClanCard(
                       rarity: idx.clamp(0, 4),
@@ -1354,20 +1351,19 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         isSkill
                             ? 'skill'
                             : reward.kind == TowerRewardKind.spell
-                            ? 'spell'
-                            : 'die',
+                                ? 'spell'
+                                : 'die',
                         variant: isSkill
                             ? '${row['element'] ?? ''}'
                             : reward.kind == TowerRewardKind.spell
-                            ? towerSpellFamily('${row['effect'] ?? ''}')
-                            : null,
+                                ? towerSpellFamily('${row['effect'] ?? ''}')
+                                : null,
                       ),
                       picture: towerSkillPictureOf(
                         reward,
                         '${row['element'] ?? ''}',
                       ),
-                      lightBadge:
-                          reward.kind == TowerRewardKind.skill ||
+                      lightBadge: reward.kind == TowerRewardKind.skill ||
                           reward.kind == TowerRewardKind.rankUp,
                       name: t.name,
                       tags: [
@@ -1422,9 +1418,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             child: Text(
               tr(ref, 'tower_swipe_hint'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontStyle: FontStyle.italic,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontStyle: FontStyle.italic,
+                  ),
             ),
           ),
         );
@@ -1479,19 +1475,19 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// A rank-up's die under its words: the faces holding the skill are lit.
   List<Widget> _rankDie(TowerReward reward) =>
       reward.kind != TowerRewardKind.rankUp
-      ? const []
-      : [
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: TowerRankDie(
-              run: widget.run,
-              data: widget.data,
-              skillId: reward.id,
-              tier: _tierOf(reward),
-              nudge: _nudgeOf(reward),
-            ),
-          ),
-        ];
+          ? const []
+          : [
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: TowerRankDie(
+                  run: widget.run,
+                  data: widget.data,
+                  skillId: reward.id,
+                  tier: _tierOf(reward),
+                  nudge: _nudgeOf(reward),
+                ),
+              ),
+            ];
 
   /// A rank-up's skill's tier now (0 for any other card): the card names
   /// the step it gives (v2.4.0).
@@ -1509,9 +1505,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final slots = offer.length < 2 ? 3 : offer.length;
     final w = (room - 8 * (slots - 1)) / slots;
     return Row(
-      mainAxisAlignment: offer.length < 2
-          ? MainAxisAlignment.center
-          : MainAxisAlignment.start,
+      mainAxisAlignment:
+          offer.length < 2 ? MainAxisAlignment.center : MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         for (var i = 0; i < offer.length; i++) ...[
@@ -1635,15 +1630,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   );
 
   Map<String, int> _abilities(dynamic hero) => {
-    'strength': hero.strength as int,
-    'dexterity': hero.dexterity as int,
-    'constitution': hero.constitution as int,
-    'intelligence': hero.intelligence as int,
-    'wisdom': hero.wisdom as int,
-    'perception': hero.perception as int,
-    'luck': hero.luck as int,
-    'charisma': hero.charisma as int,
-  };
+        'strength': hero.strength as int,
+        'dexterity': hero.dexterity as int,
+        'constitution': hero.constitution as int,
+        'intelligence': hero.intelligence as int,
+        'wisdom': hero.wisdom as int,
+        'perception': hero.perception as int,
+        'luck': hero.luck as int,
+        'charisma': hero.charisma as int,
+      };
 
   Widget _styledCard(int i) {
     final stat = _nudgeOf(widget.run.offer[i]);
@@ -1677,8 +1672,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
 
   /// Whether the swipe hint is still told: only until the first card taken.
   bool get _hintOn => !ref.watch(
-    towerDiscoveryProvider.select((d) => d.unlocked.contains(towerCardTakenId)),
-  );
+        towerDiscoveryProvider
+            .select((d) => d.unlocked.contains(towerCardTakenId)),
+      );
 
   /// What the card in hand cannot say whole, under the fan: the name, the
   /// effect and the words are on the held card itself, so only a long
@@ -1704,14 +1700,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final words = _towerStatCardWords(ref, widget.run, widget.data, reward);
     final t0 = towerCardText(ref, reward, tier: _tierOf(reward));
     // A clan's stat card says what it gives here too.
-    final t = words == null
-        ? t0
-        : TowerCardText(t0.kind, words.name, words.text);
+    final t =
+        words == null ? t0 : TowerCardText(t0.kind, words.name, words.text);
     final text = reward.kind == TowerRewardKind.gamble
         ? _towerGambleHintLine(ref, widget.run, widget.data)
         : reward.kind == TowerRewardKind.die && t.text.isNotEmpty
-        ? 'd${t.text}'
-        : t.text;
+            ? 'd${t.text}'
+            : t.text;
     final power = towerCardPowerLine(
       ref,
       widget.run,
@@ -1727,8 +1722,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 power,
                 paneled:
                     reward.clan.isEmpty && reward.kind != TowerRewardKind.fuse,
-                small:
-                    reward.kind == TowerRewardKind.fuse ||
+                small: reward.kind == TowerRewardKind.fuse ||
                     reward.kind == TowerRewardKind.spell,
               )))
         Text(
@@ -1761,12 +1755,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       // rank once sworn); here only the other clans it moves, if any.
       if (reward.clan.isNotEmpty)
         if (_towerRippleLine(
-              ref,
-              reward.clan,
-              widget.run,
-              widget.data,
-              others: true,
-            )
+          ref,
+          reward.clan,
+          widget.run,
+          widget.data,
+          others: true,
+        )
             case final others when others.isNotEmpty)
           Text(
             tr(ref, 'tower_ripple_also').replaceAll('{list}', others),
@@ -1855,8 +1849,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             // Under the tabs on a narrow phone, unless the title above has
             // already gone below them (2.10.417): it is measured as the title's
             // TowerTabsClear does, in the same width.
-            final titleBelow =
-                !levelUp &&
+            final titleBelow = !levelUp &&
                 narrow &&
                 towerTabsBelow(
                   context,
@@ -2197,8 +2190,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               bool whole(String words, double room) => words
                   .split(RegExp(r'[ \n]+'))
                   .every((w) => _wordWidth(w, style, scaler) <= room);
-              final side =
-                  coins == null ||
+              final side = coins == null ||
                   refuse == null ||
                   (whole(notNow, half - 12) &&
                       whole(tr(ref, 'tower_hand_change'), half - 40));
@@ -2241,12 +2233,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
 
   @override
   Widget build(BuildContext context) => TowerStepSwitcher(
-    // The pouch opens into its cards (the pouch step has its own exit).
-    stepKey: widget.run.atPouchStep
-        ? 'pouches_${widget.run.floor}'
-        : 'cards_${widget.run.floor}',
-    child: _table(context),
-  );
+        // The pouch opens into its cards (the pouch step has its own exit).
+        stepKey: widget.run.atPouchStep
+            ? 'pouches_${widget.run.floor}'
+            : 'cards_${widget.run.floor}',
+        child: _table(context),
+      );
 
   Widget _table(BuildContext context) {
     final theme = Theme.of(context);
@@ -2456,9 +2448,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             padding: const EdgeInsets.only(top: 12),
                             child: FilledButton(
                               key: const Key('tower_take'),
-                              onPressed: _done || !_has
-                                  ? null
-                                  : () => _pick(_held),
+                              onPressed:
+                                  _done || !_has ? null : () => _pick(_held),
                               child: Text(
                                 tr(
                                   ref,
@@ -2483,9 +2474,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                           if (mounted) setState(() => _held = -1);
                           tower.banish(i);
                         },
-                        onSkip: offer.isEmpty || _done
-                            ? null
-                            : () => _pick(null),
+                        onSkip:
+                            offer.isEmpty || _done ? null : () => _pick(null),
                       ),
                       if (widget.controls != null) widget.controls!,
                     ],
@@ -2504,8 +2494,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                       offer.isEmpty
                           ? 'tower_continue'
                           : clans
-                          ? 'tower_not_now'
-                          : 'tower_refuse',
+                              ? 'tower_not_now'
+                              : 'tower_refuse',
                     ),
                   ),
                 ),
@@ -2536,19 +2526,19 @@ String towerBundleLine(
     0 => '',
     1 => parts.single,
     _ => text(
-      'tower_bundle_text',
-    ).replaceAll('{potions}', parts[0]).replaceAll('{antidotes}', parts[1]),
+        'tower_bundle_text',
+      ).replaceAll('{potions}', parts[0]).replaceAll('{antidotes}', parts[1]),
   };
 }
 
 /// A gear card's picture: the item it gives, its own icon drawn at 2x on the
 /// vignettes' cream (the user, 7 December 2026), where the generic plate was.
 Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
-  key: Key('tower_gear_art_$itemId'),
-  // On Art's gear ground the piece stands on the ground itself.
-  color: onGround ? Colors.transparent : const Color(0xFFE7E1CD),
-  child: Center(child: ItemPixelIcon(itemId, null, size: 64)),
-);
+      key: Key('tower_gear_art_$itemId'),
+      // On Art's gear ground the piece stands on the ground itself.
+      color: onGround ? Colors.transparent : const Color(0xFFE7E1CD),
+      child: Center(child: ItemPixelIcon(itemId, null, size: 64)),
+    );
 
 /// A skill card's numbers for [run]'s hero, as the fight resolves its face
 /// (skillPowerAt, the hero's base damage): a new skill's "Damage 9", a
@@ -2572,8 +2562,7 @@ String? towerCardPowerLine(
   // A merge plays its Tower copy's numbers on a climb with the merges'
   // rules (tower_*, v2.10.454).
   final copyId = 'tower_${reward.id}';
-  final id =
-      reward.kind == TowerRewardKind.fuse &&
+  final id = reward.kind == TowerRewardKind.fuse &&
           run.mergeRules &&
           data.skills.containsKey(copyId)
       ? copyId
@@ -2723,15 +2712,16 @@ List<String> towerStatCardChoicesOf(
   TowerRun run,
   TowerData data,
   TowerReward reward,
-) => reward.kind != TowerRewardKind.statPick || reward.clan.isEmpty
-    ? const []
-    : towerClanStatChoices(
-        reward.clan,
-        reward.id,
-        run.professionId,
-        towerHeroOf(run, data).preferredStat,
-        pace: run.clanOathPace,
-      );
+) =>
+    reward.kind != TowerRewardKind.statPick || reward.clan.isEmpty
+        ? const []
+        : towerClanStatChoices(
+            reward.clan,
+            reward.id,
+            run.professionId,
+            towerHeroOf(run, data).preferredStat,
+            pace: run.clanOathPace,
+          );
 
 /// The health the large purse takes if it is taken now (Core's catch,
 /// towerPurseCatchShare of max health, never below 1 health); 0 for any

@@ -89,8 +89,8 @@ class MainStoryScreen extends ConsumerWidget {
                                               MaterialPageRoute(
                                                 builder: (_) =>
                                                     StoryNodeEditorScreen(
-                                                      node: node,
-                                                    ),
+                                                  node: node,
+                                                ),
                                               ),
                                             );
                                           },
@@ -108,7 +108,9 @@ class MainStoryScreen extends ConsumerWidget {
                                     .join('\n'),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
                                     ?.copyWith(color: colorScheme.outline),
                               ),
                             ],

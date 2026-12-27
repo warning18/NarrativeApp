@@ -49,15 +49,15 @@ class SpellsView extends ConsumerWidget {
     final wisdomBonus = wisdomManaBonusFor(session.wisdom);
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 2),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: ink.ash,
-          letterSpacing: 1,
-        ),
-      ),
-    );
+          padding: const EdgeInsets.only(top: 16, bottom: 2),
+          child: Text(
+            text.toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: ink.ash,
+              letterSpacing: 1,
+            ),
+          ),
+        );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -154,8 +154,8 @@ class _SpellRow extends ConsumerWidget {
     final whereLine = known
         ? null
         : shopNames.isEmpty
-        ? tr(ref, 'spellbook_not_sold')
-        : '${tr(ref, 'spellbook_sold_at_prefix')} $shopNames';
+            ? tr(ref, 'spellbook_not_sold')
+            : '${tr(ref, 'spellbook_sold_at_prefix')} $shopNames';
     final status = preview.status;
     final statusLine = status == null
         ? null

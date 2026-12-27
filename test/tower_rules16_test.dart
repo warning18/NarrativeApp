@@ -85,14 +85,14 @@ void main() {
   });
 
   TowerRun start({int rules = towerRulesLive}) => towerStart(
-    seed: 7,
-    raceId: 'human',
-    professionId: 'rogue',
-    heat: heat,
-    rules: rules,
-    events: 0,
-    data: data,
-  );
+        seed: 7,
+        raceId: 'human',
+        professionId: 'rogue',
+        heat: heat,
+        rules: rules,
+        events: 0,
+        data: data,
+      );
 
   test(
     'a new climb keeps its picks; one on rules 15 plays the plain climb',

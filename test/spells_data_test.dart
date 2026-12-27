@@ -50,8 +50,7 @@ void main() {
         expect(spellTargetOptions, contains(raw['target']));
         expect(spellScalingOptions, contains(raw['scalingStat']));
         expect(elementOptions, contains(raw['element']));
-        final hitsEnemies =
-            spell.target == SpellTarget.enemy ||
+        final hitsEnemies = spell.target == SpellTarget.enemy ||
             spell.target == SpellTarget.allEnemies;
         if (spell.effect == SpellEffectKind.status) {
           expect(
@@ -173,15 +172,15 @@ void main() {
       }
     });
 
-    test('a starting die exists and keeps the Technique faces at the starter '
+    test(
+        'a starting die exists and keeps the Technique faces at the starter '
         'die\'s indexes 4 and 5', () {
       final starter =
           (dice['starter_die'] as Map<String, dynamic>)['faces'] as List;
       expect((starter[4] as Map)['type'], 'Skill');
       expect((starter[5] as Map)['type'], 'Skill');
       for (final entry in professions.entries) {
-        final id =
-            (entry.value as Map<String, dynamic>)['startingDiceId']
+        final id = (entry.value as Map<String, dynamic>)['startingDiceId']
                 ?.toString() ??
             '';
         if (id.isEmpty) continue;
@@ -210,7 +209,8 @@ void main() {
   });
 
   group('dice.json Mana faces', () {
-    test('every face type is a known option and every Mana face restores '
+    test(
+        'every face type is a known option and every Mana face restores '
         'at least 1', () {
       var manaDice = 0;
       for (final entry in dice.entries) {

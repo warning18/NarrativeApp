@@ -32,11 +32,11 @@ String sweepEnv(String k, String d) {
 }
 
 String sweepGift(TowerReward c) => switch (c.kind) {
-  TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
-  // A purse pouch's cards are sums: the same sum twice is a duplicate.
-  TowerRewardKind.purse => 'purse:${c.id}:${c.amount}',
-  _ => '${c.kind.name}:${c.id}',
-};
+      TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
+      // A purse pouch's cards are sums: the same sum twice is a duplicate.
+      TowerRewardKind.purse => 'purse:${c.id}:${c.amount}',
+      _ => '${c.kind.name}:${c.id}',
+    };
 
 /// The pouch the sweep forces open (TOWER_SWEEP_FORCE): null, the bot's own
 /// pick. A forced kind or clan id is opened whenever it is dealt; `never_gear`
@@ -129,7 +129,9 @@ Map<String, dynamic> sweepClimb(
       if (!seen.add(sweepGift(c))) {
         problem(
           'offer',
-          'the gift ${sweepGift(c)} twice in ${[for (final x in run.offer) '${x.kind.name}:${x.id}']}',
+          'the gift ${sweepGift(c)} twice in ${[
+            for (final x in run.offer) '${x.kind.name}:${x.id}'
+          ]}',
         );
         break;
       }
@@ -198,9 +200,8 @@ Map<String, dynamic> sweepClimb(
     }
     // --- the events the climb has met ---
     final ev = run.lastEvent;
-    final key = ev == null
-        ? null
-        : '${ev.kind.name}/${ev.from}/${ev.passed}/${ev.to}';
+    final key =
+        ev == null ? null : '${ev.kind.name}/${ev.from}/${ev.passed}/${ev.to}';
     if (ev != null && key != lastEvent) {
       lastEvent = key;
       events.add({
@@ -242,16 +243,15 @@ Map<String, dynamic> sweepClimb(
         'refuse' => null,
         'custom' => custom!(run, hero, data, sweepBotIndex(run, hero, data)),
         'die' || 'spell' || 'gamble' => sweepPreferring(
-          policy,
-          run,
-          sweepBotIndex(run, hero, data),
-        ),
+            policy,
+            run,
+            sweepBotIndex(run, hero, data),
+          ),
         _ => sweepBotIndex(run, hero, data),
       };
     }
-    final tookCard = index == null || index >= run.offer.length
-        ? null
-        : run.offer[index];
+    final tookCard =
+        index == null || index >= run.offer.length ? null : run.offer[index];
     if (run.gambleOutcome != null &&
         run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
       final took = tookCard?.kind == TowerRewardKind.gamble;
@@ -300,8 +300,7 @@ Map<String, dynamic> sweepClimb(
     var hp = 0.0;
     for (final id in fl.enemyIds) {
       final e = data.enemies[id] as Map<String, dynamic>;
-      hp +=
-          ((e['maxHealth'] as num?) ?? 0) *
+      hp += ((e['maxHealth'] as num?) ?? 0) *
           difficultyCurveFor(
             chapter: fl.chapter,
             zoneMultiplier: fl.extraFor(calling),
@@ -420,12 +419,12 @@ int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
   final index = plain.pouches && plain.table == TowerTableKind.levelUp
       ? towerBotPouchCardChoice(plain, hero, data)
       : plain.pouch == TowerPouchKind.purse.name
-      ? towerBotPurseChoice(plain, hero, data: data)
-      : towerRoundTwoOf(plain.rules)
-      ? towerBotRoundTwoChoice(plain, hero, data)
-      : plain.table == TowerTableKind.loot
-      ? towerBotLootChoice(plain, hero, data)
-      : towerBotChoice(plain, clans: data.clans);
+          ? towerBotPurseChoice(plain, hero, data: data)
+          : towerRoundTwoOf(plain.rules)
+              ? towerBotRoundTwoChoice(plain, hero, data)
+              : plain.table == TowerTableKind.loot
+                  ? towerBotLootChoice(plain, hero, data)
+                  : towerBotChoice(plain, clans: data.clans);
   return towerBotSpellFirst(plain, hero, index);
 }
 

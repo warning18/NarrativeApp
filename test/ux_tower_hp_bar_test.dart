@@ -139,18 +139,16 @@ void main() {
 
   testWidgets('a quarter of health or less has a white frame', (tester) async {
     await tester.runAsync(loadAppFonts);
-    BoxDecoration frame() =>
-        tester
-                .widget<Container>(
-                  find
-                      .descendant(
-                        of: find.byType(InkHpBar),
-                        matching: find.byType(Container),
-                      )
-                      .first,
-                )
-                .decoration!
-            as BoxDecoration;
+    BoxDecoration frame() => tester
+        .widget<Container>(
+          find
+              .descendant(
+                of: find.byType(InkHpBar),
+                matching: find.byType(Container),
+              )
+              .first,
+        )
+        .decoration! as BoxDecoration;
     await show(tester, const InkHpBar(current: 6, max: 29));
     expect((frame().border! as Border).top.color, Colors.white);
     await show(tester, const InkHpBar(current: 20, max: 29));
@@ -161,24 +159,24 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 800));
     FoeDieView view() => foeDieViewOf(
-      enemyKey: 'e0',
-      enemyId: 'rat',
-      tier: TelegraphTier.full,
-      faces: const [
-        FoeDieFace(
-          skillId: '',
-          intent: EnemyIntent.attack,
-          category: MoveCategory.attack,
-          damage: 4,
-          element: '',
-        ),
-      ],
-      landed: 0,
-      targetId: 'hero',
-      locked: false,
-      live: false,
-      broken: false,
-    );
+          enemyKey: 'e0',
+          enemyId: 'rat',
+          tier: TelegraphTier.full,
+          faces: const [
+            FoeDieFace(
+              skillId: '',
+              intent: EnemyIntent.attack,
+              category: MoveCategory.attack,
+              damage: 4,
+              element: '',
+            ),
+          ],
+          landed: 0,
+          targetId: 'hero',
+          locked: false,
+          live: false,
+          broken: false,
+        );
     Future<void> tray(bool ambush) async {
       await tester.pumpWidget(
         UncontrolledProviderScope(

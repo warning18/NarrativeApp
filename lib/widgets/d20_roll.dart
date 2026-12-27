@@ -70,10 +70,7 @@ class _D20RollState extends State<D20Roll> with SingleTickerProviderStateMixin {
   }
 
   bool get _reduced => WidgetsBinding
-      .instance
-      .platformDispatcher
-      .accessibilityFeatures
-      .disableAnimations;
+      .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 
   @override
   void didUpdateWidget(D20Roll old) {
@@ -129,9 +126,8 @@ class _D20RollState extends State<D20Roll> with SingleTickerProviderStateMixin {
             final tipY = math.cos(t * 13) * 0.9 * left;
             // Up and down once, landing with a small bounce.
             final hop = math.sin(math.pi * math.min(1.0, t * 1.15)) * -0.18;
-            final bounce = t > 0.8
-                ? math.sin((t - 0.8) / 0.2 * math.pi) * 0.07
-                : 0.0;
+            final bounce =
+                t > 0.8 ? math.sin((t - 0.8) / 0.2 * math.pi) * 0.07 : 0.0;
             final scale = 1 + bounce + (t < 1 ? 0.04 : 0);
             // A failure shudders sideways as it lands.
             final shake = widget.success == false && t > 0.82 && t < 1
@@ -150,8 +146,8 @@ class _D20RollState extends State<D20Roll> with SingleTickerProviderStateMixin {
             final edge = result == null
                 ? ink.seam
                 : result
-                ? ink.gold
-                : theme.colorScheme.error;
+                    ? ink.gold
+                    : theme.colorScheme.error;
             final matrix = Matrix4.identity()
               ..setEntry(3, 2, 0.0014)
               ..translateByDouble(shake, hop * size, 0, 1)
@@ -223,14 +219,14 @@ class _RingState extends State<_Ring> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) => CustomPaint(
-        size: Size.square(widget.size),
-        painter: _RingPainter(widget.color, _c.value),
-      ),
-    ),
-  );
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => CustomPaint(
+            size: Size.square(widget.size),
+            painter: _RingPainter(widget.color, _c.value),
+          ),
+        ),
+      );
 }
 
 class _RingPainter extends CustomPainter {

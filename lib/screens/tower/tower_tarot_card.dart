@@ -153,16 +153,16 @@ class TowerOutlinedIcon extends StatelessWidget {
 /// The picture in a card's corner or frame: an asset, or [fallback].
 Widget towerCardPicture(String? asset, double size, {Widget? fallback}) =>
     asset == null
-    ? (fallback ?? SizedBox(width: size, height: size))
-    : Image.asset(
-        asset,
-        width: size,
-        height: size,
-        filterQuality: FilterQuality.none,
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) =>
-            fallback ?? SizedBox(width: size, height: size),
-      );
+        ? (fallback ?? SizedBox(width: size, height: size))
+        : Image.asset(
+            asset,
+            width: size,
+            height: size,
+            filterQuality: FilterQuality.none,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) =>
+                fallback ?? SizedBox(width: size, height: size),
+          );
 
 /// Art's die for a card whose picture is missing, in a [size] box: its 24
 /// pixels drawn whole (1x, or 2x from 44 up), so a little over or under the
@@ -308,9 +308,9 @@ class TowerTarotCard extends StatelessWidget {
                             maxLines: 1,
                             style: inkProse(8, inkPaper.withValues(alpha: 0.7))
                                 .copyWith(
-                                  letterSpacing: 0.6,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                              letterSpacing: 0.6,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Expanded(

@@ -18,10 +18,10 @@ class FightBracketMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: size,
-    height: size,
-    child: CustomPaint(painter: _Corners()),
-  );
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _Corners()),
+      );
 }
 
 class _Corners extends CustomPainter {

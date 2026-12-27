@@ -38,25 +38,25 @@ enum UniqueEffect {
 }
 
 UniqueEffect? uniqueEffectFromName(String? name) => switch (name) {
-  'lifesteal' => UniqueEffect.lifesteal,
-  'thorns' => UniqueEffect.thorns,
-  'secondWind' => UniqueEffect.secondWind,
-  'manaOnHit' => UniqueEffect.manaOnHit,
-  'critChance' => UniqueEffect.critChance,
-  'dodgeChance' => UniqueEffect.dodgeChance,
-  _ => null,
-};
+      'lifesteal' => UniqueEffect.lifesteal,
+      'thorns' => UniqueEffect.thorns,
+      'secondWind' => UniqueEffect.secondWind,
+      'manaOnHit' => UniqueEffect.manaOnHit,
+      'critChance' => UniqueEffect.critChance,
+      'dodgeChance' => UniqueEffect.dodgeChance,
+      _ => null,
+    };
 
 /// The l10n key describing [effect] (takes the value as a `{v}`
 /// placeholder, see [describeUniqueEffect]).
 String uniqueEffectDescriptionKey(UniqueEffect effect) => switch (effect) {
-  UniqueEffect.lifesteal => 'unique_lifesteal_desc',
-  UniqueEffect.thorns => 'unique_thorns_percent_desc',
-  UniqueEffect.secondWind => 'unique_second_wind_desc',
-  UniqueEffect.manaOnHit => 'unique_mana_on_hit_desc',
-  UniqueEffect.critChance => 'unique_crit_desc',
-  UniqueEffect.dodgeChance => 'unique_dodge_desc',
-};
+      UniqueEffect.lifesteal => 'unique_lifesteal_desc',
+      UniqueEffect.thorns => 'unique_thorns_percent_desc',
+      UniqueEffect.secondWind => 'unique_second_wind_desc',
+      UniqueEffect.manaOnHit => 'unique_mana_on_hit_desc',
+      UniqueEffect.critChance => 'unique_crit_desc',
+      UniqueEffect.dodgeChance => 'unique_dodge_desc',
+    };
 
 /// [item]'s unique effect, if it carries one.
 UniqueEffect? uniqueEffectOf(Map<String, dynamic>? item) =>
@@ -94,39 +94,39 @@ class SetBonusTier {
   /// The description in [language], its placeholders filled (see
   /// [placeholders]).
   String descriptionFor(AppLanguage language) => resolvePlaceholders(
-    language == AppLanguage.fr && (descriptionFr?.isNotEmpty ?? false)
-        ? descriptionFr!
-        : description,
-    placeholders,
-    language,
-  );
+        language == AppLanguage.fr && (descriptionFr?.isNotEmpty ?? false)
+            ? descriptionFr!
+            : description,
+        placeholders,
+        language,
+      );
 
   /// The numbers a description may name (text_placeholders.dart): every
   /// bonus of the tier, 0 when it has none.
   Map<String, num> get placeholders => {
-    'pieces': pieces,
-    'attack': attackDamage,
-    'damage': attackDamage,
-    'armor': armor,
-    'crit': critChance,
-    'dodge': dodgeChance,
-    'thorns': thorns,
-    'lifesteal': lifestealPercent,
-    'mana': manaOnHit,
-  };
+        'pieces': pieces,
+        'attack': attackDamage,
+        'damage': attackDamage,
+        'armor': armor,
+        'crit': critChance,
+        'dodge': dodgeChance,
+        'thorns': thorns,
+        'lifesteal': lifestealPercent,
+        'mana': manaOnHit,
+      };
 
   factory SetBonusTier.fromJson(Map<String, dynamic> json) => SetBonusTier(
-    pieces: (json['pieces'] as num?)?.toInt() ?? 2,
-    attackDamage: (json['attackDamage'] as num?)?.toInt() ?? 0,
-    armor: (json['armor'] as num?)?.toInt() ?? 0,
-    critChance: (json['critChance'] as num?)?.toInt() ?? 0,
-    dodgeChance: (json['dodgeChance'] as num?)?.toInt() ?? 0,
-    thorns: (json['thorns'] as num?)?.toInt() ?? 0,
-    lifestealPercent: (json['lifestealPercent'] as num?)?.toInt() ?? 0,
-    manaOnHit: (json['manaOnHit'] as num?)?.toInt() ?? 0,
-    description: json['description']?.toString() ?? '',
-    descriptionFr: json['descriptionFr']?.toString(),
-  );
+        pieces: (json['pieces'] as num?)?.toInt() ?? 2,
+        attackDamage: (json['attackDamage'] as num?)?.toInt() ?? 0,
+        armor: (json['armor'] as num?)?.toInt() ?? 0,
+        critChance: (json['critChance'] as num?)?.toInt() ?? 0,
+        dodgeChance: (json['dodgeChance'] as num?)?.toInt() ?? 0,
+        thorns: (json['thorns'] as num?)?.toInt() ?? 0,
+        lifestealPercent: (json['lifestealPercent'] as num?)?.toInt() ?? 0,
+        manaOnHit: (json['manaOnHit'] as num?)?.toInt() ?? 0,
+        description: json['description']?.toString() ?? '',
+        descriptionFr: json['descriptionFr']?.toString(),
+      );
 }
 
 /// A named set of items and the bonuses wearing them together grants.
@@ -149,26 +149,24 @@ class ItemSet {
 
   String nameFor(AppLanguage language) =>
       language == AppLanguage.fr && (nameFr?.isNotEmpty ?? false)
-      ? nameFr!
-      : name;
+          ? nameFr!
+          : name;
 
   /// How many of [equippedItemIds] belong to this set.
   int piecesWornIn(List<String> equippedItemIds) =>
       equippedItemIds.where(itemIds.contains).length;
 
   factory ItemSet.fromJson(String id, Map<String, dynamic> json) {
-    final tiers =
-        ((json['bonuses'] as List?) ?? const [])
-            .whereType<Map>()
-            .map((m) => SetBonusTier.fromJson(m.cast<String, dynamic>()))
-            .toList()
-          ..sort((a, b) => a.pieces.compareTo(b.pieces));
+    final tiers = ((json['bonuses'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((m) => SetBonusTier.fromJson(m.cast<String, dynamic>()))
+        .toList()
+      ..sort((a, b) => a.pieces.compareTo(b.pieces));
     return ItemSet(
       id: id,
       name: json['setName']?.toString() ?? id,
       nameFr: json['setNameFr']?.toString(),
-      itemIds:
-          (json['itemIds'] as List?)?.map((e) => e.toString()).toList() ??
+      itemIds: (json['itemIds'] as List?)?.map((e) => e.toString()).toList() ??
           const [],
       tiers: tiers,
     );
@@ -177,13 +175,13 @@ class ItemSet {
 
 /// item_sets.json parsed, keyed by set id.
 Map<String, ItemSet> parseItemSets(Map<String, dynamic> db) => {
-  for (final entry in db.entries)
-    if (entry.value is Map)
-      entry.key: ItemSet.fromJson(
-        entry.key,
-        (entry.value as Map).cast<String, dynamic>(),
-      ),
-};
+      for (final entry in db.entries)
+        if (entry.value is Map)
+          entry.key: ItemSet.fromJson(
+            entry.key,
+            (entry.value as Map).cast<String, dynamic>(),
+          ),
+    };
 
 /// The set [itemId] belongs to, if any -- by the item's own `setId` field
 /// or by appearing in a set's item list.

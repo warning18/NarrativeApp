@@ -38,72 +38,72 @@ abstract final class _FenLook {
 
 /// The layers, back to front. [progress] brings the goal's lantern nearer.
 List<SideLayer> fenLayers({double progress = 0}) => [
-  SideLayer(
-    0,
-    (c, s, scroll, t, u) =>
-        kitSky(c, s, u, bands: _FenLook.sky, ground: _FenLook.far),
-  ),
-  SideLayer(
-    0.05,
-    (c, s, scroll, t, u) => kitDisc(
-      c,
-      s,
-      u,
-      cx: 0.28,
-      cy: 20,
-      disc: _FenLook.moon.withValues(alpha: 0.9),
-      glow: _FenLook.moon.withValues(alpha: 0.18),
-      radius: 3,
-    ),
-  ),
-  SideLayer(0.12, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 43,
-      amp: 1.2,
-      wave: 0.08,
-      phase: 0.9,
-      fill: _FenLook.far,
-      rim: _FenLook.farRim,
-    );
-    _deadTrees(c, s, u, scroll);
-    _lantern(c, s, u, progress, t);
-  }),
-  SideLayer(0.3, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 48,
-      amp: 1.6,
-      wave: 0.06,
-      phase: 2.1,
-      fill: _FenLook.bank,
-      rim: _FenLook.bankRim,
-    );
-    _pools(c, s, u, scroll, t);
-  }),
-  SideLayer(0.8, (c, s, scroll, t, u) {
-    sideHills(
-      c,
-      s,
-      u,
-      scroll,
-      base: 56,
-      amp: 2.2,
-      wave: 0.04,
-      phase: 0.3,
-      fill: _FenLook.near,
-      rim: _FenLook.nearRim,
-    );
-    _reeds(c, s, u, scroll);
-  }),
-  const SideLayer(1.0, _boardwalk),
-];
+      SideLayer(
+        0,
+        (c, s, scroll, t, u) =>
+            kitSky(c, s, u, bands: _FenLook.sky, ground: _FenLook.far),
+      ),
+      SideLayer(
+        0.05,
+        (c, s, scroll, t, u) => kitDisc(
+          c,
+          s,
+          u,
+          cx: 0.28,
+          cy: 20,
+          disc: _FenLook.moon.withValues(alpha: 0.9),
+          glow: _FenLook.moon.withValues(alpha: 0.18),
+          radius: 3,
+        ),
+      ),
+      SideLayer(0.12, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 43,
+          amp: 1.2,
+          wave: 0.08,
+          phase: 0.9,
+          fill: _FenLook.far,
+          rim: _FenLook.farRim,
+        );
+        _deadTrees(c, s, u, scroll);
+        _lantern(c, s, u, progress, t);
+      }),
+      SideLayer(0.3, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 48,
+          amp: 1.6,
+          wave: 0.06,
+          phase: 2.1,
+          fill: _FenLook.bank,
+          rim: _FenLook.bankRim,
+        );
+        _pools(c, s, u, scroll, t);
+      }),
+      SideLayer(0.8, (c, s, scroll, t, u) {
+        sideHills(
+          c,
+          s,
+          u,
+          scroll,
+          base: 56,
+          amp: 2.2,
+          wave: 0.04,
+          phase: 0.3,
+          fill: _FenLook.near,
+          rim: _FenLook.nearRim,
+        );
+        _reeds(c, s, u, scroll);
+      }),
+      const SideLayer(1.0, _boardwalk),
+    ];
 
 /// The goal: a lantern hung from a post, its light bobbing, nearer with
 /// [progress].

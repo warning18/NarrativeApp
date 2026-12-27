@@ -99,10 +99,9 @@ class _FoeDieThrowState extends ConsumerState<FoeDieThrow>
           animation: _c,
           builder: (context, _) {
             final elapsed = _c.value * total;
-            final u =
-                ((elapsed - widget.lead.inMicroseconds) /
-                        widget.tumble.inMicroseconds)
-                    .clamp(0.0, 1.0);
+            final u = ((elapsed - widget.lead.inMicroseconds) /
+                    widget.tumble.inMicroseconds)
+                .clamp(0.0, 1.0);
             final thrown = elapsed >= widget.lead.inMicroseconds;
             return Stack(
               clipBehavior: Clip.none,
@@ -174,10 +173,10 @@ class _FoeDieThrowState extends ConsumerState<FoeDieThrow>
                               transform: a == null
                                   ? Matrix4.identity()
                                   : (Matrix4.identity()
-                                      ..setEntry(3, 2, 0.002)
-                                      ..rotateX(a.x)
-                                      ..rotateY(a.y)
-                                      ..rotateZ(a.z)),
+                                    ..setEntry(3, 2, 0.002)
+                                    ..rotateX(a.x)
+                                    ..rotateY(a.y)
+                                    ..rotateZ(a.z)),
                               child: glyph,
                             ),
                             if (v.tier == TelegraphTier.full &&
@@ -240,15 +239,17 @@ class FoeAmbushTag extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Center(
-    child: Container(
-      key: const Key('foe_ambush_tag'),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      color: inkRed,
-      child: Text(
-        tr(ref, 'tower_check_ambush').toUpperCase(),
-        style: Theme.of(context).textTheme.labelLarge
-            ?.copyWith(color: inkPaper, fontWeight: FontWeight.w800),
-      ),
-    ),
-  );
+        child: Container(
+          key: const Key('foe_ambush_tag'),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          color: inkRed,
+          child: Text(
+            tr(ref, 'tower_check_ambush').toUpperCase(),
+            style: Theme.of(context)
+                .textTheme
+                .labelLarge
+                ?.copyWith(color: inkPaper, fontWeight: FontWeight.w800),
+          ),
+        ),
+      );
 }

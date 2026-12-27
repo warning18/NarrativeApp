@@ -172,4 +172,5 @@ bool carverPriceCovers(
   int health,
   int maxHealth, {
   required bool used,
-}) => !used && fury == furyMax - 1 && health > carverPriceCost(maxHealth);
+}) =>
+    !used && fury == furyMax - 1 && health > carverPriceCost(maxHealth);

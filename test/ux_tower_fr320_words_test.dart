@@ -169,8 +169,7 @@ void main() {
     );
   }
 
-  TowerRun levelUp(String calling) =>
-      towerStart(
+  TowerRun levelUp(String calling) => towerStart(
         seed: 5,
         raceId: 'human',
         professionId: calling,
@@ -184,13 +183,12 @@ void main() {
   /// A loot table (rules 4) whose card 0 is a better weapon than the worn one:
   /// taking it asks to replace the worn piece (the gear step).
   TowerRun gearTable() {
-    final weapons =
-        [
-          for (final MapEntry(:key, :value) in data.items.entries)
-            if ((value as Map)['equipSlot'] == 'Weapon') key,
-        ]..sort(
-          (a, b) => towerGearScore(a, data).compareTo(towerGearScore(b, data)),
-        );
+    final weapons = [
+      for (final MapEntry(:key, :value) in data.items.entries)
+        if ((value as Map)['equipSlot'] == 'Weapon') key,
+    ]..sort(
+        (a, b) => towerGearScore(a, data).compareTo(towerGearScore(b, data)),
+      );
     final worn = weapons.first;
     final better = weapons.firstWhere(
       (w) => towerGearScore(w, data) > towerGearScore(worn, data),

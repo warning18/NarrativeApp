@@ -30,13 +30,14 @@ void main() {
       ChoiceFlow flow, {
       bool excursion = false,
       bool changed = true,
-    }) => takenStepAfter(
-      choice: choice,
-      flow: flow,
-      inExcursion: excursion,
-      sceneChanged: changed,
-      placeId: 'saltmouth_wharf',
-    );
+    }) =>
+        takenStepAfter(
+          choice: choice,
+          flow: flow,
+          inExcursion: excursion,
+          sceneChanged: changed,
+          placeId: 'saltmouth_wharf',
+        );
     expect(after(const FlowStay())?.placeId, 'saltmouth_wharf');
     expect(after(const FlowStay())?.choice, same(choice));
     // A way to another stop, a carried trip and a hub's return: nothing.
@@ -84,9 +85,7 @@ void main() {
           .setLanguage(AppLanguage.en),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',

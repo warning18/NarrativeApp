@@ -41,13 +41,13 @@ final storyChartProvider = Provider<ChartGeography>(
 /// gives them for the scenes the Journey moves between.
 final worldLegPathProvider =
     Provider.family<WorldLegPath, ({String from, String to})>(
-      (ref, leg) => worldLegPath(
-        ref.watch(storyChartProvider),
-        leg.from,
-        leg.to,
-        language: ref.watch(appLanguageProvider),
-      ),
-    );
+  (ref, leg) => worldLegPath(
+    ref.watch(storyChartProvider),
+    leg.from,
+    leg.to,
+    language: ref.watch(appLanguageProvider),
+  ),
+);
 
 /// What the full map's sheet offers for each place only heard of (see
 /// heard_of.dart): "Set out" there or by the expedition that finds it, or

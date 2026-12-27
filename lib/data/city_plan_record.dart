@@ -10,10 +10,10 @@ import 'dart:ui' show Offset, Rect;
 import 'place_plan.dart';
 
 List<Offset> _points(Object? raw) => [
-  for (final p in (raw as List? ?? const []))
-    if (p is List && p.length >= 2)
-      Offset((p[0] as num).toDouble(), (p[1] as num).toDouble()),
-];
+      for (final p in (raw as List? ?? const []))
+        if (p is List && p.length >= 2)
+          Offset((p[0] as num).toDouble(), (p[1] as num).toDouble()),
+    ];
 
 Offset _point(Object? raw) {
   final pts = _points([raw]);
@@ -126,8 +126,8 @@ class CityPlanRecord implements PlacePlan {
   factory CityPlanRecord.fromJson(String cityId, Map raw) {
     final wall = raw['wall'] is Map ? raw['wall'] as Map : const {};
     List<CityPath> paths(String key) => [
-      for (final p in (raw[key] as List? ?? const [])) CityPath.fromJson(p),
-    ];
+          for (final p in (raw[key] as List? ?? const [])) CityPath.fromJson(p),
+        ];
     return CityPlanRecord(
       cityId: cityId,
       seed: (raw['seed'] as num?)?.toInt() ?? 0,
@@ -287,8 +287,8 @@ class CityPlanRecord implements PlacePlan {
       final r = (a.notable ? 0 : 1).compareTo(b.notable ? 0 : 1);
       if (r != 0) return r;
       final c = (a.centre - d.label).distance.compareTo(
-        (b.centre - d.label).distance,
-      );
+            (b.centre - d.label).distance,
+          );
       return c != 0 ? c : a.id.compareTo(b.id);
     });
     return own;
@@ -333,14 +333,14 @@ class CityPlanRecord implements PlacePlan {
         if (!locked.contains(b)) b,
     ];
     if (open.isNotEmpty) return open;
-    final rest =
-        [
-          for (final b in districts.keys)
-            if (b != districtId && !locked.contains(b)) b,
-        ]..sort(
-          (x, y) => (districts[x]!.entry - here.entry).distanceSquared
-              .compareTo((districts[y]!.entry - here.entry).distanceSquared),
-        );
+    final rest = [
+      for (final b in districts.keys)
+        if (b != districtId && !locked.contains(b)) b,
+    ]..sort(
+        (x, y) => (districts[x]!.entry - here.entry)
+            .distanceSquared
+            .compareTo((districts[y]!.entry - here.entry).distanceSquared),
+      );
     return rest.isEmpty ? const [] : [rest.first];
   }
 
@@ -360,12 +360,13 @@ class CityPlanRecord implements PlacePlan {
     for (final a in ids) {
       if (links[a]!.isNotEmpty || ids.length < 2) continue;
       final from = districts[a]!.entry;
-      final nearest =
-          (ids.where((b) => b != a).toList()..sort(
-                (x, y) => (districts[x]!.entry - from).distanceSquared
-                    .compareTo((districts[y]!.entry - from).distanceSquared),
-              ))
-              .first;
+      final nearest = (ids.where((b) => b != a).toList()
+            ..sort(
+              (x, y) => (districts[x]!.entry - from)
+                  .distanceSquared
+                  .compareTo((districts[y]!.entry - from).distanceSquared),
+            ))
+          .first;
       links[a]!.add(nearest);
       links[nearest]!.add(a);
     }
@@ -484,15 +485,13 @@ class CityPlanRecord implements PlacePlan {
   late final List<Offset> _streetSamples = [
     for (final path in [...avenues, ...streets])
       for (var i = 1; i < path.points.length; i++)
-        for (
-          var k = 0,
-              n = math.max(
-                1,
-                ((path.points[i] - path.points[i - 1]).distance / 4).ceil(),
-              );
-          k < n;
-          k++
-        )
+        for (var k = 0,
+                n = math.max(
+          1,
+          ((path.points[i] - path.points[i - 1]).distance / 4).ceil(),
+        );
+            k < n;
+            k++)
           Offset.lerp(path.points[i - 1], path.points[i], k / n)!,
   ];
 
@@ -525,14 +524,13 @@ class CityPlanRecord implements PlacePlan {
   }) {
     if (count <= 0) return const [];
     final door = doorstepOf(buildingId);
-    final near =
-        [
-          for (final p in _streetSamples)
-            if ((p - door).distance >= gap && (p - door).distance <= gap * 6) p,
-        ]..sort(
-          (a, b) =>
-              (a - door).distanceSquared.compareTo((b - door).distanceSquared),
-        );
+    final near = [
+      for (final p in _streetSamples)
+        if ((p - door).distance >= gap && (p - door).distance <= gap * 6) p,
+    ]..sort(
+        (a, b) =>
+            (a - door).distanceSquared.compareTo((b - door).distanceSquared),
+      );
     final picked = <Offset>[];
     for (final p in near) {
       if (picked.length == count) break;
@@ -548,9 +546,9 @@ class CityPlanRecord implements PlacePlan {
 
 /// Every record of city_plans.json, by city id.
 Map<String, CityPlanRecord> cityPlanRecordsFrom(Map<String, dynamic> raw) => {
-  for (final MapEntry(:key, :value) in raw.entries)
-    if (value is Map) key: CityPlanRecord.fromJson(key, value),
-};
+      for (final MapEntry(:key, :value) in raw.entries)
+        if (value is Map) key: CityPlanRecord.fromJson(key, value),
+    };
 
 /// The middle of [poly] (its points' mean).
 Offset polygonCentre(List<Offset> poly) {

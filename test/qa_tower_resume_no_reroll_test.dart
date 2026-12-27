@@ -157,11 +157,12 @@ void main() {
     }
 
     String rollText() => [
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t
-            when t.contains('You roll') || t.contains(' + ') && t.contains('='))
-          t,
-    ].join(' | ');
+          for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String t
+                when t.contains('You roll') ||
+                    t.contains(' + ') && t.contains('='))
+              t,
+        ].join(' | ');
 
     await tester.pumpWidget(
       ProviderScope(
@@ -190,10 +191,9 @@ void main() {
         if (die.evaluate().isNotEmpty) {
           shown.add(
             [
-              for (final e
-                  in find
-                      .descendant(of: die, matching: find.byType(Text))
-                      .evaluate())
+              for (final e in find
+                  .descendant(of: die, matching: find.byType(Text))
+                  .evaluate())
                 (e.widget as Text).data ?? '',
             ].join(),
           );
@@ -203,8 +203,7 @@ void main() {
       expect(
         shown.toSet(),
         {'${run.lastEvent!.roll}'},
-        reason:
-            'resume ${i + 1}: the die tumbled through ${shown.toSet()} '
+        reason: 'resume ${i + 1}: the die tumbled through ${shown.toSet()} '
             'before landing on ${run.lastEvent!.roll}: the roll looks made '
             'again',
       );

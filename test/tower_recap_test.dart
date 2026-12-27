@@ -41,11 +41,9 @@ void main() {
 
   // The first lost and the first won climbs of the bot's seeds.
   TowerRun? firstLost, firstWon;
-  for (
-    var seed = 1;
-    seed <= 400 && (firstLost == null || firstWon == null);
-    seed++
-  ) {
+  for (var seed = 1;
+      seed <= 400 && (firstLost == null || firstWon == null);
+      seed++) {
     final run = playTowerRun(
       seed: seed,
       data: data,
@@ -282,10 +280,8 @@ void main() {
     });
 
     test('a win between two deaths does not bring it back', () {
-      final progress = const TowerProgress()
-          .afterRun(run)
-          .afterRun(won)
-          .afterRun(run);
+      final progress =
+          const TowerProgress().afterRun(run).afterRun(won).afterRun(run);
       expect(progress.recapHintOf(run), isNot(towerRecapUnusedPotionHintId));
     });
 
@@ -681,7 +677,9 @@ void _writeTable(TowerData data, String out, String? statsOut) {
       b
         ..writeln('    // Floors ${band * 5 + 1}-${band * 5 + 5}: $notes.')
         ..writeln(
-          '    $band: [${[for (final c in row) 'TowerRecapChoice.${c.name}'].join(', ')}],',
+          '    $band: [${[
+            for (final c in row) 'TowerRecapChoice.${c.name}'
+          ].join(', ')}],',
         );
     }
     b.writeln('  },');

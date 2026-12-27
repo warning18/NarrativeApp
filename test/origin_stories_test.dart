@@ -36,14 +36,14 @@ class _Opener<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: TextButton(
-      onPressed: () async => onResult(
-        await Navigator.of(context)
-            .push<T>(MaterialPageRoute(builder: (_) => page)),
-      ),
-      child: const Text('open'),
-    ),
-  );
+        body: TextButton(
+          onPressed: () async => onResult(
+            await Navigator.of(context)
+                .push<T>(MaterialPageRoute(builder: (_) => page)),
+          ),
+          child: const Text('open'),
+        ),
+      );
 }
 
 Future<void> _settle(WidgetTester tester, [int n = 6]) =>
@@ -133,11 +133,14 @@ void main() {
 
     test('every answer leans, teaches, and says what came of it', () {
       for (final memory in allOriginMemories) {
-        expect(memory.answers.map((a) => a.id).toList()..sort(), [
-          'evil',
-          'good',
-          'neutral',
-        ], reason: memory.id);
+        expect(
+            memory.answers.map((a) => a.id).toList()..sort(),
+            [
+              'evil',
+              'good',
+              'neutral',
+            ],
+            reason: memory.id);
         for (final answer in memory.answers) {
           final why = '${memory.id}/${answer.id}';
           expect(
@@ -590,7 +593,8 @@ void main() {
     });
   });
 
-  testWidgets('creation: the name dialog closes cleanly and the memories apply '
+  testWidgets(
+      'creation: the name dialog closes cleanly and the memories apply '
       'their alignment, lessons and flags once', (tester) async {
     tester.view.physicalSize = const Size(420, 2600);
     tester.view.devicePixelRatio = 1;

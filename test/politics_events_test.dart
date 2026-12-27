@@ -116,7 +116,8 @@ CoastWorld _world({
   Map<String, PoliticsEvent> events = const {},
   int chapter = 2,
   int day = 5,
-}) => CoastWorld(data: _data, events: events, chapter: chapter, day: day);
+}) =>
+    CoastWorld(data: _data, events: events, chapter: chapter, day: day);
 
 CoastChange _apply(
   Map<String, dynamic> json, {
@@ -124,14 +125,15 @@ CoastChange _apply(
   List<String> flags = const [],
   String key = '',
   CoastWorld? world,
-}) => applyStoryPolitics(
-  StoryPolitics.tryParse(json)!,
-  cause: 'story:n1',
-  key: key,
-  politics: politics,
-  flags: flags,
-  world: world ?? _world(),
-);
+}) =>
+    applyStoryPolitics(
+      StoryPolitics.tryParse(json)!,
+      cause: 'story:n1',
+      key: key,
+      politics: politics,
+      flags: flags,
+      world: world ?? _world(),
+    );
 
 Map<String, PoliticsEvent> _events(Map<String, dynamic> json) =>
     parsePoliticsEvents(json);
@@ -465,9 +467,8 @@ void main() {
       expect(not.politics.firedEvents['raid']!.variant, 1);
       expect(not.politics.relationStep('crows', 'dominion', _data), 3);
       // Logged under the event: its news first, then what it moved.
-      final line = not.politics.standingLog
-          .where((e) => e.cause == 'event:raid')
-          .single;
+      final line =
+          not.politics.standingLog.where((e) => e.cause == 'event:raid').single;
       expect(line.note, 'Crow brigs burned.');
       expect(not.politics.relationsLog.single.cause, 'event:raid');
     });
@@ -764,9 +765,12 @@ void main() {
       expect(_data.clans.map((f) => f.id), isNot(contains('open_hand')));
       expect(remembranceTitlesFor(const ['open_hand_2'], _data), isEmpty);
       expect(remembranceTitlesFor(openHandFlagsUpTo(3), _data), ['drawer']);
-      expect(remembranceTitlesFor(openHandFlagsUpTo(6), _data), [
-        'drawer',
-      ], reason: 'the last wants the banner raised');
+      expect(
+          remembranceTitlesFor(openHandFlagsUpTo(6), _data),
+          [
+            'drawer',
+          ],
+          reason: 'the last wants the banner raised');
       expect(
         remembranceTitlesFor([
           ...openHandFlagsUpTo(6),
@@ -796,11 +800,11 @@ void main() {
           },
     });
     OfferContext ctx(List<String> flags) => OfferContext(
-      data: _data,
-      politics: PoliticsState.empty,
-      signs: signs,
-      flags: flags,
-    );
+          data: _data,
+          politics: PoliticsState.empty,
+          signs: signs,
+          flags: flags,
+        );
     const ticket = OfferTicket(source: OfferSource.level);
 
     test('it never comes the ordinary ways', () {
@@ -818,7 +822,8 @@ void main() {
       }
     });
 
-    test('"Your own hand": a fourth card at 25% from stage 3, always at 6 '
+    test(
+        '"Your own hand": a fourth card at 25% from stage 3, always at 6 '
         'with the banner raised', () {
       expect(ownHandComes(const [], Random(1)), isFalse);
       expect(ownHandComes(openHandFlagsUpTo(2), Random(1)), isFalse);
@@ -851,7 +856,8 @@ void main() {
       }
     });
 
-    test('taking it moves no standing; the Dominion -2 once the banner '
+    test(
+        'taking it moves no standing; the Dominion -2 once the banner '
         'is raised', () {
       const hand = Suitor(
         factionId: 'open_hand',
@@ -912,7 +918,8 @@ void main() {
     final change = runDueEvents(
       politics: _apply(const {
         'standing': {'vigil': 3},
-      }, key: 'story:n1:choice0').politics,
+      }, key: 'story:n1:choice0')
+          .politics,
       flags: const [],
       world: _world(
         chapter: 2,

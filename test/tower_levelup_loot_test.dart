@@ -36,28 +36,29 @@ void main() {
     int rules = 2,
     int heat = 0,
     List<String> perks = const [],
-  }) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: profession,
-    rules: rules,
-    heat: heat,
-    perks: perks,
-    data: data,
-    events: 0,
-  );
+  }) =>
+      towerStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: profession,
+        rules: rules,
+        heat: heat,
+        perks: perks,
+        data: data,
+        events: 0,
+      );
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
 
   /// What the player sees a card to be: a skill (a rank-up raises the skill
   /// it names), a die, a spell, an oath, a loot card.
   String gift(TowerReward c) => switch (c.kind) {
-    TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
-    TowerRewardKind.die => 'die:${c.id}',
-    TowerRewardKind.spell => 'spell:${c.id}',
-    TowerRewardKind.clanOath => 'oath:${c.id}',
-    _ => '${c.kind.name}:${c.id}:${c.amount}',
-  };
+        TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
+        TowerRewardKind.die => 'die:${c.id}',
+        TowerRewardKind.spell => 'spell:${c.id}',
+        TowerRewardKind.clanOath => 'oath:${c.id}',
+        _ => '${c.kind.name}:${c.id}:${c.amount}',
+      };
 
   /// Every table a rules-2 climb of [seed] deals, as the bot plays it.
   List<(TowerTableKind?, List<TowerReward>)> tablesOf(
@@ -137,10 +138,12 @@ void main() {
     test('Tower XP: 2 a floor, 3 an Elite, 4 a warden or boss; 4 a level', () {
       final floors = towerFloorsFor(3, data.enemies, rules: 2);
       for (final f in floors) {
-        expect(towerXpFor(f), switch (f.kind) {
-          TowerFloorKind.warden || TowerFloorKind.boss => 4,
-          _ => f.elite || f.elitePack ? 3 : 2,
-        });
+        expect(
+            towerXpFor(f),
+            switch (f.kind) {
+              TowerFloorKind.warden || TowerFloorKind.boss => 4,
+              _ => f.elite || f.elitePack ? 3 : 2,
+            });
       }
       expect(towerXpStart, 2);
       expect(towerXpPerLevel, 4);
@@ -468,24 +471,22 @@ void main() {
     // [run] on floor [floor] with [clan]'s gifts taken below it up to the
     // oath's step (three gifts of +2), the Level Ups below it all dealt.
     TowerRun due(TowerRun run, String clan, {int floor = 4}) => run.copyWith(
-      floor: floor,
-      crest: floor - 1,
-      xp: {for (var f = 1; f < floor; f++) f: 2},
-      levelUps: {
-        1: [
-          for (
-            var l = 1;
-            l < towerXpLevelOf(towerXpStart + 2 * (floor - 1), rules: 2);
-            l++
-          )
-            null,
-        ],
-      },
-      taken: {
-        for (var f = floor - 3; f < floor; f++)
-          f: TowerReward(TowerRewardKind.skill, id: 'gift$f', clan: clan),
-      },
-    );
+          floor: floor,
+          crest: floor - 1,
+          xp: {for (var f = 1; f < floor; f++) f: 2},
+          levelUps: {
+            1: [
+              for (var l = 1;
+                  l < towerXpLevelOf(towerXpStart + 2 * (floor - 1), rules: 2);
+                  l++)
+                null,
+            ],
+          },
+          taken: {
+            for (var f = floor - 3; f < floor; f++)
+              f: TowerReward(TowerRewardKind.skill, id: 'gift$f', clan: clan),
+          },
+        );
 
     test('rules 2 keeps today\'s oath: alone, or in front of a Level Up', () {
       // Floor 4 won: 2 XP more, no level (10 XP, level 3, both dealt):
@@ -519,21 +520,23 @@ void main() {
       expect(took.status, TowerStatus.climbing);
     });
 
-    test('rules 3: the oath is its own step, after the loot, before the '
+    test(
+        'rules 3: the oath is its own step, after the loot, before the '
         'Level Ups, and never costs a level', () {
       expect(towerOathOwnStepOf(3), isTrue);
       expect(towerOathOwnStepOf(2), isFalse);
       // Floor 4 won on rules 3 with the oath due and a level earned there
       // (4 XP below, 2 more: the first level costs 5).
       TowerRun at(int seed) => start(seed, rules: 3).copyWith(
-        floor: 4,
-        crest: 3,
-        xp: {1: 2, 2: 2},
-        taken: {
-          for (var f = 1; f < 4; f++)
-            f: TowerReward(TowerRewardKind.skill, id: 'gift$f', clan: 'mire'),
-        },
-      );
+            floor: 4,
+            crest: 3,
+            xp: {1: 2, 2: 2},
+            taken: {
+              for (var f = 1; f < 4; f++)
+                f: TowerReward(TowerRewardKind.skill,
+                    id: 'gift$f', clan: 'mire'),
+            },
+          );
       var checked = 0;
       for (var seed = 1; seed <= 6; seed++) {
         var run = won(at(seed));
@@ -594,11 +597,9 @@ void main() {
         xp: {for (var f = 1; f <= 15; f++) f: 2},
         levelUps: {
           1: [
-            for (
-              var l = 1;
-              l < towerXpLevelOf(towerXpStart + 30, rules: 2);
-              l++
-            )
+            for (var l = 1;
+                l < towerXpLevelOf(towerXpStart + 30, rules: 2);
+                l++)
               null,
           ],
         },
@@ -635,11 +636,11 @@ void main() {
 
     test('Keen eye: the first Level Up table\'s skills one rarity up', () {
       int rarity(TowerReward c) => const [
-        'common',
-        'uncommon',
-        'rare',
-        'epic',
-      ].indexOf('${(data.skills[c.id] as Map)['rarity']}');
+            'common',
+            'uncommon',
+            'rare',
+            'epic',
+          ].indexOf('${(data.skills[c.id] as Map)['rarity']}');
       var plain = 0, keen = 0;
       for (var seed = 1; seed <= 30; seed++) {
         TowerRun first(List<String> perks) =>
@@ -948,8 +949,7 @@ void main() {
           final upper = i + 1 >= towerSurvivalUpperFloor
               ? towerSurvivalProfessionUpperScale[p] ?? 1.0
               : 1.0;
-          final scale =
-              towerLootFoeScale *
+          final scale = towerLootFoeScale *
               (towerSurvivalProfessionScale[p] ?? 1.0) *
               upper *
               towerSurvivalScale[i];

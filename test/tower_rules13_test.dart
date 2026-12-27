@@ -40,8 +40,8 @@ import 'support/tower_data.dart';
   final band = floor <= 10
       ? 0
       : floor <= 20
-      ? 1
-      : 2;
+          ? 1
+          : 2;
   final fall = const [0.5, 0.75, 1.0][band];
   final WeatherKind kind;
   switch (band) {
@@ -49,20 +49,20 @@ import 'support/tower_data.dart';
       kind = roll < 0.4
           ? WeatherKind.rain
           : roll < 0.7
-          ? WeatherKind.fog
-          : WeatherKind.clear;
+              ? WeatherKind.fog
+              : WeatherKind.clear;
     case 1:
       kind = roll < 0.35
           ? WeatherKind.dust
           : roll < 0.7
-          ? WeatherKind.ash
-          : WeatherKind.fog;
+              ? WeatherKind.ash
+              : WeatherKind.fog;
     default:
       kind = roll < 0.6
           ? WeatherKind.snow
           : roll < 0.85
-          ? WeatherKind.ash
-          : WeatherKind.clear;
+              ? WeatherKind.ash
+              : WeatherKind.clear;
   }
   final storm = kind == WeatherKind.rain && band < 2 && floor % 5 == 0;
   if (band == 1 && floor % 5 == 0) return (WeatherKind.dust, true, 1.0);
@@ -82,7 +82,9 @@ void main() {
         data: data,
       );
 
-  test('rules 13 built (14 live since the late walls); the switch is on, saved per climb', () {
+  test(
+      'rules 13 built (14 live since the late walls); the switch is on, saved per climb',
+      () {
     expect(towerRulesLive, 33);
     expect(towerRulesMax, 33);
     expect(towerWeatherRules, 13);
@@ -309,9 +311,7 @@ void main() {
       tester.element(find.byType(MaterialApp)),
     );
     await tester.runAsync(
-      () => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(
+      () => container.read(playerSessionProvider.notifier).loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -322,11 +322,9 @@ void main() {
             }),
           ),
     );
-    final thug =
-        jsonDecode(
-              File('assets/gamedata/enemies.json').readAsStringSync(),
-            )['slum_thug']
-            as Map<String, dynamic>;
+    final thug = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    )['slum_thug'] as Map<String, dynamic>;
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );

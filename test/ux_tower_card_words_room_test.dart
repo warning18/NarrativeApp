@@ -11,23 +11,23 @@ import 'package:narrative_data_app/widgets/fit_words_text.dart';
 import 'support/fonts.dart';
 
 Widget _card(String power) => MaterialApp(
-  home: Scaffold(
-    body: Center(
-      child: TowerStyledCard(
-        style: TowerCardStyle.skill,
-        kind: 'Compétence',
-        name: 'Étreinte glaciale',
-        text: 'L’eau du port au cœur de l’hiver, qui fige et retient.',
-        vignette: 'assets/visuals/tower_cards/stat_point.png',
-        badge: const SizedBox(width: 16, height: 16),
-        power: power,
-        note: 'Corneilles +1',
-        notePips: (word: 'Serment', now: 2, gain: 1, max: 4),
-        nudge: '+1 INT',
+      home: Scaffold(
+        body: Center(
+          child: TowerStyledCard(
+            style: TowerCardStyle.skill,
+            kind: 'Compétence',
+            name: 'Étreinte glaciale',
+            text: 'L’eau du port au cœur de l’hiver, qui fige et retient.',
+            vignette: 'assets/visuals/tower_cards/stat_point.png',
+            badge: const SizedBox(width: 16, height: 16),
+            power: power,
+            note: 'Corneilles +1',
+            notePips: (word: 'Serment', now: 2, gain: 1, max: 4),
+            nudge: '+1 INT',
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 /// The card's italic words (its name is fitted too).
 final _words = find.byWidgetPredicate(

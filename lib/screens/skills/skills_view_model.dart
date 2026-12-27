@@ -226,15 +226,14 @@ class SkillsModel {
     required Map<String, dynamic> skills,
   }) {
     final known = knownSkillIds(skills, unlockedSkillIds);
-    final ids =
-        allySkillIds(
-          skills,
-          professionId: professionId,
-          known: unlockedSkillIds,
-        )..sort((a, b) {
-          final k = (known.contains(a) ? 0 : 1) - (known.contains(b) ? 0 : 1);
-          return k != 0 ? k : a.compareTo(b);
-        });
+    final ids = allySkillIds(
+      skills,
+      professionId: professionId,
+      known: unlockedSkillIds,
+    )..sort((a, b) {
+        final k = (known.contains(a) ? 0 : 1) - (known.contains(b) ? 0 : 1);
+        return k != 0 ? k : a.compareTo(b);
+      });
     final entries = <String, SkillEntry>{
       for (final id in ids)
         id: SkillEntry(
@@ -299,11 +298,11 @@ class SkillsModel {
   /// Whether [branch] can be mastered now (with essence, see
   /// branchMasteryEssenceCost).
   bool canMaster(SkillBranch branch) => canMasterBranch(
-    branch,
-    known: knownIds.toSet(),
-    masteredBranchId: masteredBranchId,
-    essence: essence,
-  );
+        branch,
+        known: knownIds.toSet(),
+        masteredBranchId: masteredBranchId,
+        essence: essence,
+      );
 
   bool isComplete(SkillBranch branch) =>
       branchComplete(branch, knownIds.toSet());
@@ -314,13 +313,14 @@ class SkillsModel {
 Set<String> knownSkillIds(
   Map<String, dynamic> skills,
   Iterable<String> unlockedSkillIds,
-) => {
-  ...unlockedSkillIds,
-  for (final entry in skills.entries)
-    if (entry.value is Map<String, dynamic> &&
-        (entry.value as Map<String, dynamic>)['isUnlocked'] == true)
-      entry.key,
-};
+) =>
+    {
+      ...unlockedSkillIds,
+      for (final entry in skills.entries)
+        if (entry.value is Map<String, dynamic> &&
+            (entry.value as Map<String, dynamic>)['isUnlocked'] == true)
+          entry.key,
+    };
 
 bool _fits(Map<String, dynamic> skill, String raceId, String professionId) {
   final race = skill['restrictedRaceID']?.toString() ?? '';

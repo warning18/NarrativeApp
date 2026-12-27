@@ -100,8 +100,8 @@ const double _fiercerChampionRoadChance = 0.6;
 /// The clans [flags] put out of the nemesis's reach ([dominionSidedFlags]).
 Set<String> _sidedWith(Iterable<String> flags) =>
     flags.any(dominionSidedFlags.contains)
-    ? const {storyNemesisClan}
-    : const {};
+        ? const {storyNemesisClan}
+        : const {};
 
 /// [state] with its nemesis brought up to date at [chapter]: the one held
 /// kept until it ends ([_nemesisEnds]), then the [nemesisCandidate]; the
@@ -191,17 +191,15 @@ PoliticsState updateNemesis(
 /// earned nemesis (its standing says why) or none.
 ({String en, String fr})? nemesisReasonLine(PoliticsState state) =>
     state.isStoryNemesis
-    ? (
-        en:
-            'Your family kept a piece of the Shroud, and the Lantern '
-            'wants it. The Dominion has hunted you since the night your '
-            'house fell.',
-        fr:
-            'Votre famille gardait un pan du Linceul, et la Lanterne le '
-            'veut. Le Domaine vous traque depuis la nuit où votre '
-            'maison s’est effondrée.',
-      )
-    : null;
+        ? (
+            en: 'Your family kept a piece of the Shroud, and the Lantern '
+                'wants it. The Dominion has hunted you since the night your '
+                'house fell.',
+            fr: 'Votre famille gardait un pan du Linceul, et la Lanterne le '
+                'veut. Le Domaine vous traque depuis la nuit où votre '
+                'maison s’est effondrée.',
+          )
+        : null;
 
 /// The story's nemesis ([PoliticsState.isStoryNemesis]) at a chapter's
 /// turn: null when it lets go (the character Friendly with it, or it
@@ -292,35 +290,32 @@ PoliticsState _told(
 
 /// The news of [clan] making the character its nemesis.
 ({String en, String fr}) nemesisRiseNews(Faction? clan) => (
-  en:
-      '${clan?.nameFor(AppLanguage.en) ?? ''} have made you their '
-      'nemesis. Their hunters are on your roads.',
-  fr:
-      'Les gens ${clan?.nameOfFor(AppLanguage.fr) ?? ''} vous tiennent '
-      'pour leur ennemi juré : leurs chasseurs sont sur vos routes.',
-);
+      en: '${clan?.nameFor(AppLanguage.en) ?? ''} have made you their '
+          'nemesis. Their hunters are on your roads.',
+      fr: 'Les gens ${clan?.nameOfFor(AppLanguage.fr) ?? ''} vous tiennent '
+          'pour leur ennemi juré : leurs chasseurs sont sur vos routes.',
+    );
 
 /// The news of the nemesis [clan] letting go.
 ({String en, String fr}) nemesisEndNews(Faction? clan) => (
-  en: '${clan?.nameFor(AppLanguage.en) ?? ''} no longer hunt you.',
-  fr:
-      'Les gens ${clan?.nameOfFor(AppLanguage.fr) ?? ''} ne vous '
-      'traquent plus.',
-);
+      en: '${clan?.nameFor(AppLanguage.en) ?? ''} no longer hunt you.',
+      fr: 'Les gens ${clan?.nameOfFor(AppLanguage.fr) ?? ''} ne vous '
+          'traquent plus.',
+    );
 
 /// The news of the nemesis [clan] broken, its champion beaten: the
 /// clan's own line (Narrative's, factions.json `brokenNews`), else the
 /// shared one.
 ({String en, String fr}) nemesisBrokenNews(Faction? clan) => (
-  en: (clan?.brokenNews ?? '').isNotEmpty
-      ? clan!.brokenNews
-      : '${clan?.nameFor(AppLanguage.en) ?? ''} have lost their champion, '
-            'and their hunt with it.',
-  fr: (clan?.brokenNewsFr ?? '').isNotEmpty
-      ? clan!.brokenNewsFr
-      : 'Les gens ${clan?.nameOfFor(AppLanguage.fr) ?? ''} ont perdu '
-            'leur champion, et leur traque avec lui.',
-);
+      en: (clan?.brokenNews ?? '').isNotEmpty
+          ? clan!.brokenNews
+          : '${clan?.nameFor(AppLanguage.en) ?? ''} have lost their champion, '
+              'and their hunt with it.',
+      fr: (clan?.brokenNewsFr ?? '').isNotEmpty
+          ? clan!.brokenNewsFr
+          : 'Les gens ${clan?.nameOfFor(AppLanguage.fr) ?? ''} ont perdu '
+              'leur champion, et leur traque avec lui.',
+    );
 
 // --- The nemesis quest and its champion (PR 5 and its follow-up) ----------
 //
@@ -378,11 +373,9 @@ StoryNode? _buildTrailNode(
   if (trail == null) return null;
   return StoryNode(
     id: '$clanCrisisNodePrefix${clanId}_trail_${random.nextInt(1 << 30)}',
-    description:
-        'The word you were given leads somewhere. '
+    description: 'The word you were given leads somewhere. '
         '${_text(trail, 'description')}',
-    descriptionFr:
-        'La piste qu’on vous a donnée mène quelque part. '
+    descriptionFr: 'La piste qu’on vous a donnée mène quelque part. '
         '${_text(trail, 'description_fr', _text(trail, 'description'))}',
     choices: [
       StoryChoice(
@@ -413,8 +406,8 @@ StoryNode? _buildChampionNode(
   // none, it bars the road and cries out.
   String scene(String arrival, String fallback, String who, String cry) =>
       arrival.isNotEmpty
-      ? arrival.replaceAll('{name}', who)
-      : '${fallback.replaceAll('{name}', who)} $cry'.trim();
+          ? arrival.replaceAll('{name}', who)
+          : '${fallback.replaceAll('{name}', who)} $cry'.trim();
   final ways = [
     for (final way in championWays)
       if (_text(
@@ -501,12 +494,12 @@ List<StoryNode>? maybeChampionRoad({
   if (!activeQuestIds.contains(nemesisQuestIdOf(clan))) return null;
   final chance =
       clan == storyNemesisClan && flags.any(dominionFiercerFlags.contains)
-      ? _fiercerChampionRoadChance
-      : championRoadChance;
+          ? _fiercerChampionRoadChance
+          : championRoadChance;
   if (random.nextDouble() >= chance) return null;
   final node = flags.contains(trailFlagOf(clan))
       ? _buildChampionNode(clan, enemies, random)
       : _buildTrailNode(clan, quests, random) ??
-            _buildChampionNode(clan, enemies, random);
+          _buildChampionNode(clan, enemies, random);
   return node == null ? null : [node];
 }
