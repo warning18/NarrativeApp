@@ -21,7 +21,7 @@ import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
 
 /// A face's kind in the player's language: "Attack" / "Attaque", "Guard" /
 /// "Garde" (the words the fight uses), never the data's English name in a
-/// French game (#1730). In English a face keeps its own name ("Slash") when
+/// French game (#1730). In English a face keeps its own name ("Strike") when
 /// [ownName] asks for it.
 String towerFaceWord(String type, AppLanguage lang,
     {String? faceName, bool ownName = false}) {

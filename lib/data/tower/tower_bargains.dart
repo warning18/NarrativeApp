@@ -86,7 +86,7 @@ TowerRun towerDrawBargain(TowerRun run, TowerData data, int floor,
   }
   if (weak != null && best != null) return (die: die, weak: weak, best: best);
   // A die with rules 28's Empty Face may hold one Attack face only (the
-  // starter die's Slash), tied with its Guard: the best Attack first, then
+  // starter die's Strike), tied with its Guard: the best Attack first, then
   // the weakest of the others, so the Smith still deals. A die of older
   // rules keeps its faces as above.
   if (!faces.any(isTowerEmptyFace)) return null;

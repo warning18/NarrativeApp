@@ -1,5 +1,5 @@
 // A Tower skill card shows the skill's own picture on dark ink (2.10.524, the
-// user's pick), a rank-up's too; one without a drawing keeps the book. Tower and
+// user's pick), a rank-up's too; since 2.10.540 every skill has its own. Tower and
 // Descent only: the story's screens never build the picture.
 import 'dart:io';
 
@@ -24,29 +24,27 @@ void main() {
       towerSkillPictureOf(
           TowerReward(kind, id: id), '${data.skills[id]?['element'] ?? ''}');
 
-  test('every skill with a drawing shows it, the others keep the book', () {
+  test('every skill shows its own drawing; none borrows another\'s', () {
+    // Since 2.10.540 (Art's last seven, the user's yes) no Tower or Descent
+    // skill keeps the book or wears another skill's picture.
     final book = [
       for (final id in data.skills.keys)
         if (pictureOf(id) == null) id
     ]..sort();
-    expect(book, [
-      'basic_focus',
-      'basic_mend',
-      'edict_of_silence',
-      'glass_reflection',
-      'hex_of_ill_luck',
-      'rotting_mark',
-      'shroud_reflection',
-    ]);
+    expect(book, isEmpty, reason: 'still the book: $book');
     for (final id in data.skills.keys) {
-      if (book.contains(id)) continue;
-      expect(File(SkillIcons.pathFor(id)).existsSync(), isTrue, reason: id);
+      final path = SkillIcons.pathFor(id);
+      expect(File(path).existsSync(), isTrue, reason: id);
+      // Its own file; a Tower copy wears its original's (the same skill).
+      final own = id.startsWith('tower_') ? id.substring(6) : id;
+      expect(path, anyOf(endsWith('/$id.png'), endsWith('/$own.png')),
+          reason: '$id borrows $path');
     }
     // A Tower copy shows its original's drawing.
     expect(pictureOf('tower_wrath_of_dawn'), isNotNull);
-    // A rank-up is the same skill; without a drawing, the book and its arrow.
+    // A rank-up is the same skill: its drawing too.
     expect(pictureOf('fireball', TowerRewardKind.rankUp), isNotNull);
-    expect(pictureOf('rotting_mark', TowerRewardKind.rankUp), isNull);
+    expect(pictureOf('rotting_mark', TowerRewardKind.rankUp), isNotNull);
     expect(pictureOf('fireball', TowerRewardKind.spell), isNull);
   });
 
@@ -98,9 +96,11 @@ void main() {
         find.byKey(const Key('tower_skill_picture_fireball')), findsOneWidget);
     expect(tester.getSize(asset(SkillIcons.pathFor('fireball'))),
         const Size(64, 64));
+    // One of Art's last seven (2.10.540): its own picture, not the book.
     await tester.pumpWidget(card('rotting_mark'));
-    expect(asset(towerCardEmblem('skill')!), findsOneWidget);
-    expect(find.byType(TowerSkillPicture), findsNothing);
+    expect(asset(SkillIcons.pathFor('rotting_mark')), findsOneWidget);
+    expect(SkillIcons.pathFor('rotting_mark'), endsWith('/rotting_mark.png'));
+    expect(asset(towerCardEmblem('skill')!), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
