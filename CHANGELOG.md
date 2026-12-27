@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.536+1618]
+
+- **Vica says one short line.** Her first-sight tips are one sentence in an iron frame with her portrait, a thin gold ring round what they name, and no green button; a tap anywhere reads one away (a tap on the ringed thing does it, in one tap). The cards' tip comes with the first offer, and the grey line under the cards waits while she says it. The tips of the old framed fight page (odds, kept, the face tip, the foe's "?") are gone with it.
+- **What opens by floor is marked, with no sentence.** A gold dot on the Spells button (Traits for the Drawer) and on the starters' (i), and a gold "New" tag on the row that arrived; the list opens on it, and once it was opened the mark never comes back.
+- **Weather falls behind the pieces.** Snow, rain and mist are cut round cards, buttons, panels, tags, the health plate, the tabs and the pop-up frames, so they never fall on a word or a button of those; weather still falls on the art and in the gaps.
+- **A tap skips the door and the zoom** after Enter. At 320 px the merchants' names stay inside the page.
+- **A stunned or frozen hero says so** when the line tells the lost round.
+
 ## [2.10.535+1617]
 
 - **Doors with less to read.** The three doors now open on a clear page: each card shows its picture, its name and what it gives, the rest door shows your health before and after, and the gold-edged frame no longer has a grey mark at its foot. An Elite waiting past the door is still told above the cards.
