@@ -27,6 +27,7 @@ enlarged x8, so the heads are the same pictures as before.
 | `tool/gen_skill_icons.py [outdir]` | `assets/icons/skills/` (the 20 skills added in 1.245) | |
 | `tools/gen_skill_card_icons.py` | `assets/icons/skills/` (the 40 clan-card icons) | reads `assets/gamedata/skills.json`; same folder as `gen_skill_icons.py` |
 | `tool/gen_hunter_icons.py` | `assets/icons/enemies/` (rival hunters, nemesis champions) | |
+| `tool/gen_descent_foe_icons.py [outdir]` | `assets/icons/enemies/descent_*.png` (7) | the Green Descent foes without an icon, cut from their front pictures in `assets/visuals/descent/foes/` (#1948) |
 | `tool/gen_material_icons.py [outdir]` | `assets/icons/items/material_*.png` | the nine building materials |
 | `tool/gen_fight_heads.py` | `assets/visuals/heads/` (67) | crops of the sprites in `assets/icons/enemies`, `assets/visuals/walker` and the dog's `Fight_-_Attack` frames (read, not shipped) |
 
