@@ -74,46 +74,57 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
           padding: const EdgeInsets.only(bottom: 6),
           child: Opacity(
             opacity: waits(u) ? 0.55 : 1,
-            child: InkPaperPanel(
-              key: Key('tower_unlock_${u.id}'),
-              wear: false,
-              padding: const EdgeInsets.fromLTRB(46, 16, 20, 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(tr(ref, 'tower_unlock_${u.id}'),
-                            style: paper.bodyMedium),
-                        if (waits(u))
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                                '${tr(ref, 'tower_unlock_first')}'
-                                '${tr(ref, 'tower_unlock_${u.needs}').replaceAll(RegExp(r'[.]$'), '')}',
-                                key: Key('tower_unlock_first_${u.id}'),
-                                style:
-                                    paper.bodySmall?.copyWith(color: inkGrey)),
-                          ),
-                      ],
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // The first unlock's price does not last: a tap on the row says
+              // so (#1744), as a tap on a shut perk says why.
+              onTap: progress.firstUnlockPriceOn(u)
+                  ? () => ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(
+                        content: Text(tr(ref, 'tower_unlock_price_note'))))
+                  : null,
+              child: InkPaperPanel(
+                key: Key('tower_unlock_${u.id}'),
+                wear: false,
+                padding: const EdgeInsets.fromLTRB(46, 16, 20, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(tr(ref, 'tower_unlock_${u.id}'),
+                              style: paper.bodyMedium),
+                          if (waits(u))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                  '${tr(ref, 'tower_unlock_first')}'
+                                  '${tr(ref, 'tower_unlock_${u.needs}').replaceAll(RegExp(r'[.]$'), '')}',
+                                  key: Key('tower_unlock_first_${u.id}'),
+                                  style: paper.bodySmall
+                                      ?.copyWith(color: inkGrey)),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (progress.unlocked.contains(u.id))
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.check, size: IconSize.s16),
-                      const SizedBox(width: 4),
-                      Text(tr(ref, 'tower_owned')),
-                    ])
-                  else
-                    TowerBuyButton(
-                      key: Key('tower_buy_${u.id}'),
-                      ref: ref,
-                      cost: progress.unlockCost(u),
-                      can: progress.canBuy(u.id),
-                      onBuy: () => ref.read(towerProvider.notifier).buy(u.id),
-                    ),
-                ],
+                    if (progress.unlocked.contains(u.id))
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.check, size: IconSize.s16),
+                        const SizedBox(width: 4),
+                        Text(tr(ref, 'tower_owned')),
+                      ])
+                    else
+                      TowerBuyButton(
+                        key: Key('tower_buy_${u.id}'),
+                        ref: ref,
+                        cost: progress.unlockCost(u),
+                        can: progress.canBuy(u.id),
+                        onBuy: () => ref.read(towerProvider.notifier).buy(u.id),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

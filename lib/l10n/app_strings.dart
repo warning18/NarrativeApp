@@ -2686,6 +2686,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Buy',
     AppLanguage.fr: 'Acheter',
   },
+  // Said on a tap of an unlock, while the first one's price is on (#1744).
+  'tower_unlock_price_note': {
+    AppLanguage.en:
+        'The first unlock is cheaper. After it, every unlock costs full price.',
+    AppLanguage.fr:
+        'Le premier déblocage coûte moins. Ensuite, chacun coûte son plein prix.',
+  },
   'tower_unlock_first': {
     AppLanguage.en: 'First: ',
     AppLanguage.fr: 'D’abord\u00a0: ',

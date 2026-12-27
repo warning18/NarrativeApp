@@ -468,6 +468,11 @@ class TowerProgress {
   int unlockCost(TowerUnlock unlock) =>
       unlocked.isEmpty ? min(unlock.cost, towerFirstUnlockCost) : unlock.cost;
 
+  /// Whether [unlock] is offered under its own cost now: the first unlock's
+  /// price, which the next ones do not have.
+  bool firstUnlockPriceOn(TowerUnlock unlock) =>
+      unlockCost(unlock) < unlock.cost;
+
   /// Whether [id] can be bought now: not owned, its need bought, its cost
   /// ([unlockCost]) in hand.
   bool canBuy(String id) {
