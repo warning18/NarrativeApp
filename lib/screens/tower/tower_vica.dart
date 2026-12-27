@@ -256,9 +256,10 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
       portrait:
           guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
       ring: _rect,
-      // The flag is a main button: a tap on it is never swallowed.
+      // The flag and Fight are main buttons: a tap on it is never swallowed.
       through: [
-        if (_rectIn(context.findRenderObject(), 'flag') case final f?) f,
+        for (final t in const ['flag', 'fight'])
+          if (_rectIn(context.findRenderObject(), t) case final f?) f,
       ],
       top: onOffer ? null : 120,
       bottom: onOffer ? 24 : null,
