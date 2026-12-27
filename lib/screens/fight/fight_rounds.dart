@@ -1411,10 +1411,6 @@ extension _FightRounds on _FightScreenState {
       }
       if (!member.isKnockedOut && isStunned(member.statusEffects)) {
         _fx(VfxStyle.stun, _memberAimKey(member.id), delayMs: 200);
-        // Said over the member, as over a foe (#1842: a lone hero's lost
-        // round went by without a word).
-        _word(_lostRoundKind(member), _memberAimKey(member.id),
-            delayMs: 200, party: true);
         newEntries.add(_LogEntry(
           '${member.displayName} ${trFor(lang, 'stunned_skip_turn_suffix')}',
           _LogKind.info,

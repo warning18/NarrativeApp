@@ -115,14 +115,10 @@ extension _FightEffects on _FightScreenState {
 
   /// Pops [kind]'s word over [target]'s head, in the lettering the player
   /// chose; nothing with the fight's effects off.
-  void _word(EffectWordKind kind, GlobalKey target,
-      {int delayMs = 0, bool party = false}) {
+  void _word(EffectWordKind kind, GlobalKey target, {int delayMs = 0}) {
     if (!mounted || !_effectsOn) return;
     _words.show(
-        trFor(ref.read(appLanguageProvider),
-            'word_${kind.name}${party ? '_party' : ''}'),
-        kind,
-        target,
+        trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
         delayMs: delayMs);
   }
 
