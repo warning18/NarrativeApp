@@ -2117,6 +2117,20 @@ extension _FightSimple on _FightScreenState {
     );
   }
 
+  /// In the die's place while the player loses the round, stunned or frozen
+  /// with nobody else to roll: what happened (#1842). Nothing otherwise.
+  Widget _roundLostLine(TextStyle Function(double, {Color c}) ts) {
+    final word = _roundLostWord;
+    if (word == null || _over) return const SizedBox.shrink();
+    return Center(
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text('${tr(ref, word)} ${tr(ref, 'fight_round_lost')}',
+                key: const Key('fight_round_lost'),
+                textAlign: TextAlign.center,
+                style: ts(14, c: fxPaper).copyWith(shadows: gaugeOutline))));
+  }
+
   /// The die strip: the die in the middle with the written buttons round it
   /// (Reroll, Confirm, Roll: FightDieRow), the swipe up and the screen-reader
   /// action that confirm the throw, and what the die will do.
@@ -2134,7 +2148,7 @@ extension _FightSimple on _FightScreenState {
     TextStyle Function(double, {Color c}) ts,
     bool tight,
   ) {
-    if (acting.isEmpty) return const SizedBox.shrink();
+    if (acting.isEmpty) return _roundLostLine(ts);
     final rolled = _awaitingDecision || _rolling;
     final foesTurn = _foePhase || _foeTurn || _foesBusy;
     final dieSize =

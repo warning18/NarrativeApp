@@ -1412,6 +1412,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// round out instead, and their effects aren't ticked a second time.
   Set<String> _sittingOut = {};
 
+  /// Why the player sits this round out (the words' key: stunned or frozen),
+  /// or null: said in the die's place while nobody can roll (#1842).
+  String? _roundLostWord;
+
   @override
   Widget build(BuildContext context) {
     final diceAsync = ref.watch(localizedDbProvider(diceSchema));

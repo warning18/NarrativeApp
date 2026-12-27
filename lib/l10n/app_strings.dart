@@ -16888,6 +16888,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'word_crit': {AppLanguage.en: 'Critical!', AppLanguage.fr: 'Critique\u00a0!'},
   'word_burn': {AppLanguage.en: 'Burning!', AppLanguage.fr: 'Brûlure\u00a0!'},
+  // After "Stunned!" or "Frozen!", in the die's place: the hero does not play
+  // this round (#1842).
+  'fight_round_lost': {
+    AppLanguage.en: 'You lose this round.',
+    AppLanguage.fr: 'Vous perdez cette manche.',
+  },
+  // The same two words said of the party (Narrative: nouns in French, no
+  // gender to guess; the foes keep word_stun and word_frozen).
+  'word_stun_party': {
+    AppLanguage.en: 'Stunned!',
+    AppLanguage.fr: 'Étourdissement\u00a0!',
+  },
+  'word_frozen_party': {
+    AppLanguage.en: 'Frozen!',
+    AppLanguage.fr: 'Gel\u00a0!',
+  },
   'word_stun': {AppLanguage.en: 'Stunned!', AppLanguage.fr: 'Étourdi\u00a0!'},
   'word_dodge': {AppLanguage.en: 'Dodge!', AppLanguage.fr: 'Esquive\u00a0!'},
   'word_parry': {AppLanguage.en: 'Parry!', AppLanguage.fr: 'Parade\u00a0!'},
