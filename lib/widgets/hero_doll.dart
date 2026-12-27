@@ -167,6 +167,9 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     if (old.id != widget.id) {
       _dir = 0;
       _drag = 0;
+      // Another figure (an arrow, a swipe, the next step): the hint has
+      // been read; it is not said twice.
+      _showHint = false;
     }
   }
 
@@ -175,6 +178,7 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     final steps = (_drag / heroDollStepPixels).round();
     if (steps != 0) {
       setState(() {
+        _showHint = false; // turned once: the hint is done
         _dir = (_dir - steps) % 8; // a drag to the right turns it to its left
         _drag -= steps * heroDollStepPixels;
       });

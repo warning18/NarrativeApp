@@ -98,7 +98,8 @@ void main() {
     await tester.pump();
     // Picked: the open card tells no clan that will court the hero.
     expect(find.byKey(const Key('open_choice_warrior')), findsOneWidget);
-    expect(find.byKey(const Key('rp_summary')), findsOneWidget);
+    // The step chips and the open card name the pick: no box says it twice.
+    expect(find.byKey(const Key('rp_summary')), findsNothing);
     expect(tester.widgetList(find.byType(ClanDisc)), isEmpty);
     expect(tester.widget<FilledButton>(start).onPressed, isNotNull);
 

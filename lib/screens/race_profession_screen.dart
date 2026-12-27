@@ -438,9 +438,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                // The Tower's doll shows the pick only while it is the one on
-                // the stage: browsing another, the summary would be stale.
-                if (both && (!_tower || chosenHere))
+                // The Tower names the pick in its step chips and its card's
+                // line: a summary box would say it twice (and cover the
+                // rank band), so only the story's page has one.
+                if (both && !_tower)
                   SummaryCard(
                       book: book,
                       raceId: _selectedRaceId!,
