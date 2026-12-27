@@ -83,6 +83,7 @@ void main() {
     final s0 = int.parse(e['RS'] ?? '1');
     final out = StringBuffer();
     final met = <String>{};
+    final landings = <int>{};
     void see(TowerRun run) {
       if (run.isOver) return;
       // A fork's doors, as the door step shows them.
@@ -104,6 +105,13 @@ void main() {
       // step: read from the event it leaves), the others as the landing
       // tells them.
       final ev = towerEventKindOf(run);
+      if (ev != null &&
+          ev != TowerEventKind.merchant &&
+          ev != TowerEventKind.bargain &&
+          run.status == TowerStatus.climbing &&
+          !run.isDescent) {
+        landings.add(run.floor);
+      }
       if (ev != null &&
           ev != TowerEventKind.merchant &&
           ev != TowerEventKind.bargain &&
@@ -156,6 +164,8 @@ void main() {
     final careful = e['RCAREFUL'];
     if (careful != null) simSpellFirst = true;
     towerBotStepWatch = see;
+    towerMemoryRivalFallThrough = e['RRIVALFALL'] == '1';
+    towerMemoryStoresApart = e['RSPLIT'] == '1';
     try {
       for (var s = s0; s < s0 + n; s++) {
         if ((s - s0) % perPlayer == 0) {
@@ -169,10 +179,16 @@ void main() {
                   ? just
                   : (1 + step * (since[id] ?? 0)).clamp(0, cap).toDouble(),
           };
+          if (e['RNOEV'] == '1') {
+            w['rival'] = w['test'] = w['shortcut'] = 1;
+          }
+          final rivalCap = double.tryParse(e['RRIVALCAP'] ?? '');
+          if (rivalCap != null && w['rival']! > rivalCap) w['rival'] = rivalCap;
           w['merchant'] = ((w['trader'] ?? 1) + (w['stranger'] ?? 1)) / 2;
           towerMemoryWeights = w;
         }
         met.clear();
+        landings.clear();
         final int won, floor;
         if (careful != null) {
           final climb = sweepClimb(s, 0, careful, e['RU'] ?? 'all',
@@ -203,11 +219,14 @@ void main() {
             metLast.remove(id);
           }
         }
-        out.writeln('$s $won $floor ${(met.toList()..sort()).join(' ')}');
+        out.writeln('$s $won $floor ${(met.toList()..sort()).join(' ')} '
+            'nev:${landings.length}');
       }
     } finally {
       towerBotStepWatch = null;
       towerMemoryWeights = null;
+      towerMemoryRivalFallThrough = false;
+      towerMemoryStoresApart = false;
       simSpellFirst = false;
     }
     File(e['ROUT']!).writeAsStringSync(out.toString());

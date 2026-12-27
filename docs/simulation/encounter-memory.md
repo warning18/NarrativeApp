@@ -203,3 +203,37 @@ Not built; my view of each:
 6. **Words** (parley lines, companion remarks, a Descent event's scene):
    yes, and outside Core: Narrative's text pools could use the same count so
    the same line is not read twice running. Cheapest win of all.
+
+## "Never how many": the rival options (manager's follow-up)
+
+Landing events counted directly (a landing telling a rival, a test, a
+shortcut or a parley), 2,000 games a cell, events a game (±0.08) and wins:
+
+| Option | New | Average | Every unlock |
+|---|---|---|---|
+| today | 2.96 / 3.60 % | 3.93 / 16.05 % | 4.26 / 24.20 % |
+| memory as proposed | 2.87 / 3.85 % | 3.79 / 15.80 % | 4.13 / 26.15 % |
+| (a) rival weight at most 1.5 | 2.94 / 3.95 % | 3.83 / 15.20 % | 4.16 / 25.65 % |
+| (b) a rival with no grudge falls to the next kind | 2.92 / 3.95 % | 3.83 / 15.80 % | 4.17 / 26.30 % |
+| (a) + parley apart from the stores | 2.92 / 4.00 % | 3.85 / 15.40 % | 4.18 / 25.90 % |
+| (b) + parley apart from the stores | 2.90 / 4.25 % | 3.85 / 15.95 % | 4.19 / 26.25 % |
+| **(c) floor events untouched + parley apart** | **2.98 / 4.15 %** | **3.92 / 15.85 %** | **4.24 / 25.55 %** |
+
+Neither rival option holds the count alone: about 2.5 % of the loss is the
+rival, the rest is the merchant (weighed up when the Stranger was not seen)
+taking parleys' landings (a store is no event), and the floor band itself:
+its three events hold on different floors (the rival and the shortcut need a
+skip that fits, the rival a grudge, the test neither), so any reweighting
+among them moves share onto floors where it holds nothing.
+
+**Kept: (c).** The floor events' draw (rival, test, shortcut) is left as it
+is; the landing's parley keeps its share and only the merchant and the
+bargain share theirs by weight; the keeper, the doors and the Descent events
+as proposed. Events a game match today's on all three players. Those three
+floor events were the ones every player already meets within 5 to 10 games
+(rival not met after 10: 11 / 6 / 3 %), so nothing that needed the memory is
+lost; the rare merchants and the Stranger keep their whole gain (skill seller
+met 0.8 → 3.5 %, dice seller 1.1 → 3.8 %, Stranger 16 → 20 %, new player).
+
+New player on (c), 16,000 climbs, paired: **3.93 → 3.89 % (−0.04 ± 0.32)**,
+under the 4 % cap. (The 2,000-game cell's 4.15 % above is noise.)

@@ -14,6 +14,15 @@ import 'tower_rare_merchants.dart';
 /// id left out weighs 1. Null: today's draws.
 Map<String, double>? towerMemoryWeights;
 
+/// The study's rival option (b): a rival the memory added that holds no
+/// grudge falls to the next kind (tower_events.dart, _rivalFallThrough).
+bool towerMemoryRivalFallThrough = false;
+
+/// The study's option: the landing's parley keeps today's share, only the
+/// merchant and the bargain share theirs by weight (a store never takes an
+/// event's place).
+bool towerMemoryStoresApart = false;
+
 /// [id]'s weight this game.
 double towerMemoryWeightOf(String id) => towerMemoryWeights?[id] ?? 1;
 

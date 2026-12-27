@@ -644,9 +644,17 @@ _Drawn? _peacefulDrawn(int seed, int floor, int rules) {
   final roll = random.nextInt(20) + 1;
   // Rules 36's study (tower_memory.dart): the three shares weighted, their
   // total kept (the merchant's weight, his keepers' mean: set with them).
-  final sh = towerMemoryShares(
-      [towerParleyShare, towerMerchantShareOf(rules), towerBargainShare],
-      const ['parley', 'merchant', 'bargain']);
+  // Option: events and stores apart (towerMemoryStoresApart): the parley
+  // keeps today's share, the merchant and the bargain share theirs.
+  final sh = towerMemoryStoresApart
+      ? [
+          towerParleyShare,
+          ...towerMemoryShares([towerMerchantShareOf(rules), towerBargainShare],
+              const ['merchant', 'bargain'])
+        ]
+      : towerMemoryShares(
+          [towerParleyShare, towerMerchantShareOf(rules), towerBargainShare],
+          const ['parley', 'merchant', 'bargain']);
   if (u < sh[0]) {
     return _Drawn(TowerEventKind.parley, 0, roll, clanId: clanId);
   }
@@ -1635,9 +1643,31 @@ _Drawn? _eventOf(TowerRun run) {
   // one chosen through the Rival door always holds (the December review:
   // the door promised a skip that never came when no grudge held).
   if (drawn.kind == TowerEventKind.rival && !quiet && !towerRivalHolds(run)) {
-    return null;
+    return _rivalFallThrough(run, drawn);
   }
   return drawn;
+}
+
+/// Rules 36's study (towerMemoryRivalFallThrough): a rival drawn with no
+/// grudge in the share the memory added to his (above today's
+/// [towerRivalShare]) falls to the test or the shortcut, by their weighted
+/// shares, so the memory adds no empty landing. Null otherwise (today's).
+_Drawn? _rivalFallThrough(TowerRun run, _Drawn drawn) {
+  if (!towerMemoryRivalFallThrough || towerMemoryWeights == null) return null;
+  final u = towerRandom(run.seed, run.floor, TowerStream.board).nextDouble();
+  final sh = towerMemoryShares(
+      [towerRivalShare, towerSetbackShare, towerShortcutShare],
+      const ['rival', 'test', 'shortcut']);
+  if (u < towerRivalShare || sh[0] <= towerRivalShare) return null;
+  final v = (u - towerRivalShare) / (sh[0] - towerRivalShare);
+  final test = v < sh[1] / (sh[1] + sh[2]);
+  if (test) {
+    return run.setbacks < towerSetbacksPerRun
+        ? _Drawn(TowerEventKind.test, drawn.fall, drawn.roll)
+        : null;
+  }
+  if (towerStraightAmbush(run)) return null;
+  return _Drawn(TowerEventKind.shortcut, drawn.fall, drawn.roll);
 }
 
 /// The event the seed draws on [floor] of [run] (a floor event, else the
