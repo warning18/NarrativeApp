@@ -27,35 +27,15 @@ import 'support/fonts.dart';
 import 'support/tower_guard_runs.dart';
 import 'support/tower_screens_152.dart';
 import 'support/weather_layers.dart' show PaintWalk;
+import 'support/weather_pieces.dart';
 
 /// Pixels let off along a piece's rim (rounding, a slanted edge).
 const double _rim = 2;
 
-/// What [box] shows on the screen: its rect within every clip above it; null
-/// when it is not painted, faded away or clipped out.
-Rect? _seen(RenderBox box, PaintWalk walk) {
-  if (!walk.painted(box) || !box.hasSize || box.size.isEmpty) return null;
-  var rect = MatrixUtils.transformRect(
-      box.getTransformTo(null), Offset.zero & box.size);
-  RenderObject child = box;
-  for (var p = box.parent; p != null; p = p.parent) {
-    final c = p.describeApproximatePaintClip(child);
-    if (c != null) {
-      rect =
-          rect.intersect(MatrixUtils.transformRect(p.getTransformTo(null), c));
-    }
-    child = p;
-  }
-  return rect.width <= 0 || rect.height <= 0 ? null : rect;
-}
-
 /// The faults of every cut layer on the screen now.
 List<String> holeFaults(WidgetTester tester) {
   final walk = PaintWalk(tester.binding.renderViews.first);
-  final pieces = <Rect>[
-    for (final e in find.byType(NoWeather).evaluate())
-      if (_seen(e.renderObject! as RenderBox, walk) case final r?) r,
-  ];
+  final pieces = seenPieces(tester, walk);
   // The pieces no other covers whole, the biggest first: past the cap the
   // small ones are let off.
   double area(Rect r) => r.width * r.height;
