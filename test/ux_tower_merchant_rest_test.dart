@@ -62,6 +62,8 @@ void main() {
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
       'tower_arrival_seen': '${run.seed}:${run.floor}',
+      // Vica's one-time hint is read: her line takes the first tap.
+      'tower_inventory_hint_seen': true,
     });
     usePhone(tester, const Size(412, 892));
     final container = ProviderContainer(overrides: [
