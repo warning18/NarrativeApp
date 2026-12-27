@@ -57,11 +57,11 @@ void main() {
     final stun = e['RSTUN'] == '1';
     simStunGuard = stun;
     simCounterByCalling = stun
-        ? const {
+        ? {
             'warrior': 1.02,
             'mage': 1.03,
             'rogue': 1.01,
-            'cleric': 1.03,
+            'cleric': double.parse(e['RSC'] ?? '1.03'),
             'ranger': 1.01,
           }
         : const {};
@@ -94,7 +94,7 @@ void main() {
           });
       header ??= '# rules ${run.rules} descent ${run.isDescent} '
           'decFixes ${run.decFixes} unlocks ${e['RU'] ?? 'none'} '
-          'calling ${e['RC']} gear $descentGearStudy depth $descentTreasureDepth foes $descentStudyFoeScale from $descentStudyFoeFrom stun ${e['RSTUN'] ?? '0'} '
+          'calling ${e['RC']} gear $descentGearStudy depth $descentTreasureDepth foes $descentStudyFoeScale from $descentStudyFoeFrom stun ${e['RSTUN'] ?? '0'} cleric ${e['RSC'] ?? '1.03'} '
           'seeds $s0..${s0 + n - 1}';
       wins['${run.status == TowerStatus.won}'] =
           (wins['${run.status == TowerStatus.won}'] ?? 0) + 1;

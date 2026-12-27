@@ -541,6 +541,16 @@ List<TowerReward> descentTreasureCards(
   ];
 }
 
+/// Whether [run] stands on a deep Treasure whose table deals its cards at
+/// once (the study's bit 256 with the Treasure rule's bit 64).
+bool descentTreasureOnTable(TowerRun run) {
+  if (!run.isDescent || descentGearStudy & 320 != 320) return false;
+  final node = descentNodeOf(run);
+  return node != null &&
+      node.kind == DescentNodeKind.treasure &&
+      node.depth >= descentTreasureDepth;
+}
+
 /// The study's Treasure rule (descentGearStudy bit 64): from this depth on.
 int descentTreasureDepth = 7;
 
@@ -697,6 +707,11 @@ TowerRun towerDealTable(
   // yet (TowerRun.atPouchStep); towerOpenPouch deals the cards.
   TowerRun? pouchStep(TowerTableKind table) {
     if (!run.pouches) return null;
+    // The study's bit 256: a deep Treasure deals its three cards at once,
+    // the upgrade one of them (descentTreasureCards), no pouch first.
+    if (table == TowerTableKind.loot && descentTreasureOnTable(run)) {
+      return null;
+    }
     final step = run.copyWith(
         offer: const [],
         table: table,
