@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/descent_map.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/sim_combat.dart'
+    show simCounterByCalling, simCounterFrom, simCounterHealth, simStunGuard;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart'
     show descentGearStudy, descentTreasureDepth;
@@ -49,6 +51,22 @@ void main() {
     descentGearStudy = int.parse(e['RG'] ?? '0');
     descentTreasureDepth = int.parse(e['RT'] ?? '7');
     descentStudyFoeScale = double.parse(e['RF'] ?? '1');
+    descentStudyFoeFrom = int.parse(e['RFD'] ?? '1');
+    // RSTUN 1: Core-2's stun rule (claude/core-2-stun-measure @0aa4c28c1),
+    // no two lost rounds in a row, foes' health per calling from depth 6.
+    final stun = e['RSTUN'] == '1';
+    simStunGuard = stun;
+    simCounterByCalling = stun
+        ? const {
+            'warrior': 1.02,
+            'mage': 1.03,
+            'rogue': 1.01,
+            'cleric': 1.03,
+            'ranger': 1.01,
+          }
+        : const {};
+    simCounterHealth = 1;
+    simCounterFrom = 6;
     // By depth: fights read, then pieces worn by number (0, 1, 2, 3, 4+).
     final fights = <int, int>{}, wins = <String, int>{};
     final worn = <int, List<int>>{}, wornRare = <int, Map<String, int>>{};
@@ -76,7 +94,7 @@ void main() {
           });
       header ??= '# rules ${run.rules} descent ${run.isDescent} '
           'decFixes ${run.decFixes} unlocks ${e['RU'] ?? 'none'} '
-          'calling ${e['RC']} gear $descentGearStudy depth $descentTreasureDepth foes $descentStudyFoeScale '
+          'calling ${e['RC']} gear $descentGearStudy depth $descentTreasureDepth foes $descentStudyFoeScale from $descentStudyFoeFrom stun ${e['RSTUN'] ?? '0'} '
           'seeds $s0..${s0 + n - 1}';
       wins['${run.status == TowerStatus.won}'] =
           (wins['${run.status == TowerStatus.won}'] ?? 0) + 1;

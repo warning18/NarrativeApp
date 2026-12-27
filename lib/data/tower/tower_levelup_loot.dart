@@ -530,7 +530,8 @@ List<TowerReward> descentTreasureCards(
       node.depth < descentTreasureDepth) {
     return cards;
   }
-  final up = descentTreasureUpgradeOf(hero, data.items);
+  final up = descentTreasureUpgradeOf(hero, data.items,
+      plain: descentGearStudy & 128 != 0);
   if (up == null || cards.any((c) => c.id == up)) return cards;
   final at = cards.indexWhere((c) => c.kind == TowerRewardKind.gear);
   final i = at >= 0 ? at : cards.length - 1;
@@ -547,8 +548,8 @@ int descentTreasureDepth = 7;
 /// the weapon, top, bottom, head and feet; a tie in that order): the item of
 /// that slot with the smallest number above it, any chapter, not owned; null
 /// when nothing in the game beats it.
-String? descentTreasureUpgradeOf(
-    SimCharacter hero, Map<String, dynamic> items) {
+String? descentTreasureUpgradeOf(SimCharacter hero, Map<String, dynamic> items,
+    {bool plain = false}) {
   int numberOf(String id) {
     final m = items[id];
     if (m is! Map) return 0;
@@ -570,12 +571,19 @@ String? descentTreasureUpgradeOf(
   var bestN = 1 << 30;
   for (final MapEntry(:key, :value) in items.entries) {
     if (value is! Map || value['isEquippable'] != true) continue;
-    if (value['descentOnly'] == true) continue;
+    // [plain] (bit 128): the Descent's own plain steps drawn too, and
+    // preferred to another piece of the same number.
+    final own = value['descentOnly'] == true;
+    if (own && !plain) continue;
     if (value['equipSlot']?.toString() != weakest) continue;
     if (hero.ownedItemIds.contains(key)) continue;
     final n = numberOf(key);
     if (n <= low) continue;
-    if (n < bestN || (n == bestN && key.compareTo(best!) < 0)) {
+    final bestOwn =
+        best != null && (items[best] as Map?)?['descentOnly'] == true;
+    if (n < bestN ||
+        (n == bestN &&
+            (own && !bestOwn || own == bestOwn && key.compareTo(best!) < 0))) {
       bestN = n;
       best = key;
     }

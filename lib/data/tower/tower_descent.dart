@@ -407,7 +407,7 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
           rules: standIn.rules,
           foeScale: standIn.foeScale *
               descentScaleOf(node.depth, update: run.descentUpdate) *
-              descentStudyFoeScale,
+              (node.depth >= descentStudyFoeFrom ? descentStudyFoeScale : 1),
           armour: standIn.armour,
           quietEarly: run.descentGate,
           lateDamage: run.descentGate
@@ -423,3 +423,6 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
 
 /// The Descent's gear study: its foes' counterweight (1 as shipped).
 double descentStudyFoeScale = 1.0;
+
+/// The depth the study's counterweight starts at (1: every depth).
+int descentStudyFoeFrom = 1;
