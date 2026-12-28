@@ -147,6 +147,18 @@ void main() {
       final stance = skills['bulwark_stance'] as Map<String, dynamic>;
       expect(skillSummary(stance, 0, t), 'heals 3 · Earth');
     });
+
+    test('a blow that falls on the others says its share (#1879)', () {
+      ({String key, List<String> values})? splash(String id) =>
+          tierTable(skills[id] as Map<String, dynamic>)
+              .where((r) => r.key.startsWith('splash_label'))
+              .firstOrNull;
+      final whirl = splash('warrior_whirlwind')!;
+      expect(whirl.key, 'splash_label');
+      expect(whirl.values, everyElement('50%'));
+      expect(splash('mage_chain_lightning')!.key, 'splash_label_one');
+      expect(splash('warrior_shield_bash'), isNull);
+    });
   });
 
   group('the screen', () {

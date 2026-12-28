@@ -3,6 +3,7 @@
 // takes. For the route, the floor's sheet and the fire. Read-only.
 import '../climate.dart' show WeatherKind;
 import '../weather_effects.dart' show TowerSkyPair, towerSkyPairs;
+import 'descent_map.dart' show descentDepths;
 import 'tower_run.dart';
 import 'tower_tables.dart' show towerTop;
 import 'tower_weather.dart' show towerRunWeatherAt, towerStretchWeatherRules;
@@ -56,17 +57,25 @@ class TowerSkySpan {
 
 /// The skies ahead of [run] from the floor it stands on, the present one
 /// first and the last one of the climb last (the Hooded Stranger's charm
-/// counted in). Empty when the climb foretells none: no weather, or rules
-/// before 29.
+/// counted in). Empty when the climb foretells none: no weather, rules
+/// before 29, or a descent begun before rules 32.
 List<TowerSkySpan> towerSkiesAhead(TowerRun run) {
-  if (!run.weather || run.rules < towerStretchWeatherRules) return const [];
+  // (A descent keeps rules 16: its update, rules 32, is its own flag.)
+  if (!run.weather ||
+      (run.rules < towerStretchWeatherRules && !run.descentUpdate)) {
+    return const [];
+  }
+  // A descent foretells its own sky only on rules 32 (TowerRun.descentUpdate):
+  // one already under way keeps its old tags. Its last depth is the 24th.
+  if (run.isDescent && !run.descentUpdate) return const [];
+  final top = run.isDescent ? descentDepths : towerTop;
   final spans = <TowerSkySpan>[];
   var from = run.floor;
-  while (from <= towerTop) {
+  while (from <= top) {
     final kind = towerRunWeatherAt(run, from)!.sky.kind;
     TowerStormAhead? storm;
     var at = from;
-    while (at <= towerTop) {
+    while (at <= top) {
       final weather = towerRunWeatherAt(run, at)!;
       if (weather.sky.kind != kind) break;
       if (weather.stormCertain) {

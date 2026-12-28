@@ -319,7 +319,15 @@ void main() {
   // floor): was 15 / 145 / 8074.
   // The simulator plays the skills' extras (#1798, QA's OK): was
   // 17 / 143 / 8056.
-  const none = (top: 17, floor20: 142, floorSum: 8052);
+  // Whirlwind's half splash (#1879) and the merchant of floor 9 (#1241,
+  // tower_floor9_stall.dart): was 17 / 142 / 8052.
+  // 2.10.530, rules 33 live (the Elite told before its fight, its XP
+  // unpaid; every rank gains at least one; QA's OK; on rules 32 the bot
+  // still gives the old pin): was 19 / 157 / 8347.
+  // 2.10.538, rules 34 live (the stun rule and its foes' health by calling,
+  // the user's yes; QA's OK; on rules 33 the bot still gives the old pin):
+  // was 20 / 157 / 8383.
+  const none = (top: 16, floor20: 158, floorSum: 8441);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -339,7 +347,13 @@ void main() {
   // Rules 31 (#1917): was 115 / 385 / 12121.
   // The simulator plays the skills' extras (#1798, QA's OK): was
   // 120 / 390 / 12202.
-  const all = (top: 121, floor20: 391, floorSum: 12212);
+  // Whirlwind's half splash (#1879) and the merchant of floor 9 (#1241): was
+  // 121 / 391 / 12212.
+  // 2.10.530, rules 33 live (QA's OK; on rules 32 the bot still gives the
+  // old pin): was 114 / 391 / 12171.
+  // 2.10.538, rules 34 live (QA's OK; on rules 33 the bot still gives the
+  // old pin): was 124 / 398 / 12301.
+  const all = (top: 115, floor20: 397, floorSum: 12289);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

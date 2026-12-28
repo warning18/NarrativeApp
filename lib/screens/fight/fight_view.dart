@@ -437,7 +437,7 @@ extension _FightView on _FightScreenState {
     return Container(
       key: const Key('fight_setup_die'),
       decoration: BoxDecoration(
-          color: const Color(0xFF0E0E14),
+          color: Palette.fightInk,
           border: Border.all(color: Palette.pixelSlate)),
       padding: const EdgeInsets.all(6),
       child: Row(children: [
@@ -560,8 +560,6 @@ extension _FightView on _FightScreenState {
                 badge(pixelBlade, const Color(0xFFD4A84B), '${enemy.damage}',
                     tr(ref, 'damage_label')),
               ]),
-              Text('(${tr(ref, 'scaled_to_level')} $_playerLevel)',
-                  style: theme.textTheme.labelSmall),
               if (enemy.affixes.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 _buildAffixChips(enemy, withDescriptions: true),
@@ -867,7 +865,6 @@ extension _FightView on _FightScreenState {
                 Positioned.fill(child: _buildFaceTip()),
                 if (widget.modifiers.autoFirstRoll)
                   Positioned.fill(child: _buildAutoRollStamp()),
-                if (TowerPanelStyle.of(context)) _buildTowerVica(),
               ],
             ),
           ),

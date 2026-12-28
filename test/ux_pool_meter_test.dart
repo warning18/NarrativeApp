@@ -17,6 +17,12 @@ void main() {
     expect(find.byKey(const Key('pool_full_bracket')), findsOneWidget);
     expect(find.text('FULL'), findsOneWidget);
 
+    // The new fight pages say no word for a full pool (the number is gold).
+    await tester.pumpWidget(
+        _wrap(const PoolMeter(mana: 6, maxMana: 6, showFull: false)));
+    expect(find.text('FULL'), findsNothing);
+    expect(find.byKey(const Key('pool_full_bracket')), findsOneWidget);
+
     await tester
         .pumpWidget(_wrap(const PoolMeter(mana: 6, maxMana: 6, overflow: 2)));
     expect(find.text('OVER +2'), findsOneWidget);

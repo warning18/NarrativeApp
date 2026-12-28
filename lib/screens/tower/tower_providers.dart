@@ -2,8 +2,6 @@
 // the Tower's own save (tower_save.dart: its two keys, apart from the
 // story's) and the one place a run or the marks change. The screens move a
 // run only through lib/data/tower/ and this controller.
-import '../../data/tower/tower_first_legate.dart' show towerFirstLegateFor;
-import '../../data/tower/tower_upper_slope.dart' show towerUpperSlopeOn;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -16,12 +14,9 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
     show towerAutoFirstRollProvider, towerFoeRealDiceProvider;
-import '../../data/tower/tower_discovery.dart' show towerOathsLateFor;
-import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
-import '../../data/tower/tower_descent.dart' show towerDescentRules;
 import '../../data/tower/tower_clans_open.dart'
     show towerStartOathsFor, towerStartPoolFor, towerUnlockOffered;
-import '../../data/tower/tower_grudges.dart' show towerWithPast;
+import '../../data/tower/tower_begin.dart' show towerBeginRun;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
 import '../../data/tower/tower_clan_rank.dart'
     show towerClanRankOn, towerClanRanksFor;
@@ -41,11 +36,13 @@ import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
 import '../../data/tower/tower_change.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
-import '../../data/tower/tower_tables.dart'
-    show towerEventsLive, towerRulesLive;
+import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
+import '../../data/feature_unlocks.dart' show GameFeature;
+import '../../providers/player_session_provider.dart'
+    show playerSessionProvider;
 import 'tower_fight_launcher.dart';
 import '../../data/tower/tower_skill_face.dart' show towerPlaceSkill;
 
@@ -151,6 +148,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? mastery,
       bool Function()? clanRank,
       bool Function()? clansOpen,
+      bool Function()? conditionsOpen,
       bool Function()? callingsOpen,
       Future<void> Function()? flagsLoaded})
       : _flagsLoaded = flagsLoaded,
@@ -164,6 +162,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _calmFirst = calmFirst,
         _foeRealDice = foeRealDice,
         _clansOpen = clansOpen,
+        _conditionsOpen = conditionsOpen,
         _callingsOpen = callingsOpen,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
@@ -212,6 +211,11 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// The Tower's clans from the hero (tower_clans_open.dart), read as a
   /// climb begins and as the shop sells.
   final bool Function()? _clansOpen;
+
+  /// The story's battlefield conditions open (the feature ladder's
+  /// GameFeature.conditions), read once as a descent begins
+  /// (TowerRun.descentConditionsShut); null, open.
+  final bool Function()? _conditionsOpen;
 
   /// Every calling open (tower_clans_open.dart), read as the shop sells.
   final bool Function()? _callingsOpen;
@@ -390,18 +394,21 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         ? sworn
         : '';
     final runSeed = seed ?? Random().nextInt(1 << 31);
-    var started = towerStart(
-      clanId: oath,
+    // The one start of a new climb or descent (tower_begin.dart), the
+    // simulator's too: a descent with every Descent rule of today's
+    // (descentStart; until v2.10.54x the app built it here without them).
+    var started = towerBeginRun(
       seed: runSeed,
       raceId: raceId,
       professionId: professionId,
+      progress: progress,
+      data: data,
+      descent: descent,
+      clanId: oath,
       clanPool: pool,
-      startUnlocks: progress.startUnlocks,
-      unlocksOwned: progress.unlocksOwned,
-      // A descent has its own nodes in place of the floors' events.
-      events: descent ? 0 : towerEventsLive,
-      // The Level Up and loot rules (Core's rules 2).
-      rules: descent ? towerDescentRules : towerRulesLive,
+      // A descent clamps the rules to its own (towerDescentRules) and keeps
+      // the flags of every rule asked.
+      rules: towerRulesLive,
       heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
         final picked? when progress.isHeatOpen(picked) => picked,
         // The Heat step's pick, à la carte's included (v2.10.45x, the
@@ -410,32 +417,9 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         // and open.
         _ => progress.isHeatOpen(heat) ? heat : progress.heatOpen,
       },
-      perks: progress.wornPerks,
       friend: friend ?? '',
-      // The discovery (tower_discovery.dart): a new player's oaths wait for
-      // floor 10's boss.
-      oathsLate: !descent && towerOathsLateFor(progress),
-      data: data,
+      conditionsOpen: _conditionsOpen?.call() ?? true,
     );
-    // The first Legate (tower_first_legate.dart): softer until a climb has
-    // gone past floor 10.
-    started = started.copyWith(
-        firstLegate: !descent && towerFirstLegateFor(progress));
-    // Floor 21 as a slope (tower_upper_slope.dart).
-    started = started.copyWith(upperSlope: towerUpperSlopeOn);
-    // The oath's own pace and the fourth clans (v2.10.447): new climbs only.
-    started = started.copyWith(clanOathPace: towerClanOathPaceOn);
-    // The December review's rule fixes: new climbs only.
-    started = started.copyWith(
-        decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
-    // The Green Descent (tower_descent.dart descentStart): the same start,
-    // its map's way in as the first node.
-    if (descent) {
-      started = started.copyWith(
-          mode: TowerMode.descent,
-          path: [descentMapOf(runSeed, rules: descentRulesLive).entry.id],
-          descentRules: descentRulesLive);
-    }
     started = started.copyWith(
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
         riskyGamble: _riskyGamble?.call(),
@@ -456,8 +440,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // Calling mastery (tower_mastery.dart): its rank 2 die from the
     // calling's points, when the trial is on.
     final mastery = _mastery?.call() ?? towerMasteryOn;
-    // Rivals with a reason (tower_grudges.dart): the record's past copied in.
-    started = towerWithPast(started, progress);
     final run = started.copyWith(
         clanRank: clanRank,
         clanRanks: clanRanks,
@@ -664,10 +646,17 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 }
 
 final towerProvider =
-    StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
-        (ref) => TowerController(
+    StateNotifierProvider<TowerController, AsyncValue<TowerState>>((ref) =>
+        TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
             foeRealDice: () => ref.read(towerFoeRealDiceProvider),
+            // The story's session, as the app holds it (read, never begun
+            // here: a start without one plays the conditions, as told).
+            conditionsOpen: () =>
+                !ref.read(playerSessionProvider.exists) ||
+                ref
+                    .read(playerSessionProvider)
+                    .featureOpen(GameFeature.conditions),
             flagsLoaded: () => Future.wait([
                   for (final flag in [
                     towerAutoFirstRollProvider,

@@ -58,7 +58,14 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     super.dispose();
   }
 
-  PracticeStep get _step => _steps[_index];
+  /// The Roll step shown over a step that needs a thrown die while only
+  /// Roll is on screen (a round the player moved on).
+  bool _rollFirst = false;
+
+  PracticeStep get _step => _rollFirst
+      ? _steps.firstWhere((st) => st.until == PracticeUntil.rolled,
+          orElse: () => _steps[_index])
+      : _steps[_index];
 
   bool get _last => _index == _steps.length - 1;
 
@@ -99,10 +106,33 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
       });
       return;
     }
-    if (on && !_last && _done(_step)) {
+    if (on && !_last && _done(_steps[_index])) {
       _next();
       return;
     }
+    // A step waits for a button that is on screen, and names it: Confirm
+    // chosen where Reroll was asked leaves a new round with only Roll, so
+    // the Roll step is shown again until the die is thrown; a die thrown
+    // while Roll was asked has nothing left to wait for.
+    var rollFirst = false;
+    if (on && _newPage && !_last) {
+      final roll = _button(tr(ref, 'roll_dice_button')) != null;
+      final confirm = _button(tr(ref, 'confirm_roll_button')) != null;
+      final needsDie = switch (_steps[_index].until) {
+        PracticeUntil.rerolled ||
+        PracticeUntil.meterFull ||
+        PracticeUntil.confirmed ||
+        PracticeUntil.held =>
+          true,
+        _ => false,
+      };
+      rollFirst = needsDie && roll && !confirm;
+      if (_steps[_index].until == PracticeUntil.rolled && confirm && !roll) {
+        _next();
+        return;
+      }
+    }
+    if (rollFirst != _rollFirst) setState(() => _rollFirst = rollFirst);
     final target = _step.target == null ? null : _targetRect(_step.target!);
     final veiled =
         _newPage ? '${_redButtons().join()}|${_roundLines().join()}' : '';
@@ -168,14 +198,15 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
 
   /// The figures and their plates on the new page, which the line never
   /// covers.
-  List<Rect> _sceneParts() {
+  List<Rect> _sceneParts({bool platesOnly = false}) {
     final out = <Rect>[];
     void visit(Element e) {
       final w = e.widget;
       final k = w.key;
       if (w is FightFoePlate ||
           w is FightHeroPlate ||
-          (k is ValueKey<String> &&
+          (!platesOnly &&
+              k is ValueKey<String> &&
               (k.value == 'simple_hero' ||
                   k.value.startsWith('simple_foe_')))) {
         final r = _globalOf(e);
@@ -327,8 +358,10 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     return LayoutBuilder(builder: (context, box) {
       final size = box.biggest;
       // Under the title bar, between its icon rows' ends.
+      // Before the fight the page has its own tags at the top and its Enter
+      // button at the foot: the way out stands just above that button.
       final end = Positioned(
-        top: MediaQuery.paddingOf(context).top + 58,
+        bottom: MediaQuery.paddingOf(context).bottom + 96,
         left: 0,
         right: 0,
         child: Center(
@@ -389,6 +422,19 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
         Rect? local(Rect? r) => r?.shift(-origin);
         // The line over the page's "Your turn" word (hidden under it).
         final yourTurn = local(_globalOf(_keyed('simple_your_turn')));
+        // A sheet never lies on the Fury row, the die or the button a step
+        // names: it opens at the top of the scene, above the highest figure
+        // or plate, when that leaves room for it.
+        Rect? sheetRoom;
+        if (sheet) {
+          // Plates stand above their figures: the room ends above the highest.
+          final highest = [
+            for (final r in _sceneParts(platesOnly: true)) r.shift(-origin).top
+          ].fold<double>(size.height, math.min);
+          final room = Rect.fromLTRB(12, MediaQuery.paddingOf(context).top + 52,
+              size.width - 12, highest - 8);
+          if (room.height >= 150) sheetRoom = room;
+        }
         // A short phone: the line in the strip, so the foe's plate and the
         // figures stay readable. The places it may take, best first; it takes
         // the first its height fits in:
@@ -475,15 +521,18 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
           veils: veils,
           size: size,
           look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,
+          sheetRoom: sheetRoom,
           stripTop: top,
           target: _target,
           title: _speakerName(),
           portrait: guidePortraitAsset(
               ref.watch(playerSessionProvider).alignmentLabel),
           text: tr(ref, _step.textKey),
-          counter: tr(ref, 'practice_counter')
-              .replaceAll('{n}', '${_index + 1}')
-              .replaceAll('{total}', '${_steps.length}'),
+          counter: _last
+              ? ''
+              : tr(ref, 'practice_counter')
+                  .replaceAll('{n}', '${_index + 1}')
+                  .replaceAll('{total}', '${_steps.length}'),
           nextLabel: _step.until != null && !_last
               ? ''
               : tr(ref, _last ? 'practice_end' : 'practice_next'),

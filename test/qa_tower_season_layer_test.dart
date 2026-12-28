@@ -777,10 +777,11 @@ void main() {
     expect(run, isNotNull, reason: 'no floor with a test waiting was found');
     await r.boot(run!);
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    // The setback's sudden-event card comes first; a tap opens the check.
-    expect(await r.tap('tower_event_intro', rounds: 12), isTrue);
+    // The setback opens at once in one sheet, headed by its title (the user's
+    // « less is more », round 2: no sudden-event card before it).
+    expect(r.has('tower_event_intro'), isFalse);
     await r.underEvery(
-        const _Screen('event card', ['tower_event_test'],
+        const _Screen('event card', ['tower_event_test', 'tower_event_head'],
             cards: {'tower_event_test'}),
         _floorWears);
     r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
@@ -835,7 +836,6 @@ void main() {
         });
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
     expect(await r.tap('tower_fight', rounds: 12), isTrue);
-    await tester.tap(find.text('Enter Battle'), warnIfMissed: false);
     await r.settle(20);
     for (var i = 0; i < 60 && _roll.evaluate().isEmpty; i++) {
       await r.settle(1);

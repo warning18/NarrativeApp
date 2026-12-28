@@ -65,17 +65,36 @@ String? _line(AppLanguage language, String key, Map<String, String> fill) {
   return text;
 }
 
+/// The choices that heal and do nothing else: at full health they say so
+/// instead of a share that would give nothing (#1946). The fig's own line
+/// promises no figure, only its outcome does.
+bool _healsOnly(String stem, int option) =>
+    option == 0 && const {'rest', 'pool', 'diary'}.contains(stem);
+
+const String _fullKey = 'tower_door_figure_rest_full';
+
 /// What choice [option] of the stop [stem] does, said before it is taken;
-/// null when the stop has no such line (or it waits for #1757).
-String? descentEffectLine(AppLanguage language, String stem, int option) =>
-    _line(language, 'descent_${stem}_effect_$option', _figures(stem, option));
+/// null when the stop has no such line (or it waits for #1757). [healthFull]:
+/// the hero has nothing to heal.
+String? descentEffectLine(AppLanguage language, String stem, int option,
+        {bool healthFull = false}) =>
+    healthFull && _healsOnly(stem, option)
+        ? trFor(language, _fullKey)
+        : _line(
+            language, 'descent_${stem}_effect_$option', _figures(stem, option));
 
 /// What choice [option] of the stop [stem] did: [passed] after a check,
 /// [hexed] for the fig, [stat] the ability a train or a read gave (its
 /// skills.json name, e.g. `strength`). Null when the result says it all
-/// (the trader, the treasure) or the line waits for #1757.
+/// (the trader, the treasure) or the line waits for #1757. [healthFull]: the
+/// hero had nothing to heal when choosing.
 String? descentOutcomeLine(AppLanguage language, String stem, int option,
-    {bool? passed, bool hexed = false, String? stat}) {
+    {bool? passed, bool hexed = false, String? stat, bool healthFull = false}) {
+  if (healthFull &&
+      (_healsOnly(stem, option) ||
+          (stem == 'fig_fruit' && option == 0 && !hexed))) {
+    return trFor(language, _fullKey);
+  }
   final key = switch ((stem, option, passed)) {
     ('fig_fruit', 0, _) => hexed
         ? 'descent_fig_fruit_outcome_hexed_0'

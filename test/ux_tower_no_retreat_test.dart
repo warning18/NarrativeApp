@@ -115,10 +115,6 @@ void main() {
       await tester.pump();
       await tester.tap(fb.first);
       await settle(24);
-      final eb = find.text('Enter Battle');
-      await tester.ensureVisible(eb.first);
-      await tester.pump();
-      await tester.tap(eb.first);
       await settle(14);
       expect(
           await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);

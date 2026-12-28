@@ -66,6 +66,9 @@ void main() {
                 debugShowCheckedModeBanner: false,
                 home: TowerEndScreen(run: run, progress: progress)))));
     await settleRounds(tester, rounds: 14, realMs: 20);
+    // The numbers are folded under Details (the end screen is one screen).
+    await tester.tap(find.byKey(const Key('tower_end_details')));
+    await settleRounds(tester, rounds: 8, realMs: 20);
     return b;
   }
 
@@ -157,7 +160,9 @@ void main() {
     expect(find.byKey(const Key('tower_mastery_strip_mage')), findsOneWidget);
     expect(find.byKey(const Key('tower_mastery_die_locked')), findsOneWidget);
     expect(find.byKey(const Key('rp_doll_accent')), findsNothing);
-    expect(find.byKey(const Key('rp_doll_accent_label')), findsOneWidget);
+    // The look's line is folded into its lock: a tap reads it (round 2).
+    expect(find.byKey(const Key('rp_doll_accent_label')), findsNothing);
+    expect(find.byKey(const Key('rp_doll_accent_sign')), findsOneWidget);
     await shot(tester, b, 'mastery_choice_locked_360');
   });
 
@@ -175,6 +180,6 @@ void main() {
     await openChoice(tester, 100, masteryOn: false);
     expect(find.byKey(const Key('tower_mastery_strip_mage')), findsOneWidget);
     expect(find.byKey(const Key('tower_mastery_die_mage')), findsNothing);
-    expect(find.byKey(const Key('rp_doll_accent_label')), findsNothing);
+    expect(find.byKey(const Key('rp_doll_accent_sign')), findsNothing);
   });
 }

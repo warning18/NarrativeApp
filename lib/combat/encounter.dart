@@ -74,6 +74,7 @@ class EncounterModifiers {
     this.tower = false,
     this.calmOpening = false,
     this.noAmbush = false,
+    this.eliteTold = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
     this.foeDice = false,
@@ -85,6 +86,9 @@ class EncounterModifiers {
     this.towerCoreSleeps = false,
     this.towerDecFixes = false,
     this.towerWardRanks = false,
+    this.towerRankFloor = false,
+    this.towerStunRule = false,
+    this.foeHealthTimes = 1.0,
     this.towerBlowCap,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -210,6 +214,11 @@ class EncounterModifiers {
   /// appear on floors 1 to 3"); the other conditions roll as before.
   final bool noAmbush;
 
+  /// Whether the foe is an Elite was settled before the fight ([forceElite]
+  /// says it): the opening rolls none (a Green Descent's Fight node, whose
+  /// map tells it, #1860).
+  final bool eliteTold;
+
   /// A second die the player rolls once as the party's first round opens,
   /// before their own (the Tower's rules-10 Spare die,
   /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
@@ -266,6 +275,19 @@ class EncounterModifiers {
   /// combat_engine.dart's applySkillTier). False in the story.
   final bool towerWardRanks;
 
+  /// A rank gains at least one on its skill's main number (rules 33,
+  /// TowerRun.rankFloor; combat_engine.dart's applySkillTier). False in the
+  /// story and on an older climb.
+  final bool towerRankFloor;
+
+  /// The hero never loses two rounds in a row to a stun or a freeze (rules
+  /// 34, TowerRun.stunRule). False in the story and on an older climb.
+  final bool towerStunRule;
+
+  /// What every foe's max health is times (rules 34's counterweight,
+  /// tower_stun_rule.dart); [healthMultiplier] is the first foe's alone.
+  final double foeHealthTimes;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -317,6 +339,7 @@ class EncounterModifiers {
       chestTierFloor == null &&
       rewardMultiplier == 1.0 &&
       healthMultiplier == 1.0 &&
+      foeHealthTimes == 1.0 &&
       difficultyMultiplier == 1.0 &&
       damageMultiplier == 1.0 &&
       chapter == null &&
@@ -368,6 +391,7 @@ class EncounterModifiers {
         placeId: placeId ?? this.placeId,
         forceElite: forceElite,
         calmOpening: calmOpening,
+        eliteTold: eliteTold,
         noAmbush: noAmbush,
         keepWounds: keepWounds,
         tutorial: tutorial,
@@ -387,6 +411,9 @@ class EncounterModifiers {
         towerCoreSleeps: towerCoreSleeps,
         towerDecFixes: towerDecFixes,
         towerWardRanks: towerWardRanks,
+        towerRankFloor: towerRankFloor,
+        towerStunRule: towerStunRule,
+        foeHealthTimes: foeHealthTimes,
         towerBlowCap: towerBlowCap,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,

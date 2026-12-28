@@ -10,6 +10,8 @@ import 'dart:math';
 
 import 'tower_coins.dart';
 import 'tower_heat_carte.dart';
+import 'tower_memory.dart';
+import 'tower_recap.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -33,6 +35,7 @@ class TowerProgress {
     this.trims = const {},
     this.trim,
     this.lastClimb,
+    this.lastHint = '',
     this.carteBest = const {},
     this.carteWon = const {},
     this.embersOpen = false,
@@ -43,6 +46,8 @@ class TowerProgress {
     this.descentRuns = 0,
     this.descentWins = 0,
     this.descentHeatWon = -1,
+    this.memorySince = const {},
+    this.memoryMet = const {},
   }) : towerHeatWon = towerHeatWon ?? heatWon;
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
@@ -135,6 +140,14 @@ class TowerProgress {
         // The death recap (tower_recap.dart): absent in a save from before,
         // none; one that can't be read, none.
         lastClimb: _lastClimbOf(json['lastClimb']),
+        lastHint: json['lastHint']?.toString() ?? '',
+        // Rules 36's memory (tower_memory.dart): absent in a save from
+        // before, none (today's draws).
+        memorySince: _intMap(json['memorySince']),
+        memoryMet: {
+          for (final k in (json['memoryMet'] as List?) ?? const [])
+            k.toString(),
+        },
       );
 
   static TowerRun? _lastClimbOf(Object? json) {
@@ -235,6 +248,51 @@ class TowerProgress {
   /// at whatever Heat (towerFirstWinBonusOf, #1842).
   final bool firstWinSettled;
 
+  /// Rules 36's encounter memory (tower_memory.dart): for each element, by
+  /// mode ('tower.' or 'descent.' and its id), the games since a run of
+  /// rules 36 last met it, counted only in runs that reached a place where
+  /// it could appear ([memorySince]); and the elements the last such run
+  /// met ([memoryMet]). Empty in a save from before: no memory.
+  final Map<String, int> memorySince;
+  final Set<String> memoryMet;
+
+  /// The weights a run of [descent] (or a Tower climb) begun now draws
+  /// with (TowerRun.memory): each element's, only those not 1.
+  Map<String, double> memoryWeightsFor({required bool descent}) {
+    final mode = descent ? 'descent.' : 'tower.';
+    final weights = <String, double>{
+      for (final id in descent ? towerMemoryDescentIds : towerMemoryTowerIds)
+        id: towerMemoryWeight(memorySince['$mode$id'] ?? 0,
+            justMet: memoryMet.contains('$mode$id')),
+    };
+    return {
+      for (final MapEntry(:key, :value) in weights.entries)
+        if (value != 1) key: value,
+    };
+  }
+
+  /// The memory after [run] ended (rules 36): each of its mode's elements
+  /// it could have met ([towerMemoryFirstFloorOf] reached) set back to 0
+  /// and marked met when it showed it (TowerRun.seen), else one game more.
+  ({Map<String, int> since, Set<String> met}) _memoryAfter(TowerRun run) {
+    final mode = run.isDescent ? 'descent.' : 'tower.';
+    final since = {...memorySince};
+    final met = {...memoryMet};
+    for (final id
+        in run.isDescent ? towerMemoryDescentIds : towerMemoryTowerIds) {
+      if (run.floorReached < towerMemoryFirstFloorOf(id)) continue;
+      final key = '$mode$id';
+      if (run.seen.contains(id)) {
+        since[key] = 0;
+        met.add(key);
+      } else {
+        since[key] = (since[key] ?? 0) + 1;
+        met.remove(key);
+      }
+    }
+    return (since: since, met: met);
+  }
+
   /// The first-win marks this record proves were never paid: the first win
   /// of a mode was taken at Embers or above, which paid its Heat's alone.
   /// Proven when that mode has a single win, at Heat 1 or more, or when no
@@ -311,6 +369,23 @@ class TowerProgress {
   /// before the first such climb; an
   /// abandoned one leaves it as it was.
   final TowerRun? lastClimb;
+
+  /// The advice the last climb lost to a foe was given (towerRecapHintOf's
+  /// id): the next one is given another when another fits. '' before any.
+  final String lastHint;
+
+  /// The advice for [run], a climb lost to a foe: the one recorded as it was
+  /// banked, else (a run this record does not hold) the first that fits.
+  String recapHintOf(TowerRun run) {
+    final killer = run.killer!;
+    final held = lastClimb;
+    return held != null &&
+            held.seed == run.seed &&
+            held.floor == run.floor &&
+            towerRecapHintsFor(killer, run).contains(lastHint)
+        ? lastHint
+        : towerRecapHintOf(killer, run);
+  }
 
   /// Every unlock the shop sells is bought: the perks and the trims are for
   /// sale ([canBuyPerk], [canBuyTrim]). Since the clans and the callings
@@ -448,6 +523,11 @@ class TowerProgress {
   int unlockCost(TowerUnlock unlock) =>
       unlocked.isEmpty ? min(unlock.cost, towerFirstUnlockCost) : unlock.cost;
 
+  /// Whether [unlock] is offered under its own cost now: the first unlock's
+  /// price, which the next ones do not have.
+  bool firstUnlockPriceOn(TowerUnlock unlock) =>
+      unlockCost(unlock) < unlock.cost;
+
   /// Whether [id] can be bought now: not owned, its need bought, its cost
   /// ([unlockCost]) in hand.
   bool canBuy(String id) {
@@ -476,7 +556,7 @@ class TowerProgress {
   /// with it.
   TowerProgress afterRun(TowerRun run) => !run.isOver
       ? this
-      : copyWith(
+      : _withMemoryAfter(run).copyWith(
           marks: marks + run.marks + firstWinBonusOf(run),
           firstWinSettled: true,
           bestFloor: !run.isDescent && run.floorReached > bestFloor
@@ -541,7 +621,18 @@ class TowerProgress {
                   run.raceId.isNotEmpty
               ? run.copyWith(coins: 0, coinsEarned: 0)
               : lastClimb,
+          lastHint: run.status == TowerStatus.dead && run.killer != null
+              ? towerRecapHintOf(run.killer!, run, last: lastHint)
+              : lastHint,
         );
+
+  /// This record with [run]'s memory counted (rules 36): once, as it is
+  /// banked here ([afterRun]); a run without the memory changes nothing.
+  TowerProgress _withMemoryAfter(TowerRun run) {
+    if (!run.memoryRule) return this;
+    final after = _memoryAfter(run);
+    return copyWith(memorySince: after.since, memoryMet: after.met);
+  }
 
   /// The professions a new run may take.
   Set<String> get professions => {
@@ -591,6 +682,7 @@ class TowerProgress {
     String? trim,
     bool clearTrim = false,
     TowerRun? lastClimb,
+    String? lastHint,
     Map<String, int>? carteBest,
     Set<String>? carteWon,
     bool? embersOpen,
@@ -601,8 +693,12 @@ class TowerProgress {
     int? descentRuns,
     int? descentWins,
     int? descentHeatWon,
+    Map<String, int>? memorySince,
+    Set<String>? memoryMet,
   }) =>
       TowerProgress(
+        memorySince: memorySince ?? this.memorySince,
+        memoryMet: memoryMet ?? this.memoryMet,
         carteBest: carteBest ?? this.carteBest,
         carteWon: carteWon ?? this.carteWon,
         embersOpen: embersOpen ?? this.embersOpen,
@@ -630,6 +726,7 @@ class TowerProgress {
         trims: trims ?? this.trims,
         trim: clearTrim ? null : trim ?? this.trim,
         lastClimb: lastClimb ?? this.lastClimb,
+        lastHint: lastHint ?? this.lastHint,
       );
 
   Map<String, dynamic> toJson() => {
@@ -656,6 +753,7 @@ class TowerProgress {
         if (trims.isNotEmpty) 'trims': (trims.toList()..sort()),
         if (trim != null) 'trim': trim,
         if (lastClimb != null) 'lastClimb': lastClimb!.toJson(),
+        if (lastHint.isNotEmpty) 'lastHint': lastHint,
         // Written even empty once read, so a save from before is seeded once
         // ([TowerProgress.fromJson]).
         'mastery': {
@@ -680,6 +778,12 @@ class TowerProgress {
         if (clansRefunded) 'clansRefunded': true,
         if (callingsRefunded) 'callingsRefunded': true,
         if (firstWinSettled) 'firstWinSettled': true,
+        if (memorySince.isNotEmpty)
+          'memorySince': {
+            for (final k in memorySince.keys.toList()..sort())
+              k: memorySince[k],
+          },
+        if (memoryMet.isNotEmpty) 'memoryMet': (memoryMet.toList()..sort()),
       };
 }
 

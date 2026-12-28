@@ -182,7 +182,10 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
                       ref,
                       towerKeyFor('tower_carte_locked',
                           descent: widget.descent))
-                  .replaceAll('{heat}', towerHeatName(ref, towerCarteOpenHeat)),
+                  .replaceAll(
+                      '{heat}',
+                      towerHeatName(ref, towerCarteOpenHeat,
+                          descent: widget.descent)),
               key: const Key('tower_carte_locked'),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(color: inkGrey)),

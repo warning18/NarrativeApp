@@ -4,13 +4,12 @@
 // FitWordsText shrinks the text before a word would break. The guard reads
 // every paragraph on screen and fails on a word split across two lines.
 // PICTURES (UX_SHOTS=<folder>): the pouch step, an opened pouch, the Level Up
-// table and its confirm step, the gear step.
+// table (a card taken at once), the gear step.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:narrative_data_app/widgets/clan_offer_gifts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -217,7 +216,7 @@ void main() {
     await shot(tester, 'fr320-pouch-opened');
 
     // The Level Up table: its ribbon, its pouches, an opened pouch, a card
-    // taken to its confirm step.
+    // taken.
     await open(tester, levelUp('warrior'));
     check('level up pouches');
     await shot(tester, 'fr320-levelup-pouches');
@@ -227,25 +226,15 @@ void main() {
     await settle(tester);
     check('level up opened');
     await shot(tester, 'fr320-levelup-opened');
-    // A card swiped up: the confirm step (Change / Confirm).
+    // A Level Up card swiped up is taken at once: no confirm step (the
+    // user, 26 Dec).
     final card = find.byKey(const Key('tower_card_0'));
     expect(card, findsOneWidget);
     await tester.fling(card, const Offset(0, -260), 1500, warnIfMissed: false);
     await settle(tester, 12);
-    expect(find.byKey(const Key('tower_pick_confirm')), findsOneWidget,
-        reason: 'the confirm step');
-    check('confirm step');
-    for (final o in overlappingTexts(
-        tester, find.byKey(const Key('tower_pick_confirm')))) {
-      problems.add('confirm step: $o');
-    }
-    await shot(tester, 'fr320-confirm-step');
-    // Down to its buttons.
-    await tester.drag(
-        find.byKey(const Key('tower_pick_confirm')), const Offset(0, -900));
-    await settle(tester, 6);
-    check('confirm buttons');
-    await shot(tester, 'fr320-confirm-buttons');
+    expect(find.byKey(const Key('tower_pick_confirm')), findsNothing,
+        reason: 'a Level Up card needs no confirm');
+    check('level up taken');
 
     // The gear step: the worn piece and the new one side by side (a table
     // without pouches, the card is on the table).
@@ -256,9 +245,10 @@ void main() {
     // hand's box).
     final c0 =
         tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));
-    final fan = tester.getRect(find.byType(ClanHandFan));
-    await tester.tapAt(Offset(
-        fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy));
+    // (inside the first card's own strip, left of the next card: the fan
+    // keeps its lean inside the hand since 2.10.519).
+    await tester.tapAt(
+        c0.localToGlobal(Offset(c0.size.width * 0.15, c0.size.height / 2)));
     await settle(tester, 4);
     final takeGear = find.byKey(const Key('tower_take'));
     await tester.ensureVisible(takeGear);

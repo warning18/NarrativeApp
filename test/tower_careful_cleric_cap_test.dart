@@ -82,6 +82,14 @@ void main() {
     // 4,000 seeds the cleric 19.50 -> 19.48 %): was 592 / 60068.
     // The simulator plays the skills' extras (#1798; Dawn Lance pierces):
     // was 593 / 60071.
-    expect(pin, (top: 594, floorSum: 60087));
+    // The merchant of floor 9 (#1241, tower_floor9_stall.dart; 24.75 ->
+    // 25.33 %): was 594 / 60087.
+    // 2.10.530, rules 33 (the Elite told before its fight, its XP unpaid;
+    // every rank gains at least one): was 608 / 59967.
+    // 2.10.538, rules 34 (the stun rule: no second round lost in a row, foes'
+    // health x1.01 to x1.03 from floor 6 by calling, the user's yes; on
+    // rules 33 still the old pin; this player, who casts every spell, loses
+    // 1.6 points to the x1.03): was 602 / 60005.
+    expect(pin, (top: 555, floorSum: 60202));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

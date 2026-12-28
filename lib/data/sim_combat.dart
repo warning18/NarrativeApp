@@ -260,6 +260,10 @@ class SimCharacter {
   /// play it: the Tower's rank-up cards (v2.4.0). The story's simulator
   /// buys none.
   final Map<String, int> skillTiers = {};
+
+  /// Rules 33's rank floor (TowerRun.rankFloor): a ranked skill is worth its
+  /// floored numbers (applySkillTier) wherever this hero weighs its skills.
+  bool rankFloor = false;
   final List<SpellSpec> knownSpells;
 
   int potions;
@@ -334,7 +338,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       if (v > now) better.add((id: id, faces: faces, placed: placed, value: v));
@@ -379,7 +385,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       if (!simDieHitsWeakness(faces, placed, skills, foes)) continue;
       matchOwned = true;
       final v = simDieValueAgainst(faces, placed, skills, foes,
@@ -410,7 +418,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       if (simDieHitsWeakness(e.value, placed, skills, foes)) return true;
     }
     return false;
@@ -829,7 +839,9 @@ class SimCharacter {
               current: const {},
               unlocked: unlockedSkillIds,
               skills: skills,
-              tiers: skillTiers),
+              tiers: skillTiers,
+              rankFloor: rankFloor,
+              baseDamage: baseDamage),
           skills,
           damage: baseDamage,
           caster: caster,
@@ -967,7 +979,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       // Bought only when it would be rolled: worth more, and its trial
@@ -1070,6 +1084,7 @@ class SimCharacter {
         ..policy = policy
         ..ownedItemIds.addAll(ownedItemIds)
         ..diceId = diceId
+        ..rankFloor = rankFloor
         ..ownedDice.addAll({
           for (final MapEntry(:key, :value) in ownedDice.entries)
             key: List.of(value),
@@ -1251,6 +1266,9 @@ SimFightOutcome simulateSimFight({
   bool kindlerOverheal = false,
   bool towerRules = false,
   bool wardRanks = false,
+  bool rankFloor = false,
+  bool stunRule = false,
+  double foeHealthTimes = 1.0,
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
@@ -1303,6 +1321,9 @@ SimFightOutcome simulateSimFight({
     kindlerOverheal: kindlerOverheal,
     towerRules: towerRules,
     wardRanks: wardRanks,
+    rankFloor: rankFloor,
+    stunRule: stunRule,
+    foeHealthTimes: foeHealthTimes,
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
   ).._setup();

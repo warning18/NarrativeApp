@@ -8,24 +8,22 @@ class SkillIcons {
   static String pathFor(String skillId) =>
       'assets/icons/skills/${_borrowed[skillId] ?? skillId}.png';
 
-  /// Skills drawn with another's icon until they have their own (the
-  /// v1.182 dice-tampering moves).
+  /// Skills drawn with another's icon. Every skill has its own picture since
+  /// v2.10.540 (Art's last seven, hand-pixelled); only the Tower's copies of
+  /// merged skills wear their original's, which is the same skill.
   static const Map<String, String> _borrowed = {
-    // The basic faces as skills (Core, v2.10.216) until Art draws them (the
-    // strike and the guard have theirs since v2.10.265).
-    'basic_focus': 'focus_mind',
-    'basic_mend': 'mending_touch',
-    'edict_of_silence': 'disorienting_pulse',
-    'glass_reflection': 'mage_mana_shield',
-    'hex_of_ill_luck': 'voidkin_entropy_touch',
-    'rotting_mark': 'plague_bite',
-    'shroud_reflection': 'celestial_ward',
     // The Tower's copies of three merged skills (Core, v2.10.449: the
     // Tower's own numbers), drawn as their originals.
     'tower_unbreakable_will': 'unbreakable_will',
     'tower_venomous_ambush': 'venomous_ambush',
     'tower_wrath_of_dawn': 'wrath_of_dawn',
   };
+
+  /// Whether [skillId] has a drawing of its own (a Tower copy has its
+  /// original's), not another skill's lent to it: what a Tower card shows.
+  static bool hasOwn(String skillId) =>
+      allIds.contains(skillId) &&
+      (!_borrowed.containsKey(skillId) || skillId.startsWith('tower_'));
 
   /// Every skill id with a generated icon -- checked at the call site so a
   /// future skill without a matching PNG falls back gracefully instead of

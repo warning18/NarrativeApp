@@ -61,6 +61,16 @@ void main() {
         'Next turn: −2 → −1 HP (Rain) · 2 turns left.');
     expect(fightEffectImpact(AppLanguage.fr, FightEffect.burn, tick: rain),
         'Au prochain tour\u00a0: −2 → −1 PV (Pluie) · encore 2 tours.');
+    // A rain storm puts it out: said after the tick (#1826).
+    const storm = StatusTick(
+        type: StatusEffectType.burn,
+        base: 2,
+        amount: 1,
+        turnsLeft: 1,
+        reasons: ['weather_rain'],
+        doused: true);
+    expect(fightEffectImpact(AppLanguage.en, FightEffect.burn, tick: storm),
+        endsWith('The storm puts out every Burn after one tick.'));
   });
 
   test('chill, charge and frozen say their stacks and what comes next', () {

@@ -40,7 +40,9 @@ import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_rewards.dart' show TowerReward;
 import 'tower_run.dart';
+import 'tower_skill_face.dart' show towerDieAssignmentsOf;
 import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
+import 'tower_memory.dart';
 import 'tower_rare_merchants.dart';
 import 'tower_stranger.dart';
 import 'tower_tables.dart';
@@ -433,6 +435,7 @@ class TowerEventView {
     this.deal,
     this.dealCost,
     this.dealGain,
+    this.healthFull = false,
     this.stat,
     this.points,
     this.storeOpen = false,
@@ -548,6 +551,10 @@ class TowerEventView {
   final int? dealCost;
   final int? dealGain;
 
+  /// A Bargain: the hero's health is full, so one that heals gives nothing
+  /// (#1946).
+  final bool healthFull;
+
   /// A store is open on this landing (floor events PR 4: [kind] merchant
   /// or bargain, TowerRun.store): the screen shows its panel before the
   /// next fight. [floor] is the landing; the store's floor is the one
@@ -620,7 +627,8 @@ _Drawn? _drawn(int seed, int floor) {
 /// floor from [towerPeacefulFirstFloor] below the top that holds no floor
 /// event (_drawn). A parley under [towerParleyShare]; the ranges above are
 /// PR 4's stores'.
-_Drawn? _peacefulDrawn(int seed, int floor, int rules) {
+_Drawn? _peacefulDrawn(int seed, int floor, int rules,
+    {Map<String, double> memory = const {}}) {
   if (floor < towerPeacefulFirstFloor || floor >= towerTop || _isGate(floor)) {
     return null;
   }
@@ -633,11 +641,18 @@ _Drawn? _peacefulDrawn(int seed, int floor, int rules) {
   if (u < towerParleyShare) {
     return _Drawn(TowerEventKind.parley, 0, roll, clanId: clanId);
   }
-  final merchant = towerMerchantShareOf(rules);
+  // Rules 36 (tower_memory.dart): the merchant and the bargain share
+  // their two shares by their weights; the parley keeps his.
+  var merchant = towerMerchantShareOf(rules);
+  var bargain = towerBargainShare;
+  if (towerMemoryMoves(memory, const ['trader', 'stranger', 'bargain'])) {
+    (merchant, bargain) =
+        towerMemoryStoreShares(memory, merchant, towerBargainShare);
+  }
   if (u < towerParleyShare + merchant) {
     return _Drawn(TowerEventKind.merchant, 0, roll, clanId: clanId);
   }
-  if (u < towerParleyShare + merchant + towerBargainShare) {
+  if (u < towerParleyShare + merchant + bargain) {
     return _Drawn(TowerEventKind.bargain, 0, roll, clanId: clanId);
   }
   return null;
@@ -649,18 +664,20 @@ bool _isStore(TowerEventKind kind) =>
 /// The store (floor events PR 4) on the landing after the run of [seed]
 /// wins [floor]: a merchant or a bargain of the peaceful draw
 /// (_peacefulDrawn), or a merchant after each boss of [towerShopFloors]
-/// (rules 11, towerShopFloorsOf: and before the floor-20 boss),
+/// (rules 11, towerShopFloorsOf: and before the floor-20 boss; with
+/// [floor9], before the floor-10 one too),
 /// its clan drawn on that floor's own index of the draw (after its first
 /// draw, as _peacefulDrawn reads them).
-_Drawn? _storeDrawn(int seed, int floor, int rules) {
-  if (towerShopFloorsOf(rules).contains(floor)) {
+_Drawn? _storeDrawn(int seed, int floor, int rules,
+    {bool floor9 = false, Map<String, double> memory = const {}}) {
+  if (towerShopFloorsOf(rules, floor9: floor9).contains(floor)) {
     final random =
         towerRandom(seed, towerPeacefulDraw + floor, TowerStream.board)
           ..nextDouble();
     return _Drawn(TowerEventKind.merchant, 0, 0,
         clanId: towerClans[random.nextInt(towerClans.length)]);
   }
-  final drawn = _peacefulDrawn(seed, floor, rules);
+  final drawn = _peacefulDrawn(seed, floor, rules, memory: memory);
   return drawn != null && _isStore(drawn.kind) ? drawn : null;
 }
 
@@ -680,7 +697,8 @@ _Drawn? _storeOf(TowerRun run, int floor) {
         clanId: drawn.clanId);
   }
   if (!run.doorsOn || !towerForkQuiet(floor)) {
-    return _storeDrawn(run.seed, floor, run.rules);
+    return _storeDrawn(run.seed, floor, run.rules,
+        floor9: run.floor9Stall, memory: run.memory);
   }
   final id = towerDoorTakenAt(run, floor + 1);
   final store = id == null ? null : towerDoorStoreOf(id);
@@ -712,7 +730,7 @@ TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) {
 /// below it once the landing is reached: floor 20 is a gate.)
 bool _fixedShopUnseen(TowerRun run, int floor) =>
     !run.isDescent &&
-    towerShopFloorsOf(run.rules).contains(floor) &&
+    towerShopFloorsOf(run.rules, floor9: run.floor9Stall).contains(floor) &&
     !run.bought.containsKey(floor);
 
 TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
@@ -725,12 +743,30 @@ TowerRun _withStore(TowerRun chose, TowerRun next, {TowerData? data}) {
       _storeOf(chose, chose.floor) == null) {
     return next;
   }
-  final opened = next.copyWith(store: chose.floor);
+  final opened = towerNoteStoreSeen(next.copyWith(store: chose.floor));
   // Fresher Bargains (tower_bargains.dart): its character drawn as it opens.
   return data != null &&
           _storeOf(chose, chose.floor)!.kind == TowerEventKind.bargain
       ? towerDrawBargain(opened, data, chose.floor)
       : opened;
+}
+
+/// [run] with the store it has just opened (TowerRun.store) noted as seen
+/// (rules 36, TowerRun.seen): the bargain, or who keeps the merchant's
+/// stall (a rare merchant, the Hooded Stranger, else the trader). [run] as
+/// it is on a run without the memory.
+TowerRun towerNoteStoreSeen(TowerRun run) {
+  final floor = run.store;
+  if (!run.memoryRule || floor == null) return run;
+  final store = _storeOf(run, floor);
+  if (store == null) return run;
+  final id = store.kind == TowerEventKind.bargain
+      ? 'bargain'
+      : switch (towerRareKeeperAt(run, floor)) {
+          final keeper? => towerMemoryRareId(keeper),
+          null => towerStrangerAt(run, floor) ? 'stranger' : 'trader',
+        };
+  return run.seen.contains(id) ? run : run.copyWith(seen: {...run.seen, id});
 }
 
 /// The store open on [run]'s landing (TowerRun.store, floor events PR 4):
@@ -841,6 +877,17 @@ List<TowerSmithFace> towerSmithableFaces(
         TowerRun run, TowerData data, int dieIndex,
         {SimCharacter? hero}) =>
     towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex, data);
+
+/// The skills on the faces of the hero's die [dieIndex] (towerSmithDiceOf's
+/// order), by face index: the smith's lists name them, so a hone is never
+/// paid for an "Attack 1" the die does not play (#1842).
+Map<String, String> towerSmithSkillsOf(
+    TowerRun run, TowerData data, int dieIndex,
+    {SimCharacter? hero}) {
+  final dice = towerSmithDiceOf(hero ?? towerHeroOf(run, data));
+  if (dieIndex < 0 || dieIndex >= dice.length) return const {};
+  return towerDieAssignmentsOf(run, data, dice[dieIndex]);
+}
 
 /// [run] with face [face] of the hero's die [dieIndex] honed +1 at the
 /// store on its landing: offered ([towerSmithOffered]), not used here yet,
@@ -1010,7 +1057,7 @@ TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
 /// (towerStrangerRoll). Never on a Green Descent.
 bool towerStrangerAt(TowerRun run, int floor) {
   if (run.isDescent ||
-      !towerStrangerFloorFits(floor, run.rules) ||
+      !towerStrangerFloorFits(floor, run.rules, floor9: run.floor9Stall) ||
       // The user's call of 9 December 2026 (v2.10.275): he sits by the
       // bonfire only, never behind a Market door (the Market is its own
       // screen, towerMarketOf).
@@ -1020,7 +1067,7 @@ bool towerStrangerAt(TowerRun run, int floor) {
   final store = _storeOf(run, floor);
   return store != null &&
       store.kind == TowerEventKind.merchant &&
-      towerStrangerRoll(run.seed, floor) &&
+      towerStrangerRoll(run.seed, floor, memory: run.memory) &&
       // Rules 23: a rare merchant's stall is not his.
       towerRareKeeperAt(run, floor) == null;
 }
@@ -1048,12 +1095,12 @@ TowerRareKeeper? _rareKeeperDrawnAt(TowerRun run, int floor) {
   final rules = run.isDescent ? towerRareMerchantRules : run.rules;
   if (rules < towerRareMerchantRules ||
       (run.isDescent && !run.descentGate) ||
-      !towerStrangerFloorFits(floor, rules) ||
+      !towerStrangerFloorFits(floor, rules, floor9: run.floor9Stall) ||
       towerIsMarketAt(run, floor)) {
     return null;
   }
-  final keeper =
-      towerRareKeeperOfRoll(towerStrangerRollValue(run.seed, floor), floor);
+  final keeper = towerRareKeeperOfRoll(
+      towerStrangerRollValue(run.seed, floor, memory: run.memory), floor);
   if (keeper == null) return null;
   final store = _storeOf(run, floor);
   return store != null && store.kind == TowerEventKind.merchant ? keeper : null;
@@ -1071,7 +1118,7 @@ bool towerOwnWaresAt(TowerRun run, int floor) =>
 /// bonfire's keeper). Never on a Green Descent.
 bool towerIsMarketAt(TowerRun run, int floor) =>
     !run.isDescent &&
-    (towerShopFloorsOf(run.rules).contains(floor) ||
+    (towerShopFloorsOf(run.rules, floor9: run.floor9Stall).contains(floor) ||
         (run.doorsOn && towerForkQuiet(floor)));
 
 /// The first rules whose Markets keep one keeper usually, two at most (the
@@ -1093,7 +1140,8 @@ const int towerMarketKeeperRules = 20;
   }
   return (
     trader: true,
-    smith: smithFloor && towerShopFloorsOf(run.rules).contains(floor),
+    smith: smithFloor &&
+        towerShopFloorsOf(run.rules, floor9: run.floor9Stall).contains(floor),
   );
 }
 
@@ -1102,17 +1150,37 @@ const int towerMarketKeeperRules = 20;
 /// (towerKeeperLookOf, keyed on the landing the stall stands on, [floor] +
 /// 1, as v2.10.271 keyed it).
 TowerKeeper towerKeeperOf(TowerRun run, int floor) {
+  // A rare merchant first: a Green Descent keeps rules 16, under the
+  // Stranger's, and its rare merchant's stall showed the old two looks
+  // while it sold his wares (v2.10.540). It changes no draw, so a descent
+  // under way shows him too.
+  switch (towerRareKeeperAt(run, floor)) {
+    case TowerRareKeeper.skills:
+      return TowerKeeper.skillSeller;
+    case TowerRareKeeper.dice:
+      return TowerKeeper.diceSeller;
+    case TowerRareKeeper.relics:
+      return TowerKeeper.relicSeller;
+    case null:
+      break;
+  }
+  // A Descent's plain stall is always the trader's (v2.10.540): the
+  // Stranger never comes down, and the old look drew the hooded one half the
+  // time. A descent under way too (no draw changes).
+  if (run.isDescent) return TowerKeeper.bearded;
   if (run.rules < towerStrangerRules) {
     return towerKeeperLookOf(run.seed, floor + 1);
   }
-  return switch (towerRareKeeperAt(run, floor)) {
-    TowerRareKeeper.skills => TowerKeeper.skillSeller,
-    TowerRareKeeper.dice => TowerKeeper.diceSeller,
-    TowerRareKeeper.relics => TowerKeeper.relicSeller,
-    null =>
-      towerStrangerAt(run, floor) ? TowerKeeper.hooded : TowerKeeper.bearded,
-  };
+  return towerStrangerAt(run, floor) ? TowerKeeper.hooded : TowerKeeper.bearded;
 }
+
+/// Who keeps the trader's stop a descent [run] stands on, before its store
+/// is opened ("Approcher"): the keeper the stall will have once it is
+/// (towerKeeperOf at the stop's own depth, as if traded with), so the
+/// figure by the fire is the one who sells (v2.10.540).
+TowerKeeper descentStopKeeperOf(TowerRun run) => towerKeeperOf(
+    run.copyWith(descentStops: {...run.descentStops, run.floor: 'shop:0'}),
+    run.floor);
 
 /// The event the seed draws on [floor] of [run] (a floor event, else the
 /// peaceful draw's), before the climb's state is read.
@@ -1272,6 +1340,11 @@ List<TowerStockView> _rareStockOf(TowerRun run, TowerData data,
               price <= run.coins &&
               run.stallOffer.isEmpty,
           cardId: switch (kind) {
+            // Sold: the one bought here, not the next draw (#1729).
+            TowerStockKind.relic when sold.contains(id) =>
+              towerRareRelicSoldAt(run, data, floor),
+            TowerStockKind.masteryDie when sold.contains(id) =>
+              towerRareMasteryDieIdOf(hero),
             TowerStockKind.relic => towerRareRelicOf(run, hero, data, floor),
             TowerStockKind.phoenixSigil => towerPhoenixSigilId,
             TowerStockKind.masteryDie => towerRareMasteryDieOf(hero, data),
@@ -1610,7 +1683,7 @@ _Drawn? _eventOf(TowerRun run) {
 _Drawn? _floorDrawn(TowerRun run, int floor) =>
     _drawn(run.seed, floor) ??
     (run.events >= towerPeacefulEvents
-        ? _peacefulDrawn(run.seed, floor, run.rules)
+        ? _peacefulDrawn(run.seed, floor, run.rules, memory: run.memory)
         : null);
 
 /// The floors at most the calm climb's moved events need: the first ones.
@@ -1846,7 +1919,8 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
       _fixedShopUnseen(run, from) &&
       _storeOf(run, from) != null;
   return towerDealDoors(
-      data: data, shop ? landed.copyWith(store: from) : landed);
+      data: data,
+      shop ? towerNoteStoreSeen(landed.copyWith(store: from)) : landed);
 }
 
 /// The floor after the last gate (warden or boss) below [floor]: 1 when
@@ -2002,6 +2076,7 @@ TowerEventView _storeView(
       deal: deal,
       dealCost: numbers.cost,
       dealGain: numbers.gain,
+      healthFull: run.health >= built.maxHealth,
       stat: built.preferredStat,
       points: towerBargainPoints,
       accepted: chosen == null

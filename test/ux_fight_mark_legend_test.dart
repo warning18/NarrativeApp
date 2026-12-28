@@ -72,10 +72,6 @@ void main() {
     await tapKey('menu_tower');
     await tapKey('tower_continue');
     await tapKey('tower_fight');
-    final enter = find.text('Enter Battle');
-    await tester.ensureVisible(enter);
-    await tester.pump();
-    await tester.tap(enter);
     await settle(14);
     Finder slot(String prefix) => find.byWidgetPredicate((w) =>
         w.key is ValueKey<String> &&

@@ -7,7 +7,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:narrative_data_app/widgets/clan_offer_gifts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -158,9 +157,10 @@ void main() {
     // hand's box).
     final c0 =
         tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));
-    final fan = tester.getRect(find.byType(ClanHandFan));
-    await tester.tapAt(Offset(
-        fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy));
+    // (inside the first card's own strip, left of the next card: the fan
+    // keeps its lean inside the hand since 2.10.519).
+    await tester.tapAt(
+        c0.localToGlobal(Offset(c0.size.width * 0.15, c0.size.height / 2)));
     await settle(tester, 4);
     await tester.ensureVisible(find.byKey(const Key('tower_take')));
     await tester.pump();
@@ -176,7 +176,8 @@ void main() {
         isNot(contains(weaponAbove())));
   });
 
-  testWidgets('an empty slot: Equip / Leave them', (tester) async {
+  testWidgets('an empty slot: put on at once, nothing asked (#1944)',
+      (tester) async {
     String? foot;
     for (final MapEntry(:key, :value) in data.items.entries) {
       if ((value as Map)['equipSlot'] == 'Foot' &&
@@ -187,15 +188,18 @@ void main() {
       }
     }
     expect(foot, isNotNull);
-    await boot(tester, table(foot!), 412, 'en');
+    final c = await boot(tester, table(foot!), 412, 'en');
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await settle(tester, 4);
     await tester.ensureVisible(find.byKey(const Key('tower_take')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
-    expect(find.textContaining('Equip the'), findsOneWidget);
-    expect(find.text('Leave them'), findsOneWidget);
+    expect(find.byKey(const Key('tower_gear_replace')), findsNothing);
+    final after = c.read(towerProvider).value!.run!;
+    expect(after.pendingGear, isNull);
+    expect(after.held, isNull);
+    expect(towerHeroOf(after, data).equippedBySlot['Foot'], foot);
     await shot(tester, 'gear-equip-empty-412');
   });
 }

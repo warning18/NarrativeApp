@@ -115,10 +115,6 @@ void main() {
 
     // The Tower fight: the same.
     await tapKey2('tower_fight');
-    final eb = find.text('Enter Battle');
-    await tester.ensureVisible(eb.first);
-    await tester.pump();
-    await tester.tap(eb.first);
     await settle(14);
     r = button();
     expect(r.top, greaterThanOrEqualTo(24));

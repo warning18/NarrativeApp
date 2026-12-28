@@ -90,6 +90,13 @@ void main() {
         // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on
         // 8,000 seeds 3.85 -> 3.62 %): was 21 / 6 / 3306.
         // The simulator plays the skills' extras (#1798): was 21 / 7 / 3327.
-        (wall: 21, top: 7, floorSum: 3323));
+        // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was
+        // 21 / 7 / 3323.
+        // 2.10.530, rules 33 (the Elite told before its fight, its XP
+        // unpaid; every rank gains at least one): was 10 / 8 / 3448.
+        // 2.10.538, rules 34 (the stun rule and its foes' health by calling,
+        // the user's yes; on 16,000 seeds 3.95 -> 3.93 % win): was
+        // 8 / 7 / 3426.
+        (wall: 10, top: 5, floorSum: 3379));
   });
 }

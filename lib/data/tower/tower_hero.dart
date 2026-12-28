@@ -284,9 +284,10 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     // TowerRun.coins), nothing of the hero's.
     case TowerRewardKind.gear:
       // A piece bought at a rare stall (amount 1, towerRareWornGear): worn
-      // whatever its score.
-      if (reward.amount > 0) {
-        _towerWearChosen(hero, reward.id, data, true);
+      // whatever its score. The Stranger's sealed piece, answered: worn (1)
+      // or set aside (-1, #1743).
+      if (reward.amount != 0) {
+        _towerWearChosen(hero, reward.id, data, reward.amount > 0);
       } else {
         _wear(hero, reward.id, data);
       }
@@ -372,15 +373,18 @@ int _gearScore(String itemId, TowerData data) {
 }
 
 /// Rules 28 (TowerRun.emptyFace): [hero]'s start dice with their one Empty
-/// Face (towerEmptyFace): the starter die's second Slash, the apprentice
+/// Face (towerEmptyFace): the starter die's second Strike ("Slash" before
+/// 2.10.537, read too), the apprentice
 /// die's Arcane Jab (and the mage's mastery die's, built from it). Other
 /// dice, and a face already changed, as they are.
 void towerApplyEmptyFace(SimCharacter hero) {
   List<Map<String, dynamic>> emptied(
       String id, List<Map<String, dynamic>> faces) {
     final i = switch (id) {
-      'starter_die' =>
-        faces.length > 1 && faces[1]['faceName'] == 'Slash' ? 1 : -1,
+      'starter_die' => faces.length > 1 &&
+              const {'Strike', 'Slash'}.contains(faces[1]['faceName'])
+          ? 1
+          : -1,
       'apprentice_die' ||
       'mage_mastery_die' =>
         faces.indexWhere((f) => f['faceName'] == 'Arcane Jab'),
@@ -505,6 +509,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         bag: bag,
         rules: run.rules,
         armour: run.armourMeter);
+    // Rules 33: the hero weighs its ranked skills as the climb plays them.
+    hero.rankFloor = run.rankFloor;
     // A clan sworn at the start: its oath on floor 0 (towerStart).
     if (run.taken[0] case final oath?) {
       towerApplyReward(hero, oath, data, bag: bag, merge: run.mergeRules);
@@ -699,6 +705,9 @@ TowerHeroView towerHeroView(TowerRun run, SimCharacter hero) => TowerHeroView(
       skillFace: run.skillFace,
       basicSkills: run.basicSkills,
       castsSpells: towerCastsSpells(run.professionId, run.rules),
+      baseDamage: hero.baseDamage,
+      wardRanks: run.wardRanks,
+      rankFloor: run.rankFloor,
       // The cards taken, the stall's boons and the cards banished (v2.10.0):
       // none is offered again.
       takenIds: {

@@ -3,6 +3,7 @@
 // reward weights and rarities, the marks and the unlocks. The main game's
 // numbers are not read here and none of these is read by it.
 
+import 'tower_floor9_stall.dart' show towerFloor9Stall;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'dart:math' show pow;
 
@@ -203,7 +204,7 @@ const Map<String, double> towerProfessionPeakScale = {
 ///
 /// 28, the one Empty Face (towerEmptyFaceRules, the user's go of 24
 /// December 2026): the start die has one Empty Face (the starter die's
-/// second Slash, the apprentice die's Arcane Jab), a new skill goes there
+/// second Strike, the apprentice die's Arcane Jab), a new skill goes there
 /// first, the people's technique stays; each calling's foes past floor 5
 /// scaled (towerEmptyFaceLateScale). A climb begun on rules 27 keeps its
 /// die. Live: a new climb plays rules 28 (27 is the switch back).
@@ -230,7 +231,46 @@ const Map<String, double> towerProfessionPeakScale = {
 /// half a point of rules 30. A climb begun before keeps its surprises; a
 /// descent begun since has none (TowerRun.descentForetold). Live: a new
 /// climb plays rules 31 (30 is the switch back).
-const int towerRulesLive = 31;
+///
+/// 32, the Descent's update (towerDescentUpdateRules; the user's go,
+/// docs/simulation/descent-study-dec26.md): a descent begun on rules 32 or
+/// later (TowerRun.descentUpdate) pays its guardians' marks, mastery,
+/// favour, tally and perks at its own guardians (6, 12, 18, 24, #1810),
+/// meets harder last guardians and a softer depth 19 (#1859), plays its own
+/// jungle sky (#1831), tells every Elite on its map (#1860), and meets
+/// towerEmptyFaceDescentScale32. The Tower plays as on rules 31. Live: a
+/// new climb plays rules 32 (31 is the switch back).
+///
+/// 33, the Tower's Elite told (QA's floor 2, seed 681102426; the manager's
+/// ask): a climb begun on rules 33 or later (TowerRun.eliteTold) settles
+/// each floor's Elite before the fight, on the same [eliteChance] drawn from
+/// the floor's own stream (towerEliteToldFloorOf), so the banner can say
+/// "Elite"; the fight draws none of its own, and the win pays as an Elite's
+/// its coins and loot, its XP an ordinary floor's (the user's (b); paid in
+/// full it cost half a point a calling). And every rank of a skill gains at
+/// least one on its main number (TowerRun.rankFloor, combat_engine.dart's
+/// applySkillTier): Channel and Prayer a mana a rank, no strike (r1).
+/// Balance-neutral (docs/simulation/elite-told.md). Live: a new climb plays
+/// rules 33 (32 is the switch back).
+///
+/// 34, the stun rule (#1842; the user's yes, tower_stun_rule.dart): on a
+/// climb or a descent begun on rules 34 or later (TowerRun.stunRule) a round
+/// lost to a stun or a freeze is never followed by another, and from floor
+/// or depth 6 on the foes have 1 to 3% more health, by calling, so that wins
+/// stay where they were.
+///
+/// 35, the Descent's Treasure (towerTreasureRules, the user's yes of 27
+/// December 2026): a descent begun on rules 35 or later finds a step up for
+/// the slot it wears least in a Treasure from depth 7, its foes ×1.035 from
+/// there; a Tower climb plays as on 34.
+///
+/// 36, the encounter memory (towerMemoryRules, the user's yes of 28
+/// December 2026; tower_memory.dart): the merchant's keeper (the Stranger
+/// and the three rare merchants), the merchant or the bargain, the fork's
+/// doors and the Descent's events weigh more the longer the player has not
+/// met them; how many are met never changes. Live: a new climb plays rules
+/// 36 (35 is the switch back).
+const int towerRulesLive = 36;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -274,6 +314,30 @@ const Map<String, double> towerEmptyFaceDescentScale = {
   'warrior': 0.97,
 };
 
+/// The user's rule of 26 December 2026 (the feedback "missing the white bar
+/// before the roll"): in the Tower and the Descent every foe's next move is
+/// told, an attack with its number, unless the screen says it is hidden: an
+/// Ambush's opening round, a Dark floor, or a sky whose pair hides the foes'
+/// moves (fog); a tap on its "?" says which (fight_queries.dart's
+/// _shownTierFor, _hiddenWhyKey). Neither guile nor Perception nor dust or
+/// snow keeps it unread any more.
+bool get towerMovesAlwaysTold => towerMovesAlwaysToldOverride ?? true;
+
+/// The user's go of 26 December 2026: a keen eye sees through what hides a
+/// foe's move. The party's best Perception less the foe's guile at
+/// [towerSeeThroughFog] or more reads it through fog; at
+/// [towerSeeThroughDark] or more on a Dark floor too. An Ambush's opening
+/// round stays blind (its rule).
+const int towerSeeThroughFog = 5;
+
+/// See [towerSeeThroughFog].
+const int towerSeeThroughDark = 8;
+
+/// Tests only: false reads by Perception as before (an attack read at the
+/// category tier told in full); null, the rule.
+@visibleForTesting
+bool? towerMovesAlwaysToldOverride;
+
 /// The first rules of the Descent's correction (TowerRun.descentRetune).
 const int towerDescentRetuneRules = 30;
 
@@ -282,6 +346,49 @@ const int towerDescentRetuneRules = 30;
 /// descent begun on these rules or later plays so too
 /// (TowerRun.descentForetold).
 const int towerForetoldSkyRules = 31;
+
+/// The first rules of the Descent's update (TowerRun.descentUpdate).
+const int towerDescentUpdateRules = 32;
+
+/// The first rules on which a Tower floor's Elite is settled before its
+/// fight (TowerRun.eliteTold, towerEliteToldFloorOf): the same chance, drawn
+/// from the floor's own stream, so the banner tells it and the win pays
+/// it as an Elite.
+const int towerEliteToldRules = 33;
+
+/// The first rules of the stun rule (TowerRun.stunRule).
+const int towerStunRules = 34;
+
+/// The first rules on which a descent's deep Treasure holds a step up for
+/// the slot worn least (TowerRun.treasureRule, descentTreasureCards; the
+/// user's yes of 27 December 2026), the foes ×[descentTreasureFoeScale]
+/// from depth [descentTreasureDepth] its counterweight. Rules 34 is the stun
+/// rule's (Core-2).
+const int towerTreasureRules = 35;
+
+/// The first rules of the encounter memory (tower_memory.dart; the user's
+/// yes of 28 December 2026): a climb or a descent begun on them draws with
+/// the weights the record gives as it begins (TowerRun.memory).
+const int towerMemoryRules = 36;
+
+/// The first depth whose Treasure holds the step up, and from which the
+/// foes are [descentTreasureFoeScale] times stronger.
+const int descentTreasureDepth = 7;
+
+/// The counterweight to the step up: a descent's foes from
+/// [descentTreasureDepth] on (rules 35).
+const double descentTreasureFoeScale = 1.035;
+
+/// Rules 32: the Descent's scales past depth 5 for a descent begun on rules
+/// 32 or later, the counterweight to its update (8,000 descents a calling,
+/// every unlock, Heat 0: warrior 33.2, mage 42.6, rogue 24.6, cleric 27.8,
+/// ranger 30.2 %, each within 1.5 points of rules 31).
+const Map<String, double> towerEmptyFaceDescentScale32 = {
+  'mage': 1.15,
+  'cleric': 1.08,
+  'warrior': 1.02,
+  'rogue': 1.02,
+};
 
 /// Rules 30: [towerEmptyFaceDescentScale] measured again with the bot
 /// rerolling an unset Empty Face as a player does (8,000 descents each,
@@ -364,7 +471,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 31;
+const int towerRulesMax = 36;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -464,9 +571,13 @@ const Map<String, double> towerR11GiftHealth = {
 /// spent on a salve, potions or the boon.
 const Set<int> towerR11ShopFloors = {10, 19, 20};
 
-/// The floors whose landing always holds a merchant on rules [rules].
-Set<int> towerShopFloorsOf(int rules) =>
-    rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors;
+/// The floors whose landing always holds a merchant on rules [rules];
+/// [floor9], for a climb that has the merchant of floor 9
+/// (tower_floor9_stall.dart, TowerRun.floor9Stall).
+Set<int> towerShopFloorsOf(int rules, {bool floor9 = false}) => {
+      if (floor9) towerFloor9Stall,
+      ...rules >= towerCallingRules ? towerR11ShopFloors : towerShopFloors,
+    };
 
 /// K3's factor on the foes' damage of [floor] against a hero of [raceId]
 /// on rules [rules]: 1 off rules 7's first floors or for another people.

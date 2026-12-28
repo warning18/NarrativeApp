@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_coins.dart'
+    show towerBagCapOf;
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -60,7 +63,29 @@ void main() {
     expect(find.byKey(const Key('tower_inventory_bag')), findsOneWidget);
     expect(find.byKey(const Key('tower_bag_potions')), findsOneWidget);
     expect(find.byKey(const Key('tower_bag_antidotes')), findsOneWidget);
-    expect(find.byKey(const Key('tower_bag_line')), findsOneWidget);
+    // The potions of the next fight: the flask's and the bag's (#1943).
+    final fight = towerHeroOf(run, data).potions;
+    expect(fight, greaterThan(run.potions), reason: 'a flask on top');
+    expect(tester.widget<Text>(find.byKey(const Key('tower_bag_line'))).data,
+        'Potions ×$fight · antidotes ×${run.antidotes}');
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('tower_bag_potions')),
+            matching: find.text('×$fight')),
+        findsOneWidget);
+
+    // A tap on the potion box tells the flask from the bag; a second hides it.
+    final detail = find.byKey(const Key('tower_bag_potions_detail'));
+    expect(detail, findsNothing);
+    await tester.tap(find.byKey(const Key('tower_bag_potions')));
+    await settle(4);
+    expect(
+        tester.widget<Text>(detail).data,
+        'Flask ${fight - run.potions}, refilled each fight · '
+        'bag ${run.potions}/${towerBagCapOf(run)}');
+    await tester.tap(find.byKey(const Key('tower_bag_potions')));
+    await settle(4);
+    expect(detail, findsNothing);
 
     // A worn slot reads its own numbers.
     await tester.tap(find.byKey(const Key('tower_gear_Weapon')));

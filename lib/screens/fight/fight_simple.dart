@@ -67,8 +67,22 @@ double simpleFoeLiftOf(double screenHeight) =>
 
 /// The dice zone's height (dp) on the simple page.
 double simpleDieZoneOf(double screenHeight, {int? step}) =>
-    (screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27)) +
-    _stepRoom[step ?? simpleSceneStep];
+    ((screenHeight < 700 ? 208.0 : max(228.0, screenHeight * 0.27)) +
+        _stepRoom[step ?? simpleSceneStep]) *
+    simpleStripShare;
+
+/// A thin dark outline for the gauges' words on the paving (no plate): four
+/// hard shadows a pixel off.
+const List<Shadow> gaugeOutline = [
+  Shadow(color: Color(0xE605060A), offset: Offset(1, 0), blurRadius: 1),
+  Shadow(color: Color(0xE605060A), offset: Offset(-1, 0), blurRadius: 1),
+  Shadow(color: Color(0xE605060A), offset: Offset(0, 1), blurRadius: 1),
+  Shadow(color: Color(0xE605060A), offset: Offset(0, -1), blurRadius: 1),
+];
+
+/// The die strip's share of its old height (the user, 26 December: "reduce the
+/// zone by 0.75"): the scene gets the rest, the die keeps its size.
+const double simpleStripShare = 0.75;
 
 /// Whether a fight uses the simple page: only the Tower's and the Descent's
 /// (their modifiers), never against a giant alone. The practice fight too
@@ -199,6 +213,41 @@ double foeTopPxOf(String enemyId) =>
 /// rectangle the figure fills.
 final Map<String, Future<BossFrame>> _plainFrames = {};
 
+/// The pictures already decoded: drawn on the page's first frame, with no
+/// frame of an empty place while a future answers (2.10.523, the user: hero
+/// and foes always visible).
+final Map<String, BossFrame> _plainFramesDone = {};
+
+/// Forgets every decoded figure (tests: the first frame without a cache).
+@visibleForTesting
+void resetFightFigures() {
+  _plainFrames.clear();
+  _plainFramesDone.clear();
+}
+
+/// Decodes the pictures of a fight to come (by the fire, while the player
+/// rests): the hero of [raceId] and [callingId] seen from behind, and the
+/// foes [enemyIds] facing us. Nothing in the game waits on it (a test may).
+Future<void> precacheFightFigures(
+    {required String raceId,
+    required String callingId,
+    required Iterable<String> enemyIds}) {
+  // The chosen hero's own back view first (as the page draws it).
+  final hero = heroDollNorthAsset(raceId, callingId) ??
+      heroNorthAsset(heroWalkName(raceId, callingId)) ??
+      'assets/visuals/colossus/hero_back.png';
+  return Future.wait([
+    for (final asset in [
+      hero,
+      for (final id in enemyIds)
+        bossSouthAsset(id) ??
+            _frontAssetOf(id) ??
+            enemyFightSprite(id)?.idleAsset,
+    ])
+      if (asset != null) _plainFrameOf(asset),
+  ]).then((_) {}, onError: (_) {});
+}
+
 Future<BossFrame> _plainFrameOf(String asset) =>
     cachedFuture(_plainFrames, asset, () async {
       final data = await rootBundle.load(asset);
@@ -206,13 +255,20 @@ Future<BossFrame> _plainFrameOf(String asset) =>
       final image = (await codec.getNextFrame()).image;
       final bytes = (await image.toByteData())!.buffer.asUint8List();
       var minX = image.width, minY = image.height, maxX = -1, maxY = -1;
+      var lum = 0.0, seen = 0;
       for (var y = 0; y < image.height; y++) {
         for (var x = 0; x < image.width; x++) {
-          if (bytes[(y * image.width + x) * 4 + 3] > 8) {
+          final i = (y * image.width + x) * 4;
+          if (bytes[i + 3] > 8) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
+            lum += (0.2126 * bytes[i] +
+                    0.7152 * bytes[i + 1] +
+                    0.0722 * bytes[i + 2]) /
+                255;
+            seen++;
           }
         }
       }
@@ -220,10 +276,85 @@ Future<BossFrame> _plainFrameOf(String asset) =>
           ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
           : Rect.fromLTRB(
               minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
-      return BossFrame(image, box);
+      return _plainFramesDone[asset] =
+          BossFrame(image, box, dark: seen > 0 && lum / seen < darkFigureLimit);
     });
 
 extension _FightSimple on _FightScreenState {
+  /// The win's moment shows: the fight is won (in the Tower, with loot to
+  /// show: and settled, the blow that felled the foe played out).
+  bool get _winShown =>
+      _over && _won && (widget.towerWinLoot == null || _settled);
+
+  /// The Tower's win has cleared the field: no foe, no plate (a felled boss
+  /// or guardian included) stands behind the word, the packets and the coins.
+  bool get _winClears => _winShown && widget.towerWinLoot != null;
+
+  /// The win: the word, and (in the Tower) the packet and the coins.
+  Widget _winMoment(Size box, TextStyle Function(double, {Color c}) ts) {
+    final loot = widget.towerWinLoot?.call();
+    final tower = widget.towerWinLoot != null;
+    final word = DecoratedBox(
+        decoration: BoxDecoration(
+            color: fxBacking, borderRadius: BorderRadius.circular(6)),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Text(tr(ref, 'victory_prefix'),
+                key: const Key('simple_victory_word'),
+                style: ts(tower ? 34 : 28, c: tower ? inkGold : fxPaper))));
+    return Positioned(
+        left: 0,
+        right: 0,
+        top: box.height * .30,
+        child: IgnorePointer(
+            child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 350),
+                builder: (context, t, child) =>
+                    Opacity(opacity: t, child: child),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Center(child: word),
+                  if (loot != null) ...[
+                    const SizedBox(height: 14),
+                    // As many sealed packets as the next page offers, side by
+                    // side, small when there are several: the choice is
+                    // announced.
+                    if (loot.packets.isNotEmpty)
+                      Row(
+                          key: const Key('simple_win_packets'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final (i, asset) in loot.packets.indexed) ...[
+                              if (i > 0) const SizedBox(width: 10),
+                              Image.asset(asset,
+                                  key: Key('simple_win_packet_$i'),
+                                  height: loot.packets.length == 1 ? 96 : 66,
+                                  filterQuality: FilterQuality.none),
+                            ],
+                          ]),
+                    if (loot.coins > 0) ...[
+                      const SizedBox(height: 8),
+                      DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: fxBacking,
+                              borderRadius: BorderRadius.circular(4)),
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              child: Row(
+                                  key: const Key('simple_win_coins'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const TowerCoinDisc(),
+                                    const SizedBox(width: 6),
+                                    Text('+${loot.coins}',
+                                        style: ts(16, c: fxPaper)),
+                                  ]))),
+                    ],
+                  ],
+                ]))));
+  }
+
   /// A first climb before Vica has shown the odds (floors 1 and 2): the weather
   /// and the unread blows wait, as on today's page (the Tower's modifiers, not
   /// the panel style: this page is built above it).
@@ -306,12 +437,29 @@ extension _FightSimple on _FightScreenState {
           right: 0,
           top: 0,
           bottom: pad.bottom + dieZone,
-          child: ClipRect(
-              child: Stack(children: [
-            Positioned.fill(child: _buildAnomalyAtmosphere()),
-            Positioned.fill(child: _buildWeatherOverlay()),
-            Positioned.fill(child: _towerStorm()),
-          ]))),
+          // It fades out over its last 160 dp: clear by the strip's top edge, so
+          // the die, the words and the buttons read as in clear weather.
+          child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [
+                        0,
+                        (1 - 160 / max(160.0, r.height)),
+                        1
+                      ],
+                      colors: const [
+                        Colors.white,
+                        Colors.white,
+                        Colors.transparent
+                      ]).createShader(r),
+              child: ClipRect(
+                  child: Stack(children: [
+                Positioned.fill(child: _buildAnomalyAtmosphere()),
+                Positioned.fill(child: _buildWeatherOverlay()),
+                Positioned.fill(child: _towerStorm()),
+              ])))),
       ..._sceneFigures(box, pad, ground, aimed, items, ts),
       // The slanted cut: one pale line just under the foes' feet (off for
       // now: the user found it split the screen; nothing else depends on it).
@@ -371,9 +519,12 @@ extension _FightSimple on _FightScreenState {
       // The sky and the anomaly: small chips in the top left corner.
       if (_sky.effectKey != null ||
           _anomalyChip() != null ||
-          _floorWord() != null)
+          _floorWord() != null ||
+          _firstTagShown)
         Positioned(
-            left: 8,
+            // Beside the back arrow, on its line: the marks keep their height
+            // (lower, they met the foes' plates at 360x640, QA).
+            left: 8 + _backRoom,
             top: pad.top + 4,
             right: 64,
             child: Material(
@@ -384,6 +535,14 @@ extension _FightSimple on _FightScreenState {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // The foes strike first (an ambush): the one dark
+                          // tag, in the fire's words (2.10.522).
+                          if (_firstTagShown)
+                            Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: TowerRuleTag(
+                                    tr(ref, 'condition_ambush_tag'),
+                                    key: const Key('fight_first_tag'))),
                           // The floor on its own line, the weather and the
                           // anomaly under it: the plates never touch them.
                           if (_floorWord() case final f?)
@@ -431,7 +590,8 @@ extension _FightSimple on _FightScreenState {
       // to read and to tap (the tap names it and says what it does).
       if (_anomalyChip() case final chip?)
         Positioned(
-            right: 8,
+            // Left of the notes button's corner in a Tower fight.
+            right: widget.modifiers.tower ? 8 + feedbackSlotWidth : 8,
             top: pad.top + 4,
             child: Material(
                 type: MaterialType.transparency,
@@ -504,29 +664,9 @@ extension _FightSimple on _FightScreenState {
                                 child: Text(tr(ref, 'simple_aim_hint'),
                                     key: const Key('simple_aim_hint'),
                                     style: ts(12)))))))),
-      // A win says so before the page leaves.
-      if (_over && _won)
-        Positioned(
-            left: 0,
-            right: 0,
-            top: box.height * .34,
-            child: IgnorePointer(
-                child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 350),
-                    builder: (context, t, child) =>
-                        Opacity(opacity: t, child: child),
-                    child: Center(
-                        child: DecoratedBox(
-                            decoration: BoxDecoration(
-                                color: fxBacking,
-                                borderRadius: BorderRadius.circular(6)),
-                            child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 6),
-                                child: Text(tr(ref, 'victory_prefix'),
-                                    key: const Key('simple_victory_word'),
-                                    style: ts(28, c: fxPaper)))))))),
+      // A win says so before the page leaves: in the Tower, in gold where the
+      // foe stood, over the packet that opens next and the coins it paid.
+      if (_winShown) _winMoment(box, ts),
       // Whose turn: the foes' turn is named, "Your turn" while Roll waits and
       // while the dice are on the table; nothing while a blow plays.
       Positioned(
@@ -542,21 +682,20 @@ extension _FightSimple on _FightScreenState {
                       alignment: Alignment.centerLeft,
                       child: _turnWordHidden
                           ? const SizedBox.shrink()
+                          // Only the foes' turn is named: the lit button says
+                          // it is yours.
                           : foesTurn
                               ? Text(tr(ref, 'simple_foe_turn'),
                                   key: const Key('simple_foe_turn'),
                                   style: ts(14, c: fxWindUp))
-                              : (!_over && !_settlingRound && !_rolling)
-                                  ? Text(tr(ref, 'fight_your_turn'),
-                                      key: const Key('simple_your_turn'),
-                                      style: ts(14))
-                                  : const SizedBox.shrink())))),
+                              : const SizedBox.shrink())))),
       // The rules at work (a waiting Hex or Silence, the Tide), small tags
       // after the turn word: the Tide gives way first when the line is short.
       if (!_tagsStack)
         Positioned(
             top: pad.top + 42 + (_floorWord() == null ? 0 : 28),
-            left: 10 + (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8),
+            left: 10 +
+                (_turnWordHidden || !foesTurn ? 0 : _turnWordWidth(ts) + 8),
             right: 60,
             child: Material(
                 type: MaterialType.transparency,
@@ -564,7 +703,9 @@ extension _FightSimple on _FightScreenState {
                   final tags = _ruleTagsFit(
                       box.width -
                           10 -
-                          (_turnWordHidden ? 0 : _turnWordWidth(ts) + 8) -
+                          (_turnWordHidden || !foesTurn
+                              ? 0
+                              : _turnWordWidth(ts) + 8) -
                           60,
                       ts);
                   return tags.isEmpty
@@ -574,49 +715,78 @@ extension _FightSimple on _FightScreenState {
                           marks: [for (final t in tags) _ruleTagMark(t, ts)]);
                 }))),
       if (_editWinButton(skills, items, pad) case final w?) w,
-      // The dice zone: the dark strip under the ground.
-      Positioned(
-          key: const Key('simple_strip'),
-          left: 0,
-          right: 0,
-          bottom: pad.bottom,
-          height: dieZone,
-          child: KeyedSubtree(
-              key: _stripKey,
-              child: ColoredBox(
-                  color: const Color(0xF20E0E14),
-                  child: Material(
-                      type: MaterialType.transparency,
-                      child: MediaQuery.withClampedTextScaling(
-                          maxScaleFactor: 1.0,
-                          child: Column(children: [
-                            // 1. the calling's gauge at the left, the mana at the
-                            // right; 2. Reroll, the die, Confirm; 3. the outcome under
-                            // the die; 4. the row of buttons.
-                            Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                child: strip.top),
-                            Expanded(
-                                child: _buildSimpleDice(
-                                    acting,
-                                    dice,
-                                    skills,
-                                    items,
-                                    canLock,
-                                    anyDie,
-                                    rollsLeft,
-                                    allLocked,
-                                    preview,
-                                    heroBlow,
-                                    ts,
-                                    tight)),
-                            if (strip.buttons case final b?)
-                              Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                                  child: b),
-                          ])))))),
+      // The dice zone: the dark strip under the ground (a win in the Tower
+      // clears it: nothing is left to roll or cast).
+      if (!_winClears)
+        Positioned(
+            key: const Key('simple_strip'),
+            left: 0,
+            right: 0,
+            bottom: pad.bottom,
+            height: dieZone,
+            child: KeyedSubtree(
+                key: _stripKey,
+                child: DecoratedBox(
+                    // No black slab: the page's own ground runs on under the
+                    // strip, dark towards the foot and clear at its top edge
+                    // (a gradual edge, no line between the scene and the die).
+                    decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: [
+                          0.0,
+                          0.3,
+                          1.0
+                        ],
+                            colors: [
+                          Color(0x00080810),
+                          Color(0x70080810),
+                          Color(0xBA080810)
+                        ])),
+                    child: Material(
+                        type: MaterialType.transparency,
+                        child: MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: 1.0,
+                            child: Stack(children: [
+                              // 2. Reroll, the die, Confirm and 3. the outcome
+                              // under the die fill the strip down to 4. the row
+                              // of buttons; 1. the calling's gauge at the left
+                              // and the mana at the right lie over the die's
+                              // free top corners (the die keeps its size).
+                              // The whole strip's width, whatever the die row holds:
+                              // the buttons never move between the turns.
+                              Positioned.fill(
+                                  child: Column(children: [
+                                Expanded(
+                                    child: _buildSimpleDice(
+                                        acting,
+                                        dice,
+                                        skills,
+                                        items,
+                                        canLock,
+                                        anyDie,
+                                        rollsLeft,
+                                        allLocked,
+                                        preview,
+                                        heroBlow,
+                                        ts,
+                                        tight)),
+                                if (strip.buttons case final b?)
+                                  Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          12, 0, 12, 0),
+                                      child: b),
+                              ])),
+                              Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12),
+                                      child: strip.top)),
+                            ])))))),
       // After the foes' turn: what the ground did and what struck you, until
       // the next roll. Its own place in the die strip's top row (drawn after
       // the strip, so it is not veiled): never over a foe.
@@ -639,49 +809,50 @@ extension _FightSimple on _FightScreenState {
                     alignment: Alignment.centerLeft,
                     child: _struckBlock(ts,
                         onStrip: true, width: max(90.0, box.width / 2 - 52))))),
-      // Potions and the like: rings, 44 dp to tap.
-      Positioned(
-          right: 6,
-          bottom: pad.bottom + dieZone + 2,
-          child: Row(children: [
-            if (_potionArmed && session.potionCount > 0)
-              Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: fxBacking,
-                          borderRadius: BorderRadius.circular(4)),
-                      child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: Text(
-                              '${tr(ref, 'potion_button_prefix')} '
-                              '+${_potionHealAmount + _potionBonus} '
-                              '${tr(ref, 'health_label').toLowerCase()} · '
-                              '${tr(ref, 'simple_tap_again_drink')}',
-                              key: const Key('simple_potion_hint'),
-                              style: ts(11))))),
-            if (session.potionCount > 0)
-              _simpleRing(
-                  Icons.local_drink,
-                  session.potionCount,
-                  !_rolling && !_foesBusy,
-                  _simplePotionTap,
-                  tr(ref, 'potion_button_prefix'),
-                  const Key('simple_potion'),
-                  ts),
-            if (_party.first.statusEffects.isNotEmpty &&
-                session.antidoteCount > 0) ...[
-              const SizedBox(width: 4),
-              _simpleRing(
-                  Icons.healing,
-                  session.antidoteCount,
-                  !_rolling && !_foesBusy,
-                  _useAntidote,
-                  tr(ref, 'antidote_button_prefix'),
-                  const Key('simple_antidote'),
-                  ts),
-            ],
-          ])),
+      // Potions and the like: rings, 44 dp to tap (a Tower win clears them).
+      if (!_winClears)
+        Positioned(
+            right: 6,
+            bottom: pad.bottom + dieZone + 2,
+            child: Row(children: [
+              if (_potionArmed && session.potionCount > 0)
+                Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: fxBacking,
+                            borderRadius: BorderRadius.circular(4)),
+                        child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Text(
+                                '${tr(ref, 'potion_button_prefix')} '
+                                '+${_potionHealAmount + _potionBonus} '
+                                '${tr(ref, 'health_label').toLowerCase()} · '
+                                '${tr(ref, 'simple_tap_again_drink')}',
+                                key: const Key('simple_potion_hint'),
+                                style: ts(11))))),
+              if (session.potionCount > 0)
+                _simpleRing(
+                    Icons.local_drink,
+                    session.potionCount,
+                    !_rolling && !_foesBusy,
+                    _simplePotionTap,
+                    tr(ref, 'potion_button_prefix'),
+                    const Key('simple_potion'),
+                    ts),
+              if (_party.first.statusEffects.isNotEmpty &&
+                  session.antidoteCount > 0) ...[
+                const SizedBox(width: 4),
+                _simpleRing(
+                    Icons.healing,
+                    session.antidoteCount,
+                    !_rolling && !_foesBusy,
+                    _useAntidote,
+                    tr(ref, 'antidote_button_prefix'),
+                    const Key('simple_antidote'),
+                    ts),
+              ],
+            ])),
     ]);
 
     return PanelFxKeysScope(
@@ -714,7 +885,106 @@ extension _FightSimple on _FightScreenState {
                     behavior: HitTestBehavior.opaque,
                     onTap: _towerTap)),
           if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+          ..._directMarks(box, pad),
         ]));
+  }
+
+  /// The room the direct path's back arrow takes left of the corner marks.
+  double get _backRoom => _directBack ? 40 : 0;
+
+  /// Whether the direct path's back arrow shows: before the first roll,
+  /// Back leaves the fight and nothing is spent (FightScreen.onFirstRoll).
+  bool get _directBack => _direct && !_committed && !_over;
+
+  /// Whether the foes-strike-first tag shows: an ambush, its first round.
+  bool get _firstTagShown =>
+      widget.modifiers.tower &&
+      _condition == BattlefieldCondition.ambush &&
+      _roundsStarted <= 1 &&
+      !_over;
+
+  /// [die] with the swap mark on its top left corner, before the first roll of
+  /// a fight that offers the hero's dice (FightScreen.dieSheet).
+  /// [die] stands centred in the die row's square of [dieSize] + 16 (its
+  /// slot in FightDieRow); the mark in its corner, inside it (a tap there is
+  /// the mark's, never the gauge's under it).
+  Widget _withSwapMark(Widget die, double dieSize) {
+    if (widget.dieSheet == null || !_direct || _committed || _rollCount > 0) {
+      return die;
+    }
+    return SizedBox.square(
+        dimension: dieSize + 16,
+        child: Stack(children: [
+          Positioned.fill(child: Center(child: die)),
+          // Top left: the calling's (i) stands right of the die (QA).
+          Positioned(
+              top: 0,
+              left: 0,
+              child: TowerDieSwapMark(
+                  label: tr(ref, 'tower_die_swap'),
+                  onTap: () => _update(() => _dieSheetOpen = true))),
+        ]));
+  }
+
+  /// Quick resolve before the first roll: one gold line under Roll, when
+  /// the foes are ones the hero beat often (_quickOffered).
+  Widget? _directQuickLine(Map<String, dynamic> dice,
+      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    if (!_direct || _committed || _rollCount > 0 || _quick) return null;
+    if (!_quickOffered(ref.read(playerSessionProvider))) return null;
+    return GestureDetector(
+        key: const Key('quick_resolve_button'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _quickResolve(dice, skills, items),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text('${tr(ref, 'quick_resolve_button')}  ›',
+                style: _simpleText(13, fxWindUp))));
+  }
+
+  /// The direct path's own marks over the page: the back arrow alone in the
+  /// top left corner, and the hero's dice in a sheet that stops under the
+  /// hero's feet (he and his bar stay in sight).
+  List<Widget> _directMarks(Size box, EdgeInsets pad) {
+    final sheet = widget.dieSheet;
+    final open = _dieSheetOpen && sheet != null && !_committed;
+    final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
+    void close() => _update(() => _dieSheetOpen = false);
+    return [
+      // The notes keep a slot of the page's own in a Tower fight (it has no
+      // title bar): their button is drawn under the status bar, top right,
+      // not in it (QA's replay of 522).
+      if (widget.modifiers.tower)
+        const Positioned(left: 0, top: 0, child: FeedbackSlot()),
+      if (_directBack)
+        Positioned(
+            left: 2,
+            top: pad.top + 2,
+            child: IconButton(
+                key: const Key('fight_direct_back'),
+                // 40 dp: clear of the rules' line under it.
+                visualDensity: VisualDensity.compact,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back,
+                    color: fxPaper,
+                    shadows: [Shadow(color: Colors.black, blurRadius: 4)]))),
+      if (open) ...[
+        // A tap above the sheet puts it away.
+        Positioned.fill(
+            child: GestureDetector(
+                key: const Key('tower_die_pick_away'),
+                behavior: HitTestBehavior.opaque,
+                onTap: close)),
+        Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Builder(
+                builder: (c) =>
+                    sheet(c, max(120.0, box.height - feet - 2), close))),
+      ],
+    ];
   }
 
   /// Version C: the hero seen from behind, big, in the foreground at the
@@ -736,8 +1006,9 @@ extension _FightSimple on _FightScreenState {
     final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
-    final heroAsset =
-        heroNorthAsset(name) ?? 'assets/visuals/colossus/hero_back.png';
+    final heroAsset = heroDollNorthAsset(ids.race, ids.calling) ??
+        heroNorthAsset(name) ??
+        'assets/visuals/colossus/hero_back.png';
     // No crowding: one foe in the middle of the plate's limits, two well
     // apart, three spread over the whole width in a shallow triangle (the
     // middle one a little further back).
@@ -884,8 +1155,7 @@ extension _FightSimple on _FightScreenState {
     final tower = FightPlateOverride.maybeOf(context);
     if (tower == null) return const SizedBox.shrink();
     final run = ref.watch(towerProvider).value?.run;
-    final sky = towerSkyOf(run?.seed ?? 0, tower.floor,
-        rules: run?.rules, clearUntil: run?.skyClearUntil ?? 0);
+    final sky = towerSkyOfRun(run, tower.floor);
     if (!sky.storm) return const SizedBox.shrink();
     return IgnorePointer(
         child: RepaintBoundary(
@@ -918,10 +1188,9 @@ extension _FightSimple on _FightScreenState {
     });
   }
 
-  /// The width of the longer turn word ("Your turn" / "Foe's turn"), so the
-  /// tags after it never move.
+  /// The width of the foes' turn word, so the tags after it make room.
   double _turnWordWidth(TextStyle Function(double, {Color c}) ts) => [
-        for (final k in const ['simple_foe_turn', 'fight_your_turn'])
+        for (final k in const ['simple_foe_turn'])
           (TextPainter(
                   text: TextSpan(text: tr(ref, k), style: ts(14)),
                   textDirection: TextDirection.ltr,
@@ -1062,7 +1331,12 @@ extension _FightSimple on _FightScreenState {
                 StatusEffectType.weaken => Icons.trending_down,
               },
               // Chill and Shock last "until used": their count is the stacks.
-              count: s.remainingTurns >= 1000 ? s.magnitude : s.remainingTurns,
+              // A Burn's turns are the sky's (a rain storm: one, #1826).
+              count: s.type == StatusEffectType.burn
+                  ? nextTickFor(effects, s.type, sky: _sky).turnsLeft
+                  : s.remainingTurns >= 1000
+                      ? s.magnitude
+                      : s.remainingTurns,
               color: switch (s.type) {
                 StatusEffectType.poison => Colors.lightGreenAccent,
                 StatusEffectType.burn => Colors.deepOrangeAccent,
@@ -1085,7 +1359,10 @@ extension _FightSimple on _FightScreenState {
                     StatusEffectType.weaken => FightEffect.weaken,
                   },
                   n: s.magnitude,
-                  turns: s.remainingTurns >= 1000 ? 0 : s.remainingTurns)),
+                  turns: s.remainingTurns >= 1000 ? 0 : s.remainingTurns,
+                  tick: s.type == StatusEffectType.burn
+                      ? nextTickFor(effects, s.type, sky: _sky)
+                      : null)),
       ];
 
   /// The foes' plates in one row above the group, never touching, and the
@@ -1104,14 +1381,24 @@ extension _FightSimple on _FightScreenState {
     final far = _farOf(box);
     final n = max(1, foes.length);
     final narrow = FightFoePlate.narrowFor(n, box.width);
+    // A guardian's plate is a little larger than the others (when the plates
+    // still fit side by side).
     final plateW = FightFoePlate.widthFor(n, box.width);
+    final guardianExtra = _guardianPlate &&
+            n < 3 &&
+            box.width - 12 - (n - 1) * 4 - n * plateW >= 12
+        ? 12.0
+        : 0.0;
+    double widthOf(_EnemyMember e) =>
+        plateW + (_isGuardianFoe(e) ? guardianExtra : 0);
     final spots = _foeSpots(box);
     // Plates keep their own distance: two plates never touch, however near
     // their foes stand.
     final plateX = [for (final s in spots) s.cx];
     if (plateX.length == 2) {
       final mid = (plateX[0] + plateX[1]) / 2;
-      final half = plateW / 2 + 3;
+      // Half the gap the two widths and 6 dp between them need.
+      final half = (widthOf(foes[0]) + widthOf(foes[1])) / 4 + 3;
       plateX[0] = min(plateX[0], mid - half);
       plateX[1] = max(plateX[1], mid + half);
     }
@@ -1162,10 +1449,11 @@ extension _FightSimple on _FightScreenState {
         squeezed ? min(8.0, max(0.0, ownLimit(i, e) - plateTop(i, e))) : 0.0;
     return [
       for (final (i, e) in foes.indexed)
-        if (_foeStillShown(e) || _felledBosses.contains(e.key))
+        if (_foeStillShown(e) || (_felledBosses.contains(e.key) && !_winClears))
           Positioned(
-              left: (plateX[i] - plateW / 2).clamp(0.0, box.width - plateW),
-              width: plateW,
+              left: (plateX[i] - widthOf(e) / 2)
+                  .clamp(0.0, box.width - widthOf(e)),
+              width: widthOf(e),
               // Three foes: the middle plate stands a row higher.
               bottom: box.height -
                   plateTop(i, e) +
@@ -1181,6 +1469,7 @@ extension _FightSimple on _FightScreenState {
                       name:
                           e.plateName.isNotEmpty ? e.plateName : e.displayName,
                       tag: _plateTag(e),
+                      guardian: _isGuardianFoe(e) && e.isAlive,
                       affixes: e.affixes.isEmpty || squeezed
                           ? null
                           : e.affixes
@@ -1190,8 +1479,12 @@ extension _FightSimple on _FightScreenState {
                       inlineElements: squeezed,
                       rolling: _foePhase,
                       heavy: _plateNext(e).windUp,
-                      heavyLabel: '${tr(ref, 'fury_heavy')} '
-                          '${tr(ref, e.chargedBlow != null || (e.pendingMove?.release ?? false) ? 'foe_windup_now' : 'foe_windup_next')}',
+                      // A sign with a count: the turns till the heavy blow
+                      // lands (1 next turn, 0 now), not a sentence.
+                      heavyLabel: e.chargedBlow != null ||
+                              (e.pendingMove?.release ?? false)
+                          ? '0'
+                          : '1',
                       hp: _shownHp('e:${e.key}', e.currentHealth),
                       maxHp: e.maxHealth,
                       // The aimed foe loses the blow (a resistance not yet met may
@@ -1207,6 +1500,11 @@ extension _FightSimple on _FightScreenState {
                                   _splashLoss(heroPreview, e), e.currentHealth),
                       unsure:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
+                      stopped: e.isAlive && _toldStopped(e),
+                      previewMax:
+                          heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
+                              ? min(heroPreview!.shownOn(e), e.currentHealth)
+                              : 0,
                       // A blow that surely fells it says KO after the arrow.
                       ko: heroBlow > 0 &&
                           e.isAlive &&
@@ -1236,7 +1534,11 @@ extension _FightSimple on _FightScreenState {
                       onLongPress: () => _showEnemySheet(e)))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
-          left: box.width * .22 + 12 * sc.k + 4,
+          left: box.width * .22 +
+              heroHalfWidthPx(
+                      heroIdsOf(context).race, heroIdsOf(context).calling) *
+                  sc.k +
+              4,
           width: FightFoePlate.normalWidth,
           // Never lower than his feet: a small hero's foes stand nearer his
           // feet, and 70 under theirs would sink the plate into the strip.
@@ -1376,15 +1678,23 @@ extension _FightSimple on _FightScreenState {
       text = tr(ref, 'intent_charged_label');
     } else if (pending == null ||
         e.pendingSpent ||
-        _effectiveTierFor(e, read: widget.modifiers.foeDiceRead) ==
+        _shownTierFor(e, read: widget.modifiers.foeDiceRead) ==
             TelegraphTier.none) {
-      text = tr(ref, 'simple_cannot_read');
+      // The Tower says why its "?" hides the move (fog, ambush, dark).
+      final why = widget.modifiers.tower && towerMovesAlwaysTold
+          ? _hiddenWhyKey(e)
+          : null;
+      text = tr(ref, why ?? 'simple_cannot_read');
     } else {
       final skills = ref.read(localizedDbProvider(skillsSchema)).value;
       final skill = skills?[pending.move.skillId];
       final name = skill is Map ? skill['name'] as String? : null;
       final kind = tr(ref, foeCategoryKey(categoryFor(pending.move)));
-      text = name == null || name.isEmpty ? kind : '$name \u2014 $kind';
+      final seen = widget.modifiers.tower && towerMovesAlwaysTold
+          ? _seenThroughKey(e)
+          : null;
+      text = '${name == null || name.isEmpty ? kind : '$name \u2014 $kind'}'
+          '${seen == null ? '' : ' ${tr(ref, seen)}'}';
     }
     _fightNotice(context, icon: icon, message: text);
   }
@@ -1414,7 +1724,8 @@ extension _FightSimple on _FightScreenState {
     if (_strikes.isEmpty && notes.isEmpty) return null;
     final lines = [
       ...notes,
-      if (_strikes.isNotEmpty) ..._strikeLines(compact: notes.isNotEmpty),
+      if (_strikes.isNotEmpty)
+        ..._strikeLines(compact: notes.isNotEmpty, split: onStrip),
     ];
     final block = Column(
         mainAxisSize: MainAxisSize.min,
@@ -1479,6 +1790,31 @@ extension _FightSimple on _FightScreenState {
     }
     final word = _outcomeWord(acting.first, preview, heroBlow);
     if (word == null) return null;
+    // A face that does several things says each by its sign and its number
+    // ("mana +1 \u00b7 shield +4"), no words.
+    final bits = _outcomeBits(acting.first, preview, heroBlow);
+    if (bits.length > 1) {
+      IconData icon(String k) => switch (k) {
+            'heal' => Icons.favorite,
+            'guard' => Icons.shield_outlined,
+            'mana' => manaIcon,
+            _ => Icons.bolt,
+          };
+      return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+              key: const Key('simple_strike_word'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (i, b) in bits.indexed) ...[
+                  if (i > 0) Text(' \u00b7 ', style: ts(17)),
+                  Icon(icon(b.kind), size: IconSize.s16, color: fxPaper),
+                  Text(
+                      ' ${b.kind == 'hit' || b.kind == 'heavy' ? '' : '+'}${b.n}',
+                      style: ts(17)),
+                ],
+              ]));
+    }
     // No sum for a face that deals nothing (its words say what it gives).
     final parts = (preview?.parts?.total ?? 0) > 0 ? preview?.parts : null;
     return GestureDetector(
@@ -1534,7 +1870,7 @@ extension _FightSimple on _FightScreenState {
 
   /// What struck the party since the last roll, one short line a foe (two at
   /// most; three or more foes in one total): "Jaguar: 7, blocked 3".
-  List<String> _strikeLines({bool compact = false}) {
+  List<String> _strikeLines({bool compact = false, bool split = false}) {
     // Only the last foes' turn: an older round's blows are not shown again.
     final last = _strikes.last.round;
     final strikes = _strikes.where((s) => s.round == last).toList();
@@ -1583,14 +1919,15 @@ extension _FightSimple on _FightScreenState {
     final stopped = strikes.fold(0, (a, s) => a + s.stopped);
     // The two hardest blows named, then the total (when there is room).
     final hardest = [...strikes]..sort((a, b) => b.dealt.compareTo(a.dealt));
-    final named2 = compact
+    final top2 = hardest.take(2).where((s) => s.dealt > 0).toList();
+    // In the narrow cell by the die each foe has its line (a long name wraps
+    // by itself, never leaving a dot hanging).
+    final named2 = compact || split
         ? null
-        : hardest
-            .take(2)
-            .where((s) => s.dealt > 0)
-            .map((s) => '${s.name} ${s.dealt}')
-            .join(' \u00b7 ');
+        : top2.map((s) => '${s.name} ${s.dealt}').join(' \u00b7 ');
     return [
+      if (split && !compact)
+        for (final s in top2) '${s.name} ${s.dealt}',
       if (named2 != null && named2.isNotEmpty) named2,
       '${tr(ref, 'simple_struck_many').replaceAll('{n}', '${strikes.length}')}'
           '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}: '
@@ -1615,6 +1952,8 @@ extension _FightSimple on _FightScreenState {
       _fellAt.remove(e.key);
       return true;
     }
+    // The Tower's win clears the field before its loot comes.
+    if (_winClears) return false;
     final at = _fellAt.putIfAbsent(e.key, DateTime.now);
     return _vfx.busy &&
         DateTime.now().difference(at) < const Duration(milliseconds: 1600);
@@ -1674,7 +2013,40 @@ extension _FightSimple on _FightScreenState {
       return tr(ref, 'frost_frozen');
     }
     if (_isElite && e.isAlive) return tr(ref, 'elite_prefix');
+    // A boss is Boss, a warden Gardien (2.10.541, one word per foe on the
+    // flag, here and on the end page).
+    if (_isGuardianFoe(e) && e.isAlive) {
+      return tr(
+          ref, _guardianIsBoss ? 'tower_banner_boss' : 'tower_banner_warden');
+    }
     return null;
+  }
+
+  /// The guardian of a guardian's fight: its first foe (a companion beside it
+  /// is an ordinary foe).
+  bool _isGuardianFoe(_EnemyMember e) =>
+      _guardianPlate && _enemies.isNotEmpty && e.key == _enemies.first.key;
+
+  /// The guardian of this fight is a boss (a Descent's depths 12 and 24,
+  /// which fight as the Tower's boss floors), not a warden.
+  bool get _guardianIsBoss {
+    final run = ref.read(towerProvider).value?.run;
+    final floor = FightPlateOverride.maybeOf(context)?.floor ?? run?.floor;
+    if (floor == null) return false;
+    return TowerLadder.isBoss(
+        run?.isDescent ?? false ? descentStandInFloor(floor) : floor);
+  }
+
+  /// A guardian's fight (a warden floor of the Tower, a guardian depth of the
+  /// Descent) on the ordinary page: not a giant (its own page), not an Elite.
+  bool get _guardianPlate {
+    if (!widget.modifiers.tower || _isElite || _colossus != null) return false;
+    final run = ref.read(towerProvider).value?.run;
+    final floor = FightPlateOverride.maybeOf(context)?.floor ?? run?.floor;
+    if (floor == null) return false;
+    return run?.isDescent ?? false
+        ? floor > 1 && descentGuardians.containsKey(floor)
+        : TowerLadder.isWarden(floor);
   }
 
   /// Whether [e]'s plate says "HEAVY next turn": it is about to wind up, and
@@ -1701,7 +2073,7 @@ extension _FightSimple on _FightScreenState {
     if (!m.orange && _tellsWindUpNext(e)) {
       return (
         icon: Icons.hourglass_top,
-        text: switch (_toldLoss(e)) { final n? => '$n', _ => null },
+        text: switch (_toldBlowRaw(e)) { final n? => '$n', _ => null },
         windUp: true
       );
     }
@@ -1760,6 +2132,20 @@ extension _FightSimple on _FightScreenState {
     );
   }
 
+  /// In the die's place while the player loses the round, stunned or frozen
+  /// with nobody else to roll: what happened (#1842). Nothing otherwise.
+  Widget _roundLostLine(TextStyle Function(double, {Color c}) ts) {
+    final word = _roundLostWord;
+    if (word == null || _over) return const SizedBox.shrink();
+    return Center(
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text('${tr(ref, word)} ${tr(ref, 'fight_round_lost')}',
+                key: const Key('fight_round_lost'),
+                textAlign: TextAlign.center,
+                style: ts(14, c: fxPaper).copyWith(shadows: gaugeOutline))));
+  }
+
   /// The die strip: the die in the middle with the written buttons round it
   /// (Reroll, Confirm, Roll: FightDieRow), the swipe up and the screen-reader
   /// action that confirm the throw, and what the die will do.
@@ -1777,7 +2163,7 @@ extension _FightSimple on _FightScreenState {
     TextStyle Function(double, {Color c}) ts,
     bool tight,
   ) {
-    if (acting.isEmpty) return const SizedBox.shrink();
+    if (acting.isEmpty) return _roundLostLine(ts);
     final rolled = _awaitingDecision || _rolling;
     final foesTurn = _foePhase || _foeTurn || _foesBusy;
     final dieSize =
@@ -1805,10 +2191,12 @@ extension _FightSimple on _FightScreenState {
                             hideName: true),
                         acting.length > 1 ? cube * .7 : cube)),
             ]))
-        : norm(
-            _buildDieTile(acting.first, dice, skills, items, false, preview,
-                cube: cube, hideName: true),
-            cube);
+        : _withSwapMark(
+            norm(
+                _buildDieTile(acting.first, dice, skills, items, false, preview,
+                    cube: cube, hideName: true),
+                cube),
+            dieSize);
     final dieZoneWidget = Semantics(
         // The swipe's twin for a screen reader or a hand that cannot swipe.
         customSemanticsActions: {
@@ -1838,6 +2226,7 @@ extension _FightSimple on _FightScreenState {
                       onGreyTap: _greyRowTap,
                       confirmLabel: tr(ref, 'confirm_roll_button'),
                       rollLabel: tr(ref, 'roll_dice_button'),
+                      underRoll: _directQuickLine(dice, skills, items),
                       onReroll:
                           (_rolling || foesTurn || rollsLeft <= 0 || allLocked)
                               ? null
@@ -1865,8 +2254,13 @@ extension _FightSimple on _FightScreenState {
                             })),
             ])));
     return Column(children: [
-      Expanded(child: dieZoneWidget),
-      SizedBox(height: 24, child: _wordLine(acting, preview, heroBlow, ts)),
+      Expanded(
+          child: Align(
+              alignment: Alignment.bottomCenter,
+              // The die's row is as tall as the die: the gauge above it never
+              // meets it, however short the strip.
+              child: SizedBox(height: dieSize, child: dieZoneWidget))),
+      SizedBox(height: 20, child: _wordLine(acting, preview, heroBlow, ts)),
     ]);
   }
 
@@ -1884,9 +2278,10 @@ extension _FightSimple on _FightScreenState {
       return (
         top: SizedBox(
             key: _manaRowKey,
-            height: 44,
+            height: 40,
+            // At the strip's top: the die row below never meets it.
             child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: Alignment.topLeft,
                 // A tap on the meter says the Fury's rule.
                 child: GestureDetector(
                     key: const Key('simple_fury_tap'),
@@ -1899,8 +2294,10 @@ extension _FightSimple on _FightScreenState {
                                 ? 'fury_tip_tower'
                                 : 'fury_tip'),
                         duration: const Duration(milliseconds: 4200)),
-                    child: _buildFuryRow(part: 'meter')))),
-        buttons: SizedBox(height: 48, child: _buildFuryRow(part: 'arts')),
+                    child: DefaultTextStyle.merge(
+                        style: const TextStyle(shadows: gaugeOutline),
+                        child: _buildFuryRow(part: 'meter'))))),
+        buttons: SizedBox(height: 44, child: _buildFuryRow(part: 'arts')),
       );
     }
     final known = <SpellSpec>[
@@ -1917,12 +2314,14 @@ extension _FightSimple on _FightScreenState {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Row(children: [
-                Text(title.toUpperCase(), style: ts(13, c: color)),
+                Text(title.toUpperCase(),
+                    style: ts(13, c: color).copyWith(shadows: gaugeOutline)),
                 const SizedBox(width: 6),
                 // A tall gauge (the cleric's Fire) is a number, not a row of
                 // tiny pips.
                 if (top > 8)
-                  Text('${count()}/$top', style: ts(13, c: fxPaper))
+                  Text('${count()}/$top',
+                      style: ts(13, c: fxPaper).copyWith(shadows: gaugeOutline))
                 else
                   for (var i = 0; i < top; i++)
                     Padding(
@@ -2036,7 +2435,7 @@ extension _FightSimple on _FightScreenState {
     final hasButtons = known.isNotEmpty || _drawer;
     return (
       top: SizedBox(
-          height: 44,
+          height: 40,
           child: Row(key: _manaRowKey, children: [
             // The calling's "+1 EDGE / FIRE / AIM" pop over the hero (a
             // zero-size host).
@@ -2048,7 +2447,7 @@ extension _FightSimple on _FightScreenState {
               Expanded(
                   // A tap on the gauge says what it gives when full.
                   child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: Alignment.topLeft,
                       child: core == null
                           ? line1
                           : GestureDetector(
@@ -2057,13 +2456,15 @@ extension _FightSimple on _FightScreenState {
                               onTap: () => _gaugeRule(core!, infoKey),
                               child: line1))),
             if (core != null)
-              IconButton(
-                  key: const Key('simple_core_info'),
-                  tooltip: tr(ref, infoKey),
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.info_outline, color: fxPaper),
-                  onPressed: () => _showCoreStarters(core!, infoKey,
-                      rule: _gaugeRuleText(core, infoKey))),
+              _withNewDot(
+                  _freshStarterIds(core).isNotEmpty,
+                  IconButton(
+                      key: const Key('simple_core_info'),
+                      tooltip: tr(ref, infoKey),
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.info_outline, color: fxPaper),
+                      onPressed: () => _showCoreStarters(core!, infoKey,
+                          rule: _gaugeRuleText(core, infoKey)))),
             if (line1 == null) const Spacer(),
             ValueListenableBuilder<int>(
                 valueListenable: _drawerTick,
@@ -2071,7 +2472,7 @@ extension _FightSimple on _FightScreenState {
           ])),
       buttons: hasButtons
           ? SizedBox(
-              height: 48,
+              height: 44,
               child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
@@ -2080,6 +2481,7 @@ extension _FightSimple on _FightScreenState {
                         label: tr(ref, 'spells_button_label'),
                         castable: castable,
                         known: known.length,
+                        fresh: _freshSpellIds(known).isNotEmpty,
                         color: manaColor,
                         onTap: _foesBusy || _over
                             ? null
@@ -2089,8 +2491,159 @@ extension _FightSimple on _FightScreenState {
     );
   }
 
+  /// The calling's gauge and the mana as two short lines of real letters
+  /// (12 dp), for the short giants' page where the room beside the hero and
+  /// the potion rings is small: "FIL 2/5" then "4/4" (gold when full). With
+  /// [info], the 48 dp (i) beside them. No gauge line for a calling without
+  /// one (the Drawer) or whose core sleeps.
+  /// The Tracker's gauge note: a shot that will scatter, or a called shot on
+  /// the table; null when there is none.
+  String? _trackerNote() => (_aimApi?.nextScatters() ?? false)
+      ? tr(ref, 'aim_scatter_warn')
+      : _trackerShotOnTable()
+          ? tr(ref, 'aim_called_shot')
+          : null;
+
+  Widget _compactCore(TextStyle Function(double, {Color c}) ts,
+      {required bool info}) {
+    String? core, infoKey;
+    String? label;
+    var count = 0, top = 0;
+    Color color = fxPaper;
+    if (_inker) {
+      core = 'rogue';
+      infoKey = 'edge_label';
+      label = tr(ref, 'edge_label');
+      count = _inkerEdge;
+      top = inkerEdgeTop;
+      color = Palette.edgeSteel;
+    } else if (_kindler) {
+      core = 'cleric';
+      infoKey = 'fire_label';
+      label = tr(ref, 'fire_label');
+      top = _fireApi?.cap() ?? 5;
+      count = _core.fire.clamp(0, _fireApi?.cap() ?? 0);
+      color = Palette.flame.shade900;
+    } else if (_tracker) {
+      core = 'ranger';
+      infoKey = 'aim_label';
+      label = tr(ref, 'aim_label');
+      count = _trackerAim;
+      top = trackerAimTop;
+      color = Palette.aimGreen;
+    }
+    final sleeps = widget.modifiers.tower && widget.modifiers.towerCoreSleeps;
+    if (sleeps) core = null;
+    return ListenableBuilder(
+        listenable: Listenable.merge(
+            [_inkerTick, _kindlerTick, _trackerTick, _drawerTick]),
+        builder: (context, _) {
+          final full = _mana >= _maxMana && _maxMana > 0;
+          final note = core == 'ranger' ? _trackerNote() : null;
+          final lines = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The core asleep in the Green Descent: its one quiet line,
+                // as on the other pages (core_sleeps_line).
+                if (sleeps && (_inker || _tracker))
+                  ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 190),
+                      child: Text(
+                          tr(ref, 'core_sleeps_line').replaceAll('{core}',
+                              tr(ref, _inker ? 'edge_label' : 'aim_label')),
+                          key: const Key('fight_core_sleeps'),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: ts(11, c: fxPaper.withValues(alpha: .8))
+                              .copyWith(
+                                  fontStyle: FontStyle.italic,
+                                  shadows: gaugeOutline))),
+                if (core != null)
+                  Text('${label!.toUpperCase()} $count/$top',
+                      key: const Key('compact_gauge'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ts(12,
+                              c: _legibleOn(
+                                  Color.lerp(color, Colors.white, .4)!,
+                                  Palette.fightInk))
+                          .copyWith(shadows: gaugeOutline)),
+                // The Tracker's warning and its called shot: the words the
+                // gauge's own line carries on the other pages.
+                if (note != null)
+                  Text(note,
+                      key: const Key('compact_gauge_note'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ts(11, c: fxPaper.withValues(alpha: .9))
+                          .copyWith(shadows: gaugeOutline)),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(manaIcon, size: IconSize.s16, color: manaColor),
+                  const SizedBox(width: 2),
+                  Text('$_mana/$_maxMana',
+                      key: const Key('compact_mana'),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ts(12, c: full ? inkGold : manaColor)
+                          .copyWith(shadows: gaugeOutline)),
+                ]),
+              ]);
+          return Row(
+              key: _manaRowKey,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (core != null)
+                  GestureDetector(
+                      key: const Key('simple_gauge_tap'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _gaugeRule(core!, infoKey!),
+                      child: lines)
+                else
+                  lines,
+                if (core != null && info)
+                  _withNewDot(
+                      _freshStarterIds(core).isNotEmpty,
+                      IconButton(
+                          key: const Key('simple_core_info'),
+                          tooltip: tr(ref, infoKey!),
+                          constraints:
+                              const BoxConstraints(minWidth: 48, minHeight: 48),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.info_outline, color: fxPaper),
+                          onPressed: () => _showCoreStarters(core!, infoKey!,
+                              rule: _gaugeRuleText(core, infoKey)))),
+              ]);
+        });
+  }
+
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
+  List<({String kind, int n})> _outcomeBits(
+      _PartyMember a, _FacePreview? p, int heroBlow) {
+    final face = _currentFaces[a.id];
+    return [
+      if (heroBlow > 0 &&
+          (_carver || _tracker || _inker) &&
+          (p?.payoff ?? false))
+        (kind: 'heavy', n: heroBlow)
+      else if (heroBlow > 0)
+        (kind: 'hit', n: heroBlow),
+      if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
+      if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
+      if (face != null && (p?.result.manaGained ?? 0) > 0)
+        (kind: 'mana', n: p!.result.manaGained)
+      else if (face != null && face.type == 'Mana' && face.value > 0)
+        (kind: 'mana', n: face.value),
+      // The meter takes a share of the mana the face gives (rules 28).
+      if (_armourMeterOn &&
+          face != null &&
+          (p?.result.manaGained ?? 0) > 0 &&
+          armourMeterFromMana(p!.result.manaGained) > 0)
+        (kind: 'guard', n: armourMeterFromMana(p.result.manaGained)),
+    ];
+  }
+
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
     final face = _currentFaces[a.id];
     // The new dice's empty face (rules 28) says only that.
@@ -2114,11 +2667,12 @@ extension _FightSimple on _FightScreenState {
         (kind: 'hit', n: heroBlow),
       if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
-      if (face != null && face.type == 'Mana' && face.value > 0)
-        (kind: 'mana', n: face.value)
-      // A mana skill (the Drawer's Dip the Nib): the ink it draws.
-      else if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained),
+      // The mana the face gives, Wisdom's bonus in it (QA's board B: "+1"
+      // for a face worth 3); a mana skill's (the Drawer's Dip the Nib) too.
+      if (face != null && (p?.result.manaGained ?? 0) > 0)
+        (kind: 'mana', n: p!.result.manaGained)
+      else if (face != null && face.type == 'Mana' && face.value > 0)
+        (kind: 'mana', n: face.value),
     ];
     if (bits.isEmpty) {
       // A face that does none of these (a silenced one, a prayer, a nib
@@ -2368,6 +2922,14 @@ class _SimpleFollowState extends State<_SimpleFollow> {
 /// One figure of the scene, drawn from its own ink box at [k] screen pixels
 /// per image pixel, standing on the bottom edge of its box, centred (the same
 /// scale for every figure of the scene, so a far figure is a smaller [k]).
+/// A foe's own figure as the fight draws it (its front view, cropped to the
+/// figure): the end screen's recap shows the one that killed the hero.
+Widget foeFigureOf(String enemyId, {double k = 2}) => _SceneFigure(
+    asset: bossSouthAsset(enemyId) ??
+        _frontAssetOf(enemyId) ??
+        enemyFightSprite(enemyId)?.idleAsset,
+    k: k);
+
 class _SceneFigure extends StatelessWidget {
   const _SceneFigure({required this.asset, required this.k});
 
@@ -2386,6 +2948,8 @@ class _SceneFigure extends StatelessWidget {
 
   Widget _picture(String asset) => FutureBuilder<BossFrame>(
       future: _plainFrameOf(asset),
+      // Decoded already (by the fire): drawn on the first frame.
+      initialData: _plainFramesDone[asset],
       builder: (context, snap) {
         final f = snap.data;
         // Before the picture loads, a box of about its size, so the effects
@@ -2408,7 +2972,9 @@ class _SceneFigure extends StatelessWidget {
                           borderRadius:
                               BorderRadius.all(Radius.elliptical(60, 20))))),
               Positioned.fill(
-                  child: CustomPaint(painter: _SceneFigurePainter(f))),
+                  child: CustomPaint(
+                      key: const Key('fight_figure_painted'),
+                      painter: _SceneFigurePainter(f))),
             ]));
       });
 }
@@ -2438,13 +3004,34 @@ class _SceneFigurePainter extends CustomPainter {
   final BossFrame frame;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-      frame.image,
-      frame.box,
-      Offset.zero & size,
-      Paint()
+  void paint(Canvas canvas, Size size) {
+    // A figure too dark for the floor: a 1 px warm rim round it (one pixel
+    // of the picture, drawn behind in four directions).
+    if (frame.dark) {
+      final px = size.width / frame.box.width;
+      final rim = Paint()
         ..filterQuality = FilterQuality.none
-        ..isAntiAlias = false);
+        ..isAntiAlias = false
+        ..colorFilter =
+            const ColorFilter.mode(Palette.apolloSand, BlendMode.srcIn);
+      for (final d in [
+        Offset(px, 0),
+        Offset(-px, 0),
+        Offset(0, px),
+        Offset(0, -px),
+      ]) {
+        canvas.drawImageRect(
+            frame.image, frame.box, (Offset.zero & size).shift(d), rim);
+      }
+    }
+    canvas.drawImageRect(
+        frame.image,
+        frame.box,
+        Offset.zero & size,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false);
+  }
 
   @override
   bool shouldRepaint(_SceneFigurePainter old) => old.frame != frame;

@@ -32,10 +32,6 @@ void main() {
       }, size: const Size(384, 832), fightSeed: 7);
       await rig.openTower();
       await rig.tapKey('tower_fight', rounds: 14);
-      final enter = find.textContaining('Enter Battle');
-      await tester.ensureVisible(enter.last);
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(enter.last);
       await rig.settle(70);
       await tester.tap(find.textContaining('Roll Dice').last);
       await rig.settle(60);

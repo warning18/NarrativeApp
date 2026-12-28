@@ -1,0 +1,1818 @@
+{
+ "tower": {
+  "runs": [
+   {
+    "seed": 101,
+    "race": "voidkin",
+    "profession": "warrior",
+    "pool": [
+     "dominion",
+     "vigil",
+     "compact",
+     "crows"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 5,
+    "health": 62,
+    "status": "choosing",
+    "picks": [],
+    "potions": 2,
+    "die": "starter_die",
+    "seen": [
+     "starter_die"
+    ],
+    "crest": 2,
+    "events": 2,
+    "setbacks": 1,
+    "bought": {
+     "3": [
+      "potions"
+     ]
+    },
+    "coins": 4,
+    "coinsEarned": 7,
+    "rules": 35,
+    "xp": {
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2,
+     "5": 4
+    },
+    "levelUps": {
+     "3": [
+      {
+       "kind": "statPick",
+       "id": "strength",
+       "clan": "compact"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "greaves_hide"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "saint_reliquary"
+     }
+    },
+    "table": "levelUp",
+    "gearKept": {
+     "1": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "rareCards": true,
+    "fuseCards": true,
+    "emptyFace": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "doorsOn": true,
+    "doors": [
+     "merchant"
+    ],
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "floor9Stall": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "demon_imp": 1,
+     "harbor_rat": 1,
+     "slum_thug": 1,
+     "smuggler_captain": 1,
+     "wreck_scavenger": 2
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:2": "test",
+     "event:7": "rival",
+     "store:9": "bargain",
+     "event:11": "test",
+     "event:12": "test",
+     "store:16": "merchant",
+     "keeper:16": "hooded",
+     "event:17": "test",
+     "event:18": "parley",
+     "event:19": "parley",
+     "event:21": "rival",
+     "event:22": "parley",
+     "event:24": "test",
+     "store:26": "merchant",
+     "keeper:26": "hooded",
+     "event:27": "test",
+     "doors:0": "merchant parley rest",
+     "doors:1": "bargain parley rest",
+     "doors:2": "rest elite shortcut",
+     "doors:3": "rest rival elite",
+     "doors:4": "parley bargain elite",
+     "doors:5": "shortcut bargain elite"
+    }
+   },
+   {
+    "seed": 102,
+    "race": "orc",
+    "profession": "mage",
+    "pool": [
+     "dominion",
+     "vigil",
+     "mire",
+     "crows",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 5,
+    "health": 53,
+    "status": "choosing",
+    "picks": [],
+    "die": "apprentice_die",
+    "seen": [
+     "apprentice_die"
+    ],
+    "events": 2,
+    "bargains": {
+     "3": 6
+    },
+    "coins": 7,
+    "coinsEarned": 7,
+    "rules": 35,
+    "xp": {
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2,
+     "5": 4
+    },
+    "levelUps": {
+     "3": [
+      {
+       "kind": "skill",
+       "id": "mage_mana_shield",
+       "clan": "dominion"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "boots_worn_leather"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "greaves_studded"
+     }
+    },
+    "table": "levelUp",
+    "gearKept": {
+     "1": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "rareCards": true,
+    "fuseCards": true,
+    "emptyFace": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "doorsOn": true,
+    "doors": [
+     "bargain"
+    ],
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "floor9Stall": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "skillPlaced": [
+     "apprentice_die|2|mage_mana_shield|"
+    ],
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "angel_sentinel": 1,
+     "inquisition_warden": 1,
+     "plague_hound": 1,
+     "slum_thug": 1,
+     "wreck_scavenger": 1
+    },
+    "bargainDeals": {
+     "3": "tally"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "store:2": "merchant",
+     "keeper:2": "bearded",
+     "event:4": "parley",
+     "event:7": "test",
+     "store:9": "merchant",
+     "store:11": "bargain",
+     "store:12": "bargain",
+     "store:14": "merchant",
+     "keeper:14": "bearded",
+     "store:18": "merchant",
+     "event:21": "test",
+     "event:23": "parley",
+     "store:24": "merchant",
+     "keeper:24": "bearded",
+     "event:26": "shortcut",
+     "event:27": "parley",
+     "doors:0": "parley bargain cache",
+     "doors:1": "bargain rest shortcut",
+     "doors:2": "rest test elite",
+     "doors:3": "rest elite rival",
+     "doors:4": "bargain elite rival",
+     "doors:5": "merchant rival rest"
+    }
+   },
+   {
+    "seed": 103,
+    "race": "human",
+    "profession": "rogue",
+    "pool": [
+     "dominion",
+     "mire",
+     "crows",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 5,
+    "health": 58,
+    "status": "choosing",
+    "picks": [],
+    "potions": 2,
+    "die": "starter_die",
+    "seen": [
+     "starter_die"
+    ],
+    "events": 2,
+    "bought": {
+     "3": [
+      "potions"
+     ]
+    },
+    "coins": 4,
+    "coinsEarned": 7,
+    "rules": 35,
+    "xp": {
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2,
+     "5": 4
+    },
+    "levelUps": {
+     "3": [
+      {
+       "kind": "spell",
+       "id": "spell_venom_hex",
+       "clan": "dominion"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "warden_signet"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "greaves_studded"
+     }
+    },
+    "table": "levelUp",
+    "gearKept": {
+     "1": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "rareCards": true,
+    "fuseCards": true,
+    "emptyFace": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "doorsOn": true,
+    "doors": [
+     "merchant"
+    ],
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "floor9Stall": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "angel_sentinel": 1,
+     "plague_hound": 1,
+     "slum_thug": 1,
+     "street_bandit": 1,
+     "white_soldier": 1
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:1": "shortcut",
+     "event:6": "shortcut",
+     "store:7": "merchant",
+     "store:8": "merchant",
+     "store:9": "bargain",
+     "store:13": "bargain",
+     "event:16": "rival",
+     "event:19": "test",
+     "store:23": "merchant",
+     "event:24": "parley",
+     "event:26": "parley",
+     "event:27": "shortcut",
+     "store:28": "bargain",
+     "doors:0": "merchant rest parley",
+     "doors:1": "merchant rival rest",
+     "doors:2": "merchant rest parley",
+     "doors:3": "merchant rest shortcut",
+     "doors:4": "merchant parley elite",
+     "doors:5": "rival bargain rest"
+    }
+   },
+   {
+    "seed": 104,
+    "race": "dwarf",
+    "profession": "cleric",
+    "pool": [
+     "dominion",
+     "vigil",
+     "compact",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 5,
+    "health": 84,
+    "status": "choosing",
+    "picks": [],
+    "die": "apprentice_die",
+    "seen": [
+     "apprentice_die"
+    ],
+    "events": 2,
+    "bargains": {
+     "3": 9
+    },
+    "coins": 7,
+    "coinsEarned": 7,
+    "rules": 35,
+    "xp": {
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2,
+     "5": 4
+    },
+    "levelUps": {
+     "3": [
+      {
+       "kind": "spell",
+       "id": "spell_sanctified_ground",
+       "clan": "dominion"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "greaves_hide"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "harborwatch_coat"
+     }
+    },
+    "table": "levelUp",
+    "gearKept": {
+     "1": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "rareCards": true,
+    "fuseCards": true,
+    "emptyFace": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "doorsOn": true,
+    "doors": [
+     "bargain"
+    ],
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "floor9Stall": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "angel_sentinel": 1,
+     "inquisition_warden": 1,
+     "rat_matriarch": 1,
+     "street_bandit": 1,
+     "wreck_scavenger": 1
+    },
+    "bargainDeals": {
+     "3": "tally"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:1": "shortcut",
+     "event:3": "parley",
+     "store:4": "merchant",
+     "event:6": "shortcut",
+     "event:8": "parley",
+     "event:11": "shortcut",
+     "store:13": "merchant",
+     "store:19": "merchant",
+     "store:22": "bargain",
+     "event:23": "parley",
+     "store:24": "merchant",
+     "keeper:24": "bearded",
+     "event:26": "shortcut",
+     "event:28": "parley",
+     "store:29": "merchant",
+     "keeper:29": "hooded",
+     "doors:0": "bargain parley cache",
+     "doors:1": "shortcut bargain cache",
+     "doors:2": "bargain rest parley",
+     "doors:3": "rest elite rival",
+     "doors:4": "bargain rest test",
+     "doors:5": "bargain elite test"
+    }
+   },
+   {
+    "seed": 105,
+    "race": "elf",
+    "profession": "ranger",
+    "pool": [
+     "compact",
+     "mire",
+     "crows",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 5,
+    "health": 54,
+    "status": "choosing",
+    "picks": [],
+    "die": "starter_die",
+    "seen": [
+     "starter_die"
+    ],
+    "crest": 3,
+    "events": 2,
+    "bargains": {
+     "3": 6
+    },
+    "coins": 7,
+    "coinsEarned": 7,
+    "rules": 35,
+    "xp": {
+     "1": 2,
+     "2": 3,
+     "3": 2,
+     "4": 2,
+     "5": 4
+    },
+    "levelUps": {
+     "2": [
+      {
+       "kind": "spell",
+       "id": "spell_hunters_mark",
+       "clan": "crows"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "warden_signet"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "armor_leather"
+     }
+    },
+    "table": "levelUp",
+    "gearKept": {
+     "1": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "rareCards": true,
+    "fuseCards": true,
+    "emptyFace": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "doorsOn": true,
+    "doors": [
+     "bargain"
+    ],
+    "skipped": [
+     3
+    ],
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "floor9Stall": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "inquisition_warden": 1,
+     "smuggler_captain": 1,
+     "street_bandit": 1,
+     "wreck_scavenger": 1
+    },
+    "bargainDeals": {
+     "3": "tally"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:2": "shortcut",
+     "store:3": "merchant",
+     "event:4": "parley",
+     "event:6": "test",
+     "event:7": "shortcut",
+     "store:9": "merchant",
+     "event:11": "shortcut",
+     "store:12": "bargain",
+     "event:13": "test",
+     "event:14": "test",
+     "store:18": "merchant",
+     "store:19": "bargain",
+     "event:21": "test",
+     "event:26": "test",
+     "event:27": "rival",
+     "event:28": "parley",
+     "doors:0": "bargain test rest",
+     "doors:1": "shortcut bargain shrine",
+     "doors:2": "bargain rest test",
+     "doors:3": "rest shortcut elite",
+     "doors:4": "shortcut bargain elite",
+     "doors:5": "rest parley elite"
+    }
+   }
+  ]
+ },
+ "descent": {
+  "runs": [
+   {
+    "seed": 101,
+    "race": "voidkin",
+    "profession": "warrior",
+    "pool": [
+     "dominion",
+     "vigil",
+     "compact",
+     "crows"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 6,
+    "health": 60,
+    "status": "choosing",
+    "picks": [],
+    "potions": 5,
+    "die": "starter_die",
+    "seen": [
+     "starter_die"
+    ],
+    "bought": {
+     "5": [
+      "potions"
+     ]
+    },
+    "coins": 5,
+    "coinsEarned": 8,
+    "rules": 16,
+    "xp": {
+     "1": 2,
+     "2": 3,
+     "3": 2,
+     "4": 2,
+     "6": 4
+    },
+    "levelUps": {
+     "2": [
+      {
+       "kind": "spell",
+       "id": "spell_rally_the_line",
+       "clan": "dominion"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "greaves_hide"
+     },
+     "2": {
+      "kind": "gear",
+      "id": "armor_leather"
+     },
+     "3": {
+      "kind": "gear",
+      "id": "boots_worn_leather"
+     },
+     "4": {
+      "kind": "bundle",
+      "id": "p3a0",
+      "amount": 2
+     }
+    },
+    "table": "loot",
+    "gearKept": {
+     "1": true,
+     "2": true,
+     "3": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "mode": "descent",
+    "path": [
+     "d1l1",
+     "d2l0",
+     "d3l0",
+     "d4l1",
+     "d5l0",
+     "d6l1"
+    ],
+    "descentRules": 1,
+    "rareCards": true,
+    "fuseCards": true,
+    "descentGate": true,
+    "emptyFace": true,
+    "descentRetune": true,
+    "descentForetold": true,
+    "descentUpdate": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "treasureRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "descent_jaguar": 4,
+     "descent_moss_warden": 1
+    },
+    "descentStops": {
+     "5": "shop:0"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:d3l2": "camp",
+     "event:d7l0": "pool",
+     "event:d7l1": "pool",
+     "event:d9l1": "camp",
+     "event:d19l2": "bridge"
+    }
+   },
+   {
+    "seed": 102,
+    "race": "orc",
+    "profession": "mage",
+    "pool": [
+     "dominion",
+     "vigil",
+     "mire",
+     "crows",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 6,
+    "health": 70,
+    "status": "choosing",
+    "picks": [],
+    "die": "apprentice_die",
+    "seen": [
+     "apprentice_die"
+    ],
+    "coins": 6,
+    "coinsEarned": 6,
+    "rules": 16,
+    "xp": {
+     "1": 2,
+     "2": 2,
+     "4": 2,
+     "6": 4
+    },
+    "levelUps": {
+     "4": [
+      {
+       "kind": "skill",
+       "id": "second_wind",
+       "clan": "dominion"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "boots_worn_leather"
+     },
+     "2": {
+      "kind": "gear",
+      "id": "armor_leather"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "greaves_hide"
+     }
+    },
+    "table": "loot",
+    "gearKept": {
+     "1": true,
+     "2": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "mode": "descent",
+    "path": [
+     "d1l1",
+     "d2l1",
+     "d3l0",
+     "d4l0",
+     "d5l1",
+     "d6l1"
+    ],
+    "descentRules": 1,
+    "rareCards": true,
+    "fuseCards": true,
+    "descentGate": true,
+    "emptyFace": true,
+    "descentRetune": true,
+    "descentForetold": true,
+    "descentUpdate": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "treasureRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "skillPlaced": [
+     "apprentice_die|2|second_wind|"
+    ],
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "descent_stone_sentinel": 1,
+     "descent_thorn_liana": 3
+    },
+    "descentStops": {
+     "3": "shop:0",
+     "5": "pool:2"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:d5l1": "pool",
+     "event:d8l2": "bridge",
+     "event:d11l1": "seed",
+     "event:d14l2": "diary",
+     "event:d17l1": "camp"
+    }
+   },
+   {
+    "seed": 103,
+    "race": "human",
+    "profession": "rogue",
+    "pool": [
+     "dominion",
+     "mire",
+     "crows",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 6,
+    "health": 70,
+    "status": "choosing",
+    "picks": [],
+    "potions": 2,
+    "die": "starter_die",
+    "seen": [
+     "starter_die"
+    ],
+    "coins": 7,
+    "coinsEarned": 7,
+    "rules": 16,
+    "xp": {
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2,
+     "6": 4
+    },
+    "levelUps": {
+     "3": [
+      {
+       "kind": "spell",
+       "id": "spell_venom_hex",
+       "clan": "dominion"
+      }
+     ],
+     "5": [
+      {
+       "kind": "statPick",
+       "id": "dexterity"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "greaves_hide"
+     },
+     "2": {
+      "kind": "gear",
+      "id": "boots_worn_leather"
+     },
+     "3": {
+      "kind": "gear",
+      "id": "armor_leather"
+     },
+     "4": {
+      "kind": "bundle",
+      "id": "p2a0",
+      "amount": 1
+     }
+    },
+    "table": "loot",
+    "gearKept": {
+     "1": true,
+     "2": true,
+     "3": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "mode": "descent",
+    "path": [
+     "d1l1",
+     "d2l0",
+     "d3l1",
+     "d4l0",
+     "d5l1",
+     "d6l1"
+    ],
+    "descentRules": 1,
+    "rareCards": true,
+    "fuseCards": true,
+    "descentGate": true,
+    "emptyFace": true,
+    "descentRetune": true,
+    "descentForetold": true,
+    "descentUpdate": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "treasureRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "descent_jaguar": 1,
+     "descent_stone_sentinel": 1,
+     "descent_thorn_liana": 3
+    },
+    "descentStops": {
+     "5": "rest:1"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:d5l2": "seed",
+     "event:d8l0": "figFruit",
+     "event:d8l1": "collapse",
+     "event:d8l2": "seed",
+     "event:d11l0": "collapse",
+     "event:d13l0": "den",
+     "event:d13l2": "den",
+     "event:d15l2": "pool",
+     "event:d22l2": "bridge"
+    }
+   },
+   {
+    "seed": 104,
+    "race": "dwarf",
+    "profession": "cleric",
+    "pool": [
+     "dominion",
+     "vigil",
+     "compact",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 6,
+    "health": 112,
+    "status": "choosing",
+    "picks": [],
+    "die": "apprentice_die",
+    "seen": [
+     "apprentice_die"
+    ],
+    "coins": 21,
+    "coinsEarned": 21,
+    "rules": 16,
+    "xp": {
+     "1": 2,
+     "3": 2,
+     "4": 2,
+     "6": 4
+    },
+    "levelUps": {
+     "4": [
+      {
+       "kind": "skill",
+       "id": "heavy_attack",
+       "clan": "dominion"
+      }
+     ],
+     "5": [
+      {
+       "kind": "statPick",
+       "id": "intelligence"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "greaves_hide"
+     },
+     "3": {
+      "kind": "gear",
+      "id": "boots_worn_leather"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "armor_leather"
+     }
+    },
+    "table": "loot",
+    "gearKept": {
+     "1": true,
+     "3": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "mode": "descent",
+    "path": [
+     "d1l1",
+     "d2l0",
+     "d3l1",
+     "d4l1",
+     "d5l2",
+     "d6l1"
+    ],
+    "descentRules": 1,
+    "rareCards": true,
+    "fuseCards": true,
+    "descentGate": true,
+    "emptyFace": true,
+    "descentRetune": true,
+    "descentForetold": true,
+    "descentUpdate": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "treasureRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "skillPlaced": [
+     "apprentice_die|2|heavy_attack|"
+    ],
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "descent_jaguar": 2,
+     "descent_moss_warden": 1,
+     "descent_thorn_liana": 1
+    },
+    "descentStops": {
+     "2": "seed:0",
+     "4": "treasure:0",
+     "5": "rest:1"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:d2l0": "seed",
+     "event:d2l2": "diary",
+     "event:d5l0": "camp",
+     "event:d5l1": "seed",
+     "event:d7l0": "bridge",
+     "event:d7l2": "seed",
+     "event:d17l0": "inscription",
+     "event:d19l1": "inscription",
+     "event:d21l2": "collapse"
+    }
+   },
+   {
+    "seed": 105,
+    "race": "elf",
+    "profession": "ranger",
+    "pool": [
+     "compact",
+     "mire",
+     "crows",
+     "penitents"
+    ],
+    "unlocks": [
+     "shield_t5",
+     "flame_die",
+     "tide_die",
+     "sword_t4",
+     "tearglass_die"
+    ],
+    "owned": 10,
+    "floor": 6,
+    "health": 67,
+    "status": "choosing",
+    "picks": [],
+    "die": "starter_die",
+    "seen": [
+     "starter_die"
+    ],
+    "coins": 9,
+    "coinsEarned": 9,
+    "rules": 16,
+    "xp": {
+     "1": 2,
+     "2": 3,
+     "3": 3,
+     "4": 2,
+     "6": 4
+    },
+    "levelUps": {
+     "2": [
+      {
+       "kind": "spell",
+       "id": "spell_hunters_mark",
+       "clan": "crows"
+      }
+     ]
+    },
+    "loot": {
+     "1": {
+      "kind": "gear",
+      "id": "boots_worn_leather"
+     },
+     "2": {
+      "kind": "gear",
+      "id": "warden_signet"
+     },
+     "3": {
+      "kind": "gear",
+      "id": "armor_leather"
+     },
+     "4": {
+      "kind": "gear",
+      "id": "greaves_hide"
+     }
+    },
+    "table": "loot",
+    "gearKept": {
+     "1": true,
+     "2": true,
+     "3": true,
+     "4": true
+    },
+    "pouches": true,
+    "lootPouches": true,
+    "mode": "descent",
+    "path": [
+     "d1l1",
+     "d2l2",
+     "d3l2",
+     "d4l1",
+     "d5l2",
+     "d6l1"
+    ],
+    "descentRules": 1,
+    "rareCards": true,
+    "fuseCards": true,
+    "descentGate": true,
+    "emptyFace": true,
+    "descentRetune": true,
+    "descentForetold": true,
+    "descentUpdate": true,
+    "eliteTold": true,
+    "stunRule": true,
+    "treasureRule": true,
+    "mergeRules": true,
+    "fillerCut": true,
+    "weather": true,
+    "riskyGamble": true,
+    "presence": true,
+    "mageMana": true,
+    "earlyDie": true,
+    "oneStatCard": true,
+    "shortWardens": true,
+    "blowCap": true,
+    "skillFace": true,
+    "dieKeeps": true,
+    "calmFirst": true,
+    "upperSlope": true,
+    "oathPace": true,
+    "decFixes": true,
+    "wardRanks": true,
+    "armourMeter": true,
+    "basicSkills": true,
+    "foeRealDice": true,
+    "earlyEmbers": true,
+    "cheapMerchant": true,
+    "freshBargains": true,
+    "freshDoors": true,
+    "mastery": true,
+    "clanRank": true,
+    "slain": {
+     "descent_jaguar": 1,
+     "descent_stone_sentinel": 1,
+     "descent_thorn_liana": 3
+    },
+    "descentStops": {
+     "5": "rest:0"
+    },
+    "coinSink": true,
+    "refusalCoins": true,
+    "qaDraws": {
+     "event:d8l1": "den",
+     "event:d8l2": "den",
+     "event:d9l0": "seed",
+     "event:d11l0": "figFruit",
+     "event:d11l1": "inscription",
+     "event:d20l0": "bridge"
+    }
+   }
+  ]
+ },
+ "progress": {
+  "marks": 532,
+  "bestFloor": 30,
+  "runs": 10,
+  "wins": 5,
+  "bestDepth": 24,
+  "descentRuns": 5,
+  "descentWins": 3,
+  "descentHeatWon": 0,
+  "heatWon": 0,
+  "heatWonBy": {
+   "ranger": 0,
+   "rogue": 0,
+   "warrior": 0
+  },
+  "lastClimb": {
+   "seed": 105,
+   "race": "elf",
+   "profession": "ranger",
+   "pool": [
+    "compact",
+    "mire",
+    "crows",
+    "penitents"
+   ],
+   "unlocks": [
+    "shield_t5",
+    "flame_die",
+    "tide_die",
+    "sword_t4",
+    "tearglass_die"
+   ],
+   "owned": 10,
+   "floor": 24,
+   "health": 40,
+   "status": "won",
+   "taken": {
+    "8": {
+     "kind": "clanOath",
+     "id": "crows"
+    }
+   },
+   "picks": [],
+   "potions": 4,
+   "die": "starter_die",
+   "seen": [
+    "starter_die"
+   ],
+   "bought": {
+    "10": [
+     "salve",
+     "boon"
+    ],
+    "15": [
+     "skill_rank",
+     "skill_fresh"
+    ],
+    "21": [
+     "boon"
+    ]
+   },
+   "rerolls": {
+    "13": 1
+   },
+   "stallBoons": {
+    "10": {
+     "kind": "skill",
+     "id": "ranger_beast_bond"
+    },
+    "21": {
+     "kind": "skill",
+     "id": "zealous_conviction"
+    }
+   },
+   "rules": 16,
+   "xp": {
+    "1": 2,
+    "2": 3,
+    "3": 3,
+    "4": 2,
+    "6": 4,
+    "7": 3,
+    "8": 2,
+    "12": 4,
+    "13": 2,
+    "16": 3,
+    "18": 4,
+    "19": 2,
+    "20": 2,
+    "22": 2
+   },
+   "levelUps": {
+    "2": [
+     {
+      "kind": "spell",
+      "id": "spell_hunters_mark",
+      "clan": "crows"
+     }
+    ],
+    "6": [
+     {
+      "kind": "spell",
+      "id": "spell_arrow_volley",
+      "clan": "penitents"
+     }
+    ],
+    "7": [
+     {
+      "kind": "skill",
+      "id": "frigid_grip",
+      "clan": "crows"
+     }
+    ],
+    "11": [
+     {
+      "kind": "statPick",
+      "id": "dexterity"
+     }
+    ],
+    "13": [
+     {
+      "kind": "rankUp",
+      "id": "frigid_grip",
+      "clan": "compact"
+     }
+    ],
+    "14": [
+     {
+      "kind": "statPick",
+      "id": "dexterity"
+     }
+    ],
+    "18": [
+     {
+      "kind": "skill",
+      "id": "void_blast",
+      "clan": "penitents"
+     }
+    ]
+   },
+   "loot": {
+    "1": {
+     "kind": "gear",
+     "id": "boots_worn_leather"
+    },
+    "2": {
+     "kind": "gear",
+     "id": "warden_signet"
+    },
+    "3": {
+     "kind": "gear",
+     "id": "armor_leather"
+    },
+    "4": {
+     "kind": "gear",
+     "id": "greaves_hide"
+    },
+    "6": {
+     "kind": "gear",
+     "id": "harborwatch_coat"
+    },
+    "7": {
+     "kind": "bundle",
+     "id": "p4a0",
+     "amount": 3
+    },
+    "8": {
+     "kind": "gear",
+     "id": "boots_tidewalker"
+    },
+    "12": {
+     "kind": "gear",
+     "id": "coat_brigandine"
+    },
+    "13": {
+     "kind": "gear",
+     "id": "descent_plain_helm"
+    },
+    "16": {
+     "kind": "purse",
+     "amount": 2
+    },
+    "18": {
+     "kind": "purse",
+     "amount": 2
+    },
+    "19": {
+     "kind": "gear",
+     "id": "descent_plain_boots"
+    },
+    "20": {
+     "kind": "gear",
+     "id": "greaves_bone_plated"
+    },
+    "22": {
+     "kind": "gear",
+     "id": "hauberk_saltcrust"
+    }
+   },
+   "gearKept": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "6": true,
+    "8": true,
+    "12": true,
+    "13": true,
+    "19": true,
+    "20": true,
+    "22": true
+   },
+   "pouches": true,
+   "lootPouches": true,
+   "tableKey": "13:levelUp:3",
+   "tableRerolls": 1,
+   "mode": "descent",
+   "path": [
+    "d1l1",
+    "d2l2",
+    "d3l2",
+    "d4l1",
+    "d5l2",
+    "d6l1",
+    "d7l0",
+    "d8l0",
+    "d9l0",
+    "d10l0",
+    "d11l1",
+    "d12l1",
+    "d13l2",
+    "d14l1",
+    "d15l0",
+    "d16l0",
+    "d17l0",
+    "d18l1",
+    "d19l2",
+    "d20l2",
+    "d21l1",
+    "d22l2",
+    "d23l2",
+    "d24l1"
+   ],
+   "descentRules": 1,
+   "rareCards": true,
+   "fuseCards": true,
+   "descentGate": true,
+   "emptyFace": true,
+   "descentRetune": true,
+   "descentForetold": true,
+   "descentUpdate": true,
+   "eliteTold": true,
+   "stunRule": true,
+   "treasureRule": true,
+   "mergeRules": true,
+   "fillerCut": true,
+   "weather": true,
+   "riskyGamble": true,
+   "presence": true,
+   "mageMana": true,
+   "earlyDie": true,
+   "oneStatCard": true,
+   "shortWardens": true,
+   "blowCap": true,
+   "skillFace": true,
+   "dieKeeps": true,
+   "calmFirst": true,
+   "upperSlope": true,
+   "oathPace": true,
+   "decFixes": true,
+   "wardRanks": true,
+   "armourMeter": true,
+   "basicSkills": true,
+   "foeRealDice": true,
+   "skillPlaced": [
+    "starter_die|1|frigid_grip|",
+    "starter_die|3|ranger_beast_bond|",
+    "starter_die|5|second_chance|",
+    "starter_die|0|void_blast|",
+    "starter_die|3|zealous_conviction|ranger_beast_bond"
+   ],
+   "earlyEmbers": true,
+   "cheapMerchant": true,
+   "freshBargains": true,
+   "freshDoors": true,
+   "mastery": true,
+   "clanRank": true,
+   "slain": {
+    "descent_bone_keeper": 1,
+    "descent_caiman": 2,
+    "descent_crow_expedition": 4,
+    "descent_gardener": 1,
+    "descent_jaguar": 1,
+    "descent_lantern_husk": 2,
+    "descent_stone_sentinel": 1,
+    "descent_strangler_fig": 1,
+    "descent_thorn_liana": 3,
+    "descent_waking_finger": 1
+   },
+   "antagonised": [
+    "compact",
+    "dominion",
+    "mire",
+    "vigil"
+   ],
+   "descentStops": {
+    "5": "rest:0",
+    "9": "seed:0",
+    "10": "shop:0",
+    "11": "inscription:0:pass",
+    "13": "treasure:0",
+    "14": "rest:1",
+    "15": "shop:0",
+    "17": "rest:0",
+    "19": "treasure:0",
+    "20": "treasure:0",
+    "21": "shop:0",
+    "23": "rest:0"
+   },
+   "coinSink": true,
+   "refusalCoins": true,
+   "stallExtra": {
+    "15": [
+     {
+      "kind": "rankUp",
+      "id": "frigid_grip"
+     },
+     {
+      "kind": "skill",
+      "id": "second_chance"
+     }
+    ]
+   }
+  },
+  "lastHint": "tower_recap_hint_potion_unused",
+  "mastery": {
+   "cleric": 61,
+   "mage": 63,
+   "ranger": 94,
+   "rogue": 59,
+   "warrior": 94
+  },
+  "favour": {
+   "compact": 22,
+   "crows": 30,
+   "dominion": 62,
+   "mire": 7,
+   "penitents": 8,
+   "vigil": 5
+  },
+  "kills": {
+   "angel_sentinel": 5,
+   "bone_sexton": 9,
+   "catacomb_ghoul": 7,
+   "claimant_morrow": 4,
+   "cultist_acolyte": 9,
+   "demon_imp": 4,
+   "descent_bone_keeper": 5,
+   "descent_caiman": 7,
+   "descent_crow_expedition": 8,
+   "descent_gardener": 3,
+   "descent_howler_pack": 8,
+   "descent_jaguar": 12,
+   "descent_lantern_husk": 4,
+   "descent_moss_warden": 2,
+   "descent_relic_hunters": 2,
+   "descent_stone_sentinel": 3,
+   "descent_strangler_fig": 12,
+   "descent_thorn_liana": 12,
+   "descent_waking_finger": 5,
+   "drowned_pilgrim": 4,
+   "harbor_rat": 12,
+   "hollow_court_zealot": 1,
+   "hollow_reflection": 3,
+   "inquisition_auxiliary": 8,
+   "inquisition_legate": 5,
+   "inquisition_soldier": 1,
+   "inquisition_warden": 9,
+   "plague_hound": 2,
+   "rat_matriarch": 1,
+   "slum_thug": 9,
+   "smuggler_captain": 2,
+   "strand_colossus": 1,
+   "street_bandit": 11,
+   "tower_banner_shroud": 2,
+   "tower_lantern_giant": 4,
+   "unmade_knight": 2,
+   "void_hound": 6,
+   "void_manifestation": 2,
+   "void_sovereign": 2,
+   "void_wisp": 8,
+   "white_soldier": 4,
+   "wreck_scavenger": 7
+  },
+  "lastAntagonised": [
+   "compact",
+   "dominion",
+   "mire",
+   "vigil"
+  ],
+  "embersOpen": true,
+  "firstWinSettled": true
+ }
+}

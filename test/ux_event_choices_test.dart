@@ -46,11 +46,12 @@ void main() {
             matching:
                 find.textContaining('The climb ends here', findRichText: true)),
         findsOneWidget);
+    // The door needs no line under it (less is more, round 2).
     expect(
         find.descendant(
             of: door,
             matching: find.textContaining('no risk', findRichText: true)),
-        findsOneWidget);
+        findsNothing);
   });
 
   testWidgets('a setback owed a pick says its modifier may change',

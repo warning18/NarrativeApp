@@ -5,7 +5,9 @@
 // gutter and a paper hairline), and the health bar. Slants only round
 // pictures: the text-heavy screens keep upright paper panels.
 
+import '../../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
+
 import '../../../widgets/ink_button.dart' show inkSkew;
 
 import '../../../widgets/effect_values.dart';
@@ -81,7 +83,12 @@ class InkPaperPanel extends StatelessWidget {
     this.title,
     this.padding = const EdgeInsets.fromLTRB(46, 20, 22, 16),
     this.seedText,
+    this.wear = true,
   });
+
+  /// Whether the wear's stains and specks lie over the panel (off where words
+  /// must stay clean: a shop row).
+  final bool wear;
 
   /// What the panel's look is seeded from when it has no key or title.
   final String? seedText;
@@ -91,7 +98,9 @@ class InkPaperPanel extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final base = Theme.of(context);
     final dark = base.copyWith(
       textTheme:
@@ -106,7 +115,11 @@ class InkPaperPanel extends StatelessWidget {
           // drift rests on the painted top and stops short of its corners.
           edgeInset: const EdgeInsets.fromLTRB(11, 5, 12, 0),
           child: InkWorn(
-              seed: seed, tilt: false, chip: false, child: _body(dark, seed))),
+              seed: seed,
+              tilt: false,
+              chip: false,
+              marks: wear,
+              child: _body(dark, seed))),
       if (title != null)
         Positioned(
             left: -2,
@@ -138,7 +151,9 @@ class InkTab extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final seed = InkSeed.of(text);
     return InkWeatherPiece(
         seed: seed, child: InkWorn(seed: seed, tear: true, child: _tab(seed)));
@@ -212,7 +227,9 @@ class InkSlantPanel extends StatelessWidget {
   final bool Function()? knockWhen;
 
   @override
-  Widget build(BuildContext context) => InkWeatherPiece(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => InkWeatherPiece(
         // The snow rests on the panel's own (slanted) top edge: its first two
         // points.
         seed: InkSeed.of('slant${points.first}${size.width.round()}'),
@@ -283,7 +300,9 @@ class InkTag extends StatelessWidget {
   final bool red;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
           color: red ? inkRed : inkBlack,

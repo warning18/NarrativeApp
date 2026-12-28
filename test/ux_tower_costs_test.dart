@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+import 'package:narrative_data_app/widgets/fit_words_text.dart';
 import 'package:narrative_data_app/widgets/spells_panel.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
@@ -85,8 +86,12 @@ Future<void> _lift(WidgetTester tester, Rig152 rig) async {
   await rig.settle(10);
 }
 
-String _text(WidgetTester tester, String key) =>
-    tester.widget<Text>(find.byKey(Key(key))).data!;
+/// The text of [key], or '' when it is not on screen (the placing step's
+/// line shows only when something is lost).
+String _text(WidgetTester tester, String key) {
+  final f = find.byKey(Key(key));
+  return f.evaluate().isEmpty ? '' : tester.widget<Text>(f).data!;
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -151,12 +156,15 @@ void main() {
     final rig = await _open(tester, run);
     await _lift(tester, rig);
     // The clan's card says the stat it gives, or the clan's stats it lets
-    // the player choose between (v2.10.450).
+    // the player choose between (v2.10.450), on its face (the words under
+    // the fan are only what the card cannot say, v2.10.519).
     final choices = towerStatCardChoicesOf(run, data152, run.offer.first);
     expect(choices, isNotEmpty);
+    final want =
+        choices.length == 1 ? 'rises by 1.' : 'Put +1 in one of these:';
     expect(
-        find.textContaining(
-            choices.length == 1 ? 'rises by 1.' : 'Put +1 in one of these:'),
+        find.byWidgetPredicate(
+            (w) => w is FitWordsText && w.text.contains(want)),
         findsWidgets);
     expect(find.text('Stat point'), findsWidgets);
   });

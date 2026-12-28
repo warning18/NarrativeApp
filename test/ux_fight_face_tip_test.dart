@@ -24,10 +24,6 @@ void main() {
         .boot({...runPrefs152(run)}, size: const Size(384, 832), fightSeed: 7);
     await rig.openTower();
     await rig.tapKey('tower_fight', rounds: 14);
-    final t = find.textContaining('Enter Battle');
-    await tester.ensureVisible(t.last);
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(t.last);
     await rig.settle(70);
     await tester.tap(find.textContaining('Roll Dice').last);
     await rig.settle(120);

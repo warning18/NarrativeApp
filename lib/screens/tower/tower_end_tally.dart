@@ -38,7 +38,7 @@ class TowerEndTally extends ConsumerWidget {
         ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper);
     var wardens = 0, bosses = 0;
     for (var f = 1; f <= run.floorsCleared; f++) {
-      switch (towerBudgetOf(f).kind) {
+      switch (towerRewardKindOf(run, f)) {
         case TowerFloorKind.warden:
           wardens++;
         case TowerFloorKind.boss:
@@ -57,7 +57,8 @@ class TowerEndTally extends ConsumerWidget {
         );
     final heatMarks = run.heat > 0
         ? tr(ref, 'tower_end_heat')
-            .replaceAll('{heat}', towerHeatName(ref, run.heat))
+            .replaceAll(
+                '{heat}', towerHeatName(ref, run.heat, descent: run.isDescent))
             .replaceAll('{n}', towerHeatMarksText(ref, run.heat))
         : null;
     final next = after.treeFull ? after.nextPerk : null;

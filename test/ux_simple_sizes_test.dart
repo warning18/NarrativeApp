@@ -9,7 +9,8 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
         simpleDieZoneOf,
         simpleFoeLiftOf,
         simpleHeroPxOf,
-        simpleSceneStep;
+        simpleSceneStep,
+        simpleStripShare;
 
 void main() {
   // The base sizes are the scene's step 0; steps 1 and 2 (v2.10.501) draw the
@@ -24,10 +25,12 @@ void main() {
   test('the figure steps give the die strip back what they free (dp)', () {
     final base = simpleDieZoneOf(640);
     simpleSceneStep = 1;
-    expect(simpleDieZoneOf(640) - base, 14.0);
+    // The strip is 0.75 of its old height (26 December): so is what it gets.
+    expect(simpleDieZoneOf(640) - base, closeTo(14.0 * simpleStripShare, .01));
     simpleSceneStep = 2;
-    expect(simpleDieZoneOf(640) - base, 26.0);
-    expect(simpleDieZoneOf(832) - 228.0, 26.0);
+    expect(simpleDieZoneOf(640) - base, closeTo(26.0 * simpleStripShare, .01));
+    expect(simpleDieZoneOf(832) - 228.0 * simpleStripShare,
+        closeTo(26.0 * simpleStripShare, .01));
   });
 
   test('screens under 700 dp: the hero at 0.83, the die smaller', () {
@@ -35,7 +38,7 @@ void main() {
       expect(simpleHeroPxOf(h), 2.0, reason: '$h');
       expect(simpleHeroPxOf(h) / 2.4, closeTo(0.83, 0.01));
       expect(simpleDieSizeOf(h), 76.0, reason: '$h');
-      expect(simpleDieZoneOf(h), 208.0, reason: '$h');
+      expect(simpleDieZoneOf(h), 208.0 * simpleStripShare, reason: '$h');
     }
   });
 
@@ -43,7 +46,8 @@ void main() {
     for (final h in [700.0, 800.0, 860.0, 932.0]) {
       expect(simpleHeroPxOf(h), 2.4, reason: '$h');
       expect(simpleDieSizeOf(h), 96.0, reason: '$h');
-      expect(simpleDieZoneOf(h), greaterThanOrEqualTo(228.0), reason: '$h');
+      expect(simpleDieZoneOf(h), greaterThanOrEqualTo(228.0 * simpleStripShare),
+          reason: '$h');
     }
   });
 

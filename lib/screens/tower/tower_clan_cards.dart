@@ -62,6 +62,7 @@ class TowerClanCard extends StatelessWidget {
     this.standing,
     this.rarity,
     this.vignette,
+    this.picture,
     this.lightBadge = true,
     this.lit = false,
   });
@@ -86,6 +87,9 @@ class TowerClanCard extends StatelessWidget {
   /// top band of the card edge to edge, with [icon] as a small badge on its
   /// corner. Null keeps the small icon on a black plate.
   final String? vignette;
+
+  /// In the band instead of [vignette]: a skill's own picture.
+  final Widget? picture;
 
   /// The icon's badge: paper for a skill, black for a die or a spell (their icons are light).
   final bool lightBadge;
@@ -121,6 +125,7 @@ class TowerClanCard extends StatelessWidget {
                 if (vignette != null)
                   _VignetteBand(
                       vignette: vignette!,
+                      picture: picture,
                       icon: icon,
                       rarity: rarity,
                       light: lightBadge),
@@ -221,11 +226,13 @@ class TowerClanCard extends StatelessWidget {
 class _VignetteBand extends StatelessWidget {
   const _VignetteBand(
       {required this.vignette,
+      this.picture,
       required this.icon,
       required this.rarity,
       required this.light});
 
   final String vignette;
+  final Widget? picture;
   final Widget icon;
   final int? rarity;
   final bool light;
@@ -235,10 +242,12 @@ class _VignetteBand extends StatelessWidget {
         height: 116,
         width: double.infinity,
         child: Stack(fit: StackFit.expand, children: [
-          Image.asset(vignette,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: inkDark)),
+          picture ??
+              Image.asset(vignette,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) =>
+                      const ColoredBox(color: inkDark)),
           Positioned(
             left: 6,
             bottom: 6,

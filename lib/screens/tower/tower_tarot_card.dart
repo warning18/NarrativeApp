@@ -7,7 +7,9 @@
 // Slots for what Core has not defined yet are left clean: [tag] (a "new
 // synergy" mark, over the vignette's corner) and [footer] (a price, under the
 // words). Nothing draws in them today.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import '../../theme/motion.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -171,6 +173,7 @@ class TowerTarotCard extends StatelessWidget {
     required this.name,
     required this.text,
     required this.vignette,
+    this.picture,
     required this.icon,
     this.rarity,
     this.lightBadge = true,
@@ -190,6 +193,9 @@ class TowerTarotCard extends StatelessWidget {
   final double width;
   final String kind, name, text;
   final String vignette;
+
+  /// Instead of the vignette: a skill's own picture.
+  final Widget? picture;
   final Widget icon;
   final int? rarity;
 
@@ -202,7 +208,9 @@ class TowerTarotCard extends StatelessWidget {
   final Key? nameKey;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     // A footer (a price, a standing) takes its own band under the words.
     final height = towerTarotCardHeight(width, footer: footer != null);
     final Widget card = SizedBox(
@@ -225,23 +233,14 @@ class TowerTarotCard extends StatelessWidget {
                 Expanded(
                   flex: 9,
                   child: Stack(fit: StackFit.expand, children: [
-                    Image.asset(vignette,
-                        fit: BoxFit.cover,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) =>
-                            const ColoredBox(color: inkDark)),
-                    Positioned(
-                      left: 5,
-                      top: 5,
-                      child: Container(
-                          padding: const EdgeInsets.all(3),
-                          color: lightBadge
-                              ? inkPaper
-                              : inkBlack.withValues(alpha: 0.85),
-                          child: lightBadge
-                              ? TowerOutlinedIcon(child: icon)
-                              : icon),
-                    ),
+                    picture ??
+                        Image.asset(vignette,
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const ColoredBox(color: inkDark)),
+                    // No corner badge (the user, 2.10.520): the picture
+                    // takes the corner.
                     // A die or a spell has no rarity: no blank seal on the art.
                     if (rarity != null)
                       Positioned(

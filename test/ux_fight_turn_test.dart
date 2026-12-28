@@ -14,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart'
@@ -101,18 +100,17 @@ void main() {
     await tapKey('tower_continue');
     await tapKey('tower_fight', light: !tapEnter);
     if (tapEnter) await settle(12);
-    final enter = find.text(trFor(AppLanguage.en, 'enter_battle_button'));
     if (tapLate) {
-      for (var i = 0; i < 100 && enter.evaluate().isEmpty; i++) {
+      // Since v2.10.522 the fight opens by itself: its first frames are the
+      // foes' turn.
+      bool begun() =>
+          find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty ||
+          find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
+      for (var i = 0; i < 100 && !begun(); i++) {
         await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump(const Duration(milliseconds: 20));
       }
-    }
-    if ((tapEnter || tapLate) && enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
     }
   }
 

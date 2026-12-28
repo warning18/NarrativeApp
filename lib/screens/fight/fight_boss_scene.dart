@@ -79,15 +79,47 @@ String? bossSouthAsset(String enemyId) => bossSouthIds.contains(enemyId)
     ? 'assets/visuals/boss_south/$enemyId.png'
     : null;
 
+/// A figure whose opaque pixels average under this brightness (0 to 1) gets a
+/// 1 px warm rim (the voidkin heroes, the elf rogue): a rule by darkness.
+const double darkFigureLimit = 0.165;
+
 /// The north frame of the hero [name], or null.
 String? heroNorthAsset(String name) => heroNorthNames.contains(name)
     ? 'assets/visuals/hero_north/$name.png'
     : null;
 
+/// The back view of the hero the player chose: the turning figure's own north
+/// file (every people with every calling has one), or null.
+String? heroDollNorthAsset(String race, String calling) {
+  const people = {'human', 'elf', 'dwarf', 'orc', 'voidkin'};
+  const callings = {'warrior', 'mage', 'rogue', 'cleric', 'ranger'};
+  return people.contains(race) && callings.contains(calling)
+      ? 'assets/visuals/heroes/doll/${race}_${calling}_north.png'
+      : null;
+}
+
+/// How far a chosen hero's back view reaches either side of its middle, in
+/// the figure's own pixels (the widest of the people's callings, a rim
+/// included): the hero's plate starts after it, so it never lies on a hand, a
+/// sleeve or an ear.
+double heroHalfWidthPx(String race, String calling) =>
+    heroDollNorthAsset(race, calling) == null
+        ? 12
+        : switch (race) {
+            'dwarf' => 22,
+            'voidkin' => 21,
+            'orc' => 15,
+            _ => 16,
+          };
+
 class BossFrame {
-  BossFrame(this.image, this.box);
+  BossFrame(this.image, this.box, {this.dark = false});
 
   final ui.Image image;
+
+  /// A figure too dark for the floor it stands on (its mean brightness is
+  /// under [darkFigureLimit]): drawn with a 1 px warm rim.
+  final bool dark;
 
   /// The figure's own rectangle in the image (the rest is empty).
   final Rect box;

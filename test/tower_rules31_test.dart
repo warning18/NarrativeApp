@@ -43,8 +43,10 @@ void main() {
   }
 
   test('live and the newest', () {
-    expect(towerRulesLive, 31);
-    expect(towerRulesMax, 31);
+    // Rules 32 (the Descent's update) is live and the newest: rules 31's
+    // foretold sky holds for every climb since (tower_rules32_test.dart).
+    expect(towerRulesLive, greaterThanOrEqualTo(towerForetoldSkyRules));
+    expect(towerRulesMax, greaterThanOrEqualTo(towerForetoldSkyRules));
     expect(towerForetoldSkyRules, 31);
   });
 

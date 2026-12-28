@@ -22,7 +22,8 @@ String activeTitleName(WidgetRef ref) {
 /// The Character tab's titles as chips (v1.266): one per title held, the one
 /// worn lit in gold. A tap wears one (or takes it off); a press and hold
 /// reads it: what it does, its words, and why a bad one stays. A bad title
-/// ("the Marked") counts while it is held and has no tap.
+/// ("the Marked") counts while it is held; a tap reads it too (527), there
+/// is nothing to wear.
 class TitleChips extends ConsumerWidget {
   const TitleChips({super.key});
 
@@ -90,8 +91,10 @@ class TitleChips extends ConsumerWidget {
                     child: InkWell(
                       key: Key('title_${title.id}'),
                       borderRadius: BorderRadius.circular(16),
+                      // A curse's title only reads (a tap, as the long press);
+                      // a good one is worn or put off.
                       onTap: title.negative
-                          ? null
+                          ? () => read(title)
                           : () => ref
                               .read(playerSessionProvider.notifier)
                               .setActiveTitle(worn ? '' : title.id),

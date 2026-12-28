@@ -95,9 +95,11 @@ TowerFloor towerEmptyFaceFloorOf(TowerRun run, TowerFloor floor) {
   if (!run.emptyFace || run.floor <= 5) return floor;
   // The Descent: its own scales (towerEmptyFaceDescentScale).
   final scale = run.isDescent
-      ? (run.descentRetune
-          ? towerEmptyFaceDescentScale30
-          : towerEmptyFaceDescentScale)[run.professionId]
+      ? (run.descentUpdate
+          ? towerEmptyFaceDescentScale32
+          : run.descentRetune
+              ? towerEmptyFaceDescentScale30
+              : towerEmptyFaceDescentScale)[run.professionId]
       : towerEmptyFaceLateScale[run.professionId];
   return scale == null ? floor : floor.scaledBy(scale);
 }
@@ -665,8 +667,8 @@ double towerBotFuseWorth(SimCharacter hero, String recipeId, TowerData data,
         ...data.skills,
         for (final MapEntry(:key, :value) in tiers.entries)
           if (data.skills[key] is Map<String, dynamic> && value > 0)
-            key:
-                applySkillTier(data.skills[key] as Map<String, dynamic>, value),
+            key: applySkillTier(data.skills[key] as Map<String, dynamic>, value,
+                rankFloor: hero.rankFloor, baseDamage: hero.baseDamage),
       };
   final caster = hero.knownSpells.isNotEmpty;
   final now = simDieValue(

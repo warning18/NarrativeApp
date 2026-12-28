@@ -151,7 +151,7 @@ extension _FightCards on _FightScreenState {
           !(pending.release || pending.move.intent == EnemyIntent.attack) ||
           isStunned(enemy.statusEffects) ||
           (!(pending.release && tellsWindUps) &&
-              _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+              _shownTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
                   TelegraphTier.full)) {
         continue;
       }
@@ -220,6 +220,43 @@ extension _FightCards on _FightScreenState {
         : damage;
     final soaked = min(fire, capped);
     return (damage: capped - soaked, fire: fire - soaked);
+  }
+
+  /// The blow a foe's plate tells: its own number, before any armour, block
+  /// or resistance of the hero's (it never moves while the hero's die
+  /// changes; what the blow does to the hero is told on the hero's own bar).
+  int? _toldBlowRaw(_EnemyMember foe) {
+    final pending = foe.pendingMove;
+    if (pending == null) return null;
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    if (pending.move.intent == EnemyIntent.charge && !pending.release) {
+      final plan = _plannedFaces(skills, items);
+      return _incomingDamage(foe, pending.move,
+          leaderStanding: _leaderStanding,
+          announced: true,
+          plan: plan,
+          round: _roundsStarted + 1);
+    }
+    final hit = _expectedHit(foe, skills, items);
+    return hit?.raw;
+  }
+
+  /// The foe's blow is stopped whole by the hero's armour (the flat cut
+  /// takes all of it: nothing reaches the health, the meter is not touched):
+  /// its plate keeps the blow's number and adds a small shield.
+  bool _toldStopped(_EnemyMember foe) {
+    final pending = foe.pendingMove;
+    if (pending == null ||
+        !(pending.release || pending.move.intent == EnemyIntent.attack)) {
+      return false;
+    }
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    final hit = _expectedHit(foe, skills, items);
+    return hit != null && hit.raw > 0 && hit.net == 0 && hit.absorbed == 0;
   }
 
   /// What [foe]'s next blow takes from its target's health, for the plates:
@@ -572,8 +609,7 @@ extension _FightCards on _FightScreenState {
   Widget _buildIntentBox(_EnemyMember enemy, {bool compact = false}) {
     final colorScheme = Theme.of(context).colorScheme;
     final pending = enemy.pendingMove;
-    final tier =
-        pending == null ? TelegraphTier.none : _effectiveTierFor(enemy);
+    final tier = pending == null ? TelegraphTier.none : _shownTierFor(enemy);
     final hit = tier == TelegraphTier.full
         ? _expectedHit(
             enemy,

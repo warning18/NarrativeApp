@@ -71,7 +71,7 @@ Map<String, dynamic> practiceDummyRecord(String name) => {
 /// - mage (apprentice die: 0 Focus, 4 the calling's technique; 2, its Arcane
 ///   Jab, is the Empty Face from rules 28): Focus pours first, mana for a
 ///   spell, then the technique strikes.
-/// - warrior, rogue and ranger (starter die: 0 Slash; 1, its second Slash,
+/// - warrior, rogue and ranger (starter die: 0 Strike; 1, its second Strike,
 ///   is the Empty Face from rules 28): every landing
 ///   strikes, so Fury, Edge or Aim tops out on the fifth (and, for the
 ///   ranger, the next face strikes too: the bar warns a reroll would
@@ -82,7 +82,7 @@ Map<String, dynamic> practiceDummyRecord(String name) => {
 const Map<String, List<int>> practiceFacesByCalling = {
   // Was 0, 0, 0, 0, 2, 0, 4, 0, 2 (2: Arcane Jab, now the Empty Face).
   'mage': [0, 0, 0, 0, 4, 0, 4, 0, 4],
-  // The starter die's one Slash (face 1): from rules 28 its second Slash
+  // The starter die's one Strike (face 1): from rules 28 its second Strike
   // is the Empty Face, which a lesson never rolls (was 0, 1, 0, 1...).
   'warrior': [0, 0, 0, 0, 0, 0, 0, 0, 0],
   'rogue': [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -406,6 +406,9 @@ Future<void> playTowerPractice(BuildContext context, WidgetRef ref,
                 enemyId: practiceDummyId,
                 enemy: practiceDummyRecord(tr(ref, 'practice_dummy_name')),
                 modifiers: practiceModifiers(faces),
+                // The practice opens on the fight itself, as the real fights
+                // do (no pre-battle page): nothing is committed by a roll.
+                onFirstRoll: () {},
               )),
             ),
             Positioned.fill(

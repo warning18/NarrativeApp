@@ -49,6 +49,13 @@ enum EffectWordKind {
 
   /// A boss at full Frost that does not freeze (#1842).
   resists,
+
+  /// A stun or a freeze that falls off the hero (the Tower's stun rule).
+  shrugged;
+
+  /// Wider than the figure, over its head, so that it reads on the small
+  /// hero: a word that tells a rule, not a hit's flourish.
+  bool get wide => this == shrugged;
 }
 
 class _Fam {
@@ -86,6 +93,8 @@ const _fams = <EffectWordKind, _Fam>{
       Color(0xFF3C5E8B), Palette.apolloNavy),
   EffectWordKind.putout: _Fam(Color(0xFFC7CFCC), Color(0xFF577277),
       Palette.apolloSlate, Palette.apolloOutline),
+  EffectWordKind.shrugged: _Fam(Color(0xFFFFF6E0), Palette.apolloLeaf,
+      Color(0xFF468232), Color(0xFF19332D)),
   EffectWordKind.resists: _Fam(Color(0xFFC7CFCC), Palette.apolloIce,
       Palette.apolloMid, Palette.apolloNavy),
 };
@@ -709,11 +718,16 @@ class _Placed {
 }
 
 class _Play {
-  _Play(this.art, this.kind, this.figure, this.delayMs, this.prev);
+  _Play(this.art, this.kind, this.figure, this.delayMs, this.prev,
+      {this.beside = false});
   final EffectWordArt art;
   final EffectWordKind kind;
   final GlobalKey figure;
   final double delayMs;
+
+  /// A wide word to the figure's right, not over its head (a page whose
+  /// plate stands over the figure).
+  final bool beside;
 
   /// The word that plays just before this one: this one starts after it has
   /// finished (one strict line for the whole fight: no word over another).
@@ -763,7 +777,7 @@ class EffectWordsController extends ChangeNotifier {
   /// card's when it has no sprite). All the fight's words play in one line,
   /// in the order the fight asked for them, each after the one before.
   void show(String text, EffectWordKind kind, GlobalKey figure,
-      {int delayMs = 0}) {
+      {int delayMs = 0, bool beside = false}) {
     if (_plays.length >= _maxQueue) return;
     final prev = _plays.isEmpty ? null : _tail;
     // Held by the fight's own effects, a word follows them: its own delay
@@ -771,7 +785,8 @@ class EffectWordsController extends ChangeNotifier {
     final delay = holdWhile == null ? delayMs : 0;
     EffectOverlays.preload(kind);
     final play = _Play(effectWordArt(text, kind), kind, figure,
-        (delay + leadMs).toDouble(), prev);
+        (delay + leadMs).toDouble(), prev,
+        beside: beside);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -808,6 +823,12 @@ class EffectWordLayer extends StatefulWidget {
 
   /// How wide a word shows, in logical pixels (its letters).
   static const double wordWidth = 96;
+
+  /// How wide a [EffectWordKind.wide] word shows, whatever the figure's.
+  static const double wideWordWidth = 150;
+
+  /// The same beside the figure: a giant's page has its plate close by.
+  static const double besideWordWidth = 120;
 
   @override
   State<EffectWordLayer> createState() => _EffectWordLayerState();
@@ -929,10 +950,24 @@ class _WordsPainter extends CustomPainter {
           : Rect.fromPoints(to(panelG.topLeft), to(panelG.bottomRight));
       final head = FigureAnchors.pointOf(p.figure, FigureAnchor.head);
       if (panel == null && head == null) continue;
-      final span =
-          panel != null ? panel.width * _panelSpan : EffectWordLayer.wordWidth;
+      final wide = p.kind.wide;
+      final span = wide
+          ? (p.beside
+              ? EffectWordLayer.besideWordWidth
+              : EffectWordLayer.wideWordWidth)
+          : panel != null
+              ? panel.width * _panelSpan
+              : EffectWordLayer.wordWidth;
       final k = span / p.art.textWidth;
-      var at = panel != null ? panel.center : to(head!);
+      var at = wide
+          ? (head != null ? to(head) : panel!.topCenter)
+          : panel != null
+              ? panel.center
+              : to(head!);
+      final body = p.beside ? FigureAnchors.boxOf(p.figure) : null;
+      if (body != null) {
+        at = to(body.centerRight) + Offset(span * 0.5 + 12, -8);
+      }
       // Keep the word on the screen, whatever the figure's place.
       final half = span * 0.6;
       at = Offset(at.dx.clamp(half, math.max(half, size.width - half)), at.dy);
@@ -956,7 +991,11 @@ class _WordsPainter extends CustomPainter {
       final h = p.art.size.height * k;
       canvas.save();
       // The word's lower edge sits just over the head, clear of the bars.
-      canvas.translate(at.dx, at.dy + lift - (panel != null ? 0 : h * 0.28));
+      canvas.translate(
+          at.dx,
+          at.dy +
+              lift -
+              ((panel != null && !wide) || body != null ? 0 : h * 0.28));
       if (panel != null && p.kind == EffectWordKind.crit) {
         _paintBlood(canvas, p, panel.size, t, scale, alpha);
       }

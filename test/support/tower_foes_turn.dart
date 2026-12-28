@@ -25,6 +25,8 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight/fight_page_parts.dart'
+    show FightFoePlate;
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
 
@@ -393,7 +395,8 @@ List<String> foesBlowsLost(FoesPlay control, FoesPlay tapped) {
 }
 
 /// Opens [floor]'s fight of the seeded run through the real app (menu, the
-/// Tower, the floor, Enter Battle) and returns as the fight begins.
+/// Tower, the floor, Enter Battle while there is one) and returns as the
+/// fight begins.
 ///
 /// [fightSeed] is the seed of the fight's random (the foes' own dice play from
 /// it as well, so a case that needs a given throw names its seed;
@@ -484,13 +487,32 @@ Future<FoesFight> openFoesFight(WidgetTester tester,
                 !value.startsWith('tower_fight_faces_')),
         _ => false,
       });
-  for (var i = 0; i < 20 && enter.evaluate().isEmpty; i++) {
-    if (fightButton.evaluate().isNotEmpty) {
-      await tapFirst(fightButton);
-    } else {
-      await settle(4);
+  // The way in opens the page before the fight, or since v2.10.522 the fight
+  // itself: then every 50 ms counts from its first frame, so the tap is not
+  // followed by a long wait.
+  bool begun() =>
+      find.byType(FightFoePlate).evaluate().isNotEmpty ||
+      find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty ||
+      find.byKey(const Key('roll_dice_button')).evaluate().isNotEmpty ||
+      find
+          .ancestor(
+              of: find.byIcon(Icons.casino),
+              matching: find.byWidgetPredicate((w) => w is ElevatedButton))
+          .evaluate()
+          .isNotEmpty ||
+      find
+          .byWidgetPredicate((w) => FoesFight.keyed(w, 'colossus_'))
+          .evaluate()
+          .isNotEmpty;
+  for (var i = 0; i < 200 && enter.evaluate().isEmpty && !begun(); i++) {
+    if (fightButton.evaluate().isNotEmpty && i % 20 == 0) {
+      await tester.ensureVisible(fightButton.first);
+      await tester.pump();
+      await tester.tap(fightButton.first);
     }
+    await settleRounds(tester, rounds: 1, realMs: 40);
   }
+  if (begun()) return FoesFight(tester);
   expect(enter, findsOneWidget,
       reason: 'the fight\'s first screen did not open. On screen: ${[
         for (final e in find.byType(Text).evaluate())

@@ -29,6 +29,8 @@ import 'package:narrative_data_app/data/tower/tower_recap_hints.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/fight_events_provider.dart';
 import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'support/tower_data.dart';
@@ -192,6 +194,131 @@ void main() {
         spellLearned: true);
     expect(towerRecapHintOf(had, lost),
         towerRecapCauseHintIdOf(TowerDeathCause.plain));
+  });
+
+  group('the same advice never comes twice in a row (#1842)', () {
+    // Died with a potion unused, and with choices they did not have.
+    final run = lost.copyWith(
+        killer: const TowerKiller(
+            floor: 12,
+            foeId: 'x',
+            cause: TowerDeathCause.plain,
+            round: 3,
+            healthBefore: 40,
+            maxHealth: 40,
+            lastRoundDamage: 5,
+            potionsLeft: 2));
+
+    test('three deaths alike: the second is told something else', () {
+      final fits = towerRecapHintsFor(run.killer!, run);
+      expect(fits.length, greaterThan(1));
+      expect(fits.first, towerRecapUnusedPotionHintId);
+      final said = <String>[];
+      var progress = const TowerProgress();
+      for (var i = 0; i < 3; i++) {
+        progress = progress.afterRun(run);
+        // The end page, opened again after a restart, says the same.
+        progress = TowerProgress.fromJson(
+            jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>);
+        said.add(progress.recapHintOf(run));
+      }
+      expect(said, [fits[0], fits[1], fits[0]]);
+    });
+
+    test('a win between two deaths does not bring it back', () {
+      final progress =
+          const TowerProgress().afterRun(run).afterRun(won).afterRun(run);
+      expect(progress.recapHintOf(run), isNot(towerRecapUnusedPotionHintId));
+    });
+
+    test('when nothing else fits, it is said again', () {
+      final all = lost.copyWith(
+          killer: const TowerKiller(
+              floor: 12,
+              foeId: 'x',
+              cause: TowerDeathCause.plain,
+              oath: true,
+              potionsBefore: 3,
+              otherDie: true,
+              gearScore: 1 << 20,
+              spellLearned: true));
+      final progress = const TowerProgress().afterRun(all).afterRun(all);
+      expect(progress.recapHintOf(all),
+          towerRecapCauseHintIdOf(TowerDeathCause.plain));
+    });
+  });
+
+  group('a potion left undrunk is the first advice (#1744)', () {
+    final run = towerStart(
+        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+    final most = towerHeroOf(run, data).maxHealth;
+
+    // The hero of [run], at [health] of its [most], killed by [hits] (round
+    // and damage; a poison when [poison] ends it), [potions] left.
+    TowerKiller fall(List<(int, int)> hits,
+        {required int potions, int? health, bool poison = false}) {
+      final recorder = FightRecapRecorder();
+      for (final (i, (round, damage)) in hits.indexed) {
+        final tick = poison && i == hits.length - 1;
+        recorder.hit(
+            foe: tick ? -1 : 0,
+            skill: tick ? 'poison' : '',
+            damage: damage,
+            round: round);
+      }
+      return towerAfterFight(run.copyWith(health: health ?? most), data,
+              won: false,
+              healthLeft: 0,
+              potionsLeft: potions,
+              recap: recorder.build())
+          .killer!;
+    }
+
+    String hintOf(TowerKiller k) => towerRecapHintOf(k, run);
+
+    test('died with 3 potions: drink, before any other advice', () {
+      final killer = fall([(1, most ~/ 2), (2, most - most ~/ 2)], potions: 3);
+      expect(killer.potionsLeft, 3);
+      expect(hintOf(killer), towerRecapUnusedPotionHintId);
+      // Kept with the climb.
+      expect(hintOf(TowerKiller.fromJson(killer.toJson())!),
+          towerRecapUnusedPotionHintId);
+      // Come in wounded, even one round is time enough.
+      expect(hintOf(fall([(1, 9)], potions: 1, health: 9)),
+          towerRecapUnusedPotionHintId);
+      // Wounded by an ambush's opening, then a turn of their own.
+      expect(hintOf(fall([(0, most - 4), (1, 4)], potions: 1)),
+          towerRecapUnusedPotionHintId);
+    });
+
+    test('died with none: the advice is as it was', () {
+      final killer = fall([(1, most ~/ 2), (2, most - most ~/ 2)], potions: 0);
+      expect(killer.potionUnused, isFalse);
+      expect(hintOf(killer), isNot(towerRecapUnusedPotionHintId));
+    });
+
+    test('no time to drink: never blamed for the potions', () {
+      for (final killer in [
+        // An ambush's opening blow, even on a wounded hero.
+        fall([(0, most)], potions: 3),
+        fall([(0, 9)], potions: 3, health: 9),
+        // One round from full health.
+        fall([(1, most)], potions: 3),
+        fall([(4, most + 5)], potions: 3),
+        // Full on their one turn, struck, then a poison's tick.
+        fall([(1, most - 2), (2, 2)], potions: 3, poison: true),
+      ]) {
+        expect(killer.potionUnused, isFalse, reason: '${killer.toJson()}');
+        expect(hintOf(killer), isNot(towerRecapUnusedPotionHintId));
+      }
+    });
+
+    test('it is said in both languages', () {
+      for (final lang in AppLanguage.values) {
+        expect(trFor(lang, towerRecapUnusedPotionHintId),
+            isNot(towerRecapUnusedPotionHintId));
+      }
+    });
   });
 
   test('the recorder changes no fight: the same seed plays the same', () {

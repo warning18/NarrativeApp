@@ -24,7 +24,6 @@ void main() {
     await rig.settle(30);
     await tester.tap(find.byKey(const Key('tower_fight')));
     await rig.settle(40);
-    await tester.tap(find.text('Enter Battle'));
     await rig.settle(40);
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 1500)));

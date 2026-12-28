@@ -82,7 +82,7 @@ void main() {
       expect(find.byKey(Key('tower_heat_$h')), findsOneWidget, reason: '$h');
     }
     expect(find.byKey(const Key('tower_heat_4')), findsNothing);
-    expect(find.text('Win the top at Smoke to open'), findsOneWidget);
+    expect(find.text('Win at the top (Smoke) to open'), findsOneWidget);
     await t.tap(find.byKey(const Key('tower_heat_1')));
     await t.pump();
     expect(find.text('Marks ×1.25'), findsWidgets);
@@ -114,14 +114,14 @@ void main() {
             progress: const TowerProgress(heatWon: 3),
             heatBefore: 2));
     expect(find.text('Flame · marks ×1.75'), findsOneWidget);
-    expect(find.text('Pyre is open'), findsOneWidget);
+    expect(find.text('Open: Pyre'), findsOneWidget);
     await _open(
         t,
         TowerEndScreen(
             run: _run(3, status: TowerStatus.won),
             progress: const TowerProgress(heatWon: 3),
             heatBefore: 3));
-    expect(find.text('Pyre is open'), findsNothing);
+    expect(find.text('Open: Pyre'), findsNothing);
     await _open(
         t,
         TowerEndScreen(

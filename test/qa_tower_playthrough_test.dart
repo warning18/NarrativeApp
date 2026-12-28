@@ -4,7 +4,8 @@
 // stage there and writes `_trace.txt` (what the player sees and can press at
 // each step, and every place it is stuck) and `_overflow.txt`. QA_PLAY_FLOORS,
 // QA_PLAY_RACE, QA_PLAY_CALLING, and QA_PLAY_CFG=WxH:lang:scale (default
-// 412x860:en:1). The run is in test/support/tower_playthrough.dart.
+// 412x860:en:1). QA_PLAY_SEED plays one climb again, its creation skipped (the
+// same foes and rolls: a before and after of two versions). The run is in test/support/tower_playthrough.dart.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ void main() {
       textScale: double.parse(cfg[2]),
       race: Platform.environment['QA_PLAY_RACE'] ?? 'human',
       calling: Platform.environment['QA_PLAY_CALLING'] ?? 'warrior',
+      seed: int.tryParse(Platform.environment['QA_PLAY_SEED'] ?? ''),
       maxFloors:
           int.tryParse(Platform.environment['QA_PLAY_FLOORS'] ?? '') ?? 8,
     );

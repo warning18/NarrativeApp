@@ -20,14 +20,25 @@ import 'pixel_banner.dart';
 import '../theme/palette.dart';
 import '../theme/icon_sizes.dart';
 
-/// Wraps [child] so a long press opens the details of [factionId] (see
-/// [showClanDetails]); they stay open until closed. With no clan (the
+/// Wraps [child] so a long press, and a tap where [tapOpens], opens the
+/// details of [factionId] (see [showClanDetails]); they stay open until
+/// closed. With no clan (the
 /// Wayfarer's flag, a piece of the Shroud) it is just [child].
 class ClanPeek extends StatelessWidget {
-  const ClanPeek({super.key, required this.factionId, required this.child});
+  const ClanPeek({
+    super.key,
+    required this.factionId,
+    required this.child,
+    this.tapOpens = false,
+  });
 
   final String? factionId;
   final Widget child;
+
+  /// A simple tap opens the details too: for a [child] that has no tap of its
+  /// own and sits under none (a tap an ancestor handles, a card chosen on a
+  /// tap, stays the ancestor's, so it is off by default).
+  final bool tapOpens;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +46,7 @@ class ClanPeek extends StatelessWidget {
     if (id == null) return child;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
+      onTap: tapOpens ? () => showClanDetails(context, factionId: id) : null,
       onLongPress: () => showClanDetails(context, factionId: id),
       child: child,
     );

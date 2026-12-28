@@ -8,6 +8,186 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.541+1623]
+
+- **A Descent's way down tells its fight's Ambush or Dark.** When you choose a way, a fight where the foes strike first or are harder to read shows it on the way's card, with the Tower's tag (the bolt for an Ambush, the red tag for the Dark). The floor page, its arrival notice and the fight then play that same condition. While the story has not yet opened the battlefield conditions, a descent tells none and plays none, decided once as it begins. New descents only; one already under way rolls its own as before.
+- **Two foes, two words.** A warden reads "Warden", a boss "Boss", on the foe's flag, the fight's plate and the end page, in the Tower and the Descent. On the Descent's map, the depth-12 boss's place is now called "The Deep Hall".
+- **The Descent's pages read better on a phone.**
+  - On a short phone, a busy arrival notice (three rows or more) drops its picture so every row is in sight.
+  - Vica's tip ("Double-tap your hero") waits until the arrival notice is closed. On a tall phone it then sits low in the scene, over nothing you read.
+  - Choosing a calling scrolls its card into sight.
+  - The Tracker's and the Inker's Descent lines say what they really do.
+  - The Heat lock says where to win: "Reach the bottom (The plain descent) to open".
+
+## [2.10.540+1622]
+
+- **New Green Descents now get their own rules: they are harder than before.** Since 2.10.470, a descent begun from the game left out the Descent's rules: its gate and quiet first depths, the Empty Face on the dice, the Descent's own foe strength and late hits, the foretold sky, the rank floor, the stun rule and the deep Treasure (and now the memory). The game's tests played them all, so the Descent was balanced with them on while you played without them. A new descent now begins with every one of them. Expect fewer wins: with every unlock, about one descent in three is won instead of four in ten, and a new player wins about one in twenty instead of one in fourteen. A descent already under way keeps the rules it began with. The Tower is unchanged.
+- **What you have not met for a while comes back sooner.** The Tower now remembers, from one climb to the next, which merchants, stores and doors you have met, and the Green Descent which of its events and rare merchants. One you have not met for a while is more likely to be the one a place holds; one you have just met is a little less likely. How many merchants, stores, doors and events a climb holds does not change, only which ones. In practice, the skill and dice sellers, which most players never met in twenty climbs, are now met by more than half of them, and a Descent event comes back the very next descent half as often. Nothing is shown about it; a new save, or one from before, starts with no memory. New climbs and descents only.
+- **In the Descent, the merchant's picture is always his own.** The skill, dice or relic seller's stall showed the trader or the hooded figure while it sold the rare merchant's wares, and the plain trader's stop often showed the hooded figure, though the Hooded Stranger never comes down. A rare merchant now shows himself and every other stall the trader, also in a descent already under way.
+- **Every store by the Descent's fire works as the Tower's.** The trader's favour ("A favour", a pick of three cards) took its coins in a Descent but never showed its cards, and gave the first one on leaving; a rare merchant's wares had no names nor pictures. Every stall by the Descent's fire now uses the Tower's store: each ware with its name, its picture and its choice (the favour, the fused skill, the rank, the fresh skills, the clan's die, the true cut). A descent already under way with a favour paid and its choice never shown opens on that choice. The figure by the fire before you approach is now the one who sells.
+
+## [2.10.539+1621]
+
+- **A deep Treasure holds a step up.** In the Green Descent, from depth 7 a Treasure's gear pouch always holds something better for the slot you wear least: never below +2, and never in place of a piece as good. If nothing beats what you wear, the pouch stays as it was. Two new pieces come only from there: the Delver's Helm and the Delver's Boots. To keep the descent as hard as it was, its foes are a little stronger from depth 7. New descents only; one already under way, the Tower and the story are unchanged.
+
+## [2.10.538+1620]
+
+- **A lost round is never followed by another.** In the Tower and the Green Descent, a hero who loses a round to a stun or a freeze always plays the next one: what would hold them again falls off, with "No effect!" over the hero. To keep the climb as hard as it was, foes from floor or depth 6 have 1 to 3% more health, by calling. New climbs and descents only; one already under way and the story's fights are unchanged (#1842).
+
+## [2.10.537+1619]
+
+- **The basic attack is called "Strike" everywhere in English.** The starter die's attack faces and the calling dice built from it read "Strike" (it was "Slash"); French is unchanged. Climbs already under way keep playing as before and show the new name.
+- **The last seven skills wear their own pictures:** Focus, Mend, Edict of Silence, Glass Reflection, Hex of Ill Luck, Rotting Mark and Shroud Reflection.
+
+## [2.10.536+1618]
+
+- **Vica says one short line.** Her first-sight tips are one sentence in an iron frame with her portrait, a thin gold ring round what they name, and no green button; a tap anywhere reads one away (a tap on the ringed thing does it, in one tap). The cards' tip comes with the first offer, and the grey line under the cards waits while she says it. The tips of the old framed fight page (odds, kept, the face tip, the foe's "?") are gone with it.
+- **What opens by floor is marked, with no sentence.** A gold dot on the Spells button (Traits for the Drawer) and on the starters' (i), and a gold "New" tag on the row that arrived; the list opens on it, and once it was opened the mark never comes back.
+- **Weather falls behind the pieces.** Snow, rain and mist are cut round cards, buttons, panels, tags, the health plate, the tabs and the pop-up frames, so they never fall on a word or a button of those; weather still falls on the art and in the gaps.
+- **A tap skips the door and the zoom** after Enter. At 320 px the merchants' names stay inside the page.
+- **A stunned or frozen hero says so** when the line tells the lost round.
+
+## [2.10.535+1617]
+
+- **Doors with less to read.** The three doors now open on a clear page: each card shows its picture, its name and what it gives, the rest door shows your health before and after, and the gold-edged frame no longer has a grey mark at its foot. An Elite waiting past the door is still told above the cards.
+- **Events in one sheet.** A shortcut, a parley, a bargain and a check now open straight on their own sheet, headed by their picture and title, with nothing under them to tap by mistake. The parley shows its guard for Dominion and Vigil, says the odds when you tap the mark, and its cost ("No spoils, no card, no healing") sits under success, where it belongs. The bargain shows its figure and name; the check shows one wide button to face it.
+- **Placing a skill on the die.** No title, the kind (Attack or Guard) on every face, the line only under the face you pick, and the faces stay still when you pick another one. Keep is one wide button that says what it costs.
+- **Choosing your hero.** The calling's card shows its branches on the second step. The turning hint and "Swipe, or tap an arrow" go once you have used them, and the "You will play as" box no longer repeats the calling's card in the Tower.
+- **The Green Descent's own foes on its flags.** The jaguar, the Crow Expedition and the relic hunters now have their own small figures instead of borrowed ones; the void and construct foes get a grey shadow, and a pack says its name once.
+
+## [2.10.534+1616]
+
+- **A page no longer opens dimmed.** After scrolling a reward table, the Level Up table that follows used to open with its top faded under the tabs. It now opens clear, at its top (#1937).
+- **The Tower's hero page no longer promises gold.** A human's "+20 Gold" or the Inker's "+30 Gold" is no longer shown in the Tower or the Green Descent, where every climb starts with no gold. The story's hero page still shows it (#1842).
+- **The spells list's close button no longer covers a potion.** On a giant's page, a poisoned hero has a potion and an antidote button side by side; on a narrow phone the list's close button sat on them. It now stands just to their left (#1966).
+
+## [2.10.533+1615]
+
+- **The smith names what a face really plays.** At the smith, for the Stranger's blood price and for the true cut, a face that plays a skill was listed as "Attack 1". It now says the skill, with the face's own number beside it. Prices and hones are as they were (#1842).
+- **The advice at the end of a climb changes.** You are no longer given the same advice two deaths in a row when another one fits.
+- **Starting over with a Green Descent saved** says "A descent is under way at depth 6", no longer "a climb on floor 6".
+- **Marks page:** while your first unlock is still at its lower price, a tap on an unlock says that the next ones cost full price (#1744).
+
+## [2.10.532+1614]
+
+- **The end of a climb reads on a small phone.** The tower's lit windows no longer show behind the buttons and "Back to the menu": from the first button down the picture goes to near black, on every size. The gap above the buttons still shows the tower.
+
+## [2.10.531+1613]
+
+- **A potion left undrunk is the first advice after a fall.** When a hero of the Tower or the Green Descent falls with a potion they had the time to drink, the recap says so before any other advice. It says nothing of it when there was no time: an ambush's opening blows, or one round from full health.
+- **"Potions left" counts them all.** The recap's number now includes the potion refilled for each fight, as the potion button does.
+
+## [2.10.530+1612]
+
+- **An Elite is told before you meet it.** In the Tower, whether a floor's foe is an Elite is settled when the floor is drawn, and its banner says so before the fight. Its win now pays an Elite's coins and loot; its XP stays an ordinary floor's.
+- **Every skill rank does something.** On a new climb each rank raises the skill's main number by at least one; Channel and Prayer give one more mana a rank instead of a strike, and the rank die says so ("Mana 2 to 3"). A rank that would still change nothing is not offered.
+- **A skill card says the damage you will deal.** A new skill or a rank-up that also raises a stat ("+1 INT") counts that point in its damage line, so the card, the next page and the fight say the same number.
+- Climbs and descents begun before this update keep their old rules. Measured on 4,000 climbs a calling: no calling's win rate moves beyond noise.
+
+## [2.10.529+1611]
+
+- **The tower lights up.** The Tower's entrance shows the tower's front with its thirty windows: every floor won in a saved climb burns, the best climb stays as embers. The picture replaces the question and, once a floor has been won, the goal's sentence (still read to a screen reader). Continue carries its floor on a second line, the new climb sits under it, and the Green Descent is one line at the foot (its sentence on a tap of its name).
+- **One second after a guardian.** After floors 5, 10, 15, 20, 25 and 30 the view pulls back to the tower and the new window catches; in the Green Descent a lamp lights after depths 6, 12, 18 and 24. A tap skips it; with reduced motion the light is simply on.
+- **The end of a climb.** Behind the page, the floors of the climb burn, the floor of the fall is bright red and the best climb stays as embers; a win lights the whole front. A descent shows its stair and its lamps.
+- Plates by Art: the tower's front and the stair's 24 lamps.
+
+## [2.10.528+1610]
+
+- **A won floor shows what comes next.** The die strip, the Roll button and the skills clear; the gold word stays with the sealed packets the next page offers (their closed pictures) and the coins the floor paid. It holds about a second (never under 0.6 s, whatever the speed) and a tap leaves at once.
+- **Wardens that are not giants wear a GUARDIAN / GARDIEN plate** in the Tower and the Descent: a gold word and an iron edge on their plate (not on Elites).
+
+## [2.10.527+1609]
+
+- **Details open with a simple tap.** A curse's title reads on a tap, the clan crest on the compass opens its clan where it has no tap of its own, and a die card of the Tower's offer wears a small (i) that opens its faces (the long press still works).
+- **The Marks shop says what an unlock needs first.** A greyed unlock that needs another one bought has one quiet line under its name: "First: ..." / "D'abord : ...".
+- **The practice opens straight on the fight.** No Enter button first; the coach's sheet sits above the highest plate, a step that needs a thrown die asks for Roll first, and the last step has no counter.
+
+## [2.10.526+1608]
+
+- **The Marks page is lighter.** The Buy button is one flat red button of one size everywhere. What you own folds under one line, the perks fold while the Unlocks are not all bought, and each tab lights the number of things you can buy now (the same number as the Marks button on the end page). The record (best floor, climbs, wins) sits quietly at the foot of the page. The Looks tab is hidden until the banner trims are drawn; the ones already bought stay in your save.
+- **Settings are folds, one open at a time, with one Fight speed.** Slow, Normal, Fast, x2 or x4 replaces the three older rows (dice speed, action pace and animation speed); your old choices carry over to the nearest. Each setting says one short sentence, the rest is under its (i).
+- **Two letters of the pixel font read better:** the B has a flat left side and the G a wider mouth, so "Brine" no longer reads "Grine".
+
+## [2.10.525+1607]
+
+- **The hero in a fight is the one you chose.** The figure seen from behind, in the ordinary fights and in the giants' fights, is your own hero (their people and calling), not a stand-in. A hero too dark for the floor gets a thin warm edge, and the health plate starts after the widest figure, so the hero is always whole.
+- **The giants' page** is the ordinary page: the same Roll, Reroll and Confirm boxes, the same plates. On the short giants' page a calling whose core sleeps says so in one quiet line, and the Tracker's warning stays.
+- **The end of a climb is one screen.** What you earned, the marks in the bank and what changed (rank, clan, heat) are on the page; the tally and the recap fold under Details. A win and a loss share the layout; the snow falls behind it.
+
+## [2.10.524+1606]
+
+- **The door you choose opens at once.** Choose a door on the path and its card comes up straight away, with no extra window before it.
+- **A skill card shows the skill's own picture**, on a new skill and on a rank-up, in its element's colour. A few skills without a drawing keep the old scroll.
+- **A skill card shows its whole effect**, in your hand as on the table: a long one takes a third line or slightly smaller letters, never "…". A ward's rank-up now says what it gives ("Block 2 → 3").
+- **A sealed bundle asks before it replaces.** When its piece would take the place of one you wear, you see both and choose which to keep.
+- **A sold Relic or mastery die keeps its picture** on the merchant's table.
+- **Burn says its true turns under a rain storm**, which puts it out sooner.
+- **The test of strength is called "A test"** ("Une épreuve"), no longer a setback.
+- **The page before a Tower fight no longer says "(scaled to level 1)"**, which meant nothing there.
+
+## [2.10.523+1605]
+
+- **A Tower fight starts straight away.** Tap the flag by the fire and you are in the fight: no page before it. Until your first roll, a back arrow takes you back to the fire, and the same fight waits there.
+- **Change your die without leaving.** A small swap mark on your die, at its top left, opens the list of your dice; pick one and the fight goes on with it.
+- **The fight opens with everyone drawn.** The hero and the foes are ready on the first frame, and a tap during the entrance no longer slips through.
+- **Foes who strike first say so** in a small dark tag at the top of the fight.
+- **The fire comes before every fight floor.** One tap on the flag fights; a long press shows its plate: the foes' names, words and traits.
+- **The flag shows what waits.** A star for an Elite, a lightning bolt for foes who strike first, a shield for a guardian, a storm; and under "Combattre", a gold word for a warden or an Elite. These marks show on a cleared floor's flag too.
+- **A setback is told before the fight.** Under the flag, its die and its chance ("DEX 65 %"). The long press says the rest: the test after the fight, where a failure sends you, what a success gives. Vica explains it the first time.
+- **A setback still to roll after a won floor** comes up in its sheet over the fire. The flag waits behind it until the roll.
+- **The weather stays inside the screen**, between the phone's top and bottom bars.
+
+## [2.10.522+1604]
+
+- **The fire page says almost nothing, and the scene says the rest.** By the fire there is no title bar and no floor rail. At the top: a back arrow, the floor's number in large letters and one weather sign. The weather sign shows today's sky, the next one and the floor it comes on ("ét. 6"), and a storm in white; a tap always opens the forecast. Under it, the foes striking first, when they do, in a small dark tag.
+- **The tabs sit behind a bag beside the hero.** Tap the bag to open them; it glows until you have tapped it once, and Vica now points at the bag. With the bag open, the notes button keeps its own corner, so every tab takes a tap.
+- **Your health shows over the hero only when you are hurt**, a small bar with its numbers, and it stays whole with large text.
+- **A cleared floor's fire tells nothing twice.** No more title, coins and health band under the new top line; a stair taken still says where it led.
+- **A Level Up has no stats wheel and no second confirmation.** Hold a card, then Take: the card is yours. A card that asks a choice (a stat to raise) still asks it.
+
+## [2.10.521+1603]
+
+- **The numbers on a fight's plates are the ones that land.** A foe's plate tells the blow before armour and the hero's plate tells what he loses to it, with a small shield when armour stops the whole blow. A blow that could be small or big shows its range ("5-9"), and a heavy blow shows its hourglass beside its number. A face that gives two things (mana and armour) says each with its sign and number.
+- **A spell tells its effect in a picture and a number** in the list, the compact rows keep their height.
+- **Pixel letters read better.** The C now has its opening, so it is no longer mistaken for an O, and "fi" and "fl" are drawn as two letters ("Confirmer" no longer reads "ConArmer").
+
+## [2.10.520+1602]
+
+- **The Tower's cards read at a glance.** Three cards stand side by side, the side ones a little covered; four or more go in two rows. A card you hold grows where it is, and the others keep a strip you can still tap. Under the cards there are words only where a card cannot say them, and the hint stays until you take your first card.
+- **Less small print on a card.** The corner badge is gone. At rest a card shows its name, its picture and its effect. The kind and the story line show on the card you hold. The effect line is measured, so it is never cut.
+- **The floor's number sits with your health** at the top of a card page, and the reward leaves keep quiet under the page.
+- **A clan's standing shows what you really gain.** Its pips light the gain the card gives, with "+1" or "+2" beside them. A Level Up card says the change as "INT 6→7".
+- **Temple names stay whole**, in the theme's letters, on a small phone and with large text.
+
+## [2.10.519+1601]
+
+- **Every foe tells its next move, with its number.** In the Tower and the Descent you now read what each foe will do and how hard, from the first floor. Only three things hide it: an ambush's first round, a Dark floor and fog's hidden pair. Tap the "?" to see why. A keen eye sees through them: Perception 5 above the foe's guile sees through fog, 8 above sees in the dark. Perception's description gives both thresholds.
+- **A Mana face says the mana it really gives.** The word under the die counts Wisdom's bonus ("Mana +3", not "+1").
+
+## [2.10.518+1600]
+
+- **The Descent grows.** Its guardians pay at their own depths, the last two guardians are real fights, the jungle has its own weather, announced ahead, and every Elite shows on the map. For new descents only.
+
+## [2.10.517+1599]
+
+- **One window at a time when you reach a floor of the Tower.** The arrival window comes first; a sudden event or a merchant waits until you close it, instead of opening underneath. (#1942)
+- **The Gear tab counts the potions you will really have.** Its line adds the flask, refilled each fight, to the potions in your bag; tap the potion to see both. It could say 0 while every fight offered one. (#1943)
+- **A piece of gear for an empty slot is worn at once.** The Tower only asks "Equip?" when you already wear something there. (#1944)
+- **No more offers to heal 0 health.** At full health, the Shrine's door says there is nothing to heal, or that the Hex on the next fight is lifted when there is one. The Ember Sister and the Green Descent's rest, pool, diary and fig say it too. (#1946)
+
+## [2.10.516+1598]
+
+- **The die's strip is shorter and shows the floor.** The black slab under the fight is a quarter lower: the scene gets the room, and the page's own ground runs on under the die, darker towards the foot, with no hard line. The die keeps its size. The "FULL" word of the ink pool is gone (the number turns gold when full), and so is "Your turn" (the lit button says it; "Foes' turn" stays). The spells list opens from the strip's top and tells the mana in its first line.
+- **The gauges on a short giant's page can be read.** On a short phone the calling's gauge and the mana were shrunk to a sliver beside the potions. They are now two short lines of real letters: the gauge ("Aim 2/5", "Edge 2/5", the Carver's "Fury 3/5") and the mana with its drop before the number, gold when full. They no longer lie across the hero or a potion's ring. On a taller phone the Edge and Aim gauges start beside the hero, not on him.
+- **The round's line no longer hangs.** After the foes' turn, each foe that struck has its own line in the little space left of the die; a long name wraps instead of leaving a dot.
+- **French:** the Tower's storm line says "dès la 2e manche".
+
+## [2.10.515+1597]
+
+- **Whirlwind and Reaping Whirl hit every foe.** The target takes the full blow and each other foe takes half, as the skill's page now says. Before, only the target was hit. (#1879)
+- **A merchant waits on floor 9 of the Ashen Tower.** You can mend and buy potions before the boss of floor 10, where many new climbs ended. New climbs only: a climb already under way keeps its floors. (#1241)
+- **A cleared floor with nothing to choose always rests by the fire.** After a test, a parley, a rival, a shortcut, an Elite, a Warden or a boss, the page could be bare with only "Continue the climb". The hero now sits by the fire, and the banner names the next foes and leads on.
+
 ## [2.10.513+1595]
 
 - **The balance simulator now plays the skills' extra effects.** Splash, piercing, a status on every foe, a second status and a cleanse were counted as plain hits; the simulated hero now plays them as the fight does. Nothing changes in the game itself: the balance figures moved by at most 0.11 point.

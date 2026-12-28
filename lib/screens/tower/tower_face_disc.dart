@@ -21,7 +21,7 @@ import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
 
 /// A face's kind in the player's language: "Attack" / "Attaque", "Guard" /
 /// "Garde" (the words the fight uses), never the data's English name in a
-/// French game (#1730). In English a face keeps its own name ("Slash") when
+/// French game (#1730). In English a face keeps its own name ("Strike") when
 /// [ownName] asks for it.
 String towerFaceWord(String type, AppLanguage lang,
     {String? faceName, bool ownName = false}) {
@@ -97,7 +97,13 @@ class TowerFaceDisc extends StatelessWidget {
       this.skillId,
       this.label,
       this.basic,
+      this.compact = false,
       this.onTap});
+
+  /// The dice sheet's small disc (2.10.523, the manager: "2 looked like a
+  /// 9"): no word, the number large, the kind told by the ring's colour and
+  /// a small icon at its foot.
+  final bool compact;
 
   final Map<String, dynamic> face;
   final double side;
@@ -191,7 +197,61 @@ class TowerFaceDisc extends StatelessWidget {
     );
   }
 
+  /// The kind's colour and icon on a [compact] disc.
+  static (Color, IconData)? _kindOf(String type) => switch (type) {
+        'Attack' => (inkRed, Icons.flash_on),
+        'Defend' => (inkIce, Icons.shield),
+        'Heal' => (inkPoison, Icons.favorite),
+        'Mana' => (inkVerdigris, Icons.water_drop),
+        _ => null,
+      };
+
+  Widget _compactDisc(bool skill) {
+    final kind = skill ? (inkGold, Icons.star) : _kindOf('${face['type']}');
+    final ring = kind?.$1 ?? inkPaper;
+    return SizedBox(
+      width: side,
+      height: side,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Container(
+          width: side,
+          height: side,
+          decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: inkDark,
+              border: Border.all(
+                  color: selected ? inkRed : ring, width: selected ? 2.5 : 2)),
+          alignment: Alignment.center,
+          child: skill
+              ? _skillMark(skillId, side * 0.5, inkGold)
+              : Text('${face['value']}',
+                  style: TextStyle(
+                      fontFamily: InkFonts.display,
+                      fontSize: side * 0.56,
+                      height: 1,
+                      color: inkPaper)),
+        ),
+        if (kind != null && !skill)
+          Positioned(
+            right: -side * 0.08,
+            bottom: -side * 0.08,
+            child: Container(
+              width: side * 0.42,
+              height: side * 0.42,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: inkBlack,
+                  border: Border.all(color: ring, width: 1)),
+              alignment: Alignment.center,
+              child: Icon(kind.$2, size: side * 0.28, color: ring),
+            ),
+          ),
+      ]),
+    );
+  }
+
   Widget _disc(bool skill, bool ranked) {
+    if (compact) return _compactDisc(skill);
     return Container(
       width: side,
       height: side,
@@ -247,10 +307,14 @@ class TowerFaceRow extends ConsumerWidget {
       required this.faces,
       required this.side,
       this.assigned = const {},
-      this.alignment = WrapAlignment.start});
+      this.alignment = WrapAlignment.start,
+      this.compact = false});
 
   final List<Map<String, dynamic>> faces;
   final double side;
+
+  /// The dice sheet's discs ([TowerFaceDisc.compact]).
+  final bool compact;
   final Map<String, String> assigned;
   final WrapAlignment alignment;
 
@@ -272,7 +336,8 @@ class TowerFaceRow extends ConsumerWidget {
               face: f,
               side: side,
               skillId: assigned['$i'],
-              basic: marks['${f['type']}']),
+              compact: compact,
+              basic: compact ? null : marks['${f['type']}']),
         ),
     ]);
   }

@@ -47,12 +47,6 @@ final _onTheScene = {
     trFor(AppLanguage.fr, k).toLowerCase(),
 };
 
-/// Known, on main since the giants' page: the Edge and the Aim lie on the
-/// hero at 384x832 (#1930). To take out with its fix.
-bool _known(String phone, String fault) =>
-    phone == '384x832' &&
-    (fault == '"FIL" on the hero' || fault == '"VISÉE" on the hero');
-
 Finder _key(String k) => keyed((x) => x == k);
 
 /// Whether [e] is drawn: no ancestor faded out or off stage.
@@ -234,7 +228,7 @@ void main() {
               await s.shot('$phone-${name.replaceAll(' ', '-')}', ratio: 1);
             }
             for (final w in _wrong(tester)) {
-              if (!_known(phone, w)) faults.add('$phone, $name: $w');
+              faults.add('$phone, $name: $w');
             }
           }
         }
@@ -348,7 +342,7 @@ void main() {
             await s.shot('$phone-${name.replaceAll(' ', '-')}', ratio: 1);
           }
           for (final w in _wrong(tester)) {
-            if (!_known(phone, w)) faults.add('$phone, $name: $w');
+            faults.add('$phone, $name: $w');
           }
         }
       }

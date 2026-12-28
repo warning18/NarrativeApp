@@ -2,6 +2,7 @@
 // theme (the dark scheme of the app's palette, on the Tower's own screens
 // only), its panels in the double-ink-line and bevel style, the foe standing
 // in its panel when it has art.
+import 'dart:math' as math;
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,7 @@ import '../../data/climate.dart' show WeatherKind;
 import '../../providers/palette_provider.dart';
 import '../../theme/frame_style.dart';
 import '../../theme/stitched_ink.dart';
+import '../../widgets/weather_holes.dart' show WeatherBehindPieces;
 import 'ink/ink_images.dart';
 import 'ink/ink_mist.dart';
 import 'ink/ink_palette.dart';
@@ -104,9 +106,9 @@ class TowerNight extends ConsumerWidget {
     final floorNow = floor ?? state?.run?.floor ?? 1;
     final runSeed = state?.run?.seed ?? 0;
     final floorSky = sky
-        ? towerSkyOf(runSeed, floorNow,
-            rules: state?.run?.rules,
-            clearUntil: state?.run?.skyClearUntil ?? 0)
+        ? (state?.run == null
+            ? towerSkyOf(runSeed, floorNow)
+            : towerSkyOfRun(state!.run, floorNow))
         : null;
     final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
     // The season of the floor (a light accent under its weather: none on a
@@ -131,6 +133,8 @@ class TowerNight extends ConsumerWidget {
     // The fight's dialogs wear the iron pop-up frame (consistency plan, PR 2).
     InkPopupBorder.preload();
     final popupPixel = inkPopupPixel(context);
+    // The phone's bars: the weather stops at them, as the scene does.
+    final bars = MediaQuery.paddingOf(context);
     return ValueListenableBuilder<int>(
       valueListenable: FrameImages.loaded,
       builder: (context, _, __) => Theme(
@@ -161,9 +165,16 @@ class TowerNight extends ConsumerWidget {
                         : 1.0),
             child: Stack(fit: StackFit.passthrough, children: [
               TowerPanelStyle(child: child),
-              // The fog's wisp over the whole screen, edge to edge, panels
-              // and all: very light, soft, no blocks (ink_mist.dart).
-              const Positioned.fill(child: InkMist(wisp: true)),
+              // The fog's wisp over the page, panels and all: very light,
+              // soft, no blocks (ink_mist.dart). Not in the phone's bars:
+              // the scene stops at them, and the wisp drew pale rings on
+              // their black bands (2.10.523, the manager's board).
+              Positioned(
+                  left: 0,
+                  right: 0,
+                  top: bars.top,
+                  bottom: bars.bottom,
+                  child: const WeatherBehindPieces(child: InkMist(wisp: true))),
               // The floor's weather over the pieces, easing between floors,
               // drifting and building (tower_sky_overlay.dart).
               // The weather and the embers move all the time: each on its
@@ -172,17 +183,19 @@ class TowerNight extends ConsumerWidget {
                 Positioned(
                     left: 0,
                     right: 0,
-                    top: 0,
-                    bottom: skyBottom,
+                    top: bars.top,
+                    bottom: math.max(skyBottom, bars.bottom),
                     // Behind an open tab panel (tower_sky_hole.dart).
                     child: TowerSkyBehindPanel(
-                      child: ClipRect(
-                          child: RepaintBoundary(
-                              child: TowerSkyOverlay(
-                                  sky: floorSky,
-                                  seed: runSeed,
-                                  floor: floorNow,
-                                  drift: drift))),
+                      child: WeatherBehindPieces(
+                        child: ClipRect(
+                            child: RepaintBoundary(
+                                child: TowerSkyOverlay(
+                                    sky: floorSky,
+                                    seed: runSeed,
+                                    floor: floorNow,
+                                    drift: drift))),
+                      ),
                     )),
               if (embers > 0)
                 Positioned.fill(

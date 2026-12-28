@@ -49,8 +49,8 @@ void main() {
       start(seed).copyWith(floor: floor + 1, store: floor, coins: coins);
 
   test('rules 23 was live; 24 is now the newest', () {
-    expect(towerRulesLive, 31);
-    expect(towerRulesMax, 31);
+    expect(towerRulesLive, 36);
+    expect(towerRulesMax, 36);
     expect(towerRareMerchantRules, 23);
   });
 
@@ -202,7 +202,14 @@ void main() {
         .cardId!;
     run = towerBuy(run, data, 'relic_piece');
     expect(towerHeroOf(run, data).equippedBySlot.values, contains(relic));
+    // Its line, sold, still shows the one bought (#1729).
+    String? shown() => towerEventOf(run, data)!
+        .stock!
+        .firstWhere((s) => s.id == 'relic_piece')
+        .cardId;
+    expect(shown(), relic);
     run = towerBuy(run, data, 'relic_sigil');
+    expect(shown(), relic);
     final hero = towerHeroOf(run, data);
     // Worn whatever its score (the Relic before it off, when they share a
     // slot).

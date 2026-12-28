@@ -1,7 +1,6 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
-import 'tower/tower_vica.dart' show TowerVicaDock, TowerVicaTarget;
 import 'dart:ui' as ui;
 import 'dart:math';
 
@@ -36,6 +35,7 @@ import '../data/hunter_mercy.dart';
 import '../data/place_traits.dart';
 import '../data/climate.dart' show WeatherKind;
 import '../providers/fight_events_provider.dart';
+import '../providers/new_things_provider.dart';
 import '../providers/fight_snapshot_provider.dart';
 import '../providers/fight_random_provider.dart';
 import '../providers/geography_provider.dart';
@@ -191,9 +191,13 @@ import '../theme/icon_sizes.dart';
 import '../widgets/hero_sprite.dart' show heroIdsOf, heroWalkOf;
 import '../widgets/fight_sprites.dart' show enemyFightSprite, heroWalkName;
 import '../widgets/pixel_glyph.dart';
-import '../feedback/feedback_ui.dart' show FeedbackSlot;
+import '../feedback/feedback_ui.dart' show FeedbackSlot, feedbackSlotWidth;
 import 'tower/ink/ink_armour_chip.dart';
 import 'tower/ink/ink_hp_bar.dart';
+import '../data/tower/tower_descent.dart'
+    show descentGuardians, descentStandInFloor;
+import 'tower/tower_coin_view.dart' show TowerCoinDisc;
+import 'tower/tower_ladder.dart' show TowerLadder;
 import 'tower/ink/ink_palette.dart'
     show inkDark, inkGold, inkGrey, inkIron, inkRed, inkSlate, inkViolet;
 import '../widgets/dice_throw.dart';
@@ -215,12 +219,16 @@ import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
 import 'tower/descent_words.dart' show towerKeyFor;
+import 'tower/tower_die_pick.dart' show TowerDieSwapMark, TowerRuleTag;
 import 'tower/tower_providers.dart' show towerProvider;
-import 'tower/tower_sky.dart' show towerSkyOf;
+import 'tower/tower_sky.dart' show towerSkyOfRun;
 import 'tower/tower_sky_overlay.dart' show TowerSkyOverlay;
 import '../tutorial/practice_fight.dart'
     show PracticeUntil, practiceNote, practiceSignals;
+import 'fight/fight_win_hold.dart';
 import '../data/tower/tower_enemy_name.dart';
+import '../data/tower/tower_tables.dart'
+    show towerMovesAlwaysTold, towerSeeThroughDark, towerSeeThroughFog;
 import '../widgets/ink_popup.dart'
     show InkPopupBorder, InkPopupLook, inkPopupFill, inkPopupText;
 
@@ -321,16 +329,27 @@ class FightScreen extends ConsumerStatefulWidget {
     this.random,
     this.landLayers,
     this.onRound,
+    this.onFirstRoll,
+    this.reopened = false,
+    this.dieSheet,
     this.onFoeDice,
     this.onFinished,
     this.rival = false,
     this.towerDeathLine,
+    this.towerWinLoot,
   });
 
   /// The Tower's death moment (tower_death_moment.dart): the key of the one
   /// line about this death, once the loss is known (set by onFinished); null
   /// until then and in every other fight, which keeps its own defeat screen.
   final String? Function()? towerDeathLine;
+
+  /// The Tower's floor win (the user's yes of 26 December): what the win
+  /// shows where the foe stood, once the fight is won and saved: the packet
+  /// the sealed packets the next page offers (their pictures, as many as it
+  /// shows) and the coins the floor paid. Null in every
+  /// other fight, which keeps its word alone.
+  final ({List<String> packets, int coins})? Function()? towerWinLoot;
 
   /// Told whether the fight was won as soon as it is over and settled,
   /// before its victory or defeat screen closes: the Tower saves its result
@@ -347,6 +366,25 @@ class FightScreen extends ConsumerStatefulWidget {
   /// the Tower's rival counts the rounds a fight took. Null (every other
   /// fight) changes nothing.
   final ValueChanged<int>? onRound;
+
+  /// The direct path (2.10.522, the Tower and the Descent): told once, when
+  /// the fight is committed: the first roll (the first Roll press, or the
+  /// auto-roll's first throw), or the first blow of an ambush, which strikes
+  /// before any roll. Until then Back leaves the page and nothing is spent:
+  /// the charms armed are burnt only now. Null (every other fight): the
+  /// fight is committed as it starts, as before.
+  final VoidCallback? onFirstRoll;
+
+  /// The page opened again on the same fight before its first roll (the
+  /// die picked again, towerRepickDie): its entrance is not played twice.
+  /// Looks only.
+  final bool reopened;
+
+  /// The direct path's die picker (2.10.522): the hero's dice, in a sheet
+  /// the die's swap mark opens on the fight page before the first roll, at most
+  /// [maxHeight] tall; [close] puts it away. Null: no mark.
+  final Widget Function(
+      BuildContext context, double maxHeight, VoidCallback close)? dieSheet;
 
   /// Told the round's foes' dice as they land (fight_foe_dice.dart's
   /// FoeDieView list, read at the party's tier), each round of a fight
@@ -403,6 +441,22 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   late final FightSnapshotHub _snapshotHub = ref.read(fightSnapshotProvider);
   bool _started = false;
+
+  /// Whether the fight is committed ([FightScreen.onFirstRoll]): its first
+  /// roll made, or an ambush's first blow struck. Every fight with no
+  /// onFirstRoll is committed as it starts.
+  bool _committed = false;
+
+  /// The direct path (2.10.522): a Tower fight with [FightScreen.onFirstRoll]
+  /// has no pre-battle page, it opens on the fight itself; set once its
+  /// start is asked for.
+  bool _directStartAsked = false;
+
+  /// Whether the direct path's die sheet is up ([FightScreen.dieSheet]).
+  bool _dieSheetOpen = false;
+
+  /// Whether this fight takes the direct path ([_directStart]).
+  bool get _direct => widget.onFirstRoll != null && widget.modifiers.tower;
   bool _over = false;
   bool _won = false;
 
@@ -1105,6 +1159,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   void initState() {
     super.initState();
     _vfx.addImpactListener(_onVfxImpact);
+    // The gold dot and the tags follow what has been seen (new_things_provider).
+    ref.listenManual(newThingsSeenProvider, (_, __) {
+      if (mounted) setState(() {});
+    });
     _panelFxStart();
     // The feedback note's snapshot (fight_snapshot.dart), while open.
     _snapshotHub.attach(this, _snapshotNow);
@@ -1296,11 +1354,13 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// [child] with the entrance card of the first boss or named foe in this
   /// fight laid over it (hasEntranceCard); none in a test or a lesson.
   Widget _withEntrance(Widget child) {
-    final named = widget.modifiers.isTest || widget.modifiers.tutorial
-        ? null
-        : widget._allEnemyEntries
-            .where((e) => hasEntranceCard(e.key, e.value))
-            .firstOrNull;
+    // A fight opened again (its die picked again) plays it once only.
+    final named =
+        widget.reopened || widget.modifiers.isTest || widget.modifiers.tutorial
+            ? null
+            : widget._allEnemyEntries
+                .where((e) => hasEntranceCard(e.key, e.value))
+                .firstOrNull;
     if (named == null) return child;
     return FightEntrance(
       enemyId: named.key,
@@ -1309,6 +1369,21 @@ class _FightScreenState extends ConsumerState<FightScreen>
       boss: isBossEnemy(named.key, named.value),
       child: child,
     );
+  }
+
+  /// The direct path's opening (2.10.522): a Tower fight with
+  /// [FightScreen.onFirstRoll] starts as it opens, its ground alone shown for
+  /// the one frame before; null on every other fight (its pre-battle page).
+  Widget? _directStart(
+      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    if (!_direct) return null;
+    if (!_directStartAsked) {
+      _directStartAsked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_started) _startFight(skills, items);
+      });
+    }
+    return IgnorePointer(child: _buildBackdrop(veil: 0));
   }
 
   /// [setState] for the part files: it is @protected, so the extensions
@@ -1341,6 +1416,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// roll), so without this they would roll anyway -- they sit the whole
   /// round out instead, and their effects aren't ticked a second time.
   Set<String> _sittingOut = {};
+
+  /// Why the player sits this round out (the words' key: stunned or frozen),
+  /// or null: said in the die's place while nobody can roll (#1842).
+  String? _roundLostWord;
 
   @override
   Widget build(BuildContext context) {
@@ -1476,7 +1555,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // the story records it.
     return PopScope(
       // The practice is a lesson: back leaves it at any time, as Skip does.
-      canPop: !_started || widget.modifiers.practice,
+      canPop: !_started ||
+          widget.modifiers.practice ||
+          // The direct path: Back until the first roll (or an ambush's
+          // first blow), nothing spent.
+          (widget.onFirstRoll != null && !_committed),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_over) {
@@ -1497,7 +1580,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
         );
       },
       child: Scaffold(
-        appBar: (_colossus != null || _simple) && _started
+        appBar: (_colossus != null || _simple) && (_started || _direct)
             ? null
             : AppBar(
                 title: _buildTitle(),
@@ -1525,9 +1608,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
                   if (widget.modifiers.tower) const FeedbackSlot(),
                 ],
               ),
-        extendBodyBehindAppBar: (_colossus != null || _simple) && _started,
+        extendBodyBehindAppBar:
+            (_colossus != null || _simple) && (_started || _direct),
         body: _withEntrance(_victoryTapArea(!_started
-            ? _buildSetup(dice, skills, items, session)
+            ? _directStart(skills, items) ??
+                _buildSetup(dice, skills, items, session)
             : _colossus != null
                 ? FightNoticeScope(
                     show: _fightNoticeShow,

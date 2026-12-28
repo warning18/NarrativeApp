@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/icon_sizes.dart';
+import '../theme/palette.dart';
 import '../utils/game_icons.dart';
 import 'pool_meter.dart' show isPoolHold;
 import 'rime_passives.dart';
@@ -81,10 +82,15 @@ class SpellsButton extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.open = false,
+    this.fresh = false,
   });
 
   final String label;
   final int castable, known;
+
+  /// Something new waits in the list (a spell that opened on this floor): a
+  /// gold dot on the button's corner until the list has been opened.
+  final bool fresh;
   final Color color;
 
   /// Null: no tap now.
@@ -95,7 +101,7 @@ class SpellsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final dim = castable == 0;
     final c = color.withValues(alpha: dim ? 0.45 : 1);
-    return InkWell(
+    final button = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Container(
@@ -126,7 +132,47 @@ class SpellsButton extends StatelessWidget {
         ]),
       ),
     );
+    if (!fresh) return button;
+    return Stack(clipBehavior: Clip.none, children: [
+      button,
+      const Positioned(top: -5, right: -5, child: NewDot())
+    ]);
   }
+}
+
+/// The gold dot that says something new waits behind a button (16 dp, seen at
+/// arm's length), ringed in black so it holds on any ground.
+class NewDot extends StatelessWidget {
+  const NewDot({super.key});
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+      child: Container(
+          key: const Key('new_dot'),
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+              color: Palette.goldDark,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.black, width: 2))));
+}
+
+/// The gold tag on a row that arrived and has not been seen.
+class NewTag extends StatelessWidget {
+  const NewTag(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+      key: const Key('new_tag'),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+          color: Palette.goldDark, borderRadius: BorderRadius.circular(3)),
+      child: Text(label,
+          maxLines: 1,
+          style: const TextStyle(
+              fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black)));
 }
 
 /// One spell in the open list: name, its mana as pips, an (i), and a
@@ -147,8 +193,18 @@ class SpellRow extends StatefulWidget {
     required this.onInfo,
     this.infoKey,
     this.blood,
+    this.effect,
     this.compact = false,
+    this.freshLabel,
   });
+
+  /// What the spell does, by its sign and its number (heal 6): shown beside
+  /// the price; the (i) keeps the rest.
+  final (Widget Function(double size, Color color), String)? effect;
+
+  /// The gold tag's word ("New") on a spell that arrived and has not been
+  /// seen; null: no tag.
+  final String? freshLabel;
 
   final String name;
   final int cost;
@@ -208,11 +264,18 @@ class _SpellRowState extends State<SpellRow> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
             child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 0, 4),
+                padding: EdgeInsets.fromLTRB(8, widget.effect == null ? 4 : 3,
+                    0, widget.effect == null ? 4 : 3),
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // The tag on its own line over the name: a half-width
+                      // cell has no room for it beside the drops.
+                      if (widget.freshLabel case final tag?) ...[
+                        NewTag(tag),
+                        const SizedBox(height: 2)
+                      ],
                       // One size for the whole list; a long name takes a
                       // second line (never shrunk to a smaller size).
                       Text(widget.name,
@@ -223,9 +286,28 @@ class _SpellRowState extends State<SpellRow> {
                               height: 1.15,
                               fontWeight: FontWeight.bold,
                               color: c)),
-                      const SizedBox(height: 2),
+                      SizedBox(height: widget.effect == null ? 2 : 1),
                       Row(children: [
                         ..._drops(),
+                        if (widget.effect case final e?) ...[
+                          const SizedBox(width: 4),
+                          // As tall as the drops' line was: the list keeps its
+                          // rows.
+                          SizedBox(
+                              height: 10,
+                              child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(children: [
+                                    e.$1(12, c),
+                                    Text(' ${e.$2}',
+                                        key: const Key('spell_effect'),
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            height: 1,
+                                            fontWeight: FontWeight.bold,
+                                            color: c)),
+                                  ]))),
+                        ],
                         if (widget.blood case final blood?)
                           Flexible(
                               child: Padding(
@@ -322,6 +404,16 @@ class _SpellRowState extends State<SpellRow> {
                                     ? manaColor
                                     : manaColor.withValues(alpha: 0.35)),
                       ),
+                    if (widget.effect case final e?) ...[
+                      const SizedBox(width: 6),
+                      e.$1(15, c),
+                      Text(' ${e.$2}',
+                          key: const Key('spell_effect'),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: c)),
+                    ],
                     if (widget.blood case final blood?) ...[
                       const SizedBox(width: 6),
                       Text(blood,
@@ -340,6 +432,7 @@ class _SpellRowState extends State<SpellRow> {
                     ],
                   ]),
                 ),
+                if (widget.freshLabel case final tag?) NewTag(tag),
                 GestureDetector(
                   key: widget.infoKey,
                   behavior: HitTestBehavior.opaque,

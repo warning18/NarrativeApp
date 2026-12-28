@@ -178,6 +178,10 @@ extension _SimFightSetup on _SimFight {
           if (affixed.contains(EnemyAffix.packLeader)) {
             health = (health * packLeaderHealthMultiplier).round();
           }
+          // Every foe's (the Tower's stun rule), as the fight screen.
+          if (foeHealthTimes != 1.0) {
+            health = max(1, (health * foeHealthTimes).round());
+          }
           // The fight screen's healthMultiplier: its first foe.
           if (i == 0 && healthMultiplier != 1.0) {
             health = max(1, (health * healthMultiplier).round());
@@ -231,7 +235,9 @@ extension _SimFightSetup on _SimFight {
           // A skill ranked up (the Tower's rank-up cards) plays at its tier.
           entry.key: applySkillTier(
               entry.value as Map<String, dynamic>, c.skillTiers[entry.key] ?? 0,
-              wardRanks: wardRanks),
+              wardRanks: wardRanks,
+              rankFloor: rankFloor,
+              baseDamage: c.baseDamage),
     };
     casts = <String, int>{};
     manaGained = 0;

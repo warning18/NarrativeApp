@@ -135,6 +135,64 @@ List<WeatherKind> towerStretchKindsOf(int seed) {
   return kinds;
 }
 
+// The Descent's own sky (rules 32, #1831): a descent begun on rules 32 or
+// later (TowerRun.descentUpdate) no longer takes the Tower's rules-16 sky
+// by floor (its forced sandstorms on ordinary depths 15 and 20, its snow in
+// the jungle from depth 21). One sky holds each stretch of six depths, a
+// guardian closing it (6, 12, 18, 24); about half the stretches are clear;
+// the same weather never twice running; the jungle's rain and mist only,
+// wetter at the top and mistier in the deep; a thunderstorm only on a
+// guardian's depth under rain; the Tower's pairs (rules 29).
+
+/// Each Descent stretch's kinds, with their weights (rules 32).
+const List<Map<WeatherKind, double>> descentSkyPalettes = [
+  {WeatherKind.rain: 0.55, WeatherKind.fog: 0.45},
+  {WeatherKind.rain: 0.50, WeatherKind.fog: 0.50},
+  {WeatherKind.rain: 0.45, WeatherKind.fog: 0.55},
+  {WeatherKind.rain: 0.40, WeatherKind.fog: 0.60},
+];
+
+/// The depths one Descent sky holds (rules 32): a guardian closes each.
+const int descentSkyStretch = 6;
+
+/// The kinds of the four stretches of the descent of [seed] (rules 32).
+List<WeatherKind> descentSkyKindsOf(int seed) {
+  final random = Random(seed * 6151 + 977);
+  final kinds = <WeatherKind>[];
+  for (var stretch = 0; stretch < descentSkyPalettes.length; stretch++) {
+    if (random.nextDouble() < towerStretchClear) {
+      kinds.add(WeatherKind.clear);
+      continue;
+    }
+    final palette = {
+      for (final e in descentSkyPalettes[stretch].entries)
+        if (kinds.isEmpty || e.key != kinds.last) e.key: e.value,
+    };
+    var roll = random.nextDouble() * palette.values.reduce((a, b) => a + b);
+    var kind = palette.keys.last;
+    for (final e in palette.entries) {
+      roll -= e.value;
+      if (roll <= 0) {
+        kind = e.key;
+        break;
+      }
+    }
+    kinds.add(kind);
+  }
+  return kinds;
+}
+
+/// The sky of [depth] in the descent of [seed] (rules 32): a thunderstorm on
+/// a guardian's depth when its stretch is rain.
+TowerSky descentSkyFor(int seed, int depth) {
+  final stretch = ((depth - 1) ~/ descentSkyStretch)
+      .clamp(0, descentSkyPalettes.length - 1);
+  final kind = descentSkyKindsOf(seed)[stretch];
+  final storm = depth % descentSkyStretch == 0 && kind == WeatherKind.rain;
+  return TowerSky(kind,
+      storm: storm, fall: storm ? 1.0 : const [0.5, 0.6, 0.75, 0.9][stretch]);
+}
+
 /// The sky floor by floor (rules 13 to 17): each floor rolls its own.
 TowerSky towerFloorSkyFor(int seed, int floor) {
   final roll = Random(seed * 7919 + floor * 104729).nextDouble();
@@ -390,13 +448,21 @@ class TowerFightWeather {
 const Set<int> towerSnowstormFloors = {25, 30};
 
 /// The weather of floor [floor] of the run of [seed]; [ambush], a floor whose
-/// foes strike first (TowerFloor.ambush): no anomaly there. On rules 31
+/// foes strike first (TowerFloor.ambush): no anomaly there. [descentSky]: a
+/// descent on rules 32, its own sky ([descentSkyFor]). On rules 31
 /// (towerForetoldSkyRules), or [foretold] (a descent begun since), an
 /// ordinary floor rolls none either: only the storm's anomaly is left.
 TowerFightWeather towerFightWeatherFor(int seed, int floor,
-    {bool ambush = false, int rules = towerRulesLive, bool foretold = false}) {
-  final sky = towerSkyFor(seed, floor, rules: rules);
-  final pairs = rules >= towerStretchWeatherRules;
+    {bool ambush = false,
+    int rules = towerRulesLive,
+    bool foretold = false,
+    bool descentSky = false}) {
+  final sky = descentSky
+      ? descentSkyFor(seed, floor)
+      : towerSkyFor(seed, floor, rules: rules);
+  final pairs = descentSky || rules >= towerStretchWeatherRules;
+  // The Descent's own sky is foretold too: no anomaly but its storm.
+  foretold = foretold || descentSky;
   final snowstorm =
       sky.kind == WeatherKind.snow && towerSnowstormFloors.contains(floor);
   if (ambush) {
@@ -443,7 +509,10 @@ TowerFightWeather? towerRunWeatherAt(TowerRun run, int floor,
     return const TowerFightWeather(sky: TowerSky(WeatherKind.clear));
   }
   return towerFightWeatherFor(run.seed, floor,
-      ambush: ambush, rules: run.rules, foretold: run.descentForetold);
+      ambush: ambush,
+      rules: run.rules,
+      foretold: run.descentForetold,
+      descentSky: run.descentUpdate);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,

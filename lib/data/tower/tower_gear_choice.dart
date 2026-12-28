@@ -21,10 +21,12 @@
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'tower_events.dart' show TowerStockKind;
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart' show towerAfterTable;
 import 'tower_rewards.dart' show TowerReward;
 import 'tower_run.dart';
+import 'tower_stranger.dart' show towerStrangerWareId;
 import 'tower_tables.dart' show TowerRewardKind, TowerTableKind;
 
 /// Tests only: the gear choice off (false), for the tests of the automatic
@@ -60,10 +62,26 @@ TowerRun _chosen(TowerRun run, TowerData data, bool equip) {
           gearKept: {...run.gearKept, pending.floor: equip},
         );
   if (towerTwinGearWaiting(next) case final twin?) {
-    return next.copyWith(pendingGear: twin);
+    return towerAskGear(next, data, twin);
   }
   return towerAfterTable(
       run, next, data, towerHeroOf(next, data), TowerTableKind.levelUp);
+}
+
+/// [run] with [gear] waiting for its answer; for an empty slot there is only
+/// one, so it is worn at once and nothing is asked (#1944).
+TowerRun towerAskGear(TowerRun run, TowerData data, TowerPendingGear gear) {
+  final asked = run.copyWith(pendingGear: gear);
+  return towerGearSlotEmpty(asked, data, gear.itemId)
+      ? towerEquip(asked, data)
+      : asked;
+}
+
+/// Whether [run]'s hero wears nothing in [itemId]'s slot (a piece waiting is
+/// not worn).
+bool towerGearSlotEmpty(TowerRun run, TowerData data, String itemId) {
+  final slot = (data.items[itemId] as Map?)?['equipSlot']?.toString() ?? '';
+  return slot.isNotEmpty && towerHeroOf(run, data).equippedBySlot[slot] == null;
 }
 
 /// The question of the second piece of gear a Twin gamble gave on [run]'s
@@ -76,6 +94,36 @@ TowerPendingGear? towerTwinGearWaiting(TowerRun run) {
     }
   }
   return null;
+}
+
+/// The piece the Stranger's sealed bundle [ware] gave between [before] and
+/// [after], when it is to be asked for (#1743): null when nothing was bought,
+/// or nothing was worn in its slot (worn at once, #1944).
+String? towerSealedPieceToAsk(
+    TowerRun before, TowerRun after, TowerData data, String ware) {
+  if (!towerGearChoiceOn ||
+      identical(before, after) ||
+      ware != towerStrangerWareId(TowerStockKind.sealedGear)) {
+    return null;
+  }
+  final cards = after.stallExtra[after.store] ?? const <TowerReward>[];
+  if (cards.isEmpty || cards.last.kind != TowerRewardKind.gear) return null;
+  final id = cards.last.id;
+  return towerGearSlotEmpty(before, data, id) ? null : id;
+}
+
+/// [run] with the sealed bundle's piece [itemId], bought at the open stall,
+/// answered: worn whatever its score ([wear]) or set aside, saved on its card
+/// (TowerReward.amount 1 or -1; 0, as bought, is the automatic rule's).
+TowerRun towerAnswerSealed(TowerRun run, String itemId, bool wear) {
+  final floor = run.store;
+  final cards = [...?run.stallExtra[floor]];
+  final i = cards.lastIndexWhere(
+      (c) => c.kind == TowerRewardKind.gear && c.id == itemId && c.amount == 0);
+  if (floor == null || i < 0) return run;
+  cards[i] =
+      TowerReward(TowerRewardKind.gear, id: itemId, amount: wear ? 1 : -1);
+  return run.copyWith(stallExtra: {...run.stallExtra, floor: cards});
 }
 
 /// One stat of the gear comparison ([TowerGearCompare.rows]): its key in
