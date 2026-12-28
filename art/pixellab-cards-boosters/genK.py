@@ -23,6 +23,7 @@ S['i_drop']=A_+"one big black sumi ink drop with splashes and droplets bursting 
 S['w_curl']=A_+"one rising curl painted with a broad Prussian blue brush stroke, solid then thinning, flat blue tones only, abstract"
 S['w_currents']=A_+"three thin parallel flowing currents painted with Prussian blue brush strokes, long curved lines, flat blue tones, abstract"
 S['w_moon']=A_+"one big round swell like a moon painted as a flat Prussian blue disc rising over a single thin blue horizontal line, abstract, flat tones"
+S['w_spray2']=A_+"falling spray: about fifteen separate short Prussian blue brush strokes and round dabs of different sizes scattered and falling diagonally from the top right to the bottom left like sea spray, lots of empty space between them, flat blue tones"
 S['w_spray']=A_+"falling spray painted as many blue and pale blue brush dabs and short strokes falling downward from the top, Prussian blue, abstract"
 S['t_tri']=A_+"two large facing flat triangles, one earth brown one black, flat color planes with slightly dabbed hand-painted edges, NO shading, NO 3D, torn paper cut look"
 S['t_step']=A_+"a stepped diagonal flat plane in earth brown and black, a staircase shape running corner to corner, flat color, NO shading, NO 3D, dabbed hand-painted edges"

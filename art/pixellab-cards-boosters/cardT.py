@@ -21,6 +21,10 @@ def gest(name,col=None,cols=None,th=120,biggest=True):
         sz=ndi.sum(m,lab,range(1,n+1)); k=1+int(np.argmax(sz)); m=m&(lab==k)
         # keep the nearby specks (splashes): everything dark inside the dilated bbox of the main part
     return crop_mask(a,m)
+def flat2(s,brown='AD7757',black='202E37'):
+    # no shading, no 3D: every pixel becomes the one earth brown or the one black
+    o=s.copy(); m=o[...,3]>0; r=o[...,0].astype(int); b=o[...,2].astype(int); warm=(r>b+25)&(lumv(o)>70)
+    o[m&warm,:3]=H(brown)[:3]; o[m&~warm,:3]=H(black)[:3]; return o
 def card(sprite,pos,hair='394A50'):
     a=np.zeros((400,216,4),np.uint8); card=C.rr(400,216,6,6,210,394,14); a[card]=VEL
     pic=np.zeros((400,216),bool); pic[52:241]=True
@@ -35,7 +39,7 @@ def card(sprite,pos,hair='394A50'):
     return a
 def mock(a,item,name,num,slot,stat,scale=5):
     im=Image.fromarray(a.copy())
-    sp=Image.open(ICON+item).convert('RGBA'); sp=sp.resize((sp.width*scale,sp.height*scale),Image.NEAREST)
+    sp=Image.open(item if item.startswith('/') else ICON+item).convert('RGBA'); sp=sp.resize((sp.width*scale,sp.height*scale),Image.NEAREST)
     al=np.array(sp)[...,3]>0; halo=ndi.binary_dilation(al,iterations=3); hl=np.zeros(sp.size[::-1]+(4,),np.uint8); hl[halo]=VEL
     pos=(108-sp.width//2,148-sp.height//2); im.alpha_composite(Image.fromarray(hl),pos); im.alpha_composite(sp,pos)
     d=ImageDraw.Draw(im); M='assets/fonts/Spectral-Medium.ttf'; f=ImageFont.truetype(M,26); f22=ImageFont.truetype(M,22); f2=ImageFont.truetype(M,44); f3=ImageFont.truetype(M,21)
