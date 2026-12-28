@@ -22,6 +22,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart'
     show TowerRewardKind;
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
+import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_merchant_keeper.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
@@ -112,6 +113,10 @@ void main() {
   testWidgets('rare merchants at a Descent fire: words, pictures, every ware',
       (tester) async {
     await tester.runAsync(loadAppFonts);
+    // The bonfire scene, off in tests by default (flutter_test_config).
+    final was = towerBonfireOn;
+    towerBonfireOn = true;
+    addTearDown(() => towerBonfireOn = was);
     for (final keeper in TowerRareKeeper.values) {
       for (final lang in ['fr', 'en']) {
         final run = stallOf(keeper);
@@ -127,6 +132,13 @@ void main() {
             }}')),
             findsOneWidget,
             reason: '$where: his own figure');
+        // By the fire, the merchant himself, standing (his sheet is a
+        // standing one), as on the Tower's page.
+        final stage =
+            tester.widget<TowerBonfireStage>(find.byType(TowerBonfireStage));
+        final rest = towerKeeperRest(towerMerchantKeeperOf(run));
+        expect(stage.guest, rest.sheet, reason: '$where: his sheet');
+        expect(stage.guestStands, isTrue, reason: '$where: he stands');
         for (final ware in towerRareWaresOf(keeper)) {
           expect(find.byKey(Key('tower_good_${towerRareWareId(ware)}')),
               findsOneWidget,

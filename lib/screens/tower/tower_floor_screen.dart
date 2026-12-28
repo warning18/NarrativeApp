@@ -938,7 +938,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 dog: true,
                 guest: stem == 'shop'
                     ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
-                    : null)
+                    : null,
+                // A rare merchant stands (his sheet is a standing one, as
+                // the Tower's page reads it; v2.10.540).
+                guestStands: stem == 'shop' &&
+                    towerKeeperRest(towerMerchantKeeperOf(run)).stands)
             : null,
         child: SafeArea(
           child: DescentStopScreen(
@@ -1007,7 +1011,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 dog: true,
                 guest: merchant
                     ? towerKeeperRest(towerMerchantKeeperOf(run)).sheet
-                    : null)
+                    : null,
+                // A rare merchant stands, as on the Tower's page (v2.10.540).
+                guestStands: merchant &&
+                    towerKeeperRest(towerMerchantKeeperOf(run)).stands)
             : null,
         // The scene stays behind the open store, dimmed so the cards read.
         child: Stack(children: [
