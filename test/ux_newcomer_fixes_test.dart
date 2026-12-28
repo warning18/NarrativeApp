@@ -144,29 +144,38 @@ void main() {
         count: 12,
         color: Colors.deepOrangeAccent,
         tip: 'Burn');
-    await tester.pumpWidget(MaterialApp(
-        home: MediaQuery(
-            data: const MediaQueryData(
-                size: Size(360, 800), textScaler: TextScaler.linear(1.3)),
-            child: Scaffold(
-                body: Center(
-                    child: FightHeroPlate(
-                        hp: 400,
-                        maxHp: 400,
-                        incoming: 151,
-                        gain: 12,
-                        tick: burn))))));
-    expect(tester.takeException(), isNull);
-    final plate = tester.getRect(find.byType(FightHeroPlate));
-    for (final key in [
-      'hero_plate_tick',
-      'fight_plate_hp',
-      'fight_plate_loss'
-    ]) {
-      final r = tester.getRect(find.byKey(Key(key)));
-      expect(plate.contains(r.topLeft) && plate.contains(r.bottomRight), isTrue,
-          reason: '$key inside the plate');
+    // With the tick and without it: the plate keeps its height, so nothing
+    // on the page moves when a tick comes.
+    final heights = <double>[];
+    for (final tick in [burn, null]) {
+      await tester.pumpWidget(MaterialApp(
+          home: MediaQuery(
+              data: const MediaQueryData(
+                  size: Size(360, 800), textScaler: TextScaler.linear(1.3)),
+              child: Scaffold(
+                  body: Center(
+                      child: FightHeroPlate(
+                          hp: 400,
+                          maxHp: 400,
+                          incoming: 151,
+                          gain: 12,
+                          tick: tick))))));
+      expect(tester.takeException(), isNull);
+      final plate = tester.getRect(find.byType(FightHeroPlate));
+      heights.add(plate.height);
+      for (final key in [
+        if (tick != null) 'hero_plate_tick',
+        'fight_plate_hp',
+        'fight_plate_loss',
+        'fight_plate_gain',
+      ]) {
+        final r = tester.getRect(find.byKey(Key(key)));
+        expect(
+            plate.contains(r.topLeft) && plate.contains(r.bottomRight), isTrue,
+            reason: '$key inside the plate');
+      }
     }
+    expect(heights.first, heights.last);
   });
 
   testWidgets('the stair is the white outline, the door the red slab',

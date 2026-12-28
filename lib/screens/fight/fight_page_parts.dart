@@ -724,22 +724,27 @@ class FightHeroPlate extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The tick before the numbers; when both do not fit on one
-            // line (large health, a big burn, large text) the tick takes
-            // the line above, still on the right: nothing cut.
-            Align(
+            // The tick before the numbers, on one line whatever they hold:
+            // at their widest (large health, a big burn, a heal, large text)
+            // the line scales down whole, never cut, and the plate keeps
+            // its height (nothing on the page moves when a tick comes).
+            SizedBox(
+              // The line's own height (the digits at the reader's text
+              // size, never under the 12 dp icons), scaled or not.
+              height: math.max(
+                  12, MediaQuery.textScalerOf(context).scale(11) * 1.1),
+              child: Align(
                 alignment: Alignment.centerRight,
-                child: Wrap(
-                    alignment: WrapAlignment.end,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: 2,
-                    children: [
-                      if (tick case final t? when incoming > 0)
+                child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (tick case final t? when incoming > 0) ...[
                         KeyedSubtree(
                             key: const Key('hero_plate_tick'),
-                            child: Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: _Status(t))),
+                            child: _Status(t)),
+                        const SizedBox(width: 4),
+                      ],
                       _HpNumber(
                           hp: hp,
                           maxHp: maxHp,
@@ -747,6 +752,8 @@ class FightHeroPlate extends StatelessWidget {
                           showLoss: true,
                           gain: gain),
                     ])),
+              ),
+            ),
             const SizedBox(height: 3),
             _Bar(hp: hp, maxHp: maxHp, preview: incoming),
             if (marks.isNotEmpty || parry != null) ...[
