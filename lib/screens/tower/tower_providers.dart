@@ -2,9 +2,6 @@
 // the Tower's own save (tower_save.dart: its two keys, apart from the
 // story's) and the one place a run or the marks change. The screens move a
 // run only through lib/data/tower/ and this controller.
-import '../../data/tower/tower_first_legate.dart' show towerFirstLegateFor;
-import '../../data/tower/tower_floor9_stall.dart' show towerFloor9StallOn;
-import '../../data/tower/tower_upper_slope.dart' show towerUpperSlopeOn;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -17,12 +14,9 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../combat/fight_recap.dart' show FightRecap;
 import '../../providers/combat_settings_provider.dart'
     show towerAutoFirstRollProvider, towerFoeRealDiceProvider;
-import '../../data/tower/tower_discovery.dart' show towerOathsLateFor;
-import '../../data/tower/descent_map.dart' show descentMapOf, descentRulesLive;
-import '../../data/tower/tower_descent.dart' show towerDescentRules;
 import '../../data/tower/tower_clans_open.dart'
     show towerStartOathsFor, towerStartPoolFor, towerUnlockOffered;
-import '../../data/tower/tower_grudges.dart' show towerWithPast;
+import '../../data/tower/tower_begin.dart' show towerBeginRun;
 import '../../data/tower/tower_tables.dart' show towerUnlockOf;
 import '../../data/tower/tower_clan_rank.dart'
     show towerClanRankOn, towerClanRanksFor;
@@ -42,8 +36,7 @@ import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
 import '../../data/tower/tower_change.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
-import '../../data/tower/tower_tables.dart'
-    show towerEventsLive, towerRulesLive;
+import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
@@ -391,18 +384,21 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         ? sworn
         : '';
     final runSeed = seed ?? Random().nextInt(1 << 31);
-    var started = towerStart(
-      clanId: oath,
+    // The one start of a new climb or descent (tower_begin.dart), the
+    // simulator's too: a descent with every Descent rule of today's
+    // (descentStart; until v2.10.54x the app built it here without them).
+    var started = towerBeginRun(
       seed: runSeed,
       raceId: raceId,
       professionId: professionId,
+      progress: progress,
+      data: data,
+      descent: descent,
+      clanId: oath,
       clanPool: pool,
-      startUnlocks: progress.startUnlocks,
-      unlocksOwned: progress.unlocksOwned,
-      // A descent has its own nodes in place of the floors' events.
-      events: descent ? 0 : towerEventsLive,
-      // The Level Up and loot rules (Core's rules 2).
-      rules: descent ? towerDescentRules : towerRulesLive,
+      // A descent clamps the rules to its own (towerDescentRules) and keeps
+      // the flags of every rule asked.
+      rules: towerRulesLive,
       heat: switch (carte == null ? null : towerCarteHeatOf(carte)) {
         final picked? when progress.isHeatOpen(picked) => picked,
         // The Heat step's pick, à la carte's included (v2.10.45x, the
@@ -411,34 +407,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         // and open.
         _ => progress.isHeatOpen(heat) ? heat : progress.heatOpen,
       },
-      perks: progress.wornPerks,
       friend: friend ?? '',
-      // The discovery (tower_discovery.dart): a new player's oaths wait for
-      // floor 10's boss.
-      oathsLate: !descent && towerOathsLateFor(progress),
-      data: data,
     );
-    // The first Legate (tower_first_legate.dart): softer until a climb has
-    // gone past floor 10.
-    started = started.copyWith(
-        firstLegate: !descent && towerFirstLegateFor(progress));
-    // Floor 21 as a slope (tower_upper_slope.dart).
-    started = started.copyWith(upperSlope: towerUpperSlopeOn);
-    // The oath's own pace and the fourth clans (v2.10.447): new climbs only.
-    started = started.copyWith(clanOathPace: towerClanOathPaceOn);
-    // The December review's rule fixes: new climbs only.
-    started = started.copyWith(
-        decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
-    // The merchant of floor 9 (tower_floor9_stall.dart): new climbs only.
-    started = started.copyWith(floor9Stall: !descent && towerFloor9StallOn);
-    // The Green Descent (tower_descent.dart descentStart): the same start,
-    // its map's way in as the first node.
-    if (descent) {
-      started = started.copyWith(
-          mode: TowerMode.descent,
-          path: [descentMapOf(runSeed, rules: descentRulesLive).entry.id],
-          descentRules: descentRulesLive);
-    }
     started = started.copyWith(
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
         riskyGamble: _riskyGamble?.call(),
@@ -459,8 +429,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // Calling mastery (tower_mastery.dart): its rank 2 die from the
     // calling's points, when the trial is on.
     final mastery = _mastery?.call() ?? towerMasteryOn;
-    // Rivals with a reason (tower_grudges.dart): the record's past copied in.
-    started = towerWithPast(started, progress);
     final run = started.copyWith(
         clanRank: clanRank,
         clanRanks: clanRanks,
