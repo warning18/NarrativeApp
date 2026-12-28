@@ -4,13 +4,18 @@
 // one the fight plays. Before rules 29 the fight rolls its own as it opens
 // (fight_setup.dart), and nothing tells it.
 import '../../combat/battlefield_condition.dart';
+import 'tower_descent.dart' show descentConditionFor, descentNodeOf;
 import 'tower_floors.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart' show towerAmbushRollOf;
 import 'tower_weather.dart' show towerStretchWeatherRules;
 
 /// Whether [run]'s conditions are told before the fight.
-bool towerConditionTold(TowerRun run) => run.rules >= towerStretchWeatherRules;
+/// A descent's, when begun with them told (TowerRun.descentConditionTold,
+/// v2.10.541).
+bool towerConditionTold(TowerRun run) => run.isDescent
+    ? run.descentConditionTold
+    : run.rules >= towerStretchWeatherRules;
 
 /// The salt of a floor met again, times the setbacks taken.
 const int towerRevisitSalt = 1000;
@@ -29,6 +34,11 @@ int towerFightDrawOf(TowerRun run) => run.floor <= run.crest
 BattlefieldCondition? towerConditionOf(TowerRun run, TowerFloor floor) {
   if (!towerConditionTold(run) || floor.calm) return null;
   if (floor.ambush) return BattlefieldCondition.ambush;
+  // A descent's: its node's (descentNodeConditionOf).
+  if (run.isDescent) {
+    final node = descentNodeOf(run);
+    return node == null ? null : descentConditionFor(run, node, floor);
+  }
   return rollBattlefieldCondition(
       enemyCount: floor.enemyIds.length,
       random:
