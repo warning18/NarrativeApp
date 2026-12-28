@@ -1,4 +1,19 @@
-# The simulator's fight against the app's (a study: nothing live)
+# The simulator plays the app's fight (the default since 28 December 2026)
+
+**Every figure measured after this change uses the app's fight.** The user's
+yes of 28 December 2026 (via the Manager): the simulator's default is the app's
+fight, meaning momentum with QA's three corrections, Echo faces, the shield's
+ward and Windwalker's roll, all on (`lib/data/sim_combat.dart`: `simEchoFaces`,
+`simMomentum`, `simWardBite`, `simBonusRolls`, now `true`). The Tower's
+difficulty is unchanged. The new player's cap goes from 4 % to 5 %
+(`test/qa_tower_new_player_cap_test.dart`); the careful mage's 25 % and the
+careful cleric's 27 % stay. Figures before this date are the old simulator's.
+The switches stay for tests: false plays the simulator as it stood before
+(`RAPP=none` in `test/sim_job_app_fight_test.dart`). Nothing a player sees
+changed: the app's fight code (lib/screens, lib/combat) is untouched, and only
+the Tower bot and the playthrough simulator call the simulated fight.
+
+## The study that led to it
 
 QA's docs/qa/descent-540.md (on claude/qa): the app's fight plays things the
 simulator does not, so every measured win since they shipped is the

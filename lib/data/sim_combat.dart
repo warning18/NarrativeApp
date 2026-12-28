@@ -108,7 +108,9 @@ part 'sim_combat/sim_spell_cast.dart';
 ///   the longer poisons (no Curse and no telegraph to read here);
 /// - of the perks (see perks.dart), what lays over the gear, Vigor's
 ///   health, the potions' and the mana's (no rerolls, momentum or party);
-/// - no crit/momentum beyond what the engine rolls, and a die rerolled
+/// - the hero's momentum as the fight screen builds it (simMomentum, the
+///   default since 28 December 2026: docs/simulation/sim-app-fight.md;
+///   a companion's strike never takes the surge), and a die rerolled
 ///   only on an empty face -- or, with `rerollWeakFaces`, also on a face
 ///   worth less to the hero than the die's mean (simFaceValue,
 ///   simDieValue), within the round's three rolls (the third kept);
@@ -1183,8 +1185,9 @@ int debugSimEmptyFaceRolled = 0;
 @visibleForTesting
 bool simSkillExtras = true;
 
-/// The app's fight, as the study of QA's docs/qa/descent-540.md plays it
-/// (off by default: today's simulator). [simEchoFaces]: an Echo face plays
+/// The app's fight, as the fight screen plays it (the simulator's default
+/// since the user's yes of 28 December 2026, docs/simulation/sim-app-fight.md;
+/// tests only: false plays the simulator as it stood before). [simEchoFaces]: an Echo face plays
 /// the face the hero played last round (fight_dice_rules.dart _playedFor),
 /// and the calling's meter counts the copy (the December fixes).
 /// [simMomentum]: the party's momentum (fight_rounds.dart): each blow
@@ -1194,13 +1197,13 @@ bool simSkillExtras = true;
 /// status on the foe that strikes it. [simBonusRolls]: Windwalker's roll
 /// granted to the next round.
 @visibleForTesting
-bool simEchoFaces = false;
+bool simEchoFaces = true;
 @visibleForTesting
-bool simMomentum = false;
+bool simMomentum = true;
 @visibleForTesting
-bool simWardBite = false;
+bool simWardBite = true;
 @visibleForTesting
-bool simBonusRolls = false;
+bool simBonusRolls = true;
 
 /// The hits a momentum surge needs (the fight screen's threshold).
 const int simMomentumNeeded = 3;

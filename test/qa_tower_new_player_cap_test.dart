@@ -1,7 +1,9 @@
 // QA guard: the new-player cap. A climb with no unlocks, played by the bot
 // (the honest bot: the face the app offers, the four fight conditions), wins
-// at most 4% of the time on the live rules and events (the user's decision
-// of 24 December 2026, the cap was 2%). Read on seeds 1 to 8,000 (about
+// at most 5% of the time on the live rules and events (the user's decision
+// of 28 December 2026, with the simulator playing the app's fight:
+// docs/simulation/sim-app-fight.md; was 4% from 24 December 2026, 2%
+// before). Read on seeds 1 to 8,000 (about
 // +/-0.4 points), in its own file so CI's runners share the load: on 2,000
 // seeds a top near 3.7% flickered against the cap. At 3.7% the error is
 // about 0.21 points: a red just over 4.0% is re-read on other seeds
@@ -18,12 +20,12 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'support/tower_data.dart';
 
 const _seeds = 8000;
-const _cap = 0.04;
+const _cap = 0.05;
 
 void main() {
   final data = towerDataFromAssets();
 
-  test('a new player (no unlocks) wins at most 4% of climbs', () {
+  test('a new player (no unlocks) wins at most 5% of climbs', () {
     final first =
         int.tryParse(Platform.environment['TOWER_CAP_FIRST'] ?? '') ?? 1;
     var won = 0;

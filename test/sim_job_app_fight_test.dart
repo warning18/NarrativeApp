@@ -23,7 +23,7 @@ void main() {
       skip: e['RN'] == null ? 'a simulator job: set RN to run it' : false, () {
     final n = int.parse(e['RN']!);
     final s0 = int.parse(e['RS'] ?? '1');
-    final on = (e['RAPP'] ?? '').split(',').toSet();
+    final on = (e['RAPP'] ?? 'all').split(',').toSet();
     bool want(String k) => on.contains('all') || on.contains(k);
     simEchoFaces = want('echo');
     simMomentum = want('momentum');
@@ -53,7 +53,7 @@ void main() {
         }
       }
     } finally {
-      simEchoFaces = simMomentum = simWardBite = simBonusRolls = false;
+      simEchoFaces = simMomentum = simWardBite = simBonusRolls = true;
       simSpellFirst = false;
     }
     out.writeln(
