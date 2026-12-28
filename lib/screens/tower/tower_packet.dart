@@ -27,7 +27,7 @@ const double towerPacketLipRow = 17;
 
 /// The card back that comes out of a pack (52x88 art pixels).
 const String towerPackCardBack =
-    'assets/visuals/tower_cards/pack_card_back.png';
+    'assets/visuals/tower_packets/pack_card_back.png';
 const Size towerPackCardBackArt = Size(52, 88);
 
 /// The clans Art drew; another clan's packet is the blank one.
