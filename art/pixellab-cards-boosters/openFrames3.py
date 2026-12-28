@@ -10,7 +10,7 @@ CFG={'gear':dict(src='B/packet_B_gear_closed.png',erase=(10,36,7,27),cord=('090A
 'purse':dict(src='B/packet_B_purse_closed.png',erase=(6,40,6,38),cord=('411D31','C09473','E7D5B3')),
 'gamble':dict(src='B/packet_B_gamble_closed.png',erase=(6,40,6,32),cord=('090A14','A53030','CF573C')),
 'gear_better':dict(src='better/packet_B_gear_better_closed.png',erase=(10,36,7,27),cord=('090A14','7A4841','C09473'),seal=True),
-'supplies_better':dict(src='better/packet_B_supplies_better_closed.png',erase=(6,40,6,35),cord=('4D2B32','D7B594','FFF6E0'),seal=True),
+'supplies_better':dict(src='better/packet_B_supplies_better_closed.png',erase=(6,40,6,35),cord=('4D2B32','D7B594','FFF6E0'),seal=True,wipe=(19,34,12,42)),
 'purse_better':dict(src='better/packet_B_purse_better_closed.png',erase=(6,40,6,38),cord=('411D31','C09473','E7D5B3'),seal=True)}[kind]
 P='art/handoff/cards-boosters-samples/packets/'
 C=np.array(Image.open(P+CFG['src']).convert('RGBA'))
@@ -45,7 +45,14 @@ for y in range(ey0,ey1):
     for x in range(ex0,ex1):
         c=tuple(C[y,x,:3])
         if C[y,x,3] and (c not in cloth_set or abs(LUM[y,x]-MED[y,x])>28): cordm[y,x]=True
-if SEAL is not None: cordm|=ndi.binary_dilation(m,iterations=1)
+if SEAL is not None:
+    cordm|=ndi.binary_dilation(m,iterations=1)
+    # the seal's mount and the slit below it: gold or very dark pixels in the middle column, down to the disc
+    for y in range(11,42):
+        for x in range(17,30):
+            c=C[y,x,:3].astype(int)
+            if C[y,x,3] and ((c[0]>150 and c[1]>100 and c[2]<110) or c.sum()<170): cordm[y,x]=True
+    rect[11:42,17:30]=True
 cordm=ndi.binary_dilation(cordm,iterations=1)&rect
 good=~cordm&(C[...,3]>0)&(yy_>=3)
 for x in range(ex0,ex1):
@@ -54,6 +61,21 @@ for x in range(ex0,ex1):
             for d in range(1,40):
                 if y+d<88 and good[y+d,x] and not cordm[y+d,x]: nok[y,x]=C[y+d,x]; break
                 if y-d>=3 and good[y-d,x] and not cordm[y-d,x] and y-d>=11: nok[y,x]=C[y-d,x]; break
+if SEAL is not None:
+    # the middle column (the seal's mount and slit) refilled from the cloth beside it, row by row
+    for y in range(11,42):
+        for x in range(17,30):
+            if cordm[y,x]:
+                sx=15 if x<23 else 31
+                for d in range(0,6):
+                    xx=sx-d if x<23 else sx+d
+                    if 0<=xx<46 and not cordm[y,xx] and C[y,xx,3]: nok[y,x]=C[y,xx]; break
+if CFG.get('wipe'):
+    wx0,wx1,wy0,wy1=CFG['wipe']
+    for y in range(wy0,wy1):
+        for x in range(wx0,wx1):
+            xx=wx0-3-((y*3)%3) if x<(wx0+wx1)//2 else wx0-3-((y*5+1)%3)
+            nok[y,x]=nok[y,xx]
 def put(a,x,y,c):
     if 0<=y<a.shape[0] and 0<=x<a.shape[1]: a[y,x]=c
 def line(a,p,q,c,th=1):
