@@ -29,6 +29,7 @@ import 'tower_hero.dart';
 import 'tower_rare_cards.dart' show towerOverflowCoinsOf, towerOverflowHealOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart' show towerHexMark;
+import 'tower_memory.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -177,8 +178,18 @@ const Set<DescentEvent> _branchEvents = {
 /// there draws one of the other events in place of a lost path or a bridge
 /// (#1842): their branch led one depth down, free, and said otherwise.
 DescentEvent descentEventAt(TowerRun run, DescentNode node) {
-  final event = DescentEvent
+  var event = DescentEvent
       .values[_stopRandom(run, node).nextInt(DescentEvent.values.length)];
+  // Rules 36 (tower_memory.dart): drawn by the run's weights on a stream of
+  // its own, when it weighs any event; today's draw otherwise.
+  final weighed = towerMemoryMoves(run.memory, _eventIds)
+      ? Random(run.seed * 31337 + node.depth * 8 + node.lane + 36)
+      : null;
+  if (weighed != null) {
+    event = DescentEvent.values.byName(towerMemoryPick(
+        run.memory, [for (final e in DescentEvent.values) e.name], weighed,
+        key: _eventIdOf));
+  }
   if (!run.decFixes ||
       !_branchEvents.contains(event) ||
       _otherBranchesOf(run, node).isNotEmpty) {
@@ -190,8 +201,20 @@ DescentEvent descentEventAt(TowerRun run, DescentNode node) {
   ];
   // Its own number, after the check's and the outcome's.
   final random = _outcomeRandom(run, node)..nextInt(10);
-  return others[random.nextInt(others.length)];
+  final other = others[random.nextInt(others.length)];
+  if (weighed == null) return other;
+  return DescentEvent.values.byName(towerMemoryPick(
+      run.memory, [for (final e in others) e.name], weighed,
+      key: _eventIdOf));
 }
+
+/// The memory id of the Descent event named [name] (tower_memory.dart).
+String _eventIdOf(String name) => 'dev:$name';
+
+/// The memory ids of the ten events.
+final List<String> _eventIds = [
+  for (final e in DescentEvent.values) _eventIdOf(e.name),
+];
 
 /// What the screen shows of a stop waiting for its choice.
 class DescentStopView {
@@ -243,6 +266,11 @@ DescentStopView? descentStopOf(TowerRun run) {
 TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
   final view = descentStopOf(run);
   if (view == null || option < 0 || option >= view.options) return run;
+  // Rules 36: the event shown, noted as seen (TowerRun.seen).
+  final shown = view.event;
+  if (run.memoryRule && shown != null) {
+    run = run.copyWith(seen: {...run.seen, _eventIdOf(shown.name)});
+  }
   final node = descentNodeOf(run)!;
   final hero = towerHeroOf(run, data);
   final max = hero.maxHealth;

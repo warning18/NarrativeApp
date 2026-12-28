@@ -98,6 +98,11 @@ const double descentLateFoeDamage = 1.10;
 @visibleForTesting
 double? descentLateFoeDamageOverride;
 
+/// The simulator only: a descent begun as the app began one until now
+/// (towerStart and its map, none of descentStart's flags).
+@visibleForTesting
+bool descentStartAsApp = false;
+
 /// A new descent: the Tower's start ([towerStart], so the same hero,
 /// unlocks, perks, Heat and trials), its map's way in as the first node.
 /// No floor events and so no doors: the map's nodes take their place.
@@ -139,6 +144,15 @@ TowerRun descentStart({
     favour: favour,
     data: data,
   );
+  // The measure of the app's start (it never called descentStart): none of
+  // the flags below.
+  if (descentStartAsApp) {
+    return run.copyWith(
+      mode: TowerMode.descent,
+      path: [descentMapOf(seed, rules: mapRules).entry.id],
+      descentRules: mapRules,
+    );
+  }
   return TowerRun.fromJson({
     ...run.toJson(),
     // The gate (v2.10.452): cores and quiet first depths, new descents.
@@ -161,6 +175,8 @@ TowerRun descentStart({
     if (asked >= towerStunRules) 'stunRule': true,
     // Rules 35's Treasure, for a descent begun on rules 35 or later.
     if (asked >= towerTreasureRules) 'treasureRule': true,
+    // Rules 36's encounter memory, for a descent begun on rules 36 or later.
+    if (asked >= towerMemoryRules) 'memoryRule': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],

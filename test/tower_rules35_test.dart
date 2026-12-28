@@ -29,8 +29,8 @@ void main() {
 
   test('a descent begun on rules 35 takes the Treasure rule, not before', () {
     expect(towerTreasureRules, 35);
-    expect(towerRulesLive, 35);
-    expect(towerRulesMax, 35);
+    expect(towerRulesLive, 36);
+    expect(towerRulesMax, 36);
     expect(descent(35).treasureRule, isTrue);
     expect(descent(33).treasureRule, isFalse);
     expect(TowerRun.fromJson(descent(35).toJson()).treasureRule, isTrue);

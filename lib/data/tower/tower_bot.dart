@@ -8,10 +8,9 @@
 // the bot tries it before it rolls it (towerBotRollBest).
 
 import 'tower_first_legate.dart';
-import 'tower_floor9_stall.dart';
 import 'tower_upper_slope.dart';
 import 'tower_calm_first.dart' show towerStraightAmbush;
-import 'tower_grudges.dart' show towerWithPast;
+import 'tower_begin.dart';
 import 'tower_fresh.dart' show TowerBargainDeal;
 import 'tower_bargains.dart' show towerBargainDealAt;
 import 'tower_pace.dart';
@@ -38,7 +37,6 @@ import 'tower_clans_open.dart' show towerOpenCallingsFor, towerStartPoolFor;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_dice.dart' show towerChooseDie;
-import 'tower_discovery.dart' show towerOathsLateFor;
 import 'tower_doors.dart';
 import 'tower_events.dart';
 import 'tower_floors.dart';
@@ -77,7 +75,6 @@ import 'tower_descent.dart'
         descentFloorOf,
         descentNeedsRoute,
         descentNodeIsElite,
-        descentStart,
         descentStep,
         descentWaysOf;
 
@@ -357,52 +354,24 @@ TowerRun playTowerRun({
   final clans = towerStartPoolFor(progress, race, calling, data);
   // The Green Descent (tower_descent.dart): the same start on its map.
   final down = descent || (towerBotDescentOverride ?? false);
-  var run = down
-      ? descentStart(
-          seed: seed,
-          raceId: race,
-          professionId: calling,
-          masteryPoints: progress.masteryOf(calling),
-          favour: progress.favour,
-          clanId: clanId ?? '',
-          clanPool: clans,
-          startUnlocks: progress.startUnlocks,
-          unlocksOwned: progress.unlocksOwned,
-          heat: heat,
-          perks: perks ?? progress.wornPerks,
-          rules: rules,
-          data: data,
-        )
-      : towerStart(
-          seed: seed,
-          raceId: race,
-          professionId: calling,
-          masteryPoints: progress.masteryOf(calling),
-          favour: progress.favour,
-          clanId: clanId ?? '',
-          clanPool: clans,
-          startUnlocks: progress.startUnlocks,
-          unlocksOwned: progress.unlocksOwned,
-          // A new player's oaths held back (#1816), as the app's start.
-          oathsLate: towerOathsLateFor(progress),
-          events: events,
-          heat: heat,
-          perks: perks ?? progress.wornPerks,
-          rules: rules,
-          data: data,
-        );
-  // Rivals with a reason (tower_grudges.dart): the record's past copied in.
-  run = towerWithPast(run, progress);
-  // The first Legate (tower_first_legate.dart), as the app's start.
-  run = run.copyWith(firstLegate: !down && towerFirstLegateFor(progress));
-  // Floor 21 as a slope (tower_upper_slope.dart), as the app's start.
-  run = run.copyWith(upperSlope: towerUpperSlopeOn);
-  // The oath's own pace (tower_run.dart, v2.10.447), as the app's start.
-  run = run.copyWith(clanOathPace: towerClanOathPaceOn);
-  // The December review's rule fixes, as the app's start.
-  run = run.copyWith(decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
-  // The merchant of floor 9 (tower_floor9_stall.dart), as the app's start.
-  run = run.copyWith(floor9Stall: !down && towerFloor9StallOn);
+  // The app's own start (tower_begin.dart): the hero, the Descent's rules,
+  // every start switch and the record's past.
+  var run = towerBeginRun(
+    seed: seed,
+    raceId: race,
+    professionId: calling,
+    progress: progress,
+    data: data,
+    descent: down,
+    masteryPoints: progress.masteryOf(calling),
+    favour: progress.favour,
+    clanId: clanId ?? '',
+    clanPool: clans,
+    heat: heat,
+    perks: perks,
+    rules: rules,
+    events: events,
+  );
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,
