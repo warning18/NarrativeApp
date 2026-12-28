@@ -7,8 +7,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/battlefield_condition.dart';
-import 'package:narrative_data_app/data/factions.dart' show ClanData;
-import 'package:narrative_data_app/data/feature_unlocks.dart';
 import 'package:narrative_data_app/data/tower/descent_map.dart';
 import 'package:narrative_data_app/data/tower/tower_begin.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
@@ -18,7 +16,6 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
-import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
@@ -75,15 +72,6 @@ import 'support/tower_screens_152.dart';
   throw StateError('no told way');
 }
 
-/// The feature ladder past the ambush at 1140: the fight's conditions
-/// open, as the fight reads them (a new session's ladder has them closed,
-/// and then neither the fight nor the way tells one).
-Future<void> _openConditions(WidgetTester tester, Rig152 rig) =>
-    tester.runAsync(() => rig.container
-        .read(playerSessionProvider.notifier)
-        .setStoryFlag(GameFeature.conditions.flag, true,
-            data: const ClanData()));
-
 void main() {
   setUp(() {
     rootBundle.clear();
@@ -100,7 +88,6 @@ void main() {
       final rig = Rig152(tester, '/tmp/ux_descent_way_warning', language);
       await rig.boot(runPrefs152(run), size: size);
       usePhone(tester, size, bars: (24, 48));
-      await _openConditions(tester, rig);
       await rig.openTower();
       await rig.settle(20);
       expect(find.byKey(const Key('tower_descent_route')), findsOneWidget);
@@ -120,10 +107,15 @@ void main() {
       expect(find.byKey(Key('descent_condition_${quiet.id}')), findsNothing);
     }
 
-    // The conditions not open yet: the fight plays none, the way tells none.
+    // Begun with the story's conditions shut (towerBeginRun's
+    // conditionsOpen, TowerRun.descentConditionsShut): the fight plays none,
+    // the way tells none.
     final closed =
         Rig152(tester, '/tmp/ux_descent_way_warning', AppLanguage.en);
-    await closed.boot(runPrefs152(run), size: size);
+    final shut =
+        TowerRun.fromJson({...run.toJson(), 'descentConditionsShut': true});
+    expect(shut.descentConditionsShut, isTrue);
+    await closed.boot(runPrefs152(shut), size: size);
     usePhone(tester, size, bars: (24, 48));
     await closed.openTower();
     await closed.settle(20);
@@ -136,7 +128,6 @@ void main() {
         TowerRun.fromJson({...run.toJson()}..remove('descentConditionTold'));
     await rig.boot(runPrefs152(old), size: size);
     usePhone(tester, size, bars: (24, 48));
-    await _openConditions(tester, rig);
     await rig.openTower();
     await rig.settle(20);
     expect(find.byKey(const Key('tower_descent_route')), findsOneWidget);

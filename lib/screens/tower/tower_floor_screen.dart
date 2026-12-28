@@ -22,9 +22,6 @@ import '../../data/tower/descent_stops.dart'
         descentStoreWaiting;
 import '../../data/tower/tower_descent.dart'
     show descentNeedsRoute, descentNodeConditionOf, descentStep;
-import '../../data/feature_unlocks.dart' show GameFeature;
-import '../../providers/player_session_provider.dart'
-    show playerSessionProvider;
 import 'descent_stop_lines.dart';
 import 'tower_descent_stop.dart';
 import '../../widgets/descent_map_view.dart'
@@ -1088,15 +1085,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// follows as a floor's does.
   /// A way's fight condition told before it (Core's descentNodeConditionOf,
   /// v2.10.541): the Ambush and the Dark as the floor page's red tags say
-  /// them, the others on the floor page only; none with the conditions not
-  /// open, as the fight reads them.
+  /// them, the others on the floor page only.
   Widget? _descentWarningOf(TowerRun run, DescentNode node) {
     final data = ref.read(towerDataProvider).value;
     if (data == null) return null;
-    final c = descentNodeConditionOf(run, node, data,
-        conditionsOpen: ref
-            .read(playerSessionProvider)
-            .featureOpen(GameFeature.conditions));
+    // Shut with the story's conditions, decided as the descent began
+    // (TowerRun.descentConditionsShut): as the fight plays it.
+    final c = descentNodeConditionOf(run, node, data);
     final key = Key('descent_condition_${node.id}');
     return switch (c) {
       BattlefieldCondition.ambush =>
