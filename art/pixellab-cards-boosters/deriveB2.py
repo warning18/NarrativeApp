@@ -4,28 +4,35 @@ sys.path.insert(0,'art/pixellab-packets'); sys.path.insert(0,'art/pixellab-cards
 import numpy as np
 from PIL import Image
 import draw2 as D2
-from packetB import emblem_art
+from packetB import emblem_art as _ea
+Q=['.xxxx.','xx..xx','....xx','...xx.','..xx..','..xx..','......','..xx..']
+def emblem_art(kind):
+    if kind=='gamble': return np.kron(np.array([[c=='x' for c in r] for r in Q]),np.ones((2,2),int)).astype(bool)
+    return _ea(kind)
 H=lambda s:tuple(int(s[i:i+2],16) for i in (0,2,4))
 INK=(9,10,20,255)
 R='art/pixellab-cards-boosters/raw/'
-SRC={'gear':R+'gearB_0_s1.png','supplies':R+'B_supplies_0_s1.png','purse':R+'B_purse_0_s1.png','crows':R+'B_crows_0_s1.png'}
+SRC={'gear':R+'gearB_0_s1.png','supplies':R+'B_supplies_0_s1.png','purse':R+'B_purse_0_s1.png','crows':R+'B_crows_0_s1.png','gamble':R+'B_gamble_0_s1.png'}
 TARGET={ # dark .. light body ramps
  'supplies':[H(c) for c in ['4D2B32','7A4841','AD7757','C09473','D7B594','E7D5B3','FFF6E0']],
  'purse':[H(c) for c in ['241527','411D31','602C2C','752438','A53030','A53030','CF573C']],
+ 'gamble':[H(c) for c in ['10141F','10141F','151D28','151D28','241527','241527','402751']],
  'crows':[H(c) for c in ['10141F','151D28','202E37','2A2342' if False else '402751','394A50','577277','819796']],
 }
-CORD={'gear':None,'supplies':H('468232'),'purse':H('F2C14E'),'crows':H('A8B5B2')}
-DISC={'gear':H('4D2B32'),'supplies':H('602C2C'),'purse':H('411D31'),'crows':H('151D28')}
-STAMP={'gear':H('E7D5B3'),'supplies':H('FFF6E0'),'purse':H('F2C14E'),'crows':H('C7CFCC')}
+CORD={'gamble':H('A53030'),'gear':None,'supplies':H('468232'),'purse':H('F2C14E'),'crows':H('A8B5B2')}
+DISC={'gamble':H('151D28'),'gear':H('4D2B32'),'supplies':H('602C2C'),'purse':H('411D31'),'crows':H('151D28')}
+STAMP={'gamble':H('CF573C'),'gear':H('E7D5B3'),'supplies':H('FFF6E0'),'purse':H('F2C14E'),'crows':H('C7CFCC')}
 def lum(c): return 0.3*c[0]+0.59*c[1]+0.11*c[2]
 def to46(a): return np.concatenate([np.zeros((a.shape[0],1,4),np.uint8),a[:,2:46],np.zeros((a.shape[0],1,4),np.uint8)],axis=1)
 def recolour(a,kind):
     if kind=='gear': return a
-    out=a.copy(); body=[tuple(c) for c in np.unique(a[a[...,3]>127][:,:3],axis=0) if tuple(c)!=(9,10,20) and tuple(c)!=(16,20,31)]
+    out=a.copy(); red=(a[...,0].astype(int)>a[...,1].astype(int)*1.5+10)&(a[...,3]>127) if kind=='gamble' else None
+    body=[tuple(c) for c in np.unique(a[a[...,3]>127][:,:3],axis=0) if tuple(c)!=(9,10,20) and tuple(c)!=(16,20,31)]
     body.sort(key=lum); T=TARGET[kind]; n=len(body)
     lut={c:T[min(len(T)-1,int(round(i*(len(T)-1)/max(1,n-1))))] for i,c in enumerate(body)}
     for y in range(a.shape[0]):
         for x in range(46):
+            if red is not None and red[y,x]: out[y,x,:3]=H('A53030') if lum(a[y,x,:3])<110 else H('CF573C'); continue
             if a[y,x,3]>127 and tuple(a[y,x,:3]) in lut: out[y,x,:3]=lut[tuple(a[y,x,:3])]
     return out
 def disc_and_stamp(a,kind,cy=58,cx=23,rad=16,tall=0):
@@ -101,8 +108,8 @@ def open_(kind,full,tall):
     return a
 if __name__=='__main__':
     import os; os.makedirs('art/pixellab-cards-boosters/packets/B2',exist_ok=True)
-    Wd=Image.new('RGBA',(12*104,340),(52,60,76,255)); x=6
-    for kind in ('gear','supplies','purse','crows'):
+    Wd=Image.new('RGBA',(15*104,340),(52,60,76,255)); x=6
+    for kind in ('gear','supplies','purse','crows','gamble'):
         c,tall=closed(kind)
         for st,a in (('closed',c),('cracked',cracked(c)),('open',open_(kind,c,tall))):
             im=Image.fromarray(a); im.save(f'art/pixellab-cards-boosters/packets/B2/packet_B_{kind}_{st}.png'); Wd.alpha_composite(im.resize((im.width*2,im.height*2),Image.NEAREST),(x,4)); x+=104

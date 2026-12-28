@@ -38,3 +38,9 @@ Grey contact sheet: `docs/art/boards/cards-frames-b-count-grey.png` (colour row 
 
 ### v7c — colours (0 gens)
 Epic is dark violet enamel (Apollo purples 402751/7A367B/A23E8C, no pink) with dark-metal plates; rare is silver-ice (577277/A8B5B2/C7CFCC/EBEDE9, no blue). Mean lightness: common 55.9, uncommon 62.2, epic 55.8, rare 89.1, legendary 102.9 (epic is darker than silver and below the gold; the pips separate epic from common).
+
+## v8 — gamble pack and painted open packs (for UX-2's build)
+- `packets/B/packet_B_gamble_<closed|cracked|open>.png` (46x88 / 46x88 / 46x146): very dark plum-black cloth, red band and cord, a red "?" on a dark pressed disc. Its own material, never a better version. Material from 1 gen (`B_gamble_0_s1`, init the leather pack, strength 100), shape and recolour by `deriveB2.py`.
+- `packets/B/packet_B_<supplies|purse|gamble>_open_painted.png` (46x146): 3 gens (genB4.py, init the code open pack, strength 150, seed 2). PixelLab lost the stamps (blob, mushroom), so the disc is the code stamp put back by code; the rest (cloth, cord, flaps) is PixelLab's.
+- Alignment: closed and cracked are the same 46x88 with the same body, the open pack is 46x146 with the same bottom edge (bottom-align them). The cracked tear follows the crimp zig-zag.
+- Gens: 4 (1 gamble material + 3 painted open packs), outside the 28 of the cards.
