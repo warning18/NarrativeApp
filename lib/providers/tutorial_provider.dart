@@ -98,6 +98,16 @@ class _TutorialNotifier extends StateNotifier<TutorialSettings> {
     await prefs.setStringList(_seenTopicsPrefsKey, state.seen.toList());
   }
 
+  /// The player skipped the Tower's practice (its offer, or midway): no
+  /// practice is offered again, for any calling, and the Tower's lessons stop,
+  /// unless a practice was once played to its end.
+  Future<void> skipTowerTutorial() async {
+    await markTipSeen(practiceMuteTip);
+    if (!state.hasSeenTip(practiceDoneTip)) {
+      await markTipSeen(towerLessonsSkippedTip);
+    }
+  }
+
   /// Forgets the one-time tips whose ids start with [prefix], so they
   /// show again (the Ship battle entry of the Tutorials list).
   Future<void> forgetTips(String prefix) async {
@@ -124,6 +134,36 @@ class _TutorialNotifier extends StateNotifier<TutorialSettings> {
 final tutorialProvider =
     StateNotifierProvider<_TutorialNotifier, TutorialSettings>(
         (ref) => _TutorialNotifier());
+
+/// The tip that says no practice is offered any more, for any calling: the
+/// player skipped it, or ticked "Don't ask again".
+const String practiceMuteTip = 'tower_practice_mute';
+
+/// The tip that says the Tower's tutorial was skipped: no lesson of the Tower
+/// or the Green Descent shows again ([towerLessonsProvider]).
+const String towerLessonsSkippedTip = 'tower_tutorial_skipped';
+
+/// The tip that says a practice fight was played to its end: that player
+/// keeps Vica's tips, even if they skip a later practice.
+const String practiceDoneTip = 'tower_practice_done';
+
+/// Whether [towerLessonsProvider] follows Settings' Tutorials switch. The
+/// tests turn it off (nearly all of them start with the switch off, only to
+/// keep the story's tours away); test/tower_tutorial_skip_test.dart turns it
+/// on.
+bool towerLessonsFollowSwitch = true;
+
+/// Whether the Tower and the Green Descent teach: Vica's lines, the gold
+/// rings, the lines that say how to take a card, aim or hurry. Not once the
+/// tutorial was skipped, nor with Settings' Tutorials off. What the climb
+/// opens and what the game tells (arrivals, warnings, the weather) are no
+/// lesson and never read this.
+final towerLessonsProvider = Provider<bool>((ref) {
+  final t = ref.watch(tutorialProvider);
+  return t.loaded &&
+      (t.enabled || !towerLessonsFollowSwitch) &&
+      !t.hasSeenTip(towerLessonsSkippedTip);
+});
 
 /// Whether tours start by themselves when a feature is first reached. Off
 /// under `flutter test`, where a tour would cover what a test taps; tests

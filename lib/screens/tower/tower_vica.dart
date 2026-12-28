@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/app_strings.dart';
 import '../../providers/player_session_provider.dart';
+import '../../providers/tutorial_provider.dart' show towerLessonsProvider;
 import '../../tutorial/guide_tour.dart' show guidePortraitAsset;
 import 'tower_vica_line.dart';
 import 'tower_discovery.dart';
@@ -222,6 +223,8 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
 
   @override
   Widget build(BuildContext context) {
+    // The tutorial skipped or off: not a word (what arrives still opens).
+    if (!ref.watch(towerLessonsProvider)) return const SizedBox.shrink();
     final d = ref.watch(towerDiscoveryProvider);
     final floorKey = widget.floorKey;
     // A line read by a touch on what it presents (the flag's) counts too.

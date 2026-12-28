@@ -17,6 +17,7 @@ import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../widgets/pixel_glyph.dart';
+import '../../providers/tutorial_provider.dart' show towerLessonsProvider;
 import 'descent_words.dart' show towerKeyFor;
 import '../../theme/stitched_ink.dart' show inkDisplay;
 import 'ink/ink_palette.dart';
@@ -30,6 +31,7 @@ const String towerFireSkySeen = 'fire_sky';
 
 /// Whether the hint [id] still shows (not tapped yet on this save).
 bool _hintOn(WidgetRef ref, String id) =>
+    ref.watch(towerLessonsProvider) &&
     !ref.watch(towerDiscoveryProvider.select((d) => d.unlocked.contains(id)));
 
 /// The fire page's top strip: the back arrow and the floor's number at the

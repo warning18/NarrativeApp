@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
+import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/tutorial/guide_tour.dart'
     show guidePortraitAsset;
 import 'package:narrative_data_app/tutorial/practice_fight.dart';
@@ -104,8 +105,8 @@ void main() {
   });
 
   testWidgets(
-      'the first climb asks "first?", the next "again?"; Skip plays '
-      'nothing', (tester) async {
+      'the first climb asks "first?"; a skip is for good, for every '
+      'calling', (tester) async {
     SharedPreferences.setMockInitialValues({});
     practiceOfferOverride = true;
     addTearDown(() => practiceOfferOverride = null);
@@ -114,6 +115,8 @@ void main() {
     await settle(tester);
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     var done = 0;
+    var calling = 'rogue';
+
     nav.push(MaterialPageRoute<void>(
         builder: (_) => Scaffold(
               body: Consumer(
@@ -122,7 +125,7 @@ void main() {
                           key: const Key('host'),
                           onPressed: () async {
                             await offerTowerPractice(context, ref,
-                                raceId: 'human', calling: 'rogue');
+                                raceId: 'human', calling: calling);
                             done++;
                           },
                           child: const Text('host'),
@@ -139,20 +142,35 @@ void main() {
     await settle(tester);
     expect(done, 1, reason: 'Skip goes on to the climb');
     expect(find.text('Enter Battle'), findsNothing);
+    // The same calling, then another: not asked again, not taught.
+    for (final (i, c) in ['rogue', 'mage'].indexed) {
+      calling = c;
+      await tester.tap(find.byKey(const Key('host')));
+      await settle(tester);
+      expect(find.byKey(const Key('practice_offer')), findsNothing, reason: c);
+      expect(done, 2 + i);
+    }
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    expect(container.read(towerLessonsProvider), isFalse);
+    // A practice once played to its end: "again?" is asked, and skipping
+    // that one stops the offers but not Vica's tips.
+    await container.read(tutorialProvider.notifier).reset();
+    await container
+        .read(tutorialProvider.notifier)
+        .markTipSeen(practiceDoneTip);
+    calling = 'rogue';
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
     expect(find.text('Practice with Vica again?'), findsOneWidget);
-    // "Don't ask again": the next climb goes straight on.
-    await tester.tap(find.byKey(const Key('practice_mute')));
-    await settle(tester);
+    expect(find.byKey(const Key('practice_mute')), findsOneWidget);
     await tester.tap(find.text('Skip'));
     await settle(tester);
-    expect(done, 2);
+    expect(done, 4);
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
     expect(find.byKey(const Key('practice_offer')), findsNothing);
-    expect(done, 3, reason: 'not asked again');
-    // Another calling's first climb asks "first?" again.
+    expect(container.read(towerLessonsProvider), isTrue);
     expect(await practiceOfferedCallings(), {'rogue'});
   });
 
