@@ -49,8 +49,23 @@ void main() {
   /// opens: nothing bought, the purse full.
   final Map<String, TowerRun> stores = () {
     final met = <String, TowerRun>{};
+    // The Descent's four keepers at the fire: its walk goes on past 260
+    // seeds until each is met (2.10.54x, the simulator playing the app's
+    // fight: the relic seller came first at seed 378; QA's OK), stopping at
+    // 1,000. One still not met fails the check below.
+    const descentKeepers = [
+      'descent fire bearded',
+      'descent fire skillSeller',
+      'descent fire diceSeller',
+      'descent fire relicSeller',
+    ];
     for (final descent in [false, true]) {
-      for (var seed = 1; seed <= 260; seed++) {
+      for (var seed = 1;
+          seed <= 260 ||
+              (descent &&
+                  seed <= 1000 &&
+                  !descentKeepers.every(met.containsKey));
+          seed++) {
         playTowerRun(
             seed: seed,
             data: data,

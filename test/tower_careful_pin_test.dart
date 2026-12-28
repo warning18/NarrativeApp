@@ -106,6 +106,9 @@ void main() {
     // 2.10.538, rules 34 (the stun rule: no second round lost in a row, foes'
     // health x1.01 to x1.03 from floor 6 by calling, the user's yes):
     // was 51 / 5809.
-    expect(pin, (top: 50, floorSum: 5825));
+    // 2.10.54x (the simulator plays the app's fight: momentum, Echo, the
+    // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
+    // was 50 / 5825 (on 8,000 seeds the careful mage 24.55 % ± 0.94).
+    expect(pin, (top: 57, floorSum: 5837));
   });
 }

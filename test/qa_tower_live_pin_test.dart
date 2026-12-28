@@ -327,7 +327,10 @@ void main() {
   // 2.10.538, rules 34 live (the stun rule and its foes' health by calling,
   // the user's yes; QA's OK; on rules 33 the bot still gives the old pin):
   // was 20 / 157 / 8383.
-  const none = (top: 16, floor20: 158, floorSum: 8441);
+  // 2.10.54x, the simulator plays the app's fight (momentum, Echo, the
+  // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
+  // was 16 / 158 / 8441.
+  const none = (top: 19, floor20: 162, floorSum: 8591);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -353,7 +356,9 @@ void main() {
   // old pin): was 114 / 391 / 12171.
   // 2.10.538, rules 34 live (QA's OK; on rules 33 the bot still gives the
   // old pin): was 124 / 398 / 12301.
-  const all = (top: 115, floor20: 397, floorSum: 12289);
+  // 2.10.54x, the simulator plays the app's fight (QA's OK): was
+  // 115 / 397 / 12289.
+  const all = (top: 135, floor20: 398, floorSum: 12401);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
