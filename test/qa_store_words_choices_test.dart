@@ -50,7 +50,7 @@ void main() {
   final Map<String, TowerRun> stores = () {
     final met = <String, TowerRun>{};
     // The Descent's four keepers at the fire: its walk goes on past 260
-    // seeds until each is met (2.10.54x, the simulator playing the app's
+    // seeds until each is met (2.10.543, the simulator playing the app's
     // fight: the relic seller came first at seed 378; QA's OK), stopping at
     // 1,000. One still not met fails the check below.
     const descentKeepers = [

@@ -82,7 +82,7 @@ void main() {
     // node's own stream: the same odds, other seeds; 23 wins as before):
     // was warrior (6, 358), mage (5, 399), rogue (5, 360), cleric (3, 339),
     // ranger (4, 342).
-    // 2.10.54x (the simulator plays the app's fight: momentum, Echo, the
+    // 2.10.543 (the simulator plays the app's fight: momentum, Echo, the
     // shield's ward, Windwalker; the user's yes of 28 December 2026; 23 wins
     // as before): was warrior (5, 368), mage (4, 398), rogue (7, 381),
     // cleric (3, 324), ranger (4, 355).
@@ -128,7 +128,7 @@ void main() {
     // condition told before the fight: 37 wins, was 35): was warrior
     // (8, 394), mage (9, 407), rogue (5, 364), cleric (6, 354), ranger
     // (7, 350).
-    // 2.10.54x (the simulator plays the app's fight; 38 wins, was 37): was
+    // 2.10.543 (the simulator plays the app's fight; 38 wins, was 37): was
     // warrior (9, 415), mage (9, 418), rogue (5, 383), cleric (6, 347),
     // ranger (8, 366).
     expect(play(), const {
@@ -145,7 +145,7 @@ void main() {
     // their condition as they did, so its pin is 539's to the seed.
     descentGateOverride = false;
     descentConditionToldOverride = false;
-    // 2.10.54x (the simulator plays the app's fight under it; still no told
+    // 2.10.543 (the simulator plays the app's fight under it; still no told
     // condition, 36 wins, was 35): was warrior (8, 394), mage (9, 407),
     // rogue (5, 364), cleric (6, 354), ranger (7, 350).
     expect(play(), const {

@@ -144,7 +144,7 @@ const _floor20Pouches = (min: 0.26, max: 0.36);
 // on a plain Guard or Strike instead of overwriting one it holds): with the
 // floor events off, floor 20 on the guard seeds 0.152, over the band's edge.
 // Re-centred, as wide as before (it was 0.09 to 0.15).
-// 2.10.54x, the simulator plays the app's fight (momentum, Echo, the shield's
+// 2.10.543, the simulator plays the app's fight (momentum, Echo, the shield's
 // ward, Windwalker; the user's yes of 28 December 2026): with the floor
 // events off, floor 20 on the guard seeds 0.184, over the band's edge.
 // Re-centred, as wide as before (QA's OK; it was 0.12 to 0.18).
@@ -232,7 +232,7 @@ const _topSeeds = 1000;
 // the honest bot (it places a learned skill as the app's offer does) on
 // rules 16's climbs, which have no Empty Face; read by the events-off test
 // alone (the live balance takes _topAllPouches).
-// 2.10.54x, the simulator plays the app's fight (the user's yes of 28
+// 2.10.543, the simulator plays the app's fight (the user's yes of 28
 // December 2026): with the floor events off, every unlock's top on the guard
 // seeds 0.192, over the band's edge. Re-centred, as wide as before (QA's OK;
 // it was 0.10 to 0.19).

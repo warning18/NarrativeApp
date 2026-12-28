@@ -97,7 +97,7 @@ void main() {
         // 2.10.538, rules 34 (the stun rule and its foes' health by calling,
         // the user's yes; on 16,000 seeds 3.95 -> 3.93 % win): was
         // 8 / 7 / 3426.
-        // 2.10.54x (the simulator plays the app's fight: momentum, Echo, the
+        // 2.10.543 (the simulator plays the app's fight: momentum, Echo, the
         // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
         // was 10 / 5 / 3379.
         (wall: 9, top: 7, floorSum: 3488));

@@ -524,7 +524,7 @@ void main() {
       competent = runs(SimPolicy.competent);
     });
 
-    // A strict order on seed 7 until 2.10.54x (typical lost no fewer tries
+    // A strict order on seed 7 until 2.10.543 (typical lost no fewer tries
     // than competent). With the app's fight (momentum, Echo, the shield's
     // ward, Windwalker; the user's yes of 28 December 2026) the two tie:
     // tries lost on seeds 7 to 12, naive / typical / competent, 267/3/17,

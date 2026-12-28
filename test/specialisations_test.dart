@@ -234,7 +234,7 @@ void main() {
           continue;
         }
         // Still silent on three times the runs: once more on nine times
-        // (2.10.54x: with the app's fight a fight ends sooner and the Censer
+        // (2.10.543: with the app's fight a fight ends sooner and the Censer
         // Drawer's ink overflows less, silent on 6 runs, playing on 12 and
         // 18; QA's OK, for every specialisation).
         bool quiet(int times) {

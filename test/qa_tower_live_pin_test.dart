@@ -327,7 +327,7 @@ void main() {
   // 2.10.538, rules 34 live (the stun rule and its foes' health by calling,
   // the user's yes; QA's OK; on rules 33 the bot still gives the old pin):
   // was 20 / 157 / 8383.
-  // 2.10.54x, the simulator plays the app's fight (momentum, Echo, the
+  // 2.10.543, the simulator plays the app's fight (momentum, Echo, the
   // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
   // was 16 / 158 / 8441.
   const none = (top: 19, floor20: 162, floorSum: 8591);
@@ -356,7 +356,7 @@ void main() {
   // old pin): was 114 / 391 / 12171.
   // 2.10.538, rules 34 live (QA's OK; on rules 33 the bot still gives the
   // old pin): was 124 / 398 / 12301.
-  // 2.10.54x, the simulator plays the app's fight (QA's OK): was
+  // 2.10.543, the simulator plays the app's fight (QA's OK): was
   // 115 / 397 / 12289.
   const all = (top: 135, floor20: 398, floorSum: 12401);
 
