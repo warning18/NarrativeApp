@@ -30,7 +30,7 @@ def blit(dst,src,x,y):
             if src[yy,xx,3] and 0<=y+yy<dst.shape[0] and 0<=x+xx<dst.shape[1]: dst[y+yy,x+xx]=src[yy,xx]
 def emblem_art(kind):
     """the stamp: the emblem bitmap doubled, as a 1-bit mask"""
-    if kind=='crows': im=D2.clan_emblem('crows',18)
+    if kind in ('crows','mire','dominion','vigil','compact','penitents'): im=D2.clan_emblem(kind,18)
     else: im=D2.emb2(kind)
     a=np.array(im.convert('RGBA')); m=(a[...,3]>0)&(a[...,:3].sum(-1)<200)
     ys,xs=np.where(m); m=m[ys.min():ys.max()+1,xs.min():xs.max()+1]

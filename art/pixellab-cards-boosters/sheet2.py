@@ -5,18 +5,19 @@ F=ImageFont.truetype('assets/fonts/PixelifySans-Regular.ttf',16)
 BG=(30,38,52)
 def load(p): return Image.open(P+p).convert('RGBA')
 def packets():
-    RH=350; W=Image.new('RGB',(12*104+16,3*RH+180),BG); d=ImageDraw.Draw(W)
+    RH=350; W=Image.new('RGB',(12*104+16,4*RH+180),BG); d=ImageDraw.Draw(W)
     def row(y,title,items):
         d.text((8,y+4),title,font=F,fill=(231,213,179)); x=8
         for p in items:
             im=load(p); big=im.resize((im.width*2,im.height*2),Image.NEAREST); W.paste(big,(x,y+28+(320-big.height)),big); x+=104
     row(0,'A: a richer sealed letter, warm tints per kind (gear, supplies, clan crows)',[f'packets/A/packet_A_{k}_{s}.png' for k in ('gear','supplies','crows') for s in ('closed','cracked','open')])
     row(RH,'B: a medieval pack, four materials (leather, linen, velvet, charcoal clan cloth), a light stamped emblem, the tear follows the crimp',
-        [f'packets/B2/packet_B_{k}_{s}.png' for k in ('gear','supplies','purse','crows') for s in ('closed','cracked','open')])
+        [f'packets/B2/packet_B_{k}_{s}.png' for k in ('gear','supplies','purse') for s in ('closed','cracked','open')]+[f'packets/B3/packet_B_clan_{k}_{s}.png' for k in ('crows','mire') for s in ('closed','cracked','open')][:6] if False else [f'packets/B2/packet_B_{k}_{s}.png' for k in ('gear','supplies','purse') for s in ('closed','cracked','open')]+[f'packets/B3/packet_B_clan_{k}_{s}.png' for k in ('crows',) for s in ('closed','cracked','open')])
     row(2*RH,'"better packet", gear: A gold ribbon + gilded seal | B double gold cord, gold seal, brass corners | last: B open pack, hand-painted',
         [f'packets/better/packet_{d_}_gear_better_{s}.png' for d_ in 'AB' for s in ('closed','open')]+['packets/B2/packet_B_gear_open_painted.png'])
-    y=3*RH+10; d.text((8,y),'closed at 1 art px = 1 px (the page shows them 56-64 dp wide): A gear, supplies, crows | B gear, supplies, purse, crows',font=F,fill=(231,213,179)); x=8
-    for p in [f'packets/A/packet_A_{k}_closed.png' for k in ('gear','supplies','crows')]+[f'packets/B2/packet_B_{k}_closed.png' for k in ('gear','supplies','purse','crows')]:
+    row(3*RH,'B clans: each clan its own cloth tone, one plain fold, a light emblem: crows, mire (dominion, vigil, compact, penitents are in the folder)',[f'packets/B3/packet_B_clan_{k}_{s}.png' for k in ('crows','mire') for s in ('closed','cracked','open')])
+    y=4*RH+10; d.text((8,y),'closed at 1 art px = 1 px (the page shows them 56-64 dp wide): A gear, supplies, crows | B gear, supplies, purse, crows',font=F,fill=(231,213,179)); x=8
+    for p in [f'packets/A/packet_A_{k}_closed.png' for k in ('gear','supplies','crows')]+[f'packets/B2/packet_B_{k}_closed.png' for k in ('gear','supplies','purse')]+[f'packets/B3/packet_B_clan_{k}_closed.png' for k in ('crows','mire')]:
         im=load(p); W.paste(im,(x,y+26),im); x+=62
     W.save('docs/art/boards/cards-boosters-packets.png'); print(W.size)
 def cardmock(frame,icon):

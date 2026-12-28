@@ -31,12 +31,13 @@ def B_better(state):
         for y in (9,10,12,13):
             for x in range(4,42):
                 if a[y,x,3] and tuple(a[y,x,:3])!=(9,10,20): a[y,x]=GOLD[3] if y in (9,12) else GOLD[1]
-        cx,cy=23,17
-        for yy in range(cy-5,cy+6):
-            for xx in range(cx-5,cx+6):
+        cx,cy=23,19
+        for yy in range(cy-9,cy+10):
+            for xx in range(cx-9,cx+10):
                 d=math.hypot(xx-cx,yy-cy)
-                if d<=5: a[yy,xx]=GOLD[1] if d>3.5 else (GOLD[4] if (xx+yy)<cx+cy else GOLD[2])
-                if 5<d<=6: a[yy,xx]=INK
+                if d<=8: a[yy,xx]=GOLD[1] if d>6 else (GOLD[4] if (xx+yy)<cx+cy else GOLD[2])
+                if 8<d<=9: a[yy,xx]=INK
+        for k in range(-3,4): a[cy+k,cx]=INK if abs(k)==3 else GOLD[5]; a[cy,cx+k]=GOLD[5] if abs(k)<3 else INK
         for k in range(-1,2): a[cy+k,cx]=INK if k else GOLD[5]
         # a gold edge stitch down both sides
         for y in range(14,a.shape[0]-6,3):
@@ -44,11 +45,14 @@ def B_better(state):
                 if a[y,x,3]: a[y,x]=GOLD[3]
     # brass corner caps at the bottom
     h=a.shape[0]
-    for (x0,fx) in ((2,1),(43,-1)):
-        for k in range(6):
-            for j in range(6-k):
-                x=x0+fx*j; y=h-4-k
-                if 0<=y<h and a[y,x,3]: a[y,x]=GOLD[3] if j+k<4 else GOLD[1]
+    for (x0,fx) in ((1,1),(44,-1)):
+        for k in range(10):
+            for j in range(10-k):
+                x=x0+fx*j; y=h-3-k
+                if 0<=y<h and 0<=x<46 and a[y,x,3]: a[y,x]=GOLD[5] if j+k<2 else (GOLD[4] if j+k<6 else GOLD[2])
+        for k in range(11):
+            x=x0+fx*(10-k) ; y=h-3-k
+            if 0<=y<h and 0<=x<46 and a[y,x,3]: a[y,x]=INK
     return Image.fromarray(a)
 if __name__=='__main__':
     import os; os.makedirs('art/pixellab-cards-boosters/packets/better',exist_ok=True)
