@@ -27,3 +27,7 @@ Also: better packet stays off until Core answers; element icons (8) and set sign
 - Core: `towerPouchDealtTierOf(run, pouch)` (claude/core-541 @0c1bb7ce, lib/data/tower/tower_pouch.dart) = the tier the pack's cards are really dealt at (null for gamble and clan).
 - Tower: no table is below Silver, Void is 55-93% of tables: no fixed tier makes "better" an event. Descent: Gold or better (Gear, Supplies) or Silver or better (warrior's Gear, Purse) is about 1 table in 5.
 - UX-2 recommendation (awaiting the Manager's call): the "better" look in the Descent only, plain packs in the Tower.
+
+## DECISION (Manager, 28 Dec): the "better" pack is Descent-only
+- Tower: packs stay plain. Descent: the better look when the pack's own dealt tier (`towerPouchDealtTierOf`) is Gold or better. ONE threshold for every pack (no lower bar for the warrior's gear or the purse), so the seal always means the same.
+- Never on the gamble pack or clan packs (null tier). No new text. No build before the user's yes.
