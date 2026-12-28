@@ -1049,13 +1049,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                         }
                       },
                       atFire: true,
-                      // A rare merchant's wares (v2.10.540): the Tower's own
-                      // menu, its words, pictures and choices; the trader's
-                      // stall stays as it is.
-                      storeMenu: view.rareKeeper != null
-                          ? towerStoreMenuOf(
-                              ref, run, data, hero, (id) => _buy(run, data, id))
-                          : null,
+                      // The bonfire's own store menu (v2.10.540), the
+                      // trader's and a rare merchant's alike: each ware's
+                      // words, picture and choice (its cards: the stall
+                      // table, _descentStallOffer). None for the pool's
+                      // bargain.
+                      storeMenu: towerStoreMenuOf(
+                          ref, run, data, hero, (id) => _buy(run, data, id)),
                     ),
                 ],
               ),

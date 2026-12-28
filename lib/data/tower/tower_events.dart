@@ -1174,6 +1174,14 @@ TowerKeeper towerKeeperOf(TowerRun run, int floor) {
   return towerStrangerAt(run, floor) ? TowerKeeper.hooded : TowerKeeper.bearded;
 }
 
+/// Who keeps the trader's stop a descent [run] stands on, before its store
+/// is opened ("Approcher"): the keeper the stall will have once it is
+/// (towerKeeperOf at the stop's own depth, as if traded with), so the
+/// figure by the fire is the one who sells (v2.10.540).
+TowerKeeper descentStopKeeperOf(TowerRun run) => towerKeeperOf(
+    run.copyWith(descentStops: {...run.descentStops, run.floor: 'shop:0'}),
+    run.floor);
+
 /// The event the seed draws on [floor] of [run] (a floor event, else the
 /// peaceful draw's), before the climb's state is read.
 TowerEventKind? towerFloorEventKindAt(TowerRun run, int floor) =>

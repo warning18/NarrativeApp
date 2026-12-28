@@ -23,7 +23,10 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart'
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_merchant_keeper.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+import 'package:narrative_data_app/data/tower/tower_coins.dart'
+    show towerStallBoonId;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -51,22 +54,27 @@ void main() {
         coins: 999);
   }
 
-  /// A descent at the store of a trader's stop kept by [keeper] (null: the
-  /// trader himself), open at the fire.
-  TowerRun stallOf(TowerRareKeeper? keeper) {
+  /// A descent at a trader's stop kept by [keeper] (null: the trader
+  /// himself): before "Approcher", and with the store open at the fire.
+  ({TowerRun before, TowerRun open}) stopOf(TowerRareKeeper? keeper) {
     for (var seed = 1; seed < 400; seed++) {
       for (final n in descentMapOf(seed).nodes.values) {
         if (descentStopKindOf(n) != DescentStopKind.shop) continue;
-        final run = descentChooseStop(on(seed, n), data, 0);
+        final before = on(seed, n);
+        final run = descentChooseStop(before, data, 0);
         if (!descentStoreWaiting(run) ||
             towerStoreKindOf(run) != TowerEventKind.merchant) {
           continue;
         }
-        if (towerRareKeeperAt(run, run.store!) == keeper) return run;
+        if (towerRareKeeperAt(run, run.store!) == keeper) {
+          return (before: before, open: run);
+        }
       }
     }
     throw StateError('no stall of $keeper');
   }
+
+  TowerRun stallOf(TowerRareKeeper? keeper) => stopOf(keeper).open;
 
   /// The Tower's screen on the run saved now (a resume), in [lang].
   Future<ProviderContainer> open(WidgetTester tester,
@@ -220,10 +228,50 @@ void main() {
       await tapKey(const Key('tower_merchant_leave'));
       expect(descentStoreWaiting(now()), isFalse, reason: 'left');
     }
-    // The trader's stall in a Descent is as it was.
-    await pump(tester, stallOf(null));
-    expect(find.byKey(const Key('tower_merchant')), findsOneWidget);
-    expect(find.byKey(const Key('tower_store_menu')), findsNothing);
+    // The trader's stall in a Descent: the same menu; his favour (a boon,
+    // a pick of three) opens its choice, also on a save resumed with it
+    // paid and pending (a descent under way before this fix).
+    final trader = stallOf(null);
+    var container = await pump(tester, trader);
+    TowerRun now() => container.read(towerProvider).value!.run!;
+    expect(find.byKey(const Key('tower_store_menu')), findsOneWidget);
     expect(find.byKey(const Key('tower_npc_bearded')), findsOneWidget);
+    final coins = now().coins;
+    await tester
+        .ensureVisible(find.byKey(const Key('tower_good_$towerStallBoonId')));
+    await tester.tap(find.byKey(const Key('tower_good_$towerStallBoonId')));
+    await settleRounds(tester, rounds: 12, realMs: 20);
+    await tester.tap(find.byKey(const Key('tower_good_buy')));
+    await settleRounds(tester, rounds: 12, realMs: 20);
+    expect(now().stallOffer, isNotEmpty, reason: 'the favour dealt');
+    expect(now().coins, lessThan(coins), reason: 'the favour paid');
+    final paid = now().coins;
+    expect(find.byKey(const Key('tower_stall_boon_table')), findsOneWidget,
+        reason: "the favour's choice");
+    container = await open(tester);
+    expect(find.byKey(const Key('tower_stall_boon_table')), findsOneWidget,
+        reason: 'the choice after a resume');
+    await container.read(towerProvider.notifier).takeStallBoon(0);
+    await settleRounds(tester, rounds: 12, realMs: 20);
+    expect(now().stallOffer, isEmpty);
+    expect(now().coins, paid, reason: 'paid once');
+    expect(find.byKey(const Key('tower_store_menu')), findsOneWidget,
+        reason: 'back to the stall');
+    // A save from before this fix, the favour paid and its choice never
+    // shown: it opens on the choice.
+    final pending = towerBuy(trader, data, towerStallBoonId);
+    expect(pending.stallOffer, isNotEmpty);
+    container = await pump(tester, pending);
+    expect(find.byKey(const Key('tower_stall_boon_table')), findsOneWidget,
+        reason: 'a pending choice resumed');
+  });
+
+  test('the figure by the fire before "Approcher" is the one who sells', () {
+    for (final keeper in [null, ...TowerRareKeeper.values]) {
+      final stop = stopOf(keeper);
+      expect(
+          towerMerchantKeeperOf(stop.before), towerMerchantKeeperOf(stop.open),
+          reason: keeper?.name ?? 'trader');
+    }
   });
 }
