@@ -11,3 +11,6 @@ Cost: 5 gens here (2 first tries + 3), 18 of 28 used for the cards, 10 left.
 ## Parchment card, exact slots (card_parchment_common_208x344.png)
 PixelLab's wood frame and parchment (D_parchment_common_2_s3), the layout drawn by code: window 84x72 art px (168x144 at 2x), x20..188, y26..172 with a 2 px ink border, name band y176..204, text panel y208..320. Window, band and panel fill are code, not PixelLab; only the frame is. Two skeleton-guided tries (strength 150 and 250) changed almost nothing, so I dropped that route (2 gens). Total 20 of 28 used, 8 left.
 Test at 315 px wide (112 dp phone): `card_parchment_common_315_smooth.png` (Lanczos) and `_315_nearest.png`; board `docs/art/boards/card-315-test.png` (original, nearest, smooth). 208 to 315 is an upscale of 1.51x, so nearest makes uneven pixels and smooth blurs the outline a little.
+
+### v2 — parchment B finished by hand (0 gens)
+`card_parchment_common_208x344.png`: straight rounded outer edge, 2 px ink outline, transparent outside, the fake letters on the side strips gone (covered by the window), the page between the slots plain. Slots at 208x344: window x20..188 y26..172 (168x144 image area x22..186 y28..170), name band y176..204, text panel y208..320 (fill x24..184 y212..316). Also 315 px versions (smooth, nearest).
