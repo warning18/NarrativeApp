@@ -100,6 +100,7 @@ void main() {
         // 2.10.543 (the simulator plays the app's fight: momentum, Echo, the
         // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
         // was 10 / 5 / 3379.
-        (wall: 9, top: 7, floorSum: 3488));
+        // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 9 / 7 / 3488.
+        (wall: 9, top: 8, floorSum: 3487));
   });
 }
