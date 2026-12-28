@@ -1,0 +1,8 @@
+# Four style cards, common (28 Dec), drafts, nothing in assets/
+216x400 real card fronts: a closed border all round, a framed picture window in the upper half, a name band, a plain text panel, same boxes in all four: window x28..188 y40..232, name band x28..188 y238..272, text panel x28..188 y278..364 (inside the border, which is 14 to 20 px). The picture window ground is plain warm vellum for UX-2 to cover.
+Who drew what:
+- PixelLab (genJ.py, text only, no init image, 8 gens so far: ink x2, wave x4, Tongan x1, Indian x1): the border and the corners. Tongan: bark cloth triangle border with a medallion top and bottom (J_tonga_0_s2). Indian: lotus and leaf block-print border in madder and indigo (J_india_0_s2). Hokusai: a deep blue border with wave crests in the corners (J_wave_3_s4). Ink: a vellum card with a dry-brush edge and the red seal (J_ink_1_s2).
+- By hand (cardN.py): the three framed areas (ink lines, light from the top left, an accent line in each style's colour), the empty interior filled with vellum (PixelLab left a transparent hole in the Indian and Hokusai cards), the thick black dry-brush border of the ink card (code), the Hokusai border thickened to deep blue with a dark inner line and its ribbon painted over.
+- PixelLab did not draw the window, band and panel structure when asked; it gave one empty vellum field.
+Boards: `docs/art/boards/card-styles-common.png` (large and 112x207) and `card-styles-common-112-at-2x.png`.
+Flaws: the Hokusai card still has a cream strip at the top where PixelLab's scroll was; the ink card's border is code, not a brush drawing; the Tongan card's brown stains on the vellum edge; the Indian card's right inner edge has a thin orange line. No legendary yet. 8 of the 25 used (step 1 allows 14).
