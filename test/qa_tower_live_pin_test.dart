@@ -330,7 +330,8 @@ void main() {
   // 2.10.543, the simulator plays the app's fight (momentum, Echo, the
   // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
   // was 16 / 158 / 8441.
-  const none = (top: 19, floor20: 162, floorSum: 8591);
+  // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 19 / 162 / 8591.
+  const none = (top: 20, floor20: 161, floorSum: 8586);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -358,7 +359,8 @@ void main() {
   // old pin): was 124 / 398 / 12301.
   // 2.10.543, the simulator plays the app's fight (QA's OK): was
   // 115 / 397 / 12289.
-  const all = (top: 135, floor20: 398, floorSum: 12401);
+  // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 135 / 398 / 12401.
+  const all = (top: 135, floor20: 398, floorSum: 12383);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

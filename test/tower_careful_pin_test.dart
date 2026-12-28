@@ -109,6 +109,8 @@ void main() {
     // 2.10.543 (the simulator plays the app's fight: momentum, Echo, the
     // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
     // was 50 / 5825 (on 8,000 seeds the careful mage 24.55 % ± 0.94).
-    expect(pin, (top: 57, floorSum: 5837));
+    // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 57 / 5837
+    // (on 8,000 seeds 24.55 -> 24.62 %).
+    expect(pin, (top: 57, floorSum: 5843));
   });
 }
