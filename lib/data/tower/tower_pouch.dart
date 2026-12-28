@@ -491,8 +491,10 @@ class TowerPouch {
 /// The chest tier (ChestTier's index) [pouch] of [run]'s table really
 /// deals its cards at, for its look before it is opened (UX's "better
 /// pouch"): the Gear pouch's first piece (the table's tier, a warrior's a
-/// tier under: [towerGearPouchFirstDropOf]), the Supplies' bundles (the
-/// table's tier), the Purse's pieces ([towerPurseGearDrop] under, or the
+/// tier under: [towerGearPouchFirstDropOf]), the Supplies' piece (the
+/// table's tier, a warrior's a tier under: its bundles are at the table's,
+/// the seal true for the whole pouch, QA's finding of 2.10.543), the Purse's
+/// pieces ([towerPurseGearDrop] under, or the
 /// calling's drop when larger). Null for a Gamble or a clan's pouch, which
 /// deal at no tier. Read-only, as towerDealPouch deals it. A deep Treasure
 /// of the Descent (rules 35, descentTreasureCards) may still swap one card
@@ -502,7 +504,8 @@ int? towerPouchDealtTierOf(TowerRun run, TowerPouch pouch) {
   int under(int drop) => (tier - drop).clamp(0, tier);
   return switch (pouch.kind) {
     TowerPouchKind.gear => under(towerGearPouchFirstDropOf(run.professionId)),
-    TowerPouchKind.supplies => tier,
+    TowerPouchKind.supplies =>
+      under(towerGearPouchFirstDropOf(run.professionId)),
     TowerPouchKind.purse => under(
         max(towerPurseGearDrop, towerGearPouchFirstDropOf(run.professionId))),
     TowerPouchKind.gamble || TowerPouchKind.clan => null,
@@ -850,6 +853,11 @@ TowerGearFallback towerGearPouchFallback = TowerGearFallback.up;
 @visibleForTesting
 final Map<String, int> debugGearFallback = {};
 
+/// Tests only: the tier (ChestTier's index) each piece of the last pouch
+/// dealt came from, in its order.
+@visibleForTesting
+final List<int> debugGearTiersDealt = [];
+
 /// [count] pieces of gear for [run] (the Gear pouch's: towerLootCardsOf
 /// less [towerGearPouchFewerOf]), the first [firstDrop] chest tiers under
 /// [tier], the others [towerGearPouchTierDrop] under it, each
@@ -891,6 +899,7 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
       tiersFrom((tier.index - towerGearPouchTierDrop).clamp(0, tier.index));
   final cards = <TowerReward>[];
   final slots = <String>{};
+  debugGearTiersDealt.clear();
   while (cards.length < count) {
     bool dealt(String id) => cards.any((c) => c.id == id);
     var weights = const <String, double>{};
@@ -927,6 +936,7 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     slots.add(_slotOf(id, data));
     cards.add(TowerReward(TowerRewardKind.gear, id: id));
     debugGearFallback.update('pieces', (n) => n + 1, ifAbsent: () => 1);
+    debugGearTiersDealt.add(used);
     if (used != wanted.first) {
       void count(String k) =>
           debugGearFallback.update(k, (n) => n + 1, ifAbsent: () => 1);
