@@ -25,6 +25,8 @@ import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
     show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
     show towerEntryPlays;
+import 'package:narrative_data_app/providers/tutorial_provider.dart'
+    show towerLessonsFollowSwitch;
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
@@ -51,6 +53,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // The Tower's tabs and chips arrive with the climb: off, all shown
   // (test/ux_tower_discovery_test.dart plays it).
   towerDiscoveryOn = false;
+  // Most tests start with Settings' Tutorials off, only to keep the story's
+  // tours away: Vica still speaks there (test/tower_tutorial_skip_test.dart
+  // turns the switch's hold on the Tower back on).
+  towerLessonsFollowSwitch = false;
   // An ordinary floor shows the foes' preview, not the bonfire (the tests read
   // the foes there; test/ux_tower_bonfire_test.dart plays the bonfire).
   towerBonfireOn = false;

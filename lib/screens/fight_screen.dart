@@ -158,6 +158,7 @@ import '../providers/app_mode_provider.dart';
 import '../providers/clans_provider.dart';
 import '../providers/offers_provider.dart';
 import '../providers/combat_settings_provider.dart';
+import '../providers/tutorial_provider.dart' show towerLessonsProvider;
 import '../providers/game_config_provider.dart';
 import '../providers/game_db_providers.dart';
 import '../providers/home_tab_provider.dart';

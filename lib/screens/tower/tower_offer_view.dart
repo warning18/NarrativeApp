@@ -66,6 +66,7 @@ import '../../widgets/item_lore.dart' show itemRarityLabelFor;
 import '../../widgets/pixel_banner.dart' show clanBannerId;
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import '../../providers/game_db_providers.dart';
+import '../../providers/tutorial_provider.dart' show towerLessonsProvider;
 import '../../theme/icon_sizes.dart';
 import '../../utils/pixel_icons/item_icons.dart' show ItemIcons;
 import '../../utils/pixel_icons/pixel_icon.dart';
@@ -1246,7 +1247,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   }
 
   /// The line under the cards while none is in hand.
-  Widget _hint(BuildContext context) => !_hintOn || _vicaSaysCards
+  Widget _hint(BuildContext context) => !_tellsHow
       ? const SizedBox.shrink()
       : Padding(
           key: const Key('tower_card_hint'),
@@ -1496,6 +1497,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   bool get _hintOn => !ref.watch(towerDiscoveryProvider
       .select((d) => d.unlocked.contains(towerCardTakenId)));
 
+  /// The line that says how to take a card shows: not taken one yet, Vica not
+  /// saying it, and the tutorial not skipped.
+  bool get _tellsHow =>
+      _hintOn && !_vicaSaysCards && ref.watch(towerLessonsProvider);
+
   /// Vica's line on the cards is up: the same words are not said twice, so
   /// the grey line under the cards waits for her to finish (the user's yes of
   /// 26 December; the line comes with the first offer, before a card is taken).
@@ -1511,7 +1517,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final theme = Theme.of(context);
     if (!_has) {
       return [
-        if (_hintOn && !_vicaSaysCards)
+        if (_tellsHow)
           Text(tr(ref, 'tower_swipe_hint'),
               key: const Key('tower_card_hint'),
               style: theme.textTheme.bodySmall?.copyWith(

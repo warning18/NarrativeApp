@@ -169,6 +169,15 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     await prefs.remove('tower_inventory_hint_seen');
   }
 
+  /// Every lesson of the Tower again (Settings' "Show all tutorials again"):
+  /// Vica's lines, and [firsts], the one-time hints that go once their first
+  /// is done, forgotten. What the climb opened stays open.
+  Future<void> replayLessons(Set<String> firsts) async {
+    state = state.copyWith(unlocked: state.unlocked.difference(firsts));
+    await _save();
+    await replayLines();
+  }
+
   Future<void> setShowAll(bool value) async {
     state = state.copyWith(showAll: value);
     final prefs = await SharedPreferences.getInstance();

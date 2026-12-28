@@ -31,7 +31,11 @@ import '../l10n/app_strings.dart';
 import '../providers/combat_active_provider.dart';
 import '../providers/tower_fight_session.dart';
 import '../providers/tutorial_provider.dart'
-    show tutorialAutoShowProvider, tutorialProvider;
+    show
+        practiceDoneTip,
+        practiceMuteTip,
+        tutorialAutoShowProvider,
+        tutorialProvider;
 import '../screens/fight_screen.dart';
 import '../screens/tower/tower_backdrop.dart'
     show towerBackdropAsset, towerFloorPlate, towerPlateBandOf;
@@ -280,6 +284,10 @@ class PracticeSignals {
     changes.value++;
   }
 
+  /// The coach reached its last step: leaving now ends the lesson, before it
+  /// skips it.
+  bool finished = false;
+
   int countOf(PracticeUntil cue) => counts[cue] ?? 0;
 }
 
@@ -293,10 +301,6 @@ void practiceNote(PracticeUntil cue) => practiceSignals?.note(cue);
 
 const String _playedKey = 'tower_practice_played';
 
-/// The tip that says "Don't ask again" was ticked on the "again?" prompt
-/// (tutorial_provider.dart: Settings' Replay tutorials forgets it).
-const String practiceMuteTip = 'tower_practice_mute';
-
 /// Tests: true offers the practice under widget tests (where the tours, and
 /// so the offer, stay quiet: tutorialAutoShowProvider), false never.
 @visibleForTesting
@@ -307,6 +311,13 @@ bool? practiceOfferOverride;
 Future<Set<String>> practiceOfferedCallings() async {
   final prefs = await SharedPreferences.getInstance();
   return (prefs.getStringList(_playedKey) ?? const []).toSet();
+}
+
+/// Every calling's practice is a first offer again (Settings' "Show all
+/// tutorials again").
+Future<void> forgetPracticeOffers() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove(_playedKey);
 }
 
 Future<void> _markOffered(String calling) async {
@@ -320,19 +331,19 @@ Future<void> _markOffered(String calling) async {
 /// first climb, "A practice fight first?"; after it, "Play the tutorial
 /// again?") and plays it if taken. Returns once the player is ready to
 /// climb. A calling with no practice (none fixed) asks nothing.
+///
+/// A skip, here or midway, is for good and for every calling (the user's
+/// feedback of 28 December 2026): nothing is offered again, and the Tower's
+/// lessons stop (skipTowerTutorial), until Settings' "Show all tutorials
+/// again". Nor is anything offered with Settings' Tutorials off.
 Future<void> offerTowerPractice(BuildContext context, WidgetRef ref,
     {required String raceId, required String calling}) async {
   if (!practiceFacesByCalling.containsKey(calling)) return;
   // As the tours: not under widget tests, unless a test asks for it.
   if (!(practiceOfferOverride ?? ref.read(tutorialAutoShowProvider))) return;
   final tutorials = ref.read(tutorialProvider);
+  if (!tutorials.enabled || tutorials.hasSeenTip(practiceMuteTip)) return;
   final first = !(await practiceOfferedCallings()).contains(calling);
-  // After a calling's first climb, "again?" is asked until the player says
-  // "Don't ask again" (a tip seen: Settings' Replay tutorials asks again),
-  // and not with the tutorials turned off.
-  if (!first && (!tutorials.enabled || tutorials.hasSeenTip(practiceMuteTip))) {
-    return;
-  }
   if (!context.mounted) return;
   // The sheet is the practice look's (widgets/practice_offer_sheet.dart); the
   // first offer names the calling's own meter (placeholder wording per
@@ -349,11 +360,18 @@ Future<void> offerTowerPractice(BuildContext context, WidgetRef ref,
   final yes = answer.yes;
   final mute = answer.mute;
   await _markOffered(calling);
-  if (mute) {
-    await ref.read(tutorialProvider.notifier).markTipSeen(practiceMuteTip);
+  final settings = ref.read(tutorialProvider.notifier);
+  if (mute) await settings.markTipSeen(practiceMuteTip);
+  if (!yes) return settings.skipTowerTutorial();
+  if (!context.mounted) return;
+  final finished =
+      await playTowerPractice(context, ref, raceId: raceId, calling: calling);
+  if (finished == null) return;
+  if (finished) {
+    await settings.markTipSeen(practiceDoneTip);
+  } else {
+    await settings.skipTowerTutorial();
   }
-  if (!yes || !context.mounted) return;
-  await playTowerPractice(context, ref, raceId: raceId, calling: calling);
 }
 
 /// The practice fight's modifiers: a Tower fight on floor 1's live rules
@@ -377,12 +395,14 @@ EncounterModifiers practiceModifiers(List<int> faces) => EncounterModifiers(
 
 /// Plays [calling]'s practice fight, for a hero of [raceId]. Nothing it
 /// does is kept: the Tower session it plays under is thrown away after.
-Future<void> playTowerPractice(BuildContext context, WidgetRef ref,
+/// Returns whether the lesson was played to its end (false, left midway), or
+/// null when none was played.
+Future<bool?> playTowerPractice(BuildContext context, WidgetRef ref,
     {required String raceId, required String calling}) async {
   final faces = practiceFacesByCalling[calling];
-  if (faces == null) return;
+  if (faces == null) return null;
   final data = await ref.read(towerDataProvider.future);
-  if (!context.mounted) return;
+  if (!context.mounted) return null;
   // A climb that is never saved: the hero as floor 1 would see it.
   final run = towerStart(
       seed: 1, raceId: raceId, professionId: calling, events: 0, data: data);
@@ -421,6 +441,7 @@ Future<void> playTowerPractice(BuildContext context, WidgetRef ref,
     if (identical(practiceSignals, signals)) practiceSignals = null;
     ref.read(combatActiveProvider.notifier).state = false;
   }
+  return signals.finished;
 }
 
 /// For tests: the practice's steps all have their strings.
