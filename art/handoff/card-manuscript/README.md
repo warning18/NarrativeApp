@@ -17,3 +17,7 @@ Flaws: some orange accents remain inside the corners of rare and epic (the mask 
 - epic: PixelLab redraw (init = the old epic, strength 50, `genG.py epic 2 50`): one continuous violet vine running round the whole page, top to bottom on both sides. Edge straightened by hand.
 - rare: warm accents (orange, gold) turned blue by hand. common: last green specks removed by hand.
 Note: with strength 120 the redraws came back unchanged (2 gens lost); strength 50 works. Spent: 4 gens, 7 of the 11 left. Boards: `docs/art/boards/card-manuscript-family-v3.png` (large) and `card-manuscript-112-at-2x-v3.png` (the four at 112x207 on dark stone, shown at 2x).
+
+## v4 (by hand, 0 gens)
+- `card_epic_216x400_v4.png`, `card_legendary_216x400_v4.png`: the stray dark outline steps above and below the frame corners are gone. The frame is cut to its solid rectangle with a rounded 1 px ink edge (the legendary's crown and bottom tip stay outside it). The corners are slightly rounded, about 5 px, so they read as a small step at 1x. Common and rare stay v3.
+- `card_back_manuscript_52x88_v2.png`: a card back close to the common's drawing, brown wood frame with grain, a vellum field, blue interlace corners and a blue eight-point rose, 1 px dark edge. The earlier red-and-ochre back stays as `card_back_manuscript_52x88.png`.
