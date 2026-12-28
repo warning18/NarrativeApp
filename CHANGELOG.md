@@ -8,7 +8,7 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
-## [2.10.542+1624]
+## [2.10.543+1625]
 
 - **The packs are medieval.** Gear is a leather pack, supplies a linen one, the purse a red velvet one and the gamble a dark cloth one with its red "?", each with a crimped top and its own stamp, instead of the same beige letter. Same size, same place, same words under them.
 - **A gold seal in the Descent.** A pack whose own cards are dealt at Gold or better wears a gold seal and brass corners. The Tower's packs, the gamble and the clans' keep the plain look.
