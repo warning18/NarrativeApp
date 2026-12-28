@@ -12,7 +12,9 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn, towerPouchTearOn;
+    show towerPouchTakeOn, towerPouchUnlaceOn;
+import 'package:narrative_data_app/screens/tower/tower_motion.dart'
+    show TowerCardsRise;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -25,12 +27,12 @@ void main() {
   setUp(() {
     towerPouchOverride = true;
     towerPouchTakeOn = true;
-    towerPouchTearOn = true;
+    towerPouchUnlaceOn = true;
   });
   tearDown(() {
     towerPouchOverride = null;
     towerPouchTakeOn = false;
-    towerPouchTearOn = false;
+    towerPouchUnlaceOn = false;
   });
 
   testWidgets('a tap while a packet opens skips straight to its cards',
@@ -74,6 +76,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('tower_pouch_skip')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_pouch_skip')));
+    // The cards fade in: for the first beat they let a tap through, so the
+    // tap that skipped can never take one by accident.
+    await tester.pump(const Duration(milliseconds: 50));
+    IgnorePointer guard() => tester.widget<IgnorePointer>(find
+        .descendant(
+            of: find.byType(TowerCardsRise),
+            matching: find.byType(IgnorePointer))
+        .first);
+    expect(guard().ignoring, isTrue,
+        reason: 'the hand ignores taps while it rises');
     // The opening is cut: a few frames, and the offer's cards are up.
     await settle(6);
     expect(find.byKey(const Key('tower_pouch_step')), findsNothing,

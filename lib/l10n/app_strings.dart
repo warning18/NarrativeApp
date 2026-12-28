@@ -4887,7 +4887,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
   },
   'tower_pouch_pick': {
-    AppLanguage.en: 'Choose a packet',
+    AppLanguage.en: 'Choose a pack',
     AppLanguage.fr: 'Choisissez un paquet',
   },
 

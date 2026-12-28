@@ -31,7 +31,8 @@ import 'tower_backdrop.dart'
     show descentPlate, towerBackdropAsset, towerFloorPlate, towerPlateBandOf;
 import 'tower_look.dart' show TowerNight;
 import 'tower_die_pick.dart' show TowerDiePickSheet, towerDieChoicesOf;
-import 'tower_packet.dart' show towerPacketAssetOf, towerPacketIsBetter;
+import 'tower_packet.dart'
+    show TowerPacketFrame, towerPacketAssetOf, towerPacketIsBetter;
 import '../../data/tower/tower_pouch.dart' show towerPouchesOf;
 import 'tower_providers.dart';
 import '../../data/tower/tower_dice.dart' show towerRepickDie;
@@ -207,8 +208,8 @@ Future<TowerFightResult?> towerFightFor(
                 winLoot = (
                   packets: [
                     for (final p in towerPouchesOf(over, data))
-                      towerPacketAssetOf(
-                          p, 'closed', towerPacketIsBetter(over, p))
+                      towerPacketAssetOf(p, TowerPacketFrame.closed,
+                          towerPacketIsBetter(over, p))
                   ],
                   coins: over.coins > run.coins ? over.coins - run.coins : 0,
                 );

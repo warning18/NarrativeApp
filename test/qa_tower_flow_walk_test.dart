@@ -64,7 +64,7 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart'
 import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
     show towerMarketScreenOn;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn, towerPouchTearOn;
+    show towerPouchTakeOn, towerPouchUnlaceOn;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
 import 'package:flutter/services.dart';
 
@@ -117,7 +117,7 @@ void main() {
       towerMarketScreenOn = true;
       towerPouchTakeOn = true;
       towerAmbushSkipsFire = true;
-      towerPouchTearOn = true;
+      towerPouchUnlaceOn = true;
       towerArrivalWeatherStays = true;
       descentOverride = null;
     }

@@ -14,7 +14,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn, towerPouchTearOn;
+    show towerPouchTakeOn, towerPouchUnlaceOn;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -27,12 +27,12 @@ void main() {
   setUp(() {
     towerPouchOverride = true;
     towerPouchTakeOn = true;
-    towerPouchTearOn = true;
+    towerPouchUnlaceOn = true;
   });
   tearDown(() {
     towerPouchOverride = null;
     towerPouchTakeOn = false;
-    towerPouchTearOn = false;
+    towerPouchUnlaceOn = false;
   });
 
   testWidgets('with larger text at 360 x 640 the packs and their lines fit',

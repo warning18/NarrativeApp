@@ -1,12 +1,10 @@
-// The packets of the pouch step (the user's pick A, 24 December 2026): a
-// parchment packet folded round its cards like a letter, tied with a ribbon
-// in the kind's colour under a wax seal stamped with its emblem (Art's
-// drawings, assets/visuals/tower_packets/: each kind and each clan in three
-// states, closed, cracked and open; the seal and emblem are Art's, never
-// recoloured). Opening one cracks the seal, then the flap opens and the
-// cards rise out of it; short, and a tap skips it (tower_pouch_step.dart).
-import 'dart:math' as math;
-
+// The packs of the pouch step: Art's medieval packs (a gear satchel, a
+// supplies sack, a purse, a gamble pouch, each also with the gold seal in the
+// Descent), tied with a cord. Opening one unlaces it: the cord is pulled taut,
+// the knot comes undone, the mouth unfolds and opens, the cards rise out of it
+// and the empty pack slumps (assets/visuals/tower_packets/, one picture per
+// state; the mouth is two layers, the inside behind the cards and the lip in
+// front). A tap skips it (tower_pouch_step.dart).
 import 'package:flutter/material.dart';
 
 import '../../data/tower/tower_pouch.dart';
@@ -16,10 +14,21 @@ import '../../data/tower/tower_run.dart' show TowerMode, TowerRun;
 /// tall card backs.
 bool towerPacketsOn = true;
 
-/// The closed packet in art pixels: a loot packet, a clan's taller one. The
-/// open one is taller still (its cards stand out of it), bottom-aligned.
+/// The closed pack in art pixels: a loot pack, a clan's taller one. Every
+/// frame of the opening is 46x100 and bottom-aligned with it (the mouth has
+/// 12 rows of room above the closed body).
 const Size towerPacketLootArt = Size(46, 88);
 const Size towerPacketClanArt = Size(46, 102);
+const double towerPacketOpenArtHeight = 100;
+
+/// The row of the open pack's front lip, from the top of its 100-row frame:
+/// the cards come out above it, hidden below it.
+const double towerPacketLipRow = 17;
+
+/// The card back that comes out of a pack (52x88 art pixels).
+const String towerPackCardBack =
+    'assets/visuals/tower_cards/pack_card_back.png';
+const Size towerPackCardBackArt = Size(52, 88);
 
 /// The clans Art drew; another clan's packet is the blank one.
 const Set<String> _drawnClans = {
@@ -49,12 +58,43 @@ bool towerPacketIsBetter(TowerRun run, TowerPouch pouch) {
 String _name(TowerPouch pouch) =>
     pouch.kind == TowerPouchKind.clan ? 'clan_${pouch.id}' : pouch.id;
 
-/// The picture of [pouch]'s packet in [state] (closed, cracked or open).
-String towerPacketAssetOf(TowerPouch pouch,
-        [String state = 'closed', bool better = false]) =>
-    _asset(pouch, state, better);
+/// The frames of an opening, in order.
+enum TowerPacketFrame {
+  closed,
+  tautA,
+  tautB,
+  undone,
+  half,
+  open,
+  slumped,
+}
 
-String _asset(TowerPouch pouch, String state, [bool better = false]) {
+const Map<TowerPacketFrame, String> _frameFile = {
+  TowerPacketFrame.closed: 'closed',
+  TowerPacketFrame.tautA: 'taut_a',
+  TowerPacketFrame.tautB: 'taut_b',
+  TowerPacketFrame.undone: 'undone',
+  TowerPacketFrame.half: 'half',
+  TowerPacketFrame.open: 'back',
+  TowerPacketFrame.slumped: 'slumped',
+};
+
+/// Whether [pouch]'s pack has an opening (a clan's has none: it keeps its
+/// closed picture and the table moves on to its cards with a fade).
+bool towerPacketUnlaces(TowerPouch pouch) => pouch.kind != TowerPouchKind.clan;
+
+/// The picture of [pouch]'s pack in [frame] (for [TowerPacketFrame.open] the
+/// back layer; its front lip is [towerPacketFrontAssetOf]).
+String towerPacketAssetOf(TowerPouch pouch,
+        [TowerPacketFrame frame = TowerPacketFrame.closed,
+        bool better = false]) =>
+    _asset(pouch, _frameFile[frame]!, better);
+
+/// The lip of the open pack, drawn over the cards.
+String towerPacketFrontAssetOf(TowerPouch pouch, [bool better = false]) =>
+    _asset(pouch, 'front', better);
+
+String _asset(TowerPouch pouch, String file, [bool better = false]) {
   if (pouch.kind == TowerPouchKind.clan && !_drawnClans.contains(pouch.id)) {
     return 'assets/visuals/tower_packets/packet_blank_closed.png';
   }
@@ -65,20 +105,48 @@ String _asset(TowerPouch pouch, String state, [bool better = false]) {
       ? '_better'
       : '';
   return 'assets/visuals/tower_packets/packet_${_name(pouch)}$seal'
-      '_$state.png';
+      '_$file.png';
 }
 
-/// Loads [pouches]' packets in every state ahead of the opening, so it never
-/// shows a blank packet.
+/// Loads [pouches]' packs in every frame of the opening ahead of it, so it
+/// never shows a blank pack.
 void towerPacketPrecache(BuildContext context, Iterable<TowerPouch> pouches,
     {Set<TowerPouch> better = const {}}) {
   for (final p in pouches) {
-    for (final state in const ['closed', 'cracked', 'open']) {
-      precacheImage(AssetImage(_asset(p, state, better.contains(p))), context,
+    final files = towerPacketUnlaces(p)
+        ? [..._frameFile.values, 'front']
+        : const ['closed'];
+    for (final file in files) {
+      precacheImage(AssetImage(_asset(p, file, better.contains(p))), context,
           onError: (_, __) {});
     }
   }
+  precacheImage(const AssetImage(towerPackCardBack), context,
+      onError: (_, __) {});
 }
+
+/// The frame of the opening at [t] (0 closed, 1 over), and the shake of the
+/// pack in the cord frames: pulled taut twice (a, b, a, b) with a small
+/// tremble, the knot undone, the mouth half unfolded, open, then slumped.
+({TowerPacketFrame frame, double shake}) towerPacketFrameAt(double t) {
+  if (t < 0.10) return (frame: TowerPacketFrame.closed, shake: 0);
+  if (t < 0.30) {
+    final k = ((t - 0.10) / 0.05).floor();
+    return (
+      frame: k.isEven ? TowerPacketFrame.tautA : TowerPacketFrame.tautB,
+      shake: (k.isEven ? 1.0 : -1.0)
+    );
+  }
+  if (t < 0.36) return (frame: TowerPacketFrame.undone, shake: 0);
+  if (t < 0.42) return (frame: TowerPacketFrame.half, shake: 0);
+  if (t < 0.91) return (frame: TowerPacketFrame.open, shake: 0);
+  return (frame: TowerPacketFrame.slumped, shake: 0);
+}
+
+/// When card [i] of the opening starts to rise, and how long it takes, as
+/// shares of the opening (0.8, 0.93 and 1.06 s of 1.5 s; 0.3 s each).
+double towerPacketCardStart(int i) => (0.8 + 0.13 * i) / 1.5;
+const double towerPacketCardSpan = 0.3 / 1.5;
 
 /// The closed packet's height for a width of [width], keeping its shape.
 double towerPacketHeightFor(TowerPouch pouch, double width) {
@@ -88,30 +156,34 @@ double towerPacketHeightFor(TowerPouch pouch, double width) {
   return width * art.height / art.width;
 }
 
-/// One packet, [width] logical pixels wide, at [open] (0 sealed, 1 open):
-/// the seal trembles and cracks in the first fifth, the flap opens by the
-/// half, the cards rise to the end. Its box is the closed packet's; the open
-/// one grows above it.
+/// One pack, [width] logical pixels wide, in [frame]. Its box is the closed
+/// pack's; the open frames are taller and stand above it. On the open frame
+/// [cards] are drawn between the inside of the mouth and its front lip.
 class TowerPacket extends StatelessWidget {
   const TowerPacket({
     super.key,
     required this.pouch,
     required this.width,
-    this.open = 0,
+    this.frame = TowerPacketFrame.closed,
     this.better = false,
+    this.cards,
   });
 
   final TowerPouch pouch;
   final double width;
-  final double open;
+  final TowerPacketFrame frame;
 
   /// Wears the gold seal (towerPacketIsBetter).
   final bool better;
 
+  /// The cards coming out of the open mouth (positioned in the pack's frame,
+  /// a Stack's children, the frame's bottom-left at the origin).
+  final List<Widget>? cards;
+
   @override
   Widget build(BuildContext context) {
     final height = towerPacketHeightFor(pouch, width);
-    Widget image(String state) => Image.asset(_asset(pouch, state, better),
+    Widget image(String asset) => Image.asset(asset,
         width: width,
         fit: BoxFit.fitWidth,
         alignment: Alignment.bottomCenter,
@@ -119,35 +191,20 @@ class TowerPacket extends StatelessWidget {
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) => SizedBox(width: width, height: height));
     final Widget shown;
-    if (open < 0.18) {
-      // A small tremble before the seal gives.
-      final shake = open <= 0 ? 0.0 : math.sin(open * 90) * 1.5;
-      shown =
-          Transform.translate(offset: Offset(shake, 0), child: image('closed'));
-    } else if (open < 0.4) {
-      shown = image('cracked');
-    } else {
-      // The open packet revealed from the foot up: the flap, then the cards
-      // rising out of it.
-      final rise =
-          Curves.easeOutCubic.transform(((open - 0.4) / 0.6).clamp(0.0, 1.0));
-      // The packet sinks as it grows, so its top stays where it was and
-      // the flap never covers the tabs above the hand.
-      // The open picture's height over the closed one's (Art: 146 / 88, a
-      // clan's 160 / 102).
-      final clan = pouch.kind == TowerPouchKind.clan;
-      final tall = clan ? 160 / 102 : 146 / 88;
-      final grow = height * (tall - 1) * rise;
-      shown = Transform.translate(
-        offset: Offset(0, grow),
-        child: ClipRect(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            heightFactor: 1 / tall + (1 - 1 / tall) * rise,
-            child: image('open'),
-          ),
-        ),
+    if (frame == TowerPacketFrame.open) {
+      final open = width * towerPacketOpenArtHeight / 46;
+      shown = SizedBox(
+        width: width,
+        height: open,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned.fill(
+              child: image(towerPacketAssetOf(pouch, frame, better))),
+          ...?cards,
+          Positioned.fill(child: image(towerPacketFrontAssetOf(pouch, better))),
+        ]),
       );
+    } else {
+      shown = image(towerPacketAssetOf(pouch, frame, better));
     }
     return SizedBox(
       width: width,
