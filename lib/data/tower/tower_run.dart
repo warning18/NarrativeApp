@@ -152,6 +152,8 @@ class TowerRun {
     this.rareCards = false,
     this.fuseCards = false,
     this.descentGate = false,
+    this.descentConditionTold = false,
+    this.descentConditionsShut = false,
     this.emptyFace = false,
     this.descentRetune = false,
     this.descentForetold = false,
@@ -443,6 +445,8 @@ class TowerRun {
       fuseCards: json['fuseCards'] == true,
       // The Descent's gate (v2.10.452): absent, off.
       descentGate: json['descentGate'] == true,
+      descentConditionTold: json['descentConditionTold'] == true,
+      descentConditionsShut: json['descentConditionsShut'] == true,
       emptyFace: json['emptyFace'] == true,
       descentRetune: json['descentRetune'] == true,
       descentForetold: json['descentForetold'] == true,
@@ -938,6 +942,17 @@ class TowerRun {
   /// False on a Tower climb and on a descent begun before.
   final bool descentGate;
 
+  /// A Green Descent's battlefield condition told before the fight
+  /// (v2.10.541, the user's yes; descentNodeConditionOf): an Ambush or the
+  /// Dark on its map as the fight then plays it. A descent begun before
+  /// rolls its own as each fight opens.
+  final bool descentConditionTold;
+
+  /// A descent begun with the battlefield conditions still shut (the story's
+  /// feature ladder, GameFeature.conditions, read once as it begins:
+  /// towerBeginRun's conditionsOpen): none told on its map, none fought.
+  final bool descentConditionsShut;
+
   /// Rules 28's dice (towerEmptyFaceRules, the user's go of 24 December
   /// 2026): the start die's one Empty Face (towerEmptyFaceOf) and each
   /// calling's foes past floor 5 (towerEmptyFaceLateScale). On for a climb
@@ -1386,6 +1401,7 @@ class TowerRun {
     bool? decFixes,
     bool? wardRanks,
     bool? floor9Stall,
+    bool? descentConditionsShut,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1486,6 +1502,9 @@ class TowerRun {
         rareCards: rareCards,
         fuseCards: fuseCards,
         descentGate: descentGate,
+        descentConditionTold: descentConditionTold,
+        descentConditionsShut:
+            descentConditionsShut ?? this.descentConditionsShut,
         emptyFace: emptyFace,
         descentRetune: descentRetune,
         descentForetold: descentForetold,
@@ -1675,6 +1694,8 @@ class TowerRun {
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
         if (descentGate) 'descentGate': true,
+        if (descentConditionTold) 'descentConditionTold': true,
+        if (descentConditionsShut) 'descentConditionsShut': true,
         if (emptyFace) 'emptyFace': true,
         if (descentRetune) 'descentRetune': true,
         if (descentForetold) 'descentForetold': true,

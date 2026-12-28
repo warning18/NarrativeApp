@@ -99,6 +99,7 @@ class TowerKiller {
     this.affixes = const [],
     this.elite = false,
     this.boss = false,
+    this.warden = false,
     this.round = 0,
     this.hits = const [],
     this.potionsLeft = 0,
@@ -152,6 +153,10 @@ class TowerKiller {
   final List<String> affixes;
   final bool elite;
   final bool boss;
+
+  /// The floor was a warden's, not a boss's (one of [boss]): what the end
+  /// page names it (a Descent's warden reads "Gardien", 2.10.541).
+  final bool warden;
 
   /// The round the hero fell in (0: not known, or an ambush's opening).
   final int round;
@@ -210,6 +215,7 @@ class TowerKiller {
         if (affixes.isNotEmpty) 'affixes': affixes,
         if (elite) 'elite': true,
         if (boss) 'boss': true,
+        if (warden) 'warden': true,
         'round': round,
         if (hits.isNotEmpty) 'hits': [for (final h in hits) h.toJson()],
         'potions': potionsLeft,
@@ -246,6 +252,7 @@ class TowerKiller {
       ],
       elite: json['elite'] == true,
       boss: json['boss'] == true,
+      warden: json['warden'] == true,
       round: n('round'),
       hits: [
         for (final h in (json['hits'] as List?) ?? const [])
@@ -382,6 +389,7 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
     affixes: List.unmodifiable(affixes),
     elite: elite,
     boss: boss,
+    warden: floor.kind == TowerFloorKind.warden,
     round: round,
     hits: [
       for (final h in hits)

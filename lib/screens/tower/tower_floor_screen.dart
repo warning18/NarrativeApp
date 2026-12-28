@@ -21,7 +21,7 @@ import '../../data/tower/descent_stops.dart'
         descentStopResultOf,
         descentStoreWaiting;
 import '../../data/tower/tower_descent.dart'
-    show descentNeedsRoute, descentStep;
+    show descentNeedsRoute, descentNodeConditionOf, descentStep;
 import 'descent_stop_lines.dart';
 import 'tower_descent_stop.dart';
 import '../../widgets/descent_map_view.dart'
@@ -483,9 +483,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       if (first)
         TowerBannerMark(
             'first', Icons.flash_on, tr(ref, 'condition_ambush_tag')),
+      // Two foes, two words (2.10.541): a boss is Boss, a warden Gardien.
       if (guardian)
         TowerBannerMark(
-            'guardian', Icons.shield, tr(ref, 'tower_banner_guardian')),
+            'guardian',
+            Icons.shield,
+            tr(
+                ref,
+                floor.kind == TowerFloorKind.boss
+                    ? 'tower_banner_boss'
+                    : 'tower_banner_warden')),
       if (storm)
         TowerBannerMark(
             'storm', Icons.thunderstorm, tr(ref, 'anomaly_thunderstorm')),
@@ -874,6 +881,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           child: DescentDepthView(
             key: const Key('tower_descent_route'),
             progress: progress,
+            warningOf: (node) => _descentWarningOf(run, node),
             onGo: (node) => _descentGo(run, node),
             onOpenMap: () => _openDescentMap(context, run),
           ),
@@ -1075,6 +1083,25 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// The way picked on the map: saved as the run's path; the node's fight
   /// follows as a floor's does.
+  /// A way's fight condition told before it (Core's descentNodeConditionOf,
+  /// v2.10.541): the Ambush and the Dark as the floor page's red tags say
+  /// them, the others on the floor page only.
+  Widget? _descentWarningOf(TowerRun run, DescentNode node) {
+    final data = ref.read(towerDataProvider).value;
+    if (data == null) return null;
+    // Shut with the story's conditions, decided as the descent began
+    // (TowerRun.descentConditionsShut): as the fight plays it.
+    final c = descentNodeConditionOf(run, node, data);
+    final key = Key('descent_condition_${node.id}');
+    return switch (c) {
+      BattlefieldCondition.ambush =>
+        TowerRuleTag(towerConditionTag(ref, c!), key: key),
+      BattlefieldCondition.dark =>
+        InkTag(towerConditionTag(ref, c!), key: key, red: true),
+      _ => null,
+    };
+  }
+
   void _descentGo(TowerRun run, DescentNode node) =>
       ref.read(towerProvider.notifier).setRun(
           descentStep(run, node.id, data: ref.read(towerDataProvider).value));
@@ -1088,6 +1115,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         builder: (_) => TowerNight(
             child: DescentMapScreen(
                 progress: progress,
+                warningOf: (node) => _descentWarningOf(run, node),
                 // No way down while a stop's store waits (Leave first).
                 onGo: descentNeedsRoute(run) && !descentStoreWaiting(run)
                     ? (node) => _descentGo(run, node)
@@ -1835,7 +1863,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             // time, over the floor; what she points at stays tappable. Not
             // while an event's sheet waits for its answer: her tip lay on the
             // card and took its first tap (seen on 523's stills).
+            // Nor while the floor's arrival notice (or the ambush's banner)
+            // is up: one voice at a time, the notice's rows read whole; her
+            // tip comes once it is closed (2.10.541).
             if (_bookmark == null &&
+                _arrivalUp == null &&
+                _ambushUp == null &&
                 !run.checkPending &&
                 !(!choosing &&
                     towerLandingStepOf(run, data) == TowerLandingStep.event))
@@ -2362,14 +2395,18 @@ class _FloorIntro extends ConsumerWidget {
                   ],
                 ),
               ] else ...[
-                TowerBonfireInfo(
-                  health: hp,
-                  healthText: '${run.health} / ${hero.maxHealth}',
-                  healthKey: const Key('tower_health'),
-                  foes: [
-                    for (final id in floor.enemyIds)
-                      towerEnemyName(enemies[id], id),
-                  ],
+                // What Vica's tip never lies on (towerVicaKeepId).
+                TowerVicaTarget(
+                  id: towerVicaKeepId,
+                  child: TowerBonfireInfo(
+                    health: hp,
+                    healthText: '${run.health} / ${hero.maxHealth}',
+                    healthKey: const Key('tower_health'),
+                    foes: [
+                      for (final id in floor.enemyIds)
+                        towerEnemyName(enemies[id], id),
+                    ],
+                  ),
                 ),
               ],
               // Rules 29: the sky's stretch and what it gives and takes; the
@@ -2395,14 +2432,17 @@ class _FloorIntro extends ConsumerWidget {
                   floor.elitePack ||
                   towerHexedOf(run) ||
                   towerAmbushFloor(run))
-                Padding(
-                  // By the fire the scene waits below: tighter, so the red
-                  // tags are read whole at rest on a short phone (505).
-                  padding: EdgeInsets.only(top: bonfire ? 6 : 12),
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: _floorRedTags(ref, run, floor),
+                TowerVicaTarget(
+                  id: towerVicaKeepTagsId,
+                  child: Padding(
+                    // By the fire the scene waits below: tighter, so the red
+                    // tags are read whole at rest on a short phone (505).
+                    padding: EdgeInsets.only(top: bonfire ? 6 : 12),
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: _floorRedTags(ref, run, floor),
+                    ),
                   ),
                 ),
               if (!bonfire) ...[
@@ -2433,50 +2473,56 @@ class _FloorIntro extends ConsumerWidget {
                 // Two dice or more: the Fight button is the die choice, one
                 // tap fights with that die.
                 for (final d in dice)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          InkButton(
-                            buttonKey: Key('tower_fight_${d.id}'),
-                            label: tr(ref, 'tower_fight_with')
-                                .replaceAll('{die}', towerDieName(ref, d.id)),
-                            onPressed: busy || onFightWith == null
-                                ? null
-                                : () => onFightWith!(d.id),
-                            primary: d.inPlay,
-                          ),
-                          // A caster's die with no Ink face says so (#1861).
-                          if (towerNoInkLine(ref, run, data, d.id)
-                              case final noInk?)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: TowerNoInkChip(noInk,
-                                    key: Key('tower_fight_no_ink_${d.id}')),
+                  // Vica's tip never lies on a die's button (QA on 541).
+                  TowerVicaTarget(
+                      id: towerVicaKeepTagsId,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              InkButton(
+                                buttonKey: Key('tower_fight_${d.id}'),
+                                label: tr(ref, 'tower_fight_with').replaceAll(
+                                    '{die}', towerDieName(ref, d.id)),
+                                onPressed: busy || onFightWith == null
+                                    ? null
+                                    : () => onFightWith!(d.id),
+                                primary: d.inPlay,
                               ),
-                            ),
-                          // The die's faces under its button: the choice is
-                          // made on what the die does.
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-                            child: Builder(builder: (context) {
-                              final assigned = d.inPlay
-                                  ? hero.diceSkillAssignments
-                                  : towerDieAssignmentsOf(run, data, d.id);
-                              return TowerFaceRow(
-                                  key: Key('tower_fight_faces_${d.id}'),
-                                  // As the fight rolls it (#1902).
-                                  faces: towerFacesAsRolled(d.faces, assigned,
-                                      towerBastionKitOf(run, hero)),
-                                  side: 24,
-                                  assigned: assigned);
-                            }),
-                          ),
-                        ]),
-                  )
+                              // A caster's die with no Ink face says so (#1861).
+                              if (towerNoInkLine(ref, run, data, d.id)
+                                  case final noInk?)
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: TowerNoInkChip(noInk,
+                                        key: Key('tower_fight_no_ink_${d.id}')),
+                                  ),
+                                ),
+                              // The die's faces under its button: the choice is
+                              // made on what the die does.
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+                                child: Builder(builder: (context) {
+                                  final assigned = d.inPlay
+                                      ? hero.diceSkillAssignments
+                                      : towerDieAssignmentsOf(run, data, d.id);
+                                  return TowerFaceRow(
+                                      key: Key('tower_fight_faces_${d.id}'),
+                                      // As the fight rolls it (#1902).
+                                      faces: towerFacesAsRolled(
+                                          d.faces,
+                                          assigned,
+                                          towerBastionKitOf(run, hero)),
+                                      side: 24,
+                                      assigned: assigned);
+                                }),
+                              ),
+                            ]),
+                      ))
               // By the bonfire the flag is the way into the fight (tap: the
               // next foe, again: the fight); no Fight button there (the
               // user's note of 20 December, v2.10.403). A floor with no flag

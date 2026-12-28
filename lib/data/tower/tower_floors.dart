@@ -88,6 +88,12 @@ enum TowerStream {
   /// towerRandom(seed, floor, towerElite). Appended last, so every other
   /// stream keeps its draws.
   towerElite,
+
+  /// A Green Descent's battlefield condition, told on its map (v2.10.541,
+  /// tower_descent.dart descentNodeConditionOf): towerRandom(node's seed,
+  /// depth, descentCondition). Appended last, so every other stream keeps
+  /// its draws.
+  descentCondition,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by

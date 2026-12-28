@@ -2013,7 +2013,12 @@ extension _FightSimple on _FightScreenState {
       return tr(ref, 'frost_frozen');
     }
     if (_isElite && e.isAlive) return tr(ref, 'elite_prefix');
-    if (_isGuardianFoe(e) && e.isAlive) return tr(ref, 'guardian_prefix');
+    // A boss is Boss, a warden Gardien (2.10.541, one word per foe on the
+    // flag, here and on the end page).
+    if (_isGuardianFoe(e) && e.isAlive) {
+      return tr(
+          ref, _guardianIsBoss ? 'tower_banner_boss' : 'tower_banner_warden');
+    }
     return null;
   }
 
@@ -2021,6 +2026,16 @@ extension _FightSimple on _FightScreenState {
   /// is an ordinary foe).
   bool _isGuardianFoe(_EnemyMember e) =>
       _guardianPlate && _enemies.isNotEmpty && e.key == _enemies.first.key;
+
+  /// The guardian of this fight is a boss (a Descent's depths 12 and 24,
+  /// which fight as the Tower's boss floors), not a warden.
+  bool get _guardianIsBoss {
+    final run = ref.read(towerProvider).value?.run;
+    final floor = FightPlateOverride.maybeOf(context)?.floor ?? run?.floor;
+    if (floor == null) return false;
+    return TowerLadder.isBoss(
+        run?.isDescent ?? false ? descentStandInFloor(floor) : floor);
+  }
 
   /// A guardian's fight (a warden floor of the Tower, a guardian depth of the
   /// Descent) on the ordinary page: not a giant (its own page), not an Elite.

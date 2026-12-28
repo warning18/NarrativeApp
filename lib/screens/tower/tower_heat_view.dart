@@ -165,7 +165,8 @@ class TowerHeatPicker extends ConsumerWidget {
                               ref,
                               towerKeyFor('tower_heat_locked',
                                   descent: descent),
-                            ).replaceAll('{heat}', towerHeatName(ref, h - 1))
+                            ).replaceAll('{heat}',
+                              towerHeatName(ref, h - 1, descent: descent))
                           : _towerHeatLine(ref, h, descent: descent),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: locked ? inkGrey : inkPaper,

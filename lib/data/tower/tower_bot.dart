@@ -58,7 +58,12 @@ import 'tower_stranger.dart';
 import 'tower_stun_rule.dart';
 import 'tower_tables.dart';
 import '../../combat/battlefield_condition.dart';
-import 'tower_condition.dart' show towerFightDrawOf, towerRevisitSalt;
+import 'tower_condition.dart'
+    show
+        towerConditionOf,
+        towerConditionTold,
+        towerFightDrawOf,
+        towerRevisitSalt;
 import 'tower_weather.dart' show towerFightWeatherOf;
 import 'tower_gentle_start.dart' show towerBlowCapOf, towerFoeDiceReadOf;
 import 'tower_skill_face.dart' show towerBotPlaceSkills;
@@ -197,14 +202,18 @@ SimFightOutcome towerBotFight({
   final weather = towerFightWeatherOf(run, floor);
   // The played fight's battlefield condition (fight_setup.dart), under the
   // same modifiers.
-  final condition = floor.ambush
-      ? BattlefieldCondition.ambush
-      : conditionRandom == null || floor.calm
-          ? null
-          : rollBattlefieldCondition(
-              enemyCount: enemies.length,
-              random: conditionRandom,
-              ambush: !floor.modifiersFor(run.professionId).noAmbush);
+  // A descent begun with its conditions told (v2.10.541) plays the one its
+  // map tells (towerConditionOf), as the app's fight does.
+  final condition = run.isDescent && towerConditionTold(run)
+      ? towerConditionOf(run, floor)
+      : floor.ambush
+          ? BattlefieldCondition.ambush
+          : conditionRandom == null || floor.calm
+              ? null
+              : rollBattlefieldCondition(
+                  enemyCount: enemies.length,
+                  random: conditionRandom,
+                  ambush: !floor.modifiersFor(run.professionId).noAmbush);
   // The Carver casts nothing: its Fury row stands where the Spells button is
   // (#1854). A spell card the game deals it is dead in its hand, so the bot
   // holds none in the fight either.
@@ -329,6 +338,7 @@ TowerRun playTowerRun({
   TowerPouchChoice? pouchChoice,
   void Function(TowerRun run, int? index)? onTable,
   bool descent = false,
+  bool conditionsOpen = true,
 }) {
   // A new floor event's result on [after] (TowerRun.lastEvent), reported.
   void reportEvent(TowerRun before, TowerRun after, {int? rounds}) {
@@ -371,6 +381,7 @@ TowerRun playTowerRun({
     perks: perks,
     rules: rules,
     events: events,
+    conditionsOpen: conditionsOpen,
   );
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,

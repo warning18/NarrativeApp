@@ -29,7 +29,9 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../../combat/fight_numbers.dart' show eliteChance;
 import '../../combat/fight_opening.dart' show rollFightElite;
 import 'descent_map.dart';
-import 'descent_stops.dart' show descentGiftsOn, descentStoreWaiting;
+import '../../combat/battlefield_condition.dart';
+import 'descent_stops.dart'
+    show descentGiftsOn, descentStopKindOf, descentStoreWaiting;
 import 'tower_events.dart' show towerShortcutFloor;
 import 'tower_floors.dart';
 import 'tower_hero.dart' show TowerData;
@@ -157,6 +159,8 @@ TowerRun descentStart({
     ...run.toJson(),
     // The gate (v2.10.452): cores and quiet first depths, new descents.
     if (descentGateOverride ?? descentGateOn) 'descentGate': true,
+    // The condition told before the fight (v2.10.541), new descents.
+    if (descentConditionToldOverride ?? true) 'descentConditionTold': true,
     // Rules 28's dice: a descent begun now (the Descent keeps rules 16).
     if (descentEmptyFaceOverride ?? true) 'emptyFace': true,
     // Rules 30's Descent scales, for a descent begun on rules 30 or later.
@@ -382,6 +386,43 @@ bool descentNodeIsElite(TowerRun run, DescentNode node, TowerData data) {
   if (run.calmFirst && node.depth == 1) return false;
   final floor = _descentNodeFloor(run, node, data);
   return floor.elite || floor.elitePack;
+}
+
+/// Tests only: in place of a new descent's told conditions (null: told).
+@visibleForTesting
+bool? descentConditionToldOverride;
+
+/// The battlefield condition [node]'s fight on [run]'s map is fought under,
+/// told before it (v2.10.541, TowerRun.descentConditionTold; the user's yes):
+/// drawn from the node's own seed (descentNodeSeed: two ways at one depth
+/// apart) on its own stream, by the odds the fight rolled with until now
+/// (rollBattlefieldCondition: a quarter of fights, no Ambush rolled on the
+/// quiet first depths, none on the calm first fight). Null for none, a stop
+/// (no fight), a descent begun before, or with the conditions not open
+/// ([conditionsOpen]: the feature ladder's, as the fight reads it).
+BattlefieldCondition? descentNodeConditionOf(
+    TowerRun run, DescentNode node, TowerData data,
+    {bool conditionsOpen = true}) {
+  if (!run.descentConditionTold || !conditionsOpen) return null;
+  if (descentStopKindOf(node) != null) return null;
+  final fought = _descentNodeFloor(run, node, data);
+  return descentConditionFor(
+      run, node, run.calmFirst && node.depth == 1 ? fought.calmed() : fought);
+}
+
+/// [node]'s told condition for its fight [floor] (descentNodeConditionOf,
+/// the fight's towerConditionOf).
+BattlefieldCondition? descentConditionFor(
+    TowerRun run, DescentNode node, TowerFloor floor) {
+  if (!run.descentConditionTold || run.descentConditionsShut || floor.calm) {
+    return null;
+  }
+  if (floor.ambush) return BattlefieldCondition.ambush;
+  return rollBattlefieldCondition(
+      enemyCount: floor.enemyIds.length,
+      random: towerRandom(descentNodeSeed(run.seed, node), node.depth,
+          TowerStream.descentCondition),
+      ambush: !floor.modifiersFor(run.professionId).noAmbush);
 }
 
 /// [floor] of Fight node [node] with its Elite settled here, not as the fight

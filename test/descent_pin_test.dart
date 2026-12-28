@@ -37,7 +37,10 @@ void main() {
           }(),
       };
 
-  tearDown(() => descentGateOverride = null);
+  tearDown(() {
+    descentGateOverride = null;
+    descentConditionToldOverride = null;
+  });
 
   test('a new descent: the gate', () {
     // Main's 439 to 443 (the Steady faces, the plain-face pick, the
@@ -75,12 +78,16 @@ void main() {
     // 2.10.539, rules 35 (a deep Treasure's step up, the foes x1.035 from
     // depth 7; the user's yes): was warrior (5, 363), mage (6, 413),
     // rogue (5, 387), cleric (1, 336), ranger (8, 378).
+    // 2.10.541 (the Descent's condition told before the fight, drawn on the
+    // node's own stream: the same odds, other seeds; 23 wins as before):
+    // was warrior (6, 358), mage (5, 399), rogue (5, 360), cleric (3, 339),
+    // ranger (4, 342).
     expect(play(), const {
-      'warrior': (6, 358),
-      'mage': (5, 399),
-      'rogue': (5, 360),
-      'cleric': (3, 339),
-      'ranger': (4, 342),
+      'warrior': (5, 368),
+      'mage': (4, 398),
+      'rogue': (7, 381),
+      'cleric': (3, 324),
+      'ranger': (4, 355),
     });
   });
 
@@ -113,6 +120,24 @@ void main() {
     // 2.10.539 (this test lifts only the gate, so its descents are begun on
     // rules 35 and carry treasureRule): was warrior (9, 413), mage (9, 420),
     // rogue (5, 377), cleric (4, 345), ranger (6, 370).
+    // 2.10.541 (this test lifts only the gate, so its descents carry the
+    // condition told before the fight: 37 wins, was 35): was warrior
+    // (8, 394), mage (9, 407), rogue (5, 364), cleric (6, 354), ranger
+    // (7, 350).
+    expect(play(), const {
+      'warrior': (9, 415),
+      'mage': (9, 418),
+      'rogue': (5, 383),
+      'cleric': (6, 347),
+      'ranger': (8, 366),
+    });
+  });
+
+  test('a descent begun before 2.10.541: no told condition, its exact pin', () {
+    // A save from before 541 has no descentConditionTold: its fights roll
+    // their condition as they did, so its pin is 539's to the seed.
+    descentGateOverride = false;
+    descentConditionToldOverride = false;
     expect(play(), const {
       'warrior': (8, 394),
       'mage': (9, 407),

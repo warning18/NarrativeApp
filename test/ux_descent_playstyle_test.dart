@@ -1,6 +1,7 @@
-// The hero page of a Green Descent (#1756): the Inker and the Tracker play
-// the story's old cores there (Flurry, the Trail), so their lines say so; the
-// Tower's own page keeps the Tower's lines.
+// The hero page of a Green Descent (#1756): the Inker and the Tracker have a
+// Descent line of their own; since 2.10.541 (QA, 540) it promises nothing
+// that sleeps down there (no next face, no double blow; Narrative's words).
+// The Tower's own page keeps the Tower's lines.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,16 +41,18 @@ void main() {
     return find.textContaining(words, findRichText: true).evaluate().isNotEmpty;
   }
 
-  testWidgets('a Descent: the Tracker reads the trail, the Inker strikes twice',
+  testWidgets('a Descent: the cold trail, one sure blow; no next face',
       (tester) async {
     await boot(tester, descent: true);
-    expect(await says(tester, 'ranger', 'Reads the trail'), isTrue);
-    expect(await says(tester, 'rogue', 'each blow strikes twice'), isTrue);
+    expect(await says(tester, 'ranger', 'the trail is cold'), isTrue);
+    expect(await says(tester, 'ranger', 'next face'), isFalse);
+    expect(await says(tester, 'rogue', 'one sure blow at a time'), isTrue);
+    expect(await says(tester, 'rogue', 'strikes twice'), isFalse);
   });
 
   testWidgets('the Tower keeps its own lines', (tester) async {
     await boot(tester, descent: false);
-    expect(await says(tester, 'ranger', 'Reads the trail'), isFalse);
-    expect(await says(tester, 'rogue', 'each blow strikes twice'), isFalse);
+    expect(await says(tester, 'ranger', 'the trail is cold'), isFalse);
+    expect(await says(tester, 'rogue', 'one sure blow at a time'), isFalse);
   });
 }

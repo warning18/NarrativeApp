@@ -5,13 +5,18 @@
 // reached a player while the simulator played them all.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/data/feature_unlocks.dart';
+import 'package:narrative_data_app/data/tower/descent_stops.dart'
+    show descentStopKindOf;
 import 'package:narrative_data_app/data/tower/tower_begin.dart';
-import 'package:narrative_data_app/data/tower/tower_descent.dart'
-    show towerDescentRules;
+import 'package:narrative_data_app/data/tower/tower_condition.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart'
     show towerStartPoolFor;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/providers/player_session_provider.dart';
+import 'package:narrative_data_app/screens/tower/tower_fight_launcher.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,5 +75,73 @@ void main() {
     expect(run.stunRule, isTrue);
     expect(run.treasureRule, isTrue);
     expect(run.memoryRule, isTrue);
+  });
+
+  // The story's feature ladder, read once as a descent begins
+  // (TowerRun.descentConditionsShut): with the conditions shut its map tells
+  // none and its fights play none; open, each fight plays what its map told.
+  test('the ladder shut or open: the map tells what the fight plays', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    for (final open in [false, true]) {
+      SharedPreferences.setMockInitialValues({});
+      // The story's session as the app holds it (detached: no save read).
+      final container = ProviderContainer(overrides: [
+        playerSessionProvider.overrideWith(
+            (ref) => PlayerSessionNotifier.detached(PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'warrior',
+                  'flags': [
+                    featureLadderFlag,
+                    if (open) GameFeature.conditions.flag,
+                  ],
+                }))),
+      ]);
+      addTearDown(container.dispose);
+      expect(
+          container
+              .read(playerSessionProvider)
+              .featureOpen(GameFeature.conditions),
+          open);
+      var told = 0;
+      for (final seed in [3, 9, 41, 77]) {
+        final run = await container.read(towerProvider.notifier).start(
+            data: data,
+            raceId: 'human',
+            professionId: 'warrior',
+            seed: seed,
+            descent: true);
+        expect(run.descentConditionsShut, !open);
+        expect(TowerRun.fromJson(run.toJson()).descentConditionsShut, !open);
+        final map = descentMapOfRun(run);
+        for (final node in map.nodes.values) {
+          if (descentStopKindOf(node) != null) continue;
+          final path = <String>[node.id];
+          var up = node;
+          while (up.depth > 1) {
+            up = map.nodes.values.firstWhere(
+                (p) => p.depth == up.depth - 1 && p.next.contains(up.id));
+            path.insert(0, up.id);
+          }
+          final here = run.copyWith(
+              floor: node.depth, path: path, status: TowerStatus.climbing);
+          final floor = descentFloorOf(here, data);
+          final page = descentNodeConditionOf(run, node, data);
+          final modifiers = towerFightScreen(here, floor, {
+            for (final id in floor.enemyIds)
+              id: data.enemies[id] as Map<String, dynamic>,
+          }).modifiers;
+          expect(modifiers.conditionTold, isTrue);
+          expect(modifiers.forcedCondition, page,
+              reason: 'open $open seed $seed ${node.id}');
+          expect(towerConditionOf(here, floor), page);
+          if (page != null) told++;
+        }
+      }
+      if (open) {
+        expect(told, greaterThan(5));
+      } else {
+        expect(told, 0);
+      }
+    }
   });
 }

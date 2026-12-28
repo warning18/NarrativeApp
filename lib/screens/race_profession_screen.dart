@@ -109,6 +109,13 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
   /// is then done (QA, lean-b: nothing said twice).
   bool _swiped = false;
 
+  /// The calling's card on the Tower's second step, and which calling it
+  /// was last brought into sight for: on a short phone the card's line sat
+  /// under the fold (2.10.541); the list now scrolls it whole into view each
+  /// time another calling is shown (nothing moves where it already fits).
+  final GlobalKey _callingCardKey = GlobalKey();
+  String? _callingCardShown;
+
   // Set once a brand-new character has just been confirmed in this screen
   // instance, so the character sheet below shows a "Continue" button that
   // starts the game — as opposed to viewing an already-created character's
@@ -312,6 +319,17 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     // Calling mastery as the player set it in Settings (on by default).
     final masteryOn = towerMasteryOn;
     List<Widget> dollChildren() {
+      if (_step == 1 && _callingCardShown != shown) {
+        _callingCardShown = shown;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final c = _callingCardKey.currentContext;
+          if (c == null || !c.mounted) return;
+          Scrollable.ensureVisible(c,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+        });
+      }
       final people = _step == 0 ? shown : (_selectedRaceId ?? '');
       final calling = _step == 0 ? _selectedProfessionId : shown;
       // The figures exist for every people and calling (v2.10.149): before a
@@ -395,7 +413,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        card(shown, branches: _step == 1),
+        if (_step == 1)
+          KeyedSubtree(key: _callingCardKey, child: card(shown, branches: true))
+        else
+          card(shown),
         if (_step == 1 && _selectedRaceId != null)
           TowerHeroClans(people: _selectedRaceId!, calling: shown),
         // The calling's mastery: its rank strip, and (the switch on) the
