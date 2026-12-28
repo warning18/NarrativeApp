@@ -964,6 +964,27 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     );
   }
 
+  /// The cards a rare merchant's ware dealt at a descent stop's store
+  /// (TowerRun.stallOffer): the Tower's stall table, a card to take (it is
+  /// paid for: no way out but a card, #1741); the store comes back after.
+  Widget _descentStallOffer(TowerRun run, TowerData data) => Scaffold(
+        appBar: AppBar(
+            title: FitTitle(tr(ref, 'descent_title')),
+            actions: const [FeedbackSlot()]),
+        body: SafeArea(
+          child: TowerOfferView(
+            key: const Key('tower_stall_boon_table'),
+            run:
+                run.copyWith(offer: run.stallOffer, table: TowerTableKind.loot),
+            data: data,
+            boon: true,
+            onPick: (i) => i == null
+                ? null
+                : ref.read(towerProvider.notifier).takeStallBoon(i),
+          ),
+        ),
+      );
+
   /// The store a descent stop left waiting (descentStoreWaiting): the same
   /// stall or bargain as the Tower's, on the stop's bonfire scene.
   Widget _descentStore(TowerRun run, TowerData data) {
@@ -1028,6 +1049,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                         }
                       },
                       atFire: true,
+                      // A rare merchant's wares (v2.10.540): the Tower's own
+                      // menu, its words, pictures and choices; the trader's
+                      // stall stays as it is.
+                      storeMenu: view.rareKeeper != null
+                          ? towerStoreMenuOf(
+                              ref, run, data, hero, (id) => _buy(run, data, id))
+                          : null,
                     ),
                 ],
               ),
@@ -1108,7 +1136,13 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     if (_stopShown != null) return _descentStop(run, data);
     // The stop's store, open at the stop itself (v2.10.452): the trader by
     // the fire, or the pool's bargain; Leave goes on to the way down.
-    if (descentStoreWaiting(run)) return _descentStore(run, data);
+    if (descentStoreWaiting(run)) {
+      // A rare merchant's ware that deals a choice (the fuse, a rank, fresh
+      // skills, a clan's die; v2.10.540): its cards, the Tower's own table.
+      return run.stallOffer.isNotEmpty
+          ? _descentStallOffer(run, data)
+          : _descentStore(run, data);
+    }
     if (descentStopOf(run) != null) return _descentStop(run, data);
     // A descent between two nodes: the map's way down comes first.
     if (descentNeedsRoute(run)) return _descentRoute(run);
@@ -2055,33 +2089,10 @@ class _FloorIntro extends ConsumerWidget {
   final VoidCallback? onLeaveStore;
   final void Function(bool accept)? onBargain;
 
-  /// The open merchant's goods as a menu of one-line goods, each in its own
-  /// pop-in (v2.10.137); null when no merchant is open.
-  Widget? _storeMenu(WidgetRef ref, TowerRun run, SimCharacter hero) {
-    final goods = towerStoreGoodsOf(run, data);
-    if (goods.isEmpty) return null;
-    final tower = ref.read(towerProvider.notifier);
-    return TowerStoreMenu(
-      goods: goods,
-      wallet: run.coins,
-      onBuy: onBuy,
-      onBuyExtra: () => tower.setRun(towerBuyExtraBoon(run, data, hero: hero)),
-      smithDice: [
-        for (final (i, id) in towerSmithDiceOf(hero).indexed)
-          (index: i, name: towerDieName(ref, id)),
-      ],
-      smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
-      smithSkills: (die) => towerSmithSkillsOf(run, data, die, hero: hero),
-      onSmith: (die, face) =>
-          tower.setRun(towerSmith(run, data, die, face, hero: hero)),
-      // The Hooded Stranger's blood price (rules 19).
-      onBlood: (die, face) =>
-          tower.setRun(towerBloodHone(run, data, die, face, hero: hero)),
-      // The dice seller's true cut (rules 23).
-      onTrueCut: (die, face) =>
-          tower.setRun(towerTrueCut(run, data, die, face, hero: hero)),
-    );
-  }
+  /// The open merchant's goods as a menu (towerStoreMenuOf); null when no
+  /// merchant is open.
+  Widget? _storeMenu(WidgetRef ref, TowerRun run, SimCharacter hero) =>
+      towerStoreMenuOf(ref, run, data, hero, onBuy);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -2805,4 +2816,35 @@ class _TowerStepFadeState extends ConsumerState<TowerStepFade>
           FadeTransition(opacity: _c!, child: widget.child),
         ],
       );
+}
+
+/// The open merchant's goods of [run] as a menu of one-line goods, each in
+/// its own pop-in (v2.10.137); null when no merchant is open. The Tower's
+/// stall and a Descent's rare merchant's (v2.10.540: his wares had no words
+/// nor pictures on the Descent's page) share it.
+Widget? towerStoreMenuOf(WidgetRef ref, TowerRun run, TowerData data,
+    SimCharacter hero, void Function(String id)? onBuy) {
+  final goods = towerStoreGoodsOf(run, data);
+  if (goods.isEmpty) return null;
+  final tower = ref.read(towerProvider.notifier);
+  return TowerStoreMenu(
+    goods: goods,
+    wallet: run.coins,
+    onBuy: onBuy,
+    onBuyExtra: () => tower.setRun(towerBuyExtraBoon(run, data, hero: hero)),
+    smithDice: [
+      for (final (i, id) in towerSmithDiceOf(hero).indexed)
+        (index: i, name: towerDieName(ref, id)),
+    ],
+    smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+    smithSkills: (die) => towerSmithSkillsOf(run, data, die, hero: hero),
+    onSmith: (die, face) =>
+        tower.setRun(towerSmith(run, data, die, face, hero: hero)),
+    // The Hooded Stranger's blood price (rules 19).
+    onBlood: (die, face) =>
+        tower.setRun(towerBloodHone(run, data, die, face, hero: hero)),
+    // The dice seller's true cut (rules 23).
+    onTrueCut: (die, face) =>
+        tower.setRun(towerTrueCut(run, data, die, face, hero: hero)),
+  );
 }
