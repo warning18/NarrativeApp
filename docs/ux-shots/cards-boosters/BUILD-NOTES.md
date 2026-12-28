@@ -9,8 +9,8 @@ Direction: B for packs and cards (v2 boards). Clan packs: never shown (the templ
 6. Cards that are only a picture ground (die, supplies, purse, hidden gamble card) go into the new family before the PR.
 Also: better packet stays off until Core answers; element icons (8) and set sign by Art; tear follows the crimp (pt 4) and Take feedback < 0.5 s (pt 5) still to design.
 
-## Better packet (Core's answer, 28 Dec)
-- The three loot packets of a table share `pouch.tier` (ChestTier 0 wooden, 1 iron, 2 silver, 3 gold, 4 void), drawn before they show: the look is per TABLE.
-- Plan (B only): tier 0-1 normal; 2 "better" (double gold cord, brass corners); 3-4 "best" (better + gilded stamp + gold crimp binding), apart by shape not only colour.
-- Never on the gamble packet (no tier promise) nor on clan packs (no tier; `hasGift` only says a skill card is certain). No new text.
-- Read the tier from `towerPouchesOf(run, data)[i].tier` (lib/data/tower/tower_pouch.dart).
+## Better packet (Core's answer, 28 Dec; Manager's decisions)
+- A pack shows the tier ITS OWN cards are really dealt at (pure function packet -> tier from Core, null for gamble and clan packs); never the table's tier.
+- TWO looks only: normal and better (B: double gold cord + brass corners). Better must stay an event: threshold set so it shows on about one table in four or fewer (Core gives the tier frequencies).
+- No new text. Never on the gamble pack.
+- Cards: epic frame must be below the legendary at first glance. Rank-up card: the "->" is a missing glyph in the app font: use a drawn pixel arrow icon (Art).
