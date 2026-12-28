@@ -8,9 +8,9 @@ import frames2 as F
 from frames2 import H,INK,K0,K1,K2,K3,K4,K5,K6,T,Wd,Hd,blank,put,stamp,ringfill,ink,band,shelf
 ACC={ # (dark, mid, light, hot) per tier
  'common':(H('394A50'),H('577277'),H('819796'),H('A8B5B2')),
- 'uncommon':(H('884B2B'),H('BE772B'),H('DE9E41'),H('E8C170')),
+ 'uncommon':(H('602C2C'),H('884B2B'),H('AD7757'),H('C09473')),
  'rare':(H('577277'),H('A8B5B2'),H('C7CFCC'),H('EBEDE9')),
- 'epic':(H('BE772B'),H('DE9E41'),H('E8C170'),H('F2C14E')),
+ 'epic':(H('DE9E41'),H('E8C170'),H('F2C14E'),H('FFF6E0')),
  'legendary':(H('DE9E41'),H('E8C170'),H('F2C14E'),H('FFF6E0')),
 }
 GEM={'common':None,'uncommon':(H('884B2B'),H('DE9E41')),'rare':(H('4F8FBA'),H('A4DDDB')),'epic':(H('A53030'),H('CF573C')),'legendary':(H('7A367B'),H('DF84A5'))}
@@ -70,10 +70,17 @@ def B(t):
         for (x0,y0) in ((0,0),(Wd-3,0),(0,Hd-3),(Wd-3,Hd-3)): a[y0:y0+3,x0:x0+3]=T
     else:
         for (cx,cy) in order[:cnt]: sa(cx,cy)
-    if t in ('rare','epic'):
+    if t=='rare':
         PL=["kkkkkkkkkkk","kcccccccccK","kcb.......k","kcb.ghg.bck","kcb.hgh.bck","kcb.ghg.bck","kcb.....bck","kcbbbbbbbck","kcccccccccK","kkkkkkkkkkk"] if False else None
         for (cx,cy) in cs: sa(cx,cy)
         stamp(a,MEDAL25,40,0,P); stamp(a,MEDAL25,40,Hd-11,P,False,True)
+    if t=='epic':
+        PLATE=["kkkkkkkkkkk","kdddddddddk","kdcccccccdk","kdcbbbbbcdk","kdcb...bcdk","kdcb.gh.bcdk".replace('.gh.','.g.'),"kdcb...bcdk","kdcbbbbbcdk","kdcccccccdk","kdddddddddk","kkkkkkkkkkk"]
+        PLATE=[r.replace('.','b') for r in PLATE]
+        for (x0,y0,fx,fy) in ((0,0,False,False),(Wd-11,0,True,False),(0,Hd-11,False,True),(Wd-11,Hd-11,True,True)): stamp(a,PLATE,x0,y0,P,fx,fy)
+        CR3=["....k.....k.....k....","...kdk...kdek...kdk...","..kcdck.kcdedck.kcdck.","..kbcbkkbcdddcbkkbcbk.","..kkkkkkkkkkkkkkkkkkk."]
+        stamp(a,CR3,41,0,P); stamp(a,MEDAL25,40,Hd-11,P,False,True)
+        for y in (58,114): stamp(a,[".kkk.","kcdck","kbgbk","kcdck",".kkk."],1,y-2,P); stamp(a,[".kkk.","kcdck","kbgbk","kcdck",".kkk."],Wd-6,y-2,P,True)
     if t=='legendary':
         pl={'k':INK,'Y':h,'y':l,'o':m,'c':H('FFF6E0')}
         spike=["....k....","...kck...","..kYcYk..",".kYYcYYk.",".kYyYyYk.","kYYyYyYok","kYyyYyyok","kYyyyyyok"]
