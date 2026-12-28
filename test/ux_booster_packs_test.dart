@@ -68,7 +68,7 @@ void main() {
         expect(towerPouchDealtTierOf(run, supplies), tier);
       }
       // A purse deals a tier under: Gold at the table is not Gold dealt.
-      final purse =
+      const purse =
           TowerPouch(kind: TowerPouchKind.purse, id: 'purse', tier: 3);
       expect(towerPacketIsBetter(run, purse),
           (towerPouchDealtTierOf(run, purse) ?? 0) >= towerPacketBetterTier);

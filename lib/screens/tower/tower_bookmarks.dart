@@ -260,7 +260,7 @@ class _FlyingCardState extends State<_FlyingCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c =
       AnimationController(vsync: this, duration: TowerMotion.fly)
-        ..forward().whenComplete(widget.onDone);
+        ..forward().whenComplete(_end);
 
   @override
   void dispose() {
@@ -270,9 +270,13 @@ class _FlyingCardState extends State<_FlyingCard>
 
   /// A tap anywhere reads the flight to its end (the touch goes on to what
   /// lies under it).
-  void _skip() {
-    if (_c.isAnimating) _c.value = 1;
+  void _end() {
+    if (_ended) return;
+    _ended = true;
+    widget.onDone();
   }
+
+  bool _ended = false;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -287,7 +291,7 @@ class _FlyingCardState extends State<_FlyingCard>
             Positioned.fill(
               child: Listener(
                 behavior: HitTestBehavior.translucent,
-                onPointerDown: (_) => _skip(),
+                onPointerDown: (_) => _end(),
               ),
             ),
             Positioned(
