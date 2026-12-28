@@ -6,7 +6,7 @@ from scipy import ndimage as ndi
 H=lambda h:np.array([int(h[i:i+2],16) for i in (0,2,4)]+[255],np.uint8)
 R='art/pixellab-cards-boosters/rawC/'; O='art/handoff/card-styles/'
 INK=H('090A14'); VEL=H('FFF6E0'); VEL2=H('E7D5B3'); VEL3=H('D7B594')
-WIN=(28,40,188,232); BAND=(28,238,188,272); PANEL=(28,278,188,364)
+WIN=(28,28,188,232); BAND=(28,238,188,272); PANEL=(28,278,188,372)
 def rect(a,b,c,t=1):
     x0,y0,x1,y1=b
     a[y0:y0+t,x0:x1]=c; a[y1-t:y1,x0:x1]=c; a[y0:y1,x0:x0+t]=c; a[y0:y1,x1-t:x1]=c
