@@ -338,7 +338,6 @@ TowerRun playTowerRun({
   TowerPouchChoice? pouchChoice,
   void Function(TowerRun run, int? index)? onTable,
   bool descent = false,
-  bool conditionsOpen = true,
 }) {
   // A new floor event's result on [after] (TowerRun.lastEvent), reported.
   void reportEvent(TowerRun before, TowerRun after, {int? rounds}) {
@@ -381,7 +380,6 @@ TowerRun playTowerRun({
     perks: perks,
     rules: rules,
     events: events,
-    conditionsOpen: conditionsOpen,
   );
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
