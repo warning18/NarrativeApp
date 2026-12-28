@@ -14,3 +14,7 @@ Test at 315 px wide (112 dp phone): `card_parchment_common_315_smooth.png` (Lanc
 
 ### v2 — parchment B finished by hand (0 gens)
 `card_parchment_common_208x344.png`: straight rounded outer edge, 2 px ink outline, transparent outside, the fake letters on the side strips gone (covered by the window), the page between the slots plain. Slots at 208x344: window x20..188 y26..172 (168x144 image area x22..186 y28..170), name band y176..204, text panel y208..320 (fill x24..184 y212..316). Also 315 px versions (smooth, nearest).
+
+### v3 — page kept whole, by hand (0 gens): `card_parchment_page_208x344.png`
+PixelLab's page and rolled ends are kept; no boxes, no panel. The fake letters on the side strips are gone (the page colour is carried across row by row), the picture window is a 140x120 miniature set in the page (x34..174, y58..178) on today's `card_bg_gear` doubled, with an uneven 2 px ink edge and a thin tan lip, the ink line between name and text (y209..211) is a strip of pixels copied from the scroll's own shading, the outer edge is straight with a 2 px ink outline and transparent outside (no pale fringe). Name goes at y~182..206, text at y~216..300, straight on the page. 315 px versions `_315_smooth` and `_315_nearest`; board `docs/art/boards/card-size-compare.png` (157x260 at exactly 2x, 208 smooth, 208 nearest, all at 315 px wide).
+Size options (no gen spent): the API's largest size is not verified here (the 180x400 border was made, so 400 px high works; a 240x400 call is the same ratio and would cost 1 gen if accepted, nothing if refused). 
