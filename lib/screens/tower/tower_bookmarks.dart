@@ -124,7 +124,7 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
           builder: (_) => _FlyingCard(
               asset: art,
               picture: picture,
-              from: Offset(size.width * 0.5, size.height * 0.45),
+              from: Offset(size.width * 0.5, size.height * 0.36),
               to: to,
               onDone: () => entry.remove()));
       overlay.insert(entry);
@@ -268,25 +268,39 @@ class _FlyingCardState extends State<_FlyingCard>
     super.dispose();
   }
 
+  /// A tap anywhere reads the flight to its end (the touch goes on to what
+  /// lies under it).
+  void _skip() {
+    if (_c.isAnimating) _c.value = 1;
+  }
+
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final t = Curves.easeInOutCubic.transform(_c.value);
-            final at = Offset.lerp(widget.from, widget.to, t)!;
-            final scale = 1 - 0.7 * t;
-            return Stack(children: [
-              Positioned(
-                left: at.dx - 24 * scale,
-                top: at.dy - 32 * scale,
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = Curves.easeInOutCubic.transform(_c.value);
+          final at = Offset.lerp(widget.from, widget.to, t)!;
+          // The card as it lay on the table, then small into its tab.
+          final scale = 1 - 0.78 * t;
+          const w = 72.0, h = 96.0;
+          return Stack(children: [
+            Positioned.fill(
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => _skip(),
+              ),
+            ),
+            Positioned(
+              left: at.dx - w / 2 * scale,
+              top: at.dy - h / 2 * scale,
+              child: IgnorePointer(
                 child: Opacity(
-                  opacity: (1 - 0.6 * t).clamp(0.0, 1.0),
+                  opacity: (1 - 0.5 * t).clamp(0.0, 1.0),
                   child: Container(
                     key: const Key('tower_flying_card'),
-                    width: 48 * scale,
-                    height: 64 * scale,
-                    padding: EdgeInsets.all(3 * scale),
+                    width: w * scale,
+                    height: h * scale,
+                    padding: EdgeInsets.all(4 * scale),
                     decoration: BoxDecoration(
                       color: inkPaper,
                       border: Border.all(color: inkGold, width: 2),
@@ -305,9 +319,9 @@ class _FlyingCardState extends State<_FlyingCard>
                   ),
                 ),
               ),
-            ]);
-          },
-        ),
+            ),
+          ]);
+        },
       );
 }
 

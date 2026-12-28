@@ -4931,7 +4931,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_pouch_purse_hint': {
     AppLanguage.en: 'Coins and two lesser pieces of gear',
-    AppLanguage.fr: 'Des pièces et deux pièces mineures',
+    AppLanguage.fr: 'Des pièces et deux objets mineurs',
   },
   'tower_pouch_gamble_hint': {
     AppLanguage.en: 'A wager: one card hidden',

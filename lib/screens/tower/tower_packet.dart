@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../data/tower/tower_pouch.dart';
+import '../../data/tower/tower_run.dart' show TowerMode, TowerRun;
 
 /// Whether the pouch step deals packets (the user's pick A) instead of the
 /// tall card backs.
@@ -30,26 +31,51 @@ const Set<String> _drawnClans = {
   'vigil',
 };
 
+/// The chest tier (ChestTier's index) from which a pack wears the gold seal:
+/// Gold. One bar for every pack, so the seal always means the same thing
+/// (the Manager, 28 December 2026).
+const int towerPacketBetterTier = 3;
+
+/// Whether [pouch] of [run] wears the gold seal: only in the Descent, when
+/// its own cards are really dealt at Gold or better (Core's
+/// [towerPouchDealtTierOf]; a Gamble or a clan's pack deal at no tier). The
+/// Tower's tables are all Silver or better, so it keeps the plain packs.
+bool towerPacketIsBetter(TowerRun run, TowerPouch pouch) {
+  if (run.mode != TowerMode.descent) return false;
+  final tier = towerPouchDealtTierOf(run, pouch);
+  return tier != null && tier >= towerPacketBetterTier;
+}
+
 String _name(TowerPouch pouch) =>
     pouch.kind == TowerPouchKind.clan ? 'clan_${pouch.id}' : pouch.id;
 
 /// The picture of [pouch]'s packet in [state] (closed, cracked or open).
-String towerPacketAssetOf(TowerPouch pouch, [String state = 'closed']) =>
-    _asset(pouch, state);
+String towerPacketAssetOf(TowerPouch pouch,
+        [String state = 'closed', bool better = false]) =>
+    _asset(pouch, state, better);
 
-String _asset(TowerPouch pouch, String state) {
+String _asset(TowerPouch pouch, String state, [bool better = false]) {
   if (pouch.kind == TowerPouchKind.clan && !_drawnClans.contains(pouch.id)) {
     return 'assets/visuals/tower_packets/packet_blank_closed.png';
   }
-  return 'assets/visuals/tower_packets/packet_${_name(pouch)}_$state.png';
+  // The gold seal (a gamble's and a clan's packs never wear it).
+  final seal = better &&
+          pouch.kind != TowerPouchKind.gamble &&
+          pouch.kind != TowerPouchKind.clan
+      ? '_better'
+      : '';
+  return 'assets/visuals/tower_packets/packet_${_name(pouch)}$seal'
+      '_$state.png';
 }
 
 /// Loads [pouches]' packets in every state ahead of the opening, so it never
 /// shows a blank packet.
-void towerPacketPrecache(BuildContext context, Iterable<TowerPouch> pouches) {
+void towerPacketPrecache(BuildContext context, Iterable<TowerPouch> pouches,
+    {Set<TowerPouch> better = const {}}) {
   for (final p in pouches) {
     for (final state in const ['closed', 'cracked', 'open']) {
-      precacheImage(AssetImage(_asset(p, state)), context, onError: (_, __) {});
+      precacheImage(AssetImage(_asset(p, state, better.contains(p))), context,
+          onError: (_, __) {});
     }
   }
 }
@@ -72,16 +98,20 @@ class TowerPacket extends StatelessWidget {
     required this.pouch,
     required this.width,
     this.open = 0,
+    this.better = false,
   });
 
   final TowerPouch pouch;
   final double width;
   final double open;
 
+  /// Wears the gold seal (towerPacketIsBetter).
+  final bool better;
+
   @override
   Widget build(BuildContext context) {
     final height = towerPacketHeightFor(pouch, width);
-    Widget image(String state) => Image.asset(_asset(pouch, state),
+    Widget image(String state) => Image.asset(_asset(pouch, state, better),
         width: width,
         fit: BoxFit.fitWidth,
         alignment: Alignment.bottomCenter,

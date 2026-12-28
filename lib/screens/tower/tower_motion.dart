@@ -124,7 +124,20 @@ class TowerStepSwitcher extends ConsumerWidget {
         // without a card.
         final selfExit =
             left.startsWith('doors_') || left.startsWith('pouches_');
-        if (motion.full && selfExit) return c;
+        // The same wrapper the step had while it was the current one (its
+        // fade, its scale), only still: a different shape rebuilds the step
+        // under it and its state is lost, the pouches then came back whole for
+        // an instant after the tear (UX-3's review of 2.10.540, point 4).
+        if (motion.full && selfExit) {
+          return FadeTransition(
+            opacity: const AlwaysStoppedAnimation<double>(1),
+            child: AnimatedBuilder(
+              animation: animation,
+              child: c,
+              builder: (_, child) => Transform.scale(scale: 1, child: child),
+            ),
+          );
+        }
         if (motion.full && incoming && _leadsFromOwnExit) {
           final cards = stepKey.startsWith('cards_');
           return FadeTransition(
