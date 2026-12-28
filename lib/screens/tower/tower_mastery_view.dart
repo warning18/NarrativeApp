@@ -283,6 +283,9 @@ class TowerMasteryDieRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Nothing earned yet: no locked die either, as no strip (548); the row
+    // comes with the first point.
+    if (points <= 0) return const SizedBox.shrink();
     final open = towerMasteryRankOf(points) >= towerMasteryDieRank;
     final theme = Theme.of(context);
     return Container(
