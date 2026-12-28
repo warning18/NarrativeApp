@@ -667,6 +667,7 @@ class FightHeroPlate extends StatelessWidget {
     this.armourMax = 0,
     this.armourAfter = -1,
     this.statuses = const [],
+    this.tick,
     this.parry,
     this.picked = false,
     this.healed = false,
@@ -685,6 +686,12 @@ class FightHeroPlate extends StatelessWidget {
   final String blockTip;
   final String armourTip;
   final List<FightPlateStatus> statuses;
+
+  /// The poison or the burn that ticks as the round opens, counted in
+  /// [incoming]: its icon and its number before "19 → 16", so the sum reads
+  /// (QA's newcomer review, finding 5; the foes' plates tell their blows
+  /// alone). Null when nothing ticks.
+  final FightPlateStatus? tick;
   final Widget? parry;
   final bool picked, healed;
   final VoidCallback? onTap, onLongPress;
@@ -717,14 +724,36 @@ class FightHeroPlate extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
+            // The tick before the numbers, on one line whatever they hold:
+            // at their widest (large health, a big burn, a heal, large text)
+            // the line scales down whole, never cut, and the plate keeps
+            // its height (nothing on the page moves when a tick comes).
+            SizedBox(
+              // The line's own height (the digits at the reader's text
+              // size, never under the 12 dp icons), scaled or not.
+              height: math.max(
+                  12, MediaQuery.textScalerOf(context).scale(11) * 1.1),
+              child: Align(
                 alignment: Alignment.centerRight,
-                child: _HpNumber(
-                    hp: hp,
-                    maxHp: maxHp,
-                    preview: incoming,
-                    showLoss: true,
-                    gain: gain)),
+                child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (tick case final t? when incoming > 0) ...[
+                        KeyedSubtree(
+                            key: const Key('hero_plate_tick'),
+                            child: _Status(t)),
+                        const SizedBox(width: 4),
+                      ],
+                      _HpNumber(
+                          hp: hp,
+                          maxHp: maxHp,
+                          preview: incoming,
+                          showLoss: true,
+                          gain: gain),
+                    ])),
+              ),
+            ),
             const SizedBox(height: 3),
             _Bar(hp: hp, maxHp: maxHp, preview: incoming),
             if (marks.isNotEmpty || parry != null) ...[

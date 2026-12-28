@@ -841,7 +841,11 @@ extension _FightSimple on _FightScreenState {
                     _simplePotionTap,
                     tr(ref, 'potion_button_prefix'),
                     const Key('simple_potion'),
-                    ts),
+                    ts,
+                    // Under half health: the glass lit (QA's newcomer
+                    // review, finding 4; no Vica line).
+                    lit: _party.first.currentHealth * 2 <
+                        _party.first.maxHealth),
               if (_party.first.statusEffects.isNotEmpty &&
                   session.antidoteCount > 0) ...[
                 const SizedBox(width: 4),
@@ -1318,6 +1322,21 @@ extension _FightSimple on _FightScreenState {
                 onPressed: _rolling ? null : () => _autoWin(skills, items))));
   }
 
+  /// The poison or the burn the hero's plate counts in its loss (Core's
+  /// _heroLossSplit): its icon and its number, as the plates draw statuses.
+  FightPlateStatus? _heroTickStatus(
+      _PartyMember hero, Map<String, dynamic> items) {
+    final split = _heroLossSplit(hero, items);
+    final kind = split.tickKind;
+    if (split.tick <= 0 || kind == null) return null;
+    final burn = kind == StatusEffectType.burn;
+    return FightPlateStatus(
+        icon: burn ? Icons.local_fire_department : Icons.science_outlined,
+        count: split.tick,
+        color: burn ? Colors.deepOrangeAccent : Colors.lightGreenAccent,
+        tip: tr(ref, 'status_${kind.name}_label'));
+  }
+
   /// A fighter's statuses as the plates draw them: an icon, the turns left,
   /// the name for a long press.
   List<FightPlateStatus> _plateStatuses(List<StatusEffect> effects) => [
@@ -1559,6 +1578,7 @@ extension _FightSimple on _FightScreenState {
                           (heroPreview?.lethal ?? false)
                       ? 0
                       : _heroLossTold(hero, items),
+                  tick: _heroTickStatus(hero, items),
                   // The armour meter where the fight plays it (full at the
                   // opening, drained by blows, raised by Brace, Shoulder In,
                   // Ram), else the flat armour.
@@ -2840,8 +2860,12 @@ Widget _simpleLine(
                   ])))));
 }
 
+/// A ring to tap (a potion, an antidote), its count in its corner and its
+/// word under it (QA's newcomer review: nothing named the glass). [lit]: it
+/// wants a tap now (a potion under half health), gold and glowing.
 Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
-        String label, Key key, TextStyle Function(double, {Color c}) ts) =>
+        String label, Key key, TextStyle Function(double, {Color c}) ts,
+        {bool lit = false}) =>
     Semantics(
         button: true,
         enabled: enabled,
@@ -2853,25 +2877,44 @@ Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
                 key: key,
                 behavior: HitTestBehavior.opaque,
                 onTap: enabled ? onTap : null,
-                child: SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Center(
-                        child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                                color: inkBlack,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: fxPaper, width: 2)),
-                            child:
-                                Stack(alignment: Alignment.center, children: [
-                              Icon(ic, size: IconSize.s24, color: fxPaper),
-                              Positioned(
-                                  right: 4,
-                                  bottom: 2,
-                                  child: Text('$count', style: ts(10))),
-                            ])))))));
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                          child: Container(
+                              key: lit
+                                  ? Key('${(key as ValueKey).value}_lit')
+                                  : null,
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                  color: lit ? spellsLitGround : inkBlack,
+                                  shape: BoxShape.circle,
+                                  boxShadow: lit
+                                      ? const [
+                                          BoxShadow(
+                                              color: spellsLitGlow,
+                                              blurRadius: 12)
+                                        ]
+                                      : null,
+                                  border: Border.all(
+                                      color: lit ? spellsLitGold : fxPaper,
+                                      width: lit ? 3 : 2)),
+                              child:
+                                  Stack(alignment: Alignment.center, children: [
+                                Icon(ic, size: IconSize.s24, color: fxPaper),
+                                Positioned(
+                                    right: 4,
+                                    bottom: 2,
+                                    child: Text('$count',
+                                        style: ts(10,
+                                            c: lit ? spellsLitGold : fxPaper))),
+                              ])))),
+                  Text(label,
+                      key: Key('${(key as ValueKey).value}_word'),
+                      style: ts(11, c: lit ? spellsLitGold : fxPaper)),
+                ]))));
 
 /// Builds [builder] over the sprite of [figure] (the box FigureAnchors reads),
 /// in this widget's own coordinates, and follows it while it moves (a figure's

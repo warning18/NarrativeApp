@@ -1,5 +1,15 @@
 part of '../fight_screen.dart';
 
+/// Tests only: the last [_heroLossSplit] the hero's plate read (its blow,
+/// what his defences take, the status tick and its kind).
+@visibleForTesting
+({
+  int blow,
+  int blocked,
+  int tick,
+  StatusEffectType? tickKind
+})? debugHeroLossSplit;
+
 /// The party's and the enemies' cards, and the enemy sheet.
 extension _FightCards on _FightScreenState {
   // --- Party column --------------------------------------------------------
@@ -65,29 +75,54 @@ extension _FightCards on _FightScreenState {
     return null;
   }
 
+  /// The elements the living party can strike with: their dice's faces
+  /// and the skills set on them, and the hero's known damage spells
+  /// (a spell's element meets a weakness too, fight_actions.dart), whatever
+  /// the ink left, so a mark does not blink as the ink comes and goes.
+  Set<String> _partyStrikeElements() {
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value ??
+        const <String, dynamic>{};
+    final session = ref.read(playerSessionProvider);
+    return {
+      for (final m in _party)
+        if (!m.isKnockedOut)
+          ...dieElements(m.dieFaces, m.diceSkillAssignments, skills),
+      for (final id in _drawerKnownSpellIds(session))
+        if (_spells[id] case final spell?
+            when spell.effect == SpellEffectKind.damage &&
+                spell.element != 'None')
+          spell.element,
+    };
+  }
+
   /// The weakness (red, ×3) and resistance (grey, ×½) marks on [enemy]'s
   /// nameplate. A weak mark is ringed while the picked die has its element.
   List<FightMark> _elementMarks(_EnemyMember enemy) {
     final lang = ref.watch(appLanguageProvider);
     final known = _knownElementsFor(enemy);
     final picked = _pickedDieElement();
+    final usable = _partyStrikeElements();
     return [
+      // A weakness only when the party has a strike of it (QA's newcomer
+      // review, finding 5: "×3" for an element the hero cannot use is a
+      // riddle); the foe's sheet still says it.
       for (final e in known.weak)
-        FightMark(
-            icon: elementIcon(e),
-            text: '×${weaknessMultiplier.round()}',
-            weak: true,
-            lit: e == picked,
-            tip: [
-              trFor(lang, 'tower_weak_tip_title')
-                  .replaceAll('{element}', elementLabel(e, lang)),
-              trFor(lang, 'tower_weak_tip_body')
-                  .replaceAll('{element}', elementLabel(e, lang))
-                  .replaceAll('{n}', '${weaknessMultiplier.round()}'),
-              trFor(lang, 'tower_weak_tip_glow')
-                  .replaceAll('{element}', elementLabel(e, lang)),
-              trFor(lang, 'tower_resist_tip'),
-            ].join('\n')),
+        if (usable.contains(e))
+          FightMark(
+              icon: elementIcon(e),
+              text: '×${weaknessMultiplier.round()}',
+              weak: true,
+              lit: e == picked,
+              tip: [
+                trFor(lang, 'tower_weak_tip_title')
+                    .replaceAll('{element}', elementLabel(e, lang)),
+                trFor(lang, 'tower_weak_tip_body')
+                    .replaceAll('{element}', elementLabel(e, lang))
+                    .replaceAll('{n}', '${weaknessMultiplier.round()}'),
+                trFor(lang, 'tower_weak_tip_glow')
+                    .replaceAll('{element}', elementLabel(e, lang)),
+                trFor(lang, 'tower_resist_tip'),
+              ].join('\n')),
       for (final e in known.resist)
         FightMark(
             icon: elementIcon(e),
@@ -327,12 +362,35 @@ extension _FightCards on _FightScreenState {
   /// What the hero's plate says [hero] loses by the next roll: the blows told
   /// ([_incomingBreakdown]), then the poison and the burn that tick as the
   /// round opens, the ones those blows bring counted in (#1924). The foes'
-  /// plates tell their blows alone.
+  /// plates tell their blows alone. Always [_heroLossSplit]'s
+  /// blow - blocked + tick.
   int _heroLossTold(_PartyMember hero, Map<String, dynamic> items) {
+    final split = _heroLossSplit(hero, items);
+    debugHeroLossSplit = split;
+    return split.blow - split.blocked + split.tick;
+  }
+
+  /// [_heroLossTold] in its parts, for a plate whose sum adds up (QA's
+  /// newcomer review, finding 5; no rule of its own): [blow], the told blows
+  /// at the hero as the foes' plates show them (before his defences:
+  /// _expectedHit's raw); [blocked], what his Block, armour, the meter and
+  /// the fire take off them; [tick], the poison and the burn that tick as
+  /// the round opens, those the blows lay counted in; [tickKind], the larger
+  /// of the two (the burn on a tie), null when nothing ticks.
+  ({int blow, int blocked, int tick, StatusEffectType? tickKind})
+      _heroLossSplit(_PartyMember hero, Map<String, dynamic> items) {
     final told = _incomingBreakdown(hero, items);
-    if (hero.isKnockedOut) return told.net;
     final skills =
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    var raw = 0;
+    for (final e in _enemies) {
+      if (!told.losses.containsKey(e.key)) continue;
+      raw += _expectedHit(e, skills, items)?.raw ?? told.losses[e.key]!;
+    }
+    final blow = max(raw, told.net);
+    if (hero.isKnockedOut) {
+      return (blow: blow, blocked: blow - told.net, tick: 0, tickKind: null);
+    }
     // His own turn counts his effects down before the foes strike.
     var effects = _foeTurn || _foeActing != null
         ? hero.statusEffects
@@ -354,9 +412,18 @@ extension _FightCards on _FightScreenState {
             effects, applyWisdomResistance(laid, hero.wisdom));
       }
     }
-    return told.net +
-        poisonDamageFor(effects) +
-        nextTickFor(effects, StatusEffectType.burn, sky: _sky).amount;
+    final poison = poisonDamageFor(effects);
+    final burn = nextTickFor(effects, StatusEffectType.burn, sky: _sky).amount;
+    return (
+      blow: blow,
+      blocked: blow - told.net,
+      tick: poison + burn,
+      tickKind: burn > 0 && burn >= poison
+          ? StatusEffectType.burn
+          : poison > 0
+              ? StatusEffectType.poison
+              : null,
+    );
   }
 
   /// A told blow in the foe's sheet: its strength, then what the hero would
