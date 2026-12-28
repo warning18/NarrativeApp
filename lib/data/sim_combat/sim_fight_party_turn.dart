@@ -192,8 +192,16 @@ extension _SimFightPartyTurn on _SimFight {
           spellDiscount: has(Spec.tempestToll) ? mods.spellDiscount : 0,
           fireReactionTimes: has(Spec.doubleKindling) ? 2 : 1,
           lingeringHex: has(Spec.lingeringHex),
-          onSpellHit: has(Spec.tempestToll) && mods.spellsSteal
-              ? () => specGold += ledgerStealGold
+          // Each foe a damage spell lands on: the Tempest's toll, and with
+          // the app's fight (simMomentum) a point of momentum, as the fight
+          // screen's spell cast (fight_actions.dart: hitsLanded++).
+          onSpellHit: (has(Spec.tempestToll) && mods.spellsSteal) || simMomentum
+              ? () {
+                  if (has(Spec.tempestToll) && mods.spellsSteal) {
+                    specGold += ledgerStealGold;
+                  }
+                  if (simMomentum && momentum < simMomentumNeeded) momentum++;
+                }
               : null,
           sky: weather,
           drawerStarters: drawerStartersFor(c.professionId),
@@ -939,14 +947,8 @@ extension _SimFightPartyTurn on _SimFight {
     // The app's fight: the blows landed build the momentum, Hawk's Mark
     // fills it; a ward rides on the shield raised; Windwalker grants a
     // roll to the next round.
+    // (The blows that land build it below, once the strike has landed.)
     if (simMomentum) {
-      if (result.damageDealt > 0) {
-        final int blows = (extras.strikes < 1 ? 1 : extras.strikes) +
-            (core == ProfessionCore.flurry ? 1 : 0);
-        momentum = momentum + blows > simMomentumNeeded
-            ? simMomentumNeeded
-            : momentum + blows;
-      }
       if (extras.chargesMomentum && momentum < simMomentumNeeded) {
         momentum = simMomentumNeeded;
         countAppFight('charge');
@@ -1074,6 +1076,15 @@ extension _SimFightPartyTurn on _SimFight {
             )
           : target.takeHit(struck, element, pierce: pierce);
       if (landed > 0) crowsHits++;
+      // The app's fight (simMomentum): a strike that lands builds the
+      // momentum, one a blow (an Inker's two Flurry hits are one strike, as
+      // the screen merges them); a blow stopped whole builds none.
+      if (simMomentum && landed > 0) {
+        final int blows = extras.strikes < 1 ? 1 : extras.strikes;
+        momentum = momentum + blows > simMomentumNeeded
+            ? simMomentumNeeded
+            : momentum + blows;
+      }
       if (!clash) target.health = max(0, target.health - landed);
       // An Ice or Electricity strike stacks, a physical one shatters
       // (element_stacks.dart).

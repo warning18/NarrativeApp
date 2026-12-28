@@ -59,3 +59,32 @@ Nothing live. Turning the switches on as the simulator's default moves every
 pinned number of the Tower's tests (the live pin, the careful caps, the new
 player's cap, the Descent pin): that is a re-pin with QA's yes, after the
 user decides what to do with the cap.
+
+## QA's three corrections (docs/qa/momentum-check.md, claude/qa @e37f241aa)
+
+QA played 74 fights in the app and found three places where the model's
+momentum differed from the screen. All three are now in the model:
+
+- An Inker's two Flurry hits count as one strike (the screen merges them), not two.
+- A damage spell adds 1 for each foe it lands on (fight_actions.dart's
+  hitsLanded++), through the spell cast's onSpellHit.
+- A strike builds momentum only once it lands (after guard and affixes); a blow
+  stopped whole builds none. A strike of several blows counts every blow once
+  it lands; the app counts only the blows that got through, a rare skill.
+
+Same seeds, 95 % paired, every switch on (all):
+
+| | Today's simulator | Old model | Corrected | QA's corrected | Cap |
+|---|---|---|---|---|---|
+| new player, 16,000 | 3.93 % | 4.58 % | 4.71 % (+0.78 ± 0.28) | 4.76 | 4 |
+| careful mage greedy / spell, 2,400 | 23.04 / 17.71 | 24.29 / 18.54 | 24.67 / 19.00 | 24.67 / 18.96 | 25 |
+| careful cleric greedy / spell, 2,400 | 23.12 / 22.96 | 24.08 / 24.00 | 24.17 / 24.08 | 24.17 / 24.08 | 27 |
+| every unlock, Tower, 4,000 | 24.30 | 25.80 | 26.50 | 26.48 | |
+| Descent new player, 4,000 | 4.58 | 5.67 | 5.85 | 5.75 | |
+| Descent every unlock, 4,000 | 31.05 | 33.23 | 33.80 | 33.73 | |
+
+QA's column is reproduced within a few runs. The careful callings match
+exactly. The others differ by under 0.1 points (8 of 16,000 new players, 4 of
+4,000 descents), well inside each margin. The finding stands: the new player
+goes over the cap of 4 and the careful mage stays under 25. Switches still
+off.
