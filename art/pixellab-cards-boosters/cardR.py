@@ -30,24 +30,35 @@ def paste_clip(a,s,x,y,clip):
         for i in range(w):
             xx=x+i
             if 0<=xx<a.shape[1] and s[j,i,3] and clip[yy,xx]: a[yy,xx]=s[j,i]
-G={'ink':(gesture('K_g_ink_0_s1'),(32,20)),'wave':(gesture('K_g_wave_0_s1',clean_wave),(-34,36)),'tonga':(gesture('K_g_tonga_0_s1'),(86,66)),'india':(gesture('K_g_india_0_s1'),(-92,30))}
+G={'ink':(gesture('K_g_ink_0_s1'),(30,60)),'wave':(gesture('K_g_wave_0_s1',clean_wave),(-34,56)),'tonga':(gesture('K_g_tonga_0_s1'),(86,56)),'india':(gesture('K_g_india_0_s1'),(-92,54))}
 def card(style):
     a=np.zeros((400,216,4),np.uint8); card=rr(400,216,6,6,210,394,14); a[card]=VEL
-    pic=np.zeros((400,216),bool); pic[:236]=True
+    pic=np.zeros((400,216),bool); pic[52:241]=True      # UX-2: the gesture runs from y52 to y240 only, the dots (y8..20) and the text zone (y250..392) stay clear
     g,(x,y)=G[style]; paste_clip(a,g,x,y,card&pic)
     # the crisp card: a thin dark outer edge and one hairline inside
     edge=card&~ndi.binary_erosion(card,iterations=2); a[edge]=INK
     hl=rr(400,216,13,13,203,387,9); line=hl&~ndi.binary_erosion(hl,iterations=1); a[line]=H('394A50')
     return a
 def mock(a,name='Coutelas de bronze'):
+    # UX-2's typographic spec: one axis x=108; slot word y36, item centred (108,148), name baseline 278 (26), fine line y314, number baseline 358 (44), stat word baseline 380
     im=Image.fromarray(a.copy())
     sp=Image.open('/tmp/it/assets/icons/items/sword_t2.png').convert('RGBA'); sp=sp.resize((sp.width*5,sp.height*5),Image.NEAREST)
-    im.alpha_composite(sp,(108-sp.width//2,128-sp.height//2))
-    d=ImageDraw.Draw(im); f=ImageFont.truetype('assets/fonts/Spectral-Medium.ttf',17); f2=ImageFont.truetype('assets/fonts/Spectral-Medium.ttf',44); f3=ImageFont.truetype('assets/fonts/Spectral-Medium.ttf',12)
-    w=d.textlength(name,font=f); d.text((108-w/2,243),name,font=f,fill=(9,10,20,255))
-    d.line((78,274,138,274),fill=(9,10,20,255),width=1)
-    d.text((108-d.textlength('2',font=f2)/2,282),'2',font=f2,fill=(9,10,20,255))
-    t='ATQ  ·  ARME'; d.text((108-d.textlength(t,font=f3)/2,340),t,font=f3,fill=(57,74,80,255))
+    im.alpha_composite(sp,(108-sp.width//2,148-sp.height//2))
+    d=ImageDraw.Draw(im); M='assets/fonts/Spectral-Medium.ttf'; f=ImageFont.truetype(M,26); f2=ImageFont.truetype(M,44); f3=ImageFont.truetype(M,16)
+    ink=(43,35,32,255); mute=(85,76,72,255)
+    def centred(t,y,font,fill,anchor='ls',track=0):
+        if track:
+            w=sum(d.textlength(c,font=font)+track for c in t)-track; x=108-w/2
+            for c in t: d.text((x,y),c,font=font,fill=fill,anchor=anchor); x+=d.textlength(c,font=font)+track
+        else: d.text((108,y),t,font=font,fill=fill,anchor=anchor[0]+'s' if False else 'ms')
+    centred('ARME',41,f3,mute,track=2)
+    if d.textlength(name,font=f)<=168: centred(name,278,f,ink)
+    else:                       # UX-2: two lines of 22 with leading 26 when one line does not fit
+        f22=ImageFont.truetype(M,22); w=name.split(' ',2); l1=' '.join(name.split(' ')[:1]); l2=' '.join(name.split(' ')[1:])
+        centred(l1,270,f22,ink); centred(l2,296,f22,ink)
+    d.line((84,314,132,314),fill=(120,110,104,255),width=2)
+    centred('2',358,f2,ink)
+    centred('ATQ',380,f3,mute,track=1.5)
     return np.array(im)
 if __name__=='__main__':
     import os; os.makedirs(O,exist_ok=True); out={k:card(k) for k in ('ink','wave','tonga','india')}
