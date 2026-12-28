@@ -15,22 +15,30 @@ def rgba(mask,col,shape=g.shape[:2]):
 def ramp(mask,cols):
     l=lumv; lo,hi=l[mask].min(),l[mask].max(); o=np.zeros(g.shape,np.uint8); r=np.array([H(c)[:3] for c in cols]); idx=np.clip(((l-lo)/max(1,hi-lo)*len(cols)).astype(int),0,len(cols)-1)
     o[mask,:3]=r[idx][mask]; o[mask,3]=255; return o
+rr_=np.hypot(yy-cy,xx-cx)
 def variants():
     v={}
-    thin=ndi.binary_erosion(ring,iterations=3); c=wedge(thin,185,262); o=rgba(c,INK); o[red]=g[red]; v['common']=o                  # thin and open
-    r=wedge(ring,205,245); v['rare']=ramp(r,['253A5E','3C5E8B','4F8FBA'])                                                           # deep blue, a small opening where the handle is
-    thick=ndi.binary_dilation(ring,iterations=2)&(yy>=0); e=wedge(thick,200,250); o=ramp(e,['241527','402751','7A367B'])
-    # a second dry stroke inside: the ring reduced, thinned, three quarters of the turn
-    small=np.array(Image.fromarray((ndi.binary_erosion(ring,iterations=4)*255).astype(np.uint8)).resize((int(g.shape[1]*0.72),int(g.shape[0]*0.72)),Image.NEAREST))>0
+    rmin,rmax=rr_[ring].min(),rr_[ring].max()
+    # common: the ring thinned, the broken right side mended (a closing), open on the lower left; the red dab brought near the circle
+    thin=ndi.binary_closing(ndi.binary_erosion(ring,iterations=2),iterations=3)&ndi.binary_dilation(ring,iterations=1)
+    c=wedge(thin,185,262); o=rgba(c,INK)
+    ra=np.radians(215); dx,dy=int(round(cx+(rmax+9)*np.cos(ra))),int(round(cy+(rmax+9)*np.sin(ra)))
+    o[dy-1:dy+2,dx-1:dx+2]=H('CF573C'); v['common']=o
+    # rare: deep blue, a small opening where the handle is
+    r=wedge(ring,205,245); v['rare']=ramp(r,['253A5E','3C5E8B','4F8FBA'])
+    # epic: deep violet and thicker, ONE full thin dry violet stroke inside (a reduced ring, three pixels thick, open at the handle)
+    thick=ndi.binary_dilation(ring,iterations=2); e=wedge(thick,200,250); o=ramp(e,['241527','402751','7A367B'])
+    small=np.array(Image.fromarray((ndi.binary_erosion(ring,iterations=5)*255).astype(np.uint8)).resize((int(g.shape[1]*0.70),int(g.shape[0]*0.70)),Image.NEAREST))>0
     inner=np.zeros(g.shape[:2],bool); h,w=small.shape; oy,ox=int(cy-h/2),int(cx-w/2); inner[oy:oy+h,ox:ox+w]=small
-    inner=wedge(inner,20,120)&wedge(inner,200,250)
-    o[inner,:3]=H('A23E8C')[:3]; o[inner,3]=255; v['epic']=o
-    l=wedge(ring,215,240); o=rgba(l,INK)
-    rng=np.random.default_rng(4); streak=ndi.gaussian_filter(rng.normal(0,1,g.shape[:2]),2)
-    seg=((ang>=25)&(ang<=95))|((ang>=275)&(ang<=320))
-    gold=l&seg&(streak>0.05)
-    r3=np.array([H(cc)[:3] for cc in ('BE772B','DE9E41','F2C14E')]); idx=np.clip(((streak+1.2)/2.4*3).astype(int),0,2)
-    o[gold,:3]=r3[idx][gold]; v['legendary']=o
+    inner=ndi.binary_closing(inner,iterations=1)&wedge(inner|True,200,250)&ndi.binary_dilation(inner,iterations=0) if False else wedge(ndi.binary_closing(inner,iterations=1),200,250)
+    o[inner,:3]=H('7A367B')[:3]; o[inner,3]=255; v['epic']=o
+    # legendary: black, with a few long broken gold-leaf streaks along the brush direction (arcs in a narrow radial band), matte
+    l=wedge(ring,215,240); o=rgba(l,INK); rng=np.random.default_rng(11)
+    for (a0,a1,fr0,fr1) in ((20,70,0.25,0.5),(60,112,0.55,0.8),(130,170,0.2,0.45),(255,300,0.5,0.78),(300,335,0.15,0.4)):
+        band=(rr_>=rmin+(rmax-rmin)*fr0)&(rr_<=rmin+(rmax-rmin)*fr1)&(ang>=a0)&(ang<=a1)&l
+        broken=band&(ndi.gaussian_filter(rng.normal(0,1,g.shape[:2]),(1,4))>-0.25)           # streaks broken along the stroke
+        o[broken,:3]=np.where((rng.random(broken.sum())<0.55)[:,None],H('F2C14E')[:3],H('DE9E41')[:3]); o[broken,3]=255
+    v['legendary']=o
     return v
 def crop_nz(a):
     ys,xs=np.where(a[...,3]>0); return a[ys.min():ys.max()+1,xs.min():xs.max()+1].copy(),(xs.min(),ys.min())
@@ -50,10 +58,10 @@ def card(tier,sprite):
     return a
 def mock(a,name,num='2'):
     im=Image.fromarray(a.copy())
-    sp=Image.open('/tmp/it/assets/icons/items/sword_t2.png').convert('RGBA'); sp=sp.resize((sp.width*5,sp.height*5),Image.NEAREST)
+    sp=Image.open('/tmp/it/assets/icons/items/sword_t2.png').convert('RGBA'); sp=sp.resize((sp.width*4,sp.height*4),Image.NEAREST)
     al=np.array(sp)[...,3]>0; halo=ndi.binary_dilation(al,iterations=3); hl=np.zeros(sp.size[::-1]+(4,),np.uint8); hl[halo]=VEL
     pos=(108-sp.width//2,148-sp.height//2); im.alpha_composite(Image.fromarray(hl),pos); im.alpha_composite(sp,pos)
-    d=ImageDraw.Draw(im); M='assets/fonts/Spectral-Medium.ttf'; f=ImageFont.truetype(M,26); f22=ImageFont.truetype(M,22); f2=ImageFont.truetype(M,44); f3=ImageFont.truetype(M,16)
+    d=ImageDraw.Draw(im); M='assets/fonts/Spectral-Medium.ttf'; f=ImageFont.truetype(M,26); f22=ImageFont.truetype(M,22); f2=ImageFont.truetype(M,44); f3=ImageFont.truetype(M,21)
     ink=(43,35,32,255); mute=(85,76,72,255)
     def centred(t,y,font,fill,track=0):
         if track:
@@ -63,7 +71,7 @@ def mock(a,name,num='2'):
     centred('ARME',41,f3,mute,2)
     if d.textlength(name,font=f)<=168: centred(name,278,f,ink)
     else: p=name.split(' '); k=len(p)//2 if len(p)>2 else 1; centred(' '.join(p[:k]),270,f22,ink); centred(' '.join(p[k:]),296,f22,ink)
-    d.line((84,314,132,314),fill=(120,110,104,255),width=2); centred(num,358,f2,ink); centred('ATQ',380,f3,mute,1.5)
+    d.line((84,314,132,314),fill=(120,110,104,255),width=2); centred(num,350,f2,ink); centred('ATQ',372,f3,mute,1.5)
     return np.array(im)
 if __name__=='__main__':
     import os; os.makedirs(O,exist_ok=True); V=variants(); names={'common':'Coutelas','rare':'Coutelas fin','epic':'Coutelas de bronze noirci','legendary':"Coutelas d'aube"}; nums={'common':'2','rare':'3','epic':'5','legendary':'8'}

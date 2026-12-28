@@ -7,3 +7,6 @@
 The shape changes as well as the colour: thin and open, whole, thick with a second stroke, black with gold. The hairline's tint follows (slate, blue, violet, gold). The item is centred in the circle (108,148) with a 3 px light halo (vellum) so the handle is not lost in the black. Mock names: Coutelas, Coutelas fin, Coutelas de bronze noirci (two lines), Coutelas d'aube.
 Boards: `docs/art/boards/card-ink-rarities.png` (2x) and `card-ink-rarities-112-at-2x.png` (112 px on the dark wall).
 Flaws: the common's thin ring breaks into fragments on its right side; the epic's inner stroke is a fragment, not a full dry stroke; the gold on the legendary is a noisy mask, not a leaf pattern.
+
+## v2 (the Manager's notes, 0 gens)
+Epic: the magenta patches are gone, one full thin dry violet stroke inside, open at the handle. Legendary: the gold is a few long broken streaks along the brush direction, in narrow bands inside the stroke, not spots. Common: the broken right side is mended, the red dab is near the circle (a 3 px dot). The number is at 350 and the stat word at 372, a little more air above the hairline. The items are at 4x.
