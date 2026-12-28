@@ -58,6 +58,10 @@ way. Before a written yes on a rule or a number:
    360x640.
 3. Then the simulator, on the same seeds, for the wins and the caps.
 4. Open a game saved on the version before: it keeps its rules and finishes.
+5. Run the tests the change can break: those of the screens and rules it
+   touches, and those `python3 docs/qa/touched_tests.py <base> <head>` lists
+   (a word on a plate broke one on 2.10.541 that the first list missed). On the
+   head itself: a new head, even a small one, needs its own yes.
 
 `python3 docs/qa/reach.py .` lists what no screen can reach (only the
 simulator, only the tests): read its new names at each L3.
