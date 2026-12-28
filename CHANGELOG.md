@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.544+1626]
+
+- **A gear pack always holds what it says.** Late in a climb a Gear, Supplies or Purse pack could open with fewer pieces than it promised, or none at all (seen on floor 28 with the Carver, and from depth 13 in the Descent for every calling): the hero already owned every piece of that tier. A piece whose tier has none left now comes from the table's own tier, then the ones above it; a pack already full is dealt exactly as before. Packs already opened keep their cards; the next ones are full.
+- **The Descent is a little easier with everything unlocked**, about 2 points of wins more, because those packs are now full. The Tower barely moves (about half a point with everything unlocked) and a new player's chances stay under their cap.
+- **The gold seal is true for a Carver's Supplies pack**: it now shows only when the pack's piece of gear is Gold or better, not just its potions. The seal promises the pack's best piece.
+
 ## [2.10.543+1625]
 
 - **The packs are medieval.** Gear is a leather pack, supplies a linen one, the purse a red velvet one and the gamble a dark cloth one with its red "?", each with a crimped top and its own stamp, instead of the same beige letter. Same size, same place, same words under them.
