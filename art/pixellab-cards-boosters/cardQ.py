@@ -38,7 +38,10 @@ def paste(a,s,x,y):
             if 0<=xx<a.shape[1] and s[j,i,3]: a[yy,xx]=s[j,i]
 ST=strokes()
 WAVE=(lambda w:crop(w,((w[...,2].astype(int)>w[...,0].astype(int)+25)|((w[...,2].astype(int)>w[...,0].astype(int)+8)&(lum(w)>170)))&(w[...,3]>0)))(load('K_wave_0_s1'))
-WASH=(lambda w:crop(w,w[...,3]>0))(load('K_wash2_0_s1'))
+def main_blob(w):
+    m=w[...,3]>0; m=ndi.binary_opening(m,iterations=3); lab,n=ndi.label(m); sz=ndi.sum(m,lab,range(1,n+1)); k=1+int(np.argmax(sz))
+    return crop(w,ndi.binary_dilation(lab==k,iterations=3)&(w[...,3]>0))
+WASH=main_blob(load('K_wash2_0_s1'))
 def tri_parts(t):
     m=(lum(t)<175)&(t[...,3]>0); lab,n=ndi.label(ndi.binary_dilation(m,iterations=3)); out=[]
     for k in range(1,n+1):
@@ -47,10 +50,10 @@ def tri_parts(t):
     return out
 TRI=tri_parts(load('K_tonga_0_s1'))
 LOTUS=(lambda l:crop(l,l[...,3]>0))(load('K_india_0_s1'))
-STYLE={'ink':dict(border=['090A14','10141F','202E37'],name=['A8B5B2','C7CFCC','E7D5B3'],wash=['C7CFCC','D7B594','E7D5B3']),
- 'wave':dict(border=['202E37','3C5E8B','4F8FBA'],name=['4F8FBA','73BED3','A4DDDB'],wash=['73BED3','A4DDDB','A4DDDB']),
- 'tonga':dict(border=['090A14','4D2B32','7A4841'],name=['AD7757','C09473','D7B594'],wash=['AD7757','C09473','D7B594']),
- 'india':dict(border=['202E37','3C5E8B','4F8FBA'],name=['E7D5B3','D7B594','E7D5B3'],wash=['DF84A5','E7D5B3','E7D5B3'])}
+STYLE={'ink':dict(border=['10141F','202E37','394A50'],name=['A8B5B2','C7CFCC','E7D5B3'],wash=['C7CFCC','D7B594','E7D5B3']),
+ 'wave':dict(border=['253A5E','3C5E8B','4F8FBA'],name=['4F8FBA','73BED3','A4DDDB'],wash=['73BED3','A4DDDB','A4DDDB']),
+ 'tonga':dict(border=['4D2B32','7A4841','AD7757'],name=['AD7757','C09473','D7B594'],wash=['AD7757','C09473','D7B594']),
+ 'india':dict(border=['253A5E','3C5E8B','4F8FBA'],name=['E7D5B3','D7B594','E7D5B3'],wash=['DF84A5','E7D5B3','E7D5B3'])}
 def card(style):
     P=STYLE[style]; a=np.zeros((400,216,4),np.uint8)
     # the vellum sheet, rounded
@@ -61,22 +64,24 @@ def card(style):
         ins&=~(zone&(((xx-cx)**2+(yy-cy)**2)>r*r))
     a[ins]=VEL
     # the window wash: a loose wash with rough edges behind the item
-    w=recolour(scale(WASH,0.95),P['wash']); paste(a,w,108-w.shape[1]//2,130-w.shape[0]//2)
+    ws=scale(WASH,{'ink':0.95,'wave':1.0,'tonga':0.9,'india':0.97}[style]); ws=ws[:, ::-1] if style in ('wave','india') else ws; ws=ws[::-1] if style in ('tonga','india') else ws
+    w=recolour(ws,P['wash']); paste(a,w,108-w.shape[1]//2,130-w.shape[0]//2)
     # the border: four brush strokes, overlapping at the corners, thick then thin, dry ends
-    b=[recolour(scale(s_,0.62),P['border']) for s_ in ST[:4]]
-    L=b[0].shape[1]
-    for k,x in enumerate((2,76,150)):                                    # the top, three strokes overlapping
-        t=b[k%4]; paste(a,t,x,4-t.shape[0]//2)
-    for k,x in enumerate((2,76,150)):                                    # the bottom
-        t=b[(k+1)%4][::-1]; paste(a,t,x,395-t.shape[0]//2)
-    for k,y in enumerate((8,104,200,296)):                               # the left side, four overlapping
-        t=np.rot90(b[(k+2)%4],1); paste(a,t,4-t.shape[1]//2,y)
-    for k,y in enumerate((14,110,206,300)):                              # the right side
-        t=np.rot90(b[(k+3)%4],-1); paste(a,t,212-t.shape[1]//2,y)
+    def slice_(st):
+        h=st.shape[0]; c=h//2; t=st[c-11:c+11].copy()                  # a 22 px slice from the middle of the stroke, 1:1
+        t=recolour(t,P['border']); m=t[...,3]>0
+        core=np.zeros(t.shape[:2],bool); core[:,26:-26]=True
+        for ch in range(3): t[...,ch]=np.where(core&m,ndi.median_filter(t[...,ch],size=5),t[...,ch])      # a solid core, the dry streaks stay at the two ends
+        return t
+    b=[slice_(s_) for s_ in ST[:4]]
+    paste(a,b[0],2,-2); paste(a,b[1][::-1],2,380)                       # top, bottom
+    for k,y in enumerate((4,186)): paste(a,np.rot90(b[(k+2)%4],1),-3,y)       # left, two strokes overlapping
+    for k,y in enumerate((8,190)): paste(a,np.rot90(b[(k+3)%4],-1),198,y)    # right
     # the name sits on one brush stroke
-    n=recolour(scale(ST[3],0.84),P['name']); paste(a,n,108-n.shape[1]//2,255-n.shape[0]//2)
+    n=recolour(ST[3],P['name']); paste(a,n,108-n.shape[1]//2,255-n.shape[0]//2)
     if style=='ink':
-        d=recolour(scale(ST[2][:, -26:],0.7),['8F2D2D','A53030','CF573C']); paste(a,d,186,340)      # one red touch
+        d=ST[2][10:25,80:96].copy(); d=recolour(d,['A53030','CF573C','CF573C']); d[0,:3,3]=0; d[0,-3:,3]=0; d[-1,:3,3]=0; d[-1,-3:,3]=0; d[0:2,0,3]=0; d[0:2,-1,3]=0; d[-2:,0,3]=0; d[-2:,-1,3]=0
+        paste(a,d,186,338)      # one small red dab
     if style=='wave':
         c=scale(WAVE,0.28); paste(a,c,12,392-c.shape[0]); paste(a,c[:, ::-1],204-c.shape[1],392-c.shape[0])   # a crest curling in each bottom corner
     if style=='tonga':

@@ -7,3 +7,10 @@ The user: "like paint traces". Method: PixelLab drew the brush marks themselves,
 Boxes: UX-2's second set (window x28..188 y28..232, band x28..188 y238..272, panel x28..188 y278..372), the card back untouched. Boards: `docs/art/boards/card-painted-common.png` (cutlass mock-up, four in a row at 2x) and `card-painted-common-112-at-2x.png`.
 Flaws: the border strokes are scaled down with a smooth filter (palette snapped), so their bristle texture is a little noisy; the Hokusai crest corners are weak; the wash edges are all the same shape; the left edge of the ink card has a notch.
 Cost: 7 of the 14 left in this step; 18 of 25 used overall.
+
+## v2 (by hand, 0 gens; the Manager's four notes)
+1. The name stroke is the PixelLab stroke at 1:1 (51 px tall, full width), so the two-line name box (y238..272) sits fully on it; its tint contrasts with the text.
+2. The border strokes are cut at 1:1 pixels (no scaling): a 22 px slice from the middle of each stroke, a median-filtered solid core, the dry streaks left at the two ends; the colours are a step lighter than the dark wall (ink 394A50, blue 4F8FBA, brown AD7757 at the top of the ramps); two strokes overlap on each side and at the corners.
+3. The leftover blob at the left of the washes is cut out (only the main wash is kept) and each style's wash is varied (flip, scale). The notch in the left edge is gone with the new strokes.
+4. The ink's red touch is a small rounded dab cut from a stroke's solid middle, not a triangle.
+7 generations kept for the pick.
