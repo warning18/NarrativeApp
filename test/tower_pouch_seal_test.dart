@@ -1,5 +1,6 @@
-// A pouch's told tier (towerPouchDealtTierOf, the seal UX draws on it) is
-// true for its gear: every piece of every Supplies and Purse pouch, and the
+// A pouch's told tier (towerPouchDealtTierOf, the seal UX draws on it)
+// promises its best piece (the Manager's call), and holds for its gear: every
+// piece of every Supplies and Purse pouch, and the
 // Gear pouch's first piece, is dealt at the told tier or above, for every
 // calling, in the Tower and the Descent, with every unlock, but for the last
 // resort of #1978 (no piece left at or above the table's tier: a full pouch
@@ -17,7 +18,7 @@ void main() {
 
   for (final descent in [false, true]) {
     test(
-        'the told tier is true for the pouch\'s gear '
+        'the seal promises the pouch\'s best piece and holds for its gear '
         '(${descent ? 'Descent' : 'Tower'})', () {
       var pieces = 0, under = 0, lastResort = 0, laterUnder = 0;
       final callings = <String>{};
