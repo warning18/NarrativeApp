@@ -490,7 +490,9 @@ class TowerPouch {
 
 /// The chest tier (ChestTier's index) [pouch] of [run]'s table really
 /// deals its cards at, for its look before it is opened (UX's "better
-/// pouch"): the Gear pouch's first piece (the table's tier, a warrior's a
+/// pouch"; the seal promises the pouch's best piece, the Manager's call of
+/// 28 December 2026: a Gear pouch's later pieces are a tier under it by
+/// design, [towerGearPouchTierDrop]): the Gear pouch's first piece (the table's tier, a warrior's a
 /// tier under: [towerGearPouchFirstDropOf]), the Supplies' piece (the
 /// table's tier, a warrior's a tier under: its bundles are at the table's,
 /// the seal true for the whole pouch, QA's finding of 2.10.543), the Purse's
