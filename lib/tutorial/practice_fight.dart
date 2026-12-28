@@ -34,6 +34,7 @@ import '../providers/tutorial_provider.dart'
     show
         practiceDoneTip,
         practiceMuteTip,
+        practiceOfferedPrefsKey,
         tutorialAutoShowProvider,
         tutorialProvider;
 import '../screens/fight_screen.dart';
@@ -299,8 +300,6 @@ void practiceNote(PracticeUntil cue) => practiceSignals?.note(cue);
 
 // --- Asked once per calling ----------------------------------------------
 
-const String _playedKey = 'tower_practice_played';
-
 /// Tests: true offers the practice under widget tests (where the tours, and
 /// so the offer, stay quiet: tutorialAutoShowProvider), false never.
 @visibleForTesting
@@ -310,21 +309,22 @@ bool? practiceOfferOverride;
 /// (played or not): later climbs ask "again?".
 Future<Set<String>> practiceOfferedCallings() async {
   final prefs = await SharedPreferences.getInstance();
-  return (prefs.getStringList(_playedKey) ?? const []).toSet();
+  return (prefs.getStringList(practiceOfferedPrefsKey) ?? const []).toSet();
 }
 
 /// Every calling's practice is a first offer again (Settings' "Show all
 /// tutorials again").
 Future<void> forgetPracticeOffers() async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.remove(_playedKey);
+  await prefs.remove(practiceOfferedPrefsKey);
 }
 
 Future<void> _markOffered(String calling) async {
   final prefs = await SharedPreferences.getInstance();
-  final done = (prefs.getStringList(_playedKey) ?? const []).toSet()
+  final done = (prefs.getStringList(practiceOfferedPrefsKey) ?? const [])
+      .toSet()
     ..add(calling);
-  await prefs.setStringList(_playedKey, done.toList()..sort());
+  await prefs.setStringList(practiceOfferedPrefsKey, done.toList()..sort());
 }
 
 /// Before a new climb with [calling]: offers the practice (on the calling's
@@ -341,6 +341,8 @@ Future<void> offerTowerPractice(BuildContext context, WidgetRef ref,
   if (!practiceFacesByCalling.containsKey(calling)) return;
   // As the tours: not under widget tests, unless a test asks for it.
   if (!(practiceOfferOverride ?? ref.read(tutorialAutoShowProvider))) return;
+  await ref.read(tutorialProvider.notifier).ready;
+  if (!context.mounted) return;
   final tutorials = ref.read(tutorialProvider);
   if (!tutorials.enabled || tutorials.hasSeenTip(practiceMuteTip)) return;
   final first = !(await practiceOfferedCallings()).contains(calling);

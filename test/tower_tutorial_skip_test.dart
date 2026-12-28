@@ -5,7 +5,8 @@
 // gold ring, no how-to line, in the Tower and the Green Descent, after a
 // restart too. What the climb opens still opens. A practice played to its end
 // keeps Vica's tips; Settings brings it all back; Settings' Tutorials off
-// keeps it all away. Played through the real app, with its controls: the same
+// keeps it all away. A save from before, with a practice offered and a climb
+// begun, counts as skipped. Played through the real app, with its controls: the same
 // pages without a skip do speak.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -161,11 +162,18 @@ void main() {
     towerLessonsFollowSwitch = false;
   });
 
-  for (final midway in [false, true]) {
+  for (final (midway, back) in [
+    (false, false),
+    (false, true),
+    (true, false),
+    (true, true)
+  ]) {
+    final by = back ? 'the phone\'s Back' : 'Skip';
     testWidgets(
         midway
-            ? 'skipped in the middle of the practice: nothing more is taught'
-            : 'skipped at the offer: nothing more is taught', (tester) async {
+            ? 'the practice left midway by $by: nothing more is taught'
+            : 'the offer refused by $by: nothing more is taught',
+        (tester) async {
       await begin(tester);
       await newClimb('warrior');
       expect(heard, contains('practice_offer'));
@@ -173,13 +181,21 @@ void main() {
         await tap('practice_offer_yes', 20);
         expect(heard, contains('practice_step_practice_intro'));
         await settle(10);
-        await t.tap(find.text(trFor(AppLanguage.en, 'practice_skip')).first);
+        if (back) {
+          await t.binding.handlePopRoute();
+        } else {
+          await t.tap(find.text(trFor(AppLanguage.en, 'practice_skip')).first);
+        }
         for (var i = 0; i < 20 && practiceSignals != null; i++) {
           await settle(1);
         }
-        expect(practiceSignals, isNull, reason: 'Skip leaves the practice');
+        expect(practiceSignals, isNull, reason: '$by leaves the practice');
       } else {
-        await t.tap(find.byKey(const Key('practice_offer_no')));
+        if (back) {
+          await t.binding.handlePopRoute();
+        } else {
+          await t.tap(find.byKey(const Key('practice_offer_no')));
+        }
         await t.pump();
         heard.clear();
       }
@@ -303,6 +319,70 @@ void main() {
       }
     });
   }
+
+  // Saves from before a skip was kept: they hold the practice's offers, not
+  // whether it was skipped.
+  const offered = <String, Object>{
+    'tower_practice_played': ['warrior'],
+  };
+
+  testWidgets('an old save with a climb under way: nothing more is taught',
+      (tester) async {
+    await begin(tester, {
+      ...offered,
+      ...runPrefs152(landing152(climb152(1), 3)),
+      'tower_discovery_v1': '{"unlocked":["flag"]}',
+    });
+    await tap('menu_tower');
+    await tap('tower_continue', 20);
+    expect(heard, isEmpty, reason: 'the climb under way');
+    for (final calling in ['mage', 'warrior']) {
+      await restartWithNoClimb();
+      await newClimb(calling);
+      await settle(16);
+      expect(has('tower_foe_banner'), isTrue, reason: calling);
+      expect(heard, isEmpty, reason: 'a new climb, $calling');
+    }
+    await away();
+  });
+
+  testWidgets('an old save: who knows the Tower, asked once', (tester) async {
+    var container = await begin(tester, {
+      ...offered,
+      'tower_marks_v1': '{"runs":3,"marks":4}',
+    });
+    Future<(bool, bool)> taughtAsked() async {
+      await t.runAsync(() => container.read(tutorialProvider.notifier).ready);
+      return (
+        container.read(towerLessonsProvider),
+        !container.read(tutorialProvider).hasSeenTip(practiceMuteTip)
+      );
+    }
+
+    expect(await taughtAsked(), (false, false), reason: 'climbs ended');
+    // Settings brings it all back, and a restart does not take it away.
+    await container.read(tutorialProvider.notifier).reset();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('tower_practice_played', ['warrior']);
+    container = await open();
+    expect(await taughtAsked(), (true, true), reason: 'after Settings');
+    // No climb begun, or no practice offered: as new.
+    for (final old in <Map<String, Object>>[
+      offered,
+      {...offered, 'tower_marks_v1': '{"runs":0}'},
+      {'tower_marks_v1': '{"runs":3}'},
+    ]) {
+      await away();
+      container = await begin(tester, old);
+      expect(await taughtAsked(), (true, true), reason: '$old');
+    }
+    // A new player's first climbs in this version are no old save.
+    await prefs.setStringList('tower_practice_played', ['warrior']);
+    await prefs.setString('tower_marks_v1', '{"runs":3}');
+    container = await open();
+    expect(await taughtAsked(), (true, true), reason: 'a new player');
+    await away();
+  });
 
   testWidgets('Settings: "Show all tutorials again" brings all of it back',
       (tester) async {

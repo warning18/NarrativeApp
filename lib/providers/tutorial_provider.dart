@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -5,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/tower/tower_save.dart'
+    show towerMarksPrefsKey, towerRunPrefsKey;
 import '../tutorial/tutorial_topics.dart';
 
 const String _tutorialEnabledPrefsKey = 'tutorial_enabled';
@@ -13,6 +16,32 @@ const String _tutorialEnabledPrefsKey = 'tutorial_enabled';
 const String _legacySeenPrefsKey = 'tutorial_seen';
 const String _seenTopicsPrefsKey = 'tutorial_seen_topics';
 const String _voicePrefsKey = 'tutorial_voice';
+
+/// The callings whose practice was offered (practice_fight.dart).
+const String practiceOfferedPrefsKey = 'tower_practice_played';
+
+/// Set once the save was asked whether its player already knows the Tower
+/// ([_knowsTower]): asked once, by the first version that keeps a skip.
+const String _towerKnownAskedPrefsKey = 'tower_tutorial_known_asked';
+
+/// Whether a save from before a skip was kept is of a player who knows the
+/// Tower: a practice was offered, and a climb begun. Such a save can't tell a
+/// practice skipped from one played, so it is taught nothing more (the user
+/// had skipped it).
+bool _knowsTower(SharedPreferences prefs) {
+  if (prefs.getStringList(practiceOfferedPrefsKey)?.isEmpty ?? true) {
+    return false;
+  }
+  if (prefs.containsKey(towerRunPrefsKey)) return true;
+  final marks = prefs.getString(towerMarksPrefsKey);
+  if (marks == null) return false;
+  try {
+    return (((jsonDecode(marks) as Map)['runs'] as num?) ?? 0) > 0;
+  } catch (_) {
+    // A record that can't be read is still one of a player who climbed.
+    return true;
+  }
+}
 
 class TutorialSettings {
   const TutorialSettings({
@@ -54,8 +83,12 @@ class TutorialSettings {
 
 class _TutorialNotifier extends StateNotifier<TutorialSettings> {
   _TutorialNotifier() : super(const TutorialSettings(enabled: true, seen: {})) {
-    _load();
+    ready = _load();
   }
+
+  /// Completes once the saved values are read: whoever asks once, not on
+  /// each build, waits for it (a skip saved must not be missed).
+  late final Future<void> ready;
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -63,12 +96,22 @@ class _TutorialNotifier extends StateNotifier<TutorialSettings> {
     if (prefs.getBool(_legacySeenPrefsKey) ?? false) {
       seen.add(TutorialTopic.story.name);
     }
+    final ask = !(prefs.getBool(_towerKnownAskedPrefsKey) ?? false);
+    final knows = ask && _knowsTower(prefs);
+    if (knows) {
+      seen.addAll(
+          const {'tip:$practiceMuteTip', 'tip:$towerLessonsSkippedTip'});
+    }
     state = TutorialSettings(
       enabled: prefs.getBool(_tutorialEnabledPrefsKey) ?? true,
       seen: seen,
       voice: prefs.getBool(_voicePrefsKey) ?? false,
       loaded: true,
     );
+    if (knows) {
+      await prefs.setStringList(_seenTopicsPrefsKey, state.seen.toList());
+    }
+    if (ask) await prefs.setBool(_towerKnownAskedPrefsKey, true);
   }
 
   Future<void> setEnabled(bool enabled) async {
