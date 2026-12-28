@@ -483,9 +483,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       if (first)
         TowerBannerMark(
             'first', Icons.flash_on, tr(ref, 'condition_ambush_tag')),
+      // Two foes, two words (2.10.541): a boss is Boss, a warden Gardien.
       if (guardian)
         TowerBannerMark(
-            'guardian', Icons.shield, tr(ref, 'tower_banner_guardian')),
+            'guardian',
+            Icons.shield,
+            tr(
+                ref,
+                floor.kind == TowerFloorKind.boss
+                    ? 'tower_banner_boss'
+                    : 'tower_banner_warden')),
       if (storm)
         TowerBannerMark(
             'storm', Icons.thunderstorm, tr(ref, 'anomaly_thunderstorm')),

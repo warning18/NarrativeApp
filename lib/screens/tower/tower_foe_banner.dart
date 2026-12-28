@@ -396,7 +396,9 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                                   style: wordStyle?.copyWith(
                                       color: inkGold, fontSize: 11)),
                             if (widget.guardian && !widget.climb)
-                              Text(tr(ref, 'tower_banner_guardian'),
+                              // Only a warden's flag says it (a boss has
+                              // its own page): Gardien, 2.10.541.
+                              Text(tr(ref, 'tower_banner_warden'),
                                   key: const Key('tower_foe_banner_guardian'),
                                   style: wordStyle?.copyWith(
                                       color: inkGold, fontSize: 11)),

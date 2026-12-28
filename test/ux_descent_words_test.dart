@@ -1,8 +1,8 @@
 // QA, 540: a Descent's pages speak of the descent, never of the climb. The
 // Heat picker's locked line named "the plain climb" for a descent's first
 // level; it names the plain descent now, in both languages. And the end page
-// names the foe that won as the fight does: a Descent's warden is a Gardien,
-// its giants Boss (Narrative, 2.10.541).
+// names the foe that won as the flag and the fight do: a warden is a
+// Gardien ("Warden"), a boss Boss, Tower and Descent (2.10.541).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,8 +63,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(descentWarden, [warden]);
       expect(descentBoss, [boss]);
-      // The Tower's own page is as it was.
-      expect(towerWarden, [boss]);
+      // Two foes, two words in the Tower too (the manager's rule).
+      expect(towerWarden, [warden]);
     });
   }
 }

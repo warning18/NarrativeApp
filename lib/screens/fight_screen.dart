@@ -194,7 +194,8 @@ import '../widgets/pixel_glyph.dart';
 import '../feedback/feedback_ui.dart' show FeedbackSlot, feedbackSlotWidth;
 import 'tower/ink/ink_armour_chip.dart';
 import 'tower/ink/ink_hp_bar.dart';
-import '../data/tower/tower_descent.dart' show descentGuardians;
+import '../data/tower/tower_descent.dart'
+    show descentGuardians, descentStandInFloor;
 import 'tower/tower_coin_view.dart' show TowerCoinDisc;
 import 'tower/tower_ladder.dart' show TowerLadder;
 import 'tower/ink/ink_palette.dart'

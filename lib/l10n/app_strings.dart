@@ -3329,12 +3329,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La descente du jour, telle que la verdure l’a faite.',
   },
   'descent_heat_locked': {
-    AppLanguage.en: 'Reach the bottom at {heat} to open',
-    AppLanguage.fr: 'Atteignez le fond à {heat} pour ouvrir',
+    AppLanguage.en: 'Reach the bottom ({heat}) to open',
+    AppLanguage.fr: 'Atteignez le fond ({heat}) pour ouvrir',
   },
   'descent_carte_locked': {
-    AppLanguage.en: 'Win the Descent at {heat} to open this.',
-    AppLanguage.fr: 'Gagnez la Descente à {heat} pour l’ouvrir.',
+    AppLanguage.en: 'Win the Descent ({heat}) to open this.',
+    AppLanguage.fr: 'Gagnez la Descente ({heat}) pour l’ouvrir.',
   },
   'descent_heat_flame_line': {
     AppLanguage.en:
@@ -3385,7 +3385,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Depth {floor}',
     AppLanguage.fr: 'Profondeur {floor}',
   },
-  'descent_recap_warden': {AppLanguage.en: 'Warden', AppLanguage.fr: 'Gardien'},
   'descent_end_depths': {
     AppLanguage.en: 'Depths',
     AppLanguage.fr: 'Profondeurs',
@@ -5132,6 +5131,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Guardian',
     AppLanguage.fr: 'Gardien',
   },
+  // A guardian named by its kind, the same word on the flag, the fight's plate
+  // and the end page (2.10.541, the manager's rule: two foes, two words).
+  'tower_banner_warden': {AppLanguage.en: 'Warden', AppLanguage.fr: 'Gardien'},
+  'tower_banner_boss': {AppLanguage.en: 'Boss', AppLanguage.fr: 'Boss'},
   'tower_die_swap': {
     AppLanguage.en: 'Change die',
     AppLanguage.fr: 'Changer de dé',
@@ -5295,8 +5298,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'À la carte',
   },
   'tower_carte_locked': {
-    AppLanguage.en: 'Win the Tower at {heat} to open this.',
-    AppLanguage.fr: 'Gagnez la Tour à {heat} pour l’ouvrir.',
+    AppLanguage.en: 'Win the Tower ({heat}) to open this.',
+    AppLanguage.fr: 'Gagnez la Tour ({heat}) pour l’ouvrir.',
   },
   'tower_carte_hint': {
     AppLanguage.en: 'Pick 2 or 3 rules.',
@@ -5384,8 +5387,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Meilleur niveau de Chaleur par vocation',
   },
   'tower_heat_locked': {
-    AppLanguage.en: 'Win the top at {heat} to open',
-    AppLanguage.fr: 'Gagnez au sommet (niveau {heat}) pour ouvrir',
+    AppLanguage.en: 'Win at the top ({heat}) to open',
+    AppLanguage.fr: 'Gagnez au sommet ({heat}) pour ouvrir',
   },
   'tower_heat_marks': {
     AppLanguage.en: 'Marks ×{n}',
@@ -5404,7 +5407,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{heat} · marques ×{n}',
   },
   'tower_heat_opened': {
-    AppLanguage.en: '{heat} is open',
+    AppLanguage.en: 'Open: {heat}',
     AppLanguage.fr: 'Niveau ouvert\u00a0: {heat}',
   },
   'tower_heat_record': {
