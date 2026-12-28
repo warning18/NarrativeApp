@@ -619,6 +619,7 @@ extension _FightSimple on _FightScreenState {
       if ((_foePhase || _foeTurn || _foeActing != null) &&
           !_over &&
           !ref.watch(hurryHintSeenProvider) &&
+          _teaches &&
           _armHurryHint())
         Positioned(
             left: 96,
@@ -644,7 +645,8 @@ extension _FightSimple on _FightScreenState {
               .id) &&
           !_rolling &&
           !_over &&
-          !ref.watch(aimHintSeenProvider))
+          !ref.watch(aimHintSeenProvider) &&
+          _teaches)
         Positioned(
             // At the top, between the corner chips and the log: over no
             // health number, no figure.
@@ -1934,6 +1936,11 @@ extension _FightSimple on _FightScreenState {
           '$dealt${stopped > 0 ? ', ${tr(ref, 'simple_struck_blocked').replaceAll('{n}', '$stopped')}' : ''}'
     ];
   }
+
+  /// Whether the page may say its one-time how-to lines: always in the story;
+  /// in the Tower, not once its tutorial was skipped.
+  bool get _teaches =>
+      !widget.modifiers.tower || ref.watch(towerLessonsProvider);
 
   /// Starts the clock that marks the hurry hint as seen (a few seconds after
   /// it first shows); true so it can sit in a condition.

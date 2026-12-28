@@ -88,6 +88,7 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
 
   void _check() {
     if (!mounted) return;
+    if (_last) widget.signals.finished = true;
     final strip = _keyed('simple_strip');
     if (strip != null && !_newPage && _index == 0) {
       _newPage = true;
@@ -351,7 +352,10 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
     });
   }
 
-  void _end() => Navigator.of(context).pop();
+  void _end() {
+    if (_last) widget.signals.finished = true;
+    Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {

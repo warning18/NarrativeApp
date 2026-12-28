@@ -26,7 +26,10 @@ import 'playthrough_simulator_screen.dart';
 import '../theme/icon_sizes.dart';
 import '../widgets/whole_word_text.dart';
 import 'tower/tower_armour_try.dart';
+import '../tutorial/practice_fight.dart' show forgetPracticeOffers;
 import 'tower/tower_discovery.dart';
+import 'tower/tower_fire_bare.dart' show towerFireBagSeen, towerFireSkySeen;
+import 'tower/tower_offer_view.dart' show towerCardTakenId;
 import 'tower/tower_motion.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -162,11 +165,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Vica's Tower lines again (2.10.416): a save from before her.
               ListTile(
                 key: const Key('tower_vica_replay'),
+                // Nothing to replay with the tutorials off.
+                enabled: tutorial.enabled,
                 contentPadding: EdgeInsets.zero,
                 title: Text(tr(ref, 'tower_vica_replay_title')),
                 subtitle: _desc(tr(ref, 'tower_vica_replay_desc')),
                 trailing: const Icon(Icons.replay),
                 onTap: () {
+                  // She speaks again after a skipped tutorial.
+                  ref
+                      .read(tutorialProvider.notifier)
+                      .forgetTips(towerLessonsSkippedTip);
                   ref.read(towerDiscoveryProvider.notifier).replayLines();
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(tr(ref, 'tower_vica_replay_done'))));
@@ -573,6 +582,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: TextButton.icon(
                   onPressed: () async {
                     await ref.read(tutorialProvider.notifier).reset();
+                    // The Tower's too: its practice offered, Vica's lines,
+                    // the rings and the how-to lines.
+                    await forgetPracticeOffers();
+                    for (final hint in [
+                      aimHintSeenProvider,
+                      hurryHintSeenProvider
+                    ]) {
+                      await ref.read(hint.notifier).setEnabled(false);
+                    }
+                    await ref
+                        .read(towerDiscoveryProvider.notifier)
+                        .replayLessons(const {
+                      towerCardTakenId,
+                      towerFireBagSeen,
+                      towerFireSkySeen,
+                      'setback',
+                    });
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content: Text(tr(ref, 'tutorial_reset_notice'))));
