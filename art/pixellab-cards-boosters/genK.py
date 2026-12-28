@@ -13,6 +13,21 @@ S={'g_ink':"16-bit pixel art, ONE single large open circle painted with one bold
 'wave':"16-bit pixel art, ONE wide Prussian blue brush stroke that sweeps along and curls up into a wave crest with a few white foam dabs, loaded brush, dry streaks, rough ends, painted by hand, plain flat background, nothing else, no text",
 'tonga':"16-bit pixel art, a row of hand-dabbed triangles in brown and black earth paint on pale bark cloth, uneven, painted by hand with a brush, plain flat background, nothing else, no text",
 'india':"16-bit pixel art, a few lotus petals and leaves each made of single brush dabs, indigo blue and madder red paint, loaded brush, uneven, painted by hand, plain flat background, nothing else, no text"}
+A_="16-bit pixel art, ONE single abstract gesture, plain flat background, nothing else, no text, no frame, "
+S['i_split']=A_+"one vertical falling black sumi ink brush stroke from the top that splits into two dry branches at its end, thick then thin, dry-brush streaks, loaded brush"
+S['i_split2']=A_+"one THICK bold black sumi ink brush stroke falling from the top of the image, wide at the top, that forks near the middle into two thick branches, one going left and one going right, each ending in dry-brush streaks, calligraphic, loaded brush"
+S['i_cross2']=A_+"two thick calligraphic black sumi ink brush strokes of different thickness crossing at a shallow angle like a loose X, one long and one shorter, rough dry-brush ends, loaded brush"
+S['i_cross']=A_+"two thick black sumi ink brush strokes crossing each other like an X, bold, dry-brush ragged ends"
+S['i_sweep']=A_+"one wide horizontal black sumi ink brush sweep that fades into dry streaks at its right end, bold and thick at the left"
+S['i_drop']=A_+"one big black sumi ink drop with splashes and droplets bursting around it, radiating, bold"
+S['w_curl']=A_+"one rising curl painted with a broad Prussian blue brush stroke, solid then thinning, flat blue tones only, abstract"
+S['w_currents']=A_+"three thin parallel flowing currents painted with Prussian blue brush strokes, long curved lines, flat blue tones, abstract"
+S['w_moon']=A_+"one big round swell like a moon painted as a flat Prussian blue disc rising over a single thin blue horizontal line, abstract, flat tones"
+S['w_spray']=A_+"falling spray painted as many blue and pale blue brush dabs and short strokes falling downward from the top, Prussian blue, abstract"
+S['t_tri']=A_+"two large facing flat triangles, one earth brown one black, flat color planes with slightly dabbed hand-painted edges, NO shading, NO 3D, torn paper cut look"
+S['t_step']=A_+"a stepped diagonal flat plane in earth brown and black, a staircase shape running corner to corner, flat color, NO shading, NO 3D, dabbed hand-painted edges"
+S['t_band']=A_+"a broad flat earth brown band crossing diagonally cut by a black wedge, flat color planes, NO shading, NO 3D, dabbed hand-painted edges"
+S['t_bars']=A_+"three stacked flat horizontal bars of different lengths, earth brown and black, flat color, NO shading, NO 3D, uneven dabbed hand-painted edges"
 pal=base64.b64encode(open('art/pixellab-stats/apollo_forced.png','rb').read()).decode()
 r=A.call('create_image_pixflux',{"description":S[k],"width":w,"height":h,"no_background":True,"color_image_base64":pal,"outline":"lineless","shading":"flat shading","detail":"medium detail","seed":seed})
 jf='art/pixellab-cards-boosters/jobsC.json';J=json.load(open(jf))
