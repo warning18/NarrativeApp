@@ -71,7 +71,7 @@ def mock(a,name,num='2'):
     centred('ARME',41,f3,mute,2)
     if d.textlength(name,font=f)<=168: centred(name,278,f,ink)
     else: p=name.split(' '); k=len(p)//2 if len(p)>2 else 1; centred(' '.join(p[:k]),270,f22,ink); centred(' '.join(p[k:]),296,f22,ink)
-    d.line((84,314,132,314),fill=(120,110,104,255),width=2); centred(num,350,f2,ink); centred('ATQ',372,f3,mute,1.5)
+    d.line((84,314,132,314),fill=(120,110,104,255),width=2); centred(num,350,f2,ink); centred('ATQ',369,f3,mute,1.5)
     return np.array(im)
 if __name__=='__main__':
     import os; os.makedirs(O,exist_ok=True); V=variants(); names={'common':'Coutelas','rare':'Coutelas fin','epic':'Coutelas de bronze noirci','legendary':"Coutelas d'aube"}; nums={'common':'2','rare':'3','epic':'5','legendary':'8'}

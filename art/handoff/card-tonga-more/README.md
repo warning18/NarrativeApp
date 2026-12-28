@@ -3,3 +3,5 @@ PixelLab drew each gesture alone, no init, 1:1 (genK.py t_*, 4 gens): flat torn 
 triangles = two facing triangles with dabbed bottoms; steps = a stepped diagonal; band = a broad band cut by a black wedge; bars = three stacked bars.
 Board: `docs/art/boards/card-tonga-versions.png`. Contrast: the text zone is bare vellum, 14.3 to 1 and 7.8 to 1 (muted).
 Read: the triangles are the best; the steps and the band hide behind the item; the bars keep a dark underside that still looks a little 3D. Version 1 (the shaded planes) is unchanged.
+
+## v3 (by hand, 0 gens): version 1 (the two planes) is flattened like the others (one brown, one black, no shading); the bars lose their dark underside (flat brown bars); the steps and the band have the item at 3x so the gesture shows around it; slot and stat words are 21 px on every card; the stat word baseline is 369 (more air above the hairline at y387); the version 1 cards of the three styles are rebuilt on the same spacing (items at 4x). No halo baked in.

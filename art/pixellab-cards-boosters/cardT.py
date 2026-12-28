@@ -52,7 +52,7 @@ def mock(a,item,name,num,slot,stat,scale=5):
     centred(slot,43,f3,mute,2)
     if d.textlength(name,font=f)<=168: centred(name,278,f,ink)
     else: p=name.split(' '); k=len(p)//2 if len(p)>2 else 1; centred(' '.join(p[:k]),270,f22,ink); centred(' '.join(p[k:]),296,f22,ink)
-    d.line((84,314,132,314),fill=(120,110,104,255),width=2); centred(num,350,f2,ink); centred(stat,372,f3,mute,1.5)       # a little more air above the hairline (y387): number 350, stat 372
+    d.line((84,314,132,314),fill=(120,110,104,255),width=2); centred(num,350,f2,ink); centred(stat,369,f3,mute,1.5)       # a little more air above the hairline (y387): number 350, stat 372
     return np.array(im)
 def board(path,cards,scale2=True):
     stone=(36,44,52,255); n=len(cards); B=Image.new('RGBA',(n*440+10,820),stone)
