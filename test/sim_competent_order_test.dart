@@ -3,9 +3,13 @@
 // four runs a seed (a warrior, a mage, a rogue, a ranger), as
 // sim_competent_test.dart's whole runs. Per seed the two are a coin flip
 // under the app's fight (the simulator's default since 28 December 2026:
-// seed 7 lost 3 typical against 17 competent, seed 29 25 against 5); summed
-// the order is real: seeds 7 to 24, 218 typical against 199 competent; seeds
-// 7 to 36, 380 against 323. Its own file, so another CI runner takes it.
+// seed 7 lost 3 typical against 17 competent, seed 29 25 against 5).
+// Summed over these seeds competent is ahead, by less than the noise: seeds
+// 7 to 24, 218 typical against 199 competent (mean gap 1.06 a seed, standard
+// error 1.7); seeds 7 to 36, 380 against 323 (1.9, standard error 1.5). So
+// this is a pin on fixed seeds, not a proof: if a rule change turns it red,
+// read seeds 7 to 36 before changing a rule or this test. Its own file, so
+// another CI runner takes it.
 // What the competent player's die rating misses (momentum, Echo) is in
 // docs/simulation/competent-die-rating.md.
 import 'package:flutter_test/flutter_test.dart';
