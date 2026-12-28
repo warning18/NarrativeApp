@@ -77,10 +77,10 @@ void main() {
     expect(run.memoryRule, isTrue);
   });
 
-  // The story's feature ladder, shut or open, changes nothing since 2.10.547
+  // The story's feature ladder, shut or open, changes nothing since 2.10.546
   // (the user's yes of 28 December 2026: the Descent's conditions for every
   // player, as the Tower's): every new descent tells them on its map and each
-  // fight plays what its map told. (In 2.10.541 to 546 a shut ladder told
+  // fight plays what its map told. (In 2.10.541 to 545 a shut ladder told
   // none and played none: TowerRun.descentConditionsShut, kept by such a
   // save.)
   test(

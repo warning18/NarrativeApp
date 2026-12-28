@@ -948,9 +948,9 @@ class TowerRun {
   /// rolls its own as each fight opens.
   final bool descentConditionTold;
 
-  /// A descent begun in 2.10.541 to 2.10.546 with the battlefield conditions
+  /// A descent begun in 2.10.541 to 2.10.545 with the battlefield conditions
   /// still shut on the story's feature ladder: none told on its map, none
-  /// fought. Since 2.10.547 (the user's yes of 28 December 2026) every new
+  /// fought. Since 2.10.546 (the user's yes of 28 December 2026) every new
   /// descent tells and plays them, as the Tower does; such a save keeps it.
   final bool descentConditionsShut;
 
