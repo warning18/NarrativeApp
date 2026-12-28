@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.545+1627]
+
+- **What a new player needs is lit, without a tutorial.** In a fight, the spells button turns gold while a spell can be cast. The potion's glass is named under its ring, and turns gold when your health is under half.
+- **A foe's weakness shows when you can use it.** The "×3" by an element on a foe's plate appears only when your dice can strike with that element; the foe's sheet still lists it.
+- **The hero's health tells its tick.** When a burn or a poison will tick as the round opens, its icon and number show beside "19 → 16", so the sum reads.
+- **Red means go on.** At "A stair in the wall", the door is now the red button and the risky stair the white outline, its defeat line kept in red.
+- **One "Replay all tutorials".** It is the first line of the Tower's settings and of the story's, and replays every tutorial with Vica's tips; the separate Vica line is gone.
+- **The Drawer's spells are called Spells.** "Lines" / « Traits » becomes "Spells" / « Sorts » everywhere: the button, the tabs, the tips and the training.
+
 ## [2.10.543+1625]
 
 - **The packs are medieval.** Gear is a leather pack, supplies a linen one, the purse a red velvet one and the gamble a dark cloth one with its red "?", each with a crimped top and its own stamp, instead of the same beige letter. Same size, same place, same words under them.
