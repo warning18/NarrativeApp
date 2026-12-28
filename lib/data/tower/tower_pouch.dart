@@ -488,6 +488,27 @@ class TowerPouch {
   String toString() => 'TowerPouch(${kind.name} $id)';
 }
 
+/// The chest tier (ChestTier's index) [pouch] of [run]'s table really
+/// deals its cards at, for its look before it is opened (UX's "better
+/// pouch"): the Gear pouch's first piece (the table's tier, a warrior's a
+/// tier under: [towerGearPouchFirstDropOf]), the Supplies' bundles (the
+/// table's tier), the Purse's pieces ([towerPurseGearDrop] under, or the
+/// calling's drop when larger). Null for a Gamble or a clan's pouch, which
+/// deal at no tier. Read-only, as towerDealPouch deals it. A deep Treasure
+/// of the Descent (rules 35, descentTreasureCards) may still swap one card
+/// of the Gear pouch for its step up, a piece, not a tier.
+int? towerPouchDealtTierOf(TowerRun run, TowerPouch pouch) {
+  final tier = pouch.tier.clamp(0, ChestTier.values.length - 1);
+  int under(int drop) => (tier - drop).clamp(0, tier);
+  return switch (pouch.kind) {
+    TowerPouchKind.gear => under(towerGearPouchFirstDropOf(run.professionId)),
+    TowerPouchKind.supplies => tier,
+    TowerPouchKind.purse => under(
+        max(towerPurseGearDrop, towerGearPouchFirstDropOf(run.professionId))),
+    TowerPouchKind.gamble || TowerPouchKind.clan => null,
+  };
+}
+
 /// The pouches of [run]'s table (TowerRun.table, a climb dealing pouches):
 /// on the loot table Gear, Supplies and Purse, a Gamble pouch in place of
 /// one on towerGambleLootChance of the tables (its place drawn); on a Level

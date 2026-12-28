@@ -414,7 +414,9 @@ BattlefieldCondition? descentNodeConditionOf(
 /// the fight's towerConditionOf).
 BattlefieldCondition? descentConditionFor(
     TowerRun run, DescentNode node, TowerFloor floor) {
-  if (!run.descentConditionTold || floor.calm) return null;
+  if (!run.descentConditionTold || run.descentConditionsShut || floor.calm) {
+    return null;
+  }
   if (floor.ambush) return BattlefieldCondition.ambush;
   return rollBattlefieldCondition(
       enemyCount: floor.enemyIds.length,

@@ -25,9 +25,6 @@ import '../../gamedata/db_schema.dart';
 import '../../providers/game_db_providers.dart';
 import '../../providers/combat_active_provider.dart';
 import '../../providers/tower_fight_session.dart';
-import '../../data/feature_unlocks.dart' show GameFeature;
-import '../../providers/player_session_provider.dart'
-    show playerSessionProvider;
 import '../fight_screen.dart';
 import '../../widgets/fight_plates.dart' show FightPlateOverride;
 import 'tower_backdrop.dart'
@@ -64,7 +61,6 @@ FightScreen towerFightScreen(
   TowerData? data,
   String? Function()? deathLine,
   ({List<String> packets, int coins})? Function()? winLoot,
-  bool conditionsOpen = true,
 }) {
   final spare = data == null ? null : towerOpeningDieOf(run, data);
   return FightScreen(
@@ -80,11 +76,7 @@ FightScreen towerFightScreen(
         openingDieFaces: spare?.faces ?? const [],
         openingDieAssignments: spare?.placed ?? const {},
         weather: towerFightWeatherOf(run, floor),
-        // A descent's told condition plays only with the conditions open
-        // (the feature ladder's, as the fight's own roll reads it).
-        condition: run.isDescent && !conditionsOpen
-            ? null
-            : towerConditionOf(run, floor),
+        condition: towerConditionOf(run, floor),
         conditionTold: towerConditionTold(run),
         autoFirstRoll: run.autoFirstRoll,
         mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
@@ -189,10 +181,6 @@ Future<TowerFightResult?> towerFightFor(
             floor,
             records,
             data: data,
-            // As the fight's own roll reads it (fight_setup.dart).
-            conditionsOpen: ref
-                .read(playerSessionProvider)
-                .featureOpen(GameFeature.conditions),
             reopened: times > 0,
             dieSheet: (context, maxHeight, close) => Consumer(
                 builder: (context, ref, _) => TowerDiePickSheet(
