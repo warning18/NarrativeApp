@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_heat_carte.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
@@ -51,7 +52,8 @@ void main() {
   Future<Map<String, dynamic>> byTheApp(TowerProgress progress,
       {required String calling,
       required bool descent,
-      required int heat}) async {
+      required int heat,
+      Set<TowerHeatRule>? carte}) async {
     SharedPreferences.setMockInitialValues({
       towerMarksPrefsKey: jsonEncode(progress.toJson()),
     });
@@ -62,6 +64,7 @@ void main() {
         raceId: 'human',
         professionId: calling,
         heat: heat,
+        carte: carte,
         descent: descent);
     app.dispose();
     final again = await openApp();
@@ -137,4 +140,42 @@ void main() {
       });
     }
   }
+
+  test('a Heat à la carte is the simulator\'s, asked either way', () async {
+    final wrong = <String>{};
+    for (final descent in [false, true]) {
+      for (final picks in [
+        {TowerHeatRule.embers, TowerHeatRule.flame},
+        {TowerHeatRule.smoke, TowerHeatRule.pyre, TowerHeatRule.ash},
+      ]) {
+        final heat = towerCarteHeatOf(picks)!;
+        final bot =
+            byTheBot(veteran, calling: 'mage', descent: descent, heat: heat);
+        // The Heat step answers the number; the picks may be passed as such.
+        for (final (how, app) in [
+          (
+            'its number',
+            await byTheApp(veteran,
+                calling: 'mage', descent: descent, heat: heat)
+          ),
+          (
+            'its picks',
+            await byTheApp(veteran,
+                calling: 'mage', descent: descent, heat: 0, carte: picks)
+          ),
+        ]) {
+          expect(app['heat'], heat, reason: '$picks by $how');
+          for (final key in {...app.keys, ...bot.keys}) {
+            if (_played.contains(key) || _meant.containsKey(key)) continue;
+            final a = jsonEncode(app[key]), b = jsonEncode(bot[key]);
+            if (a != b) {
+              wrong.add('$key ($picks by $how, descent $descent): '
+                  'app $a, simulator $b');
+            }
+          }
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
 }
