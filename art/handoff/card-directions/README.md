@@ -6,3 +6,6 @@ Four directions, common only, drawn by PixelLab at 216x400 (the API takes it, 1 
 - D: grey limestone slab with a flat bevelled border and iron pins (my own idea). Clean and calm, very pale.
 First tries (scenes: an arch, a banner in a hall) are in rawC `E_*_0_s1`.
 Cost: 7 gens (4 first tries, 3 retries with A, C, D). 
+
+## v2 — corrected by hand (`*_v2.png`, board `docs/art/boards/card-directions-v2.png`)
+No pasted window: the item sits in a place that belongs to the card. A: a recessed niche in the planks (darkened planks, shadow on the top and left walls, light lip) and a plain nailed board of PixelLab's own plank for name and number. B: the vellum itself inside the painted border, side ornament copied from the swirls, outer band cut. C: two PixelLab redraws as a real tapestry (`direction_C1`: gold-stitched wool with folds; `direction_C`: deep red wool in a rope border with a cream stitched braid; the transparent hole PixelLab left on the right is filled with wool colour). D: a carved hollow in the stone (darker stone, shadowed top and left). Code: `cardG.py`. Cost: 2 more gens (C), 9 of the 24 used, 15 left.
