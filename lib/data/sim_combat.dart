@@ -1183,6 +1183,33 @@ int debugSimEmptyFaceRolled = 0;
 @visibleForTesting
 bool simSkillExtras = true;
 
+/// The app's fight, as the study of QA's docs/qa/descent-540.md plays it
+/// (off by default: today's simulator). [simEchoFaces]: an Echo face plays
+/// the face the hero played last round (fight_dice_rules.dart _playedFor),
+/// and the calling's meter counts the copy (the December fixes).
+/// [simMomentum]: the party's momentum (fight_rounds.dart): each blow
+/// landed adds 1 up to [simMomentumNeeded], a blow taken takes 1 off, a
+/// full momentum makes the next strike a sure critical; Hawk's Mark fills
+/// it. [simWardBite]: a ward's shield (Thornwall, Frost Margin) lays its
+/// status on the foe that strikes it. [simBonusRolls]: Windwalker's roll
+/// granted to the next round.
+@visibleForTesting
+bool simEchoFaces = false;
+@visibleForTesting
+bool simMomentum = false;
+@visibleForTesting
+bool simWardBite = false;
+@visibleForTesting
+bool simBonusRolls = false;
+
+/// The hits a momentum surge needs (the fight screen's threshold).
+const int simMomentumNeeded = 3;
+
+/// Tests only: how often each of them played (echo, surge, charge, ward,
+/// bonusRoll).
+@visibleForTesting
+final Map<String, int> debugSimAppFight = {};
+
 /// Tests only: how often each extra was played (pierce, splash, statusAll,
 /// second, cleanse).
 @visibleForTesting
