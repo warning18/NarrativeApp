@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.542+1624]
+
+- **A tutorial you skipped stays skipped.** Skipping the practice with Vica, when it is offered or midway, now holds for every calling and after the app is closed: no new offer, no "again?", none of Vica's tips, no gold ring and no how-to line, in the Tower and the Green Descent. Before, the tips came back right after the first fight, and the offer with the next climb. What a climb opens still opens, and arrival notices, warnings and the weather still show.
+  - Play the practice to its end and Vica's tips stay.
+  - A save from before that was offered the practice and has begun a climb counts as skipped: the game never kept which of the two it was.
+  - Settings' "Show all tutorials again" brings all of it back. With Tutorials turned off, the Tower's stay away too.
+
 ## [2.10.541+1623]
 
 - **A Descent's way down tells its fight's Ambush or Dark.** When you choose a way, a fight where the foes strike first or are harder to read shows it on the way's card, with the Tower's tag (the bolt for an Ambush, the red tag for the Dark). The floor page, its arrival notice and the fight then play that same condition. While the story has not yet opened the battlefield conditions, a descent tells none and plays none, decided once as it begins. New descents only; one already under way rolls its own as before.
