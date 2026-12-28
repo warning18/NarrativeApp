@@ -9,11 +9,11 @@ from frames2 import H,INK,K0,K1,K2,K3,K4,K5,K6,T,Wd,Hd,blank,put,stamp,ringfill,
 ACC={ # (dark, mid, light, hot) per tier; mid lightness ~71 < 89 < 128 < 163 < 195
  'common':(H('202E37'),H('394A50'),H('577277'),H('819796')),
  'uncommon':(H('602C2C'),H('884B2B'),H('AD7757'),H('C09473')),
- 'rare':(H('3C5E8B'),H('4F8FBA'),H('73BED3'),H('A4DDDB')),
- 'epic':(H('A23E8C'),H('DF84A5'),H('DF84A5'),H('EBEDE9')),
+ 'rare':(H('577277'),H('A8B5B2'),H('C7CFCC'),H('EBEDE9')),
+ 'epic':(H('7A367B'),H('A23E8C'),H('C65197'),H('DF84A5')),
  'legendary':(H('E8C170'),H('F2C14E'),H('FFF6E0'),H('FFF6E0')),
 }
-GEM={'common':None,'uncommon':(H('884B2B'),H('DE9E41')),'rare':(H('4F8FBA'),H('A4DDDB')),'epic':(H('7A367B'),H('C65197')),'legendary':(H('A53030'),H('CF573C'))}
+GEM={'common':None,'uncommon':(H('884B2B'),H('DE9E41')),'rare':(H('577277'),H('A8B5B2')),'epic':(H('402751'),H('C65197')),'legendary':(H('A53030'),H('CF573C'))}
 def pal(t):
     d,m,l,h=ACC[t]; g=GEM[t] or (m,l)
     return {'k':INK,'a':d,'b':m,'c':l,'d':h,'e':CR if False else H('FFF6E0'),'g':g[1],'h':g[0],'r':H('A53030'),'s':H('CF573C')}
@@ -68,11 +68,8 @@ def B(t):
     order=cs+sides+more+tb
     if t=='common':
         for (x0,y0) in ((0,0),(Wd-3,0),(0,Hd-3),(Wd-3,Hd-3)): a[y0:y0+3,x0:x0+3]=T
-    else:
-        for (cx,cy) in order[:cnt]: sa(cx,cy)
     if t=='rare':
         PL=["kkkkkkkkkkk","kcccccccccK","kcb.......k","kcb.ghg.bck","kcb.hgh.bck","kcb.ghg.bck","kcb.....bck","kcbbbbbbbck","kcccccccccK","kkkkkkkkkkk"] if False else None
-        for (cx,cy) in cs: sa(cx,cy)
         stamp(a,MEDAL25,40,Hd-11,P,False,True)
     if t=='epic':
         PLATE=["kkkkkkkkkkk","kdddddddddk","kdcccccccdk","kdcbbbbbcdk","kdcb...bcdk","kdcb.gh.bcdk".replace('.gh.','.g.'),"kdcb...bcdk","kdcbbbbbcdk","kdcccccccdk","kdddddddddk","kkkkkkkkkkk"]

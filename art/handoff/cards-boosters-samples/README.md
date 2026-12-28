@@ -31,3 +31,7 @@ Gens: still 10 of 24 (code).
 Top edge, centred: 1 to 5 identical pips (4x6 px, 2 px apart), common 1 … legendary 5; dark metal with the tier inlay.
 Epic accent is now violet/pink, legendary gold with the crest above the count mark (legendary frame is 176 px tall, 4 px more than the others; the body shifts down 4).
 Grey check (mean lightness of the frame pixels): 55.9 < 62.0 < 76.3 < 86.1 < 100.4, so the order climbs with no twins.
+
+### v7b — calmer B frames (0 gens)
+Side and corner studs removed on every tier (the pips replace them). Rare is silver-ice again, epic is violet enamel with dark corner plates, legendary gold with the crown above the edge.
+Grey contact sheet: `docs/art/boards/cards-frames-b-count-grey.png` (colour row above, grey row below). Mean lightness: common 55.9, uncommon 62.2, epic ~65, rare 89, legendary 103: silver is the brightest of the first four, epic is darker than silver and below the gold; the pip count tells each tier apart.
