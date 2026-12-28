@@ -10,10 +10,10 @@ ACC={ # (dark, mid, light, hot) per tier; mid lightness ~71 < 89 < 128 < 163 < 1
  'common':(H('202E37'),H('394A50'),H('577277'),H('819796')),
  'uncommon':(H('602C2C'),H('884B2B'),H('AD7757'),H('C09473')),
  'rare':(H('577277'),H('A8B5B2'),H('C7CFCC'),H('EBEDE9')),
- 'epic':(H('7A367B'),H('A23E8C'),H('C65197'),H('DF84A5')),
+ 'epic':(H('402751'),H('7A367B'),H('A23E8C'),H('A23E8C')),
  'legendary':(H('E8C170'),H('F2C14E'),H('FFF6E0'),H('FFF6E0')),
 }
-GEM={'common':None,'uncommon':(H('884B2B'),H('DE9E41')),'rare':(H('577277'),H('A8B5B2')),'epic':(H('402751'),H('C65197')),'legendary':(H('A53030'),H('CF573C'))}
+GEM={'common':None,'uncommon':(H('884B2B'),H('DE9E41')),'rare':(H('577277'),H('A8B5B2')),'epic':(H('402751'),H('A23E8C')),'legendary':(H('A53030'),H('CF573C'))}
 def pal(t):
     d,m,l,h=ACC[t]; g=GEM[t] or (m,l)
     return {'k':INK,'a':d,'b':m,'c':l,'d':h,'e':CR if False else H('FFF6E0'),'g':g[1],'h':g[0],'r':H('A53030'),'s':H('CF573C')}

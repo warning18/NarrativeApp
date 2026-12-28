@@ -35,3 +35,6 @@ Grey check (mean lightness of the frame pixels): 55.9 < 62.0 < 76.3 < 86.1 < 100
 ### v7b — calmer B frames (0 gens)
 Side and corner studs removed on every tier (the pips replace them). Rare is silver-ice again, epic is violet enamel with dark corner plates, legendary gold with the crown above the edge.
 Grey contact sheet: `docs/art/boards/cards-frames-b-count-grey.png` (colour row above, grey row below). Mean lightness: common 55.9, uncommon 62.2, epic ~65, rare 89, legendary 103: silver is the brightest of the first four, epic is darker than silver and below the gold; the pip count tells each tier apart.
+
+### v7c — colours (0 gens)
+Epic is dark violet enamel (Apollo purples 402751/7A367B/A23E8C, no pink) with dark-metal plates; rare is silver-ice (577277/A8B5B2/C7CFCC/EBEDE9, no blue). Mean lightness: common 55.9, uncommon 62.2, epic 55.8, rare 89.1, legendary 102.9 (epic is darker than silver and below the gold; the pips separate epic from common).
