@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.541+1623]
+
+- **A Descent's way down tells its fight's Ambush or Dark.** When you choose a way, a fight where the foes strike first or are harder to read shows it on the way's card, in the Tower's red tag. The floor page, its arrival notice and the fight then play that same condition. While the story has not yet opened the battlefield conditions, a descent tells none and plays none, decided once as it begins. New descents only; one already under way rolls its own as before.
+- **Two foes, two words.** A warden reads "Warden", a boss "Boss", on the foe's flag, the fight's plate and the end page, in the Tower and the Descent. The depth-12 boss of the Descent is now called "The Deep Hall".
+- **The Descent's pages read better on a phone.**
+  - On a short phone, a busy arrival notice (three rows or more) drops its picture so every row is in sight.
+  - Vica's tip ("Double-tap your hero") waits until the arrival notice is closed. On a tall phone it then sits low in the scene, over nothing you read.
+  - Choosing a calling scrolls its card into sight.
+  - The Tracker's and the Inker's Descent lines say what they really do.
+  - The Heat lock says where to win: "Reach the bottom (The plain descent) to open".
+
 ## [2.10.540+1622]
 
 - **New Green Descents now get their own rules: they are harder than before.** Since 2.10.470, a descent begun from the game left out the Descent's rules: its gate and quiet first depths, the Empty Face on the dice, the Descent's own foe strength and late hits, the foretold sky, the rank floor, the stun rule and the deep Treasure (and now the memory). The game's tests played them all, so the Descent was balanced with them on while you played without them. A new descent now begins with every one of them. Expect fewer wins: with every unlock, about one descent in three is won instead of four in ten, and a new player wins about one in twenty instead of one in fourteen. A descent already under way keeps the rules it began with. The Tower is unchanged.
