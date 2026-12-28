@@ -6,3 +6,12 @@ Who drew what, honestly:
 - Rarity is more ink on the page: the legendary has the fuller border and the knot; gold is only a thin thread in the knot (and one line in the Tongan band).
 Flaws: wave and india borders are thin at 112 px wide and the Indian one reads like airmail stripes; the Tongan legendary border is heavy; the knots are simple loops; the page's top edge carries the motif so UX-2's pip row may collide with it.
 Cost: 14 of the 20 used (8 old-frame tries, 2 plain-vellum tries at 50, 2 at 20 (ink and tonga), 1 ink legendary at 20, 1 ...). 6 left.
+
+## v2 (`*_v2.png`, board `docs/art/boards/card-embellishments-four-styles-v2.png`): real drawings placed by hand
+Method change (Manager): no init image, one ornament alone on a plain background from PixelLab, then cut, mirrored, rotated, recoloured and placed by hand (`genI.py`, `cardM.py`; the ornament PNGs are in `art/pixellab-cards-boosters/rawC/I_*`).
+- wave: a great curling wave with claw-like foam (PixelLab); common = one crest rising from the bottom edge and a blue drop; legendary = crests climbing the left side, a blue knot, a gold dot.
+- Tongan: a bark-cloth strip of bold triangles (PixelLab, second try; the first came back as a plain brown slab); common = bottom strip and a brown drop; legendary = strips on top, bottom and both sides (24 px wide), a brown knot, a gold dot.
+- Indian: a lotus and leaf block-print strip in indigo and madder (PixelLab); common = bottom strip and an indigo drop ringed by red dots; legendary = bottom and side strips, a knot, a gold dot.
+- ink: the dry-brush page and seal (PixelLab); a drop 24 px high; the legendary has the ink rope knot (PixelLab, second try; the first was a thin line) in the lower right with a gold dot. The knot in the three other styles is the same sprite recoloured, not redrawn.
+Gens: 20 of 20 used (6 for ornaments: wave, Tongan x2, Indian, ink x2). No more without the Manager's word.
+Flaws: the placements are drafts. The knot and the strips overlap UX-2's text zone (the knot sits at about x146..210, y250..352); UX-2's free zones were asked and not yet known. The rotated wave on the left side reads as a hanging claw; the legendary Tongan sides are narrow cuts of the strip; the knot looks like a rope loop rather than a tied knot.
