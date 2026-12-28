@@ -146,6 +146,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byKey(const Key('tower_flying_card')), findsWidgets,
           reason: 'the card flies to its tab');
+      // A tap anywhere reads the flight to its end.
+      await tester.tapAt(const Offset(180, 20));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const Key('tower_flying_card')), findsNothing,
+          reason: 'a tap skips the flight');
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('tower_flying_card')), findsNothing,
           reason: 'landed within the 400 ms budget');

@@ -77,6 +77,12 @@ void main() {
         );
 
     test('a Growth face gains a point each time it is played', () {
+      // The keyword alone: the momentum's sure criticals (simMomentum, the
+      // app's fight, the simulator's default since 28 December 2026) land
+      // in other rounds in the two fights and would blur the count (seed 0
+      // tied at 15; QA's OK).
+      simMomentum = false;
+      addTearDown(() => simMomentum = true);
       for (var seed = 0; seed < 8; seed++) {
         final plain = fight(hero(_face('Attack', 1)), seed);
         final growth = fight(hero(_face('Attack', 1, ['growth'])), seed);

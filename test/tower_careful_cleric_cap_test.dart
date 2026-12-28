@@ -90,6 +90,9 @@ void main() {
     // health x1.01 to x1.03 from floor 6 by calling, the user's yes; on
     // rules 33 still the old pin; this player, who casts every spell, loses
     // 1.6 points to the x1.03): was 602 / 60005.
-    expect(pin, (top: 555, floorSum: 60202));
+    // 2.10.543 (the simulator plays the app's fight: momentum, Echo, the
+    // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
+    // was 555 / 60202.
+    expect(pin, (top: 580, floorSum: 60184));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

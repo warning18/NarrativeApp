@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.543+1625]
+
+- **The packs are medieval.** Gear is a leather pack, supplies a linen one, the purse a red velvet one and the gamble a dark cloth one with its red "?", each with a crimped top and its own stamp, instead of the same beige letter. Same size, same place, same words under them.
+- **A gold seal in the Descent.** A pack whose own cards are dealt at Gold or better wears a gold seal and brass corners. The Tower's packs, the gamble and the clans' keep the plain look.
+- **Opening a pack keeps the room.** No more zoom into the dark: the pack opens in place, its cards rise out of it and the others fade. The packs no longer come back whole for an instant before the cards. A tap skips it, and with Reduce Motion it opens straight to the cards.
+- **A card taken flies to its tab from where it lay**, bigger, and a tap skips the flight.
+- **The lines under the packs say you keep one.** "Pick 1 of 3 pieces of gear", "Pick 1: potions or gear", "Pick 1: coins or lesser gear" (« 1 équipement au choix sur 3 », « Au choix : potions ou équipement », « Au choix : pièces ou petit équipement »): gear is never "pièces" again, so coins are not mistaken for it.
+- **The Tracker's training says what to do at 5 Aim.**
+
 ## [2.10.542+1624]
 
 - **A tutorial you skipped stays skipped.** Skipping the practice with Vica, when it is offered or midway, now holds for every calling and after the app is closed: no new offer, no "again?", none of Vica's tips, no gold ring and no how-to line, in the Tower and the Green Descent. Before, the tips came back right after the first fight, and the offer with the next climb. What a climb opens still opens, and arrival notices, warnings and the weather still show.

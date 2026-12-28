@@ -136,8 +136,8 @@ Widget _towerPouchEmblem(TowerPouch pouch) {
 
 /// [pouch] as its packet, [width] wide, at [open] (0 sealed, 1 open).
 Widget towerPacketOf(WidgetRef ref, TowerPouch pouch, double width,
-        {double open = 0}) =>
-    TowerPacket(pouch: pouch, width: width, open: open);
+        {double open = 0, bool better = false}) =>
+    TowerPacket(pouch: pouch, width: width, open: open, better: better);
 
 /// One pouch's tall back, [width] logical pixels wide.
 class TowerPouchBack extends ConsumerWidget {
@@ -145,11 +145,15 @@ class TowerPouchBack extends ConsumerWidget {
       {super.key,
       required this.pouch,
       required this.width,
-      this.plate = false});
+      this.plate = false,
+      this.better = false});
 
   final TowerPouch pouch;
   final double width;
   final bool plate;
+
+  /// The pack wears the gold seal (towerPacketIsBetter).
+  final bool better;
 
   /// The name is not drawn on the back (the user, 7 December 2026: the hint
   /// under it says what is inside); it stays for screen readers.
@@ -157,8 +161,9 @@ class TowerPouchBack extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
       label: towerPouchLabel(ref, pouch),
       child: ExcludeSemantics(
-          child:
-              towerPacketsOn ? towerPacketOf(ref, pouch, width) : _back(ref)));
+          child: towerPacketsOn
+              ? towerPacketOf(ref, pouch, width, better: better)
+              : _back(ref)));
 
   Widget _back(WidgetRef ref) => SizedBox(
         width: width,
@@ -187,10 +192,14 @@ class TowerPouchStep extends ConsumerStatefulWidget {
       this.preferredStat = '',
       this.standingLine,
       this.statPace = false,
-      this.gearPieces = 3});
+      this.gearPieces = 3,
+      this.better = const {}});
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
+
+  /// The packs that wear the gold seal (towerPacketIsBetter).
+  final Set<TowerPouch> better;
 
   /// The hero's calling and its damage stat: a clan's stat card never gives
   /// a cleric, a mage or a ranger their own ([towerStatCardGives]), so the
@@ -239,7 +248,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
     super.didChangeDependencies();
     // The packet's other states and the seal's halves load before a tap
     // opens one, so the opening never shows a blank packet.
-    if (towerPacketsOn) towerPacketPrecache(context, widget.pouches);
+    if (towerPacketsOn) {
+      towerPacketPrecache(context, widget.pouches, better: widget.better);
+    }
   }
 
   void _open(int index) {
@@ -345,7 +356,10 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
               child: Transform.rotate(
                 angle: (i - mid) * (towerPacketsOn ? _packetTilt : _fanTilt),
                 alignment: Alignment.bottomCenter,
-                child: TowerPouchBack(pouch: pouches[i], width: width),
+                child: TowerPouchBack(
+                    pouch: pouches[i],
+                    width: width,
+                    better: widget.better.contains(pouches[i])),
               ),
             ),
           );
@@ -394,12 +408,14 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                               (towerPacketsOn ? _packetTilt : _fanTilt),
                           alignment: Alignment.bottomCenter,
                           child: towerPacketOf(ref, pouches[i], width,
+                              better: widget.better.contains(pouches[i]),
                               open: (v / TowerMotion.tearHandOff)
                                   .clamp(0.0, 1.0)))
                       : TowerPouchTear(t: v, seed: i, child: child));
             }
             // The others fall away at the same time, leaning off.
-            final f = Curves.easeIn.transform((v / 0.7).clamp(0.0, 1.0));
+            final f = Curves.easeIn
+                .transform((v / (towerPacketsOn ? 0.4 : 0.7)).clamp(0.0, 1.0));
             return Opacity(
                 opacity: (1 - f).clamp(0.0, 1.0),
                 child: Transform.translate(
@@ -410,9 +426,12 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
           }
 
           // The zoom into the gap, then out through it to the offer's cards.
-          final zoomFrom = towerPacketsOn ? 0.6 : 0.35;
-          final zoom = Curves.easeIn
-              .transform(((v - zoomFrom) / (1 - zoomFrom)).clamp(0.0, 1.0));
+          final zoomFrom = towerPacketsOn ? 1.0 : 0.35;
+          // (The packets keep the room: no zoom, no dark.)
+          final zoom = towerPacketsOn
+              ? 0.0
+              : Curves.easeIn
+                  .transform(((v - zoomFrom) / (1 - zoomFrom)).clamp(0.0, 1.0));
           final tornCentre = _taken < 0
               ? 0.0
               : (_handLeft(_taken, box, width, mid, spread) + width / 2) /
@@ -460,8 +479,10 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                           key: Key('tower_pouch_$i'),
                           behavior: HitTestBehavior.opaque,
                           onTap: () => tap(i),
-                          child:
-                              TowerPouchBack(pouch: pouches[i], width: width),
+                          child: TowerPouchBack(
+                              pouch: pouches[i],
+                              width: width,
+                              better: widget.better.contains(pouches[i])),
                         ),
                       ),
                     )),
@@ -477,7 +498,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
 
           // The gap fills with dark as the zoom reaches it: the cards of the
           // offer come out of it.
-          final veil = _taken < 0 ? 0.0 : ((v - 0.45) / 0.37).clamp(0.0, 1.0);
+          final veil = _taken < 0 || towerPacketsOn
+              ? 0.0
+              : ((v - 0.45) / 0.37).clamp(0.0, 1.0);
           return Stack(clipBehavior: Clip.none, children: [
             Transform.scale(
                 scale: 1 + 2.6 * zoom,

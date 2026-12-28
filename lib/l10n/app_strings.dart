@@ -4922,16 +4922,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Pari',
   },
   'tower_pouch_gear_hint': {
-    AppLanguage.en: '{n} pieces of gear',
-    AppLanguage.fr: '{n} pièces d’équipement',
+    AppLanguage.en: 'Pick 1 of {n} pieces of gear',
+    AppLanguage.fr: '1 équipement au choix sur {n}',
   },
   'tower_pouch_supplies_hint': {
-    AppLanguage.en: 'Potions and one piece of gear',
-    AppLanguage.fr: 'Des potions et une pièce d’équipement',
+    AppLanguage.en: 'Pick 1: potions or gear',
+    AppLanguage.fr: 'Au choix\u00a0: potions ou équipement',
   },
   'tower_pouch_purse_hint': {
-    AppLanguage.en: 'Coins and two lesser pieces of gear',
-    AppLanguage.fr: 'Des pièces et deux pièces mineures',
+    AppLanguage.en: 'Pick 1: coins or lesser gear',
+    AppLanguage.fr: 'Au choix\u00a0: pièces ou petit équipement',
   },
   'tower_pouch_gamble_hint': {
     AppLanguage.en: 'A wager: one card hidden',
@@ -16027,9 +16027,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_ranger_meter': {
     AppLanguage.en:
-        'That is your Aim. Each striking face adds 1 the moment it lands, rerolls too. With Steady Breath, a face that does not strike adds 1 as well, once a round.',
+        'That is your Aim. Each striking face adds 1 the moment it lands, rerolls too. At 5, confirm a strike: a big hit!',
     AppLanguage.fr:
-        'Voilà votre Visée. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises. Avec Souffle posé, une face qui ne frappe pas ajoute aussi 1, une fois par tour.',
+        'Voilà votre Visée. Chaque face qui frappe ajoute 1 dès qu’elle tombe, relances comprises. À 5, confirmez une frappe\u00a0: gros coup\u00a0!',
   },
   'practice_ranger_full': {
     AppLanguage.en: 'Fill the Aim to 5: roll and reroll striking faces.',

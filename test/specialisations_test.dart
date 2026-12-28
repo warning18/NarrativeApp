@@ -233,11 +233,17 @@ void main() {
           silent.add(info.id);
           continue;
         }
-        final more = measure(info.professionId, const [], runs * 3);
-        final moreSpec = measure(info.professionId, [info.id], runs * 3);
-        if (moreSpec.win == more.win && moreSpec.rounds == more.rounds) {
-          silent.add(info.id);
+        // Still silent on three times the runs: once more on nine times
+        // (2.10.543: with the app's fight a fight ends sooner and the Censer
+        // Drawer's ink overflows less, silent on 6 runs, playing on 12 and
+        // 18; QA's OK, for every specialisation).
+        bool quiet(int times) {
+          final more = measure(info.professionId, const [], times);
+          final moreSpec = measure(info.professionId, [info.id], times);
+          return moreSpec.win == more.win && moreSpec.rounds == more.rounds;
         }
+
+        if (quiet(runs * 3) && quiet(runs * 9)) silent.add(info.id);
       }
     }
     if (Platform.environment['SPECS_RUNS'] != null) {

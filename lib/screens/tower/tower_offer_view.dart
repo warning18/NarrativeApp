@@ -76,6 +76,7 @@ import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
+import 'tower_packet.dart' show towerPacketIsBetter;
 import 'tower_pantheon.dart';
 import 'tower_clan_cards.dart';
 import 'tower_coin_view.dart';
@@ -1729,6 +1730,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         TowerPouchStep(
             standingLine: (clan) => towerClanLine(ref, run, widget.data, clan),
             pouches: pouches,
+            better: {
+              for (final p in pouches)
+                if (towerPacketIsBetter(run, p)) p
+            },
             professionId: run.professionId,
             preferredStat: towerHeroOf(run, widget.data).preferredStat,
             statPace: run.clanOathPace,
@@ -1822,7 +1827,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             TowerShortcutWonLine(widget.event!),
                           ],
                           SizedBox(height: short ? 4 : 10),
-                          ClanHandFan(
+                          TowerCardsRise(
+                              child: ClanHandFan(
                             spread: true,
                             maxHeight: math.max(room, 200),
                             up: short ? 0.71 : 0.84,
@@ -1847,7 +1853,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             onTap: (k) => setState(() => _held = k),
                             onLift: (k) => setState(() => _held = k),
                             onSwipeUp: _choose,
-                          ),
+                          )),
                           ConstrainedBox(
                             constraints: BoxConstraints(minHeight: wordsRoom),
                             child: Row(

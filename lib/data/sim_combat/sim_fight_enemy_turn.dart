@@ -552,6 +552,14 @@ extension _SimFightEnemyTurn on _SimFight {
           skill: move.skillId,
           damage: min(taken, c.currentHealth),
           round: rounds);
+      // The app's fight: a blow taken costs a momentum; a ward on the raised
+      // shield wounds the foe that strikes it.
+      if (simMomentum && taken > 0) momentum = max(0, momentum - 1);
+      final bite = ward;
+      if (simWardBite && bite != null && !dodged && block > 0 && e.isAlive) {
+        e.statusEffects = applyStatusEffect(e.statusEffects, bite);
+        countAppFight('ward');
+      }
       c.currentHealth = max(0, c.currentHealth - taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {
@@ -565,6 +573,7 @@ extension _SimFightEnemyTurn on _SimFight {
         phasesEntered += e.advancePhases();
       }
       block = 0;
+      if (simWardBite) ward = null;
       // A Venomous foe's plain blow poisons, unless a parry stopped it
       // outright.
       if (!dodged && !c.isKnockedOut) {

@@ -68,7 +68,7 @@ class TowerMotion {
   /// A pouch torn apart down its middle, with the zoom into the gap; the
   /// pouch's cards come at [tearHandOff] of it.
   static const Duration tear = Duration(milliseconds: 900);
-  static const double tearHandOff = 0.82;
+  static const double tearHandOff = 0.6;
 
   /// A card flying to its tab.
   static const Duration fly = Duration(milliseconds: 380);
@@ -124,18 +124,31 @@ class TowerStepSwitcher extends ConsumerWidget {
         // without a card.
         final selfExit =
             left.startsWith('doors_') || left.startsWith('pouches_');
-        if (motion.full && selfExit) return c;
+        // The same wrapper the step had while it was the current one (its
+        // fade, its scale), only still: a different shape rebuilds the step
+        // under it and its state is lost, the pouches then came back whole for
+        // an instant after the tear (UX-3's review of 2.10.540, point 4).
+        if (motion.full && selfExit) {
+          // The room stays, the opened pack leaves with its step as the cards
+          // come out of it: it holds for the first of the move, then fades.
+          return FadeTransition(
+            opacity: animation.drive(CurveTween(curve: const Interval(0, 0.6))),
+            child: AnimatedBuilder(
+              animation: animation,
+              child: c,
+              builder: (_, child) => Transform.scale(scale: 1, child: child),
+            ),
+          );
+        }
         if (motion.full && incoming && _leadsFromOwnExit) {
           final cards = stepKey.startsWith('cards_');
           return FadeTransition(
-            opacity: animation,
-            child: cards
-                ? ScaleTransition(
-                    // The pouch's cards fan out of where it opened.
-                    scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
-                    alignment: const Alignment(0, -0.2),
-                    child: c)
-                : c,
+            // The cards bring their own rise (TowerCardsRise); the words
+            // around them come in over the second part.
+            opacity: cards
+                ? animation.drive(CurveTween(curve: const Interval(0.3, 1)))
+                : animation,
+            child: cards ? TowerRiseScope(animation: animation, child: c) : c,
           );
         }
         // One after the other, never both at once: the step left is gone by
@@ -157,6 +170,54 @@ class TowerStepSwitcher extends ConsumerWidget {
         );
       },
       child: inner,
+    );
+  }
+}
+
+/// The move of the step the cards of a table come in with, for its hand to
+/// rise out of the pack (TowerCardsRise).
+class TowerRiseScope extends InheritedWidget {
+  const TowerRiseScope(
+      {super.key, required this.animation, required super.child});
+
+  final Animation<double> animation;
+
+  static TowerRiseScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TowerRiseScope>();
+
+  @override
+  bool updateShouldNotify(TowerRiseScope old) => old.animation != animation;
+}
+
+/// A table's hand that rises out of the pack opened above it while the step
+/// moves in (Full only: with no scope it is just [child]): from a little
+/// smaller, up from under, to its place.
+class TowerCardsRise extends StatelessWidget {
+  const TowerCardsRise({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = TowerRiseScope.maybeOf(context);
+    if (scope == null) return child;
+    return AnimatedBuilder(
+      animation: scope.animation,
+      child: child,
+      builder: (_, child) {
+        final t = Curves.easeOutCubic.transform(scope.animation.value);
+        if (t >= 1) return child!;
+        return Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, -90 * (1 - t)),
+            child: Transform.scale(
+                scale: 0.55 + 0.45 * t,
+                alignment: Alignment.topCenter,
+                child: child),
+          ),
+        );
+      },
     );
   }
 }

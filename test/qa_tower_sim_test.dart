@@ -144,7 +144,11 @@ const _floor20Pouches = (min: 0.26, max: 0.36);
 // on a plain Guard or Strike instead of overwriting one it holds): with the
 // floor events off, floor 20 on the guard seeds 0.152, over the band's edge.
 // Re-centred, as wide as before (it was 0.09 to 0.15).
-const _floor20 = (min: 0.12, max: 0.18);
+// 2.10.543, the simulator plays the app's fight (momentum, Echo, the shield's
+// ward, Windwalker; the user's yes of 28 December 2026): with the floor
+// events off, floor 20 on the guard seeds 0.184, over the band's edge.
+// Re-centred, as wide as before (QA's OK; it was 0.12 to 0.18).
+const _floor20 = (min: 0.15, max: 0.21);
 // v2.10.250 (rules 17, the loot every 3 floors, the user's "fewer,
 // richer"): the top with none 0.014 on the guard seeds (1.72% on 1,000 seeds
 // a calling, under the 2% cap); floor 20 0.190 and the top with all 0.202
@@ -228,7 +232,11 @@ const _topSeeds = 1000;
 // the honest bot (it places a learned skill as the app's offer does) on
 // rules 16's climbs, which have no Empty Face; read by the events-off test
 // alone (the live balance takes _topAllPouches).
-const _topAll = (min: 0.10, max: 0.19);
+// 2.10.543, the simulator plays the app's fight (the user's yes of 28
+// December 2026): with the floor events off, every unlock's top on the guard
+// seeds 0.192, over the band's edge. Re-centred, as wide as before (QA's OK;
+// it was 0.10 to 0.19).
+const _topAll = (min: 0.15, max: 0.24);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
 /// the foes' scale and the floors' extras of floor events PR 2 are set for
