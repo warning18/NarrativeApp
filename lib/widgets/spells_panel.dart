@@ -70,14 +70,14 @@ class StarterGlyphs extends StatelessWidget {
   }
 }
 
-/// The one button that opens the spell list: "Spells n/m", n castable now of
-/// m known. Dim when none is affordable (it still opens, to read them); no tap
-/// at all while the foes act.
 /// The spells button lit: its gold, its ground and its glow.
 const Color spellsLitGold = Color(0xFFE2BE62);
 const Color spellsLitGround = Color(0xFF3A2E12);
 const Color spellsLitGlow = Color(0x88E2BE62);
 
+/// The one button that opens the spell list: "Spells n/m", n castable now of
+/// m known. Dim when none is affordable (it still opens, to read them); no tap
+/// at all while the foes act.
 class SpellsButton extends StatelessWidget {
   const SpellsButton({
     super.key,

@@ -8244,7 +8244,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'loot_line_health': {AppLanguage.en: 'Health', AppLanguage.fr: 'Santé'},
   'loot_line_spell': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
-  'loot_line_spell_mage': {AppLanguage.en: 'Line', AppLanguage.fr: 'Trait'},
+  'loot_line_spell_mage': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
   'loot_line_spell_learnt': {
     AppLanguage.en: 'Learnt',
     AppLanguage.fr: 'Appris',
@@ -11033,8 +11033,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'spell_needs_label': {AppLanguage.en: 'needs', AppLanguage.fr: 'faut'},
   'drawer_starters_title': {
-    AppLanguage.en: 'First strokes',
-    AppLanguage.fr: 'Premiers traits',
+    AppLanguage.en: 'First spells',
+    AppLanguage.fr: 'Premiers sorts',
   },
   // A Drawer's line one drop of ink short, paid in health (Open Nib).
   'spell_blood_cost': {
@@ -15955,9 +15955,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'practice_mage_starters': {
     AppLanguage.en:
-        'Your first strokes, by the bar. Full Nib works from floor 1, Both Strokes from floor 5, Open Nib from floor 10. Tap (i) to read them.',
+        'Your first spells, by the bar. Full Nib works from floor 1, Both Hands from floor 5, Open Nib from floor 10. Tap (i) to read them.',
     AppLanguage.fr:
-        'Vos premiers traits, près de la jauge. Plume pleine dès l’étage 1, Deux traits dès l’étage 5, Plume ouverte dès l’étage 10. Touchez (i) pour les lire.',
+        'Vos premiers sorts, près de la jauge. Plume pleine dès l’étage 1, Les deux mains dès l’étage 5, Plume ouverte dès l’étage 10. Touchez (i) pour les lire.',
   },
   'practice_warrior_meter': {
     AppLanguage.en:
@@ -19751,7 +19751,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'sign_slot_guard': {AppLanguage.en: 'Guard', AppLanguage.fr: 'Garde'},
   'sign_slot_mend': {AppLanguage.en: 'Mend', AppLanguage.fr: 'Soin'},
   'sign_slot_spell': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
-  'sign_slot_spell_mage': {AppLanguage.en: 'Line', AppLanguage.fr: 'Trait'},
+  'sign_slot_spell_mage': {AppLanguage.en: 'Spell', AppLanguage.fr: 'Sort'},
   'sign_slot_passive': {AppLanguage.en: 'Passive', AppLanguage.fr: 'Passif'},
   'sign_status_chill': {
     AppLanguage.en: 'a chill ({m} for {d} turns)',
@@ -19863,8 +19863,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Les sorts infligent et soignent +{v}\u00a0%.',
   },
   'sign_fx_spellDamagePercent_mage': {
-    AppLanguage.en: 'Lines deal and heal +{v}%.',
-    AppLanguage.fr: 'Les traits infligent et soignent +{v}\u00a0%.',
+    AppLanguage.en: 'Spells deal and heal +{v}%.',
+    AppLanguage.fr: 'Les sorts infligent et soignent +{v}\u00a0%.',
   },
   'sign_fx_spellCostLess': {
     AppLanguage.en: 'Spells cost {v} less mana (never under 1).',
@@ -19872,17 +19872,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Les sorts coûtent {v}\u00a0mana de moins (jamais moins de 1).',
   },
   'sign_fx_spellCostLess_mage': {
-    AppLanguage.en: 'Lines cost {v} less ink (never under 1).',
+    AppLanguage.en: 'Spells cost {v} less ink (never under 1).',
     AppLanguage.fr:
-        'Les traits coûtent {v} d’encre de moins (jamais moins de 1).',
+        'Les sorts coûtent {v} d’encre de moins (jamais moins de 1).',
   },
   'sign_fx_spellStatus': {
     AppLanguage.en: 'Spells: {c}% chance to inflict {s}.',
     AppLanguage.fr: 'Sorts\u00a0: {c}\u00a0% de chances d’infliger {s}.',
   },
   'sign_fx_spellStatus_mage': {
-    AppLanguage.en: 'Lines: {c}% chance to inflict {s}.',
-    AppLanguage.fr: 'Traits\u00a0: {c}\u00a0% de chances d’infliger {s}.',
+    AppLanguage.en: 'Spells: {c}% chance to inflict {s}.',
+    AppLanguage.fr: 'Sorts\u00a0: {c}\u00a0% de chances d’infliger {s}.',
   },
   'sign_fx_maxHealth': {
     AppLanguage.en: '+{v} max health in fights.',

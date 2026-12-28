@@ -75,8 +75,6 @@ extension _FightCards on _FightScreenState {
     return null;
   }
 
-  /// The weakness (red, ×3) and resistance (grey, ×½) marks on [enemy]'s
-  /// nameplate. A weak mark is ringed while the picked die has its element.
   /// The elements the living party can strike with: their dice's faces
   /// and the skills set on them, and the hero's known damage spells
   /// (a spell's element meets a weakness too, fight_actions.dart), whatever
@@ -97,6 +95,8 @@ extension _FightCards on _FightScreenState {
     };
   }
 
+  /// The weakness (red, ×3) and resistance (grey, ×½) marks on [enemy]'s
+  /// nameplate. A weak mark is ringed while the picked die has its element.
   List<FightMark> _elementMarks(_EnemyMember enemy) {
     final lang = ref.watch(appLanguageProvider);
     final known = _knownElementsFor(enemy);

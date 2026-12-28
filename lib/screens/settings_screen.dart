@@ -688,9 +688,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// Which row is open (one at a time).
   String? _open;
 
-  /// A section of the page: one row; a tap opens its settings and closes the
-  /// one that was open; the open row wears a thin frame, so where it ends is
-  /// plain.
   /// "Replay all tutorials": the story's and the Tower's (its practice
   /// offered, Vica's lines, the rings and the how-to lines).
   Widget _tutorialReplay(BuildContext context, Key key) => Align(
@@ -722,6 +719,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       );
 
+  /// A section of the page: one row; a tap opens its settings and closes the
+  /// one that was open; the open row wears a thin frame, so where it ends is
+  /// plain.
   Widget _fold(String titleKey, List<Widget> children) {
     final theme = Theme.of(context);
     final open = _open == titleKey;
