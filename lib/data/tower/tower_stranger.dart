@@ -30,6 +30,7 @@ import 'tower_doors.dart';
 import 'tower_events.dart'
     show TowerEventKind, TowerStockKind, towerMapEventKindAt;
 import 'tower_hero.dart';
+import 'tower_memory.dart' show towerMemoryKeeperRoll;
 import 'tower_levelup_loot.dart' show towerLootContextOf, towerLootTierFor;
 import 'tower_rare_cards.dart';
 import 'tower_rules4.dart' show towerRoundTwoOf;
@@ -100,15 +101,19 @@ TowerKeeper towerKeeperLookOf(int seed, int floor) =>
 
 /// Whether the merchant met by chance after [floor] of the climb of [seed]
 /// is the Stranger (the seed's own draw, apart from every stream).
-bool towerStrangerRoll(int seed, int floor) =>
-    towerStrangerRollValue(seed, floor) < towerStrangerChance;
+bool towerStrangerRoll(int seed, int floor,
+        {Map<String, double> memory = const {}}) =>
+    towerStrangerRollValue(seed, floor, memory: memory) < towerStrangerChance;
 
 /// The keeper draw of the merchant met by chance after [floor] of the climb
 /// of [seed] (0 to 1): below [towerStrangerChance] the Stranger's (or, on
 /// rules 23, a rare merchant's: tower_rare_merchants.dart), else the
-/// trader's.
-double towerStrangerRollValue(int seed, int floor) =>
-    Random(seed * 48271 + floor * 2654435 + 911).nextDouble();
+/// trader's. Rules 36: read through the run's [memory]
+/// (towerMemoryKeeperRoll; today's draw when it weighs none).
+double towerStrangerRollValue(int seed, int floor,
+        {Map<String, double> memory = const {}}) =>
+    towerMemoryKeeperRoll(memory,
+        Random(seed * 48271 + floor * 2654435 + 911).nextDouble(), floor);
 
 /// Whether a merchant after [floor] may be the Stranger on [rules]: rules
 /// 19 or more, and not a fixed shop's floor ([floor9], towerShopFloorsOf's).
@@ -249,6 +254,7 @@ List<TowerMapLine> towerMapScrapOf(TowerRun run, TowerData data) => [
             event: towerMapEventKindAt(run, f),
             doors: run.doorsOn && k >= 0
                 ? towerDoorDrawOf(run.seed, k,
+                    memory: run.memory,
                     testOpen: run.setbacks < towerSetbacksPerRun,
                     fresh: run.freshDoors)
                 : const [],

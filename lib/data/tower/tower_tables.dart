@@ -262,9 +262,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// 35, the Descent's Treasure (towerTreasureRules, the user's yes of 27
 /// December 2026): a descent begun on rules 35 or later finds a step up for
 /// the slot it wears least in a Treasure from depth 7, its foes ×1.035 from
-/// there; a Tower climb plays as on 34. Live: a new climb plays rules 35
-/// (34 is the switch back).
-const int towerRulesLive = 35;
+/// there; a Tower climb plays as on 34.
+///
+/// 36, the encounter memory (towerMemoryRules, the user's yes of 28
+/// December 2026; tower_memory.dart): the merchant's keeper (the Stranger
+/// and the three rare merchants), the merchant or the bargain, the fork's
+/// doors and the Descent's events weigh more the longer the player has not
+/// met them; how many are met never changes. Live: a new climb plays rules
+/// 36 (35 is the switch back).
+const int towerRulesLive = 36;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -359,6 +365,11 @@ const int towerStunRules = 34;
 /// from depth [descentTreasureDepth] its counterweight. Rules 34 is the stun
 /// rule's (Core-2).
 const int towerTreasureRules = 35;
+
+/// The first rules of the encounter memory (tower_memory.dart; the user's
+/// yes of 28 December 2026): a climb or a descent begun on them draws with
+/// the weights the record gives as it begins (TowerRun.memory).
+const int towerMemoryRules = 36;
 
 /// The first depth whose Treasure holds the step up, and from which the
 /// foes are [descentTreasureFoeScale] times stronger.
@@ -460,7 +471,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 35;
+const int towerRulesMax = 36;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

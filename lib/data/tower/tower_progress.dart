@@ -10,6 +10,7 @@ import 'dart:math';
 
 import 'tower_coins.dart';
 import 'tower_heat_carte.dart';
+import 'tower_memory.dart';
 import 'tower_recap.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
@@ -45,6 +46,8 @@ class TowerProgress {
     this.descentRuns = 0,
     this.descentWins = 0,
     this.descentHeatWon = -1,
+    this.memorySince = const {},
+    this.memoryMet = const {},
   }) : towerHeatWon = towerHeatWon ?? heatWon;
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
@@ -138,6 +141,13 @@ class TowerProgress {
         // none; one that can't be read, none.
         lastClimb: _lastClimbOf(json['lastClimb']),
         lastHint: json['lastHint']?.toString() ?? '',
+        // Rules 36's memory (tower_memory.dart): absent in a save from
+        // before, none (today's draws).
+        memorySince: _intMap(json['memorySince']),
+        memoryMet: {
+          for (final k in (json['memoryMet'] as List?) ?? const [])
+            k.toString(),
+        },
       );
 
   static TowerRun? _lastClimbOf(Object? json) {
@@ -237,6 +247,51 @@ class TowerProgress {
   /// ([withFirstWinCredited]), or a run banked since the rule that pays them
   /// at whatever Heat (towerFirstWinBonusOf, #1842).
   final bool firstWinSettled;
+
+  /// Rules 36's encounter memory (tower_memory.dart): for each element, by
+  /// mode ('tower.' or 'descent.' and its id), the games since a run of
+  /// rules 36 last met it, counted only in runs that reached a place where
+  /// it could appear ([memorySince]); and the elements the last such run
+  /// met ([memoryMet]). Empty in a save from before: no memory.
+  final Map<String, int> memorySince;
+  final Set<String> memoryMet;
+
+  /// The weights a run of [descent] (or a Tower climb) begun now draws
+  /// with (TowerRun.memory): each element's, only those not 1.
+  Map<String, double> memoryWeightsFor({required bool descent}) {
+    final mode = descent ? 'descent.' : 'tower.';
+    final weights = <String, double>{
+      for (final id in descent ? towerMemoryDescentIds : towerMemoryTowerIds)
+        id: towerMemoryWeight(memorySince['$mode$id'] ?? 0,
+            justMet: memoryMet.contains('$mode$id')),
+    };
+    return {
+      for (final MapEntry(:key, :value) in weights.entries)
+        if (value != 1) key: value,
+    };
+  }
+
+  /// The memory after [run] ended (rules 36): each of its mode's elements
+  /// it could have met ([towerMemoryFirstFloorOf] reached) set back to 0
+  /// and marked met when it showed it (TowerRun.seen), else one game more.
+  ({Map<String, int> since, Set<String> met}) _memoryAfter(TowerRun run) {
+    final mode = run.isDescent ? 'descent.' : 'tower.';
+    final since = {...memorySince};
+    final met = {...memoryMet};
+    for (final id
+        in run.isDescent ? towerMemoryDescentIds : towerMemoryTowerIds) {
+      if (run.floorReached < towerMemoryFirstFloorOf(id)) continue;
+      final key = '$mode$id';
+      if (run.seen.contains(id)) {
+        since[key] = 0;
+        met.add(key);
+      } else {
+        since[key] = (since[key] ?? 0) + 1;
+        met.remove(key);
+      }
+    }
+    return (since: since, met: met);
+  }
 
   /// The first-win marks this record proves were never paid: the first win
   /// of a mode was taken at Embers or above, which paid its Heat's alone.
@@ -501,7 +556,7 @@ class TowerProgress {
   /// with it.
   TowerProgress afterRun(TowerRun run) => !run.isOver
       ? this
-      : copyWith(
+      : _withMemoryAfter(run).copyWith(
           marks: marks + run.marks + firstWinBonusOf(run),
           firstWinSettled: true,
           bestFloor: !run.isDescent && run.floorReached > bestFloor
@@ -571,6 +626,14 @@ class TowerProgress {
               : lastHint,
         );
 
+  /// This record with [run]'s memory counted (rules 36): once, as it is
+  /// banked here ([afterRun]); a run without the memory changes nothing.
+  TowerProgress _withMemoryAfter(TowerRun run) {
+    if (!run.memoryRule) return this;
+    final after = _memoryAfter(run);
+    return copyWith(memorySince: after.since, memoryMet: after.met);
+  }
+
   /// The professions a new run may take.
   Set<String> get professions => {
         ...towerStartProfessions,
@@ -630,8 +693,12 @@ class TowerProgress {
     int? descentRuns,
     int? descentWins,
     int? descentHeatWon,
+    Map<String, int>? memorySince,
+    Set<String>? memoryMet,
   }) =>
       TowerProgress(
+        memorySince: memorySince ?? this.memorySince,
+        memoryMet: memoryMet ?? this.memoryMet,
         carteBest: carteBest ?? this.carteBest,
         carteWon: carteWon ?? this.carteWon,
         embersOpen: embersOpen ?? this.embersOpen,
@@ -711,6 +778,12 @@ class TowerProgress {
         if (clansRefunded) 'clansRefunded': true,
         if (callingsRefunded) 'callingsRefunded': true,
         if (firstWinSettled) 'firstWinSettled': true,
+        if (memorySince.isNotEmpty)
+          'memorySince': {
+            for (final k in memorySince.keys.toList()..sort())
+              k: memorySince[k],
+          },
+        if (memoryMet.isNotEmpty) 'memoryMet': (memoryMet.toList()..sort()),
       };
 }
 

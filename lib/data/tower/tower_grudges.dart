@@ -102,12 +102,18 @@ TowerRun towerNoteSlain(TowerRun run, Iterable<String> enemyIds) {
 
 /// [run] as it begins, with [progress]'s past copied in: the foes slain in
 /// every climb before and the clans the last one antagonised.
-TowerRun towerWithPast(TowerRun run, TowerProgress progress) =>
-    progress.kills.isEmpty && progress.lastAntagonised.isEmpty
-        ? run
-        : run.copyWith(
-            pastKills: progress.kills,
-            pastAntagonised: progress.lastAntagonised);
+TowerRun towerWithPast(TowerRun run, TowerProgress progress) {
+  // Rules 36's encounter memory (tower_memory.dart): the record's weights
+  // frozen as the run begins, a run of the memory's only.
+  final memory = run.memoryRule
+      ? progress.memoryWeightsFor(descent: run.isDescent)
+      : const <String, double>{};
+  final withMemory = memory.isEmpty ? run : run.copyWith(memory: memory);
+  return progress.kills.isEmpty && progress.lastAntagonised.isEmpty
+      ? withMemory
+      : withMemory.copyWith(
+          pastKills: progress.kills, pastAntagonised: progress.lastAntagonised);
+}
 
 /// The reason a rival may come on [run]'s floor, or null when none holds:
 /// a clan's grudge first (this climb's antagonised clans, then the last

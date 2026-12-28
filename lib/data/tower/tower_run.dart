@@ -159,6 +159,9 @@ class TowerRun {
     this.eliteTold = false,
     this.stunRule = false,
     this.treasureRule = false,
+    this.memoryRule = false,
+    this.memory = const {},
+    this.seen = const {},
     this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
@@ -447,6 +450,15 @@ class TowerRun {
       eliteTold: json['eliteTold'] == true,
       stunRule: json['stunRule'] == true,
       treasureRule: json['treasureRule'] == true,
+      memoryRule: json['memoryRule'] == true,
+      memory: {
+        for (final MapEntry(:key, :value)
+            in ((json['memory'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toDouble(),
+      },
+      seen: {
+        for (final id in (json['metIds'] as List?) ?? const []) id.toString(),
+      },
       // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
       mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
@@ -973,6 +985,17 @@ class TowerRun {
   /// stronger from there (descentTreasureFoeScale). False on a Tower climb.
   final bool treasureRule;
 
+  /// Rules 36's encounter memory (tower_memory.dart): a descent begun on
+  /// rules 36 or later keeps it (a Tower climb reads its rules). Its
+  /// [memory], the weights the record gave as it began (towerWithPast),
+  /// frozen for the whole run and saved: an element id to its weight, only
+  /// those not 1 (none: today's draws exactly). [seen], the elements this
+  /// run has shown (towerNoteSeen), counted once as it ends
+  /// (TowerProgress.afterRun).
+  final bool memoryRule;
+  final Map<String, double> memory;
+  final Set<String> seen;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1379,6 +1402,8 @@ class TowerRun {
     Set<String>? antagonised,
     Map<String, int>? pastKills,
     Set<String>? pastAntagonised,
+    Map<String, double>? memory,
+    Set<String>? seen,
     Map<String, int>? parleyClans,
     Map<int, String>? bargainDeals,
     Map<int, String>? descentStops,
@@ -1468,6 +1493,9 @@ class TowerRun {
         eliteTold: eliteTold,
         stunRule: stunRule,
         treasureRule: treasureRule,
+        memoryRule: memoryRule,
+        memory: memory ?? this.memory,
+        seen: seen ?? this.seen,
         mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
@@ -1654,6 +1682,12 @@ class TowerRun {
         if (eliteTold) 'eliteTold': true,
         if (stunRule) 'stunRule': true,
         if (treasureRule) 'treasureRule': true,
+        if (memoryRule) 'memoryRule': true,
+        if (memory.isNotEmpty)
+          'memory': {
+            for (final k in memory.keys.toList()..sort()) k: memory[k],
+          },
+        if (seen.isNotEmpty) 'metIds': (seen.toList()..sort()),
         if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
@@ -1911,6 +1945,7 @@ TowerRun towerStart({
     emptyFace: rules.clamp(1, towerRulesMax) >= towerEmptyFaceRules,
     eliteTold: rules.clamp(1, towerRulesMax) >= towerEliteToldRules,
     stunRule: rules.clamp(1, towerRulesMax) >= towerStunRules,
+    memoryRule: rules.clamp(1, towerRulesMax) >= towerMemoryRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&

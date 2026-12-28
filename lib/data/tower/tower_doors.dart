@@ -34,6 +34,7 @@ import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_rare_cards.dart' show towerHexbornTiersOf;
 import 'tower_rules4.dart' show towerHexedOf;
+import 'tower_memory.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -264,11 +265,37 @@ const int towerDoorFirstEliteFork = 2;
 /// drawn; the Elite before [towerDoorFirstEliteFork]), the Event's event (a skill test while [testOpen], a parley, and
 /// a rival or a shortcut where a skip fits: _skipFits), the Market's store
 /// (merchant or bargain in today's landing shares, towerMerchantShare to
-/// towerBargainShare), and the Event's place among the three.
+/// towerBargainShare), and the Event's place among the three. Rules 36
+/// (tower_memory.dart): with the run's [memory] weighing them, the door left
+/// out is drawn by its weight on a stream of its own (the seed's draws still
+/// taken, so the event, the slot and the fresher doors stay) and the
+/// Market's store by the merchant's and the bargain's weights; today's
+/// draws when it weighs none of them. The Event's event is the floor
+/// events', left as it is.
 List<String> towerDoorDrawOf(int seed, int k,
-    {bool testOpen = true, bool fresh = false, bool fullHealth = false}) {
+    {bool testOpen = true,
+    bool fresh = false,
+    bool fullHealth = false,
+    Map<String, double> memory = const {}}) {
   final random = towerRandom(seed, towerDoorDraw + k, TowerStream.board);
-  final drawn = random.nextInt(3);
+  final weighed = Random(seed * 92821 + k * 68917 + 36);
+  var drawn = random.nextInt(3);
+  const doorIds = ['door:market', 'door:rest', 'door:elite'];
+  if (towerMemoryMoves(memory, doorIds)) {
+    // The door met least stays in: each left out by its weight's inverse.
+    final inverse = [
+      for (final id in doorIds) 1 / towerMemoryWeightOf(memory, id),
+    ];
+    var u = weighed.nextDouble() * inverse.fold<double>(0, (a, b) => a + b);
+    drawn = 2;
+    for (var i = 0; i < 3; i++) {
+      u -= inverse[i];
+      if (u < 0) {
+        drawn = i;
+        break;
+      }
+    }
+  }
   final left = k < towerDoorFirstEliteFork ? 2 : drawn;
   final events = [
     if (testOpen) 'test',
@@ -276,10 +303,16 @@ List<String> towerDoorDrawOf(int seed, int k,
     if (_skipFits(towerForkFloors[k] + 1)) ...['rival', 'shortcut'],
   ];
   final event = events[random.nextInt(events.length)];
-  final store = random.nextDouble() <
-          towerMerchantShare / (towerMerchantShare + towerBargainShare)
-      ? 'merchant'
-      : 'bargain';
+  var merchantShare = towerMerchantShare;
+  var bargainShare = towerBargainShare;
+  if (towerMemoryMoves(memory, const ['trader', 'stranger', 'bargain'])) {
+    (merchantShare, bargainShare) =
+        towerMemoryStoreShares(memory, towerMerchantShare, towerBargainShare);
+  }
+  final store =
+      random.nextDouble() < merchantShare / (merchantShare + bargainShare)
+          ? 'merchant'
+          : 'bargain';
   final slot = random.nextInt(3);
   var others = [
     for (final (i, id) in [store, 'rest', 'elite'].indexed)
@@ -348,6 +381,7 @@ List<String> towerDoorOfferOf(TowerRun run, {bool fullHealth = false}) {
   if (k == null) return const [];
   return run.doorOffer ??
       towerDoorDrawOf(run.seed, k,
+          memory: run.memory,
           testOpen: run.setbacks < towerSetbacksPerRun,
           fresh: run.freshDoors,
           fullHealth: fullHealth);
@@ -381,7 +415,16 @@ TowerRun towerTakeDoor(TowerRun run, TowerData data, int index,
   final offer = towerDoorOfferOf(run);
   if (index < 0 || index >= offer.length) return run;
   final id = offer[index];
+  // Rules 36: the doors shown, noted as seen (TowerRun.seen).
+  final seen = run.memoryRule
+      ? {
+          ...run.seen,
+          for (final d in offer)
+            if (_memoryDoorIdOf(d) case final m?) m,
+        }
+      : run.seen;
   final taken = run.copyWith(
+    seen: seen,
     doors: [
       ...run.doors,
       for (var i = run.doors.length; i < k; i++) towerDoorSkipped,
@@ -391,7 +434,8 @@ TowerRun towerTakeDoor(TowerRun run, TowerData data, int index,
   );
   switch (towerDoorKindOf(id)) {
     case TowerDoorKind.market:
-      final opened = taken.copyWith(store: towerForkFloors[k]);
+      final opened =
+          towerNoteStoreSeen(taken.copyWith(store: towerForkFloors[k]));
       // Fresher Bargains: the character drawn as the store opens, never the
       // Ember Sister beside a Shrine (Narrative's guard).
       return id == 'bargain'
@@ -747,3 +791,13 @@ int towerDoorShortcutLandsOn(int floor, int fall) {
   }
   return min(floor + 1 + fall, gate);
 }
+
+/// The memory id of door [id] (rules 36, tower_memory.dart): the Market's
+/// (a merchant or a bargain), the Rest's and the Elite's; null for the
+/// others (the Event's event, the Shrine and the Cache are not weighed).
+String? _memoryDoorIdOf(String id) => switch (id) {
+      'merchant' || 'bargain' => 'door:market',
+      'rest' => 'door:rest',
+      'elite' => 'door:elite',
+      _ => null,
+    };

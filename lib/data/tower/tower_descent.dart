@@ -161,6 +161,8 @@ TowerRun descentStart({
     if (asked >= towerStunRules) 'stunRule': true,
     // Rules 35's Treasure, for a descent begun on rules 35 or later.
     if (asked >= towerTreasureRules) 'treasureRule': true,
+    // Rules 36's encounter memory, for a descent begun on rules 36 or later.
+    if (asked >= towerMemoryRules) 'memoryRule': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],

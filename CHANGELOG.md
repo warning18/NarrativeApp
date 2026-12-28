@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.540+1622]
+
+- **What you have not met for a while comes back sooner.** The Tower now remembers, from one climb to the next, which merchants, stores and doors you have met, and the Green Descent which of its events and rare merchants. One you have not met for a while is more likely to be the one a place holds; one you have just met is a little less likely. How many merchants, stores, doors and events a climb holds does not change, only which ones. In practice, the skill and dice sellers, which most players never met in twenty climbs, are now met by more than half of them, and a Descent event comes back the very next descent half as often. Nothing is shown about it; a new save, or one from before, starts with no memory. New climbs and descents only.
+- **A rare merchant in the Descent looks like himself.** In the Green Descent, the skill, dice or relic seller's stall showed the trader or the hooded figure while it sold the rare merchant's wares. It now shows the rare merchant, also in a descent already under way.
+
 ## [2.10.539+1621]
 
 - **A deep Treasure holds a step up.** In the Green Descent, from depth 7 a Treasure's gear pouch always holds something better for the slot you wear least: never below +2, and never in place of a piece as good. If nothing beats what you wear, the pouch stays as it was. Two new pieces come only from there: the Delver's Helm and the Delver's Boots. To keep the descent as hard as it was, its foes are a little stronger from depth 7. New descents only; one already under way, the Tower and the story are unchanged.
