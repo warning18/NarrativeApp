@@ -830,11 +830,29 @@ String _scalingStatOf(TowerRun run, TowerData data) =>
 /// less [towerGearPouchFewerOf]), the first [firstDrop] chest tiers under
 /// [tier], the others [towerGearPouchTierDrop] under it, each
 /// of a slot not on the pouch yet while one is left, none owned, none twice.
-/// Tests and the simulator only: false deals a gear pouch's pieces from
-/// their own tier alone, as before the fallback (a pouch could come short or
-/// empty late in a climb).
+/// Where a gear pouch's piece is drawn when its own tier holds none.
+enum TowerGearFallback {
+  /// Nowhere: the pouch comes short (as before; tests and the study only).
+  none,
+
+  /// The table's tier, then the tiers above it, then those below.
+  up,
+
+  /// The tiers below the piece's own first, then the table's tier, then
+  /// those above it: never a better piece than the table's unless nothing
+  /// else is left.
+  down,
+}
+
+/// Tests and the simulator only: the gear pouch's fallback.
 @visibleForTesting
-bool towerGearPouchFallback = true;
+TowerGearFallback towerGearPouchFallback = TowerGearFallback.up;
+
+/// Tests and the study only: how often a pouch piece came from another tier
+/// than its own ('up', 'down'), a Rare or Relic from over its table
+/// ('rareOver'), one under the tier the pouch is told at ('underTold').
+@visibleForTesting
+final Map<String, int> debugGearFallback = {};
 
 List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     ChestTier tier, Random random, Set<String> avoid,
@@ -852,15 +870,21 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
   final byTier = <int, Map<String, double>>{};
   Map<String, double> weightsAt(int index) => byTier.putIfAbsent(index,
       () => gearWeightsFor(context, data.items, ChestTier.values[index]));
-  List<int> tiersFrom(int first) => [
-        first,
-        if (towerGearPouchFallback)
-          for (var i = tier.index; i < ChestTier.values.length; i++)
-            if (i != first) i,
-        if (towerGearPouchFallback)
-          for (var i = tier.index - 1; i >= 0; i--)
-            if (i != first) i,
-      ];
+  List<int> tiersFrom(int first) => switch (towerGearPouchFallback) {
+        TowerGearFallback.none => [first],
+        TowerGearFallback.up => [
+            first,
+            for (var i = tier.index; i < ChestTier.values.length; i++)
+              if (i != first) i,
+            for (var i = tier.index - 1; i >= 0; i--)
+              if (i != first) i,
+          ],
+        TowerGearFallback.down => [
+            first,
+            for (var i = first - 1; i >= 0; i--) i,
+            for (var i = first + 1; i < ChestTier.values.length; i++) i,
+          ],
+      };
   final firstTiers = tiersFrom((tier.index - firstDrop).clamp(0, tier.index));
   final laterTiers =
       tiersFrom((tier.index - towerGearPouchTierDrop).clamp(0, tier.index));
@@ -869,8 +893,11 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
   while (cards.length < count) {
     bool dealt(String id) => cards.any((c) => c.id == id);
     var weights = const <String, double>{};
-    for (final t in cards.isEmpty ? firstTiers : laterTiers) {
+    final wanted = cards.isEmpty ? firstTiers : laterTiers;
+    var used = wanted.first;
+    for (final t in wanted) {
       weights = weightsAt(t);
+      used = t;
       if (weights.keys.any((id) => !dealt(id))) break;
     }
     final kept = [
@@ -898,6 +925,17 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     final id = _pickWeighted(fresh.isEmpty ? left : fresh, weights, random);
     slots.add(_slotOf(id, data));
     cards.add(TowerReward(TowerRewardKind.gear, id: id));
+    debugGearFallback.update('pieces', (n) => n + 1, ifAbsent: () => 1);
+    if (used != wanted.first) {
+      void count(String k) =>
+          debugGearFallback.update(k, (n) => n + 1, ifAbsent: () => 1);
+      count(used > wanted.first ? 'up' : 'down');
+      final rarity = (data.items[id] as Map?)?['rarity']?.toString() ?? '';
+      if (used > tier.index && (rarity == 'Rare' || rarity == 'Relic')) {
+        count('rareOver');
+      }
+      if (used < firstTiers.first) count('underTold');
+    }
   }
   return cards;
 }
