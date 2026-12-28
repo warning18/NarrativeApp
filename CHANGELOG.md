@@ -14,7 +14,7 @@ isn't reconstructable from git history alone.
 - **A gold seal in the Descent.** A pack whose own cards are dealt at Gold or better wears a gold seal and brass corners. The Tower's packs, the gamble and the clans' keep the plain look.
 - **Opening a pack keeps the room.** No more zoom into the dark: the pack opens in place, its cards rise out of it and the others fade. The packs no longer come back whole for an instant before the cards. A tap skips it, and with Reduce Motion it opens straight to the cards.
 - **A card taken flies to its tab from where it lay**, bigger, and a tap skips the flight.
-- **The purse pack's line is clearer in French:** "Des pièces et deux objets mineurs".
+- **The lines under the packs say you keep one.** "Pick 1 of 3 pieces of gear", "Pick 1: potions or gear", "Pick 1: coins or lesser gear" (« 1 équipement au choix sur 3 », « Au choix : potions ou équipement », « Au choix : pièces ou petit équipement »): gear is never "pièces" again, so coins are not mistaken for it.
 
 ## [2.10.541+1623]
 

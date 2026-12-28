@@ -4922,16 +4922,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Pari',
   },
   'tower_pouch_gear_hint': {
-    AppLanguage.en: '{n} pieces of gear',
-    AppLanguage.fr: '{n} pièces d’équipement',
+    AppLanguage.en: 'Pick 1 of {n} pieces of gear',
+    AppLanguage.fr: '1 équipement au choix sur {n}',
   },
   'tower_pouch_supplies_hint': {
-    AppLanguage.en: 'Potions and one piece of gear',
-    AppLanguage.fr: 'Des potions et une pièce d’équipement',
+    AppLanguage.en: 'Pick 1: potions or gear',
+    AppLanguage.fr: 'Au choix\u00a0: potions ou équipement',
   },
   'tower_pouch_purse_hint': {
-    AppLanguage.en: 'Coins and two lesser pieces of gear',
-    AppLanguage.fr: 'Des pièces et deux objets mineurs',
+    AppLanguage.en: 'Pick 1: coins or lesser gear',
+    AppLanguage.fr: 'Au choix\u00a0: pièces ou petit équipement',
   },
   'tower_pouch_gamble_hint': {
     AppLanguage.en: 'A wager: one card hidden',

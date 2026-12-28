@@ -75,7 +75,7 @@ void main() {
       expect(r.left, greaterThanOrEqualTo(0));
       expect(r.right, lessThanOrEqualTo(360), reason: 'pack $i inside');
     }
-    expect(find.textContaining('objets mineurs'), findsOneWidget);
+    expect(find.textContaining('petit équipement'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
