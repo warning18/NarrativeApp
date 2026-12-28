@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.542+1624]
+
+- **The packs are medieval.** Gear is a leather pack, supplies a linen one, the purse a red velvet one and the gamble a dark cloth one with its red "?", each with a crimped top and its own stamp, instead of the same beige letter. Same size, same place, same words under them.
+- **A gold seal in the Descent.** A pack whose own cards are dealt at Gold or better wears a gold seal and brass corners. The Tower's packs, the gamble and the clans' keep the plain look.
+- **Opening a pack keeps the room.** No more zoom into the dark: the pack opens in place, its cards rise out of it and the others fade. The packs no longer come back whole for an instant before the cards. A tap skips it, and with Reduce Motion it opens straight to the cards.
+- **A card taken flies to its tab from where it lay**, bigger, and a tap skips the flight.
+- **The purse pack's line is clearer in French:** "Des pièces et deux objets mineurs".
+
 ## [2.10.541+1623]
 
 - **A Descent's way down tells its fight's Ambush or Dark.** When you choose a way, a fight where the foes strike first or are harder to read shows it on the way's card, with the Tower's tag (the bolt for an Ambush, the red tag for the Dark). The floor page, its arrival notice and the fight then play that same condition. While the story has not yet opened the battlefield conditions, a descent tells none and plays none, decided once as it begins. New descents only; one already under way rolls its own as before.
