@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.546+1628]
+
+- **Every Descent tells its ambushes and dark fights, for every player.** As in the Tower, a new descent now shows on its way cards which fights are an Ambush or Dark, and plays them, even before the story has opened the battlefield conditions. It changes no win rate you could measure (a new player about 5.8 → 5.9 % of descents won, with everything unlocked about 36.2 → 36.0 %). A descent begun before that had none keeps playing without them.
+
 ## [2.10.545+1627]
 
 - **What a new player needs is lit, without a tutorial.** In a fight, the spells button turns gold while a spell can be cast. The potion's glass is named under its ring, and turns gold when your health is under half.

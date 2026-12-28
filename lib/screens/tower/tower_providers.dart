@@ -40,9 +40,6 @@ import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
 import '../../providers/game_db_providers.dart';
-import '../../data/feature_unlocks.dart' show GameFeature;
-import '../../providers/player_session_provider.dart'
-    show playerSessionProvider;
 import 'tower_fight_launcher.dart';
 import '../../data/tower/tower_skill_face.dart' show towerPlaceSkill;
 
@@ -148,7 +145,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       bool Function()? mastery,
       bool Function()? clanRank,
       bool Function()? clansOpen,
-      bool Function()? conditionsOpen,
       bool Function()? callingsOpen,
       Future<void> Function()? flagsLoaded})
       : _flagsLoaded = flagsLoaded,
@@ -162,7 +158,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _calmFirst = calmFirst,
         _foeRealDice = foeRealDice,
         _clansOpen = clansOpen,
-        _conditionsOpen = conditionsOpen,
         _callingsOpen = callingsOpen,
         _earlyEmbers = earlyEmbers,
         _cheapMerchant = cheapMerchant,
@@ -211,11 +206,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// The Tower's clans from the hero (tower_clans_open.dart), read as a
   /// climb begins and as the shop sells.
   final bool Function()? _clansOpen;
-
-  /// The story's battlefield conditions open (the feature ladder's
-  /// GameFeature.conditions), read once as a descent begins
-  /// (TowerRun.descentConditionsShut); null, open.
-  final bool Function()? _conditionsOpen;
 
   /// Every calling open (tower_clans_open.dart), read as the shop sells.
   final bool Function()? _callingsOpen;
@@ -418,7 +408,6 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         _ => progress.isHeatOpen(heat) ? heat : progress.heatOpen,
       },
       friend: friend ?? '',
-      conditionsOpen: _conditionsOpen?.call() ?? true,
     );
     started = started.copyWith(
         autoFirstRoll: _autoFirstRoll?.call() ?? false,
@@ -646,17 +635,10 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 }
 
 final towerProvider =
-    StateNotifierProvider<TowerController, AsyncValue<TowerState>>((ref) =>
-        TowerController(
+    StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
+        (ref) => TowerController(
             autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
             foeRealDice: () => ref.read(towerFoeRealDiceProvider),
-            // The story's session, as the app holds it (read, never begun
-            // here: a start without one plays the conditions, as told).
-            conditionsOpen: () =>
-                !ref.read(playerSessionProvider.exists) ||
-                ref
-                    .read(playerSessionProvider)
-                    .featureOpen(GameFeature.conditions),
             flagsLoaded: () => Future.wait([
                   for (final flag in [
                     towerAutoFirstRollProvider,
