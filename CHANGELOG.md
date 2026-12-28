@@ -15,6 +15,14 @@ isn't reconstructable from git history alone.
 - **Opening a pack keeps the room.** No more zoom into the dark: the pack opens in place, its cards rise out of it and the others fade. The packs no longer come back whole for an instant before the cards. A tap skips it, and with Reduce Motion it opens straight to the cards.
 - **A card taken flies to its tab from where it lay**, bigger, and a tap skips the flight.
 - **The lines under the packs say you keep one.** "Pick 1 of 3 pieces of gear", "Pick 1: potions or gear", "Pick 1: coins or lesser gear" (« 1 équipement au choix sur 3 », « Au choix : potions ou équipement », « Au choix : pièces ou petit équipement »): gear is never "pièces" again, so coins are not mistaken for it.
+- **The Tracker's training says what to do at 5 Aim.**
+
+## [2.10.542+1624]
+
+- **A tutorial you skipped stays skipped.** Skipping the practice with Vica, when it is offered or midway, now holds for every calling and after the app is closed: no new offer, no "again?", none of Vica's tips, no gold ring and no how-to line, in the Tower and the Green Descent. Before, the tips came back right after the first fight, and the offer with the next climb. What a climb opens still opens, and arrival notices, warnings and the weather still show.
+  - Play the practice to its end and Vica's tips stay.
+  - A save from before that was offered the practice and has begun a climb counts as skipped: the game never kept which of the two it was.
+  - Settings' "Show all tutorials again" brings all of it back. With Tutorials turned off, the Tower's stay away too.
 
 ## [2.10.541+1623]
 

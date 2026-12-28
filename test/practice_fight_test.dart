@@ -104,6 +104,32 @@ void main() {
     expect(dummy['goldReward'], 0);
   });
 
+  testWidgets('a skip saved is kept when the offer is the first to read it',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'tutorial_seen_topics': ['tip:$practiceMuteTip'],
+    });
+    practiceOfferOverride = true;
+    addTearDown(() => practiceOfferOverride = null);
+    var done = 0;
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: Scaffold(
+                body: Consumer(
+                    builder: (context, ref, _) => TextButton(
+                          onPressed: () async {
+                            await offerTowerPractice(context, ref,
+                                raceId: 'human', calling: 'rogue');
+                            done++;
+                          },
+                          child: const Text('host'),
+                        ))))));
+    await tester.tap(find.text('host'));
+    await settle(tester);
+    expect(find.byKey(const Key('practice_offer')), findsNothing);
+    expect(done, 1);
+  });
+
   testWidgets(
       'the first climb asks "first?"; a skip is for good, for every '
       'calling', (tester) async {
