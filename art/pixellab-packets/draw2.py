@@ -6,6 +6,7 @@ from draw import *
 from PIL import Image
 import os as _os
 W2=int(_os.environ.get('PKW','56'))
+SEALR=int(_os.environ.get('SEALR','14'))
 CW=(22,34) if W2==56 else (20,32)
 CDX=13 if W2==56 else 11
 EM2={
@@ -134,7 +135,7 @@ def compose(kind,state='closed',tall=0,emb=None,baseimg=None,wide=False):
     top=11;sx=W2//2;sy=top+32
     if state=='closed' or state=='cracked':
         im=b.copy();ribbon(im,sx,sy,kind,wide)
-        L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,kind,emb,r=14)
+        L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,kind,emb,r=SEALR)
         if state=='closed':im.alpha_composite(L,(sx-18,sy-18));return im
         A,B=split2(L);zig=ZIG
         for yy in range(36):
@@ -165,7 +166,7 @@ def compose(kind,state='closed',tall=0,emb=None,baseimg=None,wide=False):
             if y==apex+0:c=P4
             if (x+y)%9==0 and e>3:c=P1
             px[x,y]=c
-    L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,kind,emb,r=14);A,B=split2(L)
+    L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,kind,emb,r=SEALR);A,B=split2(L)
     im.alpha_composite(A,(sx-18-1,apex+2));im.alpha_composite(B,(sx-18+1,apex+3))
     # cards behind the front panel, rising out of the mouth
     for dx,rise in ((-CDX,20),(CDX,15),(0,30)):
@@ -237,7 +238,7 @@ if __name__=='__main__' and sys.argv[1]=='parts':
             a=b.crop((0,0,b.width,62));m=b.crop((0,62,b.width,62+tall));c=b.crop((0,62,b.width,b.height))
             nb=Image.new('RGBA',(b.width,b.height+tall),(0,0,0,0));nb.alpha_composite(a,(0,0));nb.alpha_composite(m,(0,62));nb.alpha_composite(c,(0,62+tall));b=nb
         b.save(O+f'body_{nm}_closed_no_seal.png')
-    L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,'neutral',None,r=14)
+    L=Image.new('RGBA',(36,36),(0,0,0,0));seal(L,18,18,'neutral',None,r=SEALR)
     bb=L.getbbox();L.crop(bb).save(O+'seal_blank.png')
     A,B=split2(L);A.crop(bb).save(O+'seal_blank_left_half.png');B.crop(bb).save(O+'seal_blank_right_half.png')
     print(bb)

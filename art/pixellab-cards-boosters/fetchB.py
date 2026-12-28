@@ -1,0 +1,15 @@
+import json,time,urllib.request,os,sys
+from PIL import Image
+J=json.load(open('art/pixellab-cards-boosters/jobs.json')); time.sleep(int(sys.argv[1]) if len(sys.argv)>1 else 35)
+ps=[]
+for k,l in J.items():
+    for n,j in enumerate(l):
+        p=f"art/pixellab-cards-boosters/raw/{k}_{n}_s{j['seed']}.png"
+        if not os.path.exists(p):
+            for _ in range(10):
+                try: open(p,'wb').write(urllib.request.urlopen(f"https://api.pixellab.ai/mcp/images/{j['job']}/download?index=0",timeout=30).read());break
+                except Exception: time.sleep(8)
+        ps.append(p)
+W=Image.new('RGBA',(len(ps)*210,400),(52,60,76,255))
+for i,p in enumerate(ps): im=Image.open(p).convert('RGBA'); W.alpha_composite(im.resize((im.width*4,im.height*4),Image.NEAREST),(i*210+4,4))
+W.convert('RGB').save('/tmp/gB.png'); print(ps)
