@@ -10,19 +10,29 @@ on the real FightScreen (Roll Dice, Confirm, a spell when the mana pays),
 with a temporary recorder on each gain, loss and critical (since removed).
 The fights were opened on the screen directly, not reached by climbing.
 
-- 74 fights played (34 Tower, 40 Descent). 38 more, on boss floors, stopped at
-  the "Enter Battle" page (my harness, not the game) and are not counted.
+- 74 fights played (34 Tower, 40 Descent), bosses aside (next section).
 - 18 full momentums were cashed in (10 Tower, 8 Descent), always at exactly 3.
   15 struck, and all 15 were criticals. The other 3 fell on a Skill face that
   deals no damage: the momentum is spent for nothing. Core's model does the
   same.
 - Every gain and loss recorded added up; each blow taken cost 1.
 
+### The bosses, played after (same recorder)
+
+- The Tower's bosses (floors 10, 20 and 30): 40 fights, 36 full momentums, 33
+  struck, all 33 criticals.
+- The Descent's guardians (depths 12, 18 and 24; depth 6 not in the sample):
+  50 fights, 43 full momentums, 39 struck, all 39 criticals.
+- 40 more fights at depths 10 and 20 (ordinary ones): 5, 4 struck, all 4
+  criticals.
+- The rest were spent on a face that deals no damage, as above. Same rule
+  everywhere; no gain or loss failed to add up.
+
 ## Where Core's model differs
 
 | | The app | Core's model |
 |---|---|---|
-| An Inker's double hit (Flurry) | counts 1 (89 blows out of 89) | counts 2 |
+| An Inker's double hit (Flurry) | counts 1 (every blow recorded) | counts 2 |
 | A damage spell that lands | adds 1 per foe hit (seen with the mage and the ranger) | adds nothing |
 | A blow stopped whole | adds nothing (read in the code) | counts |
 
