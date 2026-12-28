@@ -1,0 +1,63 @@
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/data/sim_combat.dart';
+import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'support/tower_data.dart';
+import 'support/tower_sweep.dart' show sweepClimb;
+
+// A simulator job for the study of QA's docs/qa/descent-540.md: the
+// simulator's fight brought in line with the app's (sim_combat.dart's
+// simEchoFaces, simMomentum, simWardBite, simBonusRolls). Skipped unless RN
+// is set. RAPP: the behaviours on, any of 'echo,momentum,ward,bonus' (or
+// 'all'); RU none/all, RC a calling (any by default), RDESC 1 for descents,
+// RCAREFUL greedy/spell for the careful player's sweep (every unlock, RC's
+// calling), RS first seed, RN count, ROUT out file. One line a climb: seed,
+// won, floor reached.
+void main() {
+  final e = Platform.environment;
+  final data = towerDataFromAssets();
+  test('app fight job',
+      timeout: Timeout.none,
+      skip: e['RN'] == null ? 'a simulator job: set RN to run it' : false, () {
+    final n = int.parse(e['RN']!);
+    final s0 = int.parse(e['RS'] ?? '1');
+    final on = (e['RAPP'] ?? '').split(',').toSet();
+    bool want(String k) => on.contains('all') || on.contains(k);
+    simEchoFaces = want('echo');
+    simMomentum = want('momentum');
+    simWardBite = want('ward');
+    simBonusRolls = want('bonus');
+    final careful = e['RCAREFUL'];
+    if (careful != null) simSpellFirst = true;
+    final out = StringBuffer();
+    try {
+      for (var s = s0; s < s0 + n; s++) {
+        if (careful != null) {
+          final climb = sweepClimb(
+              s, 0, careful, 'all', towerAllUnlocked, e['RC']!, data, false);
+          out.writeln('$s ${climb['status'] == 'won' ? 1 : 0} '
+              '${climb['floorReached']}');
+        } else {
+          final run = playTowerRun(
+              seed: s,
+              data: data,
+              professionId:
+                  e['RC'] == null || e['RC'] == 'any' ? null : e['RC'],
+              descent: e['RDESC'] == '1',
+              progress:
+                  e['RU'] == 'all' ? towerAllUnlocked : const TowerProgress());
+          out.writeln('$s ${run.status == TowerStatus.won ? 1 : 0} '
+              '${run.floorReached}');
+        }
+      }
+    } finally {
+      simEchoFaces = simMomentum = simWardBite = simBonusRolls = false;
+      simSpellFirst = false;
+    }
+    out.writeln(
+        '# ${debugSimAppFight.entries.map((x) => '${x.key}=${x.value}').join(' ')}');
+    File(e['ROUT']!).writeAsStringSync(out.toString());
+  });
+}

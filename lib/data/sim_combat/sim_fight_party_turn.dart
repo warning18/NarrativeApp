@@ -332,6 +332,12 @@ extension _SimFightPartyTurn on _SimFight {
     DiceFaceResult face;
     var verdict = false, firstOfRun = false;
     var rolls = 0;
+    // Windwalker's roll, granted to this round (simBonusRolls).
+    if (simBonusRolls) {
+      bonusRolls = bonusRollsNext;
+      bonusRollsNext = 0;
+    }
+    final maxRolls = _maxRolls + (simBonusRolls ? bonusRolls : 0);
     var redraw = false;
     var again = false;
     final drawer = drawerCoreFor(c.professionId);
@@ -467,6 +473,8 @@ extension _SimFightPartyTurn on _SimFight {
           face = rollDie(c.diceFaces, random);
         }
       }
+      // An Echo plays last round's face, its meter counting the copy.
+      face = echoed(face);
       // The Second Broadside: once a fight, a face that would not strike
       // goes back, and the Trail draws again.
       redraw = trail != null &&
@@ -484,13 +492,13 @@ extension _SimFightPartyTurn on _SimFight {
           simInkerFish == 1 &&
           strikes(face) &&
           fury < edgeTop &&
-          rolls < _maxRolls;
+          rolls < maxRolls;
       final inkFish = (inker || simInkerSharpen > 0) &&
           core == ProfessionCore.flurry &&
           simInkerFish > 0 &&
           (simInkerFish >= 2 || shadow == null) &&
           (simInkerFish >= 2 || strikes(face)) &&
-          rolls < _maxRolls;
+          rolls < maxRolls;
       final carveFish = carver &&
           simCarverFish > 0 &&
           (simCarverFish >= 2 || strikes(face)) &&
@@ -516,7 +524,7 @@ extension _SimFightPartyTurn on _SimFight {
               carveFish ||
               inkFish ||
               edgeFish) &&
-          rolls < _maxRolls &&
+          rolls < maxRolls &&
           !(aimTop > 0 &&
               core == ProfessionCore.trail &&
               fury >= aimTop &&
@@ -628,7 +636,7 @@ extension _SimFightPartyTurn on _SimFight {
     // Tests only: an unset Empty Face kept with a roll left (a Tracker at
     // full Aim keeps what it rolls, its Aim at stake).
     if (!spareTurn &&
-        rolls < _maxRolls &&
+        rolls < maxRolls &&
         face.faceIndex < c.diceFaces.length &&
         !(aimTop > 0 && core == ProfessionCore.trail && fury >= aimTop) &&
         isTowerEmptyFace(c.diceFaces[face.faceIndex],
@@ -640,6 +648,7 @@ extension _SimFightPartyTurn on _SimFight {
       c.diceFaces[face.faceIndex],
       c.diceSkillAssignments[face.faceIndex.toString()],
     );
+    face = echoed(face);
     // The Writ (v1.212): every third round the skill faces fall silent.
     if (doctrine?.rule == DoctrineRule.writ &&
         writSilencesRound(rounds) &&
@@ -663,6 +672,8 @@ extension _SimFightPartyTurn on _SimFight {
     // The enemies' tampering, last as on the fight screen: a Curse on the
     // face, then the round's Silence.
     face = _tamperedFace(face, cursedFaces, silenced);
+    // The face played, for next round's Echo.
+    lastPlayed = face;
     playedDefend = face.type == 'Defend';
     final attack = face.type == 'Attack';
     if (face.hasKeyword(FaceKeyword.steady) &&
@@ -749,7 +760,16 @@ extension _SimFightPartyTurn on _SimFight {
         core == ProfessionCore.flurry &&
         fury >= edgeTop &&
         (attack || face.type == 'Skill');
-    var result = rollFace(sure: sureCrit || edgeCrit);
+    // Momentum (simMomentum): a full momentum cashes in as a sure critical
+    // on the strike, and starts over.
+    final surge = simMomentum &&
+        momentum >= simMomentumNeeded &&
+        (attack || face.type == 'Skill');
+    if (surge) {
+      momentum = 0;
+      countAppFight('surge');
+    }
+    var result = rollFace(sure: sureCrit || edgeCrit || surge);
     // The cores on the face (profession_cores.dart), and their
     // specialisations (specialisations.dart).
     var crits = 0;
@@ -916,6 +936,31 @@ extension _SimFightPartyTurn on _SimFight {
     var piercing = face.hasKeyword(FaceKeyword.pierce);
     if (called) piercing = true;
     final extras = result.extras;
+    // The app's fight: the blows landed build the momentum, Hawk's Mark
+    // fills it; a ward rides on the shield raised; Windwalker grants a
+    // roll to the next round.
+    if (simMomentum) {
+      if (result.damageDealt > 0) {
+        final int blows = (extras.strikes < 1 ? 1 : extras.strikes) +
+            (core == ProfessionCore.flurry ? 1 : 0);
+        momentum = momentum + blows > simMomentumNeeded
+            ? simMomentumNeeded
+            : momentum + blows;
+      }
+      if (extras.chargesMomentum && momentum < simMomentumNeeded) {
+        momentum = simMomentumNeeded;
+        countAppFight('charge');
+      }
+    }
+    if (simWardBite) {
+      ward = result.blockAmount > 0 ? extras.reflect : null;
+      if (extras.reflect != null) countAppFight('wardFace');
+      if (ward != null) countAppFight('wardSet');
+    }
+    if (simBonusRolls && extras.bonusRolls > 0) {
+      bonusRollsNext += extras.bonusRolls;
+      countAppFight('bonusRoll');
+    }
     void countExtra(String key) =>
         debugSimExtras.update(key, (n) => n + 1, ifAbsent: () => 1);
     if (simSkillExtras && extras.pierces && result.damageDealt > 0) {
