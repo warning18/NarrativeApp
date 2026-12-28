@@ -9,7 +9,7 @@ import draw2 as D2
 from scipy import ndimage as ndi
 H=lambda s:tuple(int(s[i:i+2],16) for i in (0,2,4))
 PAPER_SRC=['E7D5B3','D7B594','C09473','AD7757','7A4841','4D2B32']
-PAPER={'gear':['A8B5B2','819796','577277','394A50','202E37','151D28'],'supplies':['E7D5B3','D7B594','C09473','AD7757','7A4841','4D2B32'],'crows':['C7CFCC','A8B5B2','819796','577277','394A50','202E37']}
+PAPER={'gear':['E7D5B3','D7B594','C09473','AD7757','7A4841','4D2B32'],'supplies':['EBE2C0' if False else 'E7D5B3','D7B594','C09473','AD7757','7A4841','4D2B32'],'crows':['D7B594','C09473','AD7757','7A4841','4D2B32','341C27']}
 def tint(a,kind):
     out=a.copy(); lut={H(s):H(d) for s,d in zip(PAPER_SRC,PAPER[kind])}
     for y in range(a.shape[0]):
