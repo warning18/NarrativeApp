@@ -133,16 +133,22 @@ void main() {
     await tester.tap(row);
     await tester.pump();
     expect(cs.read(towerDiscoveryProvider).showAll, isTrue);
-    // A save that met everything hears Vica's lines again (2.10.416).
+    // A save that met everything hears Vica's lines again (2.10.416), from
+    // the one "Replay all tutorials", first in the Tower's fold (the
+    // newcomer review of 28 December).
     final known = cs.read(towerDiscoveryProvider.notifier);
     for (final id in ['stats', 'gear', 'dice']) {
       known.reach(id);
       known.told(id);
     }
-    final again = key('tower_vica_replay');
-    await tester.scrollUntilVisible(again, 200,
+    expect(key('tower_vica_replay'), findsNothing, reason: 'one button now');
+    final again = key('tutorial_replay_tower');
+    await tester.scrollUntilVisible(again, -200,
         scrollable: find.byType(Scrollable).first);
     await tester.tap(again);
+    await tester.pump();
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
     await tester.pump();
     expect(cs.read(towerDiscoveryProvider).pending,
         containsAll(['stats', 'gear', 'dice']));

@@ -681,8 +681,10 @@ class _ShortcutCard extends ConsumerWidget {
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         if (onChoose != null) ...[
           // The stair and the door, each with its own outcome under it.
+          // Red is "go on" (the door); the risky stair is the white outline,
+          // its Defeat line in red under it (QA's newcomer review, finding 9).
           TowerChoiceBlock(
-            button: FilledButton(
+            button: OutlinedButton(
               key: const Key('tower_shortcut_take'),
               onPressed: () => onChoose!(true),
               child: Text(tr(ref, 'tower_event_shortcut_take')),
@@ -690,7 +692,7 @@ class _ShortcutCard extends ConsumerWidget {
             lines: _stairLines(ref, sub, skip),
           ),
           TowerChoiceBlock(
-            button: OutlinedButton(
+            button: FilledButton(
               key: const Key('tower_shortcut_decline'),
               onPressed: () => onChoose!(false),
               child: Text(tr(ref, 'tower_event_shortcut_decline')),

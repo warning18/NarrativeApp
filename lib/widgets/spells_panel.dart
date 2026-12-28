@@ -70,6 +70,11 @@ class StarterGlyphs extends StatelessWidget {
   }
 }
 
+/// The spells button lit: its gold, its ground and its glow.
+const Color spellsLitGold = Color(0xFFE2BE62);
+const Color spellsLitGround = Color(0xFF3A2E12);
+const Color spellsLitGlow = Color(0x88E2BE62);
+
 /// The one button that opens the spell list: "Spells n/m", n castable now of
 /// m known. Dim when none is affordable (it still opens, to read them); no tap
 /// at all while the foes act.
@@ -100,16 +105,23 @@ class SpellsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dim = castable == 0;
-    final c = color.withValues(alpha: dim ? 0.45 : 1);
+    // Lit gold while a spell can be cast now (QA's newcomer review, finding
+    // 1: the button is the whole fight for a caster): gold frame, a dark gold
+    // ground, a soft glow; quiet, in its own colour, when none can.
+    final lit = !dim;
+    final c = lit ? spellsLitGold : color.withValues(alpha: 0.45);
     final button = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: dim ? 0.06 : 0.14),
+          color: lit ? spellsLitGround : color.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: c, width: open ? 2 : 1),
+          border: Border.all(color: c, width: lit || open ? 2 : 1),
+          boxShadow: lit
+              ? const [BoxShadow(color: spellsLitGlow, blurRadius: 10)]
+              : null,
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.auto_awesome, size: IconSize.s16, color: c),
