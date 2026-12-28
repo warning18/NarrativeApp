@@ -2473,50 +2473,56 @@ class _FloorIntro extends ConsumerWidget {
                 // Two dice or more: the Fight button is the die choice, one
                 // tap fights with that die.
                 for (final d in dice)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          InkButton(
-                            buttonKey: Key('tower_fight_${d.id}'),
-                            label: tr(ref, 'tower_fight_with')
-                                .replaceAll('{die}', towerDieName(ref, d.id)),
-                            onPressed: busy || onFightWith == null
-                                ? null
-                                : () => onFightWith!(d.id),
-                            primary: d.inPlay,
-                          ),
-                          // A caster's die with no Ink face says so (#1861).
-                          if (towerNoInkLine(ref, run, data, d.id)
-                              case final noInk?)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: TowerNoInkChip(noInk,
-                                    key: Key('tower_fight_no_ink_${d.id}')),
+                  // Vica's tip never lies on a die's button (QA on 541).
+                  TowerVicaTarget(
+                      id: towerVicaKeepTagsId,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              InkButton(
+                                buttonKey: Key('tower_fight_${d.id}'),
+                                label: tr(ref, 'tower_fight_with').replaceAll(
+                                    '{die}', towerDieName(ref, d.id)),
+                                onPressed: busy || onFightWith == null
+                                    ? null
+                                    : () => onFightWith!(d.id),
+                                primary: d.inPlay,
                               ),
-                            ),
-                          // The die's faces under its button: the choice is
-                          // made on what the die does.
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-                            child: Builder(builder: (context) {
-                              final assigned = d.inPlay
-                                  ? hero.diceSkillAssignments
-                                  : towerDieAssignmentsOf(run, data, d.id);
-                              return TowerFaceRow(
-                                  key: Key('tower_fight_faces_${d.id}'),
-                                  // As the fight rolls it (#1902).
-                                  faces: towerFacesAsRolled(d.faces, assigned,
-                                      towerBastionKitOf(run, hero)),
-                                  side: 24,
-                                  assigned: assigned);
-                            }),
-                          ),
-                        ]),
-                  )
+                              // A caster's die with no Ink face says so (#1861).
+                              if (towerNoInkLine(ref, run, data, d.id)
+                                  case final noInk?)
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: TowerNoInkChip(noInk,
+                                        key: Key('tower_fight_no_ink_${d.id}')),
+                                  ),
+                                ),
+                              // The die's faces under its button: the choice is
+                              // made on what the die does.
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+                                child: Builder(builder: (context) {
+                                  final assigned = d.inPlay
+                                      ? hero.diceSkillAssignments
+                                      : towerDieAssignmentsOf(run, data, d.id);
+                                  return TowerFaceRow(
+                                      key: Key('tower_fight_faces_${d.id}'),
+                                      // As the fight rolls it (#1902).
+                                      faces: towerFacesAsRolled(
+                                          d.faces,
+                                          assigned,
+                                          towerBastionKitOf(run, hero)),
+                                      side: 24,
+                                      assigned: assigned);
+                                }),
+                              ),
+                            ]),
+                      ))
               // By the bonfire the flag is the way into the fight (tap: the
               // next foe, again: the fight); no Fight button there (the
               // user's note of 20 December, v2.10.403). A floor with no flag

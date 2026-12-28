@@ -131,6 +131,18 @@ Rect? _rectIn(RenderObject? me, String? target) {
   return null;
 }
 
+/// Where every [target] in sight sits within [me] (the die buttons, one
+/// mark each).
+List<Rect> _rectsIn(RenderObject? me, String target) {
+  if (me is! RenderBox || !me.hasSize) return const [];
+  return [
+    for (final at in _targets[target] ?? const <BuildContext>{})
+      if (at.mounted ? at.findRenderObject() : null case final RenderBox box
+          when box.attached && box.hasSize)
+        me.globalToLocal(box.localToGlobal(Offset.zero)) & box.size,
+  ];
+}
+
 /// The first line of [ids] still to be said.
 String? _nextOf(TowerDiscoveryState d, Set<String> ids,
     {bool needsTarget = false}) {
@@ -273,7 +285,7 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
     if (id == 'hero' && !onOffer && me is RenderBox && me.hasSize) {
       final keep = [
         for (final k in const [towerVicaKeepId, towerVicaKeepTagsId])
-          if (_rectIn(me, k) case final r?) r.bottom,
+          ..._rectsIn(me, k).map((r) => r.bottom),
       ];
       final hero = _rectIn(me, widget.bag ? 'bag' : 'hero');
       if (keep.isNotEmpty && hero != null) {
