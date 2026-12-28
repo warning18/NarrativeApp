@@ -79,6 +79,27 @@ starts the story.
 *Change: hide "Mode édition" from players.*
 ![](newcomer-review/10-menu.png)
 
+## How strong are findings 1 and 4? (measured after)
+
+The simulator, playing the app's fight (`claude/core-sim-default`
+@b4ddd8651): 1,000 new-player climbs per calling, the same seeds, the bot
+kept from casting, from drinking, or from both. It still rolls again and picks
+cards better than a newcomer, so real first climbs should end sooner.
+
+| Median floor reached | plays all | never casts | never drinks | neither |
+|---|---|---|---|---|
+| Dessinateur | 16 | 12 | 13 | **6** |
+| Attiseur | 19 | 12 | 18 | 9 |
+| Pisteur | 16 | 12 | 10 | 8 |
+| Encreur | 15 | 13 | 10 | 9 |
+| Graveur (has no spells) | 17 | 17 | 10 | 10 |
+
+- Dead by floor 2, the Dessinateur: 0.1 % playing all, 6.9 % never casting,
+  20.6 % doing neither. Every other calling stays under 3 %. So my death on
+  floor 2 was unlucky, but one such climb in five ends there.
+- **The potion deserves second place, not fourth**: never drinking costs four
+  callings out of five 3 to 7 floors (the Attiseur, who heals itself, 1).
+
 ## Does a newcomer know the style they will play?
 
 Guessed from the page alone, then three fights or more. Two out of five: yes.
