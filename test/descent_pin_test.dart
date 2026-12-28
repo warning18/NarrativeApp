@@ -37,7 +37,10 @@ void main() {
           }(),
       };
 
-  tearDown(() => descentGateOverride = null);
+  tearDown(() {
+    descentGateOverride = null;
+    descentConditionToldOverride = null;
+  });
 
   test('a new descent: the gate', () {
     // Main's 439 to 443 (the Steady faces, the plain-face pick, the
@@ -127,6 +130,20 @@ void main() {
       'rogue': (5, 383),
       'cleric': (6, 347),
       'ranger': (8, 366),
+    });
+  });
+
+  test('a descent begun before 2.10.541: no told condition, its exact pin', () {
+    // A save from before 541 has no descentConditionTold: its fights roll
+    // their condition as they did, so its pin is 539's to the seed.
+    descentGateOverride = false;
+    descentConditionToldOverride = false;
+    expect(play(), const {
+      'warrior': (8, 394),
+      'mage': (9, 407),
+      'rogue': (5, 364),
+      'cleric': (6, 354),
+      'ranger': (7, 350),
     });
   });
 }
