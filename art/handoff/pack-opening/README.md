@@ -4,3 +4,7 @@ Known flaws: frames 2 to 4 are subtle at 1x, the wide-open flaps are small and t
 
 ### Touch-ups (leather)
 Open pack at the closed pack's height (the wide-open composite is the full 88-row body: the crimped top folded outward over the front, a lit front lip, the dark inside behind it); the half-unfolded frame shows two lips parting with a thin dark sliver; the cord frames are thicker (big lifted knot, two taut cords, tails pulled up) and the loose ends in the slack frame are long, falling over the pack and swaying.
+
+### All packs (by hand, 0 gens): gear, supplies, purse, gamble and the three gold-seal ones (`gear_better`, `supplies_better`, `purse_better`)
+Same six states and the same two mouth layers on the same 46x100 canvas, bottom-aligned with the closed pack, built from each closed picture: its own cord colour (linen: tan rope; velvet: tan cord; dark cloth: red), its own cloth (the cord and tassel of the closed picture are taken off and the cloth refilled from the folds above and below), its own stamp. On the gold-seal packs the seal lifts with the taut cord, hangs low on the loose cord in the slack frame, and is gone from the open frames; the brass corners and gold stitching stay. Cord frames and the front lip are thicker on all packs (leather too). Code: `art/pixellab-cards-boosters/openFrames3.py <pack>`; boards `docs/art/boards/pack-opening-<pack>.png`.
+Known: the refilled cloth shows a smooth vertical fold where the cord was, and in the slack frame the hanging seal overlaps the disc.
