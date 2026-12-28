@@ -153,6 +153,7 @@ class TowerRun {
     this.fuseCards = false,
     this.descentGate = false,
     this.descentConditionTold = false,
+    this.descentConditionsShut = false,
     this.emptyFace = false,
     this.descentRetune = false,
     this.descentForetold = false,
@@ -445,6 +446,7 @@ class TowerRun {
       // The Descent's gate (v2.10.452): absent, off.
       descentGate: json['descentGate'] == true,
       descentConditionTold: json['descentConditionTold'] == true,
+      descentConditionsShut: json['descentConditionsShut'] == true,
       emptyFace: json['emptyFace'] == true,
       descentRetune: json['descentRetune'] == true,
       descentForetold: json['descentForetold'] == true,
@@ -946,6 +948,11 @@ class TowerRun {
   /// rolls its own as each fight opens.
   final bool descentConditionTold;
 
+  /// A descent begun with the battlefield conditions still shut (the story's
+  /// feature ladder, GameFeature.conditions, read once as it begins:
+  /// towerBeginRun's conditionsOpen): none told on its map, none fought.
+  final bool descentConditionsShut;
+
   /// Rules 28's dice (towerEmptyFaceRules, the user's go of 24 December
   /// 2026): the start die's one Empty Face (towerEmptyFaceOf) and each
   /// calling's foes past floor 5 (towerEmptyFaceLateScale). On for a climb
@@ -1394,6 +1401,7 @@ class TowerRun {
     bool? decFixes,
     bool? wardRanks,
     bool? floor9Stall,
+    bool? descentConditionsShut,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1495,6 +1503,8 @@ class TowerRun {
         fuseCards: fuseCards,
         descentGate: descentGate,
         descentConditionTold: descentConditionTold,
+        descentConditionsShut:
+            descentConditionsShut ?? this.descentConditionsShut,
         emptyFace: emptyFace,
         descentRetune: descentRetune,
         descentForetold: descentForetold,
@@ -1685,6 +1695,7 @@ class TowerRun {
         if (fuseCards) 'fuseCards': true,
         if (descentGate) 'descentGate': true,
         if (descentConditionTold) 'descentConditionTold': true,
+        if (descentConditionsShut) 'descentConditionsShut': true,
         if (emptyFace) 'emptyFace': true,
         if (descentRetune) 'descentRetune': true,
         if (descentForetold) 'descentForetold': true,
