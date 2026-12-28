@@ -84,6 +84,35 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 2)));
   }
 
+  // A spell's element meets a weakness too: a Drawer with a plain die and
+  // Sharp Stroke (Electricity) sees the soldier's ×3; a Carver with the same
+  // die, no spell of it, does not.
+  for (final (calling, shown) in [('mage', true), ('warrior', false)]) {
+    testWidgets(
+        'the soldier\'s Electricity ×3 for a $calling: '
+        '${shown ? 'shown, by a spell' : 'hidden'}', (tester) async {
+      await tester.runAsync(loadAppFonts);
+      await openStill(
+          tester,
+          Still('spell-weak', (_) async {},
+              calling: calling,
+              session: {
+                if (calling == 'mage') 'knownSpellIds': ['spell_arcane_bolt'],
+              },
+              floor: 1,
+              faces: [attack('None', 2)],
+              foes: [
+                ('inquisition_soldier', foe('inquisition_soldier', health: 26))
+              ]),
+          AppLanguage.en,
+          '',
+          size: const Size(384, 832),
+          bars: (24.0, 48.0));
+      expect(find.textContaining('×3'), shown ? findsWidgets : findsNothing);
+      await close(tester);
+    }, timeout: const Timeout(Duration(minutes: 2)));
+  }
+
   testWidgets('the hero\'s plate tells the tick beside a coming loss',
       (tester) async {
     await tester.runAsync(loadAppFonts);

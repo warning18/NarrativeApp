@@ -78,14 +78,22 @@ extension _FightCards on _FightScreenState {
   /// The weakness (red, ×3) and resistance (grey, ×½) marks on [enemy]'s
   /// nameplate. A weak mark is ringed while the picked die has its element.
   /// The elements the living party can strike with: their dice's faces
-  /// and the skills set on them.
+  /// and the skills set on them, and the hero's known damage spells
+  /// (a spell's element meets a weakness too, fight_actions.dart), whatever
+  /// the ink left, so a mark does not blink as the ink comes and goes.
   Set<String> _partyStrikeElements() {
     final skills = ref.read(localizedDbProvider(skillsSchema)).value ??
         const <String, dynamic>{};
+    final session = ref.read(playerSessionProvider);
     return {
       for (final m in _party)
         if (!m.isKnockedOut)
           ...dieElements(m.dieFaces, m.diceSkillAssignments, skills),
+      for (final id in _drawerKnownSpellIds(session))
+        if (_spells[id] case final spell?
+            when spell.effect == SpellEffectKind.damage &&
+                spell.element != 'None')
+          spell.element,
     };
   }
 
