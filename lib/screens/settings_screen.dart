@@ -133,6 +133,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
             ]),
             _fold('settings_group_tower', [
+              // Every tutorial again, the Tower's and the story's, Vica's
+              // lines with them (the newcomer review of 28 December): first
+              // in the Tower's fold, and the same in the story's.
+              _tutorialReplay(context, const Key('tutorial_replay_tower')),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(tr(ref, 'tower_motion_setting_title')),
@@ -162,25 +166,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onChanged: (value) =>
                     ref.read(towerDiscoveryProvider.notifier).setShowAll(value),
               ),
-              // Vica's Tower lines again (2.10.416): a save from before her.
-              ListTile(
-                key: const Key('tower_vica_replay'),
-                // Nothing to replay with the tutorials off.
-                enabled: tutorial.enabled,
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(ref, 'tower_vica_replay_title')),
-                subtitle: _desc(tr(ref, 'tower_vica_replay_desc')),
-                trailing: const Icon(Icons.replay),
-                onTap: () {
-                  // She speaks again after a skipped tutorial.
-                  ref
-                      .read(tutorialProvider.notifier)
-                      .forgetTips(towerLessonsSkippedTip);
-                  ref.read(towerDiscoveryProvider.notifier).replayLines();
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(tr(ref, 'tower_vica_replay_done'))));
-                },
-              ),
+
               SwitchListTile(
                 key: const Key('tower_auto_roll_setting'),
                 contentPadding: EdgeInsets.zero,
@@ -356,6 +342,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 16),
             ]),
             _fold('settings_group_story', [
+              _tutorialReplay(context, const Key('tutorial_replay_story')),
               SwitchListTile(
                 key: const Key('ship_turn_timer_setting'),
                 contentPadding: EdgeInsets.zero,
@@ -577,36 +564,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onChanged: (value) =>
                     ref.read(tutorialProvider.notifier).setEnabled(value),
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () async {
-                    await ref.read(tutorialProvider.notifier).reset();
-                    // The Tower's too: its practice offered, Vica's lines,
-                    // the rings and the how-to lines.
-                    await forgetPracticeOffers();
-                    for (final hint in [
-                      aimHintSeenProvider,
-                      hurryHintSeenProvider
-                    ]) {
-                      await ref.read(hint.notifier).setEnabled(false);
-                    }
-                    await ref
-                        .read(towerDiscoveryProvider.notifier)
-                        .replayLessons(const {
-                      towerCardTakenId,
-                      towerFireBagSeen,
-                      towerFireSkySeen,
-                      'setback',
-                    });
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(tr(ref, 'tutorial_reset_notice'))));
-                  },
-                  icon: const Icon(Icons.replay),
-                  label: Text(tr(ref, 'tutorial_replay_button')),
-                ),
-              ),
               ListTile(
                 key: const Key('intro_replay'),
                 contentPadding: EdgeInsets.zero,
@@ -730,6 +687,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   /// Which row is open (one at a time).
   String? _open;
+
+  /// "Replay all tutorials": the story's and the Tower's (its practice
+  /// offered, Vica's lines, the rings and the how-to lines).
+  Widget _tutorialReplay(BuildContext context, Key key) => Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: key,
+          onPressed: () async {
+            await ref.read(tutorialProvider.notifier).reset();
+            // The Tower's too: its practice offered, Vica's lines,
+            // the rings and the how-to lines.
+            await forgetPracticeOffers();
+            for (final hint in [aimHintSeenProvider, hurryHintSeenProvider]) {
+              await ref.read(hint.notifier).setEnabled(false);
+            }
+            await ref
+                .read(towerDiscoveryProvider.notifier)
+                .replayLessons(const {
+              towerCardTakenId,
+              towerFireBagSeen,
+              towerFireSkySeen,
+              'setback',
+            });
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(tr(ref, 'tutorial_reset_notice'))));
+          },
+          icon: const Icon(Icons.replay),
+          label: Text(tr(ref, 'tutorial_replay_button')),
+        ),
+      );
 
   /// A section of the page: one row; a tap opens its settings and closes the
   /// one that was open; the open row wears a thin frame, so where it ends is

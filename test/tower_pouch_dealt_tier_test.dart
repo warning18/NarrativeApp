@@ -30,8 +30,10 @@ void main() {
         int under(int d) => (tier - d).clamp(0, tier);
         expect(towerPouchDealtTierOf(run, pouch(TowerPouchKind.gear, tier)),
             under(drop));
+        // The Supplies' piece, a warrior's a tier under (its bundles at the
+        // table's): the seal true for the whole pouch.
         expect(towerPouchDealtTierOf(run, pouch(TowerPouchKind.supplies, tier)),
-            tier);
+            under(drop));
         expect(towerPouchDealtTierOf(run, pouch(TowerPouchKind.purse, tier)),
             under(towerPurseGearDrop > drop ? towerPurseGearDrop : drop));
       }

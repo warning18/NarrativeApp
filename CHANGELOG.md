@@ -13,6 +13,25 @@ isn't reconstructable from git history alone.
 - **A pack is unlaced, not torn.** Taking a pack moves it to the middle, the cord is pulled taut and the knot comes undone, the mouth unfolds and opens, and the cards rise out of it one after the other before the empty pack slumps. It takes about 1.5 s, a tap skips it, and with Reduce Motion or Short it goes straight to the cards. Same for every pack: gear, supplies, purse, gamble and the three with the gold seal (the seal lifts with the cord and is gone once open). Nothing dark, no flash, and the tap that skips can no longer take a card by accident. The torn and cracked pictures and the tear itself are gone.
 - **"Choose a pack"** in English, as in the other lines.
 
+## [2.10.546+1628]
+
+- **Every Descent tells its ambushes and dark fights, for every player.** As in the Tower, a new descent now shows on its way cards which fights are an Ambush or Dark, and plays them, even before the story has opened the battlefield conditions. It changes no win rate you could measure (a new player about 5.8 → 5.9 % of descents won, with everything unlocked about 36.2 → 36.0 %). A descent begun before that had none keeps playing without them.
+
+## [2.10.545+1627]
+
+- **What a new player needs is lit, without a tutorial.** In a fight, the spells button turns gold while a spell can be cast. The potion's glass is named under its ring, and turns gold when your health is under half.
+- **A foe's weakness shows when you can use it.** The "×3" by an element on a foe's plate appears only when your dice or your spells can strike with that element; the foe's sheet still lists it.
+- **The hero's health tells its tick.** When a burn or a poison will tick as the round opens, its icon and number show beside "19 → 16", so the sum reads.
+- **Red means go on.** At "A stair in the wall", the door is now the red button and the risky stair the white outline, its defeat line kept in red.
+- **One "Replay all tutorials".** It is the first line of the Tower's settings and of the story's, and replays every tutorial with Vica's tips; the separate Vica line is gone.
+- **The Drawer's spells are called Spells.** "Lines" / « Traits » becomes "Spells" / « Sorts » everywhere: the button, the tabs, the tips and the training.
+
+## [2.10.544+1626]
+
+- **A gear pack always holds what it says.** Late in a climb a Gear, Supplies or Purse pack could open with fewer pieces than it promised, or none at all (seen on floor 28 with the Carver, and from depth 13 in the Descent for every calling): the hero already owned every piece of that tier. A piece whose tier has none left now comes from the table's own tier, then the ones above it; a pack already full is dealt exactly as before. Packs already opened keep their cards; the next ones are full.
+- **The Descent gets a little easier**, because those packs are now full: with everything unlocked about 33.9 → 36.0 % of descents won, for a new player about 5.2 → 5.8 %. The Tower barely moves (about half a point with everything unlocked) and a new player's chances stay under their cap.
+- **The gold seal is true for a Carver's Supplies pack**: it now shows only when the pack's piece of gear is Gold or better, not just its potions. The seal promises the pack's best piece.
+
 ## [2.10.543+1625]
 
 - **The packs are medieval.** Gear is a leather pack, supplies a linen one, the purse a red velvet one and the gamble a dark cloth one with its red "?", each with a crimped top and its own stamp, instead of the same beige letter. Same size, same place, same words under them.

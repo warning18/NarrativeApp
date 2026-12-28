@@ -153,6 +153,11 @@ void main() {
 
     test('Gear: the first piece at the table\'s tier, the next a tier under',
         () {
+      // The tiers as dealt where the tier holds pieces: the old deal, with
+      // no fallback (#1978: a tier with none left falls back to the table's
+      // and above, read by tower_gear_pack_full_test.dart).
+      towerGearPouchFallback = TowerGearFallback.none;
+      addTearDown(() => towerGearPouchFallback = TowerGearFallback.up);
       String rarity(String id) =>
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
       var under = 0, dealt = 0;
@@ -236,6 +241,11 @@ void main() {
     test(
         'the Supplies\' piece at the table\'s tier, the Purse\'s a tier '
         'under', () {
+      // The tiers as dealt where the tier holds pieces: the old deal, with
+      // no fallback (#1978: a tier with none left falls back to the table's
+      // and above, read by tower_gear_pack_full_test.dart).
+      towerGearPouchFallback = TowerGearFallback.none;
+      addTearDown(() => towerGearPouchFallback = TowerGearFallback.up);
       String rarity(String id) =>
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
       var under = 0;
@@ -535,6 +545,11 @@ void main() {
     });
 
     test('Gear: a warrior\'s first piece a tier under the table\'s too', () {
+      // The tiers as dealt where the tier holds pieces: the old deal, with
+      // no fallback (#1978: a tier with none left falls back to the table's
+      // and above, read by tower_gear_pack_full_test.dart).
+      towerGearPouchFallback = TowerGearFallback.none;
+      addTearDown(() => towerGearPouchFallback = TowerGearFallback.up);
       expect(towerGearPouchFirstDropOf('warrior'), 1);
       expect(towerGearPouchFirstDropOf('rogue'), 0);
       String rarity(String id) =>
