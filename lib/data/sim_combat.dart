@@ -108,7 +108,9 @@ part 'sim_combat/sim_spell_cast.dart';
 ///   the longer poisons (no Curse and no telegraph to read here);
 /// - of the perks (see perks.dart), what lays over the gear, Vigor's
 ///   health, the potions' and the mana's (no rerolls, momentum or party);
-/// - no crit/momentum beyond what the engine rolls, and a die rerolled
+/// - the hero's momentum as the fight screen builds it (simMomentum, the
+///   default since 28 December 2026: docs/simulation/sim-app-fight.md;
+///   a companion's strike never takes the surge), and a die rerolled
 ///   only on an empty face -- or, with `rerollWeakFaces`, also on a face
 ///   worth less to the hero than the die's mean (simFaceValue,
 ///   simDieValue), within the round's three rolls (the third kept);
@@ -1182,6 +1184,34 @@ int debugSimEmptyFaceRolled = 0;
 /// rare skills). Tests only: false plays them as plain hits, as before.
 @visibleForTesting
 bool simSkillExtras = true;
+
+/// The app's fight, as the fight screen plays it (the simulator's default
+/// since the user's yes of 28 December 2026, docs/simulation/sim-app-fight.md;
+/// tests only: false plays the simulator as it stood before). [simEchoFaces]: an Echo face plays
+/// the face the hero played last round (fight_dice_rules.dart _playedFor),
+/// and the calling's meter counts the copy (the December fixes).
+/// [simMomentum]: the party's momentum (fight_rounds.dart): each blow
+/// landed adds 1 up to [simMomentumNeeded], a blow taken takes 1 off, a
+/// full momentum makes the next strike a sure critical; Hawk's Mark fills
+/// it. [simWardBite]: a ward's shield (Thornwall, Frost Margin) lays its
+/// status on the foe that strikes it. [simBonusRolls]: Windwalker's roll
+/// granted to the next round.
+@visibleForTesting
+bool simEchoFaces = true;
+@visibleForTesting
+bool simMomentum = true;
+@visibleForTesting
+bool simWardBite = true;
+@visibleForTesting
+bool simBonusRolls = true;
+
+/// The hits a momentum surge needs (the fight screen's threshold).
+const int simMomentumNeeded = 3;
+
+/// Tests only: how often each of them played (echo, surge, charge, ward,
+/// bonusRoll).
+@visibleForTesting
+final Map<String, int> debugSimAppFight = {};
 
 /// Tests only: how often each extra was played (pierce, splash, statusAll,
 /// second, cleanse).

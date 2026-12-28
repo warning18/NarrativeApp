@@ -354,6 +354,36 @@ class _SimFight {
   var guardArmed = false;
   var stunned = false;
   var block = 0;
+  // The app's fight (simEchoFaces, simMomentum, simWardBite, simBonusRolls):
+  // the face played last round, the momentum, the ward on the shield, the
+  // rolls granted to this round and the next.
+  DiceFaceResult? lastPlayed;
+  var momentum = 0;
+  StatusEffect? ward;
+  var bonusRolls = 0;
+  var bonusRollsNext = 0;
+  void countAppFight(String key) =>
+      debugSimAppFight.update(key, (n) => n + 1, ifAbsent: () => 1);
+
+  /// [f] as the hero plays it: an Echo, the face played last round.
+  DiceFaceResult echoed(DiceFaceResult f) {
+    final source = lastPlayed;
+    if (!simEchoFaces || source == null || !f.hasKeyword(FaceKeyword.echo)) {
+      return f;
+    }
+    countAppFight('echo');
+    return DiceFaceResult(
+      faceIndex: f.faceIndex,
+      faceName: source.faceName,
+      type: source.type,
+      value: source.value,
+      linkedSkillID: source.linkedSkillID,
+      element: source.element,
+      channeledFrom: source.channeledFrom,
+      keywords: {...source.keywords}..remove(FaceKeyword.echo),
+    );
+  }
+
   var bestHit = 0;
   var alliesActing = 0;
   var alliesDefending = 0;
