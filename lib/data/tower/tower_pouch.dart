@@ -826,10 +826,6 @@ String _scalingStatOf(TowerRun run, TowerData data) =>
         ?.toString() ??
     '';
 
-/// [count] pieces of gear for [run] (the Gear pouch's: towerLootCardsOf
-/// less [towerGearPouchFewerOf]), the first [firstDrop] chest tiers under
-/// [tier], the others [towerGearPouchTierDrop] under it, each
-/// of a slot not on the pouch yet while one is left, none owned, none twice.
 /// Where a gear pouch's piece is drawn when its own tier holds none.
 enum TowerGearFallback {
   /// Nowhere: the pouch comes short (as before; tests and the study only).
@@ -854,6 +850,11 @@ TowerGearFallback towerGearPouchFallback = TowerGearFallback.up;
 @visibleForTesting
 final Map<String, int> debugGearFallback = {};
 
+/// [count] pieces of gear for [run] (the Gear pouch's: towerLootCardsOf
+/// less [towerGearPouchFewerOf]), the first [firstDrop] chest tiers under
+/// [tier], the others [towerGearPouchTierDrop] under it, each
+/// of a slot not on the pouch yet while one is left, none owned, none twice.
+/// A piece whose tier holds none falls back ([towerGearPouchFallback]).
 List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     ChestTier tier, Random random, Set<String> avoid,
     {required int count, required int firstDrop}) {
