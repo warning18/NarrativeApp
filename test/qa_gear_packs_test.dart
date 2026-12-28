@@ -70,10 +70,7 @@ void main() {
                 } else {
                   filled++;
                 }
-                // The Supplies' seal speaks for the potions: a Carver's piece in
-                // them is dealt a tier under.
-                if (towerPacketIsBetter(run, p) &&
-                    p.kind != TowerPouchKind.supplies) {
+                if (towerPacketIsBetter(run, p)) {
                   sealed++;
                   final best = [
                     for (final c in now)
