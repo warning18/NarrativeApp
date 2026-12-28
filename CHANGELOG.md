@@ -11,7 +11,7 @@ isn't reconstructable from git history alone.
 ## [2.10.540+1622]
 
 - **What you have not met for a while comes back sooner.** The Tower now remembers, from one climb to the next, which merchants, stores and doors you have met, and the Green Descent which of its events and rare merchants. One you have not met for a while is more likely to be the one a place holds; one you have just met is a little less likely. How many merchants, stores, doors and events a climb holds does not change, only which ones. In practice, the skill and dice sellers, which most players never met in twenty climbs, are now met by more than half of them, and a Descent event comes back the very next descent half as often. Nothing is shown about it; a new save, or one from before, starts with no memory. New climbs and descents only.
-- **A rare merchant in the Descent looks like himself.** In the Green Descent, the skill, dice or relic seller's stall showed the trader or the hooded figure while it sold the rare merchant's wares. It now shows the rare merchant, also in a descent already under way.
+- **In the Descent, the merchant's picture is always his own.** The skill, dice or relic seller's stall showed the trader or the hooded figure while it sold the rare merchant's wares, and the plain trader's stop often showed the hooded figure, though the Hooded Stranger never comes down. A rare merchant now shows himself and every other stall the trader, also in a descent already under way.
 
 ## [2.10.539+1621]
 

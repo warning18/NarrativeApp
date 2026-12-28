@@ -1164,6 +1164,10 @@ TowerKeeper towerKeeperOf(TowerRun run, int floor) {
     case null:
       break;
   }
+  // A Descent's plain stall is always the trader's (v2.10.540): the
+  // Stranger never comes down, and the old look drew the hooded one half the
+  // time. A descent under way too (no draw changes).
+  if (run.isDescent) return TowerKeeper.bearded;
   if (run.rules < towerStrangerRules) {
     return towerKeeperLookOf(run.seed, floor + 1);
   }

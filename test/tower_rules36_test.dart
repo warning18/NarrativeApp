@@ -266,4 +266,29 @@ void main() {
     }
     expect(found, greaterThan(0));
   });
+
+  test("a Descent's plain stall is always the trader's (v2.10.540)", () {
+    var plain = 0;
+    for (var seed = 1; seed <= 60; seed++) {
+      final run = playTowerRun(seed: seed, data: data, descent: true);
+      for (var f = 1; f <= run.floorReached; f++) {
+        if (towerRareKeeperAt(run, f) != null) continue;
+        plain++;
+        expect(towerKeeperOf(run, f), TowerKeeper.bearded,
+            reason: 'seed $seed depth $f');
+      }
+    }
+    expect(plain, greaterThan(100));
+    // An old Tower climb (rules under 19) keeps v2.10.271's two looks.
+    final old = towerStart(
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        rules: 18);
+    final looks = {
+      for (var f = 1; f < 30; f++) towerKeeperOf(old, f),
+    };
+    expect(looks, {TowerKeeper.bearded, TowerKeeper.hooded});
+  });
 }
