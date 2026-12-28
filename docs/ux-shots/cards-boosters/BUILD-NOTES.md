@@ -22,3 +22,8 @@ Also: better packet stays off until Core answers; element icons (8) and set sign
 - Element icons are tiny at 96 dp: draw them larger (about 12 dp) on the key line.
 - Larger text at 360: slot word on its own line or the row layout, never cut ("Torse").
 - Keep: three whole cards at 360 and 384, clan colour grounds.
+
+## Better packet: Core's tier numbers (28 Dec)
+- Core: `towerPouchDealtTierOf(run, pouch)` (claude/core-541 @0c1bb7ce, lib/data/tower/tower_pouch.dart) = the tier the pack's cards are really dealt at (null for gamble and clan).
+- Tower: no table is below Silver, Void is 55-93% of tables: no fixed tier makes "better" an event. Descent: Gold or better (Gear, Supplies) or Silver or better (warrior's Gear, Purse) is about 1 table in 5.
+- UX-2 recommendation (awaiting the Manager's call): the "better" look in the Descent only, plain packs in the Tower.
