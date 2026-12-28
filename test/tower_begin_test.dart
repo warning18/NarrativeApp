@@ -69,5 +69,6 @@ void main() {
     expect(run.eliteTold, isTrue);
     expect(run.stunRule, isTrue);
     expect(run.treasureRule, isTrue);
+    expect(run.memoryRule, isTrue);
   });
 }
