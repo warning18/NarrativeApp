@@ -10,6 +10,8 @@
 //
 // Looks only: what arrives and when is the discovery's (tower_discovery.dart)
 // and Core's locks.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,6 +77,18 @@ class _TargetState extends State<TowerVicaTarget> {
     super.dispose();
   }
 }
+
+/// What the floor page says above the scene by the fire (its health and
+/// foes, then its red tags): Vica's tip on the hero never lies on them
+/// (2.10.541). Two marks, as either can be missing.
+const String towerVicaKeepId = 'keep';
+const String towerVicaKeepTagsId = 'keep_tags';
+
+/// The words over the foe's flag (Fight and the foes' names).
+const String towerVicaFlagWordsId = 'flag_words';
+
+/// The room a tip takes at the text's normal size (two lines and the frame).
+const double towerVicaLineRoom = 84;
 
 /// The player touched what [id] presents: its line counts as read.
 void towerVicaTouched(WidgetRef ref, String id) {
@@ -247,6 +261,31 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
     // elsewhere under the bar, so it never lies on the floor's main button,
     // the hero or the fire.
     final onOffer = _present('cards');
+    // The tip on the hero sits low, just over the hero and the floor's main
+    // buttons,
+    // when the scene leaves it room under what the page says (by the fire:
+    // its health and red tags); else under the bar.
+    double? low;
+    final me = context.findRenderObject();
+    if (id == 'hero' && !onOffer && me is RenderBox && me.hasSize) {
+      final keep = [
+        for (final k in const [towerVicaKeepId, towerVicaKeepTagsId])
+          if (_rectIn(me, k) case final r?) r.bottom,
+      ];
+      final hero = _rectIn(me, widget.bag ? 'bag' : 'hero');
+      if (keep.isNotEmpty && hero != null) {
+        // The floor's main buttons: Fight, and by the fire the foe's flag.
+        final floor = [
+          hero.top,
+          for (final t in const ['fight', 'flag', towerVicaFlagWordsId])
+            if (_rectIn(me, t) case final r?) r.top,
+        ].reduce(math.min);
+        final room = MediaQuery.textScalerOf(context).scale(towerVicaLineRoom);
+        if (floor - keep.reduce(math.max) >= room + 12) {
+          low = me.size.height - floor + 6;
+        }
+      }
+    }
     return TowerVicaLine(
       key: Key(id == 'hero' ? 'tower_inventory_hint' : 'tower_reveal_$id'),
       text: widget.fills.entries.fold(
@@ -261,8 +300,8 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
         for (final t in const ['flag', 'fight'])
           if (_rectIn(context.findRenderObject(), t) case final f?) f,
       ],
-      top: onOffer ? null : 120,
-      bottom: onOffer ? 24 : null,
+      top: onOffer || low != null ? null : 120,
+      bottom: onOffer ? 24 : low,
       left: onOffer ? 58 : 12,
       onClose: done,
     );

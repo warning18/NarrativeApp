@@ -2400,14 +2400,18 @@ class _FloorIntro extends ConsumerWidget {
                   ],
                 ),
               ] else ...[
-                TowerBonfireInfo(
-                  health: hp,
-                  healthText: '${run.health} / ${hero.maxHealth}',
-                  healthKey: const Key('tower_health'),
-                  foes: [
-                    for (final id in floor.enemyIds)
-                      towerEnemyName(enemies[id], id),
-                  ],
+                // What Vica's tip never lies on (towerVicaKeepId).
+                TowerVicaTarget(
+                  id: towerVicaKeepId,
+                  child: TowerBonfireInfo(
+                    health: hp,
+                    healthText: '${run.health} / ${hero.maxHealth}',
+                    healthKey: const Key('tower_health'),
+                    foes: [
+                      for (final id in floor.enemyIds)
+                        towerEnemyName(enemies[id], id),
+                    ],
+                  ),
                 ),
               ],
               // Rules 29: the sky's stretch and what it gives and takes; the
@@ -2433,14 +2437,17 @@ class _FloorIntro extends ConsumerWidget {
                   floor.elitePack ||
                   towerHexedOf(run) ||
                   towerAmbushFloor(run))
-                Padding(
-                  // By the fire the scene waits below: tighter, so the red
-                  // tags are read whole at rest on a short phone (505).
-                  padding: EdgeInsets.only(top: bonfire ? 6 : 12),
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: _floorRedTags(ref, run, floor),
+                TowerVicaTarget(
+                  id: towerVicaKeepTagsId,
+                  child: Padding(
+                    // By the fire the scene waits below: tighter, so the red
+                    // tags are read whole at rest on a short phone (505).
+                    padding: EdgeInsets.only(top: bonfire ? 6 : 12),
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: _floorRedTags(ref, run, floor),
+                    ),
                   ),
                 ),
               if (!bonfire) ...[

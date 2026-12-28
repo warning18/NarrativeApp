@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/widgets/ink_popup.dart' show InkPopupNotice;
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 
@@ -95,6 +96,50 @@ void main() {
       expect(find.byKey(const Key('tower_arrival')), findsNothing);
       expect(find.byKey(const Key('tower_inventory_hint')), findsOneWidget,
           reason: 'her tip comes once the notice is closed');
+    });
+  }
+
+  // Where the tip sits (the manager's check on 541's pictures): on a tall
+  // phone it lies low, in the scene between the page's words and the foe's
+  // flag, on nothing the player reads; on a short one there is no such room
+  // and it stays under the bar.
+  for (final (size, low) in const [
+    (Size(384, 832), true),
+    (Size(360, 640), false)
+  ]) {
+    testWidgets(
+        'the tip by the fire at ${size.width.toInt()}: '
+        '${low ? 'low, over nothing read' : 'under the bar'}', (tester) async {
+      await tester.runAsync(loadAppFonts);
+      final rig = Rig152(tester, '/tmp/ux_vica_after_arrival', AppLanguage.fr);
+      await rig.boot(runPrefs152(_stormyDescent(), arrival: true), size: size);
+      usePhone(tester, size, bars: (24, 48));
+      await rig.openTower();
+      await rig.settle(30);
+      final ok = find.byKey(const Key('tower_arrival_ok'));
+      await tester.tap(ok.evaluate().isNotEmpty
+          ? ok
+          : find.byKey(const Key('tower_arrival_tap')));
+      await rig.settle(30);
+      // The line's card: its text's frame.
+      final tip = tester.getRect(find
+          .ancestor(
+              of: find.byKey(const Key('tower_vica_line_text')),
+              matching: find.byType(InkPopupNotice))
+          .first);
+      final health = tester.getRect(find.byKey(const Key('tower_health')));
+      if (low) {
+        expect(tip.top, greaterThan(health.bottom),
+            reason: 'under the health and the red tags');
+        for (final k in ['tower_foe_banner_word', 'tower_foe_banner']) {
+          final f = find.byKey(Key(k));
+          if (f.evaluate().isEmpty) continue;
+          expect(tip.overlaps(tester.getRect(f)), isFalse, reason: k);
+        }
+      } else {
+        expect(tip.bottom, lessThan(health.top),
+            reason: 'no room in the scene: under the bar, as before');
+      }
     });
   }
 }
