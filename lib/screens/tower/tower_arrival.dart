@@ -43,6 +43,10 @@ String towerArrivalAsset(TowerFloorEffectKind kind) =>
     'assets/visuals/tower_arrival/arrival_'
     '${kind == TowerFloorEffectKind.condition ? 'ambush' : kind.name}.png';
 
+/// The screen height from which the arrival's picture stands over three rows
+/// or more ([TowerArrival]): below it the rows alone, all in sight.
+const double towerArrivalTallEnough = 700;
+
 /// The vignette of the weather's row (Art's 192 x 128 pictures, v2.10.269), or
 /// null: the weather kinds with a picture (rain, fog, dust, ash, snow) and the
 /// certain storms (a thunderstorm, a sandstorm).
@@ -262,6 +266,14 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   /// weather's (null without either).
   String? get _vignette {
     if (!towerArrivalWeatherStays) return null;
+    // On a short phone three rows or more (a guardian, the weather, its
+    // storm) and the picture do not fit: the rows are what the player must
+    // read, so the picture gives way (QA, 540: the storm's line hidden at
+    // 360 x 640 with no sign that it scrolled).
+    if (widget.effects.length >= 3 &&
+        MediaQuery.sizeOf(context).height < towerArrivalTallEnough) {
+      return null;
+    }
     String? weather, storm;
     for (final e in widget.effects) {
       final v = towerArrivalVignetteOf(e);
