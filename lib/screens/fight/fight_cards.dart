@@ -77,27 +77,44 @@ extension _FightCards on _FightScreenState {
 
   /// The weakness (red, ×3) and resistance (grey, ×½) marks on [enemy]'s
   /// nameplate. A weak mark is ringed while the picked die has its element.
+  /// The elements the living party can strike with: their dice's faces
+  /// and the skills set on them.
+  Set<String> _partyStrikeElements() {
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value ??
+        const <String, dynamic>{};
+    return {
+      for (final m in _party)
+        if (!m.isKnockedOut)
+          ...dieElements(m.dieFaces, m.diceSkillAssignments, skills),
+    };
+  }
+
   List<FightMark> _elementMarks(_EnemyMember enemy) {
     final lang = ref.watch(appLanguageProvider);
     final known = _knownElementsFor(enemy);
     final picked = _pickedDieElement();
+    final usable = _partyStrikeElements();
     return [
+      // A weakness only when the party has a strike of it (QA's newcomer
+      // review, finding 5: "×3" for an element the hero cannot use is a
+      // riddle); the foe's sheet still says it.
       for (final e in known.weak)
-        FightMark(
-            icon: elementIcon(e),
-            text: '×${weaknessMultiplier.round()}',
-            weak: true,
-            lit: e == picked,
-            tip: [
-              trFor(lang, 'tower_weak_tip_title')
-                  .replaceAll('{element}', elementLabel(e, lang)),
-              trFor(lang, 'tower_weak_tip_body')
-                  .replaceAll('{element}', elementLabel(e, lang))
-                  .replaceAll('{n}', '${weaknessMultiplier.round()}'),
-              trFor(lang, 'tower_weak_tip_glow')
-                  .replaceAll('{element}', elementLabel(e, lang)),
-              trFor(lang, 'tower_resist_tip'),
-            ].join('\n')),
+        if (usable.contains(e))
+          FightMark(
+              icon: elementIcon(e),
+              text: '×${weaknessMultiplier.round()}',
+              weak: true,
+              lit: e == picked,
+              tip: [
+                trFor(lang, 'tower_weak_tip_title')
+                    .replaceAll('{element}', elementLabel(e, lang)),
+                trFor(lang, 'tower_weak_tip_body')
+                    .replaceAll('{element}', elementLabel(e, lang))
+                    .replaceAll('{n}', '${weaknessMultiplier.round()}'),
+                trFor(lang, 'tower_weak_tip_glow')
+                    .replaceAll('{element}', elementLabel(e, lang)),
+                trFor(lang, 'tower_resist_tip'),
+              ].join('\n')),
       for (final e in known.resist)
         FightMark(
             icon: elementIcon(e),
