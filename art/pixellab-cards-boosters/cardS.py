@@ -34,10 +34,12 @@ def variants():
     o[inner,:3]=H('7A367B')[:3]; o[inner,3]=255; v['epic']=o
     # legendary: black, with a few long broken gold-leaf streaks along the brush direction (arcs in a narrow radial band), matte
     l=wedge(ring,215,240); o=rgba(l,INK); rng=np.random.default_rng(11)
-    for (a0,a1,fr0,fr1) in ((20,70,0.25,0.5),(60,112,0.55,0.8),(130,170,0.2,0.45),(255,300,0.5,0.78),(300,335,0.15,0.4)):
-        band=(rr_>=rmin+(rmax-rmin)*fr0)&(rr_<=rmin+(rmax-rmin)*fr1)&(ang>=a0)&(ang<=a1)&l
-        broken=band&(ndi.gaussian_filter(rng.normal(0,1,g.shape[:2]),(1,4))>-0.25)           # streaks broken along the stroke
-        o[broken,:3]=np.where((rng.random(broken.sum())<0.55)[:,None],H('F2C14E')[:3],H('DE9E41')[:3]); o[broken,3]=255
+    for (a0,a1,fr,hw) in ((20,78,0.35,3.2),(62,118,0.68,3.0),(128,176,0.3,2.8),(252,306,0.62,3.2),(296,338,0.3,2.4)):
+        t=np.clip((ang-a0)/(a1-a0),0,1); taper=np.sin(np.pi*t)**0.9               # thin, pointed at both ends
+        rc=rmin+(rmax-rmin)*fr+2.0*np.sin(t*np.pi*2)                              # follows the stroke, a slight wobble
+        band=(np.abs(rr_-rc)<=hw*taper)&(ang>=a0)&(ang<=a1)&l
+        broken=band&(ndi.gaussian_filter(rng.normal(0,1,g.shape[:2]),(1,5))>-0.35)       # a little broken, like leaf caught on the stroke
+        o[broken,:3]=np.where((rng.random(broken.sum())<0.6)[:,None],H('F2C14E')[:3],H('DE9E41')[:3]); o[broken,3]=255
     v['legendary']=o
     return v
 def crop_nz(a):

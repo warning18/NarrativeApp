@@ -10,3 +10,5 @@ Flaws: the common's thin ring breaks into fragments on its right side; the epic'
 
 ## v2 (the Manager's notes, 0 gens)
 Epic: the magenta patches are gone, one full thin dry violet stroke inside, open at the handle. Legendary: the gold is a few long broken streaks along the brush direction, in narrow bands inside the stroke, not spots. Common: the broken right side is mended, the red dab is near the circle (a 3 px dot). The number is at 350 and the stat word at 372, a little more air above the hairline. The items are at 4x.
+
+## v3 (0 gens): the legendary's gold is thinner and tapered: five thin streaks, pointed at both ends (no square ends), each following the stroke with a slight wobble and a little broken, in two matte gold tones.
