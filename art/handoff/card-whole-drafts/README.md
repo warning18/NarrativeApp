@@ -15,3 +15,7 @@ Prompts: `genC.py` (ideas) and `genC2.py` (tiers); fetch with `fetchC.py`.
 - Leather window is landscape, plate window is nearly square; neither matches UX-2's picture window yet, the window could be made portrait in a second pass.
 - Rare is silver here (rarity rule: rare was blue in the earlier B frames; UX asked silver-ice).
 - Boards: `docs/art/boards/card-whole-drafts.png` (leather x3, plate x3), `card-whole-bases.png` (three ideas).
+
+## Slots (UX-2 asked for x11..93, y11..99 etc.)
+The PixelLab bases do not match that layout exactly: see `slots.json` for the measured rectangles (plate: window x14..89, y11..96, band y100..112, panel x8..92 y114..165; leather: landscape window x16..87 y21..73, flat leather body below). A skeleton-guided redraw (flat slot map as init image, strength 350) came back unchanged or noisy (2 gens, kept in `art/pixellab-cards-boosters/skelC/` and rawC `S_*`), so I did not force the layout. The plate base is the closer one.
+Updated cost: 13 of 28 used, 15 left.

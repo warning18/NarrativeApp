@@ -1,0 +1,4 @@
+{"canvas":[104,172],
+ "plate":{"window":[14,11,89,96],"name_band":[8,100,92,112],"panel":[8,114,92,165],"note":"measured on the PixelLab base; window is 76x86, not 82x88"},
+ "leather":{"window":[16,21,87,73],"band":[11,76,92,86],"panel":[8,88,95,165],"note":"measured; one flat leather body below the window, no separate panel; window is 72x53 (landscape)"},
+ "legendary_extra":"+7 px on top for the crown (179 px tall); pips on the top edge at y=2..7"}
