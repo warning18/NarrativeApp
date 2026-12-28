@@ -1648,8 +1648,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Encaissez, frappez, puis placez un coup énorme.',
   },
   'tower_calling_line_mage': {
-    AppLanguage.en: 'Save your strength, then cast big spells.',
-    AppLanguage.fr: 'Gardez vos forces, puis lancez de gros sorts.',
+    AppLanguage.en: 'Gather ink, then cast your spells.',
+    AppLanguage.fr: 'Recueillez l’encre, puis lancez vos sorts.',
   },
   'tower_calling_line_rogue': {
     AppLanguage.en: 'Hit twice every time, then land a sure big hit.',
