@@ -3559,8 +3559,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Porte',
   },
   'descent_kind_midBoss': {
-    AppLanguage.en: 'Warden of the deep',
-    AppLanguage.fr: 'Gardien des profondeurs',
+    AppLanguage.en: 'The Deep Hall',
+    AppLanguage.fr: 'La Salle profonde',
   },
   'descent_kind_heart': {
     AppLanguage.en: 'The Heart',

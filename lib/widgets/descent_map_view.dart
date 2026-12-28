@@ -747,10 +747,15 @@ class DescentNodeCard extends StatelessWidget {
     this.then = const [],
     this.lit = false,
     this.done = false,
+    this.warning,
     this.onTap,
   });
 
   final DescentNodeKind kind;
+
+  /// The fight's condition told before it (an Ambush, the Dark), as the
+  /// Tower's red tag: one line under the name, none when there is none.
+  final Widget? warning;
 
   /// What the node holds, in one line (Core's and Narrative's to give).
   final String? line;
@@ -810,6 +815,9 @@ class DescentNodeCard extends StatelessWidget {
                                 fontFamily: InkFonts.prose,
                                 fontSize: 13,
                                 color: inkGrey)),
+                      if (warning case final w?)
+                        Padding(
+                            padding: const EdgeInsets.only(top: 4), child: w),
                     ],
                   ),
                 ),
@@ -869,6 +877,7 @@ class DescentDepthView extends StatefulWidget {
     super.key,
     required this.progress,
     this.lineOf,
+    this.warningOf,
     this.onGo,
     this.onOpenMap,
   });
@@ -877,6 +886,9 @@ class DescentDepthView extends StatefulWidget {
 
   /// One line on what a node holds; null shows the name alone.
   final String? Function(DescentNode node)? lineOf;
+
+  /// The warning a way's card shows (DescentNodeCard.warning); null, none.
+  final Widget? Function(DescentNode node)? warningOf;
   final ValueChanged<DescentNode>? onGo;
   final VoidCallback? onOpenMap;
 
@@ -960,6 +972,7 @@ class _DescentDepthViewState extends State<DescentDepthView> {
                                 key: Key('descent_way_${n.id}'),
                                 kind: progress.kindOf(n),
                                 line: widget.lineOf?.call(n),
+                                warning: widget.warningOf?.call(n),
                                 then: [
                                   for (final m in progress.map.nextOf(n.id))
                                     progress.kindOf(m)
@@ -1029,11 +1042,15 @@ class DescentMapScreen extends StatefulWidget {
       {super.key,
       required this.progress,
       this.lineOf,
+      this.warningOf,
       this.onGo,
       this.fell = const {}});
 
   final DescentProgress progress;
   final String? Function(DescentNode node)? lineOf;
+
+  /// The warning the picked node's card shows (DescentNodeCard.warning).
+  final Widget? Function(DescentNode node)? warningOf;
 
   /// Called with the way picked; the page closes first.
   final ValueChanged<DescentNode>? onGo;
@@ -1090,6 +1107,7 @@ class _DescentMapScreenState extends State<DescentMapScreen> {
                         key: const Key('descent_map_picked'),
                         kind: widget.progress.kindOf(picked),
                         line: widget.lineOf?.call(picked),
+                        warning: widget.warningOf?.call(picked),
                         lit: canGo,
                         done: widget.progress.stateOf(picked.id) ==
                                 DescentNodeState.travelled ||

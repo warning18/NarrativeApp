@@ -21,7 +21,10 @@ import '../../data/tower/descent_stops.dart'
         descentStopResultOf,
         descentStoreWaiting;
 import '../../data/tower/tower_descent.dart'
-    show descentNeedsRoute, descentStep;
+    show descentNeedsRoute, descentNodeConditionOf, descentStep;
+import '../../data/feature_unlocks.dart' show GameFeature;
+import '../../providers/player_session_provider.dart'
+    show playerSessionProvider;
 import 'descent_stop_lines.dart';
 import 'tower_descent_stop.dart';
 import '../../widgets/descent_map_view.dart'
@@ -881,6 +884,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           child: DescentDepthView(
             key: const Key('tower_descent_route'),
             progress: progress,
+            warningOf: (node) => _descentWarningOf(run, node),
             onGo: (node) => _descentGo(run, node),
             onOpenMap: () => _openDescentMap(context, run),
           ),
@@ -1082,6 +1086,27 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
 
   /// The way picked on the map: saved as the run's path; the node's fight
   /// follows as a floor's does.
+  /// A way's fight condition told before it (Core's descentNodeConditionOf,
+  /// v2.10.541): the Ambush and the Dark as the floor page's red tags say
+  /// them, the others on the floor page only; none with the conditions not
+  /// open, as the fight reads them.
+  Widget? _descentWarningOf(TowerRun run, DescentNode node) {
+    final data = ref.read(towerDataProvider).value;
+    if (data == null) return null;
+    final c = descentNodeConditionOf(run, node, data,
+        conditionsOpen: ref
+            .read(playerSessionProvider)
+            .featureOpen(GameFeature.conditions));
+    final key = Key('descent_condition_${node.id}');
+    return switch (c) {
+      BattlefieldCondition.ambush =>
+        TowerRuleTag(towerConditionTag(ref, c!), key: key),
+      BattlefieldCondition.dark =>
+        InkTag(towerConditionTag(ref, c!), key: key, red: true),
+      _ => null,
+    };
+  }
+
   void _descentGo(TowerRun run, DescentNode node) =>
       ref.read(towerProvider.notifier).setRun(
           descentStep(run, node.id, data: ref.read(towerDataProvider).value));
@@ -1095,6 +1120,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         builder: (_) => TowerNight(
             child: DescentMapScreen(
                 progress: progress,
+                warningOf: (node) => _descentWarningOf(run, node),
                 // No way down while a stop's store waits (Leave first).
                 onGo: descentNeedsRoute(run) && !descentStoreWaiting(run)
                     ? (node) => _descentGo(run, node)
