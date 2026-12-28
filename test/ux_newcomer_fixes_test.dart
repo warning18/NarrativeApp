@@ -132,6 +132,43 @@ void main() {
     }
   });
 
+  testWidgets('the tick and the numbers fit the plate at their widest',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    // #1980's shard 0: the tick beside "19 \u2192 16" overflowed the plate
+    // by 14 dp. The worst case: 360 dp, text x1.3, three-digit health, a
+    // two-digit burn, a heal told beside the loss.
+    usePhone(tester, const Size(360, 800));
+    const burn = FightPlateStatus(
+        icon: Icons.local_fire_department,
+        count: 12,
+        color: Colors.deepOrangeAccent,
+        tip: 'Burn');
+    await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+            data: const MediaQueryData(
+                size: Size(360, 800), textScaler: TextScaler.linear(1.3)),
+            child: Scaffold(
+                body: Center(
+                    child: FightHeroPlate(
+                        hp: 400,
+                        maxHp: 400,
+                        incoming: 151,
+                        gain: 12,
+                        tick: burn))))));
+    expect(tester.takeException(), isNull);
+    final plate = tester.getRect(find.byType(FightHeroPlate));
+    for (final key in [
+      'hero_plate_tick',
+      'fight_plate_hp',
+      'fight_plate_loss'
+    ]) {
+      final r = tester.getRect(find.byKey(Key(key)));
+      expect(plate.contains(r.topLeft) && plate.contains(r.bottomRight), isTrue,
+          reason: '$key inside the plate');
+    }
+  });
+
   testWidgets('the stair is the white outline, the door the red slab',
       (tester) async {
     await tester.runAsync(loadAppFonts);

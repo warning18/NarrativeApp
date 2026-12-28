@@ -724,21 +724,29 @@ class FightHeroPlate extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // The tick before the numbers; when both do not fit on one
+            // line (large health, a big burn, large text) the tick takes
+            // the line above, still on the right: nothing cut.
             Align(
                 alignment: Alignment.centerRight,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (tick case final t? when incoming > 0) ...[
-                    KeyedSubtree(
-                        key: const Key('hero_plate_tick'), child: _Status(t)),
-                    const SizedBox(width: 4),
-                  ],
-                  _HpNumber(
-                      hp: hp,
-                      maxHp: maxHp,
-                      preview: incoming,
-                      showLoss: true,
-                      gain: gain),
-                ])),
+                child: Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 2,
+                    children: [
+                      if (tick case final t? when incoming > 0)
+                        KeyedSubtree(
+                            key: const Key('hero_plate_tick'),
+                            child: Padding(
+                                padding: const EdgeInsets.only(right: 4),
+                                child: _Status(t))),
+                      _HpNumber(
+                          hp: hp,
+                          maxHp: maxHp,
+                          preview: incoming,
+                          showLoss: true,
+                          gain: gain),
+                    ])),
             const SizedBox(height: 3),
             _Bar(hp: hp, maxHp: maxHp, preview: incoming),
             if (marks.isNotEmpty || parry != null) ...[
