@@ -40,6 +40,26 @@ Notes from the 1.254.0 baseline:
   and `test/qa_story_fr_test.dart` (French typography of the story graph's
   bare `fr` keys, which `french_data_lint_test` does not read).
 
+## What a yes rests on
+
+A rule is checked through the app's own start, never only in the simulator.
+From 2.10.470 to 2.10.539 the simulator and every test played the Green
+Descent's new rules while no player had them: the app began a descent another
+way. Before a written yes on a rule or a number:
+
+1. Begin a new game through the app (`TowerController.start`, or the menu), save
+   it, open the app again, and read the rule on that run.
+   `test/qa_app_start_is_sim_start_test.dart` holds the app's game to the
+   simulator's, field by field.
+2. See it once on the real screens, begun from the menu: the page, the fight,
+   the store or the end it changes, in French at 384x832 and in English at
+   360x640.
+3. Then the simulator, on the same seeds, for the wins and the caps.
+4. Open a game saved on the version before: it keeps its rules and finishes.
+
+`python3 docs/qa/reach.py .` lists what no screen can reach (only the
+simulator, only the tests): read its new names at each L3.
+
 ## CI shards
 
 CI splits the suite across four runners by file time, not by name:

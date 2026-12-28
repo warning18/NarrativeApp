@@ -159,7 +159,8 @@ void main() {
         .byWidgetPredicate((w) => w.runtimeType.toString() == 'FightFoePlate');
     expect(plates, findsNWidgets(2));
     final words = find.byWidgetPredicate(
-        (w) => w is RichText && w.text.toPlainText().contains('GUARDIAN'));
+        // Two foes, two words (2.10.541): floor 5's guardian is a warden.
+        (w) => w is RichText && w.text.toPlainText().contains('WARDEN'));
     expect(words, findsOneWidget, reason: 'only the guardian wears the word');
     final a = tester.getRect(plates.at(0)), b = tester.getRect(plates.at(1));
     expect(a.overlaps(b), isFalse, reason: 'the plates do not touch: $a $b');
@@ -179,11 +180,19 @@ void main() {
       final plate = find.byWidgetPredicate(
           (w) => w.runtimeType.toString() == 'FightFoePlate');
       expect(plate, findsOneWidget);
-      final word = find.descendant(
+      // A warden reads WARDEN; an ordinary foe wears no guardian's word at
+      // all (neither WARDEN, BOSS nor the old GUARDIAN).
+      Finder plateWord(String w) => find.descendant(
           of: plate,
-          matching: find.byWidgetPredicate((w) =>
-              w is RichText && w.text.toPlainText().contains('GUARDIAN')));
-      expect(word, guardian ? findsOneWidget : findsNothing);
+          matching: find.byWidgetPredicate(
+              (x) => x is RichText && x.text.toPlainText().contains(w)));
+      if (guardian) {
+        expect(plateWord('WARDEN'), findsOneWidget);
+      } else {
+        for (final w in const ['WARDEN', 'BOSS', 'GUARDIAN']) {
+          expect(plateWord(w), findsNothing, reason: w);
+        }
+      }
       await close(tester);
     }, timeout: const Timeout(Duration(minutes: 2)));
   }

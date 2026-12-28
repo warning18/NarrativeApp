@@ -1629,15 +1629,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // A calling's line on the hero page of a Green Descent, where the Inker and
   // the Tracker play the story's old cores (#1756; Narrative's words).
   'descent_playstyle_rogue': {
-    AppLanguage.en:
-        'Fast and sly: each blow strikes twice, each with its own chance to crit',
+    AppLanguage.en: 'Quick and sly: the ink runs thin, one sure blow at a time',
     AppLanguage.fr:
-        'Vif et sournois\u00a0: chaque coup frappe deux fois, chacun avec sa chance de critique',
+        'Vif et sournois\u00a0: l’encre se fait rare, un coup sûr à la fois',
   },
   'descent_playstyle_ranger': {
-    AppLanguage.en: 'Reads the trail: sees the die’s next face before it comes',
+    AppLanguage.en:
+        'Bow and patience: the trail is cold, each face is read as it falls',
     AppLanguage.fr:
-        'Lit la piste\u00a0: voit la prochaine face du dé avant qu’elle vienne',
+        'Arc et patience\u00a0: la piste est froide, chaque face se lit à mesure qu’elle tombe',
   },
   // The fight's ground line in the Tower (instead of its stage's name).
   'tower_fight_ground': {
@@ -3329,12 +3329,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La descente du jour, telle que la verdure l’a faite.',
   },
   'descent_heat_locked': {
-    AppLanguage.en: 'Reach the bottom at {heat} to open',
-    AppLanguage.fr: 'Atteignez le fond à {heat} pour ouvrir',
+    AppLanguage.en: 'Reach the bottom ({heat}) to open',
+    AppLanguage.fr: 'Atteignez le fond ({heat}) pour ouvrir',
   },
   'descent_carte_locked': {
-    AppLanguage.en: 'Win the Descent at {heat} to open this.',
-    AppLanguage.fr: 'Gagnez la Descente à {heat} pour l’ouvrir.',
+    AppLanguage.en: 'Win the Descent ({heat}) to open this.',
+    AppLanguage.fr: 'Gagnez la Descente ({heat}) pour l’ouvrir.',
   },
   'descent_heat_flame_line': {
     AppLanguage.en:
@@ -3559,8 +3559,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Porte',
   },
   'descent_kind_midBoss': {
-    AppLanguage.en: 'Warden of the deep',
-    AppLanguage.fr: 'Gardien des profondeurs',
+    AppLanguage.en: 'The Deep Hall',
+    AppLanguage.fr: 'La Salle profonde',
   },
   'descent_kind_heart': {
     AppLanguage.en: 'The Heart',
@@ -5131,6 +5131,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Guardian',
     AppLanguage.fr: 'Gardien',
   },
+  // A guardian named by its kind, the same word on the flag, the fight's plate
+  // and the end page (2.10.541, the manager's rule: two foes, two words).
+  'tower_banner_warden': {AppLanguage.en: 'Warden', AppLanguage.fr: 'Gardien'},
+  'tower_banner_boss': {AppLanguage.en: 'Boss', AppLanguage.fr: 'Boss'},
   'tower_die_swap': {
     AppLanguage.en: 'Change die',
     AppLanguage.fr: 'Changer de dé',
@@ -5294,8 +5298,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'À la carte',
   },
   'tower_carte_locked': {
-    AppLanguage.en: 'Win the Tower at {heat} to open this.',
-    AppLanguage.fr: 'Gagnez la Tour à {heat} pour l’ouvrir.',
+    AppLanguage.en: 'Win the Tower ({heat}) to open this.',
+    AppLanguage.fr: 'Gagnez la Tour ({heat}) pour l’ouvrir.',
   },
   'tower_carte_hint': {
     AppLanguage.en: 'Pick 2 or 3 rules.',
@@ -5383,8 +5387,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Meilleur niveau de Chaleur par vocation',
   },
   'tower_heat_locked': {
-    AppLanguage.en: 'Win the top at {heat} to open',
-    AppLanguage.fr: 'Gagnez au sommet (niveau {heat}) pour ouvrir',
+    AppLanguage.en: 'Win at the top ({heat}) to open',
+    AppLanguage.fr: 'Gagnez au sommet ({heat}) pour ouvrir',
   },
   'tower_heat_marks': {
     AppLanguage.en: 'Marks ×{n}',
@@ -5403,7 +5407,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{heat} · marques ×{n}',
   },
   'tower_heat_opened': {
-    AppLanguage.en: '{heat} is open',
+    AppLanguage.en: 'Open: {heat}',
     AppLanguage.fr: 'Niveau ouvert\u00a0: {heat}',
   },
   'tower_heat_record': {
@@ -13325,8 +13329,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'the_enemy_label': {AppLanguage.en: 'The enemy', AppLanguage.fr: "L’ennemi"},
   'elite_prefix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
-  // A warden that is not a giant, on its plate.
-  'guardian_prefix': {AppLanguage.en: 'Guardian', AppLanguage.fr: 'Gardien'},
   // Elite after a French name (enemy_title.dart); English puts elite_prefix
   // before it.
   'elite_suffix': {AppLanguage.en: 'Elite', AppLanguage.fr: 'd’élite'},
