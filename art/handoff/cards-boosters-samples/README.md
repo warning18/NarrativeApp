@@ -26,3 +26,8 @@ Gens: still 10 of 24 (code).
 - BEST (gold, void) = `packets/best/packet_B_<kind>_best_<state>.png`: the better set plus a gilded stamp with a dotted gold rim, a gold crimp binding (a broad band and a thin one on the gathered top) and a hanging swallow-tailed gold wax tag at the knot. Apart from better at 1x by SHAPE (the double band and the hanging tag), not only the gold. 0 gens (code, `better.py best`).
 
 ## v6 (28 Dec): only two packet looks, normal and better (the "best" set is dropped; `packets/best/` is kept but unused). B epic lowered (four corner plates and a small three-point crest only: no side or bottom medallions); legendary raised (a tall jewelled centre crest, taller teeth, crown corners at the bottom).
+
+## v7 — count mark on the B frames (0 gens)
+Top edge, centred: 1 to 5 identical pips (4x6 px, 2 px apart), common 1 … legendary 5; dark metal with the tier inlay.
+Epic accent is now violet/pink, legendary gold with the crest above the count mark (legendary frame is 176 px tall, 4 px more than the others; the body shifts down 4).
+Grey check (mean lightness of the frame pixels): 55.9 < 62.0 < 76.3 < 86.1 < 100.4, so the order climbs with no twins.
