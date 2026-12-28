@@ -37,9 +37,14 @@ def B():
     yy,xx=np.mgrid[0:h,0:w]; band=(xx<12)|(xx>=w-12)|(yy<12)|(yy>=h-12); a[band,3]=0
     # a straight rounded outer edge with an ink line
     ins=~band; edge=ins&~ndi.binary_erosion(ins,iterations=1); a[edge]=H('090A14')
-    # side ornament: the swirl strip at each side copied down the middle (page and frame match, so there is no seam)
+    # side ornament: the swirl and its tail copied (flipped) down the middle, feathered so the tone matches the page above and below
     for (xa,xb) in ((12,76),(w-76,w-12)):
-        strip=a[70:150,xa:xb].copy(); a[190:270,xa:xb]=strip[::-1]
+        y0,y1=176,290; strip=a[70:70+(y1-y0)].copy()[::-1]
+        orig=a[y0:y1,xa:xb].copy().astype(float); new=strip[:,xa-xa:xb-xa] if False else a[70:70+(y1-y0),xa:xb].copy()[::-1].astype(float)
+        wgt=np.ones(y1-y0); ramp=np.linspace(0,1,24); wgt[:24]=ramp; wgt[-24:]=ramp[::-1]
+        mix=orig*(1-wgt[:,None,None])+new*wgt[:,None,None]
+        out=mix[...,:3].reshape(-1,3); out=snap(out).reshape(y1-y0,xb-xa,3)
+        a[y0:y1,xa:xb,:3]=out
     return a
 def C():
     a=np.array(Image.open(R+'E_C2_1_s4.png').convert('RGBA'))
