@@ -10,8 +10,8 @@ isn't reconstructable from git history alone.
 
 ## [2.10.541+1623]
 
-- **A Descent's way down tells its fight's Ambush or Dark.** When you choose a way, a fight where the foes strike first or are harder to read shows it on the way's card, in the Tower's red tag. The floor page, its arrival notice and the fight then play that same condition. While the story has not yet opened the battlefield conditions, a descent tells none and plays none, decided once as it begins. New descents only; one already under way rolls its own as before.
-- **Two foes, two words.** A warden reads "Warden", a boss "Boss", on the foe's flag, the fight's plate and the end page, in the Tower and the Descent. The depth-12 boss of the Descent is now called "The Deep Hall".
+- **A Descent's way down tells its fight's Ambush or Dark.** When you choose a way, a fight where the foes strike first or are harder to read shows it on the way's card, with the Tower's tag (the bolt for an Ambush, the red tag for the Dark). The floor page, its arrival notice and the fight then play that same condition. While the story has not yet opened the battlefield conditions, a descent tells none and plays none, decided once as it begins. New descents only; one already under way rolls its own as before.
+- **Two foes, two words.** A warden reads "Warden", a boss "Boss", on the foe's flag, the fight's plate and the end page, in the Tower and the Descent. On the Descent's map, the depth-12 boss's place is now called "The Deep Hall".
 - **The Descent's pages read better on a phone.**
   - On a short phone, a busy arrival notice (three rows or more) drops its picture so every row is in sight.
   - Vica's tip ("Double-tap your hero") waits until the arrival notice is closed. On a tall phone it then sits low in the scene, over nothing you read.

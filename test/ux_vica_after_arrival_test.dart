@@ -8,6 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/descent_map.dart';
 import 'package:narrative_data_app/data/tower/tower_begin.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/tower/tower_dice.dart';
+import 'package:narrative_data_app/data/tower/tower_rewards.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show TowerRewardKind;
 import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
@@ -98,6 +102,40 @@ void main() {
           reason: 'her tip comes once the notice is closed');
     });
   }
+
+  // A hero with two dice (QA on 541): the floor's Fight buttons are the dice,
+  // and the tip lies on none of them.
+  testWidgets('the tip by the fire at 384 with two dice: on no die button',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    const size = Size(384, 832);
+    final base = _stormyDescent();
+    final run = base.copyWith(taken: {
+      ...base.taken,
+      1: const TowerReward(TowerRewardKind.die, id: 'iron_die'),
+    });
+    expect(towerDiceOf(run, data152).length, 2, reason: 'two dice');
+    final rig = Rig152(tester, '/tmp/ux_vica_after_arrival', AppLanguage.fr);
+    await rig.boot(runPrefs152(run, arrival: true), size: size);
+    usePhone(tester, size, bars: (24, 48));
+    await rig.openTower();
+    await rig.settle(30);
+    final ok = find.byKey(const Key('tower_arrival_ok'));
+    await tester.tap(ok.evaluate().isNotEmpty
+        ? ok
+        : find.byKey(const Key('tower_arrival_tap')));
+    await rig.settle(30);
+    final tip = tester.getRect(find
+        .ancestor(
+            of: find.byKey(const Key('tower_vica_line_text')),
+            matching: find.byType(InkPopupNotice))
+        .first);
+    for (final d in towerDiceOf(run, data152)) {
+      final f = find.byKey(Key('tower_fight_${d.id}'));
+      expect(f, findsOneWidget);
+      expect(tip.overlaps(tester.getRect(f)), isFalse, reason: d.id);
+    }
+  });
 
   // Where the tip sits (the manager's check on 541's pictures): on a tall
   // phone it lies low, in the scene between the page's words and the foe's
