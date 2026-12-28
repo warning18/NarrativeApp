@@ -79,14 +79,16 @@ def B(t):
         PLATE=[r.replace('.','b') for r in PLATE]
         for (x0,y0,fx,fy) in ((0,0,False,False),(Wd-11,0,True,False),(0,Hd-11,False,True),(Wd-11,Hd-11,True,True)): stamp(a,PLATE,x0,y0,P,fx,fy)
         CR3=["....k.....k.....k....","...kdk...kdek...kdk...","..kcdck.kcdedck.kcdck.","..kbcbkkbcdddcbkkbcbk.","..kkkkkkkkkkkkkkkkkkk."]
-        stamp(a,CR3,41,0,P); stamp(a,MEDAL25,40,Hd-11,P,False,True)
-        for y in (58,114): stamp(a,[".kkk.","kcdck","kbgbk","kcdck",".kkk."],1,y-2,P); stamp(a,[".kkk.","kcdck","kbgbk","kcdck",".kkk."],Wd-6,y-2,P,True)
+        stamp(a,CR3,41,0,P)
     if t=='legendary':
         pl={'k':INK,'Y':h,'y':l,'o':m,'c':H('FFF6E0')}
-        spike=["....k....","...kck...","..kYcYk..",".kYYcYYk.",".kYyYyYk.","kYYyYyYok","kYyyYyyok","kYyyyyyok"]
-        for x,skip in ((14,False),(34,False),(52,False),(70,True),(90,False)):
+        spike=["....k....","...kck...","...kYk...","..kYcYk..","..kYcYk..",".kYYcYYk.",".kYyYyYk.","kYYyYyYok","kYyyYyyok","kYyyyyyok"[:9],"kkkkkkkkk"]
+        big=["......k......",".....kck.....","....kYcYk....","....kYcYk....","...kYYcYYk...","...kYyryYk...","..kYYyrryYk..","..kYyyyyyyk..",".kYYyyyyyYok.","kYYyyyyyyyYok","kkkkkkkkkkkkk"]
+        for x,skip in ((14,False),(34,False),(70,True),(90,False)):
             if skip: stamp(a,["kYyk","kYyk","kYok","kYok","kkkk"],x-2,0,pl); a[3:6,x+3]=INK
             else: stamp(a,spike,x-4,0,pl)
+        stamp(a,big,45,0,pl)
+        for (x0,y0,fx,fy) in ((0,Hd-7,False,True),(Wd-11,Hd-7,True,True)): stamp(a,F.CROWN_CORNER,x0,y0,P,fx,fy)
     return a
 if __name__=='__main__':
     import os; os.makedirs('art/pixellab-cards-boosters/frames3',exist_ok=True)

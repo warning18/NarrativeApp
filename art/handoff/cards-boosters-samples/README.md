@@ -24,3 +24,5 @@ Gens: still 10 of 24 (code).
 - NORMAL (wooden, iron) = `packets/B/packet_B_<gear|supplies|purse>_<state>.png` (today's B).
 - BETTER (silver) = `packets/better/packet_B_<kind>_better_<state>.png`: double gold cord, gold seal at the knot, brass corners.
 - BEST (gold, void) = `packets/best/packet_B_<kind>_best_<state>.png`: the better set plus a gilded stamp with a dotted gold rim, a gold crimp binding (a broad band and a thin one on the gathered top) and a hanging swallow-tailed gold wax tag at the knot. Apart from better at 1x by SHAPE (the double band and the hanging tag), not only the gold. 0 gens (code, `better.py best`).
+
+## v6 (28 Dec): only two packet looks, normal and better (the "best" set is dropped; `packets/best/` is kept but unused). B epic lowered (four corner plates and a small three-point crest only: no side or bottom medallions); legendary raised (a tall jewelled centre crest, taller teeth, crown corners at the bottom).
