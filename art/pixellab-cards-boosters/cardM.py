@@ -28,57 +28,59 @@ def recolour(s,ramp):
     for y,x in zip(*np.where(m)):
         o[y,x]=r[0] if l[y,x]<90 else r[1]
     return o
+def small(s,h):
+    # the ornament reduced to h px high (box filter, then hard alpha and the nearest palette colour), for the narrow bottom zone
+    im=Image.fromarray(s); w=max(1,round(s.shape[1]*h/s.shape[0])); sm=np.array(im.resize((w,h),Image.LANCZOS))
+    sm[...,3]=np.where(sm[...,3]>110,255,0); return sm
 def cards():
-    out={}
-    page=K.page
+    out={}; page=K.page
+    KN=small(KNOT,40)
+    def seg(strip,x0,x1,y0=None,y1=None): return strip[:, x0:x1]
     # ---------- wave ----------
     for tier in ('common','legendary'):
-        a=page(); B1,B2=H('202E37'),H('3C5E8B')
-        if tier=='common': drop24(a,108,30,B2)
+        a=page(); B2=H('3C5E8B')
         a[394:398,8:208]=B2; a[393,8:208]=INK
-        paste(a,WAVE,10,344)
-        if tier=='legendary':
-            side=np.rot90(WAVE,-1)       # the wave climbs the left side
-            paste(a,side,0,252); paste(a,side,0,160)
-            paste(a,np.rot90(WAVE,1),166,160) if False else None
-            kn=recolour(KNOT,('202E37','3C5E8B')); paste(a,kn,146,288)
-            a[336:339,170:173]=H('F2C14E')
+        paste(a,WAVE[:, :60] if False else WAVE,8,344) if False else None
+        paste(a,WAVE,6,346)                                     # a crest rising at the bottom left
+        if tier=='common': drop24(a,150,362,B2)                  # the drop, bottom, beside the crest
+        else:
+            side=np.rot90(WAVE,-1)[:, :34]; paste(a,side,1,262); paste(a,side,1,170); paste(a,side,1,78)   # the wave climbs the left side, cut to the frame margin
+            paste(a,recolour(KN,('202E37','3C5E8B')),150,356); a[366:369,162:165]=H('F2C14E')
         out[('wave',tier)]=a
     # ---------- tonga ----------
     for tier in ('common','legendary'):
-        a=page()
-        if tier=='common': drop24(a,108,30,H('4D2B32'))
-        paste(a,TONGA,8,360)
-        if tier=='legendary':
-            side=np.rot90(TONGA[:,:200],-1)[:, 6:30]          # narrower side bands, 24 px
-            paste(a,side,4,60); paste(a,np.rot90(TONGA[:,:200],1)[:, 6:30],188,60)
-            paste(a,TONGA,8,4)
-            kn=recolour(KNOT,('4D2B32','7A4841')); paste(a,kn,146,252)
-            a[332:335,176:179]=H('F2C14E')
+        a=page(); seg_l=TONGA[:, :84]; seg_r=TONGA[:, 116:]
+        paste(a,seg_l,6,362); paste(a,seg_r,126,362)
+        if tier=='common': drop24(a,108,360,H('4D2B32'))
+        else:
+            side=np.rot90(TONGA[:, :200],-1)[:, 6:30]
+            paste(a,side,6,52); paste(a,np.rot90(TONGA[:, :200],1)[:, 6:30],186,52)
+            paste(a,TONGA[:, :40],30,20); paste(a,TONGA[:, 160:],146,20)              # the top, kept clear of the pip zone
+            paste(a,recolour(KN,('4D2B32','7A4841')),95,358); a[366:369,106:109]=H('F2C14E')
         out[('tonga',tier)]=a
     # ---------- india ----------
     for tier in ('common','legendary'):
-        a=page()
-        if tier=='common': drop24(a,108,30,H('202E37'))
-        for k in (range(8) if tier=='common' else []): ang=k*math.pi/4; K.put(a,round(108+13*math.cos(ang)),round(42+13*math.sin(ang)),H('A53030')) ; K.put(a,round(108+13*math.cos(ang))+1,round(42+13*math.sin(ang)),H('A53030'))
-        paste(a,INDIA,0,356)
-        if tier=='legendary':
-            paste(a,np.rot90(INDIA[:,:],-1)[:, 4:34],2,60); paste(a,np.rot90(INDIA[:,:],1)[:, 4:34],184,60)
-            kn=recolour(KNOT,('202E37','3C5E8B')); paste(a,kn,146,252)
-            a[332:335,176:179]=H('F2C14E')
+        a=page(); paste(a,INDIA[:, :88],0,358); paste(a,INDIA[:, 128:],128,358)
+        if tier=='common':
+            drop24(a,108,360,H('202E37'))
+            for k in range(8): ang=k*math.pi/4; K.put(a,round(108+16*math.cos(ang)),round(372+16*math.sin(ang)),H('A53030'))
+        else:
+            paste(a,np.rot90(INDIA,-1)[:, 4:34],3,52); paste(a,np.rot90(INDIA,1)[:, 4:34],183,52)
+            paste(a,INDIA[:, :40],30,18); paste(a,INDIA[:, 176:],146,18)
+            paste(a,recolour(KN,('202E37','3C5E8B')),95,358); a[366:369,106:109]=H('F2C14E')
         out[('india',tier)]=a
     # ---------- ink ----------
     base=np.array(Image.open(R+'H_ink_common_2_s3.png').convert('RGBA'))
-    a=base.copy(); drop24(a,108,30,INK); out[('ink','common')]=a
-    a=base.copy(); paste(a,KNOT,140,262); a[330:333,170:173]=H('F2C14E'); out[('ink','legendary')]=a
+    a=base.copy(); drop24(a,108,360,INK); out[('ink','common')]=a
+    a=base.copy(); paste(a,KN,95,358); a[366:369,106:109]=H('F2C14E'); out[('ink','legendary')]=a
     return out
 if __name__=='__main__':
     import os; O='art/handoff/card-embellishments/'; os.makedirs(O,exist_ok=True)
     c=cards(); rows=['ink','wave','tonga','india']; stone=(36,44,52,255)
-    for (s,t),a in c.items(): Image.fromarray(a).save(O+f'card_{s}_{t}_216x400_v2.png')
+    for (s,t),a in c.items(): Image.fromarray(a).save(O+f'card_{s}_{t}_216x400_v3.png')
     B=Image.new('RGBA',(2*236+2*130+30,4*420),stone)
     for r,s in enumerate(rows):
         for ci,t in enumerate(('common','legendary')):
             im=Image.fromarray(c[(s,t)]); B.alpha_composite(im,(ci*236+10,r*420+10)); B.alpha_composite(im.resize((112,207),Image.LANCZOS),(2*236+ci*130+20,r*420+10))
-    B.convert('RGB').save('docs/art/boards/card-embellishments-four-styles-v2.png')
+    B.convert('RGB').save('docs/art/boards/card-embellishments-four-styles-v3.png')
     B.convert('RGB').crop((0,0,B.width,840)).save('/tmp/m1.png'); B.convert('RGB').crop((0,840,B.width,1680)).save('/tmp/m2.png')
