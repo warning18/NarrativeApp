@@ -62,7 +62,13 @@ TowerRecapWords towerRecapWordsOf(
       ? tr(ref, 'tower_recap_plain_hit')
       : foeSkillDisplayName(id, language: lang);
   final tags = [
-    if (killer.boss) tr(ref, 'tower_recap_boss'),
+    // A Descent's warden is a Gardien, its giants Boss (Narrative, 541).
+    if (killer.boss)
+      tr(
+          ref,
+          descent && killer.warden
+              ? 'descent_recap_warden'
+              : 'tower_recap_boss'),
     if (killer.elite) tr(ref, 'tower_recap_elite'),
     for (final name in killer.affixes)
       if (affixFromName(name) case final affix?) tr(ref, affixLabelKey(affix)),

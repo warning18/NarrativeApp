@@ -1629,15 +1629,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // A calling's line on the hero page of a Green Descent, where the Inker and
   // the Tracker play the story's old cores (#1756; Narrative's words).
   'descent_playstyle_rogue': {
-    AppLanguage.en:
-        'Fast and sly: each blow strikes twice, each with its own chance to crit',
+    AppLanguage.en: 'Quick and sly: the ink runs thin, one sure blow at a time',
     AppLanguage.fr:
-        'Vif et sournois\u00a0: chaque coup frappe deux fois, chacun avec sa chance de critique',
+        'Vif et sournois\u00a0: l’encre se fait rare, un coup sûr à la fois',
   },
   'descent_playstyle_ranger': {
-    AppLanguage.en: 'Reads the trail: sees the die’s next face before it comes',
+    AppLanguage.en:
+        'Bow and patience: the trail is cold, each face is read as it falls',
     AppLanguage.fr:
-        'Lit la piste\u00a0: voit la prochaine face du dé avant qu’elle vienne',
+        'Arc et patience\u00a0: la piste est froide, chaque face se lit à mesure qu’elle tombe',
   },
   // The fight's ground line in the Tower (instead of its stage's name).
   'tower_fight_ground': {
@@ -3385,6 +3385,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Depth {floor}',
     AppLanguage.fr: 'Profondeur {floor}',
   },
+  'descent_recap_warden': {AppLanguage.en: 'Warden', AppLanguage.fr: 'Gardien'},
   'descent_end_depths': {
     AppLanguage.en: 'Depths',
     AppLanguage.fr: 'Profondeurs',

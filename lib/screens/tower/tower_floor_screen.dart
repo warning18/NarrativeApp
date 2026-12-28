@@ -1835,7 +1835,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             // time, over the floor; what she points at stays tappable. Not
             // while an event's sheet waits for its answer: her tip lay on the
             // card and took its first tap (seen on 523's stills).
+            // Nor while the floor's arrival notice (or the ambush's banner)
+            // is up: one voice at a time, the notice's rows read whole; her
+            // tip comes once it is closed (2.10.541).
             if (_bookmark == null &&
+                _arrivalUp == null &&
+                _ambushUp == null &&
                 !run.checkPending &&
                 !(!choosing &&
                     towerLandingStepOf(run, data) == TowerLandingStep.event))
