@@ -29,6 +29,9 @@ const Map<String, int> towerCallingLevel = {
   'ranger': 3,
 };
 
+/// The card's sentence, in plain large type.
+const double towerCallingLineSize = 17;
+
 /// The sentence of [calling]'s card: the Descent's own where its core
 /// sleeps (the Inker's Edge, the Tracker's Aim).
 String towerCallingLineKey(String calling, {required bool descent}) =>
@@ -105,13 +108,22 @@ class TowerCallingCard extends ConsumerWidget {
                           if (level != null) TowerCallingLevel(level),
                         ]),
                         const SizedBox(height: 4),
-                        Text(tr(ref, towerCallingLineKey(id, descent: descent)),
-                            key: Key('tower_calling_line_$id'),
-                            style: const TextStyle(
-                                fontFamily: InkFonts.prose,
-                                fontSize: 17,
-                                height: 1.25,
-                                color: inkPaper)),
+                        // Two lines' room for every sentence, so the page
+                        // does not jump from a calling to the next.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                              minHeight: MediaQuery.textScalerOf(context)
+                                  .scale(towerCallingLineSize * 1.25 * 2)),
+                          child: Text(
+                              tr(ref,
+                                  towerCallingLineKey(id, descent: descent)),
+                              key: Key('tower_calling_line_$id'),
+                              style: const TextStyle(
+                                  fontFamily: InkFonts.prose,
+                                  fontSize: towerCallingLineSize,
+                                  height: 1.25,
+                                  color: inkPaper)),
+                        ),
                         if (locked)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
