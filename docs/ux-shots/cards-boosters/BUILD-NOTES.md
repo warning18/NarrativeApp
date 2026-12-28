@@ -14,3 +14,11 @@ Also: better packet stays off until Core answers; element icons (8) and set sign
 - TWO looks only: normal and better (B: double gold cord + brass corners). Better must stay an event: threshold set so it shows on about one table in four or fewer (Core gives the tier frequencies).
 - No new text. Never on the gamble pack.
 - Cards: epic frame must be below the legendary at first glance. Rank-up card: the "->" is a missing glyph in the app font: use a drawn pixel arrow icon (Art).
+
+## UX-3 player test (28 Dec, on boards v3)
+- Packets: B (sacks read as packs, differ by silhouette without colour). Keep the seal idea and the gamble "?".
+- Rarity without colour fails in B (tiers do not climb in grey) and A (1/2, 3/4 alike at 96 dp): add a COUNT MARK, 1-5 identical pips on the top edge; ornaments stay as flavour. Frames: violet epic, gold only for the legendary (Manager).
+- Clan-gift face must say the clan: bottom line "Marais · Serment +2"; the skill's number stays first.
+- Element icons are tiny at 96 dp: draw them larger (about 12 dp) on the key line.
+- Larger text at 360: slot word on its own line or the row layout, never cut ("Torse").
+- Keep: three whole cards at 360 and 384, clan colour grounds.
