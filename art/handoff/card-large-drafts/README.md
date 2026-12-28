@@ -7,3 +7,7 @@ First tries (`D_parchment_common_0_s1`, `D_leather_common_0_s1`) are in art/pixe
 Board: docs/art/boards/card-large-drafts.png (large and small at 3x, one row per idea).
 Scale: large = 2x art px, small = 1x. On a 384 dp page the large card at ~270 dp is 1.3 dp per art px, the small at ~104 art px wide is about 2.6 dp per art px.
 Cost: 5 gens here (2 first tries + 3), 18 of 28 used for the cards, 10 left.
+
+## Parchment card, exact slots (card_parchment_common_208x344.png)
+PixelLab's wood frame and parchment (D_parchment_common_2_s3), the layout drawn by code: window 84x72 art px (168x144 at 2x), x20..188, y26..172 with a 2 px ink border, name band y176..204, text panel y208..320. Window, band and panel fill are code, not PixelLab; only the frame is. Two skeleton-guided tries (strength 150 and 250) changed almost nothing, so I dropped that route (2 gens). Total 20 of 28 used, 8 left.
+Test at 315 px wide (112 dp phone): `card_parchment_common_315_smooth.png` (Lanczos) and `_315_nearest.png`; board `docs/art/boards/card-315-test.png` (original, nearest, smooth). 208 to 315 is an upscale of 1.51x, so nearest makes uneven pixels and smooth blurs the outline a little.

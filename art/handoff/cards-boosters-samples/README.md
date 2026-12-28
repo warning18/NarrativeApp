@@ -44,3 +44,6 @@ Epic is dark violet enamel (Apollo purples 402751/7A367B/A23E8C, no pink) with d
 - `packets/B/packet_B_<supplies|purse|gamble>_open_painted.png` (46x146): 3 gens (genB4.py, init the code open pack, strength 150, seed 2). PixelLab lost the stamps (blob, mushroom), so the disc is the code stamp put back by code; the rest (cloth, cord, flaps) is PixelLab's.
 - Alignment: closed and cracked are the same 46x88 with the same body, the open pack is 46x146 with the same bottom edge (bottom-align them). The cracked tear follows the crimp zig-zag.
 - Gens: 4 (1 gamble material + 3 painted open packs), outside the 28 of the cards.
+
+## v9 — open purse and gamble match their closed pack (by hand, 0 gens)
+The painted open purse and gamble are withdrawn: the open pack of purse and gamble is now the closed one torn (same cloth, cord and disc; `packet_B_<purse|gamble>_open.png`). The plain purse has no gold any more (cord C09473, pouch stamp cream E7D5B3); gold stays only on the better pack (`packets/better/packet_B_purse_better_*.png`, rebuilt on the new base). The painted open supplies is kept.

@@ -72,7 +72,7 @@ if __name__=='__main__':
     W.convert('RGB').save('/tmp/better.png')
 
 # ---------------------------------------------------------------- BEST (B only): the better pack + a gilded stamp + a gold crimp binding + a hanging gold wax tag (shape, not only colour)
-STAMPSRC={'gear':H('E7D5B3'),'supplies':H('FFF6E0'),'purse':H('F2C14E')}
+STAMPSRC={'gear':H('E7D5B3'),'supplies':H('FFF6E0'),'purse':H('E7D5B3')}
 def B_best(state,kind):
     im=B_better(state,kind); a=np.array(im.convert('RGBA')); h=a.shape[0]
     # gilded stamp: the light emblem pixels turn gold, the disc gets a gold rim

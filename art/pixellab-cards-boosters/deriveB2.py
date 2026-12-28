@@ -19,9 +19,9 @@ TARGET={ # dark .. light body ramps
  'gamble':[H(c) for c in ['10141F','10141F','151D28','151D28','241527','241527','402751']],
  'crows':[H(c) for c in ['10141F','151D28','202E37','2A2342' if False else '402751','394A50','577277','819796']],
 }
-CORD={'gamble':H('A53030'),'gear':None,'supplies':H('468232'),'purse':H('F2C14E'),'crows':H('A8B5B2')}
+CORD={'gamble':H('A53030'),'gear':None,'supplies':H('468232'),'purse':H('C09473'),'crows':H('A8B5B2')}
 DISC={'gamble':H('151D28'),'gear':H('4D2B32'),'supplies':H('602C2C'),'purse':H('411D31'),'crows':H('151D28')}
-STAMP={'gamble':H('CF573C'),'gear':H('E7D5B3'),'supplies':H('FFF6E0'),'purse':H('F2C14E'),'crows':H('C7CFCC')}
+STAMP={'gamble':H('CF573C'),'gear':H('E7D5B3'),'supplies':H('FFF6E0'),'purse':H('E7D5B3'),'crows':H('C7CFCC')}
 def lum(c): return 0.3*c[0]+0.59*c[1]+0.11*c[2]
 def to46(a): return np.concatenate([np.zeros((a.shape[0],1,4),np.uint8),a[:,2:46],np.zeros((a.shape[0],1,4),np.uint8)],axis=1)
 def recolour(a,kind):
