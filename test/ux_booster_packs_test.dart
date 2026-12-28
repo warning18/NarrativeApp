@@ -163,6 +163,16 @@ void main() {
         // While the pouch step is on screen the opened pack is in it: a step
         // without it is the packs whole again (the step was built anew under
         // the cards, its opened pack forgotten).
+        // The room stays: nothing dark covers the page while a pack opens.
+        for (final box
+            in tester.widgetList<ColoredBox>(find.byType(ColoredBox))) {
+          final c = box.color;
+          if (c.a > 0.3 && c.r == 0 && c.g == 0 && c.b == 0) {
+            expect(
+                tester.getSize(find.byWidget(box).first).width, lessThan(300),
+                reason: 'frame $i: a dark veil covers the page');
+          }
+        }
         if (sawTear && find.byType(TowerPouchStep).evaluate().isNotEmpty) {
           expect(find.byKey(const Key('tower_pouch_tear')), findsOneWidget,
               reason: 'frame $i: the pouch step is back whole');

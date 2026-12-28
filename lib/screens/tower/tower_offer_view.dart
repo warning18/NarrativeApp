@@ -1821,7 +1821,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             TowerShortcutWonLine(widget.event!),
                           ],
                           SizedBox(height: short ? 4 : 10),
-                          ClanHandFan(
+                          TowerCardsRise(
+                              child: ClanHandFan(
                             spread: true,
                             maxHeight: math.max(room, 200),
                             up: short ? 0.71 : 0.84,
@@ -1846,7 +1847,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                             onTap: (k) => setState(() => _held = k),
                             onLift: (k) => setState(() => _held = k),
                             onSwipeUp: _choose,
-                          ),
+                          )),
                           ConstrainedBox(
                             constraints: BoxConstraints(minHeight: wordsRoom),
                             child: Row(

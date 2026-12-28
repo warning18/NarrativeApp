@@ -414,7 +414,8 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                       : TowerPouchTear(t: v, seed: i, child: child));
             }
             // The others fall away at the same time, leaning off.
-            final f = Curves.easeIn.transform((v / 0.7).clamp(0.0, 1.0));
+            final f = Curves.easeIn
+                .transform((v / (towerPacketsOn ? 0.4 : 0.7)).clamp(0.0, 1.0));
             return Opacity(
                 opacity: (1 - f).clamp(0.0, 1.0),
                 child: Transform.translate(
@@ -425,9 +426,12 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
           }
 
           // The zoom into the gap, then out through it to the offer's cards.
-          final zoomFrom = towerPacketsOn ? 0.6 : 0.35;
-          final zoom = Curves.easeIn
-              .transform(((v - zoomFrom) / (1 - zoomFrom)).clamp(0.0, 1.0));
+          final zoomFrom = towerPacketsOn ? 1.0 : 0.35;
+          // (The packets keep the room: no zoom, no dark.)
+          final zoom = towerPacketsOn
+              ? 0.0
+              : Curves.easeIn
+                  .transform(((v - zoomFrom) / (1 - zoomFrom)).clamp(0.0, 1.0));
           final tornCentre = _taken < 0
               ? 0.0
               : (_handLeft(_taken, box, width, mid, spread) + width / 2) /
@@ -494,7 +498,9 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
 
           // The gap fills with dark as the zoom reaches it: the cards of the
           // offer come out of it.
-          final veil = _taken < 0 ? 0.0 : ((v - 0.45) / 0.37).clamp(0.0, 1.0);
+          final veil = _taken < 0 || towerPacketsOn
+              ? 0.0
+              : ((v - 0.45) / 0.37).clamp(0.0, 1.0);
           return Stack(clipBehavior: Clip.none, children: [
             Transform.scale(
                 scale: 1 + 2.6 * zoom,
