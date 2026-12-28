@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart'
+    show towerGearPouchFallback;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'support/tower_data.dart';
@@ -29,6 +31,7 @@ void main() {
     simMomentum = want('momentum');
     simWardBite = want('ward');
     simBonusRolls = want('bonus');
+    towerGearPouchFallback = e['RGPF'] != '0';
     final careful = e['RCAREFUL'];
     if (careful != null) simSpellFirst = true;
     final out = StringBuffer();

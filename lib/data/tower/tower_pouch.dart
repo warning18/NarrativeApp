@@ -830,6 +830,12 @@ String _scalingStatOf(TowerRun run, TowerData data) =>
 /// less [towerGearPouchFewerOf]), the first [firstDrop] chest tiers under
 /// [tier], the others [towerGearPouchTierDrop] under it, each
 /// of a slot not on the pouch yet while one is left, none owned, none twice.
+/// Tests and the simulator only: false deals a gear pouch's pieces from
+/// their own tier alone, as before the fallback (a pouch could come short or
+/// empty late in a climb).
+@visibleForTesting
+bool towerGearPouchFallback = true;
+
 List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     ChestTier tier, Random random, Set<String> avoid,
     {required int count, required int firstDrop}) {
@@ -838,18 +844,35 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
       ownedItemIds: hero.ownedItemIds,
       preferredScalingStat: _scalingStatOf(run, data),
       tierBonus: towerLootTierBonusOf(run));
-  final atTier = gearWeightsFor(context, data.items,
-      ChestTier.values[(tier.index - firstDrop).clamp(0, tier.index)]);
-  final under = gearWeightsFor(
-      context,
-      data.items,
-      ChestTier
-          .values[(tier.index - towerGearPouchTierDrop).clamp(0, tier.index)]);
+  // The tiers a card is drawn from, the one it is dealt at first: when no
+  // piece is left there (the hero owns them all, the lower rarities aged
+  // out late in a climb), the table's own tier, then the tiers above it,
+  // then those below, so the pouch keeps its count (QA's issue: floor 28's
+  // Carver gear pouch opened empty, the Descent's held fewer from depth 13).
+  final byTier = <int, Map<String, double>>{};
+  Map<String, double> weightsAt(int index) => byTier.putIfAbsent(index,
+      () => gearWeightsFor(context, data.items, ChestTier.values[index]));
+  List<int> tiersFrom(int first) => [
+        first,
+        if (towerGearPouchFallback)
+          for (var i = tier.index; i < ChestTier.values.length; i++)
+            if (i != first) i,
+        if (towerGearPouchFallback)
+          for (var i = tier.index - 1; i >= 0; i--)
+            if (i != first) i,
+      ];
+  final firstTiers = tiersFrom((tier.index - firstDrop).clamp(0, tier.index));
+  final laterTiers =
+      tiersFrom((tier.index - towerGearPouchTierDrop).clamp(0, tier.index));
   final cards = <TowerReward>[];
   final slots = <String>{};
   while (cards.length < count) {
-    final weights = cards.isEmpty ? atTier : under;
     bool dealt(String id) => cards.any((c) => c.id == id);
+    var weights = const <String, double>{};
+    for (final t in cards.isEmpty ? firstTiers : laterTiers) {
+      weights = weightsAt(t);
+      if (weights.keys.any((id) => !dealt(id))) break;
+    }
     final kept = [
       for (final id in weights.keys)
         if (!avoid.contains(id) && !dealt(id)) id,
