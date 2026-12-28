@@ -1,0 +1,9 @@
+# Large whole-card drafts (PixelLab, 208x344), draft only, nothing in assets/
+Drawn at the large size first (2x the 104x172 card), 1 gen each, text only, forced Apollo palette, no text on the cards. `*_104x172.png` is the small card made from the large by box reduction and snapped to the Apollo palette (no hand clean-up yet). Backdrop corners are not transparent yet.
+- parchment A: scroll frame with wood sides, window / name band / panel in three parts, light panel (`D_parchment_common_1_s2`).
+- leather A: brown-orange leather with iron studs, window / belt band / panel, wavy edges (`D_leather_common_1_s2`).
+- parchment B: dark carved wood frame with a rolled scroll, one big light page (no window/band split) (`D_parchment_common_2_s3`).
+First tries (`D_parchment_common_0_s1`, `D_leather_common_0_s1`) are in art/pixellab-cards-boosters/rawC.
+Board: docs/art/boards/card-large-drafts.png (large and small at 3x, one row per idea).
+Scale: large = 2x art px, small = 1x. On a 384 dp page the large card at ~270 dp is 1.3 dp per art px, the small at ~104 art px wide is about 2.6 dp per art px.
+Cost: 5 gens here (2 first tries + 3), 18 of 28 used for the cards, 10 left.
