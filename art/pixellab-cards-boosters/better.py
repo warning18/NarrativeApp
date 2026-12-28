@@ -70,3 +70,41 @@ if __name__=='__main__':
             for st in ('closed','cracked','open'):
                 im=fn(st,kind); im.save(f'art/pixellab-cards-boosters/packets/better/packet_{dirn}_{kind}_better_{st}.png'); W.alpha_composite(im.resize((im.width*2,im.height*2),Image.NEAREST),(x,4)); x+=104
     W.convert('RGB').save('/tmp/better.png')
+
+# ---------------------------------------------------------------- BEST (B only): the better pack + a gilded stamp + a gold crimp binding + a hanging gold wax tag (shape, not only colour)
+STAMPSRC={'gear':H('E7D5B3'),'supplies':H('FFF6E0'),'purse':H('F2C14E')}
+def B_best(state,kind):
+    im=B_better(state,kind); a=np.array(im.convert('RGBA')); h=a.shape[0]
+    # gilded stamp: the light emblem pixels turn gold, the disc gets a gold rim
+    m=(a[...,:3]==np.array(STAMPSRC[kind][:3])).all(-1)&(a[...,3]>0)
+    ys,xs=np.where(m); 
+    cy_disc=(58+(h-88) if state!='open' else h-30)
+    for y in range(h):
+        for x in range(46):
+            d=math.hypot(x-23,(y-(cy_disc))*1.04)
+            if m[y,x] and d<14: a[y,x]=GOLD[4]
+            if 15<d<=16.5 and a[y,x,3] and (x+y)%2==0: a[y,x]=GOLD[3]
+    if state!='open':
+        # a gold crimp binding: a broad band on the gathered top, with a second thin band below it
+        for y in (5,6,7):
+            for x in range(5,41):
+                if a[y,x,3] and tuple(a[y,x,:3])!=(9,10,20): a[y,x]=GOLD[4] if y==5 else (GOLD[3] if y==6 else GOLD[1])
+        for x in range(5,41):
+            if a[8,x,3]: a[8,x]=INK
+        # a hanging wax tag: a cord from the seal and a swallow-tailed gold tag with a red wax dot
+        for k in range(5): 
+            if a[22+k//2,31+k,3] or True: a[22+k//2,31+k]=GOLD[3]
+        tag=["kkkkkk","kYYYYk","kYrrYk","kYrrYk","kYYYYk","kYYYYk","kYkkYk","kk..kk"]
+        for dy,row in enumerate(tag):
+            for dx,c in enumerate(row):
+                if c=='k': a[24+dy,35+dx]=INK
+                elif c=='Y': a[24+dy,35+dx]=GOLD[3] if dx<3 else GOLD[2]
+                elif c=='r': a[24+dy,35+dx]=H('A53030')
+    return Image.fromarray(a)
+if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='best':
+    import os; os.makedirs('art/pixellab-cards-boosters/packets/best',exist_ok=True)
+    W=Image.new('RGBA',(9*104,340),(52,60,76,255)); x=6
+    for kind in ('gear','supplies','purse'):
+        for st in ('closed','cracked','open'):
+            im=B_best(st,kind); im.save(f'art/pixellab-cards-boosters/packets/best/packet_B_{kind}_best_{st}.png'); W.alpha_composite(im.resize((im.width*2,im.height*2),Image.NEAREST),(x,4)); x+=104
+    W.convert('RGB').save('/tmp/best.png')

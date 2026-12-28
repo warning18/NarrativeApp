@@ -19,3 +19,8 @@ Gens: still 10 of 24 (v3 is code).
 - "Better" packets for gear, supplies and purse in both directions (`packets/better/packet_<A|B>_<kind>_better_<state>.png`): A gold ribbon + gilded seal + gilded edge; B double gold cord, gold seal, brass corners.
 - Frame tiers by rarity name: common = grey, uncommon = copper, rare = silver-ice, epic = amber, legendary = white-gold (the accent colour; the shapes grow with the tier). Files `frames/frame_<A|B>_<tier>.png`.
 Gens: still 10 of 24 (code).
+
+## v5: B packets by chest tier (loot packets of a table share a chest tier, known before opening; never on gamble or clan packs)
+- NORMAL (wooden, iron) = `packets/B/packet_B_<gear|supplies|purse>_<state>.png` (today's B).
+- BETTER (silver) = `packets/better/packet_B_<kind>_better_<state>.png`: double gold cord, gold seal at the knot, brass corners.
+- BEST (gold, void) = `packets/best/packet_B_<kind>_best_<state>.png`: the better set plus a gilded stamp with a dotted gold rim, a gold crimp binding (a broad band and a thin one on the gathered top) and a hanging swallow-tailed gold wax tag at the knot. Apart from better at 1x by SHAPE (the double band and the hanging tag), not only the gold. 0 gens (code, `better.py best`).
