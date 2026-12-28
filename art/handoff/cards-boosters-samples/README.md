@@ -13,3 +13,9 @@ Boards: `docs/art/boards/cards-boosters-packets.png`, `cards-boosters-frames.png
 - Frames (`frames/frame_<A|B>_<common|uncommon|rare|epic|legendary>.png`): all FIVE tiers. One neutral dark warm iron body; today's rarity colours (grey, copper, silver-ice, amber, white-gold) are the ACCENT on shapes that grow: A plain / copper corner caps / silver bosses + medallion / amber corner plates + medallions / white-gold crest + crown corners; B the rarity colour as the inlay, studs 0 / 4 / 8 / 14 / 20, and a five-tooth crown with a broken tooth for legendary.
 - "Better packet" B: the gold seal is bigger (radius 8 for 5) and the brass corners are bigger and brighter (10 px), readable at 1x.
 Gens: still 10 of 24 (v3 is code).
+
+## v4 (UX-2's request for a fair A vs B on the real pages, 28 Dec)
+- A now also has purse (loot page: gear / supplies / purse) and the clans crows, dominion, mire, penitents, 3 states each (`packets/A/packet_A_<kind>_<state>.png`; the clan page shows Domaine / Marais / Pénitents).
+- "Better" packets for gear, supplies and purse in both directions (`packets/better/packet_<A|B>_<kind>_better_<state>.png`): A gold ribbon + gilded seal + gilded edge; B double gold cord, gold seal, brass corners.
+- Frame tiers by rarity name: common = grey, uncommon = copper, rare = silver-ice, epic = amber, legendary = white-gold (the accent colour; the shapes grow with the tier). Files `frames/frame_<A|B>_<tier>.png`.
+Gens: still 10 of 24 (code).
