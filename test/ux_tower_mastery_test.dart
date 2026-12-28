@@ -166,6 +166,16 @@ void main() {
     await shot(tester, b, 'mastery_choice_locked_360');
   });
 
+  testWidgets('the hero choice with nothing earned: no strip at all',
+      (tester) async {
+    // 548, the user's call: "No rank yet" and an empty bar said nothing; the
+    // strip comes with the first point (30 above shows it).
+    towerMasteryOverride = true;
+    await openChoice(tester, 0);
+    expect(find.byKey(const Key('tower_mastery_strip_mage')), findsNothing);
+    expect(find.byKey(const Key('choice_card_mage')), findsOneWidget);
+  });
+
   testWidgets('the hero choice at rank 4: the die is open, the accent shows',
       (tester) async {
     towerMasteryOverride = true;
