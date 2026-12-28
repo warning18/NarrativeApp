@@ -526,28 +526,27 @@ void main() {
 
     // A strict order on seed 7 until 2.10.543 (typical lost no fewer tries
     // than competent). With the app's fight (momentum, Echo, the shield's
-    // ward, Windwalker; the user's yes of 28 December 2026) the two tie:
-    // tries lost on seeds 7 to 12, naive / typical / competent, 267/3/17,
-    // 205/17/22, 191/8/5, 242/7/5, 273/22/14, 259/10/6, summed 1437/67/69.
-    // QA's OK: typical under naive on each seed, and competent at most 1.25
-    // times typical summed. The strict order comes back once the competent
-    // policy is retuned to the app's fight (Core's list).
+    // ward, Windwalker; the user's yes of 28 December 2026) a few seeds
+    // can't hold an order between typical and competent: per seed it is a
+    // coin flip (seed 7: 3 against 17; seed 29: 25 against 5). Here,
+    // typical under naive on each of seeds 7 to 12 (by seven times or
+    // more); the order competent under typical is read summed over seeds 7
+    // to 24 in sim_competent_order_test.dart (its own file, for another CI
+    // runner).
     test('sits between the naive and the competent player', () {
-      var tSum = 0, cSum = 0;
       for (var seed = 7; seed <= 12; seed++) {
         final n = tally(seed == 7 ? naive : runs(SimPolicy.naive, seed: seed));
         final t =
             tally(seed == 7 ? typical : runs(SimPolicy.typical, seed: seed));
-        final c = tally(
-            seed == 7 ? competent : runs(SimPolicy.competent, seed: seed));
         printOnFailure('seed $seed, tries lost: naive ${n.lost}, typical '
-            '${t.lost}, competent ${c.lost}');
+            '${t.lost}');
         expect(t.lost, lessThan(n.lost), reason: 'seed $seed');
-        tSum += t.lost;
-        cSum += c.lost;
       }
-      expect(cSum, lessThanOrEqualTo(1.25 * tSum),
-          reason: 'competent $cSum, typical $tSum over seeds 7 to 12');
+      // Seed 7's competent player still plays its whole runs to the end.
+      expect(
+          competent,
+          everyElement(predicate<SimRunSummary>(
+              (r) => r.endedHow == 'ending', 'ends the story')));
     }, timeout: const Timeout(Duration(minutes: 15)));
 
     test('wears the gear it finds and may switch dice', () {
