@@ -182,7 +182,8 @@ TowerRun descentStart({
     // Rules 36's encounter memory, for a descent begun on rules 36 or later.
     if (asked >= towerMemoryRules) 'memoryRule': true,
     // Rules 37's quiet start, for a descent begun on rules 37 or later.
-    if (asked >= towerClearStartRules) 'clearStart': true,
+    if (descentClearStartOverride ?? asked >= towerClearStartRules)
+      'clearStart': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
@@ -393,6 +394,11 @@ bool descentNodeIsElite(TowerRun run, DescentNode node, TowerData data) {
 /// Tests only: in place of a new descent's told conditions (null: told).
 @visibleForTesting
 bool? descentConditionToldOverride;
+
+/// Tests only: false begins a descent as one begun before rules 37 (no
+/// clear first stretch, TowerRun.clearStart); null, by its rules.
+@visibleForTesting
+bool? descentClearStartOverride;
 
 /// The battlefield condition [node]'s fight on [run]'s map is fought under,
 /// told before it (v2.10.541, TowerRun.descentConditionTold; the user's yes):

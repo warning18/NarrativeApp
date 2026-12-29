@@ -40,6 +40,7 @@ void main() {
   tearDown(() {
     descentGateOverride = null;
     descentConditionToldOverride = null;
+    descentClearStartOverride = null;
   });
 
   test('a new descent: the gate', () {
@@ -88,17 +89,22 @@ void main() {
     // cleric (3, 324), ranger (4, 355).
     // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was warrior (3, 365), mage (6, 397),
     // rogue (8, 385), cleric (2, 322), ranger (4, 355); 23 wins, now 29.
+    // 2.10.550, rules 37 (a new descent's first stretch of sky clear; QA's
+    // OK): was warrior (5, 372), mage (9, 406), rogue (9, 392), cleric
+    // (2, 322), ranger (4, 355); 29 wins, now 31.
     expect(play(), const {
       'warrior': (5, 372),
-      'mage': (9, 406),
-      'rogue': (9, 392),
-      'cleric': (2, 322),
-      'ranger': (4, 355),
+      'mage': (8, 401),
+      'rogue': (10, 393),
+      'cleric': (3, 325),
+      'ranger': (5, 357),
     });
   });
 
   test('a descent begun before: no gate, its old rules', () {
     descentGateOverride = false;
+    // Begun before rules 37: its own first sky (QA's call, 550).
+    descentClearStartOverride = false;
     // Main's 439 to 443, which every descent plays (the gate keeps only
     // 452's own numbers): was warrior (3, 291), mage (6, 383), rogue
     // (5, 361), cleric (6, 373), ranger (5, 332).
@@ -149,6 +155,7 @@ void main() {
     // their condition as they did, so its pin is 539's to the seed.
     descentGateOverride = false;
     descentConditionToldOverride = false;
+    descentClearStartOverride = false;
     // 2.10.543 (the simulator plays the app's fight under it; still no told
     // condition, 36 wins, was 35): was warrior (8, 394), mage (9, 407),
     // rogue (5, 364), cleric (6, 354), ranger (7, 350).
