@@ -690,10 +690,9 @@ extension _FightQueries on _FightScreenState {
     sum?.reach(StrikePart.calling, dealt);
     var combined = comboDamage(skied, plan.combos);
     // The Tower oath's cost (rules 38: Vigil's, Compact's hits deal less),
-    // as the confirmed hit takes it (fight_rounds.dart's _oathStruck): on
-    // each of a Flurry's two hits.
+    // as the confirmed hit takes it (fight_rounds.dart's _oathStruck): once,
+    // a Flurry's two hits landing as one (heroPayoffDamage).
     combined = _oathStruck(hero, combined);
-    if (second != null) combined = _oathStruck(hero, combined);
     sum?.reach(StrikePart.bonuses, combined);
     final damage =
         target == null || pierces || face.hasKeyword(FaceKeyword.pierce)
