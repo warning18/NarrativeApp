@@ -4,7 +4,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/tower/tower_book_dice.dart'
+    show TowerBookSkillEmblem;
+import 'package:narrative_data_app/screens/tower/tower_skill_picture.dart'
+    show TowerSkillPicture;
 import 'package:narrative_data_app/screens/tower/tower_skill_pictures.dart';
 import 'package:narrative_data_app/utils/pixel_icons/skill_icons.dart';
 
@@ -60,5 +65,20 @@ void main() {
     for (final id in const ['fireball', 'rogue_poison_blade', 'second_wind']) {
       expect(towerSkillPictures[id], isNotNull, reason: id);
     }
+  });
+
+  testWidgets(
+      'a framed skill: its card draws the frame, its book row the symbol',
+      (t) async {
+    expect(towerSkillPictures['fireball'], isNotNull);
+    bool hasFrame() => t.widgetList<Image>(find.byType(Image)).any(
+        (i) => (i.image as AssetImage).assetName.contains('tower_skill_pics'));
+    await t.pumpWidget(const MaterialApp(
+        home: Scaffold(
+            body: TowerBookSkillEmblem(skillId: 'fireball', rarity: 1))));
+    expect(hasFrame(), isFalse, reason: 'a row draws the symbol alone');
+    await t.pumpWidget(const MaterialApp(
+        home: Scaffold(body: TowerSkillPicture('fireball', element: 'fire'))));
+    expect(hasFrame(), isTrue, reason: 'the card draws the frame');
   });
 }

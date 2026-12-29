@@ -23,7 +23,6 @@ import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
-import 'tower_skill_picture.dart' show towerSkillFramePath;
 import '../../utils/pixel_icons/skill_icons.dart' show SkillIcons;
 import '../../widgets/empty_face.dart';
 import 'ink/ink_palette.dart';
@@ -80,29 +79,15 @@ class TowerBookSkillEmblem extends StatelessWidget {
   final bool small;
 
   @override
-  Widget build(BuildContext context) {
-    final frame = towerSkillFramePath(skillId);
-    return TowerBookOnShape(
-      shape: TowerPrintShape.waveArc,
-      rarity: rarity,
-      scale: small ? 0.2 : 0.4,
-      child: frame != null
-          // A skill with a strong fight effect: its frame, the symbol in the
-          // middle (the same picture as on its card, at the card's scale).
-          ? Image.asset(
-              frame,
-              width: 192 * (small ? 0.2 : 0.4),
-              height: 192 * (small ? 0.2 : 0.4),
-              fit: BoxFit.fill,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            )
-          : SkillIcons.hasOwn(skillId)
-              // The game's own skill icon, one size whatever its file's.
-              ? SkillPixelIcon(skillId, size: small ? 26 : 52)
-              : const SizedBox.shrink(),
-    );
-  }
+  Widget build(BuildContext context) => TowerBookOnShape(
+        shape: TowerPrintShape.waveArc,
+        rarity: rarity,
+        scale: small ? 0.2 : 0.4,
+        child: SkillIcons.hasOwn(skillId)
+            // The game's own skill icon, one size whatever its file's.
+            ? SkillPixelIcon(skillId, size: small ? 26 : 52)
+            : const SizedBox.shrink(),
+      );
 }
 
 /// One face of the die as a row of the book.
