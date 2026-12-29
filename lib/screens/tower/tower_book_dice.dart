@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../combat/combat_engine.dart' show maxSkillTier, skillPowerAt;
+import '../../combat/enemy_intent.dart' show elementLabel;
 import '../../combat/dice_faces.dart' show skillDescriptionOf, skillDisplayName;
 import '../../data/sim_combat.dart';
 import '../../data/tower/tower_card_rarity.dart';
@@ -455,7 +456,8 @@ class _SkillPage extends ConsumerWidget {
                           element.isNotEmpty)
                         line(
                           t('element_label'),
-                          Text(element, style: towerBookType(16, ink)),
+                          Text(elementLabel(element, lang),
+                              style: towerBookType(16, ink)),
                         ),
                       if (cost > 0)
                         line(
