@@ -4729,6 +4729,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Cost: only one oath a climb.',
     AppLanguage.fr: 'Coût\u00a0: un seul serment par ascension.',
   },
+  // The oaths of rules 38 in the fight's log (Narrative may reword).
+  'tower_oath_thorns_log': {
+    AppLanguage.en: 'Your oath bites back: {name} takes {n}.',
+    AppLanguage.fr: 'Votre serment rend le coup\u00a0: {name} subit {n}.',
+  },
+  'tower_oath_mire_start_log': {
+    AppLanguage.en:
+        'Your oath to the Mire: you start the fight with {n} poison.',
+    AppLanguage.fr:
+        'Votre serment au Marais\u00a0: vous commencez le combat avec {n} de poison.',
+  },
   // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
   // gift on a card, what it moves, the standing it stands at; Narrative's
   // lines (docs/narrative/drafts/tower-offers-and-briefs.md §1) below.

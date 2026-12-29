@@ -1662,10 +1662,11 @@ extension _FightRounds on _FightScreenState {
         final pierce = face.hasKeyword(FaceKeyword.pierce) ||
             result.extras.pierces ||
             _core.piercing;
+        // The Tower oath's cost (rules 38), as on every hero hit.
+        final struck = _oathStruck(player, _sky.strike(result.damageDealt));
         final damage = pierce
-            ? _sky.strike(result.damageDealt)
-            : strikeDamageAfterAffixes(
-                _sky.strike(result.damageDealt), face.type,
+            ? struck
+            : strikeDamageAfterAffixes(struck, face.type,
                 armored: target.hasAffix(EnemyAffix.armored));
         final landed = _landHitOnEnemy(target, damage, element, entries, lang,
             pierce: pierce, edge: true);
