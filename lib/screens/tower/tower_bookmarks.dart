@@ -731,11 +731,16 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      towerDieName(ref, id),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: towerBookType(21, ink, weight: FontWeight.w700),
+                    // The die on view keeps its tag's key (its row in the bag
+                    // is gone while it stands here).
+                    KeyedSubtree(
+                      key: Key('tower_die_$id'),
+                      child: Text(
+                        towerDieName(ref, id),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: towerBookType(21, ink, weight: FontWeight.w700),
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Row(

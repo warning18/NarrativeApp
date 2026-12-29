@@ -20,10 +20,12 @@ import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
+import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import '../../utils/pixel_icons/skill_icons.dart' show SkillIcons;
 import '../../widgets/empty_face.dart';
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
+import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
 import 'tower_book_kit.dart';
 import 'tower_offer_view.dart' show towerStyledCardFor;
 import 'tower_print_card.dart';
@@ -81,13 +83,8 @@ class TowerBookSkillEmblem extends StatelessWidget {
         rarity: rarity,
         scale: small ? 0.2 : 0.4,
         child: SkillIcons.hasOwn(skillId)
-            ? Image.asset(
-                SkillIcons.pathFor(skillId),
-                width: small ? 26 : 52,
-                height: small ? 26 : 52,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.none,
-              )
+            // The game's own skill icon, one size whatever its file's.
+            ? SkillPixelIcon(skillId, size: small ? 26 : 52)
             : const SizedBox.shrink(),
       );
 }
@@ -211,16 +208,7 @@ class TowerBookFaceRow extends ConsumerWidget {
                   : Center(
                       child: empty
                           ? const EmptyFaceMark(size: 24)
-                          : Text(
-                              skill || basic != null
-                                  ? ''
-                                  : '${face['value'] ?? ''}',
-                              style: towerBookType(
-                                22,
-                                quiet,
-                                weight: FontWeight.w700,
-                              ),
-                            ),
+                          : const SizedBox.shrink(),
                     ),
             ),
             const SizedBox(width: 6),
@@ -257,9 +245,13 @@ class TowerBookFaceRow extends ConsumerWidget {
             ),
             if (power != null)
               TowerBookNumber('${power.$2}', power.$1)
-            else if (!own && !skill && !empty && basic != null)
-              // A basic face's own number stays by its kind.
-              TowerBookNumber('${face['value'] ?? ''}', kindName.toLowerCase()),
+            else if (!own && !skill && !empty)
+              // A numbered face: its number at the right, its kind's short
+              // word under it, the word the die above draws on it.
+              TowerBookNumber(
+                '${face['value'] ?? ''}',
+                towerFaceKindAbbr('${face['type']}', lang),
+              ),
           ],
         ),
       ),
