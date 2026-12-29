@@ -45,7 +45,8 @@ import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 /// Scratch (551 pictures): the chosen hero at the door, and its label.
 String? p551StartDoll;
-String p551HeroLabel = 'Human Kindler\nChange';
+String p551HeroLabel = 'Human\nKindler';
+bool p551ChangeOn = true;
 
 /// The Tower's door, in the Tower's night theme (its body below).
 class TowerStartScreen extends StatelessWidget {
@@ -458,58 +459,67 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                   ),
                                 )),
                             if (p551StartDoll case final doll?) ...[
+                              // Beside the door, at the same place in every
+                              // state (as high as a saved climb's Continue).
                               Positioned(
-                                  left: 0,
-                                  right: 0,
+                                  left: 10,
+                                  width: 120,
                                   top: room.height -
                                       foot -
                                       _enterHeight -
-                                      (saved ? _continueHeight : 0) -
-                                      (progress.bestFloor == 0 &&
-                                              (!saved ||
-                                                  run.floorsCleared == 0)
-                                          ? 36
-                                          : 0) -
-                                      112,
-                                  height: 108,
-                                  child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
+                                      _continueHeight -
+                                      168,
+                                  height: 164,
+                                  child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
-                                        const SizedBox(width: 96),
-                                        Image.asset(doll,
-                                            height: 104,
-                                            fit: BoxFit.contain,
-                                            filterQuality: FilterQuality.none),
-                                        SizedBox(
-                                          width: 96,
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                              color: inkBlack
+                                                  .withValues(alpha: 0.82),
+                                              borderRadius:
+                                                  BorderRadius.circular(2)),
                                           child: Padding(
-                                            padding: const EdgeInsets.only(
-                                                left: 6, bottom: 6),
-                                            child: DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                  color: inkBlack
-                                                      .withValues(alpha: 0.82),
-                                                  border: Border.all(
-                                                      color: inkIron)),
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 6,
-                                                        vertical: 4),
-                                                child: Text(p551HeroLabel,
-                                                    style: theme
-                                                        .textTheme.bodySmall
-                                                        ?.copyWith(
-                                                            color: inkPaper,
-                                                            height: 1.2)),
-                                              ),
-                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6, vertical: 2),
+                                            child: Text(p551HeroLabel,
+                                                textAlign: TextAlign.center,
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                        color: inkPaper,
+                                                        height: 1.2)),
                                           ),
                                         ),
+                                        Image.asset(doll,
+                                            height: 96,
+                                            fit: BoxFit.contain,
+                                            filterQuality: FilterQuality.none),
                                       ])),
+                              if (p551ChangeOn)
+                                Positioned(
+                                    left: 130,
+                                    top: room.height -
+                                        foot -
+                                        _enterHeight -
+                                        _continueHeight -
+                                        150,
+                                    height: 44,
+                                    child: Container(
+                                      key: const Key('p551_change_hero'),
+                                      constraints:
+                                          const BoxConstraints(minWidth: 96),
+                                      alignment: Alignment.center,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14),
+                                      decoration: BoxDecoration(
+                                          color: inkBlack
+                                              .withValues(alpha: 0.7),
+                                          border: Border.all(
+                                              color: inkPaper, width: 2)),
+                                      child: Text('Change hero',
+                                          style: theme.textTheme.labelLarge
+                                              ?.copyWith(color: inkPaper)),
+                                    )),
                             ],
                             // The Green Descent beside the climb (the setting "Try the
                             // Green Descent", or once the game opens it).

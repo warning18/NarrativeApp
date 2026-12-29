@@ -1854,7 +1854,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                     onOpen: () =>
                         setState(() => _bookmark = TowerBookmark.stats)),
               ),
-            if ((!bare && !p551NoBag) || _bookmark != null)
+            if (!p551NoBag && (!bare || _bookmark != null))
               Positioned(
                 top: bare ? top : 0,
                 // By the fire the notes button keeps the top right corner
@@ -1996,7 +1996,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               ),
             if (_bookmark != null)
               Positioned(
-                top: bare ? top + 82 : 82,
+                top: p551NoBag
+                    ? top + 12
+                    : bare
+                        ? top + 82
+                        : 82,
                 left: 8,
                 right: 8,
                 bottom: 8 + MediaQuery.paddingOf(context).bottom,
@@ -2006,7 +2010,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       run: run,
                       data: data,
                       which: _bookmark!,
-                      ribbons: !bare,
+                      ribbons: p551NoBag || !bare,
                       onSwitch: (b) => setState(() => _bookmark = b),
                       onClose: () => setState(() => _bookmark = null)),
                 ),

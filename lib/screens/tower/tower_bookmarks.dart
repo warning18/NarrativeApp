@@ -51,6 +51,9 @@ import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
+/// Scratch (551 pictures): the tabs in the banners' order.
+bool p551TabOrder = false;
+
 enum TowerBookmark { stats, gear, dice, spells }
 
 /// The tab a card gained goes to: a die and its faces to Dice, a piece of
@@ -390,12 +393,19 @@ class TowerBookmarkPanel extends ConsumerWidget {
           child: onSwitch == null || !ribbons
               ? Text(tr(ref, title), style: inkDisplay(20, inkPaper))
               : Row(children: [
-                  for (final b in const [
-                    TowerBookmark.gear,
-                    TowerBookmark.stats,
-                    TowerBookmark.dice,
-                    TowerBookmark.spells
-                  ])
+                  for (final b in p551TabOrder
+                      ? const [
+                          TowerBookmark.stats,
+                          TowerBookmark.gear,
+                          TowerBookmark.dice,
+                          TowerBookmark.spells
+                        ]
+                      : const [
+                          TowerBookmark.gear,
+                          TowerBookmark.stats,
+                          TowerBookmark.dice,
+                          TowerBookmark.spells
+                        ])
                     Flexible(
                       child: GestureDetector(
                         key: Key('tower_ribbon_${b.name}'),
