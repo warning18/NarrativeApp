@@ -5,7 +5,9 @@ The user asked for a playthrough before deciding.
 
 ## In short
 
-**Keep Dominion and Crows, change Vigil, Mire and Compact, drop none.**
+**Keep Dominion and Crows, change Vigil, Mire and Compact, drop none.** That
+was the first pass; with Core's new numbers Vigil and Mire are keeps too: see
+[Final advice](#final-advice).
 None of the five broke a climb. The bigger problem is the screen: it doesn't
 say what an oath does, and under Vigil and Compact it announces blows that are
 too strong. A player can't judge these oaths until that is fixed.
@@ -25,7 +27,7 @@ The table and the climbs below are for Core's first numbers. The changed
 numbers for Dominion, Mire and Crows are in
 [Second pass](#second-pass-the-changed-numbers); they don't change the advice.
 
-## What was played, and how
+## What was played first, and how
 
 - **By hand** (I chose every roll): eight fights. Vigil on floors 1, 15 and 20;
   Mire on 25; Crows on 20; Dominion and Compact on 16; no oath on 20. From
@@ -114,7 +116,9 @@ the oath was there.
 Points 1 to 4 should be fixed before the oaths reach players. Core has since
 fixed 7. Its fix of 1 works for every calling but the rogue, whose blow is
 now announced 3 too low under Vigil and 2 too low under Compact: the cost is
-counted twice (`fight_queries.dart:696` at `080b15d54`). Reported to Core.
+counted twice (`fight_queries.dart:696` at `080b15d54`). Fixed since on both
+play branches; checked by hand on set B (`fb3712ae1`), three blows by the
+rogue: each lands exactly as announced.
 
 ## Second pass: the changed numbers
 
@@ -149,3 +153,46 @@ hit. Mire's start with one poison less can't be noticed.
 
 "Understood" is judged with today's old words on the oath card; it has to be
 asked again once the card says the gain and the cost.
+
+## Third pass: set B, Vigil and Mire
+
+Core's `claude/core-553-b`: a Vigil hit costs 2, 3, then 4 as the oath grows
+(not 3 all along); Mire's poison adds up with each hit, to 4 at most, and the
+hero starts each fight with 3 poison. Core measured the larger Compact (half,
+three quarters, all) as far too strong, so it is out.
+
+Same scripted player and seeds, at `93024f7a1`: 8 climbs from floor 1, 4 from
+floor 14 to 27. By hand: Vigil on floor 1, Mire on the floor-25 giant.
+
+| Oath | First numbers | Mix | Set B |
+|---|---|---|---|
+| Vigil, rogue | 20 / 17 | not played | won / 17 |
+| Vigil, cleric | won / 17 | not played | won / 17 |
+| Mire, rogue | 30 / 14 | 30 / 17 | 30 / 11 |
+| Mire, mage | 21 / 14 | 21 / 14 | 25 / 14 |
+
+The rogue's Vigil climbs were played before the double-count fix: the page
+announced its blows too low, so the scripted player rerolled more than it
+should have. Don't read much into its win.
+
+- **Vigil: set B feels better.** On floor 1 a blow of 8 lands for 6, not 5, and
+  the first fight took two rounds. The harsher step comes when blows are
+  20 to 30, where 4 less is hard to notice. The cleric still has little use for
+  the heal.
+- **Mire: set B feels better, still quiet.** The tick grows from 2 to 4 on the
+  second hit, and you can see it happen. On the same dice the giant had 20
+  health left where the mix left it 34; I lost both. In short fights you still
+  hardly notice it, and the mark on the foe shows the rounds left, not the
+  amount: showing the amount would help more than another number.
+
+## Final advice
+
+| Oath | Advice |
+|---|---|
+| Dominion | **Keep**, with the mix's numbers: simple, and you feel both sides |
+| Vigil | **Keep, set B**: safer and slower, no longer harsh at the start |
+| Compact | **Change or leave out for now**: it doesn't change how you play |
+| Mire | **Keep, set B**, once the poison's amount shows on the foe |
+| Crows | **Keep**, with the mix's holds, once Momentum shows on the fight page |
+
+All five need a card that says the gain and the cost before players see them.
