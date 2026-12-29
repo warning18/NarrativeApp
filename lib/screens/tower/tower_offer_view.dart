@@ -634,8 +634,13 @@ Widget _styledCardFor(
           numbers: [
             (
               value: '+1',
-              word: choices.length == 1
-                  ? tr(ref, abilityAbbrevKey(choices.single)).toUpperCase()
+              // The stat, or the two stats to choose between; "your choice"
+              // for a free pick (three or more).
+              word: choices.isNotEmpty && choices.length <= 2
+                  ? [
+                      for (final c in choices)
+                        tr(ref, abilityAbbrevKey(c)).toUpperCase()
+                    ].join(' / ')
                   : tr(ref, 'tower_stat_pick_choice').toUpperCase(),
             ),
           ],
