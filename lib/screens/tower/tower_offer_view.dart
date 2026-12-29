@@ -83,7 +83,12 @@ import 'ink/ink_palette.dart'
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
 import 'tower_print_card.dart'
-    show TowerPrintCard, towerPrintHalo, towerPrintInk;
+    show
+        TowerPrintCard,
+        TowerPrintShape,
+        towerPrintHalo,
+        towerPrintInk,
+        towerPrintRarityColor;
 import '../../utils/pixel_icons/skill_icons.dart' show SkillIcons;
 import 'tower_packet.dart' show towerPacketIsBetter;
 import 'tower_pantheon.dart';
@@ -603,6 +608,40 @@ Widget _styledCardFor(
     final t = towerCardText(ref, reward);
     final choices = towerStatCardChoicesOf(run, data, reward);
     final words = _towerStatCardWords(ref, run, data, reward);
+    if (towerPrintCardsOn) {
+      // v8: "+1" large and the stat's word, its picture a medallion.
+      return _towerPrintExtra(
+        reward,
+        data,
+        (context, cover) => TowerPrintCard(
+          key: key,
+          slot: t.kind,
+          name: '',
+          rarity: 0,
+          bigNumber: true,
+          itemSize: 128,
+          coverLeft: cover?.left ?? 0,
+          coverRight: cover?.right ?? 0,
+          item: ClipOval(
+            child: Image.asset(
+              'assets/visuals/tower_cards/stat_point.png',
+              width: 128,
+              height: 128,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.none,
+            ),
+          ),
+          numbers: [
+            (
+              value: '+1',
+              word: choices.length == 1
+                  ? tr(ref, abilityAbbrevKey(choices.single)).toUpperCase()
+                  : tr(ref, 'tower_stat_pick_choice').toUpperCase(),
+            ),
+          ],
+        ),
+      );
+    }
     return TowerStyledCard(
       key: key,
       style: TowerCardStyle.statPick,
@@ -628,6 +667,81 @@ Widget _styledCardFor(
       reward.kind == TowerRewardKind.fuse) {
     final t = towerCardText(ref, reward);
     final fuse = reward.kind == TowerRewardKind.fuse;
+    if (towerPrintCardsOn) {
+      final inputs = fuse
+          ? [
+              for (final id
+                  in (row(skillMergesSchema)['inputSkillIDs'] as List?) ??
+                      const [])
+                '$id',
+            ]
+          : const <String>[];
+      final power = fuse ? towerCardPowerLine(ref, run, data, reward) : null;
+      final first = power?.split('\u00b7').first.trim() ?? '';
+      final m = RegExp(r'^(\D*?)\s*(\d+)').firstMatch(first);
+      final short = t.text.length <= 40 ? t.text : '';
+      return _towerPrintExtra(
+        reward,
+        data,
+        (context, cover) => TowerPrintCard(
+          key: key,
+          // A rule has no shape (the ink circle is the weapon's):
+          // the medallion alone, a violet hairline.
+          shape: fuse ? TowerPrintShape.waveArc : null,
+          edgeTint: fuse ? null : towerPrintRarityColor(3),
+          slot: t.kind,
+          name: t.name,
+          rarity: fuse ? 4 : 3,
+          coverLeft: cover?.left ?? 0,
+          coverRight: cover?.right ?? 0,
+          numberKey: fuse ? const Key('tower_card_power') : null,
+          itemSize: fuse ? 90 : 128,
+          itemWidth: fuse ? 170 : null,
+          item: fuse
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < inputs.length && i < 2; i++) ...[
+                      if (i > 0)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 6),
+                          child: Text(
+                            '+',
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontFamily: 'Spectral',
+                              color: towerPrintInk,
+                            ),
+                          ),
+                        ),
+                      Image.asset(
+                        SkillIcons.pathFor(inputs[i]),
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (_, __, ___) =>
+                            const SizedBox(width: 64, height: 64),
+                      ),
+                    ],
+                  ],
+                )
+              : ClipOval(
+                  child: Image.asset(
+                    towerCardVignette('rare', variant: reward.id),
+                    width: 128,
+                    height: 128,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.none,
+                  ),
+                ),
+          numbers: fuse && m != null
+              ? [(value: m.group(2)!, word: m.group(1)!.trim().toUpperCase())]
+              : const [],
+          lines: !fuse && short.isNotEmpty ? short : null,
+        ),
+      );
+    }
     return _hand(
         reward,
         data,
@@ -906,6 +1020,18 @@ bool _towerIsPrint(TowerReward reward) => const {
       TowerRewardKind.bundle,
       TowerRewardKind.purse,
     }.contains(reward.kind);
+
+/// A print card of the cards of rules 10 (a stat point, a rare rule, a
+/// fusion): [build] gets the hand's cover; wrapped like any card in hand.
+Widget _towerPrintExtra(
+  TowerReward reward,
+  TowerData data,
+  Widget Function(BuildContext, HandCardCover?) build,
+) =>
+    Builder(
+      builder: (context) =>
+          _hand(reward, data, build(context, HandCardCover.maybeOf(context))),
+    );
 
 /// The one short line of a skill with no number (Narrative's, 34 characters
 /// at most): the four basic skills a rank-up can raise. The foes' skills and
@@ -1781,6 +1907,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     // words and a die's faces are said here, under the hand.
     final printed = towerPrintCardsOn &&
         const {
+          TowerRewardKind.statPick,
+          TowerRewardKind.rare,
+          TowerRewardKind.fuse,
           TowerRewardKind.skill,
           TowerRewardKind.rankUp,
           TowerRewardKind.spell,
