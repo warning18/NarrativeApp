@@ -15,6 +15,7 @@ import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
 import 'support/todays_fight_page.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   pinTodaysFightPage();
@@ -30,6 +31,7 @@ void main() {
 
   testWidgets('a first climb: the goal, the flag, a lighter first fight',
       (tester) async {
+    towerDoorWithoutHero();
     await tester.runAsync(loadAppFonts);
     var rig = Rig152(tester, '/tmp/newcomer', AppLanguage.en);
     await rig.boot({'tutorial_enabled': false}, size: const Size(384, 832));

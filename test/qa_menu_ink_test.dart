@@ -15,11 +15,13 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/overflow.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   // One test runs every case: the game data is read from the bundle on the
   // first pass, and a read begun inside one test never finishes for the next.
   testWidgets('the ink menu fits and works on a small phone', (tester) async {
+    towerDoorWithoutHero();
     mockTts();
     await tester.runAsync(loadAppFonts);
     final overflows = captureOverflows();

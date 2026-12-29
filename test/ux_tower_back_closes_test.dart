@@ -17,6 +17,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   freshBundlePerTest();
@@ -79,7 +80,7 @@ void main() {
     await tester.tapAt(const Offset(180, 700));
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(find.byKey(const Key('tower_arrival')), findsNothing);
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    await openTowerTab(tester, 'dice');
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
     await back(tester);

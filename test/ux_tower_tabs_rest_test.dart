@@ -94,12 +94,12 @@ void main() {
         // The fork's doors (doorstep, and this landing with the doors on).
         if (name == 'doorstep' || name == 'landing') {
           // The doors' bare page (less is more, round 2): no tags at rest,
-          // the bag holds them.
+          // the hero's portrait opens them.
           for (final b in ['stats', 'gear', 'dice', 'spells']) {
             expect(find.byKey(Key('tower_bookmark_$b')), findsNothing,
                 reason: '$name $b');
           }
-          expect(find.byKey(const Key('tower_fire_bag')), findsOneWidget);
+          expect(find.byKey(const Key('tower_hero_portrait')), findsOneWidget);
           await tester.pumpWidget(const SizedBox());
           continue;
         }
@@ -116,10 +116,11 @@ void main() {
           // At rest, nothing fades: no word stands under the tags.
           expect(fade, findsNothing, reason: '$name: a fade at rest');
         }
+        // The one tag left on the page (2.10.555): the hero's portrait.
         final tags = [
-          for (final b in ['stats', 'gear', 'dice', 'spells'])
-            if (find.byKey(Key('tower_bookmark_$b')).evaluate().isNotEmpty)
-              tester.getRect(find.byKey(Key('tower_bookmark_$b'))),
+          for (final e
+              in find.byKey(const Key('tower_hero_portrait')).evaluate())
+            tester.getRect(find.byWidget(e.widget)),
         ];
         final under = <String>[];
         // Scrolled, words may pass under the tags: the fade covers them.
@@ -136,7 +137,7 @@ void main() {
                         x.key is ValueKey<String> &&
                         (x.key! as ValueKey<String>)
                             .value
-                            .startsWith('tower_bookmark_')))
+                            .startsWith('tower_hero_portrait')))
                 .evaluate()
                 .isNotEmpty;
             if (inTag) continue;

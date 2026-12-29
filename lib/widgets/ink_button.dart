@@ -27,6 +27,7 @@ class InkButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.primary = false,
+    this.red,
     this.onPaper = false,
     this.paper = false,
     this.height = 40,
@@ -53,6 +54,10 @@ class InkButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool primary;
+
+  /// The red of a [primary] button, when it must match another (the door's
+  /// Enter beside Continue); null: its own red, picked from its key.
+  final Color? red;
   final bool onPaper;
   final bool paper;
   final double height;
@@ -65,7 +70,7 @@ class InkButton extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final seed = inkSeedOf(buttonKey ?? key, label);
-    final red = seed.red;
+    final red = this.red ?? seed.red;
     final fill = paper
         ? inkPaper
         : primary

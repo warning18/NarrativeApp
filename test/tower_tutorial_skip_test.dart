@@ -40,6 +40,7 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/settings_fold.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 /// What a saved skip looks like after a restart.
 const _skipped = <String, Object>{
@@ -52,6 +53,7 @@ const _skipped = <String, Object>{
 void main() {
   // The notices close by themselves here, as before 2.10.551 (QA's choice B).
   setUp(() => noticesWaitForTap = false);
+  setUp(towerDoorWithoutHero);
   tearDown(() => noticesWaitForTap = true);
   late WidgetTester t;
   final heard = <String>{};
@@ -126,7 +128,11 @@ void main() {
   /// The menu, the hero's creation with [calling], and Climb.
   Future<void> newClimb(String calling) async {
     await tap('menu_tower');
-    await tap('tower_climb');
+    // With a last hero kept (2.10.555), Climb begins with him: another is
+    // picked from "Change hero" first, and Climb comes last.
+    await settle(8);
+    final kept = has('tower_change_hero');
+    await tap(kept ? 'tower_change_hero' : 'tower_climb');
     // The second time, the creation opens on the last hero, whole.
     if (has('rp_doll_choose')) {
       await tap('rp_doll_choose');
@@ -137,6 +143,7 @@ void main() {
     await tap('rp_calling_tile_$calling');
     if (has('rp_doll_choose')) await tap('rp_doll_choose');
     await tap('rp_start');
+    if (kept) await tap('tower_climb');
   }
 
   /// The app closed on a climb, and that climb forgotten.
