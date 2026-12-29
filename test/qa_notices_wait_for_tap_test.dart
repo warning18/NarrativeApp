@@ -45,7 +45,10 @@ const _elite = TowerFloorEffect(
 void main() {
   // As the app plays them (the tests' own default closes them).
   setUp(() => noticesWaitForTap = towerArrivalWeatherStays = true);
-  tearDown(() => noticesWaitForTap = towerArrivalWeatherStays = false);
+  tearDown(() {
+    noticesWaitForTap = true;
+    towerArrivalWeatherStays = false;
+  });
 
   Future<void> show(WidgetTester tester, Widget child) async {
     await tester.runAsync(loadAppFonts);

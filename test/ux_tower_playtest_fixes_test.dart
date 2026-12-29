@@ -14,6 +14,8 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
 import 'package:narrative_data_app/screens/tower/tower_marks_screen.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/pump.dart';
 
@@ -36,6 +38,9 @@ FoeDieView _view(TelegraphTier tier) => foeDieViewOf(
     broken: false);
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   testWidgets('the Perks tab says why a tap is shut', (tester) async {
     SharedPreferences.setMockInitialValues({
       towerMarksPrefsKey: '{"marks":500}',

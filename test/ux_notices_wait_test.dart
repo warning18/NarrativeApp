@@ -44,7 +44,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
   tearDown(() {
-    noticesWaitForTap = false;
+    noticesWaitForTap = true;
     towerArrivalWeatherStays = false;
   });
 
@@ -210,5 +210,6 @@ void main() {
     noticesWaitForTap = false;
     expect(buildAppTheme(const ColorScheme.dark()).tooltipTheme.showDuration,
         const Duration(milliseconds: 1500));
+    noticesWaitForTap = true;
   });
 }

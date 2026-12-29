@@ -16,6 +16,8 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/aftermath_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -34,6 +36,9 @@ Map<String, dynamic> _enemy(String id) {
 }
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('back leaves the setup but not a fight in progress',

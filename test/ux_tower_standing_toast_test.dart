@@ -12,6 +12,8 @@ import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
 import 'package:narrative_data_app/screens/tower/tower_pinned_actions.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/ink_popup.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fonts.dart';
 
@@ -23,6 +25,9 @@ const double _tabsFoot = 130;
 const _bars = FakeViewPadding(top: 24, bottom: 48);
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   setUpAll(loadAppFonts);
   for (final size in const [Size(360, 640), Size(412, 860)]) {
     testWidgets('${size.width.toInt()} x ${size.height.toInt()}',

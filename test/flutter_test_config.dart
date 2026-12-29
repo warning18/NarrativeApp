@@ -33,8 +33,6 @@ import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
 import 'package:narrative_data_app/widgets/journey_world_map.dart'
     show worldMoveTimeScale;
 import 'package:narrative_data_app/widgets/story_text.dart';
-import 'package:narrative_data_app/widgets/tap_notice.dart'
-    show noticesWaitForTap;
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   storyTypewriterOn = false;
@@ -77,10 +75,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // The weather's pop-in closes by itself in the tests (the fight tests tap
   // Fight under it); the tests about it turn it on.
   towerArrivalWeatherStays = false;
-  // The notices that wait for a tap in the game (2.10.551) close by
-  // themselves in the tests, as before; test/ux_notices_wait_test.dart plays
-  // them.
-  noticesWaitForTap = false;
   // The Green Descent (live since v2.10.256) beside the climb: off, the
   // Tower's start shows the climb alone; the Descent's own tests turn it on
   // (test/ux_descent_entry_test.dart, test/tower_descent_test.dart).
