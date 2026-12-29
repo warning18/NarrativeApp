@@ -316,6 +316,8 @@ class TowerStyledCard extends StatelessWidget {
     this.printType = '',
     this.printOk = false,
     this.printLine,
+    this.clanChip,
+    this.clanBannerId,
   });
 
   /// The rarity, 0 common to 4 legendary (its dots on the print card).
@@ -325,6 +327,11 @@ class TowerStyledCard extends StatelessWidget {
   /// skills, spells and dice; a clan's gift or oath, a stat point, a rare
   /// rule card and a fusion keep their own look).
   final bool printOk;
+
+  /// A clan's gift on a print card: the pill's words ("Corneilles +2") and
+  /// the banner that stands before them.
+  final String? clanChip;
+  final String? clanBannerId;
 
   /// The one short line of a skill with no number (a print card).
   final String? printLine;
@@ -509,7 +516,8 @@ class TowerStyledCard extends StatelessWidget {
             ? line
             : null;
     return TowerPrintCard(
-      chip: nudge,
+      chip: clanChip ?? nudge,
+      chipBanner: clanBannerId,
       cost: cost,
       numberKey:
           stats.isEmpty && power != null ? const Key('tower_card_power') : null,

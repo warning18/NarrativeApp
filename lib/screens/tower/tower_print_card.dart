@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
+import '../../widgets/pixel_banner.dart' show ClanFlag;
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 
@@ -103,6 +104,7 @@ class TowerPrintCard extends StatelessWidget {
     this.itemSize = 160,
     this.itemWidth,
     this.chip,
+    this.chipBanner,
     this.cost,
     this.numberKey,
     this.outline = 3,
@@ -120,6 +122,9 @@ class TowerPrintCard extends StatelessWidget {
   /// A small chip between the picture and the name (the stat a skill raises:
   /// "+1 INT"), and the key of the first number's text.
   final String? chip;
+
+  /// A clan banner drawn small before the chip's words.
+  final String? chipBanner;
 
   /// What taking the card costs (the large purse's "\u22128 health"): the same
   /// place, in red.
@@ -282,13 +287,30 @@ class TowerPrintCard extends StatelessWidget {
                               color: cost != null ? inkRed : tint, width: 1.5)),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Text(cost ?? chip!,
-                            key: cost != null
-                                ? const Key('tower_card_cost')
-                                : null,
-                            maxLines: 1,
-                            style: _type(19, cost != null ? inkRed : _ink,
-                                weight: FontWeight.w700)),
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child:
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                              if (chipBanner != null && cost == null)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 5),
+                                  child: SizedBox(
+                                      width: 20,
+                                      height: 26,
+                                      child: OverflowBox(
+                                          maxHeight: 44,
+                                          child: ClanFlag(
+                                              factionId: chipBanner!,
+                                              height: 40))),
+                                ),
+                              Text(cost ?? chip!,
+                                  key: cost != null
+                                      ? const Key('tower_card_cost')
+                                      : null,
+                                  maxLines: 1,
+                                  style: _type(19, cost != null ? inkRed : _ink,
+                                      weight: FontWeight.w700)),
+                            ])),
                       ),
                     ),
                   ),

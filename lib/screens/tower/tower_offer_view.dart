@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'descent_words.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/factions.dart' show Faction;
 import '../../combat/combat_engine.dart'
     show SkillPowerKind, applySkillTier, maxSkillTier, skillPowerAt;
 import '../../combat/enemy_intent.dart' show elementLabel;
@@ -623,7 +624,8 @@ Widget _styledCardFor(
     _ => const <String, dynamic>{},
   };
   final style = switch (reward.kind) {
-    _ when gift => TowerCardStyle.gift,
+    _ when gift && !(towerPrintCardsOn && !towerPrintHalo) =>
+      TowerCardStyle.gift,
     TowerRewardKind.skill => TowerCardStyle.skill,
     TowerRewardKind.rankUp => TowerCardStyle.rankUp,
     TowerRewardKind.spell => TowerCardStyle.spell,
@@ -785,6 +787,10 @@ Widget _styledCardFor(
     stamp: reward.kind == TowerRewardKind.rankUp ? '+1' : null,
     // The card in hand says the whole change ("INT 6→7", 2.10.520); a
     // resting card the gain alone.
+    clanChip: gift && towerPrintCardsOn
+        ? _towerClanChip(ref, run, data, reward, faction)
+        : null,
+    clanBannerId: gift ? reward.clan : null,
     nudge: nudge == null
         ? null
         : nudgeFrom != null
@@ -794,6 +800,15 @@ Widget _styledCardFor(
     cost: towerCardCostLine(ref, run, data, reward),
   );
   return _hand(reward, data, card);
+}
+
+/// A clan's gift on a print card: the clan's short name and what taking the
+/// card moves ("Corneilles +2"); its small banner stands before it.
+String _towerClanChip(WidgetRef ref, TowerRun run, TowerData data,
+    TowerReward reward, Faction? faction) {
+  final name = faction?.shortFor(ref.watch(appLanguageProvider)) ?? '';
+  final pips = _oathPipsOf(ref, run, data, reward);
+  return pips != null && pips.gain > 0 ? '$name +${pips.gain}' : name;
 }
 
 /// A skill card's kind line: with its element ("Compétence · Feu") when it
@@ -817,9 +832,7 @@ String _towerKindWithElement(WidgetRef ref, TowerRun run, TowerData data,
 /// Weapon-slot piece that hits for nothing and blocks.
 /// Whether [reward] is drawn as a print card (loot, a clanless skill, a spell,
 /// a die): the rarity is its dots and its hairline, not a halo.
-bool _towerIsPrint(TowerReward reward) =>
-    reward.clan.isEmpty &&
-    const {
+bool _towerIsPrint(TowerReward reward) => const {
       TowerRewardKind.gear,
       TowerRewardKind.skill,
       TowerRewardKind.rankUp,
@@ -925,6 +938,20 @@ class _GearNumbers {
   final int more;
 }
 
+/// Every number of a piece of gear, said whole under the lifted card (the
+/// face holds the best two): "Attack 2 · Armour 0 ..." without the ones at 0,
+/// and never compared with the piece worn.
+List<String> towerGearFullLines(
+    WidgetRef ref, TowerRun run, TowerData data, String itemId) {
+  final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
+  final item = (items[itemId] as Map?)?.cast<String, dynamic>();
+  String fmt(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
+  return [
+    for (final l in gearStatLines(item, null, ref.watch(appLanguageProvider)))
+      if (l.value != 0) '${l.label} ${fmt(l.value)}',
+  ];
+}
+
 /// Rows a gear card holds before "+n".
 const int towerGearCardRows = 3;
 
@@ -937,7 +964,7 @@ _GearNumbers _towerGearNumbers(
   final item = row(itemId);
   final worn = row(compare.wornId);
   final lines = gearStatLines(item, worn, ref.watch(appLanguageProvider))
-      .where((l) => l.value != 0 || l.delta != 0)
+      .where((l) => l.value != 0)
       .toList();
   String fmt(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
   final stats = [
@@ -1669,14 +1696,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
     final text = reward.kind == TowerRewardKind.gamble
         ? _towerGambleHintLine(ref, widget.run, widget.data)
         : reward.kind == TowerRewardKind.die && t.text.isNotEmpty
-            ? 'd${t.text}'
+            ? (towerPrintCardsOn && reward.clan.isEmpty ? '' : 'd${t.text}')
             : t.text;
     final power = towerCardPowerLine(ref, widget.run, widget.data, reward,
         nudge: _nudgeOf(reward));
     // A print card says one number and one word: the full effect line, the
     // words and a die's faces are said here, under the hand.
     final printed = towerPrintCardsOn &&
-        reward.clan.isEmpty &&
         const {
           TowerRewardKind.skill,
           TowerRewardKind.rankUp,
@@ -1685,6 +1711,9 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           TowerRewardKind.bundle,
           TowerRewardKind.purse,
         }.contains(reward.kind);
+    final warn = towerPrintCardsOn && reward.kind == TowerRewardKind.die
+        ? towerNoInkLine(ref, widget.run, widget.data, reward.id)
+        : null;
     final lines = [
       if (printed && reward.kind == TowerRewardKind.die)
         Padding(
@@ -1712,6 +1741,21 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           (printed ||
               (!_poetryUnderEffect(reward) && towerWordsCut(reward, text))))
         Text(text, style: theme.textTheme.bodyMedium),
+      // A piece's every number (resistances, an element's damage), never
+      // compared with the piece worn (the user's rule).
+      if (towerPrintCardsOn && reward.kind == TowerRewardKind.gear)
+        Text(
+            towerGearFullLines(ref, widget.run, widget.data, reward.id)
+                .join(' \u00b7 '),
+            key: const Key('tower_card_gear_numbers'),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
+      // A caster's die with no Mana face for its spells.
+      if (warn != null)
+        Text(warn,
+            key: const Key('tower_card_no_ink'),
+            style:
+                theme.textTheme.bodySmall?.copyWith(color: towerNoInkOnPaper)),
       // A piece's unique effect and set (the December review).
       if (reward.kind == TowerRewardKind.gear)
         for (final line
