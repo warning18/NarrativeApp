@@ -20,6 +20,8 @@ import 'package:narrative_data_app/widgets/race_profession_cards.dart'
     show ClanDisc;
 import 'package:narrative_data_app/screens/tower/tower_marks_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 import 'support/pump.dart';
 
 Future<void> _settle(WidgetTester tester) =>
@@ -40,6 +42,9 @@ Future<ProviderContainer> _open(WidgetTester tester, Widget screen,
 }
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   testWidgets(
       'the main game\'s creation screen picks the hero: the unbought calling '
       'lies padlocked, no clan is told', (tester) async {

@@ -178,7 +178,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 60));
       await tester.tap(find.byKey(const Key('tower_pouch_1')));
       var sawOpening = false;
-      for (var i = 0; i < 40; i++) {
+      for (var i = 0; i < 64; i++) {
         await tester.pump(const Duration(milliseconds: 50));
         sawOpening |=
             find.byKey(const Key('tower_pouch_unlace')).evaluate().isNotEmpty;

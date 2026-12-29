@@ -8,6 +8,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../widgets/tap_notice.dart' show noticesWaitForTap;
 
 import '../../widgets/effect_values.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,9 +32,17 @@ import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 /// other new Tower looks: the floor's pop-in then closes by itself and the
 /// fight tests tap Fight under it; the tests about the weather's pop-in turn it
 /// back on.
+///
+///
+/// Since 2.10.551 (the user on 2.10.548, an "Armoured" pop-in gone too
+/// quickly: "all popins should disappear by tapping again, no timed one")
+/// every other pop-in stays until a tap too, and the plain floor's banner
+/// (it lets the tap that closes it go on to the floor): noticesWaitForTap,
+/// off in the tests as this one is.
 bool towerArrivalWeatherStays = true;
 
-/// How long the pop-in stays, and the plain floor's banner.
+/// How long the pop-in stays, and the plain floor's banner, while they are
+/// timed (the tests).
 const Duration towerArrivalStay = Duration(milliseconds: 1500);
 const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 
@@ -138,13 +147,18 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   bool get _plain => widget.effects.isEmpty;
 
-  /// The weather is announced until the player taps it away (the user, 8 Dec:
-  /// "it must not close by itself"): no timer, and the tap is the pop-in's own,
-  /// it does not go on to the floor.
+  /// What the floor does is announced until the player taps it away (the
+  /// user, 8 Dec for the weather: "it must not close by itself"; 2.10.551 for
+  /// every row): no timer, and the tap is the pop-in's own, it does not go on
+  /// to the floor.
+  /// Nothing to say (no row, no dice line), in the game: no band.
+  bool get _silent => noticesWaitForTap && _plain && !widget.dicePerceptionHint;
+
   bool get _stays =>
-      towerArrivalWeatherStays &&
-      !_plain &&
-      widget.effects.any((e) => e.kind == TowerFloorEffectKind.weather);
+      (!_plain || (noticesWaitForTap && widget.dicePerceptionHint)) &&
+      (widget.effects.any((e) => e.kind == TowerFloorEffectKind.weather)
+          ? towerArrivalWeatherStays
+          : noticesWaitForTap);
 
   @override
   void initState() {
@@ -153,6 +167,16 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _shown = true);
     });
+    // A floor with nothing to say has no band at all in the game (the
+    // manager's call, 551: the header already says the floor, and a band to
+    // tap away on every floor is friction); it closes at once. Whatever says
+    // something waits for a tap.
+    if (_silent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onClose();
+      });
+      return;
+    }
     if (!_stays) {
       _timer =
           Timer(_plain ? towerArrivalBannerStay : towerArrivalStay, _close);
@@ -197,6 +221,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   @override
   Widget build(BuildContext context) {
+    if (_silent) return const SizedBox.shrink();
     final motion = TowerMotion.read(context, ref);
     final fadeIn = motion.of(const Duration(milliseconds: 120));
     if (!_plain) {
@@ -205,10 +230,18 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     final panel = !_plain
         ? _panel()
         : widget.dicePerceptionHint
-            ? Column(mainAxisSize: MainAxisSize.min, children: [
-                _banner(),
-                _hint(),
-              ])
+            // In the game the hint alone, on its panel, no "Floor N" band
+            // (551: a band says nothing the header does not).
+            ? noticesWaitForTap
+                ? Container(
+                    key: const Key('tower_arrival_hint_only'),
+                    padding: inkPopupInside(context, gap: 4, thin: true),
+                    decoration: inkPopupPanel(context, thin: true),
+                    child: _hint())
+                : Column(mainAxisSize: MainAxisSize.min, children: [
+                    _banner(),
+                    _hint(),
+                  ])
             : _banner();
     return Listener(
       // A tap anywhere closes it and goes on to what is under it.

@@ -13,10 +13,7 @@ extension _FightActions on _FightScreenState {
         player.currentHealth >= player.maxHealth &&
         !_core.has(Spec.brimmingDraught) &&
         !_core.has(Spec.stitchThrust)) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(
-            SnackBar(content: Text(trFor(lang, 'potion_full_health'))));
+      showTapSnackBar(context, Text(trFor(lang, 'potion_full_health')));
       return;
     }
     ref.read(playerSessionProvider.notifier).consumePotion();

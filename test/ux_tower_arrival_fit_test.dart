@@ -13,6 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
@@ -27,6 +29,9 @@ List<TowerFloorEffect> _rows(int n) => [
     ];
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   final shots = Platform.environment['UX_SHOTS'];
 
   Future<GlobalKey> show(WidgetTester tester, int rows, AppLanguage lang,

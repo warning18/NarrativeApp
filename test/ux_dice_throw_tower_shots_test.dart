@@ -72,6 +72,7 @@ void main() {
     await settle(10);
     await tapKey('menu_tower');
     await tapKey('tower_continue');
+    await dismissPopins(tester);
     await tapKey('tower_fight');
     await settle(12);
     final enter = find.text('Enter Battle');

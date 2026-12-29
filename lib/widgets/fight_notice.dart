@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'immersive_notice.dart';
+import 'tap_notice.dart' show noticeStay;
 
 /// Where a fight page shows what a tap on a mark says: the new pages open it
 /// over the die strip (their own scene stays in sight), so the widgets under
@@ -25,6 +26,9 @@ void showFightNotice(BuildContext context,
   if (scope != null) {
     scope.show(icon, message);
   } else {
-    showImmersiveNotice(context, icon: icon, message: message);
+    showImmersiveNotice(context,
+        icon: icon,
+        message: message,
+        duration: noticeStay(const Duration(milliseconds: 2200)));
   }
 }

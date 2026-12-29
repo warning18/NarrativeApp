@@ -66,6 +66,8 @@ import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
     show towerPouchTakeOn, towerPouchUnlaceOn;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 import 'package:flutter/services.dart';
 
 import 'support/fight_page_driver.dart';
@@ -119,6 +121,7 @@ void main() {
       towerAmbushSkipsFire = true;
       towerPouchUnlaceOn = true;
       towerArrivalWeatherStays = true;
+      noticesWaitForTap = true;
       descentOverride = null;
     }
     mockTts();
@@ -536,6 +539,13 @@ void main() {
       if (has('tower_check_tap')) {
         await tester.tap(find.byKey(const Key('tower_check_roll')));
         await settle(8);
+        continue;
+      }
+      // The verdict of a check waits for a tap (2.10.551).
+      if (has('tower_check_roll') && has('tower_check_verdict')) {
+        await tester.tap(find.byKey(const Key('tower_check_roll')),
+            warnIfMissed: false);
+        await settle(10);
         continue;
       }
       if (has('tower_check_roll')) {

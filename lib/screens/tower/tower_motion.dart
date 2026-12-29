@@ -67,7 +67,7 @@ class TowerMotion {
 
   /// A pack unlaced and opened (cord pulled, knot undone, mouth open, cards
   /// out); the table's cards take over at [unlaceHandOff] of it.
-  static const Duration unlace = Duration(milliseconds: 1500);
+  static const Duration unlace = Duration(milliseconds: 2400);
   static const double unlaceHandOff = 0.78;
 
   /// A card flying to its tab.

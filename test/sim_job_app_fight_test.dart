@@ -6,6 +6,8 @@ import 'package:narrative_data_app/data/tower/tower_pouch.dart'
     show TowerGearFallback, debugGearFallback, towerGearPouchFallback;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show towerRulesLive;
 import 'support/tower_data.dart';
 import 'support/tower_sweep.dart' show sweepClimb;
 
@@ -54,6 +56,7 @@ void main() {
               professionId:
                   e['RC'] == null || e['RC'] == 'any' ? null : e['RC'],
               descent: e['RDESC'] == '1',
+              rules: int.parse(e['RRULES'] ?? '$towerRulesLive'),
               progress:
                   e['RU'] == 'all' ? towerAllUnlocked : const TowerProgress());
           out.writeln('$s ${run.status == TowerStatus.won ? 1 : 0} '

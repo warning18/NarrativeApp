@@ -20,12 +20,17 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   setUp(() {
     rootBundle.clear();
     InkSprites.reset();

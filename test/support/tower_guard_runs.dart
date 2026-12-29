@@ -38,12 +38,12 @@ TowerRun guardWon(TowerRun base, int floor) {
 /// engine, no override.
 TowerRun guardFogLanding() {
   for (var seed = 1; seed < 400; seed++) {
-    final sky = towerSkyFor(seed, 2);
+    final sky = towerSkyFor(seed, 7);
     if (sky.kind == WeatherKind.fog && !sky.storm) {
-      return guardClimb(seed, events: 0).copyWith(floor: 2);
+      return guardClimb(seed, events: 0).copyWith(floor: 7);
     }
   }
-  throw StateError('no seed deals fog on floor 2');
+  throw StateError('no seed deals fog on floor 7');
 }
 
 /// The landing of fork [k] with [doors] dealt.

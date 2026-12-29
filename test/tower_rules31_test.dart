@@ -51,7 +51,9 @@ void main() {
   });
 
   test('an ordinary floor rolls no anomaly; the storms stay, told', () {
-    final (plain, storms) = count(400);
+    // Rules 36, the last before rules 37 cleared floors 1 to 5 (and their
+    // floor-5 storm): the same skies as rules 30's.
+    final (plain, storms) = count(400, rules: 36);
     expect(plain, 0);
     expect(storms, greaterThan(200), reason: 'about one storm a climb');
     // Rules 30 rolled its surprises on the same skies, and the same storms.
@@ -74,7 +76,8 @@ void main() {
   test('the sky itself is the same as rules 30', () {
     for (var seed = 1; seed <= 50; seed++) {
       for (var floor = 1; floor <= towerTop; floor++) {
-        final now = towerFightWeatherFor(seed, floor);
+        // Rules 36: rules 37 clears floors 1 to 5 (tower_rules37_test.dart).
+        final now = towerFightWeatherFor(seed, floor, rules: 36);
         final before = towerFightWeatherFor(seed, floor, rules: 30);
         expect(now.sky.kind, before.sky.kind);
         expect(now.sky.storm, before.sky.storm);

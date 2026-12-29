@@ -319,6 +319,12 @@ class TowerBonfireStage extends StatefulWidget {
   State<TowerBonfireStage> createState() => _TowerBonfireStageState();
 }
 
+/// The idle paces at the fire, half the first ones (the user on 2.10.548:
+/// "idle animation is too quick"): the seated hero's breath (a step each
+/// [_bobMs]) and a standing guest's loop (a frame each [_guestIdleMs]).
+const int _bobMs = 1000;
+const int _guestIdleMs = 332;
+
 class _TowerBonfireStageState extends State<TowerBonfireStage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
@@ -373,11 +379,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
         ? (-1, ms, 0)
         : (
             ms ~/ 150,
-            ms ~/ 500,
+            ms ~/ _bobMs,
             !seated
                 ? ms ~/ 110
                 : widget.guestStands
-                    ? ms ~/ 166
+                    ? ms ~/ _guestIdleMs
                     : -1
           );
     if (key == _shown) return;
@@ -553,7 +559,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               } else {
                 frame = ((ms - walkMs - 150) ~/ 110).clamp(0, _sitFrames - 1);
                 if (frame == _sitFrames - 1) {
-                  bob = [0.0, 0.0, -1.0, -1.0][((ms ~/ 500) % 4)];
+                  bob = [0.0, 0.0, -1.0, -1.0][((ms ~/ _bobMs) % 4)];
                 }
               }
               // No walk sheet for this hero (the humans have none), or not decoded
@@ -590,14 +596,14 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                     guestFrame = ((ms - at) ~/ 125) % 6;
                   }
                 } else if (widget.guestStands) {
-                  guestFrame = ((ms - at - _guestWalkMs) ~/ 166) % 6;
+                  guestFrame = ((ms - at - _guestWalkMs) ~/ _guestIdleMs) % 6;
                 } else {
                   guestFrame = ((ms - at - _guestWalkMs) ~/ 110)
                       .clamp(0, _sitFrames - 1);
                 }
               } else if (widget.guestStands) {
                 // Standing by the fire, breathing (still: his first frame).
-                guestFrame = still ? 0 : (ms ~/ 166) % 6;
+                guestFrame = still ? 0 : (ms ~/ _guestIdleMs) % 6;
               }
               return CustomPaint(
                 key: const Key('tower_bonfire'),

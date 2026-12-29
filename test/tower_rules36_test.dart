@@ -32,8 +32,8 @@ void main() {
   test('a climb or a descent begun on rules 36 keeps the memory, not before',
       () {
     expect(towerMemoryRules, 36);
-    expect(towerRulesLive, 36);
-    expect(towerRulesMax, 36);
+    expect(towerRulesLive, 37);
+    expect(towerRulesMax, 37);
     TowerRun climb(int rules) => towerStart(
         seed: 7,
         raceId: 'human',

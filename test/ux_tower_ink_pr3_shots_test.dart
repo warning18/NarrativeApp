@@ -76,6 +76,7 @@ void main() {
       await settle(10);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
+      await dismissPopins(tester);
       await tapKey('tower_fight');
       await settle(12);
       await shoot('fight-0-setup-${width.toInt()}');

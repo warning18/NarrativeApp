@@ -98,6 +98,7 @@ void main() {
 
     await tapKey('menu_tower');
     await tapKey('tower_continue');
+    await dismissPopins(tester);
     await tapKey('tower_fight', light: !tapEnter);
     if (tapEnter) await settle(12);
     if (tapLate) {

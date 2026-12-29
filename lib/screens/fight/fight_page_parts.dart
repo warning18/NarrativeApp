@@ -973,7 +973,9 @@ class FightHpText extends StatelessWidget {
       this.ko = false,
       this.unsure = false,
       this.previewMax = 0,
-      this.showLoss = false});
+      this.showLoss = false,
+      this.gain = 0,
+      this.tick});
   final int hp, maxHp, preview, previewMax;
   final bool unsure;
   final bool showLoss;
@@ -981,15 +983,32 @@ class FightHpText extends StatelessWidget {
   /// The blow fells it for certain: "KO" after the arrow.
   final bool ko;
 
+  /// What a healing face gives ("+4"), and the burn or poison that the
+  /// coming loss holds, told before the numbers while a loss comes: as on
+  /// [FightHeroPlate] (the giants' page, 2.10.551).
+  final int gain;
+  final FightPlateStatus? tick;
+
   @override
-  Widget build(BuildContext context) => _HpNumber(
-      hp: hp,
-      maxHp: maxHp,
-      preview: preview,
-      showLoss: showLoss,
-      ko: ko,
-      previewMax: previewMax,
-      unsure: unsure);
+  Widget build(BuildContext context) {
+    final number = _HpNumber(
+        hp: hp,
+        maxHp: maxHp,
+        preview: preview,
+        showLoss: showLoss,
+        ko: ko,
+        previewMax: previewMax,
+        unsure: unsure,
+        gain: gain);
+    if (tick case final t? when preview > 0) {
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        KeyedSubtree(key: const Key('hero_plate_tick'), child: _Status(t)),
+        const SizedBox(width: 4),
+        number,
+      ]);
+    }
+    return number;
+  }
 }
 
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.

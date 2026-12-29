@@ -7,6 +7,7 @@
 // What a stall holds and sells is Core's (tower_market.dart); this is the
 // look. Off with [towerMarketScreenOn], as in most tests.
 import 'descent_words.dart';
+import '../../widgets/tap_notice.dart' show showTapSnackBar;
 import 'package:flutter/material.dart';
 
 import '../../widgets/pixel_ui.dart';
@@ -321,11 +322,8 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(
-                key: const Key('tower_boon_choose_first'),
-                content: Text(tr(ref, 'tower_boon_choose'))));
+          showTapSnackBar(context, Text(tr(ref, 'tower_boon_choose')),
+              key: const Key('tower_boon_choose_first'));
         },
         child: Scaffold(
           key: const Key('tower_market_boon'),

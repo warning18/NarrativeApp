@@ -3,6 +3,7 @@
 // hits ("Rain · Fire −30% · Water +20% · Lightning +20%"); a tap reads the
 // sentence. A storm floor's storm is certain, so a red tag names it. Nothing
 // when the climb plays no weather, or the sky changes nothing (a clear day).
+import '../../widgets/tap_notice.dart' show tipStay;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -89,7 +90,7 @@ class _Tapped extends StatelessWidget {
         child: Tooltip(
           message: message,
           triggerMode: TooltipTriggerMode.tap,
-          showDuration: const Duration(seconds: 6),
+          showDuration: tipStay(const Duration(seconds: 6)),
           child: child,
         ),
       );

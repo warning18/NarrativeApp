@@ -32,6 +32,7 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
+import 'support/tower_notices.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
 Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
@@ -74,6 +75,7 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
+  await closeTowerArrival(tester);
   await tapKey('tower_fight');
   await settle(12);
   return c;

@@ -71,6 +71,7 @@ void main() {
     await settle(10);
     await tapKey('menu_tower');
     await tapKey('tower_continue');
+    await dismissPopins(tester);
     await tapKey('tower_fight');
     await settle(14);
     Finder slot(String prefix) => find.byWidgetPredicate((w) =>

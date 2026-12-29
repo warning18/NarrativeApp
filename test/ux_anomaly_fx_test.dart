@@ -17,6 +17,8 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -91,6 +93,9 @@ Future<ProviderContainer> _start(
 }
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   // The whole-screen atmosphere and the warning toast: on the omen (a round
   // ahead) the toast says it is coming and the atmosphere is faint; on the
   // break the toast names it with its effect; the action bar stays clear.

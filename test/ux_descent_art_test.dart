@@ -66,7 +66,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
         home: Scaffold(body: Center(child: DescentGardenerFigure()))));
     expect(find.byKey(const Key('descent_gardener_figure_0')), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 300));
+    // Half its first pace since 2.10.551: a frame each 520 ms.
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.byKey(const Key('descent_gardener_figure_1')), findsOneWidget,
         reason: 'the next frame');
 

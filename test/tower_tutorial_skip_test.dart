@@ -32,6 +32,8 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 import 'package:narrative_data_app/screens/tower/tower_fire_bare.dart';
 import 'package:narrative_data_app/tutorial/practice_fight.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -48,6 +50,9 @@ const _skipped = <String, Object>{
 };
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   late WidgetTester t;
   final heard = <String>{};
 
