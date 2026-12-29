@@ -100,7 +100,8 @@ void main() {
     ]);
     final text = sheetText(tester);
     expect(text, contains('costs 72 health (8% of your max)'), reason: text);
-    expect(text, isNot(contains('Pain\u00a0:')), reason: 'English has no space');
+    expect(text, isNot(contains('Pain\u00a0:')),
+        reason: 'English has no space');
     await tester.tap(find.byKey(const Key('die_sheet_keyword_pain')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('fight_effect_popin')), findsOneWidget);
