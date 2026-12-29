@@ -1,0 +1,3 @@
+User's notes 3 and 4 on 2.10.548 (pictures only, no PR). Branch claude/ux-2-fight.
+- dice-panel-*: the panel opened from a die on the fight page (384x832): 1 before; 2 same room, text 14-20 and faces larger (the faces fall under the fold); 3 the sheet rises to the foes' feet so the faces and the words show whole (the hero and his bar are hidden while it is open).
+- hit-words-*: the hit words (Critical!...) much bigger (68% of the screen's width), centred horizontally, in the zone of whoever is hit: over the foes' bodies for a foe or three, just over the hero's head for the hero; the blood spatter shrunk. Left before, right after.
