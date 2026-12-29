@@ -30,7 +30,7 @@ import '../../widgets/die_tile.dart';
 import '../../widgets/fight_sprites.dart' show heroWalkName;
 import '../../widgets/item_stats.dart' show gearStatLines;
 import '../../widgets/level_up_art.dart'
-    show LevelUpStatsArea, LevelUpSymbol, levelUpHeroAsset;
+    show LevelUpStatsArea, levelUpHeroAsset;
 import '../../data/tower/tower_levelup_loot.dart'
     show towerNudgeClimbCapOf, towerNudgeStatCapOf;
 import 'tower_card_art.dart'
@@ -481,11 +481,12 @@ class _ZzPanelProtoState extends ConsumerState<ZzPanelProto> {
       r,
       SkillIcons.hasOwn(id)
           ? Image.asset(SkillIcons.pathFor(id),
-              width: small ? 32 : 64,
-              height: small ? 32 : 64,
+              width: small ? 26 : 52,
+              height: small ? 26 : 52,
+              fit: BoxFit.contain,
               filterQuality: FilterQuality.none)
           : const SizedBox.shrink(),
-      scale: small ? 0.25 : 0.5,
+      scale: small ? 0.2 : 0.4,
     );
   }
 
@@ -740,41 +741,6 @@ class _ZzPanelProtoState extends ConsumerState<ZzPanelProto> {
             Text(w, maxLines: 1, style: _sp(13, _ink.withValues(alpha: 0.7))),
           ]),
         );
-    Widget ability(String k) {
-      final n = nudge[k] ?? 0;
-      return Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: _rule, width: 1.5))),
-        child: Row(children: [
-          LevelUpSymbol(k, size: 22),
-          const SizedBox(width: 6),
-          Expanded(
-              child: Text(tr(ref, abilityAbbrevKey(k)),
-                  style: _sp(15, _ink, weight: FontWeight.w700))),
-          if (cap > 0)
-            for (var i = 0; i < cap; i++)
-              Container(
-                width: 7,
-                height: 7,
-                margin: const EdgeInsets.only(right: 2),
-                decoration: BoxDecoration(
-                    color: i < n ? inkGold : Colors.transparent,
-                    border: Border.all(
-                        color: i < n ? inkGold : _ink.withValues(alpha: 0.4))),
-              ),
-          const SizedBox(width: 6),
-          SizedBox(
-            width: 30,
-            child: Text('${ab[k] ?? 0}',
-                textAlign: TextAlign.right,
-                style: _sp(22, _ink, weight: FontWeight.w700)),
-          ),
-        ]),
-      );
-    }
-
     return SingleChildScrollView(
       child: Column(children: [
         Row(children: [
@@ -786,33 +752,57 @@ class _ZzPanelProtoState extends ConsumerState<ZzPanelProto> {
           big('$damage', tr(ref, 'tower_bm_seal_damage')),
         ]),
         const SizedBox(height: 6),
-        // The radar in ink straight on the page.
+        // The radar in ink straight on the page; each ability's nudge
+        // boxes under its corner.
         LayoutBuilder(builder: (context, box) {
-          final side = math.min(box.maxWidth, 300.0);
+          final side = math.min(box.maxWidth, 330.0);
+          final r = side / 2 - 50;
+          final centre = Offset(side / 2, side / 2 + 4);
           return SizedBox(
             width: side,
-            child: LevelUpStatsArea(
-                before: ab,
-                after: null,
-                label: (k) {
-                  final n = nudge[k] ?? 0;
-                  final name = tr(ref, abilityAbbrevKey(k));
-                  return n > 0 ? '$name +$n' : name;
-                }),
+            height: side + 64,
+            child: Stack(clipBehavior: Clip.none, children: [
+              LevelUpStatsArea(
+                  before: ab,
+                  after: null,
+                  label: (k) {
+                    final n = nudge[k] ?? 0;
+                    final name = tr(ref, abilityAbbrevKey(k));
+                    return n > 0 ? '$name +$n' : name;
+                  }),
+              if (cap > 0)
+                for (final (i, k) in abilityRadarOrder.indexed)
+                  Builder(builder: (context) {
+                    final a = -math.pi / 2 + i * 2 * math.pi / 8;
+                    final p =
+                        centre + Offset(math.cos(a), math.sin(a)) * (r + 30);
+                    final n = nudge[k] ?? 0;
+                    return Positioned(
+                      left: p.dx - cap * 4.5,
+                      top: p.dy +
+                          1 +
+                          MediaQuery.textScalerOf(context).scale(13) * 1.25 +
+                          MediaQuery.textScalerOf(context).scale(10) +
+                          9,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (var j = 0; j < cap; j++)
+                          Container(
+                            width: 7,
+                            height: 7,
+                            margin: const EdgeInsets.symmetric(horizontal: 1),
+                            decoration: BoxDecoration(
+                                color: j < n ? inkGold : Colors.transparent,
+                                border: Border.all(
+                                    color: j < n
+                                        ? inkGold
+                                        : _ink.withValues(alpha: 0.4))),
+                          ),
+                      ]),
+                    );
+                  }),
+            ]),
           );
         }),
-        const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-              child: Column(children: [
-            for (final k in abilityRadarOrder.take(4)) ability(k)
-          ])),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Column(children: [
-            for (final k in abilityRadarOrder.skip(4)) ability(k)
-          ])),
-        ]),
         if (run.rules >= 2) ...[
           const SizedBox(height: 10),
           Text(
