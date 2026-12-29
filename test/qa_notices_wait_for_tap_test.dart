@@ -3,8 +3,8 @@
 // Green Descent or a fight closes by itself; a tap closes it.
 // Each is left alone for a minute of its own clock, then tapped:
 // - the ambush's banner (tower_popins.dart);
-// - a floor's arrival with no weather in it (a plain floor shows no band)
-//   (tower_arrival.dart; the weather's is qa_tower_arrival_stays_test.dart);
+// - a floor's arrival with no weather in it (tower_arrival.dart; the weather's
+//   is qa_tower_arrival_stays_test.dart). A plain floor shows none;
 // - the line at the top of the Tower: a clan's standing, a fight taken up
 //   again (tower_offer_view.dart's showTowerStandingToast);
 // - in a fight, the ground's omen and a giant's new phase. These never take
@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
@@ -26,6 +27,8 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
     show showTowerStandingToast;
+import 'package:narrative_data_app/screens/tower/tower_dice_read.dart'
+    show towerDiceUnreadable;
 import 'package:narrative_data_app/screens/tower/tower_popins.dart';
 
 import 'package:narrative_data_app/widgets/tap_notice.dart'
@@ -35,6 +38,7 @@ import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_screens_152.dart';
 
 const _elite = TowerFloorEffect(
     kind: TowerFloorEffectKind.elite,
@@ -107,27 +111,55 @@ void main() {
         closed: () => closed);
   });
 
-  for (final (name, effects) in [
-    ('an Elite floor\'s arrival', const [_elite]),
-  ]) {
-    testWidgets(name, (tester) async {
-      var closed = 0;
-      await show(tester,
-          TowerArrival(floor: 7, effects: effects, onClose: () => closed++));
-      await waits(tester, find.byKey(const Key('tower_arrival')), name,
-          closed: () => closed);
+  testWidgets('an Elite floor\'s arrival', (tester) async {
+    var closed = 0;
+    await show(
+        tester,
+        TowerArrival(
+            floor: 7, effects: const [_elite], onClose: () => closed++));
+    await waits(tester, find.byKey(const Key('tower_arrival')),
+        'an Elite floor\'s arrival',
+        closed: () => closed);
+  });
+
+  testWidgets('a plain floor whose foes\' dice can\'t be read: the hint waits',
+      (tester) async {
+    var closed = 0;
+    await show(
+        tester,
+        TowerArrival(
+            floor: 7,
+            effects: const [],
+            dicePerceptionHint: true,
+            onClose: () => closed++));
+    await waits(tester, find.byKey(const Key('tower_arrival')), 'the dice hint',
+        closed: () => closed);
+  });
+
+  // A plain floor has nothing to say (the manager's decision, 29 December): no
+  // "Floor 3" band to tap away, the header tells the floor.
+  for (final floor in [1, 2, 4]) {
+    testWidgets('a plain floor $floor: no notice at all', (tester) async {
+      await tester.runAsync(loadAppFonts);
+      rootBundle.clear();
+      InkSprites.reset();
+      TowerRun at(int seed) => climb152(seed, events: 0).copyWith(floor: floor);
+      final run = [for (var s = 1; s <= 200; s++) at(s)].firstWhere((r) =>
+          towerFloorEffectsOf(r, data152).isEmpty &&
+          !towerDiceUnreadable(r, data152));
+      final rig = Rig152(tester, '', AppLanguage.en);
+      await rig.boot(runPrefs152(run, arrival: true),
+          size: const Size(384, 832));
+      await rig.openTower();
+      for (var i = 0; i < 10; i++) {
+        await rig.settle(3);
+        expect(find.byKey(const Key('tower_arrival')), findsNothing,
+            reason: 'floor $floor, seed ${run.seed}');
+        expect(find.byKey(const Key('tower_arrival_banner')), findsNothing);
+      }
+      expect(rig.has('tower_leave'), isTrue, reason: 'on the floor');
     });
   }
-
-  // A plain floor says nothing: no band at all (the manager's call, 551), so
-  // nothing stays to be tapped away.
-  testWidgets('a plain floor shows no band', (tester) async {
-    var closed = 0;
-    await show(tester,
-        TowerArrival(floor: 7, effects: const [], onClose: () => closed++));
-    expect(find.byKey(const Key('tower_arrival')), findsNothing);
-    expect(closed, 1);
-  });
 
   testWidgets('the line at the top of the Tower', (tester) async {
     late BuildContext page;
