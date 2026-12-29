@@ -772,7 +772,11 @@ Widget _styledCardFor(
         (towerPrintCardsOn && reward.kind == TowerRewardKind.spell
             ? [
                 TowerCardStat(
-                    tr(ref, 'mana_label'),
+                    tr(
+                        ref,
+                        run.professionId == 'mage'
+                            ? 'face_mana_label_mage'
+                            : 'mana_label'),
                     '${(data.spells[reward.id] as Map?)?['manaCost'] ?? ''}',
                     null)
               ]
@@ -847,6 +851,20 @@ Widget _styledCardFor(
     cost: towerCardCostLine(ref, run, data, reward),
   );
   return _hand(reward, data, card);
+}
+
+/// What a power line says beyond the number its print card prints (the first
+/// number and its word): the rest of the first part after its comma ("others
+/// 6" of "Damage 12, others 6") and every part after a dot ("Lightning").
+String? _towerPowerBeyondCard(String power) {
+  final parts = power.split('\u00b7');
+  final first = parts.first;
+  final comma = first.indexOf(',');
+  final rest = [
+    if (comma >= 0) first.substring(comma + 1).trim(),
+    ...parts.skip(1).map((p) => p.trim()),
+  ].where((p) => p.isNotEmpty);
+  return rest.isEmpty ? null : rest.join(' \u00b7 ');
 }
 
 /// A clan's gift on a print card: the clan's short name and what taking the
@@ -1776,10 +1794,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         ? null
         : !printed
             ? power
-            : switch (power.split('\u00b7').skip(1).join('\u00b7').trim()) {
-                '' => null,
-                final more => more,
-              };
+            : _towerPowerBeyondCard(power);
     final gearExtra = towerPrintCardsOn && reward.kind == TowerRewardKind.gear
         ? towerGearFullLines(ref, widget.run, widget.data, reward.id)
         : const <String>[];
@@ -1808,11 +1823,6 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             key: const Key('tower_card_detail_power'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(fontWeight: FontWeight.w700)),
-      // A skill's own words are on its card, under its effect.
-      if (text.isNotEmpty &&
-          (printed ||
-              (!_poetryUnderEffect(reward) && towerWordsCut(reward, text))))
-        Text(text, style: theme.textTheme.bodyMedium),
       // A piece's every number (resistances, an element's damage), never
       // compared with the piece worn (the user's rule).
       if (towerPrintCardsOn &&
@@ -1848,7 +1858,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               style: theme.textTheme.bodySmall),
       ..._rankDie(reward),
       // A print gift's pill has no room for the stat its skill raises.
-      if (printed &&
+      if (towerPrintCardsOn &&
           reward.clan.isNotEmpty &&
           reward.kind != TowerRewardKind.spell &&
           _nudgeOf(reward) != null)
@@ -1858,7 +1868,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ?.copyWith(fontWeight: FontWeight.w700)),
       // A print gift's pill says the clan and what it moves: the oath's pips
       // (or the rank once sworn) and the health line are said here.
-      if (printed && reward.clan.isNotEmpty) ...[
+      if (towerPrintCardsOn && reward.clan.isNotEmpty) ...[
         if (_oathPipsOf(ref, widget.run, widget.data, reward) case final pips?)
           Align(
               alignment: Alignment.centerLeft,
@@ -1889,6 +1899,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             case final others when others.isNotEmpty)
           Text(tr(ref, 'tower_ripple_also').replaceAll('{list}', others),
               style: theme.textTheme.bodySmall),
+      // The flavour sentence comes last: the facts above it are never the
+      // ones cut off on a small phone.
+      if (text.isNotEmpty &&
+          (printed ||
+              (!_poetryUnderEffect(reward) && towerWordsCut(reward, text))))
+        Text(text, style: theme.textTheme.bodyMedium),
     ];
     // The guards find the held card's words by this key, even when the card
     // says them all.
@@ -2658,7 +2674,11 @@ String? towerCardPowerLine(
     ].join(' \u00b7 ');
   }
   return [
-    tr(ref, 'tower_card_power_${now.kind.name}').replaceAll('{n}', n),
+    tr(
+            ref,
+            'tower_card_power_${now.kind.name}'
+            '${now.kind.name == 'mana' && run.professionId == 'mage' ? '_mage' : ''}')
+        .replaceAll('{n}', n),
     // A healing ward's rank is its block's (Lantern Ward).
     if (next != null && now.kind != SkillPowerKind.block)
       ..._towerWardRankPart(ref, skill, tier, run.wardRanks),

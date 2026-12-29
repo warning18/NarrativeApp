@@ -4161,6 +4161,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana +{n}',
     AppLanguage.fr: 'Mana +{n}',
   },
+  'tower_card_power_mana_mage': {
+    AppLanguage.en: 'Ink +{n}',
+    AppLanguage.fr: 'Encre +{n}',
+  },
   'tower_card_power_block': {
     AppLanguage.en: 'Block {n}',
     AppLanguage.fr: 'Parade {n}',

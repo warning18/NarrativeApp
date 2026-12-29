@@ -60,6 +60,13 @@ void main() {
       // The card says one number (the blow); the others' share is said on
       // the pages (the user: one number and one word on a card).
       expect(int.tryParse(onCard), isNotNull, reason: onCard);
+      // ...and the lifted card says the others' share under the hand, half
+      // of that number.
+      final said = textOf(find.byKey(const Key('tower_card_detail_power')));
+      final share = RegExp(r'others (\d+)').firstMatch(said);
+      expect(share, isNotNull, reason: said);
+      expect(int.parse(share!.group(1)!), (int.parse(onCard) * 0.5).round(),
+          reason: '$said under a card saying $onCard');
 
       await tester.tap(find.byKey(const Key('tower_take')));
       await rig.settle(14);
