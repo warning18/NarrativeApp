@@ -526,3 +526,11 @@ Update 28 Dec (Manager's notes): B packets re-made in four materials (generated 
 
 ## Whole-card drafts (28 Dec 2026, cap 28, 11 used)
 create_image_pixflux 104x172, forced Apollo palette, text prompts in `art/pixellab-cards-boosters/genC.py` (leather, parchment, plate; seed 1) and `genC2.py` (tier tries, no visible change). Files `art/handoff/card-whole-drafts/`.
+
+## Card gestures (28 to 29 Dec 2026): abstract cards in ink, Hokusai and Tonga
+Method: PixelLab (`create_image_pixflux`, 256x256, forced Apollo palette, no init image, 1 gen each, `art/pixellab-cards-boosters/genK.py`) draws ONE gesture alone on a plain background; by hand: cut out, recoloured, placed 1:1 on a crisp vellum card (`cardR.py`, `cardT.py`, `cardX.py`). Raw files in `art/pixellab-cards-boosters/rawC/K_*`. Seeds 1 unless noted.
+Chosen by the user (nine): ink circle (`g_ink`, an open enso brush circle with one tiny red dab), ink sweep (`i_sweep2`, seed 3, a thick black sweep with a wild dry end), ink drop (`i_drop`, a big drop with splashes); Hokusai arc (`g_wave`, a sweeping blue arc breaking into foam flecks), curl (`w_curl`), moon (`w_moon2`, seed 3, a flat blue disc cut by a thin line), spray (`w_spray2`, seed 2, a diagonal run of falling dabs); Tonga planes (`g_tonga`, two angular planes, flattened by hand) and band (`t_band`, a broad band cut by a black wedge, flattened by hand).
+Dropped: ink split (`i_split2`, seed 2) and cross (`i_cross3`, seed 3), wave currents (`w_currents`), Tonga triangles (`t_tri`), steps (`t_step`), bars (`t_bars`). Not used: `i_split`, `i_cross`, `i_cross2`, `i_sweep`, `w_moon`, `w_spray`, `w_currents2` (tangled loops).
+Earlier styles tried and dropped: parchment page and carved frames (`genC`, `genD`, `genE`, `genF`, `genG`), Japanese/Hokusai/Tongan/Indian borders and painted brush-mark cards (`genH`, `genI`, `genJ`, `genK` strokes). The Indian style was stopped by the user.
+Cost: this card family used about 45 generations in all (the earlier drafts included); the last batch (gestures) 19 of its cap of 24. 5 kept in reserve.
+Files for UX-2: `art/handoff/card-gestures-chosen/` (bare card, gesture layer, sprite, `gestures.json`); the ink rarities: `art/handoff/card-ink-rarities/`; boards in `docs/art/boards/` (`card-gestures-all-112-at-2x.png`, `card-gestures-chosen-9.png`, `card-ink-rarities.png`).

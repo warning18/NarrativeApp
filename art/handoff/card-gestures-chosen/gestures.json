@@ -1,0 +1,110 @@
+{
+ "ink_circle": {
+  "sprite_size": [
+   164,
+   162
+  ],
+  "position": [
+   30,
+   60
+  ],
+  "hairline": "#394A50",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "ink_sweep": {
+  "sprite_size": [
+   168,
+   58
+  ],
+  "position": [
+   20,
+   118
+  ],
+  "hairline": "#394A50",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "ink_drop": {
+  "sprite_size": [
+   142,
+   177
+  ],
+  "position": [
+   70,
+   56
+  ],
+  "hairline": "#394A50",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "wave_arc": {
+  "sprite_size": [
+   203,
+   168
+  ],
+  "position": [
+   -34,
+   56
+  ],
+  "hairline": "#3C5E8B",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "wave_curl": {
+  "sprite_size": [
+   168,
+   171
+  ],
+  "position": [
+   30,
+   52
+  ],
+  "hairline": "#3C5E8B",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "wave_moon": {
+  "sprite_size": [
+   188,
+   186
+  ],
+  "position": [
+   14,
+   52
+  ],
+  "hairline": "#3C5E8B",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "wave_spray": {
+  "sprite_size": [
+   243,
+   241
+  ],
+  "position": [
+   8,
+   52
+  ],
+  "hairline": "#3C5E8B",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "tonga_planes": {
+  "sprite_size": [
+   195,
+   184
+  ],
+  "position": [
+   86,
+   56
+  ],
+  "hairline": "#7A4841",
+  "clip": "y52..240 and the rounded card shape"
+ },
+ "tonga_band": {
+  "sprite_size": [
+   174,
+   134
+  ],
+  "position": [
+   -6,
+   100
+  ],
+  "hairline": "#7A4841",
+  "clip": "y52..240 and the rounded card shape"
+ }
+}
