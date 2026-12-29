@@ -282,6 +282,7 @@ class TowerPrintCard extends StatelessWidget {
                   child: Center(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
+                          color: _paper,
                           borderRadius: BorderRadius.circular(13),
                           border: Border.all(
                               color: cost != null ? inkRed : tint, width: 1.5)),

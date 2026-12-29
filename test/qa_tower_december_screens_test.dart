@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart'
+    show towerPrintCardsOn;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart'
     show descentOverride;
@@ -148,6 +150,9 @@ void main() {
 
   testWidgets("#1819: after Banish, each card shows its own stat",
       (tester) async {
+    // The old face's chips and pips (the print card says them under the hand).
+    towerPrintCardsOn = false;
+    addTearDown(() => towerPrintCardsOn = true);
     // A table whose cards 0 and 1 raise different stats.
     TowerRun? table;
     for (var seed = 1; seed < 200 && table == null; seed++) {
@@ -213,6 +218,9 @@ void main() {
   testWidgets(
       '#1803: the clan line on a gift says what the clan really moves by',
       (tester) async {
+    // The old face's chips and pips (the print card says them under the hand).
+    towerPrintCardsOn = false;
+    addTearDown(() => towerPrintCardsOn = true);
     TowerRun? table;
     var card = -1;
     for (var seed = 1; seed < 100 && table == null; seed++) {

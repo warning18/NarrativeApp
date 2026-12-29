@@ -1,6 +1,8 @@
 // The print cards (the user's pick, 29 December 2026): the shape behind the
 // item tells the type, its colour the rarity (dots 1 to 5 and the hairline say
 // it too), one number and one word on the card, side by side for three.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
@@ -157,5 +159,41 @@ void main() {
       badge: const SizedBox(),
     )));
     expect(find.byType(TowerPrintCard), findsNothing);
+  });
+
+  testWidgets('a clan gift is a print card: the clan and its gain in the pill',
+      (tester) async {
+    await tester.pumpWidget(_app(TowerStyledCard(
+      style: TowerCardStyle.skill,
+      printOk: true,
+      kind: 'Compétence',
+      name: 'Pâté de cinabre',
+      text: '',
+      vignette: towerCardVignette('skill'),
+      badge: const SizedBox(),
+      rarity: 2,
+      power: 'Dégâts 8',
+      clanChip: 'Corneilles +2',
+      clanBannerId: 'crows',
+    )));
+    await tester.pump();
+    expect(find.text('Corneilles +2'), findsOneWidget);
+    expect(find.byType(TowerPrintCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('the lifted print card says what its face leaves out', () {
+    // Every number of a piece (resistances, an element's damage), a caster's
+    // die with no Mana face, a gift's stat and rank: said under the hand.
+    final src =
+        File('lib/screens/tower/tower_offer_view.dart').readAsStringSync();
+    for (final key in const [
+      'tower_card_gear_numbers',
+      'tower_card_no_ink',
+      'tower_card_nudge_line',
+      'tower_clan_rank',
+    ]) {
+      expect(src, contains("Key('$key')"), reason: key);
+    }
   });
 }

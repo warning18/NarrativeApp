@@ -74,6 +74,7 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import '../../data/tower/tower_clans.dart'
     show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
+import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
@@ -1754,8 +1755,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       if (warn != null)
         Text(warn,
             key: const Key('tower_card_no_ink'),
-            style:
-                theme.textTheme.bodySmall?.copyWith(color: towerNoInkOnPaper)),
+            style: theme.textTheme.bodyMedium?.copyWith(color: Palette.alert)),
       // A piece's unique effect and set (the December review).
       if (reward.kind == TowerRewardKind.gear)
         for (final line
@@ -1764,6 +1764,40 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               key: const Key('tower_card_gear_effect'),
               style: theme.textTheme.bodySmall),
       ..._rankDie(reward),
+      // A print gift's pill has no room for the stat its skill raises.
+      if (printed &&
+          reward.clan.isNotEmpty &&
+          reward.kind != TowerRewardKind.spell &&
+          _nudgeOf(reward) != null)
+        Text('+1 ${tr(ref, abilityAbbrevKey(_nudgeOf(reward)!))}',
+            key: const Key('tower_card_nudge_line'),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
+      // A print gift's pill says the clan and what it moves: the oath's pips
+      // (or the rank once sworn) and the health line are said here.
+      if (printed && reward.clan.isNotEmpty) ...[
+        if (_oathPipsOf(ref, widget.run, widget.data, reward) case final pips?)
+          Align(
+              alignment: Alignment.centerLeft,
+              child: TowerOathPips(
+                  word: pips.word,
+                  now: pips.now,
+                  gain: pips.gain,
+                  max: pips.max,
+                  color: theme.textTheme.bodyMedium?.color ??
+                      theme.colorScheme.onSurface))
+        else
+          Text(towerClanLine(ref, widget.run, widget.data, reward.clan),
+              key: const Key('tower_clan_rank'),
+              style: theme.textTheme.bodySmall),
+        if (towerGiftHealthOf(reward, widget.data.clans, widget.run.rules) > 0)
+          Text(
+              tr(
+                  ref,
+                  towerKeyFor('tower_gift_health',
+                      descent: widget.run.isDescent)),
+              style: theme.textTheme.bodySmall),
+      ],
       // A clan's card: its own standing is on its face (the pips, or the
       // rank once sworn); here only the other clans it moves, if any.
       if (reward.clan.isNotEmpty)
