@@ -5,6 +5,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   testWidgets('the Spells tab says so when no spell is known', (tester) async {
@@ -15,7 +16,7 @@ void main() {
     await rig.boot(runPrefs152(run), size: const Size(412, 892), fightSeed: 7);
     await rig.openTower();
     await rig.settle(30);
-    await tester.tap(find.byKey(const Key('tower_bookmark_spells')));
+    await openTowerTab(tester, 'spells');
     await rig.settle(30);
     expect(find.byKey(const Key('tower_spells_empty')), findsOneWidget);
     expect(rig.errors, isEmpty);

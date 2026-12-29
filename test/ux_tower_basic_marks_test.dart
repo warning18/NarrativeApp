@@ -15,6 +15,7 @@ import 'package:narrative_data_app/screens/tower/tower_face_disc.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   setUp(() => basicSkillsOverride = true);
@@ -66,12 +67,7 @@ void main() {
     await rig.boot(runPrefs152(run), size: const Size(412, 892), fightSeed: 7);
     await rig.openTower();
     await rig.settle(30);
-    // On a bare page (the doors, the fire) the tabs wait behind the bag.
-    if (find.byKey(const Key('tower_bookmark_dice')).evaluate().isEmpty) {
-      await tester.tap(find.byKey(const Key('tower_fire_bag')));
-      await rig.settle(10);
-    }
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    await openTowerTab(tester, 'dice');
     await rig.settle(30);
     expect(find.text('Strike'), findsWidgets);
     // The list of basic skills is gone: only the die's faces show.

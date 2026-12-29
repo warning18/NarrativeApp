@@ -25,6 +25,7 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
@@ -70,7 +71,7 @@ void main() {
         child: RepaintBoundary(
             key: key, child: const MaterialApp(home: TowerFloorScreen()))));
     await settleRounds(tester, rounds: 30, realMs: 40);
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    await openTowerTab(tester, 'dice');
     await settleRounds(tester, rounds: 10, realMs: 40);
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
     // Every skill placed on the die in play has its icon on a disc.

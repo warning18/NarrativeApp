@@ -22,6 +22,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_panel.dart';
 
 final _shots = Platform.environment['UX_SIGN_SHOTS'];
 
@@ -36,6 +37,7 @@ void main() {
   });
 
   testWidgets('a closed sign until the first win', (tester) async {
+    towerDoorWithoutHero();
     await tester.runAsync(loadAppFonts);
     mockTts();
     final frame = GlobalKey();

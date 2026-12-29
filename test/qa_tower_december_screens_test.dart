@@ -73,11 +73,18 @@ void main() {
     });
     final rig = Rig152(tester, '', AppLanguage.en);
     await rig.boot({
+      // The door as a returning player finds it since 2.10.555: their last
+      // hero beside it.
+      'tower_last_race': 'human',
+      'tower_last_calling': 'cleric',
       towerMarksPrefsKey: jsonEncode(
           const TowerProgress(runs: 9, wins: 1, bestFloor: 30, heatWon: 0)
               .toJson()),
     }, size: _phone);
     await rig.tapKey('menu_tower');
+    final change = _key('tower_change_hero');
+    expect(change.hitTestable(), findsOneWidget,
+        reason: 'the last hero stands by the door');
     final down = _key('tower_descent');
     expect(down, findsOneWidget, reason: 'the Descent is open to this player');
     expect(down.hitTestable(), findsOneWidget);
@@ -87,6 +94,8 @@ void main() {
     expect(down, findsOneWidget, reason: 'the door is still opening');
     expect(down.hitTestable(), findsNothing,
         reason: 'the hidden button still answers a tap');
+    expect(change.hitTestable(), findsNothing,
+        reason: 'Change hero still answers a tap while the door opens');
     await rig.settle(30);
   });
 

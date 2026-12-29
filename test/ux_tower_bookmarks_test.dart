@@ -19,6 +19,7 @@ import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
@@ -52,13 +53,15 @@ void main() {
         settleRounds(tester, rounds: n, realMs: 40);
 
     await settle(30);
-    for (final b in ['stats', 'gear', 'dice']) {
-      expect(find.byKey(Key('tower_bookmark_$b')), findsOneWidget);
-    }
+    // One way in (2.10.555): the hero's portrait, no tab banners.
+    expect(find.byKey(const Key('tower_hero_portrait')), findsOneWidget);
     expect(find.byKey(const Key('tower_bookmark_panel_stats')), findsNothing);
 
     // Stats: HP and level, the radar, the nudges against the climb's cap.
-    await tester.tap(find.byKey(const Key('tower_bookmark_stats')));
+    await openTowerPanel(tester);
+    for (final b in ['stats', 'gear', 'dice', 'spells']) {
+      expect(find.byKey(Key('tower_ribbon_$b')), findsOneWidget);
+    }
     await settle();
     expect(find.byKey(const Key('tower_bookmark_panel_stats')), findsOneWidget);
     expect(
@@ -77,7 +80,7 @@ void main() {
     expect(find.byType(InkPanelEdge), findsOneWidget);
 
     // Gear: the weapon worn, and a tile for every slot.
-    await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
+    await openTowerTab(tester, 'gear');
     await settle();
     expect(find.byKey(const Key('tower_bookmark_panel_gear')), findsOneWidget);
     expect(find.byKey(const Key('tower_bookmark_panel_stats')), findsNothing);
@@ -89,7 +92,7 @@ void main() {
     expect(find.byKey(const Key('tower_inventory_niche')), findsOneWidget);
 
     // Dice: the die in play and the one won; a tap turns to the other.
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    await openTowerTab(tester, 'dice');
     await settle();
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
     expect(find.byKey(const Key('tower_die_starter_die')), findsOneWidget);

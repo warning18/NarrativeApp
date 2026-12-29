@@ -15,8 +15,6 @@ import '../../data/tower/tower_sky_news.dart' show towerSkiesAhead;
 import '../../data/tower/tower_tables.dart' show towerTop;
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 import '../../l10n/app_strings.dart';
-import '../../theme/icon_sizes.dart';
-import '../../widgets/pixel_glyph.dart';
 import '../../providers/tutorial_provider.dart' show towerLessonsProvider;
 import 'descent_words.dart' show towerKeyFor;
 import '../../theme/stitched_ink.dart' show inkDisplay;
@@ -135,48 +133,6 @@ class TowerFireSky extends ConsumerWidget {
       child: KeyedSubtree(
         key: const Key('tower_fire_sky'),
         child: Center(child: hint ? TowerHintRing(child: chip) : chip),
-      ),
-    );
-  }
-}
-
-/// The bag by the hero: the four tabs folded behind it (a tap opens them).
-class TowerFireBag extends ConsumerWidget {
-  const TowerFireBag({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bag = Container(
-      width: 30,
-      height: 30,
-      decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.7),
-          border: Border.all(color: inkGold, width: 1.5),
-          borderRadius: BorderRadius.circular(4)),
-      alignment: Alignment.center,
-      child: const PixelGlyph(PixelGlyphs.slotBag,
-          size: IconSize.s16, color: inkGold),
-    );
-    final hint = _hintOn(ref, towerFireBagSeen);
-    return Semantics(
-      button: true,
-      label: tr(ref, 'tower_fire_bag'),
-      child: GestureDetector(
-        key: const Key('tower_fire_bag'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          ref
-              .read(towerDiscoveryProvider.notifier)
-              .reach(towerFireBagSeen, tell: false);
-          onTap();
-        },
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(child: hint ? TowerHintRing(child: bag) : bag),
-        ),
       ),
     );
   }
