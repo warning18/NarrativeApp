@@ -193,6 +193,11 @@ const double _panelSpan = 0.9;
 /// in the middle of the screen, over the zone of whoever is hit (the foes' for
 /// a foe, just over the hero's head for the hero, never over his numbers).
 bool effectWordInZone = true;
+
+/// Whether a word is drawn in its zone: the flag, the page (the Tower's and
+/// the Descent's, not the story fight) and a word that is not a wide one.
+bool effectWordZoneFor({required bool inZone, required bool wide}) =>
+    effectWordInZone && inZone && !wide;
 final Map<String, EffectWordArt> _artCache = {};
 
 /// The picture of [text] as a [kind] word in the chosen style (cached).
@@ -724,11 +729,18 @@ class _Placed {
 
 class _Play {
   _Play(this.art, this.kind, this.figure, this.delayMs, this.prev,
-      {this.beside = false, this.ally = false, this.zone = const []});
+      {this.beside = false,
+      this.ally = false,
+      this.inZone = false,
+      this.zone = const []});
 
   /// The hero's side, and the figures of the side (the zone the word stands in
   /// with effectWordInZone).
   final bool ally;
+
+  /// The word stands in its zone (the Tower's and the Descent's pages); the
+  /// story fight keeps its old words.
+  final bool inZone;
   final List<GlobalKey> zone;
   final EffectWordArt art;
   final EffectWordKind kind;
@@ -790,6 +802,7 @@ class EffectWordsController extends ChangeNotifier {
       {int delayMs = 0,
       bool beside = false,
       bool ally = false,
+      bool inZone = false,
       List<GlobalKey> zone = const []}) {
     if (_plays.length >= _maxQueue) return;
     final prev = _plays.isEmpty ? null : _tail;
@@ -799,7 +812,7 @@ class EffectWordsController extends ChangeNotifier {
     EffectOverlays.preload(kind);
     final play = _Play(effectWordArt(text, kind), kind, figure,
         (delay + leadMs).toDouble(), prev,
-        beside: beside, ally: ally, zone: zone);
+        beside: beside, ally: ally, inZone: inZone, zone: zone);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -971,7 +984,7 @@ class _WordsPainter extends CustomPainter {
           : panel != null
               ? panel.width * _panelSpan
               : EffectWordLayer.wordWidth;
-      final zoneMode = effectWordInZone && !wide;
+      final zoneMode = effectWordZoneFor(inZone: p.inZone, wide: wide);
       final k = (zoneMode ? size.width * 0.68 : span) / p.art.textWidth;
       var at = wide
           ? (head != null ? to(head) : panel!.topCenter)

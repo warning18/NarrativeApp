@@ -10564,6 +10564,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Pain',
     AppLanguage.fr: 'Douleur',
   },
+  'keyword_pain_cost_line': {
+    AppLanguage.en: 'costs {n} health ({pct}% of your max)',
+    AppLanguage.fr: 'coûte {n} PV ({pct}\u00a0% de votre max)',
+  },
   'keyword_pain_desc': {
     AppLanguage.en:
         'the strike hits for double, and costs its roller 8% of their max health.',

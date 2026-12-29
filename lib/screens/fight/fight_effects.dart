@@ -126,6 +126,9 @@ extension _FightEffects on _FightScreenState {
         delayMs: delayMs,
         beside: beside,
         ally: ally,
+        // The bigger words stand over the Tower's and the Descent's pages;
+        // the story fight keeps its own.
+        inZone: _simple || _colossus != null,
         zone: ally
             ? [for (final m in _party) _memberAimKey(m.id)]
             : [for (final e in _enemies) _enemyAimKey(e.key)]);

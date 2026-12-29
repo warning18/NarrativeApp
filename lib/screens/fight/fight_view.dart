@@ -1903,13 +1903,31 @@ extension _FightView on _FightScreenState {
           final skillWords = skillRecord == null
               ? null
               : skillDescriptionOf(skillRecord, language: lang);
-          final result = shortLine == null
-              ? (skillWords != null && skillWords.isNotEmpty
+          // What the face gives the hero beside its blow (a heal, a guard,
+          // mana or ink): the fight's own words, "Heal 8" / "Guard 2" /
+          // "Ink +2", after the numbers or the skill's words.
+          final res = preview.result;
+          final gives = [
+            if (res.healingDone > 0)
+              '${trFor(lang, 'face_kind_heal')} ${res.healingDone}',
+            if (res.blockAmount > 0)
+              '${trFor(lang, 'face_kind_defend')} ${res.blockAmount}',
+            if (res.manaGained > 0)
+              '${trFor(lang, ref.read(playerSessionProvider).professionId == 'mage' ? 'face_kind_mana_mage' : 'face_kind_mana')} +${res.manaGained}',
+          ];
+          final base = shortLine ??
+              (skillWords != null && skillWords.isNotEmpty
                   ? skillWords
-                  : preview.result.message)
-              : statusWords == null
-                  ? shortLine
-                  : '$shortLine \u00B7 $statusWords';
+                  : preview.result.message);
+          final givesTail = shortLine == null &&
+                  !(skillWords != null && skillWords.isNotEmpty)
+              ? ''
+              : gives.isEmpty
+                  ? ''
+                  : ' \u00B7 ${gives.join(' \u00B7 ')}';
+          final result = statusWords == null || shortLine == null
+              ? '$base$givesTail'
+              : '$shortLine$givesTail \u00B7 $statusWords';
           return SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -2027,7 +2045,7 @@ extension _FightView on _FightScreenState {
                       final line = Text.rich(
                           TextSpan(children: [
                             if (statusWords != null && shortLine != null) ...[
-                              TextSpan(text: '$shortLine \u00B7 '),
+                              TextSpan(text: '$shortLine$givesTail \u00B7 '),
                               TextSpan(text: statusWords, style: dotted),
                             ] else
                               TextSpan(text: result),
@@ -2071,19 +2089,63 @@ extension _FightView on _FightScreenState {
                     }),
                   ),
                 ]),
+                // A keyword: its name dotted, a tap opens its rules (as the
+                // status words do); Pain costs health, so its cost is said in
+                // full: a decision, with the real number.
                 for (final keyword in face.keywords)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Row(children: [
-                      Icon(keyword.icon, size: 16, color: keyword.color),
-                      const SizedBox(width: 4),
-                      Expanded(
-                          child: Text(
-                              '${trFor(lang, keywordLabelKey(keyword))}'
-                              '${keyword == FaceKeyword.growth && growth > 0 ? ' (+$growth)' : ''}',
-                              style: theme.textTheme.bodySmall)),
-                    ]),
-                  ),
+                  Builder(
+                      builder: (kwContext) => Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: GestureDetector(
+                              key: Key('die_sheet_keyword_${keyword.name}'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                final box = kwContext.findRenderObject();
+                                if (box is! RenderBox || !box.hasSize) return;
+                                showFightEffectPopin(
+                                  kwContext,
+                                  anchor:
+                                      box.localToGlobal(Offset.zero) & box.size,
+                                  leading: Icon(keyword.icon,
+                                      size: IconSize.s24, color: keyword.color),
+                                  color: keyword.color,
+                                  title: trFor(lang, keywordLabelKey(keyword)),
+                                  subtitle: '',
+                                  body: trFor(
+                                      lang, keywordDescriptionKey(keyword)),
+                                  closeHint: trFor(lang, 'effect_popin_close'),
+                                );
+                              },
+                              child: Row(children: [
+                                Icon(keyword.icon,
+                                    size: IconSize.s16, color: keyword.color),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                    child: Text.rich(
+                                        TextSpan(children: [
+                                          TextSpan(
+                                              text: trFor(lang,
+                                                  keywordLabelKey(keyword)),
+                                              style: const TextStyle(
+                                                  decoration:
+                                                      TextDecoration.underline,
+                                                  decorationStyle:
+                                                      TextDecorationStyle
+                                                          .dotted)),
+                                          if (keyword == FaceKeyword.growth &&
+                                              growth > 0)
+                                            TextSpan(text: ' (+$growth)'),
+                                          if (keyword == FaceKeyword.pain)
+                                            TextSpan(
+                                                text:
+                                                    ': ${trFor(lang, 'keyword_pain_cost_line').replaceAll('{n}', '${painCost(maxHealth: actor.maxHealth, currentHealth: actor.currentHealth)}').replaceAll('{pct}', '${(painHealthShare * 100).round()}')}',
+                                                style: const TextStyle(
+                                                    color: Palette.danger)),
+                                        ]),
+                                        style: theme.textTheme.bodySmall)),
+                              ]),
+                            ),
+                          )),
                 if (face.type == 'Skill' && face.isChanneled)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
