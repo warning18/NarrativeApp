@@ -43,8 +43,9 @@ Future<ui.Image?> loadPaintedIdle(String asset) =>
       }
     });
 
-/// How long one breath takes.
-const Duration foeBreathPeriod = Duration(milliseconds: 1700);
+/// How long one breath takes (twice the first 1.7 s: the user on 2.10.548,
+/// "idle animation is too quick").
+const Duration foeBreathPeriod = Duration(milliseconds: 3400);
 
 /// The upper body rises on this share of the breath.
 const double foeBreathUp = 0.5;

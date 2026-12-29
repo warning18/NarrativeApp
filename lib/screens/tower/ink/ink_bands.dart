@@ -294,7 +294,7 @@ class _DescentGardenerFigureState extends State<DescentGardenerFigure> {
     if (MediaQuery.of(context).disableAnimations) {
       _frame = 0;
     } else {
-      _timer = Timer.periodic(const Duration(milliseconds: 260), (_) {
+      _timer = Timer.periodic(const Duration(milliseconds: 520), (_) {
         if (mounted) setState(() => _frame = (_frame + 1) % _frames);
       });
     }

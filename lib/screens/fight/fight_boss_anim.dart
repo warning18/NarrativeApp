@@ -48,7 +48,9 @@ const Set<String> bossAnimIds = {
 
 /// Frames per strip, and the speed of each clip (Art's json).
 const int bossAnimFrames = 8;
-const int bossIdleFps = 6;
+// Half the first 6 fps (the user on 2.10.548: "idle animation is too
+// quick"); the attack keeps its pace.
+const int bossIdleFps = 3;
 const int bossAttackFps = 10;
 
 /// The strip of [clip] ('idle' or 'attack') of [enemyId], or null.
