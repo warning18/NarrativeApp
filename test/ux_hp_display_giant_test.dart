@@ -18,6 +18,8 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight/fight_page_parts.dart'
     show FightHpText;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -25,6 +27,9 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   testWidgets('the giant\'s shown health never goes back up between rounds',
       (tester) async {
     rootBundle.clear();

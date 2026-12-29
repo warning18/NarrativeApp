@@ -7,14 +7,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_check_roll.dart';
+import 'package:narrative_data_app/screens/tower/tower_fuse_moment.dart';
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
     show showTowerStandingToast;
 import 'package:narrative_data_app/screens/tower/tower_popins.dart';
@@ -30,6 +34,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/tower_data.dart';
 import 'support/tower_screens_152.dart';
 
 const _armoured = TowerFloorEffect(
@@ -135,6 +140,42 @@ void main() {
     expect(done, isTrue);
   });
 
+  testWidgets('the fused card waits, says so, and one tap closes it',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    final data = towerDataFromAssets();
+    final run = towerStart(
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: 7,
+        data: data);
+    final recipe = (data.merges.keys.toList()..sort()).first;
+    usePhone(tester, const Size(384, 832));
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: Scaffold(
+                body: Consumer(
+                    builder: (context, ref, _) => Center(
+                        child: TextButton(
+                            key: const Key('go'),
+                            onPressed: () => towerShowFuseMoment(
+                                context, ref, run, data, recipe),
+                            child: const Text('go'))))))));
+    await tester.tap(find.byKey(const Key('go')));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // A minute alone: the new card stands, and says a tap closes it.
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.byKey(const Key('tower_fuse_result')), findsOneWidget);
+    expect(find.byKey(const Key('tower_fuse_tap')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tower_fuse_tap')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('tower_fuse_result')), findsNothing);
+  });
+
   testWidgets('the ambush waits for its tap', (tester) async {
     var closed = false;
     await page(tester, TowerAmbushBanner(onClose: () => closed = true));
@@ -203,6 +244,8 @@ void main() {
 
   testWidgets('the potion stays armed until the next tap', (tester) async {
     await tester.runAsync(loadAppFonts);
+    rootBundle.clear();
+    InkSprites.reset();
     final was = simpleFightPage;
     simpleFightPage = true;
     addTearDown(() => simpleFightPage = was);
