@@ -697,6 +697,7 @@ Widget _styledCardFor(
     style: style,
     rarity: towerCardRarityOf(reward, data),
     printOk: _towerIsPrint(reward),
+    printLine: _towerPrintLine(ref, run, reward),
     printType: reward.kind == TowerRewardKind.gear
         ? _towerGearPrintType(row(itemsSchema))
         : '',
@@ -828,6 +829,20 @@ bool _towerIsPrint(TowerReward reward) =>
       TowerRewardKind.purse,
     }.contains(reward.kind);
 
+/// The one short line of a skill with no number (Narrative's, 34 characters
+/// at most): the four basic skills a rank-up can raise. The foes' skills and
+/// the trimmed pool's are never offered, so they have none.
+String? _towerPrintLine(WidgetRef ref, TowerRun run, TowerReward reward) {
+  if (reward.kind != TowerRewardKind.skill &&
+      reward.kind != TowerRewardKind.rankUp) {
+    return null;
+  }
+  const basics = {'basic_strike', 'basic_guard', 'basic_mend', 'basic_focus'};
+  if (!basics.contains(reward.id)) return null;
+  final mage = reward.id == 'basic_focus' && run.professionId == 'mage';
+  return tr(ref, 'skill_line_${reward.id}${mage ? '_mage' : ''}');
+}
+
 /// The picture of [reward] on a print card: the piece itself, a skill's own
 /// emblem alone, a spell's emblem (or its picture until Art keys the other
 /// three), the supplies, purse and die emblems without
@@ -851,11 +866,17 @@ Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
           : null;
     case TowerRewardKind.spell:
       final emblem = towerCardEmblem('spell', variant: family);
-      // Until Art keys the other three, their picture stays a rectangle
-      // (the outline follows it).
+      // The Damage spells' scroll, cut to its drawing and drawn at the size of
+      // the other emblems; the others (heal, ward, hex) are scenes: a round
+      // medallion (the user's pick) until Art keys them.
       return emblem != null && emblem.contains('emblem_spell')
-          ? image(emblem, 192, 128)
-          : image(vignette, 192, 128);
+          ? image('assets/visuals/tower_print/item_spell_damage.png', 165, 114)
+          : ClipOval(
+              child: Image.asset(vignette,
+                  width: 128,
+                  height: 128,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none));
     case TowerRewardKind.bundle:
       return image('assets/visuals/tower_print/item_loot_item.png', 168, 112);
     case TowerRewardKind.purse:

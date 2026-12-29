@@ -124,6 +124,28 @@ void main() {
     expect(card.shape, TowerPrintShape.waveArc);
   });
 
+  testWidgets('a skill with no number says one short whole line, or nothing',
+      (tester) async {
+    Widget card({String? line, String text = ''}) => _app(TowerStyledCard(
+          style: TowerCardStyle.skill,
+          printOk: true,
+          kind: 'Compétence',
+          name: 'Frappe',
+          text: text,
+          vignette: towerCardVignette('skill'),
+          badge: const SizedBox(),
+          printLine: line,
+        ));
+    await tester.pumpWidget(card(line: 'Un coup simple.'));
+    expect(tester.widget<TowerPrintCard>(find.byType(TowerPrintCard)).lines,
+        'Un coup simple.');
+    // Words too long for the card are never cut: the card says nothing.
+    await tester.pumpWidget(card(
+        text: 'Une description bien trop longue pour tenir sur la carte.'));
+    expect(tester.widget<TowerPrintCard>(find.byType(TowerPrintCard)).lines,
+        isNull);
+  });
+
   testWidgets('a card that keeps its own look is not a print card',
       (tester) async {
     await tester.pumpWidget(_app(TowerStyledCard(

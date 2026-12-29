@@ -4928,6 +4928,28 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Next loot: floor {n}',
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
   },
+  // The one short line of a basic skill's card, when it has no number (print
+  // cards, Narrative's, 34 characters at most).
+  'skill_line_basic_strike': {
+    AppLanguage.en: 'A plain blow.',
+    AppLanguage.fr: 'Un coup simple.',
+  },
+  'skill_line_basic_guard': {
+    AppLanguage.en: 'A plain guard.',
+    AppLanguage.fr: 'Une garde simple.',
+  },
+  'skill_line_basic_mend': {
+    AppLanguage.en: 'Heals you.',
+    AppLanguage.fr: 'Vous soigne.',
+  },
+  'skill_line_basic_focus': {
+    AppLanguage.en: 'Gathers mana.',
+    AppLanguage.fr: 'Rend du mana.',
+  },
+  'skill_line_basic_focus_mage': {
+    AppLanguage.en: 'Gathers ink.',
+    AppLanguage.fr: 'Recueille l’encre.',
+  },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pack',
     AppLanguage.fr: 'Choisissez un paquet',

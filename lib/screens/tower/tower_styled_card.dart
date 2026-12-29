@@ -315,6 +315,7 @@ class TowerStyledCard extends StatelessWidget {
     this.rarity = 0,
     this.printType = '',
     this.printOk = false,
+    this.printLine,
   });
 
   /// The rarity, 0 common to 4 legendary (its dots on the print card).
@@ -324,6 +325,9 @@ class TowerStyledCard extends StatelessWidget {
   /// skills, spells and dice; a clan's gift or oath, a stat point, a rare
   /// rule card and a fusion keep their own look).
   final bool printOk;
+
+  /// The one short line of a skill with no number (a print card).
+  final String? printLine;
 
   /// The print card's type (towerPrintShapes): weapon, armour, shield, charm
   /// for gear; the others by their style.
@@ -499,7 +503,7 @@ class TowerStyledCard extends StatelessWidget {
     final cover = HandCardCover.maybeOf(context);
     final wide = family == 'die' || family == 'purse' || family == 'supplies';
     // A short whole line or nothing: the sheet tells the rest.
-    final line = text.trim();
+    final line = (printLine ?? text).trim();
     final shortLine =
         line.isNotEmpty && line.length <= 34 && !line.contains('\n')
             ? line
