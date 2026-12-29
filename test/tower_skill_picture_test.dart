@@ -89,12 +89,26 @@ void main() {
         w is Image &&
         w.image is AssetImage &&
         (w.image as AssetImage).assetName == path);
+    // Fireball has a fight effect's frame (2.10.557): its card draws that
+    // picture once, square, with the book's emblem absent.
+    final frame = towerSkillFramePath('fireball')!;
     await tester.pumpWidget(card('fireball'));
-    expect(asset(SkillIcons.pathFor('fireball')), findsOneWidget);
+    // The frame has no width of its own until its file is decoded.
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    expect(asset(frame), findsOneWidget);
     expect(asset(towerCardEmblem('skill')!), findsNothing);
     expect(
         find.byKey(const Key('tower_skill_picture_fireball')), findsOneWidget);
-    expect(tester.getSize(asset(SkillIcons.pathFor('fireball'))),
+    final size = tester.getSize(asset(frame));
+    // The card scales the 192 art px of the frame to its own art box.
+    expect(size.width, greaterThan(64));
+    expect(size.width, size.height);
+    // A skill without a frame keeps its symbol, 64 x 64.
+    await tester.pumpWidget(card('rotting_mark'));
+    expect(asset(SkillIcons.pathFor('rotting_mark')), findsOneWidget);
+    expect(tester.getSize(asset(SkillIcons.pathFor('rotting_mark'))),
         const Size(64, 64));
     // One of Art's last seven (2.10.540): its own picture, not the book.
     await tester.pumpWidget(card('rotting_mark'));
@@ -124,9 +138,12 @@ void main() {
     final stamp = tester.getRect(find
         .ancestor(of: find.text('+1'), matching: find.byType(Container))
         .first);
-    // At most the empty corner of the icon's square.
+    // At most the empty corner of the picture's square: 8 px of the 64 px
+    // symbol; for Fireball's round frame (2.10.557) its transparent margin and
+    // rounded corner, about a quarter of its side.
     final over = icon.intersect(stamp);
-    expect(over.width <= 8 || over.height <= 0, isTrue, reason: '$over');
+    final room = towerSkillFramePath('fireball') == null ? 8 : icon.width * .24;
+    expect(over.width <= room || over.height <= 0, isTrue, reason: '$over');
     expect(find.byType(TowerSkillPicture), findsOneWidget);
   });
 

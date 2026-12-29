@@ -3,6 +3,9 @@
 // effect and what replacing a piece loses, a skill weaker on a Guard face, the
 // stat a clan's stat card raises, and a spell line paid in health.
 import 'package:flutter/material.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart' show trFor;
+import 'package:narrative_data_app/widgets/ability_radar.dart'
+    show abilityAbbrevKey;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -165,6 +168,14 @@ void main() {
     // under the lifted card.
     expect(find.textContaining(want), findsWidgets);
     expect(find.text('+1'), findsWidgets);
+    // One stat: its word; two: both ("STR / CON"); a free pick: "your choice".
+    final word = choices.isNotEmpty && choices.length <= 2
+        ? [
+            for (final c in choices)
+              trFor(AppLanguage.en, abilityAbbrevKey(c)).toUpperCase()
+          ].join(' / ')
+        : 'YOUR CHOICE';
+    expect(find.text(word), findsWidgets, reason: 'the clan card says $word');
   });
 
   testWidgets('a spell line paid in health says so', (tester) async {
