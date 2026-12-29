@@ -193,8 +193,49 @@ should have. Don't read much into its win.
 |---|---|
 | Dominion | **Keep**, with the mix's numbers: simple, and you feel both sides |
 | Vigil | **Keep, set B**: safer and slower, no longer harsh at the start |
-| Compact | **Change or leave out for now**: it doesn't change how you play |
+| Compact | **Keep, as Riposte** ([below](#fourth-pass-two-new-rules-for-compact)); the first version, change |
 | Mire | **Keep, set B**, once the poison's amount shows on the foe |
 | Crows | **Keep**, with the mix's holds, once Momentum shows on the fight page |
 
 All five need a card that says the gain and the cost before players see them.
+
+## Fourth pass: two new rules for Compact
+
+`claude/core-553-b` at `a2f6c5828`; hits still deal 2 less.
+
+- **Burst**: half of what you block is stored; at 6, 8 or 10 (by step) it
+  strikes back all at once, on the foe's turn.
+- **Riposte**: 25, 40 or 55% of what you block is added to your next hit.
+
+**Riposte is the better one.** By hand, the same floor-10 fight with the same
+dice, a warrior keeping his Guard faces (step 1):
+
+| | Burst | Riposte |
+|---|---|---|
+| After four blocks | the foe had taken 7 (7 more came in the round after) | nothing yet |
+| My next blow | 7 | **12**, announced before I confirmed |
+| What I was thinking | nothing: it goes off by itself | "I've blocked enough, now I hit" |
+
+Burst deals more over a long fight, but it isn't a choice: armour fills it too,
+and nothing on the page shows how full it is. Riposte gives a rhythm, block then
+hit, and the page's number already includes it.
+
+Climbs by the scripted player, floor of defeat on seeds 1 / 2, as before:
+
+| | No oath | Burst | Riposte |
+|---|---|---|---|
+| Warrior | 21 / 17 | 21 / 17 | 21 / 17 |
+| Mage | 21 / 14 | 21 / past 19 | 29 / past 19 |
+
+"Past 19": my player got stuck in a fight there; the hero had not lost.
+
+**Is either too strong if you always block?** No. A warrior who keeps every
+Guard while the foe swings (a third to a half of the rounds), seeds 1 / 2 / 3:
+no oath 10 / 15 / 4, Burst 10 / 15 / 4, Riposte 10 / 11 / 4. Blocking all the
+time loses, sworn or not. Past floor 14 or so the question fades: skills have
+replaced most of the plain Guard faces.
+
+Two proposals: show what Riposte holds ("+5" by the shield), and keep it when
+the foe dodges, since losing it to a dodge would feel unfair. I read that rule,
+I didn't meet the case.
+
