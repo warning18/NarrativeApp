@@ -20,7 +20,15 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/immersive_notice.dart';
 import 'package:narrative_data_app/widgets/tap_notice.dart';
 
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show simpleFightPage;
+
+import 'support/fight_stills.dart';
+import 'support/fonts.dart';
 import 'support/pump.dart';
+import 'support/tower_screens_152.dart';
 
 const _armoured = TowerFloorEffect(
     kind: TowerFloorEffectKind.heat,
@@ -136,6 +144,65 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('The way down is shut.'), findsNothing);
   });
+
+  testWidgets('at most two toasts wait; the oldest waiting goes',
+      (tester) async {
+    await page(tester, const SizedBox.shrink());
+    final context = tester.element(find.byKey(const Key('under')));
+    for (final t in ['one', 'two', 'three', 'four']) {
+      showTowerStandingToast(context, t);
+    }
+    final seen = <String>[];
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+      for (final t in ['one', 'two', 'three', 'four']) {
+        if (find.text(t).evaluate().isNotEmpty) seen.add(t);
+      }
+      await tester.tap(find.byKey(const Key('under')));
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(seen, ['one', 'three', 'four']);
+  });
+
+  testWidgets('the potion stays armed until the next tap', (tester) async {
+    await tester.runAsync(loadAppFonts);
+    final was = simpleFightPage;
+    simpleFightPage = true;
+    addTearDown(() => simpleFightPage = was);
+    final base = climb152(1, calling: 'mage');
+    final max = towerHeroOf(base, data152).maxHealth;
+    await openStillRun(
+        tester,
+        'potion',
+        base.copyWith(health: (max * 0.4).round(), potions: 2),
+        AppLanguage.en,
+        '');
+    await settleRounds(tester, rounds: 20, realMs: 60);
+    final potion = find.byKey(const Key('simple_potion'));
+    final hint = find.byKey(const Key('simple_potion_hint'));
+    // Armed: it says what it gives, far past its old five seconds.
+    await tester.tap(potion);
+    await tester.pump();
+    expect(hint, findsOneWidget);
+    await tester.pump(const Duration(seconds: 30));
+    expect(hint, findsOneWidget);
+    // A tap on the potion drinks: the line goes (a tap on a potion not armed
+    // would arm it and show the line).
+    await tester.tap(potion);
+    await tester.pump();
+    await tester.pump();
+    expect(hint, findsNothing);
+    // Armed again, a tap elsewhere lets it go.
+    await tester.tap(potion);
+    await tester.pump();
+    expect(hint, findsOneWidget);
+    await tester.tapAt(const Offset(20, 300));
+    await tester.pump();
+    await tester.pump();
+    expect(hint, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('a tip stays until a tap in the game, Flutter\'s pace in the tests', () {
     final theme = buildAppTheme(const ColorScheme.dark());

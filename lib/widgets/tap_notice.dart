@@ -43,6 +43,29 @@ VoidCallback onNextTap(VoidCallback onTap) {
   };
 }
 
+/// Calls [then] once, just after the next tap anywhere has been handled
+/// (after the widgets under the finger had their tap): a confirm that waits
+/// for its second tap is let go by any other one. Returns what cancels it.
+VoidCallback afterNextTap(VoidCallback then) {
+  final router = GestureBinding.instance.pointerRouter;
+  var live = true;
+  void route(PointerEvent event) {
+    if (!live || event is! PointerUpEvent) return;
+    live = false;
+    scheduleMicrotask(() {
+      router.removeGlobalRoute(route);
+      then();
+    });
+  }
+
+  router.addGlobalRoute(route);
+  return () {
+    if (!live) return;
+    live = false;
+    router.removeGlobalRoute(route);
+  };
+}
+
 /// A SnackBar's line ([content]) that stays until the player's next tap
 /// anywhere (that tap goes on), the four seconds of a SnackBar in the tests.
 /// A newer one takes its place, as the player tapped for it.

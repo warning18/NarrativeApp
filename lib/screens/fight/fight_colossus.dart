@@ -1190,11 +1190,15 @@ class _ColossusScene extends StatefulWidget {
 
 class _ColossusSceneState extends State<_ColossusScene>
     with TickerProviderStateMixin {
+  // The idle at half its first pace (the user on 2.10.548, on the Blank
+  // Judge's page: "idle animation is too quick"): the breath 3.4 -> 6.8 s,
+  // the running strips (chains, flame, snow, sand) over 16 s, not 8. The
+  // blows (hand, slash, dust, shake) keep theirs.
   late final AnimationController _breath = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 3400))
+      vsync: this, duration: const Duration(milliseconds: 6800))
     ..repeat(reverse: true);
   late final AnimationController _loop =
-      AnimationController(vsync: this, duration: const Duration(seconds: 8))
+      AnimationController(vsync: this, duration: const Duration(seconds: 16))
         ..repeat();
   late final AnimationController _hand = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 700));
@@ -1344,7 +1348,7 @@ class _ColossusSceneState extends State<_ColossusScene>
               ? 0.0
               : sin(_shake.value * pi * 10) * 5 * (1 - _shake.value);
           final recoil = reduced ? 0.0 : sin(_hurt.value * pi);
-          // Frames of a running strip: about 6 fps over the 8 s loop.
+          // Frames of a running strip: about 3 fps over the 16 s loop.
           final frame = reduced ? 0 : (_loop.value * 48).floor() % 4;
           final frame6 = reduced ? 0 : (_loop.value * 72).floor() % 6;
           final frame8 = reduced ? 0 : (_loop.value * 64).floor() % 8;

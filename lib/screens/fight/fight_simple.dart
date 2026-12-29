@@ -2022,15 +2022,26 @@ extension _FightSimple on _FightScreenState {
   /// The potion's first tap says what it is and gives; the second drinks.
   void _simplePotionTap() {
     _potionArm?.cancel();
+    _potionUntap?.call();
+    _potionUntap = null;
     if (_potionArmed) {
       _update(() => _potionArmed = false);
       _usePotion();
       return;
     }
     _update(() => _potionArmed = true);
-    _potionArm = Timer(const Duration(seconds: 5), () {
+    void disarm() {
       if (mounted && _potionArmed) _update(() => _potionArmed = false);
-    });
+    }
+
+    // It stays armed until the next tap (2.10.551, the user: nothing timed):
+    // on the potion it drinks, anywhere else it lets go. Five seconds in the
+    // tests.
+    if (noticeStay(const Duration(seconds: 5)) case final s?) {
+      _potionArm = Timer(s, disarm);
+    } else {
+      _potionUntap = afterNextTap(disarm);
+    }
   }
 
   /// "Floor 12" for a Tower climb, "Depth 3" in the Descent, null elsewhere.

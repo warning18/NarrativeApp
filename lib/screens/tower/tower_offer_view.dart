@@ -277,7 +277,12 @@ void showTowerStandingToast(BuildContext context, String text) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
   if (noticesWaitForTap && _towerToastShowing != null) {
+    // At most two wait behind the one showing (the manager, 551): the player
+    // never taps a long string of them away; the oldest waiting goes.
     _towerToastWaiting.add((context, text));
+    while (_towerToastWaiting.length > towerToastsWaitingMax) {
+      _towerToastWaiting.removeAt(0);
+    }
     return;
   }
   // Timed (the tests): one at a time, a new one replaces the one showing.
@@ -318,6 +323,9 @@ void showTowerStandingToast(BuildContext context, String text) {
 /// The standing toast on screen, if any, and those waiting their turn.
 OverlayEntry? _towerToastShowing;
 final List<(BuildContext, String)> _towerToastWaiting = [];
+
+/// How many standing toasts may wait behind the one showing.
+const int towerToastsWaitingMax = 2;
 
 /// How many full-screen steps the standing toast would cover are up (the
 /// place step, an event's card, a reward, the rest, the elder): while any

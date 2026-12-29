@@ -1,6 +1,7 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
-import '../widgets/tap_notice.dart' show noticeStay, onNextTap, showTapSnackBar;
+import '../widgets/tap_notice.dart'
+    show afterNextTap, noticeStay, onNextTap, showTapSnackBar;
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
 import 'dart:ui' as ui;
 import 'dart:math';
@@ -1087,6 +1088,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   Timer? _hurryHintTimer;
   VoidCallback? _hurryHintUntap;
   Timer? _potionArm;
+  VoidCallback? _potionUntap;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
@@ -1336,6 +1338,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _foeReadTimer?.cancel();
     _tapGuard?.cancel();
     _potionArm?.cancel();
+    _potionUntap?.call();
     _hurryHintTimer?.cancel();
     _hurryHintUntap?.call();
     _settleTimer?.cancel();
