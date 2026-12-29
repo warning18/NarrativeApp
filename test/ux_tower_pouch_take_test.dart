@@ -18,7 +18,6 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
-    show towerPacketsOn;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
     show towerPouchTakeOn;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
