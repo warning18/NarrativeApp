@@ -131,6 +131,71 @@ void main() {
   });
 
   testWidgets(
+      '"Don\'t ask again" ticked, then the practice taken: it plays, and is '
+      'never asked again', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'tower_practice_played': ['rogue'],
+    });
+    practiceOfferOverride = true;
+    addTearDown(() => practiceOfferOverride = null);
+    usePhone(tester, const Size(600, 1200));
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await settle(tester);
+    var calling = 'rogue';
+    var done = 0;
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+                  body: Consumer(
+                      builder: (context, ref, _) => Center(
+                            child: TextButton(
+                              key: const Key('host'),
+                              onPressed: () async {
+                                await offerTowerPractice(context, ref,
+                                    raceId: 'human', calling: calling);
+                                done++;
+                              },
+                              child: const Text('host'),
+                            ),
+                          )),
+                )));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('host')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('practice_mute')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('practice_offer_yes')));
+    await settle(tester);
+    // The Tower's data loads first.
+    for (var i = 0; i < 40 && practiceSignals == null; i++) {
+      await settle(tester);
+    }
+    expect(practiceSignals, isNotNull, reason: 'the practice plays');
+    expect(done, 0);
+    // The dummy falls: the coach's last word, and the way out.
+    practiceSignals!.fightWon();
+    await settle(tester);
+    await tester.tap(find.text(trFor(AppLanguage.en, 'practice_end')).last,
+        warnIfMissed: false);
+    await settle(tester);
+    expect(practiceSignals, isNull);
+    expect(done, 1, reason: 'on to the climb');
+    // Not asked again, for this calling or another; Vica's tips stay.
+    for (final (i, c) in ['rogue', 'mage'].indexed) {
+      calling = c;
+      await tester.tap(find.byKey(const Key('host')));
+      await settle(tester);
+      expect(find.byKey(const Key('practice_offer')), findsNothing, reason: c);
+      expect(done, 2 + i);
+    }
+    expect(
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+            .read(towerLessonsProvider),
+        isTrue);
+  });
+
+  testWidgets(
       'the first climb asks "first?"; a skip is for good, for every '
       'calling', (tester) async {
     SharedPreferences.setMockInitialValues({});
