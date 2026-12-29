@@ -1045,6 +1045,18 @@ extension _SimFightPartyTurn on _SimFight {
     }
     // The Vigil's oath (rules 38): the hero's hits deal less.
     if (oath != null) dealt = oath!.hitAfterCost(dealt);
+    // Studies: the Compact's store rides the hero's next hit.
+    if (oath != null &&
+        oath!.storeShare > 0 &&
+        oath!.burstAt == 0 &&
+        dealt > 0 &&
+        oathStore >= 1) {
+      final back = oathStore.floor();
+      oathStore = 0;
+      oathStat('gainActs');
+      oathStat('gainAmt', back);
+      dealt += back;
+    }
     if (pain) {
       final cost = painCost(
         maxHealth: c.maxHealth,

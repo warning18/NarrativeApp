@@ -548,6 +548,18 @@ extension _SimFightEnemyTurn on _SimFight {
       final oathThorns = (oath?.thornShare ?? 0) > 0 && stopped > 0
           ? (stopped * oath!.thornShare).round()
           : 0;
+      // Studies: the Compact's store, burst back at a set amount.
+      if ((oath?.storeShare ?? 0) > 0 && stopped > 0) {
+        oathStore += stopped * oath!.storeShare;
+        if (oath!.burstAt > 0 && oathStore >= oath!.burstAt && e.isAlive) {
+          final back = oathStore.floor();
+          oathStore = 0;
+          oathStat('gainActs');
+          oathStat('gainAmt', back);
+          e.health = max(0, e.health - back);
+          phasesEntered += e.advancePhases();
+        }
+      }
       if (oathThorns > 0) {
         oathStat('gainActs');
         oathStat('gainAmt', oathThorns);

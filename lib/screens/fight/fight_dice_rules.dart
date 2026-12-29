@@ -1153,6 +1153,9 @@ extension _FightDiceRules on _FightScreenState {
         }
         result = coreResult(result,
             damage: flurryDamage(hit(result), hit(second)) + twist,
+            // Either hit's critical is the blow's (QA: the second's alone
+            // went unsaid).
+            critical: result.isCritical || second.isCritical,
             mana: result.manaGained +
                 (_core.has(Spec.relicbreaker)
                     ? _core.crits * _core.mods.relicMana

@@ -154,15 +154,17 @@ class TrailDeck {
   }
 }
 
-/// [r] with its damage or mana changed (a core's work on the face).
-PlayerActionResult coreResult(PlayerActionResult r, {int? damage, int? mana}) =>
+/// [r] with its damage or mana changed (a core's work on the face), and
+/// [critical] when a core's second hit was one (the Inker's Flurry).
+PlayerActionResult coreResult(PlayerActionResult r,
+        {int? damage, int? mana, bool? critical}) =>
     PlayerActionResult(
       damageDealt: damage ?? r.damageDealt,
       healingDone: r.healingDone,
       blockAmount: r.blockAmount,
       message: r.message,
       inflictedStatus: r.inflictedStatus,
-      isCritical: r.isCritical,
+      isCritical: critical ?? r.isCritical,
       manaGained: mana ?? r.manaGained,
       extras: r.extras,
     );

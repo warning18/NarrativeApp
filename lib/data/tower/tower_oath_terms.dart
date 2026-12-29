@@ -100,6 +100,22 @@ int oathVigilHitLess = 3;
 /// Compact: the share of a blocked blow sent back to the foe, by level.
 final List<double> oathCompactThorns = [0.25, 0.4, 0.55];
 
+/// Studies (the manager's idea of 29 December 2026): the Compact's gain as
+/// one strong moment. [thorns]: a share of each blocked blow goes back at
+/// once (today). [burst]: the blocked damage is stored, a share
+/// [oathCompactStoreShare], and when the store reaches
+/// [oathCompactBurstAt] it all goes back in one blow. [riposte]: the store
+/// is added to the hero's next hit that lands.
+enum OathCompactGain { thorns, burst, riposte }
+
+OathCompactGain oathCompactGain = OathCompactGain.thorns;
+
+/// The Compact's store: the share of a blocked blow kept, by level.
+List<double> oathCompactStoreShare = [1.0, 1.0, 1.0];
+
+/// The Compact's burst: the store that goes back in one blow, by level.
+List<int> oathCompactBurstAt = [8, 12, 16];
+
 /// Compact's cost, by kind (the variants put to the user): Heal faces heal
 /// [oathCompactHealShare] ([healHalf]), the hits deal 1 less ([hitLess]),
 /// a roll fewer each round ([rollLess]).
@@ -215,6 +231,8 @@ class TowerOathTerms {
     this.spellPower = 0,
     this.spellDiscount = 0,
     this.spellHealth = 0,
+    this.storeShare = 0,
+    this.burstAt = 0,
   });
 
   final TowerOath oath;
@@ -243,6 +261,12 @@ class TowerOathTerms {
   /// The mana a spell costs less (Penitents' discount), never under 1.
   final int spellDiscount;
   final int spellHealth;
+
+  /// The Compact's store (studies, [OathCompactGain]): the share of a
+  /// blocked blow kept, and the store that bursts back (0: the store rides
+  /// the next hit instead).
+  final double storeShare;
+  final int burstAt;
 
   /// The terms of [oath] at [level] (1 to 3), [parts] of it.
   factory TowerOathTerms.of(TowerOath oath, int level,
@@ -274,7 +298,15 @@ class TowerOathTerms {
       TowerOath.compact => TowerOathTerms(
           oath: oath,
           level: level,
-          thornShare: gain ? oathCompactThorns[i] : 0,
+          thornShare: gain && oathCompactGain == OathCompactGain.thorns
+              ? oathCompactThorns[i]
+              : 0,
+          storeShare: gain && oathCompactGain != OathCompactGain.thorns
+              ? oathCompactStoreShare[i]
+              : 0,
+          burstAt: gain && oathCompactGain == OathCompactGain.burst
+              ? oathCompactBurstAt[i]
+              : 0,
           healFaceShare: cost && oathCompactCost == OathCompactCost.healHalf
               ? oathCompactHealShare
               : 1.0,

@@ -360,6 +360,8 @@ class _SimFight {
   // The Crows' oath (rules 38): the hits the momentum still holds through
   // this fight.
   var oathHolds = 0;
+  // The Compact's store (studies: OathCompactGain), this fight.
+  var oathStore = 0.0;
   var block = 0;
   // The app's fight (simEchoFaces, simMomentum, simWardBite, simBonusRolls):
   // the face played last round, the momentum, the ward on the shield, the

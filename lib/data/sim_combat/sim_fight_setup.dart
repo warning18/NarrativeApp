@@ -21,6 +21,7 @@ extension _SimFightSetup on _SimFight {
     // The Tower oath (rules 38): the Crows' holds, and the Mire's poison on
     // the hero as the fight opens (fight_setup.dart's _openSignsForFight).
     oathHolds = oath?.momentumHolds ?? 0;
+    oathStore = 0;
     oathStat('fights');
     if ((oath?.startPoison ?? 0) > 0) {
       oathStat('costActs');
