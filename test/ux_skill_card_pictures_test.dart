@@ -12,8 +12,9 @@ void main() {
   final skills = <String>{};
   void walk(Object? x) {
     if (x is Map) {
-      if (x['id'] is String && x.containsKey('cost'))
+      if (x['id'] is String && x.containsKey('cost')) {
         skills.add(x['id'] as String);
+      }
       x.values.forEach(walk);
     } else if (x is List) {
       x.forEach(walk);

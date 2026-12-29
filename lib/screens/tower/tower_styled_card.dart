@@ -329,11 +329,11 @@ class TowerStyledCard extends StatelessWidget {
   /// rule card and a fusion keep their own look).
   final bool printOk;
 
-  /// A clan's gift on a print card: the pill's words ("Corneilles +2") and
-  /// the banner that stands before them.
   /// A skill's frame picture (192 art px, its symbol in the middle).
   final bool bigArt;
 
+  /// A clan's gift on a print card: the pill's words ("Corneilles +2") and
+  /// the banner that stands before them.
   final String? clanChip;
   final String? clanBannerId;
 
