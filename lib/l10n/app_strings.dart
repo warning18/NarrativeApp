@@ -12299,6 +12299,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Roll the party’s dice, then keep or reroll.',
     AppLanguage.fr: 'Lancez les dés du groupe, puis gardez ou relancez.',
   },
+  'die_keep_hint': {
+    AppLanguage.en: 'Tap the die to keep it through a reroll.',
+    AppLanguage.fr: 'Touchez le dé pour le garder à la relance.',
+  },
   'lock_hint': {
     AppLanguage.en:
         'Tap a die to keep it through a reroll. Long-press for details.',

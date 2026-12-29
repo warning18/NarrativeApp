@@ -2005,6 +2005,26 @@ extension _FightView on _FightScreenState {
                         style: theme.textTheme.bodySmall
                             ?.copyWith(color: Palette.danger)),
                   ),
+                if (_steadyActorIds.contains(actor.id) && onTable)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(trFor(lang, 'steady_kept_note'),
+                        style: theme.textTheme.bodySmall),
+                  ),
+                // How to keep the die through a reroll (the old sheet's last
+                // line), while a choice is waiting and the text is not large.
+                if (onTable &&
+                    _awaitingDecision &&
+                    MediaQuery.sizeOf(sheetContext).height >= 700 &&
+                    MediaQuery.textScalerOf(sheetContext).scale(10) <= 11.5)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(trFor(lang, 'die_keep_hint'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant)),
+                  ),
                 if (nudgeTo != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
