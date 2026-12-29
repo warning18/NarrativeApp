@@ -82,14 +82,22 @@ int towerClanParleyEdgeOf(TowerRun run, String clanId) =>
         : 0;
 
 /// The clans a new climb may start sworn to (rank 4), in [towerClans]'
-/// order, among [pool] (the clans open to it).
+/// order, among [pool] (the clans open to it). With [setAside] (rules 38's
+/// towerOathsSetAside), a clan whose oath is set aside offers none; its
+/// rank 4 opens a choice among the pool's other oaths instead, so nobody
+/// loses the sworn start they had earned.
 List<String> towerClanStartOathsOf(Map<String, int> ranks,
-        {Iterable<String> pool = towerClans}) =>
-    [
-      for (final clan in towerClans)
-        if (pool.contains(clan) && (ranks[clan] ?? 0) >= towerClanStartRank)
-          clan,
-    ];
+    {Iterable<String> pool = towerClans, Set<String> setAside = const {}}) {
+  bool ranked(String clan) => (ranks[clan] ?? 0) >= towerClanStartRank;
+  final anyOpens = setAside.any((c) => pool.contains(c) && ranked(c));
+  return [
+    for (final clan in towerClans)
+      if (pool.contains(clan) &&
+          !setAside.contains(clan) &&
+          (ranked(clan) || anyOpens))
+        clan,
+  ];
+}
 
 /// The cost of Bargain [deal] for [run] at [cost] (its usual): rank 3 with
 /// the character's clan takes it one step lower, a quarter of it and at

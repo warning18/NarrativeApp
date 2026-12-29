@@ -44,6 +44,11 @@ extension _SimFightPartyTurn on _SimFight {
       c.currentHealth = max(0, c.currentHealth - poison);
     }
     if (c.isKnockedOut) return finish(false);
+    // The Vigil's oath (rules 38): a heal as the round opens.
+    final vigil = oath?.roundHeal ?? 0;
+    if (vigil > 0) {
+      c.currentHealth = min(c.maxHealth, c.currentHealth + vigil);
+    }
     // The stun rule: a round lost, the next one is played.
     if (stunRule && stunned) {
       c.statusEffects = withoutLostTurn(c.statusEffects);
@@ -192,6 +197,7 @@ extension _SimFightPartyTurn on _SimFight {
           spellDiscount: has(Spec.tempestToll) ? mods.spellDiscount : 0,
           fireReactionTimes: has(Spec.doubleKindling) ? 2 : 1,
           lingeringHex: has(Spec.lingeringHex),
+          oath: oath,
           // Each foe a damage spell lands on: the Tempest's toll, and with
           // the app's fight (simMomentum) a point of momentum, as the fight
           // screen's spell cast (fight_actions.dart: hitsLanded++).
@@ -200,7 +206,10 @@ extension _SimFightPartyTurn on _SimFight {
                   if (has(Spec.tempestToll) && mods.spellsSteal) {
                     specGold += ledgerStealGold;
                   }
-                  if (simMomentum && momentum < simMomentumNeeded) momentum++;
+                  if (simMomentum) {
+                    momentum = min(simMomentumNeeded,
+                        momentum + (oath?.momentumRate ?? 1));
+                  }
                 }
               : null,
           sky: weather,
@@ -345,7 +354,9 @@ extension _SimFightPartyTurn on _SimFight {
       bonusRolls = bonusRollsNext;
       bonusRollsNext = 0;
     }
-    final maxRolls = _maxRolls + (simBonusRolls ? bonusRolls : 0);
+    // The Dominion's oath (rules 38): a roll fewer, never under one.
+    final maxRolls = max(1,
+        _maxRolls + (simBonusRolls ? bonusRolls : 0) - (oath?.rollsLess ?? 0));
     var redraw = false;
     var again = false;
     final drawer = drawerCoreFor(c.professionId);
@@ -731,6 +742,9 @@ extension _SimFightPartyTurn on _SimFight {
         ),
       );
     }
+    // The Dominion's oath (rules 38): an Attack face hits harder.
+    if (attack) damageBase += oath?.attackBonus ?? 0;
+    if (face.type == 'Skill') damageBase += oath?.skillBonus ?? 0;
     // The Relicbreaker's mana makes a sure critical of the strike.
     final sureCrit = has(Spec.relicbreaker) &&
         c.mana >= mods.relicThreshold &&
@@ -1013,6 +1027,8 @@ extension _SimFightPartyTurn on _SimFight {
       dealt = ctx.blow(dealt, rounds,
           byParty: true, element: element, bossFight: bossFlags.any((b) => b));
     }
+    // The Vigil's oath (rules 38): the hero's hits deal less.
+    if (oath != null) dealt = oath!.hitAfterCost(dealt);
     if (pain) {
       final cost = painCost(
         maxHealth: c.maxHealth,
@@ -1076,11 +1092,22 @@ extension _SimFightPartyTurn on _SimFight {
             )
           : target.takeHit(struck, element, pierce: pierce);
       if (landed > 0) crowsHits++;
+      // The Mire's oath (rules 38): the hero's hit poisons.
+      if (landed > 0 && (oath?.poisonOnHit ?? 0) > 0 && target.isAlive) {
+        target.statusEffects = applyStatusEffect(
+            target.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: oathMirePoisonTurns,
+                magnitude: oath!.poisonOnHit));
+      }
       // The app's fight (simMomentum): a strike that lands builds the
       // momentum, one a blow (an Inker's two Flurry hits are one strike, as
       // the screen merges them); a blow stopped whole builds none.
       if (simMomentum && landed > 0) {
-        final int blows = extras.strikes < 1 ? 1 : extras.strikes;
+        // The Crows' oath (rules 38): it builds faster.
+        final int blows = (extras.strikes < 1 ? 1 : extras.strikes) *
+            (oath?.momentumRate ?? 1);
         momentum = momentum + blows > simMomentumNeeded
             ? simMomentumNeeded
             : momentum + blows;
@@ -1286,7 +1313,12 @@ extension _SimFightPartyTurn on _SimFight {
     // The heal rule (heal_rules.dart): the Anvil-Deaf's wall takes no Heal
     // faces; the Watchfire's heals from the die don't tire, they are its
     // fire.
-    final heal = healed(HealSource.face, result.healingDone,
+    // The Compact's oath (rules 38): Heal faces heal less.
+    final heal = healed(
+        HealSource.face,
+        face.type == 'Heal' && oath != null
+            ? oath!.healFaceRaw(result.healingDone)
+            : result.healingDone,
         noHealFaces:
             mods.noHealFaces && has(Spec.briarGuard) && face.type == 'Heal',
         round: rounds);
@@ -1325,7 +1357,10 @@ extension _SimFightPartyTurn on _SimFight {
     overhealed(heal, current: currentOf(mended), full: maxOf(mended));
     mend(mended, heal);
     // The High Ground: what the face blocks, before the parry and the meter.
-    final faceBlock = highGround(result.blockAmount);
+    // The Dominion's oath (rules 38): a Defend face blocks less.
+    final faceBlock = highGround(face.type == 'Defend' && oath != null
+        ? oath!.blockAfterCost(result.blockAmount)
+        : result.blockAmount);
     // A Defend face meets the strongest blow coming at it as a parry,
     // worth half again as much, instead of guarding the first to strike.
     var parried = false;

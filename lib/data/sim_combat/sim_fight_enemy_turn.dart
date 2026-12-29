@@ -544,6 +544,14 @@ extension _SimFightEnemyTurn on _SimFight {
         if (mods.briarBreaksGuard) e.guard = 0;
         phasesEntered += e.advancePhases();
       }
+      // The Compact's oath (rules 38): a share of what was blocked goes back.
+      final oathThorns = (oath?.thornShare ?? 0) > 0 && stopped > 0
+          ? (stopped * oath!.thornShare).round()
+          : 0;
+      if (oathThorns > 0) {
+        e.health = max(0, e.health - oathThorns);
+        phasesEntered += e.advancePhases();
+      }
       // A guard sign bites back while the Defend face's block holds.
       final retaliation =
           guardArmed && !dodged && block > 0 ? s.guardRetaliate : 0;
@@ -554,7 +562,19 @@ extension _SimFightEnemyTurn on _SimFight {
           round: rounds);
       // The app's fight: a blow taken costs a momentum; a ward on the raised
       // shield wounds the foe that strikes it.
-      if (simMomentum && taken > 0) momentum = max(0, momentum - 1);
+      // The Crows' oath (rules 38): a hit taken ends it, past the hits it
+      // holds through.
+      if (simMomentum && taken > 0) {
+        if (oath?.hitEndsMomentum ?? false) {
+          if (oathHolds > 0) {
+            oathHolds--;
+          } else {
+            momentum = 0;
+          }
+        } else {
+          momentum = max(0, momentum - 1);
+        }
+      }
       final bite = ward;
       if (simWardBite && bite != null && !dodged && block > 0 && e.isAlive) {
         e.statusEffects = applyStatusEffect(e.statusEffects, bite);

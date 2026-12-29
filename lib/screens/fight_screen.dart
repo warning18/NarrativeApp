@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
+import '../data/tower/tower_oath_terms.dart' show oathMirePoisonTurns;
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
 import 'dart:ui' as ui;
 import 'dart:math';
@@ -679,6 +680,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawerHandsUsed = false;
   String? _drawerLastElement;
 
+  /// The spells cast this round (the Penitents' oath, rules 38: the first
+  /// costs no mana).
+  int _oathSpellsThisRound = 0;
+
   /// The pool's hooks this fight registered (drawer_core.dart's
   /// drawerPoolApi), let go as it closes.
   DrawerPoolApi? _poolApi;
@@ -835,6 +840,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (see momentumAfterHit). At [_momentumThreshold] the next Attack/Skill
   /// face is a guaranteed critical (which spends it).
   int _momentum = 0;
+
+  /// The Crows' oath (rules 38): the hits the momentum still holds through
+  /// this fight.
+  int _oathHolds = 0;
 
   /// The member the player chose to cash a ready momentum surge on (see
   /// [_FightQueries._surgeRecipient]); null lets the game pick.

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'tower/tower_oath_terms.dart' show TowerOathTerms, oathMirePoisonTurns;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'ability_check.dart' show checkBonusFor;
@@ -1298,6 +1299,7 @@ SimFightOutcome simulateSimFight({
   bool wardRanks = false,
   bool rankFloor = false,
   bool stunRule = false,
+  TowerOathTerms? oath,
   double foeHealthTimes = 1.0,
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
@@ -1353,6 +1355,7 @@ SimFightOutcome simulateSimFight({
     wardRanks: wardRanks,
     rankFloor: rankFloor,
     stunRule: stunRule,
+    oath: oath,
     foeHealthTimes: foeHealthTimes,
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,

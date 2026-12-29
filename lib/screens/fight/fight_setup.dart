@@ -343,7 +343,11 @@ extension _FightSetup on _FightScreenState {
       // The Tower's Mage mana trial (tower_pace.dart): half of it.
       _mana = min(widget.modifiers.towerMageMana, _maxMana);
     }
-    _maxRollsThisFight = rollsPerRoundOf(session);
+    // The Dominion's oath (rules 38): a roll fewer, never under one.
+    _maxRollsThisFight = max(
+        1,
+        rollsPerRoundOf(session) -
+            (widget.modifiers.towerOath?.rollsLess ?? 0));
     _alignmentLabel = session.alignmentLabel;
     _partyBonus = partyBonusFor(
       bossDefeatCounts: session.bossDefeatCounts,
@@ -774,6 +778,23 @@ extension _FightSetup on _FightScreenState {
       lines.add(_LogEntry(
           trFor(lang, 'host_fight_log').replaceAll('{names}', names.join(', ')),
           _LogKind.info));
+    }
+    // The Tower oath (rules 38): the Crows' holds, and the Mire's poison on
+    // the hero as the fight opens.
+    final oath = widget.modifiers.towerOath;
+    _oathHolds = oath?.momentumHolds ?? 0;
+    final mire = oath?.startPoison ?? 0;
+    final hero = _party.where((m) => m.isPlayer).firstOrNull;
+    if (mire > 0 && hero != null) {
+      hero.statusEffects = applyStatusEffect(
+          hero.statusEffects,
+          StatusEffect(
+              type: StatusEffectType.poison,
+              remainingTurns: oathMirePoisonTurns,
+              magnitude: mire));
+      lines.add(_LogEntry(
+          trFor(lang, 'tower_oath_mire_start_log').replaceAll('{n}', '$mire'),
+          _LogKind.enemyDamage));
     }
     if (_signs.isEmpty) return lines;
     if (_signs.silentVows > 0) {

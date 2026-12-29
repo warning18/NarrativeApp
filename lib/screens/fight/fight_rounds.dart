@@ -25,7 +25,13 @@ extension _FightRounds on _FightScreenState {
   /// the round's preview, which counts no heal (fight_dice_rules.dart).
   int _healDealt(_PartyMember actor, DiceFaceResult face, int raw,
           {bool count = true}) =>
-      _healOf(actor, HealSource.face, raw,
+      _healOf(
+          actor,
+          HealSource.face,
+          // The Compact's oath (rules 38): the hero's Heal faces heal less.
+          actor.isPlayer && face.type == 'Heal'
+              ? (widget.modifiers.towerOath?.healFaceRaw(raw) ?? raw)
+              : raw,
           count: count,
           noHealFaces: actor.isPlayer &&
               face.type == 'Heal' &&
@@ -766,10 +772,13 @@ extension _FightRounds on _FightScreenState {
           healing > 0) {
         _shelterFrom(actor, healed, healing, newEntries, lang);
       }
-      final braced = result.blockAmount > 0 && _isTelegraphedTarget(actor);
-      var block = braced
-          ? result.blockAmount * _telegraphBraceMultiplier
+      // The Dominion's oath (rules 38): the hero's Defend face blocks less.
+      final faceBlock = actor.isPlayer && face.type == 'Defend'
+          ? widget.modifiers.towerOath?.blockAfterCost(result.blockAmount) ??
+              result.blockAmount
           : result.blockAmount;
+      final braced = faceBlock > 0 && _isTelegraphedTarget(actor);
+      var block = braced ? faceBlock * _telegraphBraceMultiplier : faceBlock;
       if (_condition == BattlefieldCondition.highGround && block > 0) {
         block = (block * highGroundBlockMultiplier).round();
       }
@@ -872,7 +881,9 @@ extension _FightRounds on _FightScreenState {
       if (target != null) {
         final armored = target.hasAffix(EnemyAffix.armored);
         // A Flank or a Volley lands every strike harder.
-        final struck = comboDamage(_sky.strike(result.damageDealt), combos);
+        // The Vigil's oath (rules 38): the hero's hits deal less.
+        final struck = _oathStruck(
+            actor, comboDamage(_sky.strike(result.damageDealt), combos));
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -930,6 +941,16 @@ extension _FightRounds on _FightScreenState {
           hitsLanded += max(1, blowsLanded);
           // The Crow's Price steals on each hit the player lands.
           if (actor.isPlayer) _crowsHits++;
+          // The Mire's oath (rules 38): the hero's hit poisons.
+          final mire = widget.modifiers.towerOath?.poisonOnHit ?? 0;
+          if (actor.isPlayer && mire > 0 && target.isAlive) {
+            target.statusEffects = applyStatusEffect(
+                target.statusEffects,
+                StatusEffect(
+                    type: StatusEffectType.poison,
+                    remainingTurns: oathMirePoisonTurns,
+                    magnitude: mire));
+          }
           // Lifesteal (a Bloodthorn Blade, the full Hollow Court set) and
           // mana on hit (a Siphon Wand) pay out per landed hit.
           final drained = actor.gear.lifestealFor(landed);
@@ -1143,7 +1164,11 @@ extension _FightRounds on _FightScreenState {
 
     if (hitsLanded > 0) {
       final before = _momentum;
-      _momentum = min(_momentumNeeded, _momentum + hitsLanded);
+      // The Crows' oath (rules 38): it builds faster.
+      _momentum = min(
+          _momentumNeeded,
+          _momentum +
+              hitsLanded * (widget.modifiers.towerOath?.momentumRate ?? 1));
       if (before < _momentumNeeded && _momentum >= _momentumNeeded) {
         newEntries.add(
             _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info));
@@ -1201,6 +1226,7 @@ extension _FightRounds on _FightScreenState {
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
       _drawerHandsUsed = false;
+      _oathSpellsThisRound = 0;
       _currentFaces.clear();
       _selectedTargets.clear();
       _parryTargets.clear();
@@ -1409,6 +1435,18 @@ extension _FightRounds on _FightScreenState {
           }
         }
       }
+      // The Vigil's oath (rules 38): the hero heals as the round opens.
+      final vigil = widget.modifiers.towerOath?.roundHeal ?? 0;
+      if (vigil > 0 && member.isPlayer && !member.isKnockedOut) {
+        final before = member.currentHealth;
+        member.currentHealth =
+            min(member.maxHealth, member.currentHealth + vigil);
+        if (member.currentHealth > before) {
+          _fx(VfxStyle.heal, _memberAimKey(member.id),
+              text: '+${member.currentHealth - before}',
+              textKind: VfxTextKind.heal);
+        }
+      }
       // The Tower's stun rule: the hero lost the last round, so what would
       // cost this one too falls off (_sittingOut is still the last round's).
       if (widget.modifiers.towerStunRule &&
@@ -1515,6 +1553,7 @@ extension _FightRounds on _FightScreenState {
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
       _drawerHandsUsed = false;
+      _oathSpellsThisRound = 0;
       _bonusRolls = _bonusRollsNext;
       _bonusRollsNext = 0;
       _currentFaces.clear();

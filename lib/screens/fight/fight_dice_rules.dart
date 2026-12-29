@@ -297,6 +297,13 @@ extension _FightDiceRules on _FightScreenState {
     );
   }
 
+  /// [struck], a strike of [actor]'s, after the Tower oath's cost (rules 38:
+  /// the Vigil's hits deal less, never under 1); the hero's alone.
+  int _oathStruck(_PartyMember actor, int struck) {
+    final oath = widget.modifiers.towerOath;
+    return oath == null || !actor.isPlayer ? struck : oath.hitAfterCost(struck);
+  }
+
   /// What [actor]'s damage is worth behind [played] before the face is
   /// resolved: [_totalDamageFor], Growth and Steady ([bonus]) on a skill, and
   /// the strike signs.
@@ -318,15 +325,19 @@ extension _FightDiceRules on _FightScreenState {
     }
     final attack = played.type == 'Attack';
     return _signs.strikeBase(damage, played.value,
-        attackFace: attack,
-        bank: actor.strikeBank,
-        keep: keep,
-        percent: _signs.strikePercentFor(
-          attackFace: attack,
-          currentHealth: actor.currentHealth,
-          maxHealth: actor.maxHealth,
-          firstRound: _roundsStarted <= 1,
-        ));
+            attackFace: attack,
+            bank: actor.strikeBank,
+            keep: keep,
+            percent: _signs.strikePercentFor(
+              attackFace: attack,
+              currentHealth: actor.currentHealth,
+              maxHealth: actor.maxHealth,
+              firstRound: _roundsStarted <= 1,
+            )) +
+        // The Dominion's oath (rules 38): an Attack face hits harder.
+        (attack
+            ? widget.modifiers.towerOath?.attackBonus ?? 0
+            : widget.modifiers.towerOath?.skillBonus ?? 0);
   }
 
   /// The parts of the hero's strike [face] up to [raw], the face resolved
@@ -515,9 +526,11 @@ extension _FightDiceRules on _FightScreenState {
       if (face == null || result == null) continue;
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
       final target = isStrike ? _strikeTargetFor(actor) : null;
-      final dealt = comboDamage(
-          isStrike ? _sky.strike(result.damageDealt) : result.damageDealt,
-          combos);
+      final dealt = _oathStruck(
+          actor,
+          comboDamage(
+              isStrike ? _sky.strike(result.damageDealt) : result.damageDealt,
+              combos));
       final damage = target == null
           ? dealt
           : face.hasKeyword(FaceKeyword.pierce)

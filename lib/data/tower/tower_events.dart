@@ -805,7 +805,7 @@ int? towerExtraBoonPrice(TowerRun run) {
     return null;
   }
   return towerExtraBoonPriceOf(run, run.store!,
-      sworn: run.clanIds.contains(store.clanId));
+      sworn: run.oathPerksWith(store.clanId));
 }
 
 /// [run] buying the stall's next extra boon ([towerExtraBoonPrice]): its
@@ -940,7 +940,7 @@ int towerStockPriceOf(TowerRun run, TowerStockKind kind, String clanId) {
   final early = run.cheapMerchant &&
       kind != TowerStockKind.boon &&
       (run.store ?? run.floor) <= towerCheapMerchantFloorMax;
-  return run.clanIds.contains(clanId) || early ? (price + 1) ~/ 2 : price;
+  return run.oathPerksWith(clanId) || early ? (price + 1) ~/ 2 : price;
 }
 
 /// [run] can take [kind]: a bundle needs room in the bag, a salve a wound
@@ -1863,7 +1863,7 @@ TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
   if (!talk) return run.copyWith(parley: false);
   final from = run.floor;
   final TowerEventResult result;
-  if (run.clanIds.contains(event.clanId)) {
+  if (run.oathPerksWith(event.clanId)) {
     result = TowerEventResult(
         kind: TowerEventKind.parley, passed: true, from: from, to: from + 1);
   } else {
@@ -2034,7 +2034,7 @@ TowerEventView? towerEventOf(TowerRun run, TowerData data,
         picksBeforeCheck: 0,
         chance: checkChance(modifier: modifier, dc: dc),
         clanId: event.clanId,
-        oathPass: run.clanIds.contains(event.clanId),
+        oathPass: run.oathPerksWith(event.clanId),
         landsOn: floor + 1,
         forgoes: towerParleyForgoes,
         accepted: run.parley,
@@ -2164,7 +2164,7 @@ TowerEventView _storeView(
     revisit: false,
     setbacksLeft: setbacksLeft,
     clanId: store.clanId,
-    discount: run.clanIds.contains(store.clanId),
+    discount: run.oathPerksWith(store.clanId),
     wallet: wallet,
     keeper: towerKeeperOf(run, floor),
     stock: [

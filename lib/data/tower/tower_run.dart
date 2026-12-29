@@ -3,6 +3,7 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
+import 'tower_oath_terms.dart' show towerOathsSetAside;
 import 'tower_clan_rank.dart' show towerClanRankOn, towerClanRanksFor;
 import 'tower_mastery.dart' show towerMasteryDieFor, towerMasteryOn;
 import 'tower_fresh.dart';
@@ -163,6 +164,7 @@ class TowerRun {
     this.treasureRule = false,
     this.memoryRule = false,
     this.clearStart = false,
+    this.oathTerms = false,
     this.memory = const {},
     this.seen = const {},
     this.mergeRules = false,
@@ -457,6 +459,7 @@ class TowerRun {
       treasureRule: json['treasureRule'] == true,
       memoryRule: json['memoryRule'] == true,
       clearStart: json['clearStart'] == true,
+      oathTerms: json['oathTerms'] == true,
       memory: {
         for (final MapEntry(:key, :value)
             in ((json['memory'] as Map?) ?? const {}).entries)
@@ -654,12 +657,29 @@ class TowerRun {
           if (taken[f]!.kind == TowerRewardKind.clanOath) taken[f]!.id,
       ];
 
+  /// Whether the old oath's perks hold with [clanId]'s stall and parley
+  /// (half price, a free pass): sworn to it, on a run begun before rules 38
+  /// (oathTerms: the oath's gain and cost in the fight instead).
+  bool oathPerksWith(String clanId) => !oathTerms && clanIds.contains(clanId);
+
   /// The main clan: the first sworn, '' while none is.
   String get mainClanId => clanIds.isEmpty ? '' : clanIds.first;
 
   /// The clans still to swear to: none once one is sworn (one oath a run,
   /// the user's call with the clans' offers), else the pool.
   List<String> get oathsLeft => clanIds.isNotEmpty ? const [] : clanPool;
+
+  /// The clans whose oath may be offered: the pool, less on rules 38 the
+  /// oaths set aside (towerOathsSetAside), and the Penitents' (spells for
+  /// health) for a hero who casts no spells.
+  List<String> get oathPool => !oathTerms
+      ? clanPool
+      : [
+          for (final c in clanPool)
+            if (!towerOathsSetAside.contains(c) &&
+                (c != 'penitents' || towerCastsSpells(professionId, rules)))
+              c,
+        ];
 
   /// The unlocks the run started with (its start dice and items).
   final List<String> startUnlocks;
@@ -1017,6 +1037,12 @@ class TowerRun {
   /// floors 1 to 5, a descent's depths 1 to 6). A climb begun on rules 37
   /// or later, or a descent begun since; older saves keep their skies.
   final bool clearStart;
+
+  /// Rules 38's oaths (tower_oaths.dart): a sworn oath plays its gain and
+  /// its cost in the fight, and no longer halves its clan's stall or opens
+  /// its parley. A climb begun on rules 38 or later, or a descent begun
+  /// since; older saves keep the old oath.
+  final bool oathTerms;
   final Set<String> seen;
 
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
@@ -1522,6 +1548,7 @@ class TowerRun {
         treasureRule: treasureRule,
         memoryRule: memoryRule,
         clearStart: clearStart,
+        oathTerms: oathTerms,
         memory: memory ?? this.memory,
         seen: seen ?? this.seen,
         mergeRules: mergeRules,
@@ -1714,6 +1741,7 @@ class TowerRun {
         if (treasureRule) 'treasureRule': true,
         if (memoryRule) 'memoryRule': true,
         if (clearStart) 'clearStart': true,
+        if (oathTerms) 'oathTerms': true,
         if (memory.isNotEmpty)
           'memory': {
             for (final k in memory.keys.toList()..sort()) k: memory[k],
@@ -1956,7 +1984,12 @@ TowerRun towerStart({
     professionId: professionId,
     taken: {
       // No oath sworn at the start while the oaths are held back.
-      if (clanId.isNotEmpty && !oathsLate)
+      // Rules 38: never an oath set aside (towerOathsSetAside), even one
+      // picked before.
+      if (clanId.isNotEmpty &&
+          !oathsLate &&
+          !(rules.clamp(1, towerRulesMax) >= towerOathTermsRules &&
+              towerOathsSetAside.contains(clanId)))
         0: TowerReward(TowerRewardKind.clanOath, id: clanId),
     },
     clanPool: pool,
@@ -1978,6 +2011,7 @@ TowerRun towerStart({
     stunRule: rules.clamp(1, towerRulesMax) >= towerStunRules,
     memoryRule: rules.clamp(1, towerRulesMax) >= towerMemoryRules,
     clearStart: rules.clamp(1, towerRulesMax) >= towerClearStartRules,
+    oathTerms: rules.clamp(1, towerRulesMax) >= towerOathTermsRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&

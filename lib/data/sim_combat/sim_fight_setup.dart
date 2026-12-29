@@ -18,6 +18,17 @@ extension _SimFightSetup on _SimFight {
     writ = s.writFace;
     edge = s.compactEdge;
     crowsHits = 0;
+    // The Tower oath (rules 38): the Crows' holds, and the Mire's poison on
+    // the hero as the fight opens (fight_setup.dart's _openSignsForFight).
+    oathHolds = oath?.momentumHolds ?? 0;
+    if ((oath?.startPoison ?? 0) > 0) {
+      c.statusEffects = applyStatusEffect(
+          c.statusEffects,
+          StatusEffect(
+              type: StatusEffectType.poison,
+              remainingTurns: oathMirePoisonTurns,
+              magnitude: oath!.startPoison));
+    }
     // The enemies' tampering (dice_tamper.dart), as on the fight screen: a
     // Silence laid in their turn hangs over the next round's dice, a Hex
     // waits for the next roll, a Curse marks a face of the die for the rest

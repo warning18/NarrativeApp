@@ -7,6 +7,7 @@
 // skills, a die rerolled as a player would. A die gained goes to the bag;
 // the bot tries it before it rolls it (towerBotRollBest).
 
+import 'tower_oaths.dart' show towerOathTermsOf;
 import 'tower_first_legate.dart';
 import 'tower_upper_slope.dart';
 import 'tower_calm_first.dart' show towerStraightAmbush;
@@ -262,6 +263,8 @@ SimFightOutcome towerBotFight({
     // The stun rule and its counterweight, as the app's Tower fight.
     stunRule: run.stunRule,
     foeHealthTimes: towerStunFoeHealthOf(run),
+    // The oath's gain and cost (rules 38), as the app's Tower fight.
+    oath: towerOathTermsOf(run, floor: floor.floor),
     // The Tracker, as the app's Tower fight (the same rules).
     trackerOn: trackerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
 
