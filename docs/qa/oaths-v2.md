@@ -63,7 +63,7 @@ roll in 27% and 37% of rounds. With no oath the third roll was used in about
 
 **Vigil** (cleric suits on paper, rogue doesn't). On the floor-20 giant I went
 from 53 to 74 health and won in 14 rounds; with no oath it took 13. It is the
-wrong way round for the cleric, who starts only about one round in four below
+wrong way round for the cleric, who starts only one round in four or five below
 full health: the heal is mostly wasted and the cost stays. For the rogue, hurt
 in 63 to 88% of rounds, the heal works.
 
@@ -79,7 +79,7 @@ The mage kills with spells in a round or two and gets nearly nothing.
 
 **Crows** (rogue suits, warrior doesn't). Rounds with a critical blow, against
 the same seeds with no oath: warrior 14% against 6 or 7%, rogue 37% against 28%,
-then 22% against 17%. That is a real gain, but in the hand fight I couldn't tell
+then 29% against 17%. That is a real gain, but in the hand fight I couldn't tell
 the oath was there.
 
 ## What the screen gets wrong
@@ -89,7 +89,9 @@ the oath was there.
 1. **Vigil and Compact announce too strong a blow.** Third and fourth pictures:
    "306→291" announces 15, and 12 lands. It can also promise a kill that doesn't
    come: the rogue's page said KO 29 times under Vigil and the foe lived 7 times;
-   with no oath, 0 in 24. The cost is taken in `_rollDamage`
+   with no oath, 0 in 24. Mire's rogue also saw 7 such misses in 38,
+   which its cost can't explain; I haven't looked into those. The Vigil and
+   Compact cost is taken in `_rollDamage`
    (`fight_dice_rules.dart:304`) and the preview doesn't count it.
 2. **The oath card tells neither the gain nor the cost.** Second picture: a
    motto, the die, the standing.
