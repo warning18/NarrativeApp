@@ -76,6 +76,9 @@ import '../../data/tower/tower_events.dart';
 import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
+import 'tower_print_card.dart'
+    show TowerPrintCard, towerPrintHalo, towerPrintInk;
+import '../../utils/pixel_icons/skill_icons.dart' show SkillIcons;
 import 'tower_packet.dart' show towerPacketIsBetter;
 import 'tower_pantheon.dart';
 import 'tower_clan_cards.dart';
@@ -520,7 +523,10 @@ bool towerWordsCut(TowerReward reward, String text) => switch (reward.kind) {
 /// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
 /// common card.
 Widget _hand(TowerReward reward, TowerData data, Widget card) =>
-    TowerHalo(index: towerCardRarityOf(reward, data), radius: 9, child: card);
+    towerPrintCardsOn && !towerPrintHalo
+        ? card
+        : TowerHalo(
+            index: towerCardRarityOf(reward, data), radius: 9, child: card);
 
 /// [reward] as its styled card (the tables of rules 2 and the spoils sheet
 /// draw it). [nudge]: the stat a skill raises, shown as a chip.
@@ -690,9 +696,9 @@ Widget _styledCardFor(
     key: key,
     style: style,
     rarity: towerCardRarityOf(reward, data),
-    printVariant: reward.kind == TowerRewardKind.gear
-        ? _towerGearPrintVariant(row(itemsSchema))
-        : 0,
+    printType: reward.kind == TowerRewardKind.gear
+        ? _towerGearPrintType(row(itemsSchema))
+        : '',
     kind: reward.kind == TowerRewardKind.gear
         ? _towerGearKindWord(ref, reward.id, t.kind)
         : _towerKindWithElement(ref, run, data, reward, t.kind, data0),
@@ -704,11 +710,22 @@ Widget _styledCardFor(
     // A spell's words are the longest of the cards: a size down, a line more.
     small: reward.kind == TowerRewardKind.spell,
     contents: towerCardContentsOf(reward),
-    art: reward.kind == TowerRewardKind.gear
-        ? _towerGearArt(reward.id, onGround: ground != null)
-        : towerSkillPictureOf(reward, '${data0['element'] ?? ''}'),
+    art: towerPrintCardsOn
+        ? _towerPrintArt(
+            reward, vignette, towerSpellFamily('${data0['effect'] ?? ''}'))
+        : reward.kind == TowerRewardKind.gear
+            ? _towerGearArt(reward.id, onGround: ground != null)
+            : towerSkillPictureOf(reward, '${data0['element'] ?? ''}'),
     badge: badge,
-    stats: gearNumbers?.stats ?? const [],
+    stats: gearNumbers?.stats ??
+        (towerPrintCardsOn && reward.kind == TowerRewardKind.spell
+            ? [
+                TowerCardStat(
+                    tr(ref, 'mana_label'),
+                    '${(data.spells[reward.id] as Map?)?['manaCost'] ?? ''}',
+                    null)
+              ]
+            : const []),
     statsMore: gearNumbers?.more ?? 0,
     faces: reward.kind == TowerRewardKind.die
         ? TowerFaceRow(
@@ -796,16 +813,58 @@ String _towerKindWithElement(WidgetRef ref, TowerRun run, TowerData data,
 /// reader's language ("Weapon", "Shield", "Body", "Legs", "Head", "Feet",
 /// "Banner": the forge's slot words), not the word "Gear". A shield is a
 /// Weapon-slot piece that hits for nothing and blocks.
-/// The print card's gesture class of a piece of gear: 0 a weapon (the circle),
-/// 1 a shield or a piece of armour (the sweep), 2 anything else worn (the drop).
-int _towerGearPrintVariant(Map<String, dynamic> item) {
+/// The picture of [reward] on a print card: the piece itself, a skill's own
+/// emblem alone, a spell's emblem (or its picture in a round medallion until
+/// Art keys the other three), the supplies, purse and die emblems without
+/// their baked shadow (assets/visuals/tower_print/item_*.png).
+Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
+  Widget image(String path, double w, double h) => Image.asset(path,
+      width: w,
+      height: h,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.none,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink());
+  switch (reward.kind) {
+    case TowerRewardKind.gear:
+      return ItemPixelIcon(reward.id, null, size: 160);
+    case TowerRewardKind.skill:
+    case TowerRewardKind.rankUp:
+      return SkillIcons.hasOwn(reward.id)
+          ? image(SkillIcons.pathFor(reward.id), 128, 128)
+          : null;
+    case TowerRewardKind.spell:
+      final emblem = towerCardEmblem('spell', variant: family);
+      return emblem != null && emblem.contains('emblem_spell')
+          ? image(emblem, 192, 128)
+          : ClipOval(
+              child: Image.asset(vignette,
+                  width: 128,
+                  height: 128,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.none));
+    case TowerRewardKind.bundle:
+      return image('assets/visuals/tower_print/item_loot_item.png', 192, 128);
+    case TowerRewardKind.purse:
+      return image('assets/visuals/tower_print/item_loot_money.png', 192, 128);
+    case TowerRewardKind.die:
+      return image('assets/visuals/tower_print/item_die.png', 192, 128);
+    default:
+      return null;
+  }
+}
+
+/// The print card's type of a piece of gear: weapon, shield, armour (body,
+/// head, legs, feet) or charm (anything else worn).
+String _towerGearPrintType(Map<String, dynamic> item) {
   final slot = '${item['equipSlot'] ?? ''}';
   if (slot == 'Weapon') {
     final shield = ((item['attackDamage'] as num?) ?? 0) == 0 &&
         ((item['armor'] as num?) ?? 0) > 0;
-    return shield ? 1 : 0;
+    return shield ? 'shield' : 'weapon';
   }
-  return const {'Top', 'Head', 'Bottom', 'Foot'}.contains(slot) ? 1 : 2;
+  return const {'Top', 'Head', 'Bottom', 'Foot'}.contains(slot)
+      ? 'armour'
+      : 'charm';
 }
 
 String _towerGearKindWord(WidgetRef ref, String itemId, String fallback) {
@@ -863,6 +922,31 @@ Widget _gambleBackCard(WidgetRef ref, TowerRun run, TowerData data,
   final hero = towerHeroOf(run, data);
   final hint = towerGambleHintOf(run, hero);
   final shown = towerGambleOutcomeShown(run, hero);
+  if (towerPrintCardsOn) {
+    // The print family's gamble card: a big question mark on a Tonga gesture,
+    // the hint (good gold, bad red) as the edge's colour, the shown outcome
+    // as its name.
+    return TowerPrintCard(
+      key: key,
+      shape: null,
+      slot: tr(ref, 'tower_kind_gamble'),
+      name: shown == null ? '' : tr(ref, 'tower_gamble_${shown.name}'),
+      rarity: 1,
+      edgeTint: switch (hint) {
+        TowerGambleHint.none => null,
+        _ => towerGambleIsGood(run.gambleOutcome!) ? inkGold : inkRed,
+      },
+      item: const Text('?',
+          style: TextStyle(
+              fontFamily: 'Spectral',
+              fontSize: 150,
+              fontWeight: FontWeight.w700,
+              height: 1,
+              color: towerPrintInk,
+              decoration: TextDecoration.none)),
+      lines: shown == null ? tr(ref, 'tower_gamble_name') : null,
+    );
+  }
   return TowerCardBack(
     key: key,
     band: switch (hint) {

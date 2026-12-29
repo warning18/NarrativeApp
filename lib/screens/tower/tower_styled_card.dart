@@ -313,15 +313,15 @@ class TowerStyledCard extends StatelessWidget {
     this.ground,
     this.panel,
     this.rarity = 0,
-    this.printVariant = 0,
+    this.printType = '',
   });
 
   /// The rarity, 0 common to 4 legendary (its dots on the print card).
   final int rarity;
 
-  /// Which of the family's gestures the print card wears (gear: 0 weapon, 1
-  /// armour, 2 other; the others: a stable index of the card's id).
-  final int printVariant;
+  /// The print card's type (towerPrintShapes): weapon, armour, shield, charm
+  /// for gear; the others by their style.
+  final String printType;
 
   /// The painted ground behind the picture (Art's ink set, v2.10.409): an
   /// asset path; the picture over it is then a keyed emblem, or an item's
@@ -446,13 +446,22 @@ class TowerStyledCard extends StatelessWidget {
 
   Widget _print(BuildContext context) {
     final family = _printFamily!;
-    // "Damage 9" / "Damage 14 -> 18": the last number and its word.
+    // "Damage 9" / "Damage 14 -> 18 . Burn 2": the first number of the first
+    // part, and its word (one number and one word on the card).
     ({String value, String word})? fromPower() {
       final p = power;
       if (p == null || p.trim().isEmpty) return null;
-      final m = RegExp(r'^(.*?)\s*([0-9][0-9 +\-\u2192>]*)$').firstMatch(p);
-      if (m == null || m.group(1)!.isEmpty) return null;
-      return (word: m.group(1)!, value: m.group(2)!.trim());
+      final first = p.split('\u00b7').first.trim();
+      final m =
+          RegExp(r'^(.*?)\s*(\d+(?:\s*\u2192\s*\d+)?)(.*)$').firstMatch(first);
+      if (m == null) return null;
+      var word = m.group(1)!.replaceAll(RegExp(r'[\s:,]+$'), '');
+      if (word.isEmpty) {
+        word =
+            m.group(3)!.replaceAll(RegExp(r'^[\s:,x]+'), '').split(',').first;
+      }
+      if (word.isEmpty) return null;
+      return (word: word, value: m.group(2)!.trim());
     }
 
     // The two main numbers (ATQ, ARM...), not the resistances: those are in
@@ -465,48 +474,57 @@ class TowerStyledCard extends StatelessWidget {
       for (final st in (short.isEmpty ? stats : short).take(2))
         (value: st.value, word: st.label),
     ];
-    final numbers = fromStats.isNotEmpty
+    var numbers = fromStats.isNotEmpty
         ? fromStats
         : [if (fromPower() != null) fromPower()!];
     final isDie = family == 'die';
+    final isPurse = family == 'purse';
+    // A purse's name is its number ("12 pieces"): the number large, its word
+    // under it, no name.
+    final purse = isPurse ? RegExp(r'^(\d+)\s*(.*)$').firstMatch(name) : null;
+    if (purse != null) {
+      numbers = [(value: purse.group(1)!, word: purse.group(2)!)];
+    }
     final item = art ??
         Image.asset(vignette,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.none,
             errorBuilder: (_, __, ___) => const SizedBox.shrink());
     final cover = HandCardCover.maybeOf(context);
+    final wide = family == 'die' || family == 'purse' || family == 'supplies';
+    // A short whole line or nothing: the sheet tells the rest.
+    final line = text.trim();
+    final shortLine =
+        line.isNotEmpty && line.length <= 34 && !line.contains('\n')
+            ? line
+            : null;
     return TowerPrintCard(
-      itemSize: family == 'gear' ||
-              family == 'die' ||
-              family == 'purse' ||
-              family == 'supplies'
-          ? 160
-          : 124,
+      itemSize: family == 'skill' || family == 'spell' ? 128 : 160,
+      itemWidth: wide ? 192 : null,
+      bigNumber: purse != null,
       coverLeft: cover?.left ?? 0,
       coverRight: cover?.right ?? 0,
-      gesture: towerPrintGestureFor(
-          family, family == 'gear' ? printVariant : towerPrintHash(name)),
+      shape: towerPrintShapes[family == 'gear' ? printType : family],
       slot: kind,
-      name: name,
+      name: purse != null ? '' : name,
       item: item,
       rarity: rarity,
-      numbers: isDie || contents != null ? const [] : numbers,
-      below: contents != null
-          ? _ContentsRow(contents!, towerPrintInk)
+      numbers: isDie || (contents != null && !isPurse) ? const [] : numbers,
+      below: contents != null && !isPurse
+          ? _PrintContents(contents!)
           : isDie
-              ? Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(text,
-                      style: const TextStyle(
-                          fontFamily: 'Spectral',
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          height: 1,
-                          color: towerPrintInk,
-                          decoration: TextDecoration.none)),
-                  if (faces != null) SizedBox(height: 30, child: faces),
-                ])
+              ? Text(text,
+                  style: const TextStyle(
+                      fontFamily: 'Spectral',
+                      fontSize: 56,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                      color: towerPrintInk,
+                      decoration: TextDecoration.none))
               : null,
-      lines: numbers.isEmpty && contents == null && !isDie ? text : null,
+      lines: numbers.isEmpty && (contents == null || isPurse) && !isDie
+          ? shortLine
+          : null,
     );
   }
 
@@ -1077,4 +1095,36 @@ class _ContentsRow extends StatelessWidget {
               ],
             ],
           ]);
+}
+
+/// What a supplies card holds, for the print card: each icon with its count
+/// large beside it (no times sign).
+class _PrintContents extends StatelessWidget {
+  const _PrintContents(this.entries);
+  final List<({Widget icon, int count, bool always})> entries;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Transform.scale(scale: 1.7, child: e.icon),
+                if (e.count > 1 || e.always) ...[
+                  const SizedBox(width: 14),
+                  Text('${e.count}',
+                      style: const TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: 40,
+                          fontWeight: FontWeight.w700,
+                          height: 1,
+                          color: towerPrintInk,
+                          decoration: TextDecoration.none)),
+                ],
+              ]),
+            ),
+        ],
+      );
 }

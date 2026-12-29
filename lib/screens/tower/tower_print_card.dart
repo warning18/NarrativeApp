@@ -13,61 +13,56 @@ import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 import 'tower_halo.dart' show towerHaloTint;
 
-/// Art's nine gestures.
-enum TowerPrintGesture {
-  inkCircle('card_ink_common'),
-  inkSweep('card_ink_sweep'),
-  inkDrop('card_ink_drop'),
-  waveArc('card_wave_common'),
-  waveCurl('card_wave_curl'),
-  waveMoon('card_wave_moon'),
-  waveSpray('card_wave_spray'),
-  tongaPlanes('card_tonga_common'),
-  tongaBand('card_tonga_band');
+/// Art's nine shapes: the form behind the item, one per type of card.
+enum TowerPrintShape {
+  inkCircle('ink_circle'),
+  inkSweep('ink_sweep'),
+  inkDrop('ink_drop'),
+  waveArc('wave_arc'),
+  waveCurl('wave_curl'),
+  waveMoon('wave_moon'),
+  waveSpray('wave_spray'),
+  tongaPlanes('tonga_planes'),
+  tongaBand('tonga_band');
 
-  const TowerPrintGesture(this.file);
+  const TowerPrintShape(this.file);
   final String file;
-  String get asset => 'assets/visuals/tower_print/$file.png';
+
+  /// The shape drawn in rarity [rarity]'s colours (0 common, ink black, to 4
+  /// legendary, gold; generated from Art's clean layers).
+  String asset(int rarity) =>
+      'assets/visuals/tower_print/shape_${file}_${rarity.clamp(0, 4)}.png';
 }
 
-/// The gesture of a card of [family] ('gear', 'skill', 'spell', 'supplies',
-/// 'purse', 'die', 'gamble'); [variant] picks among the family's gestures
-/// (a gear card's slot class, or a stable index of its id), always the same
-/// for the same card. One table, easy to change.
-TowerPrintGesture towerPrintGestureFor(String family, int variant) {
-  switch (family) {
-    case 'gear':
-      // 0 weapon: the circle; 1 armour piece: the sweep; 2 anything else
-      // worn: the drop.
-      return const [
-        TowerPrintGesture.inkCircle,
-        TowerPrintGesture.inkSweep,
-        TowerPrintGesture.inkDrop,
-      ][variant.abs() % 3];
-    case 'skill':
-    case 'spell':
-      return const [
-        TowerPrintGesture.waveArc,
-        TowerPrintGesture.waveCurl,
-        TowerPrintGesture.waveMoon,
-        TowerPrintGesture.waveSpray,
-      ][variant.abs() % 4];
-    default:
-      return const [
-        TowerPrintGesture.tongaPlanes,
-        TowerPrintGesture.tongaBand,
-      ][variant.abs() % 2];
-  }
-}
+/// The shape of a type of card, never picked by name: one table. The types:
+/// weapon, shield, armour (body, head, legs, feet), charm (a ring, a diadem,
+/// an artefact, a banner: anything else worn), skill, spell, supplies, die,
+/// purse.
+const Map<String, TowerPrintShape> towerPrintShapes = {
+  'weapon': TowerPrintShape.inkCircle,
+  'armour': TowerPrintShape.inkSweep,
+  'shield': TowerPrintShape.waveCurl,
+  'charm': TowerPrintShape.waveMoon,
+  'skill': TowerPrintShape.waveArc,
+  'spell': TowerPrintShape.waveSpray,
+  'supplies': TowerPrintShape.inkDrop,
+  'die': TowerPrintShape.tongaPlanes,
+  'purse': TowerPrintShape.tongaBand,
+};
 
-/// A stable index from [text] (the same card, the same gesture).
-int towerPrintHash(String text) {
-  var h = 0;
-  for (final c in text.codeUnits) {
-    h = (h * 31 + c) & 0x7fffffff;
-  }
-  return h;
-}
+/// The colour of rarity [rarity] on the card's hairline and its dots: common
+/// ink black, uncommon green, rare Hokusai blue, epic violet, legendary gold.
+Color towerPrintRarityColor(int rarity) => switch (rarity.clamp(0, 4)) {
+      0 => inkBlack,
+      1 => inkPoison,
+      2 => Palette.apolloMid,
+      3 => towerHaloTint(3)!,
+      _ => inkGold,
+    };
+
+/// Pictures only: today's smoky halo and thick edge, to compare with the
+/// hairline in the rarity's colour.
+bool towerPrintHalo = false;
 
 /// One number under the picture and the word that names it.
 typedef TowerPrintNumber = ({String value, String word});
@@ -96,7 +91,7 @@ TextStyle _type(double size, Color color,
 class TowerPrintCard extends StatelessWidget {
   const TowerPrintCard({
     super.key,
-    required this.gesture,
+    this.shape,
     required this.slot,
     required this.name,
     required this.item,
@@ -107,12 +102,22 @@ class TowerPrintCard extends StatelessWidget {
     this.width = 112,
     this.height = 207,
     this.itemSize = 160,
+    this.itemWidth,
+    this.edgeTint,
+    this.bigNumber = false,
     this.coverLeft = 0,
     this.coverRight = 0,
   });
 
-  /// The picture's box, 160 art px for a sprite, smaller for a framed plate.
+  /// The picture's box, 160 art px high for a sprite; [itemWidth] when wider.
   final double itemSize;
+  final double? itemWidth;
+
+  /// An edge colour of its own (a gamble card's hint), else the rarity's.
+  final Color? edgeTint;
+
+  /// The number is the card's name (a purse: 12 / PIÈCES): large, no name.
+  final bool bigNumber;
 
   /// The share of the card's width a neighbour in a fanned hand covers at
   /// the left and the right: the type keeps to what is left of it.
@@ -121,7 +126,8 @@ class TowerPrintCard extends StatelessWidget {
   /// The slot the card is drawn in (the print is fitted whole, centred).
   final double width, height;
 
-  final TowerPrintGesture gesture;
+  /// The form behind the item (null: none, a card back).
+  final TowerPrintShape? shape;
 
   /// The slot word (WEAPON, SKILL...), upper-cased here.
   final String slot;
@@ -151,7 +157,7 @@ class TowerPrintCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = towerHaloTint(rarity);
+    final tint = towerPrintRarityColor(rarity);
     return SizedBox(
       width: width,
       height: height,
@@ -165,51 +171,42 @@ class TowerPrintCard extends StatelessWidget {
             width: _w,
             height: _h,
             child: Stack(clipBehavior: Clip.none, children: [
+              // The card: vellum, a crisp dark edge, a hairline in the rarity's
+              // colour (today's thick edge for the comparison picture).
               Positioned.fill(
-                  child: Image.asset(gesture.asset,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: _paper,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: inkBlack, width: 3),
+                  ),
+                ),
+              ),
+              if (shape != null)
+                Positioned.fill(
+                  child: Image.asset(shape!.asset(rarity),
                       fit: BoxFit.fill,
-                      filterQuality: FilterQuality.medium,
-                      errorBuilder: (_, __, ___) =>
-                          const ColoredBox(color: _paper))),
-              // A pale wash behind the item, so a dark sprite keeps its shape.
+                      filterQuality: FilterQuality.none,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                ),
               Positioned(
-                left: _axis - 85,
-                top: 148 - 85,
-                width: 170,
-                height: 170,
-                child: const IgnorePointer(
+                left: towerPrintHalo ? 7 : 9,
+                top: towerPrintHalo ? 7 : 9,
+                right: towerPrintHalo ? 7 : 9,
+                bottom: towerPrintHalo ? 7 : 9,
+                child: IgnorePointer(
                     child: DecoratedBox(
                         decoration: BoxDecoration(
-                            gradient: RadialGradient(colors: [
-                  Color.fromRGBO(255, 246, 224, 0.85),
-                  Color.fromRGBO(255, 246, 224, 0.5),
-                  Color.fromRGBO(255, 246, 224, 0),
-                ], stops: [
-                  0,
-                  0.5,
-                  0.95
-                ])))),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                                color: edgeTint ?? tint,
+                                width: towerPrintHalo ? 3 : 1.5)))),
               ),
-              // The rarity's edge line, beyond the common's own hairline.
-              if (tint != null)
-                Positioned(
-                  left: 7,
-                  top: 7,
-                  right: 7,
-                  bottom: 7,
-                  child: IgnorePointer(
-                      child: DecoratedBox(
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                  color: tint.withValues(alpha: 0.9),
-                                  width: 2)))),
-                ),
               // The dots: their count is the rarity.
               Positioned(
                 left: 0,
                 right: 0,
-                top: 11,
+                top: 22,
                 child:
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var i = 0; i <= rarity.clamp(0, 4); i++)
@@ -219,7 +216,7 @@ class TowerPrintCard extends StatelessWidget {
                       margin: const EdgeInsets.symmetric(horizontal: 2.5),
                       decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: rarity >= 4 ? inkGold : _ink),
+                          color: rarity >= 4 ? inkGold : tint),
                     ),
                 ]),
               ),
@@ -227,8 +224,8 @@ class TowerPrintCard extends StatelessWidget {
               Positioned(
                 left: _axis - _span(120) / 2,
                 width: _span(120),
-                top: 24,
-                height: 26,
+                top: 31,
+                height: 24,
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -241,34 +238,37 @@ class TowerPrintCard extends StatelessWidget {
               ),
               // The item, whole, on the axis.
               Positioned(
-                left: _axis - itemSize / 2,
+                left: _axis - (itemWidth ?? itemSize) / 2,
                 top: 148 - itemSize / 2,
-                width: itemSize,
+                width: itemWidth ?? itemSize,
                 height: itemSize,
-                child: FittedBox(fit: BoxFit.contain, child: item),
+                child: FittedBox(fit: BoxFit.contain, child: _Outlined(item)),
               ),
-              // The name: one line of 26, or two of 22.
-              Positioned(
-                left: _axis - _span(168) / 2,
-                width: _span(168),
-                top: 247,
-                height: 62,
-                child: Center(
-                  child: FitWordsText(name,
-                      textAlign: TextAlign.center,
-                      maxLines: coverLeft + coverRight > 0 ? 3 : 2,
-                      minScale: 0.6,
-                      style: _type(25, _ink, height: 1.08)),
+              // The name: one line of 26, or two of 22 (none when the number is
+              // the name).
+              if (!bigNumber)
+                Positioned(
+                  left: _axis - _span(168) / 2,
+                  width: _span(168),
+                  top: 247,
+                  height: 62,
+                  child: Center(
+                    child: FitWordsText(name,
+                        textAlign: TextAlign.center,
+                        maxLines: coverLeft + coverRight > 0 ? 3 : 2,
+                        minScale: 0.6,
+                        style: _type(25, _ink, height: 1.08)),
+                  ),
                 ),
-              ),
               // The fine line.
-              Positioned(
-                left: _axis - 24,
-                width: 48,
-                top: 313,
-                height: 2,
-                child: ColoredBox(color: _ink.withValues(alpha: 0.55)),
-              ),
+              if (!bigNumber)
+                Positioned(
+                  left: _axis - 24,
+                  width: 48,
+                  top: 313,
+                  height: 2,
+                  child: ColoredBox(color: _ink.withValues(alpha: 0.55)),
+                ),
               ..._lower(),
             ]),
           ),
@@ -278,6 +278,34 @@ class TowerPrintCard extends StatelessWidget {
   }
 
   List<Widget> _lower() {
+    if (bigNumber && numbers.isNotEmpty) {
+      return [
+        Positioned(
+          left: _axis - _span(150) / 2,
+          width: _span(150),
+          top: 262,
+          height: 72,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(numbers.first.value,
+                maxLines: 1,
+                style: _type(68, _ink, weight: FontWeight.w700, height: 1)),
+          ),
+        ),
+        Positioned(
+          left: _axis - _span(160) / 2,
+          width: _span(160),
+          top: 340,
+          height: 30,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(numbers.first.word.toUpperCase(),
+                maxLines: 1,
+                style: _type(24, _ink.withValues(alpha: 0.72), spacing: 2)),
+          ),
+        ),
+      ];
+    }
     if (below != null) {
       return [
         Positioned(
@@ -339,5 +367,37 @@ class TowerPrintCard extends StatelessWidget {
         ),
       ),
     ];
+  }
+}
+
+/// [child] with a hard 3 px vellum outline round its drawn shape (the item
+/// stands out of the gesture crisply, no wash): the shape's copies in the
+/// paper colour, shifted every way, under it.
+class _Outlined extends StatelessWidget {
+  const _Outlined(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const r = 3.0;
+    return Stack(clipBehavior: Clip.none, children: [
+      for (final d in const [
+        Offset(r, 0),
+        Offset(-r, 0),
+        Offset(0, r),
+        Offset(0, -r),
+        Offset(r, r),
+        Offset(-r, -r),
+        Offset(r, -r),
+        Offset(-r, r),
+      ])
+        Transform.translate(
+          offset: d,
+          child: ColorFiltered(
+              colorFilter: const ColorFilter.mode(_paper, BlendMode.srcATop),
+              child: child),
+        ),
+      child,
+    ]);
   }
 }
