@@ -15,7 +15,6 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
-import 'package:narrative_data_app/widgets/fit_words_text.dart';
 import 'package:narrative_data_app/widgets/spells_panel.dart';
 
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
@@ -162,11 +161,10 @@ void main() {
     expect(choices, isNotEmpty);
     final want =
         choices.length == 1 ? 'rises by 1.' : 'Put +1 in one of these:';
-    expect(
-        find.byWidgetPredicate(
-            (w) => w is FitWordsText && w.text.contains(want)),
-        findsWidgets);
-    expect(find.text('Stat point'), findsWidgets);
+    // The print card says "+1" and the stat's word; its sentence is said
+    // under the lifted card.
+    expect(find.textContaining(want), findsWidgets);
+    expect(find.text('+1'), findsWidgets);
   });
 
   testWidgets('a spell line paid in health says so', (tester) async {

@@ -22,7 +22,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
-import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
+import 'package:narrative_data_app/screens/tower/tower_print_card.dart';
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -122,8 +122,13 @@ void main() {
           TowerReward(TowerRewardKind.gamble),
         ]);
     await boot(tester, run);
-    // Its face is down: a real card back, no words, never what it is.
-    expect(find.byType(TowerCardBack), findsOneWidget);
+    // Its face is down: a card with a big question mark, no name, never what
+    // it is.
+    final gambleCard = find.descendant(
+        of: find.byKey(const Key('tower_card_1')),
+        matching: find.byType(TowerPrintCard));
+    expect(gambleCard, findsOneWidget);
+    expect(tester.widget<TowerPrintCard>(gambleCard).name, '');
     expect(find.text('Dud'), findsNothing);
     await shot(tester, 'r4-gamble-table');
     await tester.tap(find.byKey(const Key('tower_card_1')));
@@ -164,9 +169,11 @@ void main() {
     await boot(tester, run);
     await shot(tester, 'r4-gamble-read');
     // Its name on a plate at the foot, a red band at the top (bad).
-    expect(find.byType(TowerCardBack), findsOneWidget);
-    expect(
-        tester.widget<TowerCardBack>(find.byType(TowerCardBack)).name, 'Wound');
+    final read = find.descendant(
+        of: find.byKey(const Key('tower_card_1')),
+        matching: find.byType(TowerPrintCard));
+    expect(read, findsOneWidget);
+    expect(tester.widget<TowerPrintCard>(read).name, 'Wound');
     expect(find.text('Wound'), findsWidgets);
   });
 

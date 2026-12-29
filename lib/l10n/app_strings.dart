@@ -4155,6 +4155,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana +{n}',
     AppLanguage.fr: 'Mana +{n}',
   },
+  'tower_card_power_mana_mage': {
+    AppLanguage.en: 'Ink +{n}',
+    AppLanguage.fr: 'Encre +{n}',
+  },
   'tower_card_power_block': {
     AppLanguage.en: 'Block {n}',
     AppLanguage.fr: 'Parade {n}',
@@ -4530,6 +4534,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_stat_pick_card': {
     AppLanguage.en: 'Stat point',
     AppLanguage.fr: 'Point de stat',
+  },
+  'tower_stat_pick_choice': {
+    AppLanguage.en: 'your choice',
+    AppLanguage.fr: 'au choix',
   },
   'tower_stat_pick_text': {
     AppLanguage.en: 'Put +1 in a stat of your choice.',
@@ -4926,6 +4934,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_next_loot': {
     AppLanguage.en: 'Next loot: floor {n}',
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
+  },
+  // The one short line of a basic skill's card (print cards): what a rank
+  // really does, +1 to every face of its kind on every die the hero holds
+  // (tower_basic_skills.dart). The face names are the game's own.
+  'skill_line_basic_strike': {
+    AppLanguage.en: '+1 to every Attack face.',
+    AppLanguage.fr: '+1 à chaque face Attaque.',
+  },
+  'skill_line_basic_guard': {
+    AppLanguage.en: '+1 to every Guard face.',
+    AppLanguage.fr: '+1 à chaque face Garde.',
+  },
+  'skill_line_basic_mend': {
+    AppLanguage.en: '+1 to every Heal face.',
+    AppLanguage.fr: '+1 à chaque face Soin.',
+  },
+  'skill_line_basic_focus': {
+    AppLanguage.en: '+1 to every Mana face.',
+    AppLanguage.fr: '+1 à chaque face Mana.',
+  },
+  'skill_line_basic_focus_mage': {
+    AppLanguage.en: '+1 to every Ink face.',
+    AppLanguage.fr: '+1 à chaque face Encre.',
   },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pack',
@@ -10536,6 +10567,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Pain',
     AppLanguage.fr: 'Douleur',
   },
+  'keyword_pain_cost_line': {
+    AppLanguage.en: 'costs {n} health ({pct}% of your max)',
+    AppLanguage.fr: 'coûte {n} PV ({pct}\u00a0% de votre max)',
+  },
   'keyword_pain_desc': {
     AppLanguage.en:
         'the strike hits for double, and costs its roller 8% of their max health.',
@@ -12271,6 +12306,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Roll the party’s dice, then keep or reroll.',
     AppLanguage.fr: 'Lancez les dés du groupe, puis gardez ou relancez.',
   },
+  'die_keep_hint': {
+    AppLanguage.en: 'Tap the die to keep it through a reroll.',
+    AppLanguage.fr: 'Touchez le dé pour le garder à la relance.',
+  },
   'lock_hint': {
     AppLanguage.en:
         'Tap a die to keep it through a reroll. Long-press for details.',
@@ -12470,6 +12509,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'status_shocked_label': {
     AppLanguage.en: 'Shocked',
     AppLanguage.fr: 'Électrisé'
+  },
+  'status_stun_phrase_one': {
+    AppLanguage.en: 'stuns {n} turn',
+    AppLanguage.fr: 'étourdit {n} tour'
+  },
+  'status_stun_phrase_many': {
+    AppLanguage.en: 'stuns {n} turns',
+    AppLanguage.fr: 'étourdit {n} tours'
   },
   'status_stun_label': {
     AppLanguage.en: 'Stun',

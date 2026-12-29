@@ -340,7 +340,7 @@ class _ClanBackdrop extends StatelessWidget {
 
 /// Pictures only (the manager's variant, 26 Dec): a resting hand of three
 /// lies side by side, no card's rule under another, instead of the fan.
-bool handSideBySide = false;
+bool handSideBySide = true;
 
 /// The new gifts as a fanned hand: the cards overlap a little, the [lit] one
 /// rises out of the fan and comes in front. A tap on a card is [onTap]'s.
