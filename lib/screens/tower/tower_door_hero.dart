@@ -16,7 +16,7 @@ import '../../widgets/hero_doll.dart';
 import 'ink/ink_palette.dart';
 
 /// The column's width, at the door's left.
-const double towerDoorHeroWidth = 120;
+const double towerDoorHeroWidth = 92;
 
 /// The figure's height.
 const double towerDoorHeroFigure = 96;
@@ -75,18 +75,26 @@ class TowerDoorHero extends ConsumerWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: onChange,
                 child: Container(
+                  // Two lines in the door's left margin, clear of the
+                  // windows (the manager's note).
                   constraints:
-                      const BoxConstraints(minHeight: 44, minWidth: 96),
+                      const BoxConstraints(minHeight: 44, minWidth: 84),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                       color: inkBlack.withValues(alpha: 0.7),
                       border: Border.all(color: inkPaper, width: 2)),
-                  child: Text(tr(ref, 'tower_change_hero'),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: theme.textTheme.labelLarge
-                          ?.copyWith(color: inkPaper, height: 1.1)),
+                  // Two lines, cut at the first space ("Change / hero",
+                  // « Changer / de héros »), the word never broken.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                        tr(ref, 'tower_change_hero').replaceFirst(' ', '\n'),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: theme.textTheme.labelLarge
+                            ?.copyWith(color: inkPaper, height: 1.1)),
+                  ),
                 ),
               ),
             ),

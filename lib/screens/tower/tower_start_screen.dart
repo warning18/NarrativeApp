@@ -46,6 +46,9 @@ import 'tower_motion.dart';
 import 'tower_providers.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
+/// The door's buttons' red: Enter and Continue alike, bright (2.10.555).
+const Color towerDoorRed = inkRed;
+
 /// Character first (2.10.555): a first visit opens the character page
 /// before the Tower. Tests that walk the old door turn it off.
 bool towerHeroFirstOn = true;
@@ -545,6 +548,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                         child: InkButton(
                                           buttonKey: const Key('tower_climb'),
                                           primary: !saved,
+                                          // The same bright red as Continue
+                                          // (one red for "go on" at the door).
+                                          red: towerDoorRed,
                                           height: saved ? 44 : 48,
                                           minWidth: 190,
                                           label: tr(
@@ -594,6 +600,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         child: InkButton(
           buttonKey: const Key('tower_continue'),
           primary: true,
+          red: towerDoorRed,
           height: _continueHeight - 16,
           minWidth: 210,
           label: [
