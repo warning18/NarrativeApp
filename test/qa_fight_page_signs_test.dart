@@ -311,8 +311,9 @@ void main() {
       final rig = Rig152(tester, '', _en);
       await rig.boot({
         // A climb whose first floor is in fog: there only is a move hidden
-        // (2.10.518: the Tower tells the others).
-        ...runPrefs152(climb152(9, events: 0).copyWith(floor: 1)),
+        // (2.10.518: the Tower tells the others). Begun on rules 36: rules
+        // 37 clears a new climb's floors 1 to 5.
+        ...runPrefs152(climb152(9, events: 0, rules: 36).copyWith(floor: 1)),
         'tower_discovery_v1': veteran
             ? '{"unlocked":["stats","gear","dice","gold","marks","weather",'
                 '"kept","fast","odds","flag"]}'

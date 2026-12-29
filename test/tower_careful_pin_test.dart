@@ -111,6 +111,8 @@ void main() {
     // was 50 / 5825 (on 8,000 seeds the careful mage 24.55 % ± 0.94).
     // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 57 / 5837
     // (on 8,000 seeds 24.55 -> 24.62 %).
-    expect(pin, (top: 57, floorSum: 5843));
+    // 2.10.550, rules 37 (floors 1 to 5 under a clear sky; QA's OK): was
+    // 57 / 5843.
+    expect(pin, (top: 57, floorSum: 5839));
   });
 }

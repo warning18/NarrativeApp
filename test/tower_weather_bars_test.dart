@@ -71,8 +71,9 @@ void main() {
       (tester) async {
     final wrong = <String>[];
     for (final (sky, floor, storm) in [
-      (WeatherKind.rain, 3, true),
-      (WeatherKind.fog, 3, false),
+      // Floor 8: rules 37 clears floors 1 to 5.
+      (WeatherKind.rain, 8, true),
+      (WeatherKind.fog, 8, false),
       (WeatherKind.dust, 13, true),
       (WeatherKind.ash, 13, false),
       (WeatherKind.snow, 23, false),
