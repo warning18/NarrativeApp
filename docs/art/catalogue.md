@@ -540,3 +540,7 @@ Files for UX-2: `art/handoff/card-gestures-chosen/` (bare card, gesture layer, s
 - **Blank Judge, floor 10, standing**: FINAL (user approved). A new hand-made drawing from the old one (reaching arm removed, right half mirrored, robe painted as folds), `art/handoff/giant-judge-standing/judge_standing_free_v3_180x320.png` + `anim/` (slow 1 px breath, chain, long pauses, background 0 px). Earlier tries (lean/sway/breath/gestures, S1/S2) in `art/handoff/giant-idles`, `giant-judge-final`, `giant-judge-still`, `slow-breath`. Scripts `art/pixellab-cards-boosters/giantJ*.py`, `standJ*.py`.
 - **Lantern giant** (`tower_lantern_giant`): `art/handoff/giant-lantern/` (breath 1 px, cage flame, robe lanterns' glow; 12.6 s loop; background 0 px outside the outline).
 - Hero seen from behind, slow breath for the 25 dolls: `art/handoff/hero-north-breath/`.
+- **Banner shroud** (`tower_banner_shroud`): `art/handoff/giant-shroud/` (breath 1 px, swaying hem; no snow strip, snow is weather of the plate; 14 s).
+- **Claimant Morrow** (`claimant_morrow`): `art/handoff/giant-morrow/` (eye glow, sand trickle; 216 pixels ever change; 12 s).
+- **Void Sovereign** (`void_sovereign`): `art/handoff/giant-void-sovereign/` (breath of upper body, stairs glow; the sky through his chest is plate; 14 s).
+- Titan (`descent_waking_finger`): leans/reaches as drawn; waiting for the Manager's pick (keep pose / hand-made standing / PixelLab).
