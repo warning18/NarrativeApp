@@ -13,7 +13,7 @@ before `: ; ! ?` and `%`. No lore on the card. Keys: `tower_oath_<clan>_gain`,
 
 | key | EN | FR |
 |---|---|---|
-| dominion_gain | Your hits deal +{n}; Skill blows a bit less. | Vos coups infligent +{n}, un peu moins pour les compétences. |
+| dominion_gain | Attacks deal +{n}, skills +{m}. | Les attaques infligent +{n}, les compétences +{m}. |
 | dominion_cost | One roll fewer each round. | Un lancer de moins par manche. |
 | vigil_gain | Heal {n} at the start of each round. | Soin de {n} au début de chaque manche. |
 | vigil_cost | Your hits deal {n} less. | Vos coups infligent {n} de moins. |
@@ -21,10 +21,10 @@ before `: ; ! ?` and `%`. No lore on the card. Keys: `tower_oath_<clan>_gain`,
 | compact_cost | Your hits deal {n} less. | Vos coups infligent {n} de moins. |
 | mire_gain | Your hits add {n} poison to the foe, up to {max}. | Vos coups ajoutent {n} de poison à l’ennemi, jusqu’à {max}. |
 | mire_cost | Each fight starts with {n} poison on you. | Chaque combat commence avec {n} de poison sur vous. |
-| crows_gain_1 | Your Momentum builds twice as fast, and holds through one hit. | Votre Élan monte deux fois plus vite, et tient encore un coup. |
-| crows_gain_2 | Your Momentum builds twice as fast, and holds through two hits. | Votre Élan monte deux fois plus vite, et tient encore deux coups. |
-| crows_gain_3 | Your Momentum builds twice as fast, and holds through three hits. | Votre Élan monte deux fois plus vite, et tient encore trois coups. |
-| crows_cost | A hit you take ends your Momentum. | Un coup reçu brise votre Élan. |
+| crows_gain_1 | Your Momentum builds twice as fast and survives one hit. | Votre Élan monte deux fois plus vite et survit à un coup. |
+| crows_gain_2 | Your Momentum builds twice as fast and survives two hits. | Votre Élan monte deux fois plus vite et survit à deux coups. |
+| crows_gain_3 | Your Momentum builds twice as fast and survives three hits. | Votre Élan monte deux fois plus vite et survit à trois coups. |
+| crows_cost | One more hit ends it. | Un coup de plus le brise. |
 
 (If a line is too long on the card, the short forms: Compact gain "Block now, strike back next hit: {n}%." / « Bloquez, rendez au prochain coup\u00a0: {n}\u00a0%. ».)
 
@@ -56,3 +56,13 @@ card, not in the log.)
   Descent twin `descent_clan_sworn_hint`: "...after depth {n}'s guardian." / « ...après le gardien de la profondeur\u00a0{n}. »
 - `tower_oath_die_yours`: EN "The clan's die is yours: it is in your bag." / FR « Le dé du clan est à vous\u00a0: il est dans votre sac. »
 - `tower_mastery_die_in_bag` ("In your bag from the first floor.") is the *calling's* mastery die: unchanged.
+
+## Two fight tooltips
+
+- `tower_oath_tip_riposte`: EN "Riposte: what you block is added to your next hit." / FR « Riposte\u00a0: ce que vous bloquez s’ajoute à votre prochain coup. »
+- `tower_oath_tip_momentum`: EN "Momentum: builds with every strike you land. Enough hits taken break it." / FR « Élan\u00a0: monte à chaque coup porté. Assez de coups reçus le brisent. »
+
+## Dominion and Crows, as read on the cards
+
+- Dominion: `{n}` = the Attack bonus (+1/+2/+3), `{m}` = the Skill bonus (+1/+1/+2): both are Core's figures; "Attacks deal +2, skills +1" is what step II reads.
+- Crows: the gain says how many hits Momentum survives (one, two, three); the cost is what comes after: one more hit ends it. Core's rule: Momentum holds through that many hits taken in a fight, and the next one ends it.
