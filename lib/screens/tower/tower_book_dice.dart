@@ -9,9 +9,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/combat_engine.dart' show maxSkillTier, skillPowerAt;
+import '../../combat/combat_engine.dart'
+    show SkillPowerKind, maxSkillTier, skillPowerAt;
 import '../../combat/enemy_intent.dart' show elementLabel;
 import '../../combat/dice_faces.dart' show skillDescriptionOf, skillDisplayName;
+import '../../combat/skill_extras.dart' show SkillExtras;
 import '../../data/sim_combat.dart';
 import '../../data/tower/tower_card_rarity.dart';
 import '../../data/tower/tower_hero.dart' show TowerData;
@@ -338,6 +340,22 @@ class _SkillPage extends ConsumerWidget {
             skillId,
             math.min(tier + 1, maxSkillTier),
           );
+    // What the blow does to the foes beside its target ("To other foes 8"),
+    // as the old pop-in said it.
+    final record = (data.skills[skillId] as Map?)?.cast<String, dynamic>();
+    final extras = record == null ? null : SkillExtras.fromRecord(record);
+    final power = record == null
+        ? null
+        : skillPowerAt(
+            record,
+            tier,
+            baseDamage: hero.baseDamage,
+            wardRanks: run.wardRanks,
+            rankFloor: run.rankFloor,
+          );
+    final splash = extras != null && power?.kind == SkillPowerKind.damage
+        ? (power!.value * extras.splashShare).round()
+        : 0;
     final reward = TowerReward(TowerRewardKind.skill, id: skillId);
     const ink = towerBookInk;
     Widget line(String label, Widget right) => Container(
@@ -436,6 +454,20 @@ class _SkillPage extends ConsumerWidget {
                           t('tower_book_next_rank'),
                           Text(
                             '${now.$2} \u2192 ${next.$2} ${now.$1}',
+                            style: towerBookType(
+                              18,
+                              ink,
+                              weight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      if (splash > 0)
+                        line(
+                          t(extras!.splashTargets == 1
+                              ? 'splash_label_one'
+                              : 'splash_label'),
+                          Text(
+                            '$splash',
                             style: towerBookType(
                               18,
                               ink,

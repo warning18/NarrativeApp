@@ -22,9 +22,8 @@ import 'ink/ink_palette.dart';
 import 'tower_discovery.dart';
 import 'tower_sky_view.dart' show TowerSkyChip;
 
-/// The discovery ids of the fire's one-time hints: the ring on the bag and on
-/// the weather chip goes for good at the first tap.
-const String towerFireBagSeen = 'fire_bag';
+/// The discovery id of the fire's one-time hint: the ring on the weather chip
+/// goes for good at the first tap.
 const String towerFireSkySeen = 'fire_sky';
 
 /// Whether the hint [id] still shows (not tapped yet on this save).
