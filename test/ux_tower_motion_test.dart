@@ -38,8 +38,8 @@ void main() {
     for (final d in [TowerMotion.step, TowerMotion.open, TowerMotion.fly]) {
       expect(d.inMilliseconds, lessThanOrEqualTo(400));
     }
-    // The pouch's tear is the one longer move, 0.8 to 1.2 s (the user).
-    expect(TowerMotion.unlace.inMilliseconds, inInclusiveRange(1400, 1600));
+    // The pack's unlacing is the one longer move, about 2.4 s (the user: 1.5 s was too quick).
+    expect(TowerMotion.unlace.inMilliseconds, inInclusiveRange(2300, 2500));
   });
 
   testWidgets(
