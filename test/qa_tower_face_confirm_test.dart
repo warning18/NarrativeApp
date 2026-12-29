@@ -26,6 +26,7 @@ import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_notices.dart';
 import 'support/tower_data.dart';
 
 /// Seeds whose first roll lands the Tower Face (found with QA_TF_PROBE=1).
@@ -67,6 +68,7 @@ Future<void> _boot(WidgetTester tester, int fightSeed) async {
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
+  await closeTowerArrival(tester);
   await tapKey('tower_fight');
   await settle(12);
 }
