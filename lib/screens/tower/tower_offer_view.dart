@@ -689,6 +689,10 @@ Widget _styledCardFor(
   final card = TowerStyledCard(
     key: key,
     style: style,
+    rarity: towerCardRarityOf(reward, data),
+    printVariant: reward.kind == TowerRewardKind.gear
+        ? _towerGearPrintVariant(row(itemsSchema))
+        : 0,
     kind: reward.kind == TowerRewardKind.gear
         ? _towerGearKindWord(ref, reward.id, t.kind)
         : _towerKindWithElement(ref, run, data, reward, t.kind, data0),
@@ -792,6 +796,18 @@ String _towerKindWithElement(WidgetRef ref, TowerRun run, TowerData data,
 /// reader's language ("Weapon", "Shield", "Body", "Legs", "Head", "Feet",
 /// "Banner": the forge's slot words), not the word "Gear". A shield is a
 /// Weapon-slot piece that hits for nothing and blocks.
+/// The print card's gesture class of a piece of gear: 0 a weapon (the circle),
+/// 1 a shield or a piece of armour (the sweep), 2 anything else worn (the drop).
+int _towerGearPrintVariant(Map<String, dynamic> item) {
+  final slot = '${item['equipSlot'] ?? ''}';
+  if (slot == 'Weapon') {
+    final shield = ((item['attackDamage'] as num?) ?? 0) == 0 &&
+        ((item['armor'] as num?) ?? 0) > 0;
+    return shield ? 1 : 0;
+  }
+  return const {'Top', 'Head', 'Bottom', 'Foot'}.contains(slot) ? 1 : 2;
+}
+
 String _towerGearKindWord(WidgetRef ref, String itemId, String fallback) {
   final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
   final item = (items[itemId] as Map?)?.cast<String, dynamic>();
@@ -2271,7 +2287,7 @@ Widget _towerGearArt(String itemId, {bool onGround = false}) => ColoredBox(
       // On Art's gear ground the piece stands on the ground itself.
       color: onGround ? Colors.transparent : const Color(0xFFE7E1CD),
       child: Center(
-        child: ItemPixelIcon(itemId, null, size: 64),
+        child: ItemPixelIcon(itemId, null, size: towerPrintCardsOn ? 160 : 64),
       ),
     );
 

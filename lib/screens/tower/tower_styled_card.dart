@@ -25,6 +25,7 @@ import 'tower_tattoo_back.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 import 'tower_oath_line.dart';
+import 'tower_print_card.dart';
 
 /// The styles, one per kind of card on a table.
 enum TowerCardStyle {
@@ -177,9 +178,13 @@ const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
       'assets/visuals/tower_cards/card_panel_purse.png', Palette.apolloNavy),
 };
 
+/// Whether the loot, skill, spell and die cards are drawn as abstract prints
+/// (tower_print_card.dart). Off: pictures for the user only, nothing shown.
+bool towerPrintCardsOn = false;
+
 /// The drawn size of a card (width x height); a fan scales it.
-const double towerStyledCardWidth = 122;
-const double towerStyledCardHeight = 201;
+const double towerStyledCardWidth = 112;
+const double towerStyledCardHeight = 207;
 
 class _Look {
   const _Look({
@@ -307,7 +312,16 @@ class TowerStyledCard extends StatelessWidget {
     this.art,
     this.ground,
     this.panel,
+    this.rarity = 0,
+    this.printVariant = 0,
   });
+
+  /// The rarity, 0 common to 4 legendary (its dots on the print card).
+  final int rarity;
+
+  /// Which of the family's gestures the print card wears (gear: 0 weapon, 1
+  /// armour, 2 other; the others: a stable index of the card's id).
+  final int printVariant;
 
   /// The painted ground behind the picture (Art's ink set, v2.10.409): an
   /// asset path; the picture over it is then a keyed emblem, or an item's
@@ -413,7 +427,88 @@ class TowerStyledCard extends StatelessWidget {
           .copyWith(fontStyle: FontStyle.italic);
 
   @override
-  Widget build(BuildContext context) => NoWeather(child: _build(context));
+  Widget build(BuildContext context) => NoWeather(
+      child: towerPrintCardsOn && _printFamily != null
+          ? _print(context)
+          : _build(context));
+
+  /// The family of the print card's gesture, null for the cards that keep
+  /// their own look (a clan's gift, a stat point, a rare, a fuse).
+  String? get _printFamily => switch (style) {
+        TowerCardStyle.gear => 'gear',
+        TowerCardStyle.skill || TowerCardStyle.rankUp => 'skill',
+        TowerCardStyle.spell => 'spell',
+        TowerCardStyle.bundle => 'supplies',
+        TowerCardStyle.purse => 'purse',
+        TowerCardStyle.die => 'die',
+        _ => null,
+      };
+
+  Widget _print(BuildContext context) {
+    final family = _printFamily!;
+    // "Damage 9" / "Damage 14 -> 18": the last number and its word.
+    ({String value, String word})? fromPower() {
+      final p = power;
+      if (p == null || p.trim().isEmpty) return null;
+      final m = RegExp(r'^(.*?)\s*([0-9][0-9 +\-\u2192>]*)$').firstMatch(p);
+      if (m == null || m.group(1)!.isEmpty) return null;
+      return (word: m.group(1)!, value: m.group(2)!.trim());
+    }
+
+    // The two main numbers (ATQ, ARM...), not the resistances: those are in
+    // the sheet.
+    final short = [
+      for (final st in stats)
+        if (st.label.length <= 4) st
+    ];
+    final fromStats = [
+      for (final st in (short.isEmpty ? stats : short).take(2))
+        (value: st.value, word: st.label),
+    ];
+    final numbers = fromStats.isNotEmpty
+        ? fromStats
+        : [if (fromPower() != null) fromPower()!];
+    final isDie = family == 'die';
+    final item = art ??
+        Image.asset(vignette,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink());
+    final cover = HandCardCover.maybeOf(context);
+    return TowerPrintCard(
+      itemSize: family == 'gear' ||
+              family == 'die' ||
+              family == 'purse' ||
+              family == 'supplies'
+          ? 160
+          : 124,
+      coverLeft: cover?.left ?? 0,
+      coverRight: cover?.right ?? 0,
+      gesture: towerPrintGestureFor(
+          family, family == 'gear' ? printVariant : towerPrintHash(name)),
+      slot: kind,
+      name: name,
+      item: item,
+      rarity: rarity,
+      numbers: isDie || contents != null ? const [] : numbers,
+      below: contents != null
+          ? _ContentsRow(contents!, towerPrintInk)
+          : isDie
+              ? Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(text,
+                      style: const TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          height: 1,
+                          color: towerPrintInk,
+                          decoration: TextDecoration.none)),
+                  if (faces != null) SizedBox(height: 30, child: faces),
+                ])
+              : null,
+      lines: numbers.isEmpty && contents == null && !isDie ? text : null,
+    );
+  }
 
   Widget _build(BuildContext context) {
     final look = _lookOf(style);
