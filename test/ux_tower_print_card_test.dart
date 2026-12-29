@@ -195,5 +195,8 @@ void main() {
     ]) {
       expect(src, contains("Key('$key')"), reason: key);
     }
+    // The pips under a lifted gift show the gain ("+2") the pill names.
+    expect(File('lib/screens/tower/tower_oath_line.dart').readAsStringSync(),
+        contains("Key('tower_oath_gain')"));
   });
 }

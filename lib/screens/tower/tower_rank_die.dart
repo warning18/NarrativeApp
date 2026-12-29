@@ -134,6 +134,7 @@ class TowerRankDie extends ConsumerWidget {
     this.tile = 46,
     this.tier = 0,
     this.nudge,
+    this.showNumbers = true,
   });
 
   final TowerRun run;
@@ -149,6 +150,9 @@ class TowerRankDie extends ConsumerWidget {
   /// The stat the card's "+1" chip raises (towerNudgeOn): the step's
   /// number is the hero's with it.
   final String? nudge;
+
+  /// The boxed numbers ("Damage 7 to 9"); a print card already says them.
+  final bool showNumbers;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -273,7 +277,7 @@ class TowerRankDie extends ConsumerWidget {
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (var i = 0; i < faces.length; i++) face(i),
         ]),
-        for (final r in numbers)
+        for (final r in (showNumbers ? numbers : const <dynamic>[]))
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: DecoratedBox(

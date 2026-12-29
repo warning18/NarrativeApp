@@ -75,7 +75,8 @@ import '../../data/tower/tower_clans.dart'
     show towerClanRipple, towerGiftHealthOf;
 import '../../data/tower/tower_events.dart';
 import '../../theme/palette.dart' show Palette;
-import 'ink/ink_palette.dart' show inkGold, inkGrey, inkOnPaper, inkRed;
+import 'ink/ink_palette.dart'
+    show inkBlack, inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
 import 'tower_print_card.dart'
@@ -939,17 +940,28 @@ class _GearNumbers {
   final int more;
 }
 
-/// Every number of a piece of gear, said whole under the lifted card (the
-/// face holds the best two): "Attack 2 · Armour 0 ..." without the ones at 0,
-/// and never compared with the piece worn.
+/// The numbers of a piece of gear its card does not print (the face holds the
+/// best two: a resistance, an element's damage), said under the lifted card;
+/// never compared with the piece worn.
 List<String> towerGearFullLines(
     WidgetRef ref, TowerRun run, TowerData data, String itemId) {
   final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
   final item = (items[itemId] as Map?)?.cast<String, dynamic>();
   String fmt(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
-  return [
+  final all = [
     for (final l in gearStatLines(item, null, ref.watch(appLanguageProvider)))
-      if (l.value != 0) '${l.label} ${fmt(l.value)}',
+      if (l.value != 0) l,
+  ];
+  // As the card picks them: the short labels first (ATQ, ARM), else any.
+  final short = [
+    for (final l in all)
+      if (l.label.length <= 4) l
+  ];
+  final onCard =
+      (short.isEmpty ? all : short).take(2).map((l) => l.label).toSet();
+  return [
+    for (final l in all)
+      if (!onCard.contains(l.label)) '${l.label} ${fmt(l.value)}',
   ];
 }
 
@@ -1478,7 +1490,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                     data: widget.data,
                     skillId: reward.id,
                     tier: _tierOf(reward),
-                    nudge: _nudgeOf(reward)),
+                    nudge: _nudgeOf(reward),
+                    showNumbers: !towerPrintCardsOn),
               ),
             ];
 
@@ -1712,6 +1725,19 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           TowerRewardKind.bundle,
           TowerRewardKind.purse,
         }.contains(reward.kind);
+    // The number the print card prints is not said again: only what comes
+    // after it ("Dégâts 14 · Brûlure 2" says the burn).
+    final powerShown = power == null
+        ? null
+        : !printed
+            ? power
+            : switch (power.split('\u00b7').skip(1).join('\u00b7').trim()) {
+                '' => null,
+                final more => more,
+              };
+    final gearExtra = towerPrintCardsOn && reward.kind == TowerRewardKind.gear
+        ? towerGearFullLines(ref, widget.run, widget.data, reward.id)
+        : const <String>[];
     final warn = towerPrintCardsOn && reward.kind == TowerRewardKind.die
         ? towerNoInkLine(ref, widget.run, widget.data, reward.id)
         : null;
@@ -1725,15 +1751,15 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
               side: 30,
               alignment: WrapAlignment.start),
         ),
-      if (power != null &&
+      if (powerShown != null &&
           (printed ||
               reward.kind == TowerRewardKind.rare ||
-              towerPowerCutOnFace(context, power,
+              towerPowerCutOnFace(context, power!,
                   paneled: reward.clan.isEmpty &&
                       reward.kind != TowerRewardKind.fuse,
                   small: reward.kind == TowerRewardKind.fuse ||
                       reward.kind == TowerRewardKind.spell)))
-        Text(power,
+        Text(powerShown,
             key: const Key('tower_card_detail_power'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(fontWeight: FontWeight.w700)),
@@ -1744,18 +1770,30 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         Text(text, style: theme.textTheme.bodyMedium),
       // A piece's every number (resistances, an element's damage), never
       // compared with the piece worn (the user's rule).
-      if (towerPrintCardsOn && reward.kind == TowerRewardKind.gear)
-        Text(
-            towerGearFullLines(ref, widget.run, widget.data, reward.id)
-                .join(' \u00b7 '),
+      if (towerPrintCardsOn &&
+          reward.kind == TowerRewardKind.gear &&
+          gearExtra.isNotEmpty)
+        Text(gearExtra.join(' \u00b7 '),
             key: const Key('tower_card_gear_numbers'),
             style: theme.textTheme.bodyMedium
                 ?.copyWith(fontWeight: FontWeight.w700)),
       // A caster's die with no Mana face for its spells.
       if (warn != null)
-        Text(warn,
-            key: const Key('tower_card_no_ink'),
-            style: theme.textTheme.bodyMedium?.copyWith(color: Palette.alert)),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+                color: inkBlack.withValues(alpha: 0.62),
+                borderRadius: BorderRadius.circular(4)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              child: Text(warn,
+                  key: const Key('tower_card_no_ink'),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: Palette.alert.shade200)),
+            ),
+          ),
+        ),
       // A piece's unique effect and set (the December review).
       if (reward.kind == TowerRewardKind.gear)
         for (final line
