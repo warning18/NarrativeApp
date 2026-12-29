@@ -23,6 +23,7 @@ import 'package:narrative_data_app/screens/tower/tower_bookmarks.dart'
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 /// A climb as a won floor leaves it, nothing to choose: [elite] or plain.
 TowerRun _cleared({required bool elite}) {
@@ -118,10 +119,11 @@ void main() {
       }
       expect(over, isEmpty, reason: over.join('\n'));
 
-      // The bag open: each tab opens its own panel, tapped at its middle.
-      await rig.tapKey('tower_fire_bag');
+      // The panel open: each tab opens its own panel, tapped at its middle.
+      await openTowerPanel(tester);
+      await rig.settle(10);
       for (final b in TowerBookmark.values.reversed) {
-        final tab = find.byKey(Key('tower_bookmark_${b.name}'));
+        final tab = find.byKey(Key('tower_ribbon_${b.name}'));
         expect(tab, findsOneWidget);
         await tester.tapAt(tester.getCenter(tab));
         await rig.settle(10);

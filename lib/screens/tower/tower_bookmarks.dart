@@ -33,8 +33,6 @@ import 'ink/ink_palette.dart';
 import 'tower_ink_tabs.dart';
 import 'tower_skill_picture.dart';
 import 'tower_spells_view.dart';
-import 'tower_vica.dart';
-import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
 import '../../widgets/rolling_die.dart';
 import '../../widgets/die_skins.dart';
@@ -66,25 +64,24 @@ TowerBookmark towerTabOf(TowerRewardKind kind) => switch (kind) {
       _ => TowerBookmark.stats,
     };
 
-/// The three tabs. [open] is the one whose view is showing, or null. A card
-/// gained (TowerChange.gained) flies to the tab it changed, which pulses once
-/// (v2.10.120; a quick pulse on Short, nothing when Off).
-class TowerBookmarkTabs extends ConsumerStatefulWidget {
-  const TowerBookmarkTabs({super.key, required this.open, required this.onTap});
+/// The hero's portrait, or the hero himself by the fire (2.10.555: no tab
+/// banners): a card gained (TowerChange.gained) flies to it, which pulses
+/// once (a quick pulse on Short, nothing when Off), and the tabs it changed
+/// are reached (the Tower's discovery).
+class TowerGainWatch extends ConsumerStatefulWidget {
+  const TowerGainWatch({super.key, required this.child});
 
-  final TowerBookmark? open;
-  final void Function(TowerBookmark) onTap;
+  final Widget child;
 
   @override
-  ConsumerState<TowerBookmarkTabs> createState() => _TowerBookmarkTabsState();
+  ConsumerState<TowerGainWatch> createState() => _TowerGainWatchState();
 }
 
-class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
+class _TowerGainWatchState extends ConsumerState<TowerGainWatch>
     with SingleTickerProviderStateMixin {
-  final _keys = {for (final b in TowerBookmark.values) b: GlobalKey()};
+  final _key = GlobalKey();
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: TowerMotion.fly);
-  final _hot = <TowerBookmark>{};
 
   @override
   void dispose() {
@@ -101,19 +98,15 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
       ref.read(towerDiscoveryProvider.notifier).reach(t.name);
     }
     if (motion.off) return;
-    _hot
-      ..clear()
-      ..addAll(tabs);
     _pulse.duration = motion.of(TowerMotion.fly);
     _pulse.forward(from: 0);
     if (!motion.full) return;
-    // The card, small, from the middle of the floor to each tab.
+    // The card, small, from the middle of the floor to the hero.
     final overlay = Overlay.maybeOf(context);
     final size = overlaySizeOf(context);
     if (overlay == null) return;
     for (final reward in change.gained) {
-      final tab = towerTabOf(reward.kind);
-      final box = _keys[tab]!.currentContext?.findRenderObject();
+      final box = _key.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached) continue;
       final to =
           toOverlay(context, box.localToGlobal(box.size.center(Offset.zero)));
@@ -160,76 +153,27 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
   @override
   Widget build(BuildContext context) {
     ref.listen(towerChangesProvider, (_, next) => next.whenData(_gained));
-    final open = widget.open;
-    Widget tab(TowerBookmark b, String glyph, String key) {
-      final isOpen = open == b;
-      return TowerVicaTarget(
-          id: 'tab_${b.name}',
-          child: GestureDetector(
-            key: Key('tower_bookmark_${b.name}'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => widget.onTap(b),
-            child: AnimatedBuilder(
-              animation: _pulse,
-              builder: (context, child) {
-                final p =
-                    _hot.contains(b) ? math.sin(math.pi * _pulse.value) : 0.0;
-                return Transform.scale(
-                  scale: 1 + 0.18 * p,
-                  alignment: Alignment.topCenter,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(boxShadow: [
-                      if (p > 0)
-                        BoxShadow(
-                            color: inkGold.withValues(alpha: 0.9 * p),
-                            blurRadius: 12 * p,
-                            spreadRadius: 2 * p),
-                    ]),
-                    child: child,
-                  ),
-                );
-              },
-              child: InkSeasonBehind(
-                  minWidth: 0,
-                  child: Padding(
-                    key: _keys[b],
-                    padding: const EdgeInsets.only(left: 2),
-                    child: InkTabTag(
-                      open: isOpen,
-                      child: Column(children: [
-                        Image.asset(glyph,
-                            width: IconSize.s32,
-                            height: IconSize.s32,
-                            filterQuality: FilterQuality.none),
-                        const SizedBox(height: 2),
-                        Text(tr(ref, key).toUpperCase(),
-                            maxLines: 1,
-                            style:
-                                inkProse(8, inkPaper, weight: FontWeight.w700)
-                                    .copyWith(letterSpacing: 0.4)),
-                      ]),
-                    ),
-                  )),
-            ),
-          ));
-    }
-
-    return Material(
-      type: MaterialType.transparency,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (towerShows(ref, 'stats'))
-          tab(TowerBookmark.stats, 'assets/visuals/ink/bm_stats.png',
-              'tower_bm_stats'),
-        if (towerShows(ref, 'gear'))
-          tab(TowerBookmark.gear, 'assets/visuals/ink/bm_gear.png',
-              'tower_bm_gear'),
-        if (towerShows(ref, 'dice'))
-          tab(TowerBookmark.dice, 'assets/visuals/ink/bm_dice.png',
-              'tower_bm_dice'),
-        if (towerShows(ref, 'dice'))
-          tab(TowerBookmark.spells, 'assets/visuals/ink/bm_spells.png',
-              'tower_bm_spells'),
-      ]),
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, child) {
+        final p = _pulse.isAnimating ? math.sin(math.pi * _pulse.value) : 0.0;
+        // The glow only while it pulses: a decorated box takes taps, and the
+        // hero's seat lets them through (QA's fire page).
+        if (p <= 0) return child!;
+        return Transform.scale(
+          scale: 1 + 0.18 * p,
+          child: DecoratedBox(
+            decoration: BoxDecoration(boxShadow: [
+              BoxShadow(
+                  color: inkGold.withValues(alpha: 0.9 * p),
+                  blurRadius: 12 * p,
+                  spreadRadius: 2 * p),
+            ]),
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(key: _key, child: widget.child),
     );
   }
 }
@@ -390,11 +334,13 @@ class TowerBookmarkPanel extends ConsumerWidget {
           child: onSwitch == null || !ribbons
               ? Text(tr(ref, title), style: inkDisplay(20, inkPaper))
               : Row(children: [
-                  for (final b in const [
-                    TowerBookmark.gear,
-                    TowerBookmark.stats,
-                    TowerBookmark.dice,
-                    TowerBookmark.spells
+                  // Only the tabs the climb has opened (the Tower's
+                  // discovery: Spells with Dice).
+                  for (final b in [
+                    if (towerShows(ref, 'stats')) TowerBookmark.stats,
+                    if (towerShows(ref, 'gear')) TowerBookmark.gear,
+                    if (towerShows(ref, 'dice')) TowerBookmark.dice,
+                    if (towerShows(ref, 'dice')) TowerBookmark.spells,
                   ])
                     Flexible(
                       child: GestureDetector(

@@ -18,6 +18,7 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 const _phone = Size(384, 832);
 
@@ -58,6 +59,7 @@ void main() {
   testWidgets(
       '#1793: an à la carte Heat ticked on the Heat step is the Heat the climb '
       'plays', (tester) async {
+    towerDoorWithoutHero();
     const picked = {TowerHeatRule.embers, TowerHeatRule.smoke};
     final rig = Rig152(tester, '', AppLanguage.en);
     await rig.boot({

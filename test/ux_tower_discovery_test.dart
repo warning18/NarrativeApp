@@ -23,6 +23,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_screens_152.dart' show climb152, runPrefs152;
+import 'support/tower_panel.dart';
 
 void main() {
   setUp(() => towerDiscoveryOn = true);
@@ -48,8 +49,14 @@ void main() {
 
   Finder key(String k) => find.byKey(Key(k));
 
+  /// Whether the discovery has opened the tab [k] (2.10.555: no banner of
+  /// its own on the floor to look for).
+  bool shows(ProviderContainer c, String k) =>
+      c.read(towerDiscoveryProvider).shows(k);
+
   // One test for every case (a second one in a file leaks the first's state).
   testWidgets('the Tower is discovered as the climb goes on', (tester) async {
+    towerDoorWithoutHero();
     await tester.runAsync(loadAppFonts);
     final first = climb152(5, calling: 'mage', events: 0);
     const fresh = {'tower_discovery_v1': '{"unlocked":[]}'};
@@ -58,14 +65,14 @@ void main() {
     var c = await boot(tester, first, fresh);
     expect(key('tower_fight'), findsOneWidget);
     for (final k in ['stats', 'gear', 'dice']) {
-      expect(key('tower_bookmark_$k'), findsNothing, reason: k);
+      expect(shows(c, k), isFalse, reason: k);
     }
     expect(key('tower_coin_chip'), findsNothing);
     final d = c.read(towerDiscoveryProvider.notifier);
     d.reach('stats');
     await settleRounds(tester, rounds: 6, realMs: 20);
-    expect(key('tower_bookmark_stats'), findsOneWidget);
-    expect(key('tower_bookmark_gear'), findsNothing);
+    expect(shows(c, 'stats'), isTrue);
+    expect(shows(c, 'gear'), isFalse);
     // One line, once: Vica walks in and says it (2.10.415), Got it sends
     // her away, and it does not come back.
     await tester.pump(const Duration(seconds: 2));
@@ -80,8 +87,8 @@ void main() {
     d.reach('gear');
     d.reach('dice');
     await settleRounds(tester, rounds: 6, realMs: 20);
-    expect(key('tower_bookmark_gear'), findsOneWidget);
-    expect(key('tower_bookmark_dice'), findsOneWidget);
+    expect(shows(c, 'gear'), isTrue);
+    expect(shows(c, 'dice'), isTrue);
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
 
@@ -103,7 +110,7 @@ void main() {
 
     // Show everything opens all, and tells nothing.
     c = await boot(tester, first, {'tower_show_all': true, ...fresh});
-    expect(key('tower_bookmark_dice'), findsOneWidget);
+    expect(shows(c, 'dice'), isTrue);
     expect(key('tower_coin_chip'), findsOneWidget);
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
@@ -111,7 +118,7 @@ void main() {
     // A player with Tower data already (nothing saved here yet) finds it all
     // open and is told nothing.
     c = await boot(tester, first, const {});
-    expect(key('tower_bookmark_gear'), findsOneWidget);
+    expect(shows(c, 'gear'), isTrue);
     expect(key('tower_coin_chip'), findsOneWidget);
     expect(c.read(towerDiscoveryProvider).pending, isEmpty);
     await tester

@@ -15,6 +15,7 @@ import 'package:narrative_data_app/screens/tower/tower_vica.dart'
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_screens_152.dart' show climb152, runPrefs152;
+import 'support/tower_panel.dart';
 
 void main() {
   setUp(() => towerDiscoveryOn = true);
@@ -53,13 +54,13 @@ void main() {
     expect(key('tower_reveal_stats'), findsOneWidget);
     expect(key('tower_reveal_gear'), findsNothing, reason: 'one at a time');
     // The Stats tab under her still opens, and that reads her line.
-    await tester.tap(key('tower_bookmark_stats'));
+    await openTowerTab(tester, 'stats');
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_reveal_stats'), findsNothing);
     // A tap on the ringed tab does what the line says, in one tap.
     expect(key('tower_bookmark_panel_stats'), findsOneWidget);
     expect(container.read(towerDiscoveryProvider).pending, ['gear']);
-    await tester.tap(key('tower_bookmark_stats'));
+    await tester.tap(key('tower_bookmark_close'));
     await settleRounds(tester, rounds: 6, realMs: 20);
     // One line a floor (#1863): the Gear's waits for the next floor.
     expect(key('tower_reveal_gear'), findsNothing, reason: 'one line a floor');
@@ -67,9 +68,9 @@ void main() {
     // On the next floor (a new visit here), the next line, and Got it sends
     // her away.
     towerVicaNewVisit();
-    await tester.tap(key('tower_bookmark_stats'));
+    await openTowerTab(tester, 'stats');
     await settleRounds(tester, rounds: 6, realMs: 20);
-    await tester.tap(key('tower_bookmark_stats'));
+    await tester.tap(key('tower_bookmark_close'));
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_reveal_gear'), findsOneWidget);
     await tester.tap(key('tower_vica_line_tap'));

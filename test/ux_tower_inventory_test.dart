@@ -20,6 +20,7 @@ import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   towerPinRulesOff();
@@ -52,7 +53,7 @@ void main() {
         settleRounds(tester, rounds: n, realMs: 40);
     await settle(30);
 
-    await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
+    await openTowerTab(tester, 'gear');
     await settle();
     expect(find.byKey(const Key('tower_bookmark_panel_gear')), findsOneWidget);
     expect(find.byKey(const Key('tower_inventory_niche')), findsOneWidget);
