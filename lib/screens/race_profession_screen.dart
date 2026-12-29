@@ -36,6 +36,7 @@ import '../theme/icon_sizes.dart';
 import '../data/tower/tower_mastery.dart'
     show towerMasteryOn, towerMasteryRankOf;
 import 'tower/tower_look.dart' show TowerPanelStyle;
+import 'tower/tower_calling_card.dart';
 import 'tower/tower_calling_tiles.dart';
 import 'tower/tower_mastery_view.dart';
 import 'tower/tower_providers.dart' show towerProvider;
@@ -413,12 +414,22 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           ),
           const SizedBox(height: 8),
         ],
+        // The calling's card (2.10.548, the user's A3): its emblem, its name
+        // and how hard it is, one plain sentence; its paths and clans behind
+        // a tap.
         if (_step == 1)
-          KeyedSubtree(key: _callingCardKey, child: card(shown, branches: true))
+          KeyedSubtree(
+              key: _callingCardKey,
+              child: TowerCallingCard(
+                  book: book,
+                  id: shown,
+                  descent: widget.descent,
+                  people: _selectedRaceId,
+                  selected: shown == pickedHere,
+                  lockedNote: widget.locks[shown],
+                  onTap: () => pick(shown)))
         else
           card(shown),
-        if (_step == 1 && _selectedRaceId != null)
-          TowerHeroClans(people: _selectedRaceId!, calling: shown),
         // The calling's mastery: its rank strip, and (the switch on) the
         // sidegrade die it opens at rank 2.
         if (_step == 1) ...[

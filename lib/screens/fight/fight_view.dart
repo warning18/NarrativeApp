@@ -1692,6 +1692,11 @@ extension _FightView on _FightScreenState {
   /// shows the skill's own pixel icon instead).
   Widget _buildFaceGlyph(DiceFaceResult face,
       {double size = 28, bool plated = false}) {
+    // The Empty Face (rules 28) as on the cube: the dashed inset, never the
+    // blank skill's sparkles (#1982, the Tracker's next-face tile).
+    if (face.type == 'Skill' && towerShowsEmpty(face.linkedSkillID)) {
+      return EmptyFaceMark(size: size);
+    }
     if (face.type == 'Skill') {
       return SkillPixelIcon(_effectiveSkillId(face), size: size);
     }

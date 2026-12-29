@@ -153,6 +153,10 @@ void main() {
     await boot(tester, 'en', 412, clans: true);
     await tester.tap(find.byKey(const Key('rp_calling_tile_warrior')));
     await settleRounds(tester, rounds: 12, realMs: 60);
+    // Behind "Paths and clans" since 2.10.548 (the user's A3).
+    expect(find.byKey(const Key('rp_hero_clans')), findsNothing);
+    await tester.tap(find.byKey(const Key('tower_calling_paths_warrior')));
+    await settleRounds(tester, rounds: 12, realMs: 60);
     expect(find.byKey(const Key('rp_hero_clans')), findsOneWidget);
     await shot(tester, 'step2-elf-412-en-clans');
     expect(tester.takeException(), isNull);
