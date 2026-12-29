@@ -101,6 +101,27 @@ void main() {
     expect(closed, isTrue, reason: 'it closes at once, nothing waits');
   });
 
+  testWidgets(
+      'a plain floor whose dice cannot be read: the hint alone, waiting',
+      (tester) async {
+    var closed = false;
+    await page(
+        tester,
+        TowerArrival(
+            floor: 2,
+            effects: const [],
+            dicePerceptionHint: true,
+            onClose: () => closed = true));
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.byKey(const Key('tower_arrival_hint_only')), findsOneWidget);
+    expect(find.byKey(const Key('tower_arrival_banner')), findsNothing,
+        reason: 'no "Floor N" band');
+    expect(closed, isFalse);
+    await tester.tapAt(const Offset(20, 700));
+    await tester.pump(const Duration(seconds: 1));
+    expect(closed, isTrue);
+  });
+
   testWidgets('the d20\'s verdict waits, says so, and one tap goes on',
       (tester) async {
     var done = false;
