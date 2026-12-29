@@ -16,6 +16,8 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -24,6 +26,9 @@ import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   pinTodaysFightPage();
   for (final h in [800.0, 640.0]) {
     testWidgets('floor 15 at 360x$h: the words, the buttons, the throw',

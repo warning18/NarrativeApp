@@ -113,6 +113,7 @@ import 'tower_inventory.dart';
 import 'tower_door_step.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'tower_arrival.dart';
+import '../../widgets/tap_notice.dart' show noticesWaitForTap;
 import 'tower_popins.dart';
 import 'tower_dice_read.dart';
 import 'tower_motion.dart';
@@ -365,6 +366,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     // An ambush floor opens with the banner, then the fight (Tower only).
     if (_ambushFloor(run, data)) {
       _ambushUp = key;
+    } else if (noticesWaitForTap &&
+        towerArrivalEffectsOf(run, towerFloorEffectsOf(run, data)).isEmpty &&
+        !towerDiceUnreadable(run, data)) {
+      // Nothing to say (551): no notice at all, so no tap or back press is
+      // spent on one, and Vica's tip comes at once.
     } else {
       _arrivalUp = key;
     }

@@ -1,6 +1,7 @@
 // The Tower bosses move (fight_boss_anim.dart, Art's south strips): the idle
-// ping-pongs at 6 fps, the attack plays 8 frames at 10 fps once, every id has
-// its two strips, and the figure shows the animation (the still without it).
+// ping-pongs at 3 fps (half its first 6, 2.10.551), the attack plays 8
+// frames at 10 fps once, every id has its two strips, and the figure shows
+// the animation (the still without it).
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,9 +13,12 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 void main() {
   test('the idle breathes 0..7 then back, the attack runs once', () {
+    // Half the first pace (the user on 2.10.548: "idle animation is too
+    // quick").
+    expect(bossIdleFps, 3);
     expect([
       for (var i = 0; i < 16; i++)
-        bossIdleFrameAt(Duration(milliseconds: i * 1000 ~/ 6 + 1))
+        bossIdleFrameAt(Duration(milliseconds: i * 1000 ~/ bossIdleFps + 1))
     ], [
       0,
       1,

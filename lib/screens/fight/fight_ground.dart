@@ -547,13 +547,22 @@ extension _FightGround on _FightScreenState {
     return holes;
   }
 
-  /// Shows [toast] for about two seconds (the omen, then the break).
+  /// Shows [toast] (the omen, then the break) until the player's next tap
+  /// (2.10.551: no timed notice; that tap goes on to the fight), about two
+  /// seconds in the tests. The break takes the omen's place.
   void _showAnomalyToast(_AnomalyToast toast) {
     _anomalyToastTimer?.cancel();
+    _anomalyToastUntap?.call();
     _anomalyToast.value = toast;
-    _anomalyToastTimer = Timer(const Duration(milliseconds: 2400), () {
+    void hide() {
       if (mounted) _anomalyToast.value = null;
-    });
+    }
+
+    if (noticeStay(const Duration(milliseconds: 2400)) case final s?) {
+      _anomalyToastTimer = Timer(s, hide);
+    } else {
+      _anomalyToastUntap = onNextTap(hide);
+    }
   }
 
   /// The anomaly's atmosphere over the whole fight, above the panels and the

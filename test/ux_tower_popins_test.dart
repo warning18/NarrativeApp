@@ -19,6 +19,8 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/screens/tower/tower_vica.dart'
     show TowerVicaGuide;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fonts.dart';
 import 'support/pump.dart';
@@ -34,6 +36,9 @@ Widget _host(Widget child, {List<Override> overrides = const []}) =>
     );
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   setUp(() {
     towerPouchOverride = false;
     towerDoorsOverride = false;

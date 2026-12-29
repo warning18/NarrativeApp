@@ -1105,7 +1105,9 @@ extension _FightBoardView on _FightScreenState {
             : null,
         onTap: final_
             ? () => showImmersiveNotice(context,
-                icon: Icons.lock_outline, message: tr(ref, 'dice_sealed_tip'))
+                icon: Icons.lock_outline,
+                message: tr(ref, 'dice_sealed_tip'),
+                duration: noticeStay(const Duration(milliseconds: 2200)))
             : null,
         onLongPress: face == null
             ? null

@@ -144,7 +144,8 @@ void towerPacketPrecache(BuildContext context, Iterable<TowerPouch> pouches,
 }
 
 /// When card [i] of the opening starts to rise, and how long it takes, as
-/// shares of the opening (0.8, 0.93 and 1.06 s of 1.5 s; 0.3 s each).
+/// shares of the opening (a third of it, then a twelfth of it apart; a fifth
+/// each), so they follow its duration (TowerMotion.unlace).
 double towerPacketCardStart(int i) => (0.8 + 0.13 * i) / 1.5;
 const double towerPacketCardSpan = 0.3 / 1.5;
 

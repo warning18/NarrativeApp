@@ -14,6 +14,7 @@ import '../../theme/icon_sizes.dart';
 import '../../widgets/fit_title.dart';
 import '../../widgets/immersive_notice.dart';
 import '../../widgets/ink_confirm.dart';
+import '../../widgets/tap_notice.dart' show noticeStay;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -527,7 +528,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
           key: const Key('tower_descent_locked'),
           borderRadius: BorderRadius.circular(towerSeamRadius),
           onTap: () => showImmersiveNotice(context,
-              icon: Icons.lock_outline, message: tr(ref, 'descent_locked_tap')),
+              icon: Icons.lock_outline,
+              message: tr(ref, 'descent_locked_tap'),
+              duration: noticeStay(const Duration(milliseconds: 2200))),
           child: Container(
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -586,7 +589,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                       onTap: () => showImmersiveNotice(context,
                           icon: Icons.info_outline,
                           message: _fill(tr(ref, 'descent_start_line'),
-                              {'max': descentDepths})),
+                              {'max': descentDepths}),
+                          duration:
+                              noticeStay(const Duration(milliseconds: 2200))),
                       child: Row(children: [
                         Flexible(
                           child: FittedBox(

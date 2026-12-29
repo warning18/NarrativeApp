@@ -30,6 +30,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_notices.dart';
 import 'support/tower_data.dart';
 
 /// The seed of every fight's dice (env QA_BOSS_SEED to try others).
@@ -109,6 +110,7 @@ void main() {
                     !value.startsWith('tower_fight_faces_')),
             _ => false,
           });
+      await closeTowerArrival(tester);
       if (fight.evaluate().isNotEmpty) {
         floor++;
         // The fifth fight is the warden's: no floor was skipped on the way.

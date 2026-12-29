@@ -1965,9 +1965,19 @@ extension _FightSimple on _FightScreenState {
   /// Starts the clock that marks the hurry hint as seen (a few seconds after
   /// it first shows); true so it can sit in a condition.
   bool _armHurryHint() {
-    _hurryHintTimer ??= Timer(const Duration(seconds: 4), () {
+    void seen() {
       if (mounted) ref.read(hurryHintSeenProvider.notifier).setEnabled(true);
-    });
+    }
+
+    // Seen at the player's next tap (2.10.551: no timed notice; the tap
+    // hurries the foes as the hint says), four seconds in the tests.
+    if (_hurryHintTimer == null && _hurryHintUntap == null) {
+      if (noticeStay(const Duration(seconds: 4)) case final s?) {
+        _hurryHintTimer = Timer(s, seen);
+      } else {
+        _hurryHintUntap = onNextTap(seen);
+      }
+    }
     return true;
   }
 
@@ -2012,15 +2022,26 @@ extension _FightSimple on _FightScreenState {
   /// The potion's first tap says what it is and gives; the second drinks.
   void _simplePotionTap() {
     _potionArm?.cancel();
+    _potionUntap?.call();
+    _potionUntap = null;
     if (_potionArmed) {
       _update(() => _potionArmed = false);
       _usePotion();
       return;
     }
     _update(() => _potionArmed = true);
-    _potionArm = Timer(const Duration(seconds: 5), () {
+    void disarm() {
       if (mounted && _potionArmed) _update(() => _potionArmed = false);
-    });
+    }
+
+    // It stays armed until the next tap (2.10.551, the user: nothing timed):
+    // on the potion it drinks, anywhere else it lets go. Five seconds in the
+    // tests.
+    if (noticeStay(const Duration(seconds: 5)) case final s?) {
+      _potionArm = Timer(s, disarm);
+    } else {
+      _potionUntap = afterNextTap(disarm);
+    }
   }
 
   /// "Floor 12" for a Tower climb, "Depth 3" in the Descent, null elsewhere.

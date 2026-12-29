@@ -96,6 +96,7 @@ void main() {
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
+      await dismissPopins(tester);
       await tapKey('tower_fight');
       await settle(12);
       // The foes' throw (and, in an ambush, their blows) comes first: Roll is

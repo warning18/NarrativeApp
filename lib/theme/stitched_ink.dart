@@ -1,4 +1,5 @@
 import 'frame_style.dart';
+import '../widgets/tap_notice.dart' show tipStay;
 import 'package:flutter/material.dart';
 import 'palette.dart';
 import 'pixel_chip.dart';
@@ -494,6 +495,9 @@ ThemeData buildAppTheme(ColorScheme scheme, {FrameStyle? frames}) {
       borderRadius: const BorderRadius.all(Radius.circular(2)),
     ),
     tooltipTheme: TooltipThemeData(
+      // A tip stays until the next tap anywhere (2.10.551, the user: "no
+      // timed one please"), Flutter's own pace in the tests.
+      showDuration: tipStay(),
       textStyle: TextStyle(
         fontFamily: InkFonts.system,
         fontSize: 12,
