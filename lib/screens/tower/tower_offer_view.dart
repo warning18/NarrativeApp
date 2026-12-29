@@ -772,7 +772,7 @@ Widget _styledCardFor(
         (towerPrintCardsOn && reward.kind == TowerRewardKind.spell
             ? [
                 TowerCardStat(
-                    tr(ref, 'mana_label'),
+                    tr(ref, run.professionId == 'mage' ? 'face_mana_label_mage' : 'mana_label'),
                     '${(data.spells[reward.id] as Map?)?['manaCost'] ?? ''}',
                     null)
               ]
@@ -2658,7 +2658,7 @@ String? towerCardPowerLine(
     ].join(' \u00b7 ');
   }
   return [
-    tr(ref, 'tower_card_power_${now.kind.name}').replaceAll('{n}', n),
+    tr(ref, 'tower_card_power_${now.kind.name}${now.kind.name == 'mana' && run.professionId == 'mage' ? '_mage' : ''}').replaceAll('{n}', n),
     // A healing ward's rank is its block's (Lantern Ward).
     if (next != null && now.kind != SkillPowerKind.block)
       ..._towerWardRankPart(ref, skill, tier, run.wardRanks),
