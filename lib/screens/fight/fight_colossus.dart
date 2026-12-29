@@ -439,17 +439,30 @@ extension _FightColossus on _FightScreenState {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  FightHpText(
-                                      hp: _shownHp(
-                                          'm:${hero.id}', hero.currentHealth),
-                                      maxHp: hero.maxHealth,
-                                      preview: incoming,
-                                      showLoss: true,
-                                      // As on the other floors' plate: the
-                                      // heal of a healing face, the tick
-                                      // before the coming loss (QA, 551).
-                                      gain: heroGain,
-                                      tick: _heroTickStatus(hero, items)),
+                                  // On a short screen the gauge starts at
+                                  // 126: the line (its tick and heal too)
+                                  // scales down whole before it, as the other
+                                  // page's plate does (QA's bars guard).
+                                  ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                          maxWidth: tight
+                                              ? max(40.0, 120 - heroLeft - 12)
+                                              : double.infinity),
+                                      child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: FightHpText(
+                                              hp: _shownHp('m:${hero.id}',
+                                                  hero.currentHealth),
+                                              maxHp: hero.maxHealth,
+                                              preview: incoming,
+                                              showLoss: true,
+                                              // As on the other floors' plate: the
+                                              // heal of a healing face, the tick
+                                              // before the coming loss (QA, 551).
+                                              gain: heroGain,
+                                              tick: _heroTickStatus(
+                                                  hero, items)))),
                                   const SizedBox(height: 2),
                                   Semantics(
                                       label: '${hero.displayName} '
