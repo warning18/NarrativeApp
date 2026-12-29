@@ -118,7 +118,9 @@ fixed 7. Its fix of 1 works for every calling but the rogue, whose blow is
 now announced 3 too low under Vigil and 2 too low under Compact: the cost is
 counted twice (`fight_queries.dart:696` at `080b15d54`). Fixed since on both
 play branches; checked by hand on set B (`fb3712ae1`), three blows by the
-rogue: each lands exactly as announced.
+rogue: two land exactly as announced, one takes 4 more. The same blow in the
+same fight also took 4 more with no oath, so that isn't the oath's cost; I
+haven't looked for its cause.
 
 ## Second pass: the changed numbers
 
