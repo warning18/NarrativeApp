@@ -1974,17 +1974,83 @@ extension _FightView on _FightScreenState {
                     const SizedBox(width: 6),
                   ],
                   Expanded(
-                    child: Text(result,
-                        maxLines: 3,
-                        textScaler: MediaQuery.textScalerOf(sheetContext)
-                            .clamp(maxScaleFactor: 1.15),
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                            color: preview.lethal && targetLine != null
-                                ? Palette.alert
-                                : null,
-                            fontWeight:
-                                targetLine != null ? FontWeight.bold : null)),
+                    // A tap on the line opens the glossary entry of its
+                    // effect word (stun, weaken, poison, burn), when it has
+                    // one; the word is dotted underneath.
+                    child: Builder(builder: (lineContext) {
+                      final glossType = status?.type ??
+                          statusEffectTypeFromString(
+                              skillRecord?['inflictsStatus']?.toString());
+                      final gloss = switch (glossType) {
+                        StatusEffectType.poison => (
+                            'gloss_poison',
+                            FaceKind.poison
+                          ),
+                        StatusEffectType.stun => ('gloss_stun', FaceKind.stun),
+                        StatusEffectType.weaken => (
+                            'gloss_weaken',
+                            FaceKind.weaken
+                          ),
+                        StatusEffectType.burn => (
+                            'gloss_burn',
+                            FaceKind.attack
+                          ),
+                        _ => null,
+                      };
+                      final style = theme.textTheme.bodyMedium?.copyWith(
+                          color: preview.lethal && targetLine != null
+                              ? Palette.alert
+                              : null,
+                          fontWeight:
+                              targetLine != null ? FontWeight.bold : null);
+                      final dotted = style?.copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationStyle: TextDecorationStyle.dotted);
+                      final line = Text.rich(
+                          TextSpan(children: [
+                            if (statusWords != null && shortLine != null) ...[
+                              TextSpan(text: '$shortLine \u00B7 '),
+                              TextSpan(text: statusWords, style: dotted),
+                            ] else
+                              TextSpan(text: result),
+                          ]),
+                          maxLines: 3,
+                          textScaler: MediaQuery.textScalerOf(sheetContext)
+                              .clamp(maxScaleFactor: 1.15),
+                          overflow: TextOverflow.ellipsis,
+                          style: style);
+                      if (gloss == null) return line;
+                      return GestureDetector(
+                          key: const Key('die_sheet_result_gloss'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            final box = lineContext.findRenderObject();
+                            if (box is! RenderBox || !box.hasSize) return;
+                            final (bodyKey, kind) = gloss;
+                            showFightEffectPopin(
+                              lineContext,
+                              anchor: box.localToGlobal(Offset.zero) & box.size,
+                              leading: Icon(kind.icon,
+                                  size: IconSize.s24, color: kind.color),
+                              color: kind.color,
+                              title: trFor(
+                                  lang,
+                                  switch (glossType!) {
+                                    StatusEffectType.poison =>
+                                      'status_poison_label',
+                                    StatusEffectType.stun =>
+                                      'status_stun_label',
+                                    StatusEffectType.weaken =>
+                                      'status_weaken_label',
+                                    _ => 'status_burn_label',
+                                  }),
+                              subtitle: '',
+                              body: trFor(lang, bodyKey),
+                              closeHint: trFor(lang, 'effect_popin_close'),
+                            );
+                          },
+                          child: line);
+                    }),
                   ),
                 ]),
                 for (final keyword in face.keywords)
