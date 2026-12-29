@@ -1973,6 +1973,16 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   onSky: () => showTowerForecast(context, run),
                 ),
               ),
+            // A tap outside the panel closes it, as the other pop-ins
+            // (2.10.559): the page behind waits until it is shut.
+            if (_bookmark != null)
+              Positioned.fill(
+                child: GestureDetector(
+                  key: const Key('tower_bookmark_outside'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _bookmark = null),
+                ),
+              ),
             if (_bookmark != null)
               Positioned(
                 top: bare ? top + 56 : 8,

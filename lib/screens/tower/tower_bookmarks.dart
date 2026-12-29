@@ -651,6 +651,15 @@ class _DiceViewState extends ConsumerState<_DiceView> {
   String? _die;
   int? _face;
 
+  /// The page's list: a die picked in the bag opens at its first faces.
+  final ScrollController _list = ScrollController();
+
+  @override
+  void dispose() {
+    _list.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final hero = widget.hero;
@@ -819,6 +828,7 @@ class _DiceViewState extends ConsumerState<_DiceView> {
         const SizedBox(height: 6),
         Expanded(
           child: SingleChildScrollView(
+            controller: _list,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -880,10 +890,13 @@ class _DiceViewState extends ConsumerState<_DiceView> {
     return GestureDetector(
       key: Key('tower_die_$d'),
       behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() {
-        _die = d;
-        _face = null;
-      }),
+      onTap: () {
+        setState(() {
+          _die = d;
+          _face = null;
+        });
+        if (_list.hasClients) _list.jumpTo(0);
+      },
       child: Container(
         padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
         decoration: const BoxDecoration(
