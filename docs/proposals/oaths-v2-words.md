@@ -13,7 +13,7 @@ before `: ; ! ?` and `%`. No lore on the card. Keys: `tower_oath_<clan>_gain`,
 
 | key | EN | FR |
 |---|---|---|
-| dominion_gain | Your Attack faces hit +{n}. | Vos faces d’attaque frappent +{n}. |
+| dominion_gain | Your hits deal +{n}; Skill blows a bit less. | Vos coups infligent +{n}, un peu moins pour les compétences. |
 | dominion_cost | One roll fewer each round. | Un lancer de moins par manche. |
 | vigil_gain | Heal {n} at the start of each round. | Soin de {n} au début de chaque manche. |
 | vigil_cost | Your hits deal {n} less. | Vos coups infligent {n} de moins. |
@@ -21,9 +21,9 @@ before `: ; ! ?` and `%`. No lore on the card. Keys: `tower_oath_<clan>_gain`,
 | compact_cost | Your hits deal {n} less. | Vos coups infligent {n} de moins. |
 | mire_gain | Your hits add {n} poison to the foe, up to {max}. | Vos coups ajoutent {n} de poison à l’ennemi, jusqu’à {max}. |
 | mire_cost | Each fight starts with {n} poison on you. | Chaque combat commence avec {n} de poison sur vous. |
-| crows_gain_1 | Your Momentum builds twice as fast. | Votre Élan monte deux fois plus vite. |
-| crows_gain_2 | Your Momentum builds twice as fast, and holds through one hit. | Votre Élan monte deux fois plus vite, et tient encore un coup. |
-| crows_gain_3 | Your Momentum builds twice as fast, and holds through two hits. | Votre Élan monte deux fois plus vite, et tient encore deux coups. |
+| crows_gain_1 | Your Momentum builds twice as fast, and holds through one hit. | Votre Élan monte deux fois plus vite, et tient encore un coup. |
+| crows_gain_2 | Your Momentum builds twice as fast, and holds through two hits. | Votre Élan monte deux fois plus vite, et tient encore deux coups. |
+| crows_gain_3 | Your Momentum builds twice as fast, and holds through three hits. | Votre Élan monte deux fois plus vite, et tient encore trois coups. |
 | crows_cost | A hit you take ends your Momentum. | Un coup reçu brise votre Élan. |
 
 (If a line is too long on the card, the short forms: Compact gain "Block now, strike back next hit: {n}%." / « Bloquez, rendez au prochain coup\u00a0: {n}\u00a0%. ».)
@@ -32,7 +32,7 @@ before `: ; ! ?` and `%`. No lore on the card. Keys: `tower_oath_<clan>_gain`,
 
 | key | EN | FR |
 |---|---|---|
-| tower_oath_riposte_stored_log | Riposte ready: +{n} on your next hit. | Riposte prête\u00a0: +{n} au prochain coup. |
+| tower_oath_riposte_stored_log (after each blocked blow; {n} = the total waiting) | Riposte stored: +{n} on your next hit. | Riposte en réserve\u00a0: +{n} au prochain coup. |
 | tower_oath_riposte_struck_log | Riposte! +{n} damage. | Riposte\u00a0! +{n} dégâts. |
 | tower_oath_mire_start_log | The Mire marks you before the fight: {n} poison. | Les Cours vous marquent avant le combat\u00a0: {n} de poison. |
 | tower_oath_blow_log | Your oath adds {n} to the blow. | Votre serment ajoute {n} au coup. |
