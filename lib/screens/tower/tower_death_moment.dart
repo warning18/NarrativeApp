@@ -38,8 +38,10 @@ class TowerDeathMoment extends StatefulWidget {
 
 class _TowerDeathMomentState extends State<TowerDeathMoment>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _run =
-      AnimationController(vsync: this, duration: towerDeathRun);
+  late final AnimationController _run = AnimationController(
+    vsync: this,
+    duration: towerDeathRun,
+  );
   bool _started = false;
 
   @override
@@ -77,24 +79,31 @@ class _TowerDeathMomentState extends State<TowerDeathMoment>
           final title = still ? t : ((t - 0.35) / 0.35).clamp(0.0, 1.0);
           final line = still ? t : ((t - 0.7) / 0.2).clamp(0.0, 1.0);
           final button = still ? t : ((t - 0.85) / 0.15).clamp(0.0, 1.0);
-          return Stack(fit: StackFit.expand, children: [
-            still
-                ? Opacity(
-                    opacity: t, child: const ColoredBox(color: _bloodDark))
-                : CustomPaint(painter: _BloodPainter(t)),
-            SafeArea(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Opacity(
-                      opacity: title,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(widget.title,
-                            key: const Key('tower_death_title'),
-                            maxLines: 1,
-                            style: const TextStyle(
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              still
+                  ? Opacity(
+                      opacity: t,
+                      child: const ColoredBox(color: _bloodDark),
+                    )
+                  : CustomPaint(painter: _BloodPainter(t)),
+              SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Opacity(
+                          opacity: title,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.title,
+                              key: const Key('tower_death_title'),
+                              maxLines: 1,
+                              style: const TextStyle(
                                 fontFamily: InkFonts.display,
                                 fontSize: 64,
                                 height: 1.05,
@@ -102,42 +111,49 @@ class _TowerDeathMomentState extends State<TowerDeathMoment>
                                 shadows: [
                                   Shadow(blurRadius: 6, color: inkBlack),
                                   Shadow(offset: Offset(2, 3), color: inkBlack),
-                                ])),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Opacity(
-                      opacity: line,
-                      child: Text(widget.line,
-                          key: const Key('tower_death_line'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Opacity(
+                          opacity: line,
+                          child: Text(
+                            widget.line,
+                            key: const Key('tower_death_line'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
                               fontFamily: InkFonts.prose,
                               fontSize: 18,
                               height: 1.3,
                               fontStyle: FontStyle.italic,
-                              color: inkPaper)),
-                    ),
-                    const SizedBox(height: 36),
-                    Opacity(
-                      opacity: button,
-                      child: SizedBox(
-                        width: 260,
-                        child: InkButton(
-                          buttonKey: const Key('tower_death_continue'),
-                          primary: true,
-                          label: widget.continueLabel,
-                          onPressed: button >= 1 ? widget.onContinue : null,
+                              color: inkPaper,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 36),
+                        Opacity(
+                          opacity: button,
+                          child: SizedBox(
+                            width: 260,
+                            child: InkButton(
+                              buttonKey: const Key('tower_death_continue'),
+                              primary: true,
+                              label: widget.continueLabel,
+                              onPressed: button >= 1 ? widget.onContinue : null,
+                            ),
+                          ),
+                        ),
+                        // Kept for a button to come (a revive).
+                        const SizedBox(height: towerDeathSpareRoom),
+                      ],
                     ),
-                    // Kept for a button to come (a revive).
-                    const SizedBox(height: towerDeathSpareRoom),
-                  ]),
+                  ),
                 ),
               ),
-            ),
-          ]);
+            ],
+          );
         },
       ),
     );
@@ -176,9 +192,10 @@ class _BloodPainter extends CustomPainter {
         final d = (x - at * size.width).abs();
         if (d < width) {
           y = math.max(
-              y,
-              level +
-                  len * size.height * math.sqrt(1 - (d / width) * (d / width)));
+            y,
+            level +
+                len * size.height * math.sqrt(1 - (d / width) * (d / width)),
+          );
         }
       }
       path.lineTo(x, y);
@@ -187,20 +204,22 @@ class _BloodPainter extends CustomPainter {
       ..lineTo(size.width, 0)
       ..close();
     canvas.drawPath(
-        path,
-        Paint()
-          ..shader = const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xF0681014), Color(0xF52E070A)])
-              .createShader(Offset.zero & size));
+      path,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xF0681014), Color(0xF52E070A)],
+        ).createShader(Offset.zero & size),
+    );
     // A wet edge along the foot of the blood.
     canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = const Color(0x99C1121A));
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = const Color(0x99C1121A),
+    );
   }
 
   @override

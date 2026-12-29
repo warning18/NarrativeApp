@@ -35,23 +35,25 @@ class TowerWardenWord extends ConsumerWidget {
     if (!towerWardenWordShows(run)) return const SizedBox.shrink();
     final coins = towerFloorCoinsOf(run, data);
     final marks = towerWardenMarksOf(run);
-    final line =
-        tr(ref, coins > 0 ? 'tower_warden_beaten' : 'tower_warden_beaten_marks')
-            .replaceAll('{coins}', '$coins')
-            .replaceAll('{marks}', '$marks');
+    final line = tr(
+      ref,
+      coins > 0 ? 'tower_warden_beaten' : 'tower_warden_beaten_marks',
+    ).replaceAll('{coins}', '$coins').replaceAll('{marks}', '$marks');
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       // One line at 360 dp: it shrinks before it breaks.
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
-        child: Text(line,
-            key: const Key('tower_warden_word'),
-            maxLines: 1,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(color: inkGold, fontWeight: FontWeight.w700)),
+        child: Text(
+          line,
+          key: const Key('tower_warden_word'),
+          maxLines: 1,
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(color: inkGold, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

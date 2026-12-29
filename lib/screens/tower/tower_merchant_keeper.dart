@@ -47,7 +47,8 @@ bool? towerKeeperWalksInOverride;
 /// neon-green banner on a pole (Art's 64 x 84 sheets): he walks in, then
 /// stands by the fire breathing. A look only.
 ({String sheet, String? walk, int walkCell, bool stands}) towerKeeperRest(
-        TowerKeeper keeper) =>
+  TowerKeeper keeper,
+) =>
     switch (keeper) {
       TowerKeeper.hooded => (
           sheet: 'assets/visuals/tower_bonfire/merchant_caped_idle_east.png',
@@ -71,7 +72,8 @@ bool? towerKeeperWalksInOverride;
 /// A keeper who walks in and stands by the fire: Art's idle and walk sheets
 /// (6 frames of 64 x 84 each) for [name].
 ({String sheet, String? walk, int walkCell, bool stands}) _standing(
-        String name) =>
+  String name,
+) =>
     (
       sheet: 'assets/visuals/tower_bonfire/merchant_${name}_idle_east.png',
       walk: 'assets/visuals/tower_bonfire/merchant_${name}_walk_east.png',

@@ -18,8 +18,10 @@ typedef PlaceRing = ({double radius, double tile, int count});
 /// With [maxHeight] the rings shrink to stand in it (a short phone: every face
 /// in reach without scrolling), never below [placeRingMinTile] a plate.
 ({List<PlaceRing> rings, double die, double height}) placeRingLayout(
-    int n, double width,
-    {double? maxHeight}) {
+  int n,
+  double width, {
+  double? maxHeight,
+}) {
   final full = _placeRingLayout(n, (width / 360).clamp(0.7, 1.15));
   if (maxHeight == null || full.height <= maxHeight) return full;
   final k = (width / 360).clamp(0.7, 1.15);
@@ -28,16 +30,21 @@ typedef PlaceRing = ({double radius, double tile, int count});
   final smallest =
       full.rings.map((r) => r.tile).reduce(math.min) / k; // at scale 1
   // A smaller die in the middle: the plates stand closer round it.
-  return _placeRingLayout(n, math.max(fit, placeRingMinTile / smallest),
-      dieShare: 1.0);
+  return _placeRingLayout(
+    n,
+    math.max(fit, placeRingMinTile / smallest),
+    dieShare: 1.0,
+  );
 }
 
 /// The smallest plate a short phone may draw: a finger's target.
 const double placeRingMinTile = 44;
 
 ({List<PlaceRing> rings, double die, double height}) _placeRingLayout(
-    int n, double k,
-    {double dieShare = 1.5}) {
+  int n,
+  double k, {
+  double dieShare = 1.5,
+}) {
   List<PlaceRing> rings;
   if (n <= 4) {
     rings = [(radius: 112 * k, tile: 84 * k, count: n)];
@@ -123,20 +130,25 @@ class PlaceRingStage extends StatelessWidget {
       key: const Key('tower_place_ring'),
       width: width,
       height: layout.height,
-      child: Stack(clipBehavior: Clip.none, children: [
-        Positioned(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
             left: cx - layout.die / 2,
             top: cy - layout.die / 2,
             width: layout.die,
             height: layout.die,
-            child: die(layout.die)),
-        for (var i = 0; i < slots.length; i++)
-          Positioned(
+            child: die(layout.die),
+          ),
+          for (var i = 0; i < slots.length; i++)
+            Positioned(
               left: cx + slots[i].at.dx - slots[i].tile / 2 - 8,
               top: cy + slots[i].at.dy - slots[i].tile / 2,
               width: slots[i].tile + 16,
-              child: Center(child: plate(i, slots[i].tile))),
-      ]),
+              child: Center(child: plate(i, slots[i].tile)),
+            ),
+        ],
+      ),
     );
   }
 }

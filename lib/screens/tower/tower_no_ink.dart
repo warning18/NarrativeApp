@@ -24,7 +24,11 @@ const Color towerNoInkChip = inkBlack;
 /// The line for die [dieId], or null when it has a Mana face or the hero
 /// casts no spell.
 String? towerNoInkLine(
-    WidgetRef ref, TowerRun run, TowerData data, String dieId) {
+  WidgetRef ref,
+  TowerRun run,
+  TowerData data,
+  String dieId,
+) {
   if (towerDieHasInk(dieId, data.dice)) return null;
   if (towerHeroOf(run, data).knownSpells.isEmpty) return null;
   return tr(ref, 'tower_die_no_ink');
@@ -40,7 +44,9 @@ class TowerNoInkChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: BoxDecoration(
-            color: towerNoInkChip, borderRadius: BorderRadius.circular(4)),
+          color: towerNoInkChip,
+          borderRadius: BorderRadius.circular(4),
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
           child: Text(text, style: inkProse(size, towerNoInkText, height: 1.2)),

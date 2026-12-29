@@ -60,54 +60,69 @@ class TowerEntryScene extends StatelessWidget {
   final Widget Function(double s, Offset origin, Size room) overlay;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final room = Size(box.maxWidth, box.maxHeight);
-        final s = math.max(room.width / towerEntrySize.width,
-            room.height / towerEntrySize.height);
-        final origin = Offset((room.width - towerEntrySize.width * s) / 2,
-            (room.height - towerEntrySize.height * s) / 2);
-        final z = towerEntryZoomScale(zoom);
-        final frame = (opening * 8).round().clamp(0, 8);
-        final shown =
-            opening <= 0 ? towerEntryStill : towerEntryDoorFrame(frame);
-        // The camera: the doorway stays put under the zoom's centre.
-        final door = origin + towerEntryDoorway * s;
-        final scene = Transform(
-          alignment: Alignment.topLeft,
-          transform: Matrix4.translationValues(door.dx, door.dy, 0)
-              .multiplied(Matrix4.diagonal3Values(z, z, 1))
-              .multiplied(Matrix4.translationValues(-door.dx, -door.dy, 0)),
-          child: SizedBox(
-            width: room.width,
-            height: room.height,
-            child: Stack(children: [
-              Positioned(
-                left: origin.dx,
-                top: origin.dy,
-                width: towerEntrySize.width * s,
-                height: towerEntrySize.height * s,
-                child: Image.asset(shown,
-                    key: const Key('tower_entry_scene'),
-                    fit: BoxFit.fill,
-                    filterQuality: FilterQuality.none,
-                    gaplessPlayback: true),
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          final room = Size(box.maxWidth, box.maxHeight);
+          final s = math.max(
+            room.width / towerEntrySize.width,
+            room.height / towerEntrySize.height,
+          );
+          final origin = Offset(
+            (room.width - towerEntrySize.width * s) / 2,
+            (room.height - towerEntrySize.height * s) / 2,
+          );
+          final z = towerEntryZoomScale(zoom);
+          final frame = (opening * 8).round().clamp(0, 8);
+          final shown =
+              opening <= 0 ? towerEntryStill : towerEntryDoorFrame(frame);
+          // The camera: the doorway stays put under the zoom's centre.
+          final door = origin + towerEntryDoorway * s;
+          final scene = Transform(
+            alignment: Alignment.topLeft,
+            transform: Matrix4.translationValues(door.dx, door.dy, 0)
+                .multiplied(Matrix4.diagonal3Values(z, z, 1))
+                .multiplied(Matrix4.translationValues(-door.dx, -door.dy, 0)),
+            child: SizedBox(
+              width: room.width,
+              height: room.height,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: origin.dx,
+                    top: origin.dy,
+                    width: towerEntrySize.width * s,
+                    height: towerEntrySize.height * s,
+                    child: Image.asset(
+                      shown,
+                      key: const Key('tower_entry_scene'),
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none,
+                      gaplessPlayback: true,
+                    ),
+                  ),
+                ],
               ),
-            ]),
-          ),
-        );
-        return ClipRect(
-          child: ColoredBox(
-            color: Colors.black,
-            child: Stack(fit: StackFit.expand, children: [
-              scene,
-              overlay(s, origin, room),
-              if (fade > 0)
-                IgnorePointer(
-                    child: ColoredBox(
+            ),
+          );
+          return ClipRect(
+            child: ColoredBox(
+              color: Colors.black,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  scene,
+                  overlay(s, origin, room),
+                  if (fade > 0)
+                    IgnorePointer(
+                      child: ColoredBox(
                         color: Colors.black.withValues(alpha: fade.clamp(0, 1)),
-                        child: const SizedBox.expand())),
-            ]),
-          ),
-        );
-      });
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
 }

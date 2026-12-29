@@ -39,4 +39,5 @@ class ArmourTryNotifier extends PersistedFlagNotifier {
 }
 
 final armourTryProvider = StateNotifierProvider<ArmourTryNotifier, bool>(
-    (ref) => ArmourTryNotifier());
+  (ref) => ArmourTryNotifier(),
+);

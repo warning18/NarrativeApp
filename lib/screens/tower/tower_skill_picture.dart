@@ -45,17 +45,21 @@ class TowerSkillPicture extends StatelessWidget {
   Widget build(BuildContext context) => CustomPaint(
         key: Key('tower_skill_picture_$skillId'),
         painter: _GroundPainter(towerSkillColor(skillId, element)),
-        child: LayoutBuilder(builder: (context, box) {
-          final side = sideFor(box.maxHeight);
-          return Center(
-            child: Image.asset(SkillIcons.pathFor(skillId),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final side = sideFor(box.maxHeight);
+            return Center(
+              child: Image.asset(
+                SkillIcons.pathFor(skillId),
                 width: side,
                 height: side,
                 fit: BoxFit.fill,
                 filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-          );
-        }),
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            );
+          },
+        ),
       );
 }
 
@@ -72,18 +76,21 @@ class _GroundPainter extends CustomPainter {
     for (var y = top; y < size.height; y += 2) {
       final h = y + 2 > size.height ? size.height - y : 2.0;
       canvas.drawRect(
-          Rect.fromLTWH(0, y, size.width, h),
-          Paint()
-            ..isAntiAlias = false
-            ..color = color.withValues(
-                alpha: 95 / 255 * (y - top) / (size.height - top)));
+        Rect.fromLTWH(0, y, size.width, h),
+        Paint()
+          ..isAntiAlias = false
+          ..color = color.withValues(
+            alpha: 95 / 255 * (y - top) / (size.height - top),
+          ),
+      );
     }
     canvas.drawRect(
-        (Offset.zero & size).deflate(0.75),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = color);
+      (Offset.zero & size).deflate(0.75),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = color,
+    );
   }
 
   @override

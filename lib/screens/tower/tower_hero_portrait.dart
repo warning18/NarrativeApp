@@ -42,9 +42,10 @@ class TowerHeroPortrait extends ConsumerWidget {
           width: towerHeroPortraitSide,
           height: towerHeroPortraitSide,
           decoration: BoxDecoration(
-              color: inkDark,
-              shape: BoxShape.circle,
-              border: Border.all(color: inkGold, width: 2)),
+            color: inkDark,
+            shape: BoxShape.circle,
+            border: Border.all(color: inkGold, width: 2),
+          ),
           child: ClipOval(
             child: asset == null
                 ? const Icon(Icons.person, color: inkPaper)
@@ -53,13 +54,15 @@ class TowerHeroPortrait extends ConsumerWidget {
                     maxWidth: towerHeroPortraitSide * 1.6,
                     maxHeight: towerHeroPortraitSide * 1.6,
                     alignment: const Alignment(0, -0.2),
-                    child: Image.asset(asset,
-                        width: towerHeroPortraitSide * 1.6,
-                        height: towerHeroPortraitSide * 1.6,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.person, color: inkPaper)),
+                    child: Image.asset(
+                      asset,
+                      width: towerHeroPortraitSide * 1.6,
+                      height: towerHeroPortraitSide * 1.6,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.none,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.person, color: inkPaper),
+                    ),
                   ),
           ),
         ),

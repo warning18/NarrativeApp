@@ -17,16 +17,23 @@ Set<BastionSkill> towerBastionKitOf(TowerRun run, SimCharacter hero) =>
 
 /// [faces] as the fight rolls them for a hero holding [kit], the skills
 /// [assignments] set on them; [faces] itself when the kit changes nothing.
-List<Map<String, dynamic>> towerFacesAsRolled(List<Map<String, dynamic>> faces,
-        Map<String, String> assignments, Set<BastionSkill> kit) =>
+List<Map<String, dynamic>> towerFacesAsRolled(
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments,
+  Set<BastionSkill> kit,
+) =>
     kit.isEmpty ? faces : bastionFaces(faces, assignments, kit);
 
 /// Where Bastion Slam goes when a skill is placed on face [at]: null when the
 /// Slam is not on that face (nothing to say), -1 when it is lost, else the
 /// face it moves to.
-int? towerSlamAfterPlacing(List<Map<String, dynamic>> faces,
-    Map<String, String> assignments, Set<BastionSkill> kit, int at,
-    {required String skillId}) {
+int? towerSlamAfterPlacing(
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments,
+  Set<BastionSkill> kit,
+  int at, {
+  required String skillId,
+}) {
   if (!kit.contains(BastionSkill.bastionSlam)) return null;
   if (bastionSlamFace(faces, assignments) != at) return null;
   return bastionSlamFace(faces, {...assignments, '$at': skillId});

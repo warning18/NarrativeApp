@@ -112,8 +112,14 @@ List<_Shed> _sheds(int id, double t, double slow, List<double> knocks) {
 }
 
 /// The thickness of edge [id]'s drift at [u] (0 to 1 along it), [t] seconds in.
-double snowThickness(int id, double u, double t,
-    {double cap = 8, double slow = 1, List<double> knocks = const []}) {
+double snowThickness(
+  int id,
+  double u,
+  double t, {
+  double cap = 8,
+  double slow = 1,
+  List<double> knocks = const [],
+}) {
   var reset = -_hash(id, 98) * 5 * slow; // the drift's start, a little before
   var shedding = 0.0;
   for (final s in _sheds(id, t, slow, knocks)) {
@@ -189,20 +195,25 @@ class _SnowPainter extends CustomPainter {
       final clip = sight.clip;
       Rect? local;
       if (clip != null) {
-        local = Rect.fromPoints(layer.globalToLocal(clip.topLeft),
-            layer.globalToLocal(clip.bottomRight));
+        local = Rect.fromPoints(
+          layer.globalToLocal(clip.topLeft),
+          layer.globalToLocal(clip.bottomRight),
+        );
         final reach = Rect.fromLTRB(
-            math.min(a.dx, b.dx),
-            math.min(a.dy, b.dy) - field.cap - 4,
-            math.max(a.dx, b.dx),
-            math.max(a.dy, b.dy));
+          math.min(a.dx, b.dx),
+          math.min(a.dy, b.dy) - field.cap - 4,
+          math.max(a.dx, b.dx),
+          math.max(a.dy, b.dy),
+        );
         if (!local.overlaps(reach)) continue;
       }
       canvas.save();
       if (local != null) canvas.clipRect(local, doAntiAlias: false);
       if (sight.alpha < 0.98) {
         canvas.saveLayer(
-            null, Paint()..color = Colors.white.withValues(alpha: sight.alpha));
+          null,
+          Paint()..color = Colors.white.withValues(alpha: sight.alpha),
+        );
       }
       _drift(canvas, piece.snowId, a, b, t, piece.snowKnocks);
       if (sight.alpha < 0.98) canvas.restore();
@@ -213,8 +224,14 @@ class _SnowPainter extends CustomPainter {
     }
   }
 
-  void _drift(Canvas canvas, int id, Offset ea, Offset eb, double t,
-      List<double> knocks) {
+  void _drift(
+    Canvas canvas,
+    int id,
+    Offset ea,
+    Offset eb,
+    double t,
+    List<double> knocks,
+  ) {
     final cap = field.cap;
     final length = (eb - ea).distance;
     if (length < 12) return;
@@ -253,10 +270,11 @@ class _SnowPainter extends CustomPainter {
       }
     }
     canvas.drawPath(
-        foot,
-        _px(inkGrey, 0.55)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
+      foot,
+      _px(inkGrey, 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
     final rim = Path();
     started = false;
     for (final p in top) {
@@ -268,10 +286,11 @@ class _SnowPainter extends CustomPainter {
       }
     }
     canvas.drawPath(
-        rim,
-        _px(const Color(0xFFFFFFFF), 0.9)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
+      rim,
+      _px(const Color(0xFFFFFFFF), 0.9)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
     if (field.reduceMotion) return;
     // The chunks that break off, and their puffs.
     for (final s in _sheds(id, t, field.slow, knocks)) {
@@ -292,7 +311,9 @@ class _SnowPainter extends CustomPainter {
         ..quadraticBezierTo(0, -h * 1.5, w / 2, 0)
         ..close();
       canvas.drawPath(
-          slab, _px(inkPaper, 0.95 * (1 - ((q - 0.5) / 0.6).clamp(0.0, 1.0))));
+        slab,
+        _px(inkPaper, 0.95 * (1 - ((q - 0.5) / 0.6).clamp(0.0, 1.0))),
+      );
       canvas.restore();
       // The puff where it lands.
       if (q > 0.38) {
@@ -304,8 +325,9 @@ class _SnowPainter extends CustomPainter {
           final p = ground + Offset(math.cos(a) * r, math.sin(a) * r * 0.7);
           final sz = (3 - 2 * k).clamp(1.0, 3.0).roundToDouble();
           canvas.drawRect(
-              Rect.fromLTWH(p.dx.roundToDouble(), p.dy.roundToDouble(), sz, sz),
-              _px(inkPaper, 0.85 * (1 - k)));
+            Rect.fromLTWH(p.dx.roundToDouble(), p.dy.roundToDouble(), sz, sz),
+            _px(inkPaper, 0.85 * (1 - k)),
+          );
         }
       }
     }
@@ -355,8 +377,10 @@ class _FlakeSet {
       _kept.putIfAbsent(count * 1000 + salt, () => _FlakeSet(count, salt));
 }
 
-final List<Float32List> _flakePoints =
-    List.generate(4, (_) => Float32List(180));
+final List<Float32List> _flakePoints = List.generate(
+  4,
+  (_) => Float32List(180),
+);
 final Paint _flakePaint = Paint()
   ..isAntiAlias = false
   ..strokeCap = StrokeCap.square;
@@ -389,10 +413,14 @@ void _paintSnowFlakes(Canvas canvas, Size size, double t, int count, int salt) {
     final sz = (k + 1).toDouble();
     _flakePaint
       ..strokeWidth = sz
-      ..color = (sz == 1 ? inkGrey : inkPaper)
-          .withValues(alpha: sz == 1 ? 0.7 : 0.92);
-    canvas.drawRawPoints(ui.PointMode.points,
-        Float32List.sublistView(_flakePoints[k], 0, counts[k]), _flakePaint);
+      ..color = (sz == 1 ? inkGrey : inkPaper).withValues(
+        alpha: sz == 1 ? 0.7 : 0.92,
+      );
+    canvas.drawRawPoints(
+      ui.PointMode.points,
+      Float32List.sublistView(_flakePoints[k], 0, counts[k]),
+      _flakePaint,
+    );
   }
 }
 
@@ -427,8 +455,10 @@ class _FlakesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (field.reduceMotion) return;
     // The overlay's density, by area (a phone screen is about 350 000 px2).
-    final n =
-        (field.flakes * size.width * size.height / 350000).round().clamp(8, 90);
+    final n = (field.flakes * size.width * size.height / 350000).round().clamp(
+          8,
+          90,
+        );
     _paintSnowFlakes(canvas, size, field.time.value, n, salt);
   }
 

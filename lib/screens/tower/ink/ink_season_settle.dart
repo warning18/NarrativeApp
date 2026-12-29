@@ -69,8 +69,9 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
 
   /// How many leaves or petals rest now (what the tests read).
   int get resting => math.min(
-      settledCount(widget.season, _seconds, widget.clock),
-      inkSettleMost(widget.seed, widget.season == TowerSeason.autumn ? 3 : 2));
+        settledCount(widget.season, _seconds, widget.clock),
+        inkSettleMost(widget.seed, widget.season == TowerSeason.autumn ? 3 : 2),
+      );
 
   double get _seconds => widget.clock.seconds.value - _baseline;
 
@@ -109,7 +110,9 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
       return;
     }
     final ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 450));
+      vsync: this,
+      duration: const Duration(milliseconds: 450),
+    );
     _knock = ctrl;
     ctrl.addStatusListener((s) {
       if (s == AnimationStatus.completed) {
@@ -136,27 +139,32 @@ class InkSeasonSettleState extends State<InkSeasonSettle>
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _knocked(),
-      child: Stack(clipBehavior: Clip.none, children: [
-        // What settles is painted behind the piece's body (QA's season guard):
-        // the frost lays no ink on a control or its words.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: CustomPaint(
-              painter: _SettlePainter(
-                season: widget.season,
-                seed: widget.seed,
-                images: _images,
-                seconds: () => _seconds,
-                reduce: clock.reduceMotion,
-                knock: () => _knock?.value ?? 0,
-                repaint: Listenable.merge(
-                    [clock.seconds, if (_knock != null) _knock!]),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // What settles is painted behind the piece's body (QA's season guard):
+          // the frost lays no ink on a control or its words.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _SettlePainter(
+                  season: widget.season,
+                  seed: widget.seed,
+                  images: _images,
+                  seconds: () => _seconds,
+                  reduce: clock.reduceMotion,
+                  knock: () => _knock?.value ?? 0,
+                  repaint: Listenable.merge([
+                    clock.seconds,
+                    if (_knock != null) _knock!,
+                  ]),
+                ),
               ),
             ),
           ),
-        ),
-        widget.child,
-      ]),
+          widget.child,
+        ],
+      ),
     );
   }
 }
@@ -232,10 +240,10 @@ class _SettlePainter extends CustomPainter {
       canvas.rotate(angle + k * 1.2);
       canvas.scale(1.5);
       canvas.drawImage(
-          img,
-          Offset(-img.width / 2, -img.height / 2),
-          _sprite
-            ..color = Color.fromRGBO(255, 255, 255, (1 - k).clamp(0.0, 1.0)));
+        img,
+        Offset(-img.width / 2, -img.height / 2),
+        _sprite..color = Color.fromRGBO(255, 255, 255, (1 - k).clamp(0.0, 1.0)),
+      );
       canvas.restore();
     }
   }
@@ -259,9 +267,14 @@ class _SettlePainter extends CustomPainter {
       void dot(double dx, double dy, Color col, double a) {
         _px.color = col.withValues(alpha: a);
         canvas.drawRect(
-            Rect.fromLTWH(ox + sx * dx - (sx < 0 ? 1.5 : 0),
-                oy + sy * dy - (sy < 0 ? 1.5 : 0), 1.5, 1.5),
-            _px);
+          Rect.fromLTWH(
+            ox + sx * dx - (sx < 0 ? 1.5 : 0),
+            oy + sy * dy - (sy < 0 ? 1.5 : 0),
+            1.5,
+            1.5,
+          ),
+          _px,
+        );
       }
 
       // The two edges: a run of dots with gaps, thinning outward.
@@ -283,8 +296,12 @@ class _SettlePainter extends CustomPainter {
         if (len < 2 || from > reach) continue;
         final onX = tw.isEven;
         for (var d = 1.0; d <= len; d += 1.5) {
-          dot(onX ? from + d : d, onX ? d : from + d, body,
-              0.85 - 0.35 * d / len);
+          dot(
+            onX ? from + d : d,
+            onX ? d : from + d,
+            body,
+            0.85 - 0.35 * d / len,
+          );
         }
         dot(onX ? from + len : len, onX ? len : from + len, tip, 0.95);
       }

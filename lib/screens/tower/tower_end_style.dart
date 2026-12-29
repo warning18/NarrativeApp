@@ -23,14 +23,15 @@ TextTheme towerEndText(BuildContext context) => Theme.of(context)
 
 /// The floor's band across the top: where the climb ended, and its line.
 class TowerEndBand extends StatelessWidget {
-  const TowerEndBand(
-      {super.key,
-      required this.title,
-      required this.line,
-      required this.colors,
-      this.titleKey,
-      this.lineKey,
-      this.extra});
+  const TowerEndBand({
+    super.key,
+    required this.title,
+    required this.line,
+    required this.colors,
+    this.titleKey,
+    this.lineKey,
+    this.extra,
+  });
 
   final String title, line;
   final (Color, Color) colors;
@@ -46,29 +47,40 @@ class TowerEndBand extends StatelessWidget {
             ? const EdgeInsets.fromLTRB(20, 12, 20, 10)
             : const EdgeInsets.fromLTRB(20, 20, 20, 18),
         decoration: BoxDecoration(
-            gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [colors.$1, colors.$2])),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [colors.$1, colors.$2],
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
               key: titleKey,
               style: const TextStyle(
-                  fontFamily: InkFonts.display,
-                  fontSize: 30,
-                  height: 1.1,
-                  color: inkPaper)),
-          const SizedBox(height: 6),
-          if (extra != null) extra!,
-          Text(line,
+                fontFamily: InkFonts.display,
+                fontSize: 30,
+                height: 1.1,
+                color: inkPaper,
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (extra != null) extra!,
+            Text(
+              line,
               key: lineKey,
               style: TextStyle(
-                  fontFamily: InkFonts.prose,
-                  fontSize: 16,
-                  height: 1.25,
-                  fontStyle: FontStyle.italic,
-                  color: inkPaper.withValues(alpha: 0.92))),
-        ]),
+                fontFamily: InkFonts.prose,
+                fontSize: 16,
+                height: 1.25,
+                fontStyle: FontStyle.italic,
+                color: inkPaper.withValues(alpha: 0.92),
+              ),
+            ),
+          ],
+        ),
       );
 }
 
@@ -90,25 +102,32 @@ class TowerEndSlab extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-              color: inkBlack.withValues(alpha: 0.92),
-              border: const Border(
-                  top: BorderSide(color: inkRed, width: 3),
-                  left: BorderSide(color: inkIron),
-                  right: BorderSide(color: inkIron),
-                  bottom: BorderSide(color: inkIron))),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (title != null) ...[
-              Text(title!,
+            color: inkBlack.withValues(alpha: 0.92),
+            border: const Border(
+              top: BorderSide(color: inkRed, width: 3),
+              left: BorderSide(color: inkIron),
+              right: BorderSide(color: inkIron),
+              bottom: BorderSide(color: inkIron),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title != null) ...[
+                Text(
+                  title!,
                   style: const TextStyle(
-                      fontFamily: InkFonts.display,
-                      fontSize: 14,
-                      letterSpacing: 0.6,
-                      color: inkRed)),
-              const SizedBox(height: 8),
+                    fontFamily: InkFonts.display,
+                    fontSize: 14,
+                    letterSpacing: 0.6,
+                    color: inkRed,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              child,
             ],
-            child,
-          ]),
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@
 // so the text and panels on top read as they always did (the layout is not
 // touched; only what is drawn behind it).
 import 'package:flutter/material.dart';
+
 import 'ink/ink_mist.dart';
 import 'ink/ink_seasons.dart';
 import 'ink/ink_weather.dart' show inkWeatherClockOf;
@@ -45,7 +46,7 @@ const Map<int, List<String>> towerPlateKeys = {
     'r9',
     'h7',
     'r10',
-    'r11'
+    'r11',
   ],
   3: [
     'v1',
@@ -61,7 +62,7 @@ const Map<int, List<String>> towerPlateKeys = {
     'v6',
     's8',
     'r14',
-    'h14'
+    'h14',
   ],
 };
 
@@ -165,13 +166,14 @@ const double _towerBackdropVeil = 0.58;
 const double _towerCrownVeil = 0.7;
 
 class TowerBackdrop extends StatelessWidget {
-  const TowerBackdrop(
-      {super.key,
-      required this.floor,
-      required this.child,
-      this.asset,
-      this.stage,
-      this.descent = false});
+  const TowerBackdrop({
+    super.key,
+    required this.floor,
+    required this.child,
+    this.asset,
+    this.stage,
+    this.descent = false,
+  });
 
   final int floor;
 
@@ -231,7 +233,7 @@ class TowerBackdrop extends StatelessWidget {
                 stops: const [0, 0.4],
                 colors: [
                   ground.withValues(alpha: 0.5),
-                  ground.withValues(alpha: 0)
+                  ground.withValues(alpha: 0),
                 ],
               ),
             ),

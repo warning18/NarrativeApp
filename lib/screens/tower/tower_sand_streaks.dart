@@ -18,8 +18,11 @@ int towerSandStreaksOf(String vignette) => switch (vignette) {
     };
 
 class TowerSandStreaks extends StatefulWidget {
-  const TowerSandStreaks(
-      {super.key, required this.vignette, required this.child});
+  const TowerSandStreaks({
+    super.key,
+    required this.vignette,
+    required this.child,
+  });
 
   /// The vignette's name ('dust', 'sandstorm', ...).
   final String vignette;
@@ -32,9 +35,11 @@ class TowerSandStreaks extends StatefulWidget {
 class _TowerSandStreaksState extends State<TowerSandStreaks>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this,
-      duration:
-          Duration(milliseconds: widget.vignette == 'sandstorm' ? 2600 : 7000));
+    vsync: this,
+    duration: Duration(
+      milliseconds: widget.vignette == 'sandstorm' ? 2600 : 7000,
+    ),
+  );
 
   @override
   void didChangeDependencies() {
@@ -57,19 +62,21 @@ class _TowerSandStreaksState extends State<TowerSandStreaks>
   Widget build(BuildContext context) {
     final n = towerSandStreaksOf(widget.vignette);
     if (n == 0) return widget.child;
-    return Stack(children: [
-      widget.child,
-      Positioned.fill(
-        child: IgnorePointer(
-          child: ClipRect(
-            child: CustomPaint(
-              key: const Key('tower_sand_streaks'),
-              painter: _StreakPainter(_c, n, widget.vignette == 'sandstorm'),
+    return Stack(
+      children: [
+        widget.child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ClipRect(
+              child: CustomPaint(
+                key: const Key('tower_sand_streaks'),
+                painter: _StreakPainter(_c, n, widget.vignette == 'sandstorm'),
+              ),
             ),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
