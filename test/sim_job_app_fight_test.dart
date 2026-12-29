@@ -80,6 +80,12 @@ void main() {
           oathCompactHealShare = v[0].toDouble();
         case 'mire':
           ints(oathMirePoison);
+        case 'mirefoeturns':
+          oathMireFoeTurns = v[0].toInt();
+        case 'domskill':
+          oathDominionSkill = [for (final x in v.take(3)) x.toInt()];
+        case 'nooaths':
+          debugNoOaths = v[0] != 0;
         case 'mireturns':
           oathMirePoisonTurns = v[0].toInt();
         case 'mirestart':

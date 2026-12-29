@@ -123,3 +123,65 @@ cleric   compact   n=   61 win  36.1 floor  25.9 r/f  3.6 dealt/r  17.9 taken/r 
 cleric   mire      n=  222 win  21.2 floor  25.0 r/f  3.9 dealt/r  22.1 taken/r  3.2 gain  2.0/  3.4 cost  0.5/  1.5 ends 0/16/63/21
 cleric   crows     n=  218 win  25.7 floor  25.2 r/f  3.5 dealt/r  22.9 taken/r  2.8 gain  2.2/  0.0 cost  0.4/  1.0 ends 0/16/59/26
 ```
+
+## The mix put to the user (branch claude/core-553-mix)
+
+Three numbers differ from the first play branch (claude/core-553 @bcd219927):
+
+- **Dominion**: Attack faces +1/+2/+3, Skill strikes +1/+1/+2 (was +1/+2/+3 on
+  every hit). Two rolls a round, as before.
+- **Mire**: each fight starts with 2 poison on the hero (was 3).
+- **Crows**: Momentum holds through 1/2/3 hits (was 0/1/2).
+
+Vigil and Compact (hits −2) are unchanged. Penitents is set aside.
+
+### Each oath sworn on purpose
+
+Sworn from floor 1, every unlock, the same seeds 1 to 800 per cell, win %.
+"Unsworn" is the same seeds with no oath ever offered.
+
+| | unsworn | Dominion | Vigil | Compact | Mire | Crows | spread |
+|---|---|---|---|---|---|---|---|
+| warrior | 27.6 | 34.1 | 35.8 | 36.5 | 32.0 | 34.1 | 4.5 |
+| rogue | 28.8 | 30.5 | 34.8 | 34.0 | 30.5 | 29.8 | 5.0 |
+| ranger | 26.8 | 37.4 | 32.2 | 33.1 | 35.2 | 32.0 | 5.4 |
+| mage | 24.5 | 31.8 | 31.9 | 29.0 | 26.4 | 30.5 | 5.5 |
+| cleric | 17.0 | 22.0 | 19.2 | 24.4 | 21.5 | 21.6 | 5.2 |
+
+How precise these are: with n = 800 a cell is good to about ±3 points (95 %).
+The rogue's Dominion, Mire and Crows, 1 to 2 points over unsworn, are level
+with it rather than better. What the table does show is that no oath is
+clearly worse than not swearing, and that inside a calling the oaths sit
+within about 5 points of each other.
+
+The variants measured on the way (same table):
+
+- Dominion on every hit: 39.9 / 36.8 / 43.4 / 33.5 / 25.0.
+- Dominion with +1 on Skill strikes at every level: 30.6 / 27.8 / 34.8 / 29.9 /
+  19.2.
+- Mire as first built (start poison 3): 29.5 / 25.1 / 32.1 / 24.4 / 21.4.
+- Mire with foes poisoned 4 rounds: no change. A hit re-applies the poison
+  before it runs out.
+- Mire with poison 2/3/4 a hit: 32.2 / 29.1 / 33.9 / 27.1 / 24.0.
+- Crows holding through 0/1/2 hits: 32.8 / 28.8 / 29.5 / 27.8 / 19.8.
+
+### The natural climb with the mix
+
+Rules 37 against 38, the bot swearing where it does, 3,200 climbs per
+calling, paired seeds, win %:
+
+| | new player | every unlock |
+|---|---|---|
+| warrior | 4.81 → 6.00 | 28.88 → 34.94 (+6.1) |
+| rogue | 3.78 → 4.66 | 29.31 → 31.44 (+2.1) |
+| ranger | 4.97 → 6.19 | 30.62 → 34.34 (+3.7) |
+| mage | 4.00 → 4.78 | 24.34 → 27.88 (+3.5) |
+| cleric | 4.47 → 5.31 | 20.12 → 22.53 (+2.4) |
+| all | 4.41 → 5.39 (+0.98) | 26.66 → 30.23 (+3.57) |
+
+What the simulator can't see:
+
+- the clan's die at step II (the bot never rolls a clan's die);
+- what a lost third roll costs a player;
+- choosing an oath to suit a build;
+- a player's timing to keep Crows' Momentum.

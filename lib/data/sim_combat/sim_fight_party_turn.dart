@@ -1117,7 +1117,7 @@ extension _SimFightPartyTurn on _SimFight {
             target.statusEffects,
             StatusEffect(
                 type: StatusEffectType.poison,
-                remainingTurns: oathMirePoisonTurns,
+                remainingTurns: oathMireFoeTurns ?? oathMirePoisonTurns,
                 magnitude: oath!.poisonOnHit));
       }
       // The app's fight (simMomentum): a strike that lands builds the

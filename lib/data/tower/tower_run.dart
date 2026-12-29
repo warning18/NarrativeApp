@@ -3,7 +3,7 @@
 // card picked or refused, leaving) and the marks it earns. Pure: the
 // screens and the bot both move a run through these functions.
 
-import 'tower_oath_terms.dart' show towerOathsSetAside;
+import 'tower_oath_terms.dart' show debugNoOaths, towerOathsSetAside;
 import 'tower_clan_rank.dart' show towerClanRankOn, towerClanRanksFor;
 import 'tower_mastery.dart' show towerMasteryDieFor, towerMasteryOn;
 import 'tower_fresh.dart';
@@ -672,14 +672,16 @@ class TowerRun {
   /// The clans whose oath may be offered: the pool, less on rules 38 the
   /// oaths set aside (towerOathsSetAside), and the Penitents' (spells for
   /// health) for a hero who casts no spells.
-  List<String> get oathPool => !oathTerms
-      ? clanPool
-      : [
-          for (final c in clanPool)
-            if (!towerOathsSetAside.contains(c) &&
-                (c != 'penitents' || towerCastsSpells(professionId, rules)))
-              c,
-        ];
+  List<String> get oathPool => debugNoOaths
+      ? const []
+      : !oathTerms
+          ? clanPool
+          : [
+              for (final c in clanPool)
+                if (!towerOathsSetAside.contains(c) &&
+                    (c != 'penitents' || towerCastsSpells(professionId, rules)))
+                  c,
+            ];
 
   /// The unlocks the run started with (its start dice and items).
   final List<String> startUnlocks;

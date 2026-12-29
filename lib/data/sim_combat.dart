@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'tower/tower_oath_terms.dart'
-    show TowerOathTerms, oathMirePoisonTurns, oathStat;
+    show TowerOathTerms, oathMireFoeTurns, oathMirePoisonTurns, oathStat;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'ability_check.dart' show checkBonusFor;

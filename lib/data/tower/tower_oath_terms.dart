@@ -117,15 +117,26 @@ double oathCompactHealShare = 0.5;
 final List<int> oathMirePoison = [1, 2, 3];
 
 /// Mire's cost: the poison on the hero as each fight opens.
-int oathMireStartPoison = 3;
+int oathMireStartPoison = 2;
 
 /// The rounds Mire's poison (on a foe or on the hero) lasts.
 int oathMirePoisonTurns = 3;
 
+/// Studies: the rounds the Mire's poison on a foe lasts (null: as the
+/// hero's, [oathMirePoisonTurns]).
+int? oathMireFoeTurns;
+
+/// Studies: Dominion's bonus on a Skill strike, by level (null: as on an
+/// Attack face).
+List<int>? oathDominionSkill = [1, 1, 2];
+
+/// Studies: no oath is ever offered (the "unsworn" column).
+bool debugNoOaths = false;
+
 /// Crows: Momentum built per strike landed (×), and the hits it holds
 /// through a fight, by level.
 int oathCrowsRate = 2;
-final List<int> oathCrowsHolds = [0, 1, 2];
+final List<int> oathCrowsHolds = [1, 2, 3];
 
 /// Penitents: a spell's added power, by level; and its health price.
 final List<int> oathPenitentsPower = [0, 1, 2];
@@ -231,7 +242,9 @@ class TowerOathTerms {
           oath: oath,
           level: level,
           attackBonus: gain ? oathDominionAttack[i] : 0,
-          skillBonus: gain && oathDominionAllHits ? oathDominionAttack[i] : 0,
+          skillBonus: gain && oathDominionAllHits
+              ? (oathDominionSkill ?? oathDominionAttack)[i]
+              : 0,
           rollsLess: cost && oathDominionCost == OathDominionCost.rollLess
               ? oathDominionRollsLess
               : 0,
