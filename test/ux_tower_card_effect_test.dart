@@ -110,10 +110,12 @@ void main() {
         find.descendant(
             of: find.byKey(const Key('tower_card_0')),
             matching: find.byKey(const Key('tower_card_power'))));
-    expect(onCard, 'Dégâts 11 · Feu');
+    // The card says the number alone; the placing step says the whole line.
+    expect(onCard, '11');
     await tester.tap(find.byKey(const Key('tower_take')));
     await rig.settle(14);
-    expect(textOf(tester, find.byKey(const Key('tower_place_power'))), onCard);
+    expect(textOf(tester, find.byKey(const Key('tower_place_power'))),
+        'Dégâts 11 · Feu');
   });
 
   for (final size in const [Size(360, 640), Size(384, 832)]) {

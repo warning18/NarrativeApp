@@ -174,23 +174,35 @@ void main() {
     final rig = await _open(tester, table!);
     String chip(String stat) =>
         '+1 ${trFor(AppLanguage.en, abilityAbbrevKey(stat))}';
+    // The print card keeps its face for the clan; the stat its skill raises is
+    // said by the card lifted (its pill, or the line under the hand).
+    Future<void> lift(int i) async {
+      await tester.tap(_key('tower_card_$i'), warnIfMissed: false);
+      await rig.settle(10);
+    }
+
     final gone = _nudge(table, table.offer[0])!;
+    await lift(0);
     expect(find.textContaining(chip(gone)), findsWidgets);
     await tester
         .runAsync(() => rig.container.read(towerProvider.notifier).banish(0));
     await rig.settle(12);
     final left = rig.container.read(towerProvider).value!.run!;
     expect(left.offer.length, table.offer.length - 1);
-    final want = {
-      for (final c in left.offer)
-        if (_nudge(left, c) case final s?) s,
-    };
-    for (final s in want) {
-      expect(find.textContaining(chip(s)), findsWidgets, reason: s);
-    }
-    if (!want.contains(gone)) {
-      expect(find.textContaining(chip(gone)), findsNothing,
-          reason: 'the banished card raised $gone, no card left does');
+    for (var i = 0; i < left.offer.length; i++) {
+      final own = _nudge(left, left.offer[i]);
+      await lift(i);
+      if (own != null) {
+        expect(find.textContaining(chip(own)), findsWidgets,
+            reason: 'card $i tells its own stat');
+      }
+      for (final other in {
+        for (final c in table.offer)
+          if (_nudge(table, c) case final o?) o
+      }.where((o) => o != own)) {
+        expect(find.textContaining(chip(other)), findsNothing,
+            reason: 'card $i raises $own, not $other');
+      }
     }
   });
 
@@ -237,19 +249,20 @@ void main() {
     final rig = await _open(tester, run);
     await tester.tap(_key('tower_card_$card'), warnIfMissed: false);
     await rig.settle(10);
-    // The clan's own move is on the card in hand, after its pips ("+n",
-    // 2.10.520: one place only, the face; the line under the hand went).
+    // The pill says what the clan moves by ("Clan +n"); the pips under the
+    // hand show the same gain.
     expect(
         find.descendant(
             of: _key('tower_card_$card'),
-            matching: find.byKey(const Key('tower_oath_gain'))),
-        findsOneWidget,
-        reason: 'the clan\'s move is on the card');
+            matching: find.textContaining('+$moved')),
+        findsWidgets,
+        reason: 'the pill: what the clan really moves by');
     expect(
         find.descendant(
-            of: _key('tower_card_$card'), matching: find.text('+$moved')),
+            of: find.byKey(const Key('tower_card_detail')),
+            matching: find.text('+$moved')),
         findsOneWidget,
-        reason: 'what the clan really moves by');
+        reason: 'the pips under the hand say the same');
   });
 }
 

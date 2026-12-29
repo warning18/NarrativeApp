@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart'
+    show towerPrintCardsOn;
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_oath_line.dart'
@@ -32,6 +34,9 @@ import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 
 void main() {
+  // These read the clan gift's old face (pips and health line on it).
+  setUp(() => towerPrintCardsOn = false);
+  tearDown(() => towerPrintCardsOn = true);
   // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
   towerPinRulesOff();
   final data = towerDataFromAssets();
