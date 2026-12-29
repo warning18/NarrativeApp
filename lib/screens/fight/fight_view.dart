@@ -1363,7 +1363,7 @@ extension _FightView on _FightScreenState {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 9),
+                    style: const TextStyle(fontSize: 14),
                   ),
           ),
           SizedBox(
@@ -1806,8 +1806,19 @@ extension _FightView on _FightScreenState {
     return _inkSheet<void>(
       context: context,
       scrollControlled: false,
+      raised: true,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
-        final theme = Theme.of(sheetContext);
+        final theme0 = Theme.of(sheetContext);
+        // Nothing under 14 dp on this sheet (the user: the panel opened from
+        // the die is too small): the words 14 to 20, the faces larger.
+        final theme = theme0.copyWith(
+            textTheme: theme0.textTheme.copyWith(
+          titleMedium: theme0.textTheme.titleMedium?.copyWith(fontSize: 20),
+          titleSmall: theme0.textTheme.titleSmall?.copyWith(fontSize: 16),
+          bodyMedium: theme0.textTheme.bodyMedium?.copyWith(fontSize: 16),
+          bodySmall: theme0.textTheme.bodySmall?.copyWith(fontSize: 14),
+          labelSmall: theme0.textTheme.labelSmall?.copyWith(fontSize: 14),
+        ));
         final face = shown;
         final info = infoOf(face);
         final preview = info.preview;
@@ -1849,6 +1860,169 @@ extension _FightView on _FightScreenState {
                                           setSheet(() => shown = f)))),
                       ])
                     ]));
+        // The short sheet (pictures: fightDieSheetCompact): one header line,
+        // the six faces in one row with the rolled one ringed in gold, one
+        // result line with the element's icon; no title, no legend, no
+        // scrolling.
+        if (newPage && fightDieSheetCompact) {
+          // The target is already ringed on the field: the sheet gives the
+          // number and what is left, then what the face adds (a status, a
+          // guard) in a few words.
+          final shortLine = targetLine == null
+              ? null
+              : '${preview.shown} ${trFor(lang, 'damage_word')}'
+                  '${preview.mayFell ? '' : preview.lethal ? ' \u00B7 ${trFor(lang, 'preview_lethal_label')}' : ' \u00B7 ${max(0, preview.target!.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+          final status = preview.result.inflictedStatus;
+          final statusWords = status == null
+              ? null
+              : switch (status.type) {
+                  StatusEffectType.poison =>
+                    '${trFor(lang, 'status_poison_label')} ${status.magnitude} x ${status.remainingTurns}',
+                  StatusEffectType.stun => trFor(
+                          lang,
+                          status.remainingTurns == 1
+                              ? 'status_stun_phrase_one'
+                              : 'status_stun_phrase_many')
+                      .replaceAll('{n}', '${status.remainingTurns}'),
+                  StatusEffectType.weaken =>
+                    '${trFor(lang, 'status_weaken_label')} ${status.magnitude}% x ${status.remainingTurns}',
+                  StatusEffectType.burn =>
+                    '${trFor(lang, 'status_burn_label')} ${status.magnitude} x ${status.remainingTurns}',
+                  StatusEffectType.chill => trFor(lang, 'status_chill_label'),
+                  StatusEffectType.shock => trFor(lang, 'status_shock_label'),
+                  StatusEffectType.frozen => trFor(lang, 'status_frozen_label'),
+                };
+          // A skill with no number to show (a stun on every foe, a ward) says
+          // what it does in its own words, not its battle cry.
+          final skillRecord = face.type == 'Skill'
+              ? skills[_effectiveSkillId(face)] as Map<String, dynamic>?
+              : null;
+          final skillWords = skillRecord == null
+              ? null
+              : skillDescriptionOf(skillRecord, language: lang);
+          final result = shortLine == null
+              ? (skillWords != null && skillWords.isNotEmpty
+                  ? skillWords
+                  : preview.result.message)
+              : statusWords == null
+                  ? shortLine
+                  : '$shortLine \u00B7 $statusWords';
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: _faceKindOf(face).color.withValues(alpha: 0.16),
+                      border: Border.all(color: accent, width: 2),
+                    ),
+                    child: Center(child: _buildFaceGlyph(face, size: 22)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                            text: face.faceName.isEmpty
+                                ? face.type
+                                : face.faceName,
+                            style: theme.textTheme.titleSmall),
+                        // With large text the die's name gives way: the
+                        // header keeps to one line.
+                        if (MediaQuery.textScalerOf(sheetContext).scale(10) <=
+                            11.5)
+                          TextSpan(
+                              text:
+                                  ' · ${actor.displayName} · ${dieDisplayName(dieId ?? '', language: lang)}',
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: accent)),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+                if (faces.isNotEmpty)
+                  Row(children: [
+                    for (var i = 0; i < faces.length; i++)
+                      Expanded(
+                          child: Center(
+                              child: _buildMiniFace(
+                                  faces[i],
+                                  i,
+                                  i == rolled.faceIndex,
+                                  accent,
+                                  actor,
+                                  sheetContext,
+                                  compact: true,
+                                  isShown: i == face.faceIndex,
+                                  onTap: (f) => setSheet(() => shown = f)))),
+                  ]),
+                const SizedBox(height: 4),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (element != 'None') ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(elementIcon(element), size: 20),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    child: Text(result,
+                        maxLines: 3,
+                        textScaler: MediaQuery.textScalerOf(sheetContext)
+                            .clamp(maxScaleFactor: 1.15),
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: preview.lethal && targetLine != null
+                                ? Palette.alert
+                                : null,
+                            fontWeight:
+                                targetLine != null ? FontWeight.bold : null)),
+                  ),
+                ]),
+                for (final keyword in face.keywords)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(children: [
+                      Icon(keyword.icon, size: 16, color: keyword.color),
+                      const SizedBox(width: 4),
+                      Expanded(
+                          child: Text(trFor(lang, keywordLabelKey(keyword)),
+                              style: theme.textTheme.bodySmall)),
+                    ]),
+                  ),
+                if (cursed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(trFor(lang, 'cursed_face_note'),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: Palette.danger)),
+                  ),
+                if (nudgeTo != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        _nudge(actor);
+                      },
+                      icon: const Icon(Icons.swap_vert, size: IconSize.s16),
+                      label: Text(trFor(lang, 'nudge_button')
+                          .replaceAll('{face}', nudgeTo.faceName)
+                          .replaceAll('{n}', '$_nudgesLeft')),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }
         return SafeArea(
           child: SingleChildScrollView(
             padding: newPage
@@ -1861,14 +2035,14 @@ extension _FightView on _FightScreenState {
                 Row(
                   children: [
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 56,
+                      height: 56,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: _faceKindOf(face).color.withValues(alpha: 0.16),
                         border: Border.all(color: accent, width: 2),
                       ),
-                      child: Center(child: _buildFaceGlyph(face, size: 26)),
+                      child: Center(child: _buildFaceGlyph(face, size: 32)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -2032,13 +2206,13 @@ extension _FightView on _FightScreenState {
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null ? null : () => onTap(face),
       child: SizedBox(
-        width: compact ? 40 : 60,
+        width: compact ? 52 : 68,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: compact ? 36 : 40,
-              height: compact ? 36 : 40,
+              width: compact ? 46 : 52,
+              height: compact ? 46 : 52,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: _faceKindOf(face)
@@ -2048,7 +2222,7 @@ extension _FightView on _FightScreenState {
                   color: cursed
                       ? Palette.danger
                       : isRolled
-                          ? accent
+                          ? (compact ? inkGold : accent)
                           : isShown
                               ? colorScheme.onSurface
                               : colorScheme.outlineVariant,
@@ -2057,12 +2231,12 @@ extension _FightView on _FightScreenState {
               ),
               child: Stack(
                 children: [
-                  Center(child: _buildFaceGlyph(face, size: 22)),
+                  Center(child: _buildFaceGlyph(face, size: compact ? 30 : 32)),
                   if (face.keywords.isNotEmpty)
                     Positioned(
                       top: 1,
                       left: 1,
-                      child: FaceKeywordBadges(face.keywords, size: 9),
+                      child: FaceKeywordBadges(face.keywords, size: 12),
                     ),
                 ],
               ),

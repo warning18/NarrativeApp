@@ -180,13 +180,12 @@ class FaceColorLegend extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(kind.icon,
-                            size: IconSize.inline, color: kind.color),
+                        Icon(kind.icon, size: IconSize.s16, color: kind.color),
                         const SizedBox(width: 3),
                         Text(
                           trFor(language, kind.labelKey),
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 14,
                               color: kind.color,
                               fontWeight: FontWeight.w600),
                         ),

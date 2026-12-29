@@ -118,9 +118,17 @@ extension _FightEffects on _FightScreenState {
   void _word(EffectWordKind kind, GlobalKey target,
       {int delayMs = 0, bool beside = false}) {
     if (!mounted || !_effectsOn) return;
+    // The zone of whoever it is about (effectWordInZone): the hero's side
+    // or the foes'.
+    final ally = _party.any((m) => _memberAimKey(m.id) == target);
     _words.show(
         trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
-        delayMs: delayMs, beside: beside);
+        delayMs: delayMs,
+        beside: beside,
+        ally: ally,
+        zone: ally
+            ? [for (final m in _party) _memberAimKey(m.id)]
+            : [for (final e in _enemies) _enemyAimKey(e.key)]);
   }
 
   /// Whether [m] losing the round is told in the die's place (_roundLostLine:

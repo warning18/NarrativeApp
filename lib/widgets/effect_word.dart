@@ -188,6 +188,11 @@ const double _design = 86;
 
 /// How much of the panel's width a word spans.
 const double _panelSpan = 0.9;
+
+/// Pictures only (the user's note 4): the hit words are much bigger and stand
+/// in the middle of the screen, over the zone of whoever is hit (the foes' for
+/// a foe, just over the hero's head for the hero, never over his numbers).
+bool effectWordInZone = false;
 final Map<String, EffectWordArt> _artCache = {};
 
 /// The picture of [text] as a [kind] word in the chosen style (cached).
@@ -719,7 +724,12 @@ class _Placed {
 
 class _Play {
   _Play(this.art, this.kind, this.figure, this.delayMs, this.prev,
-      {this.beside = false});
+      {this.beside = false, this.ally = false, this.zone = const []});
+
+  /// The hero's side, and the figures of the side (the zone the word stands in
+  /// with effectWordInZone).
+  final bool ally;
+  final List<GlobalKey> zone;
   final EffectWordArt art;
   final EffectWordKind kind;
   final GlobalKey figure;
@@ -777,7 +787,10 @@ class EffectWordsController extends ChangeNotifier {
   /// card's when it has no sprite). All the fight's words play in one line,
   /// in the order the fight asked for them, each after the one before.
   void show(String text, EffectWordKind kind, GlobalKey figure,
-      {int delayMs = 0, bool beside = false}) {
+      {int delayMs = 0,
+      bool beside = false,
+      bool ally = false,
+      List<GlobalKey> zone = const []}) {
     if (_plays.length >= _maxQueue) return;
     final prev = _plays.isEmpty ? null : _tail;
     // Held by the fight's own effects, a word follows them: its own delay
@@ -786,7 +799,7 @@ class EffectWordsController extends ChangeNotifier {
     EffectOverlays.preload(kind);
     final play = _Play(effectWordArt(text, kind), kind, figure,
         (delay + leadMs).toDouble(), prev,
-        beside: beside);
+        beside: beside, ally: ally, zone: zone);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -958,7 +971,8 @@ class _WordsPainter extends CustomPainter {
           : panel != null
               ? panel.width * _panelSpan
               : EffectWordLayer.wordWidth;
-      final k = span / p.art.textWidth;
+      final zoneMode = effectWordInZone && !wide;
+      final k = (zoneMode ? size.width * 0.68 : span) / p.art.textWidth;
       var at = wide
           ? (head != null ? to(head) : panel!.topCenter)
           : panel != null
@@ -968,8 +982,34 @@ class _WordsPainter extends CustomPainter {
       if (body != null) {
         at = to(body.centerRight) + Offset(span * 0.5 + 12, -8);
       }
+      // The hero's plates stand under his head: the spatter stops there.
+      double? bloodBottom;
+      if (zoneMode) {
+        Rect? zoneG;
+        for (final key in [p.figure, ...p.zone]) {
+          final b = FigureAnchors.boxOf(key);
+          if (b != null) zoneG = zoneG == null ? b : zoneG.expandToInclude(b);
+        }
+        final ally = p.ally;
+        final wordH = p.art.size.height * k;
+        final zone = zoneG == null
+            ? null
+            : Rect.fromPoints(to(zoneG.topLeft), to(zoneG.bottomRight));
+        // The foes' zone: over their bodies (their plates, with the numbers,
+        // stand above). The hero's: just over his head (his bar is under).
+        final y = zone == null
+            ? at.dy
+            : ally
+                ? zone.top - wordH * 0.5 + 26
+                : zone.center.dy + 8;
+        if (ally && zone != null) bloodBottom = zone.top + 2;
+        at = Offset(
+            size.width / 2,
+            y.clamp(
+                wordH * 0.6, math.max(wordH * 0.6, size.height - wordH * 0.6)));
+      }
       // Keep the word on the screen, whatever the figure's place.
-      final half = span * 0.6;
+      final half = (zoneMode ? size.width * 0.68 : span) * 0.6;
       at = Offset(at.dx.clamp(half, math.max(half, size.width - half)), at.dy);
       var scale = 1.0;
       var alpha = 1.0;
@@ -995,8 +1035,19 @@ class _WordsPainter extends CustomPainter {
           at.dx,
           at.dy +
               lift -
-              ((panel != null && !wide) || body != null ? 0 : h * 0.28));
-      if (panel != null && p.kind == EffectWordKind.crit) {
+              ((panel != null && !wide) || body != null || zoneMode
+                  ? 0
+                  : h * 0.28));
+      if (zoneMode && p.kind == EffectWordKind.crit) {
+        canvas.save();
+        if (bloodBottom != null) {
+          canvas.clipRect(Rect.fromLTRB(-size.width, -size.height, size.width,
+              bloodBottom - (at.dy + lift)));
+        }
+        _paintBlood(canvas, p, Size(size.width * 0.5, h * 0.8), t, scale, alpha,
+            rim: false);
+        canvas.restore();
+      } else if (panel != null && p.kind == EffectWordKind.crit) {
         _paintBlood(canvas, p, panel.size, t, scale, alpha);
       }
       canvas.scale(scale * k);
@@ -1024,8 +1075,9 @@ class _WordsPainter extends CustomPainter {
   /// splats, droplets thrown out, a red rim and drips off the lower edge, on a
   /// 3 px grid (the pixel style), Apollo reds. [canvas] sits on the panel's
   /// centre.
-  void _paintBlood(Canvas canvas, _Play p, Size panel, double t, double scale,
-      double alpha) {
+  void _paintBlood(
+      Canvas canvas, _Play p, Size panel, double t, double scale, double alpha,
+      {bool rim = true}) {
     final dots = p.blood ??= _bloodFor(p.art.textWidth.hashCode ^ 0x5bd1e995);
     final grow = still ? 1.0 : (t / 140).clamp(0.0, 1.0);
     final drip = still ? 1.0 : ((t - 120) / 380).clamp(0.0, 1.0);
@@ -1043,10 +1095,12 @@ class _WordsPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..color = _bloodColors[0].withValues(alpha: 0.7);
-    canvas.drawRect(
-        Rect.fromCenter(
-            center: Offset.zero, width: panel.width, height: panel.height),
-        paint);
+    if (rim) {
+      canvas.drawRect(
+          Rect.fromCenter(
+              center: Offset.zero, width: panel.width, height: panel.height),
+          paint);
+    }
     paint.style = PaintingStyle.fill;
     for (final d in dots) {
       final reach = d.drip ? drip : grow;
