@@ -104,6 +104,8 @@ void main() {
     expect(rig.has('tower_arrival'), isTrue);
     await openTowerTab(tester, 'dice');
     await rig.settle(8);
+    expect(rig.has('tower_bookmark_panel_dice'), isTrue,
+        reason: 'the tab did not open over the pop-in');
     await back(tester, rig);
     expect(left(rig), isFalse, reason: 'Back left the floor from the tab');
     expect(rig.has('tower_arrival'), isTrue,
