@@ -177,10 +177,21 @@ void main() {
     expect(find.byKey(const Key('choice_card_mage')), findsOneWidget);
   });
 
+  testWidgets('the first point brings the strip and the locked die back',
+      (tester) async {
+    towerMasteryOverride = true;
+    await openChoice(tester, 1);
+    expect(find.byKey(const Key('tower_mastery_strip_mage')), findsOneWidget);
+    expect(find.byKey(const Key('tower_mastery_die_mage')), findsOneWidget);
+    expect(find.byKey(const Key('tower_mastery_die_locked')), findsOneWidget);
+  });
+
   testWidgets('the hero choice at rank 4: the die is open, the accent shows',
       (tester) async {
     towerMasteryOverride = true;
     final b = await openChoice(tester, 310);
+    // An unlocked die always shows (only "nothing earned" hides the row).
+    expect(find.byKey(const Key('tower_mastery_die_mage')), findsOneWidget);
     expect(find.byKey(const Key('tower_mastery_die_locked')), findsNothing);
     expect(find.text('Inkwell Die'), findsOneWidget);
     expect(find.byKey(const Key('rp_doll_accent')), findsOneWidget);

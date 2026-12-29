@@ -8,6 +8,10 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.549+1631]
+
+- **No locked starting die before you earn anything.** A calling with no mastery points no longer shows the locked "Starting die" row on the character page; it comes back with the first point, and a die you have unlocked always shows.
+
 ## [2.10.548+1630]
 
 - **Choosing a calling in the Tower is simpler.** Each calling has one card: its emblem, how hard it is (one to three squares: Easy, Medium, Hard) and one plain sentence on how it plays. The Drawer's reads "Gather ink, then cast your spells." The paths and clans are one tap away, under "Paths and clans". The card is as tall for a one-line sentence as for two, so the page doesn't jump between callings. In the Descent, the Inker and the Tracker have their own sentence.
