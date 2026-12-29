@@ -15,7 +15,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.553+1635]
 
-- **The die's panel is smaller and clearer.** Hold a die: one line (the face, its name, whose die), the die's faces in one row with the rolled one ringed in gold, then one line of what it does ("3 damage · 95 HP left · stuns 1 turn", or the skill's own words when it has no number). No legend and no title; the panel stops under the hero's health and the foes' plates and covers only the potion row (the "Potion" word hides while it is open).
+- **The die's panel is smaller and clearer.** Hold a die: one line (the face, its name, whose die), the die's faces in one row with the rolled one ringed in gold, then one line of what it does ("3 damage · 95 HP left · stuns 1 turn", or the skill's own words when it has no number). No legend and no title; a tap on that line opens the glossary of its effect (stun, weaken, poison, burn). The panel stops under the hero's health and the foes' plates and covers only the potion row (the "Potion" word hides while it is open).
 - **Bigger hit words.** "CRITICAL!" and the other hit words are larger, centred over the foes (over the hero's head when they are hit), with no thin rectangle round the spatter; the spatter stops above the hero's health.
 
 ## [2.10.552+1634]
