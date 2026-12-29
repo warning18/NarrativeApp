@@ -162,6 +162,7 @@ class TowerRun {
     this.stunRule = false,
     this.treasureRule = false,
     this.memoryRule = false,
+    this.clearStart = false,
     this.memory = const {},
     this.seen = const {},
     this.mergeRules = false,
@@ -455,6 +456,7 @@ class TowerRun {
       stunRule: json['stunRule'] == true,
       treasureRule: json['treasureRule'] == true,
       memoryRule: json['memoryRule'] == true,
+      clearStart: json['clearStart'] == true,
       memory: {
         for (final MapEntry(:key, :value)
             in ((json['memory'] as Map?) ?? const {}).entries)
@@ -1010,6 +1012,11 @@ class TowerRun {
   /// (TowerProgress.afterRun).
   final bool memoryRule;
   final Map<String, double> memory;
+
+  /// Rules 37's quiet start: the first stretch of sky is clear (a climb's
+  /// floors 1 to 5, a descent's depths 1 to 6). A climb begun on rules 37
+  /// or later, or a descent begun since; older saves keep their skies.
+  final bool clearStart;
   final Set<String> seen;
 
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
@@ -1514,6 +1521,7 @@ class TowerRun {
         stunRule: stunRule,
         treasureRule: treasureRule,
         memoryRule: memoryRule,
+        clearStart: clearStart,
         memory: memory ?? this.memory,
         seen: seen ?? this.seen,
         mergeRules: mergeRules,
@@ -1705,6 +1713,7 @@ class TowerRun {
         if (stunRule) 'stunRule': true,
         if (treasureRule) 'treasureRule': true,
         if (memoryRule) 'memoryRule': true,
+        if (clearStart) 'clearStart': true,
         if (memory.isNotEmpty)
           'memory': {
             for (final k in memory.keys.toList()..sort()) k: memory[k],
@@ -1968,6 +1977,7 @@ TowerRun towerStart({
     eliteTold: rules.clamp(1, towerRulesMax) >= towerEliteToldRules,
     stunRule: rules.clamp(1, towerRulesMax) >= towerStunRules,
     memoryRule: rules.clamp(1, towerRulesMax) >= towerMemoryRules,
+    clearStart: rules.clamp(1, towerRulesMax) >= towerClearStartRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&

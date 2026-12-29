@@ -181,6 +181,8 @@ TowerRun descentStart({
     if (asked >= towerTreasureRules) 'treasureRule': true,
     // Rules 36's encounter memory, for a descent begun on rules 36 or later.
     if (asked >= towerMemoryRules) 'memoryRule': true,
+    // Rules 37's quiet start, for a descent begun on rules 37 or later.
+    if (asked >= towerClearStartRules) 'clearStart': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],

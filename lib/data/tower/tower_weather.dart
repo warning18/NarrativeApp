@@ -42,7 +42,8 @@ import '../weather_effects.dart';
 import 'tower_floors.dart';
 import 'tower_hero.dart' show TowerData;
 import 'tower_run.dart';
-import 'tower_tables.dart' show towerForetoldSkyRules, towerRulesLive, towerTop;
+import 'tower_tables.dart'
+    show towerClearStartRules, towerForetoldSkyRules, towerRulesLive, towerTop;
 
 // ---------------------------------------------------------------------------
 // The sky.
@@ -82,7 +83,8 @@ const int towerStretchWeatherRules = 29;
 /// in spells from [towerWeatherSpellRules], floor by floor before.
 TowerSky towerSkyFor(int seed, int floor, {int rules = towerRulesLive}) =>
     rules >= towerStretchWeatherRules
-        ? towerStretchSkyFor(seed, floor)
+        ? towerStretchSkyFor(seed, floor,
+            clearStart: rules >= towerClearStartRules)
         : rules >= towerWeatherSpellRules
             ? towerSpellSkyFor(seed, floor)
             : towerFloorSkyFor(seed, floor);
@@ -93,10 +95,11 @@ const int towerSkyStretch = 5;
 /// The chance a stretch is clear.
 const double towerStretchClear = 0.5;
 
-/// The sky of floor [floor] of the run with [seed] in stretches.
-TowerSky towerStretchSkyFor(int seed, int floor) {
+/// The sky of floor [floor] of the run with [seed] in stretches; with
+/// [clearStart] (rules 37) the first stretch clear.
+TowerSky towerStretchSkyFor(int seed, int floor, {bool clearStart = false}) {
   final band = ((floor - 1) ~/ 10).clamp(0, 2);
-  final kinds = towerStretchKindsOf(seed);
+  final kinds = towerStretchKindsOf(seed, clearStart: clearStart);
   final kind = kinds[((floor - 1) ~/ towerSkyStretch) % kinds.length];
   final storm = band < 2 &&
       floor % towerSkyStretch == 0 &&
@@ -107,8 +110,10 @@ TowerSky towerStretchSkyFor(int seed, int floor) {
 
 /// The kinds of the climb's six stretches in the run of [seed]: half of them
 /// clear, the others among their band's kinds ([towerSpellPalettes]), never
-/// the same weather twice running.
-List<WeatherKind> towerStretchKindsOf(int seed) {
+/// the same weather twice running. With [clearStart] (rules 37) the first
+/// is clear, the others drawn as before (the same seed, the same skies from
+/// floor 6).
+List<WeatherKind> towerStretchKindsOf(int seed, {bool clearStart = false}) {
   final random = Random(seed * 7919 + 424243);
   final kinds = <WeatherKind>[];
   while (kinds.length < towerTop ~/ towerSkyStretch) {
@@ -132,6 +137,7 @@ List<WeatherKind> towerStretchKindsOf(int seed) {
     }
     kinds.add(kind);
   }
+  if (clearStart) kinds[0] = WeatherKind.clear;
   return kinds;
 }
 
@@ -155,8 +161,10 @@ const List<Map<WeatherKind, double>> descentSkyPalettes = [
 /// The depths one Descent sky holds (rules 32): a guardian closes each.
 const int descentSkyStretch = 6;
 
-/// The kinds of the four stretches of the descent of [seed] (rules 32).
-List<WeatherKind> descentSkyKindsOf(int seed) {
+/// The kinds of the four stretches of the descent of [seed] (rules 32); with
+/// [clearStart] (TowerRun.clearStart, rules 37) the first is clear, the
+/// others as before.
+List<WeatherKind> descentSkyKindsOf(int seed, {bool clearStart = false}) {
   final random = Random(seed * 6151 + 977);
   final kinds = <WeatherKind>[];
   for (var stretch = 0; stretch < descentSkyPalettes.length; stretch++) {
@@ -179,15 +187,17 @@ List<WeatherKind> descentSkyKindsOf(int seed) {
     }
     kinds.add(kind);
   }
+  if (clearStart) kinds[0] = WeatherKind.clear;
   return kinds;
 }
 
 /// The sky of [depth] in the descent of [seed] (rules 32): a thunderstorm on
-/// a guardian's depth when its stretch is rain.
-TowerSky descentSkyFor(int seed, int depth) {
+/// a guardian's depth when its stretch is rain. [clearStart]: rules 37's
+/// clear first stretch.
+TowerSky descentSkyFor(int seed, int depth, {bool clearStart = false}) {
   final stretch = ((depth - 1) ~/ descentSkyStretch)
       .clamp(0, descentSkyPalettes.length - 1);
-  final kind = descentSkyKindsOf(seed)[stretch];
+  final kind = descentSkyKindsOf(seed, clearStart: clearStart)[stretch];
   final storm = depth % descentSkyStretch == 0 && kind == WeatherKind.rain;
   return TowerSky(kind,
       storm: storm, fall: storm ? 1.0 : const [0.5, 0.6, 0.75, 0.9][stretch]);
@@ -452,13 +462,15 @@ const Set<int> towerSnowstormFloors = {25, 30};
 /// descent on rules 32, its own sky ([descentSkyFor]). On rules 31
 /// (towerForetoldSkyRules), or [foretold] (a descent begun since), an
 /// ordinary floor rolls none either: only the storm's anomaly is left.
+/// [clearStart]: a descent's clear first stretch (TowerRun.clearStart).
 TowerFightWeather towerFightWeatherFor(int seed, int floor,
     {bool ambush = false,
     int rules = towerRulesLive,
     bool foretold = false,
-    bool descentSky = false}) {
+    bool descentSky = false,
+    bool clearStart = false}) {
   final sky = descentSky
-      ? descentSkyFor(seed, floor)
+      ? descentSkyFor(seed, floor, clearStart: clearStart)
       : towerSkyFor(seed, floor, rules: rules);
   final pairs = descentSky || rules >= towerStretchWeatherRules;
   // The Descent's own sky is foretold too: no anomaly but its storm.
@@ -512,7 +524,8 @@ TowerFightWeather? towerRunWeatherAt(TowerRun run, int floor,
       ambush: ambush,
       rules: run.rules,
       foretold: run.descentForetold,
-      descentSky: run.descentUpdate);
+      descentSky: run.descentUpdate,
+      clearStart: run.clearStart);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,
