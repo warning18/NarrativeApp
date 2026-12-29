@@ -4,6 +4,10 @@ part of '../fight_screen.dart';
 /// the mana row, to the foes' feet, so its faces and words have room.
 bool fightDieSheetRaised = false;
 
+/// Pictures only: the die's sheet is short (one header line, one row of six
+/// faces, one result line).
+bool fightDieSheetCompact = false;
+
 /// The log ticker, the bottom bar, the mana meter and the spell buttons.
 extension _FightControls on _FightScreenState {
   // --- Log ticker ----------------------------------------------------------
@@ -978,19 +982,17 @@ extension _FightControls on _FightScreenState {
     // Under the strip's first row (the mana row, the Carver's Fury row); with
     // none on screen, from the middle: the fighters' feet still decide below.
     var top = first == null ? room * 0.5 : first.bottom + 4;
-    // A raised sheet (the die's: its faces need room) stands under the
-    // foes' feet only, over the hero and the mana row, which come back when
-    // it closes.
-    if (raised) top = room * 0.45;
+    // A raised sheet (the die's) covers the mana row and the potion, never the
+    // hero nor the foes.
+    if (raised) top = room * 0.3;
     for (final key in [
-      if (!raised)
-        for (final m in _party) _figureKey(m.id),
+      for (final m in _party) _figureKey(m.id),
       for (final e in _enemies) _figureKey(e.key),
     ]) {
       final b = FigureAnchors.boxOf(key);
       if (b == null) continue;
       final feet = rectToOverlay(context, b).bottom;
-      if (feet < room * 0.9) top = max(top, feet + (raised ? 6 : 2));
+      if (feet < room * 0.9) top = max(top, feet + 2);
     }
     return top;
   }

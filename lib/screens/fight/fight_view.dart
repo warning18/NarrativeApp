@@ -1860,6 +1860,128 @@ extension _FightView on _FightScreenState {
                                           setSheet(() => shown = f)))),
                       ])
                     ]));
+        // The short sheet (pictures: fightDieSheetCompact): one header line,
+        // the six faces in one row with the rolled one ringed in gold, one
+        // result line with the element's icon; no title, no legend, no
+        // scrolling.
+        if (newPage && fightDieSheetCompact) {
+          final result = targetLine ?? preview.result.message;
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: _faceKindOf(face).color.withValues(alpha: 0.16),
+                      border: Border.all(color: accent, width: 2),
+                    ),
+                    child: Center(child: _buildFaceGlyph(face, size: 22)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                            text: face.faceName.isEmpty
+                                ? face.type
+                                : face.faceName,
+                            style: theme.textTheme.titleSmall),
+                        // With large text the die's name gives way: the
+                        // header keeps to one line.
+                        if (MediaQuery.textScalerOf(sheetContext).scale(10) <=
+                            11.5)
+                          TextSpan(
+                              text:
+                                  ' · ${actor.displayName} · ${dieDisplayName(dieId ?? '', language: lang)}',
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: accent)),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+                if (faces.isNotEmpty)
+                  Row(children: [
+                    for (var i = 0; i < faces.length; i++)
+                      Expanded(
+                          child: Center(
+                              child: _buildMiniFace(
+                                  faces[i],
+                                  i,
+                                  i == rolled.faceIndex,
+                                  accent,
+                                  actor,
+                                  sheetContext,
+                                  compact: true,
+                                  isShown: i == face.faceIndex,
+                                  onTap: (f) => setSheet(() => shown = f)))),
+                  ]),
+                const SizedBox(height: 4),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (element != 'None') ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(elementIcon(element), size: 20),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    child: Text(result,
+                        maxLines: 3,
+                        textScaler: MediaQuery.textScalerOf(sheetContext)
+                            .clamp(maxScaleFactor: 1.15),
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: preview.lethal && targetLine != null
+                                ? Palette.alert
+                                : null,
+                            fontWeight:
+                                targetLine != null ? FontWeight.bold : null)),
+                  ),
+                ]),
+                for (final keyword in face.keywords)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(children: [
+                      Icon(keyword.icon, size: 16, color: keyword.color),
+                      const SizedBox(width: 4),
+                      Expanded(
+                          child: Text(trFor(lang, keywordLabelKey(keyword)),
+                              style: theme.textTheme.bodySmall)),
+                    ]),
+                  ),
+                if (cursed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(trFor(lang, 'cursed_face_note'),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: Palette.danger)),
+                  ),
+                if (nudgeTo != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        _nudge(actor);
+                      },
+                      icon: const Icon(Icons.swap_vert, size: IconSize.s16),
+                      label: Text(trFor(lang, 'nudge_button')
+                          .replaceAll('{face}', nudgeTo.faceName)
+                          .replaceAll('{n}', '$_nudgesLeft')),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }
         return SafeArea(
           child: SingleChildScrollView(
             padding: newPage
@@ -2059,7 +2181,7 @@ extension _FightView on _FightScreenState {
                   color: cursed
                       ? Palette.danger
                       : isRolled
-                          ? accent
+                          ? (compact ? inkGold : accent)
                           : isShown
                               ? colorScheme.onSurface
                               : colorScheme.outlineVariant,

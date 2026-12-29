@@ -998,7 +998,7 @@ class _WordsPainter extends CustomPainter {
         final y = zone == null
             ? at.dy
             : ally
-                ? zone.top - wordH * 0.5 - 6
+                ? zone.top - wordH * 0.5 + 26
                 : zone.center.dy + 8;
         at = Offset(
             size.width / 2,
@@ -1036,8 +1036,8 @@ class _WordsPainter extends CustomPainter {
                   ? 0
                   : h * 0.28));
       if (zoneMode && p.kind == EffectWordKind.crit) {
-        _paintBlood(
-            canvas, p, Size(size.width * 0.5, h * 0.8), t, scale, alpha);
+        _paintBlood(canvas, p, Size(size.width * 0.5, h * 0.8), t, scale, alpha,
+            rim: false);
       } else if (panel != null && p.kind == EffectWordKind.crit) {
         _paintBlood(canvas, p, panel.size, t, scale, alpha);
       }
@@ -1066,8 +1066,9 @@ class _WordsPainter extends CustomPainter {
   /// splats, droplets thrown out, a red rim and drips off the lower edge, on a
   /// 3 px grid (the pixel style), Apollo reds. [canvas] sits on the panel's
   /// centre.
-  void _paintBlood(Canvas canvas, _Play p, Size panel, double t, double scale,
-      double alpha) {
+  void _paintBlood(
+      Canvas canvas, _Play p, Size panel, double t, double scale, double alpha,
+      {bool rim = true}) {
     final dots = p.blood ??= _bloodFor(p.art.textWidth.hashCode ^ 0x5bd1e995);
     final grow = still ? 1.0 : (t / 140).clamp(0.0, 1.0);
     final drip = still ? 1.0 : ((t - 120) / 380).clamp(0.0, 1.0);
@@ -1085,10 +1086,12 @@ class _WordsPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..color = _bloodColors[0].withValues(alpha: 0.7);
-    canvas.drawRect(
-        Rect.fromCenter(
-            center: Offset.zero, width: panel.width, height: panel.height),
-        paint);
+    if (rim) {
+      canvas.drawRect(
+          Rect.fromCenter(
+              center: Offset.zero, width: panel.width, height: panel.height),
+          paint);
+    }
     paint.style = PaintingStyle.fill;
     for (final d in dots) {
       final reach = d.drip ? drip : grow;
