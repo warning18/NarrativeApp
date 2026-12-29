@@ -1,4 +1,4 @@
-import '../../widgets/tap_notice.dart' show noticeStay;
+import '../../widgets/tap_notice.dart' show noticeStay, noticesWaitForTap;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,13 +12,15 @@ import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show inkDisplay;
+import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_offer_view.dart' show towerStyledCardFor;
 import 'tower_styled_card.dart';
 
 /// The merge, once it is done: the two skills' real cards slide together,
 /// a ring pulses where they meet, and the new skill's card stands under a
-/// FUSION ribbon. A tap closes it, and it closes by itself after a breath.
+/// FUSION ribbon. A tap closes it (in the tests it also closes by itself
+/// after a breath).
 /// With reduced motion only the last still frame shows.
 Future<void> towerShowFuseMoment(BuildContext context, WidgetRef ref,
     TowerRun run, TowerData data, String recipeId) {
@@ -36,6 +38,7 @@ Future<void> towerShowFuseMoment(BuildContext context, WidgetRef ref,
       result: towerStyledCardFor(ref, run, data, skill(recipe.result),
           key: const Key('tower_fuse_result')),
       word: tr(ref, 'tower_fuse_done'),
+      tap: tr(ref, 'tower_arrival_tap'),
     ),
   );
 }
@@ -47,7 +50,12 @@ class _FuseMoment extends StatefulWidget {
     required this.second,
     required this.result,
     required this.word,
+    required this.tap,
   });
+
+  /// "Tap to close", under the new card once it stands (2.10.551: it waits
+  /// for the tap, and says so).
+  final String tap;
 
   final bool reduced;
   final Widget first;
@@ -120,54 +128,67 @@ class _FuseMomentState extends State<_FuseMoment>
               final born = Curves.easeOutBack
                   .transform(((t - .55) / .45).clamp(0.0, 1.0));
               final apart = (1 - together) * 150;
-              return SizedBox(
-                width: 320,
-                height: 440,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (born < 1) ...[
-                      Transform.translate(
-                          offset: Offset(-apart, 0),
-                          child: Opacity(
-                              opacity: (1 - born).clamp(0.0, 1.0),
-                              child: _sized(widget.first, small))),
-                      Transform.translate(
-                          offset: Offset(apart, 0),
-                          child: Opacity(
-                              opacity: (1 - born).clamp(0.0, 1.0),
-                              child: _sized(widget.second, small))),
-                    ],
-                    if (ring > 0 && ring < 1)
-                      CustomPaint(
-                          size: const Size(320, 320),
-                          painter: _RingPainter(ring)),
-                    if (born > 0)
-                      Transform.scale(
-                          scale: .8 + .2 * born,
-                          child: Opacity(
-                              opacity: born.clamp(0.0, 1.0),
-                              child: _sized(widget.result, big))),
-                    if (born > .6)
-                      Positioned(
-                        bottom: 0,
-                        child: Container(
-                          key: const Key('tower_fuse_ribbon'),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: inkPaper,
-                            border: Border.all(color: inkBlack, width: 2),
+              return Column(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(
+                  width: 320,
+                  height: 440,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (born < 1) ...[
+                        Transform.translate(
+                            offset: Offset(-apart, 0),
+                            child: Opacity(
+                                opacity: (1 - born).clamp(0.0, 1.0),
+                                child: _sized(widget.first, small))),
+                        Transform.translate(
+                            offset: Offset(apart, 0),
+                            child: Opacity(
+                                opacity: (1 - born).clamp(0.0, 1.0),
+                                child: _sized(widget.second, small))),
+                      ],
+                      if (ring > 0 && ring < 1)
+                        CustomPaint(
+                            size: const Size(320, 320),
+                            painter: _RingPainter(ring)),
+                      if (born > 0)
+                        Transform.scale(
+                            scale: .8 + .2 * born,
+                            child: Opacity(
+                                opacity: born.clamp(0.0, 1.0),
+                                child: _sized(widget.result, big))),
+                      if (born > .6)
+                        Positioned(
+                          bottom: 0,
+                          child: Container(
+                            key: const Key('tower_fuse_ribbon'),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: inkPaper,
+                              border: Border.all(color: inkBlack, width: 2),
+                            ),
+                            child: Text(widget.word,
+                                maxLines: 1,
+                                style: inkDisplay(15, inkBlack)
+                                    .copyWith(letterSpacing: 2)),
                           ),
-                          child: Text(widget.word,
-                              maxLines: 1,
-                              style: inkDisplay(15, inkBlack)
-                                  .copyWith(letterSpacing: 2)),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              );
+                if (noticesWaitForTap && t >= 1)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(widget.tap,
+                        key: const Key('tower_fuse_tap'),
+                        style: const TextStyle(
+                            fontFamily: InkFonts.prose,
+                            fontSize: 12.5,
+                            fontStyle: FontStyle.italic,
+                            color: inkSand)),
+                  ),
+              ]);
             },
           ),
         ),

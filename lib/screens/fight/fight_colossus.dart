@@ -115,6 +115,13 @@ extension _FightColossus on _FightScreenState {
                 .clamp(0, foeShown) /
             foe.maxHealth;
     final incoming = _heroLossTold(hero, items);
+    // A healing face aimed at the hero: its heal, as the other page tells.
+    final heroGain = _awaitingDecision &&
+            !_rolling &&
+            !_over &&
+            !_strikerIds().contains(hero.id)
+        ? (preview?.healing ?? 0)
+        : 0;
     // The strip under the ledge: the plate ends at the ledge (554 dp down
     // the plate); a short screen shows less of the plate's top instead of
     // shrinking the buttons.
@@ -437,7 +444,12 @@ extension _FightColossus on _FightScreenState {
                                           'm:${hero.id}', hero.currentHealth),
                                       maxHp: hero.maxHealth,
                                       preview: incoming,
-                                      showLoss: true),
+                                      showLoss: true,
+                                      // As on the other floors' plate: the
+                                      // heal of a healing face, the tick
+                                      // before the coming loss (QA, 551).
+                                      gain: heroGain,
+                                      tick: _heroTickStatus(hero, items)),
                                   const SizedBox(height: 2),
                                   Semantics(
                                       label: '${hero.displayName} '

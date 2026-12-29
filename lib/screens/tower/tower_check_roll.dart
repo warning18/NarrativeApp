@@ -24,7 +24,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/d20_roll.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
-import '../../widgets/tap_notice.dart' show noticeStay;
+import '../../widgets/tap_notice.dart' show noticeStay, noticesWaitForTap;
 
 /// How long the verdict holds once the die has landed.
 const Duration towerCheckHoldPass = Duration(milliseconds: 1000);
@@ -203,6 +203,19 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
                             key: const Key('tower_check_verdict'),
                             style: theme.textTheme.titleSmall
                                 ?.copyWith(color: color, letterSpacing: 2)),
+                        // It waits for a tap (2.10.551): it says so, as the
+                        // floor's pop-in does (QA).
+                        if (noticesWaitForTap && _phase == _Phase.holding)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Text(tr(ref, 'tower_arrival_tap'),
+                                key: const Key('tower_check_tap'),
+                                style: const TextStyle(
+                                    fontFamily: InkFonts.prose,
+                                    fontSize: 12.5,
+                                    fontStyle: FontStyle.italic,
+                                    color: inkSand)),
+                          ),
                       ]),
                     ),
                   ]),

@@ -12,7 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
+import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
+import 'package:narrative_data_app/screens/tower/tower_check_roll.dart';
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
     show showTowerStandingToast;
 import 'package:narrative_data_app/screens/tower/tower_popins.dart';
@@ -96,6 +98,41 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(closed, isTrue);
     expect(door, isTrue, reason: 'a banner covers no button');
+  });
+
+  testWidgets('the d20\'s verdict waits, says so, and one tap goes on',
+      (tester) async {
+    var done = false;
+    usePhone(tester, const Size(384, 832));
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: MediaQuery(
+                // Reduce Motion: the die is set down at once.
+                data: const MediaQueryData(
+                    size: Size(384, 832), disableAnimations: true),
+                child: Scaffold(
+                    body: TowerCheckRoll(
+                        result: const TowerEventResult(
+                            kind: TowerEventKind.test,
+                            roll: 14,
+                            total: 16,
+                            ability: 'strength',
+                            modifier: 2,
+                            dc: 12,
+                            passed: true,
+                            from: 3,
+                            to: 4),
+                        ambush: false,
+                        onDone: () => done = true))))));
+    await tester.pump(const Duration(milliseconds: 400));
+    // A minute alone: the verdict is there, and says a tap closes it.
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.byKey(const Key('tower_check_verdict')), findsOneWidget);
+    expect(find.byKey(const Key('tower_check_tap')), findsOneWidget);
+    expect(done, isFalse);
+    await tester.tap(find.byKey(const Key('tower_check_verdict')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(done, isTrue);
   });
 
   testWidgets('the ambush waits for its tap', (tester) async {
