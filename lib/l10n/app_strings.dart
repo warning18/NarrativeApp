@@ -4927,6 +4927,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Next loot: floor {n}',
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
   },
+  // The one short line of a basic skill's card (print cards): what a rank
+  // really does, +1 to every face of its kind on every die the hero holds
+  // (tower_basic_skills.dart). The face names are the game's own.
+  'skill_line_basic_strike': {
+    AppLanguage.en: '+1 to every Attack face.',
+    AppLanguage.fr: '+1 à chaque face Attaque.',
+  },
+  'skill_line_basic_guard': {
+    AppLanguage.en: '+1 to every Guard face.',
+    AppLanguage.fr: '+1 à chaque face Garde.',
+  },
+  'skill_line_basic_mend': {
+    AppLanguage.en: '+1 to every Heal face.',
+    AppLanguage.fr: '+1 à chaque face Soin.',
+  },
+  'skill_line_basic_focus': {
+    AppLanguage.en: '+1 to every Mana face.',
+    AppLanguage.fr: '+1 à chaque face Mana.',
+  },
+  'skill_line_basic_focus_mage': {
+    AppLanguage.en: '+1 to every Ink face.',
+    AppLanguage.fr: '+1 à chaque face Encre.',
+  },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pack',
     AppLanguage.fr: 'Choisissez un paquet',

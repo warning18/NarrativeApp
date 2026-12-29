@@ -13,6 +13,8 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart';
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart'
+    show towerPrintCardsOn;
 import 'package:narrative_data_app/widgets/clan_offer_gifts.dart'
     show HandCardCover;
 
@@ -33,6 +35,13 @@ import 'support/tower_data.dart';
 }
 
 void main() {
+  // The effect line whole on the card's face is the old styled card's (a
+  // clan's gift keeps it, and it is the fallback behind the print switch). The
+  // print cards say one number and say the whole line under the hand
+  // (ux_tower_print_card_test.dart, ux_tower_card_effect_test.dart).
+  setUp(() => towerPrintCardsOn = false);
+  tearDown(() => towerPrintCardsOn = true);
+
   final data = towerDataFromAssets();
   final start =
       towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data)

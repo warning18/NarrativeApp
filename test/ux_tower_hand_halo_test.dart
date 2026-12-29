@@ -20,6 +20,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_halo.dart';
+import 'package:narrative_data_app/screens/tower/tower_print_card.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -89,11 +90,15 @@ void main() {
       }
       await settle(25);
       expect(tester.takeException(), isNull);
+      // The print cards say the rarity by their dots and their hairline (no
+      // smoky halo): the sword, the die and the spell are above common.
       final lit = tester
-          .widgetList<TowerHalo>(find.byType(TowerHalo))
-          .where((h) => towerHaloTint(h.index) != null)
+          .widgetList<TowerPrintCard>(find.byType(TowerPrintCard))
+          .where((c) => c.rarity > 0)
           .length;
       expect(lit, 3, reason: 'a rare sword, a dear die and a rare spell');
+      expect(find.byType(TowerHalo), findsNothing,
+          reason: 'no thick halo on a print card');
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
         await tester.runAsync(() async {

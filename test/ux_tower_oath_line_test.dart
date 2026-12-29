@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_styled_card.dart'
+    show towerPrintCardsOn;
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -20,6 +22,9 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  // These read the clan gift's old face (pips and health line on it).
+  setUp(() => towerPrintCardsOn = false);
+  tearDown(() => towerPrintCardsOn = true);
   final data = towerDataFromAssets();
   final start = towerStart(
       seed: 5, raceId: 'human', professionId: 'warrior', rules: 23, data: data);

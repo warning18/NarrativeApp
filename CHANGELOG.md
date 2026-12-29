@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.552+1634]
+
+- **Print cards.** Loot, skills, spells, dice and the clans' gifts are drawn as print cards: a shape tells the type (weapon, armour, shield, charm, skill, spell, supplies, die, purse), its colour the rarity (dots and hairline say it too), one number and one word on the card. A hand of three shows side by side. A clan gift keeps the clan's small banner and its standing gain in the pill.
+- **Under a lifted card**, only what the card does not print: a piece's resistances and element damage, a die's missing Mana face, a gift's stat, oath pips, rank and health line. A piece of gear never reads "0 ARM" and is no longer compared with the worn piece.
+- **The four basic skills say their effect** ("+1 to every Attack face").
+
 ## [2.10.551+1633]
 
 - **Nothing closes by itself any more.** In the Tower, the Descent and the fight, every notice waits for your tap: a floor's announcement (an Armoured foe, the weather), the ambush, a check's die, a fused card, the notes at the top, a giant's new phase, the hints, the tips you hold your finger on. A tap anywhere closes it. A box over the page keeps that tap, so it never picks a door by accident; a line at the top lets it go through, so it never stands in front of a button. "Tap to close" is written where a box waits. At most two notes wait their turn. A floor with nothing to announce shows no band at all: its number is at the top.
