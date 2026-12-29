@@ -3,7 +3,7 @@
 // Green Descent or a fight closes by itself; a tap closes it.
 // Each is left alone for a minute of its own clock, then tapped:
 // - the ambush's banner (tower_popins.dart);
-// - a floor's arrival with no weather in it, and a plain floor's band
+// - a floor's arrival with no weather in it (a plain floor shows no band)
 //   (tower_arrival.dart; the weather's is qa_tower_arrival_stays_test.dart);
 // - the line at the top of the Tower: a clan's standing, a fight taken up
 //   again (tower_offer_view.dart's showTowerStandingToast);
@@ -109,7 +109,6 @@ void main() {
 
   for (final (name, effects) in [
     ('an Elite floor\'s arrival', const [_elite]),
-    ('a plain floor\'s band', const <TowerFloorEffect>[]),
   ]) {
     testWidgets(name, (tester) async {
       var closed = 0;
@@ -119,6 +118,16 @@ void main() {
           closed: () => closed);
     });
   }
+
+  // A plain floor says nothing: no band at all (the manager's call, 551), so
+  // nothing stays to be tapped away.
+  testWidgets('a plain floor shows no band', (tester) async {
+    var closed = 0;
+    await show(tester,
+        TowerArrival(floor: 7, effects: const [], onClose: () => closed++));
+    expect(find.byKey(const Key('tower_arrival')), findsNothing);
+    expect(closed, 1);
+  });
 
   testWidgets('the line at the top of the Tower', (tester) async {
     late BuildContext page;

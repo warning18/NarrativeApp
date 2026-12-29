@@ -91,18 +91,14 @@ void main() {
     expect(door, isFalse, reason: 'the closing tap goes no further');
   });
 
-  testWidgets('the plain floor banner waits too; its tap goes on',
-      (tester) async {
-    var closed = false, door = false;
-    await page(tester,
-        TowerArrival(floor: 3, effects: const [], onClose: () => closed = true),
-        under: () => door = true);
-    await tester.pump(const Duration(seconds: 30));
-    expect(closed, isFalse);
-    await tester.tap(find.byKey(const Key('under')));
-    await tester.pump(const Duration(seconds: 1));
-    expect(closed, isTrue);
-    expect(door, isTrue, reason: 'a banner covers no button');
+  testWidgets('a floor with nothing to say has no band', (tester) async {
+    var closed = false;
+    await page(
+        tester,
+        TowerArrival(
+            floor: 3, effects: const [], onClose: () => closed = true));
+    expect(find.byKey(const Key('tower_arrival')), findsNothing);
+    expect(closed, isTrue, reason: 'it closes at once, nothing waits');
   });
 
   testWidgets('the d20\'s verdict waits, says so, and one tap goes on',

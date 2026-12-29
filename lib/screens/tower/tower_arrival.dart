@@ -151,6 +151,9 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   /// user, 8 Dec for the weather: "it must not close by itself"; 2.10.551 for
   /// every row): no timer, and the tap is the pop-in's own, it does not go on
   /// to the floor.
+  /// Nothing to say (no row, no dice line), in the game: no band.
+  bool get _silent => noticesWaitForTap && _plain && !widget.dicePerceptionHint;
+
   bool get _stays =>
       !_plain &&
       (widget.effects.any((e) => e.kind == TowerFloorEffectKind.weather)
@@ -164,8 +167,17 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _shown = true);
     });
-    // No timer in the game: the plain banner goes at the next tap too.
-    if (!_stays && !(_plain && noticesWaitForTap)) {
+    // A floor with nothing to say has no band at all in the game (the
+    // manager's call, 551: the header already says the floor, and a band to
+    // tap away on every floor is friction); it closes at once. Whatever says
+    // something waits for a tap.
+    if (_silent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onClose();
+      });
+      return;
+    }
+    if (!_stays) {
       _timer =
           Timer(_plain ? towerArrivalBannerStay : towerArrivalStay, _close);
     }
@@ -209,6 +221,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   @override
   Widget build(BuildContext context) {
+    if (_silent) return const SizedBox.shrink();
     final motion = TowerMotion.read(context, ref);
     final fadeIn = motion.of(const Duration(milliseconds: 120));
     if (!_plain) {
