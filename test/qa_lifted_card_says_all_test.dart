@@ -109,7 +109,7 @@ void main() {
         final words = RegExp(r"[a-z][a-z']*|\d+").allMatches(fact);
         if (words.isEmpty || low.contains(fact)) continue;
         // "Damage 12" is a 12 over DAMAGE on the card.
-        final whole = low.split(RegExp(r"[^a-z0-9']+")).toSet();
+        final whole = low.split(RegExp("[^a-z0-9']+")).toSet();
         if (words.every((w) => whole.contains(w[0]))) continue;
         wrong.add('$key: "$fact" not in: $now');
       }
