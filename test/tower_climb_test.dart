@@ -19,6 +19,7 @@ import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
+import 'support/tower_notices.dart';
 
 Future<void> _settle(WidgetTester tester) =>
     settleRounds(tester, rounds: 40, realMs: 20);
@@ -53,6 +54,7 @@ Future<ProviderContainer> _open(
     child: const MaterialApp(home: TowerFloorScreen()),
   ));
   await _settle(tester);
+  await closeTowerArrival(tester);
   return container;
 }
 
