@@ -78,7 +78,10 @@ void main() {
 
   for (final (name, make) in <(String, TowerRun Function())>[
     ('a Descent guardian in a storm', _stormyDescent),
-    ('the Tower\'s first floor', () => climb152(1)),
+    // Begun on rules 36: its first floor still has weather to tell (rules
+    // 37 clears a new climb's floors 1 to 5; her tip is the first floor's,
+    // so floor 6 can't hold this case).
+    ('the Tower\'s first floor (rules 36)', () => climb152(1, rules: 36)),
   ]) {
     testWidgets('$name: Vica waits for the arrival notice', (tester) async {
       await tester.runAsync(loadAppFonts);
@@ -102,6 +105,23 @@ void main() {
           reason: 'her tip comes once the notice is closed');
     });
   }
+
+  // Rules 37: the first floor is plain and clear, nothing to announce, so
+  // no arrival notice and Vica's tip comes at once.
+  testWidgets('the Tower\'s first floor: no notice, the tip at once',
+      (tester) async {
+    await tester.runAsync(loadAppFonts);
+    const size = Size(360, 640);
+    final rig = Rig152(tester, '/tmp/ux_vica_after_arrival', AppLanguage.en);
+    await rig.boot(runPrefs152(climb152(1), arrival: true), size: size);
+    usePhone(tester, size, bars: (24, 48));
+    await rig.openTower();
+    await rig.settle(30);
+    expect(find.byKey(const Key('tower_arrival')), findsNothing,
+        reason: 'nothing to announce on a plain first floor');
+    expect(find.byKey(const Key('tower_inventory_hint')), findsOneWidget,
+        reason: 'her tip comes at once');
+  });
 
   // A hero with two dice (QA on 541): the floor's Fight buttons are the dice,
   // and the tip lies on none of them.

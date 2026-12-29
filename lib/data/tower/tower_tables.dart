@@ -268,9 +268,15 @@ const Map<String, double> towerProfessionPeakScale = {
 /// December 2026; tower_memory.dart): the merchant's keeper (the Stranger
 /// and the three rare merchants), the merchant or the bargain, the fork's
 /// doors and the Descent's events weigh more the longer the player has not
-/// met them; how many are met never changes. Live: a new climb plays rules
-/// 36 (35 is the switch back).
-const int towerRulesLive = 36;
+/// met them; how many are met never changes.
+///
+/// 37, a quiet start (towerClearStartRules, the user's feedback of 28
+/// December 2026, "Rain appear too early, first fight should be
+/// standard"): the first stretch of sky is clear (floors 1 to 5; a
+/// descent's depths 1 to 6, TowerRun.clearStart), so the first fight is a
+/// plain one in clear weather; the later stretches and the forecast as
+/// before. Live: a new climb plays rules 37 (36 is the switch back).
+const int towerRulesLive = 37;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -370,6 +376,10 @@ const int towerTreasureRules = 35;
 /// yes of 28 December 2026): a climb or a descent begun on them draws with
 /// the weights the record gives as it begins (TowerRun.memory).
 const int towerMemoryRules = 36;
+
+/// The first rules whose first stretch of sky is clear (TowerRun.clearStart;
+/// tower_weather.dart's towerStretchKindsOf and descentSkyKindsOf).
+const int towerClearStartRules = 37;
 
 /// The first depth whose Treasure holds the step up, and from which the
 /// foes are [descentTreasureFoeScale] times stronger.
@@ -471,7 +481,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 36;
+const int towerRulesMax = 37;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
