@@ -12,3 +12,9 @@ Scripts: `art/pixellab-cards-boosters/standJ2.py` (v2), `standJ.py` (v1).
 fading in from the chest cloth; no copied block, no sash cut, one chain, centre kept. v2 was re-saved with the left censer/pendant remnants and a window notch cleaned. Script: `standJ3.py`.
 Price of the PixelLab step (read from `help`, not bought): `inpaint_image` on 180x320 = 10 generations per call (9:16 band, up to 192x344); `inpaint_image_pro_flash` max 256 px so a robe crop (<=112 px) = 6, (<=96 px) = 5 per call;
 `create_image_pixflux` with the picture as init = 1 per try (then only the robe pasted back by hand).
+
+## v3 final + still animation (free)
+Chest-left notch fixed (mirrored contour of the right side, no brass leftovers); the robe now runs straight behind the stones (ledge pixels untouched).
+`anim/`: `judge_stand_f00..f08.png` (180x320) + `timing.json` (24 s loop, 100 ms step, `sequence`) + `judge_standing_breath_360x640.gif`:
+two slow breaths (7 s each, 1 px: shoulders and robe rise, head follows 0.9 s later and less), 5 s of full stillness after each, the centre chain's links moving 1 px (4-7 s, 16-19 s).
+Checked by numbers: the plate and the ledge never change (0 px); the rest frame equals the still. Script: `art/pixellab-cards-boosters/standJanim.py`. Nothing sent to UX-2.
