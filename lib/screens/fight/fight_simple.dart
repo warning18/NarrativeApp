@@ -1339,6 +1339,73 @@ extension _FightSimple on _FightScreenState {
 
   /// A fighter's statuses as the plates draw them: an icon, the turns left,
   /// the name for a long press.
+  // PROTO (oaths v2 pictures, never a PR as is).
+  static const _compactSign = Color(0xFFE8782A);
+  static const _mireSign = Color(0xFF3FB06A);
+  static const _crowsSign = Color(0xFFE0479E);
+
+  List<FightPlateStatus> _oathFoeMarks(List<FightPlateStatus> marks) {
+    final live = _oathLive;
+    if (live?.oath != TowerOath.mire) return marks;
+    return [
+      for (final m in marks)
+        m.icon == Icons.science_outlined
+            ? m.withOath(cap: live!.mireCap ?? 0, sign: _mireSign)
+            : m,
+    ];
+  }
+
+  List<FightPlateStatus> _oathHeroMarks() {
+    final live = _oathLive;
+    if (live == null) return const [];
+    switch (live.oath) {
+      case TowerOath.compact:
+        if (live.store <= 0) return const [];
+        return [
+          FightPlateStatus(
+              icon: Icons.shield,
+              count: live.store,
+              prefix: '+',
+              color: _compactSign,
+              sign: _compactSign,
+              tip: 'Riposte')
+        ];
+      case TowerOath.crows:
+        Widget dot(bool on) => Padding(
+              padding: const EdgeInsets.only(right: 1),
+              child: Transform.rotate(
+                  angle: 0.785,
+                  child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                          color: on ? _crowsSign : Colors.transparent,
+                          border: Border.all(color: _crowsSign, width: 1)))),
+            );
+        return [
+          FightPlateStatus(
+              icon: Icons.bolt,
+              count: 0,
+              color: _crowsSign,
+              tip: 'Momentum',
+              custom: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.keyboard_double_arrow_right,
+                    size: 12, color: _crowsSign),
+                for (var i = 0; i < 3; i++) dot(i < live.momentum),
+                if (live.holdsLeft > 0) ...[
+                  const SizedBox(width: 3),
+                  const Icon(Icons.shield_outlined, size: 11, color: _crowsSign),
+                  Text('${live.holdsLeft}',
+                      style: fightPlateText(11,
+                          color: _crowsSign, weight: FontWeight.w800)),
+                ],
+              ]))
+        ];
+      default:
+        return const [];
+    }
+  }
+
   List<FightPlateStatus> _plateStatuses(List<StatusEffect> effects) => [
         for (final s in effects)
           FightPlateStatus(
@@ -1538,7 +1605,7 @@ extension _FightSimple on _FightScreenState {
                               _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
-                      statuses: _plateStatuses(e.statusEffects),
+                      statuses: _oathFoeMarks(_plateStatuses(e.statusEffects)),
                       guard: e.guard,
                       guardTip: tr(ref, 'effect_block_label'),
                       aimed: foeAimedKey == e.key,
@@ -1597,7 +1664,10 @@ extension _FightSimple on _FightScreenState {
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
                   gain: aimOn && !heroStrikes ? (heroPreview?.healing ?? 0) : 0,
-                  statuses: _plateStatuses(hero.statusEffects),
+                  statuses: [
+                    ..._plateStatuses(hero.statusEffects),
+                    ..._oathHeroMarks(),
+                  ],
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   onTap: () => _openHeroSheet(hero, items),

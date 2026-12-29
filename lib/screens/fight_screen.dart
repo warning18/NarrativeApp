@@ -1,7 +1,7 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
 import '../data/tower/tower_oath_terms.dart'
-    show oathMirePoisonAfter, oathMirePoisonTurns;
+    show TowerOath, oathMirePoisonAfter, oathMirePoisonTurns;
 import '../data/tower/tower_oath_live.dart' show TowerOathLive, TowerOathTally;
 import '../widgets/tap_notice.dart'
     show afterNextTap, noticeStay, onNextTap, showTapSnackBar;

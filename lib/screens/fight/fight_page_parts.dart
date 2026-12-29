@@ -31,7 +31,22 @@ class FightPlateStatus {
       required this.count,
       required this.color,
       required this.tip,
-      this.body = ''});
+      this.body = '',
+      this.cap = 0,
+      this.sign,
+      this.prefix = '',
+      this.custom});
+
+  /// PROTO (oaths v2 pictures): "2/4" with a cap, the clan's sign before the
+  /// icon, "+5", or a widget of its own (the Crows' gauge).
+  final int cap;
+  final Color? sign;
+  final String prefix;
+  final Widget? custom;
+
+  FightPlateStatus withOath({int cap = 0, Color? sign}) => FightPlateStatus(
+      icon: icon, count: count, color: color, tip: tip, body: body,
+      cap: cap, sign: sign, prefix: prefix, custom: custom);
 
   final IconData icon;
   final int count;
@@ -305,10 +320,30 @@ class _Status extends StatelessWidget {
           message: s.tip,
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(s.icon, size: 12, color: s.color),
-              if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
-            ]),
+            child: s.custom ??
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (s.sign != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 2),
+                      child: Transform.rotate(
+                          angle: 0.785,
+                          child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                  color: s.sign,
+                                  border: Border.all(
+                                      color: fxPaper, width: 1)))),
+                    ),
+                  Icon(s.icon, size: 12, color: s.sign ?? s.color),
+                  if (s.count > 0)
+                    Text(
+                        '${s.prefix}${s.count}${s.cap > 0 ? '/${s.cap}' : ''}',
+                        style: s.sign == null
+                            ? fightPlateText(11)
+                            : fightPlateText(11,
+                                color: s.sign!, weight: FontWeight.w800)),
+                ]),
           ),
         ),
       );
