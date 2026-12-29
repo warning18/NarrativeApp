@@ -1027,10 +1027,11 @@ Widget _towerPrintExtra(
   TowerReward reward,
   TowerData data,
   Widget Function(BuildContext, HandCardCover?) build,
-) => Builder(
-  builder: (context) =>
-      _hand(reward, data, build(context, HandCardCover.maybeOf(context))),
-);
+) =>
+    Builder(
+      builder: (context) =>
+          _hand(reward, data, build(context, HandCardCover.maybeOf(context))),
+    );
 
 /// The one short line of a skill with no number (Narrative's, 34 characters
 /// at most): the four basic skills a rank-up can raise. The foes' skills and
