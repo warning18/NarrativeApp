@@ -8,6 +8,8 @@ Suite time at v1.499.0 (839 s, 3,086 tests) and where it goes: [suite-time-1.499
 
 The Tower's win caps (new player, careful mage and cleric) and how to read them: [tower-caps-rules33.md](tower-caps-rules33.md).
 
+The five new oaths played before the user's decision (rules 38, not merged): [oaths-v2.md](oaths-v2.md).
+
 The baselines taken ahead of the L3s: [1.270.0](l3-prep-1.270.0.md), [1.285.0](l3-prep-1.285.0.md), [1.473.0](l3-prep-1.473.0.md).
 
 Full-regression (L3) passes, newest first. The detail of each is in its own
