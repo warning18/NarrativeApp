@@ -634,8 +634,13 @@ Widget _styledCardFor(
           numbers: [
             (
               value: '+1',
-              word: choices.length == 1
-                  ? tr(ref, abilityAbbrevKey(choices.single)).toUpperCase()
+              // The stat, or the two stats to choose between; "your choice"
+              // for a free pick (three or more).
+              word: choices.isNotEmpty && choices.length <= 2
+                  ? [
+                      for (final c in choices)
+                        tr(ref, abilityAbbrevKey(c)).toUpperCase()
+                    ].join(' / ')
                   : tr(ref, 'tower_stat_pick_choice').toUpperCase(),
             ),
           ],
@@ -861,6 +866,7 @@ Widget _styledCardFor(
     rarity: towerCardRarityOf(reward, data),
     printOk: _towerIsPrint(reward),
     printLine: _towerPrintLine(ref, run, reward),
+    bigArt: skillLike && towerSkillFramePath(reward.id) != null,
     printType: reward.kind == TowerRewardKind.gear
         ? _towerGearPrintType(row(itemsSchema))
         : '',
@@ -1065,6 +1071,8 @@ Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
           child: ItemPixelIcon(reward.id, null, size: 160));
     case TowerRewardKind.skill:
     case TowerRewardKind.rankUp:
+      final frame = towerSkillFramePath(reward.id);
+      if (frame != null) return image(frame, 192, 192);
       return SkillIcons.hasOwn(reward.id)
           ? image(SkillIcons.pathFor(reward.id), 128, 128)
           : null;

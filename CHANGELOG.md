@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.557+1639]
+
+- **Skill cards show their fight effect.** A skill with a strong coloured effect (fire, ice, poison, lightning, void, a quake, a ward's dome, a heal's ring...) shows that effect's first frame on its card, a little smaller than the card's art so the rarity wave stays in sight, with the skill's own symbol in the middle. A pale strike, a shout, the stone slabs, the splash, the mana streaks and every skill without an effect keep their symbol. A poison is green on the card. One table (`tower_skill_pictures.dart`) says which, and a test checks every skill has one or the other.
+- **The stat point card names its two stats.** When a stat point offers two stats to choose from, the card reads "STR / CON" instead of a generic line.
+
 ## [2.10.556+1638]
 
 - **The hero's panel is a book.** One page each for Stats, Gear, Dice and Spells, behind paper tabs that appear as the climb opens them.
