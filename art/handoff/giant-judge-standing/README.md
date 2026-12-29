@@ -6,3 +6,9 @@ the middle is a plain robe with a centre fold, one chain and a sash line (the pa
 the pale strip beside the chest removed; the ledge is the original, row for row; head and shoulders raised 3-4 px (the plate behind repainted), so he stands taller.
 Limits: the lower robe is still blocky where two cloth sources meet; the hands are the two hanging gauntlets. This is the init for PixelLab once the purchase is allowed (max 12).
 Scripts: `art/pixellab-cards-boosters/standJ2.py` (v2), `standJ.py` (v1).
+
+## v3 (free): robe painted by hand
+`judge_standing_free_v3_180x320.png` (+360x640): below the necklace the robe is painted as long vertical folds in 4 tones of the picture's own dark cloth (+ lit edges), flaring to the hem,
+fading in from the chest cloth; no copied block, no sash cut, one chain, centre kept. v2 was re-saved with the left censer/pendant remnants and a window notch cleaned. Script: `standJ3.py`.
+Price of the PixelLab step (read from `help`, not bought): `inpaint_image` on 180x320 = 10 generations per call (9:16 band, up to 192x344); `inpaint_image_pro_flash` max 256 px so a robe crop (<=112 px) = 6, (<=96 px) = 5 per call;
+`create_image_pixflux` with the picture as init = 1 per try (then only the robe pasted back by hand).

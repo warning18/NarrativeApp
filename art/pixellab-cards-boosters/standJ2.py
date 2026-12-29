@@ -37,22 +37,28 @@ def v2(armsin=4):
         for x in range(xr+1,122): o[y,x]=keep[y,122]
     for y in (214,215):
         for x in range(xl_b:=int(round(63-(214-178)*0.28)),179-xl_b+1): o[y,x]=(32,46,55,255)
-    # the left censer made by the mirror: bowl rows take the cloth below, rope takes the cloth beside
-    for x in range(52,80):
-        for y in range(137,164): o[y,x]=o[164,x]
-    for y in range(120,137):
-        for x in range(52,80):
+    # the left censer made by the mirror: only its own pixels (brass, rope) go, the cloth beside keeps its folds
+    from scipy import ndimage as ndi
+    reg=np.zeros((H,W),bool)
+    for y in range(118,168):
+        for x in range(48,80):
             r,g,bb=[int(v) for v in o[y,x,:3]]
-            if r>bb+8 and r>=g:
-                for dx in (-5,-4,-3,3,4,5,6,7):
-                    pr,pg,pb=[int(v) for v in o[y,x+dx,:3]]
-                    if not(pr>pb+8 and pr>=pg): o[y,x]=o[y,x+dx]; break
-    # 3 pendant: only the original one (x>=90); the mirrored half-pendant left of it goes
-    for y in range(136,156):
-        for x in range(76,90): o[y,x]=o[158,x]
+            if r>bb+6 and r>=g-2: reg[y,x]=True
+    reg=ndi.binary_dilation(reg,iterations=2); reg[:,80:]=False
+    for y,x in zip(*np.nonzero(reg)):
+        for dx in [d for k in range(1,22) for d in (-k,k)]:
+            xx=x+dx
+            if 0<=xx<W and not reg[y,xx]: o[y,x]=o[y,xx]; break
+    # 3 pendant: only the original one (x>=92); the mirrored one left of it goes
+    for y in range(134,152):
+        for x in range(80,92):
+            r,g,bb=[int(v) for v in o[y,x,:3]]
+            if bb>r+14 and bb>60: o[y,x]=o[y,78]
+        for x in range(80,92):
+            if y>=134 and tuple(o[y,x,:3])==tuple(o[y,78,:3]): pass
     # 4 the pale vertical sliver beside the chest on the left (window light between arm and robe): cloth
     for y in range(128,170):
-        for x in range(48,62):
+        for x in range(48,67 if y<153 else 62):
             r,g,b=[int(v) for v in o[y,x,:3]]
             if b>r+25 and b>90: o[y,x]=o[y,62]
     # 5 the ledge as it was: rows from 257 down are the original picture
@@ -70,6 +76,10 @@ def v2(armsin=4):
         for x in range(W-1,123,-1):           # right arm -> left
             o[y,x-d]=src[y,x]
         o[y,W-d:W]=src[y,W-1]
+    for y in range(128,153):
+        for x in range(48,67):
+            r,g,b=[int(v) for v in o[y,x,:3]]
+            if b>r+25 and b>90: o[y,x]=o[y,67]
     return o
 def lifted(o,up=3,headup=4):
     import giantJ as G
