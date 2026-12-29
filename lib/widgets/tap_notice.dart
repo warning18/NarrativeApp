@@ -79,7 +79,10 @@ void showTapSnackBar(BuildContext context, Widget content, {Key? key}) {
       content: content,
       duration: wait ? const Duration(days: 1) : const Duration(seconds: 4)));
   if (wait) {
-    final cancel = onNextTap(bar.close);
+    // Only while its messenger is there (a page gone takes its bar along).
+    final cancel = onNextTap(() {
+      if (messenger.mounted) bar.close();
+    });
     bar.closed.then((_) => cancel());
   }
 }
