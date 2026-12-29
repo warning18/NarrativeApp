@@ -1806,8 +1806,23 @@ extension _FightView on _FightScreenState {
     return _inkSheet<void>(
       context: context,
       scrollControlled: false,
+      raised: true,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
-        final theme = Theme.of(sheetContext);
+        final newPage = _simple || _colossus != null;
+        final theme0 = Theme.of(sheetContext);
+        // Nothing under 14 dp on this sheet (the user: the panel opened from
+        // the die is too small): the words 14 to 20, the faces larger.
+        final theme = !newPage
+            ? theme0
+            : theme0.copyWith(
+                textTheme: theme0.textTheme.copyWith(
+                titleMedium:
+                    theme0.textTheme.titleMedium?.copyWith(fontSize: 20),
+                titleSmall: theme0.textTheme.titleSmall?.copyWith(fontSize: 16),
+                bodyMedium: theme0.textTheme.bodyMedium?.copyWith(fontSize: 16),
+                bodySmall: theme0.textTheme.bodySmall?.copyWith(fontSize: 14),
+                labelSmall: theme0.textTheme.labelSmall?.copyWith(fontSize: 14),
+              ));
         final face = shown;
         final info = infoOf(face);
         final preview = info.preview;
@@ -1819,7 +1834,6 @@ extension _FightView on _FightScreenState {
         final nudgeTo = info.nudgeTo;
         // Scrolls: a face with keywords, a curse and a nudge to offer
         // runs taller than a phone's sheet.
-        final newPage = _simple || _colossus != null;
         // The new pages: the six faces in one small row under the outcome,
         // no labels (the sheet has little room).
         final facesRow = faces.isEmpty
@@ -1849,6 +1863,344 @@ extension _FightView on _FightScreenState {
                                           setSheet(() => shown = f)))),
                       ])
                     ]));
+        // The short sheet (pictures: fightDieSheetCompact): one header line,
+        // the six faces in one row with the rolled one ringed in gold, one
+        // result line with the element's icon; no title, no legend, no
+        // scrolling.
+        if (newPage && fightDieSheetCompact) {
+          // The target is already ringed on the field: the sheet gives the
+          // number and what is left, then what the face adds (a status, a
+          // guard) in a few words.
+          final shortLine = targetLine == null
+              ? null
+              : '${preview.shown} ${trFor(lang, 'damage_word')}'
+                  '${preview.mayFell ? '' : preview.lethal ? ' \u00B7 ${trFor(lang, 'preview_lethal_label')}' : ' \u00B7 ${max(0, preview.target!.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+          final status = preview.result.inflictedStatus;
+          final statusWords = status == null
+              ? null
+              : switch (status.type) {
+                  StatusEffectType.poison =>
+                    '${trFor(lang, 'status_poison_label')} ${status.magnitude} x ${status.remainingTurns}',
+                  StatusEffectType.stun => trFor(
+                          lang,
+                          status.remainingTurns == 1
+                              ? 'status_stun_phrase_one'
+                              : 'status_stun_phrase_many')
+                      .replaceAll('{n}', '${status.remainingTurns}'),
+                  StatusEffectType.weaken =>
+                    '${trFor(lang, 'status_weaken_label')} ${status.magnitude}% x ${status.remainingTurns}',
+                  StatusEffectType.burn =>
+                    '${trFor(lang, 'status_burn_label')} ${status.magnitude} x ${status.remainingTurns}',
+                  StatusEffectType.chill => trFor(lang, 'status_chill_label'),
+                  StatusEffectType.shock => trFor(lang, 'status_shock_label'),
+                  StatusEffectType.frozen => trFor(lang, 'status_frozen_label'),
+                };
+          // A skill with no number to show (a stun on every foe, a ward) says
+          // what it does in its own words, not its battle cry.
+          final skillRecord = face.type == 'Skill'
+              ? skills[_effectiveSkillId(face)] as Map<String, dynamic>?
+              : null;
+          final skillWords = skillRecord == null
+              ? null
+              : skillDescriptionOf(skillRecord, language: lang);
+          // What the face gives the hero beside its blow (a heal, a guard,
+          // mana or ink): the fight's own words, "Heal 8" / "Guard 2" /
+          // "Ink +2", after the numbers or the skill's words.
+          final res = preview.result;
+          final gives = [
+            if (res.healingDone > 0)
+              '${trFor(lang, 'face_kind_heal')} ${res.healingDone}',
+            if (res.blockAmount > 0)
+              '${trFor(lang, 'face_kind_defend')} ${res.blockAmount}',
+            if (res.manaGained > 0)
+              '${trFor(lang, ref.read(playerSessionProvider).professionId == 'mage' ? 'face_kind_mana_mage' : 'face_kind_mana')} +${res.manaGained}',
+          ];
+          final base = shortLine ??
+              (skillWords != null && skillWords.isNotEmpty
+                  ? skillWords
+                  : preview.result.message);
+          final givesTail = shortLine == null &&
+                  !(skillWords != null && skillWords.isNotEmpty)
+              ? ''
+              : gives.isEmpty
+                  ? ''
+                  : ' \u00B7 ${gives.join(' \u00B7 ')}';
+          final result = statusWords == null || shortLine == null
+              ? '$base$givesTail'
+              : '$shortLine$givesTail \u00B7 $statusWords';
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: _faceKindOf(face).color.withValues(alpha: 0.16),
+                      border: Border.all(color: accent, width: 2),
+                    ),
+                    child: Center(child: _buildFaceGlyph(face, size: 22)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                            text: face.faceName.isEmpty
+                                ? face.type
+                                : face.faceName,
+                            style: theme.textTheme.titleSmall),
+                        // With large text the die's name gives way: the
+                        // header keeps to one line.
+                        if (MediaQuery.textScalerOf(sheetContext).scale(10) <=
+                            11.5)
+                          TextSpan(
+                              text:
+                                  ' · ${actor.displayName} · ${dieDisplayName(dieId ?? '', language: lang)}',
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: accent)),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+                // The faces: one row up to six, two rows from seven (an 8, 10
+                // or 12-face die), every tile square, none squeezed.
+                if (faces.isNotEmpty)
+                  LayoutBuilder(builder: (context, box) {
+                    final perRow = faces.length <= 6
+                        ? faces.length
+                        : (faces.length / 2).ceil();
+                    final tile = min(faces.length <= 6 ? 46.0 : 34.0,
+                        box.maxWidth / perRow - 6);
+                    Widget cell(int i) => _buildMiniFace(faces[i], i,
+                        i == rolled.faceIndex, accent, actor, sheetContext,
+                        compact: true,
+                        tile: tile,
+                        isShown: i == face.faceIndex,
+                        onTap: (f) => setSheet(() => shown = f));
+                    final rows = faces.length <= 6 ? 1 : 2;
+                    return Column(children: [
+                      for (var r = 0; r < rows; r++)
+                        Padding(
+                          padding: EdgeInsets.only(top: r == 0 ? 0 : 4),
+                          child: Row(children: [
+                            for (var c = 0; c < perRow; c++)
+                              Expanded(
+                                  child: Center(
+                                      child: r * perRow + c < faces.length
+                                          ? cell(r * perRow + c)
+                                          : const SizedBox.shrink())),
+                          ]),
+                        ),
+                    ]);
+                  }),
+                const SizedBox(height: 4),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (element != 'None') ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(elementIcon(element), size: IconSize.s24),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    // A tap on the line opens the glossary entry of its
+                    // effect word (stun, weaken, poison, burn), when it has
+                    // one; the word is dotted underneath.
+                    child: Builder(builder: (lineContext) {
+                      final glossType = status?.type ??
+                          statusEffectTypeFromString(
+                              skillRecord?['inflictsStatus']?.toString());
+                      final gloss = switch (glossType) {
+                        StatusEffectType.poison => (
+                            'gloss_poison',
+                            FaceKind.poison
+                          ),
+                        StatusEffectType.stun => ('gloss_stun', FaceKind.stun),
+                        StatusEffectType.weaken => (
+                            'gloss_weaken',
+                            FaceKind.weaken
+                          ),
+                        StatusEffectType.burn => (
+                            'gloss_burn',
+                            FaceKind.attack
+                          ),
+                        _ => null,
+                      };
+                      final style = theme.textTheme.bodyMedium?.copyWith(
+                          color: preview.lethal && targetLine != null
+                              ? Palette.alert
+                              : null,
+                          fontWeight:
+                              targetLine != null ? FontWeight.bold : null);
+                      final dotted = style?.copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationStyle: TextDecorationStyle.dotted);
+                      final line = Text.rich(
+                          TextSpan(children: [
+                            if (statusWords != null && shortLine != null) ...[
+                              TextSpan(text: '$shortLine$givesTail \u00B7 '),
+                              TextSpan(text: statusWords, style: dotted),
+                            ] else
+                              TextSpan(text: result),
+                          ]),
+                          maxLines: faces.length > 6 ? 2 : 3,
+                          textScaler: MediaQuery.textScalerOf(sheetContext)
+                              .clamp(maxScaleFactor: 1.15),
+                          overflow: TextOverflow.ellipsis,
+                          style: style);
+                      if (gloss == null) return line;
+                      return GestureDetector(
+                          key: const Key('die_sheet_result_gloss'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            final box = lineContext.findRenderObject();
+                            if (box is! RenderBox || !box.hasSize) return;
+                            final (bodyKey, kind) = gloss;
+                            showFightEffectPopin(
+                              lineContext,
+                              anchor: box.localToGlobal(Offset.zero) & box.size,
+                              leading: Icon(kind.icon,
+                                  size: IconSize.s24, color: kind.color),
+                              color: kind.color,
+                              title: trFor(
+                                  lang,
+                                  switch (glossType!) {
+                                    StatusEffectType.poison =>
+                                      'status_poison_label',
+                                    StatusEffectType.stun =>
+                                      'status_stun_label',
+                                    StatusEffectType.weaken =>
+                                      'status_weaken_label',
+                                    _ => 'status_burn_label',
+                                  }),
+                              subtitle: '',
+                              body: trFor(lang, bodyKey),
+                              closeHint: trFor(lang, 'effect_popin_close'),
+                            );
+                          },
+                          child: line);
+                    }),
+                  ),
+                ]),
+                // A keyword: its name dotted, a tap opens its rules (as the
+                // status words do); Pain costs health, so its cost is said in
+                // full: a decision, with the real number.
+                for (final keyword in face.keywords)
+                  Builder(
+                      builder: (kwContext) => Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: GestureDetector(
+                              key: Key('die_sheet_keyword_${keyword.name}'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                final box = kwContext.findRenderObject();
+                                if (box is! RenderBox || !box.hasSize) return;
+                                showFightEffectPopin(
+                                  kwContext,
+                                  anchor:
+                                      box.localToGlobal(Offset.zero) & box.size,
+                                  leading: Icon(keyword.icon,
+                                      size: IconSize.s24, color: keyword.color),
+                                  color: keyword.color,
+                                  title: trFor(lang, keywordLabelKey(keyword)),
+                                  subtitle: '',
+                                  body: trFor(
+                                      lang, keywordDescriptionKey(keyword)),
+                                  closeHint: trFor(lang, 'effect_popin_close'),
+                                );
+                              },
+                              child: Row(children: [
+                                Icon(keyword.icon,
+                                    size: IconSize.s16, color: keyword.color),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                    child: Text.rich(
+                                        TextSpan(children: [
+                                          TextSpan(
+                                              text: trFor(lang,
+                                                  keywordLabelKey(keyword)),
+                                              style: const TextStyle(
+                                                  decoration:
+                                                      TextDecoration.underline,
+                                                  decorationStyle:
+                                                      TextDecorationStyle
+                                                          .dotted)),
+                                          if (keyword == FaceKeyword.growth &&
+                                              growth > 0)
+                                            TextSpan(text: ' (+$growth)'),
+                                          if (keyword == FaceKeyword.pain)
+                                            TextSpan(
+                                                text:
+                                                    ': ${trFor(lang, 'keyword_pain_cost_line').replaceAll('{n}', '${painCost(maxHealth: actor.maxHealth, currentHealth: actor.currentHealth)}').replaceAll('{pct}', '${(painHealthShare * 100).round()}')}',
+                                                style: const TextStyle(
+                                                    color: Palette.danger)),
+                                        ]),
+                                        style: theme.textTheme.bodySmall)),
+                              ]),
+                            ),
+                          )),
+                if (face.type == 'Skill' && face.isChanneled)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                        trFor(lang, 'channeled_face_note').replaceAll('{face}',
+                            trFor(lang, basicFaceLabelKey(face.channeledFrom))),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(fontStyle: FontStyle.italic)),
+                  ),
+                if (cursed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(trFor(lang, 'cursed_face_note'),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: Palette.danger)),
+                  ),
+                if (_steadyActorIds.contains(actor.id) && onTable)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(trFor(lang, 'steady_kept_note'),
+                        style: theme.textTheme.bodySmall),
+                  ),
+                // How to keep the die through a reroll (the old sheet's last
+                // line), while a choice is waiting and the text is not large.
+                if (onTable &&
+                    _awaitingDecision &&
+                    faces.length <= 6 &&
+                    MediaQuery.sizeOf(sheetContext).height >= 700 &&
+                    MediaQuery.textScalerOf(sheetContext).scale(10) <= 11.5)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(trFor(lang, 'die_keep_hint'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant)),
+                  ),
+                if (nudgeTo != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        _nudge(actor);
+                      },
+                      icon: const Icon(Icons.swap_vert, size: IconSize.s16),
+                      label: Text(trFor(lang, 'nudge_button')
+                          .replaceAll('{face}', nudgeTo.faceName)
+                          .replaceAll('{n}', '$_nudgesLeft')),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }
         return SafeArea(
           child: SingleChildScrollView(
             padding: newPage
@@ -1861,14 +2213,16 @@ extension _FightView on _FightScreenState {
                 Row(
                   children: [
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: newPage ? 56 : 48,
+                      height: newPage ? 56 : 48,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: _faceKindOf(face).color.withValues(alpha: 0.16),
                         border: Border.all(color: accent, width: 2),
                       ),
-                      child: Center(child: _buildFaceGlyph(face, size: 26)),
+                      child: Center(
+                          child:
+                              _buildFaceGlyph(face, size: newPage ? 32 : 26)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1993,7 +2347,7 @@ extension _FightView on _FightScreenState {
                   ),
                 ],
                 const SizedBox(height: 12),
-                FaceColorLegend(language: lang),
+                FaceColorLegend(language: lang, large: newPage),
                 const SizedBox(height: 10),
                 Text(trFor(lang, 'lock_hint'),
                     style: theme.textTheme.labelSmall),
@@ -2015,6 +2369,7 @@ extension _FightView on _FightScreenState {
     BuildContext sheetContext, {
     bool isShown = false,
     bool compact = false,
+    double? tile,
     void Function(DiceFaceResult face)? onTap,
   }) {
     final assigned = applyFaceAssignment(
@@ -2032,13 +2387,13 @@ extension _FightView on _FightScreenState {
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null ? null : () => onTap(face),
       child: SizedBox(
-        width: compact ? 40 : 60,
+        width: compact ? (tile ?? 46) + 6 : 60,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: compact ? 36 : 40,
-              height: compact ? 36 : 40,
+              width: compact ? (tile ?? 46) : 40,
+              height: compact ? (tile ?? 46) : 40,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: _faceKindOf(face)
@@ -2048,7 +2403,7 @@ extension _FightView on _FightScreenState {
                   color: cursed
                       ? Palette.danger
                       : isRolled
-                          ? accent
+                          ? (compact ? inkGold : accent)
                           : isShown
                               ? colorScheme.onSurface
                               : colorScheme.outlineVariant,
@@ -2057,12 +2412,15 @@ extension _FightView on _FightScreenState {
               ),
               child: Stack(
                 children: [
-                  Center(child: _buildFaceGlyph(face, size: 22)),
+                  Center(
+                      child: _buildFaceGlyph(face,
+                          size: compact ? (tile ?? 46) * 0.65 : 22)),
                   if (face.keywords.isNotEmpty)
                     Positioned(
                       top: 1,
                       left: 1,
-                      child: FaceKeywordBadges(face.keywords, size: 9),
+                      child: FaceKeywordBadges(face.keywords,
+                          size: compact ? 12 : 9),
                     ),
                 ],
               ),

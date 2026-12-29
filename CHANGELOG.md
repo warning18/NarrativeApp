@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.553+1635]
+
+- **The die's panel is smaller and clearer.** Hold a die: one line (the face, its name, whose die), the die's faces in one row with the rolled one ringed in gold, then one line of what it does ("3 damage · 95 HP left · stuns 1 turn", or the skill's own words when it has no number). No legend and no title; a tap on that line opens the glossary of its effect (stun, weaken, poison, burn). The panel stops under the hero's health and the foes' plates and covers only the potion row (the "Potion" word hides while it is open).
+- **Bigger hit words.** "CRITICAL!" and the other hit words are larger, centred over the foes (over the hero's head when they are hit), with no thin rectangle round the spatter; the spatter stops above the hero's health.
+
 ## [2.10.552+1634]
 
 - **Print cards.** Loot, skills, spells, dice and the clans' gifts are drawn as print cards: a shape tells the type (weapon, armour, shield, charm, skill, spell, supplies, die, purse), its colour the rarity (dots and hairline say it too), one number and one word on the card. A hand of three shows side by side. A clan gift keeps the clan's small banner and its standing gain in the pill.

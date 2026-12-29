@@ -10564,6 +10564,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Pain',
     AppLanguage.fr: 'Douleur',
   },
+  'keyword_pain_cost_line': {
+    AppLanguage.en: 'costs {n} health ({pct}% of your max)',
+    AppLanguage.fr: 'coûte {n} PV ({pct}\u00a0% de votre max)',
+  },
   'keyword_pain_desc': {
     AppLanguage.en:
         'the strike hits for double, and costs its roller 8% of their max health.',
@@ -12299,6 +12303,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Roll the party’s dice, then keep or reroll.',
     AppLanguage.fr: 'Lancez les dés du groupe, puis gardez ou relancez.',
   },
+  'die_keep_hint': {
+    AppLanguage.en: 'Tap the die to keep it through a reroll.',
+    AppLanguage.fr: 'Touchez le dé pour le garder à la relance.',
+  },
   'lock_hint': {
     AppLanguage.en:
         'Tap a die to keep it through a reroll. Long-press for details.',
@@ -12498,6 +12506,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'status_shocked_label': {
     AppLanguage.en: 'Shocked',
     AppLanguage.fr: 'Électrisé'
+  },
+  'status_stun_phrase_one': {
+    AppLanguage.en: 'stuns {n} turn',
+    AppLanguage.fr: 'étourdit {n} tour'
+  },
+  'status_stun_phrase_many': {
+    AppLanguage.en: 'stuns {n} turns',
+    AppLanguage.fr: 'étourdit {n} tours'
   },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
