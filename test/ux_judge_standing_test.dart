@@ -119,6 +119,16 @@ void main() {
     await tapKey('tower_fight');
     await settle(12);
     expect(find.byKey(const Key('colossus_dice_zone')), findsOneWidget);
+    // The back arrow of the direct path and the floor's word stand side by
+    // side, never one on the other.
+    final back = find.byKey(const Key('fight_direct_back'));
+    if (back.evaluate().isNotEmpty) {
+      final arrow = tester.getRect(back);
+      final tag = tester.getRect(find.byKey(const Key('colossus_floor_tag')));
+      expect(arrow.overlaps(tag), isFalse,
+          reason: 'the arrow $arrow lies on the floor word $tag');
+    }
+
     int frameShown() {
       for (var i = 0; i < 9; i++) {
         if (find.byKey(Key('judge_standing_frame_$i')).evaluate().isNotEmpty) {

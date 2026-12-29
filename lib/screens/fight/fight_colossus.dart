@@ -538,9 +538,10 @@ extension _FightColossus on _FightScreenState {
       // The floor (or depth), the weather and the anomaly at the top left,
       // a tap explains each; whose turn it is under them.
       Positioned(
-          left: 8,
+          // Beside the direct path's back arrow, as on the ordinary page.
+          left: 8 + _backRoom,
           top: pad.top + 4,
-          width: box.width * .46,
+          width: box.width * .46 - _backRoom,
           child: Material(
               type: MaterialType.transparency,
               child: Column(
