@@ -9,8 +9,9 @@ def s1(t):
     fi=0
     for a,b in [(3.0,6.2),(17.0,19.4)]:
         if a<=t<b: fi=[1,0,3,0][int((t-a)/0.8)%4]
-    c=1.0*bump(t,10.0,13.0)*np.sin(2*np.pi*(t-10.0)/3.0) if 10<=t<13 else 0
-    return dict(cens=c),fi
+    for a,b in [(10.0,12.4)]:
+        if a<=t<b: fi=[2,0,1][int((t-a)/0.8)%3]
+    return {},fi
 # S2: lean A + D's gestures, full stop between two leans (30 s)
 def s2(t):
     p=t%30
