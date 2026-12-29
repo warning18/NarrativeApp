@@ -272,7 +272,7 @@ class TowerPrintCard extends StatelessWidget {
                 Positioned(
                   left: _axis - 75,
                   width: 150,
-                  top: 222,
+                  top: 219,
                   height: 26,
                   child: Center(
                     child: DecoratedBox(
@@ -299,8 +299,8 @@ class TowerPrintCard extends StatelessWidget {
                 Positioned(
                   left: _axis - _span(168) / 2,
                   width: _span(168),
-                  top: 247,
-                  height: 58,
+                  top: 254,
+                  height: 54,
                   child: Center(
                     child: FitWordsText(name,
                         textAlign: TextAlign.center,

@@ -509,7 +509,7 @@ class TowerStyledCard extends StatelessWidget {
             ? line
             : null;
     return TowerPrintCard(
-      chip: nudge ?? stamp,
+      chip: nudge,
       cost: cost,
       numberKey:
           stats.isEmpty && power != null ? const Key('tower_card_power') : null,
