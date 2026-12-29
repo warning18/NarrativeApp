@@ -80,6 +80,10 @@ void main() {
           oathCompactHealShare = v[0].toDouble();
         case 'mire':
           ints(oathMirePoison);
+        case 'mirecap':
+          oathMireStackCap = v[0].toInt();
+        case 'vigilcost':
+          oathVigilHitLessByLevel = [for (final x in v.take(3)) x.toInt()];
         case 'mirefoeturns':
           oathMireFoeTurns = v[0].toInt();
         case 'domskill':

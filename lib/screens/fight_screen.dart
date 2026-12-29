@@ -1,6 +1,8 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
-import '../data/tower/tower_oath_terms.dart' show oathMirePoisonTurns;
+import '../data/tower/tower_oath_terms.dart'
+    show oathMirePoisonAfter, oathMirePoisonTurns;
+import '../data/tower/tower_oath_live.dart' show TowerOathLive, TowerOathTally;
 import '../widgets/tap_notice.dart'
     show afterNextTap, noticeStay, onNextTap, showTapSnackBar;
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
@@ -846,6 +848,20 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The Crows' oath (rules 38): the hits the momentum still holds through
   /// this fight.
   int _oathHolds = 0;
+
+  /// The Tower oath (rules 38): what it did this fight (written by the
+  /// fight; the screens read [_oathLive]).
+  final TowerOathTally _oathTally = TowerOathTally();
+
+  /// The sworn oath now, for the screens (null: no oath this fight).
+  // ignore: unused_element, UX-3 shows it in the fight (oaths v2).
+  TowerOathLive? get _oathLive {
+    final terms = widget.modifiers.towerOath;
+    return terms == null
+        ? null
+        : TowerOathLive.of(terms, _oathTally,
+            momentum: _momentum, holdsLeft: _oathHolds);
+  }
 
   /// The member the player chose to cash a ready momentum surge on (see
   /// [_FightQueries._surgeRecipient]); null lets the game pick.

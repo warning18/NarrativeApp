@@ -949,7 +949,14 @@ extension _FightRounds on _FightScreenState {
                 StatusEffect(
                     type: StatusEffectType.poison,
                     remainingTurns: oathMirePoisonTurns,
-                    magnitude: mire));
+                    magnitude: oathMirePoisonAfter(
+                        target.statusEffects
+                            .where((e) => e.type == StatusEffectType.poison)
+                            .fold<int>(0, (m, e) => max(m, e.magnitude)),
+                        mire)));
+            _oathTally.mireLast = target.statusEffects
+                .where((e) => e.type == StatusEffectType.poison)
+                .fold<int>(0, (m, e) => max(m, e.magnitude));
           }
           // Lifesteal (a Bloodthorn Blade, the full Hollow Court set) and
           // mana on hit (a Siphon Wand) pay out per landed hit.
@@ -1441,6 +1448,7 @@ extension _FightRounds on _FightScreenState {
         final before = member.currentHealth;
         member.currentHealth =
             min(member.maxHealth, member.currentHealth + vigil);
+        _oathTally.vigil(member.currentHealth - before);
         if (member.currentHealth > before) {
           _fx(VfxStyle.heal, _memberAimKey(member.id),
               text: '+${member.currentHealth - before}',

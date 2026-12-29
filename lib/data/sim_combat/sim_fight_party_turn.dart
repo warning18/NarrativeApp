@@ -1118,7 +1118,11 @@ extension _SimFightPartyTurn on _SimFight {
             StatusEffect(
                 type: StatusEffectType.poison,
                 remainingTurns: oathMireFoeTurns ?? oathMirePoisonTurns,
-                magnitude: oath!.poisonOnHit));
+                magnitude: oathMirePoisonAfter(
+                    target.statusEffects
+                        .where((e) => e.type == StatusEffectType.poison)
+                        .fold<int>(0, (m, e) => max(m, e.magnitude)),
+                    oath!.poisonOnHit)));
       }
       // The app's fight (simMomentum): a strike that lands builds the
       // momentum, one a blow (an Inker's two Flurry hits are one strike, as

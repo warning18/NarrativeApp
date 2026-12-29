@@ -912,6 +912,7 @@ extension _FightEnemyTurn on _FightScreenState {
         // back.
         if (oathThorns > 0 && enemy.isAlive) {
           enemy.currentHealth = max(0, enemy.currentHealth - oathThorns);
+          _oathTally.thorns(oathThorns);
           _log.add(_LogEntry(
               trFor(lang, 'tower_oath_thorns_log')
                   .replaceAll('{name}', enemy.displayName)

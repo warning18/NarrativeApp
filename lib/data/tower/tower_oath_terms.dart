@@ -7,12 +7,12 @@
 // stall and the free parley.
 //
 // - dominion: Attack faces hit +1/+2/+3; two rolls a round, not three.
-// - vigil: heal 2/3/4 at the start of each round; hits deal 1 less (never
-//   below 1).
+// - vigil: heal 1/2/3 at the start of each round; hits deal 2/3/4 less
+//   (never below 1).
 // - compact: a foe takes half, two thirds, all of what the hero blocks;
 //   Heal faces heal half.
-// - mire: every hit that lands poisons for 1/2/3; each fight starts with 1
-//   poison on the hero.
+// - mire: every hit that lands adds 1/2/3 poison, up to 4 on a foe; each
+//   fight starts with 3 poison on the hero.
 // - crows: Momentum builds twice as fast, and holds through 0/1/2 hits taken
 //   a fight; a hit taken past those ends it.
 // - penitents: spells cost no mana, +0/+1/+2 power; each spell costs 2
@@ -117,7 +117,7 @@ double oathCompactHealShare = 0.5;
 final List<int> oathMirePoison = [1, 2, 3];
 
 /// Mire's cost: the poison on the hero as each fight opens.
-int oathMireStartPoison = 2;
+int oathMireStartPoison = 3;
 
 /// The rounds Mire's poison (on a foe or on the hero) lasts.
 int oathMirePoisonTurns = 3;
@@ -125,6 +125,20 @@ int oathMirePoisonTurns = 3;
 /// Studies: the rounds the Mire's poison on a foe lasts (null: as the
 /// hero's, [oathMirePoisonTurns]).
 int? oathMireFoeTurns;
+
+/// The Mire's poison on a foe adds up hit after hit, up to this much (QA's
+/// idea, set B of the playthrough; null: a hit sets it, the stronger kept,
+/// as any poison).
+int? oathMireStackCap = 4;
+
+/// Vigil's cost by level (QA's idea, set B of the playthrough; null:
+/// [oathVigilHitLess] at every level).
+List<int>? oathVigilHitLessByLevel = [2, 3, 4];
+
+/// The poison a Mire hit leaves on a foe already holding [held]: [n], or with
+/// [oathMireStackCap] set, [held] + [n] up to it.
+int oathMirePoisonAfter(int held, int n) =>
+    oathMireStackCap == null ? n : (held + n).clamp(n, oathMireStackCap!);
 
 /// Studies: Dominion's bonus on a Skill strike, by level (null: as on an
 /// Attack face).
@@ -255,7 +269,8 @@ class TowerOathTerms {
           oath: oath,
           level: level,
           roundHeal: gain ? oathVigilHeal[i] : 0,
-          hitLess: cost ? oathVigilHitLess : 0),
+          hitLess:
+              cost ? (oathVigilHitLessByLevel?[i] ?? oathVigilHitLess) : 0),
       TowerOath.compact => TowerOathTerms(
           oath: oath,
           level: level,
@@ -338,7 +353,9 @@ class TowerOathTerms {
         nextGrowthAt: nextGrowth,
         gainFigure: _gainFigure(level),
         nextGainFigure: level < 3 ? _gainFigure(level + 1) : null,
-        costFigure: _costFigure(),
+        costFigure: _costFigure(level),
+        nextCostFigure: level < 3 ? _costFigure(level + 1) : null,
+        mireCap: oath == TowerOath.mire ? oathMireStackCap : null,
       );
 
   int _gainFigure(int at) {
@@ -355,9 +372,10 @@ class TowerOathTerms {
     };
   }
 
-  int _costFigure() => switch (oath) {
+  int _costFigure(int at) => switch (oath) {
         TowerOath.dominion => oathDominionRollsLess,
-        TowerOath.vigil => oathVigilHitLess,
+        TowerOath.vigil =>
+          oathVigilHitLessByLevel?[(at - 1).clamp(0, 2)] ?? oathVigilHitLess,
         TowerOath.compact => switch (oathCompactCost) {
             OathCompactCost.healHalf => 2, // heals half
             OathCompactCost.hitLess => oathCompactHitLess,
@@ -373,7 +391,10 @@ class TowerOathTerms {
 /// sworn, at level 1): [oath] (its clan id is `oath.name`), [step] 1 to 3,
 /// [nextStep] (null at 3), [nextGrowthAt] the floor (depth) whose guardian
 /// raises it, [gainFigure] and [nextGainFigure] the `{n}` of the gain's
-/// sentence now and at the next step, [costFigure] the `{n}` of the cost's.
+/// sentence now and at the next step, [costFigure] and [nextCostFigure] the
+/// `{n}` of the cost's (they differ only for the Vigil, whose cost grows),
+/// [mireCap] how high the Mire's poison stacks on a foe (null: not the Mire,
+/// or no stacking).
 class TowerOathView {
   const TowerOathView({
     required this.oath,
@@ -383,6 +404,8 @@ class TowerOathView {
     required this.gainFigure,
     required this.nextGainFigure,
     required this.costFigure,
+    this.nextCostFigure,
+    this.mireCap,
   });
 
   final TowerOath oath;
@@ -392,4 +415,6 @@ class TowerOathView {
   final int gainFigure;
   final int? nextGainFigure;
   final int costFigure;
+  final int? nextCostFigure;
+  final int? mireCap;
 }
