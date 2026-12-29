@@ -5,19 +5,22 @@ from PIL import Image
 from scipy import ndimage as ndi
 import cardT as T, cardR as R, cardX as X
 H=T.H
-PAIR={'common':('090A14','394A50'),'uncommon':('25562E','75A743'),'rare':('253A5E','4F8FBA'),'epic':('402751','A23E8C'),'legendary':('BE772B','F2C14E')}
+# body (the brighter tone), the darker plane, the lighter plane / streaks / line
+PAIR={'common':('090A14','090A14','394A50'),'uncommon':('468232','25562E','A8CA58'),'rare':('4F8FBA','253A5E','73BED3'),'epic':('7A367B','402751','C65197'),'legendary':('DE9E41','BE772B','F2C14E')}
 HAIR={'common':'394A50','uncommon':'468232','rare':'3C5E8B','epic':'7A367B','legendary':'DE9E41'}
 def lv(a): return 0.3*a[...,0]+0.59*a[...,1]+0.11*a[...,2]
 def recolour(name,s,rar):
-    A,B=H(PAIR[rar][0])[:3],H(PAIR[rar][1])[:3]; o=s.copy(); m=o[...,3]>0; l=lv(o)
-    if name in ('tonga_planes','tonga_band'):          # two planes: the brown one takes the lighter shade, the black one the darker
-        warm=(o[...,0].astype(int)>o[...,2].astype(int)+25)&(l>70); sel=np.where(warm,1,0)
-    elif name=='wave_moon':                            # the disc the darker shade, the thin line and the lower band the lighter
-        sel=np.where(l>150,1,0)
-    else:                                              # one colour: the body the darker shade, the lightest dry streaks the lighter shade
-        thr=np.percentile(l[m],90) if m.any() else 0; sel=np.where(l>=thr+1,1,0)
-        if name=='ink_circle': sel[(o[...,0]>150)&(o[...,1]<120)]=0          # the red dab takes the body colour
-    o[m,:3]=np.where(sel[m][:,None]==1,B,A); return o
+    body,dark,light=[H(c)[:3] for c in PAIR[rar]]; o=s.copy(); m=o[...,3]>0; l=lv(o)
+    if name in ('tonga_planes','tonga_band'):          # two planes: the brown one takes the body tone (the lighter grey for the common), the black one the darker
+        warm=(o[...,0].astype(int)>o[...,2].astype(int)+25)&(l>70); lighter=light if rar=='common' else body
+        o[m,:3]=np.where(warm[m][:,None],lighter,dark)
+    elif name=='wave_moon':                            # the disc the body tone, the thin line and the lower band the lighter
+        o[m,:3]=np.where((l>150)[m][:,None],light,body)
+    else:                                              # one colour: the body tone, the lightest dry streaks the lighter tone
+        thr=np.percentile(l[m],90) if m.any() else 0; sel=l>=thr+1
+        if name=='ink_circle': sel=sel&~((o[...,0]>150)&(o[...,1]<120))
+        o[m,:3]=np.where(sel[m][:,None],light,body)
+    return o
 if __name__=='__main__':
     import os; O='art/handoff/card-shapes-colours/'; G=X.gestures(); names=list(G)
     for rar in PAIR: os.makedirs(O+rar,exist_ok=True)
