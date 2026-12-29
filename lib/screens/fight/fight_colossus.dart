@@ -25,6 +25,47 @@ double _colossusSkyH(double height, _Colossus kind) => height < 700
         })
     : min(max(0.0, height - 640) * .25, 100.0);
 
+/// The Blank Judge standing (Art's hand-off giant-judge-standing, v2.10.558):
+/// nine 180 x 320 frames (`judge_standing_9f.png`), a 24 s loop of 240 steps of
+/// 100 ms: two slow breaths with 5 s of stillness after each. The step list as
+/// (frame, steps) runs; frame 0 is the still (`judge_standing.png`).
+const List<(int, int)> judgeStandingRuns = [
+  (0, 15),
+  (1, 2),
+  (2, 5),
+  (3, 1),
+  (4, 25),
+  (5, 6),
+  (6, 2),
+  (7, 2),
+  (0, 6),
+  (8, 8),
+  (0, 63),
+  (1, 2),
+  (2, 5),
+  (3, 1),
+  (4, 25),
+  (5, 6),
+  (6, 2),
+  (7, 2),
+  (0, 6),
+  (8, 8),
+  (0, 48),
+];
+
+/// The loop's length in steps (240 of 100 ms).
+int get judgeStandingSteps => judgeStandingRuns.fold(0, (a, r) => a + r.$2);
+
+/// The frame of the Judge's standing loop at [step] (0 to 239, wrapping).
+int judgeStandingFrameAt(int step) {
+  var t = step % judgeStandingSteps;
+  for (final (frame, n) in judgeStandingRuns) {
+    if (t < n) return frame;
+    t -= n;
+  }
+  return 0;
+}
+
 /// The colossus of [enemyId] (Tower floors 20 and 30, Descent depth 18), or null.
 _Colossus? _colossusOf(String enemyId, {int floor = 0}) => switch (enemyId) {
       'descent_waking_finger' => _Colossus.titan,
@@ -497,9 +538,10 @@ extension _FightColossus on _FightScreenState {
       // The floor (or depth), the weather and the anomaly at the top left,
       // a tap explains each; whose turn it is under them.
       Positioned(
-          left: 8,
+          // Beside the direct path's back arrow, as on the ordinary page.
+          left: 8 + _backRoom,
           top: pad.top + 4,
-          width: box.width * .46,
+          width: box.width * .46 - _backRoom,
           child: Material(
               type: MaterialType.transparency,
               child: Column(
@@ -1225,6 +1267,10 @@ class _ColossusSceneState extends State<_ColossusScene>
   late final AnimationController _loop =
       AnimationController(vsync: this, duration: const Duration(seconds: 16))
         ..repeat();
+  // The Blank Judge's standing loop (24 s), made only for him.
+  late final AnimationController _standing =
+      AnimationController(vsync: this, duration: const Duration(seconds: 24))
+        ..repeat();
   late final AnimationController _hand = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 700));
   late final AnimationController _hurt = AnimationController(
@@ -1259,6 +1305,7 @@ class _ColossusSceneState extends State<_ColossusScene>
   void dispose() {
     _breath.dispose();
     _loop.dispose();
+    if (widget.kind == _Colossus.judge) _standing.dispose();
     _hand.dispose();
     _hurt.dispose();
     _slash.dispose();
@@ -1301,7 +1348,8 @@ class _ColossusSceneState extends State<_ColossusScene>
           child: CustomPaint(painter: _SandPainter(still ? .37 : t * 6))));
 
   /// A strip of four 180 x 320 frames (Art's `_4f` files), frame [i] shown.
-  Widget _strip(String name, int i, {int frames = 4}) => Positioned(
+  Widget _strip(String name, int i, {int frames = 4, Key? key}) => Positioned(
+      key: key,
       left: 0,
       top: 0,
       width: 360,
@@ -1364,8 +1412,16 @@ class _ColossusSceneState extends State<_ColossusScene>
     final skyH = _colossusSkyH(size.height, kind);
     final reduced = MediaQuery.of(context).disableAnimations;
     return AnimatedBuilder(
-        animation: Listenable.merge(
-            [_breath, _loop, _hand, _hurt, _slash, _dust, _shake]),
+        animation: Listenable.merge([
+          _breath,
+          _loop,
+          if (kind == _Colossus.judge) _standing,
+          _hand,
+          _hurt,
+          _slash,
+          _dust,
+          _shake
+        ]),
         builder: (context, _) {
           final b = reduced ? 0.0 : _breath.value;
           final hk = reduced ? 0.0 : sin(_hand.value * pi);
@@ -1378,6 +1434,16 @@ class _ColossusSceneState extends State<_ColossusScene>
           final frame6 = reduced ? 0 : (_loop.value * 72).floor() % 6;
           final frame8 = reduced ? 0 : (_loop.value * 64).floor() % 8;
           final turn = reduced ? 0.0 : sin(_loop.value * 2 * pi);
+          // The Judge standing breathes on Art's own 24 s loop; the still
+          // (frame 0) with Reduce Motion or the idle setting off.
+          final judgeMoves = kind == _Colossus.judge &&
+              !reduced &&
+              heroAnimOn &&
+              ProviderScope.containerOf(context).read(heroIdleAnimProvider);
+          final judgeFrame = judgeMoves
+              ? judgeStandingFrameAt(
+                  (_standing.value * judgeStandingSteps).floor())
+              : 0;
           final margin = max(0.0, (size.width - 360) / 2);
           Widget composite() => ColorFiltered(
               colorFilter: ColorFilter.mode(
@@ -1412,9 +1478,9 @@ class _ColossusSceneState extends State<_ColossusScene>
                                   scale: 1 + .15 * hk,
                                   about: const Alignment(.2, .2)),
                             ] else if (kind == _Colossus.judge) ...[
-                              _layer('judge_base'),
-                              _strip('judge_chains_sway_4f', frame),
-                              _layer('judge_head', shift: Offset(0, -b)),
+                              _strip('judge_standing_9f', judgeFrame,
+                                  frames: 9,
+                                  key: Key('judge_standing_frame_$judgeFrame')),
                             ] else if (kind == _Colossus.lantern) ...[
                               _layer('lantern_base'),
                               _layer('lantern_glow'),
@@ -1511,7 +1577,7 @@ class _ColossusSceneState extends State<_ColossusScene>
                                             _Colossus.titan => 'titan_base',
                                             _Colossus.statue => 'crumb_base',
                                             _Colossus.hollow => 'hollow_base',
-                                            _Colossus.judge => 'judge_base',
+                                            _Colossus.judge => 'judge_standing',
                                             _Colossus.lantern => 'lantern_base',
                                             _Colossus.shroud => 'shroud_base',
                                           }}.png',

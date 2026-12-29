@@ -9,13 +9,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The painter of the figure under [key], once its sprite is loaded.
+/// The painter of the figure under [key], once its sprite is loaded: a still
+/// one's, or the hero's who breathes (2.10.558, [HeroBreathLayer]; the tests
+/// hold his first frame, which is the still).
 CustomPaint? _figureOf(WidgetTester tester, String key) {
   final f = find.descendant(
       of: find.byKey(Key(key)),
       matching: find.byWidgetPredicate((w) =>
           w is CustomPaint &&
-          w.painter.runtimeType.toString() == '_SceneFigurePainter'));
+          const {'_SceneFigurePainter', '_BreathPainter'}
+              .contains(w.painter.runtimeType.toString())));
   return f.evaluate().isEmpty ? null : tester.widget<CustomPaint>(f.first);
 }
 
@@ -49,7 +52,10 @@ Future<Map<String, double>> figuresPainted(
         out[key] = 0;
         continue;
       }
-      final frame = (paint.painter! as dynamic).frame;
+      final painter = paint.painter! as dynamic;
+      final frame = painter.runtimeType.toString() == '_BreathPainter'
+          ? painter.still
+          : painter.frame;
       final image = frame.image as ui.Image;
       final box = frame.box as Rect;
       final sprite = (await image.toByteData())!;

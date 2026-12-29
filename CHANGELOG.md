@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.558+1640]
+
+- **The hero breathes, seen from behind.** In the Tower and Descent fights the hero stands in a slow breath (a 6.8 s loop of Art's 25 frames) instead of a still picture; it stops with Reduce Motion or the hero-idle setting.
+- **The Blank Judge stands.** The Judge is drawn standing (Art's nine-frame strip, a 24 s loop with a slow sway) in place of the chained head and body.
+- **Giant pages: the back arrow no longer lies on "Floor 10".** The top-left marks make room for it.
+
 ## [2.10.557+1639]
 
 - **Skill cards show their fight effect.** A skill with a strong coloured effect (fire, ice, poison, lightning, void, a quake, a ward's dome, a heal's ring...) shows that effect's first frame on its card, a little smaller than the card's art so the rarity wave stays in sight, with the skill's own symbol in the middle. A pale strike, a shout, the stone slabs, the splash, the mana streaks and every skill without an effect keep their symbol. A poison is green on the card. One table (`tower_skill_pictures.dart`) says which, and a test checks every skill has one or the other.
