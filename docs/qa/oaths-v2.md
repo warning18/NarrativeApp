@@ -212,7 +212,7 @@ dice, a warrior keeping his Guard faces (step 1):
 
 | | Burst | Riposte |
 |---|---|---|
-| After four blocks | the foe had taken 7 (7 more came in the round after) | nothing yet |
+| After three blocks | the foe had taken 7 (7 more came with the fourth) | nothing yet |
 | My next blow | 7 | **12**, announced before I confirmed |
 | What I was thinking | nothing: it goes off by itself | "I've blocked enough, now I hit" |
 
