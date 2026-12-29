@@ -60,7 +60,9 @@ void main() {
       of: keyed((k) => k == key),
       matching: find.byWidgetPredicate((w) =>
           w is CustomPaint &&
-          '${w.painter.runtimeType}' == '_SceneFigurePainter'));
+          // The hero who breathes has his own painter (2.10.558).
+          const {'_SceneFigurePainter', '_BreathPainter'}
+              .contains('${w.painter.runtimeType}')));
 
   /// How much the page looks like [key]'s own picture where it stands: 1 the
   /// very same, 0 nothing of it; null, no picture is there to paint.
@@ -69,8 +71,10 @@ void main() {
     final at = figure(key);
     if (at.evaluate().isEmpty) return null;
     final rect = tester.getRect(at.first);
-    final frame = (tester.widget<CustomPaint>(at.first).painter as dynamic)
-        .frame as dynamic;
+    final painter = tester.widget<CustomPaint>(at.first).painter as dynamic;
+    final dynamic frame = '${painter.runtimeType}' == '_BreathPainter'
+        ? painter.still
+        : painter.frame;
     final sprite = frame.image as ui.Image;
     final box = frame.box as Rect;
     return tester.runAsync(() async {
