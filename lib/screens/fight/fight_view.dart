@@ -1865,7 +1865,44 @@ extension _FightView on _FightScreenState {
         // result line with the element's icon; no title, no legend, no
         // scrolling.
         if (newPage && fightDieSheetCompact) {
-          final result = targetLine ?? preview.result.message;
+          // The target is already ringed on the field: the sheet gives the
+          // number and what is left, then what the face adds (a status, a
+          // guard) in a few words.
+          final shortLine = targetLine == null
+              ? null
+              : '${preview.shown} ${trFor(lang, 'damage_word')}'
+                  '${preview.mayFell ? '' : preview.lethal ? ' \u00B7 ${trFor(lang, 'preview_lethal_label')}' : ' \u00B7 ${max(0, preview.target!.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+          final status = preview.result.inflictedStatus;
+          final statusWords = status == null
+              ? null
+              : switch (status.type) {
+                  StatusEffectType.poison =>
+                    '${trFor(lang, 'status_poison_label')} ${status.magnitude} x ${status.remainingTurns}',
+                  StatusEffectType.stun =>
+                    '${trFor(lang, 'status_stun_label')} ${status.remainingTurns}',
+                  StatusEffectType.weaken =>
+                    '${trFor(lang, 'status_weaken_label')} ${status.magnitude}% x ${status.remainingTurns}',
+                  StatusEffectType.burn =>
+                    '${trFor(lang, 'status_burn_label')} ${status.magnitude} x ${status.remainingTurns}',
+                  StatusEffectType.chill => trFor(lang, 'status_chill_label'),
+                  StatusEffectType.shock => trFor(lang, 'status_shock_label'),
+                  StatusEffectType.frozen => trFor(lang, 'status_frozen_label'),
+                };
+          // A skill with no number to show (a stun on every foe, a ward) says
+          // what it does in its own words, not its battle cry.
+          final skillRecord = face.type == 'Skill'
+              ? skills[_effectiveSkillId(face)] as Map<String, dynamic>?
+              : null;
+          final skillWords = skillRecord == null
+              ? null
+              : skillDescriptionOf(skillRecord, language: lang);
+          final result = shortLine == null
+              ? (skillWords != null && skillWords.isNotEmpty
+                  ? skillWords
+                  : preview.result.message)
+              : statusWords == null
+                  ? shortLine
+                  : '$shortLine \u00B7 $statusWords';
           return SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,

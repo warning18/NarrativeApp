@@ -2911,9 +2911,14 @@ Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
                                         style: ts(10,
                                             c: lit ? spellsLitGold : fxPaper))),
                               ])))),
-                  Text(label,
-                      key: Key('${(key as ValueKey).value}_word'),
-                      style: ts(11, c: lit ? spellsLitGold : fxPaper)),
+                  ValueListenableBuilder<bool>(
+                      valueListenable: fightRingWordsHidden,
+                      builder: (_, hidden, __) => Opacity(
+                          opacity: hidden ? 0 : 1,
+                          child: Text(label,
+                              key: Key('${(key as ValueKey).value}_word'),
+                              style:
+                                  ts(11, c: lit ? spellsLitGold : fxPaper)))),
                 ]))));
 
 /// Builds [builder] over the sprite of [figure] (the box FigureAnchors reads),

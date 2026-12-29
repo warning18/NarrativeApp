@@ -4,6 +4,10 @@ part of '../fight_screen.dart';
 /// the mana row, to the foes' feet, so its faces and words have room.
 bool fightDieSheetRaised = false;
 
+/// True while a raised sheet stands over the ring captions ("Potion"): the
+/// words go, so none is left cut by the panel's edge.
+final ValueNotifier<bool> fightRingWordsHidden = ValueNotifier(false);
+
 /// Pictures only: the die's sheet is short (one header line, one row of six
 /// faces, one result line).
 bool fightDieSheetCompact = false;
@@ -1046,6 +1050,7 @@ extension _FightControls on _FightScreenState {
                 .apply(bodyColor: inkPopupText, displayColor: inkPopupText));
     // Measured now: the tree is not walked while the sheet builds.
     final rings = _ringsRect();
+    if (raised) fightRingWordsHidden.value = true;
     return showGeneralDialog<T>(
       context: context,
       barrierDismissible: pickAt == null,
@@ -1142,7 +1147,7 @@ extension _FightControls on _FightScreenState {
                                   color: Colors.white70))))),
             ]));
       },
-    );
+    ).whenComplete(() => fightRingWordsHidden.value = false);
   }
 
   /// A page's own sheet (a fighter's, a spell's, the log, a rule): on the new

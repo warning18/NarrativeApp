@@ -982,6 +982,8 @@ class _WordsPainter extends CustomPainter {
       if (body != null) {
         at = to(body.centerRight) + Offset(span * 0.5 + 12, -8);
       }
+      // The hero's plates stand under his head: the spatter stops there.
+      double? bloodBottom;
       if (zoneMode) {
         Rect? zoneG;
         for (final key in [p.figure, ...p.zone]) {
@@ -1000,6 +1002,7 @@ class _WordsPainter extends CustomPainter {
             : ally
                 ? zone.top - wordH * 0.5 + 26
                 : zone.center.dy + 8;
+        if (ally && zone != null) bloodBottom = zone.top + 2;
         at = Offset(
             size.width / 2,
             y.clamp(
@@ -1036,8 +1039,14 @@ class _WordsPainter extends CustomPainter {
                   ? 0
                   : h * 0.28));
       if (zoneMode && p.kind == EffectWordKind.crit) {
+        canvas.save();
+        if (bloodBottom != null) {
+          canvas.clipRect(Rect.fromLTRB(-size.width, -size.height, size.width,
+              bloodBottom - (at.dy + lift)));
+        }
         _paintBlood(canvas, p, Size(size.width * 0.5, h * 0.8), t, scale, alpha,
             rim: false);
+        canvas.restore();
       } else if (panel != null && p.kind == EffectWordKind.crit) {
         _paintBlood(canvas, p, panel.size, t, scale, alpha);
       }
