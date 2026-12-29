@@ -13,8 +13,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
 import 'support/pump.dart';
+import 'support/old_pace.dart';
 
 void main() {
+  useOldPace();
   // The vector effects are what these tests measure (the game plays Art's
   // strips or nothing: vfxVectorFallback is off).
   setUp(() => vfxVectorFallback = true);

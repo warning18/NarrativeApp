@@ -42,12 +42,15 @@ class VfxBurst {
     this.delay = Duration.zero,
     this.text,
     this.textKind = VfxTextKind.info,
+    this.textColor,
+    this.landed = false,
     this.big = false,
     this.power = 1.0,
     this.hit = true,
     this.accent = VfxAccent.none,
     this.timeScale = 1,
     this.painted,
+    this.scale = 1,
     required this.seed,
   })  : tier = vfxTierFor(power),
         durationMs = painted != null
@@ -67,6 +70,12 @@ class VfxBurst {
   final Duration delay;
   final String? text;
   final VfxTextKind textKind;
+
+  /// A colour of its own for the number (a class bar's payoff: the bar's
+  /// colour), and whether it lands where it is instead of rising off the
+  /// card.
+  final Color? textColor;
+  final bool landed;
   final bool big;
 
   /// How strongly it plays (see [vfxPowerFor]): its size, and through its
@@ -80,6 +89,11 @@ class VfxBurst {
 
   /// The clan card's own particles over the style (see [VfxAccent]).
   final VfxAccent accent;
+
+  /// How big the effect is drawn beside its usual size (1): a blow's
+  /// neighbours take the skill's own effect smaller, a showpiece taller
+  /// than its target is brought down to it.
+  final double scale;
 
   /// How much shorter than at x1 the fight plays (the FAST pill, the Dice
   /// speed): every timing of the effect, its number's too, is multiplied by
@@ -113,6 +127,17 @@ class VfxBurst {
           milliseconds: painted != null
               ? (painted!.plan.impactMs * vfxPace * timeScale).round()
               : (vfxImpactAt(style) * durationMs).round());
+
+  /// How long a blow's number waits before it shows: until the blow lands
+  /// (the user's skill sweep, 24 Dec: a fireball's "-5" sat on the foe while
+  /// the ball was still in the hero's hand). A heal, a shield or a number
+  /// that lands where it is shows at once.
+  int get textDelayMs {
+    if (text == null || landed || !hit) return 0;
+    return painted != null
+        ? (painted!.plan.impactMs * vfxPace * timeScale).round()
+        : (vfxImpactAt(style) * durationMs).round();
+  }
 
   /// How long the burst stays on screen: its style, then its number.
   int get lifeMs =>
@@ -198,6 +223,11 @@ class CombatVfxController extends ChangeNotifier {
   final List<void Function(VfxImpact)> _impactListeners = [];
   int _seed = 1;
 
+  /// A factor on every effect's power (its size and its particles): 1 for the
+  /// fights as they are; the colossus page sets a bigger one, a giant being
+  /// the target (a blow on a figure 300 px tall).
+  double powerScale = 1;
+
   /// Calls [listener] each time a strong or mighty effect lands.
   void addImpactListener(void Function(VfxImpact) listener) =>
       _impactListeners.add(listener);
@@ -247,12 +277,15 @@ class CombatVfxController extends ChangeNotifier {
     int delayMs = 0,
     String? text,
     VfxTextKind textKind = VfxTextKind.info,
+    Color? textColor,
+    bool landed = false,
     bool big = false,
     double? power,
     bool? hit,
     VfxAccent accent = VfxAccent.none,
     double timeScale = 1,
     PaintedFx? painted,
+    double scale = 1,
   }) {
     final palette =
         painted != null ? paintedPalette(painted) : paletteFor(style, element);
@@ -271,12 +304,15 @@ class CombatVfxController extends ChangeNotifier {
       delay: Duration(milliseconds: max(0, delayMs)),
       text: text,
       textKind: textKind,
+      textColor: textColor,
+      landed: landed,
       big: big,
-      power: power ?? (big ? 1.35 : 1.0),
+      power: (power ?? (big ? 1.35 : 1.0)) * powerScale,
       hit: hit ?? _isBlow(style, textKind),
       accent: accent,
       timeScale: timeScale,
       painted: painted,
+      scale: scale,
       seed: _seed++ * 7919,
     ));
     notifyListeners();
@@ -284,6 +320,18 @@ class CombatVfxController extends ChangeNotifier {
 
   /// Bursts the layer has taken and not yet finished (FightBeatQueue).
   int _live = 0;
+
+  /// Counts the skips asked ([skipToImpact]); the layer answers each once.
+  int _skips = 0;
+
+  /// Lands every effect waiting or playing now (a tap in a Tower fight that
+  /// skips the hero's blow to its number): each one not yet landed jumps to
+  /// the moment it lands, and plays on from there (its number, its fade).
+  /// Nothing else changes: the same numbers, on the same targets.
+  void skipToImpact() {
+    _skips++;
+    notifyListeners();
+  }
 
   /// Whether an effect (or its number) is waiting or still playing.
   bool get busy => _queue.isNotEmpty || _live > 0;
@@ -514,8 +562,24 @@ class _CombatVfxLayerState extends State<CombatVfxLayer>
     super.dispose();
   }
 
+  /// The last [CombatVfxController.skipToImpact] answered.
+  int _skipsSeen = 0;
+
   void _onQueued() {
     final queued = widget.controller.takeQueued();
+    _takeQueued(queued);
+    if (_skipsSeen != widget.controller._skips) {
+      _skipsSeen = widget.controller._skips;
+      final now = _clock.value;
+      for (final burst in _active) {
+        if (burst.impacted) continue;
+        final early = burst.impactAt - now;
+        if (early > Duration.zero) burst.startAt = burst.startAt! - early;
+      }
+    }
+  }
+
+  void _takeQueued(List<VfxBurst> queued) {
     if (queued.isEmpty) return;
     widget.controller._live += queued.length;
     for (final burst in queued) {
@@ -647,6 +711,9 @@ class _VfxPainter extends CustomPainter {
       if ((now - start).inMilliseconds <= burst.durationMs) live++;
     }
     final frame = _Frame(crowded: live > vfxCrowdedBursts);
+    // The numbers are drawn after every effect, so that none hides a digit
+    // (a status strip that starts later used to cover the "1" of "-12").
+    final texts = <(VfxBurst, Rect, double)>[];
     for (final burst in bursts) {
       final start = burst.startAt;
       if (start == null || now < start) continue;
@@ -668,7 +735,8 @@ class _VfxPainter extends CustomPainter {
             sourceRect: source,
             sinceBlowMs:
                 elapsedMs - painted.plan.impactMs * vfxPace * burst.timeScale,
-            s: min(target.width, target.height).clamp(40.0, 110.0));
+            s: min(target.width, target.height).clamp(40.0, 110.0) *
+                burst.scale);
       } else if (reducedMotion && burst.hit && vfxHasMoves(burst.style)) {
         final at = vfxImpactAt(burst.style) * burst.durationMs;
         final since = elapsedMs - at;
@@ -680,58 +748,76 @@ class _VfxPainter extends CustomPainter {
                     Colors.white.withValues(alpha: 0.35 * (1 - since / 150)));
         }
       }
-      if (!reducedMotion && t <= 1) {
+      if (!reducedMotion && t <= 1 && !burst.landed) {
         _Fx(canvas, size, burst, target, source, t.clamp(0.0, 1.0), frame)
             .paint();
       }
-      if (burst.text != null) {
-        _paintText(
-            canvas, burst, target, (elapsedMs / burst.lifeMs).clamp(0.0, 1.0));
+      // The number shows as the blow lands, and leaves when it always did.
+      final textSince = elapsedMs - burst.textDelayMs;
+      if (burst.text != null && textSince >= 0) {
+        texts.add((
+          burst,
+          target,
+          (textSince / max(1, burst.lifeMs - burst.textDelayMs)).clamp(0.0, 1.0)
+        ));
       }
+    }
+    for (final (burst, target, t) in texts) {
+      _paintText(canvas, burst, target, t);
     }
   }
 
   void _paintText(Canvas canvas, VfxBurst burst, Rect target, double t) {
-    final color = Color(_textColor(burst.textKind));
+    final color = burst.textColor ?? Color(_textColor(burst.textKind));
     final opacity = t < 0.7 ? 1.0 : max(0.0, 1 - (t - 0.7) / 0.3);
-    final painter = TextPainter(
-      text: TextSpan(
-        text: burst.text,
-        style: TextStyle(
-          // The app's own pixel font: with no family the number fell back to
-          // the platform's, and where that is not loaded it drew as a solid
-          // block (QA's pale and red rectangles by the cards, v1.915).
-          fontFamily: InkFonts.system,
-          fontSize: _textSize(burst) * _textPop(burst, t),
-          fontWeight: FontWeight.w900,
-          color: color.withValues(alpha: opacity),
-          shadows: [
-            Shadow(
-              blurRadius: 4,
-              color: Colors.black.withValues(alpha: 0.8 * opacity),
-            ),
-          ],
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(
-        canvas,
-        vfxTextOffset(burst, target, Size(painter.width, painter.height), t,
-            reducedMotion: reducedMotion));
+    final size = _textSize(burst) * _textPop(burst, t);
+    // The app's own pixel font: with no family the number fell back to the
+    // platform's, and where that is not loaded it drew as a solid block
+    // (QA's pale and red rectangles by the cards, v1.915).
+    TextPainter layout(TextStyle style) => TextPainter(
+          text: TextSpan(
+              text: burst.text,
+              style: style.copyWith(
+                  fontFamily: InkFonts.system,
+                  fontSize: size,
+                  fontWeight: FontWeight.w900)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+    // A dark outline under the number: a pale "-2" on a pale foe kept its
+    // minus only by luck.
+    final outline = layout(TextStyle(
+        foreground: Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(2.5, size * 0.16)
+          ..strokeJoin = StrokeJoin.round
+          ..color = vfxTextOutline.withValues(alpha: opacity)));
+    final painter = layout(TextStyle(color: color.withValues(alpha: opacity)));
+    final at = vfxTextOffset(
+        burst, target, Size(painter.width, painter.height), t,
+        reducedMotion: reducedMotion);
+    outline.paint(canvas, at);
+    painter.paint(canvas, at);
   }
 
   @override
   bool shouldRepaint(covariant _VfxPainter oldDelegate) => true;
 }
 
+/// The dark line round a floating number.
+const Color vfxTextOutline = Color(0xFF14101A);
+
 /// Where a floating number is drawn: over its card, rising as it goes, a row
 /// lower for each number still floating off the same card before it
-/// ([VfxBurst.textSlot]).
+/// ([VfxBurst.textSlot]). On a figure of the scene it goes by the head and
+/// never on the face: see [_figureTextOffset].
 Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
     {bool reducedMotion = false}) {
   final jitter = burst.particles.first.dx * 14;
-  final rise = reducedMotion ? 0.0 : 34 * _easeOut(t);
+  if (!burst.landed && _standsOnScene(burst.target)) {
+    final at = _figureTextOffset(burst, text, t, jitter, reducedMotion);
+    if (at != null) return at;
+  }
+  final rise = reducedMotion || burst.landed ? 0.0 : 34 * _easeOut(t);
   return Offset(
     target.center.dx - text.width / 2 + jitter,
     target.top +
@@ -740,6 +826,51 @@ Offset vfxTextOffset(VfxBurst burst, Rect target, Size text, double t,
         rise +
         burst.textSlot * text.height * 0.95,
   );
+}
+
+/// Whether [figure] is drawn on the scene with its plate apart (the new
+/// fight page and the giants'): its card is the sprite itself. On today's
+/// panels the card is the plate round the figure, and the number stays where
+/// it was.
+bool _standsOnScene(GlobalKey figure) {
+  if (!FigureAnchors.hasSprite(figure)) return false;
+  final box = FigureAnchors.boxOf(figure);
+  final card = FigureAnchors.panelOf(figure);
+  if (box == null || card == null) return false;
+  final shared = box.intersect(card);
+  if (shared.width <= 0 || shared.height <= 0) return false;
+  final area = box.width * box.height;
+  return shared.width * shared.height >= area * 0.8 &&
+      card.width * card.height <= area * 1.5;
+}
+
+/// A number on a figure of the scene: beside the head, never on the face. A
+/// foe's goes right then left then a row lower (its plate is above the head,
+/// the next foe a gap away): several blows in one spread sideways and stay on
+/// the foe. The hero's and an ally's goes behind the head (its plate stands
+/// in front of it, or over it on the giants' page), in front at the screen's
+/// edge, a row lower each. It rises a little: a long rise would run into a
+/// plate.
+Offset? _figureTextOffset(
+    VfxBurst burst, Size text, double t, double jitter, bool reducedMotion) {
+  final box = FigureAnchors.boxOf(burst.target);
+  final head = FigureAnchors.pointOf(burst.target, FigureAnchor.head);
+  final hand = FigureAnchors.pointOf(burst.target, FigureAnchor.hand);
+  if (box == null || head == null || hand == null) return null;
+  final rise = reducedMotion ? 0.0 : 12 * _easeOut(t);
+  final slot = burst.textSlot;
+  final half = box.width * 0.28;
+  Offset beside(bool right, int row) => Offset(
+        right
+            ? head.dx + half + jitter.abs() * 0.3
+            : head.dx - half - text.width - jitter.abs() * 0.3,
+        head.dy - text.height / 2 + row * text.height - rise,
+      );
+  // The hand is on the side a figure faces: a foe faces left.
+  final foe = hand.dx < box.center.dx;
+  if (foe) return beside(slot.isEven, slot ~/ 2);
+  final behind = beside(false, slot);
+  return behind.dx >= 2 ? behind : beside(true, slot);
 }
 
 /// The row for [burst]'s number: the first (0, 1, 2...) that no number on
@@ -771,6 +902,14 @@ int vfxTextSlotFor(VfxBurst burst, Iterable<VfxBurst> others) {
 /// never below 22.
 double _textSize(VfxBurst burst) {
   final size = vfxTextSize(burst.tier);
+  // A page that plays the blows big (the giants', version C) reads its hit
+  // numbers at 22 dp or more.
+  if ((burst.hit || burst.textKind == VfxTextKind.damage) &&
+      burst.power >= 2.5 &&
+      !burst.landed) {
+    return max(size, 22);
+  }
+  if (burst.landed) return max(size, 30);
   return burst.big || burst.textKind == VfxTextKind.crit ? max(size, 22) : size;
 }
 

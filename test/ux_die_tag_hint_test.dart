@@ -19,9 +19,11 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  pinTodaysFightPage();
   setUp(() {
     rootBundle.clear();
     InkSprites.reset();
@@ -69,16 +71,6 @@ void main() {
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      if (find
-          .text(trFor(cfg.$2, 'enter_battle_button'))
-          .evaluate()
-          .isNotEmpty) {
-        await tester
-            .ensureVisible(find.text(trFor(cfg.$2, 'enter_battle_button')));
-        await tester.pump();
-        await tester.tap(find.text(trFor(cfg.$2, 'enter_battle_button')));
-        await settle(14);
-      }
       // The foes' dice are thrown first (about 1.3 s, longer on a slow
       // machine; each beat can be skipped by a tap): wait for the tag and
       // the hint, tapping the tray or the skip layer while the turn plays,

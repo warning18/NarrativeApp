@@ -271,6 +271,8 @@ ArrivalTopUp planArrivalTopUp(
         ...allShopStock(shop),
     for (final entry in items.entries)
       if (entry.value is Map &&
+          // The Descent's own pieces (rules 35) never drop in the story.
+          (entry.value as Map)['descentOnly'] != true &&
           ((entry.value as Map)['lootChapter'] as num?) != null &&
           ((entry.value as Map)['lootChapter'] as num).toInt() >= 1 &&
           ((entry.value as Map)['lootChapter'] as num).toInt() <= chapter)

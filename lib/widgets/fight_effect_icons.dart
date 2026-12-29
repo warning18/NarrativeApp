@@ -2,10 +2,15 @@
 // acting on a fighter (a poison, a block, a Fury at 3...) as a 9 x 9 pixel
 // icon in one colour, a corner number for the turns left or the value, and a
 // pop-in that explains it on a tap. Drawn in code: no image to ship.
+import 'fight_notice.dart';
+import 'overlay_place.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../theme/palette.dart';
+import 'ink_popup.dart' show InkPopupBorder, InkPopupLook, inkPopupFill;
 
 /// What an icon can stand for.
 enum FightEffect {
@@ -407,6 +412,16 @@ class FightStatusTile extends StatelessWidget {
         onTap: () {
           final box = context.findRenderObject();
           if (box is! RenderBox || !box.hasSize) return;
+          // On the new fight pages what it says opens over the die strip, the
+          // scene untouched.
+          final scope = FightNoticeScope.maybeOf(context);
+          if (scope != null) {
+            scope.show(
+                icon,
+                '$label${subtitle.isEmpty ? '' : ' \u00b7 $subtitle'}'
+                '\n$body');
+            return;
+          }
           showFightEffectPopin(
             context,
             // The tile itself, not the room around it that only taps use.
@@ -529,9 +544,14 @@ Future<void> showFightEffectPopin(
   required String closeHint,
 }) {
   assert(effect != null || (leading != null && color != null));
+  // The anchor is on the screen; the dialog is drawn on the overlay.
+  anchor = rectToOverlay(context, anchor);
   final color0 = color ?? _fightEffectColor(effect!);
   final lead =
       leading ?? FightEffectChip(effect: effect!, label: title, size: 34);
+  // Read from the page that opens it (a general dialog does not carry the
+  // page's theme): the Tower's pages wear the iron frame.
+  final look = InkPopupLook.of(context);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -541,21 +561,15 @@ Future<void> showFightEffectPopin(
         ? Duration.zero
         : const Duration(milliseconds: 120),
     pageBuilder: (context, _, __) {
-      final screen = MediaQuery.of(context).size;
+      final screen = overlaySizeOf(context);
       const width = 300.0;
       final left = (anchor.left - 8).clamp(10.0, screen.width - width - 10);
-      final below = anchor.bottom + 160 < screen.height;
       final theme = Theme.of(context);
-      final card = Material(
-        key: const Key('fight_effect_popin'),
-        color: const Color(0xFF241F2B),
-        elevation: 10,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: color0),
-        ),
+      final card = _FightPopinCard(
+        look: look,
+        side: color0,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+          padding: _FightPopinCard.padFor(look),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -580,9 +594,14 @@ Future<void> showFightEffectPopin(
                 ],
               ),
               const SizedBox(height: 8),
-              Text(body,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: const Color(0xFFE8E2D2), height: 1.35)),
+              // A body taller than the screen scrolls (very large text).
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Text(body,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: const Color(0xFFE8E2D2), height: 1.35)),
+                ),
+              ),
               const SizedBox(height: 8),
               Text(closeHint,
                   style: theme.textTheme.labelSmall
@@ -591,19 +610,94 @@ Future<void> showFightEffectPopin(
           ),
         ),
       );
-      return Stack(
-        children: [
-          Positioned(
-            left: left,
-            width: width,
-            top: below ? anchor.bottom + 6 : null,
-            bottom: below ? null : screen.height - anchor.top + 6,
-            child: card,
-          ),
-        ],
+      // Measured, then placed: under the icon when the whole card fits there,
+      // else over it, else kept inside the screen (a long rule at text x1.3
+      // used to open under the icon and run off the bottom).
+      return CustomSingleChildLayout(
+        delegate: FightPopinPlacement(anchor: anchor, left: left, width: width),
+        child: card,
       );
     },
   );
+}
+
+/// The card of a fight pop-in: on a Tower page ([look]) Art's thin iron
+/// frame on the kit's dark centre (consistency PR 6), elsewhere the rounded
+/// card edged in [side]. Its size, place and pace stay the same.
+class _FightPopinCard extends StatelessWidget {
+  const _FightPopinCard(
+      {required this.look, required this.side, required this.child});
+
+  final InkPopupLook? look;
+  final Color side;
+  final Widget child;
+
+  /// The words' padding: clear of the iron ring when it is worn.
+  static EdgeInsets padFor(InkPopupLook? look) {
+    if (look == null) return const EdgeInsets.fromLTRB(14, 12, 14, 10);
+    final ring = InkPopupBorder.tooltip(pixel: look.pixel).inset;
+    return EdgeInsets.fromLTRB(ring + 4, ring + 2, ring + 4, ring);
+  }
+
+  @override
+  Widget build(BuildContext context) => Material(
+        key: const Key('fight_effect_popin'),
+        color: look == null ? const Color(0xFF241F2B) : inkPopupFill,
+        elevation: look == null ? 10 : 0,
+        shape: look == null
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: side),
+              )
+            : InkPopupBorder.tooltip(pixel: look!.pixel),
+        child: child,
+      );
+}
+
+/// Where a fight pop-in [width] wide stands for the icon at [anchor]: under
+/// it when the card fits below, over it when it fits above, else pinned
+/// inside the screen on the side with more room. [margin] is kept from the
+/// screen's edges and [gap] from the icon.
+class FightPopinPlacement extends SingleChildLayoutDelegate {
+  FightPopinPlacement(
+      {required this.anchor, required this.left, required this.width});
+
+  final Rect anchor;
+  final double left;
+  final double width;
+
+  static const double margin = 10;
+  static const double gap = 6;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(
+          minWidth: width,
+          maxWidth: width,
+          maxHeight: math.max(0, constraints.maxHeight - 2 * margin));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final below = anchor.bottom + gap;
+    final above = anchor.top - gap - childSize.height;
+    final double top;
+    if (below + childSize.height <= size.height - margin) {
+      top = below;
+    } else if (above >= margin) {
+      top = above;
+    } else {
+      // Neither side holds it whole: the side with more room, kept inside.
+      final roomBelow = size.height - anchor.bottom;
+      final wanted = roomBelow >= anchor.top ? below : above;
+      top = wanted.clamp(
+          margin, math.max(margin, size.height - margin - childSize.height));
+    }
+    return Offset(left, top);
+  }
+
+  @override
+  bool shouldRelayout(FightPopinPlacement old) =>
+      old.anchor != anchor || old.left != left || old.width != width;
 }
 
 /// One line of the effects pop-in: an effect of a fighter, with what it does.
@@ -632,6 +726,9 @@ Future<void> showFightEffectsPopin(
   required List<FightEffectEntry> entries,
   required String closeHint,
 }) {
+  final look = InkPopupLook.of(context);
+  // The anchor is on the screen; the dialog is drawn on the overlay.
+  anchor = rectToOverlay(context, anchor);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -641,28 +738,21 @@ Future<void> showFightEffectsPopin(
         ? Duration.zero
         : const Duration(milliseconds: 120),
     pageBuilder: (context, _, __) {
-      final screen = MediaQuery.of(context).size;
+      final screen = overlaySizeOf(context);
       const width = 300.0;
       final left = (anchor.left - 8).clamp(10.0, screen.width - width - 10);
       final below = anchor.bottom + 200 < screen.height;
-      final room = below
-          ? screen.height - anchor.bottom - 16
-          : anchor.top - MediaQuery.of(context).padding.top - 16;
+      final room = below ? screen.height - anchor.bottom - 16 : anchor.top - 16;
       final theme = Theme.of(context);
       const ink = Color(0xFFE8E2D2);
       const muted = Color(0xFF9A94A8);
-      final card = Material(
-        key: const Key('fight_effect_popin'),
-        color: const Color(0xFF241F2B),
-        elevation: 10,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: Colors.white38),
-        ),
+      final card = _FightPopinCard(
+        look: look,
+        side: Colors.white38,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: room.clamp(160.0, 1000.0)),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            padding: _FightPopinCard.padFor(look),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

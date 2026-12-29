@@ -22,9 +22,10 @@
 //   action is kept and played as the foes' turn ends fails like one played
 //   at once;
 // - no target sheet opens, and health ends as untouched;
-// - a target sheet opened before the foes' turn (while the player's hand is
-//   played) and answered during it casts nothing either (case 5);
-// - the foes' turn lasts as long as untouched;
+// - while the player's hand is played after Confirm the spells stay shut
+//   too: no target sheet opens then (case 4, #1812);
+// - the foes' turn may be hurried by the taps (2.10.460), but the same foes
+//   strike in the same order and each blow stays 0.6 s, long enough to read;
 // - once the foes' turn is over, the same taps do go through (the finders
 //   are the real controls, and the hero could cast);
 // - untouched, the foes' turn is seen for long enough, each control is on
@@ -35,9 +36,8 @@
 //
 // Not tapped, as they change nothing of the fight: the long presses and the
 // taps that open a sheet to read (a spell's, a die's face, a foe's or the
-// hero's card, a foe's die, an effect's chip), and the FAST pill (a setting
-// kept from fight to fight, the player's to flip at any time). The foes' tray
-// and the tap-skip layer are the Tower's own tap-skip rule.
+// hero's card, a foe's die, an effect's chip). The foes' tray and the
+// tap-skip layer are the Tower's own tap-skip rule.
 //
 // QA_FOES_TRACE=1 prints each play; QA_FOES_ONLY=B, A or D taps only under
 // the banner, while a foe acts or between two foes (to tell the phases apart
@@ -55,10 +55,11 @@ import 'package:narrative_data_app/combat/profession_cores.dart'
 
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/tower_foes_turn.dart';
 
-const _bolt = 'Arcane Bolt';
-const _ward = 'Mana Ward';
+const _bolt = 'Sharp Stroke';
+const _ward = 'Ink Ward';
 const _potion = 'Potion';
 const _antidote = 'Antidote';
 
@@ -82,6 +83,10 @@ class _Means {
       };
 }
 
+/// Whether the potions are rings with a spoken label, no written button.
+bool _drawn(FoesFight fight) =>
+    fight.page is SwipeFightPage || fight.page is SceneFightPage;
+
 /// The player's controls on the fight's bar, and what they show.
 class _Bar {
   _Bar(this.fight) {
@@ -102,15 +107,16 @@ class _Bar {
   /// picked in it.
   int sheetSteps = 0, picks = 0;
 
-  static final _manaTip = RegExp(r'^(?:Mana|Ash Well) (\d+) / \d+');
-  static final _health = RegExp(r'^\d+ / \d+$');
+  static final _manaTip = RegExp(r'^(?:Mana|Ink|Ash Well) (\d+) / \d+');
 
-  /// The first line of every tooltip on screen.
-  Iterable<String> get _tips sync* {
-    for (final e in find.byType(Tooltip).evaluate()) {
-      yield ((e.widget as Tooltip).message ?? '').split('\n').first;
-    }
-  }
+  /// The first line of every tooltip on screen (and of what is spoken: a page
+  /// without words says its counts so).
+  Iterable<String> get _tips => {
+        for (final e in find.byType(Tooltip).evaluate())
+          ((e.widget as Tooltip).message ?? '').split('\n').first,
+        if (_drawn(fight))
+          for (final s in fight.page.said()) s.split('\n').first,
+      };
 
   static int? _count(Iterable<String> tips, RegExp pattern) {
     for (final tip in tips) {
@@ -126,29 +132,29 @@ class _Bar {
       _count(tips, _manaTip),
       _count(tips, RegExp('^$_potion \\((\\d+)\\)')),
       _count(tips, RegExp('^$_antidote \\((\\d+)\\)')),
-      [
-        for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t
-              when _health.hasMatch(t))
-            t
-      ].join(', '),
+      fight.page.healthLines().join(', '),
     );
   }
 
-  /// The button of [control]: a spell's by its name, the potion's and the
-  /// antidote's by their tooltips.
-  Finder button(String control) => find.descendant(
-      of: find.byWidgetPredicate((w) =>
-          w is Tooltip &&
-          (w.message ?? '').startsWith(
-              control == _potion || control == _antidote
-                  ? '$control ('
-                  : '$control · ')),
-      matching: find.byType(InkWell));
+  /// The button of [control]: the spells' (one button now, "Spells n/m"), the
+  /// potion's and the antidote's by their tooltips.
+  Finder button(String control) {
+    if (control == _bolt || control == _ward) {
+      return find.descendant(
+          of: find.byKey(const Key('spells_button')),
+          matching: find.byType(InkWell));
+    }
+    if (_drawn(fight)) {
+      return find
+          .byKey(Key(control == _potion ? 'simple_potion' : 'simple_antidote'));
+    }
+    return find.descendant(
+        of: find.byWidgetPredicate(
+            (w) => w is Tooltip && (w.message ?? '').startsWith('$control (')),
+        matching: find.byType(InkWell));
+  }
 
-  bool enabled(String control) => button(control)
-      .evaluate()
-      .any((e) => (e.widget as InkWell).onTap != null);
+  bool enabled(String control) => FoesFight.enabled(button(control));
 
   Finder get targetSheet => find.textContaining('Choose a target');
   Finder get targets => find.byType(ListTile);
@@ -206,6 +212,23 @@ class _Bar {
         reason: '$control takes no tap once the foes\' turn is over');
     expect(await fight.tapIfReachable(button(control)), isTrue,
         reason: 'a tap does not reach $control once the foes\' turn is over');
+    if (control == _potion) {
+      // The Tower's own page says first what a potion gives.
+      await tester.pump(foesStep);
+      if (find.byKey(const Key('simple_potion_hint')).evaluate().isNotEmpty) {
+        await fight.tapIfReachable(button(control));
+      }
+    }
+    if (control == _bolt || control == _ward) {
+      // The list opened: pick the spell's row.
+      final row = find.byKey(Key(
+          'spell_row_${control == _bolt ? 'spell_arcane_bolt' : 'spell_mana_ward'}'));
+      for (var i = 0; i < 6 && row.evaluate().isEmpty; i++) {
+        await tester.pump(foesStep);
+      }
+      expect(await fight.tapIfReachable(row), isTrue,
+          reason: '$control is not in the open list');
+    }
     for (var i = 0; i < 12; i++) {
       await tester.pump(foesStep);
       if (targetSheet.evaluate().isNotEmpty &&
@@ -273,12 +296,10 @@ Future<void> _guard(
   required String name,
   required int floor,
   bool ambush = false,
-  bool fast = false,
   required int minBanner,
   required int minActing,
   bool between = false,
   required List<String> controls,
-  bool sheetFirst = false,
   String? untouchedAs,
   required Future<FoesPlay> Function(FoesFight fight, bool poking) scene,
 }) async {
@@ -286,10 +307,11 @@ Future<void> _guard(
     final fight = await openFoesFight(tester,
         floor: floor,
         ambush: ambush,
-        fast: fast,
         professionId: 'mage',
-        // The bag: two potions beside the flask's, two antidotes.
-        prepare: (run) => run.copyWith(potions: 2, antidotes: 2));
+        // The bag: two potions beside the flask's, two antidotes. A scratch,
+        // as a potion pressed at full health stays in the bag (#1842).
+        prepare: (run) =>
+            run.copyWith(potions: 2, antidotes: 2, health: run.health - 1));
     final bar = _Bar(fight);
     final played = _Played(bar, await scene(fight, poking));
     if (foesPrintTrace) {
@@ -379,12 +401,7 @@ Future<void> _guard(
         '$at): ${_courseText(had)}; untouched: ${_courseText(wanted)}. '
         '$by');
   }
-  if (sheetFirst) {
-    // The sheet was opened before the foes' turn: its answer is what counts.
-    expect(bar.sheetSteps, greaterThan(0),
-        reason: '$name: the target sheet was not up during the foes\' turn: '
-            'the case checked nothing. $got');
-  } else if (bar.sheetSteps > 0) {
+  if (bar.sheetSteps > 0) {
     wrong.add('a spell\'s "Choose a target" sheet was up for ${bar.sheetSteps} '
         'step(s) of the foes\' turn (${bar.picks} target(s) picked in it)');
   }
@@ -392,14 +409,7 @@ Future<void> _guard(
     wrong.add('health at the end of the watch is ${bar.means.last.health}; '
         'untouched it is ${control.bar.means.last.health}');
   }
-  final wantedTurns = control.play.turns;
-  final turns = tapped.play.turns;
-  for (var k = 0; k < wantedTurns.length; k++) {
-    if (k < turns.length && turns[k].steps >= wantedTurns[k].steps) continue;
-    wrong.add('foes\' turn ${k + 1} of the watch was cut short: on for '
-        '${k < turns.length ? turns[k].steps : 0} step(s) of 50 ms, '
-        '${wantedTurns[k].steps} untouched');
-  }
+  wrong.addAll(foesBlowsLost(control.play, tapped.play));
   if (wrong.isNotEmpty) {
     fail('$name: the player acted during the foes\' turn. Tapped only while '
         'the foes\' turn was on screen '
@@ -410,18 +420,7 @@ Future<void> _guard(
   // The board is the player's again: the same taps go through, so the taps
   // above were on the real controls and the hero could act.
   final fight = bar.fight;
-  if (fast) {
-    // The fast rounds are turned off first if they still play: the board is
-    // the player's when they have stopped and no foe is acting.
-    if (fight.look().fast) {
-      await fight.tapIfReachable(find.byKey(const Key('fight_fast_pill')));
-    }
-    await fight.stepUntil(
-        (l) => !l.fast && !l.foesTurn && !l.inAir && (l.rollEnabled || l.hand),
-        'the fast rounds to stop');
-  } else {
-    await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
-  }
+  await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
   for (final c in controls) {
     final before = bar.read();
     final signal = _signalOf[c]!;
@@ -442,7 +441,14 @@ Future<void> _guard(
   }
 }
 
-void main() {
+/// The cases of this file run with the foes of the move lists (the climbs
+/// saved before v2.10.393); the file named `*_real_dice_test.dart` runs them
+/// with the foes' own dice (the Tower's default since), in a process of its
+/// own: the two modes share the app's statics.
+void main() => runCases(real: false);
+
+void runCases({required bool real}) {
+  setUp(() => foesRealDice = real);
   // What a test loaded stays in these caches as futures of its own zone: the
   // next test's floor screen would wait on them for ever.
   setUp(() {
@@ -481,8 +487,11 @@ void main() {
       between: true,
       untouchedAs: 'after Confirm',
       // The second foe poisons the hero: the antidote comes on the bar as
-      // it acts.
-      controls: const [_potion, _antidote, _bolt],
+      // it acts. With their own dice the poison comes on a Skill face, at
+      // the foe's odds: no seed in 24 gave it in the round watched, so the
+      // antidote is judged by the move-list run alone.
+      controls:
+          real ? const [_potion, _bolt] : const [_potion, _antidote, _bolt],
       scene: (fight, poking) async {
         // Round 1 is played untouched: its throw is case 1's.
         await fight.playHand();
@@ -512,37 +521,17 @@ void main() {
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
-  testWidgets('4. fast rounds: no spell is cast during the foes\' turn',
-      (tester) async {
-    await _guard(
-      tester,
-      name: 'Plain floor, fast rounds on',
-      floor: foesPlainFloor,
-      fast: true,
-      minBanner: 20,
-      minActing: 5,
-      controls: const [_bolt],
-      scene: (fight, poking) async {
-        // The first throw, then the round the fast rounds play before the
-        // mage's health stops them: the foes act and throw again.
-        await fight.watchFoesTurn(poking: poking, stopAtHand: false, turns: 2);
-        return FoesPlay(fight, 0);
-      },
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
-
   testWidgets(
-      '5. a target asked before the foes\' turn and picked during it: the '
-      'spell is not cast', (tester) async {
+      '4. the hand being played, before the foes\' turn: the spells stay '
+      'shut, so no target sheet waits through it', (tester) async {
     await _guard(
       tester,
-      name: 'Plain floor, the Bolt\'s target sheet opened as the hand is '
-          'played, answered during the foes\' turn',
+      name: 'Plain floor, the Bolt tried as the hand is played, then during '
+          'the foes\' turn',
       floor: foesPlainFloor,
       minBanner: 20,
       minActing: 20,
       between: true,
-      sheetFirst: true,
       // Untouched, this is case 2's play.
       untouchedAs: 'after Confirm',
       controls: const [_bolt],
@@ -550,24 +539,26 @@ void main() {
         await fight.playHand();
         final from = fight.trace.length;
         if (poking) {
-          // The hand is being played, no foe has moved yet: the Bolt asks
-          // for its target (two foes) and the sheet stays up.
-          final bolt = find.descendant(
-              of: find.byWidgetPredicate((w) =>
-                  w is Tooltip && (w.message ?? '').startsWith('$_bolt · ')),
+          // The hand is being played, no foe has moved yet. A sheet opened
+          // here once stayed up through the foes' turn, its pick dropped
+          // without a word (#1812): the spells wait for the next round now.
+          final spells = find.descendant(
+              of: find.byKey(const Key('spells_button')),
               matching: find.byType(InkWell));
+          final bolt = find.byKey(const Key('spell_row_spell_arcane_bolt'));
           final sheet = find.textContaining('Choose a target');
           expect(fight.look().foesTurn, isFalse);
-          await fight.tapIfReachable(bolt);
-          for (var i = 0; i < 12 && sheet.evaluate().isEmpty; i++) {
+          expect(find.byKey(const Key('spells_button')), findsOneWidget);
+          var tried = 0;
+          for (var i = 0; i < 6 && !fight.look().foesTurn; i++) {
+            await fight.tapIfReachable(spells);
+            tried++;
             await fight.step();
+            expect(bolt.evaluate().isEmpty && sheet.evaluate().isEmpty, isTrue,
+                reason: 'the spells opened while the hand was played, before '
+                    'the foes\' turn. ${foesPicture(fight.trace, from)}');
           }
-          expect(sheet.evaluate().isNotEmpty && !fight.look().foesTurn, isTrue,
-              reason: 'the Bolt\'s target sheet did not open while the hand '
-                  'was played, before the foes\' turn. If spells are now '
-                  'refused there too, this case has nothing left to check: '
-                  'open the sheet at another moment of the player\'s, or '
-                  'drop the case. ${foesPicture(fight.trace, from)}');
+          expect(tried, greaterThan(0));
         }
         await fight.watchFoesTurn(poking: poking);
         return FoesPlay(fight, from);

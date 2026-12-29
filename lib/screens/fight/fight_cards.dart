@@ -1,5 +1,15 @@
 part of '../fight_screen.dart';
 
+/// Tests only: the last [_heroLossSplit] the hero's plate read (its blow,
+/// what his defences take, the status tick and its kind).
+@visibleForTesting
+({
+  int blow,
+  int blocked,
+  int tick,
+  StatusEffectType? tickKind
+})? debugHeroLossSplit;
+
 /// The party's and the enemies' cards, and the enemy sheet.
 extension _FightCards on _FightScreenState {
   // --- Party column --------------------------------------------------------
@@ -65,29 +75,54 @@ extension _FightCards on _FightScreenState {
     return null;
   }
 
+  /// The elements the living party can strike with: their dice's faces
+  /// and the skills set on them, and the hero's known damage spells
+  /// (a spell's element meets a weakness too, fight_actions.dart), whatever
+  /// the ink left, so a mark does not blink as the ink comes and goes.
+  Set<String> _partyStrikeElements() {
+    final skills = ref.read(localizedDbProvider(skillsSchema)).value ??
+        const <String, dynamic>{};
+    final session = ref.read(playerSessionProvider);
+    return {
+      for (final m in _party)
+        if (!m.isKnockedOut)
+          ...dieElements(m.dieFaces, m.diceSkillAssignments, skills),
+      for (final id in _drawerKnownSpellIds(session))
+        if (_spells[id] case final spell?
+            when spell.effect == SpellEffectKind.damage &&
+                spell.element != 'None')
+          spell.element,
+    };
+  }
+
   /// The weakness (red, ×3) and resistance (grey, ×½) marks on [enemy]'s
   /// nameplate. A weak mark is ringed while the picked die has its element.
   List<FightMark> _elementMarks(_EnemyMember enemy) {
     final lang = ref.watch(appLanguageProvider);
     final known = _knownElementsFor(enemy);
     final picked = _pickedDieElement();
+    final usable = _partyStrikeElements();
     return [
+      // A weakness only when the party has a strike of it (QA's newcomer
+      // review, finding 5: "×3" for an element the hero cannot use is a
+      // riddle); the foe's sheet still says it.
       for (final e in known.weak)
-        FightMark(
-            icon: elementIcon(e),
-            text: '×${weaknessMultiplier.round()}',
-            weak: true,
-            lit: e == picked,
-            tip: [
-              trFor(lang, 'tower_weak_tip_title')
-                  .replaceAll('{element}', elementLabel(e, lang)),
-              trFor(lang, 'tower_weak_tip_body')
-                  .replaceAll('{element}', elementLabel(e, lang))
-                  .replaceAll('{n}', '${weaknessMultiplier.round()}'),
-              trFor(lang, 'tower_weak_tip_glow')
-                  .replaceAll('{element}', elementLabel(e, lang)),
-              trFor(lang, 'tower_resist_tip'),
-            ].join('\n')),
+        if (usable.contains(e))
+          FightMark(
+              icon: elementIcon(e),
+              text: '×${weaknessMultiplier.round()}',
+              weak: true,
+              lit: e == picked,
+              tip: [
+                trFor(lang, 'tower_weak_tip_title')
+                    .replaceAll('{element}', elementLabel(e, lang)),
+                trFor(lang, 'tower_weak_tip_body')
+                    .replaceAll('{element}', elementLabel(e, lang))
+                    .replaceAll('{n}', '${weaknessMultiplier.round()}'),
+                trFor(lang, 'tower_weak_tip_glow')
+                    .replaceAll('{element}', elementLabel(e, lang)),
+                trFor(lang, 'tower_resist_tip'),
+              ].join('\n')),
       for (final e in known.resist)
         FightMark(
             icon: elementIcon(e),
@@ -101,14 +136,26 @@ extension _FightCards on _FightScreenState {
   /// armor, resist and block, from the enemies the party reads in full (see
   /// [telegraphTierFor]); each blow is figured on its own, as on its
   /// enemy's intent box. Zero when none is read or none is aimed here.
-  ({int net, int absorbed, int meter, int meterAfter}) _incomingBreakdown(
-      _PartyMember member, Map<String, dynamic> items) {
+  /// On the Tower's pages a wind-up's blow is told whatever the party reads,
+  /// so it counts too (#1920). [losses]: each foe's share, by its key; what
+  /// the foes' plates say, so they always add up to [net].
+  /// [unbroken]: Bastion's Unbroken will have been spent.
+  ({
+    int net,
+    int absorbed,
+    int meter,
+    int meterAfter,
+    Map<String, int> losses,
+    bool unbroken
+  }) _incomingBreakdown(_PartyMember member, Map<String, dynamic> items) {
     if (member.isKnockedOut) {
       return (
         net: 0,
         absorbed: 0,
         meter: member.armourMeter,
-        meterAfter: member.armourMeter
+        meterAfter: member.armourMeter,
+        losses: const {},
+        unbroken: _bastionUnbrokenUsed
       );
     }
     final skills =
@@ -120,6 +167,10 @@ extension _FightCards on _FightScreenState {
     final metered = _armourMeterOn;
     var meter = member.armourMeter, meterAfter = meter;
     var first = true;
+    final losses = <String, int>{};
+    var fire = member.isPlayer ? _core.fire : 0;
+    var unbroken = _bastionUnbrokenUsed;
+    final tellsWindUps = _simple || _colossus != null;
     for (final enemy in _enemies) {
       final pending = enemy.pendingMove;
       // Only the blow that lands this round, as far as the party reads it
@@ -134,8 +185,9 @@ extension _FightCards on _FightScreenState {
           pending.targetId != member.id ||
           !(pending.release || pending.move.intent == EnemyIntent.attack) ||
           isStunned(enemy.statusEffects) ||
-          _effectiveTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
-              TelegraphTier.full) {
+          (!(pending.release && tellsWindUps) &&
+              _shownTierFor(enemy, read: widget.modifiers.foeDiceRead) !=
+                  TelegraphTier.full)) {
         continue;
       }
       final hit = _expectedHit(enemy, skills, items);
@@ -146,18 +198,238 @@ extension _FightCards on _FightScreenState {
           meterAfter = hit.meter;
           first = false;
         }
-        final cut = hit.net + hit.absorbed;
-        final soak = armourMeterSoak(cut, meterAfter);
-        sum += soak.damage;
+        final soak = _metered(member, hit.net + hit.absorbed, meterAfter,
+            unbroken: unbroken);
+        final loss = _afterCapAndFire(member, soak.damage, fire);
+        fire = loss.fire;
+        unbroken = soak.unbroken;
+        losses[enemy.key] = loss.damage;
+        sum += loss.damage;
         soaked += meterAfter - soak.meter;
         meterAfter = soak.meter;
       } else {
-        sum += hit.net;
+        final loss = _afterCapAndFire(member, hit.net, fire);
+        fire = loss.fire;
+        losses[enemy.key] = loss.damage;
+        sum += loss.damage;
         soaked += hit.absorbed;
       }
     }
-    return (net: sum, absorbed: soaked, meter: meter, meterAfter: meterAfter);
+    return (
+      net: sum,
+      absorbed: soaked,
+      meter: meter,
+      meterAfter: meterAfter,
+      losses: losses,
+      unbroken: unbroken
+    );
   }
+
+  /// A told blow of [cut] met by [member]'s [meter], as the foes' turn meets
+  /// it (_takeEnemyTurn): the Standfast's soak, and Bastion's Unbroken while
+  /// it is not spent ([unbroken]).
+  ({int damage, int meter, bool unbroken}) _metered(
+      _PartyMember member, int cut, int meter,
+      {required bool unbroken}) {
+    final soak = member.isPlayer && _core.has(Spec.standfast)
+        ? standfastSoak(cut, meter)
+        : armourMeterSoak(cut, meter);
+    if (cut > 0 &&
+        member.isPlayer &&
+        _bastionKit.contains(BastionSkill.unbroken) &&
+        !unbroken &&
+        meter > 0 &&
+        soak.meter == 0) {
+      return (damage: soak.damage ~/ 2, meter: 1, unbroken: true);
+    }
+    return (damage: soak.damage, meter: soak.meter, unbroken: unbroken);
+  }
+
+  /// What is left of a told blow once the Tower's blow cap and the Watchfire
+  /// ([fire]) have met it, as in the foes' turn.
+  ({int damage, int fire}) _afterCapAndFire(
+      _PartyMember member, int damage, int fire) {
+    final cap = widget.modifiers.towerBlowCap;
+    final capped = member.isPlayer && cap != null
+        ? min(damage, max(1, (member.maxHealth * cap).round()))
+        : damage;
+    final soaked = min(fire, capped);
+    return (damage: capped - soaked, fire: fire - soaked);
+  }
+
+  /// The blow a foe's plate tells: its own number, before any armour, block
+  /// or resistance of the hero's (it never moves while the hero's die
+  /// changes; what the blow does to the hero is told on the hero's own bar).
+  int? _toldBlowRaw(_EnemyMember foe) {
+    final pending = foe.pendingMove;
+    if (pending == null) return null;
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    if (pending.move.intent == EnemyIntent.charge && !pending.release) {
+      final plan = _plannedFaces(skills, items);
+      return _incomingDamage(foe, pending.move,
+          leaderStanding: _leaderStanding,
+          announced: true,
+          plan: plan,
+          round: _roundsStarted + 1);
+    }
+    final hit = _expectedHit(foe, skills, items);
+    return hit?.raw;
+  }
+
+  /// The foe's blow is stopped whole by the hero's armour (the flat cut
+  /// takes all of it: nothing reaches the health, the meter is not touched):
+  /// its plate keeps the blow's number and adds a small shield.
+  bool _toldStopped(_EnemyMember foe) {
+    final pending = foe.pendingMove;
+    if (pending == null ||
+        !(pending.release || pending.move.intent == EnemyIntent.attack)) {
+      return false;
+    }
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    final hit = _expectedHit(foe, skills, items);
+    return hit != null && hit.raw > 0 && hit.net == 0 && hit.absorbed == 0;
+  }
+
+  /// What [foe]'s next blow takes from its target's health, for the plates:
+  /// its share of the hero plate's loss when it lands this round; for a
+  /// wind-up, the blow it releases in the next round, that round's Tide and
+  /// all, against the armour then left. Null when it has no blow to tell.
+  int? _toldLoss(_EnemyMember foe) {
+    final pending = foe.pendingMove;
+    final target = pending == null ? null : _memberById(pending.targetId);
+    if (pending == null || target == null || target.isKnockedOut) return null;
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    final now = _incomingBreakdown(target, items);
+    if (pending.move.intent != EnemyIntent.charge || pending.release) {
+      return now.losses[foe.key];
+    }
+    final plan = _plannedFaces(
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {}, items);
+    final raw = _incomingDamage(foe, pending.move,
+        leaderStanding: _leaderStanding,
+        announced: true,
+        plan: plan,
+        round: _roundsStarted + 1);
+    if (!_armourMeterOn) {
+      return _afterCapAndFire(
+              target,
+              max(0, raw - _mitigationFor(target, pending.move.element, items)),
+              0)
+          .damage;
+    }
+    final armour = _armourOf(target, items);
+    // The Briar Guard's armour comes back as the round opens.
+    final left =
+        now.losses.isEmpty ? _meterAtFoesTurn(target, plan) : now.meterAfter;
+    var meter = target.isPlayer && _core.has(Spec.briarGuard)
+        ? briarMeterRegained(left, target.armourOpening)
+        : left;
+    var unbroken = now.unbroken;
+    var damage = 0;
+    // The foes strike in their order: the wind-ups told before this one's
+    // meet the armour first (#1924).
+    for (final e in _enemies) {
+      final move = e.pendingMove;
+      final own = e.key == foe.key;
+      if (move == null ||
+          !own && (!_tellsWindUpNext(e) || move.targetId != target.id)) {
+        continue;
+      }
+      final blow = own
+          ? raw
+          : _incomingDamage(e, move.move,
+              leaderStanding: _leaderStanding,
+              announced: true,
+              plan: plan,
+              round: _roundsStarted + 1);
+      final resist =
+          _elementalResist(move.move.element, target.equippedItemIds, items) +
+              armourMeterFlatCut(armour);
+      final soak =
+          _metered(target, max(0, blow - resist), meter, unbroken: unbroken);
+      meter = soak.meter;
+      unbroken = soak.unbroken;
+      damage = soak.damage;
+      if (own) break;
+    }
+    return _afterCapAndFire(target, damage, 0).damage;
+  }
+
+  /// What the hero's plate says [hero] loses by the next roll: the blows told
+  /// ([_incomingBreakdown]), then the poison and the burn that tick as the
+  /// round opens, the ones those blows bring counted in (#1924). The foes'
+  /// plates tell their blows alone. Always [_heroLossSplit]'s
+  /// blow - blocked + tick.
+  int _heroLossTold(_PartyMember hero, Map<String, dynamic> items) {
+    final split = _heroLossSplit(hero, items);
+    debugHeroLossSplit = split;
+    return split.blow - split.blocked + split.tick;
+  }
+
+  /// [_heroLossTold] in its parts, for a plate whose sum adds up (QA's
+  /// newcomer review, finding 5; no rule of its own): [blow], the told blows
+  /// at the hero as the foes' plates show them (before his defences:
+  /// _expectedHit's raw); [blocked], what his Block, armour, the meter and
+  /// the fire take off them; [tick], the poison and the burn that tick as
+  /// the round opens, those the blows lay counted in; [tickKind], the larger
+  /// of the two (the burn on a tie), null when nothing ticks.
+  ({int blow, int blocked, int tick, StatusEffectType? tickKind})
+      _heroLossSplit(_PartyMember hero, Map<String, dynamic> items) {
+    final told = _incomingBreakdown(hero, items);
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    var raw = 0;
+    for (final e in _enemies) {
+      if (!told.losses.containsKey(e.key)) continue;
+      raw += _expectedHit(e, skills, items)?.raw ?? told.losses[e.key]!;
+    }
+    final blow = max(raw, told.net);
+    if (hero.isKnockedOut) {
+      return (blow: blow, blocked: blow - told.net, tick: 0, tickKind: null);
+    }
+    // His own turn counts his effects down before the foes strike.
+    var effects = _foeTurn || _foeActing != null
+        ? hero.statusEffects
+        : tickStatusEffects(hero.statusEffects);
+    for (final e in _enemies) {
+      final loss = told.losses[e.key];
+      final move = e.pendingMove?.move;
+      if (loss == null || move == null) continue;
+      effects = burnAfterFoeBlow(effects,
+          skillId: move.skillId,
+          element: move.element,
+          skill: skills[move.skillId] as Map<String, dynamic>?,
+          foeDamage: e.damage,
+          dealt: loss);
+      final laid = move.inflictedStatus ??
+          (e.hasAffix(EnemyAffix.venomous) ? _venomousPoison : null);
+      if (laid != null) {
+        effects = applyStatusEffect(
+            effects, applyWisdomResistance(laid, hero.wisdom));
+      }
+    }
+    final poison = poisonDamageFor(effects);
+    final burn = nextTickFor(effects, StatusEffectType.burn, sky: _sky).amount;
+    return (
+      blow: blow,
+      blocked: blow - told.net,
+      tick: poison + burn,
+      tickKind: burn > 0 && burn >= poison
+          ? StatusEffectType.burn
+          : poison > 0
+              ? StatusEffectType.poison
+              : null,
+    );
+  }
+
+  /// A told blow in the foe's sheet: its strength, then what the hero would
+  /// lose of it when his armour takes a part ("29 damage, 17 after armour").
+  String _toldSentence(int raw, int? loss) => '$raw ${tr(ref, 'damage_word')}'
+      '${loss == null || loss == raw ? '' : ', ${tr(ref, 'told_after_armour').replaceAll('{n}', '$loss')}'}';
 
   /// A member's health bar; the blow the party can read is drawn on it as
   /// the part it would take off, with "−N" at its end and the sentence on a
@@ -404,8 +676,7 @@ extension _FightCards on _FightScreenState {
   Widget _buildIntentBox(_EnemyMember enemy, {bool compact = false}) {
     final colorScheme = Theme.of(context).colorScheme;
     final pending = enemy.pendingMove;
-    final tier =
-        pending == null ? TelegraphTier.none : _effectiveTierFor(enemy);
+    final tier = pending == null ? TelegraphTier.none : _shownTierFor(enemy);
     final hit = tier == TelegraphTier.full
         ? _expectedHit(
             enemy,
@@ -648,6 +919,11 @@ extension _FightCards on _FightScreenState {
     final targetName = pending == null
         ? ''
         : _memberById(pending.targetId)?.displayName ?? '?';
+    // "It is about to go for You" reads badly (and worse in French, where
+    // the pronoun goes before the verb): the hero has a sentence of its own.
+    final targetPhrase = targetName == trFor(lang, 'you_label')
+        ? trFor(lang, 'intent_target_you')
+        : '${trFor(lang, 'intent_target_prefix')} $targetName';
     final categoryLabel = pending == null
         ? ''
         : trFor(
@@ -666,17 +942,15 @@ extension _FightCards on _FightScreenState {
             });
     final intentText = switch (tier) {
       TelegraphTier.none => trFor(lang, 'intent_unknown_desc'),
-      TelegraphTier.target =>
-        '${trFor(lang, 'intent_target_prefix')} $targetName.',
-      TelegraphTier.category =>
-        '${trFor(lang, 'intent_target_prefix')} $targetName ($categoryLabel).',
+      TelegraphTier.target => '$targetPhrase.',
+      TelegraphTier.category => '$targetPhrase ($categoryLabel).',
       TelegraphTier.full => pending!.move.tamper != null
           ? '$categoryLabel: ${pending.move.message} '
               '(${trFor(lang, tamperDescriptionKey(pending.move.tamper!))})'
           : pending.release || pending.move.intent == EnemyIntent.attack
-              ? '${trFor(lang, 'intent_target_prefix')} $targetName: '
+              ? '$targetPhrase: '
                   '${pending.move.message} '
-                  '(${pending.move.damage} ${trFor(lang, 'damage_word')}'
+                  '(${_toldSentence(_toldFace(enemy, foeDieFaceOfMove(pending.move)).damage, _toldLoss(enemy))}'
                   '${pending.move.element != 'None' ? ', ${elementLabel(pending.move.element, lang)}' : ''}).'
               : '$categoryLabel: ${pending.move.message}',
     };
@@ -688,6 +962,7 @@ extension _FightCards on _FightScreenState {
       if (enemy.rallyStacks > 0)
         '${trFor(lang, 'rallied_label')} ×${enemy.rallyStacks}',
     ];
+    final bigHit = _bigHitOf(enemy);
     final known = _knownElementsFor(enemy);
     final elementLine = [
       if (known.weak.isNotEmpty)
@@ -698,35 +973,87 @@ extension _FightCards on _FightScreenState {
         '${trFor(lang, 'resists_label')} '
             '${known.resist.map((e) => elementLabel(e, lang)).join(', ')} (×½)',
     ].join(' · ');
-    return showInkSheet<void>(
+    return _inkSheet<void>(
       context: context,
       scrollControlled: false,
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: _simple || _colossus != null
+                ? EdgeInsets.zero
+                : const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(enemy.displayName,
-                          style: theme.textTheme.titleMedium),
+                if (_simple || _colossus != null) ...[
+                  // The plate above shows the figure: the sheet opens on what
+                  // it does not say (v2).
+                  Text(enemy.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  // Health, damage and weakness first: the foe's sentence can
+                  // take three lines and must not push them out.
+                  Text(
+                      '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
+                      ' · ${trFor(lang, 'damage_label')} ${enemy.damage}'
+                      '${elementLine.isEmpty ? '' : ' · $elementLine'}',
+                      style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 6),
+                  Text(trFor(lang, 'intent_label'),
+                      style: theme.textTheme.titleSmall),
+                  Text(intentText, style: theme.textTheme.bodyMedium),
+                  // A wind-up's number on a foe not yet read: with the move.
+                  if (bigHit != null)
+                    Text(
+                      trFor(lang, 'foe_sheet_big_hit')
+                          .replaceAll('{n}', bigHit),
+                      style: theme.textTheme.bodyMedium,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
-                  ' · ${trFor(lang, 'damage_label')} ${enemy.damage}',
-                  style: theme.textTheme.bodyMedium,
-                ),
-                if (elementLine.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                ] else
+                  Row(
+                    children: [
+                      // The new page shows the same front picture as the scene.
+                      if (_simple &&
+                          (bossSouthAsset(enemy.enemyId) ??
+                                  _frontAssetOf(enemy.enemyId)) !=
+                              null)
+                        Image.asset(
+                            bossSouthAsset(enemy.enemyId) ??
+                                _frontAssetOf(enemy.enemyId)!,
+                            key: const Key('enemy_sheet_front'),
+                            width: IconSize.s64,
+                            height: IconSize.s64,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.none)
+                      else
+                        EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(enemy.displayName,
+                            style: theme.textTheme.titleMedium),
+                      ),
+                    ],
+                  ),
+                if (!(_simple || _colossus != null)) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
+                    ' · ${trFor(lang, 'damage_label')} ${enemy.damage}',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+                if (bigHit != null && !(_simple || _colossus != null))
+                  Text(
+                    trFor(lang, 'foe_sheet_big_hit').replaceAll('{n}', bigHit),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                if (elementLine.isNotEmpty &&
+                    !(_simple || _colossus != null)) ...[
                   const SizedBox(height: 4),
                   Text(elementLine, style: theme.textTheme.bodySmall),
                 ],
@@ -753,7 +1080,7 @@ extension _FightCards on _FightScreenState {
                     spacing: 6,
                     children: [
                       for (final effect in enemy.statusEffects)
-                        _StatusEffectChip(effect: effect),
+                        _StatusEffectChip(effect: effect, sky: _sky),
                     ],
                   ),
                 ],
@@ -771,13 +1098,47 @@ extension _FightCards on _FightScreenState {
                         ?.copyWith(color: Palette.arcane),
                   ),
                 ],
-                const SizedBox(height: 10),
-                Text(trFor(lang, 'intent_label'),
-                    style: theme.textTheme.titleSmall),
-                const SizedBox(height: 4),
-                Text(intentText, style: theme.textTheme.bodySmall),
+                if (!(_simple || _colossus != null)) ...[
+                  const SizedBox(height: 10),
+                  Text(trFor(lang, 'intent_label'),
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(intentText, style: theme.textTheme.bodySmall),
+                ],
+                // The new page's plates: what their marks mean.
+                if (_simple)
+                  FightMarkLegend(
+                    title: trFor(lang, 'mark_legend_title'),
+                    rows: [
+                      if (known.weak.isNotEmpty)
+                        (
+                          mark: Icon(elementIcon(known.weak.first),
+                              size: IconSize.s24, color: Palette.alert),
+                          text: trFor(lang, 'tower_weak_tip_body')
+                              .replaceAll('{element}',
+                                  elementLabel(known.weak.first, lang))
+                              .replaceAll(
+                                  '{n}', '${weaknessMultiplier.round()}')
+                        ),
+                      (
+                        mark: const Icon(Icons.bolt,
+                            size: IconSize.s24, color: Palette.alert),
+                        text: trFor(lang, 'simple_legend_next')
+                      ),
+                      (
+                        mark: const Icon(Icons.help_outline,
+                            size: IconSize.s24, color: Palette.alert),
+                        text: trFor(lang, 'simple_cannot_read')
+                      ),
+                      (
+                        mark: const Icon(Icons.hourglass_top,
+                            size: IconSize.s24, color: Palette.alert),
+                        text: trFor(lang, 'foe_windup_line')
+                      ),
+                    ],
+                  )
                 // Every mark the foe's panel shows, said once (v2.10.311).
-                if (TowerPanelStyle.of(context))
+                else if (TowerPanelStyle.of(context))
                   FightMarkLegend(
                     title: trFor(lang, 'mark_legend_title'),
                     rows: [

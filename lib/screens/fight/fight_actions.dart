@@ -6,8 +6,20 @@ extension _FightActions on _FightScreenState {
     final session = ref.read(playerSessionProvider);
     if (session.potionCount <= 0 || _over || _foesBusy) return;
     final player = _party.firstWhere((m) => m.isPlayer);
-    ref.read(playerSessionProvider.notifier).consumePotion();
     final lang = ref.read(appLanguageProvider);
+    // At full health it would be lost (#1842): kept, and said. A Kindler's
+    // fire and a Stitch-Thrust still make use of it.
+    if (widget.modifiers.tower &&
+        player.currentHealth >= player.maxHealth &&
+        !_core.has(Spec.brimmingDraught) &&
+        !_core.has(Spec.stitchThrust)) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+            SnackBar(content: Text(trFor(lang, 'potion_full_health'))));
+      return;
+    }
+    ref.read(playerSessionProvider.notifier).consumePotion();
     // The heal rule (heal_rules.dart): the shrine and the ground's rule; a
     // potion never tires.
     final heal =
@@ -93,17 +105,20 @@ extension _FightActions on _FightScreenState {
         _elementalDamageBonus(spell.element, player.equippedItemIds, items);
     // The day's sky and the ground's anomaly dampen or feed the spell's
     // element (v1.208, v1.241).
-    final amount = _groundDamage(
-        spellAmountFor(
-          spell,
-          intelligence: player.intelligence,
-          wisdom: player.wisdom,
-          strength: player.strength,
-          level: _playerLevel,
-          casterDamage: casterDamage,
-        ),
-        spell.element,
-        byParty: true);
+    final raw = spellAmountFor(
+      spell,
+      intelligence: player.intelligence,
+      wisdom: player.wisdom,
+      strength: player.strength,
+      level: _playerLevel,
+      casterDamage: casterDamage,
+    );
+    // Damage only on a climb with the December fixes (#1828), as their text
+    // says and as the simulator plays it; a heal or a block stands.
+    final amount =
+        widget.modifiers.towerDecFixes && spell.effect != SpellEffectKind.damage
+            ? raw
+            : _groundDamage(raw, spell.element, byParty: true);
     // A spell sign lifts what spells deal and heal (not their block).
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
@@ -213,6 +228,12 @@ extension _FightActions on _FightScreenState {
         memberTargets.add(player);
     }
     if (!mounted || _over || _rolling || _foesBusy) return;
+    // The target sheet was open while the round turned (the Tower, #1812): a
+    // foe fallen meanwhile takes no spell, nor is one cast without its mana.
+    if (widget.modifiers.tower &&
+        (enemyTargets.any((e) => !e.isAlive) || !_canPaySpell(spell))) {
+      return;
+    }
 
     final entries = <_LogEntry>[
       _LogEntry(
@@ -441,11 +462,20 @@ extension _FightActions on _FightScreenState {
         if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
         _drawerLastElement = spell.element;
       }
+      // The Kindler (kindler_core.dart): a spell cast feeds the Watchfire.
+      if (_kindler &&
+          widget.modifiers.towerKindlerSpells &&
+          kindlerSpellKindle > 0) {
+        _core.fire =
+            kindlerFireAfter(_core.fire, kindlerSpellKindle, player.maxHealth);
+        _kindlerTick.value++;
+      }
     }
     _update(() {
       _log.addAll(entries);
       _autoAssignTargets();
     });
+    practiceNote(PracticeUntil.spellCast);
 
     if (_enemies.every((e) => !e.isAlive)) {
       await Future.delayed(const Duration(milliseconds: 400));
@@ -457,6 +487,50 @@ extension _FightActions on _FightScreenState {
   Future<_EnemyMember?> _pickEnemy(
       List<_EnemyMember> candidates, SpellSpec spell) {
     final lang = ref.read(appLanguageProvider);
+    if (_simple || _colossus != null) {
+      // The new pages: the list opens over the die strip (the foes and the
+      // hero stay in sight), and a tap on a foe in the scene chooses it.
+      return _openStripSheet<_EnemyMember>(
+        label: trFor(lang, 'choose_target_title'),
+        pickAt: (point) {
+          for (final enemy in candidates) {
+            final b = FigureAnchors.boxOf(_figureKey(enemy.key));
+            if (b != null &&
+                rectToOverlay(context, b).inflate(6).contains(point)) {
+              return enemy;
+            }
+          }
+          return null;
+        },
+        builder: (c, close) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                '${spell.nameFor(lang)} · ${trFor(lang, 'choose_target_title')}',
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
+            for (final enemy in candidates)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 48,
+                leading: EnemyPixelIcon(enemy.enemyId, size: IconSize.s32),
+                title: Text(enemy.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, color: Colors.white)),
+                trailing: Text('${enemy.currentHealth} / ${enemy.maxHealth}',
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.white70)),
+                onTap: () => close(enemy),
+              ),
+          ],
+        ),
+      );
+    }
     return showInkSheet<_EnemyMember>(
       context: context,
       scrollControlled: false,
@@ -485,6 +559,43 @@ extension _FightActions on _FightScreenState {
   Future<_PartyMember?> _pickMember(
       List<_PartyMember> candidates, SpellSpec spell) {
     final lang = ref.read(appLanguageProvider);
+    if (_simple || _colossus != null) {
+      return _openStripSheet<_PartyMember>(
+        label: trFor(lang, 'choose_target_title'),
+        builder: (c, close) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                '${spell.nameFor(lang)} · ${trFor(lang, 'choose_target_title')}',
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
+            for (final member in candidates)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 48,
+                leading: HeadAvatar(
+                  id: member.isPlayer ? 'hero' : member.id,
+                  name: member.displayName,
+                  accent: _accentFor(member),
+                  size: 32,
+                ),
+                title: Text(member.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, color: Colors.white)),
+                trailing: Text('${member.currentHealth} / ${member.maxHealth}',
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.white70)),
+                onTap: () => close(member),
+              ),
+          ],
+        ),
+      );
+    }
     return showInkSheet<_PartyMember>(
       context: context,
       scrollControlled: false,

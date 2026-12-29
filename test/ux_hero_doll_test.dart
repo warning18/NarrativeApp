@@ -149,7 +149,8 @@ void main() {
     await tester.tap(find.byKey(const Key('rp_doll_prev')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('rp_doll_ring')), findsOneWidget);
-    expect(find.byKey(const Key('rp_doll_turn_hint')), findsOneWidget);
+    // The hint went with the first arrow: it is not said twice.
+    expect(find.byKey(const Key('rp_doll_turn_hint')), findsNothing);
     final before = litOf(tester);
     // A drag of two steps on the figure turns it and stays on the choice.
     final g = await tester.startGesture(
@@ -171,6 +172,35 @@ void main() {
         Offset(zone.left + 50, zone.center.dy), const Offset(-300, 0), 800);
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('choice_card_warrior')), findsNothing);
+  });
+
+  // QA (lean-b): the turn hint is said once, then goes at the first arrow,
+  // swipe or turn, and never comes back on the calling step.
+  testWidgets('the turn hint goes at the first arrow', (tester) async {
+    await open(tester, files: _turntable('elf', 'warrior'));
+    // The line under the figure ("Swipe, or tap an arrow") too, its room kept.
+    bool swipeLine() => tester
+        .widget<Visibility>(find
+            .ancestor(
+                of: find.byKey(const Key('rp_doll_note')),
+                matching: find.byType(Visibility))
+            .first)
+        .visible;
+    expect(swipeLine(), isTrue);
+    await tester.tap(find.byKey(const Key('rp_doll_next')));
+    await settleRounds(tester, rounds: 10, realMs: 20);
+    expect(find.byKey(const Key('rp_doll_turn_hint')), findsNothing,
+        reason: 'another people shown: the hint is done');
+    expect(swipeLine(), isFalse, reason: 'an arrow used: the line is done');
+    await tester.tap(find.byKey(const Key('rp_doll_choose')));
+    await settleRounds(tester, rounds: 10, realMs: 20);
+    expect(find.byKey(const Key('rp_doll_turn_hint')), findsNothing,
+        reason: 'the calling step does not say it again');
+  });
+
+  testWidgets('the turn hint is there on a first visit', (tester) async {
+    await open(tester, files: _turntable('dwarf', 'warrior'));
+    expect(find.byKey(const Key('rp_doll_turn_hint')), findsOneWidget);
   });
 
   testWidgets('a returning player has the last people and calling picked',

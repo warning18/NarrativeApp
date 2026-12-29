@@ -7,9 +7,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart';
+import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/foe_real_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -101,6 +103,84 @@ void main() {
     expect(seen, containsAll(['Attack', 'Defend', 'Skill', 'Heal']));
   });
 
+  test('the face shown is the move played (v2.10.399), every foe', () {
+    String kind(String t) => t == 'Mana' ? 'Skill' : t;
+    final shown = <String>{};
+    for (final MapEntry(:key, :value) in enemies.entries) {
+      final enemy = value as Map<String, dynamic>;
+      final random = Random(key.hashCode);
+      // Unhurt (a heal or a guard face does not get its way) and hurt.
+      for (final health in [20, 6]) {
+        for (var i = 0; i < 80; i++) {
+          final roll = rollFoeDie(
+            enemyId: key,
+            enemy: enemy,
+            skills: skills,
+            enemyCurrentHealth: health,
+            enemyMaxHealth: 20,
+            random: random,
+          );
+          expect(foeDieFaces[roll.dieId]![roll.face].$1, roll.faceType);
+          expect(kind(roll.faceType), foeFaceTypeOfMove(roll.move),
+              reason: '$key at $health: ${roll.faceType} face, '
+                  '${roll.move.skillId.isEmpty ? 'the blow' : roll.move.skillId}');
+          shown.add(kind(roll.faceType));
+        }
+      }
+    }
+    expect(shown, {'Attack', 'Defend', 'Skill', 'Heal'});
+  });
+
+  test('a face that did not get its way shows the move\'s face', () {
+    const faces = [
+      ('Attack', 1.0),
+      ('Heal', 1.0),
+      ('Mana', 1.0),
+      ('Skill', 0.6),
+      ('Skill', 0.8),
+      ('Defend', 1.0),
+    ];
+    // Kept when it fits; a Mana face fits a Skill move.
+    expect(foeShownFace(faces, 1, 'Heal'), 1);
+    expect(foeShownFace(faces, 2, 'Skill'), 2);
+    // A heart on an unhurt foe that winds up: the heaviest Skill face.
+    expect(foeShownFace(faces, 1, 'Skill'), 4);
+    // A Skill face whose specials held back: the blow's Attack face.
+    expect(foeShownFace(faces, 3, 'Attack'), 0);
+    expect(foeShownFace(faces, 0, 'Defend'), 5);
+    // The move's type: the blow, a guard, a heal, a special.
+    expect(foeFaceTypeOfMove(const EnemyMoveResult(damage: 4, message: '')),
+        'Attack');
+    expect(
+        foeFaceTypeOfMove(const EnemyMoveResult(
+            damage: 10,
+            message: '',
+            skillId: 'heavy_windup',
+            intent: EnemyIntent.charge)),
+        'Skill');
+    expect(
+        foeFaceTypeOfMove(const EnemyMoveResult(
+            damage: 0,
+            message: '',
+            skillId: 'brace',
+            intent: EnemyIntent.guard)),
+        'Defend');
+  });
+
+  test(
+      'the person bosses throw the tempest die (v2.10.399: the tally die '
+      'had no Skill face)', () {
+    for (final MapEntry(:key, :value) in enemies.entries) {
+      final enemy = value as Map<String, dynamic>;
+      if (enemy['kind'] != 'person' ||
+          !(soloOnlyEnemyIds.contains(key) ||
+              towerBossEnemyIds.contains(key))) {
+        continue;
+      }
+      expect(foeDieOf(key, enemy), 'tempest_die', reason: key);
+    }
+  });
+
   test('a roll is the same for the same seed', () {
     FoeDieRoll roll(int seed) => rollFoeDie(
           enemyId: 'plague_hound',
@@ -120,6 +200,7 @@ void main() {
       () {
     final data = towerDataFromAssets();
     addTearDown(() => foeRealDiceOverride = null);
+    foeRealDiceOverride = false;
     final off = towerStart(
         seed: 3, raceId: 'human', professionId: 'warrior', data: data);
     expect(off.foeRealDice, isFalse);
@@ -153,16 +234,56 @@ void main() {
         child: const MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = find.byKey(const Key('tower_foe_real_dice_setting'));
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
+    // On by default since v2.10.393; the row turns it off, and back on.
+    expect(container.read(towerFoeRealDiceProvider), isTrue);
+    await tester.tap(row);
+    await tester.pump();
     expect(container.read(towerFoeRealDiceProvider), isFalse);
     await tester.tap(row);
     await tester.pump();
     expect(container.read(towerFoeRealDiceProvider), isTrue);
   });
 
-  test('the trial is off', () {
-    expect(foeRealDiceLive, isFalse);
-    expect(foeRealDiceOn, isFalse);
+  test(
+      'on for new climbs since v2.10.393 (the user: "enemy die like the '
+      'player\'s")', () {
+    expect(foeRealDiceLive, isTrue);
+    expect(foeRealDiceOn, isTrue);
+  });
+
+  test("a foe die's blows, scaled by the hero's calling, the trial's own", () {
+    // Each calling's scale is the one the sweep matched to its climb
+    // without the dice (within a point at Heat 0 and 3).
+    expect(foeDieDamageScaleByCalling.keys.toSet(),
+        {'mage', 'warrior', 'rogue', 'cleric', 'ranger'});
+    for (final scale in foeDieDamageScaleByCalling.values) {
+      expect(scale, inInclusiveRange(1.0, 1.05));
+    }
+    expect(foeDieDamageScaleOf('nobody'), 1.0);
+    // The same face, a mage's foe hits harder by its scale.
+    FoeDieRoll roll(String calling) => rollFoeDie(
+          enemyId: 'slum_thug',
+          enemy: {
+            ...(towerDataFromAssets().enemies['slum_thug'] as Map)
+                .cast<String, dynamic>(),
+            'damage': 100,
+            'skillMoves': const <dynamic>[],
+          },
+          skills: const {},
+          enemyCurrentHealth: 10,
+          enemyMaxHealth: 10,
+          random: Random(1),
+          heroCalling: calling,
+        );
+    expect(roll('nobody').move.damage, 100);
+    expect(roll('mage').move.damage,
+        (100 * foeDieDamageScaleByCalling['mage']!).round());
+  });
+
+  test('only a Tower fight throws them: a story fight never', () {
+    expect(EncounterModifiers.none.foeRealDice, isFalse);
   });
 }

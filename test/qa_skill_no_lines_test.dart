@@ -76,6 +76,7 @@ import 'skill_fight_harness.dart' as story;
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_foes_turn.dart';
+import 'support/todays_fight_page.dart';
 
 /// QA_SKILL_LINES_INFO=1: only the listing of what the switched-off vector
 /// effects would draw is run (it must find the strips not loaded yet).
@@ -826,6 +827,7 @@ Future<_FightWatch> _storyFight(WidgetTester tester, String skillId) async {
 }
 
 void main() {
+  pinTodaysFightPage();
   // What a test loaded stays in these caches as futures of its own zone: the
   // next test's fight would wait on them for ever.
   setUp(() {

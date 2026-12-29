@@ -1,10 +1,11 @@
-// QA guard (v2.8.4): a Tower fight the app is killed in counts as lost. In the
-// real app, from the menu: a floor's fight is entered (the marker is saved at
-// its first round, on Enter Battle) and one roll is made; the app is killed
-// (the widget tree dropped, the saves kept) and opened again. The run is over
-// on that floor: a defeat, its end screen with the line shown once, the run's
-// save gone, the next visit at the door. Opening the app again and again does
-// not undo it or show it twice. A fight card backed out of before the battle
+// QA guard (v2.8.4; v2.10.436, the user's pick on #1742): a Tower fight the
+// app is killed in starts again as it began. In the real app, from the menu:
+// a floor's fight is entered (the marker is saved at its first round, on
+// Enter Battle) and one roll is made; the app is killed (the widget tree
+// dropped, the saves kept) and opened again. The run is not over: it stands
+// before the same fight, with the health it had as the fight began, and the
+// fight rolls the same dice (towerFightSeedOf). Opening the app again and
+// again does not end it either. (Until v2.10.436 the fight counted as lost.) A fight card backed out of before the battle
 // is entered is not a fight begun, Back is refused once it is, and a fight
 // won leaves no marker: the run goes on.
 import 'dart:convert';
@@ -21,8 +22,10 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_end_screen.dart';
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -87,16 +90,9 @@ void main() {
     return raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
   }
 
-  /// A floor's fight opened from the Tower's stand, past the pre-battle card.
+  /// A floor's fight opened from the Tower's stand.
   Future<void> enterFight(WidgetTester tester) async {
     await tapKey(tester, 'tower_fight');
-    final enter = find.text(t('enter_battle_button'));
-    if (enter.evaluate().isNotEmpty) {
-      await tester.ensureVisible(enter);
-      await tester.pump();
-      await tester.tap(enter);
-      await settle(tester, 10);
-    }
   }
 
   Future<void> setup(WidgetTester tester) async {
@@ -129,51 +125,70 @@ void main() {
     usePhone(tester, const Size(412, 860));
   }
 
-  Future<void> lostOnce(WidgetTester tester) async {
+  Future<void> resumedOnce(WidgetTester tester) async {
     await setup(tester);
     await openApp(tester);
     await openTower(tester);
     await tapKey(tester, 'tower_continue');
-    expect((await savedRun())!.containsKey('fighting'), isFalse);
+    final before = (await savedRun())!;
+    expect(before.containsKey('fighting'), isFalse);
     await enterFight(tester);
-    await tester.tap(find.textContaining(t('roll_dice_button')).first);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    await FightPageDriver.of(tester).roll();
     await settle(tester, 10);
     // The marker is on the disk from the first roll.
     expect((await savedRun())!['fighting'], isTrue);
 
-    // Killed. Opened again: the Tower shows its end, with the line.
-    await openApp(tester);
-    await openTower(tester);
-    expect(find.byType(TowerEndScreen), findsOneWidget);
-    expect(find.text(t('tower_fight_left')), findsOneWidget);
-    expect(await savedRun(), isNull, reason: 'the lost run stays saved');
-
-    // Shown once: back to the door, and the run does not come back.
+    // Killed. Opened again: no end screen, the run before the same fight.
     await openApp(tester);
     await openTower(tester);
     expect(find.byType(TowerEndScreen), findsNothing);
     expect(find.text(t('tower_fight_left')), findsNothing);
-    expect(find.byKey(const Key('tower_continue')), findsNothing,
-        reason: 'the lost run can be continued');
-    expect(find.byKey(const Key('tower_climb')), findsOneWidget);
-    expect(await savedRun(), isNull);
+    // Told once that it starts over.
+    expect(find.text(t('tower_fight_resumed')), findsOneWidget);
+    // The line goes by itself (it would cover the stand's buttons).
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await settle(tester);
+    final after = (await savedRun())!;
+    expect(after.containsKey('fighting'), isFalse,
+        reason: 'the resumed run still marks the fight begun');
+    expect(after['floor'], before['floor']);
+    expect(after['health'], before['health'],
+        reason: 'the fight resumed with other health than it began with');
+    expect(find.byKey(const Key('tower_continue')), findsOneWidget,
+        reason: 'the resumed run cannot be continued');
+
+    // Continue opens its fight's card again (TowerRun.fightOpen): entered,
+    // it waits on Roll, not begun; the first roll begins it once more.
+    await tapKey(tester, 'tower_continue');
+    expect(find.byType(FightScreen), findsOneWidget,
+        reason: 'the fight is not open');
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    expect((await savedRun())!.containsKey('fighting'), isFalse,
+        reason: 'a fight not rolled is marked begun');
+    await FightPageDriver.of(tester).roll();
+    await settle(tester, 10);
+    expect((await savedRun())!['fighting'], isTrue);
   }
 
-  Future<void> lostAgain(WidgetTester tester) async {
+  Future<void> resumedAgain(WidgetTester tester) async {
     await setup(tester);
     await openApp(tester);
     await openTower(tester);
     await tapKey(tester, 'tower_continue');
     await enterFight(tester);
-    await tester.tap(find.textContaining(t('roll_dice_button')).first);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    await FightPageDriver.of(tester).roll();
     await settle(tester, 10);
-    // Killed before the end screen is ever seen: the app opens twice on the
-    // game's menu without visiting the Tower; the loss waits for the door.
+    // Killed, then the app opened twice on the game's menu without visiting
+    // the Tower: the run still stands before its fight.
     await openApp(tester);
     await openApp(tester);
     await openTower(tester);
-    expect(find.byType(TowerEndScreen), findsOneWidget);
-    expect(find.text(t('tower_fight_left')), findsOneWidget);
+    expect(find.byType(TowerEndScreen), findsNothing);
+    expect(find.byKey(const Key('tower_continue')), findsOneWidget);
   }
 
   Future<void> leftBeforeRoll(WidgetTester tester) async {
@@ -183,8 +198,8 @@ void main() {
     await tapKey(tester, 'tower_continue');
     // The fight's card is opened, the battle not entered: back out.
     await tapKey(tester, 'tower_fight');
-    expect(find.text(t('enter_battle_button')), findsOneWidget,
-        reason: 'the pre-battle card is not there');
+    expect(find.byType(FightScreen), findsOneWidget,
+        reason: 'the fight did not open');
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav.maybePop);
     await settle(tester, 10);
@@ -198,13 +213,35 @@ void main() {
     expect(find.byType(TowerEndScreen), findsNothing);
     expect(find.byKey(const Key('tower_continue')), findsOneWidget);
 
-    // Once the battle is entered the screen does not let go: Back is refused
-    // and the marker stays (the app killed there is the first scenario).
+    // The battle entered, no die rolled: nothing is begun, and Back leaves
+    // with the run as it was (v2.10.522, Back until the first roll).
     await tapKey(tester, 'tower_continue');
+    final before = (await savedRun())!;
     await enterFight(tester);
-    expect((await savedRun())!['fighting'], isTrue);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    expect((await savedRun())!.containsKey('fighting'), isFalse,
+        reason: 'a fight not rolled is marked begun');
     final nav2 = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav2.maybePop);
+    await settle(tester, 10);
+    expect(find.byType(FightScreen), findsNothing,
+        reason: 'Back before the first roll did not leave the fight');
+    final left = (await savedRun())!;
+    expect(left.containsKey('fighting'), isFalse);
+    expect(left['floor'], before['floor']);
+    expect(left['health'], before['health'],
+        reason: 'leaving before the first roll cost health');
+
+    // Once rolled the screen does not let go: Back is refused and the marker
+    // stays (the app killed there is the first scenario: the fight starts
+    // again).
+    await enterFight(tester);
+    expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+    await FightPageDriver.of(tester).roll();
+    await settle(tester, 10);
+    expect((await savedRun())!['fighting'], isTrue);
+    final nav3 = tester.state<NavigatorState>(find.byType(Navigator).first);
+    await tester.runAsync(nav3.maybePop);
     await settle(tester, 6);
     expect(find.text('No retreat in the Tower.'), findsOneWidget,
         reason: 'Back left a fight begun');
@@ -216,11 +253,9 @@ void main() {
     await openApp(tester);
     await openTower(tester);
     await tapKey(tester, 'tower_continue');
+    final end = FightEnd(tester);
     await enterFight(tester);
-    final back = find.text(t('victory_return_button'));
-    for (var i = 0; i < 400 && back.evaluate().isEmpty; i++) {
-      final confirm = find.text(t('confirm_roll_button'));
-      final roll = find.textContaining(t('roll_dice_button'));
+    for (var i = 0; i < 400 && end.won == null; i++) {
       // The foes' turn plays out first (their throw, each foe's blow): a tap
       // in the middle of it would play another hand.
       final foesAct = find.byWidgetPredicate((w) =>
@@ -231,29 +266,15 @@ void main() {
                   .startsWith('foe_die_acting_')));
       if (foesAct.evaluate().isNotEmpty) {
         // wait
-      } else if (confirm.evaluate().isNotEmpty) {
-        await tester.tap(confirm.first);
-      } else if (roll.evaluate().isNotEmpty) {
-        await tester.tap(roll.first);
+      } else {
+        await FightPageDriver.of(tester).playOn();
       }
       await tester.pump(const Duration(milliseconds: 400));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
-    expect(back, findsWidgets, reason: 'floor 1 was not won');
-    for (var i = 0; i < 120; i++) {
-      final b = find.ancestor(
-          of: back,
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
-      if (b.evaluate().isNotEmpty &&
-          (b.evaluate().first.widget as ButtonStyleButton).enabled) {
-        break;
-      }
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 250)));
-      await tester.pump(const Duration(milliseconds: 250));
-    }
-    await tester.tap(back.first);
+    expect(end.won, isTrue, reason: 'floor 1 was not won');
+    expect(await end.leave(), isTrue, reason: 'the won fight cannot be left');
     await settle(tester, 20);
 
     // Killed on the floors' stand: nothing was left mid-fight.
@@ -271,10 +292,10 @@ void main() {
   // One test: the Tower's tables stay loading for a second test of the file
   // (its saves outlive a run inside one), so the scenarios run in turn, each
   // on saves wiped and put back.
-  testWidgets('a Tower fight the app is killed in counts as lost',
+  testWidgets('a Tower fight the app is killed in starts again as it began',
       (tester) async {
-    await lostOnce(tester);
-    await lostAgain(tester);
+    await resumedOnce(tester);
+    await resumedAgain(tester);
     await leftBeforeRoll(tester);
     await wonThenKilled(tester);
   }, timeout: const Timeout(Duration(minutes: 10)));

@@ -49,6 +49,13 @@ bool? towerSkillFaceOverride;
 /// Whether a new climb plays the trial.
 bool get towerSkillFaceOn => towerSkillFaceOverride ?? towerSkillFaceLive;
 
+/// Test hook: false begins a climb as before [TowerRun.dieKeeps] (#1795).
+@visibleForTesting
+bool? towerDieKeepsOverride;
+
+/// Whether a new climb's die keeps its other skills ([TowerRun.dieKeeps]).
+bool get towerDieKeepsOn => towerDieKeepsOverride ?? true;
+
 /// The face index of a declined skill ("Keep my die as it is",
 /// TowerSkillPlacement.face): the new skill is lost.
 const int towerSkillKeptOff = -1;
@@ -95,7 +102,7 @@ class TowerSkillFace {
   /// That skill's tier (0 none), lost with it.
   final int tier;
 
-  /// The bot's pick ("Let the die decide").
+  /// The face offered first ([towerOfferedSkillFace]).
   final bool recommended;
 }
 
@@ -214,27 +221,19 @@ List<int> towerSkillFaceIndexes(
           i,
     ];
 
-/// Whether some face of a die of [faces] can take [skillId].
-bool towerSkillFaceFits(
-        List<Map<String, dynamic>> faces,
-        Map<String, String> assigned,
-        String skillId,
-        Map<String, dynamic> skills) =>
-    towerSkillFaceIndexes(faces, assigned, skillId, skills).isNotEmpty;
-
 List<int> _candidates(SimCharacter hero, String skillId, TowerData data) =>
     towerSkillFaceIndexes(
         hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills);
 
 /// The faces of the die in play the waiting skill [skillId] of [run] may go
-/// on, each with what it holds now, the bot's pick marked; empty when
-/// nothing waits.
+/// on, each with what it holds now, the one offered first marked; empty
+/// when nothing waits.
 List<TowerSkillFace> towerSkillFacesOf(TowerRun run, TowerData data,
     {SimCharacter? hero}) {
   final skillId = towerPendingSkillOf(run, data, hero: hero);
   if (skillId == null) return const [];
   final built = hero ?? towerHeroOf(run, data);
-  final pick = towerBotSkillFace(built, skillId, data);
+  final pick = towerOfferedSkillFace(built, skillId, data);
   final offered = _candidates(built, skillId, data).toSet();
   return [
     for (var i = 0; i < built.diceFaces.length; i++)
@@ -273,15 +272,73 @@ TowerSkillFace _faceOf(SimCharacter hero, int i, bool recommended) {
   );
 }
 
-/// The bot's face for [skillId] on [hero]'s die ("Let the die decide"):
-/// [towerBestSkillFace].
+/// The bot's face for [skillId] on [hero]'s die: the face the app offers
+/// the player first ([towerOfferedSkillFace]), as "Let the die decide"
+/// places it. Before the honest bot (24 December 2026) the bot took
+/// [towerBestSkillFace], which kept a skill off (lost it) when no face
+/// gained by its rating, where the app always places it: every win rate
+/// read a little low. [towerBotOldPickOverride] brings that back (studies).
 int towerBotSkillFace(SimCharacter hero, String skillId, TowerData data) =>
-    towerBestSkillFace(
-        hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills,
-        tiers: hero.skillTiers,
-        damage: hero.baseDamage,
-        caster: hero.knownSpells.isNotEmpty,
-        maxHealth: hero.maxHealth);
+    towerBotOldPickOverride
+        ? towerBestSkillFace(
+            hero.diceFaces, hero.diceSkillAssignments, skillId, data.skills,
+            tiers: hero.skillTiers,
+            damage: hero.baseDamage,
+            caster: hero.knownSpells.isNotEmpty,
+            maxHealth: hero.maxHealth,
+            rankFloor: hero.rankFloor)
+        : towerOfferedSkillFace(hero, skillId, data);
+
+/// Sim only: the bot places with the old pick ([towerBestSkillFace]).
+bool towerBotOldPickOverride = false;
+
+/// The face the player is offered first for [skillId] on [hero]'s die
+/// (#1852), so that confirming without a look never weakens the die: an empty
+/// Skill face when the skill is worth more there than the Heavy Blow it casts
+/// (Core's rule), then a plain numbered face, then one holding a learned
+/// skill, each only when the die gains by it; when none does, in the same
+/// order, so that the skill is not lost while a face is free. A caster's mana
+/// comes last: its spells live on it. Among equals, the one worth most
+/// ([towerBestSkillFace]'s measure). The bot keeps its own pick.
+int towerOfferedSkillFace(SimCharacter hero, String skillId, TowerData data) {
+  final open = _candidates(hero, skillId, data);
+  if (open.isEmpty) return towerSkillKeptOff;
+  final caster = hero.knownSpells.isNotEmpty;
+  bool feedsMana(int i) {
+    if (hero.diceFaces[i]['type'] == 'Mana') return true;
+    final held = data.skills[hero.diceSkillAssignments['$i']];
+    return held is Map &&
+        ((held['damageMultiplier'] as num?)?.toDouble() ?? 1) <= 0;
+  }
+
+  final tiered = {
+    ...data.skills,
+    for (final MapEntry(:key, :value) in hero.skillTiers.entries)
+      if (data.skills[key] is Map<String, dynamic> && value > 0)
+        key: applySkillTier(data.skills[key] as Map<String, dynamic>, value,
+            rankFloor: hero.rankFloor, baseDamage: hero.baseDamage),
+  };
+  double worth(Map<String, String> assigned) =>
+      simDieValue(hero.diceFaces, assigned, tiered,
+          damage: hero.baseDamage, caster: caster, maxHealth: hero.maxHealth);
+  final base = worth(hero.diceSkillAssignments);
+  final gain = {
+    for (final i in open)
+      i: worth({...hero.diceSkillAssignments, '$i': skillId}) - base,
+  };
+  int cost(int i) => caster && feedsMana(i)
+      ? 6
+      : switch (_faceOf(hero, i, false).kind) {
+            TowerSkillFaceKind.open => 0,
+            TowerSkillFaceKind.number => 1,
+            TowerSkillFaceKind.skill => 2,
+          } +
+          (gain[i]! > 1e-9 ? 0 : 3);
+  return open.reduce((a, b) =>
+      cost(b) < cost(a) || (cost(b) == cost(a) && gain[b]! > gain[a]! + 1e-9)
+          ? b
+          : a);
+}
 
 /// The face of a die of [faces] (its skills [assigned]) whose change to
 /// [skillId] raises the die's worth most (simDieValue, [tiers] applied), an
@@ -292,13 +349,15 @@ int towerBestSkillFace(List<Map<String, dynamic>> faces,
     {Map<String, int> tiers = const {},
     required int damage,
     bool caster = false,
-    int maxHealth = 0}) {
+    int maxHealth = 0,
+    bool rankFloor = false}) {
   final current = Map<String, String>.of(assigned);
   final tiered = {
     ...skills,
     for (final MapEntry(:key, :value) in tiers.entries)
       if (skills[key] is Map<String, dynamic> && value > 0)
-        key: applySkillTier(skills[key] as Map<String, dynamic>, value),
+        key: applySkillTier(skills[key] as Map<String, dynamic>, value,
+            rankFloor: rankFloor, baseDamage: damage),
   };
   double worth(Map<String, String> a) => simDieValue(faces, a, tiered,
       damage: damage, caster: caster, maxHealth: maxHealth);
@@ -363,12 +422,13 @@ TowerRun towerPlaceSkill(TowerRun run, TowerData data, int faceIndex,
   final held = faceIndex == towerSkillKeptOff
       ? null
       : built.diceSkillAssignments['$faceIndex'];
-  // Only a skill learned from a card on this climb is lost; the calling's
-  // and the people's own skills (a technique face) step aside, still known.
+  // Only a skill learned from a card on this climb is unlearned; the
+  // calling's and the people's own skills step aside, still known: off the
+  // die for the climb with TowerRun.dieKeeps ([towerAsideSkillsOf]).
   final replaced = held != null &&
           held.isNotEmpty &&
           held != skillId &&
-          towerSkillCardsOf(run).contains(held)
+          (run.dieKeeps || towerSkillCardsOf(run).contains(held))
       ? held
       : '';
   return run.copyWith(skillPlaced: [
@@ -394,16 +454,47 @@ TowerRun towerBotPlaceSkills(TowerRun run, TowerData data) {
 }
 
 /// The skills [run]'s placements lost: each replaced or declined, unless a later
-/// placement set it on a face again (a fresh card).
+/// placement set it on a face again (a fresh card). The hero's own skills
+/// are [towerAsideSkillsOf]'s.
 Set<String> towerLostSkillsOf(TowerRun run) {
   final lost = <String>{};
+  final cards = towerSkillCardsOf(run).toSet();
   for (final p in towerSkillPlacementsOf(run)) {
     lost.remove(p.skill);
-    if (p.replaced.isNotEmpty) lost.add(p.replaced);
+    if (cards.contains(p.replaced)) lost.add(p.replaced);
     // Declined: the new skill itself.
     if (p.face == towerSkillKeptOff) lost.add(p.skill);
   }
   return lost;
+}
+
+/// The calling's and the people's own skills [run]'s placements took the face
+/// of (TowerRun.dieKeeps): still known, on no die for the rest of the climb.
+Set<String> towerAsideSkillsOf(TowerRun run) {
+  if (!run.dieKeeps) return const {};
+  final cards = towerSkillCardsOf(run).toSet();
+  return {
+    for (final p in towerSkillPlacementsOf(run))
+      if (p.replaced.isNotEmpty && !cards.contains(p.replaced)) p.replaced,
+  };
+}
+
+/// The skills on [hero]'s die that [run]'s waiting skill, set on face
+/// [faceIndex], would push off it besides the one that face holds: none with
+/// TowerRun.dieKeeps; a climb begun before may lose one (#1795), so the step
+/// says it before the choice.
+List<String> towerPushedOffBy(TowerRun run, TowerData data, int faceIndex,
+    {SimCharacter? hero}) {
+  if (run.dieKeeps) return const [];
+  final built = hero ?? towerHeroOf(run, data);
+  final placed = towerPlaceSkill(run, data, faceIndex, hero: built);
+  if (identical(placed, run)) return const [];
+  final after = towerHeroOf(placed, data).diceSkillAssignments;
+  final held = built.diceSkillAssignments['$faceIndex'];
+  return [
+    for (final id in built.diceSkillAssignments.values.toSet())
+      if (id != held && !after.containsValue(id)) id,
+  ];
 }
 
 /// [hero] (towerHeroOf's, its die in play rolled) with [run]'s placements:
@@ -424,7 +515,7 @@ void towerApplySkillPlacements(
   }
   final faces = hero.diceFaces;
   final chosen = <String, String>{};
-  final offDie = <String>{};
+  final offDie = {...towerAsideSkillsOf(run)};
   for (final p in placements) {
     if (lost.contains(p.skill)) continue;
     if (p.face == towerSkillKeptOff) {
@@ -458,6 +549,9 @@ void towerApplySkillPlacements(
         !waiting.contains(id)),
     skills: skills,
     tiers: hero.skillTiers,
+    // The chosen faces are the player's: the others share the rest (#1795).
+    taken:
+        run.dieKeeps ? {for (final k in chosen.keys) int.parse(k)} : const {},
   );
   hero.diceSkillAssignments = limitedFaceAssignments(
     faces,

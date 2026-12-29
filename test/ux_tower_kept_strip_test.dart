@@ -30,9 +30,11 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();
@@ -90,13 +92,6 @@ void main() {
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      final enter = find.text(trFor(lang, 'enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(14);
-      }
       // The foes' throw (and, in an ambush, their blows) comes first: Roll is
       // off until it is over (v2.10.191), so it is tapped as soon as it works.
       final roll = find.text(trFor(lang, 'roll_dice_button'));

@@ -475,7 +475,8 @@ void main() {
   });
 
   group('the typical player, whole runs (seed 7, four professions)', () {
-    List<SimRunSummary> runs(SimPolicy policy) => simulatePlaythroughs(
+    List<SimRunSummary> runs(SimPolicy policy, {int seed = 7}) =>
+        simulatePlaythroughs(
           _story(),
           tables: _tables,
           gameConfig: _table('game_config'),
@@ -501,7 +502,7 @@ void main() {
               professionId: 'ranger'
             ),
           ],
-          seed: 7,
+          seed: seed,
           policy: policy,
         );
     // Encounters won on the first try, and tries lost, over the runs.
@@ -523,13 +524,30 @@ void main() {
       competent = runs(SimPolicy.competent);
     });
 
+    // A strict order on seed 7 until 2.10.543 (typical lost no fewer tries
+    // than competent). With the app's fight (momentum, Echo, the shield's
+    // ward, Windwalker; the user's yes of 28 December 2026) a few seeds
+    // can't hold an order between typical and competent: per seed it is a
+    // coin flip (seed 7: 3 against 17; seed 29: 25 against 5). Here,
+    // typical under naive on each of seeds 7 to 12 (by seven times or
+    // more); the order competent under typical is read summed over seeds 7
+    // to 24 in sim_competent_order_test.dart (its own file, for another CI
+    // runner).
     test('sits between the naive and the competent player', () {
-      final n = tally(naive), t = tally(typical), c = tally(competent);
-      printOnFailure('tries lost: naive ${n.lost}, typical ${t.lost}, '
-          'competent ${c.lost}');
-      expect(t.lost, lessThan(n.lost));
-      expect(t.lost, greaterThanOrEqualTo(c.lost));
-    });
+      for (var seed = 7; seed <= 12; seed++) {
+        final n = tally(seed == 7 ? naive : runs(SimPolicy.naive, seed: seed));
+        final t =
+            tally(seed == 7 ? typical : runs(SimPolicy.typical, seed: seed));
+        printOnFailure('seed $seed, tries lost: naive ${n.lost}, typical '
+            '${t.lost}');
+        expect(t.lost, lessThan(n.lost), reason: 'seed $seed');
+      }
+      // Seed 7's competent player still plays its whole runs to the end.
+      expect(
+          competent,
+          everyElement(predicate<SimRunSummary>(
+              (r) => r.endedHow == 'ending', 'ends the story')));
+    }, timeout: const Timeout(Duration(minutes: 15)));
 
     test('wears the gear it finds and may switch dice', () {
       for (final r in typical) {

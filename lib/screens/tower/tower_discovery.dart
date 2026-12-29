@@ -23,9 +23,6 @@ import '../../data/tower/tower_progress.dart' show TowerProgress;
 import '../../data/tower/tower_run.dart' show TowerRun;
 import '../../data/tower/tower_save.dart'
     show towerMarksPrefsKey, towerRunPrefsKey;
-import '../../l10n/app_strings.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
-import 'ink/ink_palette.dart';
 
 /// Whether the discovery is on. The tests turn it off (everything shown, as
 /// before); test/ux_tower_discovery_test.dart plays it.
@@ -46,10 +43,21 @@ const List<String> towerDiscoveryIds = [
   'gold',
   'marks',
   'weather',
-  // Reached quietly (no line): the board shows them when they matter.
+  // Gates of the fight's panels, with no line of their own.
   'kept',
-  'fast',
   'odds',
+];
+
+/// The firsts Vica says that came with her (2.10.415/416): a player who had
+/// already met all of [towerDiscoveryIds] knows them too, and is not told.
+const List<String> towerDiscoveryLaterIds = [
+  'spells',
+  'cards',
+  'oaths',
+  'descent',
+  'heat',
+  // A first climb (2.10.445): the flag on floor 1.
+  'flag',
 ];
 
 const String _prefsKey = 'tower_discovery_v1';
@@ -103,9 +111,14 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     final showAll = prefs.getBool(_showAllKey) ?? false;
     if (raw != null) {
       final json = (jsonDecode(raw) as Map).cast<String, dynamic>();
-      state = state.copyWith(loaded: true, showAll: showAll, unlocked: {
+      final unlocked = {
         for (final s in (json['unlocked'] as List? ?? const [])) '$s'
-      });
+      };
+      if (unlocked.containsAll(towerDiscoveryIds)) {
+        unlocked.addAll(towerDiscoveryLaterIds);
+      }
+      state =
+          state.copyWith(loaded: true, showAll: showAll, unlocked: unlocked);
       return;
     }
     // Never seen: a player with Tower data already knows the Tower.
@@ -114,7 +127,9 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     state = state.copyWith(
         loaded: true,
         showAll: showAll,
-        unlocked: knows ? {...towerDiscoveryIds} : const {});
+        unlocked: knows
+            ? {...towerDiscoveryIds, ...towerDiscoveryLaterIds}
+            : const {});
     await _save();
   }
 
@@ -142,6 +157,27 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     ]);
   }
 
+  /// Vica says every line again, once each, the next time what it presents
+  /// is on the screen (Settings: a long save that met everything before her).
+  /// What the player has met stays open.
+  Future<void> replayLines() async {
+    state = state.copyWith(pending: [
+      for (final id in [...towerDiscoveryIds, ...towerDiscoveryLaterIds])
+        if (state.unlocked.contains(id)) id,
+    ]);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('tower_inventory_hint_seen');
+  }
+
+  /// Every lesson of the Tower again (Settings' "Show all tutorials again"):
+  /// Vica's lines, and [firsts], the one-time hints that go once their first
+  /// is done, forgotten. What the climb opened stays open.
+  Future<void> replayLessons(Set<String> firsts) async {
+    state = state.copyWith(unlocked: state.unlocked.difference(firsts));
+    await _save();
+    await replayLines();
+  }
+
   Future<void> setShowAll(bool value) async {
     state = state.copyWith(showAll: value);
     final prefs = await SharedPreferences.getInstance();
@@ -157,40 +193,6 @@ final towerDiscoveryProvider =
 /// arrives).
 bool towerShows(WidgetRef ref, String id) =>
     ref.watch(towerDiscoveryProvider.select((s) => s.shows(id)));
-
-/// The one line under a new feature: a glow's words, shown once, tap to read.
-class TowerRevealLine extends ConsumerWidget {
-  const TowerRevealLine({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pending = ref.watch(towerDiscoveryProvider.select((s) => s.pending));
-    if (pending.isEmpty || !towerDiscoveryOn) return const SizedBox.shrink();
-    final id = pending.first;
-    return GestureDetector(
-      key: Key('tower_reveal_$id'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => ref.read(towerDiscoveryProvider.notifier).told(id),
-      child: Container(
-        margin: const EdgeInsets.only(top: 6, bottom: 4),
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.94),
-            border: Border.all(color: inkGold, width: 2),
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(color: inkGold.withValues(alpha: 0.35), blurRadius: 10),
-            ]),
-        child: Text(tr(ref, 'discover_$id'),
-            style: const TextStyle(
-                fontFamily: InkFonts.prose,
-                fontSize: 13,
-                height: 1.25,
-                color: inkPaper)),
-      ),
-    );
-  }
-}
 
 /// Sits on a floor and tells the discovery what the climb has reached:
 /// the first reward chosen (floor 2) opens the Stats tab and the weather's
@@ -218,8 +220,11 @@ class _WatchState extends ConsumerState<TowerDiscoveryWatch> {
           d.reach('stats');
           d.reach('weather');
         }
+        // The first landing: Vica shows the flag (2.10.445).
+        if (widget.floor <= 1) d.reach('flag');
         if (widget.floor >= 3) {
-          d.reach('fast', tell: false);
+          // The third fight opens the odds' gate (the weather row and the
+          // unread blow); no line says it.
           d.reach('odds', tell: false);
         }
         if (widget.coins > 0) d.reach('gold');

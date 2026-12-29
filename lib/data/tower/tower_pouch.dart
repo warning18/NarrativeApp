@@ -37,7 +37,8 @@ import 'tower_rare_cards.dart'
         towerDealRareCards,
         towerFillerDeadBundles,
         towerFillerGearOf,
-        towerIsRareCard;
+        towerIsRareCard,
+        towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -64,21 +65,21 @@ bool? towerPouchOverride;
 /// Whether a climb beginning now on rules 7 deals pouches.
 bool get towerPouchOn => towerPouchOverride ?? towerPouchLive;
 
+/// Tests and the simulator only: the loot's pouches forced on or off in
+/// place of their setting (on); null, as it says.
+@visibleForTesting
+bool? towerLootPouchOverride;
+
 /// The loot's pouches (Gear, Supplies, Purse, Gamble) with the clans'
 /// (on, as asked). Measured (seeds 1 to 2000, events on, every unlock, Heat
 /// 0): the clans' pouches alone take the top to 10.8% (rules 7 without
 /// pouches 12.7%), the loot's pouches with them to 23.4% (a Gear pouch's
 /// three pieces to choose from every floor). Off, a climb with pouches
 /// deals rules 6's loot table.
-const bool _towerLootPouchLive = true;
-
-/// Tests and the simulator only: in place of [_towerLootPouchLive]; null, as
-/// it says.
-@visibleForTesting
-bool? towerLootPouchOverride;
-
-/// Whether a climb beginning now with pouches deals the loot's too.
-bool get towerLootPouchOn => towerLootPouchOverride ?? _towerLootPouchLive;
+///
+/// Whether a climb beginning now with pouches deals the loot's too. On,
+/// unless [towerLootPouchOverride] says otherwise.
+bool get towerLootPouchOn => towerLootPouchOverride ?? true;
 
 /// Switch 1, the oath's pace: the share of a pouch card's standing (and
 /// its ripple) the clan gains. 1.0 is the pouch as built: with every unlock
@@ -280,12 +281,36 @@ const Map<String, int> _towerGearPouchFewerByCalling = {
 /// down.
 const Map<String, int> _towerGearPouchFirstDropByCalling = {'warrior': 1};
 
+/// [towerStatCardOffDamageStat] on a climb at the oath's own pace
+/// (TowerRun.clanOathPace, v2.10.450, the user's "clans do not propose
+/// intelligence for mages"): the mage's damage stat is dealt again (only
+/// the Dominion's card holds Intelligence); the cleric and the ranger keep
+/// the balance choice.
+const Set<String> towerStatCardOffDamageStatPace = {'cleric', 'ranger'};
+
 /// Whether a clan's stat card may give a hero of [professionId] [stat],
-/// [preferredStat] its damage stat ([towerStatCardOffDamageStat]).
-bool towerStatCardGives(
-        String professionId, String preferredStat, String stat) =>
-    !(towerStatCardOffDamageStat.contains(professionId) &&
+/// [preferredStat] its damage stat ([towerStatCardOffDamageStat]; on a
+/// [pace] climb [towerStatCardOffDamageStatPace]).
+bool towerStatCardGives(String professionId, String preferredStat, String stat,
+        {bool pace = false}) =>
+    !((pace ? towerStatCardOffDamageStatPace : towerStatCardOffDamageStat)
+            .contains(professionId) &&
         stat == preferredStat);
+
+/// The stats a clan's stat [card] lets a hero of [professionId] choose
+/// between: on a [pace] climb (v2.10.450) every stat of the card's clan the
+/// calling may take ([towerStatCardGives]), the chosen one honoured
+/// (towerPickRules2); before, the card's own stat alone.
+List<String> towerClanStatChoices(
+    String clanId, String cardStat, String professionId, String preferredStat,
+    {bool pace = false}) {
+  if (!pace) return [cardStat];
+  final choices = [
+    for (final s in towerClanPouchSpecs[clanId]?.stats ?? const <String>[])
+      if (towerStatCardGives(professionId, preferredStat, s, pace: true)) s,
+  ];
+  return choices.isEmpty ? [cardStat] : choices;
+}
 
 /// The pieces taken off a climb of [professionId]'s Gear pouch.
 int towerGearPouchFewerOf(String professionId) =>
@@ -463,6 +488,32 @@ class TowerPouch {
   String toString() => 'TowerPouch(${kind.name} $id)';
 }
 
+/// The chest tier (ChestTier's index) [pouch] of [run]'s table really
+/// deals its cards at, for its look before it is opened (UX's "better
+/// pouch"; the seal promises the pouch's best piece, the Manager's call of
+/// 28 December 2026: a Gear pouch's later pieces are a tier under it by
+/// design, [towerGearPouchTierDrop]): the Gear pouch's first piece (the table's tier, a warrior's a
+/// tier under: [towerGearPouchFirstDropOf]), the Supplies' piece (the
+/// table's tier, a warrior's a tier under: its bundles are at the table's,
+/// the seal true for the whole pouch, QA's finding of 2.10.543), the Purse's
+/// pieces ([towerPurseGearDrop] under, or the
+/// calling's drop when larger). Null for a Gamble or a clan's pouch, which
+/// deal at no tier. Read-only, as towerDealPouch deals it. A deep Treasure
+/// of the Descent (rules 35, descentTreasureCards) may still swap one card
+/// of the Gear pouch for its step up, a piece, not a tier.
+int? towerPouchDealtTierOf(TowerRun run, TowerPouch pouch) {
+  final tier = pouch.tier.clamp(0, ChestTier.values.length - 1);
+  int under(int drop) => (tier - drop).clamp(0, tier);
+  return switch (pouch.kind) {
+    TowerPouchKind.gear => under(towerGearPouchFirstDropOf(run.professionId)),
+    TowerPouchKind.supplies =>
+      under(towerGearPouchFirstDropOf(run.professionId)),
+    TowerPouchKind.purse => under(
+        max(towerPurseGearDrop, towerGearPouchFirstDropOf(run.professionId))),
+    TowerPouchKind.gamble || TowerPouchKind.clan => null,
+  };
+}
+
 /// The pouches of [run]'s table (TowerRun.table, a climb dealing pouches):
 /// on the loot table Gear, Supplies and Purse, a Gamble pouch in place of
 /// one on towerGambleLootChance of the tables (its place drawn); on a Level
@@ -533,7 +584,7 @@ List<TowerPouch> towerPouchesOf(TowerRun run, TowerData data,
             standing: standing[clan] ?? 0,
             spec: towerClanPouchSpecs[clan] ?? _towerDefaultPouchSpec,
             hasGift: _giftsOf(run, data, view, clan, standing).isNotEmpty,
-            die: _dieOf(clan, data, built, standing[clan] ?? 0) != null,
+            die: _dieOf(run, clan, data, built, standing[clan] ?? 0) != null,
           ),
       ];
     default:
@@ -635,10 +686,15 @@ int _pouchDraw(TowerRun run) =>
       );
     case TowerPouchKind.gear:
       return (
-        offer: _gearCards(run, data, hero, tier, random, avoid,
-            count:
-                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
-            firstDrop: towerGearPouchFirstDropOf(run.professionId)),
+        // Rules 35: a deep Treasure's step up (descentTreasureCards).
+        offer: descentTreasureCards(
+            run,
+            data,
+            hero,
+            _gearCards(run, data, hero, tier, random, avoid,
+                count: towerLootCardsOf(run) -
+                    towerGearPouchFewerOf(run.professionId),
+                firstDrop: towerGearPouchFirstDropOf(run.professionId))),
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
       );
@@ -775,10 +831,40 @@ String _scalingStatOf(TowerRun run, TowerData data) =>
         ?.toString() ??
     '';
 
+/// Where a gear pouch's piece is drawn when its own tier holds none.
+enum TowerGearFallback {
+  /// Nowhere: the pouch comes short (as before; tests and the study only).
+  none,
+
+  /// The table's tier, then the tiers above it, then those below.
+  up,
+
+  /// The tiers below the piece's own first, then the table's tier, then
+  /// those above it: never a better piece than the table's unless nothing
+  /// else is left.
+  down,
+}
+
+/// Tests and the simulator only: the gear pouch's fallback.
+@visibleForTesting
+TowerGearFallback towerGearPouchFallback = TowerGearFallback.up;
+
+/// Tests and the study only: how often a pouch piece came from another tier
+/// than its own ('up', 'down'), a Rare or Relic from over its table
+/// ('rareOver'), one under the tier the pouch is told at ('underTold').
+@visibleForTesting
+final Map<String, int> debugGearFallback = {};
+
+/// Tests only: the tier (ChestTier's index) each piece of the last pouch
+/// dealt came from, in its order.
+@visibleForTesting
+final List<int> debugGearTiersDealt = [];
+
 /// [count] pieces of gear for [run] (the Gear pouch's: towerLootCardsOf
 /// less [towerGearPouchFewerOf]), the first [firstDrop] chest tiers under
 /// [tier], the others [towerGearPouchTierDrop] under it, each
 /// of a slot not on the pouch yet while one is left, none owned, none twice.
+/// A piece whose tier holds none falls back ([towerGearPouchFallback]).
 List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     ChestTier tier, Random random, Set<String> avoid,
     {required int count, required int firstDrop}) {
@@ -787,18 +873,45 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
       ownedItemIds: hero.ownedItemIds,
       preferredScalingStat: _scalingStatOf(run, data),
       tierBonus: towerLootTierBonusOf(run));
-  final atTier = gearWeightsFor(context, data.items,
-      ChestTier.values[(tier.index - firstDrop).clamp(0, tier.index)]);
-  final under = gearWeightsFor(
-      context,
-      data.items,
-      ChestTier
-          .values[(tier.index - towerGearPouchTierDrop).clamp(0, tier.index)]);
+  // The tiers a card is drawn from, the one it is dealt at first: when no
+  // piece is left there (the hero owns them all, the lower rarities aged
+  // out late in a climb), the table's own tier, then the tiers above it,
+  // then those below, so the pouch keeps its count (QA's issue: floor 28's
+  // Carver gear pouch opened empty, the Descent's held fewer from depth 13).
+  final byTier = <int, Map<String, double>>{};
+  Map<String, double> weightsAt(int index) => byTier.putIfAbsent(index,
+      () => gearWeightsFor(context, data.items, ChestTier.values[index]));
+  List<int> tiersFrom(int first) => switch (towerGearPouchFallback) {
+        TowerGearFallback.none => [first],
+        TowerGearFallback.up => [
+            first,
+            for (var i = tier.index; i < ChestTier.values.length; i++)
+              if (i != first) i,
+            for (var i = tier.index - 1; i >= 0; i--)
+              if (i != first) i,
+          ],
+        TowerGearFallback.down => [
+            first,
+            for (var i = first - 1; i >= 0; i--) i,
+            for (var i = first + 1; i < ChestTier.values.length; i++) i,
+          ],
+      };
+  final firstTiers = tiersFrom((tier.index - firstDrop).clamp(0, tier.index));
+  final laterTiers =
+      tiersFrom((tier.index - towerGearPouchTierDrop).clamp(0, tier.index));
   final cards = <TowerReward>[];
   final slots = <String>{};
+  debugGearTiersDealt.clear();
   while (cards.length < count) {
-    final weights = cards.isEmpty ? atTier : under;
     bool dealt(String id) => cards.any((c) => c.id == id);
+    var weights = const <String, double>{};
+    final wanted = cards.isEmpty ? firstTiers : laterTiers;
+    var used = wanted.first;
+    for (final t in wanted) {
+      weights = weightsAt(t);
+      used = t;
+      if (weights.keys.any((id) => !dealt(id))) break;
+    }
     final kept = [
       for (final id in weights.keys)
         if (!avoid.contains(id) && !dealt(id)) id,
@@ -824,6 +937,18 @@ List<TowerReward> _gearCards(TowerRun run, TowerData data, SimCharacter hero,
     final id = _pickWeighted(fresh.isEmpty ? left : fresh, weights, random);
     slots.add(_slotOf(id, data));
     cards.add(TowerReward(TowerRewardKind.gear, id: id));
+    debugGearFallback.update('pieces', (n) => n + 1, ifAbsent: () => 1);
+    debugGearTiersDealt.add(used);
+    if (used != wanted.first) {
+      void count(String k) =>
+          debugGearFallback.update(k, (n) => n + 1, ifAbsent: () => 1);
+      count(used > wanted.first ? 'up' : 'down');
+      final rarity = (data.items[id] as Map?)?['rarity']?.toString() ?? '';
+      if (used > tier.index && (rarity == 'Rare' || rarity == 'Relic')) {
+        count('rareOver');
+      }
+      if (used < firstTiers.first) count('underTold');
+    }
   }
   return cards;
 }
@@ -858,11 +983,17 @@ List<String> _giftsOf(TowerRun run, TowerData data, TowerHeroView view,
     ];
 
 /// [clan]'s die when it may be in its pouch: standing
-/// [towerPouchDieStanding] or more, the hero not owning it.
-String? _dieOf(String clan, TowerData data, SimCharacter hero, int standing) {
+/// [towerPouchDieStanding] or more, the hero not owning it nor having
+/// banished it (#1835).
+String? _dieOf(TowerRun run, String clan, TowerData data, SimCharacter hero,
+    int standing) {
   if (standing < towerPouchDieStanding) return null;
   final die = towerClanDieOf(clan, data.dice);
-  return die == null || hero.ownedDice.containsKey(die) ? null : die;
+  return die == null ||
+          hero.ownedDice.containsKey(die) ||
+          run.banishedIds.contains(die)
+      ? null
+      : die;
 }
 
 enum _CardKind { skill, stat, gear }
@@ -881,7 +1012,7 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
           ? towerFourthCardExtra
           : 0);
   final rarityBonus =
-      run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0;
+      towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0;
   final given = <String>{};
   final cards = <TowerReward>[];
 
@@ -905,54 +1036,37 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
             towerRarityStep(run.floor, random) + rarityBonus, maxRarityStep);
         step >= 0;
         step--) {
-      final id = pick([
+      final stepPool = [
         for (final MapEntry(:key, :value) in data.skills.entries)
-          if (value is Map &&
-              towerSkillRarities[step].contains(value['rarity']) &&
-              !view.unlockedSkillIds.contains(key) &&
-              _allows(value['restrictedProfessionID'], view.professionId) &&
-              _allows(value['restrictedRaceID'], view.raceId) &&
-              _prerequisiteMet(value['requiredSkillID'], view))
-            key,
-      ]);
+          if (towerSkillInPool(view, key, value, step)) key,
+      ];
+      // The merges' rules (v2.10.449): a second half on a quarter of the
+      // draws.
+      final half = towerSecondHalfPick(stepPool, view, random,
+          towerMergePartnersOf(data, merge: run.mergeRules));
+      if (half != null && !given.contains(half) && !avoid.contains(half)) {
+        return half;
+      }
+      final id = pick(stepPool);
       if (id != null) return id;
     }
     return null;
   }
 
   // A spell of the hero's calling it does not know.
-  String? spell() => pick([
-        for (final MapEntry(:key, :value) in data.spells.entries)
-          if (value is Map &&
-              value['professionID']?.toString() == view.professionId &&
-              !view.knownSpellIds.contains(key))
-            key,
-      ]);
+  String? spell() => !view.castsSpells
+      ? null
+      : pick([
+          for (final MapEntry(:key, :value) in data.spells.entries)
+            if (value is Map &&
+                value['professionID']?.toString() == view.professionId &&
+                !view.knownSpellIds.contains(key))
+              key,
+        ]);
 
   // The card skill [id] makes (a rank-up with no face for it), none twice.
-  TowerReward? cardOf(String id) {
-    bool onTable(String id) => cards.any((c) =>
-        (c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp) &&
-        c.id == id);
-    final ups = towerRankUpsFor(id, view, data.skills);
-    if (ups == null || ups.isEmpty) {
-      return onTable(id)
-          ? null
-          : TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    for (final up in ups) {
-      if (!onTable(up)) {
-        return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
-      }
-    }
-    // A new skill on a chosen face (tower_skill_face.dart): every skill to
-    // raise is already raised on this table, so the card stays the new
-    // skill for the player to place, the table keeping its skill.
-    if (view.skillFace && !onTable(id)) {
-      return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    return null;
-  }
+  TowerReward? cardOf(String id) =>
+      towerCardOf(view, data.skills, id, cards, clan: clan);
 
   final gifts = _giftsOf(run, data, view, clan, standings);
   var skillCards = 0;
@@ -1008,7 +1122,8 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
     }
     final open = [
       for (final stat in spec.stats)
-        if (towerStatCardGives(run.professionId, hero.preferredStat, stat) &&
+        if (towerStatCardGives(run.professionId, hero.preferredStat, stat,
+                pace: run.clanOathPace) &&
             (hero.pickedPoints[stat] ?? 0) + towerStatCardPointsOf(hero, stat) <
                 towerNudgeStatCapOf(run.rules) &&
             !cards.any((c) => _isStatCard(c) && c.id == stat))
@@ -1088,7 +1203,7 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
     }
   }
   // The clan's die, now and then, in a card's place (the last one).
-  final die = _dieOf(clan, data, hero, standing);
+  final die = _dieOf(run, clan, data, hero, standing);
   if (die != null && random.nextDouble() < towerPouchDieChance) {
     final card = TowerReward(TowerRewardKind.die, id: die, clan: clan);
     if (cards.isEmpty) {
@@ -1120,13 +1235,3 @@ List<TowerReward> _clanCards(TowerRun run, TowerData data, SimCharacter hero,
 
 bool _isStatCard(TowerReward c) =>
     c.kind == TowerRewardKind.statPick && c.clan.isNotEmpty;
-
-bool _allows(Object? restricted, String id) {
-  final r = restricted?.toString() ?? '';
-  return r.isEmpty || r == id;
-}
-
-bool _prerequisiteMet(Object? required, TowerHeroView hero) {
-  final r = required?.toString() ?? '';
-  return r.isEmpty || hero.unlockedSkillIds.contains(r);
-}

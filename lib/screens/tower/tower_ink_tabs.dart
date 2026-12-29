@@ -5,6 +5,7 @@
 // and, in the Dice tab, the die floating in an alcove above a pedestal with a
 // row for every face (its value and its skill). Pixel pieces only; the words
 // and numbers are drawn here in code.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,13 +13,25 @@ import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import '../../utils/pixel_icons/game_pixel_icons.dart' show SkillPixelIcon;
 import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart';
 import 'tower_skill_info.dart';
+import '../../widgets/empty_face.dart';
 
 /// The folder of the tabs' pieces.
+/// The short word a face's kind wears on a row (Attack, Defend, Skill, Heal,
+/// Mana) in [lang], shared by every die list of the Tower.
+String towerFaceKindAbbr(String type, AppLanguage lang) => switch (type) {
+      'Attack' => trFor(lang, 'atk_abbrev'),
+      'Defend' => trFor(lang, 'face_kind_def_abbr'),
+      'Skill' => trFor(lang, 'face_kind_skill_abbr'),
+      'Heal' => trFor(lang, 'face_kind_heal_abbr'),
+      'Mana' => trFor(lang, 'face_kind_mana_abbr'),
+      _ => '',
+    };
+
 const String towerInkTabFolder = 'assets/visuals/tower_ink/';
 
 Image _piece(String name,
@@ -32,17 +45,6 @@ Image _piece(String name,
         isAntiAlias: false,
         errorBuilder: (_, __, ___) =>
             SizedBox(width: width ?? 0, height: height ?? 0));
-
-TextStyle _display(double size, Color color) =>
-    TextStyle(fontFamily: InkFonts.display, fontSize: size, color: color);
-
-TextStyle _prose(double size, Color color, {FontWeight w = FontWeight.w400}) =>
-    TextStyle(
-        fontFamily: InkFonts.prose,
-        fontSize: size,
-        height: 1.2,
-        color: color,
-        fontWeight: w);
 
 /// The panel's top edge: Art's chipped stone, tiled across the width.
 class InkPanelEdge extends StatelessWidget {
@@ -71,7 +73,9 @@ class InkTabTag extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => SizedBox(
         width: 40,
         height: 72,
         child: Stack(children: [
@@ -106,13 +110,15 @@ class InkSeal extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(value, style: _display(17, inkPaper)),
+                  child: Text(value,
+                      style: inkDisplay(17, inkPaper, height: null)),
                 )),
           ]),
         ),
         const SizedBox(height: 2),
         Text(label,
-            style: _prose(10.5, red ? inkRed : inkGrey, w: FontWeight.w700)),
+            style: inkProse(10.5, red ? inkRed : inkGrey,
+                weight: FontWeight.w700)),
       ]);
 }
 
@@ -222,7 +228,10 @@ class InkFaceRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(appLanguageProvider);
-    final skill = face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false);
+    // The new dice's empty face (rules 28): a dash, "Empty", no skill.
+    final empty = towerFaceShowsEmpty(face, setSkill: skillId);
+    final skill =
+        !empty && (face['type'] == 'Skill' || (skillId?.isNotEmpty ?? false));
     final type = '${face['type']}'.toLowerCase();
     final kindName = tr(ref, 'face_kind_$type');
     // A numbered face of a climb with basic skills plays its basic skill: the
@@ -231,13 +240,15 @@ class InkFaceRow extends ConsumerWidget {
         ? null
         : ref.watch(
             towerBasicMarksProvider)[type == 'skill' ? '' : '${face['type']}'];
-    final name = basic != null
-        ? skillDisplayName(basic.skillId, language: lang)
-        : skill
-            ? (skillId != null && skillId!.isNotEmpty
-                ? skillDisplayName(skillId!, language: lang)
-                : '${face['faceName'] ?? face['type']}')
-            : (kindName == 'face_kind_$type' ? type : kindName);
+    final name = empty
+        ? tr(ref, 'die_face_empty')
+        : basic != null
+            ? skillDisplayName(basic.skillId, language: lang)
+            : skill
+                ? (skillId != null && skillId!.isNotEmpty
+                    ? skillDisplayName(skillId!, language: lang)
+                    : '${face['faceName'] ?? face['type']}')
+                : (kindName == 'face_kind_$type' ? type : kindName);
     final panel = inkDeep.withValues(alpha: selected ? 0.96 : 0.82);
     // A double tap opens the skill's info pop-in (v2.10.333).
     final infoId = skill
@@ -267,23 +278,30 @@ class InkFaceRow extends ConsumerWidget {
           SizedBox(
               width: 18,
               child: Text('${index + 1}',
-                  style: _prose(11, inkGrey, w: FontWeight.w700))),
+                  style: inkProse(11, inkGrey, weight: FontWeight.w700))),
           SizedBox(
             width: 32,
             height: 32,
             child: Stack(alignment: Alignment.center, children: [
               Positioned.fill(child: _piece('ink_value_badge')),
-              skill
-                  ? (skillId != null && skillId!.isNotEmpty
-                      ? SkillPixelIcon(skillId!, size: IconSize.s24)
-                      : const Icon(Icons.auto_awesome,
-                          size: IconSize.s16, color: inkGold))
-                  : Text('${face['value']}', style: _display(15, inkPaper)),
+              empty
+                  ? const EmptyFaceMark(size: 22)
+                  : skill
+                      ? (skillId != null && skillId!.isNotEmpty
+                          ? SkillPixelIcon(skillId!, size: IconSize.s24)
+                          : const Icon(Icons.auto_awesome,
+                              size: IconSize.s16, color: inkGold))
+                      : Text('${face['value']}',
+                          style: inkDisplay(15, inkPaper, height: null)),
             ]),
           ),
           const SizedBox(width: 10),
-          Text(kindAbbr, style: _prose(11, inkGrey, w: FontWeight.w700)),
-          const SizedBox(width: 10),
+          // The empty face has no kind: its word stands at the kind's place.
+          if (!empty) ...[
+            Text(kindAbbr,
+                style: inkProse(11, inkGrey, weight: FontWeight.w700)),
+            const SizedBox(width: 10),
+          ],
           Expanded(
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -292,13 +310,14 @@ class InkFaceRow extends ConsumerWidget {
                 Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _prose(13,
-                        skill || (basic?.rank ?? 0) > 0 ? inkGold : inkPaper)),
+                    style: inkProse(13,
+                        skill || (basic?.rank ?? 0) > 0 ? inkGold : inkPaper,
+                        weight: FontWeight.w400)),
                 if (effect != null && effect!.isNotEmpty)
                   Text(effect!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: _prose(11, inkGrey)),
+                      style: inkProse(11, inkGrey, weight: FontWeight.w400)),
               ])),
         ]),
       ),

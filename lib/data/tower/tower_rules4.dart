@@ -29,6 +29,8 @@ import 'tower_doors.dart' show towerDoorTiersOf;
 import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
+import 'tower_rare_cards.dart'
+    show towerHexbornOutcome, towerHexbornTiersOf, towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
@@ -154,6 +156,8 @@ TowerGambleHint towerGambleHintOf(TowerRun run, SimCharacter hero) {
       !run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
     return TowerGambleHint.none;
   }
+  // Keen eye (v2.10.433): the perk reads every gamble card's kind.
+  if (run.wears(towerPerkKeenEye)) return TowerGambleHint.kind;
   if (hero.perception >= towerGambleHintKind) return TowerGambleHint.kind;
   if (hero.perception >= towerGambleHintGood) {
     return towerGambleIsGood(outcome)
@@ -164,11 +168,14 @@ TowerGambleHint towerGambleHintOf(TowerRun run, SimCharacter hero) {
 }
 
 /// The outcome of the gamble card on [run]'s table when [hero] reads what
-/// it is (towerGambleHintOf kind), else null.
-TowerGambleOutcome? towerGambleOutcomeShown(TowerRun run, SimCharacter hero) =>
-    towerGambleHintOf(run, hero) == TowerGambleHint.kind
-        ? run.gambleOutcome
-        : null;
+/// it is (towerGambleHintOf kind), else null: what taking it gives, so a
+/// Wound or a Spill reads as the Hex Hexborn makes of it (#1836).
+TowerGambleOutcome? towerGambleOutcomeShown(TowerRun run, SimCharacter hero) {
+  final outcome = run.gambleOutcome;
+  return outcome != null && towerGambleHintOf(run, hero) == TowerGambleHint.kind
+      ? towerHexbornOutcome(run, outcome)
+      : null;
+}
 
 // ---------------------------------------------------------------------------
 // C. The stat-pick card.
@@ -369,7 +376,8 @@ TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
 TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
     SimCharacter hero, TowerData data, List<TowerReward?> level) {
   void give(TowerReward card) {
-    towerApplyReward(hero, card, data, bag: run.dieChoice != null);
+    towerApplyReward(hero, card, data,
+        bag: run.dieChoice != null, merge: run.mergeRules);
     towerNudgeOn(hero, card, data, rules: run.rules);
   }
 
@@ -390,6 +398,7 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
         levelUpOaths: false,
         rules: run.rules,
         rarityBonus: _towerGambleBrightSteps,
+        halves: towerMergePartnersOf(data, merge: run.mergeRules),
       );
       final skills = drawn.where((c) =>
           c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp);
@@ -434,8 +443,11 @@ TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
 /// Hex's mark in TowerRun.gambles.
 const TowerReward towerHexMark = TowerReward(TowerRewardKind.gamble, id: 'hex');
 
-/// Whether [run]'s next fight is hexed: a Hex taken on the floor below it.
+/// Whether [run]'s next fight is hexed: a Hex taken on the floor below it,
+/// for that floor's first fight only (met again after a fall, the price is
+/// paid, #1842).
 bool towerHexedOf(TowerRun run) =>
+    (run.isDescent || run.floor > run.crest) &&
     ((towerRoundTwoOf(run.rules) &&
             (run.gambles[run.floor - 1] ?? const []).contains(towerHexMark)) ||
         // Fresher Bargains: the Courtier's promise.
@@ -473,8 +485,6 @@ const int _towerOldFriendTiers = 2;
 const double towerSecondWindFloorShare = .08;
 
 /// Keen eye: the loot tables one chest tier up up to this floor.
-const int _towerKeenEyeLootFloors = 10;
-const int _towerKeenEyeLootTiers = 1;
 
 /// Free hand: the first reroll of each table free up to this floor.
 const int _towerFreeHandFloors = 10;
@@ -496,23 +506,19 @@ int towerFlaskOf(TowerRun run) {
   if (!towerRoundTwoOf(run.rules)) return flask;
   if (run.wears(towerPerkDeepPockets)) flask += _towerDeepPocketsFlask;
   if (run.wears(towerPerkEarlyWord) &&
-      towerBudgetOf(run.floor).kind != TowerFloorKind.fight) {
+      towerRewardKindOf(run, run.floor) != TowerFloorKind.fight) {
     flask += _towerEarlyWordFlask;
   }
   return flask;
 }
 
-/// The chest tiers [run]'s loot table is raised by its perk (Keen eye on
-/// rules 4, floors 1 to [_towerKeenEyeLootFloors]) and on rules 12 by its
-/// doors (towerDoorTiersOf: an Elite's floor, the floor after a door's
-/// skill test passed).
+/// The chest tiers [run]'s loot table is raised by, on rules 12, its
+/// doors (Keen eye's better chest on floors 1 to 10 is gone since v2.10.433:
+/// the perk reads the gamble cards instead, towerGambleHintOf) (towerDoorTiersOf: an Elite's floor, the floor after a door's
+/// skill test passed; towerHexbornTiersOf: a hexed floor with Hexborn).
 int towerLootTierBonusOf(TowerRun run) =>
-    (towerRoundTwoOf(run.rules) &&
-            run.wears(towerPerkKeenEye) &&
-            run.floor <= _towerKeenEyeLootFloors
-        ? _towerKeenEyeLootTiers
-        : 0) +
     towerDoorTiersOf(run) +
+    towerHexbornTiersOf(run) +
     (run.rules >= towerLootEveryRules ? towerLootEveryTiers : 0);
 
 /// The cards [run]'s loot table deals (Fourth card on rules 4, floors 1 to

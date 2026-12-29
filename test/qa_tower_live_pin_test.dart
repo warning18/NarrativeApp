@@ -247,8 +247,120 @@ void main() {
   // v2.10.352 (the Drawer live for the mage: mana pours as it lands, the
   // three starters, Rime; the other callings unchanged): these were
   // 2 / 79 / 6476 and 53 / 352 / 11088.
-  const none = (top: 2, floor20: 93, floorSum: 6593);
-  const all = (top: 56, floor20: 363, floorSum: 11271);
+  // v2.10.362 (the Carver live for the warrior: Fury carved as the die
+  // lands, the three starters, the Bastion kit by floor; the other callings
+  // unchanged): these were 2 / 93 / 6593 and 56 / 363 / 11271.
+  // v2.10.373 (the starters unlock by floor, 1 / 5 / 10, for the mage and
+  // the warrior; balance-neutral in the sweep): these were 3 / 98 / 6729 and
+  // 58 / 361 / 11273.
+  // v2.10.375 (the Inker, the Kindler and the Tracker live for the rogue,
+  // the cleric and the ranger in new Tower climbs): these were
+  // 2 / 100 / 6765 and 58 / 366 / 11305.
+  // v2.10.382 (the skill pools no longer deal a foe's skill, a clan's
+  // secret, a sub-clan's, a fusion, an ascension or a merge-only legendary;
+  // the cleric's foes ×1.10 on rules 11 and up, was 1.035): these were
+  // 6 / 116 / 7131 and 79 / 374 / 11714.
+  // v2.10.393 (the foes roll their own dice in new climbs, the user's
+  // "enemy die like the player's", their blow matched per calling,
+  // foe_real_dice.dart): these were 6 / 106 / 7098 and 75 / 372 / 11533.
+  // On 3,000 seeds a calling, Heats 0 and 3, the top is within 0.8 of the
+  // move lists' for every calling (the PR's table).
+  // v2.10.399 (the foe's die shows the face of the move it plays, a label
+  // only; the person bosses throw the tempest die, the tally die had no
+  // Skill face): these were 5 / 89 / 6942 and 70 / 358 / 11376. On 3,000
+  // seeds a calling, Heats 0 and 3, every cell within 0.5 of v2.10.393.
+  // v2.10.406, rules 23 (three rare merchants at the bonfire, each 4% of
+  // the chance merchants in his band, out of the Stranger's half): these
+  // were 5 / 90 / 6952 and 71 / 363 / 11562. On 3,000 seeds a calling,
+  // Heats 0 and 3, every cell within 0.2 of rules 22 (the PR's table).
+  // v2.10.426: the first Legate (tower_first_legate.dart, the floor-10
+  // boss at 0.85 health until a player goes past floor 10 once) softens the
+  // no-unlocks climbs only; these were 4 / 90 / 6937.
+  // v2.10.430: floor 21 as a slope (tower_upper_slope.dart, the upper foes'
+  // extra health over floors 21 to 24), on top of 426: these were
+  // 3 / 87 / 7075 and 72 / 361 / 11545.
+  // v2.10.439 (the Carver's Tower Face no longer keeps itself: a Guard of 2,
+  // not Steady; the sim never applied the self-keep, so only a Hex, which
+  // now may roll that face again, moves the bot): these were 3 / 87 / 7076
+  // and 73 / 361 / 11559.
+  // v2.10.440 (the preselected face rates a skill on a plain face as the
+  // fight plays it, so the bot sets new skills on a plain Guard or Strike
+  // instead of overwriting one it holds; the sweep: +3.2 at Heat 0 and +1.7
+  // at Heat 3 on average, docs/proposals/tower-complexity-by-floor.md
+  // section 4): these were 3 / 92 / 7171 and 72 / 366 / 11613.
+  // v2.10.443, rules 24 (the Kindler's spells feed the Watchfire, the bot
+  // wants four for it, its foes 1.11; the PR's table): these were
+  // 8 / 103 / 7475 and 92 / 386 / 12007.
+  // v2.10.447 (the clans by oath: each clan's cards after its oath only,
+  // a fourth clan): these were 10 / 131 / 7847 and 100 / 389 / 12075.
+  // v2.10.450 (the Drawer's Intelligence on the Dominion's stat card, a
+  // clan's stat card honouring the stat chosen): these were 11 / 128 / 7794
+  // and 97 / 385 / 12112.
+  // v2.10.454 (the merged skills' rules, new climbs): was 9 / 126 / 7757.
+  // The December review's climb fixes (#1801 to #1838: a skipped floor pays
+  // when fought, no salve at full health, a fixed shop after a talk): was
+  // 5 / 132 / 7814.
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 5 / 131 / 7804. Rules 25 (a failed test replays one floor): was
+  // 7 / 133 / 7827 with those, 5 / 131 / 7810 without.
+  // The December review's rule fixes (#1791, #1792, #1797, #1800): was
+  // 7 / 133 / 7833.
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+  // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 5 / 133 / 7820.
+  // The giants on 2.10.474 (with #1884's five Tower fixes): was 5 / 138 / 7913.
+  // Rules 27 (#1854: no spell dealt to the Carver): was 4 / 140 / 7887.
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 8 / 153 / 8080.
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
+  // 18 / 138 / 7921.
+  // 25 December 2026, rules 31 (#1917: no untold anomaly on an ordinary
+  // floor): was 15 / 145 / 8074.
+  // The simulator plays the skills' extras (#1798, QA's OK): was
+  // 17 / 143 / 8056.
+  // Whirlwind's half splash (#1879) and the merchant of floor 9 (#1241,
+  // tower_floor9_stall.dart): was 17 / 142 / 8052.
+  // 2.10.530, rules 33 live (the Elite told before its fight, its XP
+  // unpaid; every rank gains at least one; QA's OK; on rules 32 the bot
+  // still gives the old pin): was 19 / 157 / 8347.
+  // 2.10.538, rules 34 live (the stun rule and its foes' health by calling,
+  // the user's yes; QA's OK; on rules 33 the bot still gives the old pin):
+  // was 20 / 157 / 8383.
+  // 2.10.543, the simulator plays the app's fight (momentum, Echo, the
+  // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
+  // was 16 / 158 / 8441.
+  // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 19 / 162 / 8591.
+  const none = (top: 20, floor20: 161, floorSum: 8586);
+  // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
+  // 94 / 388 / 12120.
+  // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+  // 95 / 388 / 12122. Rules 25: was 96 / 387 / 12112 with those,
+  // 96 / 392 / 12165 without.
+  // The December review's rule fixes (#1791, #1792, #1797, #1800): was
+  // 98 / 391 / 12153.
+  // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+  // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 100 / 391 / 12155.
+  // Rules 27 (#1854: no spell dealt to the Carver): was 88 / 390 / 12109.
+  // 2.10.487 (rules 28's Empty Face, the first skill set on it, its late
+  // foes; the simulator placing a skill as the app's offer does): was 97 / 392 / 12190.
+  // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+  // condition told before it; and the simulated hero rolling the Empty Face
+  // again as a player does, QA's find): was
+  // 113 / 380 / 12076.
+  // Rules 31 (#1917): was 115 / 385 / 12121.
+  // The simulator plays the skills' extras (#1798, QA's OK): was
+  // 120 / 390 / 12202.
+  // Whirlwind's half splash (#1879) and the merchant of floor 9 (#1241): was
+  // 121 / 391 / 12212.
+  // 2.10.530, rules 33 live (QA's OK; on rules 32 the bot still gives the
+  // old pin): was 114 / 391 / 12171.
+  // 2.10.538, rules 34 live (QA's OK; on rules 33 the bot still gives the
+  // old pin): was 124 / 398 / 12301.
+  // 2.10.543, the simulator plays the app's fight (QA's OK): was
+  // 115 / 397 / 12289.
+  // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 135 / 398 / 12401.
+  const all = (top: 135, floor20: 398, floorSum: 12383);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.
@@ -285,6 +397,8 @@ void main() {
         reason: 'the bot\'s climb does not play a rule of v2.10.200');
   });
 
+  // #1795 (a placed skill takes its face alone, for new climbs): no unlocks
+  // was 17 / 143 / 8058; all unlocks unchanged.
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());
     expect(m, none,

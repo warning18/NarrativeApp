@@ -9,12 +9,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
+import '../../combat/combat_engine.dart'
+    show SkillPowerKind, applySkillTier, maxSkillTier, skillPowerAt;
 import '../../combat/dice_faces.dart' show faceSkillId, limitedFaceAssignments;
 import '../../data/tower/tower_basic_skills.dart' show basicSkillsOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_run.dart';
 import '../../gamedata/db_schema.dart';
+import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/motion.dart';
@@ -26,14 +28,16 @@ import 'ink/ink_palette.dart';
 import 'tower_basic_marks.dart' show towerBasicUnitKey;
 import 'tower_skill_info.dart';
 
-/// The indexes of the faces of [faces] that hold [skillId]: a Skill face by
-/// the skill set on it ([assigned], by index) or else linked to it.
+/// The indexes of the faces of [faces] that hold [skillId]: any face the
+/// skill is set on ([assigned], by index: a numbered face such as Guard
+/// too), or else a Skill face linked to it.
 List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
     Map<String, String> assigned, String skillId) {
   return [
     for (final (i, f) in faces.indexed)
-      if (f['type'] == 'Skill' &&
-          (assigned['$i'] ?? '${f['linkedSkillID'] ?? ''}') == skillId)
+      if (assigned.containsKey('$i')
+          ? assigned['$i'] == skillId
+          : f['type'] == 'Skill' && '${f['linkedSkillID'] ?? ''}' == skillId)
         i,
   ];
 }
@@ -43,9 +47,51 @@ List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
 /// applySkillTier, no second formula). Each row is its label key and the two
 /// values as written.
 List<({String key, String from, String to})> towerRankDieNumbers(
-    Map<String, dynamic> skill, int tier) {
+    Map<String, dynamic> skill, int tier,
+    {int? baseDamage,
+    int? nextBaseDamage,
+    bool wardRanks = false,
+    bool rankFloor = false}) {
   final next = (tier + 1).clamp(0, maxSkillTier);
-  final a = applySkillTier(skill, tier), b = applySkillTier(skill, next);
+  // With the hero's base damage: the whole blow, as the fight resolves it
+  // (#1856: the skill's own addition alone read "3 to 4" at every rank).
+  if (baseDamage != null) {
+    final a = skillPowerAt(skill, tier,
+        baseDamage: baseDamage, wardRanks: wardRanks, rankFloor: rankFloor);
+    // [nextBaseDamage]: the hero's once the card's +1 stat is in (the
+    // card's chip, towerNudgeOn).
+    final b = skillPowerAt(skill, next,
+        baseDamage: nextBaseDamage ?? baseDamage,
+        wardRanks: wardRanks,
+        rankFloor: rankFloor);
+    // Rules 33 (rankFloor): a mana skill's rank gives a mana (Channel,
+    // Prayer), told as such.
+    if (a != null &&
+        b != null &&
+        (a.kind == SkillPowerKind.damage ||
+            a.kind == SkillPowerKind.heal ||
+            (rankFloor && a.kind == SkillPowerKind.mana))) {
+      return [
+        (
+          key: switch (a.kind) {
+            SkillPowerKind.heal => 'tower_rank_die_heal',
+            SkillPowerKind.mana => 'tower_rank_die_mana',
+            _ => 'tower_rank_die_damage',
+          },
+          from: '${a.value}',
+          to: '${b.value}'
+        )
+      ];
+    }
+  }
+  final a = applySkillTier(skill, tier,
+          wardRanks: wardRanks,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage ?? 0),
+      b = applySkillTier(skill, next,
+          wardRanks: wardRanks,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage ?? 0);
   int n(Map<String, dynamic> m, String k) => (m[k] as num?)?.toInt() ?? 0;
   final rows = <({String key, String from, String to})>[];
   if (n(b, 'damageMod') != n(a, 'damageMod')) {
@@ -60,6 +106,13 @@ List<({String key, String from, String to})> towerRankDieNumbers(
       key: 'tower_rank_die_heal',
       from: '${n(a, 'healAmount')}',
       to: '${n(b, 'healAmount')}'
+    ));
+  }
+  if (n(b, 'blockAmount') != n(a, 'blockAmount')) {
+    rows.add((
+      key: 'tower_rank_die_block',
+      from: '${n(a, 'blockAmount')}',
+      to: '${n(b, 'blockAmount')}'
     ));
   }
   if (rows.isEmpty) {
@@ -80,6 +133,7 @@ class TowerRankDie extends ConsumerWidget {
     required this.skillId,
     this.tile = 46,
     this.tier = 0,
+    this.nudge,
   });
 
   final TowerRun run;
@@ -91,6 +145,10 @@ class TowerRankDie extends ConsumerWidget {
 
   /// A face's side.
   final double tile;
+
+  /// The stat the card's "+1" chip raises (towerNudgeOn): the step's
+  /// number is the hero's with it.
+  final String? nudge;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -119,12 +177,20 @@ class TowerRankDie extends ConsumerWidget {
             (
               key: 'tower_basic_rank_gain',
               from: '',
-              to: tr(ref, towerBasicUnitKey(basicType))
+              to: trFor(
+                  ref.watch(appLanguageProvider), towerBasicUnitKey(basicType),
+                  calling: run.professionId)
             )
           ]
         : skillRow == null
             ? const <({String key, String from, String to})>[]
-            : towerRankDieNumbers(skillRow, tier);
+            : towerRankDieNumbers(skillRow, tier,
+                baseDamage: hero.baseDamage,
+                nextBaseDamage: nudge == null
+                    ? null
+                    : (hero.copy()..addAbilities({nudge!: 1})).baseDamage,
+                wardRanks: run.wardRanks,
+                rankFloor: run.rankFloor);
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);

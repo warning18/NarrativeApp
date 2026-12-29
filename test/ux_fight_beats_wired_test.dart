@@ -41,15 +41,17 @@ void main() {
     await rig.openTower();
     for (var i = 0; i < 100; i++) {
       if (find.byType(FightScreen).evaluate().isNotEmpty) break;
-      if (rig.has('tower_fight')) await rig.tapKey('tower_fight');
+      if (rig.has('tower_foe_banner')) {
+        // By the bonfire the flag is the way in (v2.10.403): two taps.
+        await tester.tap(find.byKey(const Key('tower_foe_banner')));
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(find.byKey(const Key('tower_foe_banner')));
+      }
       await tester.pump(const Duration(milliseconds: 100));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
     expect(find.byType(FightScreen), findsOneWidget);
-    if (find.byKey(const Key('fight_enter_battle')).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(const Key('fight_enter_battle')));
-    }
     for (var i = 0;
         i < 80 &&
             FigureAnchors.figures.where(FigureAnchors.hasSprite).length < 2;

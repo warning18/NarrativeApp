@@ -1,7 +1,7 @@
-// Discovering the Tower, the fight board: on a first climb the FAST pill, the
-// hero's odds plates and the kept-dice strip are not on the board; they come
-// with the third fight (the pill and the plates) and with the first die kept
-// (the strip). "Show everything" has them all from the start.
+// Discovering the Tower, the fight board: on a first climb the hero's odds
+// plates and the kept-dice strip are not on the board; they come with the
+// third fight (the plates) and with the first die kept (the strip). "Show
+// everything" has them all from the start.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,8 +10,10 @@ import 'package:narrative_data_app/screens/tower/tower_discovery.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   setUp(() => towerDiscoveryOn = true);
   tearDown(() => towerDiscoveryOn = false);
 
@@ -30,14 +32,9 @@ void main() {
       }, size: const Size(384, 832), fightSeed: 7);
       await rig.openTower();
       await rig.tapKey('tower_fight', rounds: 14);
-      final enter = find.textContaining('Enter Battle');
-      await tester.ensureVisible(enter.last);
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(enter.last);
       await rig.settle(70);
       await tester.tap(find.textContaining('Roll Dice').last);
       await rig.settle(60);
-      expect(rig.has('fight_fast_pill'), all, reason: 'fast pill, all=$all');
       expect(rig.has('tower_odds_dodge'), all, reason: 'odds, all=$all');
       expect(rig.has('tower_kept_strip'), all, reason: 'kept strip, all=$all');
       // A die kept brings the strip, for good.

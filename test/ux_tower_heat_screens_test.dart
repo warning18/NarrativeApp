@@ -24,6 +24,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+import 'package:narrative_data_app/widgets/ink_popup.dart';
 
 TowerRun _run(int heat, {TowerStatus status = TowerStatus.climbing}) =>
     TowerRun(
@@ -81,7 +82,7 @@ void main() {
       expect(find.byKey(Key('tower_heat_$h')), findsOneWidget, reason: '$h');
     }
     expect(find.byKey(const Key('tower_heat_4')), findsNothing);
-    expect(find.text('Win the top at Smoke to open'), findsOneWidget);
+    expect(find.text('Win at the top (Smoke) to open'), findsOneWidget);
     await t.tap(find.byKey(const Key('tower_heat_1')));
     await t.pump();
     expect(find.text('Marks ×1.25'), findsWidgets);
@@ -96,6 +97,12 @@ void main() {
     await _settle(t);
     expect(find.text('Curses in force this climb'), findsOneWidget);
     expect(find.text('new'), findsOneWidget);
+    // Its one button only closes: a flat line, clear of the iron frame.
+    final close = find.byKey(const Key('tower_heat_curses_close'));
+    _clearOfFrame(t, close);
+    await t.tap(close);
+    await _settle(t);
+    expect(find.text('Curses in force this climb'), findsNothing);
   });
 
   testWidgets('the end screen: the level, the level opened, Ash conquered',
@@ -107,14 +114,14 @@ void main() {
             progress: const TowerProgress(heatWon: 3),
             heatBefore: 2));
     expect(find.text('Flame · marks ×1.75'), findsOneWidget);
-    expect(find.text('Pyre is open'), findsOneWidget);
+    expect(find.text('Open: Pyre'), findsOneWidget);
     await _open(
         t,
         TowerEndScreen(
             run: _run(3, status: TowerStatus.won),
             progress: const TowerProgress(heatWon: 3),
             heatBefore: 3));
-    expect(find.text('Pyre is open'), findsNothing);
+    expect(find.text('Open: Pyre'), findsNothing);
     await _open(
         t,
         TowerEndScreen(
@@ -181,4 +188,21 @@ void main() {
               heatBefore: 4));
     }
   });
+}
+
+/// Whether [button] stands wholly inside the iron frame of the dialog around
+/// it, clear of the frame's ring (consistency PR 2: no button cut by it).
+void _clearOfFrame(WidgetTester t, Finder button) {
+  final dialog = find.ancestor(of: button, matching: find.byType(Material));
+  final frame = t.widgetList<Material>(dialog).firstWhere(
+      (m) => m.shape is InkPopupBorder,
+      orElse: () => throw TestFailure('no iron frame around the button'));
+  final box = t.getRect(find.byWidget(frame));
+  final ring = (frame.shape! as InkPopupBorder).inset;
+  final r = t.getRect(button);
+  expect(
+      box.deflate(ring - 0.5).contains(r.topLeft) &&
+          box.deflate(ring - 0.5).contains(r.bottomRight),
+      isTrue,
+      reason: 'button $r cut by the frame $box (ring $ring)');
 }

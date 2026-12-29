@@ -28,8 +28,10 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   setUp(() {
     rootBundle.clear();
     InkSprites.reset();
@@ -86,13 +88,6 @@ void main() {
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      final enter = find.text(trFor(lang, 'enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(14);
-      }
       final roll = find.text(trFor(lang, 'roll_dice_button'));
       if (roll.evaluate().isNotEmpty) {
         await tester.tap(roll.first);

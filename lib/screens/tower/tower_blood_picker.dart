@@ -8,10 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
+import '../../l10n/app_locale.dart' show appLanguageProvider;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
-import 'tower_ink_tabs.dart' show InkFaceRow;
+import 'tower_ink_tabs.dart' show InkFaceRow, towerFaceKindAbbr;
 import 'tower_store_menu.dart' show TowerSmithDie;
 
 /// Opens the picker; resolves to (die index, face) or null when closed.
@@ -21,24 +22,16 @@ Future<({int die, int face})?> showTowerBloodPicker(
   required String price,
   required List<TowerSmithDie> dice,
   required List<TowerSmithFace> Function(int dieIndex) faces,
+  Map<String, String> Function(int dieIndex)? skills,
 }) =>
     showModalBottomSheet<({int die, int face})>(
       context: context,
-      backgroundColor: inkBlack,
       isScrollControlled: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
       builder: (_) => TowerBloodPicker(
-          title: title, price: price, dice: dice, faces: faces),
+          title: title, price: price, dice: dice, faces: faces, skills: skills),
     );
-
-const _abbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Skill': 'SKL',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
 
 class TowerBloodPicker extends ConsumerStatefulWidget {
   const TowerBloodPicker({
@@ -47,12 +40,16 @@ class TowerBloodPicker extends ConsumerStatefulWidget {
     required this.price,
     required this.dice,
     required this.faces,
+    this.skills,
   });
 
   final String title;
   final String price;
   final List<TowerSmithDie> dice;
   final List<TowerSmithFace> Function(int dieIndex) faces;
+
+  /// The skill each face holds, by face index (towerSmithSkillsOf).
+  final Map<String, String> Function(int dieIndex)? skills;
 
   @override
   ConsumerState<TowerBloodPicker> createState() => _TowerBloodPickerState();
@@ -65,10 +62,12 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
   @override
   Widget build(BuildContext context) {
     final faces = widget.faces(_die);
+    final skills = widget.skills?.call(_die) ?? const <String, String>{};
     return SafeArea(
       key: const Key('tower_blood_picker'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+        // Clear of the iron sheet's frame (16 at its top and sides).
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(widget.title,
               style: const TextStyle(
@@ -124,8 +123,9 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                       child: InkFaceRow(
                           index: f.face,
                           face: {'type': f.type, 'value': f.value},
-                          skillId: null,
-                          kindAbbr: _abbr[f.type] ?? '',
+                          skillId: skills['${f.face}'],
+                          kindAbbr: towerFaceKindAbbr(
+                              f.type, ref.watch(appLanguageProvider)),
                           selected: _face == f.face,
                           effect: f.honesLeft > 0
                               ? tr(ref, 'tower_merchant_smith_to')
@@ -144,15 +144,11 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
           ),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                key: const Key('tower_blood_back'),
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: inkPaper,
-                    side: const BorderSide(color: inkSlate)),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(tr(ref, 'tower_merchant_back')),
-              ),
+            // It only closes: a gold line, the price flat red beside it.
+            TextButton(
+              key: const Key('tower_blood_back'),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(tr(ref, 'cancel')),
             ),
             const SizedBox(width: 10),
             Expanded(

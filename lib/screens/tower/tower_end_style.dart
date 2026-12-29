@@ -42,7 +42,9 @@ class TowerEndBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+        padding: MediaQuery.sizeOf(context).height < 700
+            ? const EdgeInsets.fromLTRB(20, 12, 20, 10)
+            : const EdgeInsets.fromLTRB(20, 20, 20, 18),
         decoration: BoxDecoration(
             gradient: LinearGradient(
                 begin: Alignment.topCenter,

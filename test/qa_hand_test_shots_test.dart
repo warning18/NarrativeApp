@@ -53,6 +53,7 @@ import 'support/open_game.dart' show storedCityPlans;
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/overflow.dart';
+import 'support/spell_list.dart';
 
 Finder _key(String k) => find.byKey(ValueKey(k));
 
@@ -970,11 +971,11 @@ void main() {
       await tester.tap(find.text('Enter Battle'));
       await fightSettle(tester);
       await shot('watchfire-0-before-cast');
-      await tester.tap(find.text('Mending Light'));
+      await tapSpell(tester, 'spell_mending_light');
       await fightSettle(tester);
       await tester.pump(const Duration(milliseconds: 700));
       await shot('watchfire-1-after-one-cast');
-      await tester.tap(find.text('Mending Light'));
+      await tapSpell(tester, 'spell_mending_light');
       await fightSettle(tester);
       await tester.pump(const Duration(milliseconds: 700));
       await shot('watchfire-2-after-two-casts');

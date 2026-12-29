@@ -59,11 +59,17 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
+import 'package:narrative_data_app/screens/tower/tower_popins.dart'
+    show towerEventHeaded, towerEventOneSheet;
 
+import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_worn.dart';
 
 /// One case: a climb of [seed] on the live rules and events, standing on
 /// [floor], which opens pouch [pouch] of its loot.
@@ -122,6 +128,8 @@ void main() {
       data: data,
       clanPool: towerAllUnlocked.clans,
     ).copyWith(floor: c.floor);
+    // Every slot worn: a piece for an empty one asks nothing (#1944).
+    run = towerAllWorn(run, data);
     if (c.door) {
       run = towerDealDoors(run, data: data);
       final at = run.doorOffer?.indexOf('test') ?? -1;
@@ -321,6 +329,7 @@ void main() {
               // The pop-ins of v2.10.230: the sudden-event card and the
               // ambush banner wait for the final choice too.
               'tower_event_intro',
+              'tower_event_head',
               'tower_ambush_banner',
             ])
               if (has(k)) k,
@@ -431,39 +440,22 @@ void main() {
         await tester.pump();
         await tester.tap(fight.first);
         await settle(10);
-        final back = find.text('Victory! Return');
-        for (var i = 0; i < 300 && back.evaluate().isEmpty; i++) {
-          final enter = find.text('Enter Battle');
-          final confirm = find.text('Confirm');
-          final roll = find.textContaining('Roll Dice');
-          if (enter.evaluate().isNotEmpty) {
-            await tester.ensureVisible(enter);
-            await tester.pump();
-            await tester.tap(enter);
-          } else if (confirm.evaluate().isNotEmpty) {
-            await tester.tap(confirm.first);
-          } else if (roll.evaluate().isNotEmpty) {
-            await tester.tap(roll.first);
-          }
+        final end = FightEnd(tester);
+        for (var i = 0; i < 300 && end.won == null; i++) {
+          await FightPageDriver.of(tester).playOn();
           await tester.pump(const Duration(milliseconds: 400));
           await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 40)));
         }
-        expect(back, findsOneWidget, reason: '$c: the fight was not won');
-        final button = find.ancestor(
-            of: back,
-            matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
-        for (var i = 0; i < 60; i++) {
-          if (has('mercy_finish')) {
-            await tester.tap(byKey('mercy_finish'));
-            await settle(8);
-          }
-          if ((tester.widget(button.first) as ButtonStyleButton).enabled) break;
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 100)));
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        await tester.tap(back.first);
+        expect(end.won, isTrue, reason: '$c: the fight was not won');
+        expect(
+            await end.leave(meanwhile: () async {
+              if (!has('mercy_finish')) return;
+              await tester.tap(byKey('mercy_finish'));
+              await settle(8);
+            }),
+            isTrue,
+            reason: '$c: the won fight cannot be left');
         // Back from the fight: every step is watched from here on.
         for (var i = 0; i < 80 && !has('tower_pouch_step'); i++) {
           await step('coming back from the fight');
@@ -554,12 +546,35 @@ void main() {
       expect(shown, c.event.name,
           reason: '$c: the ${c.event.name} event never showed after the '
               'final choice. On screen: ${keys().join(' ')}');
-      // Every sudden event flips its pop-in card in first: a shortcut, a
-      // parley (v2.10.230) and a setback too (v2.10.232, the user's « Revers »
-      // card).
-      expect(intro, isTrue,
-          reason: '$c: the ${c.event.name} event opened without its pop-in '
-              'card');
+      // A sudden event opens at once in one sheet, headed by its picture and
+      // title (the user's « less is more », round 2: towerEventOneSheet), or
+      // flips its pop-in card in first (v2.10.230); the one behind a door the
+      // player chose is no surprise and opens at once.
+      final oneSheet = towerEventOneSheet.contains(c.event);
+      expect(intro, !c.door && !oneSheet,
+          reason: '$c: the ${c.event.name} event and its pop-in card');
+      if (!c.door && towerEventHeaded.contains(c.event)) {
+        expect(has('tower_event_head'), isTrue,
+            reason: '$c: the ${c.event.name} sheet has no head. '
+                'On screen: ${keys().join(' ')}');
+      }
+      // The tougher fight behind a shortcut is said before the choice.
+      if (c.event == TowerEventKind.shortcut) {
+        final view = tester
+            .widgetList<TowerEventCard>(find.byType(TowerEventCard))
+            .first
+            .view;
+        final elite = view.elite ?? false, pack = view.elitePack ?? false;
+        expect(elite || pack, isTrue, reason: '$c: no Elite on the stair');
+        expect(
+            find.text(trFor(
+                AppLanguage.en,
+                elite
+                    ? 'tower_event_shortcut_elite'
+                    : 'tower_event_shortcut_pack')),
+            findsOneWidget,
+            reason: '$c: the stair\'s Elite is not told');
+      }
 
       // The pick was applied, and the climb stands where the engine says.
       final end = played(won(start), c.pouch)!;

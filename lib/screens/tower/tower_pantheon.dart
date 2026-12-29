@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'tower_tabs_clear.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,14 +58,22 @@ class TowerPantheon extends ConsumerStatefulWidget {
     super.key,
     required this.pouches,
     required this.onOpen,
+    this.standingLine,
     this.professionId = '',
     this.preferredStat = '',
+    this.statPace = false,
   });
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
+
+  /// A clan's line under its banner (tower_oath_line.dart).
+  final String Function(String clanId)? standingLine;
   final String professionId;
   final String preferredStat;
+
+  /// The climb deals the clans' stat cards as v2.10.450 does.
+  final bool statPace;
 
   @override
   ConsumerState<TowerPantheon> createState() => _TowerPantheonState();
@@ -274,6 +283,56 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
             ),
           ));
         }
+        // Each banner's name, small, on the step under it (#1947: three
+        // banners without a name, nothing saying they can be tapped). A tap
+        // on it is a tap on its banner.
+        final gap = n <= 1
+            ? 40.0
+            : [for (var i = 1; i < n; i++) centres[i] - centres[i - 1]]
+                .reduce(math.min);
+        final plateW = gap * s - 6;
+        for (var i = 0; i < n; i++) {
+          final on = _chosen == i, dim = _chosen >= 0 && !on;
+          kids.add(Positioned(
+            left: sx(centres[i]) - plateW / 2,
+            top: sy(121) + bannerH + 4 * s,
+            width: plateW,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _tap(i),
+              child: ExcludeSemantics(
+                child: Opacity(
+                  opacity: dim ? 0.4 : 1,
+                  child: Container(
+                    key: Key('tower_pantheon_name_$i'),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                    decoration: BoxDecoration(
+                        color: inkBlack.withValues(alpha: 0.7),
+                        border: Border.all(
+                            color: on ? inkGold : inkSlate, width: 1)),
+                    // One line, shrunk rather than broken (French, 320 dp,
+                    // 1.3x text).
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(towerPouchLabel(ref, pouches[i]),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(
+                                  color: inkPaper,
+                                  fontSize: 11,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ));
+        }
         return SizedBox(width: w, height: h, child: Stack(children: kids));
       }
 
@@ -311,15 +370,34 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
                   child: IgnorePointer(
                     child: Opacity(
                       opacity: 1 - _zoom.value,
-                      child: Text(tr(ref, 'tower_pantheon_title'),
-                          key: const Key('tower_pantheon_title'),
-                          style: const TextStyle(
-                              fontFamily: InkFonts.display,
-                              fontSize: 20,
-                              color: inkPaper,
-                              shadows: [
-                                Shadow(color: inkBlack, blurRadius: 4)
-                              ])),
+                      // Clear of the bookmarks' tags (#1881: « Choisissez
+                      // un » ran under them): beside, smaller, or below.
+                      child: TowerTabsClear(
+                          lines: [
+                            (tr(ref, 'tower_pantheon_title'), _titleStyle)
+                          ],
+                          // Below the tags, the band stands centred over the
+                          // temple, not stuck to the left.
+                          centreBelow: true,
+                          // On a calm dark band: the temple's roof and columns
+                          // are pale (the playtest read white on white).
+                          builder: (shrink) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: DecoratedBox(
+                                  key: const Key('tower_pantheon_title_band'),
+                                  decoration: BoxDecoration(
+                                      color: inkBlack.withValues(alpha: 0.78),
+                                      borderRadius: BorderRadius.circular(4)),
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      child: _fitTitle(
+                                          shrink,
+                                          Text(tr(ref, 'tower_pantheon_title'),
+                                              key: const Key(
+                                                  'tower_pantheon_title'),
+                                              maxLines: shrink ? 1 : null,
+                                              style: _titleStyle)))))),
                     ),
                   ),
                 ),
@@ -383,7 +461,11 @@ class _TowerPantheonState extends ConsumerState<TowerPantheon>
             padding: const EdgeInsets.only(top: 5),
             child: Text(
                 towerPouchHint(
-                    ref, p, widget.professionId, widget.preferredStat),
+                    ref, p, widget.professionId, widget.preferredStat,
+                    pace: widget.statPace,
+                    standingLine: p.kind == TowerPouchKind.clan
+                        ? widget.standingLine?.call(p.id)
+                        : null),
                 textAlign: TextAlign.center,
                 style: prose(inkOnPaper))),
         const SizedBox(height: 10),
@@ -469,3 +551,16 @@ class _BannerPainter extends CustomPainter {
   bool shouldRepaint(_BannerPainter old) =>
       old.phase != phase || old.img != img || old.px != px;
 }
+
+/// The pantheon's title.
+const TextStyle _titleStyle = TextStyle(
+    fontFamily: InkFonts.display,
+    fontSize: 20,
+    color: inkPaper,
+    shadows: [Shadow(color: inkBlack, blurRadius: 4)]);
+
+/// [title] scaled down to its room on one line when [shrink].
+Widget _fitTitle(bool shrink, Widget title) => shrink
+    ? FittedBox(
+        fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: title)
+    : title;

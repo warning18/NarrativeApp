@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
 
 import 'support/pump.dart';
+import 'support/spell_list.dart';
 
 /// The first settle of a test waits for the game data to load; the later
 /// ones only let the screen catch up.
@@ -152,7 +153,7 @@ void main() {
     await _settle(tester);
     expect(_fire(), 0);
 
-    await tester.tap(find.text('Mending Light'));
+    await tapSpell(tester, 'spell_mending_light');
     await _pumpUntil(tester, () => _shows('recovers'));
     await _settle(tester);
     await tester.tap(find.byIcon(Icons.unfold_more));

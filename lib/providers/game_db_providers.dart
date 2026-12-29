@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../data/description_text.dart';
+import '../combat/dice_faces.dart' show registerSkillNames;
 import '../data/forge_roll.dart' show withForgedVariants;
 import '../gamedata/db_schema.dart';
 import '../gamedata/game_db_repository.dart';
@@ -41,6 +42,16 @@ class _GameDbNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>> {
 
   final GameDbRepository _repository;
   Completer<Map<String, dynamic>> _loaded = Completer();
+
+  // The skills' own names (dice_faces.dart's registerSkillNames), kept in
+  // step with the table as it loads or is edited.
+  @override
+  set state(AsyncValue<Map<String, dynamic>> value) {
+    super.state = value;
+    if (_repository.schema.id == 'skills') {
+      value.whenData(registerSkillNames);
+    }
+  }
 
   Future<void> _load() async {
     state = const AsyncValue.loading();

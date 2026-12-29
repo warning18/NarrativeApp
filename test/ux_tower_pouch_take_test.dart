@@ -18,6 +18,8 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/screens/tower/tower_packet.dart'
+    show towerPacketsOn;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
     show towerPouchTakeOn;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
@@ -97,7 +99,9 @@ void main() {
     await shot('1-resting');
     await tester.tap(find.byKey(const Key('tower_pouch_1')));
     await settle();
-    expect(find.byKey(const Key('tower_pouch_line')), findsOneWidget);
+    // With packets each one's contents stay under it: no separate line.
+    expect(find.byKey(const Key('tower_pouch_line')),
+        towerPacketsOn ? findsNothing : findsOneWidget);
     expect(take().onPressed, isNotNull);
     expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
         reason: 'a tap alone does not open it');
@@ -105,7 +109,9 @@ void main() {
     // Another pouch takes the lift.
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await settle();
-    expect(find.byKey(const Key('tower_pouch_line')), findsOneWidget);
+    // With packets each one's contents stay under it: no separate line.
+    expect(find.byKey(const Key('tower_pouch_line')),
+        towerPacketsOn ? findsNothing : findsOneWidget);
     await shot('3-other');
     await tester.tap(find.byKey(const Key('tower_pouch_take')));
     await settle();

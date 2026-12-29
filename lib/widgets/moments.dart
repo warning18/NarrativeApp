@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'overlay_place.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -102,6 +103,8 @@ Offset centreOf(BuildContext context) {
 /// face snapped onto a die.
 void showBurst(BuildContext context,
     {required Offset at, required Color colour, int count = 14}) {
+  // [at] is a place on the screen; the sparks are drawn on the overlay.
+  at = toOverlay(context, at);
   final rng = math.Random(at.dx.toInt() * 31 + at.dy.toInt());
   final sparks = [
     for (var i = 0; i < count; i++)
@@ -139,6 +142,9 @@ void showBurst(BuildContext context,
 /// Coins flying from [from] to [to] (a purchase, gold earned).
 void showCoinFlight(BuildContext context,
     {required Offset from, required Offset to, int count = 6}) {
+  // [from] and [to] are places on the screen; the coins fly on the overlay.
+  from = toOverlay(context, from);
+  to = toOverlay(context, to);
   const gold = Palette.goldDark;
   _overlayFor(
     context,

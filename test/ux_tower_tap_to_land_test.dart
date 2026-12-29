@@ -22,6 +22,7 @@ import 'package:narrative_data_app/screens/tower/tower_look.dart'
 import 'package:narrative_data_app/widgets/fight_plates.dart'
     show FightPlateOverride;
 
+import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
 
 void main() {
@@ -56,13 +57,13 @@ void main() {
           'professionId': 'warrior',
           'ownedDiceIds': ['starter_die'],
           'equippedDiceId': 'starter_die',
-          'maxHealth': 9000,
-          'currentHealth': 9000,
+          'maxHealth': 900,
+          'currentHealth': 900,
         })));
     final enemy = {
       ...jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())[
           'slum_thug'] as Map<String, dynamic>,
-      'maxHealth': 90000,
+      'maxHealth': 900,
     };
     final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
     navigator.push(MaterialPageRoute<bool>(
@@ -86,7 +87,8 @@ void main() {
 
     // Roll, then tap the bare board 200 ms in: the dice are at rest and the
     // buttons are there well before a full throw (2.25 s) has run.
-    await t.tap(find.textContaining('Roll Dice').first);
+    expect(await FightPageDriver.wait(t, (page) => page.canRoll), isTrue);
+    await FightPageDriver.of(t).roll();
     for (var i = 0; i < 4; i++) {
       await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 2)));
@@ -94,13 +96,13 @@ void main() {
     }
     await t.tapAt(const Offset(206, 560));
     var ms = 0;
-    while (find.text('Confirm').evaluate().isEmpty && ms < 4000) {
+    while (!FightPageDriver.of(t).canConfirm && ms < 4000) {
       await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 2)));
       await t.pump(const Duration(milliseconds: 50));
       ms += 50;
     }
-    expect(find.text('Confirm'), findsOneWidget);
+    expect(FightPageDriver.of(t).canConfirm, isTrue);
     expect(ms, lessThan(1000), reason: 'landed after $ms ms more');
     // And it still plays out: Confirm resolves the round.
     await t

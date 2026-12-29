@@ -1,0 +1,21 @@
+# The saves of the test players of the new fight page (24 December 2026 and its
+# second round, once the page has its additions): the same players and climbs,
+# so that the marks compare. As players-round-two.txt says, with
+#   QA_SAVES=<folder> QA_SAVES_PLAN=docs/qa/players-fight-page.txt \
+#     flutter test test/qa_tower_make_saves_test.dart
+#
+# The giants
+rogue tower_boss10 1
+mage tower_boss15 1
+warrior tower_boss25 1
+# Three foes; the Descent; the late floors
+cleric tower_3foes 1
+cleric descent_1foes 1
+warrior tower_late 1
+mage tower_late 1
+rogue tower_late 1
+ranger tower_late 1
+cleric tower_late 1
+#
+# Round one's new climbs, by their seed (the hand tool's `seed <n>`):
+#   Carver 1386071440, Drawer 1068017150

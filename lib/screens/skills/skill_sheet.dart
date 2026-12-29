@@ -191,7 +191,9 @@ class _SkillSheet extends ConsumerWidget {
                   rarity.color),
             ]),
             const SizedBox(height: 10),
-            Text(skill['description']?.toString() ?? '',
+            Text(
+                skillDescriptionOf(skill,
+                    language: ref.watch(appLanguageProvider)),
                 style: theme.textTheme.bodyLarge),
             if (table.isNotEmpty) ...[
               const SizedBox(height: 14),

@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'ability_check.dart' show checkBonusFor;
 
 import '../combat/armour_meter.dart';
@@ -26,6 +28,7 @@ import 'character_start.dart';
 import '../combat/squad.dart';
 import '../combat/fight_numbers.dart';
 import '../combat/gear_effects.dart';
+import '../combat/battlefield_condition.dart';
 import '../combat/heal_rules.dart';
 import '../combat/heal_target.dart';
 import '../combat/strike_damage.dart';
@@ -33,6 +36,11 @@ import '../combat/spells.dart';
 import '../combat/element_stacks.dart';
 import '../combat/status_effect.dart';
 import '../combat/drawer_rime.dart';
+import '../combat/carver_bastion.dart';
+import '../combat/carver_core.dart';
+import '../combat/inker_core.dart';
+import '../combat/kindler_core.dart';
+import '../combat/tracker_core.dart';
 import '../combat/drawer_core.dart'
     show
         ashWellDiscountFor,
@@ -100,7 +108,9 @@ part 'sim_combat/sim_spell_cast.dart';
 ///   the longer poisons (no Curse and no telegraph to read here);
 /// - of the perks (see perks.dart), what lays over the gear, Vigor's
 ///   health, the potions' and the mana's (no rerolls, momentum or party);
-/// - no crit/momentum beyond what the engine rolls, and a die rerolled
+/// - the hero's momentum as the fight screen builds it (simMomentum, the
+///   default since 28 December 2026: docs/simulation/sim-app-fight.md;
+///   a companion's strike never takes the surge), and a die rerolled
 ///   only on an empty face -- or, with `rerollWeakFaces`, also on a face
 ///   worth less to the hero than the die's mean (simFaceValue,
 ///   simDieValue), within the round's three rolls (the third kept);
@@ -252,6 +262,10 @@ class SimCharacter {
   /// play it: the Tower's rank-up cards (v2.4.0). The story's simulator
   /// buys none.
   final Map<String, int> skillTiers = {};
+
+  /// Rules 33's rank floor (TowerRun.rankFloor): a ranked skill is worth its
+  /// floored numbers (applySkillTier) wherever this hero weighs its skills.
+  bool rankFloor = false;
   final List<SpellSpec> knownSpells;
 
   int potions;
@@ -326,7 +340,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       if (v > now) better.add((id: id, faces: faces, placed: placed, value: v));
@@ -371,7 +387,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       if (!simDieHitsWeakness(faces, placed, skills, foes)) continue;
       matchOwned = true;
       final v = simDieValueAgainst(faces, placed, skills, foes,
@@ -402,7 +420,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       if (simDieHitsWeakness(e.value, placed, skills, foes)) return true;
     }
     return false;
@@ -821,7 +841,9 @@ class SimCharacter {
               current: const {},
               unlocked: unlockedSkillIds,
               skills: skills,
-              tiers: skillTiers),
+              tiers: skillTiers,
+              rankFloor: rankFloor,
+              baseDamage: baseDamage),
           skills,
           damage: baseDamage,
           caster: caster,
@@ -959,7 +981,9 @@ class SimCharacter {
           current: const {},
           unlocked: unlockedSkillIds,
           skills: skills,
-          tiers: skillTiers);
+          tiers: skillTiers,
+          rankFloor: rankFloor,
+          baseDamage: baseDamage);
       final v = simDieValue(faces, placed, skills,
           damage: baseDamage, caster: caster, maxHealth: maxHealth);
       // Bought only when it would be rolled: worth more, and its trial
@@ -1062,6 +1086,7 @@ class SimCharacter {
         ..policy = policy
         ..ownedItemIds.addAll(ownedItemIds)
         ..diceId = diceId
+        ..rankFloor = rankFloor
         ..ownedDice.addAll({
           for (final MapEntry(:key, :value) in ownedDice.entries)
             key: List.of(value),
@@ -1146,6 +1171,55 @@ const Map<int, double> _packStatMultipliers = packStatMultipliers;
 const int _potionHeal = potionHealAmount;
 const int _maxRolls = maxRollsPerTurn;
 
+/// Tests only: how often the simulated hero rolled rules 28's Empty Face
+/// with nothing set on it, and how often it kept one while a roll was left
+/// (a player never does: it casts nothing).
+@visibleForTesting
+int debugSimEmptyFaceRolled = 0;
+
+/// The simulated hero plays a skill's extras as the app's fight does
+/// (#1798; fight_rounds.dart): a pierce, a splash on the other foes, a
+/// status on every foe, a second status, a cleanse. Not played yet: a
+/// shield's reflect, a free reroll next round, a charged momentum (two
+/// rare skills). Tests only: false plays them as plain hits, as before.
+@visibleForTesting
+bool simSkillExtras = true;
+
+/// The app's fight, as the fight screen plays it (the simulator's default
+/// since the user's yes of 28 December 2026, docs/simulation/sim-app-fight.md;
+/// tests only: false plays the simulator as it stood before). [simEchoFaces]: an Echo face plays
+/// the face the hero played last round (fight_dice_rules.dart _playedFor),
+/// and the calling's meter counts the copy (the December fixes).
+/// [simMomentum]: the party's momentum (fight_rounds.dart): each blow
+/// landed adds 1 up to [simMomentumNeeded], a blow taken takes 1 off, a
+/// full momentum makes the next strike a sure critical; Hawk's Mark fills
+/// it. [simWardBite]: a ward's shield (Thornwall, Frost Margin) lays its
+/// status on the foe that strikes it. [simBonusRolls]: Windwalker's roll
+/// granted to the next round.
+@visibleForTesting
+bool simEchoFaces = true;
+@visibleForTesting
+bool simMomentum = true;
+@visibleForTesting
+bool simWardBite = true;
+@visibleForTesting
+bool simBonusRolls = true;
+
+/// The hits a momentum surge needs (the fight screen's threshold).
+const int simMomentumNeeded = 3;
+
+/// Tests only: how often each of them played (echo, surge, charge, ward,
+/// bonusRoll).
+@visibleForTesting
+final Map<String, int> debugSimAppFight = {};
+
+/// Tests only: how often each extra was played (pierce, splash, statusAll,
+/// second, cleanse).
+@visibleForTesting
+final Map<String, int> debugSimExtras = {};
+@visibleForTesting
+int debugSimEmptyFaceKeptEarly = 0;
+
 /// Plays one fight of [character] against [enemies] (id -> record; a pack
 /// when more than one) in [chapter], mutating the character (health, mana,
 /// potions, tallies) the way the app's own fight leaves the session. On a
@@ -1161,7 +1235,9 @@ const int _maxRolls = maxRollsPerTurn;
 /// only an empty one. [ambush] opens the fight with the enemies' turn
 /// before the party's first roll (the fight screen's
 /// BattlefieldCondition.ambush; its hidden intents are not modelled: the
-/// hero here never reads them); [damageMultiplier] is the fight screen's
+/// hero here never reads them); [condition] is any battlefield condition,
+/// as the fight screen plays it (Dark does nothing: it only hides intents);
+/// [damageMultiplier] is the fight screen's
 /// `EncounterModifiers.damageMultiplier` (the enemies' damage only, after
 /// the curve). [spareFaces], when given, is a second die rolled once as
 /// the first round's die is played, its face played before it, with the
@@ -1199,6 +1275,7 @@ SimFightOutcome simulateSimFight({
   bool elite = false,
   bool rerollWeakFaces = false,
   bool ambush = false,
+  BattlefieldCondition? condition,
   double damageMultiplier = 1.0,
   List<Map<String, dynamic>> spareFaces = const [],
   Map<String, String> spareAssignments = const {},
@@ -1211,6 +1288,18 @@ SimFightOutcome simulateSimFight({
   double? blowCapShare,
   bool foeRealDice = false,
   bool armourMeter = false,
+  bool carverOn = false,
+  bool inkerOn = false,
+  bool kindlerOn = false,
+  bool kindlerSpells = false,
+  bool sigilHoldsShatter = false,
+  bool kindlerOverheal = false,
+  bool towerRules = false,
+  bool wardRanks = false,
+  bool rankFloor = false,
+  bool stunRule = false,
+  double foeHealthTimes = 1.0,
+  bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
   recap?.foesRolled(
@@ -1241,7 +1330,7 @@ SimFightOutcome simulateSimFight({
     affixes: affixes,
     elite: elite,
     rerollWeakFaces: rerollWeakFaces,
-    ambush: ambush,
+    condition: ambush ? BattlefieldCondition.ambush : condition,
     damageMultiplier: damageMultiplier,
     spareFaces: spareFaces,
     spareAssignments: spareAssignments,
@@ -1254,6 +1343,18 @@ SimFightOutcome simulateSimFight({
     blowCapShare: blowCapShare,
     foeRealDice: foeRealDice,
     armourMeter: armourMeter,
+    carverOn: carverOn,
+    inkerOn: inkerOn,
+    kindlerOn: kindlerOn,
+    kindlerSpells: kindlerSpells,
+    sigilHoldsShatter: sigilHoldsShatter,
+    kindlerOverheal: kindlerOverheal,
+    towerRules: towerRules,
+    wardRanks: wardRanks,
+    rankFloor: rankFloor,
+    stunRule: stunRule,
+    foeHealthTimes: foeHealthTimes,
+    trackerOn: trackerOn,
     rimeSkills: rimeSkills,
   ).._setup();
   return fight.run();

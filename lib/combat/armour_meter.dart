@@ -94,9 +94,10 @@ int armourMeterFlatCut(int armour) => (max(0, armour) * _flatShare).floor();
 /// of [maxHealth]; never lowered (a meter past the cap is kept). The fight
 /// screen's Confirm and its preview of the foes' blows both add this way,
 /// so the bar's read before Confirm is the round's.
-int armourMeterGained(int meter, int gain, int maxHealth) => gain <= 0
-    ? meter
-    : max(meter, min(armourMeterCap(maxHealth), meter + gain));
+int armourMeterGained(int meter, int gain, int maxHealth, {int? cap}) =>
+    gain <= 0
+        ? meter
+        : max(meter, min(cap ?? armourMeterCap(maxHealth), meter + gain));
 
 /// What a heal of [healed] adds to the meter.
 int armourMeterFromHeal(int healed) => (max(0, healed) * _healShare).floor();
@@ -119,10 +120,10 @@ int armourMeterOpening(int armour, int maxHealth) =>
 
 /// The meter [meter] raised by a turn's [block], for a hero of [maxHealth]:
 /// never past the cap, and never lowered by it.
-int armourMeterRaised(int meter, int block, int maxHealth) {
+int armourMeterRaised(int meter, int block, int maxHealth, {int? cap}) {
   if (block <= 0) return meter;
-  return max(
-      meter, min(armourMeterCap(maxHealth), meter + block * _blockScale));
+  return max(meter,
+      min(cap ?? armourMeterCap(maxHealth), meter + block * _blockScale));
 }
 
 /// A blow of [damage] met by the meter [meter]: what gets through, and the

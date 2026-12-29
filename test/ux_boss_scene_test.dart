@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_descent.dart'
+    show descentGuardians;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -27,6 +29,7 @@ import 'package:narrative_data_app/widgets/fight_sprites.dart'
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
@@ -65,17 +68,11 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await tapKey('tower_continue');
   await tapKey('tower_fight');
   await settle(12);
-  final enter = find.text('Enter Battle');
-  if (enter.evaluate().isNotEmpty) {
-    await tester.ensureVisible(enter);
-    await tester.pump();
-    await tester.tap(enter);
-    await settle(14);
-  }
   return c;
 }
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();
@@ -88,6 +85,12 @@ void main() {
       for (final pool in towerWardens.values) ...pool,
     };
     expect(ids.length, 20);
+    // The Green Descent's guardians (2.10.438), the Gardener, its heart, too
+    // (2.10.454).
+    ids.addAll({
+      for (final pool in descentGuardians.values) ...pool,
+    });
+    expect(ids.length, 25);
     for (final id in ids) {
       expect(bossSouthAsset(id), isNotNull, reason: id);
       expect(File(bossSouthAsset(id)!).existsSync(), isTrue, reason: id);
@@ -109,8 +112,10 @@ void main() {
 
   for (final (floor, w, scene) in [
     (1, 412.0, false),
-    (20, 412.0, true),
-    (20, 360.0, true),
+    // Floors 10, 15, 20, 25 and 30 are the colossus pages now
+    // (ux_colossus_page_test); the wardens' scene stays on floor 5.
+    (10, 412.0, false),
+    (10, 360.0, false),
     (5, 412.0, true),
   ]) {
     testWidgets('floor $floor at ${w.toInt()}: the boss scene is $scene',

@@ -16,9 +16,11 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 void main() {
+  pinTodaysFightPage();
   setUp(() {
     rootBundle.clear();
     InkSprites.reset();
@@ -55,10 +57,6 @@ void main() {
     await tapKey('menu_tower');
     await tapKey('tower_continue');
     await tapKey('tower_fight');
-    final enter = find.text('Enter Battle');
-    await tester.ensureVisible(enter);
-    await tester.pump();
-    await tester.tap(enter);
     await settle(14);
 
     // The plates: names and bars with "29 / 29" inside them (v2.10.43).

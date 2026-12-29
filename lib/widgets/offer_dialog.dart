@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../combat/combat_engine.dart' show applySkillTier;
 import '../combat/dice_faces.dart'
-    show dieDisplayName, skillDisplayName, skillRarity;
+    show dieDisplayName, skillDescriptionOf, skillDisplayName, skillRarity;
 import '../combat/specialisations.dart' show specId;
 import '../data/camp_rolls.dart' show suitorBanishable;
 import '../data/companion_remarks.dart';
@@ -197,7 +197,7 @@ String _giftEffect(
       ].join(' · ');
       return line.isNotEmpty
           ? line
-          : firstSentence(skill['description']?.toString() ?? '');
+          : firstSentence(skillDescriptionOf(skill, language: lang));
     case GiftKind.sign:
       final sign = tables.signs[gift.id];
       if (sign == null) return '';
@@ -1743,7 +1743,7 @@ class _GiftBody extends StatelessWidget {
           if (base.isNotEmpty)
             trFor(lang, 'offer_ascension_line')
                 .replaceAll('{skill}', skillDisplayName(base, language: lang)),
-          skill?['description']?.toString() ?? '',
+          skillDescriptionOf(skill, language: lang),
         ]);
       case GiftKind.object:
         final item = items[gift.id] as Map<String, dynamic>?;

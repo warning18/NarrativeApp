@@ -6,9 +6,15 @@
 // measured with it); [SimPolicy.competent] plays those choices the way a
 // competent real player would, so its numbers read as "the game for
 // someone who plays it well"; [SimPolicy.typical] sits between them.
+import 'dart:math' show max;
+
 import '../combat/combat_engine.dart'
-    show applySkillTier, elementFieldPrefixes, elementMultiplierFor;
-import '../combat/dice_faces.dart' show isOpenSkillFace;
+    show
+        applySkillTier,
+        channeledPower,
+        elementFieldPrefixes,
+        elementMultiplierFor;
+import '../combat/dice_faces.dart' show isOpenSkillFace, isTowerEmptyFace;
 import '../combat/face_element.dart' show faceHitElement;
 import '../combat/face_keywords.dart';
 import '../combat/gear_effects.dart';
@@ -189,16 +195,28 @@ bool _isManaSkill(Map<String, dynamic> skills, String skillId) {
 /// skill with no tier, the ranked by their score at their tier, so a tier
 /// once given keeps its face while the die has one (#1147: a later skill,
 /// or the die rolled afresh, no longer pushes it off).
+///
+/// [taken]: faces already spoken for (a skill the player set there): left
+/// out, no skill dealt to them (#1795).
 Map<String, String> simSkillAssignments({
   required List<Map<String, dynamic>> faces,
   required Map<String, String> current,
   required Iterable<String> unlocked,
   required Map<String, dynamic> skills,
   Map<String, int> tiers = const {},
+  Set<int> taken = const {},
+  bool rankFloor = false,
+  int baseDamage = 0,
 }) {
   final open = [
     for (var i = 0; i < faces.length; i++)
-      if (isOpenSkillFace(faces[i])) i,
+      if (isOpenSkillFace(faces[i]) &&
+          !isTowerEmptyFace(faces[i]) &&
+          !taken.contains(i))
+        i,
+    // Rules 28's Empty Face last: the technique's face keeps its skill.
+    for (var i = 0; i < faces.length; i++)
+      if (isTowerEmptyFace(faces[i]) && !taken.contains(i)) i,
   ];
   final assignments = <String, String>{};
   final placed = <String>{};
@@ -210,8 +228,9 @@ Map<String, String> simSkillAssignments({
     }
   }
   int tier(String id) => tiers[id] ?? 0;
-  double score(String id) => simSkillScore(
-      applySkillTier(skills[id] as Map<String, dynamic>, tier(id)));
+  double score(String id) =>
+      simSkillScore(applySkillTier(skills[id] as Map<String, dynamic>, tier(id),
+          rankFloor: rankFloor, baseDamage: baseDamage));
   final ranked = [
     for (final id in unlocked)
       if (!placed.contains(id) &&
@@ -328,6 +347,30 @@ double simFaceValue(
     return worth;
   }
 
+  // A skill set on a basic face, as the fight plays it (resolvePlayerFace):
+  // the skill at channeled power, an Attack face still striking at least
+  // its own blow and a Heal face still healing at least its own amount.
+  // Until v2.10.440 this rated the face alone, so the preselected face
+  // (towerBestSkillFace) never chose a plain face and overwrote a skill
+  // instead (QA's play of 2.10.411).
+  final held = assignments['$i'] ?? '';
+  if (held.isNotEmpty &&
+      (type == 'Attack' ||
+          type == 'Defend' ||
+          type == 'Heal' ||
+          type == 'Mana')) {
+    final own = switch (type) {
+      'Attack' => strike(damage + v),
+      'Defend' => v * 0.8,
+      'Heal' => v * 0.7,
+      _ => caster ? v * 1.5 : 0.0,
+    };
+    final skill = _isManaSkill(skills, held)
+        ? (caster ? 2.0 : 0.0)
+        : strike(damage + simSkillScore(skills[held] as Map<String, dynamic>?));
+    final cast = skill * channeledPower;
+    return type == 'Attack' || type == 'Heal' ? max(cast, own) : cast;
+  }
   return switch (type) {
     'Attack' => strike(damage + v),
     'Defend' => v * 0.8,
@@ -337,6 +380,8 @@ double simFaceValue(
         final linked = face['linkedSkillID']?.toString() ?? '';
         final id =
             assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
+        // Rules 28's Empty Face with nothing set: it casts nothing.
+        if (id == 'tower_blank') return 0.0;
         if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
         return strike(
             damage + simSkillScore(skills[id] as Map<String, dynamic>?));

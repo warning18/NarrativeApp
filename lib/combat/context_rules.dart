@@ -35,6 +35,10 @@ enum ContextRule {
   desertHeat,
   risingWater,
   sanctified,
+
+  /// Nothing rises, the Tide neither: the Tower's practice fight, whose dummy
+  /// must never wear the hero down (EncounterModifiers.practice).
+  still,
 }
 
 /// The rule of a fight on [stage]: the watch in a city ([city]), a holy
@@ -96,6 +100,7 @@ extension ContextRuleEffects on ContextRule {
   int levelAt(int round) => switch (this) {
         ContextRule.tide => tideLevel(round),
         ContextRule.risingWater => waterLevel(round),
+        ContextRule.still => 0,
         _ => risingLevel(round),
       };
 
@@ -108,7 +113,7 @@ extension ContextRuleEffects on ContextRule {
       String element = 'None',
       bool bossFight = false,
       int? enemyTideCap}) {
-    if (damage <= 0) return damage;
+    if (damage <= 0 || this == ContextRule.still) return damage;
     final tided = tideDamage(damage, round,
         byParty: byParty, bossFight: bossFight, enemyCap: enemyTideCap);
     return switch (this) {
@@ -158,7 +163,7 @@ extension ContextRuleEffects on ContextRule {
   /// The l10n key stem of the rule's log lines (`context_<stem>_omen`,
   /// `context_<stem>_log`); null for the Tide, which has its own.
   String? get logStem => switch (this) {
-        ContextRule.tide => null,
+        ContextRule.tide || ContextRule.still => null,
         ContextRule.townGuards => 'guards',
         ContextRule.marshMist => 'mist',
         ContextRule.desertHeat => 'heat',

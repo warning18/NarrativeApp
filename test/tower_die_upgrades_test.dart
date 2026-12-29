@@ -6,6 +6,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/dice_faces.dart'
+    show isTowerEmptyFace;
+
 import 'package:narrative_data_app/combat/face_smithing.dart';
 import 'package:narrative_data_app/data/tower/tower_bargains.dart';
 import 'package:narrative_data_app/data/tower/tower_coin_sink.dart';
@@ -94,8 +97,20 @@ void main() {
         (before[faces.weak]['value'] as num) - towerSmithDealLoss);
     expect(after[faces.best]['value'],
         (before[faces.best]['value'] as num) + towerSmithDealGain);
-    // The fight's session carries them.
-    expect(towerSessionOf(took, data).upgradesOfDie(faces.die), ups);
+    // The fight's session carries them, and rules 28's Empty Face as a
+    // whole-face change (FaceUpgrade.blank).
+    final session = towerSessionOf(took, data).upgradesOfDie(faces.die)!;
+    expect({
+      for (final e in session.entries)
+        if (!e.value.blank) e.key: e.value
+    }, ups);
+    expect([
+      for (final e in session.entries)
+        if (e.value.blank) int.parse(e.key)
+    ], [
+      for (var i = 0; i < after.length; i++)
+        if (isTowerEmptyFace(after[i])) i
+    ]);
   });
 
   test('the coin sink\'s hones: a shift on an Attack, Defend or Heal face', () {

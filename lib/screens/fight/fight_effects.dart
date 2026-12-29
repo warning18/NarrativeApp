@@ -10,6 +10,9 @@ final Expando<Set<String>> _icedFoes = Expando<Set<String>>('iced foes');
 /// rise from its crack).
 final Expando<bool> _footStamped = Expando<bool>('foot stamped');
 
+/// Who has already been told "Burning!" this fight (by side and position).
+final Expando<Set<String>> _burnWorded = Expando<Set<String>>();
+
 extension _FightEffects on _FightScreenState {
   /// The mixes of two showpieces (v2.10.301), from what the fight already
   /// knows: the Winter Hush marks the foe it froze, and a Wrath of Dawn on that
@@ -48,6 +51,37 @@ extension _FightEffects on _FightScreenState {
     final events = ref.read(fightEventsProvider);
     _fxHitSub = events.hits.listen(_onFxHit);
     _fxTickSub = events.ticks.listen(_onFxTick);
+    _fxBurnSub = events.burns.listen(_onFxBurn);
+    // The foes' turn, in words (the new pages' block under the foes).
+    void note(String text) =>
+        _foeNotes.add((text: text, round: _roundsStarted + 1));
+    // With one foe its name is left out ("Guards (3)", "Burn: −1").
+    String who(String key, String name, {Map<String, String> more = const {}}) {
+      var t = tr(ref, _enemies.length == 1 ? '${key}_one' : key)
+          .replaceAll('{name}', name);
+      more.forEach((k, v) => t = t.replaceAll(k, v));
+      return t;
+    }
+
+    _foeEventSubs
+      ..add(events.guards.listen((e) =>
+          note(who('simple_ev_guards', e.name, more: {'{n}': '${e.amount}'}))))
+      ..add(events.windupsLost.listen((e) => note(who(
+          e.why == FightWindupEnd.broken
+              ? 'simple_ev_broken'
+              : 'simple_ev_stunned',
+          e.name))))
+      ..add(events.ticks.listen((e) {
+        if (!e.target.isFoe ||
+            e.target.index >= _enemies.length ||
+            e.amount <= 0) {
+          return;
+        }
+        note(who('simple_ev_tick', _enemies[e.target.index].displayName, more: {
+          '{status}': tr(ref, 'status_${e.status.name}_label'),
+          '{n}': '${e.amount}'
+        }));
+      }));
     _wordHitSub = events.hits.listen(_onWordHit);
     _wordStatusSub = events.statuses.listen(_onWordStatus);
     _wordDouseSub = events.douses.listen(_onWordDouse);
@@ -61,6 +95,11 @@ extension _FightEffects on _FightScreenState {
   void _panelFxStop() {
     _fxHitSub?.cancel();
     _fxTickSub?.cancel();
+    _fxBurnSub?.cancel();
+    for (final sub in _foeEventSubs) {
+      sub.cancel();
+    }
+    _foeEventSubs.clear();
     _wordHitSub?.cancel();
     _wordStatusSub?.cancel();
     _wordDouseSub?.cancel();
@@ -76,12 +115,20 @@ extension _FightEffects on _FightScreenState {
 
   /// Pops [kind]'s word over [target]'s head, in the lettering the player
   /// chose; nothing with the fight's effects off.
-  void _word(EffectWordKind kind, GlobalKey target, {int delayMs = 0}) {
+  void _word(EffectWordKind kind, GlobalKey target,
+      {int delayMs = 0, bool beside = false}) {
     if (!mounted || !_effectsOn) return;
     _words.show(
         trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
-        delayMs: delayMs);
+        delayMs: delayMs, beside: beside);
   }
+
+  /// Whether [m] losing the round is told in the die's place (_roundLostLine:
+  /// the hero, with nobody else to roll): no small word on them then (#1842).
+  bool _lineTellsLostRound(_PartyMember m) =>
+      m.isPlayer &&
+      (_simple || _colossus != null) &&
+      !_party.any((o) => !o.isPlayer && !o.isKnockedOut);
 
   /// The aim key of whoever [t] names (null when they have left the fight).
   GlobalKey? _aimOf(FightTarget t) {
@@ -121,7 +168,7 @@ extension _FightEffects on _FightScreenState {
 
   /// A status the hit just published set or triggered, in the fight's order
   /// (hit, then its status, then its trigger): Burning!, Frozen!, Shatter!,
-  /// Shocked!, Chain!. The stacks that only count up (Chill, Charge) say
+  /// Shocked!, Chain!, Resists! (a freeze a boss shrugs off). The stacks that only count up (Chill, Charge) say
   /// nothing: their chip on the plate does.
   void _onWordStatus(FightStatusEvent e) {
     final kind = switch (e.kind) {
@@ -130,11 +177,38 @@ extension _FightEffects on _FightScreenState {
       FightStatusKind.shattered => EffectWordKind.shatter,
       FightStatusKind.shocked => EffectWordKind.shocked,
       FightStatusKind.chained => EffectWordKind.chain,
+      // A boss at full Frost holds: it says so (#1842).
+      FightStatusKind.freezeResisted => EffectWordKind.resists,
       _ => null,
     };
     if (kind == null) return;
     final key = _aimOf(e.target);
-    if (key != null) _word(kind, key);
+    if (key == null) return;
+    if (kind == EffectWordKind.frozen &&
+        !e.target.isFoe &&
+        _lineTellsLostRound(_party[e.target.index])) {
+      return;
+    }
+    // "Burning!" is said when the burn is first set, not at every tick that
+    // renews it: the small number says the rest. The mark is forgotten once
+    // the fighter no longer burns.
+    if (kind == EffectWordKind.burn) {
+      final said = _burnWorded[this] ??= <String>{};
+      bool burns(String id) =>
+          (id[0] == 'f'
+                  ? _enemies
+                      .elementAtOrNull(int.parse(id.substring(1)))
+                      ?.statusEffects
+                  : _party
+                      .elementAtOrNull(int.parse(id.substring(1)))
+                      ?.statusEffects)
+              ?.any((x) => x.type == StatusEffectType.burn) ??
+          false;
+      said.removeWhere((id) => !burns(id));
+      final id = '${e.target.isFoe ? 'f' : 'p'}${e.target.index}';
+      if (!said.add(id)) return;
+    }
+    _word(kind, key);
   }
 
   /// A Burn put out (Water or Ice, or a storm at the end of the round).
@@ -163,18 +237,55 @@ extension _FightEffects on _FightScreenState {
         skill = PanelFxSkill.poison;
       }
     }
+    // The bar's big hit draws no blade or line: its word is the blow.
+    if (_isPayoffHit(e) || _felling(e)) return;
     panelFx.play(
       skill: skill,
       onFoe: onFoe,
       index: e.target.index,
       count: onFoe ? _enemies.length : _party.length,
-      strong: e.crit || e.tier == VfxTier.strong || e.tier == VfxTier.mighty,
-      crit: e.crit,
-      text: e.amount > 0 ? '-${e.amount}' : '',
+      // A boss's last blow has no big ring: the figure crumbles instead.
+      strong: !_felling(e) &&
+          (e.crit || e.tier == VfxTier.strong || e.tier == VfxTier.mighty),
+      crit: e.crit && !_felling(e),
+      // The bar's big hit says its word and number once (LOURD 20), so the
+      // plain "-20" is not drawn over it.
+      text: e.amount > 0 && !_isPayoffHit(e) ? '-${e.amount}' : '',
     );
   }
 
+  /// Whether [e] is the blow that beats a boss.
+  bool _felling(FightHitEvent e) {
+    if (!widget.modifiers.tower ||
+        !e.target.isFoe ||
+        e.target.index >= _enemies.length) {
+      return false;
+    }
+    final foe = _enemies[e.target.index];
+    return (!foe.isAlive || foe.currentHealth <= e.amount) &&
+        isBossEnemy(foe.enemyId, foe.data);
+  }
+
+  /// Whether [e] is the hero's blow that spent a class bar this round.
+  bool _isPayoffHit(FightHitEvent e) {
+    if (_payoffWord == null || !e.target.isFoe) return false;
+    final source = e.source;
+    if (source == null || source.isFoe) return false;
+    final hero = _party.indexWhere((m) => m.isPlayer);
+    return hero >= 0 && source.index == hero;
+  }
+
   /// Pulses the bar of a poisoned fighter when its poison ticks.
+  /// The Kindler's fire burning a foe as the round opens: a flame and the
+  /// health it took, on the new pages (the older page has its log line).
+  void _onFxBurn(FightWatchfireBurnEvent e) {
+    if (!mounted || !_effectsOn || !(_simple || _colossus != null)) return;
+    final aim = _aimOf(e.target);
+    if (aim == null || e.amount <= 0) return;
+    _fx(e.light ? VfxStyle.radiance : VfxStyle.flame, aim,
+        text: '-${e.amount}', textKind: VfxTextKind.damage);
+  }
+
   void _onFxTick(FightStatusTickEvent e) {
     if (!mounted || !_effectsOn || !TowerPanelStyle.of(context)) return;
     panelFx.play(
@@ -305,6 +416,7 @@ extension _FightEffects on _FightScreenState {
         actor,
         target);
     var paintedUsed = false;
+    final fit = _paintedFit(painted);
     final pace = _foeTime(1000).inMilliseconds / 1000;
     // A plain strike plays at the weight of the weapon in hand.
     final rarity =
@@ -330,59 +442,131 @@ extension _FightEffects on _FightScreenState {
                 : delayMs);
       }
       if (dealt > 0) {
+        final payoff = actor.isPlayer && _payoffWord != null;
         final power =
             powerFor(dealt, target.maxHealth, critical: result.isCritical);
-        final hitStyle = support ? VfxStyle.slash : style;
-        // A rogue's chain (v2.10.294): one small burst and one small number
-        // for each hit; the numbers add up to the damage dealt, the last
-        // hit takes the remainder. Display only.
-        final parts = painted == null || painted.split < 2
-            ? const <int>[]
-            : splitDamage(dealt, painted.split);
-        if (parts.length > 1) {
-          final gap = (painted!.gap * pace).round();
-          for (var i = 0; i < parts.length; i++) {
-            final last = i == parts.length - 1;
-            final amount = parts[i];
+        // A Tower boss's last blow draws no big ring: the figure crumbles.
+        final felling = widget.modifiers.tower &&
+            !payoff &&
+            !target.isAlive &&
+            isBossEnemy(target.enemyId, target.data);
+        if (felling) {
+          _vfx.play(
+            style: VfxStyle.slash,
+            target: targetKey,
+            source: actorKey,
+            delayMs: delayMs,
+            text: '-$dealt',
+            landed: true,
+            hit: false,
+            timeScale: pace,
+          );
+          paintedUsed = true;
+        } else if (payoff) {
+          // The bar's big hit (the Tower): no strokes, no blade, no rising
+          // number; its word and number land large on the foe's plate in the
+          // bar's colour, as the blow arrives.
+          _vfx.play(
+            style: VfxStyle.slash,
+            // On the simple page the word stands above the foe's head, over its
+            // line, so it never covers the face.
+            target: _simple && _foeTopKey(target.key).currentContext != null
+                ? _foeTopKey(target.key)
+                : _enemyCardKey(target.key),
+            source: actorKey,
+            delayMs: delayMs +
+                (_hpLag ? _foeTime(playerFlightMs).inMilliseconds : 0),
+            text: '$_payoffWord $dealt',
+            textColor: _payoffColor,
+            landed: true,
+            hit: false,
+            timeScale: pace,
+          );
+          // The simple pages (the giants', version C) play the die face's own
+          // effect as well, a touch bigger than a plain blow: the heaviest
+          // blow is their best moment, not only a word.
+          if (_colossus != null || _simple) {
+            // A Fury heavy blow plays Art's heavy slash; any other payoff keeps
+            // its face's own effect.
+            final heavy = _payoffWord == tr(ref, 'fury_heavy').toUpperCase();
+            _vfx.play(
+              style: heavy
+                  ? VfxStyle.heavySlash
+                  : (support ? VfxStyle.slash : style),
+              target: targetKey,
+              source: actorKey,
+              element: element,
+              delayMs: delayMs,
+              power: power * 1.25,
+              accent: vfxAccentOf(skill),
+              timeScale: pace,
+              painted: heavy ? null : painted,
+            );
+            paintedUsed = !heavy && painted != null;
+          } else {
+            // No painted blade either.
+            paintedUsed = true;
+          }
+        } else {
+          final hitStyle = support ? VfxStyle.slash : style;
+          // A rogue's chain (v2.10.294): one small burst and one small number
+          // for each hit; the numbers add up to the damage dealt, the last
+          // hit takes the remainder. Display only.
+          final parts = painted == null || painted.split < 2
+              ? const <int>[]
+              : splitDamage(dealt, painted.split);
+          if (parts.length > 1) {
+            final gap = (painted!.gap * pace).round();
+            for (var i = 0; i < parts.length; i++) {
+              final last = i == parts.length - 1;
+              final amount = parts[i];
+              _vfx.play(
+                style: hitStyle,
+                target: targetKey,
+                source: actorKey,
+                element: element,
+                delayMs: delayMs + i * gap,
+                text: '-$amount',
+                textKind: last && result.isCritical
+                    ? VfxTextKind.crit
+                    : VfxTextKind.damage,
+                power: last ? power : powerFor(amount, target.maxHealth),
+                accent: vfxAccentOf(skill),
+                timeScale: pace,
+                painted: painted.forHit(i, parts.length),
+                scale: fit,
+              );
+            }
+          } else {
             _vfx.play(
               style: hitStyle,
               target: targetKey,
               source: actorKey,
               element: element,
-              delayMs: delayMs + i * gap,
-              text: '-$amount',
-              textKind: last && result.isCritical
-                  ? VfxTextKind.crit
-                  : VfxTextKind.damage,
-              power: last ? power : powerFor(amount, target.maxHealth),
+              delayMs: delayMs,
+              text: '-$dealt',
+              textKind:
+                  result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
+              power: power,
               accent: vfxAccentOf(skill),
+              // The same pace as the rest of the turn: FAST and the Dice speed
+              // shorten the blow's new moves with it.
               timeScale: pace,
-              painted: painted.forHit(i, parts.length),
+              painted: painted,
+              scale: fit,
             );
           }
-        } else {
-          _vfx.play(
-            style: hitStyle,
-            target: targetKey,
-            source: actorKey,
-            element: element,
-            delayMs: delayMs,
-            text: '-$dealt',
-            textKind: result.isCritical ? VfxTextKind.crit : VfxTextKind.damage,
-            power: power,
-            accent: vfxAccentOf(skill),
-            // The same pace as the rest of the turn: FAST and the Dice speed
-            // shorten the blow's new moves with it.
-            timeScale: pace,
-            painted: painted,
-          );
+          paintedUsed = painted != null;
+          if (result.isCritical) {
+            _vfx.play(
+                style: VfxStyle.crit,
+                target: targetKey,
+                delayMs: delayMs + 250);
+          }
         }
-        paintedUsed = painted != null;
-        if (result.isCritical) {
-          _vfx.play(
-              style: VfxStyle.crit, target: targetKey, delayMs: delayMs + 250);
-        }
-      } else {
+      } else if (result.damageDealt > 0) {
+        // A blow the foe's guard took whole. A face that deals no damage by
+        // nature (a prayer, a ward, a hush) draws nothing on the foe.
         _vfx.play(style: VfxStyle.miss, target: targetKey, delayMs: delayMs);
       }
       final inflicted = result.inflictedStatus;
@@ -394,6 +578,17 @@ extension _FightEffects on _FightScreenState {
         );
         if (inflicted.type == StatusEffectType.stun) {
           _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        }
+        // A status laid on every foe (Winter Hush) shows on each.
+        for (final other in _alsoStruck(skill, target)) {
+          final key = _enemyAimKey(other.key);
+          _vfx.play(
+              style: styleForStatus(inflicted.type),
+              target: key,
+              delayMs: delayMs + 350);
+          if (inflicted.type == StatusEffectType.stun) {
+            _word(EffectWordKind.stun, key, delayMs: delayMs + 350);
+          }
         }
       }
       if (drained > 0) {
@@ -447,12 +642,18 @@ extension _FightEffects on _FightScreenState {
       );
       paintedUsed = paintedUsed || painted != null;
     }
-    if (result.manaGained > 0) {
+    // A Drawer's Mana face poured into the pool as it landed (the meter
+    // already moved): the confirm shows only what it still adds (a critical's
+    // extra), so the number and the meter agree.
+    final manaShown = _drawer && actor.isPlayer
+        ? drawerManaAtConfirm(result.manaGained, _drawerPoured)
+        : result.manaGained;
+    if (manaShown > 0) {
       _vfx.play(
         style: VfxStyle.mana,
         target: actorKey,
         delayMs: delayMs,
-        text: '+${result.manaGained}',
+        text: '+$manaShown',
         textKind: VfxTextKind.mana,
         timeScale: pace,
         painted: paintedUsed ? null : painted,
@@ -462,18 +663,43 @@ extension _FightEffects on _FightScreenState {
     // A skill with no number of its own (a shout, a stance) still plays its
     // painted effect: on the hero, or on the foe it was aimed at.
     if (painted != null && !paintedUsed && face.type != 'Empty') {
+      // A face that only mends or guards and gave nothing this time (health
+      // already full) still plays on the hero, never on the foe.
+      final own = result.damageDealt <= 0 &&
+          result.inflictedStatus == null &&
+          skill != null &&
+          (((skill['healAmount'] as num?) ?? 0) > 0 ||
+              ((skill['blockAmount'] as num?) ?? 0) > 0 ||
+              ((skill['manaGain'] as num?) ?? 0) > 0);
+      final onFoe = !(painted.onHero || target == null || own);
       _vfx.play(
         style: style,
-        target: painted.onHero || target == null
-            ? actorKey
-            : _enemyAimKey(target.key),
+        target: onFoe ? _enemyAimKey(target.key) : actorKey,
         source: actorKey,
         element: element,
         delayMs: delayMs,
         hit: false,
         timeScale: pace,
         painted: painted,
+        scale: fit,
       );
+      // An effect with no number that reaches every foe draws on each.
+      if (onFoe) {
+        for (final other in _alsoStruck(skill, target)) {
+          _mixedFx(painted, actor, other);
+          _vfx.play(
+            style: style,
+            target: _enemyAimKey(other.key),
+            source: actorKey,
+            element: element,
+            delayMs: delayMs,
+            hit: false,
+            timeScale: pace,
+            painted: painted,
+            scale: fit,
+          );
+        }
+      }
     }
     if (face.type == 'Empty') {
       _vfx.play(style: VfxStyle.miss, target: actorKey, delayMs: delayMs);
@@ -499,10 +725,60 @@ extension _FightEffects on _FightScreenState {
       source: source,
       element: element,
       delayMs: delayMs,
-      text: text,
+      // A heal that mends nothing (a foe at full health) says no "+0".
+      text: text == '+0' ? null : text,
       textKind: textKind,
       big: big,
       power: power,
+    );
+  }
+
+  /// How big [fx] is drawn beside its usual size: the serpent of Venomous
+  /// Ambush stood taller than the foe and over the plates, so it is brought
+  /// down to its target.
+  double _paintedFit(PaintedFx? fx) =>
+      fx?.effect == 'show_serpent' ? vfxSerpentFit : 1.0;
+
+  /// The other living foes a skill that lays its status on all of them
+  /// (statusAll) reaches beside [target].
+  Iterable<_EnemyMember> _alsoStruck(
+          Map<String, dynamic>? skill, _EnemyMember target) =>
+      skill?['statusAll'] == true
+          ? _enemies.where((e) => e.isAlive && e.key != target.key)
+          : const [];
+
+  /// A blow's share on a neighbour (a chain, a cleave, a volley): the skill's
+  /// own effect, smaller, with its number; never a round target.
+  void _splashFx(_EnemyMember other, int landed,
+      {DiceFaceResult? face,
+      Map<String, dynamic> skills = const {},
+      String element = 'None'}) {
+    if (!_effectsOn) return;
+    final skill = face?.type == 'Skill'
+        ? skills[_effectiveSkillId(face!)] as Map<String, dynamic>?
+        : null;
+    final painted = face == null
+        ? null
+        : paintedFxFor(face.type == 'Skill'
+            ? _effectiveSkillId(face)
+            : face.type == 'Attack'
+                ? 'basic_strike'
+                : null);
+    _vfx.play(
+      style: face == null
+          ? VfxStyle.slash
+          : isSupportSkill(skill)
+              ? VfxStyle.slash
+              : styleForFace(face.type, skill),
+      target: _enemyAimKey(other.key),
+      element: element,
+      delayMs: 200,
+      text: '-$landed',
+      textKind: VfxTextKind.damage,
+      power: vfxSplashPower,
+      timeScale: _foeTime(1000).inMilliseconds / 1000,
+      painted: painted,
+      scale: vfxSplashScale * _paintedFit(painted),
     );
   }
 
@@ -563,6 +839,7 @@ extension _FightEffects on _FightScreenState {
       // The foe's skill plays the closest painted effect (v2.10.281, Art's
       // table of the foe-only skills); a move with none keeps its drawn one.
       painted: paintedFxFor(skillId),
+      scale: _paintedFit(paintedFxFor(skillId)),
     );
     if (damage <= 0 || warded) {
       _vfx.play(
@@ -581,7 +858,9 @@ extension _FightEffects on _FightScreenState {
       );
       // What a foe's blow left on the hero: its word at their head.
       if (inflicted.type == StatusEffectType.stun) {
-        _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        if (!_lineTellsLostRound(target)) {
+          _word(EffectWordKind.stun, targetKey, delayMs: delayMs + 350);
+        }
       } else if (inflicted.type == StatusEffectType.poison) {
         _word(EffectWordKind.poison, targetKey, delayMs: delayMs + 350);
       }

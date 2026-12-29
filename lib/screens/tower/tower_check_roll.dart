@@ -23,6 +23,7 @@ import '../../theme/motion.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/d20_roll.dart';
 import 'ink/ink_palette.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 /// How long the verdict holds once the die has landed.
 const Duration towerCheckHoldPass = Duration(milliseconds: 1000);
@@ -30,7 +31,6 @@ const Duration towerCheckHoldFail = Duration(milliseconds: 1200);
 
 /// How long the alert shows before the fight, and still under Reduce Motion.
 const Duration towerCheckAlert = Duration(milliseconds: 800);
-const Duration towerCheckAlertStill = Duration(milliseconds: 600);
 
 /// The fade out when nothing follows.
 const Duration towerCheckFade = Duration(milliseconds: 300);
@@ -154,11 +154,8 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
               Center(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 28),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: inkBlack.withValues(alpha: 0.97),
-                      border: Border.all(color: inkPaper, width: 2),
-                      borderRadius: BorderRadius.circular(10)),
+                  padding: inkPopupInside(context),
+                  decoration: inkPopupPanel(context),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     if (check != null)
                       D20Roll(

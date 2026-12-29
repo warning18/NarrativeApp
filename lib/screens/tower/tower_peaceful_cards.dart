@@ -8,6 +8,7 @@ import '../../data/tower/tower_fresh.dart'
     show TowerBargainDeal, towerCroupierStat;
 import 'dart:ui' as ui;
 
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,9 +28,15 @@ import '../../widgets/ink_panel.dart';
 import '../../widgets/pixel_glyph.dart';
 import '../../widgets/race_profession_cards.dart' show ClanDisc;
 import 'tower_event_card.dart'
-    show TowerChoiceBlock, TowerEventOutcome, TowerEventTag;
+    show
+        TowerChoiceBlock,
+        TowerEventOutcome,
+        TowerEventPin,
+        TowerEventTag,
+        TowerPinnedChoice,
+        towerEventColumn;
 import 'ink/ink_sprites.dart';
-import 'tower_look.dart' show TowerFoeFigure;
+import 'tower_merchant_keeper.dart' show TowerKeeper, towerKeeperRest;
 
 String _sub(WidgetRef ref, String key, Map<String, Object> values) {
   var text = tr(ref, key);
@@ -124,6 +131,39 @@ class TowerNpcFigure extends StatelessWidget {
 
 /// A card's head (its tag, title and words) with the figure standing at its
 /// right, when there is one.
+/// A keeper standing with his banner (the Hooded Stranger, a rare merchant):
+/// the first frame of his idle sheet (64 x 84, towerKeeperRest), at the card
+/// figures' height, in his own colours.
+class _KeeperFigure extends StatelessWidget {
+  const _KeeperFigure(this.keeper);
+  final TowerKeeper keeper;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = 51.0 * towerNpcScale;
+    final w = h * 64 / 84;
+    return SizedBox(
+      key: Key(keeper == TowerKeeper.hooded
+          ? 'tower_npc_caped'
+          : 'tower_npc_${keeper.name}'),
+      width: w,
+      height: h,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: 0,
+          maxWidth: w * 6,
+          child: Image.asset(towerKeeperRest(keeper).sheet,
+              height: h,
+              fit: BoxFit.fitHeight,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+        ),
+      ),
+    );
+  }
+}
+
 class _Head extends StatelessWidget {
   const _Head({required this.children, this.figure});
 
@@ -146,7 +186,7 @@ class _Head extends StatelessWidget {
 /// The two choices of a card, stacked full width, each a button with what it
 /// costs and gives written under it (the first is the way the card pushes,
 /// the second the way out).
-class _Choice extends StatelessWidget {
+class _Choice extends StatelessWidget implements TowerPinnedChoice {
   const _Choice({
     required this.firstKey,
     required this.first,
@@ -156,7 +196,6 @@ class _Choice extends StatelessWidget {
     required this.onSecond,
     this.firstPre = const [],
     this.firstLines = const [],
-    this.secondLines = const [],
   });
 
   final Key firstKey;
@@ -165,7 +204,7 @@ class _Choice extends StatelessWidget {
   final Key secondKey;
   final String second;
   final VoidCallback? onSecond;
-  final List<Widget> firstPre, firstLines, secondLines;
+  final List<Widget> firstPre, firstLines;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +218,6 @@ class _Choice extends StatelessWidget {
       TowerChoiceBlock(
         button: OutlinedButton(
             key: secondKey, onPressed: onSecond, child: Text(second)),
-        lines: secondLines,
       ),
     ]);
   }
@@ -236,12 +274,15 @@ class TowerParleyCard extends ConsumerWidget {
             .replaceAll('{ability}', tr(ref, '${ability}_label')),
       );
 
-  List<Widget> _passFail(WidgetRef ref) => [
+  // [cost] stands under the success line: it is what a talk that works
+  // gives up, not the price of failing (QA, round 2).
+  List<Widget> _passFail(WidgetRef ref, {Widget? cost}) => [
         TowerEventOutcome(
             Icons.check_circle_outline,
             inkPaper,
             tr(ref, 'tower_parley_pass'),
             _sub(ref, 'tower_parley_pass_text', {'n': landsOn})),
+        if (cost != null) cost,
         TowerEventOutcome(Icons.sports_mma, inkRed,
             tr(ref, 'tower_parley_fail'), tr(ref, 'tower_parley_fail_text')),
       ];
@@ -251,29 +292,26 @@ class TowerParleyCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final faction = clanId == null ? null : ref.watch(factionsProvider)[clanId];
     final signed = modifier >= 0 ? '+$modifier' : '$modifier';
-    return InkPanel(
+    final cost = Padding(
+      // Under the success line's words, past its 16 px mark and gap.
+      padding: EdgeInsets.only(left: oathPass ? 0 : 24, top: 2),
+      child: Text(tr(ref, 'tower_parley_forgo_short'),
+          key: const Key('tower_parley_forgo'),
+          style: theme.textTheme.bodySmall?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: theme.colorScheme.onSurfaceVariant)),
+    );
+    // One frame less (less is more, round 2): the sheet the event opens in
+    // carries its picture and title; the card is its lines and buttons.
+    return Padding(
       key: const Key('tower_parley'),
-      lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: EdgeInsets.zero,
+      child: towerEventColumn(context, [
         if (lead != null) lead!,
-        _Head(
-          figure: towerOfficerClans.contains(clanId)
-              ? const TowerNpcFigure('guardian')
-              : foeId == null
-                  ? null
-                  : TowerFoeFigure(foeId!, size: towerParleyFoeSize),
-          children: [
-            TowerEventTag(
-                PixelGlyphs.towerParley, tr(ref, 'tower_parley'), inkPaper),
-            const SizedBox(height: 6),
-            Text(tr(ref, 'tower_parley_title'),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontFamily: InkFonts.display)),
-            Text(tr(ref, 'tower_parley_body'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ],
-        ),
+        // Dominion's and Vigil's officers stand guard in person (the sheet's
+        // picture is the event's; the foe's figure is not repeated).
+        if (towerOfficerClans.contains(clanId))
+          const Center(child: TowerNpcFigure('guardian')),
         if (faction != null) ...[
           const SizedBox(height: 8),
           ClanDisc(faction, size: 28, name: true),
@@ -295,27 +333,21 @@ class TowerParleyCard extends ConsumerWidget {
         if (onTalk != null || onFight != null)
           _Choice(
             firstKey: const Key('tower_parley_talk'),
-            first: oathPass
+            // Pinned on a short screen, the button says only Talk: the
+            // odds under it already name the stat and its bonus.
+            first: oathPass || TowerEventPin.of(context)
                 ? tr(ref, 'tower_parley_talk')
                 : '${tr(ref, 'tower_parley_talk')}  ·  '
                     '${tr(ref, '${ability}_label')} $signed',
             onFirst: onTalk,
             firstPre: oathPass ? const [] : [_odds(ref, theme, signed)],
             firstLines: [
-              if (!oathPass) ..._passFail(ref),
-              Text(tr(ref, 'tower_parley_forgo'),
-                  key: const Key('tower_parley_forgo'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      fontStyle: FontStyle.italic,
-                      color: theme.colorScheme.onSurfaceVariant)),
+              if (oathPass) cost else ..._passFail(ref, cost: cost),
             ],
             secondKey: const Key('tower_parley_fight'),
             second: tr(ref, 'tower_parley_fight'),
             onSecond: onFight,
-            secondLines: [
-              TowerEventOutcome(Icons.check, inkPaper,
-                  tr(ref, 'tower_parley_fight_keep'), ''),
-            ],
+            // Fight needs no line under it (round 2).
           )
         else ...[
           if (!oathPass) ...[_odds(ref, theme, signed), ..._passFail(ref)],
@@ -377,7 +409,34 @@ class TowerMerchantRoom extends ConsumerWidget {
     this.onBuy,
     this.onLeave,
     this.menu,
+    this.stranger = false,
+    this.rare,
+    this.keeper,
+    this.descent = false,
+    this.atFire = false,
   });
+
+  /// In a Green Descent: the stall says the way down (#1760).
+  final bool descent;
+
+  /// The stall stands by a bonfire (a Descent stop's store): the card shows
+  /// the keeper who sits by the fire, not the Stair-Chandler.
+  final bool atFire;
+
+  /// Who keeps the stall (TowerEventView.keeper): the card's figure is his
+  /// standing frame, the Stair-Chandler's own figure when null or bearded
+  /// (v2.10.407).
+  final TowerKeeper? keeper;
+
+  /// A rare merchant keeps the stall (rules 23, tower_rare_merchants.dart:
+  /// 'skills', 'dice' or 'relics'): his name and words (`tower_rare_RARE_*`)
+  /// and, until his own sheets come, the caped figure.
+  final String? rare;
+
+  /// The Hooded Stranger keeps the stall (rules 19): his name, his words and
+  /// his figure (the caped keeper with his banner, v2.10.405) in place of the
+  /// Stair-Chandler's.
+  final bool stranger;
 
   /// The goods as a menu of one-line goods, each opening its own pop-in
   /// (TowerStoreMenu, the one-choice store); null keeps the buy-button rows.
@@ -406,15 +465,38 @@ class TowerMerchantRoom extends ConsumerWidget {
         lit: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Head(
-            figure: const TowerNpcFigure('chandler'),
+            figure: switch (keeper) {
+              null || TowerKeeper.bearded => stranger || rare != null
+                  ? const _KeeperFigure(TowerKeeper.hooded)
+                  : atFire
+                      ? const _KeeperFigure(TowerKeeper.bearded)
+                      : const TowerNpcFigure('chandler'),
+              final k => _KeeperFigure(k),
+            },
             children: [
               TowerEventTag(PixelGlyphs.towerMerchant,
                   tr(ref, 'tower_merchant'), inkPaper),
               const SizedBox(height: 6),
-              Text(tr(ref, 'tower_merchant_title'),
+              Text(
+                  tr(
+                      ref,
+                      rare != null
+                          ? 'tower_rare_${rare}_name'
+                          : stranger
+                              ? 'tower_stranger_name'
+                              : towerKeyFor('tower_merchant_title',
+                                  descent: descent)),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontFamily: InkFonts.display)),
-              Text(tr(ref, 'tower_merchant_body'),
+              Text(
+                  tr(
+                      ref,
+                      rare != null
+                          ? 'tower_rare_${rare}_body'
+                          : stranger
+                              ? 'tower_stranger_body'
+                              : towerKeyFor('tower_merchant_body',
+                                  descent: descent)),
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
@@ -510,7 +592,8 @@ class TowerMerchantRoom extends ConsumerWidget {
           style: OutlinedButton.styleFrom(
               backgroundColor: theme.colorScheme.surface),
           onPressed: onLeave,
-          child: Text(tr(ref, 'tower_merchant_leave')),
+          child: Text(
+              tr(ref, towerKeyFor('tower_merchant_leave', descent: descent))),
         ),
       ),
     ]);
@@ -527,10 +610,15 @@ class TowerBargainCard extends ConsumerWidget {
     this.deal,
     this.dealCost = 0,
     this.dealGain = 0,
+    this.healthFull = false,
     this.lead,
     this.onAccept,
     this.onRefuse,
+    this.descent = false,
   });
+
+  /// In a Green Descent: the Bargain's words say the way down (#1760).
+  final bool descent;
 
   /// The maximum health given up, and the stat that gains a point.
   final int maxHealthCost;
@@ -543,6 +631,10 @@ class TowerBargainCard extends ConsumerWidget {
   final int dealCost;
   final int dealGain;
 
+  /// The hero's health is full: the Ember Sister's heal says it gives nothing
+  /// (#1946).
+  final bool healthFull;
+
   /// A greeting and a gold strip of the clan's rank, above the card.
   final Widget? lead;
   final VoidCallback? onAccept;
@@ -551,13 +643,17 @@ class TowerBargainCard extends ConsumerWidget {
   bool get _fresh => deal != null && deal != TowerBargainDeal.tally;
 
   /// The key of [part] of this Bargain's texts.
-  String _key(String part) =>
-      _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part';
+  String _key(String part) => towerKeyFor(
+      _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part',
+      descent: descent);
 
-  String _gainText(WidgetRef ref) => _sub(ref, _key('gain_text'), {
-        'n': dealGain,
-        'stat': tr(ref, '${towerCroupierStat}_label'),
-      });
+  String _gainText(WidgetRef ref) =>
+      healthFull && deal == TowerBargainDeal.ember
+          ? tr(ref, 'tower_bargain_ember_gain_full')
+          : _sub(ref, _key('gain_text'), {
+              'n': dealGain,
+              'stat': tr(ref, '${towerCroupierStat}_label'),
+            });
   String _costText(WidgetRef ref) =>
       _sub(ref, _key('cost_text'), {'n': dealCost});
 
@@ -582,44 +678,28 @@ class TowerBargainCard extends ConsumerWidget {
               _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
         ];
 
-  /// A fresher Bargain's story, without its closing "Price: ... In return: ..."
-  /// line: the gain and cost block under the buttons says it again (the L3 of
-  /// v2.10.152 found the card too long for it, the Courtier's button below
-  /// the fold).
-  String _freshBody(WidgetRef ref) {
-    final cost = _costText(ref), gain = _gainText(ref);
-    final lines =
-        _sub(ref, _key('body'), {'cost': cost, 'gain': gain}).split('\n');
-    if (lines.length > 1 &&
-        lines.last.contains(cost) &&
-        lines.last.contains(gain)) {
-      lines.removeLast();
-    }
-    return lines.join('\n');
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    return InkPanel(
+    // One frame less (round 2): the Bargain's character heads its card in
+    // the sheet; no panel of its own.
+    return Padding(
       key: const Key('tower_bargain'),
-      lit: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: EdgeInsets.zero,
+      child: towerEventColumn(context, [
         if (lead != null) lead!,
-        _Head(
-          figure: TowerNpcFigure(towerBargainNpcOf(deal)),
-          children: [
-            TowerEventTag(
-                PixelGlyphs.towerBargain, tr(ref, 'tower_bargain'), inkPaper),
-            const SizedBox(height: 6),
-            Text(tr(ref, _key('title')),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontFamily: InkFonts.display)),
-            Text(_fresh ? _freshBody(ref) : tr(ref, 'tower_bargain_body'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ],
+        // The character heads its sheet as the other events' picture and
+        // title do: its figure centred, its name under it (round 2; the gain
+        // and the cost below say the deal).
+        Center(child: TowerNpcFigure(towerBargainNpcOf(deal))),
+        const SizedBox(height: 6),
+        Center(
+          child: Text(tr(ref, _key('title')),
+              key: const Key('tower_bargain_name'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontFamily: InkFonts.display, fontSize: 22, color: inkPaper)),
         ),
+        const SizedBox(height: 6),
         if (onAccept != null || onRefuse != null)
           _Choice(
             firstKey: const Key('tower_bargain_accept'),
@@ -629,10 +709,7 @@ class TowerBargainCard extends ConsumerWidget {
             secondKey: const Key('tower_bargain_refuse'),
             second: tr(ref, _key('refuse')),
             onSecond: onRefuse,
-            secondLines: [
-              TowerEventOutcome(
-                  Icons.check, inkPaper, tr(ref, _key('refuse_text')), ''),
-            ],
+            // Refuse needs no line under it (round 2).
           )
         else
           ..._lines(ref),
@@ -679,7 +756,9 @@ class _ParleyOddsState extends State<_ParleyOdds> {
         const SizedBox(width: 8),
         Expanded(child: InkBar(value: widget.chance, height: 8)),
       ]),
-      Text(widget.line, style: theme.textTheme.bodySmall),
+      // The roll's maths with the stat's tip, on a tap on its mark (round
+      // 2: "65 % DEX" alone at rest).
+      if (_said) Text(widget.line, style: theme.textTheme.bodySmall),
       if (_said)
         Padding(
           padding: const EdgeInsets.only(top: 2),

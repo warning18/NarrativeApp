@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'dice_faces.dart' show emptyFaceOf;
 import 'face_keywords.dart';
 
 /// Face smithing at the Hammersmith (v1.182): the party's dice become a
@@ -72,6 +73,7 @@ class FaceUpgrade {
     this.keyword,
     this.recastType,
     this.shift = 0,
+    this.blank = false,
   });
 
   static const FaceUpgrade none = FaceUpgrade();
@@ -94,12 +96,19 @@ class FaceUpgrade {
   /// so a story save never holds it.
   final int shift;
 
+  /// The face is the Tower's Empty Face (rules 28, emptyFaceOf): a Skill
+  /// face that casts nothing while no skill is set on it. Only the Tower
+  /// writes it (tower_die_upgrades.dart), so the fight rolls the die the
+  /// Tower's screens show.
+  final bool blank;
+
   bool get isEmpty =>
       hones == 0 &&
       element == null &&
       keyword == null &&
       recastType == null &&
-      shift == 0;
+      shift == 0 &&
+      !blank;
 
   FaceUpgrade copyWith({
     int? hones,
@@ -108,6 +117,7 @@ class FaceUpgrade {
     FaceKeyword? keyword,
     String? recastType,
     int? shift,
+    bool? blank,
   }) =>
       FaceUpgrade(
         hones: hones ?? this.hones,
@@ -115,6 +125,7 @@ class FaceUpgrade {
         keyword: keyword ?? this.keyword,
         recastType: recastType ?? this.recastType,
         shift: shift ?? this.shift,
+        blank: blank ?? this.blank,
       );
 
   Map<String, dynamic> toJson() => {
@@ -123,6 +134,7 @@ class FaceUpgrade {
         if (keyword != null) 'keyword': keyword!.name,
         if (recastType != null) 'recastType': recastType,
         if (shift != 0) 'shift': shift,
+        if (blank) 'blank': true,
       };
 
   factory FaceUpgrade.fromJson(Map<String, dynamic> json) {
@@ -135,6 +147,7 @@ class FaceUpgrade {
           ? json['recastType'].toString()
           : null,
       shift: (json['shift'] as num?)?.toInt() ?? 0,
+      blank: json['blank'] == true,
     );
   }
 
@@ -145,10 +158,12 @@ class FaceUpgrade {
       other.element == element &&
       other.keyword == keyword &&
       other.recastType == recastType &&
-      other.shift == shift;
+      other.shift == shift &&
+      other.blank == blank;
 
   @override
-  int get hashCode => Object.hash(hones, element, keyword, recastType, shift);
+  int get hashCode =>
+      Object.hash(hones, element, keyword, recastType, shift, blank);
 }
 
 /// A die's worked faces, by face index (as a string, like the dice skill
@@ -197,6 +212,9 @@ int recastValue(int value, String type, List<Map<String, dynamic>> faces) {
 Map<String, dynamic> _smithedFace(Map<String, dynamic> face,
     FaceUpgrade? upgrade, List<Map<String, dynamic>> dieFaces) {
   if (upgrade == null || upgrade.isEmpty) return face;
+  // The Tower's Empty Face (FaceUpgrade.blank): the face as a whole, no
+  // other work on it.
+  if (upgrade.blank) return emptyFaceOf(face);
   final work = upgrade.shift == 0 ? upgrade : upgrade.copyWith(shift: 0);
   final out = work.isEmpty
       ? Map<String, dynamic>.from(face)

@@ -12,7 +12,9 @@ import '../../data/tower/descent_stops.dart';
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
+import 'descent_stop_lines.dart';
 import 'ink/ink_kit.dart';
+import 'tower_bonfire.dart' show TowerBonfireInfo;
 import 'ink/ink_palette.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 
@@ -47,8 +49,12 @@ class DescentStopScreen extends ConsumerWidget {
     required this.depth,
     required this.options,
     this.resultKey,
+    this.effects = const [],
+    this.outcome,
     this.onChoose,
     this.onContinue,
+    this.health,
+    this.healthText = '',
   });
 
   final String stem;
@@ -60,8 +66,19 @@ class DescentStopScreen extends ConsumerWidget {
   /// What the choice taken gave (a string key): the screen then shows it with
   /// "Continue" in place of the choices.
   final String? resultKey;
+
+  /// What each choice does, under its button (#1761); null: no line.
+  final List<String?> effects;
+
+  /// What the choice taken did, in plain words, under the result (#1761).
+  final String? outcome;
   final ValueChanged<int>? onChoose;
   final VoidCallback? onContinue;
+
+  /// The hero's health (0 to 1) and its words, under the depth: a rest is
+  /// where one needs it (v2.10.452). Null: no band.
+  final double? health;
+  final String healthText;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,6 +93,14 @@ class DescentStopScreen extends ConsumerWidget {
                 .replaceAll('{max}', '$descentDepths'),
             style: theme.textTheme.labelMedium
                 ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
+        if (health != null) ...[
+          const SizedBox(height: 8),
+          TowerBonfireInfo(
+              health: health!,
+              healthText: healthText,
+              healthKey: const Key('tower_descent_health'),
+              foes: const []),
+        ],
         const SizedBox(height: 6),
         _behind(Text(tr(ref, 'descent_${stem}_title'),
             key: const Key('tower_descent_stop_title'),
@@ -92,6 +117,11 @@ class DescentStopScreen extends ConsumerWidget {
           _behind(Text(tr(ref, key),
               key: const Key('tower_descent_stop_result'),
               style: theme.textTheme.bodyLarge?.copyWith(color: inkPaper))),
+          if (outcome case final line?) ...[
+            const SizedBox(height: 8),
+            DescentStopOutcome(line,
+                key: const Key('tower_descent_stop_outcome')),
+          ],
           const SizedBox(height: 16),
           InkButton(
             buttonKey: const Key('tower_descent_stop_continue'),
@@ -108,6 +138,9 @@ class DescentStopScreen extends ConsumerWidget {
               label: tr(ref, 'descent_${stem}_choice_$i'),
               onPressed: onChoose == null ? null : () => onChoose!(i),
             ),
+            if (i < effects.length && effects[i] != null)
+              DescentStopEffect(effects[i]!,
+                  key: Key('tower_descent_stop_effect_$i')),
           ],
       ],
     );

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
 import 'package:narrative_data_app/widgets/pixel_portrait.dart';
+import 'support/old_pace.dart';
 
 Future<void> _load(WidgetTester tester, String id) async {
   await tester.runAsync(() async {
@@ -39,6 +40,7 @@ Widget _app(CombatVfxController controller, GlobalKey anchor,
 bool _has(String key) => find.byKey(ValueKey(key)).evaluate().isNotEmpty;
 
 void main() {
+  useOldPace();
   testWidgets('the sprite is read to 32 by 32 pixels', (tester) async {
     await _load(tester, 'slum_thug');
     final px = PortraitPixels.of('slum_thug')!;

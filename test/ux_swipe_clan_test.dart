@@ -84,10 +84,9 @@ void main() {
     await g.up();
     await t.pump(const Duration(milliseconds: 400));
     await settle(10);
-    // The swipe opens the confirm sheet; Confirm takes the gift.
-    expect(find.byKey(const Key('tower_pick_confirm')), findsOneWidget);
-    await t.tap(find.byKey(const Key('tower_confirm')));
-    await settle(10);
+    // A Level Up: the swipe takes the gift, no second confirmation (the
+    // user, 26 Dec).
+    expect(find.byKey(const Key('tower_pick_confirm')), findsNothing);
     final after = c.read(towerProvider).value?.run;
     // On rules 2 a clan's gift is a Level Up card (TowerRun.levelUps).
     expect(after?.levelUps[1]?.map((r) => r?.id), contains('shadow_step'));

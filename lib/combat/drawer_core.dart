@@ -17,6 +17,8 @@
 
 import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
+import 'starters_by_floor.dart' show starterOpen;
+
 /// Whether the Drawer's core plays.
 const bool drawerCoreLive = true;
 @visibleForTesting
@@ -128,7 +130,8 @@ bool drawerStartersFor(String? professionId) =>
 /// 'hands'); null, all three.
 @visibleForTesting
 Set<String>? drawerStartersOnly;
-bool _starter(String id) => drawerStartersOnly?.contains(id) ?? true;
+bool _starter(String id) =>
+    (drawerStartersOnly?.contains(id) ?? true) && starterOpen('mage', id);
 
 /// The health Open Vein takes for the missing mana.
 const int drawerVeinHealthLive = 6;

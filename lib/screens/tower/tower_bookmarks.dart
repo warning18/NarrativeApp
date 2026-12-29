@@ -5,6 +5,7 @@
 // hero's abilities on the big radar, the Level Up nudges against their caps,
 // HP and level), Gear (the hero with a tile for each slot) and Dice (the
 // climb's dice like the Journey's, a ring of faces round the die).
+import '../../widgets/overlay_place.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,14 +24,16 @@ import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../theme/icon_sizes.dart';
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import '../../widgets/ability_radar.dart'
     show abilityAbbrevKey, abilityRadarOrder;
 import '../../widgets/die_tile.dart';
 import '../../widgets/level_up_art.dart' show LevelUpStatsArea, LevelUpSymbol;
 import 'ink/ink_palette.dart';
 import 'tower_ink_tabs.dart';
+import 'tower_skill_picture.dart';
 import 'tower_spells_view.dart';
+import 'tower_vica.dart';
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_face_disc.dart';
 import '../../widgets/rolling_die.dart';
@@ -43,19 +46,12 @@ import 'tower_motion.dart';
 import 'tower_card_art.dart' show towerCardVignette, towerSpellFamily;
 import '../../data/tower/tower_change.dart' show TowerChange;
 import '../../data/tower/tower_rewards.dart' show TowerReward;
+import '../../data/tower/tower_skill_face.dart' show towerDieAssignmentsOf;
+import 'tower_bastion_view.dart';
 import '../../data/tower/tower_tables.dart' show TowerRewardKind;
 import 'dart:math' as math;
 
 enum TowerBookmark { stats, gear, dice, spells }
-
-TextStyle _prose(double s, Color c, {FontWeight? w}) => TextStyle(
-    fontFamily: InkFonts.prose,
-    fontSize: s,
-    height: 1.2,
-    color: c,
-    fontWeight: w);
-TextStyle _display(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.display, fontSize: s, height: 1.1, color: c);
 
 /// The tab a card gained goes to: a die and its faces to Dice, a piece of
 /// gear (or a bundle of supplies) to Gear, everything that changes the hero
@@ -98,11 +94,13 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
 
   void _gained(TowerChange change) {
     final motion = TowerMotion.read(context, ref);
-    if (motion.off || change.gained.isEmpty) return;
+    if (change.gained.isEmpty) return;
     final tabs = {for (final r in change.gained) towerTabOf(r.kind)};
+    // The tab arrives with motion Off too; only its flight is motion's.
     for (final t in tabs) {
       ref.read(towerDiscoveryProvider.notifier).reach(t.name);
     }
+    if (motion.off) return;
     _hot
       ..clear()
       ..addAll(tabs);
@@ -111,24 +109,34 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     if (!motion.full) return;
     // The card, small, from the middle of the floor to each tab.
     final overlay = Overlay.maybeOf(context);
-    final size = MediaQuery.sizeOf(context);
+    final size = overlaySizeOf(context);
     if (overlay == null) return;
     for (final reward in change.gained) {
       final tab = towerTabOf(reward.kind);
       final box = _keys[tab]!.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached) continue;
-      final to = box.localToGlobal(box.size.center(Offset.zero));
+      final to =
+          toOverlay(context, box.localToGlobal(box.size.center(Offset.zero)));
       final art = _vignetteOf(reward);
+      final picture = _pictureOf(reward);
       late OverlayEntry entry;
       entry = OverlayEntry(
           builder: (_) => _FlyingCard(
               asset: art,
-              from: Offset(size.width * 0.5, size.height * 0.45),
+              picture: picture,
+              from: Offset(size.width * 0.5, size.height * 0.36),
               to: to,
               onDone: () => entry.remove()));
       overlay.insert(entry);
     }
   }
+
+  /// A skill's own picture, as its card showed it.
+  Widget? _pictureOf(TowerReward r) => towerSkillPictureOf(
+      r,
+      ((ref.read(localizedDbProvider(skillsSchema)).value ?? const {})[r.id]
+              as Map?)?['element']
+          ?.toString());
 
   /// The picture on the card taken, as the card showed it (its element or its
   /// family where it has one).
@@ -155,51 +163,55 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
     final open = widget.open;
     Widget tab(TowerBookmark b, String glyph, String key) {
       final isOpen = open == b;
-      return GestureDetector(
-        key: Key('tower_bookmark_${b.name}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => widget.onTap(b),
-        child: AnimatedBuilder(
-          animation: _pulse,
-          builder: (context, child) {
-            final p = _hot.contains(b) ? math.sin(math.pi * _pulse.value) : 0.0;
-            return Transform.scale(
-              scale: 1 + 0.18 * p,
-              alignment: Alignment.topCenter,
-              child: DecoratedBox(
-                decoration: BoxDecoration(boxShadow: [
-                  if (p > 0)
-                    BoxShadow(
-                        color: inkGold.withValues(alpha: 0.9 * p),
-                        blurRadius: 12 * p,
-                        spreadRadius: 2 * p),
-                ]),
-                child: child,
-              ),
-            );
-          },
-          child: InkSeasonBehind(
-              minWidth: 0,
-              child: Padding(
-                key: _keys[b],
-                padding: const EdgeInsets.only(left: 2),
-                child: InkTabTag(
-                  open: isOpen,
-                  child: Column(children: [
-                    Image.asset(glyph,
-                        width: IconSize.s32,
-                        height: IconSize.s32,
-                        filterQuality: FilterQuality.none),
-                    const SizedBox(height: 2),
-                    Text(tr(ref, key).toUpperCase(),
-                        maxLines: 1,
-                        style: _prose(8, inkPaper, w: FontWeight.w700)
-                            .copyWith(letterSpacing: 0.4)),
-                  ]),
-                ),
-              )),
-        ),
-      );
+      return TowerVicaTarget(
+          id: 'tab_${b.name}',
+          child: GestureDetector(
+            key: Key('tower_bookmark_${b.name}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => widget.onTap(b),
+            child: AnimatedBuilder(
+              animation: _pulse,
+              builder: (context, child) {
+                final p =
+                    _hot.contains(b) ? math.sin(math.pi * _pulse.value) : 0.0;
+                return Transform.scale(
+                  scale: 1 + 0.18 * p,
+                  alignment: Alignment.topCenter,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(boxShadow: [
+                      if (p > 0)
+                        BoxShadow(
+                            color: inkGold.withValues(alpha: 0.9 * p),
+                            blurRadius: 12 * p,
+                            spreadRadius: 2 * p),
+                    ]),
+                    child: child,
+                  ),
+                );
+              },
+              child: InkSeasonBehind(
+                  minWidth: 0,
+                  child: Padding(
+                    key: _keys[b],
+                    padding: const EdgeInsets.only(left: 2),
+                    child: InkTabTag(
+                      open: isOpen,
+                      child: Column(children: [
+                        Image.asset(glyph,
+                            width: IconSize.s32,
+                            height: IconSize.s32,
+                            filterQuality: FilterQuality.none),
+                        const SizedBox(height: 2),
+                        Text(tr(ref, key).toUpperCase(),
+                            maxLines: 1,
+                            style:
+                                inkProse(8, inkPaper, weight: FontWeight.w700)
+                                    .copyWith(letterSpacing: 0.4)),
+                      ]),
+                    ),
+                  )),
+            ),
+          ));
     }
 
     return Material(
@@ -226,12 +238,16 @@ class _TowerBookmarkTabsState extends ConsumerState<TowerBookmarkTabs>
 class _FlyingCard extends StatefulWidget {
   const _FlyingCard(
       {required this.asset,
+      this.picture,
       required this.from,
       required this.to,
       required this.onDone});
 
   /// The picture of the card taken.
   final String asset;
+
+  /// Instead of [asset]: a skill's own picture.
+  final Widget? picture;
   final Offset from;
   final Offset to;
   final VoidCallback onDone;
@@ -244,7 +260,7 @@ class _FlyingCardState extends State<_FlyingCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c =
       AnimationController(vsync: this, duration: TowerMotion.fly)
-        ..forward().whenComplete(widget.onDone);
+        ..forward().whenComplete(_end);
 
   @override
   void dispose() {
@@ -252,40 +268,64 @@ class _FlyingCardState extends State<_FlyingCard>
     super.dispose();
   }
 
+  /// A tap anywhere reads the flight to its end (the touch goes on to what
+  /// lies under it).
+  void _end() {
+    if (_ended) return;
+    _ended = true;
+    widget.onDone();
+  }
+
+  bool _ended = false;
+
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final t = Curves.easeInOutCubic.transform(_c.value);
-            final at = Offset.lerp(widget.from, widget.to, t)!;
-            final scale = 1 - 0.7 * t;
-            return Stack(children: [
-              Positioned(
-                left: at.dx - 24 * scale,
-                top: at.dy - 32 * scale,
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = Curves.easeInOutCubic.transform(_c.value);
+          final at = Offset.lerp(widget.from, widget.to, t)!;
+          // The card as it lay on the table, then small into its tab.
+          final scale = 1 - 0.78 * t;
+          const w = 72.0, h = 96.0;
+          return Stack(children: [
+            Positioned.fill(
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => _end(),
+              ),
+            ),
+            Positioned(
+              left: at.dx - w / 2 * scale,
+              top: at.dy - h / 2 * scale,
+              child: IgnorePointer(
                 child: Opacity(
-                  opacity: (1 - 0.6 * t).clamp(0.0, 1.0),
+                  opacity: (1 - 0.5 * t).clamp(0.0, 1.0),
                   child: Container(
                     key: const Key('tower_flying_card'),
-                    width: 48 * scale,
-                    height: 64 * scale,
-                    padding: EdgeInsets.all(3 * scale),
+                    width: w * scale,
+                    height: h * scale,
+                    padding: EdgeInsets.all(4 * scale),
                     decoration: BoxDecoration(
                       color: inkPaper,
                       border: Border.all(color: inkGold, width: 2),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Image.asset(widget.asset,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                    child: switch (widget.picture) {
+                      final picture? => FittedBox(
+                          child:
+                              SizedBox(width: 96, height: 64, child: picture)),
+                      null => Image.asset(widget.asset,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.none,
+                          errorBuilder: (_, __, ___) =>
+                              const SizedBox.shrink()),
+                    },
                   ),
                 ),
               ),
-            ]);
-          },
-        ),
+            ),
+          ]);
+        },
       );
 }
 
@@ -298,10 +338,16 @@ class TowerBookmarkPanel extends ConsumerWidget {
     required this.which,
     required this.onClose,
     this.onSwitch,
+    this.ribbons = true,
   });
 
   /// The ribbon's tabs (Gear | Stats | Dice | Spells) switch the panel in place.
   final void Function(TowerBookmark)? onSwitch;
+
+  /// The row of four buttons at the panel's top; off by the fire (fire B,
+  /// 2.10.521: the hanging flags above already switch, and say the same),
+  /// where the open tab's title stands instead.
+  final bool ribbons;
 
   final TowerRun run;
   final TowerData data;
@@ -341,8 +387,8 @@ class TowerBookmarkPanel extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(
-          child: onSwitch == null
-              ? Text(tr(ref, title), style: _display(20, inkPaper))
+          child: onSwitch == null || !ribbons
+              ? Text(tr(ref, title), style: inkDisplay(20, inkPaper))
               : Row(children: [
                   for (final b in const [
                     TowerBookmark.gear,
@@ -366,10 +412,18 @@ class TowerBookmarkPanel extends ConsumerWidget {
                                   width: 1.2)),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(tr(ref, 'tower_bm_title_${b.name}'),
-                                style: _prose(
+                            // Stats in its short word (« Carac. », as on
+                            // the banner): the long one shrank far below
+                            // its neighbours in French.
+                            child: Text(
+                                tr(
+                                    ref,
+                                    b == TowerBookmark.stats
+                                        ? 'tower_bm_stats'
+                                        : 'tower_bm_title_${b.name}'),
+                                style: inkProse(
                                     12, b == which ? inkPaper : inkGrey,
-                                    w: FontWeight.w700)),
+                                    weight: FontWeight.w700)),
                           ),
                         ),
                       ),
@@ -410,7 +464,7 @@ class TowerBookmarkPanel extends ConsumerWidget {
             TowerBookmark.stats => _StatsView(run: run, data: data, hero: hero),
             TowerBookmark.gear =>
               TowerInventoryView(run: run, data: data, hero: hero),
-            TowerBookmark.dice => _DiceView(data: data, hero: hero),
+            TowerBookmark.dice => _DiceView(run: run, data: data, hero: hero),
             TowerBookmark.spells => TowerSpellsView(hero: hero),
           },
         ),
@@ -428,7 +482,7 @@ Widget _chip(String t, {Color color = inkPaper, Widget? lead, Key? key}) =>
           borderRadius: BorderRadius.circular(10)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (lead != null) ...[lead, const SizedBox(width: 4)],
-        Text(t, style: _prose(11, color, w: FontWeight.w700)),
+        Text(t, style: inkProse(11, color, weight: FontWeight.w700)),
       ]),
     );
 
@@ -533,7 +587,7 @@ class _StatsView extends ConsumerWidget {
                   .replaceAll('{n}', '$total')
                   .replaceAll('{cap}', '${towerNudgeClimbCapOf(run.rules)}'),
               key: const Key('tower_bm_nudges'),
-              style: _prose(12, inkPaper, w: FontWeight.w700)),
+              style: inkProse(12, inkPaper, weight: FontWeight.w700)),
           const SizedBox(height: 6),
           Wrap(spacing: 10, runSpacing: 6, children: [
             for (final k in abilityRadarOrder)
@@ -552,8 +606,9 @@ class _StatsView extends ConsumerWidget {
 
 // ------------------------------------------------------------------- dice
 class _DiceView extends ConsumerStatefulWidget {
-  const _DiceView({required this.data, required this.hero});
+  const _DiceView({required this.run, required this.data, required this.hero});
 
+  final TowerRun run;
   final TowerData data;
   final SimCharacter hero;
 
@@ -573,25 +628,27 @@ class _DiceViewState extends ConsumerState<_DiceView> {
     final id = ids.contains(_die)
         ? _die!
         : (ids.contains(inPlay) ? inPlay : ids.first);
-    final faces = hero.ownedDice[id] ?? const <Map<String, dynamic>>[];
     final lang = ref.watch(appLanguageProvider);
-    // The skills of the faces of the die in play show on its discs, as the
-    // fight rolls them (the picks that hold, a skill face's own skill).
-    final kept = id == inPlay
-        ? limitedFaceAssignments(faces, hero.diceSkillAssignments,
-            widget.data.skills.cast<String, dynamic>())
-        : const <String, String>{};
-    String? placed(int i) =>
-        id == inPlay ? faceSkillId(faces[i], kept['$i']) : null;
+    // The skills of the die's faces show on its discs, as the fight rolls
+    // them (the picks that hold, a skill face's own skill): the die in play,
+    // or another with the skills it would play (#1832).
+    final assignments = id == inPlay
+        ? hero.diceSkillAssignments
+        : towerDieAssignmentsOf(widget.run, widget.data, id);
+    // As the fight rolls it: a Bastion Carver's Carved Guard and Bastion
+    // Slam on their faces (#1902).
+    final faces = towerFacesAsRolled(
+        hero.ownedDice[id] ?? const <Map<String, dynamic>>[],
+        assignments,
+        towerBastionKitOf(widget.run, hero));
+    final kept = limitedFaceAssignments(
+        faces, assignments, widget.data.skills.cast<String, dynamic>());
+    String? placed(int i) => faceSkillId(faces[i], kept['$i']);
     final face = _face != null && _face! < faces.length ? faces[_face!] : null;
-    final assigned = _face == null ? null : hero.diceSkillAssignments['$_face'];
-    const abbr = {
-      'Attack': 'ATK',
-      'Defend': 'DEF',
-      'Skill': 'SKL',
-      'Heal': 'HEAL',
-      'Mana': 'MANA',
-    };
+    // The skill set on the tapped face, of the die shown (a face of another
+    // die named the skill on the same-numbered face of the die in play, the
+    // December review).
+    final assigned = _face == null ? null : assignments['$_face'];
     // The die and its name stay; the rows of its faces scroll under them (a
     // column in a scroll, so every row is built, a die of twenty faces too).
     return Padding(
@@ -643,26 +700,24 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                       size: 72,
                       skin: dieSkinOf(id),
                       dieId: id,
-                      glyphOf: (i) =>
-                          towerDieGlyph(faces[i], skillId: placed(i))),
+                      glyphOf: (i) => towerDieGlyph(faces[i],
+                          skillId: placed(i), lang: lang)),
                 ),
               ),
             ),
           ),
           Center(
               child:
-                  Text(towerDieName(ref, id), style: _display(17, inkPaper))),
+                  Text(towerDieName(ref, id), style: inkDisplay(17, inkPaper))),
           Row(children: [
             Expanded(
               child: Text(
                   [
-                    if (face != null) '${face['faceName'] ?? face['type']}',
-                    if (face != null && face['type'] != 'Skill')
-                      '${face['value']}',
+                    if (face != null) towerFaceLine(face, lang, ownName: true),
                     if (assigned != null)
                       skillDisplayName(assigned, language: lang),
                   ].join(' · '),
-                  style: _prose(12, inkGrey)),
+                  style: inkProse(12, inkGrey)),
             ),
             if (id == inPlay)
               _chip(tr(ref, 'tower_bm_in_play'), color: inkRed)
@@ -691,7 +746,8 @@ class _DiceViewState extends ConsumerState<_DiceView> {
                         index: i,
                         face: faces[i],
                         skillId: placed(i),
-                        kindAbbr: abbr['${faces[i]['type']}'] ?? '',
+                        kindAbbr:
+                            towerFaceKindAbbr('${faces[i]['type']}', lang),
                         selected: _face == i,
                         onTap: () => setState(() => _face = i)),
                   ),

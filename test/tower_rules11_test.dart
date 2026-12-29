@@ -30,8 +30,8 @@ void main() {
 
   test('rules 11 is live; a climb begun on rules 10 or older keeps its rules',
       () {
-    expect(towerRulesLive, 22);
-    expect(towerRulesMax, 22);
+    expect(towerRulesLive, 36);
+    expect(towerRulesMax, 36);
     expect(towerCallingRules, 11);
     for (final rules in [1, 7, 9, 10, 11]) {
       expect(start(rules: rules).rules, rules);
@@ -39,8 +39,10 @@ void main() {
   });
 
   test('the callings\' scale: on rules 11 only, on every floor', () {
+    // v2.10.382: the cleric's 1.10 (was 1.035), after the skill pools'
+    // guard (tower_tables.dart).
     expect(towerR11ProfessionScale, {
-      'cleric': 1.035,
+      'cleric': 1.10,
       'ranger': 1.018,
       'rogue': 1.042,
       'warrior': 1.045,

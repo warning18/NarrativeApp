@@ -25,6 +25,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
+import 'support/tower_worn.dart';
 
 void main() {
   // The rules as v2.10.161 played them (support/tower_defaults.dart).
@@ -141,7 +142,7 @@ void main() {
         for (final c in gear.offer) (data.items[c.id] as Map)['equipSlot'],
       };
       expect(slots, hasLength(2), reason: 'different slots where possible');
-      final taken = towerPick(gear, data, 0);
+      final taken = towerPick(towerAllWorn(gear, data), data, 0);
       expect(taken.pendingGear?.itemId, gear.offer[0].id);
       final equipped = towerEquip(taken, data);
       expect(equipped.pendingGear, isNull);
@@ -152,6 +153,11 @@ void main() {
 
     test('Gear: the first piece at the table\'s tier, the next a tier under',
         () {
+      // The tiers as dealt where the tier holds pieces: the old deal, with
+      // no fallback (#1978: a tier with none left falls back to the table's
+      // and above, read by tower_gear_pack_full_test.dart).
+      towerGearPouchFallback = TowerGearFallback.none;
+      addTearDown(() => towerGearPouchFallback = TowerGearFallback.up);
       String rarity(String id) =>
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
       var under = 0, dealt = 0;
@@ -228,13 +234,18 @@ void main() {
           purse.health - (hero.maxHealth * towerPurseCatchShare).round());
       // A piece taken from the Purse waits to be equipped, as the Gear
       // pouch's.
-      final piece = towerPick(purse, data, 0);
+      final piece = towerPick(towerAllWorn(purse, data), data, 0);
       expect(piece.pendingGear?.itemId, purse.offer[0].id);
     });
 
     test(
         'the Supplies\' piece at the table\'s tier, the Purse\'s a tier '
         'under', () {
+      // The tiers as dealt where the tier holds pieces: the old deal, with
+      // no fallback (#1978: a tier with none left falls back to the table's
+      // and above, read by tower_gear_pack_full_test.dart).
+      towerGearPouchFallback = TowerGearFallback.none;
+      addTearDown(() => towerGearPouchFallback = TowerGearFallback.up);
       String rarity(String id) =>
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
       var under = 0;
@@ -534,6 +545,11 @@ void main() {
     });
 
     test('Gear: a warrior\'s first piece a tier under the table\'s too', () {
+      // The tiers as dealt where the tier holds pieces: the old deal, with
+      // no fallback (#1978: a tier with none left falls back to the table's
+      // and above, read by tower_gear_pack_full_test.dart).
+      towerGearPouchFallback = TowerGearFallback.none;
+      addTearDown(() => towerGearPouchFallback = TowerGearFallback.up);
       expect(towerGearPouchFirstDropOf('warrior'), 1);
       expect(towerGearPouchFirstDropOf('rogue'), 0);
       String rarity(String id) =>

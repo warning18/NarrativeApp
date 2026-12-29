@@ -149,7 +149,10 @@ void main() {
     await tester.tap(find.text('Enter Battle'));
     await _settle(tester);
 
-    await tester.tap(find.text('Arcane Bolt'));
+    // The spells sit behind one button: open the list, pick the spell.
+    await tester.tap(find.byKey(const Key('spells_button')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('spell_row_spell_arcane_bolt')));
     await _pumpUntil(tester, () => _shows('takes'));
     await _tapWhenEnabled(tester, 'Roll Dice');
     await _pumpUntil(tester, () => _shows('Confirm'));

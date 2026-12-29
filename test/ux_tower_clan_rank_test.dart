@@ -80,14 +80,19 @@ void main() {
     for (final c in progress.clans) {
       expect(find.byKey(Key('tower_clan_$c')), findsOneWidget, reason: c);
     }
-    // Rank names are Narrative's: 112 favour is rank 4, "Kin"; 165 rank 5.
-    expect(find.text('4 · Kin'), findsOneWidget);
-    expect(find.text('5 · Honoured Guest'), findsOneWidget);
+    // The tile says the rank in pips; its name, the motto and the next rank
+    // come on a tap. Rank names are Narrative's: 112 favour is rank 4, "Kin";
+    // 165 rank 5.
     expect(find.text('Lantern Dominion'), findsOneWidget,
         reason: 'the full two-word name');
-    expect(find.byKey(const Key('tower_clan_motto_dominion')), findsOneWidget);
-    expect(find.text('One flame, one law'), findsOneWidget,
-        reason: 'the motto under the name');
+    await tester.tap(find.byKey(const Key('tower_clan_dominion')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('4 · Kin'), findsOneWidget);
+    expect(find.textContaining('One flame, one law'), findsOneWidget,
+        reason: 'the motto, on the tap');
+    await tester.tap(find.byKey(const Key('tower_clan_penitents')));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.textContaining('5 · Honoured Guest'), findsOneWidget);
     await shot(tester, 'clans_tab_360');
   });
 

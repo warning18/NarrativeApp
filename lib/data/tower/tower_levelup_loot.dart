@@ -28,14 +28,22 @@ import 'dart:math';
 import '../../combat/loot_box.dart';
 import '../../combat/stat_rules.dart' show damageStatOf;
 import '../sim_combat.dart' show SimCharacter;
+import 'descent_stops.dart' show descentTrainingsOf;
 import 'tower_coins.dart';
-import 'tower_doors.dart' show towerDoorCoinsOf;
+import 'descent_map.dart' show DescentNodeKind;
+import 'tower_descent.dart' show descentNodeOf, towerFloorEmptiedOf;
+import 'tower_doors.dart' show towerDoorCoinsOf, towerKeepDoorTiers;
 import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
-import 'tower_gear_choice.dart' show towerGearChoiceOn;
+import 'tower_gear_choice.dart'
+    show towerAskGear, towerGearChoiceOn, towerTwinGearWaiting;
 import 'tower_hero.dart';
 import 'tower_pouch.dart'
-    show towerPouchesOf, towerPurseCatchId, towerPurseCatchShare;
+    show
+        towerClanStatChoices,
+        towerPouchesOf,
+        towerPurseCatchId,
+        towerPurseCatchShare;
 import 'tower_rare_cards.dart';
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
@@ -89,7 +97,7 @@ int towerXpFor(TowerFloor floor) => switch (floor.kind) {
       TowerFloorKind.warden => towerXpWarden,
       TowerFloorKind.boss => _towerXpBoss,
       TowerFloorKind.fight =>
-        floor.elite || floor.elitePack ? _towerXpElite : towerXpFight,
+        floor.elitePaysXp || floor.elitePack ? _towerXpElite : towerXpFight,
     };
 
 /// The level a climb on rules [rules] stands at with [xp] Tower XP (its
@@ -110,8 +118,13 @@ int towerXpOf(TowerRun run) =>
 
 /// The Level Ups [run] has been dealt (each a card taken, refused, or an
 /// oath in its place).
+///
+/// A descent's trainings (a rest's Train, an inscription read; #1771) sit in
+/// TowerRun.levelUps too and are no Level Up: left out
+/// (descentTrainingsOf).
 int towerLevelUpsTaken(TowerRun run) =>
-    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length);
+    run.levelUps.values.fold<int>(0, (n, cards) => n + cards.length) -
+    descentTrainingsOf(run);
 
 /// The Level Ups [run] has earned and not yet been dealt: on rules 2 only.
 int towerLevelUpsPending(TowerRun run) => run.rules < 2 || run.isOver
@@ -463,25 +476,105 @@ String _pickWeighted(
 /// Elite too). [random] and [avoid] as towerLootFor's; [tierBonus] on top
 /// of the perk's (rules 4: towerLootTierBonusOf, towerLootCardsOf).
 List<TowerReward> towerRunLootFor(
-        TowerRun run, TowerData data, SimCharacter hero,
-        {Random? random, Set<String> avoid = const {}, int tierBonus = 0}) =>
-    towerLootFor(
-      seed: run.seed,
-      floor: towerFloorOf(run, data),
-      luck: hero.luck,
-      ownedItemIds: hero.ownedItemIds,
-      preferredScalingStat:
-          (data.professions[run.professionId] as Map?)?['preferredScalingStat']
-                  ?.toString() ??
-              '',
-      items: data.items,
-      random: random,
-      avoid: avoid,
-      tierBonus:
-          tierBonus + towerLootTierBonusOf(run) + towerHexbornTiersOf(run),
-      cardCount: towerLootCardsOf(run),
-      fillerCut: run.fillerCut,
-    );
+    TowerRun run, TowerData data, SimCharacter hero,
+    {Random? random, Set<String> avoid = const {}, int tierBonus = 0}) {
+  final cards = towerLootFor(
+    seed: run.seed,
+    floor: towerFloorOf(run, data),
+    luck: hero.luck,
+    ownedItemIds: hero.ownedItemIds,
+    preferredScalingStat:
+        (data.professions[run.professionId] as Map?)?['preferredScalingStat']
+                ?.toString() ??
+            '',
+    items: data.items,
+    random: random,
+    avoid: avoid,
+    tierBonus: tierBonus + towerLootTierBonusOf(run),
+    cardCount: towerLootCardsOf(run),
+    fillerCut: run.fillerCut,
+  );
+  return descentTreasureCards(run, data, hero, cards);
+}
+
+// ---------------------------------------------------------------------------
+// Rules 35: the deep Treasure's step up (the user's yes of 27 December 2026;
+// measured in docs/simulation/descent-gear.md).
+
+/// [cards] of [run]'s table on a Treasure of [descentTreasureDepth] or
+/// deeper (rules 35, TowerRun.treasureRule): the first gear card worse than
+/// the step up ([descentTreasureUpgradeOf]) gives its place to it, else the
+/// last card that is not a piece as good; unchanged when nothing beats what
+/// [hero] wears, or every card is as good.
+List<TowerReward> descentTreasureCards(
+    TowerRun run, TowerData data, SimCharacter hero, List<TowerReward> cards) {
+  if (!run.treasureRule || cards.isEmpty) return cards;
+  final node = descentNodeOf(run);
+  if (node == null ||
+      node.kind != DescentNodeKind.treasure ||
+      node.depth < descentTreasureDepth) {
+    return cards;
+  }
+  final up = descentTreasureUpgradeOf(hero, data.items);
+  if (up == null || cards.any((c) => c.id == up)) return cards;
+  final upNumber = _gearNumberOf(data.items, up);
+  bool replaceable(TowerReward c) =>
+      c.kind != TowerRewardKind.gear ||
+      _gearNumberOf(data.items, c.id) < upNumber;
+  var at =
+      cards.indexWhere((c) => c.kind == TowerRewardKind.gear && replaceable(c));
+  if (at < 0) at = cards.lastIndexWhere(replaceable);
+  if (at < 0) return cards;
+  return [
+    for (var k = 0; k < cards.length; k++)
+      k == at ? TowerReward(TowerRewardKind.gear, id: up) : cards[k],
+  ];
+}
+
+/// The step up for [hero]'s slot worn least (the lowest number among the
+/// head, feet, legs, top and weapon, an empty slot read as a +1, a tie in
+/// that order): the piece of that slot with the smallest number above it,
+/// never below +2, any chapter, not owned, the Descent's own pieces first
+/// on a tie; null when nothing in the game beats it.
+String? descentTreasureUpgradeOf(
+    SimCharacter hero, Map<String, dynamic> items) {
+  String? weakest;
+  var low = 1 << 30;
+  for (final slot in const ['Head', 'Foot', 'Bottom', 'Top', 'Weapon']) {
+    final worn = hero.equippedBySlot[slot];
+    final n = max(1, worn == null ? 0 : _gearNumberOf(items, worn));
+    if (n < low) {
+      low = n;
+      weakest = slot;
+    }
+  }
+  String? best;
+  var bestN = 1 << 30, bestOwn = false;
+  final ids = items.keys.toList()..sort();
+  for (final key in ids) {
+    final value = items[key];
+    if (value is! Map || value['isEquippable'] != true) continue;
+    if (value['equipSlot']?.toString() != weakest) continue;
+    if (hero.ownedItemIds.contains(key)) continue;
+    final n = _gearNumberOf(items, key);
+    if (n <= low) continue;
+    final own = value['descentOnly'] == true;
+    if (n < bestN || (n == bestN && own && !bestOwn)) {
+      best = key;
+      bestN = n;
+      bestOwn = own;
+    }
+  }
+  return best;
+}
+
+/// A piece's number: the larger of its armour and its attack.
+int _gearNumberOf(Map<String, dynamic> items, String id) {
+  final m = items[id];
+  if (m is! Map) return 0;
+  return max((m['armor'] as num?)?.toInt() ?? 0,
+      (m['attackDamage'] as num?)?.toInt() ?? 0);
+}
 
 // ---------------------------------------------------------------------------
 // The oath.
@@ -574,7 +667,10 @@ int? towerNextLootFloor(TowerRun run) {
 TowerRun towerDealTable(
     TowerRun run, TowerData data, SimCharacter hero, TowerTableKind from,
     {bool oathShown = false}) {
-  final empty = towerHeatEmptyFloorsOf(run.heat).contains(run.floor);
+  // A door's finer chest on a floor with no loot table waits for the next
+  // one (towerKeepDoorTiers, the December review).
+  if (from == TowerTableKind.loot) run = towerKeepDoorTiers(run);
+  final empty = towerFloorEmptiedOf(run);
   final ownStep = towerOathOwnStepOf(run.rules);
   // Rules 7's pouches (tower_pouch.dart): the table's pouches shown, no card
   // yet (TowerRun.atPouchStep); towerOpenPouch deals the cards.
@@ -603,7 +699,8 @@ TowerRun towerDealTable(
     final oaths = towerOathCardsFor(
       hero: towerHeroView(run, hero),
       clanPool: run.clanPool,
-      standing: towerStandingOf(run, data),
+      standing: towerOathStandingOf(run, data),
+      oathStep: towerOathStepOf(run),
       oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
       floor: run.floor,
       heat: run.heat,
@@ -710,6 +807,18 @@ TowerRun towerTakeLoot(
   return next;
 }
 
+/// The stats the stat card [index] of [run]'s offer lets the player choose
+/// between: null, every stat (the Level Up's own stat pick); a clan's card,
+/// towerClanStatChoices (the card's own stat alone before v2.10.450).
+List<String>? towerStatChoicesOf(TowerRun run, TowerData data, int index) {
+  if (index < 0 || index >= run.offer.length) return null;
+  final card = run.offer[index];
+  if (card.kind != TowerRewardKind.statPick || card.clan.isEmpty) return null;
+  return towerClanStatChoices(card.clan, card.id, run.professionId,
+      towerHeroOf(run, data).preferredStat,
+      pace: run.clanOathPace);
+}
+
 /// [run] after its table on rules 2 (towerPick): card [index] taken, or
 /// none (null). The loot table's card goes to the hero (towerTakeLoot; all
 /// refused, a mark), then the Level Ups. A Level Up's card is given with
@@ -735,6 +844,18 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     final chosen = stat ?? towerBotStatChoice(built);
     if (!towerStatPickStats.contains(chosen)) return run;
     card = TowerReward(TowerRewardKind.statPick, id: chosen);
+  } else if (card != null &&
+      card.kind == TowerRewardKind.statPick &&
+      run.clanOathPace) {
+    // A clan's stat card (v2.10.450): the chosen stat among the clan's
+    // own (towerClanStatChoices), the bot's its damage stat when offered;
+    // anything else, the card's stat.
+    final choices = towerClanStatChoices(
+        card.clan, card.id, run.professionId, built.preferredStat,
+        pace: true);
+    final want = stat ?? towerBotStatChoice(built);
+    final chosen = choices.contains(want) ? want : card.id;
+    card = TowerReward(TowerRewardKind.statPick, id: chosen, clan: card.clan);
   }
   // A Gamble pouch of face-down cards (rules 7): each card's own outcome.
   // Rules 10's Hexborn: a Wound or a Spill is a Hex (towerHexbornOutcome).
@@ -820,8 +941,14 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
   if (run.table == TowerTableKind.loot && towerGearChoiceOn) {
     final got = next.loot[run.floor];
     if (card != null && got != null && got.kind == TowerRewardKind.gear) {
-      return next.copyWith(
-          pendingGear: TowerPendingGear(floor: run.floor, itemId: got.id));
+      return towerAskGear(
+          next, data, TowerPendingGear(floor: run.floor, itemId: got.id));
+    }
+    // A Twin whose first card is no gear: its second asks at once (#1822).
+    if (card != null) {
+      if (towerTwinGearWaiting(next) case final twin?) {
+        return towerAskGear(next, data, twin);
+      }
     }
   }
   return towerAfterTable(run, next, data, built, from, oathShown: oathShown);

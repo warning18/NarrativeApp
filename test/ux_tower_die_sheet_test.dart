@@ -31,7 +31,8 @@ void main() {
     expect(find.byKey(const Key('tower_die_sheet')), findsOneWidget);
     expect(find.text('Flame Die'), findsWidgets);
     expect(find.byKey(const Key('tower_die_sheet_face_7')), findsOneWidget);
-    expect(find.text('Hurl a bolt of fire at the enemy.'), findsOneWidget);
+    expect(find.text('A blot of red ink that bursts into flame on the foe.'),
+        findsOneWidget);
     expect(find.byKey(const Key('tower_card_die_press_0')), findsOneWidget);
   });
 }

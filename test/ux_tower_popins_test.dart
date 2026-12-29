@@ -16,6 +16,8 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_popins.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+import 'package:narrative_data_app/screens/tower/tower_vica.dart'
+    show TowerVicaGuide;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -148,13 +150,13 @@ void main() {
     usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(_host(const TowerFloorScreen()));
     await settleRounds(tester, rounds: 60, realMs: 120);
-    expect(find.byKey(const Key('tower_event_intro')), findsOneWidget);
-    expect(find.byKey(const Key('tower_event_modal')), findsNothing,
-        reason: 'the choice waits for the card\'s tap');
-    await tester.tap(find.byKey(const Key('tower_event_intro')));
-    await settleRounds(tester, rounds: 6, realMs: 30);
+    // The shortcut opens at once in one sheet, its picture and title on top
+    // (less is more, round 2): no card before it.
     expect(find.byKey(const Key('tower_event_intro')), findsNothing);
-    expect(find.byKey(const Key('tower_event_modal')), findsOneWidget,
-        reason: 'the tap opens the choice');
+    expect(find.byKey(const Key('tower_event_modal')), findsOneWidget);
+    expect(find.byKey(const Key('tower_event_head')), findsOneWidget);
+    // Vica waits while the sheet asks its question: her tip lay on the card
+    // and took its first tap (seen on 523's stills).
+    expect(find.byType(TowerVicaGuide), findsNothing);
   });
 }

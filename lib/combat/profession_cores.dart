@@ -26,6 +26,7 @@
 import 'dart:math';
 
 import 'combat_engine.dart';
+import 'tracker_core.dart' show trackerCalledShot;
 
 /// A profession's core mechanic.
 enum ProfessionCore { none, fury, watchfire, ashWell, flurry, trail }
@@ -126,6 +127,16 @@ class TrailDeck {
   /// Debt's kill, spec_variants.dart).
   void reshuffle() => _run.clear();
 
+  /// The Tower's practice fight (EncounterModifiers.practiceFaces): these
+  /// faces are dealt first, in order, before the deck's own; peekAhead sees
+  /// them as it sees any.
+  void preset(List<int> faces) {
+    _run.insertAll(0, [
+      for (final f in faces)
+        if (f >= 0 && f < faceCount) f,
+    ]);
+  }
+
   /// The next [count] face indices the Trail deals, as far as this run
   /// goes (the Returned see two, spec_variants.dart).
   List<int> peekAhead(int count) {
@@ -155,3 +166,41 @@ PlayerActionResult coreResult(PlayerActionResult r, {int? damage, int? mana}) =>
       manaGained: mana ?? r.manaGained,
       extras: r.extras,
     );
+
+/// The hero's face damage with its calling's payoff, before the party's
+/// combos and the foe's armour (the damage preview, #1745, as the fight's
+/// Confirm plays it, fight_dice_rules _applyHeroCore). [raw]: the face
+/// resolved with no random critical. [calledShot]: the Tracker at full Aim
+/// (times trackerCalledShot). [flurry]: the Inker's two hits; [edge] makes
+/// both sure criticals (criticalDamage each), else both hits as rolled
+/// without a critical (the sure minimum: a critical stays a chance);
+/// [second]: the second hit when it is not worth the first (#1866: the
+/// momentum's sure critical falls on the first alone);
+/// [twist] added after. [shoulder] and [heavyMultiplier] (null: no heavy
+/// blow): the Carver's Shoulder In, then its heavy blow; [ram] (Bastion's
+/// Ram, the armour meter) added last. [verdict]: a Corsair's Eye's last face
+/// of the deck, times that.
+int heroPayoffDamage(
+  int raw, {
+  bool calledShot = false,
+  bool flurry = false,
+  bool edge = false,
+  int? second,
+  int twist = 0,
+  int shoulder = 0,
+  double? heavyMultiplier,
+  int ram = 0,
+  double? verdict,
+}) {
+  if (raw <= 0) return raw;
+  var damage = raw;
+  if (calledShot) damage = (damage * trackerCalledShot).round();
+  if (flurry) {
+    final hit = edge ? criticalDamage(damage) : damage;
+    damage = flurryDamage(hit, second ?? hit) + twist;
+  }
+  damage += shoulder;
+  if (heavyMultiplier != null) damage = (damage * heavyMultiplier).round();
+  if (verdict != null) damage = (damage * verdict).round();
+  return damage + ram;
+}

@@ -26,7 +26,10 @@ extension _TowerPanels on _FightScreenState {
     final plate =
         towerFightScene(FightPlateOverride.maybeOf(context)?.floor ?? 1);
     // A short phone has no room for the figures under the plates.
-    final figures = !_shortPhone;
+    // Under 700 px tall (320 x 640) the panels are slim, without the
+    // fighters' figures, so the dice board keeps the die whole (2.10.432).
+    final figures =
+        !_shortPhone && MediaQuery.sizeOf(context).height >= towerTagsUnderH;
     // A tall phone gives the pictures more room, so the figures stand bigger.
     final tall = MediaQuery.sizeOf(context).height >= 740;
     // One fighter on a side stands beside its plate, whole, feet on the floor
@@ -37,11 +40,28 @@ extension _TowerPanels on _FightScreenState {
     // the rest): up to about 120 px more, a little more to the foe's.
     final spare =
         figures ? towerPanelSpare(MediaQuery.sizeOf(context).height) : 0.0;
-    final foeH = (figures ? (foeLone ? 128.0 : (tall ? 184.0 : 128.0)) : 84.0) +
+    // A phone under 700 px tall (320 x 640) gives the dice board its room:
+    // the panels a little shorter, the odds tags where they were (QA #1731).
+    final roomy = MediaQuery.sizeOf(context).height >= towerTagsUnderH;
+    final foeH = (figures
+            ? (foeLone ? (roomy ? 128.0 : 110.0) : (tall ? 184.0 : 128.0))
+            // Slim: room for the foe's name row and its intent chips (a slim
+            // panel between 620 and 700 px tall, 2.10.432).
+            : (_shortPhone ? 84.0 : 96.0)) +
+        // Two foes on a narrow phone: their plates show the plain name with
+        // the marks on a line under it (#1766).
+        (_enemies.length == 2 &&
+                MediaQuery.sizeOf(context).width < towerTwoFoesNarrowW
+            ? 24.0
+            : 0.0) +
         spare * 0.55;
-    final partyH =
-        (figures ? (partyLone ? 122.0 : (tall ? 172.0 : 132.0)) : 80.0) +
-            spare * 0.45;
+    // The odds tags go under the hero's plate, not over it (QA #1731): the
+    // panel is a tag's height taller for them.
+    final partyH = (figures
+            ? (partyLone ? (roomy ? 142.0 : 108.0) : (tall ? 192.0 : 132.0))
+            // Slim: the hero's card whole, its armour row too (2.10.432).
+            : 90.0) +
+        spare * 0.45;
     final figureH = (tall ? 84.0 : 56.0) + spare * 0.3;
     // The figure the picked die is aimed at (a foe it strikes, a hero it
     // heals or guards) and the heroes a blow is on its way to.
@@ -97,6 +117,15 @@ extension _TowerPanels on _FightScreenState {
           final wide = mode == _PanelMode.wide;
           final stacked = mode == _PanelMode.stacked;
           final showFigure = figures && mode != _PanelMode.slim;
+          // One hero on a wide panel: the odds tags sit right under the plate
+          // (in its column), so a tall plate never covers them.
+          final pipsUnder = roomy &&
+              figures &&
+              !foes &&
+              _party.isNotEmpty &&
+              showPips &&
+              wide &&
+              cards.length == 1;
           Widget figure = FightFigures(
             allies: foes ? const [] : [for (final m in _party) _headIdFor(m)],
             foes: foes ? [for (final e in _enemies) e.enemyId] : const [],
@@ -113,7 +142,12 @@ extension _TowerPanels on _FightScreenState {
             hitAllies: foes ? const {} : hitAllies,
             onTap: aimedFigure == null ? null : _towerTapFigure,
             dragging: _draggingDie != null,
-            heroFast: _fastRunning,
+            felled: foes
+                ? {
+                    for (var i = 0; i < _enemies.length; i++)
+                      if (_felledBosses.contains(_enemies[i].key)) i,
+                  }
+                : const {},
             canDrop: _towerCanDrop,
             onDrop: _towerDrop,
           );
@@ -161,7 +195,15 @@ extension _TowerPanels on _FightScreenState {
                             ),
                       ]),
                     ),
-                  if (figures && !foes && _party.isNotEmpty && showPips)
+                  // Under 700 px tall the tags are not drawn at the panel's
+                  // foot, where a tall plate half covers them: they are in
+                  // the plate's sheet (2.10.432).
+                  if (roomy &&
+                      figures &&
+                      !foes &&
+                      _party.isNotEmpty &&
+                      showPips &&
+                      !pipsUnder)
                     Positioned(
                       left: 96,
                       // Off the slanted gutter when the player stands left.
@@ -208,13 +250,27 @@ extension _TowerPanels on _FightScreenState {
                             : (foes ? plateInset : 0)) +
                         (wide && foes && figures && cards.length == 1 ? 96 : 0),
                     top: foes ? 18 : 10,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (var i = 0; i < cards.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 6),
-                          Expanded(child: cards[i]),
-                        ],
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < cards.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 6),
+                              Expanded(child: cards[i]),
+                            ],
+                          ],
+                        ),
+                        if (pipsUnder)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: _towerOddsPips()),
+                          ),
                       ],
                     ),
                   ),
@@ -231,15 +287,26 @@ extension _TowerPanels on _FightScreenState {
     for (final m in _party) {
       FigureAnchors.setCard(_figureKey(m.id), _memberCardKey(m.id));
     }
+    // The boss scene (a lone boss with its art, the hero's back view, room for
+    // figures) draws the beaten boss's ribbon over its figure.
+    _bossSceneOn = layout == TowerPanelLayout.boss &&
+        _enemies.length == 1 &&
+        bossSouthAsset(_enemies.first.enemyId) != null &&
+        heroNorthAsset(heroWalkOf(context)) != null &&
+        figures;
     final foeCards = [
       for (final e in _enemies)
         KeyedSubtree(
           key: _enemyCardKey(e.key),
-          child: VfxRecoil(
-            controller: _vfx,
-            anchor: _enemyCardKey(e.key),
-            flash: false,
-            child: _buildEnemySlot(e, previews),
+          // The practice coach points at the first foe's panel ('fight.foe').
+          child: TutorialTarget(
+            id: identical(e, _enemies.first) ? 'fight.foe' : 'fight.foe.more',
+            child: VfxRecoil(
+              controller: _vfx,
+              anchor: _enemyCardKey(e.key),
+              flash: false,
+              child: _buildEnemySlot(e, previews),
+            ),
           ),
         ),
     ];
@@ -264,9 +331,9 @@ extension _TowerPanels on _FightScreenState {
           SizedBox(
               height: fh, child: panel(fh, true, foeCards, figScale: 1.15)),
           const SizedBox(height: _panelGap),
-          SizedBox(
-              height: total - fh - _panelGap,
-              child: panel(total - fh - _panelGap, false, partyCards)),
+          // The hero's panel keeps its height (its odds tags under the
+          // plate, 2.10.432): the foe's fifth is added, not taken from it.
+          SizedBox(height: partyH, child: panel(partyH, false, partyCards)),
         ]);
       case TowerPanelLayout.boss:
         // The boss scene: the boss facing the viewer in its tall panel, the hero
@@ -321,15 +388,33 @@ extension _TowerPanels on _FightScreenState {
                             ? null
                             : _figureKey(_enemies.first.key),
                         ally: false,
-                        child: BossSceneFigure(
+                        child: BossAnimFigure(
                             key: const Key('boss_scene_foe'),
                             asset: bossFrame,
-                            height: bh - 34),
+                            enemyId: _enemies.first.enemyId,
+                            attacking: _foeActing == _enemies.first.key,
+                            felled: _felledBosses.contains(_enemies.first.key),
+                            // Under the nameplate: its name and health bar
+                            // (about 46 px at the top of the panel) stay clear.
+                            height: bh - 56),
                       ),
                     ),
                   ),
                 ),
               ),
+              // The beaten boss's ribbon, over its figure.
+              if (_felledBosses.contains(_enemies.first.key))
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 14,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: BossRibbon(
+                          word: tr(ref, 'boss_beaten'), delay: Motion.slow * 2),
+                    ),
+                  ),
+                ),
               // The hero, over the seam (outside the panels' clip).
               Positioned(
                 left: 0,
@@ -573,7 +658,19 @@ extension _TowerPanels on _FightScreenState {
   /// kept", or the die kept with the face it holds. A double tap puts it back
   /// while it can be; a long press on it (or on the die on the board) opens
   /// its faces ([_showFaceSheet]).
-  Widget _buildTowerKeptStrip(List<_PartyMember> acting) {
+  /// [hint]: on a short board (under 700 px tall) the board's hint, said here
+  /// in place of "No die kept" so it never lies over the die (2.10.432).
+  /// Whether the Kept strip says the board's hint (a short board, no die
+  /// kept, no face tip in the strip): the board then leaves it out, so it
+  /// is said once, and never lost while the face tip holds the strip.
+  bool _towerHintInStrip(List<_PartyMember> acting) =>
+      TowerPanelStyle.of(context) &&
+      _towerTipInStrip &&
+      towerShows(ref, 'kept') &&
+      !acting.any((a) => _lockedActorIds.contains(a.id)) &&
+      !(_faceTipBox() != null && _faceTip != null);
+
+  Widget _buildTowerKeptStrip(List<_PartyMember> acting, {String? hint}) {
     final kept = [
       for (final a in acting)
         if (_lockedActorIds.contains(a.id)) a,
@@ -597,7 +694,10 @@ extension _TowerPanels on _FightScreenState {
       key: const Key('tower_kept_strip'),
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-      constraints: const BoxConstraints(minHeight: 48),
+      // Slimmer on a phone under 700 px tall: the die keeps its room.
+      constraints: BoxConstraints(
+          minHeight:
+              MediaQuery.sizeOf(context).height < towerTagsUnderH ? 40 : 48),
       decoration: BoxDecoration(
         color: inkDark,
         border: Border.all(color: any ? inkGold : inkIron, width: any ? 2 : 1),
@@ -606,7 +706,31 @@ extension _TowerPanels on _FightScreenState {
         Text('${tr(ref, 'dice_kept_label')}\n${kept.length}/${acting.length}',
             style: label),
         const SizedBox(width: 12),
-        if (!any)
+        if (!any &&
+            _towerTipInStrip &&
+            _faceTipBox() != null &&
+            _faceTip != null)
+          Expanded(
+            child: Text(_faceTip!,
+                key: const Key('fight_face_tip'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose, fontSize: 12, color: inkGold)),
+          )
+        else if (!any && hint != null && hint.isNotEmpty)
+          Expanded(
+            child: Text(hint,
+                key: const Key('tower_kept_hint'),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: InkFonts.prose,
+                    fontSize: 11.5,
+                    height: 1.2,
+                    color: inkPaper)),
+          )
+        else if (!any)
           Expanded(
             child: Text(tr(ref, 'dice_kept_none'),
                 style: const TextStyle(
@@ -638,32 +762,70 @@ extension _TowerPanels on _FightScreenState {
   /// keep only the name and a thin bar): the health in numbers, the armour
   /// and the damage, and the status marks with their own popins.
   Future<void> _showTowerHeroSheet(
-      _PartyMember member, int armor, int damage, List<Widget> icons) {
+      _PartyMember member, int armor, int damage, List<Widget> icons,
+      {Map<String, dynamic>? items}) {
+    final newPage = _simple || _colossus != null;
+    // What the foes' next blows do, and whose they are (the new pages): the
+    // plate says only the sum.
+    final hits = <String>[];
+    if (newPage && items != null) {
+      final losses = _incomingBreakdown(member, items).losses;
+      for (final e in _enemies) {
+        final n = losses[e.key] ?? 0;
+        if (n > 0) hits.add('${e.displayName} −$n');
+      }
+    }
     final theme = Theme.of(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: inkBlack,
-      shape: const RoundedRectangleBorder(),
-      builder: (sheet) => Theme(
-        data: theme,
+    return _hereSheet<void>(
+      (sheet) => Theme(
+        // The strip sheet's own theme on the new pages: one font for every
+        // sheet.
+        data: newPage ? Theme.of(sheet) : theme,
         child: TowerPanelStyle(
           child: SafeArea(
             child: SingleChildScrollView(
               key: Key('tower_hero_sheet_${member.id}'),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              // Clear of the iron sheet's frame (16 at its top and sides).
+              padding: newPage
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.fromLTRB(22, 22, 22, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(member.displayName,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(color: inkPaper)),
-                  const SizedBox(height: 10),
-                  Text('${member.currentHealth} / ${member.maxHealth}',
-                      key: const Key('tower_hero_sheet_hp'),
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(color: inkPaper)),
-                  const SizedBox(height: 8),
+                  if (newPage) ...[
+                    // Statuses first, then block and the hits; health small
+                    // (the plate above shows the bar).
+                    Builder(builder: (c) {
+                      final t = Theme.of(c).textTheme;
+                      return Row(children: [
+                        Expanded(
+                            child: Text(member.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    t.titleMedium?.copyWith(color: inkPaper))),
+                        Text('${member.currentHealth} / ${member.maxHealth}',
+                            key: const Key('tower_hero_sheet_hp'),
+                            style: t.bodyMedium?.copyWith(color: inkPaper)),
+                      ]);
+                    }),
+                    if (icons.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 4, runSpacing: 4, children: icons),
+                    ],
+                    const SizedBox(height: 6),
+                  ] else ...[
+                    Text(member.displayName,
+                        style: theme.textTheme.titleLarge
+                            ?.copyWith(color: inkPaper)),
+                    const SizedBox(height: 10),
+                    Text('${member.currentHealth} / ${member.maxHealth}',
+                        key: const Key('tower_hero_sheet_hp'),
+                        style: theme.textTheme.headlineSmall
+                            ?.copyWith(color: inkPaper)),
+                    const SizedBox(height: 8),
+                  ],
                   Row(children: [
                     const Icon(Icons.shield_outlined,
                         size: IconSize.s16, color: inkPaper),
@@ -675,18 +837,53 @@ extension _TowerPanels on _FightScreenState {
                         style: theme.textTheme.titleMedium
                             ?.copyWith(color: inkPaper)),
                   ]),
-                  if (icons.isNotEmpty) ...[
+                  // The new pages have no log button: it is one line here.
+                  if (newPage)
+                    GestureDetector(
+                        key: const Key('hero_sheet_log'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          Navigator.pop(sheet);
+                          _update(() => _logSeen = _log.length);
+                          _showFullLog();
+                        },
+                        child: Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Row(children: [
+                              const Icon(Icons.history,
+                                  size: IconSize.s16, color: inkPaper),
+                              const SizedBox(width: 8),
+                              Text(tr(ref, 'battle_log_title'),
+                                  style: theme.textTheme.titleMedium
+                                      ?.copyWith(color: inkPaper)),
+                            ]))),
+                  if (!newPage && icons.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(spacing: 4, runSpacing: 4, children: icons),
                   ],
+                  if (hits.isNotEmpty)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                            '${tr(ref, 'hero_next_hits')}'
+                            '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00A0' : ''}'
+                            ': ${hits.join(' · ')}',
+                            key: const Key('hero_sheet_hits'),
+                            style: Theme.of(sheet)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: inkPaper))),
                   // Every mark the panel shows, said once (v2.10.311).
                   FightMarkLegend(
                     title: tr(ref, 'mark_legend_title'),
                     rows: [
-                      (
-                        mark: const FightBracketMark(),
-                        text: tr(ref, 'mark_aim_brackets')
-                      ),
+                      // The new pages have no brackets, momentum, round flag or
+                      // row of squares: they keep the armour and the popup.
+                      if (!newPage)
+                        (
+                          mark: const FightBracketMark(),
+                          text: tr(ref, 'mark_aim_brackets')
+                        ),
                       (
                         mark: const Icon(Icons.shield_outlined,
                             size: IconSize.s24, color: inkPaper),
@@ -696,22 +893,25 @@ extension _TowerPanels on _FightScreenState {
                                 ? 'armour_meter_tip'
                                 : 'armour_flat_tip')
                       ),
-                      (
-                        mark: const Icon(Icons.trending_up,
-                            size: IconSize.s24, color: inkPaper),
-                        text: tr(ref, 'momentum_tip')
-                      ),
-                      (
-                        mark: const Icon(Icons.flag_outlined,
-                            size: IconSize.s24, color: inkPaper),
-                        text: tr(ref, 'round_tip')
-                            .replaceAll('{n}', '$tideStartRound')
-                      ),
-                      (
-                        mark: const Icon(Icons.more_horiz,
-                            size: IconSize.s24, color: inkPaper),
-                        text: tr(ref, 'mark_top_row')
-                      ),
+                      if (!newPage)
+                        (
+                          mark: const Icon(Icons.trending_up,
+                              size: IconSize.s24, color: inkPaper),
+                          text: tr(ref, 'momentum_tip')
+                        ),
+                      if (!newPage)
+                        (
+                          mark: const Icon(Icons.flag_outlined,
+                              size: IconSize.s24, color: inkPaper),
+                          text: tr(ref, 'round_tip')
+                              .replaceAll('{n}', '$tideStartRound')
+                        ),
+                      if (!newPage)
+                        (
+                          mark: const Icon(Icons.more_horiz,
+                              size: IconSize.s24, color: inkPaper),
+                          text: tr(ref, 'mark_top_row')
+                        ),
                       (
                         mark: const Text('-5',
                             style: TextStyle(
@@ -735,5 +935,13 @@ extension _TowerPanels on _FightScreenState {
 /// How much taller the Tower fight's two panels stand on a screen
 /// [screenHeight] tall: nothing under 780 px, then 0.6 px for every px of
 /// height above, up to 120 px (a 980 px screen). The dice board keeps the rest.
+/// From this height the odds tags sit under the hero's plate (the panel a
+/// tag taller); under it the panels are slim and the dice board short (the
+/// face tip's words and the hint go in the Kept strip, not over the die).
+const double towerTagsUnderH = 700;
+
 double towerPanelSpare(double screenHeight) =>
     (screenHeight - 780).clamp(0.0, 200.0) * 0.6;
+
+/// Under this width, two foes' slim panel is a line taller (#1766).
+const double towerTwoFoesNarrowW = 400;

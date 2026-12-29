@@ -20,11 +20,13 @@ import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart'
     show towerAmbushSkipsFire;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn, towerPouchTearOn;
+    show towerPouchTakeOn, towerPouchUnlaceOn;
 import 'package:narrative_data_app/screens/tower/tower_discovery.dart'
     show towerDiscoveryOn;
 import 'package:narrative_data_app/screens/tower/tower_entry_door.dart'
     show towerEntryPlays;
+import 'package:narrative_data_app/providers/tutorial_provider.dart'
+    show towerLessonsFollowSwitch;
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
@@ -51,6 +53,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // The Tower's tabs and chips arrive with the climb: off, all shown
   // (test/ux_tower_discovery_test.dart plays it).
   towerDiscoveryOn = false;
+  // Most tests start with Settings' Tutorials off, only to keep the story's
+  // tours away: Vica still speaks there (test/tower_tutorial_skip_test.dart
+  // turns the switch's hold on the Tower back on).
+  towerLessonsFollowSwitch = false;
   // An ordinary floor shows the foes' preview, not the bonfire (the tests read
   // the foes there; test/ux_tower_bonfire_test.dart plays the bonfire).
   towerBonfireOn = false;
@@ -63,9 +69,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // An ambush floor skipping the bonfire (v2.10.291) is played by
   // test/ux_tower_ambush_flow_test.dart; the older tests keep the old landing.
   towerAmbushSkipsFire = false;
-  // The tear before a pouch opens is played by test/ux_tower_pouch_tear_test.dart
+  // The unlacing before a pack opens is played by test/ux_tower_pouch_unlace_test.dart
   // (v2.10.286); the older tests have the table move on at once.
-  towerPouchTearOn = false;
+  towerPouchUnlaceOn = false;
   // The weather's pop-in closes by itself in the tests (the fight tests tap
   // Fight under it); the tests about it turn it on.
   towerArrivalWeatherStays = false;

@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_doors.dart'
@@ -35,8 +36,10 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();
@@ -95,13 +98,6 @@ void main() {
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      final enter = find.text(trFor(lang, 'enter_battle_button'));
-      if (enter.evaluate().isNotEmpty) {
-        await tester.ensureVisible(enter);
-        await tester.pump();
-        await tester.tap(enter);
-        await settle(14);
-      }
       // The foes' throw (and, in an ambush, their blows) comes first: Roll is
       // off until it is over (v2.10.191), so it is tapped as soon as it works.
       final roll = find.text(trFor(lang, 'roll_dice_button'));
@@ -179,14 +175,15 @@ void main() {
         child: const MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = find.byKey(const Key('armour_meter_setting'));
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     expect(container.read(armourTryProvider), isFalse);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(container.read(armourTryProvider), isTrue);
     expect(armourMeterOverride, isTrue);
-    await tester.tap(row);
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
     expect(armourMeterOverride, isNull,
         reason: 'off puts the game\'s switch back');

@@ -335,8 +335,10 @@ void _paintSideParticles(Canvas canvas, Size size, SideParticles kind,
           final bandH = h * 0.16;
           final y = h * (0.10 + i * 0.17);
           final drift = (math.sin(t * (0.10 + i * 0.04) + i * 2.1) + 1) / 2;
-          final x = -w * 0.3 + drift * w * 0.6;
-          final rect = Rect.fromLTWH(x, y, w * 1.3, bandH);
+          // Always wider than the screen at both ends: a veil's end never
+          // shows as a hard vertical edge (the fog over a giant, 24 Dec).
+          final x = -w * 0.6 + drift * w * 0.5;
+          final rect = Rect.fromLTWH(x, y, w * 2.2, bandH);
           const c = Color(0xFFDDE3E1);
           canvas.drawRect(
               rect,

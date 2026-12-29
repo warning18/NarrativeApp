@@ -1,5 +1,14 @@
 part of '../fight_screen.dart';
 
+/// Tests only: the player's die as the last fight built it (its faces and
+/// the skills set on them), so a test can hold the played fight's die
+/// against the hero's sheet and the simulator (rules 28's Empty Face).
+@visibleForTesting
+({
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments
+})? debugFightPlayerDie;
+
 /// Building the enemies and the party, and starting the fight.
 extension _FightSetup on _FightScreenState {
   /// The story chapter this fight belongs to: the caller's (an expedition
@@ -19,9 +28,16 @@ extension _FightSetup on _FightScreenState {
   /// every enemy's affixes (see [rollEncounterAffixes]) and this fight's
   /// battlefield condition (see [rollBattlefieldCondition]).
   void _ensureEnemiesBuilt() {
-    final entries = widget._allEnemyEntries;
-    final lang = ref.read(appLanguageProvider);
     final modifiers = widget.modifiers;
+    // A Tower or Descent fight names a foe by its towerName when set (the
+    // three giants, tower_enemy_name.dart); a story fight, by its own.
+    final entries = modifiers.tower
+        ? [
+            for (final e in widget._allEnemyEntries)
+              MapEntry(e.key, towerEnemyData(e.value)),
+          ]
+        : widget._allEnemyEntries;
+    final lang = ref.read(appLanguageProvider);
     // A lesson (the story's first fight) is never Elite, rolls no affixes
     // and no battlefield condition, and ignores the threat.
     final lesson = modifiers.tutorial;
@@ -34,7 +50,8 @@ extension _FightSetup on _FightScreenState {
             enemies: entries,
             forceElite: modifiers.forceElite,
             forcedAffixes: modifiers.forcedAffixes.isNotEmpty,
-            chance: _eliteChance,
+            // Settled before the fight: no roll beats 0.
+            chance: modifiers.eliteTold ? 0 : _eliteChance,
             random: _random);
     final session = ref.read(playerSessionProvider);
     _threat =
@@ -45,7 +62,9 @@ extension _FightSetup on _FightScreenState {
     // On the feature ladder no condition is rolled before the ambush at
     // 1140 (feature_unlocks.dart); a forced one stands.
     _condition = modifiers.forcedCondition ??
-        (plain || !session.featureOpen(GameFeature.conditions)
+        (plain ||
+                modifiers.conditionTold ||
+                !session.featureOpen(GameFeature.conditions)
             ? null
             : rollBattlefieldCondition(
                 enemyCount: entries.length,
@@ -55,8 +74,10 @@ extension _FightSetup on _FightScreenState {
     // The day's sky over the party (v1.208): none for a lesson or a test;
     // in the Tower, the floor's on rules 13 (modifiers.sky), else none.
     _sky = lesson || modifiers.isTest || modifiers.tower
-        ? WeatherEffects.of(modifiers.tower ? modifiers.sky : null,
-            storm: modifiers.tower && modifiers.skyStorm)
+        ? (modifiers.tower && modifiers.towerSkyPairs
+            ? WeatherEffects.towerPair(modifiers.sky)
+            : WeatherEffects.of(modifiers.tower ? modifiers.sky : null,
+                storm: modifiers.tower && modifiers.skyStorm))
         : WeatherEffects.of(ref.read(skyHereProvider)?.today().kind);
     _setTheGround(lesson: lesson);
 
@@ -179,11 +200,15 @@ extension _FightSetup on _FightScreenState {
     final data =
         titledName != baseName ? {...raw, 'enemyName': titledName} : raw;
     String displayName;
+    // The plain name for a plate too narrow for the title (three foes).
+    String plateName;
     if (isDuplicateName && nameOverride == null) {
       seenSoFar[baseName] = (seenSoFar[baseName] ?? 0) + 1;
       displayName = '$titledName #${seenSoFar[baseName]}';
+      plateName = '$baseName #${seenSoFar[baseName]}';
     } else {
       displayName = titledName;
+      plateName = nameOverride ?? baseName;
     }
     var maxHealth = enemyScaledMaxHealth(
         (raw['maxHealth'] as num?)?.toInt() ?? 1, _playerLevel);
@@ -220,6 +245,10 @@ extension _FightSetup on _FightScreenState {
     if (affixes.contains(EnemyAffix.packLeader)) {
       maxHealth = (maxHealth * packLeaderHealthMultiplier).round();
     }
+    // Every foe's (the Tower's stun rule), then the first foe's own.
+    if (widget.modifiers.foeHealthTimes != 1.0) {
+      maxHealth = max(1, (maxHealth * widget.modifiers.foeHealthTimes).round());
+    }
     if (healthMultiplier != 1.0) {
       maxHealth = max(1, (maxHealth * healthMultiplier).round());
     }
@@ -244,6 +273,7 @@ extension _FightSetup on _FightScreenState {
       key: 'enemy_$index',
       enemyId: id,
       displayName: displayName,
+      plateName: plateName,
       data: data,
       maxHealth: maxHealth,
       damage: damage,
@@ -388,7 +418,19 @@ extension _FightSetup on _FightScreenState {
       professionId: session.professionId,
       gear: _signs.over(_perks
           .over(gearEffectsFor(session.equippedItemIds, items, itemSets))),
-      dieFaces: _resonating(smithed(_selectedDiceId), _selectedDiceId, session),
+      // A Bastion Carver's kit puts its faces on the die (carver_bastion.dart).
+      dieFaces: _bastionKit.isEmpty
+          ? _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
+              raw: facesOf(_selectedDiceId))
+          : bastionFaces(
+              _resonating(smithed(_selectedDiceId), _selectedDiceId, session,
+                  raw: facesOf(_selectedDiceId)),
+              playerDiceAssignments,
+              _bastionKit),
+    );
+    debugFightPlayerDie = (
+      faces: [for (final f in player.dieFaces) Map.of(f)],
+      assignments: Map.of(playerDiceAssignments),
     );
 
     // A companion as they fight this one.
@@ -572,11 +614,17 @@ extension _FightSetup on _FightScreenState {
   /// die with its Resonance lit counts its low faces one more
   /// (clan_dice.dart); [_dieResonance] says how it stands, for the tray.
   List<Map<String, dynamic>> _resonating(
-      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session) {
+      List<Map<String, dynamic>> faces, String? dieId, PlayerSession session,
+      {List<Map<String, dynamic>>? raw}) {
     final dice = ref.read(gameDbProvider(diceSchema)).value ?? const {};
-    final rolled = resonatingFaces(
-        faces, dice[dieId ?? ''] as Map<String, dynamic>?,
-        politics: session.politics, clans: ref.read(clanDataProvider));
+    final rolled =
+        resonatingFaces(faces, dice[dieId ?? ''] as Map<String, dynamic>?,
+            politics: session.politics,
+            clans: ref.read(clanDataProvider),
+            // The Tower's: Resonance by the die's own faces ([raw], before the
+            // smith's work), the work on top (the December review: a paid
+            // recut of a 3 bought nothing). The story's as before.
+            raw: widget.modifiers.tower ? raw : null);
     _dieResonance = rolled.resonance;
     return rolled.faces;
   }
@@ -643,7 +691,7 @@ extension _FightSetup on _FightScreenState {
       }
       if (_sky.effectKey case final key?) {
         _log.add(_LogEntry(
-          '${trFor(lang, 'weather_${_sky.kind.name}')}: ${trFor(lang, key)}',
+          '${_skyName(lang)}${_sky.fill(trFor(lang, key))}',
           _LogKind.info,
         ));
       }
@@ -674,8 +722,10 @@ extension _FightSetup on _FightScreenState {
     // rolling loose and striking back, then the party's first round.
     if (widget.modifiers.luckyDieReveal && _openWithLuckyDie(lang)) return;
     if (condition == BattlefieldCondition.ambush) {
-      // The enemies strike before the party's first roll; the party round
-      // that follows is the opening one, so nothing reads off them yet.
+      // The enemies strike before the party's first roll: their blow commits
+      // the fight (FightScreen.onFirstRoll). The party round that follows is
+      // the opening one, so nothing reads off them yet.
+      _commitFight(items);
       _roundsStarted = 0;
       if (widget.modifiers.foeDice) {
         // The Tower's foes throw their dice first, as they do at every
@@ -702,7 +752,6 @@ extension _FightSetup on _FightScreenState {
       _openFoePhase();
       // The Tower's automatic first roll (fight_auto_roll.dart).
       _armAutoFirstRoll();
-      _maybeRunFast();
     }
   }
 
@@ -766,8 +815,28 @@ extension _FightSetup on _FightScreenState {
     return lines;
   }
 
-  /// Burns every charm picked on the setup screen and arms its one-fight
-  /// effect (see items.json's Charm-type items).
+  /// Commits the fight (FightScreen.onFirstRoll): once, at its first roll
+  /// or an ambush's first blow. On the direct path the charms armed are
+  /// burnt here, so Back before it spends none.
+  void _commitFight(Map<String, dynamic> items) {
+    if (_committed) return;
+    _committed = true;
+    if (widget.onFirstRoll == null) return;
+    _burnArmedCharms();
+    widget.onFirstRoll!.call();
+  }
+
+  /// The charms armed, taken from the inventory.
+  void _burnArmedCharms() {
+    if (_armedCharmIds.isEmpty) return;
+    ref
+        .read(playerSessionProvider.notifier)
+        .consumeInventoryItems(_armedCharmIds.toList());
+  }
+
+  /// Arms every charm picked on the setup screen for this fight (see
+  /// items.json's Charm-type items) and burns it: at once, or on the direct
+  /// path at the fight's commit ([_commitFight]).
   void _applyArmedCharms(Map<String, dynamic> items) {
     if (_armedCharmIds.isEmpty) return;
     for (final id in _armedCharmIds) {
@@ -782,8 +851,7 @@ extension _FightSetup on _FightScreenState {
           _wardingCharges = 1;
       }
     }
-    ref
-        .read(playerSessionProvider.notifier)
-        .consumeInventoryItems(_armedCharmIds.toList());
+    // Every other fight: committed as it starts.
+    if (widget.onFirstRoll == null) _burnArmedCharms();
   }
 }

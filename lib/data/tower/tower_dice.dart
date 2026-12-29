@@ -98,3 +98,12 @@ TowerRun towerMarkDieSeen(TowerRun run, String dieId) =>
     run.dieChoice == null || run.seenDieIds.contains(dieId)
         ? run
         : run.copyWith(seenDieIds: {...run.seenDieIds, dieId});
+
+/// [run] with die [dieId] in play for the fight about to begin (2.10.522,
+/// the direct path: the fight page's die picker, before its first roll):
+/// [towerChooseDie], allowed while the fight is open but not begun. Its
+/// foes, their first moves, the ground, the sky and the Spare die read the
+/// run's seed (towerFightSeedOf), not the die: the page opened again on the
+/// new die meets the same fight. [run] as it is once the fight has begun.
+TowerRun towerRepickDie(TowerRun run, TowerData data, String dieId) =>
+    run.fightBegun ? run : towerChooseDie(run, data, dieId);

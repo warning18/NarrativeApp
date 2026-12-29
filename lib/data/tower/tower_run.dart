@@ -12,9 +12,12 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-import '../../combat/fight_numbers.dart' show potionHealAmount;
+import '../../combat/fight_numbers.dart' show eliteChance, potionHealAmount;
+import '../../combat/fight_opening.dart' show rollFightElite;
 import '../../combat/fight_recap.dart' show FightRecap;
+import '../../combat/inker_core.dart' show inkerCallingId;
 import '../../combat/stat_rules.dart' show levelStatPicks;
+import '../../combat/tracker_core.dart' show trackerCallingId;
 import '../sim_combat.dart' show SimCharacter;
 import '../training.dart' show StatPickOffer;
 import 'tower_clans.dart';
@@ -35,8 +38,10 @@ import 'tower_pouch.dart'
     show towerLootPouchOn, towerPouchOathPaceOn, towerPouchOn, towerPouchRules;
 import 'tower_rare_cards.dart'
     show
+        towerEmptyFaceFloorOf,
         towerFillerCutOn,
         towerFuseCardOn,
+        towerMergeRulesOn,
         towerRareCardsOn,
         towerRareFloorOf,
         towerRareRules;
@@ -53,7 +58,7 @@ import '../../combat/armour_meter.dart' show armourMeterOn;
 import 'tower_basic_skills.dart' show basicSkillsOn;
 import '../../combat/foe_real_dice.dart' show foeRealDiceOn;
 import 'tower_descent.dart' show descentFloorOf, towerTopOf;
-import 'tower_skill_face.dart' show towerSkillFaceOn;
+import 'tower_skill_face.dart' show towerDieKeepsOn, towerSkillFaceOn;
 
 /// Where a run stands.
 /// The mode a run plays: the Tower's climb, or the Green Descent's way down
@@ -110,6 +115,7 @@ class TowerRun {
     this.store,
     this.bargains = const {},
     this.fightBegun = false,
+    this.fightRestarts = 0,
     this.checkPending = false,
     this.heat = 0,
     this.coins = 0,
@@ -131,6 +137,7 @@ class TowerRun {
     this.startGear,
     this.pendingGear,
     this.gearKept = const {},
+    this.twinGearKept = const {},
     this.pouches = false,
     this.lootPouches = false,
     this.pouch,
@@ -144,6 +151,20 @@ class TowerRun {
     this.descentRules = 0,
     this.rareCards = false,
     this.fuseCards = false,
+    this.descentGate = false,
+    this.descentConditionTold = false,
+    this.descentConditionsShut = false,
+    this.emptyFace = false,
+    this.descentRetune = false,
+    this.descentForetold = false,
+    this.descentUpdate = false,
+    this.eliteTold = false,
+    this.stunRule = false,
+    this.treasureRule = false,
+    this.memoryRule = false,
+    this.memory = const {},
+    this.seen = const {},
+    this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
     this.doors = const [],
@@ -158,8 +179,15 @@ class TowerRun {
     this.shortWardens = false,
     this.blowCap = false,
     this.skillFace = false,
+    this.dieKeeps = false,
     this.calmFirst = false,
     this.oathsLate = false,
+    this.firstLegate = false,
+    this.upperSlope = false,
+    this.clanOathPace = false,
+    this.decFixes = false,
+    this.wardRanks = false,
+    this.floor9Stall = false,
     this.armourMeter = false,
     this.basicSkills = false,
     this.foeRealDice = false,
@@ -174,11 +202,13 @@ class TowerRun {
     this.clanRanks = const {},
     this.slain = const {},
     this.antagonised = const {},
+    this.parleyClans = const {},
     this.pastKills = const {},
     this.pastAntagonised = const {},
     this.bargainDeals = const {},
     this.descentStops = const {},
     this.bargainTaken = const {},
+    this.doorTiers = const {},
     this.coinSink = false,
     this.refusalCoins = false,
     this.stallExtra = const {},
@@ -297,6 +327,9 @@ class TowerRun {
           if (_floorKey(key) case final f?) f: (value as num).toInt(),
       },
       fightBegun: json['fighting'] == true,
+      // The times its fight started again after the app closed (v2.10.436):
+      // absent, none.
+      fightRestarts: (json['fightRestarts'] as num?)?.toInt() ?? 0,
       // The setback's check left for the player (the event modal): absent
       // in a run saved before, read as none.
       checkPending: json['checkPending'] == true,
@@ -375,6 +408,13 @@ class TowerRun {
             in ((json['gearKept'] as Map?) ?? const {}).entries)
           if (_floorKey(key) case final f?) f: value == true,
       },
+      // A Twin's second piece (#1822): absent in a run saved before, worn by
+      // the automatic rule.
+      twinGearKept: {
+        for (final MapEntry(:key, :value)
+            in ((json['twinGearKept'] as Map?) ?? const {}).entries)
+          if (_floorKey(key) case final f?) f: value == true,
+      },
       // The clan pouches (rules 7, tower_pouch.dart): absent in a run saved
       // before, none.
       pouches: json['pouches'] == true,
@@ -403,6 +443,28 @@ class TowerRun {
       // Rules 10 (tower_rare_cards.dart): absent in a run saved before, off.
       rareCards: json['rareCards'] == true,
       fuseCards: json['fuseCards'] == true,
+      // The Descent's gate (v2.10.452): absent, off.
+      descentGate: json['descentGate'] == true,
+      descentConditionTold: json['descentConditionTold'] == true,
+      descentConditionsShut: json['descentConditionsShut'] == true,
+      emptyFace: json['emptyFace'] == true,
+      descentRetune: json['descentRetune'] == true,
+      descentForetold: json['descentForetold'] == true,
+      descentUpdate: json['descentUpdate'] == true,
+      eliteTold: json['eliteTold'] == true,
+      stunRule: json['stunRule'] == true,
+      treasureRule: json['treasureRule'] == true,
+      memoryRule: json['memoryRule'] == true,
+      memory: {
+        for (final MapEntry(:key, :value)
+            in ((json['memory'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toDouble(),
+      },
+      seen: {
+        for (final id in (json['metIds'] as List?) ?? const []) id.toString(),
+      },
+      // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
+      mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
       // Rules 12's doors (tower_doors.dart): absent in a run saved before,
       // off, none taken.
@@ -433,8 +495,21 @@ class TowerRun {
       shortWardens: json['shortWardens'] == true,
       blowCap: json['blowCap'] == true,
       skillFace: json['skillFace'] == true,
+      dieKeeps: json['dieKeeps'] == true,
       calmFirst: json['calmFirst'] == true,
       oathsLate: json['oathsLate'] == true,
+      // The first Legate (tower_first_legate.dart): absent, off.
+      firstLegate: json['firstLegate'] == true,
+      // Floor 21 as a slope (tower_upper_slope.dart): absent, off.
+      upperSlope: json['upperSlope'] == true,
+      // The oath's own pace (towerClanOathPaceOn, v2.10.447): absent, off.
+      clanOathPace: json['oathPace'] == true,
+      // The December review's rules (towerDecFixesOn): absent, off.
+      decFixes: json['decFixes'] == true,
+      // A ward's rank adds block (towerWardRanksOn): absent, off.
+      wardRanks: json['wardRanks'] == true,
+      // The merchant of floor 9 (tower_floor9_stall.dart): absent, none.
+      floor9Stall: json['floor9Stall'] == true,
       armourMeter: json['armourMeter'] == true,
       basicSkills: json['basicSkills'] == true,
       // The foes' own dice (foe_real_dice.dart): absent, off.
@@ -471,6 +546,11 @@ class TowerRun {
             in ((json['pastKills'] as Map?) ?? const {}).entries)
           if (value is num) key.toString(): value.toInt(),
       },
+      parleyClans: {
+        for (final MapEntry(:key, :value)
+            in ((json['parleyClans'] as Map?) ?? const {}).entries)
+          if (value is num) key.toString(): value.toInt(),
+      },
       pastAntagonised: {
         for (final c in (json['pastAntagonised'] as List?) ?? const [])
           c.toString(),
@@ -488,6 +568,13 @@ class TowerRun {
       bargainTaken: {
         for (final f in (json['bargainTaken'] as List?) ?? const [])
           if (f is num) f.toInt(),
+      },
+      doorTiers: {
+        for (final MapEntry(:key, :value)
+            in ((json['doorTiers'] as Map?) ?? const {}).entries)
+          if ((int.tryParse(key.toString()), value)
+              case (final int f, final num t))
+            f: t.toInt(),
       },
       coinSink: json['coinSink'] == true,
       refusalCoins: json['refusalCoins'] == true,
@@ -675,6 +762,12 @@ class TowerRun {
   /// towerAfterFight. False on a run saved before.
   final bool fightBegun;
 
+  /// The times the floor's fight started again as it began because the app
+  /// closed during it (towerResumeFight, v2.10.436): at most
+  /// [towerFightRestartsMax], then a close counts as the fight lost.
+  /// Cleared when the fight ends (towerAfterFight). 0 on a run saved before.
+  final int fightRestarts;
+
   /// The setback's check of [floor] waits for the player (the event modal,
   /// towerEventModalOn, tower_events.dart): the floor is won and its picks
   /// and cards are done, the run stands [TowerStatus.choosing] on it with
@@ -782,6 +875,10 @@ class TowerRun {
   /// saved before).
   final Map<int, bool> gearKept;
 
+  /// The same for a Twin gamble's second piece (TowerRun.gambles), asked for
+  /// after the first (#1822).
+  final Map<int, bool> twinGearKept;
+
   /// Rules 7 (tower_pouch.dart): the climb deals its tables as pouches
   /// (towerPouchOn when it began, kept for the climb). False on a run saved
   /// before and on rules 1 to 6.
@@ -837,6 +934,91 @@ class TowerRun {
   final bool rareCards;
   final bool fuseCards;
   final bool fillerCut;
+
+  /// The Green Descent's gate (v2.10.452, the user's option A): a descent
+  /// begun with it plays the callings' cores (Fury, Edge, Fire, Aim, the
+  /// Bastion; [towerCoresOf]) and quiet first depths (no forced ambush,
+  /// TowerFloor.quietEarly) whatever its rules (the Descent keeps rules 16).
+  /// False on a Tower climb and on a descent begun before.
+  final bool descentGate;
+
+  /// A Green Descent's battlefield condition told before the fight
+  /// (v2.10.541, the user's yes; descentNodeConditionOf): an Ambush or the
+  /// Dark on its map as the fight then plays it. A descent begun before
+  /// rolls its own as each fight opens.
+  final bool descentConditionTold;
+
+  /// A descent begun in 2.10.541 to 2.10.545 with the battlefield conditions
+  /// still shut on the story's feature ladder: none told on its map, none
+  /// fought. Since 2.10.546 (the user's yes of 28 December 2026) every new
+  /// descent tells and plays them, as the Tower does; such a save keeps it.
+  final bool descentConditionsShut;
+
+  /// Rules 28's dice (towerEmptyFaceRules, the user's go of 24 December
+  /// 2026): the start die's one Empty Face (towerEmptyFaceOf) and each
+  /// calling's foes past floor 5 (towerEmptyFaceLateScale). On for a climb
+  /// begun on rules 28 and for a descent begun since; a climb begun before
+  /// keeps its die.
+  final bool emptyFace;
+
+  /// Rules 30's Descent scales (towerDescentRetuneRules, the user's go of
+  /// 25 December 2026): a descent begun on rules 30 or later meets
+  /// towerEmptyFaceDescentScale30; one begun before keeps rules 28's
+  /// towerEmptyFaceDescentScale. False on a Tower climb.
+  final bool descentRetune;
+
+  /// Rules 31's foretold sky (towerForetoldSkyRules, issue #1917): a descent
+  /// begun on rules 31 or later rolls no anomaly on an ordinary depth, only
+  /// its storms; one begun before keeps its surprises. False on a Tower
+  /// climb (its rules say it).
+  final bool descentForetold;
+
+  /// Rules 32's Descent update (towerDescentUpdateRules): a descent begun on
+  /// rules 32 or later pays at its own guardians (towerRewardKindOf), meets
+  /// its harder last guardians, its own sky and its Elites told on the map,
+  /// and towerEmptyFaceDescentScale32. False on a Tower climb.
+  final bool descentUpdate;
+
+  /// Rules 33's Elite told (towerEliteToldRules): a climb begun on rules 33
+  /// or later settles each floor's Elite before its fight
+  /// (towerEliteToldFloorOf), so the banner tells it and the win pays it.
+  /// False on a descent (its own map tells its Elites, rules 32).
+  final bool eliteTold;
+
+  /// Rules 33's rank floor, begun with the Elite told (the same climb rules):
+  /// every rank of a skill gains at least one on its main number
+  /// (combat_engine.dart's applySkillTier), Channel and Prayer a mana.
+  bool get rankFloor => eliteTold;
+
+  /// Rules 34's stun rule (tower_stun_rule.dart): the hero never loses two
+  /// rounds in a row to a stun or a freeze, and the foes from floor or depth
+  /// 6 on have a little more health. Begun with the climb or the descent.
+  final bool stunRule;
+
+  /// Rules 35's Treasure (towerTreasureRules, a descent begun on rules 35 or
+  /// later): from depth 7 a Treasure's gear pouch holds a step up for the
+  /// slot worn least (descentTreasureCards), and the foes are a little
+  /// stronger from there (descentTreasureFoeScale). False on a Tower climb.
+  final bool treasureRule;
+
+  /// Rules 36's encounter memory (tower_memory.dart): a descent begun on
+  /// rules 36 or later keeps it (a Tower climb reads its rules). Its
+  /// [memory], the weights the record gave as it began (towerWithPast),
+  /// frozen for the whole run and saved: an element id to its weight, only
+  /// those not 1 (none: today's draws exactly). [seen], the elements this
+  /// run has shown (towerNoteSeen), counted once as it ends
+  /// (TowerProgress.afterRun).
+  final bool memoryRule;
+  final Map<String, double> memory;
+  final Set<String> seen;
+
+  /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
+  /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
+  /// every Level Up table once both halves are held, the second half on a
+  /// quarter of the skill draws, the merged skill on every face its halves
+  /// held, and the Tower's own numbers (skills.json's towerOf rows). False
+  /// on a climb saved before: as before.
+  final bool mergeRules;
 
   /// Rules 12 (tower_doors.dart): the climb plays the doors (towerDoorsOn
   /// when it began on rules 12 or more). False on a run saved before.
@@ -911,6 +1093,12 @@ class TowerRun {
   final bool skillFace;
   final List<String> skillPlaced;
 
+  /// A new skill set on a face takes that face alone (#1795): the other
+  /// skills stay on the die, a rank-up never brings one back, and the one it
+  /// replaced, the calling's or the people's too, stays off it. For a climb
+  /// begun since; saved with it.
+  final bool dieKeeps;
+
   /// The climb's first fight a plain one and its ambushes straight into
   /// their fight (tower_calm_first.dart): the trial, as the climb began.
   /// Saved with it.
@@ -920,6 +1108,41 @@ class TowerRun {
   /// discovery, tower_discovery.dart: a player whose climbs have not gone
   /// past it yet). A climb saved before it is false: as before.
   final bool oathsLate;
+
+  /// The floor-10 boss softened (tower_first_legate.dart): a player who had
+  /// not gone past floor 10 when the climb began. A climb saved before it is
+  /// false: as before.
+  final bool firstLegate;
+
+  /// The upper foes' extra health over floors 21 to 24
+  /// (tower_upper_slope.dart), as the climb began. A climb saved before it
+  /// is false: as before.
+  final bool upperSlope;
+
+  /// The oath at its own pace (v2.10.447, the user's go on the clans
+  /// study), as the climb began: gifts count double towards the oath
+  /// ([towerOathStandingOf]) while the clans' skills keep today's pace
+  /// ([towerStandingOf], 0 to 6, the dice at 5 as before); the oath at
+  /// [towerOathStepFast] ([towerOathStepOf]); the free oath on floor 15 as
+  /// before; and a fourth clan for the heroes the story backs with three
+  /// (towerFourthClans). A climb saved before it is false: as before.
+  final bool clanOathPace;
+
+  /// The December review's rule fixes that can cost a hero something
+  /// ([towerDecFixesOn]), as the climb began: a foe's Hex pays the calling's
+  /// meter for the face that stays only, and a sky or an anomaly changes a
+  /// spell's damage, not its heal or its block. A climb saved before it is
+  /// false: as before.
+  final bool decFixes;
+
+  /// Whether a ward's rank-up adds a block and never a strike
+  /// ([towerWardRanksOn], combat_engine.dart's applySkillTier), as the climb
+  /// began. A climb saved before it is false: as before.
+  final bool wardRanks;
+
+  /// The merchant of floor 9 (tower_floor9_stall.dart), as the climb began.
+  /// A climb saved before it is false: as before.
+  final bool floor9Stall;
 
   /// Armour as a fight meter (combat/armour_meter.dart): the switch, as the
   /// climb began, so a climb never changes its rules halfway. A climb saved
@@ -970,6 +1193,10 @@ class TowerRun {
   final Map<String, int> pastKills;
   final Set<String> pastAntagonised;
 
+  /// The guardians talked past this climb, by their clan (towerFavourOf's,
+  /// #1817): empty on a run saved before.
+  final Map<String, int> parleyClans;
+
   /// Fresher Bargains: each Bargain's character, by its store's floor,
   /// drawn as the store opened ('broker', 'ember', ...; absent: the
   /// Tally-Clerk), and once taken what it did (`smith:<die>:<weak>:<best>`,
@@ -983,6 +1210,13 @@ class TowerRun {
   /// as descentStopOf reads it back). Empty on a Tower climb.
   final Map<int, String> descentStops;
   final Set<int> bargainTaken;
+
+  /// The chest tiers the doors earned, by the floor won that earned them
+  /// (an Elite door's floor, the floor after a skill test passed; the
+  /// December review; a hexed floor's with Hexborn): the next loot table
+  /// pays them (towerDoorTiersOf),
+  /// on that floor or a later one.
+  final Map<int, int> doorTiers;
 
   /// Whether this climb plays the coin sink (tower_coin_sink.dart's
   /// towerCoinSinkOn as it began): a stall's 2nd and 3rd boon, and the late
@@ -1071,7 +1305,9 @@ class TowerRun {
   /// (towerHeatMarksOf).
   int get marksEarned =>
       towerMarksOf(heightCleared, refusalCoins ? 0 : refused.length,
-          heat: heat, rules: rules);
+          heat: heat,
+          rules: rules,
+          kindOf: descentUpdate ? (f) => towerRewardKindOf(this, f) : null);
 
   /// The marks the run banks when it ends: those it earned, less those it
   /// spent in the stores ([marksSpent]). Also what a store may still take.
@@ -1108,6 +1344,7 @@ class TowerRun {
     bool clearStore = false,
     Map<int, int>? bargains,
     bool? fightBegun,
+    int? fightRestarts,
     bool? checkPending,
     int? coins,
     int? coinsEarned,
@@ -1128,6 +1365,7 @@ class TowerRun {
     TowerPendingGear? pendingGear,
     bool clearPendingGear = false,
     Map<int, bool>? gearKept,
+    Map<int, bool>? twinGearKept,
     String? pouch,
     bool clearPouch = false,
     List<TowerGambleOutcome>? gambleOutcomes,
@@ -1155,8 +1393,16 @@ class TowerRun {
     bool? shortWardens,
     bool? blowCap,
     bool? skillFace,
+    bool? dieKeeps,
     bool? calmFirst,
     bool? oathsLate,
+    bool? firstLegate,
+    bool? upperSlope,
+    bool? clanOathPace,
+    bool? decFixes,
+    bool? wardRanks,
+    bool? floor9Stall,
+    bool? descentConditionsShut,
     bool? armourMeter,
     bool? basicSkills,
     bool? foeRealDice,
@@ -1173,9 +1419,13 @@ class TowerRun {
     Set<String>? antagonised,
     Map<String, int>? pastKills,
     Set<String>? pastAntagonised,
+    Map<String, double>? memory,
+    Set<String>? seen,
+    Map<String, int>? parleyClans,
     Map<int, String>? bargainDeals,
     Map<int, String>? descentStops,
     Set<int>? bargainTaken,
+    Map<int, int>? doorTiers,
     bool? coinSink,
     bool? refusalCoins,
     Map<int, List<TowerReward>>? stallExtra,
@@ -1216,6 +1466,7 @@ class TowerRun {
         store: clearStore ? null : store ?? this.store,
         bargains: bargains ?? this.bargains,
         fightBegun: fightBegun ?? this.fightBegun,
+        fightRestarts: fightRestarts ?? this.fightRestarts,
         checkPending: checkPending ?? this.checkPending,
         heat: heat,
         coins: coins ?? this.coins,
@@ -1237,6 +1488,7 @@ class TowerRun {
         startGear: startGear,
         pendingGear: clearPendingGear ? null : pendingGear ?? this.pendingGear,
         gearKept: gearKept ?? this.gearKept,
+        twinGearKept: twinGearKept ?? this.twinGearKept,
         pouches: pouches,
         lootPouches: lootPouches,
         pouch: clearPouch ? null : pouch ?? this.pouch,
@@ -1250,6 +1502,21 @@ class TowerRun {
         descentRules: descentRules ?? this.descentRules,
         rareCards: rareCards,
         fuseCards: fuseCards,
+        descentGate: descentGate,
+        descentConditionTold: descentConditionTold,
+        descentConditionsShut:
+            descentConditionsShut ?? this.descentConditionsShut,
+        emptyFace: emptyFace,
+        descentRetune: descentRetune,
+        descentForetold: descentForetold,
+        descentUpdate: descentUpdate,
+        eliteTold: eliteTold,
+        stunRule: stunRule,
+        treasureRule: treasureRule,
+        memoryRule: memoryRule,
+        memory: memory ?? this.memory,
+        seen: seen ?? this.seen,
+        mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
         doors: doors ?? this.doors,
@@ -1264,8 +1531,15 @@ class TowerRun {
         shortWardens: shortWardens ?? this.shortWardens,
         blowCap: blowCap ?? this.blowCap,
         skillFace: skillFace ?? this.skillFace,
+        dieKeeps: dieKeeps ?? this.dieKeeps,
         calmFirst: calmFirst ?? this.calmFirst,
         oathsLate: oathsLate ?? this.oathsLate,
+        firstLegate: firstLegate ?? this.firstLegate,
+        upperSlope: upperSlope ?? this.upperSlope,
+        clanOathPace: clanOathPace ?? this.clanOathPace,
+        decFixes: decFixes ?? this.decFixes,
+        wardRanks: wardRanks ?? this.wardRanks,
+        floor9Stall: floor9Stall ?? this.floor9Stall,
         armourMeter: armourMeter ?? this.armourMeter,
         basicSkills: basicSkills ?? this.basicSkills,
         foeRealDice: foeRealDice ?? this.foeRealDice,
@@ -1282,9 +1556,11 @@ class TowerRun {
         antagonised: antagonised ?? this.antagonised,
         pastKills: pastKills ?? this.pastKills,
         pastAntagonised: pastAntagonised ?? this.pastAntagonised,
+        parleyClans: parleyClans ?? this.parleyClans,
         bargainDeals: bargainDeals ?? this.bargainDeals,
         descentStops: descentStops ?? this.descentStops,
         bargainTaken: bargainTaken ?? this.bargainTaken,
+        doorTiers: doorTiers ?? this.doorTiers,
         coinSink: coinSink ?? this.coinSink,
         refusalCoins: refusalCoins ?? this.refusalCoins,
         stallExtra: stallExtra ?? this.stallExtra,
@@ -1344,6 +1620,7 @@ class TowerRun {
               '$key': value,
           },
         if (fightBegun) 'fighting': true,
+        if (fightRestarts > 0) 'fightRestarts': fightRestarts,
         if (checkPending) 'checkPending': true,
         if (heat != 0) 'heat': heat,
         if (coins != 0) 'coins': coins,
@@ -1396,6 +1673,11 @@ class TowerRun {
             for (final MapEntry(:key, :value) in gearKept.entries)
               '$key': value,
           },
+        if (twinGearKept.isNotEmpty)
+          'twinGearKept': {
+            for (final MapEntry(:key, :value) in twinGearKept.entries)
+              '$key': value,
+          },
         if (pouches) 'pouches': true,
         if (lootPouches) 'lootPouches': true,
         if (pouch != null) 'pouch': pouch,
@@ -1412,6 +1694,23 @@ class TowerRun {
         },
         if (rareCards) 'rareCards': true,
         if (fuseCards) 'fuseCards': true,
+        if (descentGate) 'descentGate': true,
+        if (descentConditionTold) 'descentConditionTold': true,
+        if (descentConditionsShut) 'descentConditionsShut': true,
+        if (emptyFace) 'emptyFace': true,
+        if (descentRetune) 'descentRetune': true,
+        if (descentForetold) 'descentForetold': true,
+        if (descentUpdate) 'descentUpdate': true,
+        if (eliteTold) 'eliteTold': true,
+        if (stunRule) 'stunRule': true,
+        if (treasureRule) 'treasureRule': true,
+        if (memoryRule) 'memoryRule': true,
+        if (memory.isNotEmpty)
+          'memory': {
+            for (final k in memory.keys.toList()..sort()) k: memory[k],
+          },
+        if (seen.isNotEmpty) 'metIds': (seen.toList()..sort()),
+        if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
         if (doors.isNotEmpty) 'doors': doors,
@@ -1426,8 +1725,15 @@ class TowerRun {
         if (shortWardens) 'shortWardens': true,
         if (blowCap) 'blowCap': true,
         if (skillFace) 'skillFace': true,
+        if (dieKeeps) 'dieKeeps': true,
         if (calmFirst) 'calmFirst': true,
         if (oathsLate) 'oathsLate': true,
+        if (firstLegate) 'firstLegate': true,
+        if (upperSlope) 'upperSlope': true,
+        if (clanOathPace) 'oathPace': true,
+        if (decFixes) 'decFixes': true,
+        if (wardRanks) 'wardRanks': true,
+        if (floor9Stall) 'floor9Stall': true,
         if (armourMeter) 'armourMeter': true,
         if (basicSkills) 'basicSkills': true,
         if (foeRealDice) 'foeRealDice': true,
@@ -1453,6 +1759,7 @@ class TowerRun {
           'pastKills': {
             for (final k in pastKills.keys.toList()..sort()) k: pastKills[k],
           },
+        if (parleyClans.isNotEmpty) 'parleyClans': parleyClans,
         if (pastAntagonised.isNotEmpty)
           'pastAntagonised': (pastAntagonised.toList()..sort()),
         if (bargainDeals.isNotEmpty)
@@ -1467,6 +1774,10 @@ class TowerRun {
           },
         if (bargainTaken.isNotEmpty)
           'bargainTaken': (bargainTaken.toList()..sort()),
+        if (doorTiers.isNotEmpty)
+          'doorTiers': {
+            for (final f in doorTiers.keys.toList()..sort()) '$f': doorTiers[f],
+          },
         if (coinSink) 'coinSink': true,
         if (refusalCoins) 'refusalCoins': true,
         if (stallExtra.isNotEmpty)
@@ -1503,9 +1814,11 @@ List<int> _skippedFloorsFrom(Object? json) => json is List
     : const [];
 
 /// The piece of gear a loot card gave, waiting for the player's choice
-/// (TowerRun.pendingGear): the floor it was taken on and its item id.
+/// (TowerRun.pendingGear): the floor it was taken on and its item id, and
+/// whether it is a Twin gamble's second piece ([twin], #1822).
 class TowerPendingGear {
-  const TowerPendingGear({required this.floor, required this.itemId});
+  const TowerPendingGear(
+      {required this.floor, required this.itemId, this.twin = false});
 
   /// A saved one; null when [json] holds none.
   static TowerPendingGear? fromJson(Object? json) {
@@ -1513,22 +1826,26 @@ class TowerPendingGear {
     final floor = (json['floor'] as num?)?.toInt();
     final item = json['item']?.toString();
     if (floor == null || item == null || item.isEmpty) return null;
-    return TowerPendingGear(floor: floor, itemId: item);
+    return TowerPendingGear(
+        floor: floor, itemId: item, twin: json['twin'] == true);
   }
 
   final int floor;
   final String itemId;
+  final bool twin;
 
-  Map<String, dynamic> toJson() => {'floor': floor, 'item': itemId};
+  Map<String, dynamic> toJson() =>
+      {'floor': floor, 'item': itemId, if (twin) 'twin': true};
 
   @override
   bool operator ==(Object other) =>
       other is TowerPendingGear &&
       other.floor == floor &&
-      other.itemId == itemId;
+      other.itemId == itemId &&
+      other.twin == twin;
 
   @override
-  int get hashCode => Object.hash(floor, itemId);
+  int get hashCode => Object.hash(floor, itemId, twin);
 }
 
 /// The marks of a run that cleared [floorsCleared] floors and refused
@@ -1541,11 +1858,12 @@ int towerMarksOf(
   int refusals, {
   int heat = 0,
   int rules = 1,
+  TowerFloorKind Function(int floor)? kindOf,
 }) {
   var marks =
       floorsCleared * towerMarksPerFloor + refusals * towerMarksPerRefusal;
   for (var floor = 1; floor <= floorsCleared; floor++) {
-    final kind = towerBudgetOf(floor).kind;
+    final kind = kindOf?.call(floor) ?? towerBudgetOf(floor).kind;
     if (kind == TowerFloorKind.warden) marks += towerMarksPerWarden;
     if (kind == TowerFloorKind.boss) {
       marks += floor == towerTop ? towerMarksForTop : towerMarksPerBoss;
@@ -1646,6 +1964,10 @@ TowerRun towerStart({
         ? (pool.contains(friend) ? friend : pool[seed.abs() % pool.length])
         : '',
     rules: rules.clamp(1, towerRulesMax),
+    emptyFace: rules.clamp(1, towerRulesMax) >= towerEmptyFaceRules,
+    eliteTold: rules.clamp(1, towerRulesMax) >= towerEliteToldRules,
+    stunRule: rules.clamp(1, towerRulesMax) >= towerStunRules,
+    memoryRule: rules.clamp(1, towerRulesMax) >= towerMemoryRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
@@ -1654,6 +1976,9 @@ TowerRun towerStart({
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerRareCardsOn,
     fuseCards:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFuseCardOn,
+    mergeRules: rules.clamp(1, towerRulesMax) >= towerRareRules &&
+        towerFuseCardOn &&
+        towerMergeRulesOn,
     fillerCut:
         rules.clamp(1, towerRulesMax) >= towerRareRules && towerFillerCutOn,
     doorsOn: rules.clamp(1, towerRulesMax) >= towerDoorRules &&
@@ -1669,6 +1994,7 @@ TowerRun towerStart({
     shortWardens: towerShortWardensOn,
     blowCap: towerBlowCapOn,
     skillFace: towerSkillFaceOn,
+    dieKeeps: towerDieKeepsOn,
     calmFirst: towerCalmFirstOn,
     oathsLate: oathsLate,
     armourMeter: armourMeterOn,
@@ -1708,7 +2034,14 @@ TowerRun towerStart({
 /// reads this.
 TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   // A descent fights its node (tower_descent.dart).
-  if (run.isDescent) return descentFloorOf(run, data);
+  // Its Hex too (#1757), for a descent begun with the December fixes.
+  if (run.isDescent) {
+    final node = descentFloorOf(run, data);
+    // Rules 28's foes too, as the bot's descent meets them
+    // (towerRareFloorOf).
+    return towerEmptyFaceFloorOf(
+        run, run.decFixes ? towerHexFloor(run, node) : node);
+  }
   final floor = towerFloorsFor(
     run.seed,
     data.enemies,
@@ -1734,7 +2067,33 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
         )),
   );
   // The calm first fight (tower_calm_first.dart): a plain fight.
-  return run.calmFirst && run.floor == 1 ? built.calmed() : built;
+  return run.calmFirst && run.floor == 1
+      ? built.calmed()
+      : towerEliteToldFloorOf(run, built);
+}
+
+/// [floor] of [run]'s Tower floor with its Elite settled before the fight
+/// (rules 33, TowerRun.eliteTold): a lone random-draw foe with no forced
+/// affix is an Elite on the same [eliteChance] the fight's opening drew,
+/// now drawn from the floor's own stream (TowerStream.towerElite), so the
+/// banner tells it (TowerFloor.elite) and the fight draws none
+/// (TowerFloor.eliteTold). A floor already Elite (a shortcut, the Elite
+/// door) stays one. [floor] as it is on a climb begun before rules 33, on a
+/// descent, or on the calm first fight.
+TowerFloor towerEliteToldFloorOf(TowerRun run, TowerFloor floor) {
+  if (!run.eliteTold || run.isDescent || floor.calm) return floor;
+  final elite = rollFightElite(
+    enemies: [
+      for (final id in floor.enemyIds) MapEntry(id, const <String, dynamic>{}),
+    ],
+    forceElite: floor.elite,
+    forcedAffixes: floor.affixes.isNotEmpty,
+    chance: eliteChance,
+    random: towerRandom(run.seed, run.floor, TowerStream.towerElite),
+  );
+  // The user's (b): its coins and loot an Elite's, its XP an ordinary
+  // floor's.
+  return floor.withEliteTold(elite, xpUnpaid: true);
 }
 
 /// [run] after its fight of [TowerRun.floor]: lost, the run is over; won,
@@ -1783,11 +2142,19 @@ TowerRun towerAfterFight(
             ),
           );
   }
-  // The fight has ended: its marker goes (towerBeginFight).
-  if (run.fightBegun) run = run.copyWith(fightBegun: false);
+  // The fight has ended: its marker goes (towerBeginFight), and its
+  // restarts with it (towerResumeFight).
+  if (run.fightBegun || run.fightRestarts > 0) {
+    run = run.copyWith(fightBegun: false, fightRestarts: 0);
+  }
+  // The rival's end, read as the floor stood before this win: its own kills
+  // never bring in a rival nobody announced (#1842).
+  final rival = towerRivalResultOf(run, rounds);
   // Its foes slain, counted for a hunter's grudge (tower_grudges.dart).
   run = towerNoteSlain(run, towerFloorOf(run, data).enemyIds);
-  // A floor skipped and fought after a fall was played: it leaves the list.
+  // A floor skipped and fought after a fall was played: it leaves the list,
+  // its win paid (#1838).
+  final revisit = towerIsRevisit(run);
   if (run.skippedFloors.contains(run.floor)) {
     run =
         run.copyWith(skippedFloors: [...run.skippedFloors]..remove(run.floor));
@@ -1795,7 +2162,6 @@ TowerRun towerAfterFight(
   // The store on the landing closes with the fight (floor events PR 4), a
   // stall's boon bought and not chosen given its first card.
   if (run.store != null) run = towerLeaveStore(run);
-  final rival = towerRivalResultOf(run, rounds);
   final potions =
       potionsLeft == null ? run.potions : min(run.potions, max(0, potionsLeft));
   final antidotes = antidotesLeft == null
@@ -1815,7 +2181,7 @@ TowerRun towerAfterFight(
     lastEvent: rival,
     clearLastEvent: rival == null,
   );
-  if (towerIsRevisit(run)) {
+  if (revisit) {
     final hero = towerHeroOf(leveled, data);
     // Nothing to choose (the Player's playtest of 4 December: an empty
     // "Choose one reward" screen): the climb goes on to the next floor at
@@ -1908,6 +2274,65 @@ TowerRun towerBeginFight(TowerRun run) =>
         ? run
         : run.copyWith(fightBegun: true, fightOpen: false);
 
+/// [run] left before its fight's first roll (the direct path's Back,
+/// 2.10.522): the page closed, nothing spent, nothing begun: the run as it
+/// was, its fight not open. [run] as it is once the fight has begun.
+TowerRun towerLeaveFight(TowerRun run) =>
+    run.fightBegun ? run : run.copyWith(fightOpen: false);
+
+/// Whether a fight the app closed in starts again as it began (v2.10.436,
+/// the user's pick on QA's #1742): on. Off, it counts as lost, as before.
+const bool towerResumeFightLive = true;
+
+/// Test hook: wins over [towerResumeFightLive].
+@visibleForTesting
+bool? towerResumeFightOverride;
+
+bool get towerResumeFightOn => towerResumeFightOverride ?? towerResumeFightLive;
+
+/// [run], loaded with its floor's fight begun and never finished (the app
+/// closed mid-fight, [TowerRun.fightBegun]), back before that fight: its
+/// screen to open again ([TowerRun.fightOpen]), the health, potions and
+/// coins the run held as the fight began (they change only when it ends),
+/// the same foes, and the same dice ([towerFightSeedOf]). [run] as it is
+/// when it is not climbing or no fight was begun.
+TowerRun towerResumeFight(TowerRun run) =>
+    run.status != TowerStatus.climbing || !towerFightMayRestart(run)
+        ? run
+        : run.copyWith(
+            fightBegun: false,
+            fightOpen: true,
+            fightRestarts: run.fightRestarts + 1);
+
+/// The most times one fight starts again after the app closed during it
+/// (the user's cap, approved with #1742): the next close counts as the
+/// fight lost, as before v2.10.436.
+const int towerFightRestartsMax = 2;
+
+/// Whether [run]'s fight, begun and never finished, may start again: fewer
+/// than [towerFightRestartsMax] restarts so far.
+bool towerFightMayRestart(TowerRun run) =>
+    run.fightBegun && run.fightRestarts < towerFightRestartsMax;
+
+/// Whether [run], just set back by towerResumeFight, has used its last
+/// restart: the next close counts as the fight lost (the warning's line).
+bool towerFightLastRestart(TowerRun run) =>
+    run.fightRestarts >= towerFightRestartsMax;
+
+/// The seed of the dice the fight of [run]'s floor rolls: the same each time
+/// that fight opens (a fight resumed after the app closed rolls the same
+/// dice, so starting it again gains nothing).
+///
+/// A floor met again after a setback (at or under [TowerRun.crest]) rolls
+/// afresh: the setbacks taken are in its seed, as the bot's fights draw
+/// (towerBotFightDraw; #1858: the replayed floor rolled the very same dice).
+int towerFightSeedOf(TowerRun run) =>
+    (run.seed * 1000003 +
+        run.floor * 7919 +
+        (run.floor <= run.crest ? run.setbacks * 15485863 : 0) +
+        104729) &
+    0x7fffffff;
+
 /// [run] having lost its floor's fight (towerAfterFight's defeat, and a
 /// fight begun and never finished, [TowerRun.fightBegun]): over, dead, its
 /// store closed. [run] as it is when it is not climbing.
@@ -1927,22 +2352,63 @@ TowerRun towerFightLost(TowerRun run) => run.status != TowerStatus.climbing
 ///
 /// A climb dealing pouches (rules 7) gains [towerPouchOathPaceOn] of the
 /// standing a Level Up card gives (Old friend's start gift in full).
-Map<String, int> towerStandingOf(TowerRun run, TowerData data) {
+///
+/// [pace] and [cap] are the oath's way ([towerOathStandingOf]); the clans'
+/// skills, gifts and dice read today's: 0 to [towerOathStep].
+Map<String, int> towerStandingOf(TowerRun run, TowerData data,
+    {double pace = 1.0, int cap = towerOathStep}) {
   final all = run.pouches
       ? towerStandingFrom(
           towerStandingCardsOf(run),
           data.clans,
           heat: run.heat,
-          scale: towerPouchOathPaceOn,
+          scale: towerPouchOathPaceOn * pace,
           fullFirst: run.friend.isNotEmpty ? 1 : 0,
+          cap: cap,
         )
       : towerStandingFrom(
           towerStandingCardsOf(run),
           data.clans,
           heat: run.heat,
+          scale: pace,
+          cap: cap,
         );
   return {for (final c in run.clanPool) c: all[c] ?? 0};
 }
+
+/// Whether a climb begun now plays the oath at its own pace
+/// ([TowerRun.clanOathPace], v2.10.447): on.
+const bool towerClanOathPaceOn = true;
+
+/// Whether a climb begun now plays the December review's rule fixes
+/// ([TowerRun.decFixes]): on.
+const bool towerDecFixesOn = true;
+
+/// Whether a climb begun now ranks a ward up in block ([TowerRun.wardRanks],
+/// #1842): on.
+const bool towerWardRanksOn = true;
+
+/// The oath's step on a [TowerRun.clanOathPace] climb.
+const int towerOathStepFast = 4;
+
+/// How much faster a gift counts towards the oath than towards the clans'
+/// skills on a [TowerRun.clanOathPace] climb.
+const double towerOathPaceFactor = 2.0;
+
+/// The standing [run]'s oath is due at: [towerOathStepFast] on a
+/// [TowerRun.clanOathPace] climb, else [towerOathStep].
+int towerOathStepOf(TowerRun run) =>
+    run.clanOathPace ? towerOathStepFast : towerOathStep;
+
+/// [run]'s standing as the oath reads it (its progress towards an oath): on a
+/// [TowerRun.clanOathPace] climb each gift counts [towerOathPaceFactor] times
+/// ([towerStandingOf] at that pace, at most [towerOathStepFast]); else
+/// [towerStandingOf].
+Map<String, int> towerOathStandingOf(TowerRun run, TowerData data) =>
+    run.clanOathPace
+        ? towerStandingOf(run, data,
+            pace: towerOathPaceFactor, cap: towerOathStepFast)
+        : towerStandingOf(run, data);
 
 /// The cards [run]'s standing is replayed from, in order: Old friend's
 /// start (one gift of [TowerRun.friend], towerClanRipple), then the cards
@@ -1967,10 +2433,11 @@ List<TowerReward> towerStandingCardsOf(TowerRun run) => [
 /// that is not a boon's, and on each after it until one is sworn.
 List<String> towerOathDue(TowerRun run, TowerData data) {
   if (run.clanIds.isNotEmpty) return const [];
-  final standing = towerStandingOf(run, data);
+  final standing = towerOathStandingOf(run, data);
+  final step = towerOathStepOf(run);
   return [
     for (final c in run.clanPool)
-      if ((standing[c] ?? 0) >= towerOathStep) c,
+      if ((standing[c] ?? 0) >= step) c,
   ];
 }
 
@@ -2164,9 +2631,11 @@ const int _towerLeadingClanMinStanding = 4;
 /// first. The floor screen's "Ambush: foes strike first" tag reads it.
 /// Not the calm first fight's floor 1 (the floor screen's banner and tag
 /// showed an ambush there; the user's hand test, v2.10.335), and none from
-/// rules 22 (towerForcedAmbushOf).
+/// rules 22 (towerForcedAmbushOf), nor in a gated Green Descent, whose first
+/// depths are quiet as those rules have them (TowerFloor.quietEarly, #1829).
 bool towerAmbushFloor(TowerRun run) =>
-    towerForcedAmbushOf(run.rules, run.floor) &&
+    towerForcedAmbushOf(
+        run.descentGate ? towerQuietEarlyRules : run.rules, run.floor) &&
     !(run.calmFirst && run.floor == 1);
 
 /// The coins refusing [run]'s table pays at once: [towerCoinsPerRefusal] on
@@ -2174,3 +2643,41 @@ bool towerAmbushFloor(TowerRun run) =>
 /// to refuse; none otherwise (a climb saved before earns its mark instead).
 int towerRefusalCoinsOf(TowerRun run) =>
     run.refusalCoins && run.offer.isNotEmpty ? towerCoinsPerRefusal : 0;
+
+/// Whether [run] plays the callings' cores (the Carver's Fury, the Inker's
+/// Edge, the Kindler's Fire, the Tracker's Aim, the Bastion): a climb from
+/// rules 22 (towerCarverRules), a Green Descent begun with its gate
+/// ([TowerRun.descentGate], v2.10.452).
+bool towerCoresOf(TowerRun run) =>
+    run.rules >= towerCarverRules || run.descentGate;
+
+/// Whether [run]'s hero's core sleeps (the user's option A of 24 December
+/// 2026, v2.10.470): in a Green Descent begun with its gate the Inker's Edge
+/// and the Tracker's Aim are off (they alone lifted the descent ten points
+/// with every unlock); the Carver's Fury, the Kindler's Fire, the Drawer's
+/// and the Bastion stay. False on a climb and on a descent begun before.
+bool towerCoreSleepsOf(TowerRun run) =>
+    run.isDescent &&
+    run.descentGate &&
+    (run.professionId == inkerCallingId ||
+        run.professionId == trackerCallingId);
+
+/// Whether [run]'s hero plays its calling's core: [towerCoresOf], unless it
+/// sleeps ([towerCoreSleepsOf]).
+bool towerCoreAwakeOf(TowerRun run) =>
+    towerCoresOf(run) && !towerCoreSleepsOf(run);
+
+/// The kind of [run]'s floor [floor] for its rewards (marks, mastery,
+/// favour, the end tally, Second wind, Early word): a descent on rules 32
+/// (TowerRun.descentUpdate) pays at its own guardians, the wardens of
+/// depths 6 and 18 and the bosses of 12 and 24 (#1810); every other run
+/// reads the Tower's floors (towerBudgetOf). A card's better rarity stays on
+/// the Tower's floors: in a descent, the depth before each guardian.
+TowerFloorKind towerRewardKindOf(TowerRun run, int floor) {
+  if (!run.descentUpdate) return towerBudgetOf(floor).kind;
+  return switch (floor) {
+    6 || 18 => TowerFloorKind.warden,
+    12 || 24 => TowerFloorKind.boss,
+    _ => TowerFloorKind.fight,
+  };
+}

@@ -13,6 +13,13 @@ final DbSchema enemiesSchema = DbSchema(
     FieldSchema(key: 'enemyName', label: 'Enemy Name', type: FieldType.text),
     FieldSchema(
         key: 'enemyName_fr', label: 'Enemy Name (FR)', type: FieldType.text),
+    // The name in the Tower and the Green Descent only (tower_enemy_name.dart).
+    FieldSchema(
+        key: 'towerName', label: 'Tower/Descent Name', type: FieldType.text),
+    FieldSchema(
+        key: 'towerName_fr',
+        label: 'Tower/Descent Name (FR)',
+        type: FieldType.text),
     // Who the enemy is, shown under its name on the fight's setup card.
     FieldSchema(
         key: 'description',

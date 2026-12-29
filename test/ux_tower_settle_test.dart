@@ -42,6 +42,9 @@ Future<void> _load(WidgetTester t) => t.runAsync(() async {
     });
 
 void main() {
+  // The leaves are off in the game since v2.10.391; this file judges them,
+  // so it turns them back on.
+  towerSeasonLeavesOn = true;
   setUp(InkWeatherStore.reset);
 
   test('falling leaves keep off the ladder column', () {

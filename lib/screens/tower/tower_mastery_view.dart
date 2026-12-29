@@ -18,16 +18,15 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_palette.dart';
 import 'tower_end_style.dart';
+import '../../data/tower/tower_calling_name.dart';
 
 /// The rank's title, in the reader's language ('' for rank 0).
 String towerMasteryTitle(WidgetRef ref, String calling, int rank) =>
     rank < 1 ? '' : tr(ref, 'tower_mastery_title_${calling}_$rank');
 
-String _calling(WidgetRef ref, String id) {
-  final row = (ref.watch(localizedDbProvider(professionsSchema)).value ??
-      const {})[id] as Map?;
-  return '${row?['professionName'] ?? id}';
-}
+/// The calling's name as the Tower says it (tower_calling_name.dart).
+String _calling(WidgetRef ref, String id) => towerCallingNameIn(
+    ref.watch(localizedDbProvider(professionsSchema)).value ?? const {}, id);
 
 String _people(WidgetRef ref, String id) {
   final row = (ref.watch(localizedDbProvider(racesSchema)).value ??
@@ -241,6 +240,9 @@ class TowerMasteryStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Nothing earned yet: no strip ("No rank yet" and an empty bar filled
+    // the room the calling's card gave back; the manager's call, 548).
+    if (points <= 0) return const SizedBox.shrink();
     final rank = towerMasteryRankOf(points);
     final theme = Theme.of(context);
     return Container(

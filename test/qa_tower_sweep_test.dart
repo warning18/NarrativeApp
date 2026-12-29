@@ -33,6 +33,27 @@ import 'package:narrative_data_app/combat/drawer_rime.dart'
         rimeLandingChillsAllOverride,
         rimeLandingWindowOverride,
         rimeTriggerOverride;
+import 'package:narrative_data_app/combat/carver_bastion.dart'
+    show
+        BastionSkill,
+        bastionKitDrop,
+        bastionKitOverride,
+        carverBastionOverride;
+import 'package:narrative_data_app/combat/inker_core.dart'
+    show inkerCoreOverride;
+import 'package:narrative_data_app/combat/kindler_core.dart'
+    show kindlerCoreOverride, kindlerSpellKindleOverride;
+import 'package:narrative_data_app/combat/starters_by_floor.dart'
+    show startersByFloorOverride;
+import 'package:narrative_data_app/combat/tracker_core.dart'
+    show trackerCoreOverride;
+import 'package:narrative_data_app/combat/carver_core.dart'
+    show
+        carverCoreOverride,
+        carverStartersOnly,
+        carverStartersOverride,
+        carverStopFuryOverride,
+        carverThroughOnceOverride;
 import 'package:narrative_data_app/combat/drawer_core.dart'
     show
         drawerAshWellDiscountOverride,
@@ -43,8 +64,15 @@ import 'package:narrative_data_app/combat/drawer_core.dart'
         drawerStartersOnly,
         drawerStartersOverride,
         drawerVeinHealthOverride;
+import 'package:narrative_data_app/data/tower/tower_rare_merchants.dart'
+    show towerRareKeeperOverride;
 import 'package:narrative_data_app/combat/foe_real_dice.dart'
-    show foeRealDiceOverride;
+    show
+        foeAttackFaceWeightOverride,
+        foeDieDamageScaleOverride,
+        foeGuardFaceHealthOverride,
+        foeHealFaceHealthOverride,
+        foeRealDiceOverride;
 
 import 'package:narrative_data_app/data/tower/tower_calm_first.dart';
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
@@ -58,9 +86,36 @@ import 'package:narrative_data_app/combat/status_effect.dart'
     show burnFoesOverride, burnOverride, burnSkyOverride, burnTradesOverride;
 import 'package:narrative_data_app/data/sim_combat.dart'
     show
+        simAimBust,
+        simAimCount,
+        simAimMult,
+        simAimStarters,
+        simAimTop,
+        simBastionArts,
+        simCarverAttackOnly,
+        simCarverCount,
+        simCarverFish,
+        simCarverThroughFury,
         simDrawerCastsAfter,
         simDrawerFish,
         simDrawerTally,
+        simInkerCount,
+        simInkerEdgeTop,
+        simInkerFish,
+        simInkerLowBlow,
+        simInkerOn,
+        simInkerOpen,
+        simInkerSharpen,
+        simInkerSlyFloor,
+        simInkerStarters,
+        simInkerVenomFloor,
+        simInkerVenomPower,
+        simKindle,
+        simKindleBurn,
+        simKindleCount,
+        simKindleHealBurn,
+        simKindleStarters,
+        simKindlerOverheal,
         simRimeBuilds,
         simRimeFreezes,
         simRimeLine,
@@ -79,7 +134,7 @@ import 'package:narrative_data_app/data/tower/tower_clan_rank.dart';
 import 'package:narrative_data_app/data/tower/tower_mastery.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart'
-    show descentDepthScale;
+    show descentDepthScale, descentLateFoeDamageOverride;
 import 'package:narrative_data_app/data/tower/tower_coins.dart';
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_fresh.dart';
@@ -224,6 +279,15 @@ void main() {
     final kv = part.split(':');
     simSpellAmountScale[kv[0]] = double.parse(kv[1]);
   }
+  // TOWER_SWEEP_KSPELL=n: the fire a Kindler's spell adds (v2.10.427);
+  // TOWER_SWEEP_KWANT=n: the spells the bot wants for a Kindler.
+  final kSpell = int.tryParse(sweepEnv('TOWER_SWEEP_KSPELL', ''));
+  if (kSpell != null) kindlerSpellKindleOverride = kSpell;
+  final kScale = double.tryParse(sweepEnv('TOWER_SWEEP_KSCALE', ''));
+  if (kScale != null) towerR11ProfessionScaleOverride = {'cleric': kScale};
+  if (sweepEnv('TOWER_SWEEP_OVERHEAL', '') == 'off') simKindlerOverheal = false;
+  final kWant = int.tryParse(sweepEnv('TOWER_SWEEP_KWANT', ''));
+  if (kWant != null) towerBotKindlerSpellsWantedOverride = kWant;
   // TOWER_SWEEP_ARMOUR=on: armour as a fight meter (armour_meter.dart),
   // with its fight styles.
   if (sweepEnv('TOWER_SWEEP_ARMOUR', 'live') == 'on') {
@@ -244,6 +308,9 @@ void main() {
   }
   // TOWER_SWEEP_DESCENT=on: every climb is a Green Descent (the bot's
   // playTowerRun(descent:), tower_descent.dart).
+  // TOWER_SWEEP_DESCENTLATE=1.2: a gated descent's late foe damage.
+  final descentLate = double.tryParse(sweepEnv('TOWER_SWEEP_DESCENTLATE', ''));
+  if (descentLate != null) descentLateFoeDamageOverride = descentLate;
   if (sweepEnv('TOWER_SWEEP_DESCENT', 'live') == 'on') {
     towerBotDescentOverride = true;
   }
@@ -259,8 +326,21 @@ void main() {
   }
   // TOWER_SWEEP_FOEDICE=on: the foes' own dice decide their turns
   // (foe_real_dice.dart).
-  if (sweepEnv('TOWER_SWEEP_FOEDICE', 'live') == 'on') {
-    foeRealDiceOverride = true;
+  // ...,aw=1.3,gh=50,hh=30: the Attack face's weight, the Defend and Heal
+  // faces' health gates (foe_real_dice.dart).
+  // TOWER_SWEEP_RARE=off|skills|dice|relics: the rare merchants (rules 23,
+  // tower_rare_merchants.dart) none, or one at every chance merchant in his
+  // band.
+  final rare = sweepEnv('TOWER_SWEEP_RARE', 'live');
+  if (rare != 'live') towerRareKeeperOverride = rare;
+  final foeDice = sweepEnv('TOWER_SWEEP_FOEDICE', 'live').split(',');
+  if (foeDice.first == 'on') foeRealDiceOverride = true;
+  for (final part in foeDice.skip(1)) {
+    final v = double.tryParse(part.substring(3));
+    if (part.startsWith('aw=')) foeAttackFaceWeightOverride = v;
+    if (part.startsWith('gh=')) foeGuardFaceHealthOverride = v;
+    if (part.startsWith('hh=')) foeHealFaceHealthOverride = v;
+    if (part.startsWith('ds=')) foeDieDamageScaleOverride = v;
   }
   // TOWER_SWEEP_CALMFIRST=on: the plain first fight and straight ambushes
   // (tower_calm_first.dart).
@@ -285,6 +365,125 @@ void main() {
   // (drawer_rime.dart; nofreeze, shatters, saves: its bot's ablations);
   // fish, the bot rerolls a Mana face once poured; fishall, every face
   // while the pool has room.
+  // TOWER_SWEEP_CARVER=on[,...]: the Carver's core (carver_core.dart):
+  // fish / fishall (the bot rerolls for Fury); stop / nostop (a blow the
+  // meter stops whole feeds Fury, or not: the core's default is not);
+  // thruonce / thruall (blows through feed Fury once a foes' turn, the
+  // default, or once a blow); nothru (never); attack (only Attack faces
+  // carve); starters, only=feet+price+edge; bastion, kit=all, kit=<skills>,
+  // drop=<skills>, noarts (the Bastion trial kit).
+  final carver = sweepEnv('TOWER_SWEEP_CARVER', 'live').split(',');
+  if (carver.contains('on')) carverCoreOverride = true;
+  if (carver.contains('fish')) simCarverFish = 1;
+  if (carver.contains('fishall')) simCarverFish = 2;
+  if (carver.contains('nostop')) carverStopFuryOverride = false;
+  if (carver.contains('stop')) carverStopFuryOverride = true;
+  if (carver.contains('nothru')) simCarverThroughFury = false;
+  if (carver.contains('attack')) simCarverAttackOnly = true;
+  if (carver.contains('starters')) carverStartersOverride = true;
+  // bastion: the Bastion trial kit by floor; kit=all, the whole kit from
+  // floor 1; noarts, the bot spends no Fury on the arts.
+  if (carver.contains('bastion')) carverBastionOverride = true;
+  if (carver.contains('kit=all')) {
+    bastionKitOverride = BastionSkill.values.toSet();
+  }
+  if (carver.contains('noarts')) simBastionArts = false;
+  if (carver.contains('thruonce')) carverThroughOnceOverride = true;
+  if (carver.contains('thruall')) carverThroughOnceOverride = false;
+  for (final part in carver) {
+    // drop=unbroken+ram: the kit by floor without these skills.
+    if (part.startsWith('drop=')) {
+      final names = part.substring(5).split('+').toSet();
+      bastionKitDrop = {
+        for (final k in BastionSkill.values)
+          if (names.contains(k.name)) k,
+      };
+    }
+  }
+  for (final part in carver) {
+    // kit=towerFace+bastionSlam: only these skills, from floor 1.
+    if (part.startsWith('kit=') && part != 'kit=all') {
+      final names = part.substring(4).split('+').toSet();
+      bastionKitOverride = {
+        for (final k in BastionSkill.values)
+          if (names.contains(k.name)) k,
+      };
+    }
+  }
+  for (final part in carver) {
+    if (part.startsWith('only=')) {
+      carverStartersOnly = part.substring(5).split('+').toSet();
+    }
+  }
+  // TOWER_SWEEP_INKER=on[,fish]: the rogue's Inker (the shadow).
+  final inkerSw = sweepEnv('TOWER_SWEEP_INKER', 'live').split(',');
+  if (inkerSw.contains('shadow')) simInkerOn = true;
+  // on: the Inker as it is built (inker_core.dart's live numbers).
+  if (inkerSw.contains('on')) inkerCoreOverride = true;
+  // off: no Edge (a Descent's gate without the Inker's core).
+  if (inkerSw.contains('off')) inkerCoreOverride = false;
+  if (inkerSw.contains('fish')) simInkerFish = 1;
+  if (inkerSw.contains('fishall')) simInkerFish = 2;
+  for (final part in inkerSw) {
+    if (part.startsWith('vp=')) {
+      simInkerVenomPower = int.parse(part.substring(3));
+    }
+    if (part.startsWith('venom=')) {
+      simInkerVenomFloor = int.parse(part.substring(6));
+    }
+    if (part.startsWith('sly=')) {
+      simInkerSlyFloor = int.parse(part.substring(4));
+    }
+    if (part.startsWith('open=')) {
+      simInkerOpen = int.parse(part.substring(5));
+    }
+    if (part.startsWith('lb=')) {
+      simInkerLowBlow = int.parse(part.substring(3));
+    }
+    if (part.startsWith('st=')) {
+      simInkerStarters = part.substring(3).split('+').toSet();
+    }
+    if (part.startsWith('edge=')) {
+      simInkerEdgeTop = int.parse(part.substring(5));
+    }
+    if (part.startsWith('sharp=')) {
+      simInkerSharpen = int.parse(part.substring(6));
+    }
+  }
+  // TOWER_SWEEP_KINDLE=N: the cleric's Kindle (N fire a kindling face).
+  final kindleSw = sweepEnv('TOWER_SWEEP_KINDLE', '0').split(',');
+  // on: the Kindler as it is built (kindler_core.dart's live numbers).
+  if (kindleSw.first == 'on') kindlerCoreOverride = true;
+  simKindle = int.tryParse(kindleSw.first) ?? 0;
+  for (final part in kindleSw.skip(1)) {
+    if (part.startsWith('st=')) {
+      simKindleStarters = part.substring(3).split('+').toSet();
+    }
+    if (part.startsWith('hb=')) {
+      simKindleHealBurn = double.parse(part.substring(3));
+    }
+    if (part.startsWith('burn=')) {
+      simKindleBurn = double.parse(part.substring(5));
+    }
+  }
+  // TOWER_SWEEP_AIM=N[,x=2.0][,nobust]: the ranger's Aim (the Tracker).
+  final aimSw = sweepEnv('TOWER_SWEEP_AIM', '0').split(',');
+  // on: the Tracker as it is built (tracker_core.dart's live numbers).
+  if (aimSw.first == 'on') trackerCoreOverride = true;
+  // off: no Aim (a Descent's gate without the Tracker's core).
+  if (aimSw.first == 'off') trackerCoreOverride = false;
+  simAimTop = int.tryParse(aimSw.first) ?? 0;
+  for (final part in aimSw.skip(1)) {
+    if (part.startsWith('x=')) simAimMult = double.parse(part.substring(2));
+    if (part == 'nobust') simAimBust = false;
+    if (part.startsWith('st=')) {
+      simAimStarters = part.substring(3).split('+').toSet();
+    }
+  }
+  // TOWER_SWEEP_STARTERS_FLOOR=on: the starters unlock by floor.
+  if (sweepEnv('TOWER_SWEEP_STARTERS_FLOOR', '') == 'on') {
+    startersByFloorOverride = true;
+  }
   final drawer = sweepEnv('TOWER_SWEEP_DRAWER', 'live').split(',');
   if (drawer.contains('on')) drawerCoreOverride = true;
   if (drawer.contains('single')) drawerAshWellOverride = 1;
@@ -371,6 +570,12 @@ void main() {
   final policies = sweepEnv('TOWER_SWEEP_POLICIES',
           'greedy,random,first,last,refuse,die,spell,gamble')
       .split(',');
+  // TOWER_SWEEP_OLDWARDEN=0.8: the old wardens' Elite fights scaled (rules
+  // 26's floors 11-14 and 21-24).
+  final oldWarden = double.tryParse(sweepEnv('TOWER_SWEEP_OLDWARDEN', ''));
+  if (oldWarden != null) towerOldWardenEliteScaleOverride = oldWarden;
+  final oldLate = double.tryParse(sweepEnv('TOWER_SWEEP_OLDWARDEN_LATE', ''));
+  if (oldLate != null) towerOldWardenLateScaleOverride = oldLate;
   final unlocksSet = sweepEnv('TOWER_SWEEP_UNLOCKS', 'none,all').split(',');
   final cross = sweepEnv('TOWER_SWEEP_CROSS', '') == '1';
   final veteran = sweepEnv('TOWER_SWEEP_VETERAN', '') == '1';
@@ -462,6 +667,14 @@ void main() {
     print('SWEEP $runs climbs');
     // ignore: avoid_print
     if (simDrawerTally.isNotEmpty) print('DRAWER $simDrawerTally');
+    // ignore: avoid_print
+    if (simCarverCount.isNotEmpty) print('CARVER $simCarverCount');
+    // ignore: avoid_print
+    if (simInkerCount.isNotEmpty) print('INKER $simInkerCount');
+    // ignore: avoid_print
+    if (simAimCount.isNotEmpty) print('AIM $simAimCount');
+    // ignore: avoid_print
+    if (simKindleCount.isNotEmpty) print('KINDLE $simKindleCount');
   }, timeout: const Timeout(Duration(minutes: 55)));
 }
 

@@ -27,9 +27,10 @@ import 'package:flutter/scheduler.dart';
 import '../../../data/climate.dart' show WeatherKind;
 import 'ink_palette.dart';
 import 'ink_season_settle.dart';
-import 'ink_seasons.dart' show TowerSeason;
+import 'ink_seasons.dart' show TowerSeason, towerSeasonLeavesOn;
 import 'ink_seed.dart';
 import 'ink_snowfall.dart';
+import '../../../widgets/weather_holes.dart' show WeatherBehindPieces;
 import 'ink_storm.dart' show towerGust;
 
 /// The tallest a cap grows, in logical pixels above the piece's top edge.
@@ -438,7 +439,9 @@ class _WeatherScopeState extends State<WeatherScope>
         ? widget.child
         : Stack(fit: StackFit.passthrough, children: [
             widget.child,
-            Positioned.fill(child: SnowfallLayer(field: snow)),
+            Positioned.fill(
+              child: WeatherBehindPieces(child: SnowfallLayer(field: snow)),
+            ),
           ]);
     return _InkWeather(clock: clock, child: child);
   }
@@ -645,7 +648,10 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final season = clock?.season;
     // A season settles on the piece: leaves and petals on its top edge, frost
     // at its corners (ink_season_settle.dart).
-    final settled = clock == null || season == null || !inkSeasonSettles(season)
+    final settled = clock == null ||
+            season == null ||
+            !inkSeasonSettles(season) ||
+            (season != TowerSeason.winter && !towerSeasonLeavesOn)
         ? body
         : InkSeasonSettle(
             clock: clock, season: season, seed: widget.seed, child: body);

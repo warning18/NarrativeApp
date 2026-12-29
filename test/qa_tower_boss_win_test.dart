@@ -26,6 +26,8 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+import 'package:narrative_data_app/screens/fight_screen.dart';
+import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
@@ -116,69 +118,40 @@ void main() {
             (fight.evaluate().first.widget.key! as ValueKey<String>).value;
         await tapKey(key);
         await settle(10);
-        final enter = find.text('Enter Battle');
-        if (enter.evaluate().isNotEmpty) {
-          await tester.ensureVisible(enter);
-          await tester.pump();
-          await tester.tap(enter);
-          await settle(10);
-        }
+        final end = FightEnd(tester);
+        if (await FightPageDriver.of(tester).enter()) await settle(10);
         String onScreen() => [
               for (final e in find.byType(Text).evaluate())
                 if ((e.widget as Text).data case final String t
                     when t.isNotEmpty)
                   t
             ].take(40).join(' | ');
-        for (var i = 0; i < 300; i++) {
-          final back = find.text('Victory! Return');
-          if (back.evaluate().isNotEmpty) break;
+        for (var i = 0; i < 300 && end.won == null; i++) {
           // The fight's screen loads its foes in the background: on a slow
           // runner "Enter Battle" can come after the first look, so it is
           // answered whenever it is on the screen, not only once.
-          final enter = find.text('Enter Battle');
-          final confirm = find.text('Confirm');
-          final roll = find.textContaining('Roll Dice');
-          if (enter.evaluate().isNotEmpty) {
-            await tester.ensureVisible(enter);
-            await tester.pump();
-            await tester.tap(enter);
-          } else if (confirm.evaluate().isNotEmpty) {
-            await tester.tap(confirm.first);
-          } else if (roll.evaluate().isNotEmpty) {
-            await tester.tap(roll.first);
-          }
+          await FightPageDriver.of(tester).playOn();
           await tester.pump(const Duration(milliseconds: 400));
           // Real time for what loads in the background (not the fake clock).
           await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 40)));
         }
-        // The Return button must come, and must work, within a few seconds.
-        final back = find.text('Victory! Return');
-        expect(back, findsOneWidget,
-            reason: 'floor $floor: no Return button after 300 rounds'
-                '${find.text('Face what comes').evaluate().isNotEmpty ? ' (the hero was beaten)' : ''}'
+        expect(end.won, isTrue,
+            reason: 'floor $floor: not won after 300 presses'
+                '${end.won == false ? ' (the hero was beaten)' : ''}'
                 '. On screen: ${onScreen()}');
-        final button = find.ancestor(
-            of: back,
-            matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
-        var ready = false;
-        for (var i = 0; i < 60 && !ready; i++) {
-          // A hunter among the foes asks the story's question first (spare
-          // it or finish it): answer, as a player does.
-          if (has('mercy_finish')) {
-            await tester.tap(find.byKey(const Key('mercy_finish')));
-            await settle(8);
-          }
-          ready = (tester.widget(button.first) as ButtonStyleButton).enabled;
-          if (!ready) {
-            await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 250)));
-            await tester.pump(const Duration(milliseconds: 250));
-          }
-        }
-        expect(ready, isTrue,
-            reason: 'floor $floor: "Victory! Return" never became enabled: '
-                'the fight cannot be left (#949). Dialogs: ${{
+        // The way out must come, and must work, within a few seconds. A
+        // hunter among the foes asks the story's question first (spare it or
+        // finish it): answered, as a player does.
+        expect(
+            await end.leave(meanwhile: () async {
+              if (!has('mercy_finish')) return;
+              await tester.tap(find.byKey(const Key('mercy_finish')));
+              await settle(8);
+            }),
+            isTrue,
+            reason: 'floor $floor: the won fight cannot be left (#949). '
+                'Dialogs: ${{
               for (final e in find
                   .byWidgetPredicate((w) =>
                       '${w.runtimeType}'.contains('Dialog') ||
@@ -186,23 +159,16 @@ void main() {
                       '${w.runtimeType}'.contains('Loading'))
                   .evaluate())
                 '${e.widget.runtimeType}'
-            }}. On screen: ${[
-              for (final e in find.byType(Text).evaluate())
-                if ((e.widget as Text).data case final String t
-                    when t.isNotEmpty)
-                  t
-            ].take(40).join(' | ')}');
-        await tester.tap(back.first);
-        for (var i = 0;
-            i < 60 && find.text('Victory! Return').evaluate().isNotEmpty;
-            i++) {
+            }}. On screen: ${onScreen()}');
+        final fightScreen = find.byType(FightScreen);
+        for (var i = 0; i < 60 && fightScreen.evaluate().isNotEmpty; i++) {
           await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 250)));
           await tester.pump(const Duration(milliseconds: 250));
         }
-        expect(find.text('Victory! Return'), findsNothing,
-            reason:
-                'floor $floor: the fight is still on screen after Return (#949)');
+        expect(fightScreen, findsNothing,
+            reason: 'floor $floor: the fight is still on screen after it was '
+                'left (#949)');
         await settle(6);
         if (floor == 5) wardenWon = true;
         continue;

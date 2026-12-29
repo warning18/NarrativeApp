@@ -72,9 +72,18 @@ class MyApp extends ConsumerWidget {
                   builder: (context, box) {
                     final margin =
                         math.max(0.0, (box.maxWidth - _maxAppWidth) / 2);
+                    // Every page is told the room it really has: the screen
+                    // less the phone's bars, the 12 dp kept at the foot and
+                    // the side margins. A layout counted from
+                    // MediaQuery.sizeOf is then the layout on the screen.
                     return Padding(
                       padding: EdgeInsets.symmetric(horizontal: margin),
-                      child: child ?? const SizedBox.shrink(),
+                      child: MediaQuery(
+                        data: MediaQuery.of(context).copyWith(
+                            size:
+                                Size(box.maxWidth - 2 * margin, box.maxHeight)),
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     );
                   },
                 ),

@@ -14,7 +14,8 @@ class SlowFramesSettings extends ConsumerWidget {
 
   /// A line about the phone and the build, for the top of the report.
   String _device(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
+    // The phone's own screen: a page is told only its room (main.dart).
+    final size = MediaQueryData.fromView(View.of(context)).size;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final display = View.maybeOf(context)?.display;
     final hz = display == null ? '' : ' @ ${display.refreshRate.round()} Hz';

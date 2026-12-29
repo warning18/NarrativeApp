@@ -32,9 +32,10 @@ import 'package:narrative_data_app/data/tower/tower_dice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/utils/pixel_icons/game_pixel_icons.dart';
@@ -45,6 +46,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_die_as_rolled.dart';
 
 /// The kind a numbered face is drawn with on a disc today (tower_face_disc).
 const _kindAbbr = {
@@ -121,10 +123,19 @@ void main() {
     InkSprites.reset();
   });
 
+  // A numbered face: one whose number the disc showed (the user's case, an
+  // Attack). An Attack when the die has one free; from rules 28 a mage's
+  // one Attack is its Empty Face, so its next numbered face (v2.10.487).
+  bool isTarget(TowerSkillFace f) =>
+      !f.locked &&
+      f.kind == TowerSkillFaceKind.number &&
+      _kindAbbr.containsKey(f.type);
+
   // The first Level Up table of the seeded climb (live rules, the bot's
-  // play) that deals a skill card a face can take; [twoDice]: with a second
-  // die in the bag.
-  _Table tableOf(String calling, int seed, {bool twoDice = false}) {
+  // play) that deals a skill card a face can take, and a plain Attack face to
+  // put it on ([guard] picks its target so); [twoDice]: with a second die in
+  // the bag. Null when the climb never reaches one.
+  _Table? tableOfSeed(String calling, int seed, {required bool twoDice}) {
     _Table? found;
     try {
       playTowerRun(
@@ -140,6 +151,7 @@ void main() {
               if (run.offer[i].kind != TowerRewardKind.skill) continue;
               final taken = towerPick(run, data, i);
               if (towerPendingSkillOf(taken, data) != run.offer[i].id) continue;
+              if (!towerSkillFacesOf(taken, data).any(isTarget)) continue;
               found = _Table(run, i);
               throw _Stop();
             }
@@ -147,22 +159,27 @@ void main() {
     } on _Stop {
       // The table is found: the rest of the climb is not played.
     }
-    expect(found, isNotNull,
-        reason: 'the $calling of seed $seed never drew a skill card at a '
-            'Level Up table: pick another seed');
-    return found!;
+    return found;
+  }
+
+  // The first such table over seeds 1 to 60: a change to the rules moves the
+  // bot's climbs, so no seed is written here (it was changed by hand in
+  // v2.10.382, 440 and 447).
+  _Table tableOf(String calling, {bool twoDice = false}) {
+    for (var seed = 1; seed <= 60; seed++) {
+      final found = tableOfSeed(calling, seed, twoDice: twoDice);
+      if (found != null) return found;
+    }
+    fail('no $calling of seeds 1 to 60 drew a skill card it could place at a '
+        'Level Up table');
   }
 
   // The faces of the die in play as the fight builds them (fight_setup.dart:
   // limitedFaceAssignments over the session's diceSkillAssignments of the
-  // die; a face with a pick casts it, dice_faces.dart's faceSkillId).
+  // die; a face with a pick casts it, dice_faces.dart's faceSkillId; then a
+  // Bastion Carver's own faces: tower_die_as_rolled.dart).
   List<_Rolled> fightFaces(TowerRun run) {
-    final hero = towerHeroOf(run, data);
-    final session = towerSessionOf(run, data, hero: hero);
-    final die = session.equippedDiceId!;
-    final shown = hero.ownedDice[die]!;
-    final kept = limitedFaceAssignments(data.facesOf(die),
-        session.diceSkillAssignments[die] ?? const {}, data.skills);
+    final (faces: shown, :kept) = dieAsRolled(run, data);
     return [
       for (var i = 0; i < shown.length; i++)
         (
@@ -195,7 +212,14 @@ void main() {
 
   Future<void> openDice(WidgetTester tester) async {
     if (find.byKey(const Key('tower_bookmark_panel_dice')).evaluate().isEmpty) {
-      await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+      // On a bare page (the fire, and the doors since round 2) the tabs are
+      // folded behind the bag.
+      final tab = find.byKey(const Key('tower_bookmark_dice'));
+      if (tab.evaluate().isEmpty) {
+        await tester.tap(find.byKey(const Key('tower_fire_bag')));
+        await settle(tester);
+      }
+      await tester.tap(tab);
       await settle(tester);
     }
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
@@ -221,7 +245,14 @@ void main() {
         for (final w in all<PixelIcon>())
           if (w.assetPath.startsWith('assets/icons/skills/')) w.assetPath,
       },
-      [for (final w in all<Text>()) w.data ?? w.textSpan?.toPlainText() ?? ''],
+      // The row's own face number (its first text, ${i + 1}) is not the
+      // face's: a skill set on face 1 of a die whose old face was a 1 read
+      // as still drawing its number (rules 28's warrior, v2.10.487).
+      [
+        for (final (n, w) in all<Text>().indexed)
+          if (!(n == 0 && w.data == '${i + 1}'))
+            w.data ?? w.textSpan?.toPlainText() ?? ''
+      ],
       [
         for (final w in all<Tooltip>()) w.message ?? '',
         for (final w in all<Semantics>())
@@ -246,7 +277,17 @@ void main() {
       final want = rolled[i];
       final disc = discOf(i);
       final face = 'face ${i + 1} of $die ($when)';
-      if (want.skill case final skill?) {
+      if (want.skill == towerBlankSkillId) {
+        // Rules 28's Empty Face: nothing is cast there; the disc says so
+        // and shows no skill (lib/widgets/empty_face.dart).
+        expect(disc.texts, contains(trFor(AppLanguage.en, 'die_face_empty')),
+            reason: '$face is the Empty Face; its disc: $disc');
+        expect(disc.othersThan(null), isEmpty,
+            reason: '$face is the Empty Face and shows a skill: $disc');
+      } else if (want.skill case final skill?) {
+        expect(disc.texts,
+            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+            reason: '$face rolls $skill but its disc says empty: $disc');
         expect(disc.names(skill), isTrue,
             reason: '$face: the fight rolls ${skillDisplayName(skill)} '
                 '($skill) there, the Dice tab does not show it; its disc: '
@@ -255,6 +296,10 @@ void main() {
             reason: '$face shows another skill than the one the fight '
                 'rolls ($skill); its disc: $disc');
       } else {
+        expect(disc.texts,
+            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+            reason: '$face is a plain ${want.type} but its disc says empty: '
+                '$disc');
         expect(disc.texts, contains(want.value),
             reason: '$face is a plain ${want.type} ${want.value} in the '
                 'fight; its disc: $disc');
@@ -267,11 +312,10 @@ void main() {
         reason: 'the Dice tab shows as many faces as the die of the fight');
   }
 
-  Future<void> guard(WidgetTester tester, String calling, int seed,
+  Future<void> guard(WidgetTester tester, String calling,
       {bool twoDice = false}) async {
-    final table = tableOf(calling, seed, twoDice: twoDice);
+    final table = tableOf(calling, twoDice: twoDice);
     final skill = table.skill;
-    final name = skillDisplayName(skill);
 
     await tester.runAsync(loadAppFonts);
     mockTts();
@@ -282,6 +326,9 @@ void main() {
     });
     usePhone(tester, const Size(412, 900));
     await pumpFloor(tester);
+    // The skill's name as the climb's screens name it, once the app has
+    // registered its calling's names (a mage's Meteor is Falling Ink).
+    final name = skillDisplayName(skill);
 
     // The die before the card: its discs, to compare the other faces with.
     final start = towerHeroOf(table.run, data);
@@ -296,29 +343,20 @@ void main() {
     await settle(tester, 6);
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
-    // The card taken is shown once more before it flies to its tab.
-    if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(const Key('tower_confirm')));
-    }
     await settle(tester, 30);
-    expect(find.byKey(const Key('tower_place_title')), findsOneWidget,
+    // The new skill's own card heads the step (no heading since round 2).
+    expect(find.byKey(const Key('tower_place_skill')), findsOneWidget,
         reason: 'the skill card taken waits for its face');
     expect(tester.widget<Text>(find.byKey(const Key('tower_place_skill'))).data,
         name);
     final waiting = await savedRun(tester);
     expect(towerPendingSkillOf(waiting, data), skill);
 
-    // A numbered face, not the one the step offers first: an Attack whose
-    // number the disc showed (the user's case), the last one the step offers
-    // that is not the bot's pick.
-    final offered = towerSkillFacesOf(waiting, data);
-    final target = offered
-        .lastWhere((f) =>
-            !f.locked &&
-            !f.recommended &&
-            f.kind == TowerSkillFaceKind.number &&
-            f.type == 'Attack')
-        .index;
+    // The last such face the step offers.
+    final targets = towerSkillFacesOf(waiting, data).where(isTarget).toList();
+    final target =
+        (targets.where((f) => f.type == 'Attack').lastOrNull ?? targets.last)
+            .index;
     final old = before[target];
     expect(old.skill, isNull);
     expect(discsBefore[target].drawsNumber(old.type, old.value), isTrue,
@@ -330,7 +368,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('tower_place_confirm')));
     await settle(tester, 30);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_skill')), findsNothing);
     final placed = await savedRun(tester);
     // The save is what the rule writes for that face (towerPlaceSkill).
     expect(
@@ -380,7 +418,7 @@ void main() {
     expect(TowerRun.fromJson(placed.toJson()).toJson(), placed.toJson());
     await pumpFloor(tester);
     expect((await savedRun(tester)).skillPlaced, placed.skillPlaced);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_skill')), findsNothing);
     await expectTab('after the save is read again');
 
     if (!twoDice) return;
@@ -424,10 +462,10 @@ void main() {
   testWidgets(
       'a mage (a second die in the bag) places a skill on a numbered face: '
       'the Dice tab shows it, as the fight rolls it, after a reload too',
-      (tester) => guard(tester, 'mage', 4, twoDice: true));
+      (tester) => guard(tester, 'mage', twoDice: true));
 
   testWidgets(
       'a warrior places a skill on a numbered face: the Dice tab shows it, '
       'as the fight rolls it, after a reload too',
-      (tester) => guard(tester, 'warrior', 1));
+      (tester) => guard(tester, 'warrior'));
 }

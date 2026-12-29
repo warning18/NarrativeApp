@@ -30,7 +30,7 @@ void main() {
     expect(
         towerFaceTip({'type': 'Attack', 'faceName': 'Frappe', 'value': 3},
             AppLanguage.fr),
-        'Frappe 3: Inflige 3 dégâts');
+        'Attaque 3: Inflige 3 dégâts');
   });
 
   test('a skill face names its skill and says what it does', () {

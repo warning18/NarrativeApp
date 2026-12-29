@@ -21,6 +21,7 @@ import 'tower_floors.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_pouch.dart' show towerRedrawPouch;
+import 'tower_rare_cards.dart' show towerMergePartnersOf;
 import 'tower_rewards.dart';
 import 'tower_rules4.dart';
 import 'tower_run.dart';
@@ -318,6 +319,9 @@ List<TowerReward> towerRunOfferFor(
       hero: towerHeroView(run, hero),
       clanPool: boon ? const [] : run.clanPool,
       standing: towerStandingOf(run, data),
+      halves: towerMergePartnersOf(data, merge: run.mergeRules),
+      oathStanding: towerOathStandingOf(run, data),
+      oathStep: towerOathStepOf(run),
       oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
       heat: run.heat,
       clans: data.clans,
@@ -337,7 +341,7 @@ List<TowerReward> towerRunOfferFor(
           ? towerFourthCardExtra
           : 0,
       rarityBonus:
-          run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0,
+          towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0,
       oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
     );
   }
@@ -349,6 +353,9 @@ List<TowerReward> towerRunOfferFor(
     hero: towerHeroView(run, hero),
     clanPool: run.clanPool,
     standing: towerStandingOf(run, data),
+    halves: towerMergePartnersOf(data, merge: run.mergeRules),
+    oathStanding: towerOathStandingOf(run, data),
+    oathStep: towerOathStepOf(run),
     oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),
     clansDue: clansDue,
     heat: run.heat,
@@ -366,7 +373,7 @@ List<TowerReward> towerRunOfferFor(
         ? towerFourthCardExtra
         : 0,
     rarityBonus:
-        run.wears(towerPerkKeenEye) && rank == 0 ? towerKeenEyeSteps : 0,
+        towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0,
     oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
   );
 }
@@ -405,6 +412,14 @@ const String towerPerkEarlyWord = 'early_word';
 const String towerPerkOldFriend = 'old_friend';
 const String towerPerkSecondWind = 'second_wind';
 const String towerPerkKeenEye = 'keen_eye';
+
+/// Whether [run]'s Keen eye raises the first boon's rarity: rules 1 to 3
+/// only. From rules 4 the perk was a better chest on the lower floors, and
+/// from v2.10.433 it reads what every gamble card holds
+/// (towerGambleHintOf), nothing else (Core's mechanics report: the chest
+/// and the rarity cost a climb 2.3 points; the read +0.4).
+bool towerKeenEyeRaisesRarity(TowerRun run) =>
+    run.wears(towerPerkKeenEye) && !towerRoundTwoOf(run.rules);
 const String towerPerkFreeHand = 'free_hand';
 const String towerPerkFourthCard = 'fourth_card';
 
@@ -477,7 +492,7 @@ int towerBagCapOf(TowerRun run) =>
 /// rules 4 every other floor too, towerSecondWindFloorShare), else 0.
 double towerSecondWindShareOf(TowerRun run) => !run.wears(towerPerkSecondWind)
     ? 0
-    : towerBudgetOf(run.floor).kind != TowerFloorKind.fight
+    : towerRewardKindOf(run, run.floor) != TowerFloorKind.fight
         ? towerSecondWindShare
         : towerRoundTwoOf(run.rules)
             ? towerSecondWindFloorShare
@@ -527,17 +542,17 @@ const int towerFirstHeatWinMarks = 20;
 
 /// The bonus marks ended [run] adds to a record whose highest Heat won is
 /// [heatWon] (TowerProgress.heatWon, read before the run): a win above it
-/// is that Heat's first (Heat n opens only with a win at n - 1), paid
-/// [towerFirstWinMarks] at Heat 0, [towerFirstHeatWinMarks] above. Not
+/// is that Heat's first, paid [towerFirstHeatWinMarks] from Heat 1. The
+/// first win of all is paid [towerFirstWinMarks], at whatever Heat it is
+/// taken (Embers opens before any win), its Heat's own on top (#1842). Not
 /// raised by Heat. 0 otherwise, and à la carte (towerIsCarte).
 int towerFirstWinBonusOf(TowerRun run, int heatWon) =>
     run.status != TowerStatus.won ||
             towerIsCarte(run.heat) ||
             run.heat <= heatWon
         ? 0
-        : run.heat == 0
-            ? towerFirstWinMarks
-            : towerFirstHeatWinMarks;
+        : (heatWon < 0 ? towerFirstWinMarks : 0) +
+            (run.heat > 0 ? towerFirstHeatWinMarks : 0);
 
 /// Everything the marks shop sells after the tree: the perks and the trims
 /// (marks).

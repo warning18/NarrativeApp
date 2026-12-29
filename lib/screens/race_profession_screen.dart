@@ -1,6 +1,8 @@
+import 'tower/descent_words.dart' show towerKeyFor;
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'tower/ink/ink_snow_behind.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,12 +36,17 @@ import '../theme/icon_sizes.dart';
 import '../data/tower/tower_mastery.dart'
     show towerMasteryOn, towerMasteryRankOf;
 import 'tower/tower_look.dart' show TowerPanelStyle;
+import 'tower/tower_calling_card.dart';
 import 'tower/tower_calling_tiles.dart';
 import 'tower/tower_mastery_view.dart';
 import 'tower/tower_providers.dart' show towerProvider;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
-  const RaceProfessionScreen({super.key, this.locks = const {}, this.onChosen});
+  const RaceProfessionScreen(
+      {super.key, this.locks = const {}, this.onChosen, this.descent = false});
+
+  /// The hero is chosen for a Green Descent: its words (#1760).
+  final bool descent;
 
   /// Choices shut for now, by id, with the line saying why (the Tower's
   /// callings not yet bought); a tap on one does nothing.
@@ -99,6 +106,17 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
   /// ids); absent, the one picked there, else the first.
   final Map<int, int> _dollIdx = {};
 
+  /// Whether an arrow or a swipe has been used: the line that teaches them
+  /// is then done (QA, lean-b: nothing said twice).
+  bool _swiped = false;
+
+  /// The calling's card on the Tower's second step, and which calling it
+  /// was last brought into sight for: on a short phone the card's line sat
+  /// under the fold (2.10.541); the list now scrolls it whole into view each
+  /// time another calling is shown (nothing moves where it already fits).
+  final GlobalKey _callingCardKey = GlobalKey();
+  String? _callingCardShown;
+
   // Set once a brand-new character has just been confirmed in this screen
   // instance, so the character sheet below shows a "Continue" button that
   // starts the game — as opposed to viewing an already-created character's
@@ -118,42 +136,47 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           session.professionId.isNotEmpty ? session.professionId : null;
     }
 
-    return Scaffold(
-      appBar: AppBar(
-          title:
-              Text(tr(ref, _tower ? 'tower_name' : 'race_profession_title'))),
-      body: racesAsync.when(
-        data: (races) => professionsAsync.when(
-          data: (professions) => skillsAsync.when(
-            data: (skills) {
-              if (!_tower &&
-                  session.raceId.isNotEmpty &&
-                  session.professionId.isNotEmpty) {
-                return _CharacterSheet(
-                  session: session,
-                  race: races[session.raceId] as Map<String, dynamic>?,
-                  profession: professions[session.professionId]
-                      as Map<String, dynamic>?,
-                  skills: skills,
-                  items: items,
-                  language: ref.watch(appLanguageProvider),
-                  onStartGame: _justCreated ? _handleContinue : null,
-                );
-              }
-              return _buildPicker(context, races, professions, skills);
-            },
-            loading: () => const InkLoading(),
-            error: (error, stack) => InkErrorState(
-                message: tr(ref, 'failed_to_load_skills'), detail: error),
-          ),
+    final content = racesAsync.when(
+      data: (races) => professionsAsync.when(
+        data: (professions) => skillsAsync.when(
+          data: (skills) {
+            if (!_tower &&
+                session.raceId.isNotEmpty &&
+                session.professionId.isNotEmpty) {
+              return _CharacterSheet(
+                session: session,
+                race: races[session.raceId] as Map<String, dynamic>?,
+                profession:
+                    professions[session.professionId] as Map<String, dynamic>?,
+                skills: skills,
+                items: items,
+                language: ref.watch(appLanguageProvider),
+                onStartGame: _justCreated ? _handleContinue : null,
+              );
+            }
+            return _buildPicker(context, races, professions, skills);
+          },
           loading: () => const InkLoading(),
           error: (error, stack) => InkErrorState(
-              message: tr(ref, 'failed_to_load_professions'), detail: error),
+              message: tr(ref, 'failed_to_load_skills'), detail: error),
         ),
         loading: () => const InkLoading(),
         error: (error, stack) => InkErrorState(
-            message: tr(ref, 'failed_to_load_races'), detail: error),
+            message: tr(ref, 'failed_to_load_professions'), detail: error),
       ),
+      loading: () => const InkLoading(),
+      error: (error, stack) => InkErrorState(
+          message: tr(ref, 'failed_to_load_races'), detail: error),
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+          title: Text(tr(
+              ref,
+              _tower
+                  ? towerKeyFor('tower_name', descent: widget.descent)
+                  : 'race_profession_title'))),
+      body: _tower ? InkSnowBehind(child: content) : content,
     );
   }
 
@@ -163,8 +186,20 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     Map<String, dynamic> professions,
     Map<String, dynamic> skills,
   ) {
-    final book = ref.watch(choiceBookProvider);
-    if (book == null) return const InkLoading();
+    final story = ref.watch(choiceBookProvider);
+    if (story == null) return const InkLoading();
+    // The Tower names its callings its own way (tower_calling_name.dart).
+    // In a Green Descent the Inker and the Tracker play the story's old cores
+    // (Flurry, the Trail), and their lines say so (#1756).
+    final book = _tower
+        ? story.forTower(
+            playstyles: widget.descent
+                ? {
+                    for (final id in const ['rogue', 'ranger'])
+                      id: tr(ref, 'descent_playstyle_$id'),
+                  }
+                : const {})
+        : story;
     final raceIds = races.keys.toList()..sort();
     final professionIds = professions.keys.toList()..sort();
     final theme = Theme.of(context);
@@ -187,7 +222,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           _listAll = pickedHere == id && !_listAll;
         });
 
-    Widget card(String id, {bool compact = false}) => ChoiceCard(
+    Widget card(String id, {bool compact = false, bool branches = false}) =>
+        ChoiceCard(
+          branches: branches,
           book: book,
           folder: folder,
           id: id,
@@ -195,18 +232,25 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           compact: compact,
           lockedNote: widget.locks[id],
           showClans: !_tower,
+          // A climb starts at 0 gold: no gold bonus promised (#1842).
+          gold: !_tower,
           onTap: () => pick(id),
         );
 
     final hint = Row(children: [
       Expanded(
-        child: Text(
-            tr(
-                ref,
-                _step == 0
-                    ? (_tower ? 'tower_hint_people' : 'rp_hint_people')
-                    : 'rp_hint_calling'),
-            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        child: _tower && _step == 1
+            ? const SizedBox.shrink()
+            : Text(
+                tr(
+                    ref,
+                    _step == 0
+                        ? (_tower
+                            ? towerKeyFor('tower_hint_people',
+                                descent: widget.descent)
+                            : 'rp_hint_people')
+                        : 'rp_hint_calling'),
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
       ),
       const SizedBox(width: 6),
       ActionChip(
@@ -218,6 +262,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             folder: folder,
             first: pickedHere ?? ids.first,
             showClans: !_tower,
+            gold: !_tower,
             onPick: (id) => widget.locks.containsKey(id)
                 ? null
                 : setState(() {
@@ -275,6 +320,17 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     // Calling mastery as the player set it in Settings (on by default).
     final masteryOn = towerMasteryOn;
     List<Widget> dollChildren() {
+      if (_step == 1 && _callingCardShown != shown) {
+        _callingCardShown = shown;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final c = _callingCardKey.currentContext;
+          if (c == null || !c.mounted) return;
+          Scrollable.ensureVisible(c,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+        });
+      }
       final people = _step == 0 ? shown : (_selectedRaceId ?? '');
       final calling = _step == 0 ? _selectedProfessionId : shown;
       // The figures exist for every people and calling (v2.10.149): before a
@@ -307,8 +363,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           calling: stageCalling,
           index: shownAt,
           count: ids.length,
-          onStep: (d) => setState(
-              () => _dollIdx[_step] = (shownAt + d + ids.length) % ids.length),
+          onStep: (d) => setState(() {
+            _swiped = true;
+            _dollIdx[_step] = (shownAt + d + ids.length) % ids.length;
+          }),
           emblem: PresetMark(
               folder: ChoiceBook.folderRaces,
               preset: book.recordOf(ChoiceBook.folderRaces, people),
@@ -322,11 +380,24 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           accentLabel: _step == 1 && masteryOn
               ? towerMasteryAccentText(ref, masteryPoints(shown))
               : null,
+          // The calling's look: its line on a tap on the lock (less is
+          // more, round 2).
+          accentFolded: true,
+          dots: _step == 0,
         ),
-        Text(note,
-            key: const Key('rp_doll_note'),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+        if (_step == 0 || waits || keeps)
+          // The swipe line goes once an arrow or a swipe is used; its room
+          // stays, so the card under it does not jump.
+          Visibility(
+            visible: waits || keeps || !_swiped,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text(note,
+                key: const Key('rp_doll_note'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+          ),
         const SizedBox(height: 8),
         // The people's five callings together, each drawn as that people:
         // a tap picks one and the figure above follows.
@@ -343,9 +414,22 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        card(shown),
-        if (_step == 1 && _selectedRaceId != null)
-          TowerHeroClans(people: _selectedRaceId!, calling: shown),
+        // The calling's card (2.10.548, the user's A3): its emblem, its name
+        // and how hard it is, one plain sentence; its paths and clans behind
+        // a tap.
+        if (_step == 1)
+          KeyedSubtree(
+              key: _callingCardKey,
+              child: TowerCallingCard(
+                  book: book,
+                  id: shown,
+                  descent: widget.descent,
+                  people: _selectedRaceId,
+                  selected: shown == pickedHere,
+                  lockedNote: widget.locks[shown],
+                  onTap: () => pick(shown)))
+        else
+          card(shown),
         // The calling's mastery: its rank strip, and (the switch on) the
         // sidegrade die it opens at rank 2.
         if (_step == 1) ...[
@@ -406,16 +490,17 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                // The Tower's doll shows the pick only while it is the one on
-                // the stage: browsing another, the summary would be stale.
-                if (both && (!_tower || chosenHere))
+                // The Tower names the pick in its step chips and its card's
+                // line: a summary box would say it twice (and cover the
+                // rank band), so only the story's page has one.
+                if (both && !_tower)
                   SummaryCard(
                       book: book,
                       raceId: _selectedRaceId!,
                       professionId: _selectedProfessionId!,
                       showClans: !_tower),
                 const SizedBox(height: 8),
-                if (!both && pickedHere == null)
+                if (!both && pickedHere == null && !(_tower && _step == 1))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
@@ -458,7 +543,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                               label: Text(tr(
                                   ref,
                                   _tower
-                                      ? 'tower_climb'
+                                      ? towerKeyFor('tower_climb',
+                                          descent: widget.descent)
                                       : 'start_new_game_button')),
                             )
                           : FilledButton.tonalIcon(

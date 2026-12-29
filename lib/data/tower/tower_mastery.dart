@@ -63,7 +63,7 @@ int towerMasteryPointsOf(TowerRun run) {
   final heat = towerMasteryHeatOf(run.heat);
   var points = cleared * towerMasteryPerFloor;
   for (var floor = 1; floor <= cleared; floor++) {
-    switch (towerBudgetOf(floor).kind) {
+    switch (towerRewardKindOf(run, floor)) {
       case TowerFloorKind.warden:
         points += towerMasteryPerWarden;
       case TowerFloorKind.boss:
@@ -118,31 +118,31 @@ class TowerMasteryDie {
 
 /// Each calling's sidegrade die: its own die with one face changed for
 /// another of its faces (the total value kept).
-/// - warrior: the Guard becomes a third Slash (fewer guards, more edge);
+/// - warrior: the Guard becomes a third Strike (fewer guards, more edge);
 /// - rogue: the Heavy Blow becomes a second Profession Technique (the
 ///   calling's own tricks twice);
-/// - ranger: a Slash becomes a Guard (a steadier throw);
+/// - ranger: a Strike becomes a Guard (a steadier throw);
 /// - mage: the Ward becomes a second Focus (more mana, no shield);
 /// - cleric: the Arcane Jab becomes a second Ward (no blade, more shield).
 const Map<String, TowerMasteryDie> towerMasteryDice = {
   'warrior': TowerMasteryDie('warrior_mastery_die', 'starter_die', [
-    'Slash',
-    'Slash',
+    'Strike',
+    'Strike',
     'Heavy Blow',
-    'Slash',
+    'Strike',
     'Profession Technique',
     'Heritage Technique'
   ]),
   'rogue': TowerMasteryDie('rogue_mastery_die', 'starter_die', [
-    'Slash',
-    'Slash',
+    'Strike',
+    'Strike',
     'Profession Technique',
     'Guard',
     'Profession Technique',
     'Heritage Technique'
   ]),
   'ranger': TowerMasteryDie('ranger_mastery_die', 'starter_die', [
-    'Slash',
+    'Strike',
     'Guard',
     'Heavy Blow',
     'Guard',
@@ -175,7 +175,7 @@ Map<String, dynamic> towerMasteryDiceTable(Map<String, dynamic> dice) {
     final base = dice[spec.base];
     if (base is! Map || dice.containsKey(spec.id)) continue;
     final faces = [
-      for (final name in spec.faces) _faceNamed(base, name),
+      for (final name in spec.faces) towerFaceNamed(base, name),
     ];
     if (faces.any((f) => f == null)) continue;
     added[spec.id] = {
@@ -186,15 +186,6 @@ Map<String, dynamic> towerMasteryDiceTable(Map<String, dynamic> dice) {
     };
   }
   return added.isEmpty ? dice : {...dice, ...added};
-}
-
-Map<String, dynamic>? _faceNamed(Map die, String name) {
-  for (final face in (die['faces'] as List?) ?? const []) {
-    if (face is Map && face['faceName'] == name) {
-      return {...face.cast<String, dynamic>()};
-    }
-  }
-  return null;
 }
 
 /// The sidegrade die a new climb of [professionId] takes with [points] of
@@ -213,6 +204,7 @@ const int towerFavourPerGift = 1;
 const int towerFavourSwornPerBoss = 2;
 const int towerFavourSwornTop = 5;
 const int towerFavourPerBargain = 1;
+const int towerFavourPerParley = 1;
 
 /// The Bargain characters' clans (tower_bargains.dart's deals, by name).
 const Map<String, String> towerBargainClans = {
@@ -226,7 +218,7 @@ const Map<String, String> towerBargainClans = {
 /// The favour [run] earns each clan when it ends (none while it goes on):
 /// sworn to it (its oath taken, and each boss beaten and the top while
 /// sworn), each of its gift cards taken, each deal with its Bargain
-/// character accepted.
+/// character accepted, each of its guardians talked past.
 Map<String, int> towerFavourOf(TowerRun run) {
   if (!run.isOver) return const {};
   final out = <String, int>{};
@@ -248,11 +240,14 @@ Map<String, int> towerFavourOf(TowerRun run) {
   final cleared = run.floorsCleared;
   for (final clan in run.clanIds) {
     for (var floor = 1; floor <= cleared; floor++) {
-      if (towerBudgetOf(floor).kind == TowerFloorKind.boss) {
+      if (towerRewardKindOf(run, floor) == TowerFloorKind.boss) {
         add(clan,
             floor == towerTop ? towerFavourSwornTop : towerFavourSwornPerBoss);
       }
     }
+  }
+  for (final MapEntry(:key, :value) in run.parleyClans.entries) {
+    add(key, value * towerFavourPerParley);
   }
   for (final floor in run.bargainTaken) {
     final deal = run.bargainDeals[floor]?.split(':').first;

@@ -66,23 +66,19 @@ void main() {
     // The fight opens by itself on an ambush floor, by Fight elsewhere.
     for (var i = 0; i < 100; i++) {
       if (find.byType(FightScreen).evaluate().isNotEmpty) break;
-      if (rig.has('tower_ambush_banner')) {
-        await tester.tap(find.byKey(const Key('tower_ambush_banner')));
-      } else if (rig.has('tower_event_rival')) {
+      if (rig.has('tower_event_rival')) {
         await rig.tapKey('tower_fight');
-      } else if (rig.has('tower_fight')) {
-        await rig.tapKey('tower_fight');
+      } else if (rig.has('tower_foe_banner')) {
+        // By the bonfire the flag is the way in (v2.10.403): two taps.
+        await tester.tap(find.byKey(const Key('tower_foe_banner')));
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(find.byKey(const Key('tower_foe_banner')));
       }
       await tester.pump(const Duration(milliseconds: 100));
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
     }
     expect(find.byType(FightScreen), findsOneWidget, reason: 'no fight');
-    // The set-up's page first: Enter the battle.
-    expect(rig.has('fight_enter_battle'), isTrue, reason: 'no set-up page');
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
     await tester.pump(const Duration(milliseconds: 200));
     // The sprites load off the main loop.
     for (var i = 0;

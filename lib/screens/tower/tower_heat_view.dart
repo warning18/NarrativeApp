@@ -3,6 +3,7 @@
 // words are Core's and Narrative's (towerHeatLevels, tower_heat_* strings);
 // this file only draws them. Paper and ink, one spot of colour: the picked
 // level's ring and the chip's line take the level's flame colour, never red.
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,6 +17,8 @@ import '../../theme/stitched_ink.dart';
 import '../../widgets/pixel_glyph.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
+import '../../data/tower/tower_calling_name.dart';
+import '../../widgets/ink_popup.dart';
 
 /// Ashen Ink's `ember` (the picked level's ring and the chip's line, levels 1
 /// to 4) and `ash` (the last level); the plain climb stays grey. Never red.
@@ -33,16 +36,22 @@ Color _towerHeatColor(int heat) => heat <= 0
         : _ember;
 
 /// A level's name; the plain climb for 0.
-String towerHeatName(WidgetRef ref, int heat) => towerIsCarte(heat)
-    // À la carte: the rules picked, "Smoke + Ash".
-    ? [
-        for (final level in towerHeatLevels)
-          if (towerHeatHas(heat, level.heat)) tr(ref, level.nameKey),
-      ].join(' + ')
-    : tr(ref, towerHeatLevelOf(heat)?.nameKey ?? towerHeatPlainKey);
+String towerHeatName(WidgetRef ref, int heat, {bool descent = false}) =>
+    towerIsCarte(heat)
+        // À la carte: the rules picked, "Smoke + Ash".
+        ? [
+            for (final level in towerHeatLevels)
+              if (towerHeatHas(heat, level.heat)) tr(ref, level.nameKey),
+          ].join(' + ')
+        : tr(
+            ref,
+            towerHeatLevelOf(heat)?.nameKey ??
+                towerKeyFor(towerHeatPlainKey, descent: descent));
 
-String _towerHeatLine(WidgetRef ref, int heat) =>
-    tr(ref, towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey);
+String _towerHeatLine(WidgetRef ref, int heat, {bool descent = false}) => tr(
+    ref,
+    towerKeyFor(towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey,
+        descent: descent));
 
 /// "1.25", "1.5", "2": no trailing zero (the French comma comes from the
 /// reader's language).
@@ -77,7 +86,11 @@ class TowerHeatPicker extends ConsumerWidget {
     required this.open,
     required this.selected,
     required this.onChanged,
+    this.descent = false,
   });
+
+  /// Chosen for a Green Descent: its words (#1760).
+  final bool descent;
 
   /// The highest level a new run may take (TowerProgress.heatOpen).
   final int open;
@@ -140,7 +153,7 @@ class TowerHeatPicker extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      towerHeatName(ref, h),
+                      towerHeatName(ref, h, descent: descent),
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontFamily: InkFonts.display,
                         color: ink,
@@ -150,9 +163,11 @@ class TowerHeatPicker extends ConsumerWidget {
                       locked
                           ? tr(
                               ref,
-                              'tower_heat_locked',
-                            ).replaceAll('{heat}', towerHeatName(ref, h - 1))
-                          : _towerHeatLine(ref, h),
+                              towerKeyFor('tower_heat_locked',
+                                  descent: descent),
+                            ).replaceAll('{heat}',
+                              towerHeatName(ref, h - 1, descent: descent))
+                          : _towerHeatLine(ref, h, descent: descent),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: locked ? inkGrey : inkPaper,
                       ),
@@ -198,10 +213,8 @@ class TowerHeatRecord extends ConsumerWidget {
     final theme = Theme.of(context);
     final professions =
         ref.watch(localizedDbProvider(professionsSchema)).value ?? const {};
-    String name(String id) =>
-        (professions[id] as Map<String, dynamic>?)?['professionName']
-            ?.toString() ??
-        id;
+    // The calling's name as the Tower says it (tower_calling_name.dart).
+    String name(String id) => towerCallingNameIn(professions, id);
     return Column(
       key: const Key('tower_heat_record'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,14 +308,14 @@ Future<void> _showTowerHeatCurses(
       builder: (ctx) {
         final theme = Theme.of(ctx);
         final rows = towerHeatCursesOf(heat);
+        final frame = InkPopupBorder(pixel: inkPopupPixel(ctx));
         return Dialog(
-          backgroundColor: inkBlack,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            side: const BorderSide(color: inkPaper, width: 1.2),
-          ),
+          backgroundColor: inkPopupFill,
+          shape: frame,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            // The text keeps clear of the frame's ring.
+            padding: EdgeInsets.symmetric(
+                horizontal: frame.inset + 6, vertical: frame.inset + 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,11 +368,13 @@ Future<void> _showTowerHeatCurses(
                     ),
                   ),
                 ),
+                // It only closes: a flat line, clear of the frame.
                 Align(
                   alignment: Alignment.centerRight,
-                  child: InkButton(
-                    label: tr(ref, 'tower_continue'),
+                  child: TextButton(
+                    key: const Key('tower_heat_curses_close'),
                     onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(tr(ref, 'tower_continue')),
                   ),
                 ),
               ],

@@ -5,11 +5,12 @@
 // gutter and a paper hairline), and the health bar. Slants only round
 // pictures: the text-heavy screens keep upright paper panels.
 
+import '../../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter/material.dart';
 
-import '../../../widgets/effect_values.dart';
+import '../../../widgets/ink_button.dart' show inkSkew;
 
-import '../../../widgets/fit_words_text.dart';
+import '../../../widgets/effect_values.dart';
 
 import '../../../theme/stitched_ink.dart';
 import 'ink_images.dart';
@@ -18,8 +19,7 @@ import 'ink_seed.dart';
 import 'ink_weather.dart';
 import 'ink_worn.dart';
 
-/// How far the brush lettering and the buttons lean.
-const double inkSkew = 0.2;
+export '../../../widgets/ink_button.dart' show InkButton, inkSkew;
 
 /// Art's wide frame: the paper inside starts 26, 22, 24 and 22 px in from the
 /// edges of its 160 x 96 sheet; drawn at [scale] of its size so the ragged
@@ -83,7 +83,12 @@ class InkPaperPanel extends StatelessWidget {
     this.title,
     this.padding = const EdgeInsets.fromLTRB(46, 20, 22, 16),
     this.seedText,
+    this.wear = true,
   });
+
+  /// Whether the wear's stains and specks lie over the panel (off where words
+  /// must stay clean: a shop row).
+  final bool wear;
 
   /// What the panel's look is seeded from when it has no key or title.
   final String? seedText;
@@ -93,7 +98,9 @@ class InkPaperPanel extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final base = Theme.of(context);
     final dark = base.copyWith(
       textTheme:
@@ -108,7 +115,11 @@ class InkPaperPanel extends StatelessWidget {
           // drift rests on the painted top and stops short of its corners.
           edgeInset: const EdgeInsets.fromLTRB(11, 5, 12, 0),
           child: InkWorn(
-              seed: seed, tilt: false, chip: false, child: _body(dark, seed))),
+              seed: seed,
+              tilt: false,
+              chip: false,
+              marks: wear,
+              child: _body(dark, seed))),
       if (title != null)
         Positioned(
             left: -2,
@@ -140,7 +151,9 @@ class InkTab extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final seed = InkSeed.of(text);
     return InkWeatherPiece(
         seed: seed, child: InkWorn(seed: seed, tear: true, child: _tab(seed)));
@@ -162,85 +175,6 @@ class InkTab extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// The Tower's button: a [FilledButton] (so it behaves as one) leaning like
-/// the brush lettering. The one that goes on is [primary] (red); the others
-/// are black with a paper line, or ink on a paper panel ([onPaper]).
-class InkButton extends StatelessWidget {
-  const InkButton({
-    super.key,
-    this.buttonKey,
-    required this.label,
-    required this.onPressed,
-    this.primary = false,
-    this.onPaper = false,
-    this.height = 40,
-    this.minWidth = 0,
-    this.intrinsicSafe = false,
-  });
-
-  /// True where the button sits in an intrinsic-size box (a dialog's actions).
-  final bool intrinsicSafe;
-
-  /// The key of the [FilledButton] itself, which the screens and tests read
-  /// as one (the wrapper carries none).
-  final Key? buttonKey;
-  final String label;
-  final VoidCallback? onPressed;
-  final bool primary;
-  final bool onPaper;
-  final double height;
-
-  /// The button's least width (0: as wide as its word).
-  final double minWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final seed = inkSeedOf(buttonKey ?? key, label);
-    final red = seed.red;
-    final fill = primary ? red : (onPaper ? inkOnPaper : inkBlack);
-    final line = primary ? red : (onPaper ? inkOnPaper : seed.paper);
-    // The piece is as wide as the button (left, as the button always sat), not
-    // the row it is in: the snow rests on the button, never on a rule of the
-    // screen's width.
-    return Align(
-        alignment: Alignment.centerLeft,
-        heightFactor: 1,
-        child: InkWeatherPiece(
-            seed: seed,
-            child: InkWorn(seed: seed, child: _button(fill, line))));
-  }
-
-  Widget _button(Color fill, Color line) {
-    return Transform(
-      transform: Matrix4.skewX(-inkSkew),
-      child: FilledButton(
-        key: buttonKey,
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          minimumSize: Size(minWidth, height),
-          // Side padding that leaves a long word its room in a half row.
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          backgroundColor: fill,
-          disabledBackgroundColor: inkDark,
-          foregroundColor: inkPaper,
-          disabledForegroundColor: inkGrey,
-          shape: RoundedRectangleBorder(
-              side: BorderSide(
-                  color: onPressed == null ? inkSlate : line, width: 1.5)),
-          textStyle: const TextStyle(
-              fontFamily: InkFonts.display, fontSize: 14, height: 1.05),
-        ),
-        child: Transform(
-            transform: Matrix4.skewX(inkSkew),
-            child: FitWordsText(label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                intrinsicSafe: intrinsicSafe)),
-      ),
-    );
-  }
 }
 
 /// A health bar: dark track, deep red fill.
@@ -293,7 +227,9 @@ class InkSlantPanel extends StatelessWidget {
   final bool Function()? knockWhen;
 
   @override
-  Widget build(BuildContext context) => InkWeatherPiece(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => InkWeatherPiece(
         // The snow rests on the panel's own (slanted) top edge: its first two
         // points.
         seed: InkSeed.of('slant${points.first}${size.width.round()}'),
@@ -364,7 +300,9 @@ class InkTag extends StatelessWidget {
   final bool red;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
           color: red ? inkRed : inkBlack,

@@ -10,7 +10,8 @@
 // face and, when the slot is chosen, the strip's "before" icon and name all
 // name the face the die really holds, which is the one the fight rolls
 // (fight_setup.dart: limitedFaceAssignments over the die's faces and the
-// hero's picks, dice_faces.dart's faceSkillId), the same source the Dice tab
+// hero's picks, dice_faces.dart's faceSkillId, then a Bastion Carver's own
+// faces, carver_bastion.dart's bastionFaces), the same source the Dice tab
 // reads since v2.10.215 (test/qa_tower_dice_tab_skill_test.dart).
 //
 // What is real here: the climbs are seeded ones on the live rules, played by
@@ -31,8 +32,13 @@
 // the wheel and on the die, and an open face (a Skill face with nothing set
 // on it, which rolls the generic Heavy Blow) may show the gold star.
 // In the strip, what is drawn left of the new skill's icon is "before", the
-// texts right of it are its wording.
+// texts right of it are its wording. Since the user's « less is more » (round
+// 2, 26 December 2026) only the chosen face has a name under it, and the strip
+// comes up only when the choice loses something: it must be there then, before
+// the tap on "Place it here", and must not be there over an open or empty
+// face.
 import 'dart:convert';
+import 'dart:math' show max, min;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,15 +46,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/combat/carver_bastion.dart'
+    show bastionSlamSkillId;
 import 'package:narrative_data_app/combat/dice_faces.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
-import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/widgets/empty_face.dart' show EmptyFaceMark;
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/tower/tower_ink_tabs.dart'
+    show towerFaceKindAbbr;
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
@@ -62,14 +72,15 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_die_as_rolled.dart';
 
-/// The kind a plain face is drawn with (tower_face_disc).
-const _kindAbbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
+/// The kind a plain face is drawn with (tower_face_disc), in either language:
+/// a Defend face still can never wear another kind's word.
+Set<String> _kindAbbr(String type) => {
+      for (final lang in AppLanguage.values)
+        if (towerFaceKindAbbr(type, lang).isNotEmpty)
+          towerFaceKindAbbr(type, lang),
+    };
 
 const _skillIconDir = 'assets/icons/skills/';
 
@@ -103,6 +114,9 @@ class _Shown {
   /// The generic gold star of a skill face that names no skill.
   bool star = false;
 
+  /// Rules 28's Empty Face mark (EmptyFaceMark, or the empty disc).
+  bool empty = false;
+
   /// Widgets the reading could not look into (the die's glyphs, read as
   /// widgets): never silently taken for a match.
   final List<String> unread = [];
@@ -123,13 +137,18 @@ class _Shown {
   bool isPlain(String type, String value) =>
       !anySkill &&
       !star &&
+      !empty &&
       texts.contains(value) &&
-      texts.contains(_kindAbbr[type]);
+      _kindAbbr(type).any(texts.contains);
 
   /// Names the face [t]; [openStar]: an open face may be the gold star.
   bool names(_Truth t, {bool openStar = true}) {
     if (unread.isNotEmpty) return false;
     final skill = t.skill;
+    // Rules 28's Empty Face, nothing set on it: its own mark, no skill.
+    if (skill == towerBlankSkillId) return empty && !anySkill && !star;
+    // A real face drawn with the Empty Face's mark (QA's addition).
+    if (empty) return false;
     if (skill == null) return isPlain(t.type, t.value);
     if (t.open && openStar && !anySkill) return true;
     return isSkill(skill);
@@ -145,6 +164,7 @@ class _Shown {
     return [
       if (marks.isNotEmpty) 'icon $marks',
       if (star) 'star',
+      if (empty) 'empty',
       if (texts.isNotEmpty) texts.join(' '),
       if (unread.isNotEmpty) 'unread $unread',
     ].join(', ').replaceAll('\n', ' ');
@@ -159,6 +179,8 @@ void _readWidget(Widget? w, _Shown into) {
       return;
     case SkillPixelIcon():
       into.skills.add(w.skillId);
+    case EmptyFaceMark():
+      into.empty = true;
     case PixelIcon():
       if (w.assetPath.startsWith(_skillIconDir)) into.assets.add(w.assetPath);
     case Text():
@@ -184,6 +206,8 @@ Rect _rectOf(Element e) {
   final box = e.renderObject! as RenderBox;
   return box.localToGlobal(Offset.zero) & box.size;
 }
+
+final _line = find.byKey(const Key('tower_place_line'));
 
 void main() {
   final data = towerDataFromAssets();
@@ -227,12 +251,7 @@ void main() {
   // limitedFaceAssignments over the session's diceSkillAssignments of the
   // die; a face with a pick casts it, dice_faces.dart's faceSkillId).
   List<_Truth> fightFaces(TowerRun run) {
-    final hero = towerHeroOf(run, data);
-    final session = towerSessionOf(run, data, hero: hero);
-    final die = session.equippedDiceId!;
-    final shown = hero.ownedDice[die]!;
-    final kept = limitedFaceAssignments(data.facesOf(die),
-        session.diceSkillAssignments[die] ?? const {}, data.skills);
+    final (faces: shown, :kept) = dieAsRolled(run, data);
     return [
       for (var i = 0; i < shown.length; i++)
         (
@@ -278,6 +297,14 @@ void main() {
     out.texts.addAll(
         all<Text>().map((w) => w.data ?? w.textSpan?.toPlainText() ?? ''));
     out.star = all<Icon>().any((w) => w.icon == Icons.auto_awesome);
+    out.empty = all<EmptyFaceMark>().isNotEmpty ||
+        find
+            .descendant(
+                of: root,
+                matching: find.byKey(const Key('tower_face_disc_empty')),
+                matchRoot: true)
+            .evaluate()
+            .isNotEmpty;
     return out;
   }
 
@@ -300,9 +327,12 @@ void main() {
 
   // The strip: the new skill's icon ("after", the rightmost skill icon),
   // what is drawn left of it ("before") and the texts right of it.
-  ({_Shown before, _Shown after, String words}) stripOf() {
+  // Null when the step shows no strip (it says nothing is lost).
+  ({_Shown before, _Shown after, String words})? stripOf() {
     final strip = find.byKey(const Key('tower_place_strip'));
-    expect(strip, findsOneWidget, reason: 'the step says what a face loses');
+    if (strip.evaluate().isEmpty) return null;
+    expect(find.descendant(of: strip, matching: _line), findsOneWidget,
+        reason: 'the strip has its line');
     List<Element> of<T extends Widget>() => find
         .descendant(of: strip, matching: find.byType(T))
         .evaluate()
@@ -355,21 +385,24 @@ void main() {
       'tutorial_enabled': false,
       towerRunPrefsKey: jsonEncode(table.run.toJson()),
     });
-    usePhone(tester, const Size(412, 900));
+    usePhone(tester, const Size(384, 832));
     await pumpFloor(tester);
     await tester.tap(find.byKey(Key('tower_card_${table.card}')));
     await settle(tester, 6);
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
-    // The card taken is shown once more before it flies to its tab.
-    if (find.byKey(const Key('tower_confirm')).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(const Key('tower_confirm')));
-    }
     // The step is read once it is up in the language asked: the saved
     // language is read after the first frame (a cold run shows English for
-    // a moment), so its own title is waited for, in that language, with the
-    // new skill's name under it.
-    final title = trFor(lang, 'tower_place_title');
+    // a moment), so the new skill's name, which heads it, and its button are
+    // waited for, in that language.
+    final button = trFor(lang, 'tower_place_confirm').toLowerCase();
+    bool buttonIn() => find
+        .descendant(
+            of: find.byType(TowerPlaceSkill),
+            matching: find.byWidgetPredicate(
+                (w) => w is Text && w.data?.toLowerCase() == button))
+        .evaluate()
+        .isNotEmpty;
     final name = skillDisplayName(table.skill, language: lang);
     String? textOf(String key) {
       final f = find.byKey(Key(key));
@@ -378,13 +411,10 @@ void main() {
 
     for (var i = 0; i < 60; i++) {
       await settle(tester, 1);
-      if (textOf('tower_place_title') == title &&
-          textOf('tower_place_skill') == name) {
-        break;
-      }
+      if (buttonIn() && textOf('tower_place_skill') == name) break;
     }
     await settle(tester, 4);
-    expect(textOf('tower_place_title'), title,
+    expect(buttonIn(), isTrue,
         reason: 'the skill card taken waits for its face, in ${lang.name}');
     expect(textOf('tower_place_skill'), name);
     final waiting = await savedRun(tester);
@@ -435,10 +465,14 @@ void main() {
                 'the die holds: $want'] ??= [])
             .add(sel + 1);
 
+    // Where the ring's faces stand, by the face chosen: a choice never moves
+    // them under the thumb (QA's find of 26 December 2026: 30 px).
+    final tops = <int, double>{};
     for (final sel in open) {
       await tester.ensureVisible(find.byKey(Key('tower_place_face_$sel')));
       await tester.tap(find.byKey(Key('tower_place_face_$sel')));
       await settle(tester, 2);
+      tops[sel] = tester.getRect(slotOf(0)).top;
 
       // The wheel and the die, every slot.
       for (var i = 0; i < truth.length; i++) {
@@ -461,17 +495,31 @@ void main() {
 
       // The strip, for the chosen slot.
       final t = truth[sel];
-      final strip = stripOf();
-      if (!strip.after.isSkill(skill)) {
+      final held = t.skill;
+      final shownStrip = stripOf();
+      final nothingLost =
+          held == towerBlankSkillId || (t.open && held != bastionSlamSkillId);
+      if (nothingLost != (shownStrip == null)) {
+        miss(sel, sel, 'strip', shownStrip?.words ?? 'no strip',
+            nothingLost ? 'nothing lost: no strip' : 'loses ${_say(t)}');
+      }
+      final strip =
+          shownStrip ?? (before: _Shown(), after: _Shown(), words: '');
+      if (shownStrip != null && !strip.after.isSkill(skill)) {
         miss(sel, sel, 'strip after icon', strip.after, 'new: $skill');
       }
       final words = strip.words;
-      final held = t.skill;
-      if (held != null && held != skill && strip.before.hasSkill(skill)) {
+      if (shownStrip == null) {
+        // Judged above.
+      } else if (held != null &&
+          held != skill &&
+          strip.before.hasSkill(skill)) {
         miss(sel, sel, 'strip before icon is the new skill\'s', strip.before,
             _say(t));
       }
-      if (held == null) {
+      if (shownStrip == null) {
+        // Judged above.
+      } else if (held == null) {
         // A plain face: its number and kind, no skill named.
         if (!strip.before.names(t)) {
           miss(sel, sel, 'strip before icon', strip.before, _say(t));
@@ -510,7 +558,7 @@ void main() {
         }
       }
 
-      // The new skill is named on the step; the two other ways out stay.
+      // The new skill is named on the step.
       final texts = stepTexts();
       if (!texts.any((x) => x.contains(nameOf(skill)))) {
         miss(sel, sel, 'new skill\'s name', texts, nameOf(skill));
@@ -523,9 +571,24 @@ void main() {
           miss(sel, sel, 'English name in ${lang.name}', english, nameOf(id));
         }
       }
-      expect(find.byKey(const Key('tower_place_decide')), findsOneWidget);
-      expect(find.byKey(const Key('tower_place_keep')), findsOneWidget);
+      // The chosen face says the new skill's name under it.
+      if (!shownOf(slotOf(sel)).texts.contains(nameOf(skill))) {
+        miss(sel, sel, 'name under the chosen face', shownOf(slotOf(sel)),
+            nameOf(skill));
+      }
+      // The one other way out, and what it costs.
+      final keep = find.byKey(const Key('tower_place_keep'));
+      expect(keep, findsOneWidget);
+      expect(
+          find.descendant(
+              of: keep,
+              matching: find.text(trFor(lang, 'tower_place_keep_note'))),
+          findsOneWidget,
+          reason: '$label: Keep my die says the new skill is lost');
     }
+    final spread = tops.values.reduce(max) - tops.values.reduce(min);
+    expect(spread, lessThan(1),
+        reason: '$label: the faces move from one choice to the next: $tops');
     expect(wrong.keys, isEmpty,
         reason: 'The place-skill step names a face otherwise than the die '
             'holds it (new skill: $skill, die: $die).\n'
@@ -546,7 +609,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('tower_place_confirm')));
     await tester.tap(find.byKey(const Key('tower_place_confirm')));
     await settle(tester, 30);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_skill')), findsNothing);
     final placed = await savedRun(tester);
     expect(
         placed.skillPlaced, towerPlaceSkill(waiting, data, target).skillPlaced);
@@ -555,16 +618,38 @@ void main() {
     // The skill the save lost is the one the strip said was lost.
     if (record.replaced.isNotEmpty) {
       expect(truth[target].skill, record.replaced);
-      expect(shown.before.isSkill(record.replaced), isTrue,
+      expect(shown, isNotNull, reason: '$label: lost without a word');
+      expect(shown!.before.isSkill(record.replaced), isTrue,
           reason: '$label: the save lost ${record.replaced} on face '
               '${target + 1}, the strip showed ${shown.before}');
       expect(shown.words, contains(nameOf(record.replaced)));
     }
     final after = fightFaces(placed);
     expect(after[target].skill, skill);
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    // On a bare page (the doors since round 2) the tabs are behind the bag.
+    final diceTab = find.byKey(const Key('tower_bookmark_dice'));
+    if (diceTab.evaluate().isEmpty) {
+      await tester.tap(find.byKey(const Key('tower_fire_bag')));
+      await settle(tester);
+    }
+    await tester.tap(diceTab);
     await settle(tester);
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
+    // Bastion Slam stood on the face taken: the step said, before the choice
+    // was made, which face it moves to, or that it is lost.
+    int slamOf(List<_Truth> faces) =>
+        faces.indexWhere((t) => t.skill == bastionSlamSkillId);
+    final slamTo = slamOf(truth) == target ? slamOf(after) : -1;
+    if (slamOf(truth) == target) {
+      expect(shown?.words, contains(nameOf(bastionSlamSkillId)),
+          reason: '$label: the Slam leaves face ${target + 1} without a word');
+      if (slamTo >= 0) {
+        expect(shown!.words, contains('face ${slamTo + 1}'),
+            reason: '$label: the Slam moves to face ${slamTo + 1}');
+      }
+    } else {
+      expect(slamOf(after), slamOf(truth), reason: '$label: the Slam moved');
+    }
     final tab = <String>[];
     for (var i = 0; i < after.length; i++) {
       final disc = shownOf(find.byKey(Key('tower_die_face_$i')));
@@ -573,8 +658,9 @@ void main() {
         tab.add('face ${i + 1}: the Dice tab shows $disc, the fight rolls '
             '${_say(after[i])}');
       }
-      // A face the placement left alone is what the step was judged against.
-      if (i != target && after[i].skill != truth[i].skill) {
+      // A face the placement left alone is what the step was judged against,
+      // but for a Carver's Slam put off its face (below).
+      if (i != target && i != slamTo && after[i].skill != truth[i].skill) {
         tab.add('face ${i + 1} changed with the placement on face '
             '${target + 1}: ${_say(truth[i])} became ${_say(after[i])}');
       }
@@ -584,20 +670,26 @@ void main() {
             'Dice tab and the step disagree');
   }
 
-  // The last Attack face offered that is not the bot's pick.
-  int lastAttack(List<_Truth> truth, List<TowerSkillFace> offered) => offered
-      .lastWhere((f) =>
-          !f.locked &&
-          !f.recommended &&
-          f.kind == TowerSkillFaceKind.number &&
-          f.type == 'Attack')
-      .index;
+  // The last Attack face offered that is not the bot's pick; from rules 28
+  // a mage's one Attack is its Empty Face, so then its last numbered face
+  // (v2.10.487).
+  int lastAttack(List<_Truth> truth, List<TowerSkillFace> offered) {
+    final numbered = [
+      for (final f in offered)
+        if (!f.locked && !f.recommended && f.kind == TowerSkillFaceKind.number)
+          f,
+    ];
+    return (numbered.where((f) => f.type == 'Attack').lastOrNull ??
+            numbered.last)
+        .index;
+  }
 
   // (a) and (c): the first skill card of a climb. The die holds the
   // calling's and the people's own skills on its technique faces, plain
   // Attack and Defend faces, and (a fighter's die) one open face.
   Future<void> first(
-      WidgetTester tester, String calling, int seed, AppLanguage lang) async {
+      WidgetTester tester, String calling, int seed, AppLanguage lang,
+      {bool onSlam = false}) async {
     final table = tableOf(calling, seed);
     final waiting = await reachStep(tester, table, lang);
     expect(waiting.skillPlaced, isEmpty);
@@ -607,7 +699,15 @@ void main() {
       expect(truth.where((t) => t.skill != null && !t.open).length,
           greaterThanOrEqualTo(2),
           reason: 'the $calling starts with its own skills on the die');
-    }, targetOf: lastAttack);
+      if (onSlam) {
+        expect(truth.map((t) => t.skill), contains(bastionSlamSkillId),
+            reason: 'the Slam is on the die of floor ${waiting.floor}');
+      }
+    },
+        targetOf: onSlam
+            ? (truth, _) =>
+                truth.indexWhere((t) => t.skill == bastionSlamSkillId)
+            : lastAttack);
   }
 
   // (b): the second skill card, the first one placed by the player on a
@@ -647,7 +747,9 @@ void main() {
     await judge(
         tester, '$calling $seed ${lang.name}, second skill', waiting, lang,
         expectHeld: (truth, raw) {
-          expect(raw[spot]['type'], 'Attack');
+          expect(raw[spot]['type'],
+              isIn(const ['Attack', 'Defend', 'Heal', 'Mana']),
+              reason: 'face ${spot + 1} is a numbered face');
           expect(truth[spot].skill, one.skill,
               reason: 'face ${spot + 1} is an Attack that rolls ${one.skill}');
         },
@@ -664,6 +766,11 @@ void main() {
       'a warrior\'s first skill: every slot of the step names the face the '
       'die holds (wheel, die, strip), in French',
       (tester) => first(tester, 'warrior', 1, AppLanguage.fr));
+
+  testWidgets(
+      'a warrior\'s first skill set on Bastion Slam\'s face: the step says '
+      'where the Slam goes, or that it is lost, in English',
+      (tester) => first(tester, 'warrior', 1, AppLanguage.en, onSlam: true));
 
   testWidgets(
       'a rogue\'s second skill, the first set on an Attack face: that slot '

@@ -9,6 +9,7 @@
 //   choice (the event's modal).
 // Tower only. Under Reduce Motion (or the Tower's motion Off) nothing slams or
 // flips: the pop-in is simply there.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -21,6 +22,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
 import 'tower_rival_reason.dart';
 import 'tower_motion.dart';
+import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 
 /// How long the ambush banner stays before it closes by itself.
 const Duration towerAmbushBannerStay = Duration(milliseconds: 1600);
@@ -137,9 +139,8 @@ class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
 
 /// The picture of an event's card: its own vignette, or (a parley, a
 /// bargain) the picture of its card cropped to the vignette's shape.
-/// The event card's corners and its picture's (the user: "make the card
-/// rounder").
-const double _cardRadius = 14;
+/// The event card's picture's corners (the card itself wears the iron
+/// frame, consistency PR 5).
 const double _pictureRadius = 6;
 
 Widget _eventPicture(TowerEventKind kind) {
@@ -168,6 +169,48 @@ Widget _eventPicture(TowerEventKind kind) {
   );
 }
 
+/// The events whose choice opens at once in one sheet, headed by their
+/// picture and title (less is more, round 2): no card before it. The rival
+/// asks nothing (a forced fight, told by the arrival window): not one of them.
+const Set<TowerEventKind> towerEventOneSheet = {
+  TowerEventKind.shortcut,
+  TowerEventKind.parley,
+  TowerEventKind.bargain,
+  TowerEventKind.test,
+};
+
+/// Of those, the ones whose sheet the event's own picture and title head; a
+/// Bargain's character heads its own card (its figure and its name).
+const Set<TowerEventKind> towerEventHeaded = {
+  TowerEventKind.shortcut,
+  TowerEventKind.parley,
+  TowerEventKind.test,
+};
+
+/// The event's picture and title at the top of its one sheet.
+class TowerEventHead extends ConsumerWidget {
+  const TowerEventHead(this.kind, {super.key, this.title});
+
+  final TowerEventKind kind;
+
+  /// The event's own title when it has one (a setback's "A test of
+  /// wisdom"); the kind's otherwise.
+  final String? title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(height: 96, child: FittedBox(child: _eventPicture(kind))),
+        const SizedBox(height: 8),
+        Text(title ?? tr(ref, towerEventTitleKey(kind)),
+            key: const Key('tower_event_head'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: InkFonts.display, fontSize: 22, color: inkPaper)),
+        const SizedBox(height: 6),
+      ]);
+}
+
 /// The words of an event's card, by its kind (Narrative's teasers
 /// `tower_popin_tease_<kind>`; the name is the event's own title).
 String towerEventKindWord(TowerEventKind kind) => switch (kind) {
@@ -186,7 +229,7 @@ String towerEventTitleKey(TowerEventKind kind) => switch (kind) {
       TowerEventKind.merchant => 'tower_merchant_title',
       TowerEventKind.bargain => 'tower_door_bargain',
       TowerEventKind.rival => 'tower_event_rival_title',
-      _ => 'tower_event_setback',
+      _ => 'tower_event_trial',
     };
 
 /// The sudden event's card (B): flips in the middle, waits for a tap.
@@ -250,14 +293,11 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                 child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
               );
             },
-            child: Container(
+            child: NoWeather(
+                child: Container(
               width: math.min(MediaQuery.sizeOf(context).width * 0.72, 320),
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-              decoration: BoxDecoration(
-                color: inkBlack,
-                borderRadius: BorderRadius.circular(_cardRadius),
-                border: Border.all(color: inkPaper, width: 3),
-              ),
+              padding: inkPopupInside(context, gap: 4),
+              decoration: inkPopupPanel(context),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(tr(ref, 'tower_popin_sudden_head').toUpperCase(),
                     style:
@@ -284,7 +324,7 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
                     style: theme.textTheme.bodySmall?.copyWith(
                         color: inkGrey, fontStyle: FontStyle.italic)),
               ]),
-            ),
+            )),
           ),
         ),
       ]),

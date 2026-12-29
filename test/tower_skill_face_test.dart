@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/dice_faces.dart'
-    show isOpenSkillFace, isSignatureFace;
+    show isBasicFace, isOpenSkillFace, isSignatureFace;
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
@@ -210,6 +210,28 @@ void main() {
         }
       }
     }
+  });
+
+  test('a plain face free is preselected before a skill is overwritten', () {
+    // QA's play of 2.10.411: the preselected face overwrote Holy Light with a
+    // plain 1-point Guard free, as simFaceValue rated a skill on a plain face
+    // as the face alone (fixed in v2.10.440).
+    final faces = [
+      for (final f in (data.dice['apprentice_die'] as Map)['faces'] as List)
+        Map<String, dynamic>.from(f as Map),
+    ];
+    const held = {
+      '1': 'cleric_prayer',
+      '4': 'elf_arcane_focus',
+      '5': 'cleric_holy_light',
+    };
+    final pick = towerBestSkillFace(
+        faces, held, 'radiant_judgment', data.skills,
+        damage: 6, caster: true, maxHealth: 40);
+    expect(pick, isNot(towerSkillKeptOff));
+    expect(held.containsKey('$pick'), isFalse,
+        reason: 'face $pick holds ${held['$pick']}');
+    expect(isBasicFace(faces[pick]), isTrue, reason: 'face $pick');
   });
 
   test('towerDieAssignmentsOf: any owned die, the one in play as played', () {

@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/settings_fold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -65,9 +66,12 @@ void main() {
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_bookmark_stats'), findsOneWidget);
     expect(key('tower_bookmark_gear'), findsNothing);
-    // One line, once: a tap reads it away, and it does not come back.
+    // One line, once: Vica walks in and says it (2.10.415), Got it sends
+    // her away, and it does not come back.
+    await tester.pump(const Duration(seconds: 2));
     expect(key('tower_reveal_stats'), findsOneWidget);
-    await tester.tap(key('tower_reveal_stats'));
+    expect(key('tower_vica_line_portrait'), findsOneWidget);
+    await tester.tap(key('tower_vica_line_tap'));
     await settleRounds(tester, rounds: 4, realMs: 20);
     expect(key('tower_reveal_stats'), findsNothing);
     d.reach('stats');
@@ -122,12 +126,32 @@ void main() {
         container: cs, child: const MaterialApp(home: SettingsScreen())));
     await tester.pump();
     final row = key('tower_show_all_switch');
+    await openSettingsFoldFor(tester, row);
     await tester.scrollUntilVisible(row, 200,
         scrollable: find.byType(Scrollable).first);
     expect(cs.read(towerDiscoveryProvider).showAll, isFalse);
     await tester.tap(row);
     await tester.pump();
     expect(cs.read(towerDiscoveryProvider).showAll, isTrue);
+    // A save that met everything hears Vica's lines again (2.10.416), from
+    // the one "Replay all tutorials", first in the Tower's fold (the
+    // newcomer review of 28 December).
+    final known = cs.read(towerDiscoveryProvider.notifier);
+    for (final id in ['stats', 'gear', 'dice']) {
+      known.reach(id);
+      known.told(id);
+    }
+    expect(key('tower_vica_replay'), findsNothing, reason: 'one button now');
+    final again = key('tutorial_replay_tower');
+    await tester.scrollUntilVisible(again, -200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(again);
+    await tester.pump();
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.pump();
+    expect(cs.read(towerDiscoveryProvider).pending,
+        containsAll(['stats', 'gear', 'dice']));
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
 
@@ -164,6 +188,7 @@ void main() {
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
     await entry(const TowerProgress(runs: 1, bestFloor: 6));
     expect(key('tower_marks_button'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
     expect(key('tower_reveal_marks'), findsOneWidget);
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));

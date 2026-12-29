@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 import 'package:narrative_data_app/data/tower/tower_grudges.dart'
     show towerHunterKills;
+import 'package:narrative_data_app/data/tower/tower_change.dart';
 import 'package:narrative_data_app/data/tower/tower_coins.dart'
     show towerStallBoonId;
 import 'package:narrative_data_app/data/tower/tower_doors.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
+import 'package:narrative_data_app/data/tower/tower_gear_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
@@ -18,6 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/data/tower/tower_weather.dart';
 
 import 'support/tower_data.dart';
+import 'support/tower_worn.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -51,8 +54,8 @@ void main() {
   }
 
   test('rules 19 was live; 20 is now the newest', () {
-    expect(towerRulesLive, 22);
-    expect(towerRulesMax, 22);
+    expect(towerRulesLive, 36);
+    expect(towerRulesMax, 36);
     expect(towerStrangerRules, 19);
   });
 
@@ -60,7 +63,9 @@ void main() {
       () {
     var chance = 0, stranger = 0;
     for (var seed = 1; seed <= 1500; seed++) {
-      final now = start(seed);
+      // Rules 22, the last with his whole half (rules 23's rare merchants
+      // take a little of it: tower_rules23_test).
+      final now = start(seed, rules: 22);
       final before = start(seed, rules: 18);
       for (var f = 1; f < towerTop; f++) {
         if (towerShopFloorsOf(now.rules).contains(f)) {
@@ -102,6 +107,7 @@ void main() {
     final view = towerEventOf(run, data)!;
     expect(view.kind, TowerEventKind.merchant);
     expect(view.stranger, isTrue);
+    expect(view.keeper, TowerKeeper.hooded);
     expect(view.boon, isNull);
     expect(view.discount, isFalse);
     expect(view.stock!.map((s) => s.kind), towerStrangerWaresOf(seed, f));
@@ -127,6 +133,39 @@ void main() {
     expect(bought.stallExtra[f]!.single.id, gear);
     expect(towerHeroOf(bought, data).ownedItemIds, contains(gear));
     expect(towerBuy(bought, data, 'sealed'), same(bought));
+  });
+
+  test('the sealed gear answers Worn / New: worn or set aside (#1743)', () {
+    final (seed, f) = stallWith(TowerStockKind.sealedGear);
+    final bare = atStall(seed, f);
+    final run = towerAllWorn(bare, data);
+    final bought = towerBuy(run, data, 'sealed');
+    final gear = towerSealedPieceToAsk(run, bought, data, 'sealed')!;
+    expect(gear, bought.stallExtra[f]!.last.id);
+    final slot = data.items[gear]!['equipSlot'] as String;
+    final before = towerHeroOf(run, data).equippedBySlot[slot];
+
+    final worn = towerAnswerSealed(bought, gear, true);
+    expect(towerHeroOf(worn, data).equippedBySlot[slot], gear);
+    final aside = towerAnswerSealed(bought, gear, false);
+    final hero = towerHeroOf(aside, data);
+    expect(hero.equippedBySlot[slot], before);
+    expect(hero.ownedItemIds, contains(gear));
+    // Saved, answered once, sold once, and no new card to announce.
+    final back = TowerRun.fromJson(aside.toJson());
+    expect(towerHeroOf(back, data).equippedBySlot[slot], before);
+    expect(towerAnswerSealed(aside, gear, true), same(aside));
+    expect(towerBuy(aside, data, 'sealed'), same(aside));
+    expect(towerChangeOf(bought, aside)?.gained ?? const [], isEmpty);
+
+    // Nothing in its slot, nothing bought, another ware: nothing to ask.
+    final first = towerBuy(bare, data, 'sealed');
+    final piece = first.stallExtra[f]!.last.id;
+    final empty = towerGearSlotEmpty(bare, data, piece);
+    expect(towerSealedPieceToAsk(bare, first, data, 'sealed'),
+        empty ? isNull : piece);
+    expect(towerSealedPieceToAsk(bought, bought, data, 'sealed'), isNull);
+    expect(towerSealedPieceToAsk(run, bought, data, 'map'), isNull);
   });
 
   test('the rare card: the climb holds it, and no second one', () {

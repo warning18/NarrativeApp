@@ -27,7 +27,18 @@ extension _FightRewards on _FightScreenState {
     _update(() {
       _over = true;
       _won = won;
+      if (won && widget.modifiers.tower) {
+        _felledBosses.addAll([
+          for (final e in _enemies)
+            if (isBossEnemy(e.enemyId, e.data)) e.key,
+        ]);
+      }
     });
+    // The foes as the fight ended (the "so close" line, fight_recap.dart).
+    _events.fightEnded(FightEndedEvent(
+        won: won,
+        foeHealth: [for (final e in _enemies) max(0, e.currentHealth)],
+        foeMaxHealth: [for (final e in _enemies) e.maxHealth]));
     try {
       await _settleFight(won: won);
       widget.onFinished?.call(won);
@@ -436,7 +447,13 @@ extension _FightRewards on _FightScreenState {
       unawaited(showOfferIfWaiting(context, ref));
     }
     _update(() => _settled = true);
-    unawaited(_leaveAfterVictory());
+    // The practice stays open for its coach's last word, whose End practice
+    // leaves (practice_coach.dart).
+    if (widget.modifiers.practice) {
+      practiceSignals?.fightWon();
+    } else {
+      unawaited(_leaveAfterVictory());
+    }
   }
 
   /// What the foes beaten leave, each by its own numbers: gold and XP
@@ -794,12 +811,13 @@ extension _FightRewards on _FightScreenState {
   Future<void> _leaveAfterVictory() async {
     const step = Duration(milliseconds: 100);
     var shown = Duration.zero;
+    final hold =
+        widget.towerWinLoot == null ? victoryAutoLeaveDelay : _towerWinHold();
     while (true) {
       if (!mounted || _leaving) return;
       final route = ModalRoute.of(context);
       if (route == null || route.isCurrent) {
-        if (MediaQuery.of(context).disableAnimations ||
-            shown >= victoryAutoLeaveDelay) {
+        if (MediaQuery.of(context).disableAnimations || shown >= hold) {
           await _leaveFight();
           return;
         }
@@ -811,10 +829,20 @@ extension _FightRewards on _FightScreenState {
     }
   }
 
+  /// How long a Tower win's packets and coins stay: 1.2 s at the Normal
+  /// speed, the player's own pace scaling it (Slow 1.6 s, Fast 0.8 s) and the
+  /// dice speed dividing it, never under 0.6 s (2x and 4x: 0.6 s). A tap leaves at once.
+  Duration _towerWinHold() {
+    final factor = ref.read(diceSpeedProvider).factor;
+    return towerWinHold(PaceNow.action, factor);
+  }
+
   /// The battle, which a tap leaves once the fight is won and settled.
   Widget _victoryTapArea(Widget child) => GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTap: _over && _won && _settled ? _leaveFight : null,
+        onTap: _over && _won && _settled && !widget.modifiers.practice
+            ? _leaveFight
+            : null,
         child: child,
       );
 

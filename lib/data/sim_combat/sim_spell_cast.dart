@@ -52,6 +52,127 @@ bool simRimeSpendDown = false;
 /// freeze is in reach (the Chill holds in a Rime fight).
 bool simRimeBuilds = false;
 
+/// The sweep's fishing Carver (carver_core.dart): 1, a striking face that
+/// has carved is rerolled while Fury stays under the top (the notch is
+/// kept); 2, every face is rerolled while Fury is under the top and rolls
+/// are left. 0: the bot's own rerolls only.
+int simCarverFish = 0;
+
+/// Whether the player answers a wind-up the page tells (docs/simulation/
+/// unread-windup.md): 0, never (the bot as ever); 1, as the page told them up
+/// to 2.10.500 (the turn it lands, and the turn before when the foe is read
+/// at all); 2, the turn before on every foe. One that would cost a quarter of
+/// the health left has it seek a guard or a heal ([simWindUpGuards]); one that
+/// would fell it has it drink.
+int simWindUpReact = 0;
+bool simWindUpGuards = true;
+
+/// The Perception the foes' dice are read with on this floor, over the hero's
+/// own (tower_gentle_start.dart); set by the Tower's bot.
+int simFoeRead = 0;
+
+/// Turns begun with a wind-up told, and the ones only mode 2 tells.
+int debugSimWindUpsTold = 0, debugSimWindUpsNew = 0;
+
+/// The sweep's Carver levers (carver-skills.md §0; the core's own, a blow
+/// stopped whole and blows through once a turn, are carver_core.dart's
+/// carverStopFury and carverThroughOnce): whether a blow that gets through
+/// feeds Fury at all, and whether only Attack faces carve.
+bool simCarverThroughFury = true;
+bool simCarverAttackOnly = false;
+
+/// Whether a blow got through and fed Fury this foes' turn.
+bool simCarverThroughFed = false;
+
+/// The Carver's round: its overflow so far, and the starters used.
+int simCarverOverflow = 0;
+bool simCarverFeetUsed = false;
+bool simCarverPriceUsed = false;
+
+/// The sweep's Inker (the rogue's rework, docs/proposals/inker-skills.md):
+/// whether it plays, its fishing (1: a striking face that lands while no
+/// shadow is held is rerolled, so it becomes the shadow), and its counts.
+bool simInkerOn = false;
+int simInkerFish = 0;
+
+/// Sharpen: the critical chance (percent) each face rolled away this turn
+/// adds to the turn's strikes (0: off).
+int simInkerSharpen = 0;
+
+/// Edge (the Inker): its top (0: off). A striking face carves 1 Edge as it
+/// lands; at the top the next strike's Flurry hits are both sure criticals
+/// and spend it.
+int simInkerEdgeTop = 0;
+
+/// The Inker's starters the sweep plays ('quick', 'lowblow', 'twist'), and
+/// this turn's Quick Hands used.
+Set<String> simInkerStarters = const {};
+bool simInkerQuickUsed = false;
+
+/// Low Blow's Weaken (percent).
+int simInkerLowBlow = 20;
+
+/// The Edge a fight opens with.
+int simInkerOpen = 0;
+
+/// The Inker's trial kit the sweep's rogue holds this fight ('venom' from
+/// floor 3, 'sly' from floor 6), set by the Tower's bot by floor; and the
+/// floors they come on (0: off).
+Set<String> simInkerKit = const {};
+int simInkerVenomFloor = 0;
+int simInkerSlyFloor = 0;
+int simInkerQuickUses = 0;
+int simInkerVenomPower = 2;
+final Map<String, int> simInkerCount = {};
+
+/// The sweep's Kindler (the cleric's rework, docs/proposals/kindler-skills.md):
+/// the fire a kindling face (a Mana face, or a Skill face that heals or
+/// gives mana) adds to the Watchfire as it lands (0: off).
+int simKindle = 0;
+final Map<String, int> simKindleCount = {};
+
+/// The Kindler's starters the sweep plays ('ward', 'sanctuary', 'coals'),
+/// this turn's Ember Ward used, and the round-end burn's multiplier (2.0,
+/// the live Watchfire's).
+Set<String> simKindleStarters = const {};
+bool simKindleWardUsed = false;
+double simKindleBurn = 2.0;
+
+/// What a heal from the die burns the foe for, times itself (2.0, the live
+/// Watchfire's watchfireHealBurnShare).
+double simKindleHealBurn = 2.0;
+
+/// The sweep's Tracker (the ranger's rework, docs/proposals/tracker-skills.md):
+/// Aim's top (0: off); a striking face carves 1 Aim as it lands; at exactly
+/// the top the next strike is a Called Shot (times [simAimMult], Pierces);
+/// with [simAimBust], a notch past the top scatters the Aim to 0, else it
+/// is lost. The bot rerolls nothing while the shot is ready.
+int simAimTop = 0;
+double simAimMult = 2.0;
+bool simAimBust = true;
+final Map<String, int> simAimCount = {};
+
+/// The Tracker's starters the sweep plays ('breath', 'hobble', 'patience'),
+/// this turn's Steady Breath and this fight's Patience used.
+Set<String> simAimStarters = const {};
+bool simAimBreathUsed = false;
+bool simAimPatienceUsed = false;
+
+/// The Bastion kit the sweep's Carver holds this fight (carver_bastion.dart),
+/// set by the Tower's bot by floor; empty outside a Bastion fight.
+Set<BastionSkill> simBastionKit = const {};
+
+/// Bastion's once-a-fight and once-a-round uses.
+bool simBastionUnbrokenUsed = false;
+bool simBastionOverbuiltUsed = false;
+
+/// The sweep's Bastion bot: whether it spends Fury on the arts.
+bool simBastionArts = true;
+
+/// The Carver's events the sweep's climbs saw (notches carved, overflow,
+/// heavy blows, fights): the income read.
+final Map<String, int> simCarverCount = {};
+
 /// Whether the simulated Drawer casts after its die (as the fight lets it:
 /// the pour first), not before like the other callings.
 bool simDrawerCastsAfter = true;
@@ -77,6 +198,11 @@ void simDrawerCount(String key) {
 /// sweep after each climb, to see which spells carry a run).
 final Map<String, int> simSpellTally = {};
 
+/// The Kindler's overheal (QA's line): it casts its best heal per mana at
+/// any health, the overflow feeding the Watchfire. The bot's habit since
+/// v2.10.427; the sweep's TOWER_SWEEP_OVERHEAL=off turns it off.
+bool simKindlerOverheal = true;
+
 /// The caster policy, one spell a round at most: heal below half, cleanse
 /// an affliction, the strongest affordable damage spell (keeping the
 /// cheapest heal's cost in reserve unless the spell finishes an enemy),
@@ -97,6 +223,7 @@ int _castSpellIfWorth(
   int round = 0,
   int Function(int)? healed,
   void Function(int healing)? onSpellHeal,
+  bool kindlerOverheal = false,
   int Function(int raw, String element)? partyBlow,
   bool ashWell = false,
   double fullWellMultiplier = 1,
@@ -181,6 +308,29 @@ int _castSpellIfWorth(
     if (heals.isNotEmpty) {
       final amount = amountOf(heals.first);
       onSpellHeal?.call(healed?.call(amount) ?? amount);
+      c.currentHealth = min(
+        c.maxHealth,
+        c.currentHealth + (healed?.call(amount) ?? amount),
+      );
+      cast(heals.first);
+      return 0;
+    }
+  }
+
+  // The Kindler's overheal (QA's best line, v2.10.427): a heal past full
+  // feeds the Watchfire, so the Kindler casts its best heal at any health
+  // while the fire has room.
+  // The Tower's Kindler only ([kindlerOverheal]): the story's cleric
+  // keeps its heal-below-half rule (boss_balance_test).
+  if (simKindlerOverheal && kindlerOverheal && onSpellHeal != null) {
+    final heals = affordable
+        .where((s) => s.effect == SpellEffectKind.heal)
+        .toList()
+      ..sort((a, b) => (amountOf(b) / max(1, costOf(b)))
+          .compareTo(amountOf(a) / max(1, costOf(a))));
+    if (heals.isNotEmpty) {
+      final amount = amountOf(heals.first);
+      onSpellHeal(healed?.call(amount) ?? amount);
       c.currentHealth = min(
         c.maxHealth,
         c.currentHealth + (healed?.call(amount) ?? amount),

@@ -74,20 +74,31 @@ class EncounterModifiers {
     this.tower = false,
     this.calmOpening = false,
     this.noAmbush = false,
+    this.eliteTold = false,
     this.openingDieFaces = const [],
     this.autoFirstRoll = false,
     this.foeDice = false,
     this.foeDiceRead = 0,
     this.foeRealDice = false,
     this.armourMeter = false,
+    this.towerCarver = true,
+    this.towerKindlerSpells = true,
+    this.towerCoreSleeps = false,
+    this.towerDecFixes = false,
+    this.towerWardRanks = false,
+    this.towerRankFloor = false,
+    this.towerStunRule = false,
+    this.foeHealthTimes = 1.0,
     this.towerBlowCap,
-    this.towerFastRounds = false,
     this.towerPresence = 0,
     this.towerMageMana = 0,
     this.towerFloor = 0,
     this.openingDieAssignments = const {},
     this.sky,
     this.skyStorm = false,
+    this.towerSkyPairs = false,
+    this.conditionTold = false,
+    this.practiceFaces = const [],
   });
 
   static const EncounterModifiers none = EncounterModifiers();
@@ -203,6 +214,11 @@ class EncounterModifiers {
   /// appear on floors 1 to 3"); the other conditions roll as before.
   final bool noAmbush;
 
+  /// Whether the foe is an Elite was settled before the fight ([forceElite]
+  /// says it): the opening rolls none (a Green Descent's Fight node, whose
+  /// map tells it, #1860).
+  final bool eliteTold;
+
   /// A second die the player rolls once as the party's first round opens,
   /// before their own (the Tower's rules-10 Spare die,
   /// tower_rare_cards.dart's towerOpeningDieOf): its faces, and the skills
@@ -234,14 +250,47 @@ class EncounterModifiers {
   /// armourMeterStoryOn as it opens instead.
   final bool armourMeter;
 
+  /// The Carver (carver_core.dart) in a Tower fight: false for a climb begun
+  /// on rules before [towerCarverRules] (tower_tables.dart), which keeps the
+  /// warrior it began with. Read only with [tower].
+  final bool towerCarver;
+
+  /// The hero's core sleeps in this fight (an Inker's Edge or a Tracker's
+  /// Aim in a gated Green Descent, tower_run.dart's towerCoreSleepsOf): the
+  /// fight says so where the core's bar would be. Read only with [tower].
+  final bool towerCoreSleeps;
+
+  /// The Kindler's spells feed the Watchfire (kindler_core.dart): false for a
+  /// climb begun on rules before towerKindlerSpellRules (tower_tables.dart).
+  /// Read only with [tower].
+  final bool towerKindlerSpells;
+
+  /// The December review's rule fixes for a climb begun with them
+  /// (TowerRun.decFixes): a Hex pays the calling's meter for the face that
+  /// stays only, and the sky and the anomaly change a spell's damage, not
+  /// its heal or its block. False in the story and on an older climb.
+  final bool towerDecFixes;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks,
+  /// combat_engine.dart's applySkillTier). False in the story.
+  final bool towerWardRanks;
+
+  /// A rank gains at least one on its skill's main number (rules 33,
+  /// TowerRun.rankFloor; combat_engine.dart's applySkillTier). False in the
+  /// story and on an older climb.
+  final bool towerRankFloor;
+
+  /// The hero never loses two rounds in a row to a stun or a freeze (rules
+  /// 34, TowerRun.stunRule). False in the story and on an older climb.
+  final bool towerStunRule;
+
+  /// What every foe's max health is times (rules 34's counterweight,
+  /// tower_stun_rule.dart); [healthMultiplier] is the first foe's alone.
+  final double foeHealthTimes;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
-
-  /// A Tower floor that offers fast rounds (tower_fast_rounds.dart's
-  /// towerFastRoundsOffered, F8's C): the fight shows the FAST pill. False,
-  /// every other fight.
-  final bool towerFastRounds;
 
   /// The Tower hero's Presence on an ordinary floor (fight_length.dart's
   /// waverShareOf; the climb's TowerRun.presence): the foes waver sooner.
@@ -266,12 +315,31 @@ class EncounterModifiers {
   /// out each round (status_effect.dart's stormDouse).
   final bool skyStorm;
 
+  /// The [sky] gives and takes by the Tower's pairs (rules 29,
+  /// weather_effects.dart's towerSkyPairs), not by its elements.
+  final bool towerSkyPairs;
+
+  /// The battlefield condition was told before the fight (rules 29,
+  /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
+  /// other.
+  final bool conditionTold;
+
+  /// The Tower's practice fight (lib/tutorial/practice_fight.dart): the
+  /// hero's first rolls land on these face indices, in order, rerolls
+  /// included, so that the lesson shows its payoff (the user's "keep the
+  /// fixed first rolls"). Empty in every other fight: the dice are random.
+  final List<int> practiceFaces;
+
+  /// Whether this is the Tower's practice fight.
+  bool get practice => practiceFaces.isNotEmpty;
+
   bool get isDefault =>
       forcedAffixes.isEmpty &&
       namedEnemyName == null &&
       chestTierFloor == null &&
       rewardMultiplier == 1.0 &&
       healthMultiplier == 1.0 &&
+      foeHealthTimes == 1.0 &&
       difficultyMultiplier == 1.0 &&
       damageMultiplier == 1.0 &&
       chapter == null &&
@@ -323,6 +391,7 @@ class EncounterModifiers {
         placeId: placeId ?? this.placeId,
         forceElite: forceElite,
         calmOpening: calmOpening,
+        eliteTold: eliteTold,
         noAmbush: noAmbush,
         keepWounds: keepWounds,
         tutorial: tutorial,
@@ -337,13 +406,23 @@ class EncounterModifiers {
         foeDiceRead: foeDiceRead,
         foeRealDice: foeRealDice,
         armourMeter: armourMeter,
+        towerCarver: towerCarver,
+        towerKindlerSpells: towerKindlerSpells,
+        towerCoreSleeps: towerCoreSleeps,
+        towerDecFixes: towerDecFixes,
+        towerWardRanks: towerWardRanks,
+        towerRankFloor: towerRankFloor,
+        towerStunRule: towerStunRule,
+        foeHealthTimes: foeHealthTimes,
         towerBlowCap: towerBlowCap,
-        towerFastRounds: towerFastRounds,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,
         towerFloor: towerFloor,
         sky: sky,
         skyStorm: skyStorm,
+        towerSkyPairs: towerSkyPairs,
+        conditionTold: conditionTold,
+        practiceFaces: practiceFaces,
       );
 
   /// A zone boss: never below a Gold chest, half again the reward, at the

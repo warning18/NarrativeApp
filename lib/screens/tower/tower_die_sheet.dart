@@ -5,32 +5,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../combat/dice_faces.dart' show faceSkillId;
+import '../../combat/dice_faces.dart' show faceSkillId, skillDescriptionOf;
 import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
-import 'tower_ink_tabs.dart' show InkFaceRow;
+import 'tower_skill_info.dart' show towerSkillWordsRow;
+import 'tower_ink_tabs.dart' show InkFaceRow, towerFaceKindAbbr;
 import 'tower_offer_view.dart' show towerDieName;
-
-const _abbr = {
-  'Attack': 'ATK',
-  'Defend': 'DEF',
-  'Skill': 'SKL',
-  'Heal': 'HEAL',
-  'Mana': 'MANA',
-};
 
 /// The one line a skill face says: the skill's description in [lang], cut at
 /// its first sentence; empty for a numbered face.
 String towerFaceEffect(
     Map<String, dynamic> face, TowerData data, AppLanguage lang) {
   final id = faceSkillId(face, null);
-  final skill = id == null ? null : data.skills[id];
-  if (skill is! Map) return '';
-  final raw =
-      '${(lang == AppLanguage.fr ? skill['description_fr'] : null) ?? skill['description'] ?? ''}';
+  if (id == null || data.skills[id] is! Map) return '';
+  final skill = towerSkillWordsRow(id, data.skills[id]);
+  final raw = skillDescriptionOf(skill, language: lang);
   final cut = raw.indexOf(RegExp(r'[.!?](\s|$)'));
   return (cut < 0 ? raw : raw.substring(0, cut + 1)).trim();
 }
@@ -40,7 +32,6 @@ Future<void> showTowerDieSheet(
         BuildContext context, TowerData data, String dieId) =>
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: inkBlack,
       isScrollControlled: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.78),
@@ -60,7 +51,8 @@ class TowerDieSheet extends ConsumerWidget {
     return SafeArea(
       key: const Key('tower_die_sheet'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+        // Clear of the iron sheet's frame (16 at its top and sides).
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(towerDieName(ref, dieId),
               style: const TextStyle(
@@ -82,7 +74,8 @@ class TowerDieSheet extends ConsumerWidget {
                         index: i,
                         face: faces[i],
                         skillId: faceSkillId(faces[i], null),
-                        kindAbbr: _abbr['${faces[i]['type']}'] ?? '',
+                        kindAbbr:
+                            towerFaceKindAbbr('${faces[i]['type']}', lang),
                         selected: false,
                         effect: towerFaceEffect(faces[i], data, lang),
                         onTap: () {}),

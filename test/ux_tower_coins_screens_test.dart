@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/screens/tower/tower_marks_shop.dart'
+    show towerLooksTabOn, towerMarksCounts;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
@@ -29,6 +31,7 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'package:narrative_data_app/widgets/ink_popup.dart';
 
 final _data = towerDataFromAssets();
 
@@ -87,6 +90,8 @@ Future<ProviderContainer> _open(WidgetTester t, Widget screen,
 }
 
 void main() {
+  setUp(() => towerLooksTabOn = true);
+  tearDown(() => towerLooksTabOn = false);
   final shots = Platform.environment['UX_SHOTS'];
   setUp(rootBundle.clear);
 
@@ -130,6 +135,14 @@ void main() {
     await _settle(t);
     await t.tap(find.byKey(const Key('tower_banish')));
     await _settle(t);
+    // Cancel and Banish on one row, both clear of the iron frame.
+    expect(find.text('Cancel'), findsOneWidget);
+    _clearOfFrame(t, find.widgetWithText(TextButton, 'Cancel'));
+    _clearOfFrame(t, find.byKey(const Key('tower_banish_yes')));
+    expect(
+        t.getRect(find.widgetWithText(TextButton, 'Cancel')).center.dy,
+        closeTo(
+            t.getRect(find.byKey(const Key('tower_banish_yes'))).center.dy, 1));
     await t.tap(find.byKey(const Key('tower_banish_yes')));
     await _settle(t);
     expect(c.read(towerProvider).value!.run!.coins, lessThan(after));
@@ -152,21 +165,196 @@ void main() {
     expect(find.byKey(const Key('tower_trim_ash')), findsOneWidget);
   });
 
-  testWidgets('the Marks screen: the door perk slots appear with an owned perk',
+  // The Marks screen, round 2 (the UX review of 26 December): one open per
+  // test (a second open in one test leaves the first provider's state).
+  TowerProgress marks({
+    int marks = 0,
+    Set<String> unlocked = const {},
+    Set<String> perks = const {},
+    List<String> worn = const [],
+    Set<String> trims = const {},
+    String? trim,
+  }) =>
+      TowerProgress(
+          marks: marks,
+          runs: 9,
+          wins: 3,
+          bestFloor: 23,
+          unlocked: unlocked,
+          perks: perks,
+          worn: worn,
+          trims: trims,
+          trim: trim);
+  final allUnlocks = {for (final u in towerUnlocks) u.id};
+
+  Future<void> openMarks(WidgetTester t, TowerProgress p, [int? tab]) async {
+    await _open(t, const TowerMarksScreen(),
+        prefs: {towerMarksPrefsKey: _prog(p)});
+    if (tab != null) {
+      await t.tap(find.byKey(Key('tower_marks_tab_$tab')));
+      await _settle(t);
+    }
+  }
+
+  testWidgets('Marks round 2: no perk owned, no count of worn ones', (t) async {
+    await openMarks(t, marks(), 1);
+    expect(find.byKey(const Key('tower_perks_worn_count')), findsNothing);
+  });
+
+  testWidgets('Marks round 2: the Perks tab counts what is worn', (t) async {
+    await openMarks(
+        t, marks(unlocked: allUnlocks, perks: {'purse'}, worn: ['purse']), 1);
+    expect(find.byKey(const Key('tower_door_slot_0')), findsNothing,
+        reason: 'the door slots box is gone from the screen');
+    expect(find.byKey(const Key('tower_perks_worn_count')), findsOneWidget);
+    expect(find.text('Worn 1/1'), findsOneWidget);
+  });
+
+  testWidgets('Marks round 2: one flat red Buy, a folded list, a lit tab',
       (t) async {
+    final owned = towerUnlocks.first.id;
+    await openMarks(t, marks(marks: 500, unlocked: {owned}));
+    final buys = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('tower_buy_') &&
+        !(w.key! as ValueKey<String>).value.startsWith('tower_buy_perk_') &&
+        !(w.key! as ValueKey<String>).value.startsWith('tower_buy_trim_'));
+    expect(buys, findsWidgets);
+    final first = t.getSize(buys.first);
+    for (final e in buys.evaluate()) {
+      expect(t.getSize(find.byWidget(e.widget)), first, reason: 'one size');
+    }
+    final red = t.widget<Material>(
+        find.descendant(of: buys.first, matching: find.byType(Material)).first);
+    expect(red.color, const Color(0xFFC1121A), reason: 'the game\'s red');
+    expect(find.byKey(const Key('tower_owned_fold')), findsOneWidget);
+    expect(find.byKey(const Key('tower_marks_tab_lit_0')), findsOneWidget);
+  });
+
+  testWidgets('Marks: an unlock that needs another says which, only then',
+      (t) async {
+    await openMarks(t, marks(marks: 500));
+    final line = find.byKey(const Key('tower_unlock_first_tide_die'),
+        skipOffstage: false);
+    expect(line, findsOneWidget);
+    expect(t.widget<Text>(line).data, startsWith('First: '));
+    expect(
+        find.byKey(const Key('tower_unlock_first_shield_t5'),
+            skipOffstage: false),
+        findsNothing,
+        reason: 'a row that needs nothing has no line');
+    // Once the first is bought, the line is gone.
+    await openMarks(t, marks(marks: 500, unlocked: {'flame_die'}));
+    expect(
+        find.byKey(const Key('tower_unlock_first_tide_die'),
+            skipOffstage: false),
+        findsNothing);
+  });
+
+  testWidgets(
+      'Marks round 2: the perks fold while the Unlocks are not all '
+      'bought', (t) async {
+    await openMarks(t, marks(marks: 500), 1);
+    expect(find.byKey(const Key('tower_perks_fold')), findsOneWidget);
+  });
+
+  testWidgets('Marks round 2: a perk sells with the same Buy once open',
+      (t) async {
+    await openMarks(t, marks(marks: 500, unlocked: allUnlocks), 1);
+    expect(find.byKey(const Key('tower_perks_fold')), findsNothing);
+    expect(find.byKey(const Key('tower_buy_perk_purse')), findsOneWidget);
+  });
+
+  testWidgets('Marks round 2: the Looks tab is hidden, its trims stay saved',
+      (t) async {
+    towerLooksTabOn = false;
+    await openMarks(t, marks(marks: 100, trims: {'moth'}, trim: 'moth'));
+    expect(find.byKey(const Key('tower_marks_tab_0')), findsOneWidget);
+    expect(find.byKey(const Key('tower_marks_tab_1')), findsOneWidget);
+    expect(find.byKey(const Key('tower_marks_tab_2')), findsNothing);
+  });
+
+  testWidgets(
+      'Marks round 2: switched on, the Looks are sealed until every '
+      'Unlock is bought', (t) async {
+    towerLooksTabOn = true;
+    await openMarks(t, marks(marks: 100), 2);
+    expect(find.byKey(const Key('tower_looks_locked')), findsOneWidget);
+  });
+
+  testWidgets('Marks round 2: switched on, a trim sells with the red Buy',
+      (t) async {
+    towerLooksTabOn = true;
+    await openMarks(t, marks(marks: 100, unlocked: allUnlocks), 2);
+    expect(find.byKey(const Key('tower_buy_trim_moth')), findsOneWidget);
+  });
+
+  // The Looks tab is hidden: its trims light no number (the end page's, the
+  // Marks screen's own tab count).
+  for (final looksOn in [false, true]) {
+    testWidgets(
+        'Marks round 2: only a trim is affordable: the end page\'s number is '
+        '${looksOn ? 'lit' : 'not lit'}', (t) async {
+      towerLooksTabOn = looksOn;
+      final run = _table().copyWith(status: TowerStatus.dead, floor: 23);
+      await _open(
+          t,
+          TowerEndScreen(
+              run: run,
+              progress: TowerProgress(
+                  marks: 12,
+                  runs: 9,
+                  wins: 3,
+                  bestFloor: 23,
+                  unlocked: {for (final u in towerUnlocks) u.id}),
+              firstWinBonus: 0));
+      expect(find.byKey(const Key('tower_end_marks_lit')),
+          looksOn ? findsOneWidget : findsNothing);
+    });
+  }
+
+  // ONE count for both screens: the Marks screen's tabs and the end page's
+  // button light the same numbers (a save rich in marks, clans and callings
+  // open).
+  testWidgets('Marks round 2: both screens give the same count', (t) async {
+    towerLooksTabOn = false;
+    const p = TowerProgress(marks: 5000, runs: 20, wins: 5, bestFloor: 30);
+    final counts = towerMarksCounts(p);
+    final total = counts.unlocks + counts.perks + counts.looks;
+    expect(total, greaterThan(0), reason: 'something to buy');
+    // The end page's number is that total.
+    final run = _table().copyWith(status: TowerStatus.dead, floor: 23);
+    await _open(t, TowerEndScreen(run: run, progress: p, firstWinBonus: 0));
+    expect(find.byKey(const Key('tower_end_marks_lit')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('tower_end_marks_lit'))).data,
+        '$total');
+    // The Marks screen's tabs: the unlocks' number is the same count.
     await _open(t, const TowerMarksScreen(),
-        prefs: {towerMarksPrefsKey: _prog(const TowerProgress())});
-    expect(find.byKey(const Key('tower_door_slot_0')), findsNothing);
-    await _open(t, const TowerMarksScreen(),
-        prefs: {towerMarksPrefsKey: _prog(_full)});
-    expect(find.byKey(const Key('tower_door_slot_0')), findsOneWidget);
-    expect(find.byKey(const Key('tower_door_slot_1')), findsNothing);
+        prefs: {towerMarksPrefsKey: _prog(p)});
+    expect(t.widget<Text>(find.byKey(const Key('tower_marks_tab_lit_0'))).data,
+        '${counts.unlocks}');
+  });
+
+  testWidgets('Marks round 2: the record sits quietly at the foot of the page',
+      (t) async {
+    await _open(t, const TowerMarksScreen(), prefs: {
+      towerMarksPrefsKey:
+          _prog(const TowerProgress(marks: 5, runs: 9, wins: 3, bestFloor: 23))
+    });
+    final line = find.byKey(const Key('tower_record_line'));
+    await t.ensureVisible(line);
+    expect(t.widget<Text>(line).data, contains('23'));
+    expect(t.widget<Text>(line).data, contains('9'));
+    expect(t.widget<Text>(line).data, contains('3'));
   });
 
   testWidgets('the end tally', (t) async {
     final run = _table().copyWith(status: TowerStatus.dead, floor: 23);
     await _open(
         t, TowerEndScreen(run: run, progress: _full, firstWinBonus: 20));
+    // The tally is folded under Details.
+    await t.tap(find.byKey(const Key('tower_end_details')));
+    await _settle(t);
     expect(find.byKey(const Key('tower_end_banked')), findsOneWidget);
     expect(find.byKey(const Key('tower_end_first_win')), findsOneWidget);
     expect(find.textContaining('Coins left: 20'), findsOneWidget);
@@ -243,4 +431,21 @@ void main() {
           lang: lang);
     }
   });
+}
+
+/// Whether [button] stands wholly inside the iron frame of the dialog around
+/// it, clear of the frame's ring (consistency PR 2: no button cut by it).
+void _clearOfFrame(WidgetTester t, Finder button) {
+  final dialog = find.ancestor(of: button, matching: find.byType(Material));
+  final frame = t.widgetList<Material>(dialog).firstWhere(
+      (m) => m.shape is InkPopupBorder,
+      orElse: () => throw TestFailure('no iron frame around the button'));
+  final box = t.getRect(find.byWidget(frame));
+  final ring = (frame.shape! as InkPopupBorder).inset;
+  final r = t.getRect(button);
+  expect(
+      box.deflate(ring - 0.5).contains(r.topLeft) &&
+          box.deflate(ring - 0.5).contains(r.bottomRight),
+      isTrue,
+      reason: 'button $r cut by the frame $box (ring $ring)');
 }

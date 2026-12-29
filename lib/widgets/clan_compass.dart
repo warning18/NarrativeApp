@@ -340,6 +340,8 @@ class _Crest extends StatelessWidget {
     );
     return ClanPeek(
       factionId: faction.patron.id,
+      // Where the crest has no tap of its own, a tap reads the clan (527).
+      tapOpens: onTap == null,
       child: Semantics(
         button: onTap != null,
         label: faction.shortFor(language),

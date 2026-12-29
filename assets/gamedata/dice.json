@@ -7,13 +7,13 @@
     "races": [],
     "faces": [
       {
-        "faceName": "Slash",
+        "faceName": "Strike",
         "type": "Attack",
         "value": 1,
         "weight": 1.0
       },
       {
-        "faceName": "Slash",
+        "faceName": "Strike",
         "type": "Attack",
         "value": 1,
         "weight": 1.0

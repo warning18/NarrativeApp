@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:narrative_data_app/data/tower/tower_descent.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -96,9 +97,7 @@ void main() {
       }
 
       // No: the climb is kept, nothing chosen.
-      await tester.tap(find.text(MaterialLocalizations.of(
-              tester.element(find.byKey(const Key('tower_climb_over_yes'))))
-          .cancelButtonLabel));
+      await tester.tap(find.text(trFor(lang, 'cancel')));
       await settle(tester);
       expect(find.byType(RaceProfessionScreen), findsNothing);
       expect(
@@ -115,6 +114,34 @@ void main() {
           const TowerProgress().afterRun(towerAbandon(saved)).toJson());
       expect(find.byType(RaceProfessionScreen), findsOneWidget);
     }
+  });
+
+  testWidgets('a descent saved: the question says its depth, not a floor',
+      (tester) async {
+    mockTts();
+    final down = descentStart(
+            seed: 5, raceId: 'human', professionId: 'warrior', data: data)
+        .copyWith(floor: 6);
+    expect(down.isDescent, isTrue);
+    SharedPreferences.setMockInitialValues({
+      'app_language': 'en',
+      towerRunPrefsKey: jsonEncode(down.toJson()),
+      'tutorial_enabled': false,
+    });
+    usePhone(tester, const Size(320, 640));
+    await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: TowerStartScreen())));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('tower_climb')));
+    await settle(tester);
+    expect(
+        find.text('A descent is under way at depth 6. Leave it and start a '
+            'new one? It ends and earns its marks.'),
+        findsOneWidget);
+    // A Tower's climb is what is begun here.
+    expect(find.text('A new climb?'), findsOneWidget);
+    expect(find.textContaining('on floor'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Climb with no climb saved asks nothing', (tester) async {

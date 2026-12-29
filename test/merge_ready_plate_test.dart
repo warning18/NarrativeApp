@@ -71,8 +71,8 @@ void main() {
     final container = await _openSkills(tester, session: _hero());
     expect(find.byKey(const Key('merge_ready_plate')), findsOneWidget);
     expect(find.text('A merge is ready'), findsOneWidget);
-    expect(
-        find.textContaining('Fireball and Shadow Step become'), findsOneWidget);
+    expect(find.textContaining('Cinnabar Blot and Shadow Step become'),
+        findsOneWidget);
     expect(find.byKey(const Key('merge_ready_unbuilt')), findsOneWidget);
     expect(find.byKey(const Key('merge_ready_craft')), findsNothing);
     // The way to the camp leaves the page and lands on the Camp tab.

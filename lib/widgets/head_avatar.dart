@@ -37,6 +37,8 @@ const Set<String> _canvasHeads = {
   'inquisition_penitent',
   'inquisition_warden',
   'iron_golem',
+  'tower_banner_shroud',
+  'tower_lantern_giant',
   'knell_keeper',
   'kroll_the_branded',
   'plague_hound',

@@ -199,16 +199,9 @@ void main() {
             () => Future<void>.delayed(const Duration(milliseconds: 20)));
         await t.pump(const Duration(milliseconds: 100));
       }
-      // The swipe opens the confirm sheet; Confirm takes the card.
-      expect(find.byKey(const Key('tower_pick_confirm')), findsOneWidget);
-      expect(
-          c.read(towerProvider).value?.run?.levelUps.containsKey(6), isFalse);
-      await t.tap(find.byKey(const Key('tower_confirm')));
-      for (var i = 0; i < 10; i++) {
-        await t.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await t.pump(const Duration(milliseconds: 100));
-      }
+      // A Level Up: the swipe takes the card, no second confirmation (the
+      // user, 26 Dec).
+      expect(find.byKey(const Key('tower_pick_confirm')), findsNothing);
       // On rules 2 a skill is a Level Up card (TowerRun.levelUps).
       final taken = c.read(towerProvider).value?.run?.levelUps[6];
       expect(taken?.map((r) => r?.id), contains('fireball'),

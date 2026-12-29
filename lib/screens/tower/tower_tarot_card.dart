@@ -7,7 +7,9 @@
 // Slots for what Core has not defined yet are left clean: [tag] (a "new
 // synergy" mark, over the vignette's corner) and [footer] (a price, under the
 // words). Nothing draws in them today.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import '../../theme/motion.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -104,11 +106,6 @@ class _PipsPainter extends CustomPainter {
   bool shouldRepaint(_PipsPainter old) => old.n != n;
 }
 
-TextStyle _display(double s, Color c) => TextStyle(
-    fontFamily: InkFonts.display, fontSize: s, height: 1.05, color: c);
-TextStyle _prose(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.prose, fontSize: s, height: 1.2, color: c);
-
 /// An icon with a 1 px ink outline (the icon drawn in ink, shifted a pixel to
 /// each side, under itself): a pale icon reads on a paper badge.
 class TowerOutlinedIcon extends StatelessWidget {
@@ -176,6 +173,7 @@ class TowerTarotCard extends StatelessWidget {
     required this.name,
     required this.text,
     required this.vignette,
+    this.picture,
     required this.icon,
     this.rarity,
     this.lightBadge = true,
@@ -195,6 +193,9 @@ class TowerTarotCard extends StatelessWidget {
   final double width;
   final String kind, name, text;
   final String vignette;
+
+  /// Instead of the vignette: a skill's own picture.
+  final Widget? picture;
   final Widget icon;
   final int? rarity;
 
@@ -207,7 +208,9 @@ class TowerTarotCard extends StatelessWidget {
   final Key? nameKey;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     // A footer (a price, a standing) takes its own band under the words.
     final height = towerTarotCardHeight(width, footer: footer != null);
     final Widget card = SizedBox(
@@ -230,23 +233,14 @@ class TowerTarotCard extends StatelessWidget {
                 Expanded(
                   flex: 9,
                   child: Stack(fit: StackFit.expand, children: [
-                    Image.asset(vignette,
-                        fit: BoxFit.cover,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) =>
-                            const ColoredBox(color: inkDark)),
-                    Positioned(
-                      left: 5,
-                      top: 5,
-                      child: Container(
-                          padding: const EdgeInsets.all(3),
-                          color: lightBadge
-                              ? inkPaper
-                              : inkBlack.withValues(alpha: 0.85),
-                          child: lightBadge
-                              ? TowerOutlinedIcon(child: icon)
-                              : icon),
-                    ),
+                    picture ??
+                        Image.asset(vignette,
+                            fit: BoxFit.cover,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const ColoredBox(color: inkDark)),
+                    // No corner badge (the user, 2.10.520): the picture
+                    // takes the corner.
                     // A die or a spell has no rarity: no blank seal on the art.
                     if (rarity != null)
                       Positioned(
@@ -264,7 +258,7 @@ class TowerTarotCard extends StatelessWidget {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: _display(12, inkOnPaper)),
+                      style: inkDisplay(12, inkOnPaper, height: 1.05)),
                 ),
                 Expanded(
                   flex: 8,
@@ -278,14 +272,14 @@ class TowerTarotCard extends StatelessWidget {
                       // where the picture stays as drawn.
                       Text(kind.toUpperCase(),
                           maxLines: 1,
-                          style: _prose(8, inkPaper.withValues(alpha: 0.7))
+                          style: inkProse(8, inkPaper.withValues(alpha: 0.7))
                               .copyWith(
                                   letterSpacing: 0.6,
                                   fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Expanded(
                         child: LayoutBuilder(builder: (context, box) {
-                          final style = _prose(9.5, inkPaper);
+                          final style = inkProse(9.5, inkPaper);
                           // One line's real height (the font's own), for
                           // whole lines.
                           final probe = TextPainter(
@@ -395,12 +389,13 @@ class TowerRowCard extends StatelessWidget {
                               key: nameKey,
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
-                              style: _display(15.5, inkOnPaper))),
+                              style:
+                                  inkDisplay(15.5, inkOnPaper, height: 1.05))),
                       const SizedBox(width: 6),
                       TowerSeal(rarity: rarity, size: 20),
                       const SizedBox(width: 6),
                       Text(kind.toUpperCase(),
-                          style: _prose(9, inkSlate).copyWith(
+                          style: inkProse(9, inkSlate).copyWith(
                               letterSpacing: 1, fontWeight: FontWeight.w700)),
                     ]),
                   ),
@@ -421,7 +416,7 @@ class TowerRowCard extends StatelessWidget {
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(text, style: _prose(11.5, inkPaper)),
+                                  Text(text, style: inkProse(11.5, inkPaper)),
                                   if (tag != null)
                                     Padding(
                                         padding: const EdgeInsets.only(top: 4),

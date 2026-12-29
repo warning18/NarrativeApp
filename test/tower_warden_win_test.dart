@@ -23,6 +23,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'fight_qa694_harness.dart';
 import 'skill_fight_harness.dart';
 import 'support/pump.dart';
+import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
 
@@ -72,24 +73,30 @@ void main() {
               modifiers: floor.modifiersFor(run.professionId),
             ))));
     await loadApp(tester);
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    final end = FightEnd(tester);
+    // The page before the fight, while there is one (2.10.522 opens the
+    // fight directly).
+    final enter = find.byKey(const Key('fight_enter_battle'));
+    if (enter.evaluate().isNotEmpty) {
+      await tester.ensureVisible(enter);
+      await tester.tap(enter);
+    }
     await settle(tester);
 
-    for (var round = 0; round < 6 && !shows('Victory! Return'); round++) {
+    for (var round = 0; round < 6 && end.won == null; round++) {
       await tapWhenEnabled(tester, 'Roll Dice');
       await pumpUntil(tester, () => shows('Confirm'));
       await tapWhenEnabled(tester, 'Confirm');
-      await pumpUntil(tester, () => shows('Victory! Return'));
+      await pumpUntil(tester, () => end.won != null);
     }
-    await settle(tester);
-    expect(find.byKey(const Key('mercy_dialog')), findsNothing);
-    expect(buttonLabelled('Victory! Return')?.enabled, isTrue);
+    expect(end.won, isTrue);
     // No story offer queued on the Tower's hero.
     final inner =
         ProviderScope.containerOf(tester.element(find.byType(FightScreen)));
+    await settle(tester);
+    expect(find.byKey(const Key('mercy_dialog')), findsNothing);
     expect(inner.read(playerSessionProvider).pendingOffers, isEmpty);
-    await tester.tap(find.text('Victory! Return'));
+    expect(await end.leave(), isTrue);
     await settle(tester);
     expect(find.byType(FightScreen), findsNothing);
   });

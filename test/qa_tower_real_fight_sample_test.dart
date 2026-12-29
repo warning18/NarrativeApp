@@ -32,6 +32,7 @@ import 'skill_fight_harness.dart' show settle;
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'package:narrative_data_app/widgets/spells_panel.dart' show SpellRow;
 
 void main() {
   final out = Platform.environment['QA_REAL_SAMPLE'];
@@ -231,17 +232,27 @@ Future<_Result?> _realFight(WidgetTester tester, TowerRun run, TowerFloor floor,
     } else if (roll.evaluate().isNotEmpty) {
       // The full player also casts a spell it can pay before it rolls.
       if (_play == 'full') {
-        final spell = find.descendant(
-            of: find.byWidgetPredicate(
-                (w) => w is Tooltip && (w.message ?? '').contains(' · ')),
+        // The spells sit behind one button (v2.10.368): open the list, tap the
+        // first row it can pay.
+        final spells = find.descendant(
+            of: find.byKey(const Key('spells_button')),
             matching:
                 find.byWidgetPredicate((w) => w is InkWell && w.onTap != null));
-        if (spell.evaluate().isNotEmpty) {
-          await tester.tap(spell.first, warnIfMissed: false);
+        if (spells.evaluate().isNotEmpty) {
+          await tester.tap(spells.first, warnIfMissed: false);
           await tester.pump(const Duration(milliseconds: 400));
-          await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 10)));
-          continue;
+          final rows =
+              find.byWidgetPredicate((w) => w is SpellRow && w.enabled);
+          if (rows.evaluate().isNotEmpty) {
+            await tester.tap(rows.first, warnIfMissed: false);
+            await tester.pump(const Duration(milliseconds: 400));
+            await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 10)));
+            continue;
+          }
+          // Nothing to cast: close the list and roll.
+          await tester.tapAt(const Offset(5, 5));
+          await tester.pump(const Duration(milliseconds: 400));
         }
       }
       await tester.tap(roll.first);

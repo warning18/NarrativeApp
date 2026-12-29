@@ -14,6 +14,8 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../data/climate.dart' show WeatherKind;
+import '../../data/tower/tower_run.dart' show TowerRun;
+import '../../data/tower/tower_stranger.dart' show towerRunSkyOf;
 import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../data/tower/tower_weather.dart' show TowerSky, towerSkyFor;
 
@@ -33,6 +35,13 @@ TowerSky towerSkyOf(int seed, int floor, {int? rules, int clearUntil = 0}) =>
     (floor <= clearUntil
         ? const TowerSky(WeatherKind.clear)
         : towerSkyFor(seed, floor, rules: rules ?? towerRulesLive));
+
+/// The sky of [floor] of [run] as the run plays it: the Stranger's charm, the
+/// Descent's own sky from rules 32 (towerRunSkyOf), else the climb's. A look
+/// with no run (a picture) takes the live rules' sky of seed 0.
+TowerSky towerSkyOfRun(TowerRun? run, int floor) =>
+    towerSkyOverride ??
+    (run == null ? towerSkyOf(0, floor) : towerRunSkyOf(run, floor));
 
 /// Whether a sky with no storm also shows a light fall over the whole screen
 /// (a drizzle, ash flakes, dust motes) beside the pieces' own caps and wet.

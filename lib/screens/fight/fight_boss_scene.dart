@@ -33,6 +33,13 @@ const Set<String> bossSouthIds = {
   'void_manifestation',
   'inquisition_penitent',
   'void_sovereign',
+  // The Green Descent's guardians (Art's hand-off for QA #1728, 2.10.438),
+  // drawn facing the left where the hero stands: never flipped in code.
+  'descent_moss_warden',
+  'descent_stone_sentinel',
+  'descent_bone_keeper',
+  'descent_waking_finger',
+  'descent_gardener',
 };
 
 /// The bosses with a still east frame for the floor screen's foe band
@@ -72,15 +79,47 @@ String? bossSouthAsset(String enemyId) => bossSouthIds.contains(enemyId)
     ? 'assets/visuals/boss_south/$enemyId.png'
     : null;
 
+/// A figure whose opaque pixels average under this brightness (0 to 1) gets a
+/// 1 px warm rim (the voidkin heroes, the elf rogue): a rule by darkness.
+const double darkFigureLimit = 0.165;
+
 /// The north frame of the hero [name], or null.
 String? heroNorthAsset(String name) => heroNorthNames.contains(name)
     ? 'assets/visuals/hero_north/$name.png'
     : null;
 
-class _Frame {
-  _Frame(this.image, this.box);
+/// The back view of the hero the player chose: the turning figure's own north
+/// file (every people with every calling has one), or null.
+String? heroDollNorthAsset(String race, String calling) {
+  const people = {'human', 'elf', 'dwarf', 'orc', 'voidkin'};
+  const callings = {'warrior', 'mage', 'rogue', 'cleric', 'ranger'};
+  return people.contains(race) && callings.contains(calling)
+      ? 'assets/visuals/heroes/doll/${race}_${calling}_north.png'
+      : null;
+}
+
+/// How far a chosen hero's back view reaches either side of its middle, in
+/// the figure's own pixels (the widest of the people's callings, a rim
+/// included): the hero's plate starts after it, so it never lies on a hand, a
+/// sleeve or an ear.
+double heroHalfWidthPx(String race, String calling) =>
+    heroDollNorthAsset(race, calling) == null
+        ? 12
+        : switch (race) {
+            'dwarf' => 22,
+            'voidkin' => 21,
+            'orc' => 15,
+            _ => 16,
+          };
+
+class BossFrame {
+  BossFrame(this.image, this.box, {this.dark = false});
 
   final ui.Image image;
+
+  /// A figure too dark for the floor it stands on (its mean brightness is
+  /// under [darkFigureLimit]): drawn with a 1 px warm rim.
+  final bool dark;
 
   /// The figure's own rectangle in the image (the rest is empty).
   final Rect box;
@@ -90,10 +129,10 @@ class _Frame {
 /// comes from [InkSprites], which keeps and recolours it).
 final Map<String, Rect> _boxes = {};
 
-Future<_Frame> _frameOf(String asset) async {
+Future<BossFrame> bossFrameOf(String asset) async {
   final image = await InkSprites.of(asset);
   final known = _boxes[asset];
-  if (known != null) return _Frame(image, known);
+  if (known != null) return BossFrame(image, known);
   final data = (await image.toByteData())!.buffer.asUint8List();
   var minX = image.width, minY = image.height, maxX = -1, maxY = -1;
   for (var y = 0; y < image.height; y++) {
@@ -110,7 +149,7 @@ Future<_Frame> _frameOf(String asset) async {
       ? Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble())
       : Rect.fromLTRB(minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
   _boxes[asset] = box;
-  return _Frame(image, box);
+  return BossFrame(image, box);
 }
 
 /// One figure of the scene, [height] tall, standing on the bottom edge of its
@@ -123,8 +162,8 @@ class BossSceneFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: FutureBuilder<_Frame>(
-          future: _frameOf(asset),
+        child: FutureBuilder<BossFrame>(
+          future: bossFrameOf(asset),
           builder: (context, snap) {
             final f = snap.data;
             if (f == null) return SizedBox(height: height);
@@ -142,7 +181,7 @@ class BossSceneFigure extends StatelessWidget {
 class _FigurePainter extends CustomPainter {
   _FigurePainter(this.frame);
 
-  final _Frame frame;
+  final BossFrame frame;
 
   @override
   void paint(Canvas canvas, Size size) {

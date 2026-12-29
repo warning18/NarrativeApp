@@ -20,7 +20,7 @@ class FightHeroHit {
 
   /// The foe that struck: its place among the fight's foes (0 the first, in
   /// the order the fight was given them); -1 when none did ([skill] then
-  /// names what did: 'poison', 'ground', 'reinforcement', 'cost').
+  /// names what did: 'poison', 'burn', 'ground', 'reinforcement', 'cost').
   final int foe;
 
   /// The foe's move skill id, or [fightRecapPlainHit] for its plain blow;
@@ -33,8 +33,8 @@ class FightHeroHit {
   /// The round it landed in (1 the first).
   final int round;
 
-  /// A status tick (poison), not a blow.
-  bool get isStatus => foe < 0 && skill == 'poison';
+  /// A status tick (poison, burn), not a blow.
+  bool get isStatus => foe < 0 && (skill == 'poison' || skill == 'burn');
 
   Map<String, dynamic> toJson() =>
       {'foe': foe, 'skill': skill, 'damage': damage, 'round': round};
@@ -75,6 +75,9 @@ class FightRecap {
     this.statusDamage = 0,
     this.elite = false,
     this.affixes = const [],
+    this.foeHealthLeft = const [],
+    this.foeMaxHealth = const [],
+    this.biggestBlow = 0,
   });
 
   /// The last [FightRecapRecorder.kept] hits, oldest first: the last one is
@@ -97,6 +100,19 @@ class FightRecap {
   /// empty when none was told.
   final List<List<String>> affixes;
 
+  /// Each foe's health left and max health as the fight ended, in the foes'
+  /// order (the "so close" line after a fall, v2.10.437); empty when the
+  /// fight's end was not seen.
+  final List<int> foeHealthLeft;
+  final List<int> foeMaxHealth;
+
+  /// The hero's biggest single blow on a foe in this fight (a strike, its
+  /// splash or a spell; the health it took off).
+  final int biggestBlow;
+
+  /// The foes still standing as the fight ended.
+  int get foesStanding => foeHealthLeft.where((h) => h > 0).length;
+
   /// The killing blow of a fight lost; null when no hit was recorded.
   FightHeroHit? get lastHit => lastHits.isEmpty ? null : lastHits.last;
 }
@@ -115,6 +131,20 @@ class FightRecapRecorder {
   int _statusDamage = 0;
   bool _elite = false;
   List<List<String>> _affixes = const [];
+  List<int> _foeHealth = const [];
+  List<int> _foeMax = const [];
+  int _biggestBlow = 0;
+
+  /// The hero dealt [damage] in one blow to a foe.
+  void heroBlow(int damage) {
+    if (damage > _biggestBlow) _biggestBlow = damage;
+  }
+
+  /// The foes as the fight ended: each one's health left and max health.
+  void foesAtEnd(List<int> health, List<int> maxHealth) {
+    _foeHealth = List.unmodifiable(health);
+    _foeMax = List.unmodifiable(maxHealth);
+  }
 
   /// The foes as rolled: [elite] and each foe's [affixes] (names).
   void foesRolled({required bool elite, required List<List<String>> affixes}) {
@@ -159,5 +189,8 @@ class FightRecapRecorder {
         statusDamage: _statusDamage,
         elite: _elite,
         affixes: List.unmodifiable(_affixes),
+        foeHealthLeft: _foeHealth,
+        foeMaxHealth: _foeMax,
+        biggestBlow: _biggestBlow,
       );
 }

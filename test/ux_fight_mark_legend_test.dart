@@ -20,8 +20,10 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   Future<void> shot(WidgetTester tester, String name) async {
     if (shots == null) return;
@@ -70,10 +72,6 @@ void main() {
     await tapKey('menu_tower');
     await tapKey('tower_continue');
     await tapKey('tower_fight');
-    final enter = find.text('Enter Battle');
-    await tester.ensureVisible(enter);
-    await tester.pump();
-    await tester.tap(enter);
     await settle(14);
     Finder slot(String prefix) => find.byWidgetPredicate((w) =>
         w.key is ValueKey<String> &&

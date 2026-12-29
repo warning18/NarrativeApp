@@ -48,6 +48,20 @@ enum PixelGlyphs {
   towerWareCharm32('tower_ware_charm32', Icons.cloud_queue, tinted: false),
   towerWareMap32('tower_ware_map32', Icons.map_outlined, tinted: false),
   towerWareBlood32('tower_ware_blood32', Icons.water_drop_outlined,
+      tinted: false),
+
+  // The rare merchants' wares with no picture of their own in the game
+  // (v2.10.408): Art's 32 px files, the same family.
+  towerWareSkillFuse32('tower_ware_skill_fuse32', Icons.merge_type,
+      tinted: false),
+  towerWareSkillRank32(
+      'tower_ware_skill_rank32', Icons.keyboard_double_arrow_up,
+      tinted: false),
+  towerWareSkillFresh32('tower_ware_skill_fresh32', Icons.edit_off,
+      tinted: false),
+  towerWareDiceCut32('tower_ware_dice_cut32', Icons.casino_outlined,
+      tinted: false),
+  towerWareRelicLight32('tower_ware_relic_light32', Icons.local_fire_department,
       tinted: false);
 
   const PixelGlyphs(this.file, this.fallback, {this.tinted = true});

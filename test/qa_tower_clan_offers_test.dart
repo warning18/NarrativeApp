@@ -3,9 +3,11 @@
 // and holds what must be true of every one of them, replayed card by card:
 //  - the standing with a clan comes from the gifts taken and nothing else
 //    (the cards with no clan move nothing), always between 0 and 6;
-//  - a clan's oath is taken only with that clan at standing 6 (from the cards
-//    taken on the floors before), or from floor 15 with none at 6 the
-//    highest-standing clan's (#1153), and at most one oath is sworn a run;
+//  - a clan's oath is taken only with that clan at the run's own step (from
+//    the cards taken on the floors before: 4 at the oath's own pace since
+//    v2.10.447, gifts counting double towards it; 6 on an older climb), or
+//    from floor 15 with none at the step the highest-standing clan's
+//    (#1153), and at most one oath is sworn a run;
 //  - the sworn clans are exactly the oaths taken, and the leading clan is the
 //    sworn one once sworn;
 //  - a card refused is a floor with no card taken, and the marks the run
@@ -43,6 +45,8 @@ void main() {
     var gifts = 0;
     var oaths = 0;
     for (final run in runs) {
+      // The climbs play the oath's pace of a climb begun now (v2.10.447).
+      expect(run.clanOathPace, towerClanOathPaceOn, reason: 'seed ${run.seed}');
       final floors = {...run.taken.keys, ...run.levelUps.keys}.toList()..sort();
       // The cards of each floor, in the order they were taken: the floor's
       // own (on rules 2 an oath, always dealt before the floor's Level Up
@@ -73,17 +77,22 @@ void main() {
       for (final (f, card) in cards) {
         if (card.kind == TowerRewardKind.clanOath) {
           // The standing before this floor's card.
-          final before = towerStandingFrom(seen, data.clans);
+          // A climb with the oath at its own pace (v2.10.447): each gift
+          // counts double towards the oath, due at 4 (towerOathStandingOf).
+          final step = towerOathStepOf(run);
+          final before = run.clanOathPace
+              ? towerStandingFrom(seen, data.clans,
+                  scale: towerOathPaceFactor, cap: step)
+              : towerStandingFrom(seen, data.clans);
           final pool = {for (final c in run.clanPool) c: before[c] ?? 0};
-          // From towerPityOathFloor (#1153), with none at 6: the oath of
-          // the highest-standing clan.
-          if (f >= towerPityOathFloor &&
-              !pool.values.any((v) => v >= towerOathStep)) {
+          // From towerPityOathFloor (#1153), with none at the step: the oath
+          // of the highest-standing clan.
+          if (f >= towerPityOathFloor && !pool.values.any((v) => v >= step)) {
             expect(card.id, towerPityOathClan(run.clanPool, pool),
                 reason: 'seed ${run.seed}, floor $f: the floor-15 oath of '
                     '${card.id} at standing $pool');
           } else {
-            expect(before[card.id] ?? 0, towerOathStep,
+            expect(before[card.id] ?? 0, step,
                 reason: 'seed ${run.seed}, floor $f: the oath of ${card.id} '
                     'was taken at standing ${before[card.id]}');
           }

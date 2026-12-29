@@ -3,6 +3,7 @@
 // coins left (lost) and the next perk. Core's numbers (TowerRun,
 // TowerProgress.firstWinBonusOf, nextPerk), Narrative's words; plain rows in
 // the prose face, no colour.
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,7 @@ class TowerEndTally extends ConsumerWidget {
         ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper);
     var wardens = 0, bosses = 0;
     for (var f = 1; f <= run.floorsCleared; f++) {
-      switch (towerBudgetOf(f).kind) {
+      switch (towerRewardKindOf(run, f)) {
         case TowerFloorKind.warden:
           wardens++;
         case TowerFloorKind.boss:
@@ -56,12 +57,14 @@ class TowerEndTally extends ConsumerWidget {
         );
     final heatMarks = run.heat > 0
         ? tr(ref, 'tower_end_heat')
-            .replaceAll('{heat}', towerHeatName(ref, run.heat))
+            .replaceAll(
+                '{heat}', towerHeatName(ref, run.heat, descent: run.isDescent))
             .replaceAll('{n}', towerHeatMarksText(ref, run.heat))
         : null;
     final next = after.treeFull ? after.nextPerk : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      line('tower_end_floors', run.floorsCleared),
+      line(towerKeyFor('tower_end_floors', descent: run.isDescent),
+          run.floorsCleared),
       line('tower_end_wardens', wardens),
       line('tower_end_bosses', bosses),
       line('tower_end_refusals', run.refused.length),

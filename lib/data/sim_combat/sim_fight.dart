@@ -32,7 +32,7 @@ class _SimFight {
     this.affixes = const [],
     this.elite = false,
     this.rerollWeakFaces = false,
-    this.ambush = false,
+    this.condition,
     this.damageMultiplier = 1.0,
     this.spareFaces = const [],
     this.spareAssignments = const {},
@@ -45,6 +45,18 @@ class _SimFight {
     this.foeRealDice = false,
     this.anomaly,
     this.armourMeter = false,
+    this.carverOn = false,
+    this.inkerOn = false,
+    this.kindlerOn = false,
+    this.kindlerSpells = false,
+    this.sigilHoldsShatter = false,
+    this.kindlerOverheal = false,
+    this.towerRules = false,
+    this.wardRanks = false,
+    this.rankFloor = false,
+    this.stunRule = false,
+    this.foeHealthTimes = 1.0,
+    this.trackerOn = false,
     this.rimeSkills = const {},
   });
 
@@ -102,6 +114,59 @@ class _SimFight {
   /// it: the hero's [meter] filled as the fight opens, raised by each
   /// turn's block, drained by the blows; each ally its own.
   final bool armourMeter;
+
+  /// Whether the warrior plays the Carver (carver_core.dart): the Tower's
+  /// bot says so; a story fight only with carverStoryOn.
+  final bool carverOn;
+
+  /// Whether the rogue plays the Inker (inker_core.dart): the Tower's bot
+  /// says so.
+  final bool inkerOn;
+
+  /// Whether the cleric plays the Kindler (kindler_core.dart): the Tower's
+  /// bot says so; else the sweep's own switches (simKindle).
+  final bool kindlerOn;
+
+  /// The Kindler's spells feed the Watchfire (rules 24, kindler_core.dart).
+  final bool kindlerSpells;
+
+  /// Whether the Phoenix Sigil answers a blow's shatter or storm critical
+  /// too (the Tower's; the story's fight as before).
+  final bool sigilHoldsShatter;
+
+  /// The Tower's cleric overheals on purpose (sim_spell_cast.dart's
+  /// simKindlerOverheal): the Tower's bot says so; the story's never does.
+  final bool kindlerOverheal;
+
+  /// A Tower or Descent fight (the fight screen's modifiers.tower).
+  final bool towerRules;
+
+  /// A ward's rank adds block, not a strike (TowerRun.wardRanks).
+  final bool wardRanks;
+
+  /// A rank gains at least one on its main number (TowerRun.rankFloor).
+  final bool rankFloor;
+
+  /// The hero never loses two rounds in a row to a stun or a freeze
+  /// (EncounterModifiers.towerStunRule).
+  final bool stunRule;
+
+  /// Every foe's health times (EncounterModifiers.foeHealthTimes).
+  final double foeHealthTimes;
+
+  /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
+  /// bot says so; else the sweep's own switches (simAimTop).
+  final bool trackerOn;
+  int get aimTop => trackerOn ? trackerAimTop : simAimTop;
+  double get aimMult => trackerOn ? trackerCalledShot : simAimMult;
+  bool get aimBust => trackerOn || simAimBust;
+  bool aimSt(String id) =>
+      trackerOn ? trackerStarter(id) : simAimStarters.contains(id);
+  int get kindleFire => kindlerOn ? kindlerKindle : simKindle;
+  bool kindleSt(String id) =>
+      kindlerOn ? kindlerStarter(id) : simKindleStarters.contains(id);
+  double get kindleHealBurn =>
+      kindlerOn ? kindlerHealBurnShare : simKindleHealBurn;
   int meter = 0;
 
   /// The Drawer's Rime (drawer_rime.dart): its passives held this fight,
@@ -127,13 +192,27 @@ class _SimFight {
   /// [meter] raised by [amount] armour, never past the cap.
   void addMeter(int amount) {
     if (amount <= 0) return;
-    meter = max(meter, min(armourMeterCap(c.maxHealth), meter + amount));
+    meter = max(meter, min(heroMeterCap, meter + amount));
   }
+
+  /// The hero's meter cap: Bastion's Bedrock raises it (carver_bastion.dart).
+  int get heroMeterCap => bastionMeterCap(c.maxHealth,
+      bedrock: simBastionKit.contains(BastionSkill.bedrock));
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
   /// [simulateSimFight]).
-  final bool ambush;
+  bool get ambush => condition == BattlefieldCondition.ambush;
+
+  /// The fight's battlefield condition (battlefield_condition.dart); null,
+  /// none. Dark changes nothing here: the hero reads no intent.
+  final BattlefieldCondition? condition;
+
+  /// [block] raised by the High Ground, as the fight screen's.
+  int highGround(int block) =>
+      condition == BattlefieldCondition.highGround && block > 0
+          ? (block * highGroundBlockMultiplier).round()
+          : block;
 
   /// A damage-only multiplier on every enemy, after the curve (the fight
   /// screen's EncounterModifiers.damageMultiplier).
@@ -275,6 +354,36 @@ class _SimFight {
   var guardArmed = false;
   var stunned = false;
   var block = 0;
+  // The app's fight (simEchoFaces, simMomentum, simWardBite, simBonusRolls):
+  // the face played last round, the momentum, the ward on the shield, the
+  // rolls granted to this round and the next.
+  DiceFaceResult? lastPlayed;
+  var momentum = 0;
+  StatusEffect? ward;
+  var bonusRolls = 0;
+  var bonusRollsNext = 0;
+  void countAppFight(String key) =>
+      debugSimAppFight.update(key, (n) => n + 1, ifAbsent: () => 1);
+
+  /// [f] as the hero plays it: an Echo, the face played last round.
+  DiceFaceResult echoed(DiceFaceResult f) {
+    final source = lastPlayed;
+    if (!simEchoFaces || source == null || !f.hasKeyword(FaceKeyword.echo)) {
+      return f;
+    }
+    countAppFight('echo');
+    return DiceFaceResult(
+      faceIndex: f.faceIndex,
+      faceName: source.faceName,
+      type: source.type,
+      value: source.value,
+      linkedSkillID: source.linkedSkillID,
+      element: source.element,
+      channeledFrom: source.channeledFrom,
+      keywords: {...source.keywords}..remove(FaceKeyword.echo),
+    );
+  }
+
   var bestHit = 0;
   var alliesActing = 0;
   var alliesDefending = 0;
@@ -286,14 +395,16 @@ class _SimFight {
 
   /// What [raw] healing from [source] heals: the heal rule the fight
   /// screen uses (heal_rules.dart), with the ground's rule of [round]
-  /// (default this round) and the fatigue when its clash rule is on. The
-  /// simulator has no battlefield conditions, so no shrine.
+  /// (default this round), the Shrine, and the fatigue when its clash rule
+  /// is on.
   int healed(HealSource source, int raw,
       {bool noHealFaces = false, int? round}) {
     final healing = healDealt(
       source: source,
       raw: raw,
       noHealFaces: noHealFaces,
+      sky: weather?.healFactor ?? 1,
+      shrine: condition == BattlefieldCondition.shrine,
       watchfire: core == ProfessionCore.watchfire,
       roundRule: switch (ctx) {
         final rule? => (amount) => rule.heal(amount, round ?? ctxRound),

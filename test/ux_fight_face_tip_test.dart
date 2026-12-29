@@ -9,8 +9,10 @@ import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   // The first tap on a die shows one line about its face (v2.10.269), once.
   testWidgets('the first tap on a die says what its face does', (tester) async {
     await tester.runAsync(loadAppFonts);
@@ -22,10 +24,6 @@ void main() {
         .boot({...runPrefs152(run)}, size: const Size(384, 832), fightSeed: 7);
     await rig.openTower();
     await rig.tapKey('tower_fight', rounds: 14);
-    final t = find.textContaining('Enter Battle');
-    await tester.ensureVisible(t.last);
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(t.last);
     await rig.settle(70);
     await tester.tap(find.textContaining('Roll Dice').last);
     await rig.settle(120);

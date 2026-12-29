@@ -26,6 +26,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_worn.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -111,11 +112,14 @@ void main() {
         rules: 13,
         data: data);
     final hero = towerHeroOf(start, data);
-    final run = towerAfterFight(start.copyWith(floor: 10), data,
-        won: true,
-        healthLeft: hero.maxHealth,
-        potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
+    // Every slot worn: only then does a piece taken ask (#1944).
+    final run = towerAllWorn(
+        towerAfterFight(start.copyWith(floor: 10), data,
+            won: true,
+            healthLeft: hero.maxHealth,
+            potionsLeft: start.potions,
+            maxHealthBefore: hero.maxHealth),
+        data);
     await scenario(tester, 'm-climb', run, (move, grab, settle) async {
       await tester.tap(find.byKey(const Key('tower_pouch_0')).first);
       await settle(12);

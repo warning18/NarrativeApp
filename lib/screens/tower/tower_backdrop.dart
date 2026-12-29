@@ -9,8 +9,9 @@ import 'ink/ink_mist.dart';
 import 'ink/ink_seasons.dart';
 import 'ink/ink_weather.dart' show inkWeatherClockOf;
 
-/// The band of a floor: 1 for floors 1 to 10, 2 for 11 to 20, 3 above.
-int towerBandOf(int floor) => floor <= 10
+/// The band of a floor as the plates count it: 1 for floors 1 to 10, 2 for
+/// 11 to 20, 3 above (the data's towerBandOf, tower_fresh.dart, counts from 0).
+int towerPlateBandOf(int floor) => floor <= 10
     ? 1
     : floor <= 20
         ? 2
@@ -20,22 +21,106 @@ int towerBandOf(int floor) => floor <= 10
 String towerBackdropAsset(int band) =>
     'assets/visuals/tower_ink/tower_band${band.clamp(1, 3)}.png';
 
+/// Art's full set of Tower plates (180 x 320, `assets/visuals/tower_plates/
+/// plate_KEY.png`): corridors c, closed rooms r, halls h, stairwells s,
+/// shafts v and the specials x. Each band climbs through its own kinds of room
+/// (the lower stairs: corridors, cells and stairwells; the middle halls: halls
+/// and rooms; the Crown: shafts, great halls and stair towers), one plate per
+/// floor, always the same one for a floor. Left out because their floor does
+/// not hold the fire: h12 (water), h13 (a bridge, a figure), v4 and s6
+/// (diagonal floors), x4 (open sky).
+const Map<int, List<String>> towerPlateKeys = {
+  1: ['c1', 'c2', 'r1', 'c3', 's1', 'c4', 'r3', 'c5', 's3', 'c6', 'r5', 'r2'],
+  2: [
+    'h1',
+    'r4',
+    'h3',
+    'h2',
+    'r7',
+    'h4',
+    'h5',
+    'r6',
+    'h10',
+    'h6',
+    'r9',
+    'h7',
+    'r10',
+    'r11'
+  ],
+  3: [
+    'v1',
+    'h9',
+    'v2',
+    's2',
+    'h11',
+    'v3',
+    'r12',
+    'v5',
+    's7',
+    'h8',
+    'v6',
+    's8',
+    'r14',
+    'h14'
+  ],
+};
+
+/// The special floors' plates: the wardens' gatehouse (x1), the bosses'
+/// arena (x2) and the throne hall of the last boss (x3). Off: those floors
+/// keep their own ink plates ([towerFloorPlate]) until the user picks.
+const bool towerSpecialPlatesOn = false;
+const Map<int, String> towerSpecialPlateKeys = {
+  5: 'x1',
+  15: 'x1',
+  25: 'x1',
+  10: 'x2',
+  20: 'x2',
+  30: 'x3',
+};
+
+/// The key of [floor]'s plate in Art's full set, or null (a special floor
+/// with its own plate, a floor beyond the set).
+String? towerPlateKeyOf(int floor) {
+  if (towerSpecialPlatesOn && towerSpecialPlateKeys.containsKey(floor)) {
+    return towerSpecialPlateKeys[floor];
+  }
+  if (towerFloorPlate(floor) != null) return null;
+  final keys = towerPlateKeys[towerPlateBandOf(floor)]!;
+  return keys[(floor - 1) % keys.length];
+}
+
+/// The picture of [floor] from the full set, or null.
+String? towerPlateAsset(int floor) {
+  final key = towerPlateKeyOf(floor);
+  return key == null ? null : 'assets/visuals/tower_plates/plate_$key.png';
+}
+
+/// What the bonfire's ground table ([towerBandGround]) is read by on [floor]:
+/// the band for the old plates, key 1 (the standard floor line: the fire at
+/// x122 of 180, the feet on row 301 of 320, as Art's stage check) for a plate
+/// of the full set, which stays so unless a plate needs its own entry.
+int towerGroundKeyOf(int floor) =>
+    towerPlateKeyOf(floor) == null ? towerPlateBandOf(floor) : 1;
+
 /// The painted scene of the fight on [floor] (Art's ink scenes, 360 x 640:
 /// Lower Stairs, Middle Halls, the Crown), cropped into the foes' and the
 /// hero's panels; and the dice plate of the same band, the ground seen from
 /// above, under the dice (v1.1008).
 String towerFightScene(int floor) =>
-    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_scene.png';
+    'assets/visuals/tower_ink/fight_band${towerPlateBandOf(floor)}_scene.png';
 String towerFightDicePlate(int floor) =>
-    'assets/visuals/tower_ink/fight_band${towerBandOf(floor)}_dice.png';
+    'assets/visuals/tower_ink/fight_band${towerPlateBandOf(floor)}_dice.png';
 
 /// The picture of a special floor: the wardens (5, 15, 25) and the bosses (10,
 /// 20, 30) each have their own; null for an ordinary floor.
-String? towerFloorPlate(int floor) => switch (floor) {
-      5 || 15 || 25 => 'assets/visuals/tower_ink/tower_ward$floor.png',
-      10 || 20 || 30 => 'assets/visuals/tower_ink/tower_boss$floor.png',
-      _ => null,
-    };
+String? towerFloorPlate(int floor) =>
+    towerSpecialPlatesOn && towerSpecialPlateKeys.containsKey(floor)
+        ? null
+        : switch (floor) {
+            5 || 15 || 25 => 'assets/visuals/tower_ink/tower_ward$floor.png',
+            10 || 20 || 30 => 'assets/visuals/tower_ink/tower_boss$floor.png',
+            _ => null,
+          };
 
 /// The picture of a floor's event while it is on offer (TowerEventView's
 /// `background`: 'parley', 'merchant' (the shop, the Stair-Chandler's) or
@@ -112,7 +197,8 @@ class TowerBackdrop extends StatelessWidget {
               (descent
                   ? descentPlate(floor)
                   : towerFloorPlate(floor) ??
-                      towerBackdropAsset(towerBandOf(floor))),
+                      towerPlateAsset(floor) ??
+                      towerBackdropAsset(towerPlateBandOf(floor))),
           key: const Key('tower_backdrop'),
           fit: BoxFit.cover,
           filterQuality: FilterQuality.none,
@@ -121,19 +207,22 @@ class TowerBackdrop extends StatelessWidget {
         ),
         ColoredBox(
           color: ground.withValues(
-            alpha:
-                towerBandOf(floor) == 3 ? _towerCrownVeil : _towerBackdropVeil,
+            alpha: towerPlateBandOf(floor) == 3
+                ? _towerCrownVeil
+                : _towerBackdropVeil,
           ),
         ),
-        if (stage != null) Positioned.fill(child: stage!),
+        // Its own layer: the fire and the hero repaint without the plate.
+        if (stage != null)
+          Positioned.fill(child: RepaintBoundary(child: stage)),
         // The season's leaves and petals: over the picture, under every
         // control and text, never over them (the user's weather rule).
         if (inkWeatherClockOf(context)?.season case final season?
-            when season != TowerSeason.winter)
+            when season != TowerSeason.winter && towerSeasonLeavesOn)
           InkSeasonLayer(season: season),
         // The fog's mist: over the picture, under every control.
         const InkMist(),
-        if (towerBandOf(floor) == 3)
+        if (towerPlateBandOf(floor) == 3)
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

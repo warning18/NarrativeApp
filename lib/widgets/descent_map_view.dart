@@ -12,7 +12,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/tower/descent_map.dart';
-import '../data/tower/tower_descent.dart' show descentMapOfRun;
+import '../data/tower/tower_descent.dart'
+    show descentMapOfRun, descentNodeIsElite;
+import '../data/tower/tower_hero.dart' show TowerData;
 import '../data/tower/tower_run.dart' show TowerRun;
 import '../l10n/app_locale.dart';
 import '../l10n/app_strings.dart';
@@ -41,7 +43,7 @@ enum DescentNodeState {
 /// Where the party is on [map]: the [path] it took (node ids, the way in
 /// first; empty before the first step) and what follows from it.
 class DescentProgress {
-  DescentProgress(this.map, List<String> path)
+  DescentProgress(this.map, List<String> path, {this.elite = const {}})
       : path = List.unmodifiable(path),
         assert(path.isEmpty || descentPathValid(map, path)) {
     final from = here;
@@ -60,11 +62,31 @@ class DescentProgress {
   }
 
   /// The progress of a descent [run] (its map from its seed, its path).
-  factory DescentProgress.ofRun(TowerRun run) =>
-      DescentProgress(descentMapOfRun(run), run.path);
+  /// With the Tower's [data], the Fight nodes whose fight rolled its Elite
+  /// show the skull (#1860, Core's descentNodeIsElite): the map never says
+  /// "Fight" for an Elite.
+  factory DescentProgress.ofRun(TowerRun run, {TowerData? data}) {
+    final map = descentMapOfRun(run);
+    return DescentProgress(map, run.path, elite: {
+      if (data != null)
+        for (final n in map.nodes.values)
+          if (n.kind == DescentNodeKind.fight &&
+              descentNodeIsElite(run, n, data))
+            n.id,
+    });
+  }
 
   final DescentMap map;
   final List<String> path;
+
+  /// The Fight nodes whose fight is an Elite (shown as Elite nodes).
+  final Set<String> elite;
+
+  /// The kind a node shows: an Elite for a Fight node whose fight is one.
+  DescentNodeKind kindOf(DescentNode n) =>
+      n.kind == DescentNodeKind.fight && elite.contains(n.id)
+          ? DescentNodeKind.elite
+          : n.kind;
   final Set<String> _next = {};
   final Set<String> _open = {};
 
@@ -394,7 +416,7 @@ class DescentRoutePainter extends CustomPainter {
             ..color = _done
             ..strokeWidth = 2);
     }
-    paintDescentSign(canvas, n.kind, c, s * 0.5, colour, ground);
+    paintDescentSign(canvas, progress.kindOf(n), c, s * 0.5, colour, ground);
     if (state == DescentNodeState.here && head) {
       // The party: a hooded head on the node's corner.
       final h = Offset(r.right - 2, r.top + 2);
@@ -725,10 +747,15 @@ class DescentNodeCard extends StatelessWidget {
     this.then = const [],
     this.lit = false,
     this.done = false,
+    this.warning,
     this.onTap,
   });
 
   final DescentNodeKind kind;
+
+  /// The fight's condition told before it (an Ambush, the Dark), as the
+  /// Tower's red tag: one line under the name, none when there is none.
+  final Widget? warning;
 
   /// What the node holds, in one line (Core's and Narrative's to give).
   final String? line;
@@ -788,6 +815,9 @@ class DescentNodeCard extends StatelessWidget {
                                 fontFamily: InkFonts.prose,
                                 fontSize: 13,
                                 color: inkGrey)),
+                      if (warning case final w?)
+                        Padding(
+                            padding: const EdgeInsets.only(top: 4), child: w),
                     ],
                   ),
                 ),
@@ -847,6 +877,7 @@ class DescentDepthView extends StatefulWidget {
     super.key,
     required this.progress,
     this.lineOf,
+    this.warningOf,
     this.onGo,
     this.onOpenMap,
   });
@@ -855,6 +886,9 @@ class DescentDepthView extends StatefulWidget {
 
   /// One line on what a node holds; null shows the name alone.
   final String? Function(DescentNode node)? lineOf;
+
+  /// The warning a way's card shows (DescentNodeCard.warning); null, none.
+  final Widget? Function(DescentNode node)? warningOf;
   final ValueChanged<DescentNode>? onGo;
   final VoidCallback? onOpenMap;
 
@@ -913,7 +947,7 @@ class _DescentDepthViewState extends State<DescentDepthView> {
                   if (here != null)
                     DescentNodeCard(
                         key: const Key('descent_here'),
-                        kind: here.kind,
+                        kind: progress.kindOf(here),
                         done: true),
                   const SizedBox(height: 12),
                   if (ways.isNotEmpty)
@@ -936,11 +970,12 @@ class _DescentDepthViewState extends State<DescentDepthView> {
                               padding: const EdgeInsets.only(bottom: 8),
                               child: DescentNodeCard(
                                 key: Key('descent_way_${n.id}'),
-                                kind: n.kind,
+                                kind: progress.kindOf(n),
                                 line: widget.lineOf?.call(n),
+                                warning: widget.warningOf?.call(n),
                                 then: [
                                   for (final m in progress.map.nextOf(n.id))
-                                    m.kind
+                                    progress.kindOf(m)
                                 ],
                                 lit: picked?.id == n.id,
                                 onTap: () => setState(() => _picked = n.id),
@@ -1007,11 +1042,15 @@ class DescentMapScreen extends StatefulWidget {
       {super.key,
       required this.progress,
       this.lineOf,
+      this.warningOf,
       this.onGo,
       this.fell = const {}});
 
   final DescentProgress progress;
   final String? Function(DescentNode node)? lineOf;
+
+  /// The warning the picked node's card shows (DescentNodeCard.warning).
+  final Widget? Function(DescentNode node)? warningOf;
 
   /// Called with the way picked; the page closes first.
   final ValueChanged<DescentNode>? onGo;
@@ -1066,8 +1105,9 @@ class _DescentMapScreenState extends State<DescentMapScreen> {
                             color: inkGrey))
                     : DescentNodeCard(
                         key: const Key('descent_map_picked'),
-                        kind: picked.kind,
+                        kind: widget.progress.kindOf(picked),
                         line: widget.lineOf?.call(picked),
+                        warning: widget.warningOf?.call(picked),
                         lit: canGo,
                         done: widget.progress.stateOf(picked.id) ==
                                 DescentNodeState.travelled ||

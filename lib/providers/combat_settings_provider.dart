@@ -1,5 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show Provider, WidgetRef;
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../theme/fight_pace.dart';
 
 /// An on/off setting saved in [SharedPreferences] under [prefsKey]. It
 /// starts at [defaultValue] and takes the saved value a moment later;
@@ -50,6 +54,14 @@ final trembleEnabledProvider = _flag('combat_tremble_enabled', true);
 /// tap on a die of a fight, once: v2.10.269). Off until then.
 final faceTipSeenProvider = _flag('fight_face_tip_seen', false);
 
+/// Whether the new fight page's "Tap a foe to aim" hint has been shown (a
+/// first fight against two foes or more, once). Off until then.
+final aimHintSeenProvider = _flag('fight_aim_hint_seen', false);
+
+/// Whether the new fight page's "Tap to hurry" hint has been shown (the
+/// foes' turn of a first fight, once). Off until then.
+final hurryHintSeenProvider = _flag('fight_hurry_hint_seen', false);
+
 /// Whether the hero breathes (and walks in) where they stand, from Art's
 /// strips (widgets/hero_anim.dart); off, the still figure stays. On by default.
 final heroIdleAnimProvider = _flag('hero_idle_anim', true);
@@ -66,17 +78,10 @@ final chestAutoOpenProvider = _flag('combat_chest_auto_open', false);
 /// the next one.
 final towerAutoFirstRollProvider = _flag('tower_auto_first_roll', false);
 
-/// Whether the Tower's fast rounds play an easy floor's fight by themselves
-/// (the F8 note's C, tower_fast_rounds.dart): the fight's FAST pill is this
-/// switch, kept from one fight to the next. Defaults to off. Only floors
-/// that offer them (no warden or boss, Heat 3 or less) and a hero above half
-/// health play fast.
-final towerFastRoundsProvider = _flag('tower_fast_rounds', false);
-
 /// The foes' own dice decide their turns (foe_real_dice.dart, the user's
-/// Option B): a trial, off; a climb takes it as it begins
-/// (TowerRun.foeRealDice).
-final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', false);
+/// Option B): on by default since v2.10.393 (the user's "enemy die like the
+/// player's"); a climb takes it as it begins (TowerRun.foeRealDice).
+final towerFoeRealDiceProvider = _flag('tower_foe_real_dice', true);
 
 /// Whether alignment has consequences on the road: angels hunting an
 /// Evil character, demons hunting a Good one, and temptations courting a
@@ -178,11 +183,13 @@ class _DiceSpeedNotifier extends StateNotifier<DiceSpeed> {
     final saved = prefs.getString(prefsKey);
     state = DiceSpeed.values
         .firstWhere((v) => v.name == saved, orElse: () => DiceSpeed.normal);
+    PaceNow.fastForward = state != DiceSpeed.normal;
   }
 
   Future<void> set(DiceSpeed value) async {
     _changed = true;
     state = value;
+    PaceNow.fastForward = value != DiceSpeed.normal;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(prefsKey, value.name);
   }
@@ -191,6 +198,92 @@ class _DiceSpeedNotifier extends StateNotifier<DiceSpeed> {
 /// How fast a fight's dice are thrown (see [DiceSpeed]).
 final diceSpeedProvider = StateNotifierProvider<_DiceSpeedNotifier, DiceSpeed>(
     (ref) => _DiceSpeedNotifier());
+
+class _PaceNotifier extends StateNotifier<FightPace> {
+  _PaceNotifier(this.prefsKey, {required this.isAction})
+      : super(FightPace.normal) {
+    _load();
+  }
+
+  final String prefsKey;
+  final bool isAction;
+  bool _changed = false;
+
+  void _publish(FightPace v) {
+    if (isAction) {
+      PaceNow.chosenAction = v.factor;
+    } else {
+      PaceNow.chosenAnim = v.factor;
+    }
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_changed || !mounted) return;
+    final saved = prefs.getString(prefsKey);
+    state = FightPace.values
+        .firstWhere((v) => v.name == saved, orElse: () => FightPace.normal);
+    _publish(state);
+  }
+
+  Future<void> set(FightPace value) async {
+    _changed = true;
+    state = value;
+    _publish(value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(prefsKey, value.name);
+  }
+}
+
+/// The pace of a fight's turns (see [FightPace]).
+final actionPaceProvider = StateNotifierProvider<_PaceNotifier, FightPace>(
+    (ref) => _PaceNotifier('fight_action_pace', isAction: true));
+
+/// The speed of a fight's animations (see [FightPace]).
+final animPaceProvider = StateNotifierProvider<_PaceNotifier, FightPace>(
+    (ref) => _PaceNotifier('fight_anim_pace', isAction: false));
+
+/// The one fight speed the settings show (the UX review of 26 December): the
+/// three older settings (the dice speed, the action pace, the animation speed)
+/// measured one thing three ways. [slow], [normal] and [fast] are the paces,
+/// [faster] and [fastest] the dice at 2x and 4x (which override the paces).
+enum FightSpeed {
+  slow(DiceSpeed.normal, FightPace.slow),
+  normal(DiceSpeed.normal, FightPace.normal),
+  fast(DiceSpeed.normal, FightPace.fast),
+  faster(DiceSpeed.double, FightPace.fast),
+  fastest(DiceSpeed.quad, FightPace.fast);
+
+  const FightSpeed(this.dice, this.pace);
+
+  /// What it sets: the dice speed and both paces.
+  final DiceSpeed dice;
+  final FightPace pace;
+
+  /// The speed the three older settings come to, the nearest: a dice speed
+  /// above 1x wins; else the action pace (the animation speed follows it).
+  static FightSpeed of(DiceSpeed dice, FightPace action) => switch (dice) {
+        DiceSpeed.double => faster,
+        DiceSpeed.quad => fastest,
+        DiceSpeed.normal => switch (action) {
+            FightPace.slow => slow,
+            FightPace.normal => normal,
+            FightPace.fast => fast,
+          },
+      };
+}
+
+/// The fight speed now, from the three settings (an old choice is carried to
+/// the nearest speed).
+final fightSpeedProvider = Provider<FightSpeed>((ref) =>
+    FightSpeed.of(ref.watch(diceSpeedProvider), ref.watch(actionPaceProvider)));
+
+/// Sets the three settings to [speed].
+Future<void> setFightSpeed(WidgetRef ref, FightSpeed speed) async {
+  await ref.read(diceSpeedProvider.notifier).set(speed.dice);
+  await ref.read(actionPaceProvider.notifier).set(speed.pace);
+  await ref.read(animPaceProvider.notifier).set(speed.pace);
+}
 
 /// Whether a story choice that moves the clans says so, in a muted line
 /// under it: "Vigil +5 · Dominion −5" (v1.195, see politicsHint). A

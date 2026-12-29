@@ -6,21 +6,24 @@
 // stall is under closed cloth before landing 21 and the third is scenery.
 // What a stall holds and sells is Core's (tower_market.dart); this is the
 // look. Off with [towerMarketScreenOn], as in most tests.
+import 'descent_words.dart';
 import 'package:flutter/material.dart';
 
 import '../../widgets/pixel_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/tower/tower_floor9_stall.dart' show towerFloor9Stall;
 import '../../data/tower/tower_coin_sink.dart' show towerSmithDiceOf;
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
 import '../../data/tower/tower_market.dart';
+import '../../data/tower/tower_tables.dart' show TowerTableKind;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_events.dart'
     show
         towerBloodHone,
-        towerBuy,
         towerBuyExtraBoon,
         towerSmith,
+        towerSmithSkillsOf,
         towerSmithableFaces;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
@@ -30,8 +33,9 @@ import 'tower_bonfire.dart';
 import 'tower_coin_view.dart' show TowerCoinChip;
 import 'tower_merchant_keeper.dart';
 import 'tower_floor_header.dart';
-import 'tower_offer_view.dart' show towerDieName;
+import 'tower_offer_view.dart' show TowerOfferView, towerDieName;
 import 'tower_providers.dart';
+import 'tower_stall_gear.dart';
 import 'tower_store_menu.dart';
 
 /// Whether a Market is its own screen (the app); the tests keep the store's
@@ -94,7 +98,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
     return TowerStoreMenu(
       goods: market.stalls[i].goods,
       wallet: run.coins,
-      onBuy: (id) => tower.setRun(towerBuy(_now(), data, id)),
+      onBuy: (id) => towerBuyAsking(context, this.ref, _now(), data, id),
       onBuyExtra: () => tower.setRun(
           towerBuyExtraBoon(_now(), data, hero: towerHeroOf(_now(), data))),
       smithDice: [
@@ -102,6 +106,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
           (index: k, name: towerDieName(ref, id)),
       ],
       smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+      smithSkills: (die) => towerSmithSkillsOf(run, data, die, hero: hero),
       onSmith: (die, face) => tower.setRun(
           towerSmith(_now(), data, die, face, hero: towerHeroOf(_now(), data))),
       onBlood: (die, face) => tower.setRun(towerBloodHone(
@@ -293,6 +298,9 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
 
   String _greeting(WidgetRef ref, TowerStallKeeper k) => switch (k) {
         TowerStallKeeper.smith => tr(ref, 'tower_market_greet_smith'),
+        // Floor 9's (tower_floor9_stall.dart): who waits on the next floor.
+        _ when widget.market.floor == towerFloor9Stall =>
+          tr(ref, 'tower_market_greet_floor9'),
         _ => tr(ref, 'tower_market_greet_trader'),
       };
 
@@ -303,8 +311,65 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
         TowerStallKeeper.closed => tr(ref, 'tower_market_closed'),
       };
 
+  /// The three cards of a boon bought here: the same table as a floor's stall
+  /// (tower_stall_boon_table). A card taken goes to the hero and the Market
+  /// comes back (a second boon deals its own three); Not now leaves, as on the
+  /// floor (the rule for what leaving takes is Core's).
+  Widget _boonTable(TowerRun run) => PopScope(
+        // The Back arrow does not leave with a card taken for you: the boon
+        // is paid for, so it says to choose one (the run keeps the table).
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(
+                key: const Key('tower_boon_choose_first'),
+                content: Text(tr(ref, 'tower_boon_choose'))));
+        },
+        child: Scaffold(
+          key: const Key('tower_market_boon'),
+          appBar: AppBar(
+              title: Text(tr(ref, 'tower_market_title')),
+              automaticallyImplyLeading: false),
+          body: TowerBackdrop(
+            floor: run.floor,
+            child: SafeArea(
+              // The table's list pads 8 left and 16 right (the tabs' side) and
+              // the fan leans left: 20 more on the left centres it, and keeps
+              // the left card's edge off the screen's (checked at 360).
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20),
+                child: TowerOfferView(
+                  key: const Key('tower_stall_boon_table'),
+                  run: run.copyWith(
+                      offer: run.stallOffer, table: TowerTableKind.loot),
+                  data: widget.data,
+                  boon: true,
+                  // No way out but a card: the boon is paid for.
+                  onPick: (i) => i == null
+                      ? null
+                      : ref.read(towerProvider.notifier).takeStallBoon(i),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    // A boon bought at the trader: its three cards come to the table here, as
+    // on a floor's own stall (#1741); the shop pop-in closes to show them.
+    ref.listen(towerProvider, (prev, next) {
+      final had = prev?.value?.run?.stallOffer.isNotEmpty ?? false;
+      final has = next.value?.run?.stallOffer.isNotEmpty ?? false;
+      if (!had && has && _open != null) {
+        Navigator.of(context, rootNavigator: true).maybePop();
+      }
+    });
+    final live = ref.watch(towerProvider).value?.run ?? widget.run;
+    if (live.stallOffer.isNotEmpty) return _boonTable(live);
     final run = widget.run;
     // The merchants who sell here sit in front of the fire; a closed stall is
     // not drawn (the user, 9 December: the Market is the bonfire stage with its
@@ -313,7 +378,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
       for (final (i, s) in widget.market.stalls.indexed)
         if (s.open) i,
     ];
-    final band = towerBandOf(run.floor);
+    final band = towerGroundKeyOf(run.floor);
     return Scaffold(
       key: const Key('tower_market'),
       appBar: AppBar(
@@ -321,7 +386,8 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
         actions: [
           IconButton(
             key: const Key('tower_market_leave_icon'),
-            tooltip: tr(ref, 'tower_merchant_leave'),
+            tooltip: tr(ref,
+                towerKeyFor('tower_merchant_leave', descent: run.isDescent)),
             icon: const Icon(Icons.logout),
             onPressed: widget.onLeave,
           ),
@@ -364,7 +430,10 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
                       backgroundColor: inkBlack,
                       side: const BorderSide(color: inkPaper)),
                   onPressed: widget.onLeave,
-                  child: Text(tr(ref, 'tower_merchant_leave')),
+                  child: Text(tr(
+                      ref,
+                      towerKeyFor('tower_merchant_leave',
+                          descent: run.isDescent))),
                 ),
               ),
             ]),

@@ -75,6 +75,7 @@ import '../data/throne.dart'
         pledgedFlag,
         throneWinnerFlag;
 import '../l10n/app_locale.dart';
+import '../l10n/app_strings.dart' show labelCalling;
 import '../models/ally_state.dart';
 import '../models/item_origin.dart';
 import '../models/story_node.dart' show placeFoundFlag;
@@ -207,8 +208,13 @@ class PlayerSessionNotifier extends _SessionNotifierBase
   /// the roster (wave 17: `ally_<id>` while recruited, `devoted_<id>` once
   /// Devoted), whichever path moved approval or the roster.
   @override
-  set state(PlayerSession value) =>
-      super.state = value.withCompanionFlagsSynced();
+  set state(PlayerSession value) {
+    super.state = value.withCompanionFlagsSynced();
+    // The story's hero words the calling's own labels (app_strings.dart's
+    // labelCalling); a detached session (a Tower fight's) leaves it to the
+    // fight screen.
+    if (!_detached) labelCalling = value.professionId;
+  }
 
   @override
   PlayerSession get state => super.state;

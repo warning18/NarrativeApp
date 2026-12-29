@@ -82,7 +82,8 @@ void main() {
   testWidgets('the five callings are drawn as the chosen people; a tap picks',
       (tester) async {
     await boot(tester, 'en', 412);
-    expect(find.byKey(const Key('rp_callings_row')), findsOneWidget);
+    // No heading over the tiles: step 1 names the people (round 2).
+    expect(find.byKey(const Key('rp_callings_row')), findsNothing);
     for (final c in callings) {
       final tile = find.byKey(Key('rp_calling_tile_$c'));
       expect(tile, findsOneWidget, reason: c);
@@ -108,7 +109,7 @@ void main() {
     expect(
         find.descendant(
             of: find.byKey(const Key('rp_doll_choose')),
-            matching: find.text('Choose the Mage')),
+            matching: find.text('Choose the Drawer')),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -140,7 +141,8 @@ void main() {
 
   testWidgets('320 wide in French: nothing overflows', (tester) async {
     await boot(tester, 'fr', 320);
-    expect(find.byKey(const Key('rp_callings_row')), findsOneWidget);
+    // No heading over the tiles: step 1 names the people (round 2).
+    expect(find.byKey(const Key('rp_callings_row')), findsNothing);
     await shot(tester, 'step2-elf-320-fr');
     await tester.tap(find.byKey(const Key('rp_calling_tile_ranger')));
     await settleRounds(tester, rounds: 8, realMs: 40);
@@ -150,6 +152,10 @@ void main() {
   testWidgets("the hero's clans show with Core's switch on", (tester) async {
     await boot(tester, 'en', 412, clans: true);
     await tester.tap(find.byKey(const Key('rp_calling_tile_warrior')));
+    await settleRounds(tester, rounds: 12, realMs: 60);
+    // Behind "Paths and clans" since 2.10.548 (the user's A3).
+    expect(find.byKey(const Key('rp_hero_clans')), findsNothing);
+    await tester.tap(find.byKey(const Key('tower_calling_paths_warrior')));
     await settleRounds(tester, rounds: 12, realMs: 60);
     expect(find.byKey(const Key('rp_hero_clans')), findsOneWidget);
     await shot(tester, 'step2-elf-412-en-clans');

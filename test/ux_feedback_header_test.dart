@@ -25,8 +25,10 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/todays_fight_page.dart';
 
 void main() {
+  pinTodaysFightPage();
   final shots = Platform.environment['UX_SHOTS'];
   setUp(() {
     rootBundle.clear();
@@ -113,10 +115,6 @@ void main() {
 
     // The Tower fight: the same.
     await tapKey2('tower_fight');
-    final eb = find.text('Enter Battle');
-    await tester.ensureVisible(eb.first);
-    await tester.pump();
-    await tester.tap(eb.first);
     await settle(14);
     r = button();
     expect(r.top, greaterThanOrEqualTo(24));

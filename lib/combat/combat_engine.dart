@@ -288,6 +288,8 @@ PlayerActionResult resolvePlayerFace(
   int armor = 0,
 }) {
   String t(String key) => trFor(language, key);
+  // French sets a space before a colon (non-breaking, so the line never starts with it).
+  final colon = language == AppLanguage.fr ? '\u00A0:' : ':';
   int withCrit(int rawDamage) => forceCritical
       ? criticalDamage(rawDamage)
       : _withCritical(rawDamage, luck, random, critChanceBonus);
@@ -301,7 +303,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: 0,
         blockAmount: 0,
         isCritical: crit,
-        message: '${face.faceName}: ${t('you_deal_prefix')} $damage '
+        message: '${face.faceName}$colon ${t('you_deal_prefix')} $damage '
             '${t('damage_word')}${crit ? ' ${t('critical_hit_suffix')}' : ''}.',
       );
     case 'Defend':
@@ -310,7 +312,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: 0,
         blockAmount: face.value,
         message:
-            '${face.faceName}: ${t('you_brace_prefix')} ${face.value} ${t('block_word')}.',
+            '${face.faceName}$colon ${t('you_brace_prefix')} ${face.value} ${t('block_word')}.',
       );
     case 'Skill':
       final effectiveSkillId =
@@ -415,8 +417,11 @@ PlayerActionResult resolvePlayerFace(
         if (manaGain > 0)
           '${t('you_recover_prefix')} $manaGain ${t('mana_label')}',
       ];
-      final message =
-          statParts.isEmpty ? flavor : '$flavor ${statParts.join(', ')}.';
+      // The numbers open a sentence after the flavour: a capital first.
+      final stats = statParts.join(', ');
+      final message = statParts.isEmpty
+          ? flavor
+          : '$flavor ${stats[0].toUpperCase()}${stats.substring(1)}.';
       return PlayerActionResult(
         damageDealt: damage,
         healingDone: healAmount,
@@ -434,7 +439,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: healAmount,
         blockAmount: 0,
         message:
-            '${face.faceName}: ${t('you_recover_prefix')} $healAmount ${t('hp_label')}.',
+            '${face.faceName}$colon ${t('you_recover_prefix')} $healAmount ${t('hp_label')}.',
       );
     case 'Mana':
       final manaGain = face.value + wisdomManaBonus;
@@ -444,7 +449,7 @@ PlayerActionResult resolvePlayerFace(
         blockAmount: 0,
         manaGained: manaGain,
         message:
-            '${face.faceName}: ${t('you_recover_prefix')} $manaGain ${t('mana_label')}.',
+            '${face.faceName}$colon ${t('you_recover_prefix')} $manaGain ${t('mana_label')}.',
       );
     case 'Empty':
     default:
@@ -453,7 +458,7 @@ PlayerActionResult resolvePlayerFace(
         healingDone: 0,
         blockAmount: 0,
         message:
-            '${face.faceName.isEmpty ? t('miss_label') : face.faceName}: ${t('nothing_happens')}',
+            '${face.faceName.isEmpty ? t('miss_label') : face.faceName}$colon ${t('nothing_happens')}',
       );
   }
 }
@@ -837,7 +842,73 @@ int skillTierUpgradeCost(int currentTier) => (currentTier + 1) * 1000;
 /// mutates the shared skills-db record itself (enemies read from the same
 /// table via their own skillID references), so callers apply this to a
 /// per-actor copy right before resolving a face, not to the db in place.
-Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
+///
+/// [wardRanks] (a climb begun with it, TowerRun.wardRanks): a ward that
+/// deals no damage gains one block a tier and stays a ward, instead of a
+/// multiplier that made it a strike for 1 (#1842).
+/// [rankFloor] (rules 33, TowerRun.rankFloor): each tier gains at least one
+/// on the skill's main number ([skillPowerAt]) for a hero of [baseDamage]
+/// (a step that already moves keeps its own); Channel and Prayer one mana a
+/// tier and no strike.
+Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier,
+    {bool wardRanks = false, int baseDamage = 0, bool rankFloor = false}) {
+  final floored = rankFloor && tier > 0
+      ? _rankFloored(skill, tier, wardRanks: wardRanks, baseDamage: baseDamage)
+      : null;
+  if (floored != null) return floored;
+  return _applySkillTier(skill, tier, wardRanks: wardRanks);
+}
+
+/// [skill] at [tier] with r1's floor: every tier one more on its main
+/// number than the tier below at least (the tier below floored too).
+Map<String, dynamic>? _rankFloored(Map<String, dynamic> skill, int tier,
+    {required bool wardRanks, required int baseDamage}) {
+  final natural = _applySkillTier(skill, tier, wardRanks: wardRanks);
+  final strikes = ((skill['damageMod'] as num?)?.toInt() ?? 0) > 0 ||
+      ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0) > 1.0;
+  int damageOf(Map<String, dynamic> s) =>
+      ((baseDamage + ((s['damageMod'] as num?)?.toInt() ?? 0)) *
+              ((s['damageMultiplier'] as num?)?.toDouble() ?? 1.0) *
+              SkillExtras.fromRecord(s).strikes)
+          .round();
+  if (strikes) {
+    final below = tier == 1
+        ? damageOf(_applySkillTier(skill, 0, wardRanks: wardRanks))
+        : damageOf(_rankFloored(skill, tier - 1,
+                wardRanks: wardRanks, baseDamage: baseDamage) ??
+            _applySkillTier(skill, tier - 1, wardRanks: wardRanks));
+    var out = natural;
+    var extra = 0;
+    while (damageOf(out) <= below && extra < 50) {
+      extra++;
+      out = {
+        ...natural,
+        'damageMod': ((natural['damageMod'] as num?)?.toInt() ?? 0) + extra,
+      };
+    }
+    return out;
+  }
+  final heal = (skill['healAmount'] as num?)?.toInt() ?? 0;
+  if (heal > 0) {
+    final now = (natural['healAmount'] as num?)?.toInt() ?? 0;
+    return {...natural, 'healAmount': max(now, heal + tier)};
+  }
+  final mana = (skill['manaGain'] as num?)?.toInt() ?? 0;
+  // Channel and Prayer: one mana a rank, and their multiplier kept (no
+  // strike for 1 that the +0.1 a tier gave them, Core-2's #1842 note).
+  if (mana > 0) {
+    return {
+      ...natural,
+      'manaGain': mana + tier,
+      'damageMultiplier': (natural['baseMultiplier'] as num?)?.toDouble() ??
+          ((skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0),
+    };
+  }
+  return natural;
+}
+
+Map<String, dynamic> _applySkillTier(Map<String, dynamic> skill, int tier,
+    {bool wardRanks = false}) {
   // A skill that trades its hit for a Burn (status_effect.dart's `dot`)
   // starts from its traded multiplier; one that gave it all keeps none.
   final traded = withDotTrade(skill);
@@ -845,12 +916,15 @@ Map<String, dynamic> applySkillTier(Map<String, dynamic> skill, int tier) {
   final damageMod = (traded['damageMod'] as num?)?.toInt() ?? 0;
   final healAmount = (traded['healAmount'] as num?)?.toInt() ?? 0;
   final multiplier = (traded['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+  final block = (traded['blockAmount'] as num?)?.toInt() ?? 0;
+  final ward = wardRanks && multiplier == 0 && block > 0;
   return {
     ...traded,
+    if (ward) 'blockAmount': block + tier,
     'damageMod': (damageMod * (1 + 0.25 * tier)).round(),
     'healAmount': (healAmount * (1 + 0.25 * tier)).round(),
     // A skill that traded its whole hit away gains none with its tier.
-    'damageMultiplier': identical(traded, skill) || multiplier != 0
+    'damageMultiplier': !ward && (identical(traded, skill) || multiplier != 0)
         ? multiplier + 0.1 * tier
         : 0.0,
     'skillTier': tier,
@@ -875,10 +949,12 @@ class SkillPower {
 /// multiplier, once per blow, as resolveFace), else its heal, else the mana
 /// it gives, else the block it raises. Null for a skill with none of those.
 /// The Wisdom and alignment bonuses, crits and a channeled face are left
-/// out: the card compares the tiers, not one roll.
+/// out: the card compares the tiers, not one roll. [wardRanks]: a ward's rank
+/// is a block more ([applySkillTier]).
 SkillPower? skillPowerAt(Map<String, dynamic> skill, int tier,
-    {int baseDamage = 0}) {
-  final s = applySkillTier(skill, tier);
+    {int baseDamage = 0, bool wardRanks = false, bool rankFloor = false}) {
+  final s = applySkillTier(skill, tier,
+      baseDamage: baseDamage, wardRanks: wardRanks, rankFloor: rankFloor);
   final damageMod = (s['damageMod'] as num?)?.toInt() ?? 0;
   final multiplier = (s['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
   final extras = SkillExtras.fromRecord(s);
@@ -1051,6 +1127,11 @@ DifficultyCurve difficultyCurveFor({
 /// story draw, a champion or a Tower floor's.
 bool isDescentOnlyEnemy(Object? enemy) =>
     enemy is Map && enemy['descentOnly'] == true;
+
+/// Whether [enemy] is met only in the Tower (its giants, `towerOnly`):
+/// never a story draw.
+bool isTowerOnlyEnemy(Object? enemy) =>
+    enemy is Map && enemy['towerOnly'] == true;
 
 bool isBossEnemy(String enemyId, Map<String, dynamic> enemy) {
   if (soloOnlyEnemyIds.contains(enemyId)) return true;

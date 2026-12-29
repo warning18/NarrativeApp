@@ -3,6 +3,9 @@
 // Core's and Narrative's (tower_coins.dart, tower_* strings); this file draws
 // them. Coins are the fate coin's picture, marks the ash scrap, so the two
 // never read alike; numbers are in the prose face (the pixel face reads a 5 like an S).
+import '../../widgets/weather_holes.dart' show NoWeather;
+import 'descent_words.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +21,7 @@ import '../../utils/pixel_icons/pixel_icon.dart';
 import 'ink/ink_kit.dart';
 import 'ink/ink_palette.dart';
 import 'tower_heat_view.dart' show towerSeamRadius;
+import '../../widgets/ink_popup.dart';
 
 /// The coin: the fate coin's pixel picture (assets/icons/items/fate_coin.png).
 class TowerCoinDisc extends StatelessWidget {
@@ -48,7 +52,10 @@ class TowerCoinChip extends ConsumerWidget {
   final int coins;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Container(
+  Widget build(BuildContext context, WidgetRef ref) =>
+      NoWeather(child: _build(context, ref));
+
+  Widget _build(BuildContext context, WidgetRef ref) => Container(
         key: const Key('tower_coin_chip'),
         margin: const EdgeInsets.only(top: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -88,7 +95,9 @@ class TowerNextLootChip extends ConsumerWidget {
           borderRadius: BorderRadius.circular(towerSeamRadius),
           color: inkBlack,
           border: Border.all(color: inkGold, width: 1.5)),
-      child: Text(tr(ref, 'tower_next_loot').replaceAll('{n}', '$next'),
+      child: Text(
+          tr(ref, towerKeyFor('tower_next_loot', descent: run.isDescent))
+              .replaceAll('{n}', '$next'),
           style: Theme.of(context)
               .textTheme
               .labelLarge
@@ -106,7 +115,11 @@ class TowerTableCoinRow extends ConsumerWidget {
       required this.held,
       required this.onReroll,
       required this.onBanish,
-      this.onSkip});
+      this.onSkip,
+      this.gap = 12});
+
+  /// The space above the button (none in the offer's fixed foot).
+  final double gap;
 
   final TowerRun run;
 
@@ -122,24 +135,22 @@ class TowerTableCoinRow extends ConsumerWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: inkBlack,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            side: const BorderSide(color: inkPaper, width: 1.2)),
+        backgroundColor: inkPopupFill,
+        shape: InkPopupBorder(pixel: inkPopupPixel(ctx)),
         content: Text(tr(ref, 'tower_banish_confirm'),
             style:
                 Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: inkPaper)),
         actions: [
+          // Cancel in gold, Banish flat red beside it, right-aligned in the
+          // frame like the fight's Retreat (consistency PR 2).
           TextButton(
               key: const Key('tower_banish_no'),
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(tr(ref, 'tower_back'))),
-          InkButton(
-              buttonKey: const Key('tower_banish_yes'),
-              primary: true,
-              intrinsicSafe: true,
-              label: tr(ref, 'tower_banish'),
-              onPressed: () => Navigator.of(ctx).pop(true)),
+              child: Text(tr(ref, 'cancel'))),
+          FilledButton(
+              key: const Key('tower_banish_yes'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(tr(ref, 'tower_banish'))),
         ],
       ),
     );
@@ -200,7 +211,7 @@ class TowerTableCoinRow extends ConsumerWidget {
     final left = towerBanishesPerRun - run.banished.length;
     if (!canReroll && !(canBanish && left > 0)) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.only(top: gap),
       child: InkButton(
         buttonKey: const Key('tower_hand_change'),
         label: tr(ref, 'tower_hand_change'),

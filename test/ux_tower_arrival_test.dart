@@ -1,7 +1,7 @@
 // The floor-arrival pop-in (v2.10.149): a floor with effects opens a pop-in
 // with one row each (Core's towerFloorEffectsOf), a plain floor only a short
 // banner; a tap closes it and the floor under it keeps its taps; it comes
-// once a floor, not again on a resume, and FAST skips it. Pictures with
+// once a floor, not again on a resume. Pictures with
 // UX_SHOTS=<folder>.
 import 'dart:convert';
 import 'dart:io';
@@ -196,11 +196,6 @@ void main() {
       (tester) async {
     await open(tester, busy,
         prefs: {'tower_arrival_seen': '${busy.seed}:${busy.floor}'});
-    expect(find.byKey(const Key('tower_arrival')), findsNothing);
-  });
-
-  testWidgets('FAST rounds skip it', (tester) async {
-    await open(tester, busy, prefs: {'tower_fast_rounds': true});
     expect(find.byKey(const Key('tower_arrival')), findsNothing);
   });
 }

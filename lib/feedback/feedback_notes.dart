@@ -33,10 +33,10 @@ import '../providers/fight_snapshot_provider.dart';
 import '../providers/palette_provider.dart';
 import '../screens/tower/ink/ink_seasons.dart'
     show seasonOfFloor, towerSeasonsLive;
-import '../screens/tower/tower_backdrop.dart' show towerBandOf;
+import '../screens/tower/tower_backdrop.dart' show towerPlateBandOf;
 import '../screens/tower/tower_providers.dart'
     show towerDataProvider, towerProvider;
-import '../screens/tower/tower_sky.dart' show towerDriftOn, towerSkyOf;
+import '../screens/tower/tower_sky.dart' show towerDriftOn, towerSkyOfRun;
 
 /// Whether the feedback button shows (Settings: "Feedback notes"). On by
 /// default for now.
@@ -327,6 +327,8 @@ String feedbackScreenWords(String type) {
 FeedbackNote captureFeedback(WidgetRef ref, BuildContext context,
     {required String comment, PageRoute<dynamic>? page, bool overlay = false}) {
   final media = MediaQuery.of(context);
+  // The phone's own screen: a page is told only its room (main.dart).
+  final phone = MediaQueryData.fromView(View.of(context)).size;
   final screenType = feedbackScreenOf(page);
   final now = DateTime.now();
   final fight = ref.read(combatActiveProvider);
@@ -349,7 +351,7 @@ FeedbackNote captureFeedback(WidgetRef ref, BuildContext context,
       ('language', ref.read(appLanguageProvider).name),
       (
         'size',
-        '${media.size.width.round()} x ${media.size.height.round()} dp, '
+        '${phone.width.round()} x ${phone.height.round()} dp, '
             'text scale ${media.textScaler.scale(1).toStringAsFixed(2)}'
       ),
       (
@@ -372,8 +374,7 @@ String _on(bool v) => v ? 'on' : 'off';
 /// The Tower's run and step, for a note.
 List<FeedbackLine> _towerLines(WidgetRef ref, TowerRun run) {
   final data = ref.read(towerDataProvider).value;
-  final sky = towerSkyOf(run.seed, run.floor,
-      rules: run.rules, clearUntil: run.skyClearUntil);
+  final sky = towerSkyOfRun(run, run.floor);
   final health = data == null ? '${run.health}' : null;
   var healthText = health ?? '${run.health}';
   if (data != null) {
@@ -395,7 +396,7 @@ List<FeedbackLine> _towerLines(WidgetRef ref, TowerRun run) {
   ];
   return [
     ('seed', '${run.seed}'),
-    ('floor', '${run.floor} (band ${towerBandOf(run.floor)})'),
+    ('floor', '${run.floor} (band ${towerPlateBandOf(run.floor)})'),
     ('calling', run.professionId),
     ('people', run.raceId),
     ('heat', '${run.heat}'),

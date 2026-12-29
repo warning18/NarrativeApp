@@ -21,12 +21,18 @@ import 'support/tower_sweep.dart';
 
 const _seeds = 60;
 
-/// (won the top, sum of the floors reached) of [calling]'s careful player.
-({int top, int floorSum}) _careful(String calling) {
+/// The careful mage's seeds (v2.10.447): on 60 its top moved 14 to 16 with
+/// the fourth clan while 240 seeds put it at 21-22 % with or without it, so
+/// its ceiling reads 240 seeds (the same 25 %, not looser).
+const _mageSeeds = 240;
+
+/// (won the top, sum of the floors reached) of [calling]'s careful player
+/// on seeds 1 to [seeds].
+({int top, int floorSum}) _careful(String calling, {int seeds = _seeds}) {
   final data = towerDataFromAssets();
   ({int top, int floorSum}) play(String policy) {
     var top = 0, floorSum = 0;
-    for (var seed = 1; seed <= _seeds; seed++) {
+    for (var seed = 1; seed <= seeds; seed++) {
       final climb = sweepClimb(
           seed, 0, policy, 'all', towerAllUnlocked, calling, data, false);
       if (climb['status'] == 'won') top++;
@@ -44,23 +50,67 @@ void main() {
   setUp(() => simSpellFirst = true);
   tearDown(() => simSpellFirst = false);
 
-  test('the careful cleric, every unlock, Heat 0', () {
-    final pin = _careful('cleric');
-    expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
-        reason: 'the careful cleric wins far more than the retune allows');
-    // v2.10.326 (proposal A, Smite ×1.15): was 10 / 1415.
-    // v2.10.335 (rules 22): was 7 / 1355.
-    expect(pin, (top: 10, floorSum: 1372));
-  });
+  // The careful cleric reads 2,400 seeds in its own file
+  // (tower_careful_cleric_cap_test.dart, the user's decision of 25
+  // December 2026).
 
   test('the careful mage, every unlock, Heat 0', () {
-    final pin = _careful('mage');
-    expect(pin.top, lessThanOrEqualTo(_seeds * 0.25),
+    final pin = _careful('mage', seeds: _mageSeeds);
+    expect(pin.top, lessThanOrEqualTo(_mageSeeds * 0.25),
         reason: 'the careful mage wins far more than the retune allows');
     // v2.10.326 (proposal A): was 6 / 1234.
     // v2.10.335 (rules 22): was 5 / 1262.
     // v2.10.352 (the Drawer live for the mage: the pour, the starters, Rime;
     // 60 seeds, the large sweeps put it near 16 %): was 5 / 1216.
-    expect(pin, (top: 11, floorSum: 1482));
+    // v2.10.382 (the skill pools no longer deal the skills a hero never
+    // earns that way): was 11 / 1482.
+    // v2.10.393 (the foes roll their own dice in new climbs, their blow
+    // matched per calling; on 3,000 seeds the mage's top within 0.8 of the
+    // move lists'): was 12 / 1414.
+    // v2.10.399 (the person bosses throw the tempest die): was 15 / 1416.
+    // v2.10.406, rules 23 (the rare merchants): was 14 / 1414.
+    // v2.10.430 (floor 21 as a slope): was 14 / 1418.
+    // v2.10.440 (the preselected face rates a skill on a plain face): was
+    // 14 / 1412.
+    // v2.10.447 (the clans by oath, read on 240 seeds from here, the same
+    // 25 %): was 13 / 1441 on 60 seeds (51 of 240 now, under the 60 of the
+    // ceiling).
+    // v2.10.450 (the Drawer's Intelligence card, the clan's stat chosen):
+    // was 51 / 5766.
+    // v2.10.454: was 45 / 5589.
+    // The December review's climb fixes (#1801 to #1838): was 44 / 5594.
+    // The December review's low entries (#1842: Low Blow, the Pack Leader): was
+    // 44 / 5587 (49 of 240, under the 60 of the ceiling; the greedy
+    // Drawer's 600 seeds: 20.00 -> 19.83 %).
+    // Rules 25: was 49 / 5595 with those, 45 / 5625 without.
+    // The December review's rule fixes (#1791, #1792, #1797, #1800): was
+    // 50 / 5633.
+    // Rules 26 (the giants on floors 15 and 25, the old wardens as Elites of
+    // 11-14 and 21-24; on 2.10.465, every average within 0.5): was 50 / 5637.
+    // 2.10.487 (rules 28's Empty Face with the mage's late foes x1.10; the
+    // simulator placing a skill as the app's offer does): was 44 / 5804
+    // (45 of 240 now; 63 on rules 27 with that simulator, over the 60).
+    // 2.10.494 (rules 29: the weather in stretches of five floors, the fight's
+    // condition told before it): was
+    // 45 / 5799 (53 of 240 now, under the 60; on 2,400 seeds 22.5 -> 22.0 %, the
+    // simulated hero rolling the Empty Face again as a player does).
+    // 2.10.506, rules 31 (#1917: no anomaly on an ordinary floor; on 2,400
+    // seeds 21.96 -> 22.12 %): was 53 / 5835.
+    // 2.10.510 (#1795: a placed skill takes its face alone, for new climbs; on
+    // 4,000 seeds the mage 21.57 -> 21.62 %): was 52 / 5842.
+    // The simulator plays the skills' extras (#1798: a pierce, a splash, a
+    // status on every foe): was 51 / 5839.
+    // The merchant of floor 9 (#1241, tower_floor9_stall.dart): was 50 / 5828.
+    // 2.10.530, rules 33 (the Elite told before its fight, its XP unpaid;
+    // every rank gains at least one): was 52 / 5815.
+    // 2.10.538, rules 34 (the stun rule: no second round lost in a row, foes'
+    // health x1.01 to x1.03 from floor 6 by calling, the user's yes):
+    // was 51 / 5809.
+    // 2.10.543 (the simulator plays the app's fight: momentum, Echo, the
+    // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
+    // was 50 / 5825 (on 8,000 seeds the careful mage 24.55 % ± 0.94).
+    // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 57 / 5837
+    // (on 8,000 seeds 24.55 -> 24.62 %).
+    expect(pin, (top: 57, floorSum: 5843));
   });
 }

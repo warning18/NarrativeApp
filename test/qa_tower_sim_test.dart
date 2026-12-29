@@ -121,8 +121,18 @@ import 'support/tower_data.dart';
 // numbers; the top with none got its own band for a climb with the pouches,
 // re-centred, as wide as before (it was 0.0 to 0.02 for both; a climb
 // without them keeps that).
+// v2.10.443, rules 24 (the Kindler's spells feed the Watchfire, its foes
+// 1.11): with none, floor 20 on the guard seeds 0.262, over the band's edge
+// (the cleric's climbs reach it more often; the top with none 0.020, still
+// within its own band). Re-centred, as wide as before (it was 0.14 to 0.24).
 const _medianFloor = (min: 8, max: 16);
-const _floor20Pouches = (min: 0.14, max: 0.24);
+// Rules 27 (#1854, the user's go of 24 December 2026: no spell dealt to the
+// Carver, who cannot cast one): the game, not the instrument. 0.280 -> 0.306
+// on the guard seeds (0.264 with main's bot made unable to cast for the
+// Carver, as a player cannot); the Carver's floor 20 with no unlocks
+// 22.9 -> 29.1% on 2,000 climbs, its top 1.1 -> 2.1%. Re-centred, as wide as
+// before (it was 0.18 to 0.28).
+const _floor20Pouches = (min: 0.26, max: 0.36);
 // v2.10.238, every calling open for good (the cleric and the ranger climb
 // with no unlocks; their foes and health an unlock retuned for the 2% cap):
 // with the floor events off, floor 20 on the guard seeds 0.086, over the
@@ -130,7 +140,15 @@ const _floor20Pouches = (min: 0.14, max: 0.24);
 // v2.10.256, the armour meter live: with the floor events off, floor 20 on
 // the guard seeds 0.116, over the band's edge. Re-centred, as wide as before
 // (it was 0.05 to 0.11).
-const _floor20 = (min: 0.09, max: 0.15);
+// v2.10.440, the preselected face rates a plain face (the bot sets new skills
+// on a plain Guard or Strike instead of overwriting one it holds): with the
+// floor events off, floor 20 on the guard seeds 0.152, over the band's edge.
+// Re-centred, as wide as before (it was 0.09 to 0.15).
+// 2.10.543, the simulator plays the app's fight (momentum, Echo, the shield's
+// ward, Windwalker; the user's yes of 28 December 2026): with the floor
+// events off, floor 20 on the guard seeds 0.184, over the band's edge.
+// Re-centred, as wide as before (QA's OK; it was 0.12 to 0.18).
+const _floor20 = (min: 0.15, max: 0.21);
 // v2.10.250 (rules 17, the loot every 3 floors, the user's "fewer,
 // richer"): the top with none 0.014 on the guard seeds (1.72% on 1,000 seeds
 // a calling, under the 2% cap); floor 20 0.190 and the top with all 0.202
@@ -142,8 +160,11 @@ const _floor20 = (min: 0.09, max: 0.15);
 // v2.10.335, rules 22 (no ambush on floors 1 to 3, the calm first floor
 // played by the bot, rivals with a reason, more merchants): 0.004 on the
 // guard seeds, the band re-centred at its width (was 0.01 to 0.03).
-const _topNonePouches = (min: 0.0, max: 0.02);
-const _topNone = (min: 0.0, max: 0.02);
+// The new-player cap 2% -> 4%: the user's decision of 24 December 2026,
+// read with the honest bot (the simulator places a new skill on the face
+// the app offers, and plays the four fight conditions); it was 0.0 to 0.02.
+const _topNonePouches = (min: 0.0, max: 0.04);
+const _topNone = (min: 0.0, max: 0.04);
 // Re-banded for the Tower briefs 1 to 3 (v2.4.0, docs/simulation/
 // tower-roguelike-briefs.md: floors 11 to 29 harder, a dead skill card a
 // rank-up, boons on floors 13, 23 and 28; Core's PR, the user's call).
@@ -186,12 +207,36 @@ const _topNone = (min: 0.0, max: 0.02);
 // +8 % damage from floor 11, +8 % health from floor 21; Smite the Wicked 4
 // mana ×1.25): every unlock's top on the guard seeds 0.106, under the band's
 // edge. Re-centred, as wide as before (it was 0.18 to 0.28).
-const _topAllPouches = (min: 0.06, max: 0.16);
+// v2.10.440, the preselected face rates a plain face: every unlock's top on
+// the guard seeds 0.182, over the band's edge (the sweep: +3.2 points at
+// Heat 0, docs/proposals/tower-complexity-by-floor.md section 4).
+// Re-centred, as wide as before (it was 0.06 to 0.16).
+// 25 December 2026, rules 31 (#1917): read on [_topSeeds] seeds, no longer on
+// the 500 guard seeds, whose chance alone (two standard deviations, 3.8
+// points) nearly filled the band's half (5). On 8,000 seeds this file's
+// climbs win 23.97 % on rules 31 and 23.60 % on rules 30: the band was off
+// its centre before rules 31 (the dice of 2.10.489 and the weather of 495
+// were meant to lift it, the user's targets of 25 December). Centred on 24 %,
+// as wide as before (it was 0.13 to 0.23).
+const _topAllPouches = (min: 0.19, max: 0.29);
+
+/// The seeds the top with every unlock is read on: two standard deviations
+/// are 2.7 points there, inside the band's 5 (2,000 seeds: 1.9 points, for
+/// 34 s more of the suite instead of 11).
+const _topSeeds = 1000;
 // v2.10.238, every calling open for good (the cleric's and the ranger's
 // foes and health an unlock retuned for the 2% cap): with the floor events
 // off, every unlock's top on the guard seeds 0.054, under the band's edge.
 // Re-centred, as wide as before (it was 0.06 to 0.15).
-const _topAll = (min: 0.05, max: 0.14);
+// 2.10.487: re-centred as wide as before (it was 0.05 to 0.14) on 0.152,
+// the honest bot (it places a learned skill as the app's offer does) on
+// rules 16's climbs, which have no Empty Face; read by the events-off test
+// alone (the live balance takes _topAllPouches).
+// 2.10.543, the simulator plays the app's fight (the user's yes of 28
+// December 2026): with the floor events off, every unlock's top on the guard
+// seeds 0.192, over the band's edge. Re-centred, as wide as before (QA's OK;
+// it was 0.10 to 0.19).
+const _topAll = (min: 0.15, max: 0.24);
 
 /// The floor events' version the batch and the guards play (TOWER_EVENTS):
 /// the foes' scale and the floors' extras of floor events PR 2 are set for
@@ -364,7 +409,10 @@ void main() {
   });
 
   /// [none] and [all] played with the pouches as [towerPouchOn] says now.
-  void balance(List<TowerRun> none, List<TowerRun> all) {
+  void balance(List<TowerRun> none, List<TowerRun> all,
+      {List<TowerRun>? noneTop,
+      List<TowerRun>? allTop,
+      bool topNoneHere = true}) {
     final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
     final topAll = towerPouchOn ? _topAllPouches : _topAll;
     final topNone = towerPouchOn ? _topNonePouches : _topNone;
@@ -380,20 +428,33 @@ void main() {
     expect(_share(none, (r) => r.floorReached >= 20),
         inInclusiveRange(floor20.min, floor20.max),
         reason: reason);
-    expect(_share(none, (r) => r.status == TowerStatus.won),
-        inInclusiveRange(topNone.min, topNone.max),
-        reason: reason);
-    expect(_share(all, (r) => r.status == TowerStatus.won),
-        inInclusiveRange(topAll.min, topAll.max),
-        reason: reason);
+    final top = noneTop ?? none;
+    if (topNoneHere) {
+      expect(_share(top, (r) => r.status == TowerStatus.won),
+          inInclusiveRange(topNone.min, topNone.max),
+          reason: '$reason; the top with none on ${top.length} seeds '
+              '${(100 * _share(top, (r) => r.status == TowerStatus.won)).toStringAsFixed(2)}%');
+    }
+    final won = _share(allTop ?? all, (r) => r.status == TowerStatus.won);
+    expect(won, inInclusiveRange(topAll.min, topAll.max),
+        reason: '$reason; the top with all on ${(allTop ?? all).length} seeds '
+            '${(100 * won).toStringAsFixed(2)}%');
     // The unlocks help, they do not rule: all of them never lowers the top.
     expect(_share(all, (r) => r.status == TowerStatus.won),
         greaterThanOrEqualTo(_share(none, (r) => r.status == TowerStatus.won)),
         reason: reason);
   }
 
+  // The top with none (the new-player cap, 4%) is read on 8,000 seeds in
+  // its own file, qa_tower_new_player_cap_test.dart (the user's decision of
+  // 24 December 2026: on 2,000 seeds, about 3.7% against 4% flickered).
   test('the balance holds what the design asks (tower-mechanics.md §11)', () {
-    balance(none, all);
+    balance(none, all,
+        allTop: [
+          ...all,
+          ..._play(_guardSeeds + 1, _topSeeds - _guardSeeds, towerAllUnlocked),
+        ],
+        topNoneHere: false);
   });
 
   // Today's climb, the floor events off (towerEventsLive 0, floor events

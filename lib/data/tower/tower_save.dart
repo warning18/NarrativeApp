@@ -110,6 +110,8 @@ class TowerSave {
       var refunded = progress;
       if (towerClansOpenOn) refunded = refunded.withClansRefunded();
       if (towerCallingsOpenOn) refunded = refunded.withCallingsRefunded();
+      // A first win taken at Embers, whose 30 marks were never paid (#1842).
+      refunded = refunded.withFirstWinCredited();
       if (!identical(refunded, progress)) unawaited(saveProgress(refunded));
       return refunded;
     } catch (error, stack) {

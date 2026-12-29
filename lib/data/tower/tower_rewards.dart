@@ -7,14 +7,17 @@
 
 import 'dart:math';
 
-import '../../combat/combat_engine.dart' show applySkillTier, maxSkillTier;
+import '../../combat/combat_engine.dart'
+    show applySkillTier, maxSkillTier, skillPowerAt;
 import '../../combat/loot_box.dart';
 import '../sim_growth.dart' show simSkillScore;
 import '../sim_policy.dart' show simSkillAssignments;
-import 'tower_basic_skills.dart' show towerBasicRankUps;
+import 'tower_basic_skills.dart' show basicSkillsOf, towerBasicRankUps;
 import 'tower_clans.dart';
 import 'tower_floors.dart';
+import 'tower_rare_cards.dart' show towerSecondHalfChance;
 import 'tower_tables.dart';
+import '../../combat/carver_core.dart' show carverCoreFor;
 
 /// One card: what it gives. [id] is the item, die, skill or spell (empty
 /// for a heal, and for a clan gift that is a stat point); [amount] is a
@@ -91,7 +94,27 @@ class TowerHeroView {
     this.skillTiers = const {},
     this.skillFace = false,
     this.basicSkills = false,
+    this.castsSpells = true,
+    this.baseDamage = 0,
+    this.wardRanks = false,
+    this.rankFloor = false,
   });
+
+  /// The climb's rank floor (TowerRun.rankFloor), read by towerRankGains.
+  final bool rankFloor;
+
+  /// The climb's ward ranks (TowerRun.wardRanks): a ward's rank raises its
+  /// block (applySkillTier), read by towerRankGains.
+  final bool wardRanks;
+
+  /// The hero's base damage: what a rank-up's main number is read with
+  /// (skillPowerAt; the rank-up measure's r2).
+  final int baseDamage;
+
+  /// The hero can cast a spell in a real fight ([towerCastsSpells]): no
+  /// spell card is dealt to a hero who cannot (#1854: the Carver's Fury row
+  /// stands where the Spells button is).
+  final bool castsSpells;
 
   /// The basic faces are skills (tower_basic_skills.dart): a rank-up card
   /// may raise the basic skill of a numbered face on the die.
@@ -150,6 +173,29 @@ String? towerRankUpFor(
   return ups.first;
 }
 
+/// Whether ranking [id] up once more raises its main number for [hero]
+/// (skillPowerAt, at the hero's base damage): always on rules 33
+/// (TowerRun.rankFloor).
+bool towerRankGains(
+    String id, TowerHeroView hero, Map<String, dynamic> skills) {
+  final skill = skills[id];
+  if (skill is! Map<String, dynamic>) return true;
+  // A basic skill's rank adds one to every face of its kind (its rank die
+  // says "+1 damage"): it always gains.
+  if (basicSkillsOf(skills).containsValue(id)) return true;
+  final t = hero.skillTiers[id] ?? 0;
+  final now = skillPowerAt(skill, t,
+      baseDamage: hero.baseDamage,
+      wardRanks: hero.wardRanks,
+      rankFloor: hero.rankFloor);
+  final next = skillPowerAt(skill, t + 1,
+      baseDamage: hero.baseDamage,
+      wardRanks: hero.wardRanks,
+      rankFloor: hero.rankFloor);
+  if (now == null || next == null) return false;
+  return next.value > now.value;
+}
+
 /// The skills on [hero]'s die a rank-up card could raise instead of
 /// [skillId], best first ([towerRankUpFor]'s order); null when [skillId]
 /// would sit on a face of the die (the card stays a skill card), empty
@@ -163,14 +209,20 @@ List<String>? towerRankUpsFor(
       current: hero.diceSkillAssignments,
       unlocked: {...hero.unlockedSkillIds, skillId},
       skills: skills,
-      tiers: hero.skillTiers);
+      tiers: hero.skillTiers,
+      rankFloor: hero.rankFloor,
+      baseDamage: hero.baseDamage);
   if (placed.values.contains(skillId)) return null;
   double score(String id) => simSkillScore(applySkillTier(
-      skills[id] as Map<String, dynamic>, hero.skillTiers[id] ?? 0));
+      skills[id] as Map<String, dynamic>, hero.skillTiers[id] ?? 0,
+      rankFloor: hero.rankFloor, baseDamage: hero.baseDamage));
   return [
     for (final id in hero.diceSkillAssignments.values.toSet())
       if (skills[id] is Map<String, dynamic> &&
-          (hero.skillTiers[id] ?? 0) < maxSkillTier)
+          (hero.skillTiers[id] ?? 0) < maxSkillTier &&
+          // A skill no hero earns in the Tower (a foe's, held from a climb
+          // saved before v2.10.382): kept, never raised (v2.10.385).
+          towerSkillRaisable(skills[id] as Map))
         id,
   ]
     ..sort((a, b) {
@@ -180,7 +232,10 @@ List<String>? towerRankUpsFor(
     // The basic faces as skills: their skills after the die's own.
     ..addAll(hero.basicSkills
         ? towerBasicRankUps(hero.diceFaces, skills, hero.skillTiers)
-        : const []);
+        : const [])
+    // Rules 33 (TowerRun.rankFloor): a rank that still raises nothing (a
+    // skill with no main number, Winter's Hush) is not offered.
+    ..removeWhere((id) => hero.rankFloor && !towerRankGains(id, hero, skills));
 }
 
 /// How many skills one card of a table tries before it is left off: each
@@ -208,7 +263,7 @@ int towerRarityStep(int floor, Random random) {
   return kind == TowerFloorKind.fight ? step : min(step + 1, odds.length - 1);
 }
 
-bool _allows(List? list, String id) =>
+bool _allowsAny(List? list, String id) =>
     list == null || list.isEmpty || list.map((e) => e.toString()).contains(id);
 
 /// The clan's own die (dice.json `clan`), or null.
@@ -217,6 +272,15 @@ String? towerClanDieOf(String clanId, Map<String, dynamic> dice) {
     if (value is Map && value['clan']?.toString() == clanId) return key;
   }
   return null;
+}
+
+/// Whether die [dieId] of [dice] has an Ink face (a `Mana` face): a
+/// caster's spells are paid from it. Four of the six clan dice have none
+/// (Ossuary, Tally, Lantern, Cinder): the card says so to a caster (#1861).
+bool towerDieHasInk(String dieId, Map<String, dynamic> dice) {
+  final faces = (dice[dieId] as Map?)?['faces'];
+  return faces is List &&
+      faces.any((f) => f is Map && f['type']?.toString() == 'Mana');
 }
 
 /// The cards on the table after floor [floor] is won (v1.860): on a boon
@@ -253,12 +317,43 @@ String? towerClanDieOf(String clanId, Map<String, dynamic> dice) {
 /// only (the die was a trap: forced, it cost 4 points of top); when no
 /// spell is left, the fill deals a skill, then a spell, and a die only when
 /// nothing else is left, so the table still deals three.
+/// A skill of [pool] whose recipe partner [hero] holds (not taken), drawn
+/// with [random] on [towerSecondHalfChance] of the draws; null otherwise,
+/// or with no [partners] (a climb without the merges' rules,
+/// tower_rare_cards.dart's towerMergePartnersOf). The chance is drawn only
+/// when such a skill is in [pool].
+String? towerSecondHalfPick(Iterable<String> pool, TowerHeroView hero,
+    Random random, Map<String, Set<String>> partners) {
+  if (partners.isEmpty) return null;
+  final halves = [
+    for (final id in pool)
+      if (!hero.takenIds.contains(id) &&
+          (partners[id] ?? const <String>{})
+              .any(hero.unlockedSkillIds.contains))
+        id,
+  ]..sort();
+  if (halves.isEmpty || random.nextDouble() >= towerSecondHalfChance) {
+    return null;
+  }
+  return halves[random.nextInt(halves.length)];
+}
+
+/// Whether a hero of [professionId] on a climb of [rules] is dealt and
+/// knows spells: not the Carver on rules [towerCarverNoSpellsRules] and up,
+/// whose Fury row stands where the mana row and its Spells button are
+/// (#1854). The deal, the hero and the bot follow it; a climb begun before
+/// keeps its spells.
+bool towerCastsSpells(String professionId, int rules) =>
+    !(carverCoreFor(professionId) && rules >= towerCarverNoSpellsRules);
+
 List<TowerReward> towerOfferFor({
   required int seed,
   required int floor,
   required TowerHeroView hero,
   List<String> clanPool = const [],
   Map<String, int> standing = const {},
+  Map<String, int>? oathStanding,
+  int oathStep = towerOathStep,
   bool oathOpen = true,
   bool clansDue = false,
   int heat = 0,
@@ -276,6 +371,7 @@ List<TowerReward> towerOfferFor({
   bool levelUp = false,
   bool levelUpOaths = true,
   int rules = 1,
+  Map<String, Set<String>> halves = const {},
 }) {
   final spellSlot = levelUp && rules >= towerRetuneRules;
   final drawn = random ?? towerRandom(seed, floor, TowerStream.offer);
@@ -310,17 +406,8 @@ List<TowerReward> towerOfferFor({
     ];
   }
 
-  // Whether skill [key] of rarity step [step] is one of the Tower's pool
-  // the hero could be given (not unlocked, its calling and race, its
-  // prerequisite met), none of [besides].
   bool inPool(String key, Object? value, int step, Set<String> besides) =>
-      value is Map &&
-      !besides.contains(key) &&
-      towerSkillRarities[step].contains(value['rarity']) &&
-      !hero.unlockedSkillIds.contains(key) &&
-      _restrictionAllows(value['restrictedProfessionID'], hero.professionId) &&
-      _restrictionAllows(value['restrictedRaceID'], hero.raceId) &&
-      _prerequisiteMet(value['requiredSkillID'], hero);
+      towerSkillInPool(hero, key, value, step, besides);
 
   // A skill of the Tower's pool at the floor's rarity (or below), none of
   // [besides].
@@ -329,10 +416,15 @@ List<TowerReward> towerOfferFor({
             min(towerRarityStep(floor, drawn) + rarityBonus, maxRarityStep);
         step >= 0;
         step--) {
-      final id = pick([
+      final stepPool = [
         for (final MapEntry(:key, :value) in skills.entries)
           if (inPool(key, value, step, besides)) key,
-      ]);
+      ];
+      // The merges' rules (v2.10.449): a second half on a quarter of the
+      // draws.
+      final half = towerSecondHalfPick(stepPool, hero, drawn, halves);
+      if (half != null && !avoid.contains(half)) return half;
+      final id = pick(stepPool);
       if (id != null) return id;
     }
     return null;
@@ -350,34 +442,8 @@ List<TowerReward> towerOfferFor({
     ]);
   }
 
-  // The card skill [id] makes on [table] (in [clan]'s name, if any): the
-  // skill, or, with no face for it, a rank-up of the best skill on the die
-  // not ranked up on [table] already. A skill card and a rank-up of one
-  // skill are the same gift. Null when that card would be on the table
-  // twice (no skill left to rank but those): never a duplicate.
-  TowerReward? cardOf(String id, List<TowerReward> table, {String clan = ''}) {
-    bool onTable(String id) => table.any((c) =>
-        (c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp) &&
-        c.id == id);
-    final ups = towerRankUpsFor(id, hero, skills);
-    if (ups == null || ups.isEmpty) {
-      return onTable(id)
-          ? null
-          : TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    for (final up in ups) {
-      if (!onTable(up)) {
-        return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
-      }
-    }
-    // A new skill on a chosen face (tower_skill_face.dart): every skill to
-    // raise is already raised on this table, so the card stays the new
-    // skill for the player to place, the table keeping its skill.
-    if (hero.skillFace && !onTable(id)) {
-      return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
-    }
-    return null;
-  }
+  TowerReward? cardOf(String id, List<TowerReward> table, {String clan = ''}) =>
+      towerCardOf(hero, skills, id, table, clan: clan);
 
   // [besides]: the dice and spells already on the table (a fill's draw).
   TowerReward? draw(TowerRewardKind kind, {Set<String> besides = const {}}) {
@@ -391,8 +457,8 @@ List<TowerReward> towerOfferFor({
                 !towerExcludedDice.contains(key) &&
                 (value['clan'] == null || value['clan'].toString().isEmpty) &&
                 !hero.ownedDiceIds.contains(key) &&
-                _allows(value['professions'] as List?, hero.professionId) &&
-                _allows(value['races'] as List?, hero.raceId))
+                _allowsAny(value['professions'] as List?, hero.professionId) &&
+                _allowsAny(value['races'] as List?, hero.raceId))
               key,
         ]);
         return id == null ? null : TowerReward(kind, id: id);
@@ -403,6 +469,7 @@ List<TowerReward> towerOfferFor({
         // boon's first card: nothing on the table yet).
         return cardOf(id, const []);
       case TowerRewardKind.spell:
+        if (!hero.castsSpells) return null;
         final id = pick([
           for (final MapEntry(:key, :value) in spells.entries)
             if (value is Map &&
@@ -452,7 +519,8 @@ List<TowerReward> towerOfferFor({
   List<TowerReward> oathsDue() => towerOathCardsFor(
       hero: hero,
       clanPool: clanPool,
-      standing: standing,
+      standing: oathStanding ?? standing,
+      oathStep: oathStep,
       oathOpen: oathOpen,
       floor: floor,
       heat: heat,
@@ -657,11 +725,12 @@ List<TowerReward> towerOathCardsFor({
   required int floor,
   int heat = 0,
   int oathSooner = 0,
+  int oathStep = towerOathStep,
 }) {
   final oaths = [
     if (oathOpen && hero.clanIds.isEmpty)
       for (final clan in clanPool)
-        if ((standing[clan] ?? 0) >= towerOathStep)
+        if ((standing[clan] ?? 0) >= oathStep)
           TowerReward(TowerRewardKind.clanOath, id: clan),
   ];
   // From [towerPityOathFloor] (#1153, the user's call): a climb with no
@@ -757,12 +826,62 @@ List<String> towerSpoilsFor({
   ];
 }
 
-bool _restrictionAllows(Object? restricted, String id) {
+/// Whether [restricted] (a data field naming one calling or race; empty for
+/// anyone) lets [id] through.
+bool towerRestrictionAllows(Object? restricted, String id) {
   final r = restricted?.toString() ?? '';
   return r.isEmpty || r == id;
 }
 
-bool _prerequisiteMet(Object? required, TowerHeroView hero) {
+/// Whether [required] (a skill's requiredSkillID; empty for none) is
+/// unlocked by [hero].
+bool towerPrerequisiteMet(Object? required, TowerHeroView hero) {
   final r = required?.toString() ?? '';
   return r.isEmpty || hero.unlockedSkillIds.contains(r);
+}
+
+/// Whether skill [key] (data [value]) of rarity step [step] is one of the
+/// Tower's pool the hero could be given (not unlocked, its calling and race,
+/// its prerequisite met), none of [besides].
+bool towerSkillInPool(TowerHeroView hero, String key, Object? value, int step,
+        [Set<String> besides = const {}]) =>
+    value is Map &&
+    !besides.contains(key) &&
+    towerSkillRarities[step].contains(value['rarity']) &&
+    towerSkillOfferable(value) &&
+    !hero.unlockedSkillIds.contains(key) &&
+    towerRestrictionAllows(
+        value['restrictedProfessionID'], hero.professionId) &&
+    towerRestrictionAllows(value['restrictedRaceID'], hero.raceId) &&
+    towerPrerequisiteMet(value['requiredSkillID'], hero);
+
+/// The card skill [id] makes on [table] (in [clan]'s name, if any): the
+/// skill, or, with no face for it, a rank-up of the best skill on the die
+/// not ranked up on [table] already. A skill card and a rank-up of one
+/// skill are the same gift. Null when that card would be on the table
+/// twice (no skill left to rank but those): never a duplicate.
+TowerReward? towerCardOf(TowerHeroView hero, Map<String, dynamic> skills,
+    String id, List<TowerReward> table,
+    {String clan = ''}) {
+  bool onTable(String id) => table.any((c) =>
+      (c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp) &&
+      c.id == id);
+  final ups = towerRankUpsFor(id, hero, skills);
+  if (ups == null || ups.isEmpty) {
+    return onTable(id)
+        ? null
+        : TowerReward(TowerRewardKind.skill, id: id, clan: clan);
+  }
+  for (final up in ups) {
+    if (!onTable(up)) {
+      return TowerReward(TowerRewardKind.rankUp, id: up, clan: clan);
+    }
+  }
+  // A new skill on a chosen face (tower_skill_face.dart): every skill to
+  // raise is already raised on this table, so the card stays the new
+  // skill for the player to place, the table keeping its skill.
+  if (hero.skillFace && !onTable(id)) {
+    return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
+  }
+  return null;
 }

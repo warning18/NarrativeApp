@@ -59,9 +59,17 @@ Future<void> openClan(WidgetTester tester) async {
 /// A phone-sized window for the test at [pixelRatio] (1 unless a picture is
 /// wanted sharper), put back after it (the three lines every layout test
 /// began with).
-void usePhone(WidgetTester tester, Size size, {double pixelRatio = 1}) {
+///
+/// [bars]: the status bar's height and the navigation bar's, which every real
+/// phone takes from the page (the app is drawn between them, main.dart).
+void usePhone(WidgetTester tester, Size size,
+    {double pixelRatio = 1, (double, double) bars = (0, 0)}) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = pixelRatio;
+  final inset =
+      FakeViewPadding(top: bars.$1 * pixelRatio, bottom: bars.$2 * pixelRatio);
+  tester.view.padding = inset;
+  tester.view.viewPadding = inset;
   addTearDown(tester.view.reset);
 }
 

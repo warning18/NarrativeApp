@@ -14,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_rules4.dart'
+    show towerFlaskOf;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -144,6 +146,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byKey(const Key('tower_flying_card')), findsWidgets,
           reason: 'the card flies to its tab');
+      // A tap anywhere reads the flight to its end.
+      await tester.tapAt(const Offset(180, 20));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const Key('tower_flying_card')), findsNothing,
+          reason: 'a tap skips the flight');
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('tower_flying_card')), findsNothing,
           reason: 'landed within the 400 ms budget');
@@ -151,8 +159,9 @@ void main() {
       await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
       await settle(8);
       final bag = tester.widget<Text>(find.byKey(const Key('tower_bag_line')));
-      expect(bag.data, contains('potions ×'));
-      expect(bag.data, isNot(contains('potions ×0 · antidotes ×0')),
+      expect(bag.data, contains('Potions ×'));
+      expect(bag.data,
+          isNot(contains('Potions ×${towerFlaskOf(run)} · antidotes ×0')),
           reason: 'the supplies taken are in the bag');
     });
   });

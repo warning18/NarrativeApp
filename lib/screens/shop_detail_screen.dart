@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/overlay_place.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../widgets/help_hint.dart';
@@ -847,8 +848,9 @@ class _FactionPriceLine extends StatelessWidget {
 /// The price paid: coins flying from the screen's middle up to the purse
 /// in the top bar.
 void _coinsOut(BuildContext context) {
-  final size = MediaQuery.sizeOf(context);
+  // The purse in the top bar to the page's middle (places on the screen).
+  final size = overlaySizeOf(context);
   showCoinFlight(context,
-      from: Offset(size.width - 48, MediaQuery.paddingOf(context).top + 24),
-      to: size.center(Offset.zero));
+      from: overlayToGlobal(context, Offset(size.width - 48, 24)),
+      to: overlayToGlobal(context, size.center(Offset.zero)));
 }

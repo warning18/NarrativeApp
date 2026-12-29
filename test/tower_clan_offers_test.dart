@@ -406,18 +406,20 @@ void main() {
             final f = run.taken.entries
                 .firstWhere((e) => e.value.kind == TowerRewardKind.clanOath)
                 .key;
+            // The oath at its own pace (v2.10.447): gifts count double
+            // towards it, due at 4.
+            final step = towerOathStepOf(run);
             final before = towerStandingFrom([
               for (final k in run.taken.keys.toList()..sort())
                 if (k < f) run.taken[k]!,
-            ], data.clans);
+            ], data.clans,
+                scale: run.clanOathPace ? towerOathPaceFactor : 1.0, cap: step);
             final pool = {for (final c in run.clanPool) c: before[c] ?? 0};
-            if (f >= towerPityOathFloor &&
-                !pool.values.any((v) => v >= towerOathStep)) {
+            if (f >= towerPityOathFloor && !pool.values.any((v) => v >= step)) {
               expect(run.clanIds.single, towerPityOathClan(run.clanPool, pool),
                   reason: 'seed $seed');
             } else {
-              expect(before[run.clanIds.single], towerOathStep,
-                  reason: 'seed $seed');
+              expect(before[run.clanIds.single], step, reason: 'seed $seed');
             }
           }
         }

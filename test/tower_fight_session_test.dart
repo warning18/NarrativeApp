@@ -67,8 +67,12 @@ void main() {
         towerTakeFreshBargain(base, data, floor, TowerBargainDeal.smith, true);
     final smithed = towerHeroOf(took, data).ownedDice[faces.die]!;
     expect(smithed, isNot(data.facesOf(faces.die)));
-    // Nothing changed: no upgrade.
-    expect(TowerFightSession(base, data).start.diceUpgrades, isEmpty);
+    // Nothing changed but rules 28's Empty Face (FaceUpgrade.blank).
+    expect([
+      for (final ups in TowerFightSession(base, data).start.diceUpgrades.values)
+        for (final u in ups.values)
+          if (!u.blank) u
+    ], isEmpty);
     // The fight works the session's die upgrades into dice.json's faces
     // (fight_setup.dart's smithed, as in the story): the hero's faces.
     final session = TowerFightSession(took, data).start;
@@ -125,8 +129,13 @@ void main() {
     expect(inner.read(playerSessionProvider).raceId, 'human');
 
     // A Tower floor has no retreat: once the fight starts it is won or lost.
-    await tester.ensureVisible(find.byKey(const Key('fight_enter_battle')));
-    await tester.tap(find.byKey(const Key('fight_enter_battle')));
+    // The page before the fight, while there is one (2.10.522 opens the
+    // fight directly).
+    final enter = find.byKey(const Key('fight_enter_battle'));
+    if (enter.evaluate().isNotEmpty) {
+      await tester.ensureVisible(enter);
+      await tester.tap(enter);
+    }
     await settleApp(tester);
     expect(find.byIcon(Icons.directions_run), findsNothing);
 

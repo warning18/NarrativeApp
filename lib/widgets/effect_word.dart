@@ -21,6 +21,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../theme/fight_pace.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,6 +46,16 @@ enum EffectWordKind {
   shocked,
   chain,
   putout,
+
+  /// A boss at full Frost that does not freeze (#1842).
+  resists,
+
+  /// A stun or a freeze that falls off the hero (the Tower's stun rule).
+  shrugged;
+
+  /// Wider than the figure, over its head, so that it reads on the small
+  /// hero: a word that tells a rule, not a hit's flourish.
+  bool get wide => this == shrugged;
 }
 
 class _Fam {
@@ -69,7 +81,7 @@ const _fams = <EffectWordKind, _Fam>{
       Color(0xFF3C5E8B), Palette.apolloNavy),
   EffectWordKind.doused: _Fam(Color(0xFFA4DDDB), Color(0xFF4F8FBA),
       Color(0xFF253A5E), Palette.apolloNavy),
-  EffectWordKind.poison: _Fam(Color(0xFFD0DA91), Color(0xFF75A743),
+  EffectWordKind.poison: _Fam(Color(0xFFD0DA91), Palette.apolloLeaf,
       Color(0xFF468232), Color(0xFF19332D)),
   EffectWordKind.frozen: _Fam(Palette.apolloCream, Palette.apolloIce,
       Palette.apolloMid, Palette.apolloNavy),
@@ -81,7 +93,73 @@ const _fams = <EffectWordKind, _Fam>{
       Color(0xFF3C5E8B), Palette.apolloNavy),
   EffectWordKind.putout: _Fam(Color(0xFFC7CFCC), Color(0xFF577277),
       Palette.apolloSlate, Palette.apolloOutline),
+  EffectWordKind.shrugged: _Fam(Color(0xFFFFF6E0), Palette.apolloLeaf,
+      Color(0xFF468232), Color(0xFF19332D)),
+  EffectWordKind.resists: _Fam(Color(0xFFC7CFCC), Palette.apolloIce,
+      Palette.apolloMid, Palette.apolloNavy),
 };
+
+// Apollo reds: the blood, its shade, the bright spatter.
+const _bloodColors = <Color>[
+  Palette.apolloBlood,
+  Color(0xFF752438),
+  Palette.pixelEmber,
+];
+
+/// One piece of a critical's blood, in fractions of the panel's half width
+/// and height from its centre; [px] its size (a multiple of 3), a drip with a
+/// [length].
+class _BloodDot {
+  const _BloodDot(this.fx, this.fy, this.px, this.color,
+      {this.drip = false, this.length = 0});
+  final double fx, fy, px;
+  final int color;
+  final bool drip;
+  final double length;
+}
+
+/// The same pattern for the same [seed]: a few big splats, droplets thrown
+/// outwards and drips off the lower edge.
+List<_BloodDot> _bloodFor(int seed) {
+  final r = _Rng(seed & 0x7fffffff | 1);
+  final out = <_BloodDot>[];
+  // Splats: clusters of squares round a few centres.
+  for (final c in const [
+    Offset.zero,
+    Offset(-0.55, -0.05),
+    Offset(0.55, 0.05),
+    Offset(-0.2, 0.3),
+    Offset(0.25, -0.3),
+    Offset(-0.62, -0.8),
+    Offset(0.5, -0.85),
+    Offset(-0.35, 0.85),
+    Offset(0.7, 0.8),
+  ]) {
+    final n = c == Offset.zero ? 90 : 34;
+    for (var i = 0; i < n; i++) {
+      final a = r.range(0, 6.283);
+      final d = r.range(0, c == Offset.zero ? 0.62 : 0.32);
+      out.add(_BloodDot(
+          c.dx + math.cos(a) * d * 1.3,
+          c.dy + math.sin(a) * d * 0.9,
+          r.range(0, 1) < 0.4 ? 12 : 9,
+          r.range(0, 1) < 0.55 ? 1 : 0));
+    }
+  }
+  // Droplets thrown past the panel's edge.
+  for (var i = 0; i < 90; i++) {
+    final a = r.range(0, 6.283);
+    final d = r.range(0.7, 1.5);
+    out.add(_BloodDot(math.cos(a) * d * 1.2, math.sin(a) * d * 0.8,
+        r.range(0, 1) < 0.3 ? 6 : 3, r.range(0, 1) < 0.2 ? 2 : 0));
+  }
+  // Drips off the lower edge.
+  for (var i = 0; i < 7; i++) {
+    out.add(_BloodDot(r.range(-0.9, 0.9), 1, 3, 0,
+        drip: true, length: r.range(12, 34)));
+  }
+  return out;
+}
 
 class _Rng {
   _Rng(this.s);
@@ -107,6 +185,9 @@ class EffectWordArt {
 }
 
 const double _design = 86;
+
+/// How much of the panel's width a word spans.
+const double _panelSpan = 0.9;
 final Map<String, EffectWordArt> _artCache = {};
 
 /// The picture of [text] as a [kind] word in the chosen style (cached).
@@ -637,11 +718,16 @@ class _Placed {
 }
 
 class _Play {
-  _Play(this.art, this.kind, this.figure, this.delayMs, this.prev);
+  _Play(this.art, this.kind, this.figure, this.delayMs, this.prev,
+      {this.beside = false});
   final EffectWordArt art;
   final EffectWordKind kind;
   final GlobalKey figure;
   final double delayMs;
+
+  /// A wide word to the figure's right, not over its head (a page whose
+  /// plate stands over the figure).
+  final bool beside;
 
   /// The word that plays just before this one: this one starts after it has
   /// finished (one strict line for the whole fight: no word over another).
@@ -652,6 +738,9 @@ class _Play {
 
   /// How long it has waited for the fight's effects to finish.
   double heldMs = 0;
+
+  /// A critical's blood, built once (see [_bloodFor]).
+  List<_BloodDot>? blood;
 }
 
 /// What the fight asks the layer to play.
@@ -688,7 +777,7 @@ class EffectWordsController extends ChangeNotifier {
   /// card's when it has no sprite). All the fight's words play in one line,
   /// in the order the fight asked for them, each after the one before.
   void show(String text, EffectWordKind kind, GlobalKey figure,
-      {int delayMs = 0}) {
+      {int delayMs = 0, bool beside = false}) {
     if (_plays.length >= _maxQueue) return;
     final prev = _plays.isEmpty ? null : _tail;
     // Held by the fight's own effects, a word follows them: its own delay
@@ -696,7 +785,8 @@ class EffectWordsController extends ChangeNotifier {
     final delay = holdWhile == null ? delayMs : 0;
     EffectOverlays.preload(kind);
     final play = _Play(effectWordArt(text, kind), kind, figure,
-        (delay + leadMs).toDouble(), prev);
+        (delay + leadMs).toDouble(), prev,
+        beside: beside);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -728,10 +818,17 @@ class EffectWordLayer extends StatefulWidget {
 
   static const double lengthMs = 700;
   static const double stillLengthMs = 600;
-  static double lengthFor(bool still) => still ? stillLengthMs : lengthMs;
+  static double lengthFor(bool still) =>
+      (still ? stillLengthMs : lengthMs) * PaceNow.anim;
 
   /// How wide a word shows, in logical pixels (its letters).
   static const double wordWidth = 96;
+
+  /// How wide a [EffectWordKind.wide] word shows, whatever the figure's.
+  static const double wideWordWidth = 150;
+
+  /// The same beside the figure: a giant's page has its plate close by.
+  static const double besideWordWidth = 120;
 
   @override
   State<EffectWordLayer> createState() => _EffectWordLayerState();
@@ -842,14 +939,37 @@ class _WordsPainter extends CustomPainter {
     for (final p in plays) {
       final start = p.startMs;
       if (start == null) continue;
-      final t = now - start;
+      // The animation speed (Settings) stretches every phase of the word.
+      final t = (now - start) / PaceNow.anim;
       if (t < 0) continue;
+      // The word covers the whole panel of whoever it is about (their card),
+      // not just the sprite; with no panel it keeps to the head.
+      final panelG = FigureAnchors.panelOf(p.figure);
+      final Rect? panel = panelG == null
+          ? null
+          : Rect.fromPoints(to(panelG.topLeft), to(panelG.bottomRight));
       final head = FigureAnchors.pointOf(p.figure, FigureAnchor.head);
-      if (head == null) continue;
-      final k = EffectWordLayer.wordWidth / p.art.textWidth;
-      var at = to(head);
+      if (panel == null && head == null) continue;
+      final wide = p.kind.wide;
+      final span = wide
+          ? (p.beside
+              ? EffectWordLayer.besideWordWidth
+              : EffectWordLayer.wideWordWidth)
+          : panel != null
+              ? panel.width * _panelSpan
+              : EffectWordLayer.wordWidth;
+      final k = span / p.art.textWidth;
+      var at = wide
+          ? (head != null ? to(head) : panel!.topCenter)
+          : panel != null
+              ? panel.center
+              : to(head!);
+      final body = p.beside ? FigureAnchors.boxOf(p.figure) : null;
+      if (body != null) {
+        at = to(body.centerRight) + Offset(span * 0.5 + 12, -8);
+      }
       // Keep the word on the screen, whatever the figure's place.
-      const half = EffectWordLayer.wordWidth * 0.6;
+      final half = span * 0.6;
       at = Offset(at.dx.clamp(half, math.max(half, size.width - half)), at.dy);
       var scale = 1.0;
       var alpha = 1.0;
@@ -871,7 +991,14 @@ class _WordsPainter extends CustomPainter {
       final h = p.art.size.height * k;
       canvas.save();
       // The word's lower edge sits just over the head, clear of the bars.
-      canvas.translate(at.dx, at.dy + lift - h * 0.28);
+      canvas.translate(
+          at.dx,
+          at.dy +
+              lift -
+              ((panel != null && !wide) || body != null ? 0 : h * 0.28));
+      if (panel != null && p.kind == EffectWordKind.crit) {
+        _paintBlood(canvas, p, panel.size, t, scale, alpha);
+      }
       canvas.scale(scale * k);
       canvas.translate(-p.art.size.width / 2, -p.art.size.height / 2);
       if (!still && t < 110) {
@@ -891,6 +1018,55 @@ class _WordsPainter extends CustomPainter {
       }
       canvas.restore();
     }
+  }
+
+  /// A critical's blood, behind the word, in the panel's own pixels: irregular
+  /// splats, droplets thrown out, a red rim and drips off the lower edge, on a
+  /// 3 px grid (the pixel style), Apollo reds. [canvas] sits on the panel's
+  /// centre.
+  void _paintBlood(Canvas canvas, _Play p, Size panel, double t, double scale,
+      double alpha) {
+    final dots = p.blood ??= _bloodFor(p.art.textWidth.hashCode ^ 0x5bd1e995);
+    final grow = still ? 1.0 : (t / 140).clamp(0.0, 1.0);
+    final drip = still ? 1.0 : ((t - 120) / 380).clamp(0.0, 1.0);
+    canvas.save();
+    canvas.scale(scale);
+    final paint = Paint()..isAntiAlias = false;
+    canvas.saveLayer(
+        Rect.fromCenter(
+            center: Offset.zero,
+            width: panel.width * 1.6,
+            height: panel.height * 2.4),
+        Paint()..color = Colors.white.withValues(alpha: alpha));
+    // The red rim round the panel.
+    paint
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = _bloodColors[0].withValues(alpha: 0.7);
+    canvas.drawRect(
+        Rect.fromCenter(
+            center: Offset.zero, width: panel.width, height: panel.height),
+        paint);
+    paint.style = PaintingStyle.fill;
+    for (final d in dots) {
+      final reach = d.drip ? drip : grow;
+      final x = d.fx * panel.width * 0.5 * (d.drip ? 1 : grow);
+      var y = d.fy * panel.height * 0.5 * (d.drip ? 1 : grow);
+      var h = d.px;
+      if (d.drip) {
+        // A drip starts on the lower edge and runs down.
+        y = panel.height * 0.5;
+        h = d.px + d.length * reach;
+      }
+      if (d.px * reach <= 0) continue;
+      paint.color = _bloodColors[d.color];
+      canvas.drawRect(
+          Rect.fromLTWH((x / 3).roundToDouble() * 3,
+              (y / 3).roundToDouble() * 3, d.px, h),
+          paint);
+    }
+    canvas.restore();
+    canvas.restore();
   }
 
   /// Art's element strip behind the word (fire, bolts, ice), when it has one

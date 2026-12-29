@@ -251,7 +251,19 @@ final DbSchema skillsSchema = DbSchema(
   visualAssetField: 'visualAsset',
   fields: [
     FieldSchema(key: 'id', label: 'ID (Skill Name)', type: FieldType.text),
+    // The skill's name as shown (optional: empty, it is read from the id).
+    FieldSchema(key: 'name', label: 'Skill Name', type: FieldType.text),
     FieldSchema(key: 'name_fr', label: 'Skill Name (FR)', type: FieldType.text),
+    // A foe's name for it, when foes keep a name the hero's skill lost
+    // (optional: empty, the skill's own name).
+    FieldSchema(
+        key: 'enemyName',
+        label: 'Name when an enemy uses it',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'enemyName_fr',
+        label: 'Name when an enemy uses it (FR)',
+        type: FieldType.text),
     FieldSchema(
       key: 'element',
       label: 'Element',
@@ -333,6 +345,16 @@ final DbSchema skillsSchema = DbSchema(
     FieldSchema(
         key: 'releaseMessage_fr',
         label: 'Charge: line the released blow lands with (FR)',
+        type: FieldType.text),
+    // A shared skill worded for one calling (v2.10.388: the Drawer's ink,
+    // skillDescriptionOf); empty, the skill's own description.
+    FieldSchema(
+        key: 'description_mage',
+        label: 'Description for the Drawer',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'description_mage_fr',
+        label: 'Description for the Drawer (FR)',
         type: FieldType.text),
     FieldSchema(
         key: 'enemyBattleMessage',
@@ -422,6 +444,12 @@ final DbSchema skillsSchema = DbSchema(
       label: 'Unlocked Via Merge Only',
       type: FieldType.boolean,
       defaultValue: false,
+    ),
+    FieldSchema(
+      key: 'towerOf',
+      label:
+          'Tower copy of (the Tower numbers for this merged skill, v2.10.449)',
+      type: FieldType.text,
     ),
     FieldSchema(
       key: 'fusionOf',
@@ -728,6 +756,32 @@ final DbSchema professionsSchema = DbSchema(
     FieldSchema(
         key: 'professionName_fr',
         label: 'Profession Name (FR)',
+        type: FieldType.text),
+    // The Tower's own name for the calling (v2.10.401: Carver, Inker,
+    // Kindler, Tracker); empty, the Tower reads professionName.
+    FieldSchema(
+        key: 'towerName',
+        label: 'Tower Name (empty: the Profession Name)',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'towerName_fr', label: 'Tower Name (FR)', type: FieldType.text),
+    // Its Tower description (v2.10.401); empty, the description.
+    FieldSchema(
+        key: 'towerDescription',
+        label: 'Tower Description (empty: the Description)',
+        type: FieldType.multilineText),
+    FieldSchema(
+        key: 'towerDescription_fr',
+        label: 'Tower Description (FR)',
+        type: FieldType.multilineText),
+    // Its Tower playstyle (v2.10.402); empty, the playstyle.
+    FieldSchema(
+        key: 'towerPlaystyle',
+        label: 'Tower Playstyle (empty: the Playstyle)',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'towerPlaystyle_fr',
+        label: 'Tower Playstyle (FR)',
         type: FieldType.text),
     FieldSchema(
         key: 'tag',

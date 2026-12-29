@@ -112,13 +112,31 @@ extension _SimFightEnemyTurn on _SimFight {
   SimFightOutcome? _enemyTurn() {
     final ctx = this.ctx;
     // A Pack Leader standing as the turn opens drives the rest harder.
-    final leaderStanding =
-        ens.any((e) => e.isAlive && e.has(EnemyAffix.packLeader));
+    // In the Tower read before each blow (the fight screen's leads()).
+    bool leads() => ens.any((e) => e.isAlive && e.has(EnemyAffix.packLeader));
+    final leaderAtOpen = leads();
+    simCarverThroughFed = false;
     // Armour as a fight meter (armour_meter.dart): the block raised in the
     // party's turn goes into each one's meter as the enemies move; the
     // blows below drain the meter, not the block.
     if (armourMeter) {
-      meter = armourMeterRaised(meter, block, c.maxHealth);
+      // Bastion (carver_bastion.dart): Bedrock's higher cap, and Overbuilt
+      // turns block past the cap into Fury (once a round).
+      final cap = heroMeterCap;
+      final raised = block <= 0
+          ? meter
+          : max(meter, min(cap, meter + block * armourMeterBlockScale));
+      if (simBastionKit.contains(BastionSkill.overbuilt) &&
+          !simBastionOverbuiltUsed &&
+          block > 0) {
+        final past = meter + block * armourMeterBlockScale - cap;
+        if (past >= bastionOverbuiltPer) {
+          simBastionOverbuiltUsed = true;
+          fury = min(furyMax, fury + past ~/ bastionOverbuiltPer);
+          simCarverCount.update('overbuilt', (n) => n + 1, ifAbsent: () => 1);
+        }
+      }
+      meter = raised;
       for (final a in allies) {
         a.meter = armourMeterRaised(a.meter, a.block, a.maxHealth);
       }
@@ -144,6 +162,20 @@ extension _SimFightEnemyTurn on _SimFight {
           friend.maxHealth,
           friend.health + squadHealAmount(friend.maxHealth),
         );
+      }
+    }
+    // Cramped: only so many foes reach the party each round, in turn (the
+    // fight screen's _takeEnemyTurn).
+    final heldBack = <_SimEnemy>{};
+    if (condition == BattlefieldCondition.cramped) {
+      final living = [
+        for (final e in ens)
+          if (e.isAlive) e
+      ];
+      if (living.length > crampedMaxActingEnemies) {
+        final from = rounds % living.length;
+        heldBack.addAll([...living.skip(from), ...living.take(from)]
+            .skip(crampedMaxActingEnemies));
       }
     }
     for (final e in ens) {
@@ -185,6 +217,11 @@ extension _SimFightEnemyTurn on _SimFight {
         e.statusEffects = tickStatusEffects(e.statusEffects);
         continue;
       }
+      if (heldBack.contains(e)) {
+        e.parryBlock = 0;
+        e.statusEffects = tickStatusEffects(e.statusEffects);
+        continue;
+      }
       final held = e.charged;
       e.charged = null;
       final move = held ??
@@ -197,6 +234,7 @@ extension _SimFightEnemyTurn on _SimFight {
                   enemyCurrentHealth: e.health,
                   enemyMaxHealth: e.maxHealth,
                   random: random,
+                  heroCalling: c.professionId,
                   elementsHitThisRound: e.elementsHit,
                 ).move
               : resolveEnemyMove(
@@ -322,13 +360,15 @@ extension _SimFightEnemyTurn on _SimFight {
       // The sky and the anomaly on the enemy's element (the fight screen's
       // _incomingDamage, after the Weaken); unchanged without them.
       weakened = ground(weakened, move.element, byParty: false);
+      weakened = weather?.foeBlow(weakened) ?? weakened;
       // Frenzied below half health, and a standing Pack Leader's boost to
       // the rest (the fight screen's _incomingDamage, in its order).
       if (e.has(EnemyAffix.frenzied) &&
           e.health < e.maxHealth * frenziedHealthThreshold) {
         weakened = (weakened * frenziedDamageMultiplier).round();
       }
-      if (leaderStanding && !e.has(EnemyAffix.packLeader)) {
+      if ((towerRules ? leads() : leaderAtOpen) &&
+          !e.has(EnemyAffix.packLeader)) {
         weakened = (weakened * packLeaderAllyDamageMultiplier).round();
       }
       var moveDamage = s.enemyDamage(weakened);
@@ -440,11 +480,26 @@ extension _SimFightEnemyTurn on _SimFight {
             ? standfastSoak(taken, meter)
             : armourMeterSoak(taken, meter);
         // Fury: a blow the meter stops whole adds 1.
-        if (soak.damage == 0 && core == ProfessionCore.fury && fury < furyMax) {
+        if (soak.damage == 0 &&
+            core == ProfessionCore.fury &&
+            fury < furyMax &&
+            (carverStopFury || !carverOn)) {
           fury++;
         }
-        taken = soak.damage;
-        meter = soak.meter;
+        // Bastion's Unbroken: once a fight, a blow that would empty the
+        // meter leaves it at 1 and takes nothing.
+        if (simBastionKit.contains(BastionSkill.unbroken) &&
+            !simBastionUnbrokenUsed &&
+            meter > 0 &&
+            soak.meter == 0) {
+          simBastionUnbrokenUsed = true;
+          simCarverCount.update('unbroken', (n) => n + 1, ifAbsent: () => 1);
+          taken = soak.damage ~/ 2;
+          meter = 1;
+        } else {
+          taken = soak.damage;
+          meter = soak.meter;
+        }
       }
       // A warrior's Perception blocks half a blow now and then.
       final blockChance =
@@ -458,10 +513,12 @@ extension _SimFightEnemyTurn on _SimFight {
       if (blowCapShare case final share?) {
         taken = min(taken, max(1, (c.maxHealth * share).round()));
       }
+      var secondWind = false;
       if (taken >= c.currentHealth &&
           c.currentHealth > 0 &&
           secondWindAvailable) {
         secondWindAvailable = false;
+        secondWind = true;
         taken = c.currentHealth - 1;
       }
       // The Watchfire takes the blow first.
@@ -470,7 +527,13 @@ extension _SimFightEnemyTurn on _SimFight {
         fire -= soaked;
         taken -= soaked;
       }
-      if (core == ProfessionCore.fury && taken > 0) fury++;
+      if (core == ProfessionCore.fury &&
+          taken > 0 &&
+          (simCarverThroughFury || !carverOn) &&
+          !(carverThroughOnce && simCarverThroughFed && carverOn)) {
+        fury++;
+        simCarverThroughFed = true;
+      }
       // The Briar Guard: what the guard stopped feeds Fury, and a part of
       // it goes back.
       final stopped = dodged ? 0 : min(moveDamage, moveDamage - taken);
@@ -489,6 +552,14 @@ extension _SimFightEnemyTurn on _SimFight {
           skill: move.skillId,
           damage: min(taken, c.currentHealth),
           round: rounds);
+      // The app's fight: a blow taken costs a momentum; a ward on the raised
+      // shield wounds the foe that strikes it.
+      if (simMomentum && taken > 0) momentum = max(0, momentum - 1);
+      final bite = ward;
+      if (simWardBite && bite != null && !dodged && block > 0 && e.isAlive) {
+        e.statusEffects = applyStatusEffect(e.statusEffects, bite);
+        countAppFight('ward');
+      }
       c.currentHealth = max(0, c.currentHealth - taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {
@@ -502,6 +573,7 @@ extension _SimFightEnemyTurn on _SimFight {
         phasesEntered += e.advancePhases();
       }
       block = 0;
+      if (simWardBite) ward = null;
       // A Venomous foe's plain blow poisons, unless a parry stopped it
       // outright.
       if (!dodged && !c.isKnockedOut) {
@@ -521,7 +593,11 @@ extension _SimFightEnemyTurn on _SimFight {
             roll: random.nextDouble);
         c.statusEffects = stacked.effects;
         if (stacked.bonus > 0) {
-          c.currentHealth = max(0, c.currentHealth - stacked.bonus);
+          final sigil = sigilHoldsShatter &&
+              stacked.bonus >= c.currentHealth &&
+              (secondWind || secondWindAvailable);
+          if (sigil) secondWindAvailable = false;
+          c.currentHealth = sigil ? 1 : max(0, c.currentHealth - stacked.bonus);
         }
       }
       final inflicted = move.inflictedStatus ??

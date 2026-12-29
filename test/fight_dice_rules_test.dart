@@ -120,9 +120,9 @@ void main() {
     expect(_shows('Nudge:'), isTrue);
 
     await _tapWhenEnabled(tester, 'Confirm');
-    await _pumpUntil(tester, () => _shows('land blank this round'));
+    await _pumpUntil(tester, () => _shows('do nothing this round'));
     expect(_shows('"Silence!"'), isTrue);
-    expect(_shows('land blank this round'), isTrue);
+    expect(_shows('do nothing this round'), isTrue);
     // The Silence shows over the round, next to the nudges left.
     expect(_tile('Silence'), findsWidgets);
     await tester.pump(const Duration(seconds: 3));

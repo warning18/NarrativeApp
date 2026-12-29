@@ -1,7 +1,7 @@
 // The card of a Tower table in its type's style (v2.10.26, the user's pick):
 // one rounded card for every type, told apart by its stock, name band, edge,
-// badge and label, so a type reads at a glance and never by colour alone (its
-// glyph and its label stay). Skill: cream with a black band. Rank-up: the
+// picture and label, so a type reads at a glance and never by colour alone
+// (its label stays; the corner badge went in 2.10.520). Skill: cream with a black band. Rank-up: the
 // skill's card with a gold edge, a gold band and a "+1" stamp. Die: black.
 // Spell: violet with a double line. A clan's gift: slate with the clan's hue
 // across the top. Gear: iron with rivets. Supplies: tan with a stitched edge.
@@ -9,18 +9,22 @@
 //
 // Drawn at 122 x 201 and scaled by the fan (ClanHandFan fits any card to its
 // own size), so its text keeps the same shape at every width.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/clan_offer_gifts.dart' show HandCardCover;
+
 import '../../widgets/fit_words_text.dart';
 
-import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/stitched_ink.dart' show inkDisplay, inkProse;
 import 'tower_card_art.dart' show towerCardSealBlank;
 import 'tower_halo.dart';
 import 'tower_tattoo_back.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
+import 'tower_oath_line.dart';
 
 /// The styles, one per kind of card on a table.
 enum TowerCardStyle {
@@ -39,6 +43,139 @@ enum TowerCardStyle {
   rare,
   fuse
 }
+
+/// Art's ink grounds behind the picture, by kind of card (v2.10.409, the
+/// user's pick of 21 December): the skill's also the rank-up's. A rare, fuse,
+/// gamble, stat point, clan or oath card has none.
+const Map<TowerCardStyle, String> towerCardGrounds = {
+  TowerCardStyle.skill: 'assets/visuals/tower_cards/card_bg_skill.png',
+  TowerCardStyle.rankUp: 'assets/visuals/tower_cards/card_bg_skill.png',
+  TowerCardStyle.gear: 'assets/visuals/tower_cards/card_bg_gear.png',
+  TowerCardStyle.bundle: 'assets/visuals/tower_cards/card_bg_potion.png',
+  TowerCardStyle.die: 'assets/visuals/tower_cards/card_bg_die.png',
+  TowerCardStyle.spell: 'assets/visuals/tower_cards/card_bg_spell.png',
+  TowerCardStyle.purse: 'assets/visuals/tower_cards/card_bg_purse.png',
+};
+
+/// The type size and lines of [power], a card's effect, in a box [width] by
+/// [height]: its own size, else the largest down to [towerPowerMin] that shows
+/// every word (a held card read "Stun for 1 t…", 2.10.524), and the height it
+/// takes; lines 0 when not one fits. [page]: the text style the card is drawn
+/// under, whose letter spacing counts.
+({double size, int lines, double height}) towerPowerFit(
+    String power, double width, double height, TextScaler scaler,
+    {bool small = false, TextStyle page = const TextStyle()}) {
+  TextStyle styleAt(double size) => page.merge(_powerStyle(size, inkBlack));
+  final base = small
+      ? 8.5
+      : power.length > 26
+          ? 9.0
+          : 11.0;
+  final want = small || power.length > 26 ? 3 : 2;
+  for (var size = base; size >= towerPowerMin; size -= 0.5) {
+    // Under its own size, or for a long effect, a third line when it fits.
+    final line = _lineHeight(styleAt(size), scaler);
+    final lines = math.min(size < base ? 3 : want, (height / line).floor());
+    if (lines < 1) continue;
+    final tp = TextPainter(
+      text: TextSpan(text: power, style: styleAt(size)),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: lines,
+    )..layout(maxWidth: width);
+    final cut = tp.didExceedMaxLines || tp.height > height;
+    final taken = tp.height;
+    tp.dispose();
+    if (!cut) return (size: size, lines: lines, height: taken);
+  }
+  // Too long at any size: the words under the hand say the rest.
+  final line = _lineHeight(styleAt(towerPowerMin), scaler);
+  final lines = math.min(3, (height / line).floor());
+  return (size: towerPowerMin, lines: lines, height: lines * line);
+}
+
+/// A line's real height in [style]: the font's rounds up, a hair over its size.
+double _lineHeight(TextStyle style, TextScaler scaler) {
+  final tp = TextPainter(
+      text: TextSpan(text: 'Ag', style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler)
+    ..layout();
+  final h = tp.height;
+  tp.dispose();
+  return h;
+}
+
+/// The smallest type of a card's effect ([towerPowerFit]).
+const double towerPowerMin = 7.5;
+
+TextStyle _powerStyle(double size, Color ink) =>
+    inkProse(size, ink).copyWith(fontWeight: FontWeight.w800, height: 1.15);
+
+/// Whether [power], a card's effect line, is cut on the card's face (its
+/// lines at the card's own size and width, as the card draws them): the
+/// words under the hand say it again only then (2.10.520). [paneled]: the
+/// card's details lie on one of Art's panels (a wider margin); [small]: a
+/// longer card's smaller type (a spell, a fusion).
+bool towerPowerCutOnFace(BuildContext context, String power,
+    {bool paneled = true, bool small = false}) {
+  final size = small
+      ? 8.5
+      : power.length > 26
+          ? 9.0
+          : 11.0;
+  final want = small || power.length > 26 ? 3 : 2;
+  final tp = TextPainter(
+    text: TextSpan(
+        text: power,
+        style: DefaultTextStyle.of(context)
+            .style
+            .merge(_powerStyle(size, inkBlack))),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: want,
+  )..layout(maxWidth: towerStyledCardWidth - (paneled ? 20 : 12));
+  final cut = tp.didExceedMaxLines;
+  tp.dispose();
+  return cut;
+}
+
+/// A material behind a card's details part, and the ink its text takes to
+/// read on it (Art's notes, art/handoff/card-panels).
+class TowerCardPanel {
+  const TowerCardPanel(this.asset, this.ink,
+      {this.padding = const EdgeInsets.fromLTRB(10, 11, 10, 8)});
+  final String asset;
+  final Color ink;
+
+  /// The text's margin inside the panel (Art's safe area; the slate page's
+  /// frame is thicker, so its words keep further in).
+  final EdgeInsets padding;
+}
+
+/// The panels by kind of card (v2.10.412): parchment for a skill and a
+/// rank-up, leather for gear, linen for supplies, a slate page for a spell,
+/// felt for a die, burlap for a purse. A stat point, rare, fuse, gamble, clan
+/// gift or oath card keeps its own body.
+const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
+  TowerCardStyle.skill: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_skill.png', Palette.apolloNavy),
+  TowerCardStyle.rankUp: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_skill.png', Palette.apolloNavy),
+  TowerCardStyle.gear: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_gear.png', Palette.apolloOutline),
+  TowerCardStyle.bundle: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_potion.png', Palette.apolloNavy),
+  TowerCardStyle.spell: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_spell.png', Palette.apolloCream,
+      padding: EdgeInsets.fromLTRB(10, 7, 10, 6)),
+  TowerCardStyle.die: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_die.png', Palette.apolloNavy),
+  TowerCardStyle.purse: TowerCardPanel(
+      'assets/visuals/tower_cards/card_panel_purse.png', Palette.apolloNavy),
+};
 
 /// The drawn size of a card (width x height); a fan scales it.
 const double towerStyledCardWidth = 122;
@@ -140,11 +277,6 @@ _Look _lookOf(TowerCardStyle s) => switch (s) {
           bandInk: inkBlack),
     };
 
-TextStyle _display(double s, Color c) => TextStyle(
-    fontFamily: InkFonts.display, fontSize: s, height: 1.05, color: c);
-TextStyle _prose(double s, Color c) =>
-    TextStyle(fontFamily: InkFonts.prose, fontSize: s, height: 1.2, color: c);
-
 class TowerStyledCard extends StatelessWidget {
   const TowerStyledCard({
     super.key,
@@ -155,20 +287,37 @@ class TowerStyledCard extends StatelessWidget {
     required this.vignette,
     required this.badge,
     this.nudge,
+    this.power,
     this.note,
+    this.noteColor,
+    this.cost,
+    this.notePips,
     this.stamp,
     this.hue,
     this.round = false,
     this.darkBadge = false,
     this.flag,
     this.small = false,
+    this.contents,
     this.stats = const [],
     this.statsMore = 0,
     this.kindIcon,
     this.noteIcon,
     this.faces,
     this.art,
+    this.ground,
+    this.panel,
   });
+
+  /// The painted ground behind the picture (Art's ink set, v2.10.409): an
+  /// asset path; the picture over it is then a keyed emblem, or an item's
+  /// icon. Null: the picture's own paper ([towerCardGrounds]).
+  final String? ground;
+
+  /// Art's material under the name band (v2.10.412, the user's pick B: a
+  /// material per kind), behind the details part; its text takes the panel's
+  /// own ink ([TowerCardPanel.ink]). Null: the card's own stock.
+  final TowerCardPanel? panel;
 
   final TowerCardStyle style;
 
@@ -198,14 +347,32 @@ class TowerStyledCard extends StatelessWidget {
   /// Instead of the vignette: the thing the card gives (a gear card's item).
   final Widget? art;
 
-  /// The glyph in the corner badge (the badge stays when colour is lost).
+  /// The glyph of the card's kind. Not drawn any more (the user, 2.10.520:
+  /// the corner badge said nothing the card does not); kept for callers.
   final Widget badge;
 
   /// "+1 INT": the stat a skill raises, as a small outlined chip.
   final String? nudge;
 
+  /// What the card does in this hero's hands, in one bold line over its
+  /// words ("Damage 9", a rank-up's "Damage 14 → 18"); null, none.
+  final String? power;
+
   /// A small line under the words (a gift's standing).
   final String? note;
+
+  /// The note as a warning (a caster's die with no Mana face, #1861): its
+  /// own colour at full strength, a gap from the dice above; null, the card's
+  /// soft ink.
+  final Color? noteColor;
+
+  /// What taking the card costs, in red under its words (the large purse's
+  /// "\u22128 health"); null, nothing.
+  final String? cost;
+
+  /// Pips for the note's first line (a gift's way to its oath): they take the
+  /// place of that line's numbers.
+  final ({String word, int now, int gain, int max})? notePips;
 
   /// The gold stamp of a rank-up ("+1").
   final String? stamp;
@@ -225,42 +392,61 @@ class TowerStyledCard extends StatelessWidget {
   /// A longer text (rules 10's cards): a size down, a line more.
   final bool small;
 
+  /// What a purse or a supplies card holds, drawn as icons and numbers instead
+  /// of words (v2.10.414): each entry an icon and how many; a count of one
+  /// shows the icon alone unless the entry asks for it ([always]: supplies
+  /// holding both kinds, so "flask x2 antidote" never reads as two antidotes).
+  final List<({Widget icon, int count, bool always})>? contents;
+
   /// A note of two lines (a gift's standing and its health line): the text
   /// above it steps down a size and may take four lines, so nothing is cut.
   bool get _longNote => note != null && note!.contains('\n');
 
+  /// The details take a larger share of the card (the art a smaller one) for
+  /// a note of two lines or a warning note (#1861): the dice above it keep
+  /// their size.
+  bool get _roomy => _longNote || (note != null && noteColor != null);
+
+  /// The words under an effect line: smaller, dimmer, in italics.
+  TextStyle _wordsStyle(Color ink) =>
+      inkProse(small ? 7.5 : 8, ink.withValues(alpha: 0.72))
+          .copyWith(fontStyle: FontStyle.italic);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final look = _lookOf(style);
+    // The details part's ink: the panel's own when it has one.
+    final ink = panel?.ink ?? look.ink;
     const radius = 10.0;
     // A big text setting gives the words a larger share of the card and the
     // picture a smaller one.
     final big = MediaQuery.textScalerOf(context).scale(10) / 10 > 1.15;
+    final cover = HandCardCover.maybeOf(context);
+    final coverL = cover?.left ?? 0.0, coverR = cover?.right ?? 0.0;
+    // A resting card in a hand: no kind word, no lore under the effect (the
+    // picture and the frame say the kind; the card in hand says the rest).
+    final atRest = cover?.rest ?? false;
     final body = Column(children: [
       if (hue != null) Container(height: 5, color: hue),
       Expanded(
-        flex: big ? (_longNote ? 5 : 6) : (_longNote ? 7 : 9),
+        flex: big ? (_roomy ? 5 : 6) : (_roomy ? 7 : 9),
         child: Stack(fit: StackFit.expand, children: [
+          if (ground != null)
+            Image.asset(ground!,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
           art ??
               Image.asset(vignette,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.none,
                   errorBuilder: (_, __, ___) =>
                       const ColoredBox(color: inkDark)),
-          Positioned(
-            left: 5,
-            top: 5,
-            child: Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color:
-                      darkBadge ? inkBlack.withValues(alpha: 0.85) : inkPaper,
-                  borderRadius: BorderRadius.circular(round ? 11 : 2)),
-              child: badge,
-            ),
-          ),
+          // No corner badge (the user, 2.10.520: it said nothing the card
+          // does not): the picture takes the corner; the kind is read out.
+          Semantics(label: kind),
           if (stamp != null)
             Positioned(
               right: 5,
@@ -271,7 +457,8 @@ class TowerStyledCard extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: inkGold,
                     border: Border.all(color: inkBlack, width: 1.5)),
-                child: Text(stamp!, style: _display(13, inkBlack)),
+                child:
+                    Text(stamp!, style: inkDisplay(13, inkBlack, height: 1.05)),
               ),
             ),
         ]),
@@ -279,85 +466,200 @@ class TowerStyledCard extends StatelessWidget {
       Container(
         color: look.band,
         width: double.infinity,
-        padding: const EdgeInsets.all(4),
-        child: Text(name,
+        // In a hand, the name keeps to what its neighbours leave of the card
+        // and may take a third line there (2.10.519).
+        padding: EdgeInsets.fromLTRB(4 + coverL * towerStyledCardWidth, 4,
+            4 + coverR * towerStyledCardWidth, 4),
+        // Whole words, shrunk before one would break in a narrow strip.
+        child: FitWordsText(name,
             textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: _display(11.5, look.bandInk)),
+            maxLines: coverL + coverR > 0 ? 3 : 2,
+            minScale: 0.6,
+            style: inkDisplay(11.5, look.bandInk, height: 1.05)),
       ),
       Expanded(
-        flex: _longNote ? 10 : 8,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
-          child: Column(children: [
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (kindIcon != null) ...[kindIcon!, const SizedBox(width: 3)],
-              Flexible(
-                child: Text(kind.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _prose(8, look.ink.withValues(alpha: 0.75)).copyWith(
-                        letterSpacing: 0.6, fontWeight: FontWeight.w700)),
-              ),
-            ]),
-            const SizedBox(height: 2),
-            if (faces != null) ...[
-              Text(text,
-                  textAlign: TextAlign.center, style: _display(15, look.ink)),
-              const SizedBox(height: 4),
-              Expanded(
-                child: Center(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: faces),
-                ),
-              ),
-            ] else
-              Expanded(
-                child: stats.isNotEmpty
-                    ? _StatRows(stats, statsMore, look.ink)
-                    // The words shrink, then give lines up with an ellipsis, to
-                    // stay inside their box: at French 320 with the text
-                    // setting at 1.3x they ran under the standing line below.
-                    : FitWordsText(text,
-                        textAlign: TextAlign.center,
-                        fitHeight: true,
-                        intrinsicSafe: true,
-                        minScale: 0.7,
-                        maxLines: note == null
-                            ? (small ? 7 : 5)
-                            : (_longNote ? 4 : 3),
-                        style: _prose(
-                            small ? 8 : (_longNote ? 8.5 : 9.5), look.ink)),
-              ),
-            if (note != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child:
+        flex: (_roomy || (small && panel != null)) ? 10 : 8,
+        // The panel spans the card's whole width, whatever its words take
+        // (a resting card's shorter words left a strip of stock each side).
+        child: SizedBox(
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: panel == null
+                ? const BoxDecoration()
+                : BoxDecoration(
+                    image: DecorationImage(
+                        image: AssetImage(panel!.asset),
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none)),
+            child: Padding(
+              // On a panel the text keeps to Art's safe area (about 8 px in from
+              // the sides and 6 from the top and bottom, in the panel's 96 px);
+              // the kind word clears the parchment's top frame (it was cut).
+              padding: panel == null
+                  ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
+                  : panel!.padding,
+              child: LayoutBuilder(builder: (context, box) {
+                final Widget words = contents != null
+                    ? Center(
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _ContentsRow(contents!, ink)))
+                    : stats.isNotEmpty
+                        ? _StatRows(stats, statsMore, ink)
+                        // The words shrink, then give lines up with an ellipsis, to
+                        // stay inside their box: at French 320 with the text
+                        // setting at 1.3x they ran under the standing line below.
+                        : FitWordsText(text,
+                            textAlign: TextAlign.center,
+                            fitHeight: true,
+                            intrinsicSafe: true,
+                            minScale: 0.7,
+                            maxLines: note == null
+                                ? (small ? 7 : 5)
+                                : (_longNote ? 4 : 3),
+                            // Under an effect line the words are its
+                            // colour: smaller, dimmer, in italics.
+                            style: power != null
+                                ? _wordsStyle(ink)
+                                : inkProse(
+                                    small ? 8 : (_longNote ? 8.5 : 9.5), ink));
+                return Column(children: [
+                  if (!atRest)
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  if (noteIcon != null) ...[
-                    noteIcon!,
-                    const SizedBox(width: 3)
-                  ],
-                  Flexible(
-                    child: Text(note!,
+                      if (kindIcon != null) ...[
+                        kindIcon!,
+                        const SizedBox(width: 3)
+                      ],
+                      Flexible(
+                        child: Text(kind.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: inkProse(8, ink.withValues(alpha: 0.75))
+                                .copyWith(
+                                    letterSpacing: small ? 0.2 : 0.6,
+                                    fontWeight: FontWeight.w700)),
+                      ),
+                    ]),
+                  if (!atRest) SizedBox(height: small ? 0 : 2),
+                  if (faces != null) ...[
+                    Text(text,
                         textAlign: TextAlign.center,
-                        maxLines: _longNote ? 3 : 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: _prose(8, look.ink.withValues(alpha: 0.85))),
-                  ),
-                ]),
-              ),
-            if (nudge != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                    border: Border.all(color: look.ink, width: 1.2),
-                    borderRadius: BorderRadius.circular(9)),
-                child: Text(nudge!,
-                    style: _prose(9.5, look.ink)
-                        .copyWith(fontWeight: FontWeight.w800)),
-              ),
-          ]),
+                        style: inkDisplay(15, ink, height: 1.05)),
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: Center(
+                        child: FittedBox(fit: BoxFit.scaleDown, child: faces),
+                      ),
+                    ),
+                  ] else if (power != null)
+                    // The effect first, on its own lines: a long one (an oath's
+                    // gain, a fusion's parts) a size down, so it is read whole.
+                    // It shares the card's room with the words and takes only the
+                    // whole lines that fit (a short panel with a note under it
+                    // overflowed by a few px), the words what it leaves.
+                    Expanded(
+                      child: LayoutBuilder(builder: (context, room) {
+                        final scaler = MediaQuery.textScalerOf(context);
+                        final (:size, :lines, height: taken) = towerPowerFit(
+                            power!, room.maxWidth, room.maxHeight - 2, scaler,
+                            small: small,
+                            page: DefaultTextStyle.of(context).style);
+                        if (lines < 1) return words;
+                        // The words give way when less than one whole line of
+                        // them is left under the effect (#1941: a two-line
+                        // effect put the italic line over the oath's row).
+                        final left = room.maxHeight - 2 - taken;
+                        final wordLine = _lineHeight(
+                            DefaultTextStyle.of(context)
+                                .style
+                                .merge(_wordsStyle(ink)),
+                            scaler);
+                        final roomForWords = left >= wordLine && !atRest;
+                        return Column(children: [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: Text(power!,
+                                key: const Key('tower_card_power'),
+                                textAlign: TextAlign.center,
+                                maxLines: lines,
+                                overflow: TextOverflow.ellipsis,
+                                style: _powerStyle(size, ink)),
+                          ),
+                          if (roomForWords) Expanded(child: words),
+                        ]);
+                      }),
+                    ),
+                  if (faces != null || power == null) Expanded(child: words),
+                  if (note != null)
+                    Padding(
+                      padding: EdgeInsets.only(
+                          top: noteColor == null ? 0 : 6, bottom: 3),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (noteIcon != null) ...[
+                              noteIcon!,
+                              const SizedBox(width: 3)
+                            ],
+                            Flexible(
+                              child: notePips == null
+                                  ? Text(note!,
+                                      textAlign: TextAlign.center,
+                                      maxLines: _longNote ? 3 : 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: inkProse(
+                                          8,
+                                          noteColor ??
+                                              ink.withValues(alpha: 0.85)))
+                                  : Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TowerOathPips(
+                                            word: notePips!.word,
+                                            now: notePips!.now,
+                                            gain: notePips!.gain,
+                                            max: notePips!.max,
+                                            color: ink.withValues(alpha: 0.85)),
+                                        if (_longNote)
+                                          Text(
+                                              note!
+                                                  .split('\n')
+                                                  .skip(1)
+                                                  .join('\n'),
+                                              textAlign: TextAlign.center,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: inkProse(8,
+                                                  ink.withValues(alpha: 0.85))),
+                                      ],
+                                    ),
+                            ),
+                          ]),
+                    ),
+                  if (cost != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(cost!,
+                          key: const Key('tower_card_cost'),
+                          textAlign: TextAlign.center,
+                          style: inkProse(10, inkRed)
+                              .copyWith(fontWeight: FontWeight.w800)),
+                    ),
+                  if (nudge != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                          border: Border.all(color: ink, width: 1.2),
+                          borderRadius: BorderRadius.circular(9)),
+                      child: Text(nudge!,
+                          style: inkProse(9.5, ink)
+                              .copyWith(fontWeight: FontWeight.w800)),
+                    ),
+                ]);
+              }),
+            ),
+          ),
         ),
       ),
     ]);
@@ -437,11 +739,11 @@ class _StatRows extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                             color: s.delta! > 0 ? Palette.goodStrong : inkRed)),
                 ]),
-                style: _prose(9.5, ink),
+                style: inkProse(9.5, ink),
               ),
             ),
           if (more > 0)
-            Text('+$more', style: _prose(9, ink.withValues(alpha: 0.7))),
+            Text('+$more', style: inkProse(9, ink.withValues(alpha: 0.7))),
         ]),
       ),
     );
@@ -611,7 +913,7 @@ class TowerCardBack extends StatelessWidget {
                     child: Text(name!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _display(11.5, inkOnPaper)),
+                        style: inkDisplay(11.5, inkOnPaper, height: 1.05)),
                   ),
                 ),
             ]),
@@ -653,4 +955,31 @@ class _DiamondsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DiamondsPainter old) => old.rings != rings;
+}
+
+/// The icons-and-numbers row of a purse or a supplies card: an icon, then
+/// "×n" in the prose face (the pixel face reads digits badly) when n is
+/// above one.
+class _ContentsRow extends StatelessWidget {
+  const _ContentsRow(this.entries, this.ink);
+
+  final List<({Widget icon, int count, bool always})> entries;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) => Row(
+          key: const Key('tower_card_contents'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              entries[i].icon,
+              if (entries[i].count > 1 || entries[i].always) ...[
+                const SizedBox(width: 3),
+                Text('×${entries[i].count}',
+                    style: inkProse(15, ink)
+                        .copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ],
+          ]);
 }

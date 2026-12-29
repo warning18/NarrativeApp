@@ -56,7 +56,10 @@ extension _SimFightSetup on _SimFight {
     core = clashOff.contains('cores')
         ? ProfessionCore.none
         : coreOfProfession(c.professionId);
-    fury = 0;
+    // The Inker's Edge (it shares the counter) opens at simInkerOpen.
+    fury = core == ProfessionCore.flurry && !inkerOn && simInkerEdgeTop > 0
+        ? simInkerOpen
+        : 0;
     fire = 0;
     trail = core == ProfessionCore.trail && c.diceFaces.isNotEmpty
         ? TrailDeck(c.diceFaces.length, random)
@@ -81,6 +84,7 @@ extension _SimFightSetup on _SimFight {
     specGold = 0;
     specFed = <_SimEnemy>{};
     broadsideUsed = false;
+    simAimPatienceUsed = false;
 
     // The signs' lend for the fight: its stats, a higher max health (full
     // stays full, a running pact may take a share off the top) and mana.
@@ -174,6 +178,10 @@ extension _SimFightSetup on _SimFight {
           if (affixed.contains(EnemyAffix.packLeader)) {
             health = (health * packLeaderHealthMultiplier).round();
           }
+          // Every foe's (the Tower's stun rule), as the fight screen.
+          if (foeHealthTimes != 1.0) {
+            health = max(1, (health * foeHealthTimes).round());
+          }
           // The fight screen's healthMultiplier: its first foe.
           if (i == 0 && healthMultiplier != 1.0) {
             health = max(1, (health * healthMultiplier).round());
@@ -225,8 +233,11 @@ extension _SimFightSetup on _SimFight {
                 false) ||
             c.unlockedSkillIds.contains(entry.key))
           // A skill ranked up (the Tower's rank-up cards) plays at its tier.
-          entry.key: applySkillTier(entry.value as Map<String, dynamic>,
-              c.skillTiers[entry.key] ?? 0),
+          entry.key: applySkillTier(
+              entry.value as Map<String, dynamic>, c.skillTiers[entry.key] ?? 0,
+              wardRanks: wardRanks,
+              rankFloor: rankFloor,
+              baseDamage: c.baseDamage),
     };
     casts = <String, int>{};
     manaGained = 0;
