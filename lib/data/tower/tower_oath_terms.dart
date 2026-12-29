@@ -110,7 +110,7 @@ final List<double> oathCompactThorns = [0.25, 0.4, 0.55];
 /// the fight ends.
 enum OathCompactGain { thorns, burst, riposte }
 
-OathCompactGain oathCompactGain = OathCompactGain.burst;
+OathCompactGain oathCompactGain = OathCompactGain.riposte;
 
 /// The Compact's burst: the share of a blocked blow stored, by level.
 List<double> oathCompactStoreShare = [0.5, 0.5, 0.5];

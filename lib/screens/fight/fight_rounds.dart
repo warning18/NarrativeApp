@@ -885,9 +885,8 @@ extension _FightRounds on _FightScreenState {
         final costed = _oathStruck(
             actor, comboDamage(_sky.strike(result.damageDealt), combos));
         // The Compact's riposte (rules 38): its store rides the hit.
-        final struck = costed +
-            _oathRiposte(actor, costed,
-                spend: true, log: newEntries, lang: lang);
+        final riposte = _oathRiposte(actor, costed);
+        final struck = costed + riposte;
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -924,6 +923,7 @@ extension _FightRounds on _FightScreenState {
           }
         }
         dealt = landed;
+        _oathRiposteSpent(riposte, landed, newEntries, lang);
         _publishStrike(
             kind: FightHitKind.strike,
             actor: actor,
@@ -1677,8 +1677,8 @@ extension _FightRounds on _FightScreenState {
         // The Tower oath's cost (rules 38), as on every hero hit.
         final costed = _oathStruck(player, _sky.strike(result.damageDealt));
         // The Compact's riposte (rules 38): its store rides the hit.
-        final struck = costed +
-            _oathRiposte(player, costed, spend: true, log: entries, lang: lang);
+        final riposte = _oathRiposte(player, costed);
+        final struck = costed + riposte;
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type,
@@ -1686,6 +1686,7 @@ extension _FightRounds on _FightScreenState {
         final landed = _landHitOnEnemy(target, damage, element, entries, lang,
             pierce: pierce, edge: true);
         target.currentHealth = max(0, target.currentHealth - landed);
+        _oathRiposteSpent(riposte, landed, entries, lang);
         _publishStrike(
             kind: FightHitKind.strike,
             actor: player,
