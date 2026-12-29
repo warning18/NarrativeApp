@@ -4295,6 +4295,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Stat point',
     AppLanguage.fr: 'Point de stat',
   },
+  'tower_stat_pick_choice': {
+    AppLanguage.en: 'your choice',
+    AppLanguage.fr: 'au choix',
+  },
   'tower_stat_pick_text': {
     AppLanguage.en: 'Put +1 in a stat of your choice.',
     AppLanguage.fr: 'Mettez +1 dans une caractéristique de votre choix.',

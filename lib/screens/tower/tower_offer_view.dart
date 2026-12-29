@@ -703,7 +703,7 @@ Widget _styledCardFor(
               value: '+1',
               word: choices.length == 1
                   ? tr(ref, abilityAbbrevKey(choices.single)).toUpperCase()
-                  : '?',
+                  : tr(ref, 'tower_stat_pick_choice').toUpperCase(),
             ),
           ],
         ),

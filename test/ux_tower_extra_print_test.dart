@@ -56,6 +56,9 @@ void main() {
     expect(rule.shape, isNull);
     expect(rule.edgeTint, isNotNull);
     expect(find.text('+1'), findsWidgets);
+    // The free stat point says the player picks it, not "?".
+    expect(find.text('YOUR CHOICE'), findsWidgets);
+    expect(find.text('?'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
