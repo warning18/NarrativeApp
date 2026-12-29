@@ -192,7 +192,7 @@ const double _panelSpan = 0.9;
 /// Pictures only (the user's note 4): the hit words are much bigger and stand
 /// in the middle of the screen, over the zone of whoever is hit (the foes' for
 /// a foe, just over the hero's head for the hero, never over his numbers).
-bool effectWordInZone = false;
+bool effectWordInZone = true;
 final Map<String, EffectWordArt> _artCache = {};
 
 /// The picture of [text] as a [kind] word in the chosen style (cached).

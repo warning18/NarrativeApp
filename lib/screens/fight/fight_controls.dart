@@ -2,7 +2,7 @@ part of '../fight_screen.dart';
 
 /// Pictures only (the user's note 3): the die's sheet rises over the hero and
 /// the mana row, to the foes' feet, so its faces and words have room.
-bool fightDieSheetRaised = false;
+bool fightDieSheetRaised = true;
 
 /// True while a raised sheet stands over the ring captions ("Potion"): the
 /// words go, so none is left cut by the panel's edge.
@@ -10,7 +10,7 @@ final ValueNotifier<bool> fightRingWordsHidden = ValueNotifier(false);
 
 /// Pictures only: the die's sheet is short (one header line, one row of six
 /// faces, one result line).
-bool fightDieSheetCompact = false;
+bool fightDieSheetCompact = true;
 
 /// The log ticker, the bottom bar, the mana meter and the spell buttons.
 extension _FightControls on _FightScreenState {
@@ -998,6 +998,25 @@ extension _FightControls on _FightScreenState {
       if (b == null) continue;
       final feet = rectToOverlay(context, b).bottom;
       if (feet < room * 0.9) top = max(top, feet + 2);
+    }
+    // A raised sheet keeps off every plate too (the hero's health first), its
+    // close button (it stands above the frame) included.
+    if (raised) {
+      void visit(Element e) {
+        final k = e.widget.key;
+        if (k is ValueKey<String> &&
+            (k.value.startsWith('party_slot_') ||
+                k.value.startsWith('enemy_slot_'))) {
+          final box = e.renderObject;
+          if (box is RenderBox && box.attached && box.hasSize) {
+            final bottom = rectOnOverlay(context, box).bottom;
+            if (bottom < room * 0.9) top = max(top, bottom + 28);
+          }
+        }
+        e.visitChildElements(visit);
+      }
+
+      if (mounted) context.visitChildElements(visit);
     }
     return top;
   }

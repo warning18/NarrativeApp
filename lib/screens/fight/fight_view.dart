@@ -1969,7 +1969,7 @@ extension _FightView on _FightScreenState {
                   if (element != 'None') ...[
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Icon(elementIcon(element), size: 20),
+                      child: Icon(elementIcon(element), size: IconSize.s24),
                     ),
                     const SizedBox(width: 6),
                   ],
