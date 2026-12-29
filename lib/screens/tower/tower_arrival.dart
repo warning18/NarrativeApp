@@ -155,7 +155,7 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
   bool get _silent => noticesWaitForTap && _plain && !widget.dicePerceptionHint;
 
   bool get _stays =>
-      !_plain &&
+      (!_plain || (noticesWaitForTap && widget.dicePerceptionHint)) &&
       (widget.effects.any((e) => e.kind == TowerFloorEffectKind.weather)
           ? towerArrivalWeatherStays
           : noticesWaitForTap);
@@ -230,10 +230,18 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     final panel = !_plain
         ? _panel()
         : widget.dicePerceptionHint
-            ? Column(mainAxisSize: MainAxisSize.min, children: [
-                _banner(),
-                _hint(),
-              ])
+            // In the game the hint alone, on its panel, no "Floor N" band
+            // (551: a band says nothing the header does not).
+            ? noticesWaitForTap
+                ? Container(
+                    key: const Key('tower_arrival_hint_only'),
+                    padding: inkPopupInside(context, gap: 4, thin: true),
+                    decoration: inkPopupPanel(context, thin: true),
+                    child: _hint())
+                : Column(mainAxisSize: MainAxisSize.min, children: [
+                    _banner(),
+                    _hint(),
+                  ])
             : _banner();
     return Listener(
       // A tap anywhere closes it and goes on to what is under it.
