@@ -57,7 +57,9 @@ void main() {
       final onCard = textOf(find.descendant(
           of: find.byKey(const Key('tower_card_0')),
           matching: find.byKey(const Key('tower_card_power'))));
-      halfToTheOthers(onCard);
+      // The card says one number (the blow); the others' share is said on
+      // the pages (the user: one number and one word on a card).
+      expect(int.tryParse(onCard), isNotNull, reason: onCard);
 
       await tester.tap(find.byKey(const Key('tower_take')));
       await rig.settle(14);
