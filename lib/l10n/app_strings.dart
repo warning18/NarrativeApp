@@ -11889,6 +11889,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'stuns {n} turns',
     AppLanguage.fr: 'étourdit {n} tours',
   },
+  'status_stun_phrase_one': {
+    AppLanguage.en: 'stuns {n} turn',
+    AppLanguage.fr: 'étourdit {n} tour'
+  },
+  'status_stun_phrase_many': {
+    AppLanguage.en: 'stuns {n} turns',
+    AppLanguage.fr: 'étourdit {n} tours'
+  },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
     AppLanguage.fr: 'Étourdissement',

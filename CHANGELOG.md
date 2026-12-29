@@ -11,7 +11,6 @@ isn't reconstructable from git history alone.
 ## [2.10.554+1636]
 
 - **The stat point is a print card too:** "+1" large with the stat's word ("your choice" when you pick it). The rare rule and fusion cards are drawn the same way, ready for when they are switched on (they are off in the app today). What a face leaves out is said under the lifted card.
-- **Tapping the die panel's result line opens the glossary** of its effect (stun, weaken, poison, burn), with a dotted underline on the word.
 
 ## [2.10.553+1635]
 
