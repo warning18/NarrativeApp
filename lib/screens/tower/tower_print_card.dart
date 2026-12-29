@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 import '../../widgets/fit_words_text.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
-import 'tower_halo.dart' show towerHaloTint;
 
 /// Art's nine shapes: the form behind the item, one per type of card.
 enum TowerPrintShape {
@@ -50,14 +49,14 @@ const Map<String, TowerPrintShape> towerPrintShapes = {
   'purse': TowerPrintShape.tongaBand,
 };
 
-/// The colour of rarity [rarity] on the card's hairline and its dots: common
-/// ink black, uncommon green, rare Hokusai blue, epic violet, legendary gold.
+/// The colour of rarity [rarity] on the card's hairline and its dots (Art's:
+/// slate, green, blue, violet, gold; the shapes carry the brighter tones).
 Color towerPrintRarityColor(int rarity) => switch (rarity.clamp(0, 4)) {
-      0 => inkBlack,
-      1 => inkPoison,
-      2 => Palette.apolloMid,
-      3 => towerHaloTint(3)!,
-      _ => inkGold,
+      0 => inkSlate,
+      1 => const Color(0xFF468232),
+      2 => const Color(0xFF3C5E8B),
+      3 => const Color(0xFF7A367B),
+      _ => const Color(0xFFDE9E41),
     };
 
 /// Pictures only: today's smoky halo and thick edge, to compare with the
@@ -214,9 +213,8 @@ class TowerPrintCard extends StatelessWidget {
                       width: 6,
                       height: 6,
                       margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: rarity >= 4 ? inkGold : tint),
+                      decoration:
+                          BoxDecoration(shape: BoxShape.circle, color: tint),
                     ),
                 ]),
               ),

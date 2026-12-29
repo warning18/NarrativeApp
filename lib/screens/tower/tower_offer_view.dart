@@ -814,8 +814,8 @@ String _towerKindWithElement(WidgetRef ref, TowerRun run, TowerData data,
 /// "Banner": the forge's slot words), not the word "Gear". A shield is a
 /// Weapon-slot piece that hits for nothing and blocks.
 /// The picture of [reward] on a print card: the piece itself, a skill's own
-/// emblem alone, a spell's emblem (or its picture in a round medallion until
-/// Art keys the other three), the supplies, purse and die emblems without
+/// emblem alone, a spell's emblem (or its picture until Art keys the other
+/// three), the supplies, purse and die emblems without
 /// their baked shadow (assets/visuals/tower_print/item_*.png).
 Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
   Widget image(String path, double w, double h) => Image.asset(path,
@@ -834,14 +834,11 @@ Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
           : null;
     case TowerRewardKind.spell:
       final emblem = towerCardEmblem('spell', variant: family);
+      // Until Art keys the other three, their picture stays a rectangle
+      // (the outline follows it).
       return emblem != null && emblem.contains('emblem_spell')
           ? image(emblem, 192, 128)
-          : ClipOval(
-              child: Image.asset(vignette,
-                  width: 128,
-                  height: 128,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.none));
+          : image(vignette, 192, 128);
     case TowerRewardKind.bundle:
       return image('assets/visuals/tower_print/item_loot_item.png', 192, 128);
     case TowerRewardKind.purse:
