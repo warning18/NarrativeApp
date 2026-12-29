@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.548+1630]
+
+- **Choosing a calling in the Tower is simpler.** Each calling has one card: its emblem, how hard it is (one to three squares: Easy, Medium, Hard) and one plain sentence on how it plays. The Drawer's reads "Gather ink, then cast your spells." The paths and clans are one tap away, under "Paths and clans". The card is as tall for a one-line sentence as for two, so the page doesn't jump between callings. In the Descent, the Inker and the Tracker have their own sentence.
+- **No empty rank bar.** A calling with no mastery points yet shows no "No rank yet" bar; it comes with the first point.
+- **The Tracker sees an Empty Face coming as empty.** The small "next face" tile showed sparkles when the next face was the Empty Face; it now shows the die's dashed empty mark (#1982).
+
+## [2.10.547+1629]
+
+- **A pack is unlaced, not torn.** Taking a pack moves it to the middle, the cord is pulled taut and the knot comes undone, the mouth unfolds and opens, and the cards rise out of it one after the other before the empty pack slumps. It takes about 1.5 s, a tap skips it, and with Reduce Motion or Short it goes straight to the cards. Same for every pack: gear, supplies, purse, gamble and the three with the gold seal (the seal lifts with the cord and is gone once open). Nothing dark, no flash, and the tap that skips can no longer take a card by accident. The torn and cracked pictures and the tear itself are gone.
+- **"Choose a pack"** in English, as in the other lines.
+
 ## [2.10.546+1628]
 
 - **Every Descent tells its ambushes and dark fights, for every player.** As in the Tower, a new descent now shows on its way cards which fights are an Ambush or Dark, and plays them, even before the story has opened the battlefield conditions. It changes no win rate you could measure (a new player about 5.8 → 5.9 % of descents won, with everything unlocked about 36.2 → 36.0 %). A descent begun before that had none keeps playing without them.

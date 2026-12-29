@@ -1,5 +1,5 @@
 // Reduce Motion (the phone's setting): a pack taken opens straight to its
-// cards, no tear, no zoom (a second test in a file leaks the first's state, so
+// cards, no unlacing, no zoom (a second test in a file leaks the first's state, so
 // it has its own file).
 import 'dart:convert';
 
@@ -14,7 +14,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn, towerPouchTearOn;
+    show towerPouchTakeOn, towerPouchUnlaceOn;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -27,15 +27,16 @@ void main() {
   setUp(() {
     towerPouchOverride = true;
     towerPouchTakeOn = true;
-    towerPouchTearOn = true;
+    towerPouchUnlaceOn = true;
   });
   tearDown(() {
     towerPouchOverride = null;
     towerPouchTakeOn = false;
-    towerPouchTearOn = false;
+    towerPouchUnlaceOn = false;
   });
 
-  testWidgets('with Reduce Motion a pack opens straight to its cards, no tear',
+  testWidgets(
+      'with Reduce Motion a pack opens straight to its cards, no unlacing',
       (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
@@ -74,8 +75,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tap(find.byKey(const Key('tower_pouch_1')));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.byKey(const Key('tower_pouch_tear')), findsNothing,
-        reason: 'no tear under Reduce Motion');
+    expect(find.byKey(const Key('tower_pouch_unlace')), findsNothing,
+        reason: 'no unlacing under Reduce Motion');
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(find.byKey(const Key('tower_pouch_step')), findsNothing);
     expect(find.byKey(const Key('tower_card_0')), findsOneWidget,

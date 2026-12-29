@@ -1,7 +1,7 @@
 // The medieval packs (the user's yes of 28 December 2026): the gold seal is
 // the Descent's alone and means one thing (the pack's own cards are dealt at
 // Gold or better); every picture a pack can wear exists; and the opened pack
-// never leaves the other packs back whole for an instant after the tear (UX-3
+// never leaves the other packs back whole for an instant after the opening (UX-3
 // on 2.10.540).
 import 'dart:convert';
 
@@ -18,7 +18,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_packet.dart';
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show TowerPouchStep, towerPouchTakeOn, towerPouchTearOn;
+    show TowerPouchStep, towerPouchTakeOn, towerPouchUnlaceOn;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
 import 'support/fonts.dart';
@@ -89,7 +89,7 @@ void main() {
       expect(
           towerPacketAssetOf(
               const TowerPouch(kind: TowerPouchKind.gamble, id: 'gamble'),
-              'closed',
+              TowerPacketFrame.closed,
               true),
           isNot(contains('better')));
     });
@@ -99,33 +99,55 @@ void main() {
     for (final kind in ['gear', 'supplies', 'purse', 'gamble']) {
       for (final better in [false, true]) {
         if (kind == 'gamble' && better) continue;
-        for (final state in ['closed', 'cracked', 'open']) {
-          final asset = towerPacketAssetOf(
-              TowerPouch(
-                  kind: TowerPouchKind.values.firstWhere((k) => k.name == kind),
-                  id: kind),
-              state,
-              better);
-          final bytes = await rootBundle.load(asset);
-          expect(bytes.lengthInBytes, greaterThan(100), reason: asset);
+        for (final frame in TowerPacketFrame.values) {
+          final pouch = TowerPouch(
+              kind: TowerPouchKind.values.firstWhere((k) => k.name == kind),
+              id: kind);
+          for (final asset in [
+            towerPacketAssetOf(pouch, frame, better),
+            if (frame == TowerPacketFrame.open)
+              towerPacketFrontAssetOf(pouch, better),
+          ]) {
+            final bytes = await rootBundle.load(asset);
+            expect(bytes.lengthInBytes, greaterThan(100), reason: asset);
+          }
         }
       }
     }
+    final back = await rootBundle.load(towerPackCardBack);
+    expect(back.lengthInBytes, greaterThan(100));
+  });
+
+  test('the opening frames follow the cord, the knot, the mouth', () {
+    TowerPacketFrame at(double t) => towerPacketFrameAt(t).frame;
+    expect(at(0), TowerPacketFrame.closed);
+    expect(at(0.12), TowerPacketFrame.tautA);
+    expect(at(0.17), TowerPacketFrame.tautB);
+    expect(at(0.33), TowerPacketFrame.undone);
+    expect(at(0.39), TowerPacketFrame.half);
+    expect(at(0.6), TowerPacketFrame.open);
+    expect(at(0.9), TowerPacketFrame.open);
+    expect(at(0.95), TowerPacketFrame.slumped);
+    // The cards come out one after the other, the last before the hand-off
+    // is done with them.
+    expect(towerPacketCardStart(0), lessThan(towerPacketCardStart(1)));
+    expect(towerPacketCardStart(1), lessThan(towerPacketCardStart(2)));
+    expect(towerPacketCardStart(2) + towerPacketCardSpan, lessThan(1.0));
   });
 
   group('the opening', () {
     setUp(() {
       towerPouchOverride = true;
       towerPouchTakeOn = true;
-      towerPouchTearOn = true;
+      towerPouchUnlaceOn = true;
     });
     tearDown(() {
       towerPouchOverride = null;
       towerPouchTakeOn = false;
-      towerPouchTearOn = false;
+      towerPouchUnlaceOn = false;
     });
 
-    testWidgets('the other packs never come back whole after the tear',
+    testWidgets('the other packs never come back whole after the opening',
         (tester) async {
       await tester.runAsync(loadAppFonts);
       mockTts();
@@ -155,11 +177,11 @@ void main() {
       await tester.tap(find.byKey(const Key('tower_pouch_1')));
       await tester.pump(const Duration(milliseconds: 60));
       await tester.tap(find.byKey(const Key('tower_pouch_1')));
-      var sawTear = false;
+      var sawOpening = false;
       for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 50));
-        sawTear |=
-            find.byKey(const Key('tower_pouch_tear')).evaluate().isNotEmpty;
+        sawOpening |=
+            find.byKey(const Key('tower_pouch_unlace')).evaluate().isNotEmpty;
         // While the pouch step is on screen the opened pack is in it: a step
         // without it is the packs whole again (the step was built anew under
         // the cards, its opened pack forgotten).
@@ -173,12 +195,12 @@ void main() {
                 reason: 'frame $i: a dark veil covers the page');
           }
         }
-        if (sawTear && find.byType(TowerPouchStep).evaluate().isNotEmpty) {
-          expect(find.byKey(const Key('tower_pouch_tear')), findsOneWidget,
+        if (sawOpening && find.byType(TowerPouchStep).evaluate().isNotEmpty) {
+          expect(find.byKey(const Key('tower_pouch_unlace')), findsOneWidget,
               reason: 'frame $i: the pouch step is back whole');
         }
       }
-      expect(sawTear, isTrue);
+      expect(sawOpening, isTrue);
       expect(find.byKey(const Key('tower_pouch_step')), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

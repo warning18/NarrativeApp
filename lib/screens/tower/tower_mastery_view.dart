@@ -240,6 +240,9 @@ class TowerMasteryStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Nothing earned yet: no strip ("No rank yet" and an empty bar filled
+    // the room the calling's card gave back; the manager's call, 548).
+    if (points <= 0) return const SizedBox.shrink();
     final rank = towerMasteryRankOf(points);
     final theme = Theme.of(context);
     return Container(

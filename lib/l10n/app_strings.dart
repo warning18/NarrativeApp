@@ -1639,6 +1639,48 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Arc et patience\u00a0: la piste est froide, chaque face se lit à mesure qu’elle tombe',
   },
+  // The Tower's calling card (2.10.548, the user's choice A3): one plain
+  // sentence on how each calling plays, Narrative's everyday words checked
+  // by Core; the Descent's own for the Inker and the Tracker, whose cores
+  // sleep there. Then how hard it is for a new player, and the paths.
+  'tower_calling_line_warrior': {
+    AppLanguage.en: 'Take hits, strike, then land one huge blow.',
+    AppLanguage.fr: 'Encaissez, frappez, puis placez un coup énorme.',
+  },
+  'tower_calling_line_mage': {
+    AppLanguage.en: 'Gather ink, then cast your spells.',
+    AppLanguage.fr: 'Recueillez l’encre, puis lancez vos sorts.',
+  },
+  'tower_calling_line_rogue': {
+    AppLanguage.en: 'Hit twice every time, then land a sure big hit.',
+    AppLanguage.fr: 'Frappez deux fois, puis portez un grand coup sûr.',
+  },
+  'tower_calling_line_cleric': {
+    AppLanguage.en: 'Shield and heal yourself while the foe burns.',
+    AppLanguage.fr: 'Protégez-vous et soignez-vous pendant que l’ennemi brûle.',
+  },
+  'tower_calling_line_ranger': {
+    AppLanguage.en: 'Know your next move, then shoot true.',
+    AppLanguage.fr: 'Prévoyez votre prochain coup, puis tirez juste.',
+  },
+  'descent_calling_line_rogue': {
+    AppLanguage.en: 'Every blow hits twice.',
+    AppLanguage.fr: 'Chaque coup frappe deux fois.',
+  },
+  'descent_calling_line_ranger': {
+    AppLanguage.en: 'Know your next move.',
+    AppLanguage.fr: 'Prévoyez votre prochain coup.',
+  },
+  'tower_calling_level_1': {AppLanguage.en: 'Easy', AppLanguage.fr: 'Facile'},
+  'tower_calling_level_2': {AppLanguage.en: 'Medium', AppLanguage.fr: 'Moyen'},
+  'tower_calling_level_3': {
+    AppLanguage.en: 'Hard',
+    AppLanguage.fr: 'Difficile'
+  },
+  'tower_calling_paths': {
+    AppLanguage.en: 'Paths and clans',
+    AppLanguage.fr: 'Voies et clans',
+  },
   // The fight's ground line in the Tower (instead of its stage's name).
   'tower_fight_ground': {
     AppLanguage.en: 'The Ashen Tower · floor {n}',
@@ -4887,7 +4929,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
   },
   'tower_pouch_pick': {
-    AppLanguage.en: 'Choose a packet',
+    AppLanguage.en: 'Choose a pack',
     AppLanguage.fr: 'Choisissez un paquet',
   },
 
