@@ -21,10 +21,10 @@ before `: ; ! ?` and `%`. No lore on the card. Keys: `tower_oath_<clan>_gain`,
 | compact_cost | Your hits deal {n} less. | Vos coups infligent {n} de moins. |
 | mire_gain | Your hits add {n} poison to the foe, up to {max}. | Vos coups ajoutent {n} de poison à l’ennemi, jusqu’à {max}. |
 | mire_cost | Each fight starts with {n} poison on you. | Chaque combat commence avec {n} de poison sur vous. |
-| crows_gain_1 | Your Momentum builds twice as fast and survives one hit. | Votre Élan monte deux fois plus vite et survit à un coup. |
-| crows_gain_2 | Your Momentum builds twice as fast and survives two hits. | Votre Élan monte deux fois plus vite et survit à deux coups. |
-| crows_gain_3 | Your Momentum builds twice as fast and survives three hits. | Votre Élan monte deux fois plus vite et survit à trois coups. |
-| crows_cost | One more hit ends it. | Un coup de plus le brise. |
+| crows_gain_1 | Your Momentum builds twice as fast and survives the first hit you take each fight. | Votre Élan monte deux fois plus vite et survit au premier coup reçu à chaque combat. |
+| crows_gain_2 | Your Momentum builds twice as fast and survives the first two hits you take each fight. | Votre Élan monte deux fois plus vite et survit aux deux premiers coups reçus à chaque combat. |
+| crows_gain_3 | Your Momentum builds twice as fast and survives the first three hits you take each fight. | Votre Élan monte deux fois plus vite et survit aux trois premiers coups reçus à chaque combat. |
+| crows_cost | After that, a hit ends it. | Ensuite, un coup le brise. |
 
 (If a line is too long on the card, the short forms: Compact gain "Block now, strike back next hit: {n}%." / « Bloquez, rendez au prochain coup\u00a0: {n}\u00a0%. ».)
 
@@ -65,4 +65,4 @@ card, not in the log.)
 ## Dominion and Crows, as read on the cards
 
 - Dominion: `{n}` = the Attack bonus (+1/+2/+3), `{m}` = the Skill bonus (+1/+1/+2): both are Core's figures; "Attacks deal +2, skills +1" is what step II reads.
-- Crows: the gain says how many hits Momentum survives (one, two, three); the cost is what comes after: one more hit ends it. Core's rule: Momentum holds through that many hits taken in a fight, and the next one ends it.
+- Crows: the gain says how many hits Momentum survives (one, two, three); the cost is what comes after. Core's rule: the first N hits you take in a fight do not end Momentum (counted per fight, not per build); after those, each hit taken ends it.
