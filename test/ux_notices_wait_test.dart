@@ -4,6 +4,8 @@
 // the fight wait for a tap (noticesWaitForTap, off in the other tests): the
 // floor's pop-in, the ambush, the standing toast (in line, the tap going on),
 // the centred notice, the tips.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,9 +125,9 @@ void main() {
   testWidgets('the centred notice stays until a tap on it', (tester) async {
     await page(tester, const SizedBox.shrink());
     final context = tester.element(find.byKey(const Key('under')));
-    showImmersiveNotice(context,
+    unawaited(showImmersiveNotice(context,
         message: 'The way down is shut.',
-        duration: noticeStay(const Duration(milliseconds: 2200)));
+        duration: noticeStay(const Duration(milliseconds: 2200))));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(seconds: 30));
     expect(find.text('The way down is shut.'), findsOneWidget);
