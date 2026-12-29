@@ -157,6 +157,15 @@ TowerOathParts debugOathParts = TowerOathParts.both;
 /// brought to 1.
 final Map<String, int> debugOathHits = {};
 
+/// Studies only: a climb's fight counters, read and cleared by the
+/// simulator's job after each climb (fights, rounds, dealt, taken; the
+/// oath's gain and cost: how often each acted, and by how much).
+final Map<String, int> debugOathStats = {};
+
+/// Adds [n] to [key] of [debugOathStats].
+void oathStat(String key, [int n = 1]) =>
+    debugOathStats[key] = (debugOathStats[key] ?? 0) + n;
+
 /// What one oath does in one fight: its gain at [level] and its cost. Every
 /// field is neutral (0, 1.0, false) when that oath or that half does not
 /// play.
@@ -301,7 +310,10 @@ class TowerOathTerms {
     if (value - hitLess <= 1) {
       debugOathHits['atOne'] = (debugOathHits['atOne'] ?? 0) + 1;
     }
-    return (value - hitLess).clamp(1, value);
+    final after = (value - hitLess).clamp(1, value);
+    oathStat('costActs');
+    oathStat('costAmt', value - after);
+    return after;
   }
 
   /// What the screens read (UX, Narrative): the oath, its level, the gain's

@@ -46,8 +46,14 @@ extension _SimFightPartyTurn on _SimFight {
     if (c.isKnockedOut) return finish(false);
     // The Vigil's oath (rules 38): a heal as the round opens.
     final vigil = oath?.roundHeal ?? 0;
+    oathStat('rounds');
     if (vigil > 0) {
+      final before = c.currentHealth;
       c.currentHealth = min(c.maxHealth, c.currentHealth + vigil);
+      if (c.currentHealth > before) {
+        oathStat('gainActs');
+        oathStat('gainAmt', c.currentHealth - before);
+      }
     }
     // The stun rule: a round lost, the next one is played.
     if (stunRule && stunned) {
@@ -652,6 +658,8 @@ extension _SimFightPartyTurn on _SimFight {
         if (again) feet(face);
       }
     } while (again);
+    // Studies: the Dominion's cost bites when the hero ran out of rolls.
+    if ((oath?.rollsLess ?? 0) > 0 && rolls >= maxRolls) oathStat('costActs');
     // Tests only: an unset Empty Face kept with a roll left (a Tracker at
     // full Aim keeps what it rolls, its Aim at stake).
     if (!spareTurn &&
@@ -743,8 +751,16 @@ extension _SimFightPartyTurn on _SimFight {
       );
     }
     // The Dominion's oath (rules 38): an Attack face hits harder.
-    if (attack) damageBase += oath?.attackBonus ?? 0;
-    if (face.type == 'Skill') damageBase += oath?.skillBonus ?? 0;
+    final oathBonus = attack
+        ? oath?.attackBonus ?? 0
+        : face.type == 'Skill'
+            ? oath?.skillBonus ?? 0
+            : 0;
+    damageBase += oathBonus;
+    if (oathBonus > 0) {
+      oathStat('gainActs');
+      oathStat('gainAmt', oathBonus);
+    }
     // The Relicbreaker's mana makes a sure critical of the strike.
     final sureCrit = has(Spec.relicbreaker) &&
         c.mana >= mods.relicThreshold &&
@@ -1092,8 +1108,11 @@ extension _SimFightPartyTurn on _SimFight {
             )
           : target.takeHit(struck, element, pierce: pierce);
       if (landed > 0) crowsHits++;
+      if (landed > 0) oathStat('dealt', landed);
       // The Mire's oath (rules 38): the hero's hit poisons.
       if (landed > 0 && (oath?.poisonOnHit ?? 0) > 0 && target.isAlive) {
+        oathStat('gainActs');
+        oathStat('gainAmt', oath!.poisonOnHit);
         target.statusEffects = applyStatusEffect(
             target.statusEffects,
             StatusEffect(
@@ -1108,6 +1127,7 @@ extension _SimFightPartyTurn on _SimFight {
         // The Crows' oath (rules 38): it builds faster.
         final int blows = (extras.strikes < 1 ? 1 : extras.strikes) *
             (oath?.momentumRate ?? 1);
+        if ((oath?.momentumRate ?? 1) > 1) oathStat('gainActs');
         momentum = momentum + blows > simMomentumNeeded
             ? simMomentumNeeded
             : momentum + blows;

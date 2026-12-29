@@ -698,7 +698,7 @@ TowerRun towerDealTable(
     if (oathShown || empty) return null;
     final oaths = towerOathCardsFor(
       hero: towerHeroView(run, hero),
-      clanPool: run.clanPool,
+      clanPool: run.oathPool,
       standing: towerOathStandingOf(run, data),
       oathStep: towerOathStepOf(run),
       oathOpen: run.clanIds.isEmpty && towerOathsOpenIn(run),

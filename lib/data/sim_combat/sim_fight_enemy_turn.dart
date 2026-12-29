@@ -549,6 +549,8 @@ extension _SimFightEnemyTurn on _SimFight {
           ? (stopped * oath!.thornShare).round()
           : 0;
       if (oathThorns > 0) {
+        oathStat('gainActs');
+        oathStat('gainAmt', oathThorns);
         e.health = max(0, e.health - oathThorns);
         phasesEntered += e.advancePhases();
       }
@@ -568,7 +570,12 @@ extension _SimFightEnemyTurn on _SimFight {
         if (oath?.hitEndsMomentum ?? false) {
           if (oathHolds > 0) {
             oathHolds--;
+            oathStat('gainActs');
           } else {
+            if (momentum > 0) {
+              oathStat('costActs');
+              oathStat('costAmt', momentum);
+            }
             momentum = 0;
           }
         } else {
@@ -580,6 +587,7 @@ extension _SimFightEnemyTurn on _SimFight {
         e.statusEffects = applyStatusEffect(e.statusEffects, bite);
         countAppFight('ward');
       }
+      oathStat('taken', min(taken, c.currentHealth));
       c.currentHealth = max(0, c.currentHealth - taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {

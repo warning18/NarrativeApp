@@ -127,8 +127,14 @@ void main() {
               clanId: e['RCLAN'],
               progress:
                   e['RU'] == 'all' ? towerAllUnlocked : const TowerProgress());
+          const keys = [
+            'fights', 'rounds', 'dealt', 'taken', //
+            'gainActs', 'gainAmt', 'costActs', 'costAmt',
+          ];
           out.writeln('$s ${run.status == TowerStatus.won ? 1 : 0} '
-              '${run.floorReached}');
+              '${run.floorReached}'
+              '${e['RSTATS'] == '1' ? ' ${run.mainClanId.isEmpty ? '-' : run.mainClanId} ${keys.map((k) => debugOathStats[k] ?? 0).join(' ')}' : ''}');
+          debugOathStats.clear();
         }
       }
     } finally {
