@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.556+1638]
+
+- **The hero's panel is a book.** One page each for Stats, Gear, Dice and Spells, behind paper tabs that appear as the climb opens them.
+- **Stats and Gear:** the star with each stat's number and the nudges left this climb; the hero in an alcove with their gear around them, a first line on each piece, and a comparison when you pick a piece from the bag.
+- **Dice:** one row per face with the skill's picture, name, dots and the number it plays. Pick a die in the bag and press "Use" to roll it from the next fight. Double-tap a face (or hold it) to open the skill's page: its card large, the faces it sits on, its rank and the next one, what it does to the other foes, its element.
+- **Spells:** each spell with its picture, dots and cost (ink for the mage).
+
 ## [2.10.555+1637]
 
 - **Your hero first, then the Tower.** The first time you open the Tower, you choose your hero before you see the door. After that, your last hero waits by the door with "Change hero" under their name; Enter starts the climb with them. A climb in progress shows its own hero. Enter and Continue are the same bright red.

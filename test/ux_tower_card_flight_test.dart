@@ -159,10 +159,20 @@ void main() {
       // The supplies flew to the hero; the Gear tab's bag shows them.
       await openTowerTab(tester, 'gear');
       await settle(8);
-      final bag = tester.widget<Text>(find.byKey(const Key('tower_bag_line')));
-      expect(bag.data, contains('Potions ×'));
-      expect(bag.data,
-          isNot(contains('Potions ×${towerFlaskOf(run)} · antidotes ×0')),
+      // The bag's tiles (2.10.556): more than the flask's potions alone, or
+      // an antidote.
+      String tile(String key) => find
+          .descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byWidgetPredicate(
+                  (w) => w is Text && (w.data ?? '').startsWith('×')))
+          .evaluate()
+          .map((e) => (e.widget as Text).data!)
+          .first;
+      expect(
+          tile('tower_bag_potions') != '×${towerFlaskOf(run)}' ||
+              tile('tower_bag_antidotes') != '×0',
+          isTrue,
           reason: 'the supplies taken are in the bag');
     });
   });
