@@ -899,7 +899,10 @@ extension _FightColossus on _FightScreenState {
       {bool compact = false}) {
     final String? word = switch (_core.core) {
       ProfessionCore.fury => '${tr(ref, 'fury_label')} ${_core.fury}/$furyMax',
-      ProfessionCore.watchfire => '${tr(ref, 'watchfire_label')} ${_core.fire}',
+      // The Tower's cleric plays the Kindler: its fire bar (_compactCore),
+      // as on the other pages, never the Descent's count (the user, 548).
+      ProfessionCore.watchfire when !_kindler =>
+        '${tr(ref, 'watchfire_label')} ${_core.fire}',
       _ => null,
     };
     if (word == null) return null;
