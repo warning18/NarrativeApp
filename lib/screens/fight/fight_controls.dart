@@ -1,5 +1,17 @@
 part of '../fight_screen.dart';
 
+/// Pictures only (the user's note 3): the die's sheet rises over the hero and
+/// the mana row, to the foes' feet, so its faces and words have room.
+bool fightDieSheetRaised = true;
+
+/// True while a raised sheet stands over the ring captions ("Potion"): the
+/// words go, so none is left cut by the panel's edge.
+final ValueNotifier<bool> fightRingWordsHidden = ValueNotifier(false);
+
+/// Pictures only: the die's sheet is short (one header line, one row of six
+/// faces, one result line).
+bool fightDieSheetCompact = true;
+
 /// The log ticker, the bottom bar, the mana meter and the spell buttons.
 extension _FightControls on _FightScreenState {
   // --- Log ticker ----------------------------------------------------------
@@ -969,12 +981,15 @@ extension _FightControls on _FightScreenState {
   /// Where a sheet over the die strip starts: 4 dp under the mana row, and
   /// under every fighter's feet (the hero stands on that row on the giants'
   /// page).
-  double? _stripSheetTop() {
+  double? _stripSheetTop({bool raised = false}) {
     final first = _stripFirstRow();
     final room = overlaySizeOf(context).height;
     // Under the strip's first row (the mana row, the Carver's Fury row); with
     // none on screen, from the middle: the fighters' feet still decide below.
     var top = first == null ? room * 0.5 : first.bottom + 4;
+    // A raised sheet (the die's) covers the mana row and the potion, never the
+    // hero nor the foes.
+    if (raised) top = room * 0.3;
     for (final key in [
       for (final m in _party) _figureKey(m.id),
       for (final e in _enemies) _figureKey(e.key),
@@ -983,6 +998,25 @@ extension _FightControls on _FightScreenState {
       if (b == null) continue;
       final feet = rectToOverlay(context, b).bottom;
       if (feet < room * 0.9) top = max(top, feet + 2);
+    }
+    // A raised sheet keeps off every plate too (the hero's health first), its
+    // close button (it stands above the frame) included.
+    if (raised) {
+      void visit(Element e) {
+        final k = e.widget.key;
+        if (k is ValueKey<String> &&
+            (k.value.startsWith('party_slot_') ||
+                k.value.startsWith('enemy_slot_'))) {
+          final box = e.renderObject;
+          if (box is RenderBox && box.attached && box.hasSize) {
+            final bottom = rectOnOverlay(context, box).bottom;
+            if (bottom < room * 0.9) top = max(top, bottom + 28);
+          }
+        }
+        e.visitChildElements(visit);
+      }
+
+      if (mounted) context.visitChildElements(visit);
     }
     return top;
   }
@@ -1017,8 +1051,9 @@ extension _FightControls on _FightScreenState {
         builder,
     T? Function(Offset overlayPoint)? pickAt,
     String? label,
+    bool raised = false,
   }) {
-    final top = _stripSheetTop();
+    final top = _stripSheetTop(raised: raised);
     final look = InkPopupLook.of(context);
     final stripBox = _stripKey.currentContext?.findRenderObject();
     final stripBottom =
@@ -1035,6 +1070,7 @@ extension _FightControls on _FightScreenState {
                 .apply(bodyColor: inkPopupText, displayColor: inkPopupText));
     // Measured now: the tree is not walked while the sheet builds.
     final rings = _ringsRect();
+    if (raised) fightRingWordsHidden.value = true;
     return showGeneralDialog<T>(
       context: context,
       barrierDismissible: pickAt == null,
@@ -1131,7 +1167,7 @@ extension _FightControls on _FightScreenState {
                                   color: Colors.white70))))),
             ]));
       },
-    );
+    ).whenComplete(() => fightRingWordsHidden.value = false);
   }
 
   /// A page's own sheet (a fighter's, a spell's, the log, a rule): on the new
@@ -1143,6 +1179,7 @@ extension _FightControls on _FightScreenState {
     required WidgetBuilder builder,
     bool scrollControlled = true,
     double? maxWidth,
+    bool raised = false,
   }) {
     if (!(_simple || _colossus != null)) {
       return showInkSheet<T>(
@@ -1151,7 +1188,9 @@ extension _FightControls on _FightScreenState {
           scrollControlled: scrollControlled,
           maxWidth: maxWidth);
     }
-    return _openStripSheet<T>(builder: (c, close) => builder(c));
+    return _openStripSheet<T>(
+        builder: (c, close) => builder(c),
+        raised: raised && fightDieSheetRaised);
   }
 
   /// A plain modal sheet of the page's own (the hero's): over the die strip on

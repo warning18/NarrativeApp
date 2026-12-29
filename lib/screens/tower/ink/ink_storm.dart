@@ -44,13 +44,12 @@ double towerGustAt(double t) {
 
 /// Rain driven by wind, over the whole screen, with the lightning.
 class InkStormLayer extends StatefulWidget {
-  const InkStormLayer({
-    super.key,
-    this.seed = 1,
-    this.startAt = 0,
-    this.sand = false,
-    this.intensity = 1,
-  });
+  const InkStormLayer(
+      {super.key,
+      this.seed = 1,
+      this.startAt = 0,
+      this.sand = false,
+      this.intensity = 1});
 
   final int seed;
 
@@ -102,11 +101,7 @@ class _InkStormLayerState extends State<InkStormLayer>
             key: Key(widget.sand ? 'tower_sandstorm' : 'tower_storm'),
             size: Size.infinite,
             painter: _StormPainter(
-              time,
-              widget.seed,
-              frameReduce ?? false,
-              widget.sand,
-            ),
+                time, widget.seed, frameReduce ?? false, widget.sand),
           ),
         ),
       );
@@ -173,11 +168,8 @@ class _StormPainter extends CustomPainter {
       final span = w + len * 2;
       final x = ((t * speed + tb[i * 5 + 3] * span) % span) - len;
       final y = (tb[i * 5] * h + 0.12 * x) % h;
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(x + len, y + 0.12 * len),
-        tb[i * 5 + 4] == 1 ? _sandFar : _sandNear,
-      );
+      canvas.drawLine(Offset(x, y), Offset(x + len, y + 0.12 * len),
+          tb[i * 5 + 4] == 1 ? _sandFar : _sandNear);
     }
   }
 
@@ -198,18 +190,13 @@ class _StormPainter extends CustomPainter {
       final span = h + len * 2;
       final y = ((t * speed + tb[i * 5 + 3] * span) % span) - len;
       final x = (tb[i * 5] * w + slant * y) % w;
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(x + slant * len, y + len),
-        tb[i * 5 + 4] == 1 ? _far : _near,
-      );
+      canvas.drawLine(Offset(x, y), Offset(x + slant * len, y + len),
+          tb[i * 5 + 4] == 1 ? _far : _near);
     }
     final flash = still ? 0.0 : towerLightningAt(t, seed: seed);
     if (flash > 0.005) {
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()..color = inkPaper.withValues(alpha: 0.34 * flash),
-      );
+      canvas.drawRect(Offset.zero & size,
+          Paint()..color = inkPaper.withValues(alpha: 0.34 * flash));
     }
   }
 
@@ -274,7 +261,7 @@ class _EmberPainter extends CustomPainter {
   static final List<Color> _colours = [
     Palette.emberDark,
     Palette.goldDark,
-    Palette.crackEmber,
+    Palette.crackEmber
   ];
   static final Paint _paint = Paint()..isAntiAlias = false;
 
@@ -296,9 +283,8 @@ class _EmberPainter extends CustomPainter {
       // A pixel grid: the sparks stand on whole pixels, like the art.
       final x = ((x0 * w + sway) / 2).floorToDouble() * 2;
       final y = h - (rise / 2).floorToDouble() * 2;
-      _paint.color = _colours[i % _colours.length].withValues(
-        alpha: 0.4 + 0.6 * fade,
-      );
+      _paint.color =
+          _colours[i % _colours.length].withValues(alpha: 0.4 + 0.6 * fade);
       canvas.drawRect(Rect.fromLTWH(x, y, side * 2, side * 2), _paint);
     }
   }
@@ -423,18 +409,12 @@ class _DriftPainter extends CustomPainter {
           final y = (t * tb[i * 5 + 1] + phase * h) % h;
           final x = tb[i * 5] * w + math.sin(t * 0.8 + phase * 6.2832) * 14;
           final s = tb[i * 5 + 3];
-          _paint.color = (i % 5 == 0 ? inkPaper : inkGrey).withValues(
-            alpha: tb[i * 5 + 4],
-          );
+          _paint.color = (i % 5 == 0 ? inkPaper : inkGrey)
+              .withValues(alpha: tb[i * 5 + 4]);
           canvas.drawRect(
-            Rect.fromLTWH(
-              (x / 2).floorToDouble() * 2,
-              (y / 2).floorToDouble() * 2,
-              s,
-              s,
-            ),
-            _paint,
-          );
+              Rect.fromLTWH((x / 2).floorToDouble() * 2,
+                  (y / 2).floorToDouble() * 2, s, s),
+              _paint);
         }
       default:
         for (var i = 0; i < _dustCount; i++) {
@@ -442,19 +422,16 @@ class _DriftPainter extends CustomPainter {
           final x = (t * tb[i * 5 + 1] + phase * w) % w;
           final y = tb[i * 5] * h + math.sin(t * 0.6 + phase * 6.2832) * 8;
           final side = tb[i * 5 + 4];
-          _paint.color = (i % 3 == 0 ? inkGrey : inkSand).withValues(
-            alpha: tb[i * 5 + 3],
-          );
+          _paint.color =
+              (i % 3 == 0 ? inkGrey : inkSand).withValues(alpha: tb[i * 5 + 3]);
           // The bigger motes are streaked sideways, like blown grit.
           canvas.drawRect(
-            Rect.fromLTWH(
-              (x / 2).floorToDouble() * 2,
-              (y / 2).floorToDouble() * 2,
-              side > 4 ? side * 2 : side,
-              side > 4 ? 2 : side,
-            ),
-            _paint,
-          );
+              Rect.fromLTWH(
+                  (x / 2).floorToDouble() * 2,
+                  (y / 2).floorToDouble() * 2,
+                  side > 4 ? side * 2 : side,
+                  side > 4 ? 2 : side),
+              _paint);
         }
     }
   }

@@ -5,7 +5,6 @@
 // Marks are a pale square; a perk's picture is its letter until Art draws it.
 import '../../widgets/weather_holes.dart' show NoWeather;
 import '../../widgets/tap_notice.dart' show showTapSnackBar;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,11 +32,8 @@ import '../../widgets/ink_popup.dart';
       unlocks: [
         for (final u in towerUnlocks)
           if (p.canBuy(u.id) &&
-              towerUnlockOffered(
-                u,
-                on: towerClansOpenOn,
-                callings: towerCallingsOpenOn,
-              ))
+              towerUnlockOffered(u,
+                  on: towerClansOpenOn, callings: towerCallingsOpenOn))
             u,
       ].length,
       perks: [
@@ -59,14 +55,13 @@ import '../../widgets/ink_popup.dart';
 bool towerLooksTabOn = false;
 
 class TowerMarksTabs extends ConsumerWidget {
-  const TowerMarksTabs({
-    super.key,
-    required this.tab,
-    required this.onTab,
-    this.lit = 0,
-    this.litPerks = 0,
-    this.litLooks = 0,
-  });
+  const TowerMarksTabs(
+      {super.key,
+      required this.tab,
+      required this.onTab,
+      this.lit = 0,
+      this.litPerks = 0,
+      this.litLooks = 0});
 
   final int tab;
   final ValueChanged<int> onTab;
@@ -90,68 +85,55 @@ class TowerMarksTabs extends ConsumerWidget {
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          for (final i in shown) ...[
-            if (i != shown.first) const SizedBox(width: 6),
-            Expanded(
-              child: InkWell(
-                key: Key('tower_marks_tab_$i'),
-                onTap: () => onTab(i),
-                child: Container(
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
+      child: Row(children: [
+        for (final i in shown) ...[
+          if (i != shown.first) const SizedBox(width: 6),
+          Expanded(
+            child: InkWell(
+              key: Key('tower_marks_tab_$i'),
+              onTap: () => onTab(i),
+              child: Container(
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(towerSeamRadius),
                     color: i == tab ? inkPaper : inkBlack,
-                    border: Border.all(color: inkPaper, width: 1.2),
+                    border: Border.all(color: inkPaper, width: 1.2)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(
+                    child: Text(tr(ref, keys[i]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontFamily: InkFonts.display,
+                            color: i == tab ? inkOnPaper : inkPaper)),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
+                  if ((i == 0
+                          ? lit
+                          : i == 1
+                              ? litPerks
+                              : i == 2
+                                  ? litLooks
+                                  : 0) >
+                      0)
+                    Padding(
+                        padding: const EdgeInsets.only(left: 5),
                         child: Text(
-                          tr(ref, keys[i]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontFamily: InkFonts.display,
-                                    color: i == tab ? inkOnPaper : inkPaper,
-                                  ),
-                        ),
-                      ),
-                      if ((i == 0
-                              ? lit
-                              : i == 1
-                                  ? litPerks
-                                  : i == 2
-                                      ? litLooks
-                                      : 0) >
-                          0)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 5),
-                          child: Text(
                             '${i == 0 ? lit : i == 1 ? litPerks : litLooks}',
                             key: Key('tower_marks_tab_lit_$i'),
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
                                 ?.copyWith(
-                                  fontFamily: InkFonts.display,
-                                  color: i == tab ? inkRedDeep : inkGold,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                                    fontFamily: InkFonts.display,
+                                    color: i == tab ? inkRedDeep : inkGold,
+                                    fontWeight: FontWeight.w800))),
+                ]),
               ),
             ),
-          ],
+          ),
         ],
-      ),
+      ]),
     );
   }
 }
@@ -184,25 +166,18 @@ class _PerkPicture extends StatelessWidget {
     final size = 32 * k / dpr;
     final path = _asset[id];
     return SizedBox(
-      width: 56,
-      height: 56,
-      child: Center(
-        child: path == null
-            ? SizedBox(width: size, height: size)
-            : ColorFiltered(
-                colorFilter: lit
-                    ? const ColorFilter.mode(
-                        Colors.transparent,
-                        BlendMode.srcOver,
-                      )
-                    : ColorFilter.mode(
-                        Colors.black.withValues(alpha: .55),
-                        BlendMode.srcATop,
-                      ),
-                child: PixelIcon(path, size: size),
-              ),
-      ),
-    );
+        width: 56,
+        height: 56,
+        child: Center(
+            child: path == null
+                ? SizedBox(width: size, height: size)
+                : ColorFiltered(
+                    colorFilter: lit
+                        ? const ColorFilter.mode(
+                            Colors.transparent, BlendMode.srcOver)
+                        : ColorFilter.mode(Colors.black.withValues(alpha: .55),
+                            BlendMode.srcATop),
+                    child: PixelIcon(path, size: size))));
   }
 }
 
@@ -210,13 +185,12 @@ class _PerkPicture extends StatelessWidget {
 /// game's flat red (the fight's own), one size, never slanted; when it cannot
 /// be paid, black with a grey line.
 class TowerBuyButton extends StatelessWidget {
-  const TowerBuyButton({
-    super.key,
-    required this.ref,
-    required this.cost,
-    required this.can,
-    required this.onBuy,
-  });
+  const TowerBuyButton(
+      {super.key,
+      required this.ref,
+      required this.cost,
+      required this.can,
+      required this.onBuy});
 
   final WidgetRef ref;
   final int cost;
@@ -235,20 +209,16 @@ class TowerBuyButton extends StatelessWidget {
         child: Material(
           color: can ? inkRed : inkBlack,
           shape: RoundedRectangleBorder(
-            side: can ? BorderSide.none : const BorderSide(color: inkGrey),
-            borderRadius: BorderRadius.circular(2),
-          ),
+              side: can ? BorderSide.none : const BorderSide(color: inkGrey),
+              borderRadius: BorderRadius.circular(2)),
           child: InkWell(
             onTap: can ? onBuy : null,
             child: Center(
-              child: Text(
-                '${tr(ref, 'tower_buy')} \u00b7 $cost',
-                maxLines: 1,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              child: Text('${tr(ref, 'tower_buy')} \u00b7 $cost',
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontFamily: InkFonts.display,
-                      color: can ? inkPaper : inkGrey,
-                    ),
-              ),
+                      color: can ? inkPaper : inkGrey)),
             ),
           ),
         ),
@@ -257,16 +227,15 @@ class TowerBuyButton extends StatelessWidget {
 
 /// One row: [lead], a name, a line, and what stands on the right.
 class _ShopRow extends StatelessWidget {
-  const _ShopRow({
-    super.key,
-    required this.lead,
-    required this.name,
-    required this.line,
-    required this.trailing,
-    this.on = false,
-    this.dim = false,
-    this.onTap,
-  });
+  const _ShopRow(
+      {super.key,
+      required this.lead,
+      required this.name,
+      required this.line,
+      required this.trailing,
+      this.on = false,
+      this.dim = false,
+      this.onTap});
 
   final Widget lead;
   final String name;
@@ -288,42 +257,29 @@ class _ShopRow extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(towerSeamRadius),
-              color: inkBlack,
-              border: Border.all(
-                color: on ? inkPaper : inkGrey,
-                width: on ? 2.5 : 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                lead,
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
+                borderRadius: BorderRadius.circular(towerSeamRadius),
+                color: inkBlack,
+                border: Border.all(
+                    color: on ? inkPaper : inkGrey, width: on ? 2.5 : 1)),
+            child: Row(children: [
+              lead,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        name,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontFamily: InkFonts.display,
-                          color: inkPaper,
-                        ),
-                      ),
+                      Text(name,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                              fontFamily: InkFonts.display, color: inkPaper)),
                       if (line.isNotEmpty)
-                        Text(
-                          line,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: inkPaper,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                trailing,
-              ],
-            ),
+                        Text(line,
+                            style: theme.textTheme.bodySmall
+                                ?.copyWith(color: inkPaper)),
+                    ]),
+              ),
+              const SizedBox(width: 8),
+              trailing,
+            ]),
           ),
         ),
       ),
@@ -334,16 +290,13 @@ class _ShopRow extends StatelessWidget {
 Widget _status(BuildContext context, String text) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(towerSeamRadius),
-        border: Border.all(color: inkPaper, width: 1.2),
-      ),
-      child: Text(
-        text,
-        style: Theme.of(context)
-            .textTheme
-            .labelMedium
-            ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
-      ),
+          borderRadius: BorderRadius.circular(towerSeamRadius),
+          border: Border.all(color: inkPaper, width: 1.2)),
+      child: Text(text,
+          style: Theme.of(context)
+              .textTheme
+              .labelMedium
+              ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper)),
     );
 
 /// The eight perks: a worn one says its slot, an owned one can be put on or
@@ -383,11 +336,8 @@ class TowerPerksTab extends ConsumerWidget {
                 // One slot: just "Worn"; more: "Worn 1", "Worn 2".
                 towerPerkSlots == 1
                     ? tr(ref, 'tower_perk_worn')
-                    : tr(
-                        ref,
-                        'tower_perk_worn_n',
-                      ).replaceAll('{n}', '${slot + 1}'),
-              )
+                    : tr(ref, 'tower_perk_worn_n')
+                        .replaceAll('{n}', '${slot + 1}'))
             : owned
                 ? _status(context, tr(ref, 'tower_perk_owned'))
                 : TowerBuyButton(
@@ -395,61 +345,51 @@ class TowerPerksTab extends ConsumerWidget {
                     ref: ref,
                     cost: perk.cost,
                     can: can,
-                    onBuy: () => notifier.buyPerk(perk.id),
-                  ),
+                    onBuy: () => notifier.buyPerk(perk.id)),
       );
     }
 
-    Widget rowsOf() =>
-        Column(children: [for (final perk in towerPerks) perkRow(perk)]);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // How many can be worn (the limit), once one is owned; "Worn" on the
-        // row says which. (The box of slots above the list is gone.)
-        if (progress.perks.isNotEmpty)
-          Padding(
+    Widget rowsOf() => Column(children: [
+          for (final perk in towerPerks) perkRow(perk),
+        ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // How many can be worn (the limit), once one is owned; "Worn" on the
+      // row says which. (The box of slots above the list is gone.)
+      if (progress.perks.isNotEmpty)
+        Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              '${tr(ref, 'tower_perk_worn')} '
-              '${progress.wornPerks.length}/$towerPerkSlots',
-              key: const Key('tower_perks_worn_count'),
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontFamily: InkFonts.display,
-                color: inkPaper,
-              ),
-            ),
-          ),
-        // Perks can be bought only once every Unlock is bought: say so once,
-        // and keep the list folded while it is shut.
-        if (!progress.treeFull)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text(
-              tr(ref, 'tower_perks_locked'),
+                '${tr(ref, 'tower_perk_worn')} '
+                '${progress.wornPerks.length}/$towerPerkSlots',
+                key: const Key('tower_perks_worn_count'),
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontFamily: InkFonts.display, color: inkPaper))),
+      // Perks can be bought only once every Unlock is bought: say so once,
+      // and keep the list folded while it is shut.
+      if (!progress.treeFull)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(tr(ref, 'tower_perks_locked'),
               key: const Key('tower_perks_locked'),
-              style: theme.textTheme.bodyMedium?.copyWith(color: inkGold),
-            ),
-          ),
-        if (!progress.treeFull)
-          Theme(
-            data: theme.copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              key: const Key('tower_perks_fold'),
-              tilePadding: EdgeInsets.zero,
-              iconColor: inkPaper,
-              collapsedIconColor: inkPaper,
-              title: Text(
+              style: theme.textTheme.bodyMedium?.copyWith(color: inkGold)),
+        ),
+      if (!progress.treeFull)
+        Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: const Key('tower_perks_fold'),
+            tilePadding: EdgeInsets.zero,
+            iconColor: inkPaper,
+            collapsedIconColor: inkPaper,
+            title: Text(
                 '${tr(ref, 'tower_marks_tab_perks')} \u00b7 ${towerPerks.length}',
-                style: theme.textTheme.titleSmall?.copyWith(color: inkPaper),
-              ),
-              children: [rowsOf()],
-            ),
-          )
-        else
-          rowsOf(),
-      ],
-    );
+                style: theme.textTheme.titleSmall?.copyWith(color: inkPaper)),
+            children: [rowsOf()],
+          ),
+        )
+      else
+        rowsOf(),
+    ]);
   }
 }
 
@@ -465,106 +405,78 @@ class TowerLooksTab extends ConsumerWidget {
     final theme = Theme.of(context);
     // Three to a line: the swatch, the name, then the price on the Buy button
     // or the state.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Sealed like the Perks: said once, in gold.
-        if (!progress.treeFull)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              tr(ref, 'tower_looks_locked'),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // Sealed like the Perks: said once, in gold.
+      if (!progress.treeFull)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(tr(ref, 'tower_looks_locked'),
               key: const Key('tower_looks_locked'),
-              style: theme.textTheme.bodyMedium?.copyWith(color: inkGold),
-            ),
-          ),
-        LayoutBuilder(
-          builder: (context, box) {
-            final w = (box.maxWidth - 16) / 3;
-            Widget tile(TowerTrim trim) {
-              final owned = progress.trimsOwned.contains(trim.id);
-              final shown = progress.trim == trim.id;
-              final ash = trim.id == towerAshTrim.id;
-              final can = !ash && progress.canBuyTrim(trim.id);
-              return SizedBox(
-                width: w,
-                child: InkWell(
-                  key: Key('tower_trim_${trim.id}'),
-                  onTap: owned
-                      ? () => notifier.showTrim(shown ? null : trim.id)
-                      : ash
-                          // The Ash trim says how it is earned, on a tap.
-                          ? () => showTapSnackBar(
-                                context,
-                                Text(tr(ref, trim.nameKey)),
-                              )
-                          : null,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(towerSeamRadius),
-                      color: inkBlack,
-                      border: Border.all(
-                        color: shown ? inkPaper : inkGrey,
-                        width: shown ? 2.5 : 1,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        _TrimSwatch(trim.id, lit: true),
-                        const SizedBox(height: 6),
-                        Text(
-                          tr(ref, trim.nameKey).split(':').first.trim(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontFamily: InkFonts.display,
-                            color: inkPaper,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        shown
-                            ? _status(context, tr(ref, 'tower_perk_worn'))
-                            : owned
-                                ? _status(context, tr(ref, 'tower_perk_owned'))
-                                : ash
-                                    ? const Icon(
-                                        Icons.lock_outline,
-                                        size: IconSize.s16,
-                                        color: inkGrey,
-                                      )
-                                    : SizedBox(
-                                        width: double.infinity,
-                                        child: FittedBox(
-                                          child: TowerBuyButton(
-                                            key: Key(
-                                                'tower_buy_trim_${trim.id}'),
-                                            ref: ref,
-                                            cost: trim.cost,
-                                            can: can,
-                                            onBuy: () =>
-                                                notifier.buyTrim(trim.id),
-                                          ),
-                                        ),
-                                      ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }
-
-            return Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final trim in [...towerTrims, towerAshTrim]) tile(trim),
-              ],
-            );
-          },
+              style: theme.textTheme.bodyMedium?.copyWith(color: inkGold)),
         ),
-      ],
-    );
+      LayoutBuilder(builder: (context, box) {
+        final w = (box.maxWidth - 16) / 3;
+        Widget tile(TowerTrim trim) {
+          final owned = progress.trimsOwned.contains(trim.id);
+          final shown = progress.trim == trim.id;
+          final ash = trim.id == towerAshTrim.id;
+          final can = !ash && progress.canBuyTrim(trim.id);
+          return SizedBox(
+            width: w,
+            child: InkWell(
+              key: Key('tower_trim_${trim.id}'),
+              onTap: owned
+                  ? () => notifier.showTrim(shown ? null : trim.id)
+                  : ash
+                      // The Ash trim says how it is earned, on a tap.
+                      ? () =>
+                          showTapSnackBar(context, Text(tr(ref, trim.nameKey)))
+                      : null,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(towerSeamRadius),
+                    color: inkBlack,
+                    border: Border.all(
+                        color: shown ? inkPaper : inkGrey,
+                        width: shown ? 2.5 : 1)),
+                child: Column(children: [
+                  _TrimSwatch(trim.id, lit: true),
+                  const SizedBox(height: 6),
+                  Text(tr(ref, trim.nameKey).split(':').first.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                          fontFamily: InkFonts.display, color: inkPaper)),
+                  const SizedBox(height: 6),
+                  shown
+                      ? _status(context, tr(ref, 'tower_perk_worn'))
+                      : owned
+                          ? _status(context, tr(ref, 'tower_perk_owned'))
+                          : ash
+                              ? const Icon(Icons.lock_outline,
+                                  size: IconSize.s16, color: inkGrey)
+                              : SizedBox(
+                                  width: double.infinity,
+                                  child: FittedBox(
+                                      child: TowerBuyButton(
+                                          key: Key('tower_buy_trim_${trim.id}'),
+                                          ref: ref,
+                                          cost: trim.cost,
+                                          can: can,
+                                          onBuy: () =>
+                                              notifier.buyTrim(trim.id)))),
+                ]),
+              ),
+            ),
+          );
+        }
+
+        return Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final trim in [...towerTrims, towerAshTrim]) tile(trim),
+        ]);
+      }),
+    ]);
   }
 }
 
@@ -578,13 +490,11 @@ class _TrimSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: lit ? 1 : .5,
-        child: SizedBox(
+      opacity: lit ? 1 : .5,
+      child: SizedBox(
           height: 22,
           width: double.infinity,
-          child: CustomPaint(painter: _TrimPainter(id)),
-        ),
-      );
+          child: CustomPaint(painter: _TrimPainter(id))));
 }
 
 class _TrimPainter extends CustomPainter {
@@ -628,9 +538,7 @@ class _TrimPainter extends CustomPainter {
       case 'lamp':
         // A glow in the middle.
         canvas.drawRect(
-          Rect.fromLTWH(size.width * .3, 0, size.width * .4, size.height),
-          p,
-        );
+            Rect.fromLTWH(size.width * .3, 0, size.width * .4, size.height), p);
       default:
         break;
     }
@@ -646,11 +554,7 @@ class TowerDoorPerks extends ConsumerWidget {
   const TowerDoorPerks({super.key});
 
   Future<void> _pick(
-    BuildContext context,
-    WidgetRef ref,
-    int slot,
-    List<String> worn,
-  ) async {
+      BuildContext context, WidgetRef ref, int slot, List<String> worn) async {
     final progress = ref.read(towerProvider).value!.progress;
     final chosen = await showDialog<String?>(
       context: context,
@@ -660,13 +564,12 @@ class TowerDoorPerks extends ConsumerWidget {
         // What one picks, then the perks, then Cancel; clear of the frame's
         // rivets at the top and foot.
         title: Text(
-          tr(ref, 'tower_door_pick_title').replaceAll('{n}', '${slot + 1}'),
-          key: const Key('tower_door_pick_title'),
-          style: Theme.of(ctx)
-              .textTheme
-              .titleMedium
-              ?.copyWith(fontFamily: InkFonts.display, color: inkPaper),
-        ),
+            tr(ref, 'tower_door_pick_title').replaceAll('{n}', '${slot + 1}'),
+            key: const Key('tower_door_pick_title'),
+            style: Theme.of(ctx)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
         titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
         contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
         children: [
@@ -674,13 +577,11 @@ class TowerDoorPerks extends ConsumerWidget {
             SimpleDialogOption(
               key: Key('tower_door_pick_$id'),
               onPressed: () => Navigator.of(ctx).pop(id),
-              child: Text(
-                tr(ref, 'tower_perk_$id'),
-                style: Theme.of(ctx)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(color: inkPaper),
-              ),
+              child: Text(tr(ref, 'tower_perk_$id'),
+                  style: Theme.of(ctx)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(color: inkPaper)),
             ),
           SimpleDialogOption(
             key: const Key('tower_door_pick_none'),
@@ -688,13 +589,11 @@ class TowerDoorPerks extends ConsumerWidget {
             // worn perk off, the December review).
             onPressed: () => Navigator.of(ctx).pop(),
             // Gold, as every Cancel of the Tower's pop-ups (a TextButton's).
-            child: Text(
-              tr(ref, 'cancel'),
-              style: Theme.of(ctx)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(color: Theme.of(ctx).colorScheme.primary),
-            ),
+            child: Text(tr(ref, 'cancel'),
+                style: Theme.of(ctx)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(color: Theme.of(ctx).colorScheme.primary)),
           ),
         ],
       ),
@@ -707,7 +606,7 @@ class TowerDoorPerks extends ConsumerWidget {
     next[slot] = chosen;
     await ref.read(towerProvider.notifier).wearPerks([
       for (final id in next)
-        if (id.isNotEmpty) id,
+        if (id.isNotEmpty) id
     ]);
   }
 
@@ -717,57 +616,42 @@ class TowerDoorPerks extends ConsumerWidget {
     if (progress.perks.isEmpty) return const SizedBox.shrink();
     final worn = progress.wornPerks;
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          tr(ref, 'tower_door_perks'),
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontFamily: InkFonts.display,
-            color: inkPaper,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            for (var i = 0; i < towerPerkSlots; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: InkWell(
-                  key: Key('tower_door_slot_$i'),
-                  onTap: () => _pick(context, ref, i, worn),
-                  child: Container(
-                    height: 44,
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(towerSeamRadius),
-                      color: inkBlack,
-                      border: Border.all(
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(tr(ref, 'tower_door_perks'),
+          style: theme.textTheme.titleSmall
+              ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+      const SizedBox(height: 6),
+      Row(children: [
+        for (var i = 0; i < towerPerkSlots; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: InkWell(
+              key: Key('tower_door_slot_$i'),
+              onTap: () => _pick(context, ref, i, worn),
+              child: Container(
+                height: 44,
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(towerSeamRadius),
+                    color: inkBlack,
+                    border: Border.all(
                         color: i < worn.length ? inkPaper : inkGrey,
-                        width: i < worn.length ? 2.5 : 1,
-                      ),
-                    ),
-                    child: Text(
-                      i < worn.length
-                          ? tr(ref, 'tower_perk_${worn[i]}')
-                          : tr(
-                              ref,
-                              'tower_door_slot',
-                            ).replaceAll('{n}', '${i + 1}'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: i < worn.length ? inkPaper : inkGrey,
-                      ),
-                    ),
-                  ),
-                ),
+                        width: i < worn.length ? 2.5 : 1)),
+                child: Text(
+                    i < worn.length
+                        ? tr(ref, 'tower_perk_${worn[i]}')
+                        : tr(ref, 'tower_door_slot')
+                            .replaceAll('{n}', '${i + 1}'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                        color: i < worn.length ? inkPaper : inkGrey)),
               ),
-            ],
-          ],
-        ),
-      ],
-    );
+            ),
+          ),
+        ],
+      ]),
+    ]);
   }
 }

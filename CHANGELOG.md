@@ -8,6 +8,28 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.556+1638]
+
+- **The hero's panel is a book.** One page each for Stats, Gear, Dice and Spells, behind paper tabs that appear as the climb opens them.
+- **Stats and Gear:** the star with each stat's number and the nudges left this climb; the hero in an alcove with their gear around them, a first line on each piece, and a comparison when you pick a piece from the bag.
+- **Dice:** one row per face with the skill's picture, name, dots and the number it plays. Pick a die in the bag and press "Use" to roll it from the next fight. Double-tap a face (or hold it) to open the skill's page: its card large, the faces it sits on, its rank and the next one, what it does to the other foes, its element.
+- **Spells:** each spell with its picture, dots and cost (ink for the mage).
+
+## [2.10.555+1637]
+
+- **Your hero first, then the Tower.** The first time you open the Tower, you choose your hero before you see the door. After that, your last hero waits by the door with "Change hero" under their name; Enter starts the climb with them. A climb in progress shows its own hero. Enter and Continue are the same bright red.
+- **One panel, opened from the hero.** The four tab flags and the bag by the fire are gone. Double-tap your hero by the fire (or hold your finger on them) to open the panel. On pages without your hero, tap their small portrait in the top right corner. Inside, one row of tabs: Stats, Gear, Dice, Spells. A card you take flies to your hero.
+- **The climb's ladder by the fire**, on the left as on the other pages.
+
+## [2.10.554+1636]
+
+- **The stat point is a print card too:** "+1" large with the stat's word ("your choice" when you pick it). The rare rule and fusion cards are drawn the same way, ready for when they are switched on (they are off in the app today). What a face leaves out is said under the lifted card.
+
+## [2.10.553+1635]
+
+- **The die's panel is smaller and clearer.** Hold a die: one line (the face, its name, whose die), the die's faces in one row with the rolled one ringed in gold, then one line of what it does ("3 damage · 95 HP left · stuns 1 turn", or the skill's own words when it has no number). No legend and no title; a tap on that line opens the glossary of its effect (stun, weaken, poison, burn). The panel stops under the hero's health and the foes' plates and covers only the potion row (the "Potion" word hides while it is open).
+- **Bigger hit words.** "CRITICAL!" and the other hit words are larger, centred over the foes (over the hero's head when they are hit), with no thin rectangle round the spatter; the spatter stops above the hero's health.
+
 ## [2.10.552+1634]
 
 - **Print cards.** Loot, skills, spells, dice and the clans' gifts are drawn as print cards: a shape tells the type (weapon, armour, shield, charm, skill, spell, supplies, die, purse), its colour the rarity (dots and hairline say it too), one number and one word on the card. A hand of three shows side by side. A clan gift keeps the clan's small banner and its standing gain in the pill.

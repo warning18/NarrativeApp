@@ -4,7 +4,6 @@
 // sentence. A storm floor's storm is certain, so a red tag names it. Nothing
 // when the climb plays no weather, or the sky changes nothing (a clear day).
 import '../../widgets/tap_notice.dart' show tipStay;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,13 +55,9 @@ class TowerWeatherTags extends ConsumerWidget {
               child: _Tapped(
                 key: const Key('tower_weather_tag'),
                 message: weather.effects.fill(tr(ref, effectKey)),
-                child: towerTagBehind(
-                  InkTag(
-                    towerShows(ref, 'weather')
-                        ? towerWeatherLine(ref, weather)
-                        : tr(ref, 'weather_${weather.sky.kind.name}'),
-                  ),
-                ),
+                child: towerTagBehind(InkTag(towerShows(ref, 'weather')
+                    ? towerWeatherLine(ref, weather)
+                    : tr(ref, 'weather_${weather.sky.kind.name}'))),
               ),
             ),
           if (name != null)

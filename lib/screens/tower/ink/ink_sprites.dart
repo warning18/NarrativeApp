@@ -21,15 +21,11 @@ double _lum(int r, int g, int b) => 0.299 * r + 0.587 * g + 0.114 * b;
 
 /// [rgba] (w x h) recoloured; the result is (w + 2) x (h + 2) with the ink
 /// outline. Pure, so the rule is testable without a decoder.
-Uint8List inkRecolour(
-  Uint8List rgba,
-  int w,
-  int h, {
-  double redShare = 0.05,
-  int accent = _red,
-  bool own = false,
-  bool green = false,
-}) {
+Uint8List inkRecolour(Uint8List rgba, int w, int h,
+    {double redShare = 0.05,
+    int accent = _red,
+    bool own = false,
+    bool green = false}) {
   // How far a pixel leans to the accent's hue: red over green and blue, or
   // (the Descent's green ink) green over red and blue.
   int lean(int r, int g, int b) =>
@@ -131,14 +127,8 @@ Uint8List _inkOf(String asset, Uint8List rgba, int w, int h) =>
         : switch (descentInk) {
             DescentInk.tower => inkRecolour(rgba, w, h),
             DescentInk.own => inkRecolour(rgba, w, h, own: true),
-            DescentInk.green => inkRecolour(
-                rgba,
-                w,
-                h,
-                accent: _descentGreen,
-                green: true,
-                redShare: 0.25,
-              ),
+            DescentInk.green => inkRecolour(rgba, w, h,
+                accent: _descentGreen, green: true, redShare: 0.25),
           };
 
 class InkSprites {
@@ -164,12 +154,7 @@ class InkSprites {
     final out = _inkOf(asset, bytes, w, h);
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(
-      out,
-      w + 2,
-      h + 2,
-      ui.PixelFormat.rgba8888,
-      done.complete,
-    );
+        out, w + 2, h + 2, ui.PixelFormat.rgba8888, done.complete);
     recolours++;
     return done.future;
   }
@@ -191,32 +176,20 @@ class InkSprites {
       final cell = Uint8List(fw * h * 4);
       for (var y = 0; y < h; y++) {
         cell.setRange(
-          y * fw * 4,
-          (y + 1) * fw * 4,
-          bytes.sublist(
-            (y * image.width + f * fw) * 4,
-            (y * image.width + (f + 1) * fw) * 4,
-          ),
-        );
+            y * fw * 4,
+            (y + 1) * fw * 4,
+            bytes.sublist((y * image.width + f * fw) * 4,
+                (y * image.width + (f + 1) * fw) * 4));
       }
       final ink = _inkOf(asset, cell, fw, h);
       for (var y = 0; y < h + 2; y++) {
-        out.setRange(
-          (y * ow * frames + f * ow) * 4,
-          (y * ow * frames + (f + 1) * ow) * 4,
-          ink,
-          y * ow * 4,
-        );
+        out.setRange((y * ow * frames + f * ow) * 4,
+            (y * ow * frames + (f + 1) * ow) * 4, ink, y * ow * 4);
       }
     }
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(
-      out,
-      ow * frames,
-      h + 2,
-      ui.PixelFormat.rgba8888,
-      done.complete,
-    );
+        out, ow * frames, h + 2, ui.PixelFormat.rgba8888, done.complete);
     recolours++;
     return done.future;
   }

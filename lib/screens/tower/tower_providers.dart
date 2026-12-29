@@ -63,33 +63,32 @@ final towerDataProvider = FutureProvider<TowerData>((ref) async {
     'spells': await table(spellsSchema),
     // The level-up's paths (v1.857): the stat picks the player takes.
     'training_paths': jsonDecode(
-      await rootBundle.loadString('assets/gamedata/training_paths.json'),
-    ) as Map<String, dynamic>,
+            await rootBundle.loadString('assets/gamedata/training_paths.json'))
+        as Map<String, dynamic>,
     // The clans' offers (docs/simulation/tower-clan-offers.md): the
     // branches each clan sponsors, the steps between them, the trees.
     'factions': await table(factionsSchema),
     // Rules 10's fuse card (tower_rare_cards.dart): the skill recipes.
     'skill_merges': await table(skillMergesSchema),
     for (final name in const ['relations', 'skill_trees'])
-      name: jsonDecode(
-        await rootBundle.loadString('assets/gamedata/$name.json'),
-      ) as Map<String, dynamic>,
+      name:
+          jsonDecode(await rootBundle.loadString('assets/gamedata/$name.json'))
+              as Map<String, dynamic>,
   });
 });
 
 /// What the Tower holds now: the marks and unlocks, and the run in
 /// progress (null between runs).
 class TowerState {
-  const TowerState({
-    this.progress = const TowerProgress(),
-    this.run,
-    this.fightLeft,
-    this.leftMidway = false,
-    this.oldRules = false,
-    this.heatBefore = -1,
-    this.firstWinBonus = 0,
-    this.fightResumed = false,
-  });
+  const TowerState(
+      {this.progress = const TowerProgress(),
+      this.run,
+      this.fightLeft,
+      this.leftMidway = false,
+      this.oldRules = false,
+      this.heatBefore = -1,
+      this.firstWinBonus = 0,
+      this.fightResumed = false});
 
   final TowerProgress progress;
   final TowerRun? run;
@@ -126,29 +125,29 @@ class TowerState {
 /// Loads the Tower's save and changes it: a run started, a card picked,
 /// an unlock bought, a run ended. Each change is saved at once.
 class TowerController extends StateNotifier<AsyncValue<TowerState>> {
-  TowerController({
-    bool Function()? autoFirstRoll,
-    bool Function()? riskyGamble,
-    bool Function()? presence,
-    bool Function()? coinSink,
-    bool Function()? mageMana,
-    bool Function()? earlyDie,
-    bool Function()? oneStatCard,
-    bool Function()? shortWardens,
-    bool Function()? blowCap,
-    bool Function()? skillFace,
-    bool Function()? calmFirst,
-    bool Function()? foeRealDice,
-    bool Function()? earlyEmbers,
-    bool Function()? cheapMerchant,
-    bool Function()? freshBargains,
-    bool Function()? freshDoors,
-    bool Function()? mastery,
-    bool Function()? clanRank,
-    bool Function()? clansOpen,
-    bool Function()? callingsOpen,
-    Future<void> Function()? flagsLoaded,
-  })  : _flagsLoaded = flagsLoaded,
+  TowerController(
+      {bool Function()? autoFirstRoll,
+      bool Function()? riskyGamble,
+      bool Function()? presence,
+      bool Function()? coinSink,
+      bool Function()? mageMana,
+      bool Function()? earlyDie,
+      bool Function()? oneStatCard,
+      bool Function()? shortWardens,
+      bool Function()? blowCap,
+      bool Function()? skillFace,
+      bool Function()? calmFirst,
+      bool Function()? foeRealDice,
+      bool Function()? earlyEmbers,
+      bool Function()? cheapMerchant,
+      bool Function()? freshBargains,
+      bool Function()? freshDoors,
+      bool Function()? mastery,
+      bool Function()? clanRank,
+      bool Function()? clansOpen,
+      bool Function()? callingsOpen,
+      Future<void> Function()? flagsLoaded})
+      : _flagsLoaded = flagsLoaded,
         _autoFirstRoll = autoFirstRoll,
         _mageMana = mageMana,
         _earlyDie = earlyDie,
@@ -240,8 +239,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       if (towerRetireOldRules(run) case final retired?) {
         final progress = await save.endRun(retired);
         state = AsyncValue.data(
-          TowerState(progress: progress, fightLeft: retired, oldRules: true),
-        );
+            TowerState(progress: progress, fightLeft: retired, oldRules: true));
         return;
       }
     }
@@ -256,13 +254,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
         towerResumeFightOn) {
       final resumed = towerResumeFight(run);
       await save.saveRun(resumed);
-      state = AsyncValue.data(
-        TowerState(
-          progress: save.loadProgress(),
-          run: resumed,
-          fightResumed: true,
-        ),
-      );
+      state = AsyncValue.data(TowerState(
+          progress: save.loadProgress(), run: resumed, fightResumed: true));
       return;
     }
     // A fight begun and never finished counts as lost: the run ends there.
@@ -273,20 +266,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       final ended = run.isOver ? run : towerFightLost(run);
       final before = save.loadProgress();
       final progress = await save.endRun(ended);
-      state = AsyncValue.data(
-        TowerState(
+      state = AsyncValue.data(TowerState(
           progress: progress,
           fightLeft: ended,
           leftMidway: !run.isOver,
           heatBefore: before.heatWon,
-          firstWinBonus: before.firstWinBonusOf(ended),
-        ),
-      );
+          firstWinBonus: before.firstWinBonusOf(ended)));
       return;
     }
-    state = AsyncValue.data(
-      TowerState(progress: save.loadProgress(), run: run),
-    );
+    state =
+        AsyncValue.data(TowerState(progress: save.loadProgress(), run: run));
   }
 
   /// The fight of the run's floor begun (its first round): saved at once,
@@ -386,22 +375,12 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     final clanRanks = towerClanRanksFor(progress.favour, on: clanRank);
     // The clans that may offer their oath on the way up (v1.855): the
     // record's, or with the clans open the hero's (tower_clans_open.dart).
-    final pool = towerStartPoolFor(
-      progress,
-      raceId,
-      professionId,
-      data,
-      on: _clansOpen?.call(),
-    );
+    final pool = towerStartPoolFor(progress, raceId, professionId, data,
+        on: _clansOpen?.call());
     final oath = sworn != null &&
-            towerStartOathsFor(
-              progress,
-              raceId,
-              professionId,
-              data,
-              clansOpen: _clansOpen?.call(),
-              ranked: clanRank,
-            ).contains(sworn)
+            towerStartOathsFor(progress, raceId, professionId, data,
+                    clansOpen: _clansOpen?.call(), ranked: clanRank)
+                .contains(sworn)
         ? sworn
         : '';
     final runSeed = seed ?? Random().nextInt(1 << 31);
@@ -431,36 +410,32 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
       friend: friend ?? '',
     );
     started = started.copyWith(
-      autoFirstRoll: _autoFirstRoll?.call() ?? false,
-      riskyGamble: _riskyGamble?.call(),
-      presence: _presence?.call(),
-      coinSink: _coinSink?.call(),
-      mageMana: _mageMana?.call(),
-      earlyDie: _earlyDie?.call(),
-      oneStatCard: _oneStatCard?.call(),
-      shortWardens: _shortWardens?.call(),
-      blowCap: _blowCap?.call(),
-      skillFace: _skillFace?.call(),
-      calmFirst: _calmFirst?.call(),
-      foeRealDice: _foeRealDice?.call(),
-      earlyEmbers: _earlyEmbers?.call(),
-      cheapMerchant: _cheapMerchant?.call(),
-      freshBargains: _freshBargains?.call(),
-      freshDoors: _freshDoors?.call(),
-    );
+        autoFirstRoll: _autoFirstRoll?.call() ?? false,
+        riskyGamble: _riskyGamble?.call(),
+        presence: _presence?.call(),
+        coinSink: _coinSink?.call(),
+        mageMana: _mageMana?.call(),
+        earlyDie: _earlyDie?.call(),
+        oneStatCard: _oneStatCard?.call(),
+        shortWardens: _shortWardens?.call(),
+        blowCap: _blowCap?.call(),
+        skillFace: _skillFace?.call(),
+        calmFirst: _calmFirst?.call(),
+        foeRealDice: _foeRealDice?.call(),
+        earlyEmbers: _earlyEmbers?.call(),
+        cheapMerchant: _cheapMerchant?.call(),
+        freshBargains: _freshBargains?.call(),
+        freshDoors: _freshDoors?.call());
     // Calling mastery (tower_mastery.dart): its rank 2 die from the
     // calling's points, when the trial is on.
     final mastery = _mastery?.call() ?? towerMasteryOn;
     final run = started.copyWith(
-      clanRank: clanRank,
-      clanRanks: clanRanks,
-      mastery: mastery,
-      masteryDie: towerMasteryDieFor(
-        professionId,
-        progress.masteryOf(professionId),
-        on: mastery,
-      ),
-    );
+        clanRank: clanRank,
+        clanRanks: clanRanks,
+        mastery: mastery,
+        masteryDie: towerMasteryDieFor(
+            professionId, progress.masteryOf(professionId),
+            on: mastery));
     await save.saveRun(run);
     state = AsyncValue.data(TowerState(progress: progress, run: run));
     return run;
@@ -488,9 +463,7 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
   /// carried by the next move's change ([setRun]).
   void noteFight({required int before, required int left, required int after}) {
     _fightHealth = TowerFightHealth(
-      damage: (before - left).clamp(0, before),
-      recovery: after - left,
-    );
+        damage: (before - left).clamp(0, before), recovery: after - left);
   }
 
   TowerFightHealth? _fightHealth;
@@ -544,11 +517,8 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     // calling (tower_clans_open.dart).
     final unlock = towerUnlockOf(id);
     if (unlock != null &&
-        !towerUnlockOffered(
-          unlock,
-          on: _clansOpen?.call(),
-          callings: _callingsOpen?.call(),
-        )) {
+        !towerUnlockOffered(unlock,
+            on: _clansOpen?.call(), callings: _callingsOpen?.call())) {
       return Future.value();
     }
     return _setProgress(_now.progress.buy(id));
@@ -666,18 +636,16 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
 
 final towerProvider =
     StateNotifierProvider<TowerController, AsyncValue<TowerState>>(
-  (ref) => TowerController(
-    autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
-    foeRealDice: () => ref.read(towerFoeRealDiceProvider),
-    flagsLoaded: () => Future.wait([
-      for (final flag in [
-        towerAutoFirstRollProvider,
-        towerFoeRealDiceProvider,
-      ])
-        ref.read(flag.notifier).loaded,
-    ]),
-  ),
-);
+        (ref) => TowerController(
+            autoFirstRoll: () => ref.read(towerAutoFirstRollProvider),
+            foeRealDice: () => ref.read(towerFoeRealDiceProvider),
+            flagsLoaded: () => Future.wait([
+                  for (final flag in [
+                    towerAutoFirstRollProvider,
+                    towerFoeRealDiceProvider,
+                  ])
+                    ref.read(flag.notifier).loaded,
+                ])));
 
 /// Each move's change of the climb (tower_change.dart's [TowerChange]):
 /// the floor, the health, the coins, the XP, the cards gained, the event's
@@ -685,19 +653,17 @@ final towerProvider =
 /// is saved. Read-only: listen with
 /// `ref.listen(towerChangesProvider, (_, next) => next.whenData(...))`.
 final towerChangesProvider = StreamProvider<TowerChange>(
-  (ref) => ref.watch(towerProvider.notifier).changes,
-);
+    (ref) => ref.watch(towerProvider.notifier).changes);
 
 /// How a floor's fight ended.
 class TowerFightResult {
-  const TowerFightResult({
-    required this.won,
-    required this.healthLeft,
-    this.potionsLeft,
-    this.antidotesLeft,
-    this.rounds,
-    this.recap,
-  });
+  const TowerFightResult(
+      {required this.won,
+      required this.healthLeft,
+      this.potionsLeft,
+      this.antidotesLeft,
+      this.rounds,
+      this.recap});
 
   final bool won;
 
@@ -721,13 +687,9 @@ class TowerFightResult {
 /// Plays the fight of [run]'s floor and says how it ended; null when it was
 /// fought (Back before the first roll).
 typedef TowerFightLauncher = Future<TowerFightResult?> Function(
-  BuildContext context,
-  TowerRun run,
-  TowerData data,
-);
+    BuildContext context, TowerRun run, TowerData data);
 
 /// The fight of a floor: [towerFightFor] plays it for real. Tests give a
 /// fake (or null: not fought).
 final towerFightLauncherProvider = Provider<TowerFightLauncher>(
-  (ref) => (context, run, data) => towerFightFor(ref, context, run, data),
-);
+    (ref) => (context, run, data) => towerFightFor(ref, context, run, data));

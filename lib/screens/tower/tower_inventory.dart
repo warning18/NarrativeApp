@@ -105,7 +105,9 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
       final rarity = id == null
           ? 0
           : towerCardRarityOf(
-              TowerReward(TowerRewardKind.gear, id: id), widget.data);
+              TowerReward(TowerRewardKind.gear, id: id),
+              widget.data,
+            );
       // The piece's first number as the game words it ("Light Dmg 3").
       final lines = item == null
           ? const <GearStatLine>[]
@@ -120,68 +122,98 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
         }),
         child: SizedBox(
           width: 84,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
                   color: towerBookPaper,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                      color: on
-                          ? inkRed
-                          : id == null
-                              ? towerBookInk.withValues(alpha: 0.3)
-                              : inkBlack,
-                      width: on ? 3 : (id == null ? 1.5 : 2.5))),
-              child: id == null || item == null
-                  ? Center(
-                      child: Text('\u2014',
+                    color: on
+                        ? inkRed
+                        : id == null
+                            ? towerBookInk.withValues(alpha: 0.3)
+                            : inkBlack,
+                    width: on ? 3 : (id == null ? 1.5 : 2.5),
+                  ),
+                ),
+                child: id == null || item == null
+                    ? Center(
+                        child: Text(
+                          '\u2014',
                           style: towerBookType(
-                              20, towerBookInk.withValues(alpha: 0.3))))
-                  : Stack(children: [
-                      Positioned.fill(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: TowerBookOnShape(
-                              shape: towerPrintShapes[
-                                  towerGearShapeType(name, item)]!,
-                              rarity: rarity,
-                              child: ItemPixelIcon(
-                                  id, item['itemType']?.toString(),
-                                  size: 48)),
+                            20,
+                            towerBookInk.withValues(alpha: 0.3),
+                          ),
                         ),
-                      ),
-                      Positioned(
-                        left: 3,
-                        top: 3,
-                        right: 3,
-                        bottom: 3,
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                              decoration: BoxDecoration(
+                      )
+                    : Stack(
+                        children: [
+                          Positioned.fill(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: TowerBookOnShape(
+                                shape: towerPrintShapes[towerGearShapeType(
+                                  name,
+                                  item,
+                                )]!,
+                                rarity: rarity,
+                                child: ItemPixelIcon(
+                                  id,
+                                  item['itemType']?.toString(),
+                                  size: 48,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 3,
+                            top: 3,
+                            right: 3,
+                            bottom: 3,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                      color: towerPrintRarityColor(rarity),
-                                      width: 1.2))),
-                        ),
+                                    color: towerPrintRarityColor(rarity),
+                                    width: 1.2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ]),
-            ),
-            const SizedBox(height: 2),
-            Text(tr(ref, 'forge_slot_$name').toUpperCase(),
-                maxLines: 1,
-                style: towerBookType(10, towerBookInk.withValues(alpha: 0.6),
-                    spacing: 1.2)),
-            if (lines.isNotEmpty)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text('${lines.first.label} ${fmt(lines.first.value)}',
-                    maxLines: 1,
-                    style: towerBookType(13, towerBookInk,
-                        weight: FontWeight.w700)),
               ),
-          ]),
+              const SizedBox(height: 2),
+              Text(
+                tr(ref, 'forge_slot_$name').toUpperCase(),
+                maxLines: 1,
+                style: towerBookType(
+                  10,
+                  towerBookInk.withValues(alpha: 0.6),
+                  spacing: 1.2,
+                ),
+              ),
+              if (lines.isNotEmpty)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${lines.first.label} ${fmt(lines.first.value)}',
+                    maxLines: 1,
+                    style: towerBookType(
+                      13,
+                      towerBookInk,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       );
     }
@@ -191,8 +223,9 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           children: [
             for (final n in names)
               Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: slot(n)),
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: slot(n),
+              ),
           ],
         );
 
@@ -339,53 +372,74 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
 
   Widget _emptyCell() => Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: towerBookInk.withValues(alpha: 0.18))),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: towerBookInk.withValues(alpha: 0.18)),
+        ),
       );
 
   Widget _supply(String key, String icon, int n) => DecoratedBox(
         key: Key(key),
         decoration: BoxDecoration(
-            color: towerBookPaper,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(
-                color: _piece == key ? inkRed : inkBlack,
-                width: _piece == key ? 3 : 2)),
-        child: Stack(alignment: Alignment.center, children: [
-          Icon(
+          color: towerBookPaper,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: _piece == key ? inkRed : inkBlack,
+            width: _piece == key ? 3 : 2,
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
               icon == 'potion'
                   ? Icons.local_drink_outlined
                   : Icons.healing_outlined,
               size: IconSize.s24,
               color:
-                  n > 0 ? towerBookInk : towerBookInk.withValues(alpha: 0.35)),
-          Positioned(
+                  n > 0 ? towerBookInk : towerBookInk.withValues(alpha: 0.35),
+            ),
+            Positioned(
               right: 3,
               bottom: 1,
-              child: Text('\u00d7$n',
-                  style: towerBookType(11, towerBookInk,
-                      weight: FontWeight.w700))),
-        ]),
+              child: Text(
+                '\u00d7$n',
+                style: towerBookType(11, towerBookInk, weight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
       );
 
-  Widget _bagPiece(String id, Map<String, dynamic>? item,
-      {required bool on, required VoidCallback onTap}) {
+  Widget _bagPiece(
+    String id,
+    Map<String, dynamic>? item, {
+    required bool on,
+    required VoidCallback onTap,
+  }) {
     final rarity = towerCardRarityOf(
-        TowerReward(TowerRewardKind.gear, id: id), widget.data);
+      TowerReward(TowerRewardKind.gear, id: id),
+      widget.data,
+    );
     return GestureDetector(
       key: Key('tower_bag_$id'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
-            color: towerBookPaper,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(
-                color: on ? inkRed : towerPrintRarityColor(rarity),
-                width: on ? 3 : 2)),
+          color: towerBookPaper,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: on ? inkRed : towerPrintRarityColor(rarity),
+            width: on ? 3 : 2,
+          ),
+        ),
         child: Center(
-            child: ItemPixelIcon(id, item?['itemType']?.toString(),
-                size: IconSize.s32)),
+          child: ItemPixelIcon(
+            id,
+            item?['itemType']?.toString(),
+            size: IconSize.s32,
+          ),
+        ),
       ),
     );
   }
@@ -423,8 +477,11 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
               Expanded(
                 child: Text(
                   '${item['itemName'] ?? id}',
-                  style:
-                      towerBookType(18, towerBookInk, weight: FontWeight.w700),
+                  style: towerBookType(
+                    18,
+                    towerBookInk,
+                    weight: FontWeight.w700,
+                  ),
                 ),
               ),
               TowerBookDots(

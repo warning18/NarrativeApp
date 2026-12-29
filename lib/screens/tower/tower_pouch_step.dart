@@ -8,7 +8,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_pouch.dart';
@@ -60,12 +59,7 @@ const double _packetTilt = 0.04;
 
 /// The left edge of pouch [i] in the hand.
 double _handLeft(
-  int i,
-  BoxConstraints box,
-  double width,
-  double mid,
-  double spread,
-) =>
+        int i, BoxConstraints box, double width, double mid, double spread) =>
     box.maxWidth / 2 - width / 2 + (i - mid) * spread;
 
 /// The words on a pouch: a clan's name, or the loot pouch's kind.
@@ -77,14 +71,8 @@ String towerPouchLabel(WidgetRef ref, TowerPouch pouch) =>
 /// The line under a pouch: a loot pouch's hint, or a clan's standing and the
 /// stats its stat card can give this calling.
 String towerPouchHint(
-  WidgetRef ref,
-  TowerPouch p,
-  String professionId,
-  String preferredStat, {
-  String? standingLine,
-  bool pace = false,
-  int gearPieces = 3,
-}) {
+    WidgetRef ref, TowerPouch p, String professionId, String preferredStat,
+    {String? standingLine, bool pace = false, int gearPieces = 3}) {
   if (p.kind != TowerPouchKind.clan) {
     // The Gear packet says how many pieces it really deals (2 for most
     // callings, 3 for a rogue or a warrior: towerDealPouch).
@@ -125,17 +113,13 @@ Widget _towerPouchEmblem(TowerPouch pouch) {
         width: 98,
         height: height,
         decoration: BoxDecoration(
-          color: inkPaper,
-          border: Border.all(color: inkBlack, width: 2),
-        ),
+            color: inkPaper, border: Border.all(color: inkBlack, width: 2)),
         child: child,
       );
-  Widget image(String asset) => Image.asset(
-        asset,
-        fit: BoxFit.fill,
-        filterQuality: FilterQuality.none,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-      );
+  Widget image(String asset) => Image.asset(asset,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.none,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink());
   switch (pouch.kind) {
     case TowerPouchKind.clan:
       return framed(image('assets/visuals/tower_pouches/${pouch.id}.png'), 114);
@@ -151,31 +135,21 @@ Widget _towerPouchEmblem(TowerPouch pouch) {
 }
 
 /// [pouch] as its pack, [width] wide, in [frame].
-Widget towerPacketOf(
-  WidgetRef ref,
-  TowerPouch pouch,
-  double width, {
-  TowerPacketFrame frame = TowerPacketFrame.closed,
-  bool better = false,
-  List<Widget>? cards,
-}) =>
+Widget towerPacketOf(WidgetRef ref, TowerPouch pouch, double width,
+        {TowerPacketFrame frame = TowerPacketFrame.closed,
+        bool better = false,
+        List<Widget>? cards}) =>
     TowerPacket(
-      pouch: pouch,
-      width: width,
-      frame: frame,
-      better: better,
-      cards: cards,
-    );
+        pouch: pouch, width: width, frame: frame, better: better, cards: cards);
 
 /// One pouch's tall back, [width] logical pixels wide.
 class TowerPouchBack extends ConsumerWidget {
-  const TowerPouchBack({
-    super.key,
-    required this.pouch,
-    required this.width,
-    this.plate = false,
-    this.better = false,
-  });
+  const TowerPouchBack(
+      {super.key,
+      required this.pouch,
+      required this.width,
+      this.plate = false,
+      this.better = false});
 
   final TowerPouch pouch;
   final double width;
@@ -188,13 +162,11 @@ class TowerPouchBack extends ConsumerWidget {
   /// under it says what is inside); it stays for screen readers.
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
-        label: towerPouchLabel(ref, pouch),
-        child: ExcludeSemantics(
+      label: towerPouchLabel(ref, pouch),
+      child: ExcludeSemantics(
           child: towerPacketsOn
               ? towerPacketOf(ref, pouch, width, better: better)
-              : _back(ref),
-        ),
-      );
+              : _back(ref)));
 
   Widget _back(WidgetRef ref) => SizedBox(
         width: width,
@@ -215,17 +187,16 @@ class TowerPouchBack extends ConsumerWidget {
 /// the others fade; the floor has already moved on to the cards, which fade in
 /// under it (v2.10.120, TowerStepSwitcher).
 class TowerPouchStep extends ConsumerStatefulWidget {
-  const TowerPouchStep({
-    super.key,
-    required this.pouches,
-    required this.onOpen,
-    this.professionId = '',
-    this.preferredStat = '',
-    this.standingLine,
-    this.statPace = false,
-    this.gearPieces = 3,
-    this.better = const {},
-  });
+  const TowerPouchStep(
+      {super.key,
+      required this.pouches,
+      required this.onOpen,
+      this.professionId = '',
+      this.preferredStat = '',
+      this.standingLine,
+      this.statPace = false,
+      this.gearPieces = 3,
+      this.better = const {}});
 
   final List<TowerPouch> pouches;
   final void Function(int index) onOpen;
@@ -266,10 +237,8 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
   int _tapped = -1;
   DateTime _tappedAt = DateTime.fromMillisecondsSinceEpoch(0);
   static const Duration _doubleTap = Duration(milliseconds: 380);
-  late final AnimationController _exit = AnimationController(
-    vsync: this,
-    duration: TowerMotion.unlace,
-  );
+  late final AnimationController _exit =
+      AnimationController(vsync: this, duration: TowerMotion.unlace);
 
   @override
   void dispose() {
@@ -311,16 +280,12 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
 
   String _hint(WidgetRef ref, TowerPouch p) {
     final hint = towerPouchHint(
-      ref,
-      p,
-      widget.professionId,
-      widget.preferredStat,
-      pace: widget.statPace,
-      gearPieces: widget.gearPieces,
-      standingLine: p.kind == TowerPouchKind.clan
-          ? widget.standingLine?.call(p.id)
-          : null,
-    );
+        ref, p, widget.professionId, widget.preferredStat,
+        pace: widget.statPace,
+        gearPieces: widget.gearPieces,
+        standingLine: p.kind == TowerPouchKind.clan
+            ? widget.standingLine?.call(p.id)
+            : null);
     // A clan's packet is named under it (its seal shows only the emblem).
     return towerPacketsOn && p.kind == TowerPouchKind.clan
         ? '${towerPouchLabel(ref, p)}\n$hint'
@@ -331,14 +296,8 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
   /// table and down (room above it for the cards), is unlaced frame by frame,
   /// opens, and its cards come out of the mouth one after the other, spread
   /// like a hand; the empty pack slumps (tower_packet.dart).
-  Widget _opening(
-    int i,
-    BoxConstraints box,
-    double width,
-    double spread,
-    double mid,
-    double v,
-  ) {
+  Widget _opening(int i, BoxConstraints box, double width, double spread,
+      double mid, double v) {
     final pouch = widget.pouches[i];
     final better = widget.better.contains(pouch);
     final s = width / 46;
@@ -370,33 +329,20 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
         child: Transform.rotate(
           angle: lean,
           alignment: Alignment.bottomCenter,
-          child: towerPacketOf(
-            ref,
-            pouch,
-            width,
-            better: better,
-            frame: f.frame,
-            cards: cards.isEmpty ? null : cards,
-          ),
+          child: towerPacketOf(ref, pouch, width,
+              better: better,
+              frame: f.frame,
+              cards: cards.isEmpty ? null : cards),
         ),
       ),
     );
   }
 
   /// Card [k] of [count] coming out of the mouth at [v].
-  Widget _packCard(
-    int k,
-    int count,
-    double v,
-    double width,
-    double cardW,
-    double cardH,
-    double lipY,
-  ) {
-    final p = ((v - towerPacketCardStart(k)) / towerPacketCardSpan).clamp(
-      0.0,
-      1.0,
-    );
+  Widget _packCard(int k, int count, double v, double width, double cardW,
+      double cardH, double lipY) {
+    final p =
+        ((v - towerPacketCardStart(k)) / towerPacketCardSpan).clamp(0.0, 1.0);
     final e = Curves.easeOutCubic.transform(p);
     final off = k - (count - 1) / 2;
     // Hidden in the mouth first (its top just under the lip), then up and
@@ -411,12 +357,10 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
         angle: off * 0.22 * e,
         child: Transform.scale(
           scale: 1 + 0.3 * e,
-          child: Image.asset(
-            towerPackCardBack,
-            fit: BoxFit.fill,
-            filterQuality: FilterQuality.none,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ),
+          child: Image.asset(towerPackCardBack,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink()),
         ),
       ),
     );
@@ -426,187 +370,164 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
   Widget build(BuildContext context) {
     ref.watch(appLanguageProvider);
     final pouches = widget.pouches;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final n = pouches.length.clamp(1, 3);
-        // The hand fits the column: the cards overlap by a fifth and lean, the
-        // widest fits 320 px in French (the ladder takes the left side).
-        // Packets: Art's pictures at twice their pixels (92 wide) when the
-        // column allows, side by side, barely leaning.
-        final double width;
-        final double fanSpread;
-        if (towerPacketsOn) {
-          const packet = 2 * 46.0;
-          final room = box.maxWidth - 16;
-          final fit = n == 1 ? 1.0 : (room / packet - 1) / (n - 1);
-          // Side by side, never hiding a ribbon: as wide as fits, at most 92.
-          fanSpread = 1.04;
-          width = fit >= fanSpread
-              ? packet
-              : (room / (1 + (n - 1) * fanSpread)).clamp(60.0, packet);
+    return LayoutBuilder(builder: (context, box) {
+      final n = pouches.length.clamp(1, 3);
+      // The hand fits the column: the cards overlap by a fifth and lean, the
+      // widest fits 320 px in French (the ladder takes the left side).
+      // Packets: Art's pictures at twice their pixels (92 wide) when the
+      // column allows, side by side, barely leaning.
+      final double width;
+      final double fanSpread;
+      if (towerPacketsOn) {
+        const packet = 2 * 46.0;
+        final room = box.maxWidth - 16;
+        final fit = n == 1 ? 1.0 : (room / packet - 1) / (n - 1);
+        // Side by side, never hiding a ribbon: as wide as fits, at most 92.
+        fanSpread = 1.04;
+        width = fit >= fanSpread
+            ? packet
+            : (room / (1 + (n - 1) * fanSpread)).clamp(60.0, packet);
+      } else {
+        fanSpread = _fanSpread;
+        width = ((box.maxWidth - 30) / (1 + (n - 1) * _fanSpread))
+            .clamp(60.0, 124.0);
+      }
+      final spread = width * fanSpread;
+      // The three hints read at one size: the smallest any of them needs.
+      // Narrow columns (four packets on a 320 phone, French at 1.3x) start a
+      // step smaller, so a long word ("d'équipement") still fits whole.
+      final hintColumn = (box.maxWidth - 8) / pouches.length - 12;
+      final small = Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+      final hintStyle = hintColumn < 72
+          ? small.copyWith(fontSize: (small.fontSize ?? 12) * 0.8)
+          : small;
+      final hintScale = [
+        for (final p in pouches)
+          FitWordsText.bestScale(context, _hint(ref, p), hintStyle,
+              (box.maxWidth - 8) / pouches.length - 12, 4,
+              align: TextAlign.center),
+      ].fold<double>(1, math.min);
+      void down(int i) => setState(() => _down = i);
+      void tap(int i) {
+        setState(() => _down = -1);
+        // A second tap on the same pouch within a beat opens it (the user's
+        // note 25, as the door's double tap of note 23).
+        final now = DateTime.now();
+        final again = _tapped == i && now.difference(_tappedAt) < _doubleTap;
+        _tapped = i;
+        _tappedAt = now;
+        if (!towerPouchTakeOn || again) {
+          _open(i);
         } else {
-          fanSpread = _fanSpread;
-          width = ((box.maxWidth - 30) / (1 + (n - 1) * _fanSpread)).clamp(
-            60.0,
-            124.0,
-          );
+          setState(() => _picked = i);
         }
-        final spread = width * fanSpread;
-        // The three hints read at one size: the smallest any of them needs.
-        // Narrow columns (four packets on a 320 phone, French at 1.3x) start a
-        // step smaller, so a long word ("d'équipement") still fits whole.
-        final hintColumn = (box.maxWidth - 8) / pouches.length - 12;
-        final small =
-            Theme.of(context).textTheme.bodySmall ?? const TextStyle();
-        final hintStyle = hintColumn < 72
-            ? small.copyWith(fontSize: (small.fontSize ?? 12) * 0.8)
-            : small;
-        final hintScale = [
-          for (final p in pouches)
-            FitWordsText.bestScale(
-              context,
-              _hint(ref, p),
-              hintStyle,
-              (box.maxWidth - 8) / pouches.length - 12,
-              4,
-              align: TextAlign.center,
-            ),
-        ].fold<double>(1, math.min);
-        void down(int i) => setState(() => _down = i);
-        void tap(int i) {
-          setState(() => _down = -1);
-          // A second tap on the same pouch within a beat opens it (the user's
-          // note 25, as the door's double tap of note 23).
-          final now = DateTime.now();
-          final again = _tapped == i && now.difference(_tappedAt) < _doubleTap;
-          _tapped = i;
-          _tappedAt = now;
-          if (!towerPouchTakeOn || again) {
-            _open(i);
-          } else {
-            setState(() => _picked = i);
-          }
-        }
+      }
 
-        // One pouch's back, leaning from a pivot at its foot.
-        Widget back(int i, double mid) => TowerSwipeToChoose(
-              // A swipe up takes it, as it does a card of a table (note 25).
-              onChosen: () => _open(i),
-              child: GestureDetector(
-                key: Key('tower_pouch_$i'),
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (_) => down(i),
-                onTapCancel: () => setState(() => _down = -1),
-                onTap: () => tap(i),
-                child: Transform.rotate(
-                  angle: (i - mid) * (towerPacketsOn ? _packetTilt : _fanTilt),
-                  alignment: Alignment.bottomCenter,
-                  child: TowerPouchBack(
+      // One pouch's back, leaning from a pivot at its foot.
+      Widget back(int i, double mid) => TowerSwipeToChoose(
+            // A swipe up takes it, as it does a card of a table (note 25).
+            onChosen: () => _open(i),
+            child: GestureDetector(
+              key: Key('tower_pouch_$i'),
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => down(i),
+              onTapCancel: () => setState(() => _down = -1),
+              onTap: () => tap(i),
+              child: Transform.rotate(
+                angle: (i - mid) * (towerPacketsOn ? _packetTilt : _fanTilt),
+                alignment: Alignment.bottomCenter,
+                child: TowerPouchBack(
                     pouch: pouches[i],
                     width: width,
-                    better: widget.better.contains(pouches[i]),
-                  ),
-                ),
+                    better: widget.better.contains(pouches[i])),
+              ),
+            ),
+          );
+      // The hint under its card (a tap on it opens the pouch too).
+      // The packs wear no words (the user, 29 December: no names): a loot
+      // pack's picture and its emblem tell what it is, and what it holds is
+      // said once, over Take, when it is lifted. A clan's pack keeps its
+      // name and standing under it (the clan choice).
+      final lootPacks =
+          towerPacketsOn && pouches.every((p) => p.kind != TowerPouchKind.clan);
+      Widget hint(int i) => towerPacketsOn &&
+              pouches[i].kind != TowerPouchKind.clan
+          ? SizedBox(width: (box.maxWidth - 8) / pouches.length - 8)
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => tap(i),
+              child: Container(
+                width: (box.maxWidth - 8) / pouches.length - 8,
+                // At least 8 dp between two packets' words, on a soft ink
+                // ground so a lamp or a door behind never muddles them.
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                decoration: towerPacketsOn
+                    ? BoxDecoration(
+                        color: inkBlack.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(4))
+                    : null,
+                child: FitWordsText(_hint(ref, pouches[i]),
+                    textAlign: TextAlign.center,
+                    maxLines: 4,
+                    scale: hintScale,
+                    style: hintStyle.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
             );
-        // The hint under its card (a tap on it opens the pouch too).
-        // The packs wear no words (the user, 29 December: no names): a loot
-        // pack's picture and its emblem tell what it is, and what it holds is
-        // said once, over Take, when it is lifted. A clan's pack keeps its
-        // name and standing under it (the clan choice).
-        final lootPacks = towerPacketsOn &&
-            pouches.every((p) => p.kind != TowerPouchKind.clan);
-        Widget hint(int i) =>
-            towerPacketsOn && pouches[i].kind != TowerPouchKind.clan
-                ? SizedBox(width: (box.maxWidth - 8) / pouches.length - 8)
-                : GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => tap(i),
-                    child: Container(
-                      width: (box.maxWidth - 8) / pouches.length - 8,
-                      // At least 8 dp between two packets' words, on a soft ink
-                      // ground so a lamp or a door behind never muddles them.
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 2,
-                        vertical: 2,
-                      ),
-                      decoration: towerPacketsOn
-                          ? BoxDecoration(
-                              color: inkBlack.withValues(alpha: 0.55),
-                              borderRadius: BorderRadius.circular(4),
-                            )
-                          : null,
-                      child: FitWordsText(
-                        _hint(ref, pouches[i]),
-                        textAlign: TextAlign.center,
-                        maxLines: 4,
-                        scale: hintScale,
-                        style: hintStyle.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  );
-        return AnimatedBuilder(
-          animation: _exit,
-          builder: (context, _) {
-            final mid = (pouches.length - 1) / 2;
-            final cardHeight = width *
-                pouches.map(towerPouchHeightOf).reduce(math.max) /
-                towerStyledCardWidth;
-            // The linear value: the tear and the fall have their own curves.
-            final v = _exit.value;
-            Widget fade(int i, Widget child) {
-              if (_taken < 0) return child;
-              if (i == _taken) return _opening(i, box, width, spread, mid, v);
-              // The others fall away at the start, leaning off.
-              final f = Curves.easeIn.transform((v / 0.12).clamp(0.0, 1.0));
-              return Opacity(
+      return AnimatedBuilder(
+        animation: _exit,
+        builder: (context, _) {
+          final mid = (pouches.length - 1) / 2;
+          final cardHeight = width *
+              pouches.map(towerPouchHeightOf).reduce(math.max) /
+              towerStyledCardWidth;
+          // The linear value: the tear and the fall have their own curves.
+          final v = _exit.value;
+          Widget fade(int i, Widget child) {
+            if (_taken < 0) return child;
+            if (i == _taken) return _opening(i, box, width, spread, mid, v);
+            // The others fall away at the start, leaning off.
+            final f = Curves.easeIn.transform((v / 0.12).clamp(0.0, 1.0));
+            return Opacity(
                 opacity: (1 - f).clamp(0.0, 1.0),
                 child: Transform.translate(
-                  offset: Offset(
-                    (i - _taken).sign * width * 0.3 * f,
-                    cardHeight * 1.4 * f,
-                  ),
-                  child: Transform.rotate(
-                    angle: (i - _taken).sign * 0.3 * f,
-                    child: child,
-                  ),
-                ),
+                    offset: Offset((i - _taken).sign * width * 0.3 * f,
+                        cardHeight * 1.4 * f),
+                    child: Transform.rotate(
+                        angle: (i - _taken).sign * 0.3 * f, child: child)));
+          }
+
+          // A held hand: the backs overlap and lean, the one under the finger
+          // lifts and is drawn last; the hints stand level under them.
+          final lift = towerPouchTakeOn && _picked >= 0;
+          final front = lift ? _picked : _down;
+          final order = [
+            for (var k = 0; k < pouches.length; k++)
+              if (k != front) k,
+            if (front >= 0) front,
+          ];
+          // The lifted pouch comes forward, a little bigger and level; the
+          // others lean away and dim.
+          const liftScale = 1.16;
+          // Room above the hand for the lifted pouch to grow into.
+          final pad = towerPouchTakeOn ? cardHeight * (liftScale - 1) : 0.0;
+          Widget place(int i) {
+            final base = _handLeft(i, box, width, mid, spread);
+            if (!lift) {
+              return Positioned(
+                key: ValueKey('pouch_slot_$i'),
+                left: base,
+                top: pad + (i == _down ? 0 : 10 + (i - mid).abs() * 5),
+                child: fade(i, back(i, mid)),
               );
             }
-
-            // A held hand: the backs overlap and lean, the one under the finger
-            // lifts and is drawn last; the hints stand level under them.
-            final lift = towerPouchTakeOn && _picked >= 0;
-            final front = lift ? _picked : _down;
-            final order = [
-              for (var k = 0; k < pouches.length; k++)
-                if (k != front) k,
-              if (front >= 0) front,
-            ];
-            // The lifted pouch comes forward, a little bigger and level; the
-            // others lean away and dim.
-            const liftScale = 1.16;
-            // Room above the hand for the lifted pouch to grow into.
-            final pad = towerPouchTakeOn ? cardHeight * (liftScale - 1) : 0.0;
-            Widget place(int i) {
-              final base = _handLeft(i, box, width, mid, spread);
-              if (!lift) {
-                return Positioned(
-                  key: ValueKey('pouch_slot_$i'),
-                  left: base,
-                  top: pad + (i == _down ? 0 : 10 + (i - mid).abs() * 5),
-                  child: fade(i, back(i, mid)),
-                );
-              }
-              if (i == _picked) {
-                return Positioned(
-                  key: ValueKey('pouch_slot_$i'),
-                  left: base,
-                  top: pad,
-                  child: fade(
+            if (i == _picked) {
+              return Positioned(
+                key: ValueKey('pouch_slot_$i'),
+                left: base,
+                top: pad,
+                child: fade(
                     i,
                     Transform.scale(
                       scale: liftScale,
@@ -618,149 +539,120 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                           behavior: HitTestBehavior.opaque,
                           onTap: () => tap(i),
                           child: TowerPouchBack(
-                            pouch: pouches[i],
-                            width: width,
-                            better: widget.better.contains(pouches[i]),
-                          ),
+                              pouch: pouches[i],
+                              width: width,
+                              better: widget.better.contains(pouches[i])),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              }
-              return Positioned(
-                key: ValueKey('pouch_slot_$i'),
-                left: base + (i - _picked).sign * spread * 0.22,
-                top: pad + 10 + (i - mid).abs() * 5 + cardHeight * 0.1,
-                child: fade(i, Opacity(opacity: 0.55, child: back(i, mid))),
+                    )),
               );
             }
+            return Positioned(
+              key: ValueKey('pouch_slot_$i'),
+              left: base + (i - _picked).sign * spread * 0.22,
+              top: pad + 10 + (i - mid).abs() * 5 + cardHeight * 0.1,
+              child: fade(i, Opacity(opacity: 0.55, child: back(i, mid))),
+            );
+          }
 
-            // (The room stays: nothing dark, no zoom.)
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
+          // (The room stays: nothing dark, no zoom.)
+          return Stack(clipBehavior: Clip.none, children: [
+            SizedBox(
+              width: box.maxWidth,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
                 SizedBox(
                   width: box.maxWidth,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                  height: cardHeight + pad + 24,
+                  child: Stack(clipBehavior: Clip.none, children: [
+                    for (final i in order) place(i),
+                  ]),
+                ),
+                const SizedBox(height: 4),
+                if (!towerPouchTakeOn || (towerPacketsOn && !lootPacks))
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: box.maxWidth,
-                        height: cardHeight + pad + 24,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [for (final i in order) place(i)],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      if (!towerPouchTakeOn || (towerPacketsOn && !lootPacks))
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var i = 0; i < pouches.length; i++)
-                              towerPacketsOn
-                                  // The contents under each packet leave as
-                                  // one opens.
-                                  ? Opacity(
-                                      opacity: _taken < 0
-                                          ? 1
-                                          : (1 - v * 8).clamp(0.0, 1.0),
-                                      child: hint(i),
-                                    )
-                                  : fade(i, hint(i)),
-                          ],
-                        ),
-                      if (towerPouchTakeOn)
-                        Opacity(
-                          // The line and Take leave as the pack opens.
-                          opacity: _taken < 0 ? 1 : (1 - v * 8).clamp(0.0, 1.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                height: !towerPacketsOn
-                                    ? 62
-                                    : lootPacks && _picked >= 0
-                                        ? 44
-                                        : 10,
-                                child: _picked < 0 ||
-                                        (towerPacketsOn && !lootPacks)
-                                    ? null
-                                    : Center(
-                                        child: DecoratedBox(
-                                          // On a soft ink ground, as the packs'
-                                          // words were, so a lamp or a door behind
-                                          // never muddles it.
-                                          decoration: BoxDecoration(
-                                            color: inkBlack.withValues(
-                                              alpha: 0.55,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              4,
-                                            ),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 2,
-                                            ),
-                                            child: FitWordsText(
-                                              _hint(ref, pouches[_picked]),
-                                              key: const Key(
-                                                'tower_pouch_line',
-                                              ),
-                                              textAlign: TextAlign.center,
-                                              maxLines: 4,
-                                              scale: hintScale,
-                                              style: (Theme.of(context)
-                                                          .textTheme
-                                                          .bodySmall ??
-                                                      const TextStyle())
-                                                  .copyWith(
-                                                color: inkPaper,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                              ),
-                              FilledButton(
-                                key: const Key('tower_pouch_take'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: inkRed,
-                                  foregroundColor: inkPaper,
-                                  minimumSize: const Size(160, 44),
-                                ),
-                                onPressed:
-                                    _picked < 0 ? null : () => _open(_picked),
-                                child: Text(tr(ref, 'tower_pouch_take')),
-                              ),
-                            ],
-                          ),
-                        ),
+                      for (var i = 0; i < pouches.length; i++)
+                        towerPacketsOn
+                            // The contents under each packet leave as
+                            // one opens.
+                            ? Opacity(
+                                opacity: _taken < 0
+                                    ? 1
+                                    : (1 - v * 8).clamp(0.0, 1.0),
+                                child: hint(i))
+                            : fade(i, hint(i)),
                     ],
                   ),
-                ),
-                // A tap while a pack opens skips to its cards.
-                if (_taken >= 0)
-                  Positioned.fill(
-                    child: GestureDetector(
-                      key: const Key('tower_pouch_skip'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        if (_exit.value < TowerMotion.unlaceHandOff) {
-                          _exit.value = TowerMotion.unlaceHandOff;
-                        }
-                      },
-                    ),
+                if (towerPouchTakeOn)
+                  Opacity(
+                    // The line and Take leave as the pack opens.
+                    opacity: _taken < 0 ? 1 : (1 - v * 8).clamp(0.0, 1.0),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      SizedBox(
+                        height: !towerPacketsOn
+                            ? 62
+                            : lootPacks && _picked >= 0
+                                ? 44
+                                : 10,
+                        child: _picked < 0 || (towerPacketsOn && !lootPacks)
+                            ? null
+                            : Center(
+                                child: DecoratedBox(
+                                  // On a soft ink ground, as the packs'
+                                  // words were, so a lamp or a door behind
+                                  // never muddles it.
+                                  decoration: BoxDecoration(
+                                      color: inkBlack.withValues(alpha: 0.55),
+                                      borderRadius: BorderRadius.circular(4)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
+                                    child: FitWordsText(
+                                        _hint(ref, pouches[_picked]),
+                                        key: const Key('tower_pouch_line'),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 4,
+                                        scale: hintScale,
+                                        style: (Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall ??
+                                                const TextStyle())
+                                            .copyWith(color: inkPaper)),
+                                  ),
+                                ),
+                              ),
+                      ),
+                      FilledButton(
+                        key: const Key('tower_pouch_take'),
+                        style: FilledButton.styleFrom(
+                            backgroundColor: inkRed,
+                            foregroundColor: inkPaper,
+                            minimumSize: const Size(160, 44)),
+                        onPressed: _picked < 0 ? null : () => _open(_picked),
+                        child: Text(tr(ref, 'tower_pouch_take')),
+                      ),
+                    ]),
                   ),
-              ],
-            );
-          },
-        );
-      },
-    );
+              ]),
+            ),
+            // A tap while a pack opens skips to its cards.
+            if (_taken >= 0)
+              Positioned.fill(
+                child: GestureDetector(
+                  key: const Key('tower_pouch_skip'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (_exit.value < TowerMotion.unlaceHandOff) {
+                      _exit.value = TowerMotion.unlaceHandOff;
+                    }
+                  },
+                ),
+              ),
+          ]);
+        },
+      );
+    });
   }
 }

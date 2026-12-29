@@ -176,12 +176,15 @@ class _TowerGainWatchState extends ConsumerState<TowerGainWatch>
         return Transform.scale(
           scale: 1 + 0.18 * p,
           child: DecoratedBox(
-            decoration: BoxDecoration(boxShadow: [
-              BoxShadow(
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
                   color: inkGold.withValues(alpha: 0.9 * p),
                   blurRadius: 12 * p,
-                  spreadRadius: 2 * p),
-            ]),
+                  spreadRadius: 2 * p,
+                ),
+              ],
+            ),
             child: child,
           ),
         );
@@ -573,8 +576,10 @@ class _StatsView extends ConsumerWidget {
                 scaler.scale(52) -
                 (run.rules >= 2 ? scaler.scale(36) : 0) -
                 64;
-            final side =
-                math.max(200.0, math.min(box.maxWidth, math.min(330.0, room)));
+            final side = math.max(
+              200.0,
+              math.min(box.maxWidth, math.min(330.0, room)),
+            );
             final r = side / 2 - 50;
             final centre = Offset(side / 2, side / 2 + 4);
             return Center(

@@ -50,7 +50,7 @@ TowerRun _mageClimb() {
       for (final k in [
         TowerRewardKind.skill,
         TowerRewardKind.spell,
-        TowerRewardKind.die
+        TowerRewardKind.die,
       ]) {
         final i = run.offer.indexWhere((r) => r.kind == k);
         if (pick == null && i >= 0) pick = i;
@@ -61,14 +61,17 @@ TowerRun _mageClimb() {
     }
   }
   return towerBotPlaceSkills(
-      run.copyWith(taken: {
+    run.copyWith(
+      taken: {
         ...run.taken,
         1: const TowerReward(TowerRewardKind.skill, id: 'mage_static_charge'),
         2: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
         3: const TowerReward(TowerRewardKind.skill, id: 'mage_glacial_ward'),
         4: const TowerReward(TowerRewardKind.skill, id: 'mage_chain_lightning'),
-      }),
-      data152);
+      },
+    ),
+    data152,
+  );
 }
 
 final TowerRun _mage14 = () {
@@ -106,7 +109,7 @@ void main() {
       for (final k in const [
         'tower_bm_hp',
         'tower_bm_armour',
-        'tower_bm_damage'
+        'tower_bm_damage',
       ]) {
         expect(rig.has(k), isTrue, reason: k);
       }
@@ -126,25 +129,30 @@ void main() {
       expect(rig.has('tower_die_play'), isTrue);
       expect(rig.has('tower_die_in_play'), isFalse);
       // Back to the die in play; a long press on a skill face opens its page.
-      await rig.tapKey('tower_die_${towerHeroOf(_mage(), data152).diceId}',
-          rounds: 8);
+      await rig.tapKey(
+        'tower_die_${towerHeroOf(_mage(), data152).diceId}',
+        rounds: 8,
+      );
       final hero = towerHeroOf(_mage(), data152);
       final skillFace = [
         for (final e in hero.diceSkillAssignments.entries)
-          if (e.value.isNotEmpty) int.parse(e.key)
+          if (e.value.isNotEmpty) int.parse(e.key),
       ].first;
       final row = find.byKey(Key('tower_die_face_$skillFace'));
       await t.ensureVisible(row);
       await t.longPress(row, warnIfMissed: false);
       await rig.settle(16);
       expect(
-          find.byWidgetPredicate((w) =>
+        find.byWidgetPredicate(
+          (w) =>
               w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>)
-                  .value
-                  .startsWith('tower_book_skill_') &&
-              (w.key! as ValueKey<String>).value != 'tower_book_skill_close'),
-          findsOneWidget);
+              (w.key! as ValueKey<String>).value.startsWith(
+                    'tower_book_skill_',
+                  ) &&
+              (w.key! as ValueKey<String>).value != 'tower_book_skill_close',
+        ),
+        findsOneWidget,
+      );
       await rig.tapKey('tower_book_skill_close', rounds: 8);
       expect(rig.has('tower_book_skill_close'), isFalse);
 

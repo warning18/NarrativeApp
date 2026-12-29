@@ -16,7 +16,7 @@ import '../../widgets/hero_doll.dart';
 import 'ink/ink_palette.dart';
 
 /// The column's width, at the door's left.
-const double towerDoorHeroWidth = 120;
+const double towerDoorHeroWidth = 92;
 
 /// The figure's height.
 const double towerDoorHeroFigure = 96;
@@ -42,82 +42,71 @@ class TowerDoorHero extends ConsumerWidget {
         ref.watch(localizedDbProvider(professionsSchema)).value ?? const {};
     final race = (races[raceId] as Map?)?.cast<String, dynamic>();
     final people = '${race?['raceName'] ?? raceId}';
-    final calling = towerCallingNameIn(
-      callings.cast<String, dynamic>(),
-      professionId,
-    );
+    final calling =
+        towerCallingNameIn(callings.cast<String, dynamic>(), professionId);
     final files = ref.watch(heroDollFilesProvider).value ?? const <String>{};
     final figure = heroDollFigureOf(raceId, professionId, 0, files: files);
     return SizedBox(
       key: const Key('tower_door_hero'),
       width: towerDoorHeroWidth,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
               color: inkBlack.withValues(alpha: 0.82),
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(
-                '$people\n$calling',
+              borderRadius: BorderRadius.circular(2)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: Text('$people\n$calling',
                 key: const Key('tower_door_hero_name'),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: inkPaper,
-                  height: 1.2,
-                ),
-              ),
-            ),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: inkPaper, height: 1.2)),
           ),
-          if (onChange != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Semantics(
-                button: true,
-                child: GestureDetector(
-                  key: const Key('tower_change_hero'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onChange,
-                  child: Container(
-                    constraints: const BoxConstraints(
-                      minHeight: 44,
-                      minWidth: 96,
-                    ),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
+        ),
+        if (onChange != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Semantics(
+              button: true,
+              child: GestureDetector(
+                key: const Key('tower_change_hero'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onChange,
+                child: Container(
+                  // Two lines in the door's left margin, clear of the
+                  // windows (the manager's note).
+                  constraints:
+                      const BoxConstraints(minHeight: 44, minWidth: 84),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
                       color: inkBlack.withValues(alpha: 0.7),
-                      border: Border.all(color: inkPaper, width: 2),
-                    ),
+                      border: Border.all(color: inkPaper, width: 2)),
+                  // Two lines, cut at the first space ("Change / hero",
+                  // « Changer / de héros »), the word never broken.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
                     child: Text(
-                      tr(ref, 'tower_change_hero'),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: inkPaper,
-                        height: 1.1,
-                      ),
-                    ),
+                        tr(ref, 'tower_change_hero').replaceFirst(' ', '\n'),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: theme.textTheme.labelLarge
+                            ?.copyWith(color: inkPaper, height: 1.1)),
                   ),
                 ),
               ),
             ),
-          if (figure.asset case final asset?)
-            Image.asset(
-              asset,
+          ),
+        if (figure.asset case final asset?)
+          Image.asset(asset,
               height: towerDoorHeroFigure,
               fit: BoxFit.contain,
               filterQuality: FilterQuality.none,
               errorBuilder: (_, __, ___) =>
-                  const SizedBox(height: towerDoorHeroFigure),
-            ),
-        ],
-      ),
+                  const SizedBox(height: towerDoorHeroFigure)),
+      ]),
     );
   }
 }

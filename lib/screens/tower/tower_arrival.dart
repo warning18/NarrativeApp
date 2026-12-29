@@ -8,11 +8,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-
 import '../../widgets/tap_notice.dart' show noticesWaitForTap;
 
 import '../../widgets/effect_values.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_floor_effects.dart';
@@ -81,9 +79,7 @@ String? towerArrivalVignetteOf(TowerFloorEffect e) {
 /// below, or when a guardian's storm is certain here. Otherwise the sky box's
 /// small sign keeps it, and a tap on the sign opens it ([TowerSkyBox]).
 List<TowerFloorEffect> towerArrivalEffectsOf(
-  TowerRun run,
-  List<TowerFloorEffect> effects,
-) {
+    TowerRun run, List<TowerFloorEffect> effects) {
   final storm = effects.any((e) => e.kind == TowerFloorEffectKind.storm);
   if (storm || run.floor <= 1) return effects;
   final here = towerRunWeatherAt(run, run.floor)?.sky.kind;
@@ -99,11 +95,9 @@ List<TowerFloorEffect> towerArrivalEffectsOf(
 /// pop-in then says nothing of the foes' dice.
 bool towerArrivalSkyOnly(List<TowerFloorEffect> effects) =>
     effects.isNotEmpty &&
-    effects.every(
-      (e) =>
-          e.kind == TowerFloorEffectKind.weather ||
-          e.kind == TowerFloorEffectKind.storm,
-    );
+    effects.every((e) =>
+        e.kind == TowerFloorEffectKind.weather ||
+        e.kind == TowerFloorEffectKind.storm);
 
 /// The weather's rows of [run]'s floor (its sky and a certain storm): what a
 /// tap on the sky box opens.
@@ -184,10 +178,8 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
       return;
     }
     if (!_stays) {
-      _timer = Timer(
-        _plain ? towerArrivalBannerStay : towerArrivalStay,
-        _close,
-      );
+      _timer =
+          Timer(_plain ? towerArrivalBannerStay : towerArrivalStay, _close);
     }
   }
 
@@ -245,12 +237,11 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
                     key: const Key('tower_arrival_hint_only'),
                     padding: inkPopupInside(context, gap: 4, thin: true),
                     decoration: inkPopupPanel(context, thin: true),
-                    child: _hint(),
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [_banner(), _hint()],
-                  )
+                    child: _hint())
+                : Column(mainAxisSize: MainAxisSize.min, children: [
+                    _banner(),
+                    _hint(),
+                  ])
             : _banner();
     return Listener(
       // A tap anywhere closes it and goes on to what is under it.
@@ -262,23 +253,19 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
           key: const Key('tower_arrival'),
           opacity: _shown ? 1 : 0,
           duration: _shown ? fadeIn : motion.of(TowerMotion.fade),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (!_plain) ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
-              if (_plain)
-                Align(alignment: const Alignment(0, -0.6), child: panel)
-              else
-                // Under the header's chips, above the foot of the screen.
-                Positioned(
+          child: Stack(fit: StackFit.expand, children: [
+            if (!_plain) ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
+            if (_plain)
+              Align(alignment: const Alignment(0, -0.6), child: panel)
+            else
+              // Under the header's chips, above the foot of the screen.
+              Positioned(
                   top: towerArrivalTopInset,
                   bottom: 16,
                   left: 0,
                   right: 0,
-                  child: Center(child: panel),
-                ),
-            ],
-          ),
+                  child: Center(child: panel)),
+          ]),
         ),
       ),
     );
@@ -286,36 +273,26 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   Widget _banner() => Container(
         key: const Key('tower_arrival_banner'),
-        padding: inkPopupInside(
-          context,
-          gap: 4,
-          thin: true,
-        ).add(const EdgeInsets.symmetric(horizontal: 10)),
+        padding: inkPopupInside(context, gap: 4, thin: true)
+            .add(const EdgeInsets.symmetric(horizontal: 10)),
         decoration: inkPopupPanel(context, thin: true),
         child: Text(
-          tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${widget.floor}'),
-          style: const TextStyle(
-            fontFamily: InkFonts.display,
-            fontSize: 20,
-            color: inkPaper,
-          ),
-        ),
+            tr(ref, 'tower_arrival_floor').replaceAll('{n}', '${widget.floor}'),
+            style: const TextStyle(
+                fontFamily: InkFonts.display, fontSize: 20, color: inkPaper)),
       );
 
   Widget _hint() => Padding(
         padding: const EdgeInsets.only(top: 12, left: 22, right: 22),
-        child: Text(
-          tr(ref, 'tower_perception_dice_hint_long'),
-          key: const Key('tower_arrival_perception_hint'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: InkFonts.prose,
-            fontSize: 12.5,
-            height: 1.25,
-            fontStyle: FontStyle.italic,
-            color: inkGrey,
-          ),
-        ),
+        child: Text(tr(ref, 'tower_perception_dice_hint_long'),
+            key: const Key('tower_arrival_perception_hint'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: InkFonts.prose,
+                fontSize: 12.5,
+                height: 1.25,
+                fontStyle: FontStyle.italic,
+                color: inkGrey)),
       );
 
   /// The picture over the rows: the storm's if there is one, else the
@@ -348,111 +325,88 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
         margin: const EdgeInsets.symmetric(horizontal: 22),
         padding: inkPopupInside(context),
         decoration: inkPopupPanel(context),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                key: const Key('tower_arrival_scroll'),
-                controller: _scroll,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_vignette case final v?)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: SizedBox(
-                          width: 192,
-                          height: 128,
-                          child: TowerSandStreaks(
-                            vignette: v,
-                            child: Image.asset(
-                              'assets/visuals/tower_arrival/weather_$v.png',
-                              key: const Key('tower_arrival_vignette'),
-                              width: 192,
-                              height: 128,
-                              fit: BoxFit.fill,
-                              filterQuality: FilterQuality.none,
-                              errorBuilder: (_, __, ___) =>
-                                  const SizedBox.shrink(),
-                            ),
-                          ),
-                        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(
+            child: SingleChildScrollView(
+              key: const Key('tower_arrival_scroll'),
+              controller: _scroll,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (_vignette case final v?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: SizedBox(
+                      width: 192,
+                      height: 128,
+                      child: TowerSandStreaks(
+                        vignette: v,
+                        child: Image.asset(
+                            'assets/visuals/tower_arrival/weather_$v.png',
+                            key: const Key('tower_arrival_vignette'),
+                            width: 192,
+                            height: 128,
+                            fit: BoxFit.fill,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox.shrink()),
                       ),
-                    for (final (i, e) in widget.effects.indexed)
-                      Padding(
-                        padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            PixelIcon(
-                              towerArrivalAsset(e.kind),
+                    ),
+                  ),
+                for (final (i, e) in widget.effects.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                    child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PixelIcon(towerArrivalAsset(e.kind),
                               size: IconSize.s32,
                               fallback: const SizedBox(
-                                width: IconSize.s32,
-                                height: IconSize.s32,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
+                                  width: IconSize.s32, height: IconSize.s32)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    _words(e.nameKey, e.args),
-                                    key: Key('tower_arrival_row_$i'),
-                                    style: TextStyle(
-                                      fontFamily: InkFonts.display,
-                                      fontSize: 17,
-                                      color: e.red ? inkRed : inkPaper,
-                                    ),
-                                  ),
+                                  Text(_words(e.nameKey, e.args),
+                                      key: Key('tower_arrival_row_$i'),
+                                      style: TextStyle(
+                                          fontFamily: InkFonts.display,
+                                          fontSize: 17,
+                                          color: e.red ? inkRed : inkPaper)),
                                   // The values in it (a weather's "+20%") are bold, green
                                   // for a rise and red for a drop (the user's note 24).
-                                  EffectValueText(
-                                    _words(e.lineKey, e.args),
-                                    style: const TextStyle(
-                                      fontFamily: InkFonts.prose,
-                                      fontSize: 13,
-                                      height: 1.25,
-                                      color: inkPaper,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (widget.dicePerceptionHint) _hint(),
-                  ],
-                ),
-              ),
+                                  EffectValueText(_words(e.lineKey, e.args),
+                                      style: const TextStyle(
+                                          fontFamily: InkFonts.prose,
+                                          fontSize: 13,
+                                          height: 1.25,
+                                          color: inkPaper)),
+                                ]),
+                          ),
+                        ]),
+                  ),
+                if (widget.dicePerceptionHint) _hint(),
+              ]),
             ),
-            if (_stays && !_scrolls)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Text(
-                  tr(ref, 'tower_arrival_tap'),
+          ),
+          if (_stays && !_scrolls)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(tr(ref, 'tower_arrival_tap'),
                   key: const Key('tower_arrival_tap'),
                   style: const TextStyle(
-                    fontFamily: InkFonts.prose,
-                    fontSize: 12.5,
-                    fontStyle: FontStyle.italic,
-                    color: inkSand,
-                  ),
-                ),
-              ),
-            if (_scrolls)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: FilledButton(
+                      fontFamily: InkFonts.prose,
+                      fontSize: 12.5,
+                      fontStyle: FontStyle.italic,
+                      color: inkSand)),
+            ),
+          if (_scrolls)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: FilledButton(
                   key: const Key('tower_arrival_ok'),
                   onPressed: _close,
-                  child: Text(tr(ref, 'tower_arrival_ok')),
-                ),
-              ),
-          ],
-        ),
+                  child: Text(tr(ref, 'tower_arrival_ok'))),
+            ),
+        ]),
       );
 }

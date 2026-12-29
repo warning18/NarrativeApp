@@ -20,13 +20,7 @@ const Color towerTattooCream = Color(0xFFE7D5B3);
 /// The six tiles, decoded.
 class TowerTattooTiles {
   const TowerTattooTiles(
-    this.band,
-    this.corner,
-    this.cap,
-    this.spine,
-    this.yantra1,
-    this.yantra2,
-  );
+      this.band, this.corner, this.cap, this.spine, this.yantra1, this.yantra2);
 
   final ui.Image band, corner, cap, spine, yantra1, yantra2;
 
@@ -79,10 +73,9 @@ class _TowerTattooBackState extends State<TowerTattooBack> {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        size: widget.size,
-        painter: _TattooPainter(_tiles),
-        child: const SizedBox.expand(),
-      );
+      size: widget.size,
+      painter: _TattooPainter(_tiles),
+      child: const SizedBox.expand());
 }
 
 class _TattooPainter extends CustomPainter {
@@ -100,13 +93,8 @@ class _TattooPainter extends CustomPainter {
     final p = Paint()
       ..filterQuality = FilterQuality.none
       ..isAntiAlias = false;
-    void tile(
-      ui.Image im,
-      Offset at, {
-      double turns = 0,
-      bool flipX = false,
-      bool flipY = false,
-    }) {
+    void tile(ui.Image im, Offset at,
+        {double turns = 0, bool flipX = false, bool flipY = false}) {
       c.save();
       final w = im.width.toDouble(), h = im.height.toDouble();
       c.translate(at.dx + w / 2, at.dy + h / 2);

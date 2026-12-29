@@ -22,10 +22,8 @@ class _TowerMotionNotifier extends StateNotifier<TowerMotionMode> {
     final prefs = await SharedPreferences.getInstance();
     if (_changed || !mounted) return;
     final saved = prefs.getString(prefsKey);
-    state = TowerMotionMode.values.firstWhere(
-      (v) => v.name == saved,
-      orElse: () => TowerMotionMode.full,
-    );
+    state = TowerMotionMode.values
+        .firstWhere((v) => v.name == saved, orElse: () => TowerMotionMode.full);
   }
 
   Future<void> set(TowerMotionMode value) async {
@@ -39,8 +37,7 @@ class _TowerMotionNotifier extends StateNotifier<TowerMotionMode> {
 /// The Tower's motion setting (see [TowerMotionMode]).
 final towerMotionProvider =
     StateNotifierProvider<_TowerMotionNotifier, TowerMotionMode>(
-  (ref) => _TowerMotionNotifier(),
-);
+        (ref) => _TowerMotionNotifier());
 
 /// What a step may do, from the setting and Reduce Motion.
 @immutable
@@ -85,10 +82,9 @@ class TowerMotion {
           : fade;
 
   /// The setting and Reduce Motion as the widget [context] sees them.
-  static TowerMotion read(BuildContext context, WidgetRef ref) => TowerMotion(
-        ref.watch(towerMotionProvider),
-        reduceMotion: MediaQuery.of(context).disableAnimations,
-      );
+  static TowerMotion read(BuildContext context, WidgetRef ref) =>
+      TowerMotion(ref.watch(towerMotionProvider),
+          reduceMotion: MediaQuery.of(context).disableAnimations);
 }
 
 /// Swaps a floor's step for the next one: [stepKey] names the step, a change
@@ -97,11 +93,8 @@ class TowerMotion {
 /// smaller; on Short, or under Reduce Motion, a quick fade; Off cuts, as the
 /// Tower always did.
 class TowerStepSwitcher extends ConsumerWidget {
-  const TowerStepSwitcher({
-    super.key,
-    required this.stepKey,
-    required this.child,
-  });
+  const TowerStepSwitcher(
+      {super.key, required this.stepKey, required this.child});
 
   final String stepKey;
   final Widget child;
@@ -184,11 +177,8 @@ class TowerStepSwitcher extends ConsumerWidget {
 /// The move of the step the cards of a table come in with, for its hand to
 /// rise out of the pack (TowerCardsRise).
 class TowerRiseScope extends InheritedWidget {
-  const TowerRiseScope({
-    super.key,
-    required this.animation,
-    required super.child,
-  });
+  const TowerRiseScope(
+      {super.key, required this.animation, required super.child});
 
   final Animation<double> animation;
 
@@ -220,19 +210,17 @@ class TowerCardsRise extends StatelessWidget {
         // Pointers pass through the first beat, so a tap that skipped the
         // opening can never take a card by accident.
         return IgnorePointer(
-          ignoring: scope.animation.value < 0.6,
-          child: Opacity(
-            opacity: t.clamp(0.0, 1.0),
-            child: Transform.translate(
-              offset: Offset(0, -90 * (1 - t)),
-              child: Transform.scale(
-                scale: 0.55 + 0.45 * t,
-                alignment: Alignment.topCenter,
-                child: child,
+            ignoring: scope.animation.value < 0.6,
+            child: Opacity(
+              opacity: t.clamp(0.0, 1.0),
+              child: Transform.translate(
+                offset: Offset(0, -90 * (1 - t)),
+                child: Transform.scale(
+                    scale: 0.55 + 0.45 * t,
+                    alignment: Alignment.topCenter,
+                    child: child),
               ),
-            ),
-          ),
-        );
+            ));
       },
     );
   }

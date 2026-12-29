@@ -154,11 +154,8 @@ List<Rect> _rectsIn(RenderObject? me, String target) {
 }
 
 /// The first line of [ids] still to be said.
-String? _nextOf(
-  TowerDiscoveryState d,
-  Set<String> ids, {
-  bool needsTarget = false,
-}) {
+String? _nextOf(TowerDiscoveryState d, Set<String> ids,
+    {bool needsTarget = false}) {
   if (!towerDiscoveryOn) return null;
   for (final id in d.pending) {
     if (!ids.contains(id)) continue;
@@ -190,14 +187,13 @@ void towerVicaNewVisit() => towerVicaToldOn = _shown = _shownOn = null;
 /// the fire, where she shows the double-tap once, after the Gear is known and
 /// when nothing newer waits.
 class TowerVicaGuide extends ConsumerStatefulWidget {
-  const TowerVicaGuide({
-    super.key,
-    this.ids = towerVicaFloorIds,
-    this.heroHint = false,
-    this.bag = false,
-    this.fills = const {},
-    this.floorKey,
-  });
+  const TowerVicaGuide(
+      {super.key,
+      this.ids = towerVicaFloorIds,
+      this.heroHint = false,
+      this.bag = false,
+      this.fills = const {},
+      this.floorKey});
 
   /// Words set in a line's text ('{stat}' of the setback's).
   final Map<String, String> fills;
@@ -318,12 +314,11 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
     return TowerVicaLine(
       key: Key(id == 'hero' ? 'tower_inventory_hint' : 'tower_reveal_$id'),
       text: widget.fills.entries.fold(
-        tr(ref, id == 'hero' && widget.bag ? 'tower_bag_hint' : _textKeyOf(id)),
-        (t, f) => t.replaceAll(f.key, f.value),
-      ),
-      portrait: guidePortraitAsset(
-        ref.watch(playerSessionProvider).alignmentLabel,
-      ),
+          tr(ref,
+              id == 'hero' && widget.bag ? 'tower_bag_hint' : _textKeyOf(id)),
+          (t, f) => t.replaceAll(f.key, f.value)),
+      portrait:
+          guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
       ring: _rect,
       // The flag and Fight are main buttons: a tap on it is never swallowed.
       through: [

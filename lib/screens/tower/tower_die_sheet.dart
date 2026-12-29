@@ -18,10 +18,7 @@ import 'tower_offer_view.dart' show towerDieName;
 /// The one line a skill face says: the skill's description in [lang], cut at
 /// its first sentence; empty for a numbered face.
 String towerFaceEffect(
-  Map<String, dynamic> face,
-  TowerData data,
-  AppLanguage lang,
-) {
+    Map<String, dynamic> face, TowerData data, AppLanguage lang) {
   final id = faceSkillId(face, null);
   if (id == null || data.skills[id] is! Map) return '';
   final skill = towerSkillWordsRow(id, data.skills[id]);
@@ -32,16 +29,12 @@ String towerFaceEffect(
 
 /// Opens the sheet of [dieId]'s faces over the offer.
 Future<void> showTowerDieSheet(
-  BuildContext context,
-  TowerData data,
-  String dieId,
-) =>
+        BuildContext context, TowerData data, String dieId) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
-      ),
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.78),
       builder: (_) => TowerDieSheet(data: data, dieId: dieId),
     );
 
@@ -60,56 +53,37 @@ class TowerDieSheet extends ConsumerWidget {
       child: Padding(
         // Clear of the iron sheet's frame (16 at its top and sides).
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              towerDieName(ref, dieId),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(towerDieName(ref, dieId),
               style: const TextStyle(
-                fontFamily: InkFonts.display,
-                fontSize: 18,
-                color: inkPaper,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              tr(
-                ref,
-                'tower_die_sheet_faces',
-              ).replaceAll('{n}', '${faces.length}'),
+                  fontFamily: InkFonts.display, fontSize: 18, color: inkPaper)),
+          const SizedBox(height: 2),
+          Text(
+              tr(ref, 'tower_die_sheet_faces')
+                  .replaceAll('{n}', '${faces.length}'),
               style: const TextStyle(
-                fontFamily: InkFonts.prose,
-                fontSize: 12,
-                color: inkGrey,
-              ),
+                  fontFamily: InkFonts.prose, fontSize: 12, color: inkGrey)),
+          const SizedBox(height: 10),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(children: [
+                for (var i = 0; i < faces.length; i++)
+                  KeyedSubtree(
+                    key: Key('tower_die_sheet_face_$i'),
+                    child: InkFaceRow(
+                        index: i,
+                        face: faces[i],
+                        skillId: faceSkillId(faces[i], null),
+                        kindAbbr:
+                            towerFaceKindAbbr('${faces[i]['type']}', lang),
+                        selected: false,
+                        effect: towerFaceEffect(faces[i], data, lang),
+                        onTap: () {}),
+                  ),
+              ]),
             ),
-            const SizedBox(height: 10),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    for (var i = 0; i < faces.length; i++)
-                      KeyedSubtree(
-                        key: Key('tower_die_sheet_face_$i'),
-                        child: InkFaceRow(
-                          index: i,
-                          face: faces[i],
-                          skillId: faceSkillId(faces[i], null),
-                          kindAbbr: towerFaceKindAbbr(
-                            '${faces[i]['type']}',
-                            lang,
-                          ),
-                          selected: false,
-                          effect: towerFaceEffect(faces[i], data, lang),
-                          onTap: () {},
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ]),
       ),
     );
   }

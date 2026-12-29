@@ -57,11 +57,10 @@ import 'tower_styled_card.dart'
   // A mage's mana is ink (the calling's own word).
   final word = run.professionId == 'mage' && p.kind.name == 'mana'
       ? tr(ref, 'face_mana_label_mage').toLowerCase()
-      : tr(ref, 'tower_card_power_${p.kind.name}')
-          .replaceAll('+{n}', '')
-          .replaceAll('{n}', '')
-          .trim()
-          .toLowerCase();
+      : tr(
+          ref,
+          'tower_card_power_${p.kind.name}',
+        ).replaceAll('+{n}', '').replaceAll('{n}', '').trim().toLowerCase();
   return (word, p.value);
 }
 
@@ -463,9 +462,11 @@ class _SkillPage extends ConsumerWidget {
                         ),
                       if (splash > 0)
                         line(
-                          t(extras!.splashTargets == 1
-                              ? 'splash_label_one'
-                              : 'splash_label'),
+                          t(
+                            extras!.splashTargets == 1
+                                ? 'splash_label_one'
+                                : 'splash_label',
+                          ),
                           Text(
                             '$splash',
                             style: towerBookType(
@@ -480,8 +481,10 @@ class _SkillPage extends ConsumerWidget {
                           element.isNotEmpty)
                         line(
                           t('element_label'),
-                          Text(elementLabel(element, lang),
-                              style: towerBookType(16, ink)),
+                          Text(
+                            elementLabel(element, lang),
+                            style: towerBookType(16, ink),
+                          ),
                         ),
                     ],
                   ),

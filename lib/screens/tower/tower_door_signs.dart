@@ -42,9 +42,7 @@ class _PixelSign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        size: Size(16 * scale, 16 * scale),
-        painter: _SignPainter(rows),
-      );
+      size: Size(16 * scale, 16 * scale), painter: _SignPainter(rows));
 }
 
 class _SignPainter extends CustomPainter {
@@ -72,12 +70,8 @@ class _SignPainter extends CustomPainter {
 /// A door kind's sign, [scale] times its 16 px: Art's picture; one that cannot
 /// be loaded shows a "?" instead of a broken image.
 class TowerDoorIcon extends StatelessWidget {
-  const TowerDoorIcon(
-    this.kind, {
-    super.key,
-    this.scale = 1,
-    @visibleForTesting this.assetOverride,
-  });
+  const TowerDoorIcon(this.kind,
+      {super.key, this.scale = 1, @visibleForTesting this.assetOverride});
 
   final TowerDoorKind kind;
   final double scale;

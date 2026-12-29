@@ -6,11 +6,9 @@
 // prices are the store's.
 import '../../data/tower/tower_fresh.dart'
     show TowerBargainDeal, towerCroupierStat;
-
 import 'dart:ui' as ui;
 
 import 'descent_words.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,10 +108,8 @@ class TowerNpcFigure extends StatelessWidget {
           // pixel of ink round it, so the crop shifts by one pixel); until it
           // is ready, or if it fails, nothing stands there.
           child: Transform.translate(
-            offset: Offset(
-              -(_x0 - 1) * k.toDouble(),
-              -(_y0 - 1) * k.toDouble(),
-            ),
+            offset:
+                Offset(-(_x0 - 1) * k.toDouble(), -(_y0 - 1) * k.toDouble()),
             child: FutureBuilder<ui.Image>(
               future: InkSprites.of('assets/visuals/tower/npc/$name.png'),
               builder: (context, snap) => snap.data == null
@@ -124,8 +120,7 @@ class TowerNpcFigure extends StatelessWidget {
                       height: 66.0 * k,
                       fit: BoxFit.fill,
                       filterQuality: FilterQuality.none,
-                      isAntiAlias: false,
-                    ),
+                      isAntiAlias: false),
             ),
           ),
         ),
@@ -148,11 +143,9 @@ class _KeeperFigure extends StatelessWidget {
     final h = 51.0 * towerNpcScale;
     final w = h * 64 / 84;
     return SizedBox(
-      key: Key(
-        keeper == TowerKeeper.hooded
-            ? 'tower_npc_caped'
-            : 'tower_npc_${keeper.name}',
-      ),
+      key: Key(keeper == TowerKeeper.hooded
+          ? 'tower_npc_caped'
+          : 'tower_npc_${keeper.name}'),
       width: w,
       height: h,
       child: ClipRect(
@@ -160,13 +153,11 @@ class _KeeperFigure extends StatelessWidget {
           alignment: Alignment.topLeft,
           minWidth: 0,
           maxWidth: w * 6,
-          child: Image.asset(
-            towerKeeperRest(keeper).sheet,
-            height: h,
-            fit: BoxFit.fitHeight,
-            filterQuality: FilterQuality.none,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ),
+          child: Image.asset(towerKeeperRest(keeper).sheet,
+              height: h,
+              fit: BoxFit.fitHeight,
+              filterQuality: FilterQuality.none,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink()),
         ),
       ),
     );
@@ -182,18 +173,13 @@ class _Head extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final column = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: children,
-    );
+        crossAxisAlignment: CrossAxisAlignment.start, children: children);
     if (figure == null) return column;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: column),
-        const SizedBox(width: 8),
-        figure!,
-      ],
-    );
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: column),
+      const SizedBox(width: 8),
+      figure!,
+    ]);
   }
 }
 
@@ -222,26 +208,18 @@ class _Choice extends StatelessWidget implements TowerPinnedChoice {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        TowerChoiceBlock(
-          button: FilledButton(
-            key: firstKey,
-            onPressed: onFirst,
-            child: Text(first),
-          ),
-          pre: firstPre,
-          lines: firstLines,
-        ),
-        TowerChoiceBlock(
-          button: OutlinedButton(
-            key: secondKey,
-            onPressed: onSecond,
-            child: Text(second),
-          ),
-        ),
-      ],
-    );
+    return Column(children: [
+      TowerChoiceBlock(
+        button:
+            FilledButton(key: firstKey, onPressed: onFirst, child: Text(first)),
+        pre: firstPre,
+        lines: firstLines,
+      ),
+      TowerChoiceBlock(
+        button: OutlinedButton(
+            key: secondKey, onPressed: onSecond, child: Text(second)),
+      ),
+    ]);
   }
 }
 
@@ -292,28 +270,21 @@ class TowerParleyCard extends ConsumerWidget {
         line: '${tr(ref, '${ability}_label')} · '
             '${_sub(ref, 'tower_event_chance', {'mod': signed, 'dc': dc})}',
         abbrev: tr(ref, abilityAbbrevKey(ability)),
-        tip: tr(
-          ref,
-          'stat_mark_tip',
-        ).replaceAll('{ability}', tr(ref, '${ability}_label')),
+        tip: tr(ref, 'stat_mark_tip')
+            .replaceAll('{ability}', tr(ref, '${ability}_label')),
       );
 
   // [cost] stands under the success line: it is what a talk that works
   // gives up, not the price of failing (QA, round 2).
   List<Widget> _passFail(WidgetRef ref, {Widget? cost}) => [
         TowerEventOutcome(
-          Icons.check_circle_outline,
-          inkPaper,
-          tr(ref, 'tower_parley_pass'),
-          _sub(ref, 'tower_parley_pass_text', {'n': landsOn}),
-        ),
+            Icons.check_circle_outline,
+            inkPaper,
+            tr(ref, 'tower_parley_pass'),
+            _sub(ref, 'tower_parley_pass_text', {'n': landsOn})),
         if (cost != null) cost,
-        TowerEventOutcome(
-          Icons.sports_mma,
-          inkRed,
-          tr(ref, 'tower_parley_fail'),
-          tr(ref, 'tower_parley_fail_text'),
-        ),
+        TowerEventOutcome(Icons.sports_mma, inkRed,
+            tr(ref, 'tower_parley_fail'), tr(ref, 'tower_parley_fail_text')),
       ];
 
   @override
@@ -324,14 +295,11 @@ class TowerParleyCard extends ConsumerWidget {
     final cost = Padding(
       // Under the success line's words, past its 16 px mark and gap.
       padding: EdgeInsets.only(left: oathPass ? 0 : 24, top: 2),
-      child: Text(
-        tr(ref, 'tower_parley_forgo_short'),
-        key: const Key('tower_parley_forgo'),
-        style: theme.textTheme.bodySmall?.copyWith(
-          fontStyle: FontStyle.italic,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
+      child: Text(tr(ref, 'tower_parley_forgo_short'),
+          key: const Key('tower_parley_forgo'),
+          style: theme.textTheme.bodySmall?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: theme.colorScheme.onSurfaceVariant)),
     );
     // One frame less (less is more, round 2): the sheet the event opens in
     // carries its picture and title; the card is its lines and buttons.
@@ -350,19 +318,15 @@ class TowerParleyCard extends ConsumerWidget {
         ],
         const SizedBox(height: 4),
         if (oathPass)
-          Row(
-            children: [
-              const PixelGlyph(PixelGlyphs.towerParley, size: IconSize.s24),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  tr(ref, 'tower_parley_sworn'),
-                  key: const Key('tower_parley_sworn'),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: inkPaper),
-                ),
-              ),
-            ],
-          ),
+          Row(children: [
+            const PixelGlyph(PixelGlyphs.towerParley, size: IconSize.s24),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(tr(ref, 'tower_parley_sworn'),
+                    key: const Key('tower_parley_sworn'),
+                    style:
+                        theme.textTheme.bodyMedium?.copyWith(color: inkPaper))),
+          ]),
         // Each way shows what it costs and what it gives under its own
         // button: the talk its stat, odds and both branches, the fight what
         // it keeps.
@@ -377,7 +341,9 @@ class TowerParleyCard extends ConsumerWidget {
                     '${tr(ref, '${ability}_label')} $signed',
             onFirst: onTalk,
             firstPre: oathPass ? const [] : [_odds(ref, theme, signed)],
-            firstLines: [if (oathPass) cost else ..._passFail(ref, cost: cost)],
+            firstLines: [
+              if (oathPass) cost else ..._passFail(ref, cost: cost),
+            ],
             secondKey: const Key('tower_parley_fight'),
             second: tr(ref, 'tower_parley_fight'),
             onSecond: onFight,
@@ -386,14 +352,11 @@ class TowerParleyCard extends ConsumerWidget {
         else ...[
           if (!oathPass) ...[_odds(ref, theme, signed), ..._passFail(ref)],
           const SizedBox(height: 8),
-          Text(
-            tr(ref, 'tower_parley_forgo'),
-            key: const Key('tower_parley_forgo'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontStyle: FontStyle.italic,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
+          Text(tr(ref, 'tower_parley_forgo'),
+              key: const Key('tower_parley_forgo'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                  fontStyle: FontStyle.italic,
+                  color: theme.colorScheme.onSurfaceVariant)),
         ],
       ]),
     );
@@ -495,191 +458,145 @@ class TowerMerchantRoom extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final faction = clanId == null ? null : ref.watch(factionsProvider)[clanId];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (lead != null) lead!,
-        InkPanel(
-          key: const Key('tower_merchant'),
-          lit: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (lead != null) lead!,
+      InkPanel(
+        key: const Key('tower_merchant'),
+        lit: true,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _Head(
+            figure: switch (keeper) {
+              null || TowerKeeper.bearded => stranger || rare != null
+                  ? const _KeeperFigure(TowerKeeper.hooded)
+                  : atFire
+                      ? const _KeeperFigure(TowerKeeper.bearded)
+                      : const TowerNpcFigure('chandler'),
+              final k => _KeeperFigure(k),
+            },
             children: [
-              _Head(
-                figure: switch (keeper) {
-                  null || TowerKeeper.bearded => stranger || rare != null
-                      ? const _KeeperFigure(TowerKeeper.hooded)
-                      : atFire
-                          ? const _KeeperFigure(TowerKeeper.bearded)
-                          : const TowerNpcFigure('chandler'),
-                  final k => _KeeperFigure(k),
-                },
-                children: [
-                  TowerEventTag(
-                    PixelGlyphs.towerMerchant,
-                    tr(ref, 'tower_merchant'),
-                    inkPaper,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    tr(
+              TowerEventTag(PixelGlyphs.towerMerchant,
+                  tr(ref, 'tower_merchant'), inkPaper),
+              const SizedBox(height: 6),
+              Text(
+                  tr(
                       ref,
                       rare != null
                           ? 'tower_rare_${rare}_name'
                           : stranger
                               ? 'tower_stranger_name'
-                              : towerKeyFor(
-                                  'tower_merchant_title',
-                                  descent: descent,
-                                ),
-                    ),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontFamily: InkFonts.display,
-                    ),
-                  ),
-                  Text(
-                    tr(
+                              : towerKeyFor('tower_merchant_title',
+                                  descent: descent)),
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontFamily: InkFonts.display)),
+              Text(
+                  tr(
                       ref,
                       rare != null
                           ? 'tower_rare_${rare}_body'
                           : stranger
                               ? 'tower_stranger_body'
-                              : towerKeyFor(
-                                  'tower_merchant_body',
-                                  descent: descent,
-                                ),
-                    ),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              InkChip(
-                _sub(ref, 'tower_merchant_wallet', {'n': wallet}),
-                color: inkPaper,
-              ),
-              const SizedBox(height: 6),
-              // The half price: a muted line for a climber who is not sworn to
-              // the clan, the green chip for one who is.
-              if (discount)
-                InkChip(tr(ref, 'tower_merchant_sworn'), color: inkPaper)
-              else if (faction != null)
-                Text(
-                  _sub(ref, 'tower_merchant_half_price', {
-                    'clan': faction.nameFor(ref.watch(appLanguageProvider)),
-                  }),
-                  key: const Key('tower_merchant_half_price'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                              : towerKeyFor('tower_merchant_body',
+                                  descent: descent)),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
           ),
-        ),
-        if (menu != null) menu!,
-        if (menu == null)
-          for (final item in stock)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: InkPanel(
-                key: Key('tower_stall_${item.id}'),
-                dim: item.bought,
-                child: Row(
-                  children: [
-                    item.glyph != null
-                        ? PixelGlyph(item.glyph!, size: IconSize.s32)
-                        : item.iconId == null
-                            ? Icon(item.icon,
-                                size: IconSize.s32, color: inkPaper)
-                            : PixelIcon(
-                                ItemIcons.pathFor(item.iconId!),
-                                size: IconSize.s32,
-                              ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr(ref, 'tower_merchant_${item.id}'),
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          Text(
-                            _sub(ref, 'tower_merchant_${item.id}_text', {
-                              'n': item.amount,
-                            }),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+          const SizedBox(height: 10),
+          InkChip(_sub(ref, 'tower_merchant_wallet', {'n': wallet}),
+              color: inkPaper),
+          const SizedBox(height: 6),
+          // The half price: a muted line for a climber who is not sworn to
+          // the clan, the green chip for one who is.
+          if (discount)
+            InkChip(tr(ref, 'tower_merchant_sworn'), color: inkPaper)
+          else if (faction != null)
+            Text(
+                _sub(ref, 'tower_merchant_half_price',
+                    {'clan': faction.nameFor(ref.watch(appLanguageProvider))}),
+                key: const Key('tower_merchant_half_price'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    color: theme.colorScheme.onSurfaceVariant)),
+        ]),
+      ),
+      if (menu != null) menu!,
+      if (menu == null)
+        for (final item in stock)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: InkPanel(
+              key: Key('tower_stall_${item.id}'),
+              dim: item.bought,
+              child: Row(children: [
+                item.glyph != null
+                    ? PixelGlyph(item.glyph!, size: IconSize.s32)
+                    : item.iconId == null
+                        ? Icon(item.icon, size: IconSize.s32, color: inkPaper)
+                        : PixelIcon(ItemIcons.pathFor(item.iconId!),
+                            size: IconSize.s32),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text(tr(ref, 'tower_merchant_${item.id}'),
+                            style: theme.textTheme.titleSmall),
                         Text(
-                          _sub(
-                            ref,
-                            item.price == 1
-                                ? 'tower_merchant_price_one'
-                                : 'tower_merchant_price',
-                            {'n': item.price},
-                          ),
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: item.affordable || item.bought
-                                ? inkPaper
-                                : inkRed,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        // A Buy you cannot pay for is switched off and dimmed, like a
-                        // bought one.
-                        Opacity(
-                          opacity: item.affordable || item.bought ? 1 : .4,
-                          child: FilledButton(
-                            key: Key('tower_stall_buy_${item.id}'),
-                            onPressed:
-                                item.bought || !item.affordable || onBuy == null
-                                    ? null
-                                    : () => onBuy!(item.id),
-                            child: Text(
-                              tr(
-                                ref,
-                                item.bought
-                                    ? 'tower_merchant_bought'
-                                    : 'tower_merchant_buy',
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                            _sub(ref, 'tower_merchant_${item.id}_text',
+                                {'n': item.amount}),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ]),
                 ),
-              ),
-            ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            key: const Key('tower_merchant_leave'),
-            // A solid ground: on the plate's arch the bare frame read weakly.
-            style: OutlinedButton.styleFrom(
-              backgroundColor: theme.colorScheme.surface,
-            ),
-            onPressed: onLeave,
-            child: Text(
-              tr(ref, towerKeyFor('tower_merchant_leave', descent: descent)),
+                const SizedBox(width: 8),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(
+                      _sub(
+                          ref,
+                          item.price == 1
+                              ? 'tower_merchant_price_one'
+                              : 'tower_merchant_price',
+                          {'n': item.price}),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                          color: item.affordable || item.bought
+                              ? inkPaper
+                              : inkRed)),
+                  const SizedBox(height: 4),
+                  // A Buy you cannot pay for is switched off and dimmed, like a
+                  // bought one.
+                  Opacity(
+                    opacity: item.affordable || item.bought ? 1 : .4,
+                    child: FilledButton(
+                      key: Key('tower_stall_buy_${item.id}'),
+                      onPressed:
+                          item.bought || !item.affordable || onBuy == null
+                              ? null
+                              : () => onBuy!(item.id),
+                      child: Text(tr(
+                          ref,
+                          item.bought
+                              ? 'tower_merchant_bought'
+                              : 'tower_merchant_buy')),
+                    ),
+                  ),
+                ]),
+              ]),
             ),
           ),
+      const SizedBox(height: 12),
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          key: const Key('tower_merchant_leave'),
+          // A solid ground: on the plate's arch the bare frame read weakly.
+          style: OutlinedButton.styleFrom(
+              backgroundColor: theme.colorScheme.surface),
+          onPressed: onLeave,
+          child: Text(
+              tr(ref, towerKeyFor('tower_merchant_leave', descent: descent))),
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }
 
@@ -727,9 +644,8 @@ class TowerBargainCard extends ConsumerWidget {
 
   /// The key of [part] of this Bargain's texts.
   String _key(String part) => towerKeyFor(
-        _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part',
-        descent: descent,
-      );
+      _fresh ? 'tower_bargain_${deal!.name}_$part' : 'tower_bargain_$part',
+      descent: descent);
 
   String _gainText(WidgetRef ref) =>
       healthFull && deal == TowerBargainDeal.ember
@@ -743,34 +659,23 @@ class TowerBargainCard extends ConsumerWidget {
 
   List<Widget> _lines(WidgetRef ref) => _fresh
       ? [
-          TowerEventOutcome(
-            Icons.north,
-            inkPaper,
-            tr(ref, 'tower_bargain_gain'),
-            _gainText(ref),
-          ),
-          TowerEventOutcome(
-            Icons.favorite_border,
-            inkRed,
-            tr(ref, 'tower_bargain_cost'),
-            _costText(ref),
-          ),
+          TowerEventOutcome(Icons.north, inkPaper,
+              tr(ref, 'tower_bargain_gain'), _gainText(ref)),
+          TowerEventOutcome(Icons.favorite_border, inkRed,
+              tr(ref, 'tower_bargain_cost'), _costText(ref)),
         ]
       : [
           TowerEventOutcome(
-            Icons.north,
-            inkPaper,
-            tr(ref, 'tower_bargain_gain'),
-            _sub(ref, 'tower_bargain_gain_text', {
-              'stat': tr(ref, '${stat}_label').toLowerCase(),
-            }),
-          ),
+              Icons.north,
+              inkPaper,
+              tr(ref, 'tower_bargain_gain'),
+              _sub(ref, 'tower_bargain_gain_text',
+                  {'stat': tr(ref, '${stat}_label').toLowerCase()})),
           TowerEventOutcome(
-            Icons.favorite_border,
-            inkRed,
-            tr(ref, 'tower_bargain_cost'),
-            _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost}),
-          ),
+              Icons.favorite_border,
+              inkRed,
+              tr(ref, 'tower_bargain_cost'),
+              _sub(ref, 'tower_bargain_cost_text', {'n': maxHealthCost})),
         ];
 
   @override
@@ -788,16 +693,11 @@ class TowerBargainCard extends ConsumerWidget {
         Center(child: TowerNpcFigure(towerBargainNpcOf(deal))),
         const SizedBox(height: 6),
         Center(
-          child: Text(
-            tr(ref, _key('title')),
-            key: const Key('tower_bargain_name'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: 22,
-              color: inkPaper,
-            ),
-          ),
+          child: Text(tr(ref, _key('title')),
+              key: const Key('tower_bargain_name'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontFamily: InkFonts.display, fontSize: 22, color: inkPaper)),
         ),
         const SizedBox(height: 6),
         if (onAccept != null || onRefuse != null)
@@ -822,13 +722,12 @@ class TowerBargainCard extends ConsumerWidget {
 /// (a tap says what it means, a line under: the sheet this card stands in
 /// cannot place a tooltip), the bar, and the check's line.
 class _ParleyOdds extends StatefulWidget {
-  const _ParleyOdds({
-    required this.chance,
-    required this.ability,
-    required this.line,
-    required this.abbrev,
-    required this.tip,
-  });
+  const _ParleyOdds(
+      {required this.chance,
+      required this.ability,
+      required this.line,
+      required this.abbrev,
+      required this.tip});
 
   final double chance;
   final String ability, line, abbrev, tip;
@@ -843,43 +742,31 @@ class _ParleyOddsState extends State<_ParleyOdds> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              '${(widget.chance * 100).round()}%',
-              key: const Key('tower_parley_chance'),
-              style: theme.textTheme.headlineSmall?.copyWith(color: inkPaper),
-            ),
-            const SizedBox(width: 8),
-            InkAbilityMark(
-              key: const Key('tower_parley_ability_mark'),
-              label: widget.abbrev,
-              tip: widget.tip,
-              onTap: () => setState(() => _said = !_said),
-            ),
-            const SizedBox(width: 8),
-            Expanded(child: InkBar(value: widget.chance, height: 8)),
-          ],
-        ),
-        // The roll's maths with the stat's tip, on a tap on its mark (round
-        // 2: "65 % DEX" alone at rest).
-        if (_said) Text(widget.line, style: theme.textTheme.bodySmall),
-        if (_said)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              widget.tip,
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text('${(widget.chance * 100).round()}%',
+            key: const Key('tower_parley_chance'),
+            style: theme.textTheme.headlineSmall?.copyWith(color: inkPaper)),
+        const SizedBox(width: 8),
+        InkAbilityMark(
+            key: const Key('tower_parley_ability_mark'),
+            label: widget.abbrev,
+            tip: widget.tip,
+            onTap: () => setState(() => _said = !_said)),
+        const SizedBox(width: 8),
+        Expanded(child: InkBar(value: widget.chance, height: 8)),
+      ]),
+      // The roll's maths with the stat's tip, on a tap on its mark (round
+      // 2: "65 % DEX" alone at rest).
+      if (_said) Text(widget.line, style: theme.textTheme.bodySmall),
+      if (_said)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(widget.tip,
               key: const Key('tower_parley_ability_tip'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: inkGold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ),
-      ],
-    );
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: inkGold, fontStyle: FontStyle.italic)),
+        ),
+    ]);
   }
 }

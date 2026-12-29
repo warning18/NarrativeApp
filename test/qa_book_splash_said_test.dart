@@ -22,16 +22,17 @@ void main() {
     // A ranger's climb, past the floors where the die fills with skills.
     TowerRun? run;
     playTowerRun(
-        seed: 1,
-        data: data152,
-        professionId: 'ranger',
-        progress: towerAllUnlocked,
-        events: towerEventsLive,
-        rules: towerRulesLive,
-        choice: (r) {
-          if (r.floor >= 17 && !r.atPouchStep) run ??= r;
-          return towerBotChoice(r, clans: data152.clans);
-        });
+      seed: 1,
+      data: data152,
+      professionId: 'ranger',
+      progress: towerAllUnlocked,
+      events: towerEventsLive,
+      rules: towerRulesLive,
+      choice: (r) {
+        if (r.floor >= 17 && !r.atPouchStep) run ??= r;
+        return towerBotChoice(r, clans: data152.clans);
+      },
+    );
     expect(run, isNotNull, reason: 'the climb never reached floor 17');
 
     await tester.runAsync(loadAppFonts);
@@ -55,8 +56,11 @@ void main() {
       ];
       if (!said.any((t) => t.contains('falls on every enemy'))) continue;
       volleys++;
-      expect(said, contains(trFor(AppLanguage.en, 'splash_label')),
-          reason: said.join(' | '));
+      expect(
+        said,
+        contains(trFor(AppLanguage.en, 'splash_label')),
+        reason: said.join(' | '),
+      );
     }
     expect(volleys, greaterThan(0), reason: 'no volley on the die: $volleys');
   });
