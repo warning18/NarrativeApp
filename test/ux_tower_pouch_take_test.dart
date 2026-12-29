@@ -99,9 +99,9 @@ void main() {
     await shot('1-resting');
     await tester.tap(find.byKey(const Key('tower_pouch_1')));
     await settle();
-    // With packets each one's contents stay under it: no separate line.
-    expect(find.byKey(const Key('tower_pouch_line')),
-        towerPacketsOn ? findsNothing : findsOneWidget);
+    // The lifted pack says what it holds, once, over Take (no words under
+    // the packs: the user, 29 December).
+    expect(find.byKey(const Key('tower_pouch_line')), findsOneWidget);
     expect(take().onPressed, isNotNull);
     expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
         reason: 'a tap alone does not open it');
@@ -109,9 +109,7 @@ void main() {
     // Another pouch takes the lift.
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await settle();
-    // With packets each one's contents stay under it: no separate line.
-    expect(find.byKey(const Key('tower_pouch_line')),
-        towerPacketsOn ? findsNothing : findsOneWidget);
+    expect(find.byKey(const Key('tower_pouch_line')), findsOneWidget);
     await shot('3-other');
     await tester.tap(find.byKey(const Key('tower_pouch_take')));
     await settle();

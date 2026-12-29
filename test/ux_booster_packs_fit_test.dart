@@ -75,6 +75,16 @@ void main() {
       expect(r.left, greaterThanOrEqualTo(0));
       expect(r.right, lessThanOrEqualTo(360), reason: 'pack $i inside');
     }
+    // No words under the resting packs (the user, 29 December): what a pack
+    // holds is said once, over Take, when it is lifted.
+    expect(find.textContaining('petit équipement'), findsNothing);
+    await tester.tap(find.byKey(const Key('tower_pouch_2')));
+    await settleRounds(tester, rounds: 12, realMs: 20);
+    final line = find.byKey(const Key('tower_pouch_line'));
+    expect(line, findsOneWidget);
+    final lr = tester.getRect(line);
+    expect(lr.left, greaterThanOrEqualTo(0));
+    expect(lr.right, lessThanOrEqualTo(360), reason: 'the line fits at x1.3');
     expect(find.textContaining('petit équipement'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
