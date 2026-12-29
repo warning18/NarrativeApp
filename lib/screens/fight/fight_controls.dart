@@ -1,5 +1,9 @@
 part of '../fight_screen.dart';
 
+/// Pictures only (the user's note 3): the die's sheet rises over the hero and
+/// the mana row, to the foes' feet, so its faces and words have room.
+bool fightDieSheetRaised = false;
+
 /// The log ticker, the bottom bar, the mana meter and the spell buttons.
 extension _FightControls on _FightScreenState {
   // --- Log ticker ----------------------------------------------------------
@@ -968,20 +972,25 @@ extension _FightControls on _FightScreenState {
   /// Where a sheet over the die strip starts: 4 dp under the mana row, and
   /// under every fighter's feet (the hero stands on that row on the giants'
   /// page).
-  double? _stripSheetTop() {
+  double? _stripSheetTop({bool raised = false}) {
     final first = _stripFirstRow();
     final room = overlaySizeOf(context).height;
     // Under the strip's first row (the mana row, the Carver's Fury row); with
     // none on screen, from the middle: the fighters' feet still decide below.
     var top = first == null ? room * 0.5 : first.bottom + 4;
+    // A raised sheet (the die's: its faces need room) stands under the
+    // foes' feet only, over the hero and the mana row, which come back when
+    // it closes.
+    if (raised) top = room * 0.45;
     for (final key in [
-      for (final m in _party) _figureKey(m.id),
+      if (!raised)
+        for (final m in _party) _figureKey(m.id),
       for (final e in _enemies) _figureKey(e.key),
     ]) {
       final b = FigureAnchors.boxOf(key);
       if (b == null) continue;
       final feet = rectToOverlay(context, b).bottom;
-      if (feet < room * 0.9) top = max(top, feet + 2);
+      if (feet < room * 0.9) top = max(top, feet + (raised ? 6 : 2));
     }
     return top;
   }
@@ -1016,8 +1025,9 @@ extension _FightControls on _FightScreenState {
         builder,
     T? Function(Offset overlayPoint)? pickAt,
     String? label,
+    bool raised = false,
   }) {
-    final top = _stripSheetTop();
+    final top = _stripSheetTop(raised: raised);
     final look = InkPopupLook.of(context);
     final stripBox = _stripKey.currentContext?.findRenderObject();
     final stripBottom =
@@ -1142,6 +1152,7 @@ extension _FightControls on _FightScreenState {
     required WidgetBuilder builder,
     bool scrollControlled = true,
     double? maxWidth,
+    bool raised = false,
   }) {
     if (!(_simple || _colossus != null)) {
       return showInkSheet<T>(
@@ -1150,7 +1161,9 @@ extension _FightControls on _FightScreenState {
           scrollControlled: scrollControlled,
           maxWidth: maxWidth);
     }
-    return _openStripSheet<T>(builder: (c, close) => builder(c));
+    return _openStripSheet<T>(
+        builder: (c, close) => builder(c),
+        raised: raised && fightDieSheetRaised);
   }
 
   /// A plain modal sheet of the page's own (the hero's): over the die strip on

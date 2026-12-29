@@ -1363,7 +1363,7 @@ extension _FightView on _FightScreenState {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 9),
+                    style: const TextStyle(fontSize: 14),
                   ),
           ),
           SizedBox(
@@ -1806,8 +1806,19 @@ extension _FightView on _FightScreenState {
     return _inkSheet<void>(
       context: context,
       scrollControlled: false,
+      raised: true,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
-        final theme = Theme.of(sheetContext);
+        final theme0 = Theme.of(sheetContext);
+        // Nothing under 14 dp on this sheet (the user: the panel opened from
+        // the die is too small): the words 14 to 20, the faces larger.
+        final theme = theme0.copyWith(
+            textTheme: theme0.textTheme.copyWith(
+          titleMedium: theme0.textTheme.titleMedium?.copyWith(fontSize: 20),
+          titleSmall: theme0.textTheme.titleSmall?.copyWith(fontSize: 16),
+          bodyMedium: theme0.textTheme.bodyMedium?.copyWith(fontSize: 16),
+          bodySmall: theme0.textTheme.bodySmall?.copyWith(fontSize: 14),
+          labelSmall: theme0.textTheme.labelSmall?.copyWith(fontSize: 14),
+        ));
         final face = shown;
         final info = infoOf(face);
         final preview = info.preview;
@@ -1861,14 +1872,14 @@ extension _FightView on _FightScreenState {
                 Row(
                   children: [
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 56,
+                      height: 56,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: _faceKindOf(face).color.withValues(alpha: 0.16),
                         border: Border.all(color: accent, width: 2),
                       ),
-                      child: Center(child: _buildFaceGlyph(face, size: 26)),
+                      child: Center(child: _buildFaceGlyph(face, size: 32)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -2032,13 +2043,13 @@ extension _FightView on _FightScreenState {
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null ? null : () => onTap(face),
       child: SizedBox(
-        width: compact ? 40 : 60,
+        width: compact ? 52 : 68,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: compact ? 36 : 40,
-              height: compact ? 36 : 40,
+              width: compact ? 46 : 52,
+              height: compact ? 46 : 52,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: _faceKindOf(face)
@@ -2057,12 +2068,12 @@ extension _FightView on _FightScreenState {
               ),
               child: Stack(
                 children: [
-                  Center(child: _buildFaceGlyph(face, size: 22)),
+                  Center(child: _buildFaceGlyph(face, size: compact ? 30 : 32)),
                   if (face.keywords.isNotEmpty)
                     Positioned(
                       top: 1,
                       left: 1,
-                      child: FaceKeywordBadges(face.keywords, size: 9),
+                      child: FaceKeywordBadges(face.keywords, size: 12),
                     ),
                 ],
               ),
