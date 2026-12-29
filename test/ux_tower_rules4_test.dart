@@ -28,6 +28,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_notices.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -74,6 +75,7 @@ void main() {
             child: const MaterialApp(
                 debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
     await settle(tester, 30);
+    await closeTowerArrival(tester);
     return ProviderScope.containerOf(
         tester.element(find.byType(TowerFloorScreen)));
   }

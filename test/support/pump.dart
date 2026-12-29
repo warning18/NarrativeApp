@@ -35,10 +35,14 @@ Future<void> settleRounds(WidgetTester tester,
   }
 }
 
-/// Taps the Tower's pop-ins away when they are up (the ambush banner, the
-/// sudden-event card): the floor's choice or fight waits behind them.
+/// Taps the Tower's pop-ins away when they are up (the floor's arrival, which
+/// waits for a tap since 2.10.551, the ambush banner, the sudden-event card): the floor's choice or fight waits behind them.
 Future<void> dismissPopins(WidgetTester tester) async {
-  for (final k in ['tower_ambush_banner', 'tower_event_intro']) {
+  for (final k in [
+    'tower_arrival',
+    'tower_ambush_banner',
+    'tower_event_intro'
+  ]) {
     final f = find.byKey(Key(k));
     if (f.evaluate().isEmpty) continue;
     await tester.tap(f.first);

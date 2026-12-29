@@ -23,7 +23,6 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
-import 'support/tower_notices.dart';
 
 void main() {
   // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
@@ -133,7 +132,6 @@ void main() {
       child: const MaterialApp(home: TowerFloorScreen()),
     ));
     await settle(tester);
-    await closeTowerArrival(tester);
     await dismissPopins(tester);
     return container;
   }

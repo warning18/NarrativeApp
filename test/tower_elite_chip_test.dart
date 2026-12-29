@@ -18,7 +18,6 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
-import 'support/tower_notices.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -92,7 +91,6 @@ void main() {
     Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
     await settle();
-    await closeTowerArrival(tester);
     await dismissPopins(tester);
     // Offered: the foes shown are the floor's own, no chip on them yet.
     expect(find.text('Elite'), findsNothing); // no chip on the offer card

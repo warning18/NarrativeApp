@@ -19,7 +19,6 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
-import 'support/tower_notices.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -77,7 +76,6 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await closeTowerArrival(tester);
     await dismissPopins(tester);
     return container;
   }

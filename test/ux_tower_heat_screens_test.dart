@@ -92,6 +92,7 @@ void main() {
     await _open(t, const TowerFloorScreen(), prefs: {
       towerRunPrefsKey: jsonEncode(_run(2).toJson()),
     });
+    await dismissPopins(t);
     expect(find.byKey(const Key('tower_heat_chip')), findsOneWidget);
     await t.tap(find.byKey(const Key('tower_heat_chip')));
     await _settle(t);
