@@ -48,6 +48,8 @@ import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
 import 'package:narrative_data_app/tutorial/practice_fight.dart'
     show practiceOfferOverride;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fight_page_driver.dart';
 import 'support/fonts.dart';
@@ -72,6 +74,7 @@ void main() {
     towerAmbushSkipsFire = true;
     towerPouchUnlaceOn = true;
     towerArrivalWeatherStays = true;
+    noticesWaitForTap = true;
     descentOverride = null;
     // QA_HAND_PRACTICE=1: the practice fight is offered, as on a phone.
     if (env('QA_HAND_PRACTICE', '0') == '1') practiceOfferOverride = true;
