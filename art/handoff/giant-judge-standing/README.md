@@ -18,3 +18,8 @@ Chest-left notch fixed (mirrored contour of the right side, no brass leftovers);
 `anim/`: `judge_stand_f00..f08.png` (180x320) + `timing.json` (24 s loop, 100 ms step, `sequence`) + `judge_standing_breath_360x640.gif`:
 two slow breaths (7 s each, 1 px: shoulders and robe rise, head follows 0.9 s later and less), 5 s of full stillness after each, the centre chain's links moving 1 px (4-7 s, 16-19 s).
 Checked by numbers: the plate and the ledge never change (0 px); the rest frame equals the still. Script: `art/pixellab-cards-boosters/standJanim.py`. Nothing sent to UX-2.
+
+### Background check, whole picture (v3 anim, second pass)
+The body mask now follows his outline (the wall left of the arms, x<8 and x>171, and the pale wall seen between arms and robe are plate and no longer move).
+Over all 240 steps, compared with the still: 0 pixels change outside the outline (+1 px); 0 pixels change anywhere in the plate that does not touch his outline (wall lines at both edges included);
+at most 169 plate pixels change, all on the 1 px rim where his outline itself moves 1 px (the edge of the body, uncovered and covered). Ledge 0.
