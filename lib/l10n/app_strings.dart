@@ -4208,6 +4208,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana {from} to {to}',
     AppLanguage.fr: 'Mana {from} \u00e0 {to}',
   },
+  // A mage's mana is Ink in the Tower and the Descent (2.10.559).
+  'tower_rank_die_mana_mage': {
+    AppLanguage.en: 'Ink {from} to {to}',
+    AppLanguage.fr: 'Encre {from} \u00e0 {to}',
+  },
   'tower_rank_die_power': {
     AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
     AppLanguage.fr: 'Puissance \u00d7{from} \u00e0 \u00d7{to}',
@@ -4699,6 +4704,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_die_no_ink': {
     AppLanguage.en: 'No Mana face for your spells',
     AppLanguage.fr: 'Aucune face de Mana pour vos sorts',
+  },
+  'tower_die_no_ink_mage': {
+    AppLanguage.en: 'No Ink face for your spells',
+    AppLanguage.fr: 'Aucune face d\u2019Encre pour vos sorts',
   },
   'tower_oath_ask': {
     AppLanguage.en: 'Swear to {clan}?',
@@ -9138,6 +9147,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_skill_abbr': {AppLanguage.en: 'SKL', AppLanguage.fr: 'COMP'},
   'face_kind_heal_abbr': {AppLanguage.en: 'HEAL', AppLanguage.fr: 'SOIN'},
   'face_kind_mana_abbr': {AppLanguage.en: 'MANA', AppLanguage.fr: 'MANA'},
+  'face_kind_mana_abbr_mage': {AppLanguage.en: 'INK', AppLanguage.fr: 'ENCRE'},
   'arm_abbrev': {AppLanguage.en: 'ARM', AppLanguage.fr: 'ARM'},
   'str_abbrev': {AppLanguage.en: 'STR', AppLanguage.fr: 'FOR'},
   'dex_abbrev': {AppLanguage.en: 'DEX', AppLanguage.fr: 'DEX'},
@@ -21701,6 +21711,11 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 /// read in place of `<key>` for a hero of that calling. Every other calling
 /// keeps `<key>`.
 const Set<String> callingLabelKeys = {
+  // A mage's Ink on the Tower's faces, its rank die and its no-Ink line
+  // (2.10.559).
+  'face_kind_mana_abbr',
+  'tower_die_no_ink',
+  'tower_rank_die_mana',
   'chill_tip',
   'frozen_tip',
   'ash_well_tip',

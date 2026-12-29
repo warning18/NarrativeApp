@@ -54,7 +54,9 @@ const _kindAbbr = {
   'Attack': 'ATK',
   'Defend': 'DEF',
   'Heal': 'HEAL',
-  'Mana': 'MANA',
+  // The mage's word (2.10.559): the warrior, the other calling here, has no
+  // Mana face.
+  'Mana': 'INK',
 };
 
 /// A climb stopped at a Level Up table that deals a skill card.

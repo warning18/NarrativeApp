@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.559+1641]
+
+- **A mage's mana is Ink everywhere in the Tower and the Descent:** the small word under a face's number says INK (« ENCRE »), and so do the rank die's line and the warning on a die with no Ink face. A cleric keeps Mana; the story is unchanged.
+- **The hero's book:** picking a die in the bag takes the Dice page back to its top, so the new die opens on its first faces; a tap outside the panel closes it, like the other pop-ups.
+
 ## [2.10.558+1640]
 
 - **The hero breathes, seen from behind.** In the Tower and Descent fights the hero stands in a slow breath (a 6.8 s loop of Art's 25 frames) instead of a still picture; it stops with Reduce Motion or the hero-idle setting.
