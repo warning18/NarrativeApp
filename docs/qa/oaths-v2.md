@@ -21,6 +21,10 @@ too strong. A player can't judge these oaths until that is fixed.
 The three proposals that change numbers need Core's simulator before anyone
 adopts them. I haven't tried them.
 
+The table and the climbs below are for Core's first numbers. The changed
+numbers for Dominion, Mire and Crows are in
+[Second pass](#second-pass-the-changed-numbers); they don't change the advice.
+
 ## What was played, and how
 
 - **By hand** (I chose every roll): eight fights. Vigil on floors 1, 15 and 20;
@@ -88,9 +92,10 @@ the oath was there.
 
 1. **Vigil and Compact announce too strong a blow.** Third and fourth pictures:
    "306→291" announces 15, and 12 lands. It can also promise a kill that doesn't
-   come: the rogue's page said KO 29 times under Vigil and the foe lived 7 times;
-   with no oath, 0 in 24. Mire's rogue also saw 7 such misses in 38,
-   which its cost can't explain; I haven't looked into those. The Vigil and
+   come: the page said KO 54 times under Vigil and the foe lived 8 times, and
+   once in 53 under Compact. Never under the other oaths or with no oath.
+   (Recounted foe by foe; the first version of this report counted wrongly in
+   fights with several foes.) The Vigil and
    Compact cost is taken in `_rollDamage`
    (`fight_dice_rules.dart:304`) and the preview doesn't count it.
 2. **The oath card tells neither the gain nor the cost.** Second picture: a
@@ -106,4 +111,41 @@ the oath was there.
 7. **Two texts are missing** (read in the code): `tower_oath_thorns_log` and
    `tower_oath_mire_start_log` have no entry in `app_strings.dart`.
 
-Points 1 to 4 should be fixed before the oaths reach players.
+Points 1 to 4 should be fixed before the oaths reach players. Core has since
+fixed 7. Its fix of 1 works for every calling but the rogue, whose blow is
+now announced 3 too low under Vigil and 2 too low under Compact: the cost is
+counted twice (`fight_queries.dart:696` at `080b15d54`). Reported to Core.
+
+## Second pass: the changed numbers
+
+Core's `claude/core-553-mix`: Dominion's skill blows +1/+1/+2 (not +1/+2/+3),
+Mire starts with 2 poison (not 3), Crows' Momentum holds through 1/2/3 hits
+(not 0/1/2). The same scripted player, the same seeds: 12 climbs from floor 1
+and 6 from floor 14 to 27, at `0b3d5bb10`. By hand, one fight for each at
+`080b15d54`: Dominion on floor 16, Crows on 20, Mire on 25.
+
+| Oath | Floor of defeat, first numbers | Changed numbers | By hand |
+|---|---|---|---|
+| Dominion, warrior | 20 / 17 | 20 / 17 | The same fight, won in the same round; Execute 19, not 20 |
+| Dominion, mage | 30 / 14 | 21 / 14 | not played |
+| Mire, rogue | 30 / 14 | 30 / 17 | Lost to the giant again; I drank no potion this time, so not a comparison |
+| Mire, mage | 21 / 14 | 21 / 14 | not played |
+| Crows, rogue | 29 / 17 | 24 / 17 | The same fight, blow for blow; won |
+| Crows, warrior | 21 / 17 | 21 / 17 | not played |
+
+The two big moves (mage 30 to 21, rogue 29 to 24) are one climb each: chance as
+much as the numbers. What does show is Crows with the warrior: a critical blow
+in 23% and 17% of rounds, against 14% before and 6 or 7% with no oath. Holding
+through one hit from the start is what makes Crows work for a calling that gets
+hit. Mire's start with one poison less can't be noticed.
+
+| Oath | Understood without help? | Cost felt? | Changes how you play? | Fun? | Advice |
+|---|---|---|---|---|---|
+| Dominion | Half: one reroll is shown, not why | Yes | Yes | Yes, simple | **Keep** |
+| Vigil | No | Yes, too early | Little | Yes in long fights | **Change** |
+| Compact | No | Hardly | No | No | **Change** |
+| Mire | No | No | No | Little | **Change** |
+| Crows | No | No | Not while Momentum is hidden | It could be | **Keep**, with the new holds and a gauge |
+
+"Understood" is judged with today's old words on the oath card; it has to be
+asked again once the card says the gain and the cost.
