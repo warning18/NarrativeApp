@@ -84,6 +84,7 @@ void main() {
           oathCompactGain = OathCompactGain.values[v[0].toInt()];
         case 'cstore':
           oathCompactStoreShare = [for (final x in v.take(3)) x.toDouble()];
+          oathCompactRiposteShare = [...oathCompactStoreShare];
         case 'cburst':
           oathCompactBurstAt = [for (final x in v.take(3)) x.toInt()];
         case 'mirecap':

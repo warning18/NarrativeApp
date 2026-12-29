@@ -910,6 +910,23 @@ extension _FightEnemyTurn on _FightScreenState {
         }
         // The Compact's oath (rules 38): a share of what was blocked goes
         // back.
+        // The Compact's store (its burst or its riposte): what was blocked
+        // is kept; the burst sends it all back once it is full.
+        final oathTerms = widget.modifiers.towerOath;
+        if (target.isPlayer && oathTerms != null && stopped > 0) {
+          _oathStore = oathTerms.stored(_oathStore, stopped);
+          final burst = oathTerms.burstFrom(_oathStore);
+          if (burst > 0 && enemy.isAlive) {
+            _oathStore = 0;
+            enemy.currentHealth = max(0, enemy.currentHealth - burst);
+            _oathTally.thorns(burst);
+            _log.add(_LogEntry(
+                trFor(lang, 'tower_oath_burst_log')
+                    .replaceAll('{name}', enemy.displayName)
+                    .replaceAll('{n}', '$burst'),
+                _LogKind.playerDamage));
+          }
+        }
         if (oathThorns > 0 && enemy.isAlive) {
           enemy.currentHealth = max(0, enemy.currentHealth - oathThorns);
           _oathTally.thorns(oathThorns);

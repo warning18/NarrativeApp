@@ -299,6 +299,25 @@ extension _FightDiceRules on _FightScreenState {
 
   /// [struck], a strike of [actor]'s, after the Tower oath's cost (rules 38:
   /// the Vigil's hits deal less, never under 1); the hero's alone.
+  /// The Compact's riposte (rules 38): what its store adds to [actor]'s hit
+  /// of [struck] (the hero's, landing), 0 else. [spend]: the confirmed hit
+  /// empties the store and says so; the preview only reads it.
+  int _oathRiposte(_PartyMember actor, int struck,
+      {bool spend = false, List<_LogEntry>? log, AppLanguage? lang}) {
+    final oath = widget.modifiers.towerOath;
+    if (oath == null || !actor.isPlayer || struck <= 0) return 0;
+    final bonus = oath.riposteFrom(_oathStore);
+    if (bonus <= 0 || !spend) return bonus;
+    _oathStore = 0;
+    _oathTally.riposte(bonus);
+    if (log != null && lang != null) {
+      log.add(_LogEntry(
+          trFor(lang, 'tower_oath_riposte_log').replaceAll('{n}', '$bonus'),
+          _LogKind.playerDamage));
+    }
+    return bonus;
+  }
+
   int _oathStruck(_PartyMember actor, int struck) {
     final oath = widget.modifiers.towerOath;
     return oath == null || !actor.isPlayer ? struck : oath.hitAfterCost(struck);

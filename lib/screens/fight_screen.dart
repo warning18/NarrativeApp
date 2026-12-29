@@ -853,6 +853,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// fight; the screens read [_oathLive]).
   final TowerOathTally _oathTally = TowerOathTally();
 
+  /// The Compact's oath (rules 38): what it has stored of the blocked blows
+  /// this fight (its burst, or its riposte on the hero's next hit).
+  double _oathStore = 0;
+
   /// The sworn oath now, for the screens (null: no oath this fight).
   // ignore: unused_element, UX-3 shows it in the fight (oaths v2).
   TowerOathLive? get _oathLive {
@@ -860,7 +864,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
     return terms == null
         ? null
         : TowerOathLive.of(terms, _oathTally,
-            momentum: _momentum, holdsLeft: _oathHolds);
+            momentum: _momentum, holdsLeft: _oathHolds, store: _oathStore);
   }
 
   /// The member the player chose to cash a ready momentum surge on (see

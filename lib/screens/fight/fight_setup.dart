@@ -783,6 +783,7 @@ extension _FightSetup on _FightScreenState {
     // the hero as the fight opens.
     final oath = widget.modifiers.towerOath;
     _oathHolds = oath?.momentumHolds ?? 0;
+    _oathStore = 0;
     final mire = oath?.startPoison ?? 0;
     final hero = _party.where((m) => m.isPlayer).firstOrNull;
     if (mire > 0 && hero != null) {

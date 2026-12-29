@@ -882,8 +882,12 @@ extension _FightRounds on _FightScreenState {
         final armored = target.hasAffix(EnemyAffix.armored);
         // A Flank or a Volley lands every strike harder.
         // The Vigil's oath (rules 38): the hero's hits deal less.
-        final struck = _oathStruck(
+        final costed = _oathStruck(
             actor, comboDamage(_sky.strike(result.damageDealt), combos));
+        // The Compact's riposte (rules 38): its store rides the hit.
+        final struck = costed +
+            _oathRiposte(actor, costed,
+                spend: true, log: newEntries, lang: lang);
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -1671,7 +1675,10 @@ extension _FightRounds on _FightScreenState {
             result.extras.pierces ||
             _core.piercing;
         // The Tower oath's cost (rules 38), as on every hero hit.
-        final struck = _oathStruck(player, _sky.strike(result.damageDealt));
+        final costed = _oathStruck(player, _sky.strike(result.damageDealt));
+        // The Compact's riposte (rules 38): its store rides the hit.
+        final struck = costed +
+            _oathRiposte(player, costed, spend: true, log: entries, lang: lang);
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type,

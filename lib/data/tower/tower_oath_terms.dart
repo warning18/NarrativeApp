@@ -100,21 +100,26 @@ int oathVigilHitLess = 3;
 /// Compact: the share of a blocked blow sent back to the foe, by level.
 final List<double> oathCompactThorns = [0.25, 0.4, 0.55];
 
-/// Studies (the manager's idea of 29 December 2026): the Compact's gain as
-/// one strong moment. [thorns]: a share of each blocked blow goes back at
-/// once (today). [burst]: the blocked damage is stored, a share
-/// [oathCompactStoreShare], and when the store reaches
-/// [oathCompactBurstAt] it all goes back in one blow. [riposte]: the store
-/// is added to the hero's next hit that lands.
+/// The Compact's gain, by kind (the manager's idea of 29 December 2026: one
+/// strong moment, not a trickle; both put to the user to play).
+/// [thorns]: a share of each blocked blow goes back at once (the first
+/// version). [burst]: a share [oathCompactStoreShare] of the blocked damage
+/// is stored, and when the store reaches [oathCompactBurstAt] it all goes
+/// back in one blow. [riposte]: a share [oathCompactRiposteShare] of it is
+/// stored and added to the hero's next hit that lands. The store empties as
+/// the fight ends.
 enum OathCompactGain { thorns, burst, riposte }
 
-OathCompactGain oathCompactGain = OathCompactGain.thorns;
+OathCompactGain oathCompactGain = OathCompactGain.burst;
 
-/// The Compact's store: the share of a blocked blow kept, by level.
-List<double> oathCompactStoreShare = [1.0, 1.0, 1.0];
+/// The Compact's burst: the share of a blocked blow stored, by level.
+List<double> oathCompactStoreShare = [0.5, 0.5, 0.5];
 
 /// The Compact's burst: the store that goes back in one blow, by level.
-List<int> oathCompactBurstAt = [8, 12, 16];
+List<int> oathCompactBurstAt = [6, 8, 10];
+
+/// The Compact's riposte: the share of a blocked blow stored, by level.
+List<double> oathCompactRiposteShare = [0.25, 0.4, 0.55];
 
 /// Compact's cost, by kind (the variants put to the user): Heal faces heal
 /// [oathCompactHealShare] ([healHalf]), the hits deal 1 less ([hitLess]),
@@ -301,9 +306,13 @@ class TowerOathTerms {
           thornShare: gain && oathCompactGain == OathCompactGain.thorns
               ? oathCompactThorns[i]
               : 0,
-          storeShare: gain && oathCompactGain != OathCompactGain.thorns
-              ? oathCompactStoreShare[i]
-              : 0,
+          storeShare: !gain
+              ? 0
+              : switch (oathCompactGain) {
+                  OathCompactGain.thorns => 0,
+                  OathCompactGain.burst => oathCompactStoreShare[i],
+                  OathCompactGain.riposte => oathCompactRiposteShare[i],
+                },
           burstAt: gain && oathCompactGain == OathCompactGain.burst
               ? oathCompactBurstAt[i]
               : 0,
@@ -353,6 +362,22 @@ class TowerOathTerms {
   /// A damage or heal spell's [amount] with this oath's power.
   int spellAmount(int amount) => amount <= 0 ? amount : amount + spellPower;
 
+  /// The Compact's store: whether it rides the hero's next hit (riposte)
+  /// rather than bursting back.
+  bool get riposte => storeShare > 0 && burstAt == 0;
+
+  /// The Compact's store after a blow that [stopped] that much.
+  double stored(double store, int stopped) =>
+      storeShare <= 0 || stopped <= 0 ? store : store + stopped * storeShare;
+
+  /// What the store sends back now: all of it once it reaches [burstAt]
+  /// (the burst), else 0.
+  int burstFrom(double store) =>
+      burstAt > 0 && store >= burstAt ? store.floor() : 0;
+
+  /// What the store adds to the hero's next hit (the riposte), else 0.
+  int riposteFrom(double store) => riposte ? store.floor() : 0;
+
   /// A Defend face's [block] under this oath (Dominion's cost), never under
   /// 1 (a block of 0 stays 0).
   int blockAfterCost(int block) => blockShare >= 1 || block <= 0
@@ -388,6 +413,11 @@ class TowerOathTerms {
         costFigure: _costFigure(level),
         nextCostFigure: level < 3 ? _costFigure(level + 1) : null,
         mireCap: oath == TowerOath.mire ? oathMireStackCap : null,
+        compactGain: oath == TowerOath.compact ? oathCompactGain : null,
+        storePercent: oath == TowerOath.compact &&
+                oathCompactGain == OathCompactGain.burst
+            ? (oathCompactStoreShare[(level - 1).clamp(0, 2)] * 100).round()
+            : null,
       );
 
   int _gainFigure(int at) {
@@ -395,7 +425,11 @@ class TowerOathTerms {
     return switch (oath) {
       TowerOath.dominion => oathDominionAttack[i],
       TowerOath.vigil => oathVigilHeal[i],
-      TowerOath.compact => i + 1, // 1 half, 2 two thirds, 3 all
+      TowerOath.compact => switch (oathCompactGain) {
+          OathCompactGain.thorns => (oathCompactThorns[i] * 100).round(),
+          OathCompactGain.burst => oathCompactBurstAt[i],
+          OathCompactGain.riposte => (oathCompactRiposteShare[i] * 100).round(),
+        },
       TowerOath.mire => oathMirePoison[i],
       TowerOath.crows => oathCrowsHolds[i],
       TowerOath.penitents => oathPenitentsGain == OathPenitentsGain.discount
@@ -426,7 +460,11 @@ class TowerOathTerms {
 /// sentence now and at the next step, [costFigure] and [nextCostFigure] the
 /// `{n}` of the cost's (they differ only for the Vigil, whose cost grows),
 /// [mireCap] how high the Mire's poison stacks on a foe (null: not the Mire,
-/// or no stacking).
+/// or no stacking). The Compact's [compactGain] (null for another oath)
+/// says which sentence: [OathCompactGain.thorns] "{n}% of a blocked blow
+/// strikes back", [OathCompactGain.burst] "[storePercent]% of what you block
+/// is stored; at {n} it strikes back all at once", [OathCompactGain.riposte]
+/// "{n}% of what you block is added to your next hit".
 class TowerOathView {
   const TowerOathView({
     required this.oath,
@@ -438,6 +476,8 @@ class TowerOathView {
     required this.costFigure,
     this.nextCostFigure,
     this.mireCap,
+    this.compactGain,
+    this.storePercent,
   });
 
   final TowerOath oath;
@@ -449,4 +489,6 @@ class TowerOathView {
   final int costFigure;
   final int? nextCostFigure;
   final int? mireCap;
+  final OathCompactGain? compactGain;
+  final int? storePercent;
 }

@@ -8,7 +8,8 @@ import 'tower_oath_terms.dart' show TowerOath, TowerOathTerms, oathMireStackCap;
 
 /// The fight's running count of what the oath did (written by the fight).
 class TowerOathTally {
-  /// The Compact: what the last blocked blow sent back, and all of it.
+  /// The Compact: what the last blocked blow (its thorns) or the last burst
+  /// sent back, and all of it.
   int thornsLast = 0;
   int thornsTotal = 0;
 
@@ -16,8 +17,18 @@ class TowerOathTally {
   int vigilLast = 0;
   int vigilTotal = 0;
 
+  /// The Compact's riposte: what the store last added to a hit, and all of
+  /// it.
+  int riposteLast = 0;
+  int riposteTotal = 0;
+
   /// The Mire: the poison left on the foe the hero last hit.
   int mireLast = 0;
+
+  void riposte(int n) {
+    riposteLast = n;
+    riposteTotal += n;
+  }
 
   void thorns(int n) {
     thornsLast = n;
@@ -38,6 +49,10 @@ class TowerOathLive {
     required this.step,
     this.thornsLast = 0,
     this.thornsTotal = 0,
+    this.store = 0,
+    this.burstAt = 0,
+    this.riposteLast = 0,
+    this.riposteTotal = 0,
     this.vigilLast = 0,
     this.vigilTotal = 0,
     this.mireLast = 0,
@@ -49,12 +64,16 @@ class TowerOathLive {
 
   /// From the fight's [terms], [tally], Momentum and holds left.
   factory TowerOathLive.of(TowerOathTerms terms, TowerOathTally tally,
-          {required int momentum, required int holdsLeft}) =>
+          {required int momentum, required int holdsLeft, double store = 0}) =>
       TowerOathLive(
         oath: terms.oath,
         step: terms.level,
         thornsLast: tally.thornsLast,
         thornsTotal: tally.thornsTotal,
+        store: terms.storeShare > 0 ? store.floor() : 0,
+        burstAt: terms.burstAt,
+        riposteLast: tally.riposteLast,
+        riposteTotal: tally.riposteTotal,
         vigilLast: tally.vigilLast,
         vigilTotal: tally.vigilTotal,
         mireLast: tally.mireLast,
@@ -72,6 +91,16 @@ class TowerOathLive {
   /// The Compact: the last blow sent back, and the fight's total.
   final int thornsLast;
   final int thornsTotal;
+
+  /// The Compact's store now: toward [burstAt] (its burst), or, with
+  /// [burstAt] 0, what its riposte adds to the hero's next hit.
+  final int store;
+  final int burstAt;
+
+  /// The Compact's riposte: what it last added to a hit, and the fight's
+  /// total.
+  final int riposteLast;
+  final int riposteTotal;
 
   /// The Vigil: the last round's heal, and the fight's total.
   final int vigilLast;

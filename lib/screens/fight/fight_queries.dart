@@ -693,6 +693,8 @@ extension _FightQueries on _FightScreenState {
     // as the confirmed hit takes it (fight_rounds.dart's _oathStruck): once,
     // a Flurry's two hits landing as one (heroPayoffDamage).
     combined = _oathStruck(hero, combined);
+    // The Compact's riposte: the store rides the hit, as Confirm spends it.
+    combined += _oathRiposte(hero, combined);
     sum?.reach(StrikePart.bonuses, combined);
     final damage =
         target == null || pierces || face.hasKeyword(FaceKeyword.pierce)
