@@ -1807,6 +1807,17 @@ extension _FightSimple on _FightScreenState {
   /// until a throw waits. Shared with the giants' page.
   Widget? _wordLine(List<_PartyMember> acting, _FacePreview? preview,
       int heroBlow, TextStyle Function(double, {Color c}) ts) {
+    final line = _wordLineRaw(acting, preview, heroBlow, ts);
+    if (line == null) return null;
+    // A raised sheet stands over it: no sliver of it shows below the panel.
+    return ValueListenableBuilder<bool>(
+        valueListenable: fightRingWordsHidden,
+        builder: (_, hidden, __) =>
+            Opacity(opacity: hidden ? 0 : 1, child: line));
+  }
+
+  Widget? _wordLineRaw(List<_PartyMember> acting, _FacePreview? preview,
+      int heroBlow, TextStyle Function(double, {Color c}) ts) {
     if (acting.length != 1 || !(_awaitingDecision || _rolling) || _rolling) {
       return null;
     }

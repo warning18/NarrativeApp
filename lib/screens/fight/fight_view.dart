@@ -1878,8 +1878,12 @@ extension _FightView on _FightScreenState {
               : switch (status.type) {
                   StatusEffectType.poison =>
                     '${trFor(lang, 'status_poison_label')} ${status.magnitude} x ${status.remainingTurns}',
-                  StatusEffectType.stun =>
-                    '${trFor(lang, 'status_stun_label')} ${status.remainingTurns}',
+                  StatusEffectType.stun => trFor(
+                          lang,
+                          status.remainingTurns == 1
+                              ? 'status_stun_phrase_one'
+                              : 'status_stun_phrase_many')
+                      .replaceAll('{n}', '${status.remainingTurns}'),
                   StatusEffectType.weaken =>
                     '${trFor(lang, 'status_weaken_label')} ${status.magnitude}% x ${status.remainingTurns}',
                   StatusEffectType.burn =>
