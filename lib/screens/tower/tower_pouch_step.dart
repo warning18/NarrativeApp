@@ -444,28 +444,37 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
             ),
           );
       // The hint under its card (a tap on it opens the pouch too).
-      Widget hint(int i) => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => tap(i),
-            child: Container(
-              width: (box.maxWidth - 8) / pouches.length - 8,
-              // At least 8 dp between two packets' words, on a soft ink
-              // ground so a lamp or a door behind never muddles them.
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-              decoration: towerPacketsOn
-                  ? BoxDecoration(
-                      color: inkBlack.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(4))
-                  : null,
-              child: FitWordsText(_hint(ref, pouches[i]),
-                  textAlign: TextAlign.center,
-                  maxLines: 4,
-                  scale: hintScale,
-                  style: hintStyle.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            ),
-          );
+      // The packs wear no words (the user, 29 December: no names): a loot
+      // pack's picture and its emblem tell what it is, and what it holds is
+      // said once, over Take, when it is lifted. A clan's pack keeps its
+      // name and standing under it (the clan choice).
+      final lootPacks =
+          towerPacketsOn && pouches.every((p) => p.kind != TowerPouchKind.clan);
+      Widget hint(int i) => towerPacketsOn &&
+              pouches[i].kind != TowerPouchKind.clan
+          ? SizedBox(width: (box.maxWidth - 8) / pouches.length - 8)
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => tap(i),
+              child: Container(
+                width: (box.maxWidth - 8) / pouches.length - 8,
+                // At least 8 dp between two packets' words, on a soft ink
+                // ground so a lamp or a door behind never muddles them.
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                decoration: towerPacketsOn
+                    ? BoxDecoration(
+                        color: inkBlack.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(4))
+                    : null,
+                child: FitWordsText(_hint(ref, pouches[i]),
+                    textAlign: TextAlign.center,
+                    maxLines: 4,
+                    scale: hintScale,
+                    style: hintStyle.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              ),
+            );
       return AnimatedBuilder(
         animation: _exit,
         builder: (context, _) {
@@ -559,7 +568,7 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                   ]),
                 ),
                 const SizedBox(height: 4),
-                if (!towerPouchTakeOn || towerPacketsOn)
+                if (!towerPouchTakeOn || (towerPacketsOn && !lootPacks))
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,23 +591,37 @@ class _TowerPouchStepState extends ConsumerState<TowerPouchStep>
                     opacity: _taken < 0 ? 1 : (1 - v * 8).clamp(0.0, 1.0),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       SizedBox(
-                        height: towerPacketsOn ? 10 : 62,
-                        child: _picked < 0 || towerPacketsOn
+                        height: !towerPacketsOn
+                            ? 62
+                            : lootPacks && _picked >= 0
+                                ? 44
+                                : 10,
+                        child: _picked < 0 || (towerPacketsOn && !lootPacks)
                             ? null
                             : Center(
-                                child: FitWordsText(
-                                    _hint(ref, pouches[_picked]),
-                                    key: const Key('tower_pouch_line'),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 4,
-                                    scale: hintScale,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurfaceVariant)),
+                                child: DecoratedBox(
+                                  // On a soft ink ground, as the packs'
+                                  // words were, so a lamp or a door behind
+                                  // never muddles it.
+                                  decoration: BoxDecoration(
+                                      color: inkBlack.withValues(alpha: 0.55),
+                                      borderRadius: BorderRadius.circular(4)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
+                                    child: FitWordsText(
+                                        _hint(ref, pouches[_picked]),
+                                        key: const Key('tower_pouch_line'),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 4,
+                                        scale: hintScale,
+                                        style: (Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall ??
+                                                const TextStyle())
+                                            .copyWith(color: inkPaper)),
+                                  ),
+                                ),
                               ),
                       ),
                       FilledButton(
