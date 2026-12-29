@@ -947,6 +947,7 @@ Widget _styledCardFor(
     rarity: towerCardRarityOf(reward, data),
     printOk: _towerIsPrint(reward),
     printLine: _towerPrintLine(ref, run, reward),
+    bigArt: skillLike && towerSkillFramePath(reward.id) != null,
     printType: reward.kind == TowerRewardKind.gear
         ? _towerGearPrintType(row(itemsSchema))
         : '',
@@ -1175,6 +1176,8 @@ Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
       );
     case TowerRewardKind.skill:
     case TowerRewardKind.rankUp:
+      final frame = towerSkillFramePath(reward.id);
+      if (frame != null) return image(frame, 192, 192);
       return SkillIcons.hasOwn(reward.id)
           ? image(SkillIcons.pathFor(reward.id), 128, 128)
           : null;

@@ -10,6 +10,7 @@ import '../../theme/palette.dart' show ApolloTones;
 import '../../utils/pixel_icons/skill_icons.dart';
 import '../../widgets/painted_fx.dart' show paintedElementColor, skillFxMap;
 import 'ink/ink_palette.dart';
+import 'tower_skill_pictures.dart';
 
 /// The picture of [reward]'s card when it gives or ranks up a skill with a
 /// drawing of its own, [element] its element; null, the card keeps its
@@ -20,6 +21,14 @@ Widget? towerSkillPictureOf(TowerReward reward, String? element) =>
             SkillIcons.hasOwn(reward.id)
         ? TowerSkillPicture(reward.id, element: element ?? '')
         : null;
+
+/// The asset of [skillId]'s card picture when it has a fight effect's frame
+/// (v2.10.557: the frame with the symbol in its middle), null when it keeps
+/// its symbol alone. One table: tower_skill_pictures.dart.
+String? towerSkillFramePath(String skillId) {
+  final file = towerSkillPictures[skillId];
+  return file == null ? null : 'assets/visuals/tower_skill_pics/$file';
+}
 
 /// The edge and wash of [skillId]'s picture: green for a poison, else its
 /// [element]'s in the fight, slate without one.
@@ -47,6 +56,18 @@ class TowerSkillPicture extends StatelessWidget {
         painter: _GroundPainter(towerSkillColor(skillId, element)),
         child: LayoutBuilder(
           builder: (context, box) {
+            final frame = towerSkillFramePath(skillId);
+            if (frame != null) {
+              return Center(
+                child: Image.asset(
+                  frame,
+                  height: box.maxHeight.isFinite ? box.maxHeight : null,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              );
+            }
             final side = sideFor(box.maxHeight);
             return Center(
               child: Image.asset(
