@@ -97,9 +97,6 @@ void main() {
       t.platformDispatcher.textScaleFactorTestValue = cfg.$3;
       await rig.openTower();
       await rig.settle(30);
-      // ignore: avoid_print
-      print(
-          'ZZ portrait=${rig.has('tower_hero_portrait')} hero=${rig.has('tower_hero_tap')} errs=${rig.errors}');
       await openTowerPanel(t);
 
       // The page, its four index tabs, the star.
@@ -123,9 +120,6 @@ void main() {
 
       // Dice: the die in play, the other in the bag with "Use".
       await openTowerTab(t, 'dice');
-      // ignore: avoid_print
-      print(
-          'ZZ dice=${rig.has('tower_bookmark_panel_dice')} flame=${rig.has('tower_die_flame_die')} play=${rig.has('tower_die_play')} faces=${rig.has('tower_die_face_0')}');
       expect(rig.has('tower_die_in_play'), isTrue);
       expect(rig.has('tower_die_face_0'), isTrue);
       await rig.tapKey('tower_die_flame_die', rounds: 8);

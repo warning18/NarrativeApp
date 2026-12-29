@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../theme/icon_sizes.dart';
 import 'ink/ink_palette.dart';
 import 'tower_print_card.dart';
 
@@ -370,7 +371,8 @@ class TowerBookClose extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: inkRedDeep, width: 3),
                 ),
-                child: const Icon(Icons.close, color: inkPaper, size: 18),
+                child: const Icon(Icons.close,
+                    color: inkPaper, size: IconSize.s16),
               ),
             ),
           ),
