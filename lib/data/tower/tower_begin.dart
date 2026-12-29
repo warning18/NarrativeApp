@@ -43,7 +43,6 @@ TowerRun towerBeginRun({
   int events = towerEventsLive,
   int masteryPoints = 0,
   Map<String, int> favour = const {},
-  bool conditionsOpen = true,
 }) {
   var run = descent
       ? descentStart(
@@ -95,9 +94,6 @@ TowerRun towerBeginRun({
     wardRanks: towerWardRanksOn,
     // The merchant of floor 9 (tower_floor9_stall.dart).
     floor9Stall: !descent && towerFloor9StallOn,
-    // The story's feature ladder, read once as a descent begins: with the
-    // conditions shut, its map tells none and its fights play none.
-    descentConditionsShut: descent && !conditionsOpen,
   );
   // Rivals with a reason (tower_grudges.dart): the record's past copied in.
   return towerWithPast(run, progress);

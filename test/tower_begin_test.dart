@@ -77,10 +77,15 @@ void main() {
     expect(run.memoryRule, isTrue);
   });
 
-  // The story's feature ladder, read once as a descent begins
-  // (TowerRun.descentConditionsShut): with the conditions shut its map tells
-  // none and its fights play none; open, each fight plays what its map told.
-  test('the ladder shut or open: the map tells what the fight plays', () async {
+  // The story's feature ladder, shut or open, changes nothing since 2.10.546
+  // (the user's yes of 28 December 2026: the Descent's conditions for every
+  // player, as the Tower's): every new descent tells them on its map and each
+  // fight plays what its map told. (In 2.10.541 to 545 a shut ladder told
+  // none and played none: TowerRun.descentConditionsShut, kept by such a
+  // save.)
+  test(
+      'the ladder shut or open: the map tells what the fight plays, and '
+      'tells it for everyone', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     for (final open in [false, true]) {
       SharedPreferences.setMockInitialValues({});
@@ -110,8 +115,8 @@ void main() {
             professionId: 'warrior',
             seed: seed,
             descent: true);
-        expect(run.descentConditionsShut, !open);
-        expect(TowerRun.fromJson(run.toJson()).descentConditionsShut, !open);
+        expect(run.descentConditionsShut, isFalse);
+        expect(TowerRun.fromJson(run.toJson()).descentConditionsShut, isFalse);
         final map = descentMapOfRun(run);
         for (final node in map.nodes.values) {
           if (descentStopKindOf(node) != null) continue;
@@ -137,11 +142,7 @@ void main() {
           if (page != null) told++;
         }
       }
-      if (open) {
-        expect(told, greaterThan(5));
-      } else {
-        expect(told, 0);
-      }
+      expect(told, greaterThan(5), reason: 'ladder open: $open');
     }
   });
 }

@@ -93,6 +93,7 @@ void main() {
     // 2.10.543 (the simulator plays the app's fight: momentum, Echo, the
     // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
     // was 555 / 60202.
-    expect(pin, (top: 580, floorSum: 60184));
+    // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 580 / 60184.
+    expect(pin, (top: 582, floorSum: 60189));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

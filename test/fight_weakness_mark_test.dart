@@ -46,14 +46,16 @@ void main() {
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en));
     // No kill of its kind, and the starting Perception: before v1.994 the
-    // weakness stayed hidden until a hit found it.
+    // weakness stayed hidden until a hit found it. The hero strikes with
+    // fire (the flame die), since v2.10.545 a weakness the party cannot
+    // strike is not marked.
     await tester.runAsync(() => container
         .read(playerSessionProvider.notifier)
         .loadSession(PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'ownedDiceIds': ['starter_die', 'flame_die'],
-          'equippedDiceId': 'starter_die',
+          'equippedDiceId': 'flame_die',
         })));
     final rat = {
       ..._enemy('harbor_rat'),

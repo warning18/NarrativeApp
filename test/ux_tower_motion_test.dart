@@ -39,7 +39,7 @@ void main() {
       expect(d.inMilliseconds, lessThanOrEqualTo(400));
     }
     // The pouch's tear is the one longer move, 0.8 to 1.2 s (the user).
-    expect(TowerMotion.tear.inMilliseconds, inInclusiveRange(800, 1200));
+    expect(TowerMotion.unlace.inMilliseconds, inInclusiveRange(1400, 1600));
   });
 
   testWidgets(

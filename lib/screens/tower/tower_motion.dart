@@ -65,10 +65,10 @@ class TowerMotion {
   /// A pouch opening.
   static const Duration open = Duration(milliseconds: 320);
 
-  /// A pouch torn apart down its middle, with the zoom into the gap; the
-  /// pouch's cards come at [tearHandOff] of it.
-  static const Duration tear = Duration(milliseconds: 900);
-  static const double tearHandOff = 0.6;
+  /// A pack unlaced and opened (cord pulled, knot undone, mouth open, cards
+  /// out); the table's cards take over at [unlaceHandOff] of it.
+  static const Duration unlace = Duration(milliseconds: 1500);
+  static const double unlaceHandOff = 0.78;
 
   /// A card flying to its tab.
   static const Duration fly = Duration(milliseconds: 380);
@@ -207,16 +207,20 @@ class TowerCardsRise extends StatelessWidget {
       builder: (_, child) {
         final t = Curves.easeOutCubic.transform(scope.animation.value);
         if (t >= 1) return child!;
-        return Opacity(
-          opacity: t.clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(0, -90 * (1 - t)),
-            child: Transform.scale(
-                scale: 0.55 + 0.45 * t,
-                alignment: Alignment.topCenter,
-                child: child),
-          ),
-        );
+        // Pointers pass through the first beat, so a tap that skipped the
+        // opening can never take a card by accident.
+        return IgnorePointer(
+            ignoring: scope.animation.value < 0.6,
+            child: Opacity(
+              opacity: t.clamp(0.0, 1.0),
+              child: Transform.translate(
+                offset: Offset(0, -90 * (1 - t)),
+                child: Transform.scale(
+                    scale: 0.55 + 0.45 * t,
+                    alignment: Alignment.topCenter,
+                    child: child),
+              ),
+            ));
       },
     );
   }

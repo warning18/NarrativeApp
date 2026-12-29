@@ -86,10 +86,12 @@ void main() {
     // shield's ward, Windwalker; the user's yes of 28 December 2026; 23 wins
     // as before): was warrior (5, 368), mage (4, 398), rogue (7, 381),
     // cleric (3, 324), ranger (4, 355).
+    // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was warrior (3, 365), mage (6, 397),
+    // rogue (8, 385), cleric (2, 322), ranger (4, 355); 23 wins, now 29.
     expect(play(), const {
-      'warrior': (3, 365),
-      'mage': (6, 397),
-      'rogue': (8, 385),
+      'warrior': (5, 372),
+      'mage': (9, 406),
+      'rogue': (9, 392),
       'cleric': (2, 322),
       'ranger': (4, 355),
     });
@@ -131,11 +133,13 @@ void main() {
     // 2.10.543 (the simulator plays the app's fight; 38 wins, was 37): was
     // warrior (9, 415), mage (9, 418), rogue (5, 383), cleric (6, 347),
     // ranger (8, 366).
+    // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was warrior (10, 412), mage (9, 408),
+    // rogue (4, 374), cleric (5, 338), ranger (10, 379); 38 wins, now 41.
     expect(play(), const {
-      'warrior': (10, 412),
+      'warrior': (12, 422),
       'mage': (9, 408),
-      'rogue': (4, 374),
-      'cleric': (5, 338),
+      'rogue': (5, 375),
+      'cleric': (5, 341),
       'ranger': (10, 379),
     });
   });
@@ -148,8 +152,10 @@ void main() {
     // 2.10.543 (the simulator plays the app's fight under it; still no told
     // condition, 36 wins, was 35): was warrior (8, 394), mage (9, 407),
     // rogue (5, 364), cleric (6, 354), ranger (7, 350).
+    // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK); a descent begun before gets full pouches too: was warrior
+    // (8, 385); 36 wins, now 39.
     expect(play(), const {
-      'warrior': (8, 385),
+      'warrior': (11, 399),
       'mage': (8, 392),
       'rogue': (5, 377),
       'cleric': (6, 356),
