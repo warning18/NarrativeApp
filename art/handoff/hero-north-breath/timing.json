@@ -1,0 +1,627 @@
+{
+ "dwarf_cleric_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 14,
+   "waist": 25,
+   "feet_still_from": 38
+  }
+ },
+ "dwarf_mage_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 17,
+   "waist": 24,
+   "feet_still_from": 35
+  }
+ },
+ "dwarf_ranger_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 17,
+   "waist": 25,
+   "feet_still_from": 35
+  }
+ },
+ "dwarf_rogue_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 17,
+   "waist": 24,
+   "feet_still_from": 35
+  }
+ },
+ "dwarf_warrior_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 14,
+   "waist": 26,
+   "feet_still_from": 36
+  }
+ },
+ "elf_cleric_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 16,
+   "waist": 24,
+   "feet_still_from": 35
+  }
+ },
+ "elf_mage_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 13,
+   "waist": 24,
+   "feet_still_from": 37
+  }
+ },
+ "elf_ranger_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 15,
+   "waist": 26,
+   "feet_still_from": 35
+  }
+ },
+ "elf_rogue_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 15,
+   "waist": 24,
+   "feet_still_from": 39
+  }
+ },
+ "elf_warrior_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 17,
+   "waist": 24,
+   "feet_still_from": 35
+  }
+ },
+ "human_cleric_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 15,
+   "waist": 26,
+   "feet_still_from": 35
+  }
+ },
+ "human_mage_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 14,
+   "waist": 22,
+   "feet_still_from": 36
+  }
+ },
+ "human_ranger_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 14,
+   "waist": 25,
+   "feet_still_from": 37
+  }
+ },
+ "human_rogue_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 12,
+   "waist": 22,
+   "feet_still_from": 37
+  }
+ },
+ "human_warrior_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 14,
+   "waist": 22,
+   "feet_still_from": 37
+  }
+ },
+ "orc_cleric_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 16,
+   "waist": 25,
+   "feet_still_from": 35
+  }
+ },
+ "orc_mage_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 14,
+   "waist": 25,
+   "feet_still_from": 36
+  }
+ },
+ "orc_ranger_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 15,
+   "waist": 26,
+   "feet_still_from": 36
+  }
+ },
+ "orc_rogue_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 13,
+   "waist": 24,
+   "feet_still_from": 34
+  }
+ },
+ "orc_warrior_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 15,
+   "waist": 26,
+   "feet_still_from": 34
+  }
+ },
+ "voidkin_cleric_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 13,
+   "waist": 24,
+   "feet_still_from": 39
+  }
+ },
+ "voidkin_mage_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 16,
+   "waist": 27,
+   "feet_still_from": 39
+  }
+ },
+ "voidkin_ranger_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 13,
+   "waist": 27,
+   "feet_still_from": 40
+  }
+ },
+ "voidkin_rogue_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 13,
+   "waist": 28,
+   "feet_still_from": 40
+  }
+ },
+ "voidkin_warrior_north": {
+  "frame_w": 48,
+  "frames": 6,
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ms": [
+   2448,
+   544,
+   408,
+   2448,
+   544,
+   408
+  ],
+  "bounds_rows": {
+   "neck": 15,
+   "waist": 24,
+   "feet_still_from": 40
+  }
+ }
+}
