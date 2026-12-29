@@ -6,6 +6,7 @@
 // favour is always counted, the rewards wait for the switch (Settings,
 // Tower: Clan rank), so none of this shows with it off.
 import '../../data/tower/tower_clans_open.dart' show towerClansOpenOn;
+import '../../widgets/tap_notice.dart' show showTapSnackBar;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -170,18 +171,17 @@ class TowerClanRow extends ConsumerWidget {
     return GestureDetector(
       key: Key('tower_clan_$clan'),
       behavior: HitTestBehavior.opaque,
-      onTap: () => ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-            content: Text([
-          // The rank's name moved here from the tile (pips say the rank).
-          if (rank >= 1) '$rank \u00b7 ${towerClanRankName(ref, rank)}',
-          if (towerClanMotto(ref, clan).isNotEmpty) towerClanMotto(ref, clan),
-          if (next != null)
-            tr(ref, 'tower_clan_next_at')
-                .replaceAll('{n}', '${rank + 1}')
-                .replaceAll('{what}', tr(ref, 'tower_clan_next_${rank + 1}')),
-        ].join('\n')))),
+      onTap: () => showTapSnackBar(
+          context,
+          Text([
+            // The rank's name moved here from the tile (pips say the rank).
+            if (rank >= 1) '$rank \u00b7 ${towerClanRankName(ref, rank)}',
+            if (towerClanMotto(ref, clan).isNotEmpty) towerClanMotto(ref, clan),
+            if (next != null)
+              tr(ref, 'tower_clan_next_at')
+                  .replaceAll('{n}', '${rank + 1}')
+                  .replaceAll('{what}', tr(ref, 'tower_clan_next_${rank + 1}')),
+          ].join('\n'))),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
         decoration: BoxDecoration(

@@ -22,6 +22,7 @@ import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_notices.dart';
 
 void main() {
   testWidgets(
@@ -79,6 +80,7 @@ void main() {
     await tapKey('tower_continue');
     await settle(10);
 
+    await closeTowerArrival(tester);
     // Into the warden's fight: the flag by the fire, or the Fight button.
     final fight = find.byWidgetPredicate((w) => switch (w.key) {
           ValueKey<String>(:final value) => value == 'tower_foe_banner' ||

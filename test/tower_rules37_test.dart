@@ -39,6 +39,21 @@ void main() {
     }
   });
 
+  test("a climb begun on rules 36 keeps its sky: the user's rain", () {
+    final old = towerStart(
+        seed: userSeed,
+        raceId: 'human',
+        professionId: 'cleric',
+        data: data,
+        rules: 36);
+    expect(old.clearStart, isFalse);
+    for (var f = 1; f <= 5; f++) {
+      expect(towerRunSkyOf(old, f).kind, WeatherKind.rain, reason: 'floor $f');
+    }
+    expect(towerRunWeatherAt(old.copyWith(floor: 1), 1)?.sky.kind,
+        WeatherKind.rain);
+  });
+
   test('floors 1 to 5 clear on every seed; from floor 6 the same skies', () {
     for (var seed = 0; seed < 300; seed++) {
       for (var f = 1; f <= towerTop; f++) {

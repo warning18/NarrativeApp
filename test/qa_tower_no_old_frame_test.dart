@@ -21,6 +21,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/bundle.dart';
 import 'support/fonts.dart';
@@ -28,6 +30,9 @@ import 'support/pump.dart';
 import 'support/tower_screens_152.dart';
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   freshBundlePerTest();
   setUp(() {
     towerBonfireOn = true;

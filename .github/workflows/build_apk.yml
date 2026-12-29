@@ -21,6 +21,11 @@ concurrency:
 permissions:
   contents: read
 
+# Time limits: a runner sometimes freezes on its first step (the checkout, for
+# half an hour, in December 2026) and GitHub's own limit is six hours. The
+# checkout, about a minute at most, stops after 5 minutes; each job's limit is
+# well above its longest normal time (tests 27 minutes, apk 8). A job stopped
+# this way is run again by hand (Re-run failed jobs).
 jobs:
   secret-scan:
     # Gates every push and PR on no API key, token, or other credential
@@ -30,6 +35,7 @@ jobs:
     # collaborator is added. Runs before the (much slower) Flutter build so
     # a real finding fails fast.
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       # The workflow-level `permissions:` above is contents: read only,
       # which zeroes every other scope -- including pull-requests, which
@@ -40,6 +46,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           # Gitleaks needs real history to diff against, not just the tip
           # commit -- this repo is a couple MB, so fetching it all is cheap.
@@ -61,9 +68,11 @@ jobs:
   # purpose, in its own pull request, with whatever the new one asks for.
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        timeout-minutes: 5
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -97,6 +106,7 @@ jobs:
   # the whole suite.
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -104,6 +114,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           # A pull request is checked out as a merge commit: HEAD^1 is the
           # base, so two commits are enough to list what the PR changes.
@@ -135,6 +146,7 @@ jobs:
   # The release APK, built beside the tests rather than after them.
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     env:
       # When these repository secrets are set (Settings > Secrets and
       # variables > Actions), every release APK is signed with the same
@@ -152,6 +164,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        timeout-minutes: 5
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -215,13 +228,15 @@ jobs:
     # rather than a failure.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       # Only the release step (push-to-main only) actually writes anything
       # (a tag + a GitHub Release).
       contents: write
     steps:
       - name: Every job passed
-        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'skipped') }}
+        # A job stopped by its time limit can report `cancelled`: never a pass.
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
         run: |
           echo "A job failed or was cancelled: ${{ toJSON(needs) }}"
           exit 1
@@ -229,6 +244,7 @@ jobs:
       - name: Checkout repository
         if: github.event_name == 'push'
         uses: actions/checkout@v7
+        timeout-minutes: 5
 
       - name: Download APK
         if: github.event_name == 'push'

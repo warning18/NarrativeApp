@@ -6,7 +6,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'descent_words.dart';
+import 'package:flutter/gestures.dart'
+    show GestureBinding, PointerDownEvent, PointerEvent;
 import 'package:flutter/material.dart';
+import '../../widgets/tap_notice.dart' show noticesWaitForTap;
 
 import '../../combat/combat_engine.dart'
     show SkillPowerKind, applySkillTier, maxSkillTier, skillPowerAt;
@@ -264,14 +267,25 @@ String _towerRippleLine(
 /// header and the four tabs that hang from it.
 const double towerToastTop = 150;
 
-/// The standing toast (a clan's gift taken): the Tower's iron notice, for
-/// four seconds, under the header and below the four tabs. A tap goes through
-/// it to whatever is under it (a face of the placing step, a floor's main
-/// button): it never swallows one, wherever the next step puts its buttons.
+/// The standing toast (a clan's gift taken): the Tower's iron notice, under
+/// the header and below the four tabs, until the player's next tap (2.10.551,
+/// the user: "no timed one please"; four seconds in the tests). That tap goes
+/// through it to whatever is under it (a face of the placing step, a floor's
+/// main button): it never swallows one, wherever the next step puts its
+/// buttons. Toasts that come together show one after the other.
 void showTowerStandingToast(BuildContext context, String text) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
-  // One at a time, as a SnackBar: a new one replaces the one showing.
+  if (noticesWaitForTap && _towerToastShowing != null) {
+    // At most two wait behind the one showing (the manager, 551): the player
+    // never taps a long string of them away; the oldest waiting goes.
+    _towerToastWaiting.add((context, text));
+    while (_towerToastWaiting.length > towerToastsWaitingMax) {
+      _towerToastWaiting.removeAt(0);
+    }
+    return;
+  }
+  // Timed (the tests): one at a time, a new one replaces the one showing.
   _towerToastShowing?.remove();
   _towerToastShowing = null;
   final theme = Theme.of(context);
@@ -291,6 +305,14 @@ void showTowerStandingToast(BuildContext context, String text) {
               if (entry.mounted) entry.remove();
               if (identical(_towerToastShowing, entry)) {
                 _towerToastShowing = null;
+                // The next one in line, if its page is still there.
+                while (_towerToastWaiting.isNotEmpty) {
+                  final (page, next) = _towerToastWaiting.removeAt(0);
+                  if (page.mounted) {
+                    showTowerStandingToast(page, next);
+                    break;
+                  }
+                }
               }
             },
           ));
@@ -298,8 +320,12 @@ void showTowerStandingToast(BuildContext context, String text) {
   overlay.insert(entry);
 }
 
-/// The standing toast on screen, if any.
+/// The standing toast on screen, if any, and those waiting their turn.
 OverlayEntry? _towerToastShowing;
+final List<(BuildContext, String)> _towerToastWaiting = [];
+
+/// How many standing toasts may wait behind the one showing.
+const int towerToastsWaitingMax = 2;
 
 /// How many full-screen steps the standing toast would cover are up (the
 /// place step, an event's card, a reward, the rest, the elder): while any
@@ -383,8 +409,28 @@ class _TowerToastState extends State<_TowerToast> {
         if (mounted && _present && !_ending) setState(() => _shown = true);
       });
     }
-    // A SnackBar's own four seconds, then its fade; it goes with its page.
+    // A SnackBar's own four seconds (the tests), or the next tap while it
+    // shows (the game), then its fade; it goes with its page.
     _watch = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
+    if (noticesWaitForTap) {
+      _routed = true;
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    }
+  }
+
+  bool _routed = false;
+
+  /// A tap anywhere while it shows ends it; the tap goes on.
+  void _onPointer(PointerEvent event) {
+    if (event is PointerDownEvent && _present && _shown && !_ending) {
+      _end();
+    }
+  }
+
+  void _end() {
+    _ending = true;
+    setState(() => _shown = false);
+    _gone = Timer(Motion.base, widget.onDone);
   }
 
   void _tick() {
@@ -405,15 +451,14 @@ class _TowerToastState extends State<_TowerToast> {
       // Held or covered: out at once, its time paused.
       setState(() => _present = _shown = false);
     }
-    if (_seenMs >= 4000) {
-      _ending = true;
-      setState(() => _shown = false);
-      _gone = Timer(Motion.base, widget.onDone);
-    }
+    if (!noticesWaitForTap && _seenMs >= 4000) _end();
   }
 
   @override
   void dispose() {
+    if (_routed) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    }
     _gone?.cancel();
     _watch?.cancel();
     super.dispose();

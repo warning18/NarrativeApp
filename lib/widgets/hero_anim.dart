@@ -25,10 +25,11 @@ bool heroAnimOn = true;
 
 /// The idle strip: nine frames (v2.10.267, Art's head-animated idles: the
 /// head nods and tilts, the body breathes), played ping-pong 0 to 8 and back
-/// to 1 at about 130 ms a frame, so there is no jump at the end.
+/// to 1 at about 260 ms a frame (half the first pace, the user on 2.10.548:
+/// "idle animation is too quick"), so there is no jump at the end.
 const int heroIdleFrames = 9;
 const int heroWalkFrames = 6;
-const int heroIdleFrameMs = 130;
+const int heroIdleFrameMs = 260;
 
 /// The idle frame shown at [step] (one step each [heroIdleFrameMs]): 0, 1 ...
 /// 8, 7 ... 1, 0, 1 ...

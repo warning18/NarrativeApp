@@ -115,6 +115,13 @@ extension _FightColossus on _FightScreenState {
                 .clamp(0, foeShown) /
             foe.maxHealth;
     final incoming = _heroLossTold(hero, items);
+    // A healing face aimed at the hero: its heal, as the other page tells.
+    final heroGain = _awaitingDecision &&
+            !_rolling &&
+            !_over &&
+            !_strikerIds().contains(hero.id)
+        ? (preview?.healing ?? 0)
+        : 0;
     // The strip under the ledge: the plate ends at the ledge (554 dp down
     // the plate); a short screen shows less of the plate's top instead of
     // shrinking the buttons.
@@ -432,12 +439,30 @@ extension _FightColossus on _FightScreenState {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  FightHpText(
-                                      hp: _shownHp(
-                                          'm:${hero.id}', hero.currentHealth),
-                                      maxHp: hero.maxHealth,
-                                      preview: incoming,
-                                      showLoss: true),
+                                  // On a short screen the gauge starts at
+                                  // 126: the line (its tick and heal too)
+                                  // scales down whole before it, as the other
+                                  // page's plate does (QA's bars guard).
+                                  ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                          maxWidth: tight
+                                              ? max(40.0, 120 - heroLeft - 12)
+                                              : double.infinity),
+                                      child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: FightHpText(
+                                              hp: _shownHp('m:${hero.id}',
+                                                  hero.currentHealth),
+                                              maxHp: hero.maxHealth,
+                                              preview: incoming,
+                                              showLoss: true,
+                                              // As on the other floors' plate: the
+                                              // heal of a healing face, the tick
+                                              // before the coming loss (QA, 551).
+                                              gain: heroGain,
+                                              tick: _heroTickStatus(
+                                                  hero, items)))),
                                   const SizedBox(height: 2),
                                   Semantics(
                                       label: '${hero.displayName} '
@@ -899,7 +924,10 @@ extension _FightColossus on _FightScreenState {
       {bool compact = false}) {
     final String? word = switch (_core.core) {
       ProfessionCore.fury => '${tr(ref, 'fury_label')} ${_core.fury}/$furyMax',
-      ProfessionCore.watchfire => '${tr(ref, 'watchfire_label')} ${_core.fire}',
+      // The Tower's cleric plays the Kindler: its fire bar (_compactCore),
+      // as on the other pages, never the Descent's count (the user, 548).
+      ProfessionCore.watchfire when !_kindler =>
+        '${tr(ref, 'watchfire_label')} ${_core.fire}',
       _ => null,
     };
     if (word == null) return null;
@@ -1187,11 +1215,15 @@ class _ColossusScene extends StatefulWidget {
 
 class _ColossusSceneState extends State<_ColossusScene>
     with TickerProviderStateMixin {
+  // The idle at half its first pace (the user on 2.10.548, on the Blank
+  // Judge's page: "idle animation is too quick"): the breath 3.4 -> 6.8 s,
+  // the running strips (chains, flame, snow, sand) over 16 s, not 8. The
+  // blows (hand, slash, dust, shake) keep theirs.
   late final AnimationController _breath = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 3400))
+      vsync: this, duration: const Duration(milliseconds: 6800))
     ..repeat(reverse: true);
   late final AnimationController _loop =
-      AnimationController(vsync: this, duration: const Duration(seconds: 8))
+      AnimationController(vsync: this, duration: const Duration(seconds: 16))
         ..repeat();
   late final AnimationController _hand = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 700));
@@ -1341,7 +1373,7 @@ class _ColossusSceneState extends State<_ColossusScene>
               ? 0.0
               : sin(_shake.value * pi * 10) * 5 * (1 - _shake.value);
           final recoil = reduced ? 0.0 : sin(_hurt.value * pi);
-          // Frames of a running strip: about 6 fps over the 8 s loop.
+          // Frames of a running strip: about 3 fps over the 16 s loop.
           final frame = reduced ? 0 : (_loop.value * 48).floor() % 4;
           final frame6 = reduced ? 0 : (_loop.value * 72).floor() % 6;
           final frame8 = reduced ? 0 : (_loop.value * 64).floor() % 8;

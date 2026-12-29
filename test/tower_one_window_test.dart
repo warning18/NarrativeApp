@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
+import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
 import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
@@ -41,6 +42,12 @@ void main() {
             final step = towerLandingStepOf(next, data);
             if (step != TowerLandingStep.event &&
                 step != TowerLandingStep.store) {
+              return;
+            }
+            // A floor with something to announce: a plain one shows no
+            // arrival (2.10.551).
+            if (towerArrivalEffectsOf(next, towerFloorEffectsOf(next, data))
+                .isEmpty) {
               return;
             }
             found.putIfAbsent(towerEventOf(next, data)!.kind!, () => next);

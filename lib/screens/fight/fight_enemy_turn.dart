@@ -312,11 +312,22 @@ extension _FightEnemyTurn on _FightScreenState {
         // once the blow that crossed it has landed.
         final seq = ++_phaseBannerSeq;
         final banner = (name: phase.nameFor(lang), healed: healed, seq: seq);
-        void clearLater() => Timer(const Duration(milliseconds: 2800), () {
-              if (mounted && _phaseBanner?.seq == seq) {
-                _update(() => _phaseBanner = null);
-              }
-            });
+        // It stays until a tap (2.10.551: no timed notice; that tap goes on),
+        // 2.8 s in the tests.
+        void clear() {
+          if (mounted && _phaseBanner?.seq == seq) {
+            _update(() => _phaseBanner = null);
+          }
+        }
+
+        void clearLater() {
+          if (noticeStay(const Duration(milliseconds: 2800)) case final s?) {
+            Timer(s, clear);
+          } else {
+            onNextTap(clear);
+          }
+        }
+
         if (afterMs > 0) {
           Timer(Duration(milliseconds: afterMs), () {
             if (!mounted || _phaseBannerSeq != seq) return;

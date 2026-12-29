@@ -1,6 +1,8 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
 import '../data/tower/tower_oath_terms.dart' show oathMirePoisonTurns;
+import '../widgets/tap_notice.dart'
+    show afterNextTap, noticeStay, onNextTap, showTapSnackBar;
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
 import 'dart:ui' as ui;
 import 'dart:math';
@@ -1093,7 +1095,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   bool _potionArmed = false;
   Timer? _hurryHintTimer;
+  VoidCallback? _hurryHintUntap;
   Timer? _potionArm;
+  VoidCallback? _potionUntap;
 
   /// The thrown dice's plan for the roll under way (see dice_throw.dart).
   DiceThrowPlan? _throwPlan;
@@ -1113,6 +1117,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
   final OverlayPortalController _toastPortal = OverlayPortalController();
   double _toastWidth = 0;
   Timer? _anomalyToastTimer;
+  VoidCallback? _anomalyToastUntap;
   String _throwKey = '';
 
   /// Reduced motion: the dice are not thrown, they are there.
@@ -1342,13 +1347,16 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _foeReadTimer?.cancel();
     _tapGuard?.cancel();
     _potionArm?.cancel();
+    _potionUntap?.call();
     _hurryHintTimer?.cancel();
+    _hurryHintUntap?.call();
     _settleTimer?.cancel();
     for (final t in _hpTimers.values) {
       t.cancel();
     }
     _skipFoeBeat();
     _anomalyToastTimer?.cancel();
+    _anomalyToastUntap?.call();
     _anomalyToast.dispose();
     _shakeController.dispose();
     _vfx.removeImpactListener(_onVfxImpact);
@@ -1587,6 +1595,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
                       descent: ref.read(towerProvider).value?.run?.isDescent ??
                           false)
                   : 'fight_not_over_notice'),
+          duration: noticeStay(const Duration(milliseconds: 2200)),
         );
       },
       child: Scaffold(

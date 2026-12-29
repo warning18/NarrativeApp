@@ -71,14 +71,14 @@ final List<int> oathDominionAttack = [1, 2, 3];
 
 /// Dominion: whether the bonus is on every hit (a Skill face's strike
 /// too), not on Attack faces alone (the variant put to the user).
-bool oathDominionAllHits = false;
+bool oathDominionAllHits = true;
 
 /// Dominion's cost, by kind (the variants put to the user): a roll fewer
 /// each round ([rollLess]), or the Defend faces block
 /// [oathDominionBlockShare] ([blockHalf]).
 enum OathDominionCost { rollLess, blockHalf }
 
-OathDominionCost oathDominionCost = OathDominionCost.blockHalf;
+OathDominionCost oathDominionCost = OathDominionCost.rollLess;
 
 /// Dominion's cost [OathDominionCost.blockHalf]: what a Defend face still
 /// blocks.
@@ -86,19 +86,19 @@ double oathDominionBlockShare = 0.5;
 
 /// The oath's die comes as step II's reward (the guardian of floor 15, a
 /// descent's depth 12), not with the oath (the manager's variant B).
-bool oathDieAtTwo = false;
+bool oathDieAtTwo = true;
 
 /// Dominion's cost: rolls a round taken away.
 int oathDominionRollsLess = 1;
 
 /// Vigil: the heal at the start of each round, by level.
-final List<int> oathVigilHeal = [2, 3, 4];
+final List<int> oathVigilHeal = [1, 2, 3];
 
 /// Vigil's cost: what each hit loses (never below 1).
-int oathVigilHitLess = 1;
+int oathVigilHitLess = 3;
 
 /// Compact: the share of a blocked blow sent back to the foe, by level.
-final List<double> oathCompactThorns = [0.5, 2 / 3, 1.0];
+final List<double> oathCompactThorns = [0.25, 0.4, 0.55];
 
 /// Compact's cost, by kind (the variants put to the user): Heal faces heal
 /// [oathCompactHealShare] ([healHalf]), the hits deal 1 less ([hitLess]),
@@ -108,7 +108,7 @@ enum OathCompactCost { healHalf, hitLess, rollLess }
 OathCompactCost oathCompactCost = OathCompactCost.hitLess;
 
 /// Compact's cost [OathCompactCost.hitLess]: what each hit loses.
-int oathCompactHitLess = 1;
+int oathCompactHitLess = 2;
 
 /// Compact's cost: what a Heal face still heals.
 double oathCompactHealShare = 0.5;
@@ -117,7 +117,7 @@ double oathCompactHealShare = 0.5;
 final List<int> oathMirePoison = [1, 2, 3];
 
 /// Mire's cost: the poison on the hero as each fight opens.
-int oathMireStartPoison = 1;
+int oathMireStartPoison = 3;
 
 /// The rounds Mire's poison (on a foe or on the hero) lasts.
 int oathMirePoisonTurns = 3;

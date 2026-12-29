@@ -28,6 +28,8 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_check_roll.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -36,6 +38,9 @@ import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
   towerPinRulesOff();
   final shots = Platform.environment['UX_SHOTS'];

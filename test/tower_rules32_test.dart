@@ -102,7 +102,8 @@ void main() {
       () {
     for (var seed = 1; seed <= 300; seed++) {
       final run = descent(seed: seed);
-      final kinds = descentSkyKindsOf(seed);
+      // Rules 37: a descent begun now clears its first stretch.
+      final kinds = descentSkyKindsOf(seed, clearStart: run.clearStart);
       for (var depth = 1; depth <= descentDepths; depth++) {
         final w = towerRunWeatherAt(run.copyWith(floor: depth), depth)!;
         expect(w.sky.kind, kinds[(depth - 1) ~/ descentSkyStretch]);

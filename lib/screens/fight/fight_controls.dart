@@ -945,7 +945,8 @@ extension _FightControls on _FightScreenState {
       showImmersiveNotice(c,
           icon: icon,
           message: message,
-          duration: duration ?? const Duration(milliseconds: 2200));
+          // Until a tap (2.10.551: no timed notice); timed in the tests.
+          duration: noticeStay(duration ?? const Duration(milliseconds: 2200)));
       return;
     }
     _fightNoticeShow(icon, message);

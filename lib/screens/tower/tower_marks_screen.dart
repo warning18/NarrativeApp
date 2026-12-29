@@ -4,6 +4,7 @@
 import '../../data/tower/tower_clans_open.dart'
     show towerCallingsOpenOn, towerClansOpenOn, towerUnlockOffered;
 import '../../widgets/fit_title.dart';
+import '../../widgets/tap_notice.dart' show showTapSnackBar;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,10 +80,8 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
               // The first unlock's price does not last: a tap on the row says
               // so (#1744), as a tap on a shut perk says why.
               onTap: progress.firstUnlockPriceOn(u)
-                  ? () => ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(SnackBar(
-                        content: Text(tr(ref, 'tower_unlock_price_note'))))
+                  ? () => showTapSnackBar(
+                      context, Text(tr(ref, 'tower_unlock_price_note')))
                   : null,
               child: InkPaperPanel(
                 key: Key('tower_unlock_${u.id}'),

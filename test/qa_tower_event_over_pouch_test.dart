@@ -64,6 +64,8 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_popins.dart'
     show towerEventHeaded, towerEventOneSheet;
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
 
 import 'support/fight_page_driver.dart';
 import 'support/mocks.dart';
@@ -105,6 +107,9 @@ const _plain = {
 };
 
 void main() {
+  // The notices close by themselves here, as before 2.10.551 (QA's choice B).
+  setUp(() => noticesWaitForTap = false);
+  tearDown(() => noticesWaitForTap = true);
   // Each case starts the app again: without these the second one never gets
   // its sprites, nor a Fight button.
   setUp(() {

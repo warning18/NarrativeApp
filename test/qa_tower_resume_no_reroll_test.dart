@@ -30,6 +30,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'dart:math';
 
 import 'support/pump.dart';
+import 'support/tower_notices.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
 
@@ -191,6 +192,7 @@ void main() {
       expect(await saved(), before,
           reason: 'resume ${i + 1} changed the saved run');
       // Back to the menu.
+      await closeTowerArrival(tester);
       await tester.tap(find.byIcon(Icons.arrow_back).first);
       await settle();
       await tester.tap(find.byIcon(Icons.arrow_back).first);

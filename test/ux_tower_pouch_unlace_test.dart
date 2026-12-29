@@ -76,10 +76,10 @@ void main() {
         reason: 'mid-opening the pack taken is being unlaced');
     expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
         reason: 'the table has not moved on yet');
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 900));
     expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
         reason: 'the cards are still coming out of the open pack');
-    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 900));
     await settle(10);
     expect(find.byKey(const Key('tower_pouch_step')), findsNothing,
         reason: 'the opening is over, the cards of the offer stand alone');

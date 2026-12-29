@@ -1,0 +1,96 @@
+ranger_tower_boss5 seed 1 floor 5: brine_jack
+ranger_tower_2foes seed 1 floor 8: street_bandit, slum_thug
+ranger_tower_boss10 seed 1 floor 10: inquisition_legate
+ranger_tower_1foes seed 1 floor 11: angel_sentinel
+ranger_tower_boss15 seed 1 floor 15: hollow_court_zealot
+ranger_tower_oath seed 1 floor 15: clanOath
+ranger_tower_boss20 seed 1 floor 20: claimant_morrow
+ranger_tower_3foes seed 1 floor 21: hollow_reflection, drowned_pilgrim, slum_thug
+ranger_tower_boss25 seed 1 floor 25: strand_colossus
+ranger_tower_boss30 seed 2 floor 30: void_sovereign
+ranger_tower_merge seed 30 floor 19: rankUp, rankUp, skill, fuse
+ranger_descent_boss6 seed 1 depth 6: descent_stone_sentinel
+ranger_descent_2foes seed 1 depth 7: descent_crow_expedition, descent_crow_expedition
+ranger_descent_1foes seed 1 depth 8: descent_jaguar
+ranger_descent_boss12 seed 3 depth 12: descent_bone_keeper
+ranger_descent_oath seed 3 depth 15: clanOath
+ranger_descent_boss18 seed 6 depth 18: descent_waking_finger
+ranger_descent_3foes seed 16 depth 19: descent_crow_expedition, descent_crow_expedition, descent_crow_expedition
+ranger_descent_boss24 seed 46 depth 24: descent_gardener
+rogue_tower_boss5 seed 1 floor 5: brine_jack
+rogue_tower_1foes seed 1 floor 7: wreck_scavenger
+rogue_tower_2foes seed 1 floor 8: street_bandit, slum_thug
+rogue_tower_boss10 seed 1 floor 10: inquisition_legate
+rogue_tower_boss15 seed 1 floor 15: hollow_court_zealot
+rogue_tower_oath seed 1 floor 15: clanOath
+rogue_tower_boss20 seed 1 floor 20: claimant_morrow
+rogue_tower_3foes seed 1 floor 21: hollow_reflection, drowned_pilgrim, slum_thug
+rogue_tower_boss25 seed 1 floor 25: strand_colossus
+rogue_tower_boss30 seed 5 floor 30: void_sovereign
+rogue_tower_merge seed 26 floor 16: rankUp, skill, statPick, fuse
+rogue_descent_boss6 seed 1 depth 6: descent_stone_sentinel
+rogue_descent_2foes seed 1 depth 7: descent_crow_expedition, descent_crow_expedition
+rogue_descent_1foes seed 1 depth 8: descent_jaguar
+rogue_descent_boss12 seed 3 depth 12: descent_bone_keeper
+rogue_descent_oath seed 3 depth 15: clanOath
+rogue_descent_3foes seed 3 depth 22: descent_relic_hunters, descent_relic_hunters, descent_relic_hunters
+rogue_descent_boss18 seed 6 depth 18: descent_waking_finger
+rogue_descent_boss24 seed 14 depth 24: descent_gardener
+cleric_tower_boss5 seed 1 floor 5: brine_jack
+cleric_tower_2foes seed 1 floor 8: street_bandit, slum_thug
+cleric_tower_boss10 seed 1 floor 10: inquisition_legate
+cleric_tower_1foes seed 1 floor 11: angel_sentinel
+cleric_tower_boss15 seed 1 floor 15: hollow_court_zealot
+cleric_tower_oath seed 1 floor 15: clanOath
+cleric_tower_boss20 seed 1 floor 20: claimant_morrow
+cleric_tower_3foes seed 1 floor 21: hollow_reflection, drowned_pilgrim, slum_thug
+cleric_tower_boss25 seed 1 floor 25: strand_colossus
+cleric_tower_merge seed 3 floor 16: spell, rankUp, statPick, rare, fuse
+cleric_tower_boss30 seed 5 floor 30: void_sovereign
+cleric_descent_boss6 seed 1 depth 6: descent_stone_sentinel
+cleric_descent_2foes seed 1 depth 7: descent_crow_expedition, descent_crow_expedition
+cleric_descent_1foes seed 1 depth 8: descent_jaguar
+cleric_descent_boss12 seed 3 depth 12: descent_bone_keeper
+cleric_descent_oath seed 3 depth 15: clanOath
+cleric_descent_3foes seed 3 depth 22: descent_relic_hunters, descent_relic_hunters, descent_relic_hunters
+cleric_descent_boss18 seed 6 depth 18: descent_waking_finger
+cleric_descent_merge seed 13 depth 14: spell, skill, statPick, fuse
+cleric_descent_boss24 seed 14 depth 24: descent_gardener
+warrior_tower_boss5 seed 1 floor 5: brine_jack
+warrior_tower_1foes seed 1 floor 7: wreck_scavenger
+warrior_tower_2foes seed 1 floor 8: street_bandit, slum_thug
+warrior_tower_boss10 seed 1 floor 10: inquisition_legate
+warrior_tower_boss15 seed 1 floor 15: hollow_court_zealot
+warrior_tower_oath seed 1 floor 15: clanOath
+warrior_tower_boss20 seed 1 floor 20: claimant_morrow
+warrior_tower_3foes seed 1 floor 21: hollow_reflection, drowned_pilgrim, slum_thug
+warrior_tower_boss25 seed 1 floor 25: strand_colossus
+warrior_tower_boss30 seed 1 floor 30: void_sovereign
+warrior_descent_boss6 seed 1 depth 6: descent_stone_sentinel
+warrior_descent_2foes seed 1 depth 7: descent_crow_expedition, descent_crow_expedition
+warrior_descent_1foes seed 1 depth 8: descent_jaguar
+warrior_descent_boss12 seed 3 depth 12: descent_bone_keeper
+warrior_descent_oath seed 3 depth 15: clanOath
+warrior_descent_boss18 seed 6 depth 18: descent_waking_finger
+warrior_descent_3foes seed 15 depth 19: descent_relic_hunters, descent_relic_hunters, descent_relic_hunters
+warrior_descent_boss24 seed 23 depth 24: descent_gardener
+mage_tower_boss5 seed 1 floor 5: brine_jack
+mage_tower_1foes seed 1 floor 7: wreck_scavenger
+mage_tower_2foes seed 1 floor 8: street_bandit, slum_thug
+mage_tower_boss10 seed 1 floor 10: inquisition_legate
+mage_tower_boss15 seed 1 floor 15: hollow_court_zealot
+mage_tower_oath seed 1 floor 15: clanOath
+mage_tower_boss20 seed 1 floor 20: claimant_morrow
+mage_tower_3foes seed 1 floor 21: hollow_reflection, drowned_pilgrim, slum_thug
+mage_tower_boss25 seed 1 floor 25: strand_colossus
+mage_tower_merge seed 3 floor 16: skill, statPick, rankUp, rare, fuse
+mage_tower_boss30 seed 7 floor 30: void_sovereign
+mage_descent_boss6 seed 1 depth 6: descent_stone_sentinel
+mage_descent_2foes seed 1 depth 7: descent_crow_expedition, descent_crow_expedition
+mage_descent_1foes seed 1 depth 8: descent_jaguar
+mage_descent_oath seed 2 depth 15: clanOath
+mage_descent_boss12 seed 3 depth 12: descent_bone_keeper
+mage_descent_3foes seed 3 depth 22: descent_relic_hunters, descent_relic_hunters, descent_relic_hunters
+mage_descent_boss18 seed 6 depth 18: descent_waking_finger
+mage_descent_merge seed 10 depth 6: skill, skill, statPick, fuse
+mage_descent_boss24 seed 14 depth 24: descent_gardener

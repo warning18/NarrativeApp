@@ -69,6 +69,7 @@ void main() {
 
       await tapKey('menu_tower');
       await tapKey('tower_continue');
+      await dismissPopins(tester);
       await tapKey('tower_fight');
       await settle(12);
       // The foes' dice are thrown first (about 1.3 s, longer on a slow

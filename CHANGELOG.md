@@ -8,6 +8,18 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.551+1633]
+
+- **Nothing closes by itself any more.** In the Tower, the Descent and the fight, every notice waits for your tap: a floor's announcement (an Armoured foe, the weather), the ambush, a check's die, a fused card, the notes at the top, a giant's new phase, the hints, the tips you hold your finger on. A tap anywhere closes it. A box over the page keeps that tap, so it never picks a door by accident; a line at the top lets it go through, so it never stands in front of a button. "Tap to close" is written where a box waits. At most two notes wait their turn. A floor with nothing to announce shows no band at all: its number is at the top.
+- **The potion waits for you.** Its first tap says what it gives; a tap on it drinks, a tap anywhere else lets it go. No time limit.
+- **The Kindler's fire shows on the giants' page.** On the Blank Judge's floor (and the other giants') the cleric saw an old "Watchfire" count; it now shows the fire bar ("FIRE 9/31") as on every other floor. The hero's line there also tells the burn or poison a coming blow holds and a healing face's heal.
+- **Slower breathing.** Every idle animation runs at half its speed: the heroes, the foes' breath, the bosses, the giants (their breath, chains, flames and snow), the people by the fire. Blows keep their pace.
+- **The pack opens more slowly** (2.4 s instead of 1.5, a tap still skips it), and no words stand under the packs.
+
+## [2.10.550+1632]
+
+- **The first floors are plain and clear.** A new climb's floors 1 to 5 are under a clear sky, so the first fight is a standard one: no rain, fog or storm, no ambush, no dark (a new descent's depths 1 to 6 too). The weather starts at floor 6, five floors at a time, told ahead as before. A climb or a descent already under way keeps its sky.
+
 ## [2.10.549+1631]
 
 - **No locked starting die before you earn anything.** A calling with no mastery points no longer shows the locked "Starting die" row on the character page; it comes back with the first point, and a die you have unlocked always shows.
