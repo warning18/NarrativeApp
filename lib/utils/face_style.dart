@@ -115,9 +115,14 @@ FaceKind faceKind(String type, {Map<String, dynamic>? skill}) {
 /// The colour key for dice: one small chip per effect, so the colours on
 /// the faces read without guessing.
 class FaceColorLegend extends StatelessWidget {
-  const FaceColorLegend({super.key, required this.language});
+  const FaceColorLegend(
+      {super.key, required this.language, this.large = false});
 
   final AppLanguage language;
+
+  /// The fight page's sheet (v2.10.553): 16 dp icons and 14 dp words; the story
+  /// pages keep their own sizes.
+  final bool large;
 
   static const List<FaceKind> kinds = [
     FaceKind.attack,
@@ -180,12 +185,14 @@ class FaceColorLegend extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(kind.icon, size: IconSize.s16, color: kind.color),
+                        Icon(kind.icon,
+                            size: large ? IconSize.s16 : IconSize.inline,
+                            color: kind.color),
                         const SizedBox(width: 3),
                         Text(
                           trFor(language, kind.labelKey),
                           style: TextStyle(
-                              fontSize: 14,
+                              fontSize: large ? 14 : 11,
                               color: kind.color,
                               fontWeight: FontWeight.w600),
                         ),

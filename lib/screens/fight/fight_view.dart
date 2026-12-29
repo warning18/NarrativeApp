@@ -1363,7 +1363,7 @@ extension _FightView on _FightScreenState {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 14),
+                    style: const TextStyle(fontSize: 9),
                   ),
           ),
           SizedBox(
@@ -1808,17 +1808,21 @@ extension _FightView on _FightScreenState {
       scrollControlled: false,
       raised: true,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
+        final newPage = _simple || _colossus != null;
         final theme0 = Theme.of(sheetContext);
         // Nothing under 14 dp on this sheet (the user: the panel opened from
         // the die is too small): the words 14 to 20, the faces larger.
-        final theme = theme0.copyWith(
-            textTheme: theme0.textTheme.copyWith(
-          titleMedium: theme0.textTheme.titleMedium?.copyWith(fontSize: 20),
-          titleSmall: theme0.textTheme.titleSmall?.copyWith(fontSize: 16),
-          bodyMedium: theme0.textTheme.bodyMedium?.copyWith(fontSize: 16),
-          bodySmall: theme0.textTheme.bodySmall?.copyWith(fontSize: 14),
-          labelSmall: theme0.textTheme.labelSmall?.copyWith(fontSize: 14),
-        ));
+        final theme = !newPage
+            ? theme0
+            : theme0.copyWith(
+                textTheme: theme0.textTheme.copyWith(
+                titleMedium:
+                    theme0.textTheme.titleMedium?.copyWith(fontSize: 20),
+                titleSmall: theme0.textTheme.titleSmall?.copyWith(fontSize: 16),
+                bodyMedium: theme0.textTheme.bodyMedium?.copyWith(fontSize: 16),
+                bodySmall: theme0.textTheme.bodySmall?.copyWith(fontSize: 14),
+                labelSmall: theme0.textTheme.labelSmall?.copyWith(fontSize: 14),
+              ));
         final face = shown;
         final info = infoOf(face);
         final preview = info.preview;
@@ -1830,7 +1834,6 @@ extension _FightView on _FightScreenState {
         final nudgeTo = info.nudgeTo;
         // Scrolls: a face with keywords, a curse and a nudge to offer
         // runs taller than a phone's sheet.
-        final newPage = _simple || _colossus != null;
         // The new pages: the six faces in one small row under the outcome,
         // no labels (the sheet has little room).
         final facesRow = faces.isEmpty
@@ -1948,22 +1951,37 @@ extension _FightView on _FightScreenState {
                   ),
                 ]),
                 const SizedBox(height: 4),
+                // The faces: one row up to six, two rows from seven (an 8, 10
+                // or 12-face die), every tile square, none squeezed.
                 if (faces.isNotEmpty)
-                  Row(children: [
-                    for (var i = 0; i < faces.length; i++)
-                      Expanded(
-                          child: Center(
-                              child: _buildMiniFace(
-                                  faces[i],
-                                  i,
-                                  i == rolled.faceIndex,
-                                  accent,
-                                  actor,
-                                  sheetContext,
-                                  compact: true,
-                                  isShown: i == face.faceIndex,
-                                  onTap: (f) => setSheet(() => shown = f)))),
-                  ]),
+                  LayoutBuilder(builder: (context, box) {
+                    final perRow = faces.length <= 6
+                        ? faces.length
+                        : (faces.length / 2).ceil();
+                    final tile = min(faces.length <= 6 ? 46.0 : 34.0,
+                        box.maxWidth / perRow - 6);
+                    Widget cell(int i) => _buildMiniFace(faces[i], i,
+                        i == rolled.faceIndex, accent, actor, sheetContext,
+                        compact: true,
+                        tile: tile,
+                        isShown: i == face.faceIndex,
+                        onTap: (f) => setSheet(() => shown = f));
+                    final rows = faces.length <= 6 ? 1 : 2;
+                    return Column(children: [
+                      for (var r = 0; r < rows; r++)
+                        Padding(
+                          padding: EdgeInsets.only(top: r == 0 ? 0 : 4),
+                          child: Row(children: [
+                            for (var c = 0; c < perRow; c++)
+                              Expanded(
+                                  child: Center(
+                                      child: r * perRow + c < faces.length
+                                          ? cell(r * perRow + c)
+                                          : const SizedBox.shrink())),
+                          ]),
+                        ),
+                    ]);
+                  }),
                 const SizedBox(height: 4),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (element != 'None') ...[
@@ -2014,7 +2032,7 @@ extension _FightView on _FightScreenState {
                             ] else
                               TextSpan(text: result),
                           ]),
-                          maxLines: 3,
+                          maxLines: faces.length > 6 ? 2 : 3,
                           textScaler: MediaQuery.textScalerOf(sheetContext)
                               .clamp(maxScaleFactor: 1.15),
                           overflow: TextOverflow.ellipsis,
@@ -2060,9 +2078,20 @@ extension _FightView on _FightScreenState {
                       Icon(keyword.icon, size: 16, color: keyword.color),
                       const SizedBox(width: 4),
                       Expanded(
-                          child: Text(trFor(lang, keywordLabelKey(keyword)),
+                          child: Text(
+                              '${trFor(lang, keywordLabelKey(keyword))}'
+                              '${keyword == FaceKeyword.growth && growth > 0 ? ' (+$growth)' : ''}',
                               style: theme.textTheme.bodySmall)),
                     ]),
+                  ),
+                if (face.type == 'Skill' && face.isChanneled)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                        trFor(lang, 'channeled_face_note').replaceAll('{face}',
+                            trFor(lang, basicFaceLabelKey(face.channeledFrom))),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(fontStyle: FontStyle.italic)),
                   ),
                 if (cursed)
                   Padding(
@@ -2081,6 +2110,7 @@ extension _FightView on _FightScreenState {
                 // line), while a choice is waiting and the text is not large.
                 if (onTable &&
                     _awaitingDecision &&
+                    faces.length <= 6 &&
                     MediaQuery.sizeOf(sheetContext).height >= 700 &&
                     MediaQuery.textScalerOf(sheetContext).scale(10) <= 11.5)
                   Padding(
@@ -2121,14 +2151,16 @@ extension _FightView on _FightScreenState {
                 Row(
                   children: [
                     Container(
-                      width: 56,
-                      height: 56,
+                      width: newPage ? 56 : 48,
+                      height: newPage ? 56 : 48,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: _faceKindOf(face).color.withValues(alpha: 0.16),
                         border: Border.all(color: accent, width: 2),
                       ),
-                      child: Center(child: _buildFaceGlyph(face, size: 32)),
+                      child: Center(
+                          child:
+                              _buildFaceGlyph(face, size: newPage ? 32 : 26)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -2253,7 +2285,7 @@ extension _FightView on _FightScreenState {
                   ),
                 ],
                 const SizedBox(height: 12),
-                FaceColorLegend(language: lang),
+                FaceColorLegend(language: lang, large: newPage),
                 const SizedBox(height: 10),
                 Text(trFor(lang, 'lock_hint'),
                     style: theme.textTheme.labelSmall),
@@ -2275,6 +2307,7 @@ extension _FightView on _FightScreenState {
     BuildContext sheetContext, {
     bool isShown = false,
     bool compact = false,
+    double? tile,
     void Function(DiceFaceResult face)? onTap,
   }) {
     final assigned = applyFaceAssignment(
@@ -2292,13 +2325,13 @@ extension _FightView on _FightScreenState {
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null ? null : () => onTap(face),
       child: SizedBox(
-        width: compact ? 52 : 68,
+        width: compact ? (tile ?? 46) + 6 : 60,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: compact ? 46 : 52,
-              height: compact ? 46 : 52,
+              width: compact ? (tile ?? 46) : 40,
+              height: compact ? (tile ?? 46) : 40,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: _faceKindOf(face)
@@ -2317,12 +2350,15 @@ extension _FightView on _FightScreenState {
               ),
               child: Stack(
                 children: [
-                  Center(child: _buildFaceGlyph(face, size: compact ? 30 : 32)),
+                  Center(
+                      child: _buildFaceGlyph(face,
+                          size: compact ? (tile ?? 46) * 0.65 : 22)),
                   if (face.keywords.isNotEmpty)
                     Positioned(
                       top: 1,
                       left: 1,
-                      child: FaceKeywordBadges(face.keywords, size: 12),
+                      child: FaceKeywordBadges(face.keywords,
+                          size: compact ? 12 : 9),
                     ),
                 ],
               ),
