@@ -170,19 +170,18 @@ class _TowerGainWatchState extends ConsumerState<TowerGainWatch>
       animation: _pulse,
       builder: (context, child) {
         final p = _pulse.isAnimating ? math.sin(math.pi * _pulse.value) : 0.0;
+        // The glow only while it pulses: a decorated box takes taps, and the
+        // hero's seat lets them through (QA's fire page).
+        if (p <= 0) return child!;
         return Transform.scale(
           scale: 1 + 0.18 * p,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              boxShadow: [
-                if (p > 0)
-                  BoxShadow(
-                    color: inkGold.withValues(alpha: 0.9 * p),
-                    blurRadius: 12 * p,
-                    spreadRadius: 2 * p,
-                  ),
-              ],
-            ),
+            decoration: BoxDecoration(boxShadow: [
+              BoxShadow(
+                  color: inkGold.withValues(alpha: 0.9 * p),
+                  blurRadius: 12 * p,
+                  spreadRadius: 2 * p),
+            ]),
             child: child,
           ),
         );
@@ -345,26 +344,32 @@ class TowerBookmarkPanel extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                tab(
-                  TowerBookmark.stats,
-                  'assets/visuals/ink/bm_stats.png',
-                  'tower_bm_stats',
-                ),
-                tab(
-                  TowerBookmark.gear,
-                  'assets/visuals/ink/bm_gear.png',
-                  'tower_bm_gear',
-                ),
-                tab(
-                  TowerBookmark.dice,
-                  'assets/visuals/ink/bm_dice.png',
-                  'tower_bm_dice',
-                ),
-                tab(
-                  TowerBookmark.spells,
-                  'assets/visuals/ink/bm_spells.png',
-                  'tower_bm_spells',
-                ),
+                // Only the tabs the climb has opened (the Tower's discovery:
+                // Spells with Dice).
+                if (towerShows(ref, 'stats'))
+                  tab(
+                    TowerBookmark.stats,
+                    'assets/visuals/ink/bm_stats.png',
+                    'tower_bm_stats',
+                  ),
+                if (towerShows(ref, 'gear'))
+                  tab(
+                    TowerBookmark.gear,
+                    'assets/visuals/ink/bm_gear.png',
+                    'tower_bm_gear',
+                  ),
+                if (towerShows(ref, 'dice'))
+                  tab(
+                    TowerBookmark.dice,
+                    'assets/visuals/ink/bm_dice.png',
+                    'tower_bm_dice',
+                  ),
+                if (towerShows(ref, 'dice'))
+                  tab(
+                    TowerBookmark.spells,
+                    'assets/visuals/ink/bm_spells.png',
+                    'tower_bm_spells',
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: TowerBookClose(

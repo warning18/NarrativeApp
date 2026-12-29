@@ -127,7 +127,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('the card taken lands on its tab', (tester) async {
+  testWidgets('the card taken lands on the hero\'s portrait', (tester) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final data = towerDataFromAssets();
@@ -168,13 +168,14 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_confirm')).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    // A frame before it lands (the flight is 380 ms): the card is on its tab.
+    // A frame before it lands (the flight is 380 ms): the card is on the portrait.
     await tester.pump(const Duration(milliseconds: 315));
     final card = find.byKey(const Key('tower_flying_card'));
     expect(card, findsWidgets);
-    final tab = tester.getCenter(find.byKey(const Key('tower_bookmark_gear')));
-    expect((tester.getCenter(card.first) - tab).distance, lessThan(6),
-        reason: 'the card lands on the tab it changed');
+    final portrait =
+        tester.getCenter(find.byKey(const Key('tower_hero_portrait')));
+    expect((tester.getCenter(card.first) - portrait).distance, lessThan(6),
+        reason: 'the card lands on the hero\'s portrait');
     await tester.pump(const Duration(milliseconds: 200));
     expect(tester.takeException(), isNull);
   });

@@ -28,10 +28,12 @@ import 'tower_inventory.dart'
 /// What each line presents: the tab of the first reward, the purse, the
 /// weather's tag, the Marks button, the hero by the fire.
 const Map<String, String> _targetOf = {
-  'stats': 'tab_stats',
-  'gear': 'tab_gear',
-  'dice': 'tab_dice',
-  'spells': 'tab_spells',
+  // The tabs' lines point at the way into the hero's panel (2.10.555: no
+  // tab banners): the portrait, or the hero himself by the fire.
+  'stats': 'portrait',
+  'gear': 'portrait',
+  'dice': 'portrait',
+  'spells': 'portrait',
   'gold': 'gold',
   'cards': 'cards',
   'weather': 'weather',
@@ -115,6 +117,14 @@ const Set<String> towerVicaStartIds = {'marks', 'oaths', 'descent'};
 const Set<String> towerVicaHeatIds = {'heat'};
 
 /// Whether something presenting [target] is on the screen.
+/// Where [id]'s line points: its target; a tab's line, at the portrait, or
+/// by the fire (no portrait) at the hero.
+String? _targetFor(String id) {
+  final t = _targetOf[id];
+  if (t == 'portrait' && !_present('portrait')) return 'hero';
+  return t;
+}
+
 bool _present(String? target) =>
     (_targets[target] ?? const <BuildContext>{}).any((c) => c.mounted);
 
@@ -152,7 +162,7 @@ String? _nextOf(
   if (!towerDiscoveryOn) return null;
   for (final id in d.pending) {
     if (!ids.contains(id)) continue;
-    if (needsTarget && !_present(_targetOf[id])) continue;
+    if (needsTarget && !_present(_targetFor(id))) continue;
     return id;
   }
   return null;
@@ -274,7 +284,7 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
       _shown = id;
       _shownOn = floorKey;
     }
-    _measure(id == 'hero' ? 'hero' : _targetOf[id]);
+    _measure(id == 'hero' ? 'hero' : _targetFor(id));
     // Where the line sits: on the offer page (the cards' target is in sight)
     // in the column right of the ladder, between the last button and the foot;
     // elsewhere under the bar, so it never lies on the floor's main button,

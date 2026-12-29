@@ -194,6 +194,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// the portrait's tap); Vica's line on it is spent.
   void _openPanel(TowerBookmark b) {
     towerInventoryHintSpent();
+    towerVicaTouched(ref, b.name);
     setState(() => _bookmark = b);
   }
 
@@ -2367,12 +2368,14 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 // The weather stays behind it (tower_sky_hole.dart).
                 child: TowerSkyHole(
                   child: TowerBookmarkPanel(
-                    run: run,
-                    data: data,
-                    which: _bookmark!,
-                    onSwitch: (b) => setState(() => _bookmark = b),
-                    onClose: () => setState(() => _bookmark = null),
-                  ),
+                      run: run,
+                      data: data,
+                      which: _bookmark!,
+                      onSwitch: (b) {
+                        towerVicaTouched(ref, b.name);
+                        setState(() => _bookmark = b);
+                      },
+                      onClose: () => setState(() => _bookmark = null)),
                 ),
               ),
             // The check's d20 in its own pop-in, then straight on.

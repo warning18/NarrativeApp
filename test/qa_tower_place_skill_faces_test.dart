@@ -73,6 +73,7 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_die_as_rolled.dart';
+import 'support/tower_panel.dart';
 
 /// The kind a plain face is drawn with (tower_face_disc), in either language:
 /// a Defend face still can never wear another kind's word.
@@ -626,13 +627,7 @@ void main() {
     }
     final after = fightFaces(placed);
     expect(after[target].skill, skill);
-    // On a bare page (the doors since round 2) the tabs are behind the bag.
-    final diceTab = find.byKey(const Key('tower_bookmark_dice'));
-    if (diceTab.evaluate().isEmpty) {
-      await tester.tap(find.byKey(const Key('tower_fire_bag')));
-      await settle(tester);
-    }
-    await tester.tap(diceTab);
+    await openTowerTab(tester, 'dice');
     await settle(tester);
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
     // Bastion Slam stood on the face taken: the step said, before the choice

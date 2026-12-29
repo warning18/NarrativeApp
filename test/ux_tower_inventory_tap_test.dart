@@ -1,5 +1,5 @@
-// A double tap of the seated hero at the bonfire opens the inventory (the
-// Gear tab, v2.10.293); a single tap does nothing, and the first-run hint
+// A double tap of the seated hero at the bonfire opens his panel, the
+// inventory one ribbon away (2.10.555); a single tap does nothing, and the first-run hint
 // names the gesture until it has been used.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +9,7 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   setUp(() => towerBonfireOn = true);
@@ -32,11 +33,14 @@ void main() {
     expect(hero, findsOneWidget);
     await tester.tap(hero);
     await rig.settle(6);
-    expect(rig.has('tower_bookmark_panel_gear'), isFalse,
-        reason: 'one tap does not open it');
+    expect(towerPanelOpen(), isFalse, reason: 'one tap does not open it');
     await tester.tap(hero);
     await tester.pump(const Duration(milliseconds: 80));
     await tester.tap(hero);
+    await rig.settle(10);
+    // The panel opens on Stats (2.10.555); the Gear is its ribbon.
+    expect(rig.has('tower_bookmark_panel_stats'), isTrue);
+    await openTowerTab(tester, 'gear');
     await rig.settle(10);
     expect(rig.has('tower_bookmark_panel_gear'), isTrue);
     expect(rig.has('tower_inventory_niche'), isTrue);

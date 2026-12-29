@@ -1,7 +1,7 @@
 // The bookmark tabs on a resting floor (French, a floor of two digits and a
 // health of three, 320 wide). They never covered the cleared floor's title
-// or the health numbers (2.10.417); by the fire they now fold behind the
-// hero's bag and open from it, whole on screen (fire B, 2.10.521).
+// or the health numbers (2.10.417); by the fire they are in the hero's panel,
+// opened from the hero, whole on screen (2.10.555).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +13,7 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 /// A cleared floor with nothing to choose (the rest by the fire), its hero's
 /// health in three digits.
@@ -40,7 +41,7 @@ TowerRun _rest() {
 void main() {
   setUpAll(loadAppFonts);
   // One test for both widths (a second test in a file leaks the first's).
-  testWidgets('by the fire the tabs fold behind the bag, which opens them',
+  testWidgets('by the fire the tabs are in the panel the hero opens',
       (tester) async {
     towerBonfireOn = true;
     addTearDown(() => towerBonfireOn = false);
@@ -51,18 +52,17 @@ void main() {
       await rig.boot(runPrefs152(run), size: Size(width, 740));
       await rig.openTower();
       await rig.settle(10);
-      // Fire B (2.10.521): by the fire the tabs are folded behind the bag,
-      // the top strip (back, floor, weather) alone at the top.
-      expect(find.byKey(const Key('tower_bookmark_stats')), findsNothing);
+      // By the fire no tabs at rest (2.10.555: the hero holds them), the
+      // top strip (back, floor, weather) alone at the top.
+      expect(towerPanelOpen(), isFalse);
       expect(find.byKey(const Key('tower_fire_floor')), findsOneWidget);
-      final bag = find.byKey(const Key('tower_fire_bag'));
-      expect(bag, findsOneWidget);
-      // The bag opens them, whole on screen, clear of the status bar.
-      await tester.tap(bag);
+      expect(find.byKey(const Key('tower_hero_tap')), findsOneWidget);
+      // The hero opens them, whole on screen, clear of the status bar.
+      await openTowerPanel(tester);
       await rig.settle(8);
       final tabs = [
         for (final b in ['stats', 'gear', 'dice', 'spells'])
-          tester.getRect(find.byKey(Key('tower_bookmark_$b'))),
+          tester.getRect(find.byKey(Key('tower_ribbon_$b'))),
       ];
       expect(tabs, hasLength(4));
       for (final t in tabs) {

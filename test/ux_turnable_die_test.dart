@@ -20,6 +20,7 @@ import 'package:narrative_data_app/widgets/rolling_die.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   Die3D die(WidgetTester tester) => tester.widget<Die3D>(find
@@ -81,7 +82,7 @@ void main() {
     Future<void> settle([int n = 10]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     await settle(30);
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+    await openTowerTab(tester, 'dice');
     await settle();
     await tester.tap(find.byKey(const Key('tower_die_flame_die')));
     await settle(6);
