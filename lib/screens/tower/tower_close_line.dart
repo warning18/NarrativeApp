@@ -66,8 +66,7 @@ String? towerCloseLine(WidgetRef ref, TowerRun run) {
     TowerCloseKind.boss => 'tower_close_boss',
     TowerCloseKind.had => 'tower_close_had',
   };
-  return tr(
-    ref,
-    towerKeyFor(key, descent: run.isDescent),
-  ).replaceAll('{enemy}', name).replaceAll('{n}', '${close.left}');
+  return tr(ref, towerKeyFor(key, descent: run.isDescent))
+      .replaceAll('{enemy}', name)
+      .replaceAll('{n}', '${close.left}');
 }

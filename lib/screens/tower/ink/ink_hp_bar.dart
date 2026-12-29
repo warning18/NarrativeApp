@@ -69,137 +69,104 @@ class InkHpBar extends StatelessWidget {
               ? Border.all(color: Colors.white, width: 2)
               : Border.all(color: fill.withValues(alpha: 0.5)),
         ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            LayoutBuilder(
-              builder: (context, box) {
-                final w = box.maxWidth;
-                double at(num v) => w * (v / math.max(1, max)).clamp(0.0, 1.0);
-                return Stack(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: AnimatedContainer(
-                        duration: Motion.base,
-                        curve: Curves.easeOut,
-                        width: w * ratio,
-                        height: height,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [fill.withValues(alpha: 0.75), fill],
-                          ),
-                        ),
-                      ),
-                    ),
-                    // A stun: ice-blue rails along the whole bar, so it shows on a
-                    // poisoned (green) bar too.
-                    if (stunned)
-                      const Positioned.fill(
-                        key: Key('hp_stun'),
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border.symmetric(
-                                horizontal: BorderSide(
-                                  color: inkIce,
-                                  width: 2.5,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (weakened && ratio > 0)
-                      Positioned(
-                        left: 0,
-                        width: w * ratio,
-                        top: 0,
-                        bottom: 0,
-                        child: const CustomPaint(
-                          key: Key('hp_weaken'),
-                          painter: _Hatch(inkWeak, 0.7, 6),
-                        ),
-                      ),
-                    if (pending > 0 && ratio > afterRatio)
-                      Positioned(
-                        left: w * afterRatio,
-                        width: w * (ratio - afterRatio),
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          key: const Key('hp_pending'),
-                          decoration: BoxDecoration(
-                            color: inkGrey.withValues(alpha: 0.9),
-                            border: Border(
-                              left: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.9),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (tick > 0 && after > 0)
-                      Positioned(
-                        left: at(math.max(0, after - tick)),
-                        width: at(after - math.max(0, after - tick)),
-                        top: 0,
-                        bottom: 0,
-                        child: const CustomPaint(
-                          key: Key('hp_poison_tick'),
-                          painter: _Hatch(
-                            inkPoison,
-                            1,
-                            4,
-                            ground: inkPoisonDeep,
-                          ),
-                        ),
-                      ),
-                    if (absorbed > 0 && ratio > 0)
-                      Positioned(
-                        left: at(math.max(0, after - tick - absorbed)),
-                        width: at(
-                          math.min(absorbed, math.max(0, after - tick)),
-                        ),
-                        top: 0,
-                        bottom: 0,
-                        child: const CustomPaint(
-                          key: Key('hp_absorbed'),
-                          painter: _Hatch(
-                            inkSlate,
-                            1,
-                            4,
-                            ground: inkGuardLight,
-                          ),
-                        ),
-                      ),
-                    if (executeShare != null)
-                      Positioned(
-                        key: const Key('execute_tick'),
-                        left: w * executeShare! - 0.75,
-                        width: 1.5,
-                        top: 0,
-                        bottom: 0,
-                        child: ColoredBox(
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-            Text(
-              inkBarText(current, math.max(0, after - tick), max, ghost: ghost),
-              style: const TextStyle(
-                fontFamily: InkFonts.display,
-                fontSize: 10.5,
-                height: 1,
-                shadows: [Shadow(color: inkBlack, blurRadius: 2)],
-                color: inkPaper,
+        child: Stack(alignment: Alignment.center, children: [
+          LayoutBuilder(builder: (context, box) {
+            final w = box.maxWidth;
+            double at(num v) => w * (v / math.max(1, max)).clamp(0.0, 1.0);
+            return Stack(children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AnimatedContainer(
+                  duration: Motion.base,
+                  curve: Curves.easeOut,
+                  width: w * ratio,
+                  height: height,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                        colors: [fill.withValues(alpha: 0.75), fill]),
+                  ),
+                ),
               ),
+              // A stun: ice-blue rails along the whole bar, so it shows on a
+              // poisoned (green) bar too.
+              if (stunned)
+                const Positioned.fill(
+                  key: Key('hp_stun'),
+                  child: IgnorePointer(
+                      child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              border: Border.symmetric(
+                                  horizontal:
+                                      BorderSide(color: inkIce, width: 2.5))))),
+                ),
+              if (weakened && ratio > 0)
+                Positioned(
+                  left: 0,
+                  width: w * ratio,
+                  top: 0,
+                  bottom: 0,
+                  child: const CustomPaint(
+                      key: Key('hp_weaken'), painter: _Hatch(inkWeak, 0.7, 6)),
+                ),
+              if (pending > 0 && ratio > afterRatio)
+                Positioned(
+                  left: w * afterRatio,
+                  width: w * (ratio - afterRatio),
+                  top: 0,
+                  bottom: 0,
+                  child: Container(
+                    key: const Key('hp_pending'),
+                    decoration: BoxDecoration(
+                      color: inkGrey.withValues(alpha: 0.9),
+                      border: Border(
+                          left: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.9))),
+                    ),
+                  ),
+                ),
+              if (tick > 0 && after > 0)
+                Positioned(
+                  left: at(math.max(0, after - tick)),
+                  width: at(after - math.max(0, after - tick)),
+                  top: 0,
+                  bottom: 0,
+                  child: const CustomPaint(
+                      key: Key('hp_poison_tick'),
+                      painter: _Hatch(inkPoison, 1, 4, ground: inkPoisonDeep)),
+                ),
+              if (absorbed > 0 && ratio > 0)
+                Positioned(
+                  left: at(math.max(0, after - tick - absorbed)),
+                  width: at(math.min(absorbed, math.max(0, after - tick))),
+                  top: 0,
+                  bottom: 0,
+                  child: const CustomPaint(
+                      key: Key('hp_absorbed'),
+                      painter: _Hatch(inkSlate, 1, 4, ground: inkGuardLight)),
+                ),
+              if (executeShare != null)
+                Positioned(
+                  key: const Key('execute_tick'),
+                  left: w * executeShare! - 0.75,
+                  width: 1.5,
+                  top: 0,
+                  bottom: 0,
+                  child:
+                      ColoredBox(color: Colors.white.withValues(alpha: 0.85)),
+                ),
+            ]);
+          }),
+          Text(
+            inkBarText(current, math.max(0, after - tick), max, ghost: ghost),
+            style: const TextStyle(
+              fontFamily: InkFonts.display,
+              fontSize: 10.5,
+              height: 1,
+              shadows: [Shadow(color: inkBlack, blurRadius: 2)],
+              color: inkPaper,
             ),
-          ],
-        ),
+          ),
+        ]),
       ),
     );
   }
@@ -230,10 +197,7 @@ class _Hatch extends CustomPainter {
       ..strokeWidth = gap > 4 ? 2 : 1.5;
     for (var x = -size.height; x < size.width; x += gap) {
       canvas.drawLine(
-        Offset(x, size.height),
-        Offset(x + size.height, 0),
-        paint,
-      );
+          Offset(x, size.height), Offset(x + size.height, 0), paint);
     }
     canvas.restore();
   }

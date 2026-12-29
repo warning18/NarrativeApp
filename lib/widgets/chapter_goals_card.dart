@@ -52,12 +52,8 @@ class GoalTick extends StatelessWidget {
 
 /// The goals of [chapter] (nothing for a chapter without any).
 class ChapterGoalsCard extends ConsumerWidget {
-  const ChapterGoalsCard({
-    super.key,
-    required this.chapter,
-    this.showChests = true,
-    this.fresh,
-  });
+  const ChapterGoalsCard(
+      {super.key, required this.chapter, this.showChests = true, this.fresh});
 
   final int chapter;
 
@@ -77,90 +73,67 @@ class ChapterGoalsCard extends ConsumerWidget {
     final met = session.chapterGoalsMet['$chapter'] ?? const <String>[];
     final count = [
       for (final g in goals)
-        if (met.contains(g.id)) g,
+        if (met.contains(g.id)) g
     ].length;
     return InkPanel(
       key: Key('chapter_goals_$chapter'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  trFor(
-                    lang,
-                    'chapter_goals_title',
-                  ).replaceAll('{n}', '$chapter'),
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
-              Text(
-                '$count/3',
-                key: const Key('chapter_goals_count'),
-                style: theme.textTheme.labelLarge,
-              ),
-            ],
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(
+                trFor(lang, 'chapter_goals_title')
+                    .replaceAll('{n}', '$chapter'),
+                style: theme.textTheme.titleSmall),
           ),
-          const SizedBox(height: 8),
-          for (final g in goals)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GoalTick(
-                    key: Key('goal_tick_${g.id}'),
-                    met: met.contains(g.id),
-                    fresh: fresh == g.id,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      chapterGoalLine(lang, chapter, g),
-                      style: theme.textTheme.bodyMedium?.copyWith(
+          Text('$count/3',
+              key: const Key('chapter_goals_count'),
+              style: theme.textTheme.labelLarge),
+        ]),
+        const SizedBox(height: 8),
+        for (final g in goals)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              GoalTick(
+                  key: Key('goal_tick_${g.id}'),
+                  met: met.contains(g.id),
+                  fresh: fresh == g.id),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(chapterGoalLine(lang, chapter, g),
+                    style: theme.textTheme.bodyMedium?.copyWith(
                         decoration: met.contains(g.id)
                             ? TextDecoration.lineThrough
-                            : null,
-                      ),
-                    ),
-                  ),
-                ],
+                            : null)),
               ),
-            ),
-          if (showChests)
-            Row(
-              children: [
-                for (final tier in const [
-                  ChestTier.wooden,
-                  ChestTier.iron,
-                  ChestTier.silver,
-                  ChestTier.gold,
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Opacity(
-                      opacity: tier == chapterChestTier(count) ? 1 : 0.35,
-                      child: Image.asset(
-                        chapterChestAsset(tier),
-                        width: 26,
-                        height: 26,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.none,
-                      ),
-                    ),
-                  ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    trFor(lang, 'chapter_goals_hint'),
-                    style: theme.textTheme.bodySmall,
-                  ),
+            ]),
+          ),
+        if (showChests)
+          Row(children: [
+            for (final tier in const [
+              ChestTier.wooden,
+              ChestTier.iron,
+              ChestTier.silver,
+              ChestTier.gold,
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Opacity(
+                  opacity: tier == chapterChestTier(count) ? 1 : 0.35,
+                  child: Image.asset(chapterChestAsset(tier),
+                      width: 26,
+                      height: 26,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.none),
                 ),
-              ],
+              ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(trFor(lang, 'chapter_goals_hint'),
+                  style: theme.textTheme.bodySmall),
             ),
-        ],
-      ),
+          ]),
+      ]),
     );
   }
 }
@@ -169,11 +142,8 @@ class ChapterGoalsCard extends ConsumerWidget {
 /// line each, with an empty tick (a first-try goal only for its boss; none
 /// once the chapter's chest was given). Nothing when there is none.
 class ChapterGoalSetupLine extends ConsumerWidget {
-  const ChapterGoalSetupLine({
-    super.key,
-    required this.chapter,
-    required this.enemyIds,
-  });
+  const ChapterGoalSetupLine(
+      {super.key, required this.chapter, required this.enemyIds});
 
   final int chapter;
   final List<String> enemyIds;
@@ -200,30 +170,22 @@ class ChapterGoalSetupLine extends ConsumerWidget {
     return Padding(
       key: Key('chapter_goal_setup_$chapter'),
       padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final g in open)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                children: [
-                  const GoalTick(met: false),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      trFor(
-                        lang,
-                        'chapter_goal_setup',
-                      ).replaceAll('{goal}', chapterGoalLine(lang, chapter, g)),
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final g in open)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(children: [
+              const GoalTick(met: false),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                    trFor(lang, 'chapter_goal_setup').replaceAll(
+                        '{goal}', chapterGoalLine(lang, chapter, g)),
+                    style: theme.textTheme.bodyMedium),
               ),
-            ),
-        ],
-      ),
+            ]),
+          ),
+      ]),
     );
   }
 }

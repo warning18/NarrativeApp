@@ -96,28 +96,22 @@ class TowerStoreMenu extends ConsumerWidget {
       };
 
   String _text(WidgetRef ref, TowerStoreGood g) => switch (g.kind) {
-        TowerStoreGoodKind.salve => _fill(ref, 'tower_merchant_salve_text', {
-            'n': (towerSalveShare * 100).round(),
-          }),
+        TowerStoreGoodKind.salve => _fill(ref, 'tower_merchant_salve_text',
+            {'n': (towerSalveShare * 100).round()}),
         TowerStoreGoodKind.potions =>
-          _fill(ref, 'tower_merchant_potions_text', {
-            'n': g.amount,
-          }),
+          _fill(ref, 'tower_merchant_potions_text', {'n': g.amount}),
         TowerStoreGoodKind.boon ||
         TowerStoreGoodKind.extraBoon =>
           tr(ref, 'tower_merchant_boon_text'),
         TowerStoreGoodKind.smith => tr(ref, 'tower_merchant_smith_text'),
         // No card to give a hero who already carries one: the ware alone.
-        TowerStoreGoodKind.rareCard when g.cardId == null => tr(
-            ref,
-            'tower_ware_rare_desc',
-          ),
+        TowerStoreGoodKind.rareCard when g.cardId == null =>
+          tr(ref, 'tower_ware_rare_desc'),
         TowerStoreGoodKind.rareCard =>
           '${tr(ref, 'tower_rare_${g.cardId}_name')}'
               ' · ${tr(ref, 'tower_ware_rare_desc')}',
-        TowerStoreGoodKind.bloodPrice => _fill(ref, 'tower_ware_blood_desc', {
-            'n': (towerBloodShare * 100).round(),
-          }),
+        TowerStoreGoodKind.bloodPrice => _fill(ref, 'tower_ware_blood_desc',
+            {'n': (towerBloodShare * 100).round()}),
         // A rare merchant's Relic, Sigil or die (rules 23): its name first.
         TowerStoreGoodKind.rareWare when g.cardId != null =>
           '${_cardName(ref, g.cardId!)}'
@@ -132,11 +126,8 @@ class TowerStoreMenu extends ConsumerWidget {
     return towerDieName(ref, id);
   }
 
-  String _price(WidgetRef ref, int n) => _fill(
-        ref,
-        n == 1 ? 'tower_merchant_price_one' : 'tower_merchant_price',
-        {'n': n},
-      );
+  String _price(WidgetRef ref, int n) => _fill(ref,
+      n == 1 ? 'tower_merchant_price_one' : 'tower_merchant_price', {'n': n});
 
   /// What [g] costs: its coins, or the Stranger's blood price in max health.
   String _cost(WidgetRef ref, TowerStoreGood g) =>
@@ -145,49 +136,30 @@ class TowerStoreMenu extends ConsumerWidget {
           : _price(ref, g.price);
 
   Widget _picture(TowerStoreGood g) => switch (g.kind) {
-        TowerStoreGoodKind.salve => PixelIcon(
-            ItemIcons.pathFor('salve'),
-            size: IconSize.s32,
-          ),
-        TowerStoreGoodKind.potions => PixelIcon(
-            ItemIcons.pathFor('potion_bundle'),
-            size: IconSize.s32,
-          ),
-        TowerStoreGoodKind.smith => const Icon(
-            Icons.hardware,
-            size: IconSize.s32,
-            color: inkPaper,
-          ),
-        TowerStoreGoodKind.rareCard => const PixelGlyph(
-            PixelGlyphs.towerWareRare32,
-            size: IconSize.s32,
-          ),
-        TowerStoreGoodKind.sealedGear => const PixelGlyph(
-            PixelGlyphs.towerWareSealed32,
-            size: IconSize.s32,
-          ),
-        TowerStoreGoodKind.weatherCharm => const PixelGlyph(
-            PixelGlyphs.towerWareCharm32,
-            size: IconSize.s32,
-          ),
-        TowerStoreGoodKind.mapScrap => const PixelGlyph(
-            PixelGlyphs.towerWareMap32,
-            size: IconSize.s32,
-          ),
-        TowerStoreGoodKind.bloodPrice => const PixelGlyph(
-            PixelGlyphs.towerWareBlood32,
-            size: IconSize.s32,
-          ),
+        TowerStoreGoodKind.salve =>
+          PixelIcon(ItemIcons.pathFor('salve'), size: IconSize.s32),
+        TowerStoreGoodKind.potions =>
+          PixelIcon(ItemIcons.pathFor('potion_bundle'), size: IconSize.s32),
+        TowerStoreGoodKind.smith =>
+          const Icon(Icons.hardware, size: IconSize.s32, color: inkPaper),
+        TowerStoreGoodKind.rareCard =>
+          const PixelGlyph(PixelGlyphs.towerWareRare32, size: IconSize.s32),
+        TowerStoreGoodKind.sealedGear =>
+          const PixelGlyph(PixelGlyphs.towerWareSealed32, size: IconSize.s32),
+        TowerStoreGoodKind.weatherCharm =>
+          const PixelGlyph(PixelGlyphs.towerWareCharm32, size: IconSize.s32),
+        TowerStoreGoodKind.mapScrap =>
+          const PixelGlyph(PixelGlyphs.towerWareMap32, size: IconSize.s32),
+        TowerStoreGoodKind.bloodPrice =>
+          const PixelGlyph(PixelGlyphs.towerWareBlood32, size: IconSize.s32),
         // A rare merchant's ware (rules 23, v2.10.408): the picture the game
         // already draws for it when there is one (the relic's and the
         // Sigil's item, the mastery die's plate, a die for the clan's), else
         // Art's own (the Scribe's three, the two knots, the candle's end).
         TowerStoreGoodKind.rareWare => _rarePicture(g),
         // The Knot-Mender's two knots on one face (towerTrueCut).
-        TowerStoreGoodKind.trueCut => const PixelGlyph(
-            PixelGlyphs.towerWareDiceCut32,
-            size: IconSize.s32,
-          ),
+        TowerStoreGoodKind.trueCut =>
+          const PixelGlyph(PixelGlyphs.towerWareDiceCut32, size: IconSize.s32),
         _ => const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
       };
 
@@ -200,12 +172,11 @@ class TowerStoreMenu extends ConsumerWidget {
       return SizedBox.square(
         dimension: IconSize.s32,
         child: Image.asset(
-          diePlateOf(card) ?? 'assets/visuals/dice/die_d6_cutpaper_44.png',
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.none,
-          errorBuilder: (_, __, ___) =>
-              const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32),
-        ),
+            diePlateOf(card) ?? 'assets/visuals/dice/die_d6_cutpaper_44.png',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) =>
+                const PixelGlyph(PixelGlyphs.towerBoon32, size: IconSize.s32)),
       );
     }
     final glyph = switch (g.id) {
@@ -220,10 +191,7 @@ class TowerStoreMenu extends ConsumerWidget {
   }
 
   Future<void> _open(
-    BuildContext context,
-    WidgetRef ref,
-    TowerStoreGood g,
-  ) async {
+      BuildContext context, WidgetRef ref, TowerStoreGood g) async {
     if (g.kind == TowerStoreGoodKind.smith) return _smith(context, ref, g);
     if (g.kind == TowerStoreGoodKind.bloodPrice) {
       return _blood(context, ref, g);
@@ -241,11 +209,10 @@ class TowerStoreMenu extends ConsumerWidget {
       back: tr(ref, 'tower_merchant_back'),
       choices: [
         InkChoice(
-          value: true,
-          key: const Key('tower_good_buy'),
-          enabled: g.affordable,
-          label: tr(ref, 'tower_merchant_buy'),
-        ),
+            value: true,
+            key: const Key('tower_good_buy'),
+            enabled: g.affordable,
+            label: tr(ref, 'tower_merchant_buy')),
       ],
     );
     if (pick != true) return;
@@ -258,29 +225,19 @@ class TowerStoreMenu extends ConsumerWidget {
 
   /// The blood price: one ink sheet for the die and the face (v2.10.273).
   Future<void> _blood(
-    BuildContext context,
-    WidgetRef ref,
-    TowerStoreGood g,
-  ) async {
+      BuildContext context, WidgetRef ref, TowerStoreGood g) async {
     if (smithDice.isEmpty || smithFaces == null) return;
-    final pick = await showTowerBloodPicker(
-      context,
-      title: _name(ref, g),
-      price: _cost(ref, g),
-      dice: smithDice,
-      faces: smithFaces!,
-      skills: smithSkills,
-    );
+    final pick = await showTowerBloodPicker(context,
+        title: _name(ref, g),
+        price: _cost(ref, g),
+        dice: smithDice,
+        faces: smithFaces!,
+        skills: smithSkills);
     if (pick != null) onBlood?.call(pick.die, pick.face);
   }
 
-  Future<void> _smith(
-    BuildContext context,
-    WidgetRef ref,
-    TowerStoreGood g, {
-    bool blood = false,
-    bool cut = false,
-  }) async {
+  Future<void> _smith(BuildContext context, WidgetRef ref, TowerStoreGood g,
+      {bool blood = false, bool cut = false}) async {
     if (smithDice.isEmpty || smithFaces == null) return;
     // One die goes straight to its faces.
     TowerSmithDie? die = smithDice.length == 1 ? smithDice.first : null;
@@ -294,10 +251,9 @@ class TowerStoreMenu extends ConsumerWidget {
         choices: [
           for (final d in smithDice)
             InkChoice(
-              value: d.index,
-              key: Key('tower_smith_die_${d.index}'),
-              label: d.name,
-            ),
+                value: d.index,
+                key: Key('tower_smith_die_${d.index}'),
+                label: d.name),
         ],
       );
       if (index == null || !context.mounted) return;
@@ -323,18 +279,17 @@ class TowerStoreMenu extends ConsumerWidget {
       choices: [
         for (final f in faces)
           InkChoice(
-            value: f.face,
-            key: Key('tower_smith_face_${f.face}'),
-            enabled: f.honesLeft > 0 && f.type.isNotEmpty,
-            label: '${f.face + 1} · ${line(f)}',
-            sub: f.honesLeft > 0
-                ? _fill(ref, 'tower_merchant_smith_to', {
-                    'from': f.value,
-                    'to': f.value +
-                        (cut ? min(towerTrueCutHones, f.honesLeft) : 1),
-                  })
-                : tr(ref, 'tower_merchant_smith_none'),
-          ),
+              value: f.face,
+              key: Key('tower_smith_face_${f.face}'),
+              enabled: f.honesLeft > 0 && f.type.isNotEmpty,
+              label: '${f.face + 1} · ${line(f)}',
+              sub: f.honesLeft > 0
+                  ? _fill(ref, 'tower_merchant_smith_to', {
+                      'from': f.value,
+                      'to': f.value +
+                          (cut ? min(towerTrueCutHones, f.honesLeft) : 1),
+                    })
+                  : tr(ref, 'tower_merchant_smith_none')),
       ],
     );
     if (face == null) return;
@@ -364,50 +319,39 @@ class TowerStoreMenu extends ConsumerWidget {
                 onTap: g.soldOut ? null : () => _open(context, ref, g),
                 child: InkPanel(
                   dim: g.soldOut,
-                  child: Row(
-                    children: [
-                      _picture(g),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
+                  child: Row(children: [
+                    _picture(g),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Text(_name(ref, g),
+                                style: theme.textTheme.titleSmall),
                             Text(
-                              _name(ref, g),
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            Text(
-                              g.soldOut
-                                  ? tr(
-                                      ref,
-                                      g.kind == TowerStoreGoodKind.smith
-                                          ? 'tower_merchant_smith_sold'
-                                          : 'tower_merchant_bought',
-                                    )
-                                  : _cost(ref, g),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: g.soldOut
-                                    ? theme.colorScheme.onSurfaceVariant
-                                    : g.affordable
-                                        ? inkPaper
-                                        // Red for coins short only: a
-                                        // good of no use now is grey.
-                                        : towerStallShort(g, wallet)
-                                            ? inkRed
-                                            : inkGrey,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (!g.soldOut)
-                        const Icon(
-                          Icons.chevron_right,
-                          size: IconSize.s24,
-                          color: inkPaper,
-                        ),
-                    ],
-                  ),
+                                g.soldOut
+                                    ? tr(
+                                        ref,
+                                        g.kind == TowerStoreGoodKind.smith
+                                            ? 'tower_merchant_smith_sold'
+                                            : 'tower_merchant_bought')
+                                    : _cost(ref, g),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    color: g.soldOut
+                                        ? theme.colorScheme.onSurfaceVariant
+                                        : g.affordable
+                                            ? inkPaper
+                                            // Red for coins short only: a
+                                            // good of no use now is grey.
+                                            : towerStallShort(g, wallet)
+                                                ? inkRed
+                                                : inkGrey)),
+                          ]),
+                    ),
+                    if (!g.soldOut)
+                      const Icon(Icons.chevron_right,
+                          size: IconSize.s24, color: inkPaper),
+                  ]),
                 ),
               ),
             ),

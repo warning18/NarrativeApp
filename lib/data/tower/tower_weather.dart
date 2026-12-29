@@ -104,11 +104,8 @@ TowerSky towerStretchSkyFor(int seed, int floor, {bool clearStart = false}) {
   final storm = band < 2 &&
       floor % towerSkyStretch == 0 &&
       (kind == WeatherKind.rain || kind == WeatherKind.dust);
-  return TowerSky(
-    kind,
-    storm: storm,
-    fall: storm ? 1.0 : const [0.5, 0.75, 1.0][band],
-  );
+  return TowerSky(kind,
+      storm: storm, fall: storm ? 1.0 : const [0.5, 0.75, 1.0][band]);
 }
 
 /// The kinds of the climb's six stretches in the run of [seed]: half of them
@@ -198,17 +195,12 @@ List<WeatherKind> descentSkyKindsOf(int seed, {bool clearStart = false}) {
 /// a guardian's depth when its stretch is rain. [clearStart]: rules 37's
 /// clear first stretch.
 TowerSky descentSkyFor(int seed, int depth, {bool clearStart = false}) {
-  final stretch = ((depth - 1) ~/ descentSkyStretch).clamp(
-    0,
-    descentSkyPalettes.length - 1,
-  );
+  final stretch = ((depth - 1) ~/ descentSkyStretch)
+      .clamp(0, descentSkyPalettes.length - 1);
   final kind = descentSkyKindsOf(seed, clearStart: clearStart)[stretch];
   final storm = depth % descentSkyStretch == 0 && kind == WeatherKind.rain;
-  return TowerSky(
-    kind,
-    storm: storm,
-    fall: storm ? 1.0 : const [0.5, 0.6, 0.75, 0.9][stretch],
-  );
+  return TowerSky(kind,
+      storm: storm, fall: storm ? 1.0 : const [0.5, 0.6, 0.75, 0.9][stretch]);
 }
 
 /// The sky floor by floor (rules 13 to 17): each floor rolls its own.
@@ -421,12 +413,11 @@ String towerSkyKeyOf(TowerSky sky) => sky.sandstorm
 
 /// What a floor's sky does to its fight on rules 13.
 class TowerFightWeather {
-  const TowerFightWeather({
-    required this.sky,
-    this.anomaly,
-    this.snowstorm = false,
-    this.pairs = false,
-  });
+  const TowerFightWeather(
+      {required this.sky,
+      this.anomaly,
+      this.snowstorm = false,
+      this.pairs = false});
 
   final TowerSky sky;
 
@@ -441,9 +432,8 @@ class TowerFightWeather {
   /// The foes' scale under this sky ([towerWeatherFoeScale]).
   double get foeScale => pairs
       ? 1.0
-      : (towerWeatherFoeScaleOverride ?? towerWeatherFoeScale)[towerSkyKeyOf(
-            sky,
-          )] ??
+      : (towerWeatherFoeScaleOverride ??
+              towerWeatherFoeScale)[towerSkyKeyOf(sky)] ??
           1.0;
 
   /// The field anomaly the fight is set under (EncounterModifiers.
@@ -473,15 +463,12 @@ const Set<int> towerSnowstormFloors = {25, 30};
 /// (towerForetoldSkyRules), or [foretold] (a descent begun since), an
 /// ordinary floor rolls none either: only the storm's anomaly is left.
 /// [clearStart]: a descent's clear first stretch (TowerRun.clearStart).
-TowerFightWeather towerFightWeatherFor(
-  int seed,
-  int floor, {
-  bool ambush = false,
-  int rules = towerRulesLive,
-  bool foretold = false,
-  bool descentSky = false,
-  bool clearStart = false,
-}) {
+TowerFightWeather towerFightWeatherFor(int seed, int floor,
+    {bool ambush = false,
+    int rules = towerRulesLive,
+    bool foretold = false,
+    bool descentSky = false,
+    bool clearStart = false}) {
   final sky = descentSky
       ? descentSkyFor(seed, floor, clearStart: clearStart)
       : towerSkyFor(seed, floor, rules: rules);
@@ -497,10 +484,9 @@ TowerFightWeather towerFightWeatherFor(
   final storm = towerStormAnomalyOf(sky);
   if (storm != null) {
     return TowerFightWeather(
-      sky: sky,
-      pairs: pairs,
-      anomaly: forcedFieldAnomaly(storm, random: random),
-    );
+        sky: sky,
+        pairs: pairs,
+        anomaly: forcedFieldAnomaly(storm, random: random));
   }
   if (foretold || rules >= towerForetoldSkyRules) {
     return TowerFightWeather(sky: sky, pairs: pairs, snowstorm: snowstorm);
@@ -526,26 +512,20 @@ TowerFightWeather? towerFightWeatherOf(TowerRun run, TowerFloor floor) =>
 /// The weather of floor [floor] of [run], the one it stands on or one ahead:
 /// the one draw both the fight ([towerFightWeatherOf]) and the forecast
 /// (tower_sky_news.dart) read. [ambush] as [towerFightWeatherFor]'s.
-TowerFightWeather? towerRunWeatherAt(
-  TowerRun run,
-  int floor, {
-  bool ambush = false,
-}) {
+TowerFightWeather? towerRunWeatherAt(TowerRun run, int floor,
+    {bool ambush = false}) {
   if (!run.weather || run.rules < towerWeatherRules) return null;
   // The Hooded Stranger's weather charm (rules 19): a clear floor, no
   // anomaly.
   if (floor <= run.skyClearUntil) {
     return const TowerFightWeather(sky: TowerSky(WeatherKind.clear));
   }
-  return towerFightWeatherFor(
-    run.seed,
-    floor,
-    ambush: ambush,
-    rules: run.rules,
-    foretold: run.descentForetold,
-    descentSky: run.descentUpdate,
-    clearStart: run.clearStart,
-  );
+  return towerFightWeatherFor(run.seed, floor,
+      ambush: ambush,
+      rules: run.rules,
+      foretold: run.descentForetold,
+      descentSky: run.descentUpdate,
+      clearStart: run.clearStart);
 }
 
 /// What the screen before [run]'s fight shows of the floor's weather (UX's,

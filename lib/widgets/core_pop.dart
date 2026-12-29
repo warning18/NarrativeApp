@@ -73,11 +73,9 @@ class _CorePopHostState extends State<CorePopHost> {
     final overlay = Overlay.maybeOf(context);
     if (box is! RenderBox || !box.attached || overlay == null) return;
     final at = toOverlay(
-      context,
-      box.localToGlobal(
-        Offset(box.size.width / 2, widget.middle ? box.size.height / 2 : 0),
-      ),
-    );
+        context,
+        box.localToGlobal(Offset(
+            box.size.width / 2, widget.middle ? box.size.height / 2 : 0)));
     late OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _PopChip(
@@ -154,16 +152,13 @@ class _PopChipState extends State<_PopChip>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Palette.apolloOutline, width: 1.5),
               ),
-              child: Text(
-                widget.text,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: Palette.apolloCream,
-                ),
-              ),
+              child: Text(widget.text,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Palette.apolloCream)),
             ),
           ),
         ),

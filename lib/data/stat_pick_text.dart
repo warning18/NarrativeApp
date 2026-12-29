@@ -5,7 +5,6 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
-
 import '../combat/combat_engine.dart' show criticalChanceFor, dodgeChanceFor;
 import '../combat/gear_effects.dart';
 import '../combat/spells.dart'
@@ -47,12 +46,8 @@ typedef StatEffect = ({_StatEffectKind kind, num amount});
 /// and no shop reads a stat: Strength off the damage stat and Charisma speak
 /// of the Tower's checks (its setbacks, its parleys; tower_tables.dart),
 /// Intelligence off the damage stat of nothing.
-List<StatEffect> statPickEffects(
-  String stat,
-  String? professionId,
-  int amount, {
-  bool tower = false,
-}) {
+List<StatEffect> statPickEffects(String stat, String? professionId, int amount,
+    {bool tower = false}) {
   final damage = damageStatOf(professionId) == stat;
   final checks = tower
       ? (kind: _StatEffectKind.towerChecks, amount: 0)
@@ -94,7 +89,7 @@ List<StatEffect> statPickEffects(
     'charisma' => [
         (
           kind: _StatEffectKind.shopPrices,
-          amount: amount * charismaDiscountPerPoint * 100,
+          amount: amount * charismaDiscountPerPoint * 100
         ),
       ],
     _ => const [],
@@ -141,12 +136,8 @@ String statEffectText(StatEffect effect, AppLanguage language) {
 /// of [professionId]: "+1 DEX: +1 damage, +2% dodge".
 @visibleForTesting
 String statPickEffect(
-  String stat,
-  String? professionId,
-  int amount,
-  AppLanguage language, {
-  bool tower = false,
-}) {
+    String stat, String? professionId, int amount, AppLanguage language,
+    {bool tower = false}) {
   final effects = statPickEffects(stat, professionId, amount, tower: tower);
   final head = '+$amount ${trFor(language, _statAbbrevKey(stat))}';
   if (effects.isEmpty) return head;
@@ -226,15 +217,12 @@ StatPickPreview statPickPreview(
   SignEffects signs = SignEffects.none,
   Map<String, SpellSpec> spells = const {},
 }) =>
-    statPickPreviewOf(
-      session,
-      {stat: amount},
-      tower: tower,
-      items: items,
-      itemSets: itemSets,
-      signs: signs,
-      spells: spells,
-    );
+    statPickPreviewOf(session, {stat: amount},
+        tower: tower,
+        items: items,
+        itemSets: itemSets,
+        signs: signs,
+        spells: spells);
 
 /// What a pick of [gains] (ability -> points; an offer's `gains`) changes
 /// for [session]'s hero (the story's, or the Tower's: towerSessionOf), each
@@ -288,11 +276,8 @@ StatPickPreview statPickPreviewOf(
   final before = session;
   final after = session.withAbilityGains(gains);
   final rows = <StatPreviewRow>[];
-  void row(
-    String key,
-    num Function(PlayerSession s) value, {
-    String unit = '',
-  }) {
+  void row(String key, num Function(PlayerSession s) value,
+      {String unit = ''}) {
     // A chance or a discount to a tenth of a point (1.5 a Luck point).
     num shown(num v) => unit == '%' ? (v * 10).round() / 10 : v;
     final a = shown(value(before));
@@ -305,56 +290,45 @@ StatPickPreview statPickPreviewOf(
   // stats; the gear is the sets' and uniques', the perks and signs over it.
   int score(PlayerSession s, String ability) =>
       abilityScoreFor(ability, s) + signs.stat(ability);
-  final gear = signs.over(
-    session.perkEffects.over(
-      gearEffectsFor(session.equippedItemIds, items, itemSets),
-    ),
-  );
+  final gear = signs.over(session.perkEffects
+      .over(gearEffectsFor(session.equippedItemIds, items, itemSets)));
   final professionId = session.professionId;
 
   row(
-    'stat_preview_damage',
-    (s) => strikeDamageFor(
-      baseDamage: s.baseDamage + signs.stat(damageStatOf(professionId)),
-      equippedItemIds: s.equippedItemIds,
-      items: items,
-      element: 'None',
-      gearAttack: gear.attackDamage,
-      strength: score(s, 'strength'),
-      dexterity: score(s, 'dexterity'),
-      constitution: score(s, 'constitution'),
-      intelligence: score(s, 'intelligence'),
-      alignmentLabel: s.alignmentLabel,
-    ),
-  );
+      'stat_preview_damage',
+      (s) => strikeDamageFor(
+            baseDamage: s.baseDamage + signs.stat(damageStatOf(professionId)),
+            equippedItemIds: s.equippedItemIds,
+            items: items,
+            element: 'None',
+            gearAttack: gear.attackDamage,
+            strength: score(s, 'strength'),
+            dexterity: score(s, 'dexterity'),
+            constitution: score(s, 'constitution'),
+            intelligence: score(s, 'intelligence'),
+            alignmentLabel: s.alignmentLabel,
+          ));
   row('stat_preview_max_health', (s) => signs.maxHealthFor(s.maxHealth));
   row(
-    'stat_preview_dodge',
-    (s) =>
-        dodgeChanceFor(
-          score(s, 'dexterity'),
-          perception: score(s, 'perception'),
-          professionId: professionId,
-        ) +
-        gear.dodgeChance,
-    unit: '%',
-  );
+      'stat_preview_dodge',
+      (s) =>
+          dodgeChanceFor(score(s, 'dexterity'),
+              perception: score(s, 'perception'), professionId: professionId) +
+          gear.dodgeChance,
+      unit: '%');
   row(
-    'stat_preview_crit',
-    (s) => min(
-      50.0,
-      criticalChanceFor(score(s, 'luck')) +
-          gear.critChance +
-          perceptionCritBonus(professionId, score(s, 'perception')),
-    ),
-    unit: '%',
-  );
+      'stat_preview_crit',
+      (s) => min(
+          50.0,
+          criticalChanceFor(score(s, 'luck')) +
+              gear.critChance +
+              perceptionCritBonus(professionId, score(s, 'perception'))),
+      unit: '%');
   row(
-    'stat_preview_block',
-    (s) =>
-        blockChanceWith(professionId, score(s, 'perception'), gear.blockChance),
-    unit: '%',
-  );
+      'stat_preview_block',
+      (s) => blockChanceWith(
+          professionId, score(s, 'perception'), gear.blockChance),
+      unit: '%');
   row('stat_preview_max_mana', (s) => s.maxMana + signs.maxMana);
   row('stat_preview_heal', (s) => wisdomHealBonusFor(score(s, 'wisdom')));
   row('stat_preview_mana', (s) => wisdomManaBonusFor(score(s, 'wisdom')));
@@ -369,41 +343,28 @@ StatPickPreview statPickPreviewOf(
   row('stat_preview_read_foes', (s) => max(0, score(s, 'perception')));
   for (final ability in gains.keys) {
     if (!tower) {
-      row(
-        'stat_preview_story_checks',
-        (s) => checkBonusFor(abilityScoreFor(ability, s)),
-      );
+      row('stat_preview_story_checks',
+          (s) => checkBonusFor(abilityScoreFor(ability, s)));
       continue;
     }
     if (towerSetbackAbilities.contains(ability)) {
-      row(
-        'stat_preview_tower_setback',
-        (s) => checkBonusFor(abilityScoreFor(ability, s)),
-      );
+      row('stat_preview_tower_setback',
+          (s) => checkBonusFor(abilityScoreFor(ability, s)));
     }
     if (towerParleyAbilities.contains(ability)) {
-      row(
-        'stat_preview_tower_parley',
-        (s) => checkBonusFor(abilityScoreFor(ability, s)),
-      );
+      row('stat_preview_tower_parley',
+          (s) => checkBonusFor(abilityScoreFor(ability, s)));
     }
   }
-  row(
-    'stat_preview_rare_picks',
-    (s) => 100 - statPickOdds(s.luck)[SignRarity.common]!,
-    unit: '%',
-  );
+  row('stat_preview_rare_picks',
+      (s) => 100 - statPickOdds(s.luck)[SignRarity.common]!,
+      unit: '%');
   if (!tower) {
-    row(
-      'stat_preview_shop',
-      (s) => charismaDiscountFor(s.charisma) * 100,
-      unit: '%',
-    );
+    row('stat_preview_shop', (s) => charismaDiscountFor(s.charisma) * 100,
+        unit: '%');
   }
-  final towerRead = gains.keys.any(
-    (a) =>
-        towerSetbackAbilities.contains(a) || towerParleyAbilities.contains(a),
-  );
+  final towerRead = gains.keys.any((a) =>
+      towerSetbackAbilities.contains(a) || towerParleyAbilities.contains(a));
   return StatPickPreview(
     rows: rows,
     noTowerEffect: tower && rows.isEmpty && !towerRead,

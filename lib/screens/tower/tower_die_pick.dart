@@ -20,12 +20,8 @@ import 'tower_offer_view.dart' show towerDieName;
 /// One small dark tag with its icon: a rule nothing else on the page tells
 /// (the foes strike first). The same on the fire and in the fight.
 class TowerRuleTag extends StatelessWidget {
-  const TowerRuleTag(
-    this.words, {
-    super.key,
-    this.icon = Icons.flash_on,
-    this.small = false,
-  });
+  const TowerRuleTag(this.words,
+      {super.key, this.icon = Icons.flash_on, this.small = false});
 
   final String words;
   final IconData icon;
@@ -35,18 +31,14 @@ class TowerRuleTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
         decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.78),
-          border: Border.all(color: inkSlate),
-          borderRadius: BorderRadius.circular(3),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: IconSize.inline, color: inkPaper),
-            const SizedBox(width: 4),
-            Flexible(child: Text(words, style: inkProse(11, inkPaper))),
-          ],
-        ),
+            color: inkBlack.withValues(alpha: 0.78),
+            border: Border.all(color: inkSlate),
+            borderRadius: BorderRadius.circular(3)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: IconSize.inline, color: inkPaper),
+          const SizedBox(width: 4),
+          Flexible(child: Text(words, style: inkProse(11, inkPaper))),
+        ]),
       );
 }
 
@@ -76,16 +68,12 @@ class TowerDieSwapMark extends StatelessWidget {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: inkBlack,
-                  border: Border.all(color: inkGold, width: 1.5),
-                  shape: BoxShape.circle,
-                ),
+                    color: inkBlack,
+                    border: Border.all(color: inkGold, width: 1.5),
+                    shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: const Icon(
-                  Icons.swap_horiz,
-                  size: IconSize.s16,
-                  color: inkGold,
-                ),
+                child: const Icon(Icons.swap_horiz,
+                    size: IconSize.s16, color: inkGold),
               ),
             ),
           ),
@@ -104,10 +92,7 @@ typedef TowerDieChoice = ({
 /// The dice of [run]'s hero, in the order the bag lists them, each with its
 /// faces as the fight rolls them (the picks that hold, a Carver's kit).
 List<TowerDieChoice> towerDieChoicesOf(
-  WidgetRef ref,
-  TowerRun run,
-  TowerData data,
-) {
+    WidgetRef ref, TowerRun run, TowerData data) {
   final hero = towerHeroOf(run, data);
   return [
     for (final id in hero.ownedDice.keys)
@@ -118,11 +103,8 @@ List<TowerDieChoice> towerDieChoicesOf(
         return (
           id: id,
           name: towerDieName(ref, id),
-          faces: towerFacesAsRolled(
-            hero.ownedDice[id] ?? const [],
-            assigned,
-            towerBastionKitOf(run, hero),
-          ),
+          faces: towerFacesAsRolled(hero.ownedDice[id] ?? const [], assigned,
+              towerBastionKitOf(run, hero)),
           assigned: assigned,
         );
       }(),
@@ -160,30 +142,28 @@ class TowerDiePickSheet extends StatelessWidget {
         key: const Key('tower_die_pick'),
         padding: EdgeInsets.fromLTRB(12, 10, 12, 8 + pad),
         decoration: const BoxDecoration(
-          color: inkDeep,
-          border: Border(top: BorderSide(color: inkGold, width: 1.5)),
-        ),
+            color: inkDeep,
+            border: Border(top: BorderSide(color: inkGold, width: 1.5))),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: inkDisplay(14, inkPaper)),
-            const SizedBox(height: 6),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                children: [
-                  for (final d in dice)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: _row(d),
-                    ),
-                ],
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: inkDisplay(14, inkPaper)),
+              const SizedBox(height: 6),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (final d in dice)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: _row(d),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ]),
       ),
     );
   }
@@ -201,55 +181,41 @@ class TowerDiePickSheet extends StatelessWidget {
           height: rowHeight,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: inkBlack,
-            border: Border.all(color: inPlay ? inkGold : inkSlate, width: 1.5),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
+              color: inkBlack,
+              border:
+                  Border.all(color: inPlay ? inkGold : inkSlate, width: 1.5),
+              borderRadius: BorderRadius.circular(4)),
+          child: Row(children: [
+            SizedBox(
                 width: 92,
                 // On one line, smaller when long (the manager).
                 child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    d.name,
-                    maxLines: 1,
-                    style: inkProse(12, inkPaper).copyWith(height: 1.1),
-                  ),
-                ),
-              ),
-              // Clear of the first face (the manager: the name touched it).
-              const SizedBox(width: 8),
-              // The whole row picks the die: its faces take no tap of their
-              // own (their tooltips are the bag's).
-              Expanded(
-                child: IgnorePointer(
-                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: TowerFaceRow(
-                      faces: d.faces,
-                      side: 28,
-                      compact: true,
-                      assigned: d.assigned,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
+                    child: Text(d.name,
+                        maxLines: 1,
+                        style: inkProse(12, inkPaper).copyWith(height: 1.1)))),
+            // Clear of the first face (the manager: the name touched it).
+            const SizedBox(width: 8),
+            // The whole row picks the die: its faces take no tap of their
+            // own (their tooltips are the bag's).
+            Expanded(
+                child: IgnorePointer(
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: TowerFaceRow(
+                            faces: d.faces,
+                            side: 28,
+                            compact: true,
+                            assigned: d.assigned)))),
+            SizedBox(
                 width: 22,
                 child: inPlay
-                    ? const Icon(
-                        Icons.check,
-                        color: inkGold,
-                        size: IconSize.s16,
-                      )
-                    : null,
-              ),
-            ],
-          ),
+                    ? const Icon(Icons.check,
+                        color: inkGold, size: IconSize.s16)
+                    : null),
+          ]),
         ),
       ),
     );

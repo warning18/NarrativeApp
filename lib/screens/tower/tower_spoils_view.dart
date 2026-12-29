@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_hero.dart' show TowerData, towerHeroOf;
@@ -32,12 +31,11 @@ import 'tower_offer_view.dart' show towerCardText, towerStyledCardFor;
 import 'tower_styled_card.dart';
 
 class TowerSpoilsView extends ConsumerWidget {
-  const TowerSpoilsView({
-    super.key,
-    required this.run,
-    required this.onTake,
-    this.coinsGained = 0,
-  });
+  const TowerSpoilsView(
+      {super.key,
+      required this.run,
+      required this.onTake,
+      this.coinsGained = 0});
 
   /// The coins the floor paid (towerCoinsFor), a line when above 0.
   final int coinsGained;
@@ -53,10 +51,8 @@ class TowerSpoilsView extends ConsumerWidget {
     final ink = InkColors.of(context);
     final items = ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
     final drop = run.spoils[run.floor] ?? const <String>[];
-    final potions = drop.fold<int>(
-      0,
-      (n, id) => n + (towerSpoilsPotions[id] ?? 0),
-    );
+    final potions =
+        drop.fold<int>(0, (n, id) => n + (towerSpoilsPotions[id] ?? 0));
     final antidotes = drop.where((id) => id == towerSpoilsAntidote).length;
     final rewards = <LootReward>[
       for (var i = 0; i < drop.length; i++)
@@ -76,10 +72,8 @@ class TowerSpoilsView extends ConsumerWidget {
       changes: [
         if (coinsGained > 0)
           LootSheetLine(
-            label: tr(
-              ref,
-              'tower_coins_gained',
-            ).replaceAll('{n}', '$coinsGained'),
+            label:
+                tr(ref, 'tower_coins_gained').replaceAll('{n}', '$coinsGained'),
             before: '${run.coins - coinsGained}',
             after: '${run.coins}',
             icon: const TowerCoinDisc(size: IconSize.s32),
@@ -90,11 +84,8 @@ class TowerSpoilsView extends ConsumerWidget {
             label: tr(ref, 'loot_line_potions'),
             before: '×${run.potions - potions}',
             after: '×${run.potions}',
-            icon: const ItemPixelIcon(
-              'potion_minor',
-              'Potion',
-              size: IconSize.s32,
-            ),
+            icon: const ItemPixelIcon('potion_minor', 'Potion',
+                size: IconSize.s32),
             tone: ink.heal,
           ),
         if (antidotes > 0)
@@ -111,24 +102,17 @@ class TowerSpoilsView extends ConsumerWidget {
       onUseNow: (_, __) {},
       onTake: onTake,
       footer: drop.isEmpty
-          ? Text(
-              tr(ref, 'tower_spoils_none'),
+          ? Text(tr(ref, 'tower_spoils_none'),
               key: const Key('tower_spoils_none'),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            )
+                  fontStyle: FontStyle.italic,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant))
           : null,
     );
   }
 
   LootReward _reward(
-    int i,
-    String id,
-    Map<String, dynamic>? item,
-    AppLanguage lang,
-  ) {
+      int i, String id, Map<String, dynamic>? item, AppLanguage lang) {
     final type = item?['itemType']?.toString() ?? '';
     final note = consumableNote(id, item, lang);
     final worn = note == null
@@ -196,11 +180,9 @@ class TowerPickConfirm extends ConsumerWidget {
             duration: Motion.slow,
             curve: Curves.easeOutBack,
             builder: (context, v, c) => Opacity(
-              opacity: ((v - 0.86) / 0.14).clamp(0.0, 1.0),
-              child: Transform.scale(scale: v, child: c),
-            ),
-            child: child,
-          );
+                opacity: ((v - 0.86) / 0.14).clamp(0.0, 1.0),
+                child: Transform.scale(scale: v, child: c)),
+            child: child);
     // Change and Confirm stay pinned at the foot, in reach on a short phone
     // (360 x 640 cut them in half); the card and its words scroll above.
     final list = ListView(
@@ -211,97 +193,70 @@ class TowerPickConfirm extends ConsumerWidget {
         // On a narrow phone only the title stands beside the tabs; its line
         // goes under them, the width of the screen (a column of one word a
         // line beside them read badly in French at 320).
-        Builder(
-          builder: (context) {
-            final narrow = MediaQuery.sizeOf(context).width < 360;
-            final d = run.isDescent;
-            final lootT = towerKeyFor('tower_spoils_loot_title', descent: d);
-            return Column(
+        Builder(builder: (context) {
+          final narrow = MediaQuery.sizeOf(context).width < 360;
+          final d = run.isDescent;
+          final lootT = towerKeyFor('tower_spoils_loot_title', descent: d);
+          return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
                   padding: const EdgeInsets.only(right: towerTabsReach),
                   child: FitWordsText(
-                    gamble
-                        ? tr(ref, 'tower_gamble_confirm_title')
-                        : loot
-                            ? tr(ref, lootT).replaceAll('{n}', '${run.floor}')
-                            : tr(ref, 'tower_confirm_title'),
-                    maxLines: 2,
-                    style: theme.textTheme.headlineSmall,
-                  ),
+                      gamble
+                          ? tr(ref, 'tower_gamble_confirm_title')
+                          : loot
+                              ? tr(ref, lootT).replaceAll('{n}', '${run.floor}')
+                              : tr(ref, 'tower_confirm_title'),
+                      maxLines: 2,
+                      style: theme.textTheme.headlineSmall),
                 ),
                 Padding(
                   padding: EdgeInsets.only(
-                    top: narrow ? 28 : 0,
-                    right: narrow ? 0 : towerTabsReach,
-                  ),
+                      top: narrow ? 28 : 0, right: narrow ? 0 : towerTabsReach),
                   child: FitWordsText(
-                    tr(
-                      ref,
-                      gamble
-                          ? 'tower_gamble_confirm_hint'
-                          : 'tower_confirm_hint',
-                    ),
-                    maxLines: 3,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+                      tr(
+                          ref,
+                          gamble
+                              ? 'tower_gamble_confirm_hint'
+                              : 'tower_confirm_hint'),
+                      maxLines: 3,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
                 ),
-              ],
-            );
-          },
-        ),
+              ]);
+        }),
         const SizedBox(height: 16),
         if (styled)
           Center(
-            child: reveal(
-              Container(
-                width: width,
-                height: width * towerStyledCardHeight / towerStyledCardWidth,
-                decoration: BoxDecoration(
-                  boxShadow: [
-                    BoxShadow(
-                      color: inkBlack.withValues(alpha: 0.55),
-                      blurRadius: 36,
-                    ),
-                  ],
-                ),
-                child: FittedBox(
-                  child: towerStyledCardFor(
-                    ref,
-                    run,
-                    data,
-                    reward,
-                    nudge: nudge,
-                  ),
-                ),
-              ),
-            ),
+            child: reveal(Container(
+              width: width,
+              height: width * towerStyledCardHeight / towerStyledCardWidth,
+              decoration: BoxDecoration(boxShadow: [
+                BoxShadow(
+                    color: inkBlack.withValues(alpha: 0.55), blurRadius: 36),
+              ]),
+              child: FittedBox(
+                  child:
+                      towerStyledCardFor(ref, run, data, reward, nudge: nudge)),
+            )),
           )
         else
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: inkBlack.withValues(alpha: 0.72),
-              border: Border.all(color: inkSlate),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.kind.toUpperCase(), style: theme.textTheme.labelMedium),
-                Text(
-                  t.name,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontFamily: InkFonts.display,
-                  ),
-                ),
-                if (t.text.isNotEmpty)
-                  Text(t.text, style: theme.textTheme.bodyMedium),
-              ],
-            ),
+                color: inkBlack.withValues(alpha: 0.72),
+                border: Border.all(color: inkSlate),
+                borderRadius: BorderRadius.circular(8)),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t.kind.toUpperCase(), style: theme.textTheme.labelMedium),
+              Text(t.name,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontFamily: InkFonts.display)),
+              if (t.text.isNotEmpty)
+                Text(t.text, style: theme.textTheme.bodyMedium),
+            ]),
           ),
         // The floor's own coins (already in the purse); not beside a purse
         // card, whose coins the card says: one number on the page.
@@ -313,26 +268,21 @@ class TowerPickConfirm extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             decoration: BoxDecoration(
-              color: inkBlack.withValues(alpha: 0.72),
-              border: Border.all(color: inkSlate),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const TowerCoinDisc(size: IconSize.s32),
-                const SizedBox(width: 10),
-                Text(
+                color: inkBlack.withValues(alpha: 0.72),
+                border: Border.all(color: inkSlate),
+                borderRadius: BorderRadius.circular(8)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const TowerCoinDisc(size: IconSize.s32),
+              const SizedBox(width: 10),
+              Text(
                   tr(
-                    ref,
-                    coinsGained == 1
-                        ? 'tower_coins_gained_one'
-                        : 'tower_coins_gained',
-                  ).replaceAll('{n}', '$coinsGained'),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-            ),
+                          ref,
+                          coinsGained == 1
+                              ? 'tower_coins_gained_one'
+                              : 'tower_coins_gained')
+                      .replaceAll('{n}', '$coinsGained'),
+                  style: theme.textTheme.bodyMedium),
+            ]),
           ),
         ],
       ],
@@ -340,40 +290,34 @@ class TowerPickConfirm extends ConsumerWidget {
     return TowerPinnedActions(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       body: list,
-      actions: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              key: const Key('tower_change'),
-              // Little side padding: a long French word fits the half row.
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              onPressed: onChange,
-              child: FitWordsText(
+      actions: Row(children: [
+        Expanded(
+          child: OutlinedButton(
+            key: const Key('tower_change'),
+            // Little side padding: a long French word fits the half row.
+            style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: onChange,
+            child: FitWordsText(
                 tr(ref, gamble ? 'tower_gamble_look' : 'tower_change'),
                 maxLines: 2,
-                textAlign: TextAlign.center,
-              ),
-            ),
+                textAlign: TextAlign.center),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FilledButton(
-              key: const Key('tower_confirm'),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              onPressed: onConfirm,
-              child: FitWordsText(
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton(
+            key: const Key('tower_confirm'),
+            style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: onConfirm,
+            child: FitWordsText(
                 tr(ref, gamble ? 'tower_gamble_take' : 'tower_confirm'),
                 maxLines: 2,
-                textAlign: TextAlign.center,
-              ),
-            ),
+                textAlign: TextAlign.center),
           ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }

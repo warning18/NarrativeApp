@@ -40,12 +40,10 @@ class TowerSpellsView extends ConsumerWidget {
       return Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
-            tr(ref, 'tower_spells_empty'),
-            key: const Key('tower_spells_empty'),
-            textAlign: TextAlign.center,
-            style: inkProse(13, inkGrey, weight: FontWeight.w400),
-          ),
+          child: Text(tr(ref, 'tower_spells_empty'),
+              key: const Key('tower_spells_empty'),
+              textAlign: TextAlign.center,
+              style: inkProse(13, inkGrey, weight: FontWeight.w400)),
         ),
       );
     }
@@ -75,48 +73,33 @@ class _SpellRow extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: 3),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: inkDeep.withValues(alpha: 0.82),
-          border: Border(
-            bottom: BorderSide(color: inkSlate.withValues(alpha: 0.7)),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              spellEffectIcon(spell.effect),
-              size: IconSize.s24,
-              color: spellEffectColor(spell.effect),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
+            color: inkDeep.withValues(alpha: 0.82),
+            border: Border(
+                bottom: BorderSide(color: inkSlate.withValues(alpha: 0.7)))),
+        child: Row(children: [
+          Icon(spellEffectIcon(spell.effect),
+              size: IconSize.s24, color: spellEffectColor(spell.effect)),
+          const SizedBox(width: 10),
+          Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    spell.nameFor(lang),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                Text(spell.nameFor(lang),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: inkProse(13, inkGold, weight: FontWeight.w400),
-                  ),
-                  if (effect.isNotEmpty)
-                    Text(
-                      effect,
+                    style: inkProse(13, inkGold, weight: FontWeight.w400)),
+                if (effect.isNotEmpty)
+                  Text(effect,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: inkProse(11, inkGrey, weight: FontWeight.w400),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${spell.manaCost} ${tr(ref, 'mana_label')}',
+                      style: inkProse(11, inkGrey, weight: FontWeight.w400)),
+              ])),
+          const SizedBox(width: 8),
+          Text('${spell.manaCost} ${tr(ref, 'mana_label')}',
               key: Key('tower_spell_mana_${spell.id}'),
-              style: inkProse(12, inkPaper, weight: FontWeight.w700),
-            ),
-          ],
-        ),
+              style: inkProse(12, inkPaper, weight: FontWeight.w700)),
+        ]),
       ),
     );
   }
@@ -127,11 +110,8 @@ class _SpellRow extends ConsumerWidget {
       context,
       title: spell.nameFor(lang),
       description: spell.descriptionFor(lang),
-      leading: Icon(
-        spellEffectIcon(spell.effect),
-        color: spellEffectColor(spell.effect),
-        size: IconSize.s32,
-      ),
+      leading: Icon(spellEffectIcon(spell.effect),
+          color: spellEffectColor(spell.effect), size: IconSize.s32),
       closeLabel: t('close_button'),
       rows: [
         MapEntry(t('cost_label'), '${spell.manaCost} ${t('mana_label')}'),

@@ -34,11 +34,7 @@ Future<bool> showInkConfirm(
         titlePadding: ring == 0
             ? null
             : EdgeInsets.fromLTRB(
-                side,
-                top,
-                side,
-                content == null && body == null ? 16 : 0,
-              ),
+                side, top, side, content == null && body == null ? 16 : 0),
         contentPadding: ring == 0
             ? null
             : EdgeInsets.fromLTRB(side, title == null ? top : 12, side, 16),
@@ -140,12 +136,11 @@ Future<T?> showInkChoice<T>(
                         children: [
                           Text(c.label, textAlign: TextAlign.center),
                           if (c.sub != null)
-                            Text(
-                              c.sub!,
-                              textAlign: TextAlign.center,
-                              style:
-                                  Theme.of(dialogContext).textTheme.bodySmall,
-                            ),
+                            Text(c.sub!,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(dialogContext)
+                                    .textTheme
+                                    .bodySmall),
                         ],
                       ),
                     ),

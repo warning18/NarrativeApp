@@ -34,48 +34,37 @@ class StarterGlyphs extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final s in DrawerStarter.values)
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: lockedFloor.containsKey(s)
-                    ? Container(
-                        key: Key('starter_glyph_${s.name}_locked'),
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                            color: Colors.grey.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'F${lockedFloor[s]}',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      )
-                    : Opacity(
-                        key: Key(
-                          'starter_glyph_${s.name}_${ready[s] ?? true ? 'ready' : 'used'}',
-                        ),
-                        opacity: ready[s] ?? true ? 1 : 0.35,
-                        child: DrawerStarterIcon(s),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final s in DrawerStarter.values)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: lockedFloor.containsKey(s)
+                  ? Container(
+                      key: Key('starter_glyph_${s.name}_locked'),
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                            color: Colors.grey.withValues(alpha: 0.5)),
                       ),
-              ),
-            const Icon(
-              Icons.info_outline,
-              size: IconSize.s16,
-              color: RimePassivesStrip.starterGold,
+                      alignment: Alignment.center,
+                      child: Text('F${lockedFloor[s]}',
+                          style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey.shade600)),
+                    )
+                  : Opacity(
+                      key: Key(
+                          'starter_glyph_${s.name}_${ready[s] ?? true ? 'ready' : 'used'}'),
+                      opacity: ready[s] ?? true ? 1 : 0.35,
+                      child: DrawerStarterIcon(s),
+                    ),
             ),
-          ],
-        ),
+          const Icon(Icons.info_outline,
+              size: IconSize.s16, color: RimePassivesStrip.starterGold),
+        ]),
       ),
     );
   }
@@ -134,48 +123,32 @@ class SpellsButton extends StatelessWidget {
               ? const [BoxShadow(color: spellsLitGlow, blurRadius: 10)]
               : null,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.auto_awesome, size: IconSize.s16, color: c),
-            const SizedBox(width: 4),
-            Text(
-              label,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.auto_awesome, size: IconSize.s16, color: c),
+          const SizedBox(width: 4),
+          Text(label,
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: c,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Container(
-              key: const Key('spells_count'),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: BoxDecoration(
-                color: c,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Text(
-                '$castable/$known',
+                  fontSize: 12, fontWeight: FontWeight.bold, color: c)),
+          const SizedBox(width: 6),
+          Container(
+            key: const Key('spells_count'),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration:
+                BoxDecoration(color: c, borderRadius: BorderRadius.circular(9)),
+            child: Text('$castable/$known',
                 style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-          ],
-        ),
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black)),
+          ),
+        ]),
       ),
     );
     if (!fresh) return button;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        button,
-        const Positioned(top: -5, right: -5, child: NewDot()),
-      ],
-    );
+    return Stack(clipBehavior: Clip.none, children: [
+      button,
+      const Positioned(top: -5, right: -5, child: NewDot())
+    ]);
   }
 }
 
@@ -186,17 +159,14 @@ class NewDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: Container(
+      child: Container(
           key: const Key('new_dot'),
           width: 16,
           height: 16,
           decoration: BoxDecoration(
-            color: Palette.goldDark,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.black, width: 2),
-          ),
-        ),
-      );
+              color: Palette.goldDark,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.black, width: 2))));
 }
 
 /// The gold tag on a row that arrived and has not been seen.
@@ -207,22 +177,14 @@ class NewTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        key: const Key('new_tag'),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(
-          color: Palette.goldDark,
-          borderRadius: BorderRadius.circular(3),
-        ),
-        child: Text(
-          label,
+      key: const Key('new_tag'),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+          color: Palette.goldDark, borderRadius: BorderRadius.circular(3)),
+      child: Text(label,
           maxLines: 1,
           style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-      );
+              fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black)));
 }
 
 /// One spell in the open list: name, its mana as pips, an (i), and a
@@ -294,36 +256,29 @@ class _SpellRowState extends State<SpellRow> {
             height: 7,
             margin: const EdgeInsets.only(right: 3),
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: widget.blood != null && i == widget.cost - 1
-                  ? Border.all(color: Colors.red.shade700, width: 1.4)
-                  : null,
-              color: widget.blood != null && i == widget.cost - 1
-                  ? Colors.transparent
-                  : widget.affordable
-                      ? manaColor
-                      : manaColor.withValues(alpha: 0.35),
-            ),
+                shape: BoxShape.circle,
+                border: widget.blood != null && i == widget.cost - 1
+                    ? Border.all(color: Colors.red.shade700, width: 1.4)
+                    : null,
+                color: widget.blood != null && i == widget.cost - 1
+                    ? Colors.transparent
+                    : widget.affordable
+                        ? manaColor
+                        : manaColor.withValues(alpha: 0.35)),
           ),
       ];
 
   /// The half-width cell (two columns): name on its own line(s), one size, two
   /// lines at most; the drops, the price and the (i) under it.
   Widget _compact(Color c) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    8,
-                    widget.effect == null ? 4 : 3,
-                    0,
-                    widget.effect == null ? 4 : 3,
-                  ),
-                  child: Column(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(
+            child: Padding(
+                padding: EdgeInsets.fromLTRB(8, widget.effect == null ? 4 : 3,
+                    0, widget.effect == null ? 4 : 3),
+                child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -331,113 +286,81 @@ class _SpellRowState extends State<SpellRow> {
                       // cell has no room for it beside the drops.
                       if (widget.freshLabel case final tag?) ...[
                         NewTag(tag),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 2)
                       ],
                       // One size for the whole list; a long name takes a
                       // second line (never shrunk to a smaller size).
-                      Text(
-                        widget.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.15,
-                          fontWeight: FontWeight.bold,
-                          color: c,
-                        ),
-                      ),
+                      Text(widget.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 14,
+                              height: 1.15,
+                              fontWeight: FontWeight.bold,
+                              color: c)),
                       SizedBox(height: widget.effect == null ? 2 : 1),
-                      Row(
-                        children: [
-                          ..._drops(),
-                          if (widget.effect case final e?) ...[
-                            const SizedBox(width: 4),
-                            // As tall as the drops' line was: the list keeps its
-                            // rows.
-                            SizedBox(
+                      Row(children: [
+                        ..._drops(),
+                        if (widget.effect case final e?) ...[
+                          const SizedBox(width: 4),
+                          // As tall as the drops' line was: the list keeps its
+                          // rows.
+                          SizedBox(
                               height: 10,
                               child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  children: [
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(children: [
                                     e.$1(12, c),
-                                    Text(
-                                      ' ${e.$2}',
-                                      key: const Key('spell_effect'),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1,
-                                        fontWeight: FontWeight.bold,
-                                        color: c,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (widget.blood case final blood?)
-                            Flexible(
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 3),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    blood,
-                                    key: const Key('spell_blood_cost'),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.red.shade700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            )
-                          else if (!widget.affordable)
-                            Flexible(
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 3),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    widget.needsLabel,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.red.shade700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                                    Text(' ${e.$2}',
+                                        key: const Key('spell_effect'),
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            height: 1,
+                                            fontWeight: FontWeight.bold,
+                                            color: c)),
+                                  ]))),
                         ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              // The (i) is a column of its own, at least 44 dp wide and the cell's
-              // whole height: a tap that misses it must not cast the spell.
-              GestureDetector(
-                key: widget.infoKey,
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onInfo,
-                child: SizedBox(
-                  width: 48,
-                  child: Center(
-                    child:
-                        Icon(Icons.info_outline, size: IconSize.s16, color: c),
-                  ),
-                ),
-              ),
-            ],
-          ),
+                        if (widget.blood case final blood?)
+                          Flexible(
+                              child: Padding(
+                                  padding: const EdgeInsets.only(left: 3),
+                                  child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(blood,
+                                          key: const Key('spell_blood_cost'),
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.red.shade700)))))
+                        else if (!widget.affordable)
+                          Flexible(
+                              child: Padding(
+                                  padding: const EdgeInsets.only(left: 3),
+                                  child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(widget.needsLabel,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red.shade700))))),
+                      ]),
+                    ]))),
+        // The (i) is a column of its own, at least 44 dp wide and the cell's
+        // whole height: a tap that misses it must not cast the spell.
+        GestureDetector(
+          key: widget.infoKey,
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onInfo,
+          child: SizedBox(
+              width: 48,
+              child: Center(
+                  child:
+                      Icon(Icons.info_outline, size: IconSize.s16, color: c))),
         ),
-      );
+      ])));
 
   @override
   Widget build(BuildContext context) {
@@ -459,106 +382,80 @@ class _SpellRowState extends State<SpellRow> {
           ? _compact(c)
           : Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-              child: Row(
-                children: [
-                  // The name shortens first; the drops and the red price in health
-                  // ("-6 health") are never cut (a player lost 6 health on a tap
-                  // that did not show it). The (i) stays at the end.
-                  Expanded(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            widget.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+              child: Row(children: [
+                // The name shortens first; the drops and the red price in health
+                // ("-6 health") are never cut (a player lost 6 health on a tap
+                // that did not show it). The (i) stays at the end.
+                Expanded(
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(
+                      child: Text(widget.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: c,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        for (var i = 0; i < widget.cost; i++)
-                          Container(
-                            width: 7,
-                            height: 7,
-                            margin: const EdgeInsets.only(right: 3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              // The drop paid in blood: hollow, ringed in red.
-                              border:
-                                  widget.blood != null && i == widget.cost - 1
-                                      ? Border.all(
-                                          color: Colors.red.shade700,
-                                          width: 1.4,
-                                        )
-                                      : null,
-                              color:
-                                  widget.blood != null && i == widget.cost - 1
-                                      ? Colors.transparent
-                                      : widget.affordable
-                                          ? manaColor
-                                          : manaColor.withValues(alpha: 0.35),
-                            ),
-                          ),
-                        if (widget.effect case final e?) ...[
-                          const SizedBox(width: 6),
-                          e.$1(15, c),
-                          Text(
-                            ' ${e.$2}',
-                            key: const Key('spell_effect'),
-                            style: TextStyle(
+                              color: c)),
+                    ),
+                    const SizedBox(width: 10),
+                    for (var i = 0; i < widget.cost; i++)
+                      Container(
+                        width: 7,
+                        height: 7,
+                        margin: const EdgeInsets.only(right: 3),
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            // The drop paid in blood: hollow, ringed in red.
+                            border: widget.blood != null && i == widget.cost - 1
+                                ? Border.all(
+                                    color: Colors.red.shade700, width: 1.4)
+                                : null,
+                            color: widget.blood != null && i == widget.cost - 1
+                                ? Colors.transparent
+                                : widget.affordable
+                                    ? manaColor
+                                    : manaColor.withValues(alpha: 0.35)),
+                      ),
+                    if (widget.effect case final e?) ...[
+                      const SizedBox(width: 6),
+                      e.$1(15, c),
+                      Text(' ${e.$2}',
+                          key: const Key('spell_effect'),
+                          style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: c,
-                            ),
-                          ),
-                        ],
-                        if (widget.blood case final blood?) ...[
-                          const SizedBox(width: 6),
-                          Text(
-                            blood,
-                            key: const Key('spell_blood_cost'),
-                            maxLines: 1,
-                            softWrap: false,
-                            style: TextStyle(
+                              color: c)),
+                    ],
+                    if (widget.blood case final blood?) ...[
+                      const SizedBox(width: 6),
+                      Text(blood,
+                          key: const Key('spell_blood_cost'),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: Colors.red.shade700,
-                            ),
-                          ),
-                        ] else if (!widget.affordable) ...[
-                          const SizedBox(width: 6),
-                          Text(
-                            widget.needsLabel,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.red.shade700,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                              color: Colors.red.shade700)),
+                    ] else if (!widget.affordable) ...[
+                      const SizedBox(width: 6),
+                      Text(widget.needsLabel,
+                          style: TextStyle(
+                              fontSize: 12, color: Colors.red.shade700)),
+                    ],
+                  ]),
+                ),
+                if (widget.freshLabel case final tag?) NewTag(tag),
+                GestureDetector(
+                  key: widget.infoKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onInfo,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child:
+                        Icon(Icons.info_outline, size: IconSize.s16, color: c),
                   ),
-                  if (widget.freshLabel case final tag?) NewTag(tag),
-                  GestureDetector(
-                    key: widget.infoKey,
-                    behavior: HitTestBehavior.opaque,
-                    onTap: widget.onInfo,
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Icon(
-                        Icons.info_outline,
-                        size: IconSize.s16,
-                        color: c,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ]),
             ),
     );
   }

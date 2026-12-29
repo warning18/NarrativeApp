@@ -59,7 +59,15 @@ String _name(TowerPouch pouch) =>
     pouch.kind == TowerPouchKind.clan ? 'clan_${pouch.id}' : pouch.id;
 
 /// The frames of an opening, in order.
-enum TowerPacketFrame { closed, tautA, tautB, undone, half, open, slumped }
+enum TowerPacketFrame {
+  closed,
+  tautA,
+  tautB,
+  undone,
+  half,
+  open,
+  slumped,
+}
 
 const Map<TowerPacketFrame, String> _frameFile = {
   TowerPacketFrame.closed: 'closed',
@@ -77,11 +85,9 @@ bool towerPacketUnlaces(TowerPouch pouch) => pouch.kind != TowerPouchKind.clan;
 
 /// The picture of [pouch]'s pack in [frame] (for [TowerPacketFrame.open] the
 /// back layer; its front lip is [towerPacketFrontAssetOf]).
-String towerPacketAssetOf(
-  TowerPouch pouch, [
-  TowerPacketFrame frame = TowerPacketFrame.closed,
-  bool better = false,
-]) =>
+String towerPacketAssetOf(TowerPouch pouch,
+        [TowerPacketFrame frame = TowerPacketFrame.closed,
+        bool better = false]) =>
     _asset(pouch, _frameFile[frame]!, better);
 
 /// The lip of the open pack, drawn over the cards.
@@ -104,28 +110,19 @@ String _asset(TowerPouch pouch, String file, [bool better = false]) {
 
 /// Loads [pouches]' packs in every frame of the opening ahead of it, so it
 /// never shows a blank pack.
-void towerPacketPrecache(
-  BuildContext context,
-  Iterable<TowerPouch> pouches, {
-  Set<TowerPouch> better = const {},
-}) {
+void towerPacketPrecache(BuildContext context, Iterable<TowerPouch> pouches,
+    {Set<TowerPouch> better = const {}}) {
   for (final p in pouches) {
     final files = towerPacketUnlaces(p)
         ? [..._frameFile.values, 'front']
         : const ['closed'];
     for (final file in files) {
-      precacheImage(
-        AssetImage(_asset(p, file, better.contains(p))),
-        context,
-        onError: (_, __) {},
-      );
+      precacheImage(AssetImage(_asset(p, file, better.contains(p))), context,
+          onError: (_, __) {});
     }
   }
-  precacheImage(
-    const AssetImage(towerPackCardBack),
-    context,
-    onError: (_, __) {},
-  );
+  precacheImage(const AssetImage(towerPackCardBack), context,
+      onError: (_, __) {});
 }
 
 /// The frame of the opening at [t] (0 closed, 1 over), and the shake of the
@@ -137,7 +134,7 @@ void towerPacketPrecache(
     final k = ((t - 0.10) / 0.05).floor();
     return (
       frame: k.isEven ? TowerPacketFrame.tautA : TowerPacketFrame.tautB,
-      shake: (k.isEven ? 1.0 : -1.0),
+      shake: (k.isEven ? 1.0 : -1.0)
     );
   }
   if (t < 0.36) return (frame: TowerPacketFrame.undone, shake: 0);
@@ -187,33 +184,25 @@ class TowerPacket extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = towerPacketHeightFor(pouch, width);
-    Widget image(String asset) => Image.asset(
-          asset,
-          width: width,
-          fit: BoxFit.fitWidth,
-          alignment: Alignment.bottomCenter,
-          filterQuality: FilterQuality.none,
-          gaplessPlayback: true,
-          errorBuilder: (_, __, ___) => SizedBox(width: width, height: height),
-        );
+    Widget image(String asset) => Image.asset(asset,
+        width: width,
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.bottomCenter,
+        filterQuality: FilterQuality.none,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => SizedBox(width: width, height: height));
     final Widget shown;
     if (frame == TowerPacketFrame.open) {
       final open = width * towerPacketOpenArtHeight / 46;
       shown = SizedBox(
         width: width,
         height: open,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: image(towerPacketAssetOf(pouch, frame, better)),
-            ),
-            ...?cards,
-            Positioned.fill(
-              child: image(towerPacketFrontAssetOf(pouch, better)),
-            ),
-          ],
-        ),
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned.fill(
+              child: image(towerPacketAssetOf(pouch, frame, better))),
+          ...?cards,
+          Positioned.fill(child: image(towerPacketFrontAssetOf(pouch, better))),
+        ]),
       );
     } else {
       shown = image(towerPacketAssetOf(pouch, frame, better));

@@ -6,7 +6,6 @@
 import 'tower_mastery.dart' show towerMasteryDiceTable;
 import 'tower_bargains.dart'
     show towerApplyFreshBargains, towerBargainCutGivesStat;
-
 import 'dart:math';
 
 import '../../combat/dice_faces.dart' show emptyFaceOf;
@@ -152,16 +151,12 @@ class TowerData {
 /// [towerHeroOf]). [bag]: the start's dice go to the bag, the calling's own
 /// die stays in play (a run with [TowerRun.dieChoice]); else the best is
 /// rolled (simDieValue, a run saved before).
-SimCharacter towerFreshHero(
-  String raceId,
-  String professionId,
-  Iterable<String> unlockIds,
-  TowerData data, {
-  int unlocksOwned = 0,
-  bool bag = false,
-  int rules = 1,
-  bool armour = false,
-}) {
+SimCharacter towerFreshHero(String raceId, String professionId,
+    Iterable<String> unlockIds, TowerData data,
+    {int unlocksOwned = 0,
+    bool bag = false,
+    int rules = 1,
+    bool armour = false}) {
   final hero = SimCharacter.create(
     raceId: raceId,
     race: data.races[raceId] as Map<String, dynamic>? ?? const {},
@@ -190,12 +185,8 @@ SimCharacter towerFreshHero(
   if (unlocksOwned > 0) {
     hero.maxHealth = (hero.maxHealth *
             (1 +
-                towerHealthPerUnlockFor(
-                      raceId,
-                      professionId,
-                      rules: rules,
-                      armour: armour,
-                    ) *
+                towerHealthPerUnlockFor(raceId, professionId,
+                        rules: rules, armour: armour) *
                     unlocksOwned))
         .round();
     hero.currentHealth = hero.maxHealth;
@@ -233,11 +224,7 @@ Map<String, int> _abilitiesOf(SimCharacter hero) => {
 /// before it: the main game's own draw (drawStatPick, three offers and one
 /// rarity), from the run's own stream so a replay draws the same.
 List<StatPickOffer> towerStatPickDraw(
-  SimCharacter hero,
-  int seed,
-  int n,
-  TowerData data,
-) =>
+        SimCharacter hero, int seed, int n, TowerData data) =>
     drawStatPick(
       paths: data.trainingPaths,
       random: towerRandom(seed, n + 1, TowerStream.pick),
@@ -264,25 +251,19 @@ void _towerTakePickOn(SimCharacter hero, StatPickOffer pick) {
 ///
 /// [merge]: the climb plays the merges' rules (TowerRun.mergeRules): a fuse
 /// gives the Tower's copy of its skill.
-void towerApplyReward(
-  SimCharacter hero,
-  TowerReward reward,
-  TowerData data, {
-  bool bag = false,
-  bool merge = false,
-}) {
+void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
+    {bool bag = false, bool merge = false}) {
   switch (reward.kind) {
     case TowerRewardKind.die:
       _takeDie(hero, reward.id, data, bag: bag);
     case TowerRewardKind.skill:
       hero.unlockedSkillIds.add(reward.id);
       hero.diceSkillAssignments = simSkillAssignments(
-        faces: hero.diceFaces,
-        current: hero.diceSkillAssignments,
-        unlocked: hero.unlockedSkillIds,
-        skills: data.skills,
-        tiers: hero.skillTiers,
-      );
+          faces: hero.diceFaces,
+          current: hero.diceSkillAssignments,
+          unlocked: hero.unlockedSkillIds,
+          skills: data.skills,
+          tiers: hero.skillTiers);
     case TowerRewardKind.spell:
       final spell = data.spellSpecs[reward.id];
       if (spell != null && !hero.knownSpells.any((s) => s.id == reward.id)) {
@@ -290,10 +271,8 @@ void towerApplyReward(
       }
     case TowerRewardKind.rankUp:
       // A tier for a skill (v2.4.0), the fights' applySkillTier.
-      hero.skillTiers[reward.id] = min(
-        (hero.skillTiers[reward.id] ?? 0) + 1,
-        maxSkillTier,
-      );
+      hero.skillTiers[reward.id] =
+          min((hero.skillTiers[reward.id] ?? 0) + 1, maxSkillTier);
     case TowerRewardKind.clanOath:
       // Sworn: the clan's die at once (the user's call: in the bag, with
       // [bag]); its standing is the session's (towerSessionOf).
@@ -338,10 +317,7 @@ void towerApplyReward(
 
 /// A floor's spoils [itemIds] given to [hero]: its gear worn when better.
 void towerWearSpoils(
-  SimCharacter hero,
-  Iterable<String> itemIds,
-  TowerData data,
-) {
+    SimCharacter hero, Iterable<String> itemIds, TowerData data) {
   for (final id in itemIds) {
     _wear(hero, id, data);
   }
@@ -352,11 +328,7 @@ void towerWearSpoils(
 /// else not worn. Either way among the gear owned, as a piece the automatic
 /// rule does not wear (the loot never deals it again).
 void _towerWearChosen(
-  SimCharacter hero,
-  String itemId,
-  TowerData data,
-  bool equip,
-) {
+    SimCharacter hero, String itemId, TowerData data, bool equip) {
   final item = data.items[itemId] as Map<String, dynamic>?;
   if (item == null) return;
   final slot = item['equipSlot']?.toString() ?? '';
@@ -407,17 +379,15 @@ int _gearScore(String itemId, TowerData data) {
 /// dice, and a face already changed, as they are.
 void towerApplyEmptyFace(SimCharacter hero) {
   List<Map<String, dynamic>> emptied(
-    String id,
-    List<Map<String, dynamic>> faces,
-  ) {
+      String id, List<Map<String, dynamic>> faces) {
     final i = switch (id) {
       'starter_die' => faces.length > 1 &&
               const {'Strike', 'Slash'}.contains(faces[1]['faceName'])
           ? 1
           : -1,
-      'apprentice_die' || 'mage_mastery_die' => faces.indexWhere(
-          (f) => f['faceName'] == 'Arcane Jab',
-        ),
+      'apprentice_die' ||
+      'mage_mastery_die' =>
+        faces.indexWhere((f) => f['faceName'] == 'Arcane Jab'),
       _ => -1,
     };
     if (i < 0) return faces;
@@ -433,12 +403,8 @@ void towerApplyEmptyFace(SimCharacter hero) {
   hero.diceFaces = emptied(hero.diceId, hero.diceFaces);
 }
 
-void _takeDie(
-  SimCharacter hero,
-  String dieId,
-  TowerData data, {
-  bool bag = false,
-}) {
+void _takeDie(SimCharacter hero, String dieId, TowerData data,
+    {bool bag = false}) {
   final faces = data.facesOf(dieId);
   if (faces.isEmpty) return;
   hero.ownedDice[dieId] = faces;
@@ -456,12 +422,11 @@ void towerRollDie(SimCharacter hero, String dieId, TowerData data) {
     ..diceId = dieId
     ..diceFaces = faces
     ..diceSkillAssignments = simSkillAssignments(
-      faces: faces,
-      current: const {},
-      unlocked: hero.unlockedSkillIds,
-      skills: data.skills,
-      tiers: hero.skillTiers,
-    );
+        faces: faces,
+        current: const {},
+        unlocked: hero.unlockedSkillIds,
+        skills: data.skills,
+        tiers: hero.skillTiers);
 }
 
 /// The run's hero now: rebuilt from [run]'s start, the levels of the
@@ -506,14 +471,12 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       level = max(level, towerXpLevelOf(xp, rules: run.rules));
       levelAt.add(level);
       picksAt.add(const []);
-      keys.add(
-        '${keys.last}#$floor:x${run.xp[floor] ?? 0}:'
-        '${run.loot[floor]}${_gearChoiceKey(run, floor)}:${run.taken[floor]}:'
-        '${(run.levelUps[floor] ?? const []).join(',')}'
-        '${run.gambles[floor] == null ? '' : '~${run.gambles[floor]!.join(',')}'}'
-        '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}'
-        '${run.stallExtra[floor] == null ? '' : '+${run.stallExtra[floor]!.join(',')}'}',
-      );
+      keys.add('${keys.last}#$floor:x${run.xp[floor] ?? 0}:'
+          '${run.loot[floor]}${_gearChoiceKey(run, floor)}:${run.taken[floor]}:'
+          '${(run.levelUps[floor] ?? const []).join(',')}'
+          '${run.gambles[floor] == null ? '' : '~${run.gambles[floor]!.join(',')}'}'
+          '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}'
+          '${run.stallExtra[floor] == null ? '' : '+${run.stallExtra[floor]!.join(',')}'}');
       continue;
     }
     final next = max(level, towerBudgetOf(floor).levelAfter);
@@ -523,12 +486,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     levelAt.add(level);
     final picks = run.statPicks.sublist(from, min(pick, run.statPicks.length));
     picksAt.add(picks);
-    keys.add(
-      '${keys.last}#$floor:${picks.join(',')}:'
-      '${(run.spoils[floor] ?? const []).join(',')}:${run.taken[floor]}'
-      '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}'
-      '${run.stallExtra[floor] == null ? '' : '+${run.stallExtra[floor]!.join(',')}'}',
-    );
+    keys.add('${keys.last}#$floor:${picks.join(',')}:'
+        '${(run.spoils[floor] ?? const []).join(',')}:${run.taken[floor]}'
+        '${run.stallBoons[floor] == null ? '' : '+${run.stallBoons[floor]}'}'
+        '${run.stallExtra[floor] == null ? '' : '+${run.stallExtra[floor]!.join(',')}'}');
   }
   // The longest run of floors already built.
   var floor = keys.length - 1;
@@ -543,16 +504,11 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
       pick += picksAt[f].length;
     }
   } else {
-    hero = towerFreshHero(
-      run.raceId,
-      run.professionId,
-      run.startUnlocks,
-      data,
-      unlocksOwned: run.unlocksOwned,
-      bag: bag,
-      rules: run.rules,
-      armour: run.armourMeter,
-    );
+    hero = towerFreshHero(run.raceId, run.professionId, run.startUnlocks, data,
+        unlocksOwned: run.unlocksOwned,
+        bag: bag,
+        rules: run.rules,
+        armour: run.armourMeter);
     // Rules 33: the hero weighs its ranked skills as the climb plays them.
     hero.rankFloor = run.rankFloor;
     // A clan sworn at the start: its oath on floor 0 (towerStart).

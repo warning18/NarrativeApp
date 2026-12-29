@@ -21,10 +21,8 @@ const int towerBargainDraw = 6000;
 /// (TowerRun.bargainDeals; the Tally-Clerk when none was drawn).
 TowerBargainDeal towerBargainDealAt(TowerRun run, int floor) {
   final id = run.bargainDeals[floor]?.split(':').first;
-  return TowerBargainDeal.values.firstWhere(
-    (d) => d.name == id,
-    orElse: () => TowerBargainDeal.tally,
-  );
+  return TowerBargainDeal.values
+      .firstWhere((d) => d.name == id, orElse: () => TowerBargainDeal.tally);
 }
 
 /// [run] with the character of the Bargain opening on store floor [floor]
@@ -33,12 +31,8 @@ TowerBargainDeal towerBargainDealAt(TowerRun run, int floor) {
 /// towerBrokerFirstFloor, the Ember Sister only with her price in hand and
 /// no Shrine on the same fork ([shrineOnFork]), the Croupier only with a
 /// potion, the Smith only with a face to lose.
-TowerRun towerDrawBargain(
-  TowerRun run,
-  TowerData data,
-  int floor, {
-  bool shrineOnFork = false,
-}) {
+TowerRun towerDrawBargain(TowerRun run, TowerData data, int floor,
+    {bool shrineOnFork = false}) {
   if (!run.freshBargains || run.bargainDeals.containsKey(floor)) return run;
   final hero = towerHeroOf(run, data);
   final band = towerBandOf(floor);
@@ -55,11 +49,9 @@ TowerRun towerDrawBargain(
       TowerBargainDeal.courtier,
     ],
   ];
-  final deal = eligible[towerRandom(
-    run.seed,
-    towerBargainDraw + floor,
-    TowerStream.board,
-  ).nextInt(eligible.length)];
+  final deal = eligible[
+      towerRandom(run.seed, towerBargainDraw + floor, TowerStream.board)
+          .nextInt(eligible.length)];
   return run.copyWith(bargainDeals: {...run.bargainDeals, floor: deal.name});
 }
 
@@ -68,10 +60,8 @@ TowerRun towerDrawBargain(
 /// (another one); null when there is none of either. [run], when it is a
 /// climb begun since #1842, leaves out the faces a skill covers: a loss
 /// there costs nothing, a gain there is never rolled.
-({String die, int weak, int best})? towerSmithDealFacesOf(
-  SimCharacter hero, [
-  TowerRun? run,
-]) {
+({String die, int weak, int best})? towerSmithDealFacesOf(SimCharacter hero,
+    [TowerRun? run]) {
   final dice = towerSmithDiceOf(hero);
   if (dice.isEmpty) return null;
   final die = dice.first;
@@ -123,11 +113,8 @@ TowerRun towerDrawBargain(
 /// costs [hero] now: the numbers its texts' {n} read (a cost of 0 or a
 /// gain of 0 has no figure).
 ({int cost, int gain}) towerBargainNumbersOf(
-  TowerBargainDeal deal,
-  int floor,
-  SimCharacter hero, {
-  TowerRun? run,
-}) {
+    TowerBargainDeal deal, int floor, SimCharacter hero,
+    {TowerRun? run}) {
   final n = _bargainNumbersOf(deal, floor, hero);
   // Clan rank 3 with the character's clan: its cost one step lower.
   return run == null
@@ -136,10 +123,7 @@ TowerRun towerDrawBargain(
 }
 
 ({int cost, int gain}) _bargainNumbersOf(
-  TowerBargainDeal deal,
-  int floor,
-  SimCharacter hero,
-) {
+    TowerBargainDeal deal, int floor, SimCharacter hero) {
   final band = towerBandOf(floor);
   return switch (deal) {
     TowerBargainDeal.tally => (
@@ -171,13 +155,8 @@ TowerRun towerDrawBargain(
 /// and what the hero carries (TowerRun.bargains' cut, bargainTaken,
 /// bargainDeals' record). The Tally-Clerk is towerChooseBargain's own.
 TowerRun towerTakeFreshBargain(
-  TowerRun run,
-  TowerData data,
-  int floor,
-  TowerBargainDeal deal,
-  bool accept, {
-  SimCharacter? hero,
-}) {
+    TowerRun run, TowerData data, int floor, TowerBargainDeal deal, bool accept,
+    {SimCharacter? hero}) {
   if (!accept) return run.copyWith(bargains: {...run.bargains, floor: 0});
   final built = hero ?? towerHeroOf(run, data);
   final n = towerBargainNumbersOf(deal, floor, built, run: run);
@@ -187,48 +166,41 @@ TowerRun towerTakeFreshBargain(
       return run;
     case TowerBargainDeal.broker:
       return run.copyWith(
-        coins: run.coins + n.gain,
-        coinsEarned: run.coinsEarned + n.gain,
-        bargains: {...run.bargains, floor: n.cost},
-        bargainTaken: taken,
-      );
+          coins: run.coins + n.gain,
+          coinsEarned: run.coinsEarned + n.gain,
+          bargains: {...run.bargains, floor: n.cost},
+          bargainTaken: taken);
     case TowerBargainDeal.ember:
       if (run.coins < n.cost) return run;
       return run.copyWith(
-        coins: run.coins - n.cost,
-        health: min(
-          built.maxHealth,
-          run.health + (built.maxHealth * n.gain / 100).round(),
-        ),
-        bargains: {...run.bargains, floor: 0},
-        bargainTaken: taken,
-      );
+          coins: run.coins - n.cost,
+          health: min(built.maxHealth,
+              run.health + (built.maxHealth * n.gain / 100).round()),
+          bargains: {...run.bargains, floor: 0},
+          bargainTaken: taken);
     case TowerBargainDeal.croupier:
       if (run.potions < 1) return run;
       return run.copyWith(
-        potions: run.potions - 1,
-        bargains: {...run.bargains, floor: 0},
-        bargainTaken: taken,
-      );
+          potions: run.potions - 1,
+          bargains: {...run.bargains, floor: 0},
+          bargainTaken: taken);
     case TowerBargainDeal.smith:
       final faces = towerSmithDealFacesOf(built, run);
       if (faces == null) return run;
       return run.copyWith(
-        bargains: {...run.bargains, floor: 0},
-        bargainTaken: taken,
-        bargainDeals: {
-          ...run.bargainDeals,
-          // The loss kept (clan rank 3 may lower it).
-          floor: 'smith:${faces.die}:${faces.weak}:${faces.best}:${n.cost}',
-        },
-      );
+          bargains: {...run.bargains, floor: 0},
+          bargainTaken: taken,
+          bargainDeals: {
+            ...run.bargainDeals,
+            // The loss kept (clan rank 3 may lower it).
+            floor: 'smith:${faces.die}:${faces.weak}:${faces.best}:${n.cost}',
+          });
     case TowerBargainDeal.courtier:
       return run.copyWith(
-        health: run.health + n.gain,
-        bargains: {...run.bargains, floor: 0},
-        bargainTaken: taken,
-        bargainDeals: {...run.bargainDeals, floor: 'courtier:${n.gain}'},
-      );
+          health: run.health + n.gain,
+          bargains: {...run.bargains, floor: 0},
+          bargainTaken: taken,
+          bargainDeals: {...run.bargainDeals, floor: 'courtier:${n.gain}'});
   }
 }
 

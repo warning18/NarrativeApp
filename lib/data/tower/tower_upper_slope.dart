@@ -25,11 +25,8 @@ const int towerUpperSlopeFloors = 4;
 /// slope ([on]), given the floor's own scale [topScale] (TowerFloor.
 /// topHealthScale): the share of the extra this floor has reached, over
 /// the whole. 1 off the slope, below floor 21 and from floor 24 on.
-double towerUpperSlopeOf({
-  required bool on,
-  required int floor,
-  required double topScale,
-}) {
+double towerUpperSlopeOf(
+    {required bool on, required int floor, required double topScale}) {
   if (!on || topScale <= 1 || floor < towerUpperSlopeFirst) return 1.0;
   final step = floor - towerUpperSlopeFirst + 1;
   if (step >= towerUpperSlopeFloors) return 1.0;

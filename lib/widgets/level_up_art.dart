@@ -5,7 +5,6 @@
 // Under it, the stats area: the ability radar with the symbols at its
 // corners, the hero's shape, the pick ghosted over it in red dashes.
 import 'hero_anim.dart';
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -115,8 +114,7 @@ class LevelUpStage extends StatelessWidget {
             raceId: raceId,
             professionId: professionId,
             size: side,
-            still: still,
-          );
+            still: still);
   }
 
   @override
@@ -204,11 +202,8 @@ class LevelUpStage extends StatelessWidget {
 /// The red ribbon with "Level N" drawn in code, on its own (the Tower's Level
 /// Up table wears it over the fan).
 class LevelUpRibbon extends StatelessWidget {
-  const LevelUpRibbon({
-    super.key,
-    required this.level,
-    required this.levelLabel,
-  });
+  const LevelUpRibbon(
+      {super.key, required this.level, required this.levelLabel});
 
   final int level;
   final String levelLabel;
@@ -216,48 +211,41 @@ class LevelUpRibbon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
         height: 44,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/visuals/levelup/ribbon.png',
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.none,
-                isAntiAlias: false,
-              ),
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/visuals/levelup/ribbon.png',
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+              isAntiAlias: false,
             ),
-            // One line, shrunk to the ribbon's width ("Niveau 2" in French
-            // beside the tabs of a 320 dp screen), never wrapped under it.
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text.rich(
-                  key: const Key('level_up_ribbon'),
+          ),
+          // One line, shrunk to the ribbon's width ("Niveau 2" in French
+          // beside the tabs of a 320 dp screen), never wrapped under it.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                key: const Key('level_up_ribbon'),
+                TextSpan(children: [
                   TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '$levelLabel ',
-                        style: const TextStyle(
-                          fontFamily: InkFonts.display,
-                          fontSize: 24,
-                          height: 1.1,
-                          color: Colors.white,
-                        ),
-                      ),
-                      TextSpan(
-                        text: '$level',
-                        style:
-                            _digits(24, Colors.white, weight: FontWeight.w700),
-                      ),
-                    ],
+                    text: '$levelLabel ',
+                    style: const TextStyle(
+                        fontFamily: InkFonts.display,
+                        fontSize: 24,
+                        height: 1.1,
+                        color: Colors.white),
                   ),
-                ),
+                  TextSpan(
+                    text: '$level',
+                    style: _digits(24, Colors.white, weight: FontWeight.w700),
+                  ),
+                ]),
               ),
             ),
-          ],
-        ),
+          ),
+        ]),
       );
 }
 
@@ -290,12 +278,7 @@ class LevelUpStatsArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Radar(
-        before: before,
-        after: after,
-        label: label,
-        dark: dark,
-        compact: compact,
-      );
+      before: before, after: after, label: label, dark: dark, compact: compact);
 }
 
 /// The radar: Art's symbols at the eight corners with their numbers, a
@@ -466,9 +449,8 @@ class _RadarPainter extends CustomPainter {
     canvas.drawPath(
       shape,
       Paint()
-        ..color = (dark ? inkGrey : inkSlate).withValues(
-          alpha: dark ? 0.35 : 0.5,
-        )
+        ..color =
+            (dark ? inkGrey : inkSlate).withValues(alpha: dark ? 0.35 : 0.5)
         ..isAntiAlias = false,
     );
     canvas.drawPath(

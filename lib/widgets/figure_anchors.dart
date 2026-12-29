@@ -84,9 +84,7 @@ class FigureAnchors {
     final box = _renderOf(card?.currentContext);
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
     return MatrixUtils.transformRect(
-      box.getTransformTo(null),
-      Offset.zero & box.size,
-    );
+        box.getTransformTo(null), Offset.zero & box.size);
   }
 
   static RenderBox? _boxOf(GlobalKey figure) {
@@ -110,9 +108,7 @@ class FigureAnchors {
     final box = _boxOf(figure);
     if (box == null) return _cardBox(figure);
     return MatrixUtils.transformRect(
-      box.getTransformTo(null),
-      Offset.zero & box.size,
-    );
+        box.getTransformTo(null), Offset.zero & box.size);
   }
 
   /// Whether the figure faces left on screen (a foe as drawn, an ally of a
@@ -148,10 +144,7 @@ class FigureAnchors {
     if (box == null || centre == null) return null;
     if (_boxOf(figure) == null) return box;
     return Rect.fromCenter(
-      center: centre,
-      width: box.width * 0.7,
-      height: box.height * 0.85,
-    );
+        center: centre, width: box.width * 0.7, height: box.height * 0.85);
   }
 }
 

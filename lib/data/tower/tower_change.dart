@@ -118,11 +118,8 @@ List<TowerReward> _gained(TowerRun before, TowerRun after) {
 /// What the move from [before] to [after] changed; null when there was no
 /// run before (a new climb) or nothing a screen shows moved. [fight], the
 /// fight's health when the move was a floor's fight.
-TowerChange? towerChangeOf(
-  TowerRun? before,
-  TowerRun after, {
-  TowerFightHealth? fight,
-}) {
+TowerChange? towerChangeOf(TowerRun? before, TowerRun after,
+    {TowerFightHealth? fight}) {
   if (before == null) return null;
   final door =
       after.doors.length > before.doors.length ? after.doors.last : null;

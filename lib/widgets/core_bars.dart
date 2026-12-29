@@ -110,14 +110,15 @@ class CoreBar extends StatelessWidget {
     // read at 4.5:1 (QA #1731: Edge 2.7, Aim 3.3, Fire 3.9 before).
     final ink = coreReadable(context, color, onDark: onDark);
     final label = full ? readyLabel : null;
-    final hint = [if (label != null) label, if (warn != null && full) warn!];
+    final hint = [
+      if (label != null) label,
+      if (warn != null && full) warn!,
+    ];
     final row = Row(
       key: Key('${title.toLowerCase()}_bar_row'),
       children: [
-        Text(
-          title.toUpperCase(),
-          style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: ink),
-        ),
+        Text(title.toUpperCase(),
+            style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: ink)),
         const SizedBox(width: 6),
         Container(
           key: full ? const Key('core_bar_full_bracket') : null,
@@ -125,40 +126,30 @@ class CoreBar extends StatelessWidget {
           decoration: full
               ? BoxDecoration(
                   border: Border.all(color: Palette.goldDark),
-                  borderRadius: BorderRadius.circular(6),
-                )
+                  borderRadius: BorderRadius.circular(6))
               : null,
           child: pip == CorePip.flame
               ? _meter()
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [for (var i = 0; i < top; i++) _pip(i < count)],
-                ),
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (var i = 0; i < top; i++) _pip(i < count),
+                ]),
         ),
         if (showCount) ...[
           const SizedBox(width: 5),
           Text.rich(
-            TextSpan(
-              children: [
+              TextSpan(children: [
                 TextSpan(
-                  text: '$count',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                    text: '$count',
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
                 TextSpan(
-                  text: '/$top',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: onDark ? ink : color.withValues(alpha: 0.6),
-                  ),
-                ),
-              ],
-            ),
-            key: const Key('core_bar_count'),
-            style: TextStyle(color: ink),
-          ),
+                    text: '/$top',
+                    style: TextStyle(
+                        fontSize: 10,
+                        color: onDark ? ink : color.withValues(alpha: 0.6))),
+              ]),
+              key: const Key('core_bar_count'),
+              style: TextStyle(color: ink)),
         ],
         if (starters.isNotEmpty) ...[
           const Spacer(),
@@ -176,41 +167,32 @@ class CoreBar extends StatelessWidget {
           for (final c in captions)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                c,
-                key: const Key('core_bar_caption'),
-                maxLines: 2,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: onDark ? ink : color.withValues(alpha: 0.85),
-                ),
-              ),
+              child: Text(c,
+                  key: const Key('core_bar_caption'),
+                  maxLines: 2,
+                  style: TextStyle(
+                      fontSize: 10,
+                      color: onDark ? ink : color.withValues(alpha: 0.85))),
             ),
         if (hint.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text.rich(
-              TextSpan(
-                children: [
-                  if (label != null)
-                    TextSpan(
+              TextSpan(children: [
+                if (label != null)
+                  TextSpan(
                       text: label,
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Palette.flame.shade900,
-                      ),
-                    ),
-                  if (label != null && warn != null && full)
-                    const TextSpan(text: '  ·  '),
-                  if (warn != null && full) TextSpan(text: warn),
-                ],
-              ),
+                          fontWeight: FontWeight.bold,
+                          color: Palette.flame.shade900)),
+                if (label != null && warn != null && full)
+                  const TextSpan(text: '  ·  '),
+                if (warn != null && full) TextSpan(text: warn),
+              ]),
               key: const Key('core_bar_label'),
               maxLines: 2,
-              style: TextStyle(
-                fontSize: 11,
-                color: color.withValues(alpha: 0.85),
-              ),
+              style:
+                  TextStyle(fontSize: 11, color: color.withValues(alpha: 0.85)),
             ),
           ),
       ],
@@ -224,34 +206,29 @@ class CoreBar extends StatelessWidget {
     // fills by the square root so the first flames show, and the number
     // leads ("3", then "/200" dimmed).
     final share = top <= 0 ? 0.0 : math.sqrt((count / top).clamp(0.0, 1.0));
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CustomPaint(
-          size: const Size(8, 14),
-          painter: _PipPainter(pip, true, color),
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      CustomPaint(
+          size: const Size(8, 14), painter: _PipPainter(pip, true, color)),
+      const SizedBox(width: 4),
+      Container(
+        key: const Key('core_bar_meter'),
+        width: 72,
+        height: 8,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(4),
         ),
-        const SizedBox(width: 4),
-        Container(
-          key: const Key('core_bar_meter'),
-          width: 72,
-          height: 8,
+        alignment: Alignment.centerLeft,
+        child: AnimatedContainer(
+          duration: Motion.fast,
+          width: 72 * share,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
+            color: color,
             borderRadius: BorderRadius.circular(4),
           ),
-          alignment: Alignment.centerLeft,
-          child: AnimatedContainer(
-            duration: Motion.fast,
-            width: 72 * share,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
         ),
-      ],
-    );
+      ),
+    ]);
   }
 
   Widget _pip(bool on) {
@@ -342,21 +319,15 @@ class CoreStarterGlyphs extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final s in starters)
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: _glyph(s),
-              ),
-            Icon(
-              Icons.info_outline,
-              size: IconSize.s16,
-              color: color.withValues(alpha: 0.8),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final s in starters)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: _glyph(s),
             ),
-          ],
-        ),
+          Icon(Icons.info_outline,
+              size: IconSize.s16, color: color.withValues(alpha: 0.8)),
+        ]),
       ),
     );
   }
@@ -372,25 +343,17 @@ class CoreStarterGlyphs extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.withValues(alpha: used || locked ? 0.06 : 0.14),
         borderRadius: BorderRadius.circular(5),
-        border: Border.all(
-          color: c.withValues(alpha: used || locked ? 0.35 : 0.8),
-        ),
+        border:
+            Border.all(color: c.withValues(alpha: used || locked ? 0.35 : 0.8)),
       ),
       child: locked
           ? Center(
-              child: Text(
-                'F${s.floor ?? ''}',
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.bold,
-                  color: c,
-                ),
-              ),
-            )
+              child: Text('F${s.floor ?? ''}',
+                  style: TextStyle(
+                      fontSize: 9, fontWeight: FontWeight.bold, color: c)))
           : Opacity(
               opacity: used ? 0.35 : 1,
-              child: Center(child: CoreStarterPicture(s)),
-            ),
+              child: Center(child: CoreStarterPicture(s))),
     );
   }
 }

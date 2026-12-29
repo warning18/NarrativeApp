@@ -59,8 +59,7 @@ FightSpriteSet? bossEastSprite(String enemyId) => _bossEastIds.contains(enemyId)
         id: 'boss_east_$enemyId',
         idleAsset: 'assets/visuals/boss_east/$enemyId.png',
         frameWidth: 48,
-        frameHeight: 48,
-      )
+        frameHeight: 48)
     : null;
 
 /// The heroes with a north frame (`assets/visuals/hero_north/<name>.png`), by
@@ -187,13 +186,12 @@ class _FigurePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawImageRect(
-      frame.image,
-      frame.box,
-      Offset.zero & size,
-      Paint()
-        ..filterQuality = FilterQuality.none
-        ..isAntiAlias = false,
-    );
+        frame.image,
+        frame.box,
+        Offset.zero & size,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false);
   }
 
   @override

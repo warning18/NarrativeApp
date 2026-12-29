@@ -77,11 +77,8 @@ class _Hole extends CustomClipper<Path> {
   final Rect hole;
 
   @override
-  Path getClip(Size size) => Path.combine(
-        PathOperation.difference,
-        Path()..addRect(Offset.zero & size),
-        Path()..addRect(hole),
-      );
+  Path getClip(Size size) => Path.combine(PathOperation.difference,
+      Path()..addRect(Offset.zero & size), Path()..addRect(hole));
 
   @override
   bool shouldReclip(_Hole old) => old.hole != hole;

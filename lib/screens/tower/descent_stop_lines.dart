@@ -76,12 +76,8 @@ const String _fullKey = 'tower_door_figure_rest_full';
 /// What choice [option] of the stop [stem] does, said before it is taken;
 /// null when the stop has no such line (or it waits for #1757). [healthFull]:
 /// the hero has nothing to heal.
-String? descentEffectLine(
-  AppLanguage language,
-  String stem,
-  int option, {
-  bool healthFull = false,
-}) =>
+String? descentEffectLine(AppLanguage language, String stem, int option,
+        {bool healthFull = false}) =>
     healthFull && _healsOnly(stem, option)
         ? trFor(language, _fullKey)
         : _line(
@@ -92,15 +88,8 @@ String? descentEffectLine(
 /// skills.json name, e.g. `strength`). Null when the result says it all
 /// (the trader, the treasure) or the line waits for #1757. [healthFull]: the
 /// hero had nothing to heal when choosing.
-String? descentOutcomeLine(
-  AppLanguage language,
-  String stem,
-  int option, {
-  bool? passed,
-  bool hexed = false,
-  String? stat,
-  bool healthFull = false,
-}) {
+String? descentOutcomeLine(AppLanguage language, String stem, int option,
+    {bool? passed, bool hexed = false, String? stat, bool healthFull = false}) {
   if (healthFull &&
       (_healsOnly(stem, option) ||
           (stem == 'fig_fruit' && option == 0 && !hexed))) {
@@ -144,14 +133,11 @@ class DescentStopEffect extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              child: Text(text,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: inkPaper.withValues(alpha: 0.9),
                       fontSize: descentEffectFontSize,
-                      height: 1.3,
-                    ),
-              ),
+                      height: 1.3)),
             ),
           ),
         ),
@@ -168,10 +154,8 @@ class DescentStopOutcome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => InkSeasonBehind(
         minWidth: 0,
         tight: true,
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: inkGold, fontWeight: FontWeight.w700, height: 1.25),
-        ),
+        child: Text(text,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: inkGold, fontWeight: FontWeight.w700, height: 1.25)),
       );
 }

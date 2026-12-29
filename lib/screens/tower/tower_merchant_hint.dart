@@ -17,11 +17,11 @@ class TowerMerchantHint extends StatelessWidget {
           color: inkBlack.withValues(alpha: 0.88),
           border: Border.all(color: inkGold, width: 1.5),
         ),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style:
-              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGold),
-        ),
+        child: Text(text,
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: inkGold)),
       );
 }

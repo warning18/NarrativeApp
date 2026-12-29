@@ -53,11 +53,8 @@ enum TowerFeature {
 /// Whether [feature] is open for a player of [progress]; with [run] (the
 /// climb under way) the oaths open in it too once it has won
 /// [towerOathsOpenFloor]. Everything is open with the discovery off.
-bool towerFeatureUnlocked(
-  TowerFeature feature,
-  TowerProgress progress, {
-  TowerRun? run,
-}) {
+bool towerFeatureUnlocked(TowerFeature feature, TowerProgress progress,
+    {TowerRun? run}) {
   if (!towerDiscoveryOn) return true;
   switch (feature) {
     case TowerFeature.oaths:

@@ -99,17 +99,15 @@ Map<int, String> foeLookOverride = {};
 /// A foe's spot on the page, from its spot on the floor line: [cx] (its
 /// centre) and [feetY], [figureH] its figure's height, [floorWidth] the
 /// floor's free width; the result stays [margin] inside a [pageWidth] page.
-({double cx, double feetY}) foeSpotOf(
-  FoeStance stance, {
-  required double cx,
-  required double feetY,
-  required double figureH,
-  required double floorWidth,
-  required double pageWidth,
-  double floorLeft = 0,
-  double figureW = 0,
-  double margin = 8,
-}) {
+({double cx, double feetY}) foeSpotOf(FoeStance stance,
+    {required double cx,
+    required double feetY,
+    required double figureH,
+    required double floorWidth,
+    required double pageWidth,
+    double floorLeft = 0,
+    double figureW = 0,
+    double margin = 8}) {
   final p = foePlaceOf(stance);
   final half = figureW / 2;
   // A flyer keeps to the right half of the floor whatever its rank, then
@@ -119,9 +117,7 @@ Map<int, String> foeLookOverride = {};
       : cx;
   return (
     cx: (from + p.dx * floorWidth).clamp(
-      margin + half,
-      math.max(margin + half, pageWidth - margin - half),
-    ),
+        margin + half, math.max(margin + half, pageWidth - margin - half)),
     feetY: feetY - p.lift * figureH,
   );
 }
@@ -129,12 +125,8 @@ Map<int, String> foeLookOverride = {};
 /// A slow hover of [amplitude] dp (a 2.6 s breath); still under Reduce
 /// Motion or at 0.
 class FoeHover extends StatefulWidget {
-  const FoeHover({
-    super.key,
-    required this.child,
-    this.amplitude = 3,
-    this.phase = 0,
-  });
+  const FoeHover(
+      {super.key, required this.child, this.amplitude = 3, this.phase = 0});
 
   final Widget child;
   final double amplitude;
@@ -149,9 +141,7 @@ class FoeHover extends StatefulWidget {
 class _FoeHoverState extends State<FoeHover>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2600),
-  );
+      vsync: this, duration: const Duration(milliseconds: 2600));
 
   @override
   void didChangeDependencies() {
@@ -179,9 +169,7 @@ class _FoeHoverState extends State<FoeHover>
           // Whole dp, so the pixels stay sharp.
           final dy = (math.sin(t * 2 * math.pi) * widget.amplitude).round();
           return Transform.translate(
-            offset: Offset(0, dy.toDouble()),
-            child: child,
-          );
+              offset: Offset(0, dy.toDouble()), child: child);
         },
       );
 }
@@ -231,16 +219,13 @@ List<Offset> foePlateSpotsOf({
       // Never over a figure (its own or another's); the page's own row is
       // laid over the heads by design, so only its plates are checked.
       (!figuresToo || !figures.any((f) => f.deflate(2).overlaps(r)));
-  Rect clampX(Rect r) => r.shift(
-        Offset(
-          r.left < 0
-              ? -r.left
-              : r.right > pageWidth
-                  ? pageWidth - r.right
-                  : 0,
-          0,
-        ),
-      );
+  Rect clampX(Rect r) => r.shift(Offset(
+      r.left < 0
+          ? -r.left
+          : r.right > pageWidth
+              ? pageWidth - r.right
+              : 0,
+      0));
   final out = List<Offset>.filled(figures.length, Offset.zero);
   // The plates that keep the page's row go first; the others find room
   // round them.
@@ -252,14 +237,8 @@ List<Offset> foePlateSpotsOf({
   ];
   for (final i in order) {
     final f = figures[i];
-    final above = clampX(
-      Rect.fromLTWH(
-        f.center.dx - plate.width / 2,
-        f.top - gap - plate.height,
-        plate.width,
-        plate.height,
-      ),
-    );
+    final above = clampX(Rect.fromLTWH(f.center.dx - plate.width / 2,
+        f.top - gap - plate.height, plate.width, plate.height));
     // Beside it: level with its middle, never above the top limit.
     final mid = math.max(topLimit, f.center.dy - plate.height / 2);
     final options = [
@@ -268,14 +247,8 @@ List<Offset> foePlateSpotsOf({
       Rect.fromLTWH(f.left - gap - plate.width, mid, plate.width, plate.height),
       Rect.fromLTWH(f.right + gap, mid, plate.width, plate.height),
       // Below its figure, last (a flyer's plate between it and the floor).
-      clampX(
-        Rect.fromLTWH(
-          f.center.dx - plate.width / 2,
-          f.bottom + gap,
-          plate.width,
-          plate.height,
-        ),
-      ),
+      clampX(Rect.fromLTWH(f.center.dx - plate.width / 2, f.bottom + gap,
+          plate.width, plate.height)),
     ];
     final row = preferred[i] == null ? null : options.first;
     final pick = row != null && free(row, figuresToo: false)

@@ -18,10 +18,7 @@ class FightBracketMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: CustomPaint(painter: _Corners()),
-      );
+      width: size, height: size, child: CustomPaint(painter: _Corners()));
 }
 
 class _Corners extends CustomPainter {
@@ -63,39 +60,28 @@ class FightMarkLegend extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 14),
-        Text(
-          title,
-          style: const TextStyle(
-            fontFamily: InkFonts.display,
-            fontSize: 15,
-            color: inkPaper,
-          ),
-        ),
+        Text(title,
+            style: const TextStyle(
+                fontFamily: InkFonts.display, fontSize: 15, color: inkPaper)),
         const SizedBox(height: 6),
         for (final row in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
                   width: 32,
-                  child: Align(alignment: Alignment.topCenter, child: row.mark),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    row.text,
+                  child:
+                      Align(alignment: Alignment.topCenter, child: row.mark)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(row.text,
                     style: const TextStyle(
-                      fontFamily: InkFonts.prose,
-                      fontSize: 12.5,
-                      height: 1.25,
-                      color: inkGrey,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                        fontFamily: InkFonts.prose,
+                        fontSize: 12.5,
+                        height: 1.25,
+                        color: inkGrey)),
+              ),
+            ]),
           ),
       ],
     );

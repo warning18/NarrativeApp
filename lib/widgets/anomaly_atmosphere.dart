@@ -11,7 +11,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-
 import '../theme/palette.dart';
 
 import '../combat/field_anomaly.dart' show AnomalyFamily;
@@ -24,11 +23,8 @@ double _h(int i, int salt) {
 /// The atmosphere of [family] at [level] (0.3 the omen, 1 active), over the
 /// box it fills.
 class AnomalyAtmosphere extends StatefulWidget {
-  const AnomalyAtmosphere({
-    super.key,
-    required this.family,
-    required this.level,
-  });
+  const AnomalyAtmosphere(
+      {super.key, required this.family, required this.level});
 
   final AnomalyFamily family;
   final double level;
@@ -39,10 +35,8 @@ class AnomalyAtmosphere extends StatefulWidget {
 
 class _AnomalyAtmosphereState extends State<AnomalyAtmosphere>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 60),
-  );
+  late final AnimationController _clock =
+      AnimationController(vsync: this, duration: const Duration(seconds: 60));
   final ValueNotifier<double> _time = ValueNotifier<double>(0);
   bool _still = false;
 
@@ -100,18 +94,14 @@ class _AtmospherePainter extends CustomPainter {
   void _vignette(Canvas c, Size s, Color color, double a, {double from = .45}) {
     final r = Rect.fromLTWH(0, 0, s.width, s.height);
     c.drawRect(
-      r,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(0, 0.1),
-          radius: 1.0,
-          colors: [
-            color.withValues(alpha: 0),
-            color.withValues(alpha: a),
-          ],
-          stops: [from, 1],
-        ).createShader(r),
-    );
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(0, 0.1),
+            radius: 1.0,
+            colors: [color.withValues(alpha: 0), color.withValues(alpha: a)],
+            stops: [from, 1],
+          ).createShader(r));
   }
 
   void _edge(Canvas c, Size s, Color color, double a, double depth) {
@@ -119,36 +109,32 @@ class _AtmospherePainter extends CustomPainter {
       (
         Alignment.topCenter,
         Alignment.bottomCenter,
-        Rect.fromLTWH(0, 0, s.width, depth),
+        Rect.fromLTWH(0, 0, s.width, depth)
       ),
       (
         Alignment.bottomCenter,
         Alignment.topCenter,
-        Rect.fromLTWH(0, s.height - depth, s.width, depth),
+        Rect.fromLTWH(0, s.height - depth, s.width, depth)
       ),
       (
         Alignment.centerLeft,
         Alignment.centerRight,
-        Rect.fromLTWH(0, 0, depth, s.height),
+        Rect.fromLTWH(0, 0, depth, s.height)
       ),
       (
         Alignment.centerRight,
         Alignment.centerLeft,
-        Rect.fromLTWH(s.width - depth, 0, depth, s.height),
+        Rect.fromLTWH(s.width - depth, 0, depth, s.height)
       ),
     ]) {
       c.drawRect(
-        e.$3,
-        Paint()
-          ..shader = LinearGradient(
-            begin: e.$1,
-            end: e.$2,
-            colors: [
-              color.withValues(alpha: a),
-              color.withValues(alpha: 0),
-            ],
-          ).createShader(e.$3),
-      );
+          e.$3,
+          Paint()
+            ..shader = LinearGradient(
+              begin: e.$1,
+              end: e.$2,
+              colors: [color.withValues(alpha: a), color.withValues(alpha: 0)],
+            ).createShader(e.$3));
     }
   }
 
@@ -163,23 +149,20 @@ class _AtmospherePainter extends CustomPainter {
         final at = Offset(s.width * 0.5, -4);
         final r = Rect.fromCircle(center: at, radius: 120);
         canvas.drawCircle(
-          at,
-          120,
-          Paint()
-            ..shader = RadialGradient(
-              colors: [
+            at,
+            120,
+            Paint()
+              ..shader = RadialGradient(colors: [
                 Palette.veilNight.withValues(alpha: 0),
                 const Color(0xFFBFB6FF).withValues(alpha: 0.55 * level),
                 const Color(0xFFBFB6FF).withValues(alpha: 0),
-              ],
-              stops: const [0.4, 0.52, 1],
-            ).createShader(r),
-        );
-        canvas.drawCircle(
-          at,
-          52,
-          Paint()..color = Palette.veilNight.withValues(alpha: 0.95 * level),
-        );
+              ], stops: const [
+                0.4,
+                0.52,
+                1
+              ]).createShader(r));
+        canvas.drawCircle(at, 52,
+            Paint()..color = Palette.veilNight.withValues(alpha: 0.95 * level));
       case AnomalyFamily.storm:
         _veil(canvas, s, Palette.deepBlue, 0.24 * level);
         _vignette(canvas, s, const Color(0xFF05080F), 0.4 * level, from: .55);
@@ -205,21 +188,19 @@ class _AtmospherePainter extends CustomPainter {
           ..lineTo(s.width * 0.85, s.height * 0.14)
           ..lineTo(s.width * 0.76, s.height * 0.30);
         canvas.drawPath(
-          bolt,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 6
-            ..color =
-                const Color(0xFFBFD4FF).withValues(alpha: 0.28 * level * flash)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-        );
+            bolt,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 6
+              ..color = const Color(0xFFBFD4FF)
+                  .withValues(alpha: 0.28 * level * flash)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
         canvas.drawPath(
-          bolt,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..color = Colors.white.withValues(alpha: 0.9 * level * flash),
-        );
+            bolt,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2
+              ..color = Colors.white.withValues(alpha: 0.9 * level * flash));
       case AnomalyFamily.cold:
         _veil(canvas, s, const Color(0xFF9CC8E8), 0.08 * level);
         _edge(canvas, s, const Color(0xFFE4F4FF), 0.5 * level, 46);
@@ -246,32 +227,24 @@ class _AtmospherePainter extends CustomPainter {
           final tilt = (_h(i, 7) - 0.5) * 0.9;
           final dir = Offset(d.dx + tilt * d.dy, d.dy - tilt * d.dx);
           canvas.drawLine(p, p + dir * len, ice);
-          canvas.drawLine(
-            p + dir * len * 0.55,
-            p + dir * len * 0.55 + Offset(-dir.dy, dir.dx) * 6,
-            ice,
-          );
+          canvas.drawLine(p + dir * len * 0.55,
+              p + dir * len * 0.55 + Offset(-dir.dy, dir.dx) * 6, ice);
         }
       case AnomalyFamily.heat:
         _veil(canvas, s, const Color(0xFF3A0E05), 0.12 * level);
-        final haze = Rect.fromLTWH(
-          0,
-          s.height * 0.35,
-          s.width,
-          s.height * 0.65,
-        );
+        final haze =
+            Rect.fromLTWH(0, s.height * 0.35, s.width, s.height * 0.65);
         canvas.drawRect(
-          haze,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: [
-                const Color(0xFFFF7A2A).withValues(alpha: 0.3 * level),
-                const Color(0xFFFF7A2A).withValues(alpha: 0),
-              ],
-            ).createShader(haze),
-        );
+            haze,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  const Color(0xFFFF7A2A).withValues(alpha: 0.3 * level),
+                  const Color(0xFFFF7A2A).withValues(alpha: 0),
+                ],
+              ).createShader(haze));
         final shimmer = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
@@ -289,10 +262,8 @@ class _AtmospherePainter extends CustomPainter {
           final span = s.height * 0.7;
           final y = s.height * 0.3 +
               ((_h(i, 9) * span - t * 26) % span + span) % span;
-          canvas.drawRect(
-            Rect.fromLTWH(x, y, 2, 2),
-            Paint()..color = const Color(0xFFFFB04A).withValues(alpha: 0.85),
-          );
+          canvas.drawRect(Rect.fromLTWH(x, y, 2, 2),
+              Paint()..color = const Color(0xFFFFB04A).withValues(alpha: 0.85));
         }
       case AnomalyFamily.water:
         _veil(canvas, s, const Color(0xFF0C3A4A), 0.2 * level);
@@ -315,16 +286,13 @@ class _AtmospherePainter extends CustomPainter {
           ..color = const Color(0xFFBFE8F2).withValues(alpha: 0.4 * level);
         for (var i = 0; i < 26; i++) {
           // (each ripple's strength fades as it widens)
-          final at = Offset(
-            _h(i, 10) * s.width,
-            s.height * (0.3 + 0.6 * _h(i, 11)),
-          );
+          final at =
+              Offset(_h(i, 10) * s.width, s.height * (0.3 + 0.6 * _h(i, 11)));
           final grow = t == 0 ? 0.5 : ((t * 0.5 + _h(i, 15)) % 1.0);
           final r = 2 + 12 * grow;
           canvas.drawOval(
-            Rect.fromCenter(center: at, width: r * 2.4, height: r * 0.9),
-            ring,
-          );
+              Rect.fromCenter(center: at, width: r * 2.4, height: r * 0.9),
+              ring);
         }
         // A rising line of water at the foot, under the buttons' row.
         final wave = Path()..moveTo(0, s.height);
@@ -335,37 +303,32 @@ class _AtmospherePainter extends CustomPainter {
           ..lineTo(s.width, s.height)
           ..close();
         canvas.drawPath(
-          wave,
-          Paint()
-            ..color = const Color(0xFF2C7F96).withValues(alpha: 0.13 * level),
-        );
+            wave,
+            Paint()
+              ..color =
+                  const Color(0xFF2C7F96).withValues(alpha: 0.13 * level));
       case AnomalyFamily.ground:
         _veil(canvas, s, const Color(0xFF1A130C), 0.16 * level);
         _vignette(canvas, s, const Color(0xFF0B0805), 0.45 * level, from: .5);
-        final dust = Rect.fromLTWH(
-          0,
-          s.height * 0.45,
-          s.width,
-          s.height * 0.55,
-        );
+        final dust =
+            Rect.fromLTWH(0, s.height * 0.45, s.width, s.height * 0.55);
         canvas.drawRect(
-          dust,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: [
-                const Color(0xFFB89A6A).withValues(alpha: 0.32 * level),
-                const Color(0xFFB89A6A).withValues(alpha: 0),
-              ],
-            ).createShader(dust),
-        );
+            dust,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  const Color(0xFFB89A6A).withValues(alpha: 0.32 * level),
+                  const Color(0xFFB89A6A).withValues(alpha: 0),
+                ],
+              ).createShader(dust));
         // Cracks run up the two sides, never across the dice.
         for (final (seed, x0) in [
           (3, 0.05),
           (9, 0.95),
           (14, 0.2),
-          (21, 0.82),
+          (21, 0.82)
         ]) {
           var x = s.width * x0;
           var y = s.height;
@@ -376,31 +339,25 @@ class _AtmospherePainter extends CustomPainter {
             p.lineTo(x.clamp(2.0, s.width - 2), y);
           }
           canvas.drawPath(
-            p,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 6
-              ..color = Palette.crackEmber.withValues(alpha: 0.28 * level)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-          );
+              p,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 6
+                ..color = Palette.crackEmber.withValues(alpha: 0.28 * level)
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
           canvas.drawPath(
-            p,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.8
-              ..color = const Color(0xFFFFB46B).withValues(alpha: 0.85 * level),
-          );
+              p,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1.8
+                ..color =
+                    const Color(0xFFFFB46B).withValues(alpha: 0.85 * level));
         }
         for (var i = 0; i < 40 * level; i++) {
           canvas.drawRect(
-            Rect.fromLTWH(
-              _h(i, 13) * s.width,
-              s.height * (0.35 + 0.6 * _h(i, 14)),
-              2,
-              2,
-            ),
-            Paint()..color = const Color(0xFFD8C39A).withValues(alpha: 0.7),
-          );
+              Rect.fromLTWH(_h(i, 13) * s.width,
+                  s.height * (0.35 + 0.6 * _h(i, 14)), 2, 2),
+              Paint()..color = const Color(0xFFD8C39A).withValues(alpha: 0.7));
         }
     }
   }

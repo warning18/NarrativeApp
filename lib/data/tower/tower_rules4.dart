@@ -21,7 +21,6 @@
 
 import 'tower_doors.dart' show towerDoorTakenAt;
 import 'tower_bargains.dart' show towerCourtierHexOf;
-
 import 'dart:math';
 
 import '../sim_combat.dart' show SimCharacter;
@@ -210,16 +209,12 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
 /// made the stat pick. Drawn on TowerStream.gamble from the floor and the
 /// Level Up's number, so a reload deals the same.
 ({List<TowerReward> offer, TowerGambleOutcome? outcome}) towerDealRoundTwo(
-  TowerRun run,
-  List<TowerReward> cards,
-  TowerTableKind table,
-) {
+    TowerRun run, List<TowerReward> cards, TowerTableKind table) {
   final levelUp = table == TowerTableKind.levelUp;
   final random = towerRandom(
-    run.seed,
-    run.floor * 8 + (levelUp ? 1 + towerLevelUpsTaken(run) % 7 : 0),
-    TowerStream.gamble,
-  );
+      run.seed,
+      run.floor * 8 + (levelUp ? 1 + towerLevelUpsTaken(run) % 7 : 0),
+      TowerStream.gamble);
   final out = [...cards];
   final open = [
     for (var i = 0; i < out.length; i++)
@@ -235,11 +230,10 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
   if (gambleRoll <
       (levelUp ? _towerGambleLevelUpChance : towerGambleLootChance)) {
     outcome = _drawOutcome(
-      levelUp
-          ? towerGambleLevelUpWeightsOf(run)
-          : towerGambleLootWeightsOf(run),
-      outcomeRoll,
-    );
+        levelUp
+            ? towerGambleLevelUpWeightsOf(run)
+            : towerGambleLootWeightsOf(run),
+        outcomeRoll);
     out[gambleAt] = const TowerReward(TowerRewardKind.gamble);
   }
   if (levelUp && statRoll < _towerStatPickChance) {
@@ -259,15 +253,11 @@ String towerBotStatChoice(SimCharacter hero) => hero.preferredStat;
 /// The outcome [roll] draws among [weights] (a gamble card's; rules 7's
 /// Gamble pouch draws its own with it).
 TowerGambleOutcome towerDrawGambleOutcome(
-  Map<TowerGambleOutcome, int> weights,
-  int roll,
-) =>
+        Map<TowerGambleOutcome, int> weights, int roll) =>
     _drawOutcome(weights, roll);
 
 TowerGambleOutcome _drawOutcome(
-  Map<TowerGambleOutcome, int> weights,
-  int roll,
-) {
+    Map<TowerGambleOutcome, int> weights, int roll) {
   final total = weights.values.fold<int>(0, (n, w) => n + w);
   var r = roll % total;
   for (final MapEntry(:key, :value) in weights.entries) {
@@ -284,10 +274,8 @@ Random _gambleRandom(TowerRun run, int salt) =>
     towerRandom(run.seed, 4000 + run.floor * 8 + salt, TowerStream.gamble);
 
 void _wound(SimCharacter hero, double share) {
-  hero.currentHealth = max(
-    1,
-    hero.currentHealth - (hero.maxHealth * share).round(),
-  );
+  hero.currentHealth =
+      max(1, hero.currentHealth - (hero.maxHealth * share).round());
 }
 
 /// The cards of [run]'s table besides the gamble and the stat pick (and,
@@ -309,12 +297,8 @@ List<TowerReward> _others(TowerRun run, {bool oaths = true}) => [
 /// card, the second in TowerRun.gambles); Hoard its coins; Wound and Spill
 /// [hero]'s health or the bag. The floor's loot card is the gamble's mark
 /// (TowerReward(gamble, id: the outcome)) for those that give no card.
-TowerRun towerTakeLootGamble(
-  TowerRun run,
-  TowerGambleOutcome outcome,
-  SimCharacter hero,
-  TowerData data,
-) {
+TowerRun towerTakeLootGamble(TowerRun run, TowerGambleOutcome outcome,
+    SimCharacter hero, TowerData data) {
   final mark = {
     ...run.loot,
     run.floor: TowerReward(TowerRewardKind.gamble, id: outcome.name),
@@ -327,13 +311,8 @@ TowerRun towerTakeLootGamble(
   }
   switch (outcome) {
     case TowerGambleOutcome.gilded:
-      final drawn = towerRunLootFor(
-        run,
-        data,
-        hero,
-        random: _gambleRandom(run, 0),
-        tierBonus: _towerGambleGildedTiers,
-      );
+      final drawn = towerRunLootFor(run, data, hero,
+          random: _gambleRandom(run, 0), tierBonus: _towerGambleGildedTiers);
       TowerReward? best;
       for (final c in drawn) {
         if (c.kind != TowerRewardKind.gear) continue;
@@ -344,10 +323,8 @@ TowerRun towerTakeLootGamble(
       }
       best ??= drawn.isEmpty
           ? null
-          : drawn.firstWhere(
-              (c) => c.kind == TowerRewardKind.bundle,
-              orElse: () => drawn.first,
-            );
+          : drawn.firstWhere((c) => c.kind == TowerRewardKind.bundle,
+              orElse: () => drawn.first);
       return best == null
           ? run.copyWith(loot: mark)
           : towerTakeLoot(run, best, hero, data);
@@ -355,21 +332,20 @@ TowerRun towerTakeLootGamble(
       if (others.isEmpty) return run.copyWith(loot: mark);
       final next = towerTakeLoot(run, others.first, hero, data);
       if (others.length < 2) return next;
-      return towerTakeLoot(next, others[1], hero, data).copyWith(
-        loot: {...run.loot, run.floor: others.first},
-        gambles: {
-          ...run.gambles,
-          run.floor: [...?run.gambles[run.floor], others[1]],
-        },
-      );
+      return towerTakeLoot(next, others[1], hero, data).copyWith(loot: {
+        ...run.loot,
+        run.floor: others.first
+      }, gambles: {
+        ...run.gambles,
+        run.floor: [...?run.gambles[run.floor], others[1]],
+      });
     case TowerGambleOutcome.hoard:
       final coins = _towerGambleHoardCoins +
           _towerGambleHoardBand * towerLootBandOf(run.floor);
       return run.copyWith(
-        loot: mark,
-        coins: run.coins + coins,
-        coinsEarned: run.coinsEarned + coins,
-      );
+          loot: mark,
+          coins: run.coins + coins,
+          coinsEarned: run.coinsEarned + coins);
     case TowerGambleOutcome.wound:
       _wound(hero, _towerGambleWoundShare);
       return run.copyWith(loot: mark);
@@ -382,13 +358,10 @@ TowerRun towerTakeLootGamble(
     // Rules 10's Hexborn (tower_rare_cards.dart): a Wound or a Spill turned
     // Hex, its mark as a Level Up's.
     case TowerGambleOutcome.hex:
-      return run.copyWith(
-        loot: mark,
-        gambles: {
-          ...run.gambles,
-          run.floor: [...?run.gambles[run.floor], towerHexMark],
-        },
-      );
+      return run.copyWith(loot: mark, gambles: {
+        ...run.gambles,
+        run.floor: [...?run.gambles[run.floor], towerHexMark],
+      });
     default:
       return run.copyWith(loot: mark);
   }
@@ -400,21 +373,11 @@ TowerRun towerTakeLootGamble(
 /// step up; Twin the first two other cards (the second in TowerRun.gambles),
 /// each with its nudge; Wound [hero]'s health; Hex its mark in
 /// TowerRun.gambles (the next floor's foes, towerHexFloor); Dud nothing.
-TowerRun towerTakeLevelUpGamble(
-  TowerRun run,
-  TowerGambleOutcome outcome,
-  SimCharacter hero,
-  TowerData data,
-  List<TowerReward?> level,
-) {
+TowerRun towerTakeLevelUpGamble(TowerRun run, TowerGambleOutcome outcome,
+    SimCharacter hero, TowerData data, List<TowerReward?> level) {
   void give(TowerReward card) {
-    towerApplyReward(
-      hero,
-      card,
-      data,
-      bag: run.dieChoice != null,
-      merge: run.mergeRules,
-    );
+    towerApplyReward(hero, card, data,
+        bag: run.dieChoice != null, merge: run.mergeRules);
     towerNudgeOn(hero, card, data, rules: run.rules);
   }
 
@@ -437,10 +400,8 @@ TowerRun towerTakeLevelUpGamble(
         rarityBonus: _towerGambleBrightSteps,
         halves: towerMergePartnersOf(data, merge: run.mergeRules),
       );
-      final skills = drawn.where(
-        (c) =>
-            c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp,
-      );
+      final skills = drawn.where((c) =>
+          c.kind == TowerRewardKind.skill || c.kind == TowerRewardKind.rankUp);
       final got = skills.isNotEmpty
           ? skills.first
           : (drawn.isNotEmpty ? drawn.first : null);
@@ -456,24 +417,23 @@ TowerRun towerTakeLevelUpGamble(
       give(others.first);
       if (others.length < 2) return run;
       give(others[1]);
-      return run.copyWith(
-        gambles: {
-          ...run.gambles,
-          run.floor: [...?run.gambles[run.floor], others[1]],
-        },
-      );
+      return run.copyWith(gambles: {
+        ...run.gambles,
+        run.floor: [...?run.gambles[run.floor], others[1]],
+      });
     case TowerGambleOutcome.wound:
       level.add(null);
       _wound(hero, _towerGambleWoundShare);
       return run;
     case TowerGambleOutcome.hex:
       level.add(null);
-      return run.copyWith(
-        gambles: {
-          ...run.gambles,
-          run.floor: [...?run.gambles[run.floor], towerHexMark],
-        },
-      );
+      return run.copyWith(gambles: {
+        ...run.gambles,
+        run.floor: [
+          ...?run.gambles[run.floor],
+          towerHexMark,
+        ],
+      });
     default:
       level.add(null);
       return run;
@@ -588,21 +548,10 @@ bool towerFreeHandTableOf(TowerRun run) =>
 /// the best of floor 1's loot draw [_towerOldFriendTiers] chest tiers up, on
 /// TowerStream.gamble; null when the draw holds no gear.
 TowerReward? towerOldFriendGearFor(
-  int seed,
-  String professionId,
-  SimCharacter hero,
-  TowerData data, {
-  int events = 0,
-  int heat = 0,
-  required int rules,
-}) {
-  final floor = towerFloorsFor(
-    seed,
-    data.enemies,
-    events: events,
-    heat: heat,
-    rules: rules,
-  )[0];
+    int seed, String professionId, SimCharacter hero, TowerData data,
+    {int events = 0, int heat = 0, required int rules}) {
+  final floor = towerFloorsFor(seed, data.enemies,
+      events: events, heat: heat, rules: rules)[0];
   final drawn = towerLootFor(
     seed: seed,
     floor: floor,
@@ -639,11 +588,9 @@ bool towerCanBuyPotion(TowerRun run) =>
 
 /// [run] with a potion bought from the pedlar ([towerCanBuyPotion]): one
 /// in the bag, [towerPedlarPrice] coins paid; [run] as it is otherwise.
-TowerRun towerBuyPotion(TowerRun run) => !towerCanBuyPotion(run)
-    ? run
-    : run.copyWith(
+TowerRun towerBuyPotion(TowerRun run) =>
+    !towerCanBuyPotion(run) ? run : run.copyWith(
         coins: run.coins - towerPedlarPrice,
         potions: run.potions + 1,
         // The pedlar answered on this landing (tower_one_choice.dart).
-        pedlarAsked: {...run.pedlarAsked, run.floor},
-      );
+        pedlarAsked: {...run.pedlarAsked, run.floor});

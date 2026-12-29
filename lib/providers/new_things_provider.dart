@@ -11,8 +11,7 @@ const String newThingsSeenKey = 'new_things_seen_v1';
 /// The ids seen so far; null until the save has been read.
 final newThingsSeenProvider =
     StateNotifierProvider<NewThingsSeen, Set<String>?>(
-  (ref) => NewThingsSeen(),
-);
+        (ref) => NewThingsSeen());
 
 class NewThingsSeen extends StateNotifier<Set<String>?> {
   NewThingsSeen() : super(null) {

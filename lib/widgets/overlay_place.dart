@@ -12,10 +12,8 @@ import 'package:flutter/widgets.dart';
 /// The overlay's render box that [context] draws in (the root Overlay's),
 /// or null when there is none yet.
 RenderBox? overlayBoxOf(BuildContext context) {
-  final box = Overlay.maybeOf(
-    context,
-    rootOverlay: true,
-  )?.context.findRenderObject();
+  final box =
+      Overlay.maybeOf(context, rootOverlay: true)?.context.findRenderObject();
   return box is RenderBox && box.attached && box.hasSize ? box : null;
 }
 

@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,12 +51,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _githubTokenController = TextEditingController(
-      text: ref.read(githubTokenProvider) ?? '',
-    );
-    _companionNameController = TextEditingController(
-      text: ref.read(companionNameProvider),
-    );
+    _githubTokenController =
+        TextEditingController(text: ref.read(githubTokenProvider) ?? '');
+    _companionNameController =
+        TextEditingController(text: ref.read(companionNameProvider));
   }
 
   @override
@@ -121,19 +118,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 segments: [
                   for (final value in FightSpeed.values)
                     ButtonSegment(
-                      value: value,
-                      label: Text(
-                        tr(ref, 'fight_speed_${value.name}'),
-                        maxLines: 1,
-                        softWrap: false,
-                      ),
-                    ),
+                        value: value,
+                        label: Text(tr(ref, 'fight_speed_${value.name}'),
+                            maxLines: 1, softWrap: false)),
                 ],
                 style: const ButtonStyle(
-                  padding: WidgetStatePropertyAll(
-                    EdgeInsets.symmetric(horizontal: 2),
-                  ),
-                ),
+                    padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 2))),
                 selected: {ref.watch(fightSpeedProvider)},
                 showSelectedIcon: false,
                 onSelectionChanged: (picked) =>
@@ -156,9 +147,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 segments: [
                   for (final value in TowerMotionMode.values)
                     ButtonSegment(
-                      value: value,
-                      label: Text(tr(ref, 'tower_motion_${value.name}')),
-                    ),
+                        value: value,
+                        label: Text(tr(ref, 'tower_motion_${value.name}'))),
                 ],
                 selected: {ref.watch(towerMotionProvider)},
                 showSelectedIcon: false,
@@ -171,9 +161,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(tr(ref, 'tower_show_all_title')),
                 subtitle: _desc(tr(ref, 'tower_show_all_desc')),
-                value: ref.watch(
-                  towerDiscoveryProvider.select((s) => s.showAll),
-                ),
+                value:
+                    ref.watch(towerDiscoveryProvider.select((s) => s.showAll)),
                 onChanged: (value) =>
                     ref.read(towerDiscoveryProvider.notifier).setShowAll(value),
               ),
@@ -228,15 +217,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SegmentedButton<AppLanguage>(
                 segments: const [
                   ButtonSegment(
-                    value: AppLanguage.en,
-                    label: Text('English'),
-                    icon: Text('🇬🇧'),
-                  ),
+                      value: AppLanguage.en,
+                      label: Text('English'),
+                      icon: Text('🇬🇧')),
                   ButtonSegment(
-                    value: AppLanguage.fr,
-                    label: Text('Français'),
-                    icon: Text('🇫🇷'),
-                  ),
+                      value: AppLanguage.fr,
+                      label: Text('Français'),
+                      icon: Text('🇫🇷')),
                 ],
                 selected: {language},
                 onSelectionChanged: (selection) {
@@ -253,25 +240,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ButtonSegment(
                     value: ThemeMode.system,
                     label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(tr(ref, 'theme_mode_system'), maxLines: 1),
-                    ),
+                        fit: BoxFit.scaleDown,
+                        child: Text(tr(ref, 'theme_mode_system'), maxLines: 1)),
                     icon: const Icon(Icons.brightness_auto),
                   ),
                   ButtonSegment(
                     value: ThemeMode.light,
                     label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(tr(ref, 'theme_mode_light'), maxLines: 1),
-                    ),
+                        fit: BoxFit.scaleDown,
+                        child: Text(tr(ref, 'theme_mode_light'), maxLines: 1)),
                     icon: const Icon(Icons.light_mode),
                   ),
                   ButtonSegment(
                     value: ThemeMode.dark,
                     label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(tr(ref, 'theme_mode_dark'), maxLines: 1),
-                    ),
+                        fit: BoxFit.scaleDown,
+                        child: Text(tr(ref, 'theme_mode_dark'), maxLines: 1)),
                     icon: const Icon(Icons.dark_mode),
                   ),
                 ],
@@ -283,10 +267,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              Text(
-                tr(ref, 'palette_section_title'),
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
+              Text(tr(ref, 'palette_section_title'),
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 6),
               const SizedBox(height: 8),
               Text(
@@ -326,8 +308,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     width: 18,
                                     height: 18,
                                     margin: const EdgeInsets.symmetric(
-                                      horizontal: 1,
-                                    ),
+                                        horizontal: 1),
                                     decoration: BoxDecoration(
                                       color: color,
                                       shape: BoxShape.circle,
@@ -381,9 +362,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 segments: [
                   for (final value in AimedShots.values)
                     ButtonSegment(
-                      value: value,
-                      label: Text(tr(ref, 'aimed_shots_${value.name}')),
-                    ),
+                        value: value,
+                        label: Text(tr(ref, 'aimed_shots_${value.name}'))),
                 ],
                 selected: {aimedShots},
                 showSelectedIcon: false,
@@ -418,10 +398,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     .setEnabled(value),
               ),
               const SizedBox(height: 12),
-              Text(
-                tr(ref, 'map_theme_section'),
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
+              Text(tr(ref, 'map_theme_section'),
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 6),
               const SizedBox(height: 8),
               Text(
@@ -441,19 +419,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 items: [
                   DropdownMenuItem(
-                    value: null,
-                    child: Text(
-                      tr(ref, 'map_theme_auto_label'),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
+                      value: null,
+                      child: Text(tr(ref, 'map_theme_auto_label'),
+                          overflow: TextOverflow.ellipsis)),
                   ...MapTheme.values.map(
                     (theme) => DropdownMenuItem(
                       value: theme,
-                      child: Text(
-                        tr(ref, mapThemeLabelKey(theme)),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      child: Text(tr(ref, mapThemeLabelKey(theme)),
+                          overflow: TextOverflow.ellipsis),
                     ),
                   ),
                 ],
@@ -622,17 +595,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     border: const OutlineInputBorder(),
                     labelText: tr(ref, 'github_token_label'),
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscureGithubToken
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                      ),
+                      icon: Icon(_obscureGithubToken
+                          ? Icons.visibility
+                          : Icons.visibility_off),
                       tooltip: _obscureGithubToken
                           ? tr(ref, 'show_token_tooltip')
                           : tr(ref, 'hide_token_tooltip'),
                       onPressed: () => setState(
-                        () => _obscureGithubToken = !_obscureGithubToken,
-                      ),
+                          () => _obscureGithubToken = !_obscureGithubToken),
                     ),
                   ),
                 ),
@@ -650,8 +620,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(tr(ref, 'github_token_saved')),
-                            ),
+                                content: Text(tr(ref, 'github_token_saved'))),
                           );
                         },
                         child: Text(tr(ref, 'save')),
@@ -667,8 +636,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(tr(ref, 'github_token_removed')),
-                          ),
+                              content: Text(tr(ref, 'github_token_removed'))),
                         );
                       },
                       child: Text(tr(ref, 'clear_button')),
@@ -685,8 +653,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => const PlaythroughSimulatorScreen(),
-                      ),
+                          builder: (_) => const PlaythroughSimulatorScreen()),
                     );
                   },
                   icon: const Icon(Icons.play_circle_outline),
@@ -745,8 +712,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             });
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(tr(ref, 'tutorial_reset_notice'))),
-            );
+                SnackBar(content: Text(tr(ref, 'tutorial_reset_notice'))));
           },
           icon: const Icon(Icons.replay),
           label: Text(tr(ref, 'tutorial_replay_button')),
@@ -760,22 +726,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
     final open = _open == titleKey;
     final summary = switch (titleKey) {
-      'language' => Text(
-          ref.watch(appLanguageProvider) == AppLanguage.fr
-              ? 'Fran\u00e7ais'
-              : 'English',
-        ),
-      'theme_mode_section' => Text(
-          tr(ref, 'theme_mode_${ref.watch(themeModeProvider).name}'),
-        ),
-      'app_mode_section_title' => Text(
-          tr(
-            ref,
-            ref.watch(appModeProvider) == AppMode.edit
-                ? 'edit_mode_label'
-                : 'in_game_mode_label',
-          ),
-        ),
+      'language' => Text(ref.watch(appLanguageProvider) == AppLanguage.fr
+          ? 'Fran\u00e7ais'
+          : 'English'),
+      'theme_mode_section' =>
+        Text(tr(ref, 'theme_mode_${ref.watch(themeModeProvider).name}')),
+      'app_mode_section_title' => Text(tr(
+          ref,
+          ref.watch(appModeProvider) == AppMode.edit
+              ? 'edit_mode_label'
+              : 'in_game_mode_label')),
       'updates_section' => const Text(AppInfo.version),
       _ => null,
     };
@@ -783,50 +743,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       key: Key('settings_fold_$titleKey'),
       margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: open ? theme.colorScheme.outline : Colors.transparent,
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            key: Key('settings_fold_head_$titleKey'),
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => setState(() => _open = open ? null : titleKey),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+              color: open ? theme.colorScheme.outline : Colors.transparent,
+              width: 1.5)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          key: Key('settings_fold_head_$titleKey'),
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => setState(() => _open = open ? null : titleKey),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Row(children: [
+              Expanded(
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          tr(ref, titleKey),
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        if (summary != null) summary,
-                      ],
-                    ),
-                  ),
-                  Icon(open ? Icons.expand_less : Icons.expand_more),
-                ],
-              ),
-            ),
+                    Text(tr(ref, titleKey), style: theme.textTheme.titleMedium),
+                    if (summary != null) summary,
+                  ])),
+              Icon(open ? Icons.expand_less : Icons.expand_more),
+            ]),
           ),
-          if (open)
-            Padding(
+        ),
+        if (open)
+          Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
-              ),
-            ),
-        ],
-      ),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children)),
+      ]),
     );
   }
 
@@ -840,24 +786,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => showDialog<void>(
-        context: context,
-        builder: (c) => AlertDialog(
-          content: Text(text),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(c).pop(),
-              child: Text(tr(ref, 'close_button')),
-            ),
-          ],
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: line),
-          const SizedBox(width: 6),
-          const Icon(Icons.info_outline, size: IconSize.s16),
-        ],
-      ),
+          context: context,
+          builder: (c) => AlertDialog(
+                content: Text(text),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.of(c).pop(),
+                      child: Text(tr(ref, 'close_button')))
+                ],
+              )),
+      child: Row(children: [
+        Expanded(child: line),
+        const SizedBox(width: 6),
+        const Icon(Icons.info_outline, size: IconSize.s16),
+      ]),
     );
   }
 
@@ -937,10 +879,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _pushingEdits = true);
     try {
       final result = await pushEditsToGitHub(
-        token: token,
-        branchName: branchName,
-        changes: changes,
-      );
+          token: token, branchName: branchName, changes: changes);
       if (!mounted) return;
       setState(() => _pushingEdits = false);
       await showDialog<void>(
@@ -948,8 +887,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         builder: (dialogContext) => AlertDialog(
           title: Text(trFor(lang, 'push_success_title')),
           content: SelectableText(
-            '${trFor(lang, 'push_success_message')}\n\n${result.compareUrl}',
-          ),
+              '${trFor(lang, 'push_success_message')}\n\n${result.compareUrl}'),
           actions: [
             TextButton(
               onPressed: () async {
@@ -1018,9 +956,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     var failed = false;
     try {
       info = await checkForUpdate(
-        githubToken: githubToken,
-        fileExtension: updateFileExtension!,
-      );
+          githubToken: githubToken, fileExtension: updateFileExtension!);
     } catch (_) {
       failed = true;
     }
@@ -1059,12 +995,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              trFor(
-                lang,
-                iphone ? 'download_open_button' : 'download_install_button',
-              ),
-            ),
+            child: Text(trFor(lang,
+                iphone ? 'download_open_button' : 'download_install_button')),
           ),
         ],
       ),
@@ -1084,21 +1016,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (!mounted) return;
     StateSetter? dialogSetState;
-    unawaited(
-      showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (context, setDialogState) {
-            dialogSetState = setDialogState;
-            return AlertDialog(
-              title: Text(trFor(lang, 'downloading_label')),
-              content: LinearProgressIndicator(value: _downloadProgress),
-            );
-          },
-        ),
+    unawaited(showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          dialogSetState = setDialogState;
+          return AlertDialog(
+            title: Text(trFor(lang, 'downloading_label')),
+            content: LinearProgressIndicator(value: _downloadProgress),
+          );
+        },
       ),
-    );
+    ));
 
     try {
       final path = await downloadUpdate(
@@ -1116,23 +1046,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              trFor(
-                lang,
-                updateFileExtension == '.ipa'
-                    ? 'ios_open_failed'
-                    : 'install_failed',
-              ),
-            ),
-          ),
+              content: Text(trFor(
+                  lang,
+                  updateFileExtension == '.ipa'
+                      ? 'ios_open_failed'
+                      : 'install_failed'))),
         );
       }
     } catch (_) {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(trFor(lang, 'download_failed'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(trFor(lang, 'download_failed'))),
+      );
     } finally {
       if (mounted) {
         setState(() {

@@ -3,7 +3,6 @@
 // consistency work of 24 December 2026). Look unchanged; ink_kit.dart
 // re-exports it.
 import 'weather_holes.dart' show NoWeather;
-
 import 'package:flutter/material.dart';
 
 import '../screens/tower/ink/ink_palette.dart';
@@ -81,18 +80,15 @@ class InkButton extends StatelessWidget {
     // the row it is in: the snow rests on the button, never on a rule of the
     // screen's width.
     return Align(
-      alignment: Alignment.centerLeft,
-      heightFactor: 1,
-      child: InkWeatherPiece(
-        seed: seed,
-        child: InkWorn(
-          // No stains on the paper one: they read as dirt on it.
-          seed: seed,
-          marks: !paper,
-          child: _button(fill, line),
-        ),
-      ),
-    );
+        alignment: Alignment.centerLeft,
+        heightFactor: 1,
+        child: InkWeatherPiece(
+            seed: seed,
+            child: InkWorn(
+                // No stains on the paper one: they read as dirt on it.
+                seed: seed,
+                marks: !paper,
+                child: _button(fill, line))));
   }
 
   Widget _button(Color fill, Color line) {
@@ -110,53 +106,39 @@ class InkButton extends StatelessWidget {
           foregroundColor: paper ? inkOnPaper : inkPaper,
           disabledForegroundColor: inkGrey,
           shape: RoundedRectangleBorder(
-            side: BorderSide(
-              color: onPressed == null ? inkSlate : line,
-              width: paper ? 3 : 1.5,
-            ),
-          ),
+              side: BorderSide(
+                  color: onPressed == null ? inkSlate : line,
+                  width: paper ? 3 : 1.5)),
           textStyle: TextStyle(
-            fontFamily: InkFonts.display,
-            fontSize: paper ? 18 : 14,
-            height: 1.05,
-          ),
+              fontFamily: InkFonts.display,
+              fontSize: paper ? 18 : 14,
+              height: 1.05),
         ),
         child: Transform(
-          transform: Matrix4.skewX(inkSkew),
-          child: subLabel == null
-              ? FitWordsText(
-                  label,
-                  maxLines: maxLines,
-                  textAlign: TextAlign.center,
-                  intrinsicSafe: intrinsicSafe,
-                )
-              : Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FitWordsText(
-                        label,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        intrinsicSafe: intrinsicSafe,
-                      ),
+            transform: Matrix4.skewX(inkSkew),
+            child: subLabel == null
+                ? FitWordsText(label,
+                    maxLines: maxLines,
+                    textAlign: TextAlign.center,
+                    intrinsicSafe: intrinsicSafe)
+                : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      FitWordsText(label,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          intrinsicSafe: intrinsicSafe),
                       const SizedBox(height: 2),
-                      Text(
-                        subLabel!,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        style: const TextStyle(
-                          fontFamily: InkFonts.prose,
-                          fontSize: 11,
-                          height: 1.15,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-        ),
+                      Text(subLabel!,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: const TextStyle(
+                              fontFamily: InkFonts.prose,
+                              fontSize: 11,
+                              height: 1.15,
+                              fontWeight: FontWeight.w400)),
+                    ]),
+                  )),
       ),
     );
   }

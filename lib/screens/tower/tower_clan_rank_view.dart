@@ -7,7 +7,6 @@
 // Tower: Clan rank), so none of this shows with it off.
 import '../../data/tower/tower_clans_open.dart' show towerClansOpenOn;
 import '../../widgets/tap_notice.dart' show showTapSnackBar;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,32 +54,29 @@ String towerClanRankName(WidgetRef ref, int rank) =>
 
 (int, int) _span(int rank) => (
       rank > 0 ? towerClanRanks[rank - 1] : 0,
-      towerClanRanks[rank < towerClanRanks.length ? rank : 4],
+      towerClanRanks[rank < towerClanRanks.length ? rank : 4]
     );
 
 Widget _disc(String clan, {double size = 40, bool gold = false}) => Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: inkDark,
         border:
-            Border.all(color: gold ? inkGold : inkIron, width: gold ? 2 : 1),
-      ),
-      child: ClanFlag(factionId: clan, height: size * 0.62),
-    );
+            Border.all(color: gold ? inkGold : inkIron, width: gold ? 2 : 1)),
+    child: ClanFlag(factionId: clan, height: size * 0.62));
 
 /// The clan's people greeting the hero by rank (1, 3 and 5 have lines):
 /// [speaker] is 'merchant', 'guardian' or 'bargain'. Nothing below rank 1 or
 /// without a line for that speaker.
 class TowerClanGreeting extends ConsumerWidget {
-  const TowerClanGreeting({
-    super.key,
-    required this.clan,
-    required this.speaker,
-    required this.rank,
-  });
+  const TowerClanGreeting(
+      {super.key,
+      required this.clan,
+      required this.speaker,
+      required this.rank});
 
   final String clan, speaker;
   final int rank;
@@ -97,37 +93,26 @@ class TowerClanGreeting extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: inkDark.withValues(alpha: 0.6),
-        border: const Border(left: BorderSide(color: inkGold, width: 3)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClanFlag(factionId: clan, height: 26),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr(ref, 'tower_clan_rank_line')
-                      .replaceAll('{clan}', towerClanTitle(ref, clan))
-                      .replaceAll('{rank}', towerClanRankName(ref, rank))
-                      .toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(color: inkGold),
-                ),
-                Text(
-                  '« $line »',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: inkPaper,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+          color: inkDark.withValues(alpha: 0.6),
+          border: const Border(left: BorderSide(color: inkGold, width: 3))),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClanFlag(factionId: clan, height: 26),
+        const SizedBox(width: 8),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+                tr(ref, 'tower_clan_rank_line')
+                    .replaceAll('{clan}', towerClanTitle(ref, clan))
+                    .replaceAll('{rank}', towerClanRankName(ref, rank))
+                    .toUpperCase(),
+                style: theme.textTheme.labelSmall?.copyWith(color: inkGold)),
+            Text('« $line »',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: inkPaper, fontStyle: FontStyle.italic)),
+          ]),
+        ),
+      ]),
     );
   }
 }
@@ -145,37 +130,28 @@ class TowerClanEdge extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          border: Border.all(color: inkGold),
-          color: inkGold.withValues(alpha: 0.12),
-        ),
-        child: Text(
-          '$text · ${towerClanRankName(ref, rank)}',
-          style:
-              Theme.of(context).textTheme.labelLarge?.copyWith(color: inkGold),
-        ),
+            border: Border.all(color: inkGold),
+            color: inkGold.withValues(alpha: 0.12)),
+        child: Text('$text · ${towerClanRankName(ref, rank)}',
+            style: Theme.of(context)
+                .textTheme
+                .labelLarge
+                ?.copyWith(color: inkGold)),
       );
 }
 
 /// The lead of a card of [clan]'s: its greeting by [speaker] and, when
 /// [edge] names one, the gold strip. Empty below rank 1.
 Widget towerClanLead(
-  WidgetRef ref,
-  Map<String, int> ranks,
-  String? clan,
-  String speaker, {
-  String? edge,
-  int edgeRank = 0,
-}) {
+    WidgetRef ref, Map<String, int> ranks, String? clan, String speaker,
+    {String? edge, int edgeRank = 0}) {
   final rank = clan == null ? 0 : (ranks[clan] ?? 0);
   if (clan == null || rank < 1) return const SizedBox.shrink();
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      TowerClanGreeting(clan: clan, speaker: speaker, rank: rank),
-      if (edge != null && rank >= edgeRank)
-        TowerClanEdge(text: edge, rank: edgeRank),
-    ],
-  );
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    TowerClanGreeting(clan: clan, speaker: speaker, rank: rank),
+    if (edge != null && rank >= edgeRank)
+      TowerClanEdge(text: edge, rank: edgeRank),
+  ]);
 }
 
 /// One clan of the Clans tab, in a half-width tile: its emblem large, its
@@ -196,9 +172,8 @@ class TowerClanRow extends ConsumerWidget {
       key: Key('tower_clan_$clan'),
       behavior: HitTestBehavior.opaque,
       onTap: () => showTapSnackBar(
-        context,
-        Text(
-          [
+          context,
+          Text([
             // The rank's name moved here from the tile (pips say the rank).
             if (rank >= 1) '$rank \u00b7 ${towerClanRankName(ref, rank)}',
             if (towerClanMotto(ref, clan).isNotEmpty) towerClanMotto(ref, clan),
@@ -206,70 +181,50 @@ class TowerClanRow extends ConsumerWidget {
               tr(ref, 'tower_clan_next_at')
                   .replaceAll('{n}', '${rank + 1}')
                   .replaceAll('{what}', tr(ref, 'tower_clan_next_${rank + 1}')),
-          ].join('\n'),
-        ),
-      ),
+          ].join('\n'))),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
         decoration: BoxDecoration(
-          color: inkDark.withValues(alpha: 0.6),
-          border: Border.all(color: rank >= 5 ? inkGold : inkIron),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _disc(clan, size: 76, gold: rank >= 5),
-            const SizedBox(height: 8),
-            // The full two-word name, on two lines in the tile.
-            Text(
-              towerClanFull(ref, clan),
+            color: inkDark.withValues(alpha: 0.6),
+            border: Border.all(color: rank >= 5 ? inkGold : inkIron)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          _disc(clan, size: 76, gold: rank >= 5),
+          const SizedBox(height: 8),
+          // The full two-word name, on two lines in the tile.
+          Text(towerClanFull(ref, clan),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: inkPaper,
-                fontFamily: InkFonts.system,
-              ),
-            ),
-            const SizedBox(height: 6),
-            // Rank in pips: five, filled as far as the rank.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 1; i <= 5; i++)
-                  Container(
-                    width: 8,
-                    height: 8,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(color: inkPaper, fontFamily: InkFonts.system)),
+          const SizedBox(height: 6),
+          // Rank in pips: five, filled as far as the rank.
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 1; i <= 5; i++)
+              Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
                       color: i <= rank ? inkGold : Colors.transparent,
                       border: Border.all(
-                        color: i <= rank ? inkGold : inkGrey,
-                        width: 1,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            if (favour > 0) ...[
-              const SizedBox(height: 8),
-              TowerMasteryBar(
+                          color: i <= rank ? inkGold : inkGrey, width: 1))),
+          ]),
+          if (favour > 0) ...[
+            const SizedBox(height: 8),
+            TowerMasteryBar(
                 before: favour,
                 after: favour,
-                rankSpan: rank >= 5 ? (0, 1) : _span(rank),
-              ),
-              const SizedBox(height: 4),
-              Text(
+                rankSpan: rank >= 5 ? (0, 1) : _span(rank)),
+            const SizedBox(height: 4),
+            Text(
                 next == null
                     ? tr(ref, 'tower_clan_title_$clan')
                     : '$favour / ${towerClanRanks[rank]}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: next == null ? inkGold : inkGrey,
-                ),
-              ),
-            ],
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: next == null ? inkGold : inkGrey)),
           ],
-        ),
+        ]),
       ),
     );
   }
@@ -293,30 +248,25 @@ class TowerClansTab extends ConsumerWidget {
           c,
     ];
     return Column(
-      key: const Key('tower_clans_tab'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          tr(ref, 'tower_clans_intro'),
-          style:
-              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkGrey),
-        ),
-        const SizedBox(height: 10),
-        LayoutBuilder(
-          builder: (context, box) => Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final c in clans)
-                SizedBox(
-                  width: (box.maxWidth - 8) / 2,
-                  child: TowerClanRow(clan: c, favour: progress.favour[c] ?? 0),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
+        key: const Key('tower_clans_tab'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(tr(ref, 'tower_clans_intro'),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: inkGrey)),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+              builder: (context, box) =>
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final c in clans)
+                      SizedBox(
+                          width: (box.maxWidth - 8) / 2,
+                          child: TowerClanRow(
+                              clan: c, favour: progress.favour[c] ?? 0)),
+                  ])),
+        ]);
   }
 }
 
@@ -361,42 +311,28 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
         margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: on ? inkGold.withValues(alpha: 0.14) : inkDark,
-          border: Border.all(color: on ? inkGold : inkIron, width: on ? 2 : 1),
-        ),
-        child: Row(
-          children: [
-            if (clan.isNotEmpty) ...[
-              ClanFlag(factionId: clan, height: 28),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: inkPaper,
-                      fontFamily: InkFonts.system,
-                    ),
-                  ),
-                  if (sub != null)
-                    Text(
-                      sub,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: inkGrey,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Icon(
-              on ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: on ? inkGold : inkGrey,
-            ),
+            color: on ? inkGold.withValues(alpha: 0.14) : inkDark,
+            border:
+                Border.all(color: on ? inkGold : inkIron, width: on ? 2 : 1)),
+        child: Row(children: [
+          if (clan.isNotEmpty) ...[
+            ClanFlag(factionId: clan, height: 28),
+            const SizedBox(width: 10),
           ],
-        ),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(color: inkPaper, fontFamily: InkFonts.system)),
+              if (sub != null)
+                Text(sub,
+                    style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+            ]),
+          ),
+          Icon(on ? Icons.radio_button_checked : Icons.radio_button_off,
+              color: on ? inkGold : inkGrey),
+        ]),
       ),
     );
   }
@@ -409,36 +345,28 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
         // Clear of the iron sheet's frame (16 at its top and sides).
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              tr(ref, 'tower_clan_sworn_title'),
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: inkPaper,
-                fontFamily: InkFonts.display,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              tr(ref, 'tower_clan_sworn_hint'),
-              style: theme.textTheme.bodyMedium?.copyWith(color: inkGrey),
-            ),
-            const SizedBox(height: 10),
-            _choice('', tr(ref, 'tower_clan_sworn_none'), null),
-            for (final c in widget.clans)
-              _choice(c, towerClanFull(ref, c), towerClanMotto(ref, c)),
-            const SizedBox(height: 6),
-            // It moves on (like Fight, Climb again): the slanted red
-            // plate, clear of the sheet's frame.
-            InkButton(
-              buttonKey: const Key('tower_sworn_go'),
-              primary: true,
-              label: tr(ref, 'tower_clan_sworn_go'),
-              onPressed: () => Navigator.of(context).pop(_pick),
-            ),
-          ],
-        ),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(tr(ref, 'tower_clan_sworn_title'),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                      color: inkPaper, fontFamily: InkFonts.display)),
+              const SizedBox(height: 4),
+              Text(tr(ref, 'tower_clan_sworn_hint'),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: inkGrey)),
+              const SizedBox(height: 10),
+              _choice('', tr(ref, 'tower_clan_sworn_none'), null),
+              for (final c in widget.clans)
+                _choice(c, towerClanFull(ref, c), towerClanMotto(ref, c)),
+              const SizedBox(height: 6),
+              // It moves on (like Fight, Climb again): the slanted red
+              // plate, clear of the sheet's frame.
+              InkButton(
+                  buttonKey: const Key('tower_sworn_go'),
+                  primary: true,
+                  label: tr(ref, 'tower_clan_sworn_go'),
+                  onPressed: () => Navigator.of(context).pop(_pick)),
+            ]),
       ),
     );
   }
@@ -447,11 +375,8 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
 /// The end screen's card: the favour each clan earned this climb, the bar,
 /// a seal on a new rank and the title at rank 5.
 class TowerClanEndCard extends ConsumerWidget {
-  const TowerClanEndCard({
-    super.key,
-    required this.run,
-    required this.progress,
-  });
+  const TowerClanEndCard(
+      {super.key, required this.run, required this.progress});
 
   final TowerRun run;
   final TowerProgress progress;
@@ -468,98 +393,68 @@ class TowerClanEndCard extends ConsumerWidget {
       final up = rank > towerClanRankOf(before);
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
               padding: const EdgeInsets.all(4),
               color: inkBlack,
-              child: ClanFlag(factionId: clan, height: 34),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${towerClanTitle(ref, clan)} +$gain',
-                          style: paper.titleMedium,
-                        ),
-                      ),
-                      if (up)
-                        Container(
-                          key: Key('tower_clan_seal_$clan'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: inkGold,
-                            border: Border.all(color: inkBlack, width: 2),
-                          ),
-                          child: Text(
-                            tr(
-                              ref,
-                              'tower_mastery_seal',
-                            ).replaceAll('{n}', '$rank'),
-                            style: paper.titleSmall?.copyWith(
-                              color: inkBlack,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  TowerMasteryBar(
-                    before: up ? 0 : before,
-                    after: up ? towerClanRanks[rank - 1] : after,
-                    rankSpan: up
-                        ? (
-                            rank >= 2 ? towerClanRanks[rank - 2] : 0,
-                            towerClanRanks[rank - 1],
-                          )
-                        : (rank >= 5 ? (0, 1) : _span(rank)),
-                    light: false,
-                  ),
-                  if (rank >= 1)
-                    Text(
-                      tr(ref, 'tower_clan_rank_line')
-                          .replaceAll('{clan}', towerClanTitle(ref, clan))
-                          .replaceAll('{rank}', towerClanRankName(ref, rank)),
-                      style: paper.titleSmall?.copyWith(
-                        color: inkRed,
-                        fontFamily: InkFonts.display,
-                      ),
-                    ),
-                  if (rank == 5)
-                    Text(
-                      tr(ref, 'tower_clan_title_$clan'),
-                      style: paper.titleMedium?.copyWith(
-                        fontStyle: FontStyle.italic,
-                        color: inkRed,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+              child: ClanFlag(factionId: clan, height: 34)),
+          const SizedBox(width: 10),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(
+                    child: Text('${towerClanTitle(ref, clan)} +$gain',
+                        style: paper.titleMedium)),
+                if (up)
+                  Container(
+                      key: Key('tower_clan_seal_$clan'),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                          color: inkGold,
+                          border: Border.all(color: inkBlack, width: 2)),
+                      child: Text(
+                          tr(ref, 'tower_mastery_seal')
+                              .replaceAll('{n}', '$rank'),
+                          style: paper.titleSmall?.copyWith(
+                              color: inkBlack, fontWeight: FontWeight.w800))),
+              ]),
+              const SizedBox(height: 6),
+              TowerMasteryBar(
+                  before: up ? 0 : before,
+                  after: up ? towerClanRanks[rank - 1] : after,
+                  rankSpan: up
+                      ? (
+                          rank >= 2 ? towerClanRanks[rank - 2] : 0,
+                          towerClanRanks[rank - 1]
+                        )
+                      : (rank >= 5 ? (0, 1) : _span(rank)),
+                  light: false),
+              if (rank >= 1)
+                Text(
+                    tr(ref, 'tower_clan_rank_line')
+                        .replaceAll('{clan}', towerClanTitle(ref, clan))
+                        .replaceAll('{rank}', towerClanRankName(ref, rank)),
+                    style: paper.titleSmall?.copyWith(
+                        color: inkRed, fontFamily: InkFonts.display)),
+              if (rank == 5)
+                Text(tr(ref, 'tower_clan_title_$clan'),
+                    style: paper.titleMedium
+                        ?.copyWith(fontStyle: FontStyle.italic, color: inkRed)),
+            ]),
+          ),
+        ]),
       );
     }
 
     return TowerEndSlab(
       key: const Key('tower_clan_card'),
       title: tr(ref, 'tower_clan_end_title'),
-      child: Column(
-        children: [
-          for (final c in towerClansOrder)
-            if (earned.containsKey(c)) line(c, earned[c]!),
-        ],
-      ),
+      child: Column(children: [
+        for (final c in towerClansOrder)
+          if (earned.containsKey(c)) line(c, earned[c]!),
+      ]),
     );
   }
 }

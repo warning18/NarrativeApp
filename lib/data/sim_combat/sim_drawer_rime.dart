@@ -51,10 +51,8 @@ extension _SimFightRime on _SimFight {
   int rimeExpectedPour() {
     for (final f in c.diceFaces) {
       if (f['type'] == 'Mana') {
-        return drawerPourOf(
-          s.manaValue((f['value'] as num?)?.toInt() ?? 0),
-          wisdomManaBonusFor(c.wisdom),
-        );
+        return drawerPourOf(s.manaValue((f['value'] as num?)?.toInt() ?? 0),
+            wisdomManaBonusFor(c.wisdom));
       }
     }
     return 0;
@@ -74,13 +72,10 @@ extension _SimFightRime on _SimFight {
     if (!rime) return;
     if (overflow > 0) {
       _tally(
-        'melt',
-        ens.any(
-          (e) =>
+          'melt',
+          ens.any((e) =>
               e.isAlive &&
-              stacksOf(e.statusEffects, StatusEffectType.chill) > 0,
-        ),
-      );
+              stacksOf(e.statusEffects, StatusEffectType.chill) > 0));
       for (final e in ens) {
         e.statusEffects = rimeMelt(e.statusEffects);
       }
@@ -113,10 +108,8 @@ extension _SimFightRime on _SimFight {
       final hooks = _RimeHooks(this);
       final open = living.where(hooks.canFreeze).toList();
       if (open.isNotEmpty) {
-        rimeChillFoe(
-          open.reduce((a, b) => a.damage >= b.damage ? a : b),
-          rimeExactChill,
-        );
+        rimeChillFoe(open.reduce((a, b) => a.damage >= b.damage ? a : b),
+            rimeExactChill);
       }
     }
   }
@@ -127,12 +120,10 @@ extension _SimFightRime on _SimFight {
   void rimeChillFoe(_SimEnemy e, int power) {
     if (!e.isAlive) return;
     final wasFrozen = isFrozen(e.statusEffects);
-    e.statusEffects = rimeChill(
-      e.statusEffects,
-      power,
-      resists: e.resistsStacks,
-      frozenLastRound: rimeFrozenLastRound(e, rounds),
-    ).effects;
+    e.statusEffects = rimeChill(e.statusEffects, power,
+            resists: e.resistsStacks,
+            frozenLastRound: rimeFrozenLastRound(e, rounds))
+        .effects;
     _tally('freeze', !wasFrozen && isFrozen(e.statusEffects));
     rimeChillLaid += power;
     if (rimeSkills.contains(DrawerRimeSkill.absoluteZero) &&
@@ -141,12 +132,9 @@ extension _SimFightRime on _SimFight {
       rimeZeroUsed = true;
       for (final f in ens.where((f) => f.isAlive).toList()) {
         if (f.resistsStacks || isFrozen(f.statusEffects)) continue;
-        f.statusEffects = rimeChill(
-          f.statusEffects,
-          rimeFreezeStacks,
-          resists: false,
-          frozenLastRound: rimeFrozenLastRound(f, rounds),
-        ).effects;
+        f.statusEffects = rimeChill(f.statusEffects, rimeFreezeStacks,
+                resists: false, frozenLastRound: rimeFrozenLastRound(f, rounds))
+            .effects;
       }
     }
   }

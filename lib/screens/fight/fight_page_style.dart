@@ -18,14 +18,13 @@ const fxSkyText = Color(0xFFB6DCF2);
 /// The page's words: PixelifySans, an outline of [fxShadow] so they read on
 /// any sky.
 TextStyle fightText(double size, Color color) => TextStyle(
-      fontFamily: 'PixelifySans',
-      fontSize: size,
-      color: color,
-      fontWeight: FontWeight.w600,
-      shadows: const [
-        Shadow(color: fxShadow, offset: Offset(1, 0)),
-        Shadow(color: fxShadow, offset: Offset(-1, 0)),
-        Shadow(color: fxShadow, offset: Offset(0, 1)),
-        Shadow(color: fxShadow, offset: Offset(0, -1)),
-      ],
-    );
+        fontFamily: 'PixelifySans',
+        fontSize: size,
+        color: color,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: fxShadow, offset: Offset(1, 0)),
+          Shadow(color: fxShadow, offset: Offset(-1, 0)),
+          Shadow(color: fxShadow, offset: Offset(0, 1)),
+          Shadow(color: fxShadow, offset: Offset(0, -1)),
+        ]);

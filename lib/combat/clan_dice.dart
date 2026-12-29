@@ -74,10 +74,8 @@ Resonance resonanceOf(
 /// Tower's fight, the December review): a face resonates by its own number,
 /// so a recut 3 still counts one more, and a 1 cut to 0 keeps its point; a
 /// face cut down to a low number resonates too, as before.
-List<Map<String, dynamic>> resonantFaces(
-  List<Map<String, dynamic>> faces, {
-  List<Map<String, dynamic>>? raw,
-}) =>
+List<Map<String, dynamic>> resonantFaces(List<Map<String, dynamic>> faces,
+        {List<Map<String, dynamic>>? raw}) =>
     [
       for (var i = 0; i < faces.length; i++)
         // Rules 28's Empty Face keeps its 0 (nothing resolves through it).
@@ -87,7 +85,7 @@ List<Map<String, dynamic>> resonantFaces(
           {
             ...faces[i],
             'value':
-                ((faces[i]['value'] as num?)?.toInt() ?? 0) + resonanceBonus,
+                ((faces[i]['value'] as num?)?.toInt() ?? 0) + resonanceBonus
           }
         else
           faces[i],

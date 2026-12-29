@@ -20,20 +20,15 @@ class FightNoticeScope extends InheritedWidget {
 
 /// Says [message] with [icon]: on a fight page that has a scope, over its die
 /// strip; anywhere else the centred card.
-void showFightNotice(
-  BuildContext context, {
-  required IconData icon,
-  required String message,
-}) {
+void showFightNotice(BuildContext context,
+    {required IconData icon, required String message}) {
   final scope = FightNoticeScope.maybeOf(context);
   if (scope != null) {
     scope.show(icon, message);
   } else {
-    showImmersiveNotice(
-      context,
-      icon: icon,
-      message: message,
-      duration: noticeStay(const Duration(milliseconds: 2200)),
-    );
+    showImmersiveNotice(context,
+        icon: icon,
+        message: message,
+        duration: noticeStay(const Duration(milliseconds: 2200)));
   }
 }

@@ -233,11 +233,8 @@ TowerRun descentStep(TowerRun run, String nodeId, {TowerData? data}) {
   // (descentStoreWaiting, v2.10.452).
   if (descentStoreWaiting(run)) return run;
   // What the stops above leave for this depth (descent_stops.dart).
-  return descentGiftsOn(
-    run.copyWith(path: [...run.path, nodeId]),
-    run.floor,
-    data: data,
-  );
+  return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor,
+      data: data);
 }
 
 /// The Tower floor a descent's [depth] fights as, until Descent PR 3: the
@@ -339,16 +336,10 @@ double descentScaleOf(int depth, {bool update = false}) =>
 /// the first stretch's pool. Ids missing from [enemies] are left out (a
 /// table without the Descent's foes keeps the stand-in's).
 List<String> descentFoesOf(
-  int seed,
-  DescentNode node,
-  Map<String, dynamic> enemies, {
-  required int packSize,
-}) {
-  final random = towerRandom(
-    descentNodeSeed(seed, node),
-    node.depth,
-    TowerStream.foes,
-  );
+    int seed, DescentNode node, Map<String, dynamic> enemies,
+    {required int packSize}) {
+  final random =
+      towerRandom(descentNodeSeed(seed, node), node.depth, TowerStream.foes);
   if (descentGuardians[node.depth] case final guardians? when node.depth > 1) {
     final known = [
       for (final id in guardians)
@@ -418,41 +409,28 @@ bool? descentClearStartOverride;
 /// (no fight), a descent begun before, or with the conditions not open
 /// ([conditionsOpen]: the feature ladder's, as the fight reads it).
 BattlefieldCondition? descentNodeConditionOf(
-  TowerRun run,
-  DescentNode node,
-  TowerData data, {
-  bool conditionsOpen = true,
-}) {
+    TowerRun run, DescentNode node, TowerData data,
+    {bool conditionsOpen = true}) {
   if (!run.descentConditionTold || !conditionsOpen) return null;
   if (descentStopKindOf(node) != null) return null;
   final fought = _descentNodeFloor(run, node, data);
   return descentConditionFor(
-    run,
-    node,
-    run.calmFirst && node.depth == 1 ? fought.calmed() : fought,
-  );
+      run, node, run.calmFirst && node.depth == 1 ? fought.calmed() : fought);
 }
 
 /// [node]'s told condition for its fight [floor] (descentNodeConditionOf,
 /// the fight's towerConditionOf).
 BattlefieldCondition? descentConditionFor(
-  TowerRun run,
-  DescentNode node,
-  TowerFloor floor,
-) {
+    TowerRun run, DescentNode node, TowerFloor floor) {
   if (!run.descentConditionTold || run.descentConditionsShut || floor.calm) {
     return null;
   }
   if (floor.ambush) return BattlefieldCondition.ambush;
   return rollBattlefieldCondition(
-    enemyCount: floor.enemyIds.length,
-    random: towerRandom(
-      descentNodeSeed(run.seed, node),
-      node.depth,
-      TowerStream.descentCondition,
-    ),
-    ambush: !floor.modifiersFor(run.professionId).noAmbush,
-  );
+      enemyCount: floor.enemyIds.length,
+      random: towerRandom(descentNodeSeed(run.seed, node), node.depth,
+          TowerStream.descentCondition),
+      ambush: !floor.modifiersFor(run.professionId).noAmbush);
 }
 
 /// [floor] of Fight node [node] with its Elite settled here, not as the fight
@@ -467,10 +445,7 @@ TowerFloor _eliteTold(TowerRun run, DescentNode node, TowerFloor floor) {
     forcedAffixes: floor.affixes.isNotEmpty,
     chance: eliteChance,
     random: towerRandom(
-      descentNodeSeed(run.seed, node),
-      node.depth,
-      TowerStream.descentElite,
-    ),
+        descentNodeSeed(run.seed, node), node.depth, TowerStream.descentElite),
   );
   return floor.withEliteTold(elite);
 }
@@ -484,12 +459,8 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
     rules: run.rules,
     armour: run.armourMeter,
   )[descentStandInFloor(node.depth) - 1];
-  final foes = descentFoesOf(
-    run.seed,
-    node,
-    data.enemies,
-    packSize: standIn.enemyIds.length,
-  );
+  final foes = descentFoesOf(run.seed, node, data.enemies,
+      packSize: standIn.enemyIds.length);
   final floor = foes.isEmpty
       ? standIn
       : TowerFloor(

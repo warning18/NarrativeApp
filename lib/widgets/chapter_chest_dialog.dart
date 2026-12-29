@@ -24,10 +24,7 @@ import 'spoils_chest_dialog.dart';
 /// chapterChestDue): shows the screen, then the spoils sheet. Returns whether
 /// a chest was given.
 Future<bool> showChapterChest(
-  BuildContext context,
-  WidgetRef ref,
-  int chapter,
-) async {
+    BuildContext context, WidgetRef ref, int chapter) async {
   final lang = ref.read(appLanguageProvider);
   final met = (ref.read(playerSessionProvider).chapterGoalsMet['$chapter'] ??
           const <String>[])
@@ -43,15 +40,13 @@ Future<bool> showChapterChest(
   final session = ref.read(playerSessionProvider);
   final professions =
       ref.read(localizedDbProvider(professionsSchema)).value ?? const {};
-  final chest = await notifier.claimChapterChest(
-    chapter,
-    items: items,
-    random: Random(),
-    preferredScalingStat: (professions[session.professionId]
-                as Map<String, dynamic>?)?['preferredScalingStat']
-            ?.toString() ??
-        '',
-  );
+  final chest = await notifier.claimChapterChest(chapter,
+      items: items,
+      random: Random(),
+      preferredScalingStat: (professions[session.professionId]
+                  as Map<String, dynamic>?)?['preferredScalingStat']
+              ?.toString() ??
+          '');
   if (chest == null || !context.mounted) return false;
   final spoils = await showSpoilsChestDialog(
     context,
@@ -63,21 +58,15 @@ Future<bool> showChapterChest(
   );
   for (final id in spoils.equipItemIds) {
     final item = items[id] as Map<String, dynamic>?;
-    await notifier.equipItem(
-      id,
-      slot: item?['equipSlot']?.toString(),
-      items: items,
-    );
+    await notifier.equipItem(id,
+        slot: item?['equipSlot']?.toString(), items: items);
   }
   return true;
 }
 
 class _ChapterChestDialog extends StatelessWidget {
-  const _ChapterChestDialog({
-    required this.chapter,
-    required this.met,
-    required this.lang,
-  });
+  const _ChapterChestDialog(
+      {required this.chapter, required this.met, required this.lang});
 
   final int chapter, met;
   final AppLanguage lang;
@@ -91,59 +80,42 @@ class _ChapterChestDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.all(16),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              trFor(lang, 'chapter_chest_title').replaceAll('{n}', '$chapter'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(trFor(lang, 'chapter_chest_title').replaceAll('{n}', '$chapter'),
+              textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(chapterChestLine(lang, chapter),
+              textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          _GoalsRecap(chapter: chapter, lang: lang),
+          const SizedBox(height: 12),
+          InkPanel(
+            lit: true,
+            child: Column(children: [
+              Image.asset(chapterChestAsset(tier),
+                  key: Key('chapter_chest_${tier.name}'),
+                  width: 96,
+                  height: 96,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.none),
+              const SizedBox(height: 6),
+              Text(chapterChestName(lang, met),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium),
+              Text(trFor(lang, 'chapter_chest_met').replaceAll('{m}', '$met'),
+                  style: theme.textTheme.bodySmall),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              key: const Key('chapter_chest_open'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(trFor(lang, 'chapter_chest_open')),
             ),
-            const SizedBox(height: 4),
-            Text(
-              chapterChestLine(lang, chapter),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 12),
-            _GoalsRecap(chapter: chapter, lang: lang),
-            const SizedBox(height: 12),
-            InkPanel(
-              lit: true,
-              child: Column(
-                children: [
-                  Image.asset(
-                    chapterChestAsset(tier),
-                    key: Key('chapter_chest_${tier.name}'),
-                    width: 96,
-                    height: 96,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.none,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    chapterChestName(lang, met),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  Text(
-                    trFor(lang, 'chapter_chest_met').replaceAll('{m}', '$met'),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                key: const Key('chapter_chest_open'),
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(trFor(lang, 'chapter_chest_open')),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ]),
       ),
     );
   }

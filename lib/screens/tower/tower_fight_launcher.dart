@@ -4,7 +4,6 @@
 // settings. What it says goes back to the run through towerAfterFight.
 import '../../providers/fight_random_provider.dart' show fightSeedProvider;
 import '../../data/tower/tower_pace.dart' show towerMageOpeningManaOf;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,39 +71,37 @@ FightScreen towerFightScreen(
     additionalEnemies: {
       for (final id in floor.enemyIds.skip(1)) id: records[id]!,
     },
-    modifiers: floor.modifiersFor(
-      run.professionId,
-      raceId: run.raceId,
-      unlocksOwned: run.unlocksOwned,
-      openingDieFaces: spare?.faces ?? const [],
-      openingDieAssignments: spare?.placed ?? const {},
-      weather: towerFightWeatherOf(run, floor),
-      condition: towerConditionOf(run, floor),
-      conditionTold: towerConditionTold(run),
-      autoFirstRoll: run.autoFirstRoll,
-      mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
-      shortWardens: run.shortWardens,
-      firstLegate: run.firstLegate,
-      upperSlope: run.upperSlope,
-      blowCap: towerBlowCapOf(floor.floor, on: run.blowCap),
-      foeDiceRead: towerFoeDiceReadOf(floor.floor),
-      foeRealDice: run.foeRealDice,
-      armourMeter: run.armourMeter,
-      // The calling's core; an Inker's or Tracker's sleeps in a gated
-      // descent (towerCoreSleepsOf).
-      carver: towerCoreAwakeOf(run),
-      coreSleeps: towerCoreSleepsOf(run),
-      kindlerSpells: run.rules >= towerKindlerSpellRules,
-      decFixes: run.decFixes,
-      wardRanks: run.wardRanks,
-      rankFloor: run.rankFloor,
-      // The stun rule and its counterweight (tower_stun_rule.dart).
-      stunRule: run.stunRule,
-      foeHealthTimes: towerStunFoeHealthOf(run),
-      presence: data == null || !run.presence
-          ? 0
-          : towerPresenceFor(run, towerHeroOf(run, data), floor.kind),
-    ),
+    modifiers: floor.modifiersFor(run.professionId,
+        raceId: run.raceId,
+        unlocksOwned: run.unlocksOwned,
+        openingDieFaces: spare?.faces ?? const [],
+        openingDieAssignments: spare?.placed ?? const {},
+        weather: towerFightWeatherOf(run, floor),
+        condition: towerConditionOf(run, floor),
+        conditionTold: towerConditionTold(run),
+        autoFirstRoll: run.autoFirstRoll,
+        mageMana: towerMageOpeningManaOf(run.mageMana, floor.floor),
+        shortWardens: run.shortWardens,
+        firstLegate: run.firstLegate,
+        upperSlope: run.upperSlope,
+        blowCap: towerBlowCapOf(floor.floor, on: run.blowCap),
+        foeDiceRead: towerFoeDiceReadOf(floor.floor),
+        foeRealDice: run.foeRealDice,
+        armourMeter: run.armourMeter,
+        // The calling's core; an Inker's or Tracker's sleeps in a gated
+        // descent (towerCoreSleepsOf).
+        carver: towerCoreAwakeOf(run),
+        coreSleeps: towerCoreSleepsOf(run),
+        kindlerSpells: run.rules >= towerKindlerSpellRules,
+        decFixes: run.decFixes,
+        wardRanks: run.wardRanks,
+        rankFloor: run.rankFloor,
+        // The stun rule and its counterweight (tower_stun_rule.dart).
+        stunRule: run.stunRule,
+        foeHealthTimes: towerStunFoeHealthOf(run),
+        presence: data == null || !run.presence
+            ? 0
+            : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),
     rival: towerFightIsRival(run),
     onRound: onRound,
     onFirstRoll: onFirstRoll,
@@ -120,11 +117,7 @@ FightScreen towerFightScreen(
 /// foe missing from the tables, or Back before the first roll). There is no
 /// retreat in the Tower: once begun, a fight is won or lost.
 Future<TowerFightResult?> towerFightFor(
-  Ref ref,
-  BuildContext context,
-  TowerRun run,
-  TowerData data,
-) async {
+    Ref ref, BuildContext context, TowerRun run, TowerData data) async {
   await ref.read(gameDbProvider(enemiesSchema).notifier).whenLoaded();
   final enemies =
       ref.read(localizedDbProvider(enemiesSchema)).value ?? const {};
@@ -145,10 +138,10 @@ Future<TowerFightResult?> towerFightFor(
   // An ambush floor comes straight here (no fire): its pictures decode while
   // its banner plays (2.10.523).
   precacheFightFigures(
-    raceId: run.raceId,
-    callingId: run.professionId,
-    enemyIds: floor.enemyIds,
-  ).ignore();
+          raceId: run.raceId,
+          callingId: run.professionId,
+          enemyIds: floor.enemyIds)
+      .ignore();
   // The die picked again on the fight page before its first roll (2.10.522):
   // the same fight opened again in place on the new die (towerRepickDie).
   final opened = ValueNotifier<int>(0);
@@ -180,70 +173,56 @@ Future<TowerFightResult?> towerFightFor(
     opened.value++;
   }
 
-  final won = await Navigator.of(context).push<bool>(
-    MaterialPageRoute(
-      builder: (_) => ValueListenableBuilder<int>(
+  final won = await Navigator.of(context).push<bool>(MaterialPageRoute(
+    builder: (_) => ValueListenableBuilder<int>(
         valueListenable: opened,
         builder: (context, times, _) {
-          final screen = fight.wrap(
-            towerFightScreen(
-              run,
-              floor,
-              records,
-              data: data,
-              reopened: times > 0,
-              dieSheet: (context, maxHeight, close) => Consumer(
+          final screen = fight.wrap(towerFightScreen(
+            run,
+            floor,
+            records,
+            data: data,
+            reopened: times > 0,
+            dieSheet: (context, maxHeight, close) => Consumer(
                 builder: (context, ref, _) => TowerDiePickSheet(
-                  title: tr(ref, 'tower_die_pick_title'),
-                  dice: towerDieChoicesOf(ref, run, data),
-                  current: towerHeroOf(run, data).diceId,
-                  maxHeight: maxHeight,
-                  onPick: (id) {
-                    close();
-                    repick(id);
-                  },
-                ),
-              ),
-              onRound: fight.onRound,
-              // Begun at the first roll (or an ambush's first blow): from here the
-              // fight is won or lost, even if the app closes. Before it, Back
-              // leaves the page and nothing is spent (towerLeaveFight).
-              onFirstRoll: () => ref.read(towerProvider.notifier).beginFight(),
-              // Over: the run as the fight left it, saved before its last screen
-              // closes (an app closed there keeps the win, or the killer). The
-              // floor screen sets the same run when the fight pops.
-              onFinished: (won) {
-                final over = fight.after(
-                  run,
-                  won: won,
-                  rounds: fight.rounds > 0 ? fight.rounds : null,
+                    title: tr(ref, 'tower_die_pick_title'),
+                    dice: towerDieChoicesOf(ref, run, data),
+                    current: towerHeroOf(run, data).diceId,
+                    maxHeight: maxHeight,
+                    onPick: (id) {
+                      close();
+                      repick(id);
+                    })),
+            onRound: fight.onRound,
+            // Begun at the first roll (or an ambush's first blow): from here the
+            // fight is won or lost, even if the app closes. Before it, Back
+            // leaves the page and nothing is spent (towerLeaveFight).
+            onFirstRoll: () => ref.read(towerProvider.notifier).beginFight(),
+            // Over: the run as the fight left it, saved before its last screen
+            // closes (an app closed there keeps the win, or the killer). The
+            // floor screen sets the same run when the fight pops.
+            onFinished: (won) {
+              final over = fight.after(run,
+                  won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
+              if (won) {
+                winLoot = (
+                  packets: [
+                    for (final p in towerPouchesOf(over, data))
+                      towerPacketAssetOf(p, TowerPacketFrame.closed,
+                          towerPacketIsBetter(over, p))
+                  ],
+                  coins: over.coins > run.coins ? over.coins - run.coins : 0,
                 );
-                if (won) {
-                  winLoot = (
-                    packets: [
-                      for (final p in towerPouchesOf(over, data))
-                        towerPacketAssetOf(
-                          p,
-                          TowerPacketFrame.closed,
-                          towerPacketIsBetter(over, p),
-                        ),
-                    ],
-                    coins: over.coins > run.coins ? over.coins - run.coins : 0,
-                  );
-                }
-                if (!won && over.killer != null) {
-                  deathKey = towerDeathLineKeyOf(
-                    over.killer!,
-                    run.seed,
-                    descent: run.isDescent,
-                  );
-                }
-                ref.read(towerProvider.notifier).fightOver(over);
-              },
-              deathLine: () => deathKey,
-              winLoot: () => winLoot,
-            ),
-          );
+              }
+              if (!won && over.killer != null) {
+                deathKey = towerDeathLineKeyOf(over.killer!, run.seed,
+                    descent: run.isDescent);
+              }
+              ref.read(towerProvider.notifier).fightOver(over);
+            },
+            deathLine: () => deathKey,
+            winLoot: () => winLoot,
+          ));
           // The Tower's fights wear the Tower: a warden's or a boss's floor its
           // own picture, the others their band's, the hall's stone under the dice
           // and the floor named in the ground line (looks only).
@@ -260,21 +239,18 @@ Future<TowerFightResult?> towerFightFor(
             skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
             drift: false,
             child: FightPlateOverride(
-              asset: run.isDescent
-                  ? simpleFightPlate(floor: run.floor, descent: true) ??
-                      descentPlate(run.floor)
-                  : simpleFightPlate(floor: run.floor, descent: false) ??
-                      towerFloorPlate(run.floor) ??
-                      towerBackdropAsset(towerPlateBandOf(run.floor)),
-              boardStage: FightStage.hall,
-              floor: run.floor,
-              child: screen,
-            ),
+                asset: run.isDescent
+                    ? simpleFightPlate(floor: run.floor, descent: true) ??
+                        descentPlate(run.floor)
+                    : simpleFightPlate(floor: run.floor, descent: false) ??
+                        towerFloorPlate(run.floor) ??
+                        towerBackdropAsset(towerPlateBandOf(run.floor)),
+                boardStage: FightStage.hall,
+                floor: run.floor,
+                child: screen),
           );
-        },
-      ),
-    ),
-  );
+        }),
+  ));
   opened.dispose();
   ref.read(combatActiveProvider.notifier).state = false;
   ref.read(fightSeedProvider.notifier).state = null;
@@ -285,11 +261,10 @@ Future<TowerFightResult?> towerFightFor(
     return null;
   }
   return TowerFightResult(
-    won: won,
-    healthLeft: fight.healthLeft,
-    potionsLeft: fight.potionsLeft,
-    antidotesLeft: fight.antidotesLeft,
-    rounds: fight.rounds > 0 ? fight.rounds : null,
-    recap: fight.recap,
-  );
+      won: won,
+      healthLeft: fight.healthLeft,
+      potionsLeft: fight.potionsLeft,
+      antidotesLeft: fight.antidotesLeft,
+      rounds: fight.rounds > 0 ? fight.rounds : null,
+      recap: fight.recap);
 }

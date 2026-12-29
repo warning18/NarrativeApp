@@ -20,11 +20,8 @@ import 'guide_tour.dart' show guidePortraitAsset, tutorialTargetRect;
 import 'practice_fight.dart';
 
 class PracticeCoach extends ConsumerStatefulWidget {
-  const PracticeCoach({
-    super.key,
-    required this.calling,
-    required this.signals,
-  });
+  const PracticeCoach(
+      {super.key, required this.calling, required this.signals});
 
   final String calling;
   final PracticeSignals signals;
@@ -66,10 +63,8 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
   bool _rollFirst = false;
 
   PracticeStep get _step => _rollFirst
-      ? _steps.firstWhere(
-          (st) => st.until == PracticeUntil.rolled,
-          orElse: () => _steps[_index],
-        )
+      ? _steps.firstWhere((st) => st.until == PracticeUntil.rolled,
+          orElse: () => _steps[_index])
       : _steps[_index];
 
   bool get _last => _index == _steps.length - 1;
@@ -292,14 +287,10 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
             if (row == null || rect == null) return null;
             final side = ((row.widget as dynamic).dieSize as num).toDouble();
             return Rect.fromCenter(
-              center: rect.center,
-              width: side + 8,
-              height: side + 8,
-            );
+                center: rect.center, width: side + 8, height: side + 8);
           }(),
-        'page.gauge' => _globalOf(
-            _keyed('simple_fury_tap') ?? _keyed('simple_gauge_tap'),
-          ),
+        'page.gauge' =>
+          _globalOf(_keyed('simple_fury_tap') ?? _keyed('simple_gauge_tap')),
         'page.foe' => () {
             // The foe's plate: its name, its health and its next blow.
             final parts = [
@@ -368,239 +359,184 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        final size = box.biggest;
-        // Under the title bar, between its icon rows' ends.
-        // Before the fight the page has its own tags at the top and its Enter
-        // button at the foot: the way out stands just above that button.
-        final end = Positioned(
-          bottom: MediaQuery.paddingOf(context).bottom + 96,
-          left: 0,
-          right: 0,
-          child: Center(
+    return LayoutBuilder(builder: (context, box) {
+      final size = box.biggest;
+      // Under the title bar, between its icon rows' ends.
+      // Before the fight the page has its own tags at the top and its Enter
+      // button at the foot: the way out stands just above that button.
+      final end = Positioned(
+        bottom: MediaQuery.paddingOf(context).bottom + 96,
+        left: 0,
+        right: 0,
+        child: Center(
             child: TextButton.icon(
-              key: const Key('practice_end'),
-              onPressed: _end,
-              icon: const Icon(Icons.close),
-              label: Text(tr(ref, 'practice_end')),
-            ),
-          ),
-        );
-        if (!_fightOn) return Stack(children: [end]);
-        if (_newPage) {
-          final strip = _globalOf(_keyed('simple_strip'));
-          final box = context.findRenderObject();
-          final origin = box is RenderBox && box.hasSize
-              ? box.localToGlobal(Offset.zero)
-              : Offset.zero;
-          var top = strip == null ? null : strip.top - origin.dy;
-          // A step to read about a part of the scene, on a short phone: in the
-          // strip sheet, so the line never lies on the scene (the foe's plate
-          // stands right under the title bar there).
-          final words = tr(ref, _step.textKey);
-          final long = _step.until == null &&
-              !_last &&
-              top != null &&
-              _linesBesideButtons(words, size.width) > 4;
-          final pad0 = MediaQuery.paddingOf(context);
-          final t0 = _target;
-          final sheetLeavesPart = t0 == null ||
-              top == null ||
-              t0.bottom < top ||
-              size.height - pad0.bottom - t0.bottom >= 140;
-          final sheet = _step.sheet ||
-              (_step.until == null &&
-                  size.height < 700 &&
-                  _target != null &&
-                  top != null &&
-                  // About the scene, or too long for the strip's free row.
-                  (_target!.bottom < top || words.length > 110)) ||
-              // A line to read that would run past four lines beside its
-              // buttons (a narrow column): the sheet, on any phone, unless the
-              // sheet would cover the part it speaks of (then the line puts
-              // its buttons under the words).
-              (long && sheetLeavesPart);
-          // A sheet about the gauge opens under it, the gauge lit above.
-          // Not when that leaves it too little room (a part low in the strip,
-          // on a short phone): then it covers the strip, the words say where.
-          if (sheet &&
-              _target != null &&
-              top != null &&
-              _target!.top >= top - 1 &&
-              size.height -
-                      MediaQuery.paddingOf(context).bottom -
-                      _target!.bottom >=
-                  140) {
-            top = _target!.bottom + 2;
-          }
-          Rect? local(Rect? r) => r?.shift(-origin);
-          // The line over the page's "Your turn" word (hidden under it).
-          final yourTurn = local(_globalOf(_keyed('simple_your_turn')));
-          // A sheet never lies on the Fury row, the die or the button a step
-          // names: it opens at the top of the scene, above the highest figure
-          // or plate, when that leaves room for it.
-          Rect? sheetRoom;
-          if (sheet) {
-            // Plates stand above their figures: the room ends above the highest.
-            final highest = [
-              for (final r in _sceneParts(platesOnly: true))
-                r.shift(-origin).top,
-            ].fold<double>(size.height, math.min);
-            final room = Rect.fromLTRB(
-              12,
-              MediaQuery.paddingOf(context).top + 52,
-              size.width - 12,
-              highest - 8,
-            );
-            if (room.height >= 150) sheetRoom = room;
-          }
-          // A short phone: the line in the strip, so the foe's plate and the
-          // figures stay readable. The places it may take, best first; it takes
-          // the first its height fits in:
-          // - the strip's free row under the dice and buttons;
-          // - just under the part it points at, when that part reaches into
-          //   the row from above (the die);
-          // - over the strip's top rows, its foot just above the part and the
-          //   die (the spells button stands in the free row; a taller strip,
-          //   the Inker's and the Tracker's, leaves that row too thin).
-          final row = local(_globalOf(_keyedType('FightDieRow')));
-          final die = local(_pageRect('page.die'));
-          final pad = MediaQuery.paddingOf(context);
-          final t = _target;
-          final rooms = <PracticeLineRoom>[];
-          if (!sheet && size.height < 700 && row != null) {
-            final left = 8.0, right = size.width - 8;
-            final free = Rect.fromLTRB(
-              left,
-              row.bottom - 6,
-              right,
-              size.height - pad.bottom - 2,
-            );
-            if (t == null || !free.overlaps(t)) {
-              rooms.add(PracticeLineRoom(free));
-            } else if (t.center.dy < free.top) {
-              rooms.add(
-                PracticeLineRoom(
-                  Rect.fromLTRB(left, t.bottom + 2, right, free.bottom),
-                ),
-              );
-            }
-            if (top != null) {
-              var foot = die?.top ?? row.top;
-              if (t != null && t.top >= top) foot = math.min(foot, t.top);
-              // Its top may rise out of the strip to just under the lowest
-              // figure or plate.
-              final lowest = [
-                for (final r in _sceneParts()) r.shift(-origin).bottom,
-              ].where((b) => b <= top! + 2).fold<double>(0, math.max);
-              rooms.add(
-                PracticeLineRoom(
-                  Rect.fromLTRB(
-                    left,
-                    math.min(top + 2, lowest + 2),
-                    right,
-                    foot - 4,
-                  ),
-                  foot: true,
-                ),
-              );
-              // Else over the dice too, just above the part asked for, when
-              // the step needs no die (the spells button).
-              final needsDice = switch (_step.until) {
-                PracticeUntil.rolled ||
-                PracticeUntil.rerolled ||
-                PracticeUntil.meterFull ||
-                PracticeUntil.confirmed ||
-                PracticeUntil.held =>
-                  true,
-                _ => false,
-              };
-              if (!needsDice && t != null && t.top >= top && t.top > foot) {
-                rooms.add(
-                  PracticeLineRoom(
-                    Rect.fromLTRB(
-                      left,
-                      math.min(top + 2, lowest + 2),
-                      right,
-                      t.top - 4,
-                    ),
-                    foot: true,
-                  ),
-                );
-              }
-            }
-            // Last, the top of the scene, its foot just above the highest plate
-            // (it hides the "Your turn" word, as on a tall phone).
-            final highest = [
-              for (final r in _sceneParts()) r.shift(-origin).top,
-            ].fold<double>(size.height, math.min);
-            if (highest < size.height) {
-              rooms.add(
-                PracticeLineRoom(
-                  Rect.fromLTRB(left, pad.top + 2, right, highest - 4),
-                  foot: true,
-                ),
-              );
-            }
-          }
-          final asksNext = !sheet && (_step.until == null || _last);
-          // While Next is asked, the game's own red buttons are veiled grey.
-          // The part the step lights stays red (the strike's Confirm).
-          // Not at the last step: "Finish the dummy, or end the practice".
-          final veils = asksNext && !_last
-              ? [
-                  for (final r in _redButtons())
-                    if (t == null || !r.shift(-origin).overlaps(t))
-                      r.shift(-origin),
-                ]
-              : const <Rect>[];
-          return PracticeStripCoach(
-            last: _last,
-            lineTop: yourTurn?.top,
-            lineRooms: rooms,
-            stacked: long && !sheet,
-            lineAvoid: [for (final r in _roundLines()) r.shift(-origin)],
-            veils: veils,
-            size: size,
-            look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,
-            sheetRoom: sheetRoom,
-            stripTop: top,
-            target: _target,
-            title: _speakerName(),
-            portrait: guidePortraitAsset(
-              ref.watch(playerSessionProvider).alignmentLabel,
-            ),
-            text: tr(ref, _step.textKey),
-            counter: _last
-                ? ''
-                : tr(ref, 'practice_counter')
-                    .replaceAll('{n}', '${_index + 1}')
-                    .replaceAll('{total}', '${_steps.length}'),
-            nextLabel: _step.until != null && !_last
-                ? ''
-                : tr(ref, _last ? 'practice_end' : 'practice_next'),
-            skipLabel: tr(ref, 'practice_skip'),
-            onNext: _next,
-            onSkip: _end,
-            stepKey: ValueKey('practice_step_${_step.textKey}'),
-          );
+          key: const Key('practice_end'),
+          onPressed: _end,
+          icon: const Icon(Icons.close),
+          label: Text(tr(ref, 'practice_end')),
+        )),
+      );
+      if (!_fightOn) return Stack(children: [end]);
+      if (_newPage) {
+        final strip = _globalOf(_keyed('simple_strip'));
+        final box = context.findRenderObject();
+        final origin = box is RenderBox && box.hasSize
+            ? box.localToGlobal(Offset.zero)
+            : Offset.zero;
+        var top = strip == null ? null : strip.top - origin.dy;
+        // A step to read about a part of the scene, on a short phone: in the
+        // strip sheet, so the line never lies on the scene (the foe's plate
+        // stands right under the title bar there).
+        final words = tr(ref, _step.textKey);
+        final long = _step.until == null &&
+            !_last &&
+            top != null &&
+            _linesBesideButtons(words, size.width) > 4;
+        final pad0 = MediaQuery.paddingOf(context);
+        final t0 = _target;
+        final sheetLeavesPart = t0 == null ||
+            top == null ||
+            t0.bottom < top ||
+            size.height - pad0.bottom - t0.bottom >= 140;
+        final sheet = _step.sheet ||
+            (_step.until == null &&
+                size.height < 700 &&
+                _target != null &&
+                top != null &&
+                // About the scene, or too long for the strip's free row.
+                (_target!.bottom < top || words.length > 110)) ||
+            // A line to read that would run past four lines beside its
+            // buttons (a narrow column): the sheet, on any phone, unless the
+            // sheet would cover the part it speaks of (then the line puts
+            // its buttons under the words).
+            (long && sheetLeavesPart);
+        // A sheet about the gauge opens under it, the gauge lit above.
+        // Not when that leaves it too little room (a part low in the strip,
+        // on a short phone): then it covers the strip, the words say where.
+        if (sheet &&
+            _target != null &&
+            top != null &&
+            _target!.top >= top - 1 &&
+            size.height -
+                    MediaQuery.paddingOf(context).bottom -
+                    _target!.bottom >=
+                140) {
+          top = _target!.bottom + 2;
         }
-        // The hint's look is the practice overlay's (widgets/practice_overlay.dart).
-        return PracticeHint(
+        Rect? local(Rect? r) => r?.shift(-origin);
+        // The line over the page's "Your turn" word (hidden under it).
+        final yourTurn = local(_globalOf(_keyed('simple_your_turn')));
+        // A sheet never lies on the Fury row, the die or the button a step
+        // names: it opens at the top of the scene, above the highest figure
+        // or plate, when that leaves room for it.
+        Rect? sheetRoom;
+        if (sheet) {
+          // Plates stand above their figures: the room ends above the highest.
+          final highest = [
+            for (final r in _sceneParts(platesOnly: true)) r.shift(-origin).top
+          ].fold<double>(size.height, math.min);
+          final room = Rect.fromLTRB(12, MediaQuery.paddingOf(context).top + 52,
+              size.width - 12, highest - 8);
+          if (room.height >= 150) sheetRoom = room;
+        }
+        // A short phone: the line in the strip, so the foe's plate and the
+        // figures stay readable. The places it may take, best first; it takes
+        // the first its height fits in:
+        // - the strip's free row under the dice and buttons;
+        // - just under the part it points at, when that part reaches into
+        //   the row from above (the die);
+        // - over the strip's top rows, its foot just above the part and the
+        //   die (the spells button stands in the free row; a taller strip,
+        //   the Inker's and the Tracker's, leaves that row too thin).
+        final row = local(_globalOf(_keyedType('FightDieRow')));
+        final die = local(_pageRect('page.die'));
+        final pad = MediaQuery.paddingOf(context);
+        final t = _target;
+        final rooms = <PracticeLineRoom>[];
+        if (!sheet && size.height < 700 && row != null) {
+          final left = 8.0, right = size.width - 8;
+          final free = Rect.fromLTRB(
+              left, row.bottom - 6, right, size.height - pad.bottom - 2);
+          if (t == null || !free.overlaps(t)) {
+            rooms.add(PracticeLineRoom(free));
+          } else if (t.center.dy < free.top) {
+            rooms.add(PracticeLineRoom(
+                Rect.fromLTRB(left, t.bottom + 2, right, free.bottom)));
+          }
+          if (top != null) {
+            var foot = die?.top ?? row.top;
+            if (t != null && t.top >= top) foot = math.min(foot, t.top);
+            // Its top may rise out of the strip to just under the lowest
+            // figure or plate.
+            final lowest = [
+              for (final r in _sceneParts()) r.shift(-origin).bottom
+            ].where((b) => b <= top! + 2).fold<double>(0, math.max);
+            rooms.add(PracticeLineRoom(
+                Rect.fromLTRB(
+                    left, math.min(top + 2, lowest + 2), right, foot - 4),
+                foot: true));
+            // Else over the dice too, just above the part asked for, when
+            // the step needs no die (the spells button).
+            final needsDice = switch (_step.until) {
+              PracticeUntil.rolled ||
+              PracticeUntil.rerolled ||
+              PracticeUntil.meterFull ||
+              PracticeUntil.confirmed ||
+              PracticeUntil.held =>
+                true,
+              _ => false,
+            };
+            if (!needsDice && t != null && t.top >= top && t.top > foot) {
+              rooms.add(PracticeLineRoom(
+                  Rect.fromLTRB(
+                      left, math.min(top + 2, lowest + 2), right, t.top - 4),
+                  foot: true));
+            }
+          }
+          // Last, the top of the scene, its foot just above the highest plate
+          // (it hides the "Your turn" word, as on a tall phone).
+          final highest = [for (final r in _sceneParts()) r.shift(-origin).top]
+              .fold<double>(size.height, math.min);
+          if (highest < size.height) {
+            rooms.add(PracticeLineRoom(
+                Rect.fromLTRB(left, pad.top + 2, right, highest - 4),
+                foot: true));
+          }
+        }
+        final asksNext = !sheet && (_step.until == null || _last);
+        // While Next is asked, the game's own red buttons are veiled grey.
+        // The part the step lights stays red (the strike's Confirm).
+        // Not at the last step: "Finish the dummy, or end the practice".
+        final veils = asksNext && !_last
+            ? [
+                for (final r in _redButtons())
+                  if (t == null || !r.shift(-origin).overlaps(t))
+                    r.shift(-origin)
+              ]
+            : const <Rect>[];
+        return PracticeStripCoach(
+          last: _last,
+          lineTop: yourTurn?.top,
+          lineRooms: rooms,
+          stacked: long && !sheet,
+          lineAvoid: [
+            for (final r in _roundLines()) r.shift(-origin),
+          ],
+          veils: veils,
           size: size,
+          look: sheet ? PracticeStripLook.sheet : PracticeStripLook.line,
+          sheetRoom: sheetRoom,
+          stripTop: top,
           target: _target,
           title: _speakerName(),
-          portrait: _step.speaker == PracticeSpeaker.none
-              ? null
-              : guidePortraitAsset(
-                  ref.watch(playerSessionProvider).alignmentLabel,
-                ),
+          portrait: guidePortraitAsset(
+              ref.watch(playerSessionProvider).alignmentLabel),
           text: tr(ref, _step.textKey),
-          counter: tr(ref, 'practice_counter')
-              .replaceAll('{n}', '${_index + 1}')
-              .replaceAll('{total}', '${_steps.length}'),
-          // A step that asks for a gesture waits for it (#1747): no Next.
+          counter: _last
+              ? ''
+              : tr(ref, 'practice_counter')
+                  .replaceAll('{n}', '${_index + 1}')
+                  .replaceAll('{total}', '${_steps.length}'),
           nextLabel: _step.until != null && !_last
               ? ''
               : tr(ref, _last ? 'practice_end' : 'practice_next'),
@@ -609,8 +545,30 @@ class _PracticeCoachState extends ConsumerState<PracticeCoach> {
           onSkip: _end,
           stepKey: ValueKey('practice_step_${_step.textKey}'),
         );
-      },
-    );
+      }
+      // The hint's look is the practice overlay's (widgets/practice_overlay.dart).
+      return PracticeHint(
+        size: size,
+        target: _target,
+        title: _speakerName(),
+        portrait: _step.speaker == PracticeSpeaker.none
+            ? null
+            : guidePortraitAsset(
+                ref.watch(playerSessionProvider).alignmentLabel),
+        text: tr(ref, _step.textKey),
+        counter: tr(ref, 'practice_counter')
+            .replaceAll('{n}', '${_index + 1}')
+            .replaceAll('{total}', '${_steps.length}'),
+        // A step that asks for a gesture waits for it (#1747): no Next.
+        nextLabel: _step.until != null && !_last
+            ? ''
+            : tr(ref, _last ? 'practice_end' : 'practice_next'),
+        skipLabel: tr(ref, 'practice_skip'),
+        onNext: _next,
+        onSkip: _end,
+        stepKey: ValueKey('practice_step_${_step.textKey}'),
+      );
+    });
   }
 
   /// The bubble's speaker: the guide's name, the one the player gave the dog

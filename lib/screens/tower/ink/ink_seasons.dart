@@ -28,9 +28,8 @@ class InkSeasonSprites {
 
   static Future<ui.Image> load(String name) =>
       _cache.putIfAbsent(name, () async {
-        final data = await rootBundle.load(
-          'assets/visuals/tower_seasons/$name.png',
-        );
+        final data =
+            await rootBundle.load('assets/visuals/tower_seasons/$name.png');
         final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
         return (await codec.getNextFrame()).image;
       });
@@ -106,7 +105,7 @@ const Map<TowerSeason, List<String>> _sprites = {
     'a_elm',
     'a_aspen',
     'a_curled',
-    'a_willow',
+    'a_willow'
   ],
   TowerSeason.spring: [
     'petal',
@@ -116,7 +115,7 @@ const Map<TowerSeason, List<String>> _sprites = {
     'petal',
     'sakura2',
     's_fresh',
-    's_pair',
+    's_pair'
   ],
   TowerSeason.summer: ['s_fresh', 's_pair', 's_samara', 's_fresh'],
   TowerSeason.winter: [],
@@ -171,10 +170,8 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
     return [
       for (final o in clock.occluders)
         if (o.occluderRect() case final r?)
-          Rect.fromPoints(
-            layer.globalToLocal(r.topLeft),
-            layer.globalToLocal(r.bottomRight),
-          ),
+          Rect.fromPoints(layer.globalToLocal(r.topLeft),
+              layer.globalToLocal(r.bottomRight)),
     ];
   }
 
@@ -215,12 +212,8 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
               child: CustomPaint(
                 key: Key('tower_season_${widget.season.name}'),
                 size: Size.infinite,
-                painter: InkSeasonPainter(
-                  widget.season,
-                  time,
-                  _images,
-                  behind: _behind,
-                ),
+                painter: InkSeasonPainter(widget.season, time, _images,
+                    behind: _behind),
               ),
             ),
           ),
@@ -300,11 +293,9 @@ class InkSeasonPainter extends CustomPainter {
       final px = inkSeasonFallX(x, w);
       canvas.save();
       canvas.translate(px, y);
-      canvas.rotate(
-        summer
-            ? math.sin(t + phase * 6) * 0.6
-            : t * tb[i * 7 + 5] + phase * 6.2832,
-      );
+      canvas.rotate(summer
+          ? math.sin(t + phase * 6) * 0.6
+          : t * tb[i * 7 + 5] + phase * 6.2832);
       canvas.scale(tb[i * 7 + 6]);
       canvas.drawImage(img, Offset(-img.width / 2, -img.height / 2), _sprite);
       canvas.restore();

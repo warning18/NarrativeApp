@@ -35,15 +35,11 @@ class DiceGroundPainter extends CustomPainter {
       final centre = ground + Offset(0, r * 0.8);
       void shadow(double scale, double alpha) {
         canvas.drawOval(
-          Rect.fromCenter(
-            center: centre,
-            width: 2 * r * scale,
-            height: r * 0.62 * scale,
-          ),
-          Paint()
-            ..isAntiAlias = false
-            ..color = const Color(0xFF000000).withValues(alpha: alpha),
-        );
+            Rect.fromCenter(
+                center: centre, width: 2 * r * scale, height: r * 0.62 * scale),
+            Paint()
+              ..isAntiAlias = false
+              ..color = const Color(0xFF000000).withValues(alpha: alpha));
       }
 
       // A soft wide shadow while it falls, a sharp small one near the floor.
@@ -64,13 +60,11 @@ class DiceGroundPainter extends CustomPainter {
           final s = (4 - 2 * t).roundToDouble().clamp(2.0, 4.0);
           final at = ground + Offset(x, r * 0.9 + y);
           canvas.drawRect(
-            Rect.fromLTWH(at.dx.roundToDouble(), at.dy.roundToDouble(), s, s),
-            Paint()
-              ..isAntiAlias = false
-              ..color = (p % 3 == 0 ? inkGrey : inkPaper).withValues(
-                alpha: 0.85 * (1 - t),
-              ),
-          );
+              Rect.fromLTWH(at.dx.roundToDouble(), at.dy.roundToDouble(), s, s),
+              Paint()
+                ..isAntiAlias = false
+                ..color = (p % 3 == 0 ? inkGrey : inkPaper)
+                    .withValues(alpha: 0.85 * (1 - t)));
         }
       }
     }

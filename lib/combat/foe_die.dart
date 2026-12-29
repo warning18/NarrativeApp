@@ -70,11 +70,8 @@ const double foeDieTolerance = 0.05;
 /// of its max health, hit this round by [elementsHit]. Moves of the same
 /// skill are summed; what no move takes is the plain attack's (''). Only
 /// the moves with odds above zero, in the order tried.
-Map<String, double> enemyMoveOddsOf(
-  Map<String, dynamic> enemy, {
-  required double healthPercent,
-  Set<String> elementsHit = const {},
-}) {
+Map<String, double> enemyMoveOddsOf(Map<String, dynamic> enemy,
+    {required double healthPercent, Set<String> elementsHit = const {}}) {
   final moves =
       (enemy['skillMoves'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
   // The same order resolveEnemyMove tries them in.
@@ -87,10 +84,8 @@ Map<String, double> enemyMoveOddsOf(
   var left = 1.0;
   for (final move in sorted) {
     if (left <= 0) break;
-    final chance = (((move['chance'] as num?)?.toDouble() ?? 100) / 100).clamp(
-      0.0,
-      1.0,
-    );
+    final chance =
+        (((move['chance'] as num?)?.toDouble() ?? 100) / 100).clamp(0.0, 1.0);
     final threshold = (move['healthThreshold'] as num?)?.toDouble() ?? 0;
     final p = switch (move['condition']?.toString() ?? 'Always') {
       'Always' => 1.0,
@@ -114,22 +109,16 @@ Map<String, double> enemyMoveOddsOf(
 /// Face counts for [odds] on a die of [sides] (largest remainder, every
 /// move at least one face), or null when [sides] can't hold them within
 /// [foeDieTolerance] (or holds fewer faces than moves).
-Map<String, int>? _countsOn(
-  Map<String, double> odds,
-  int sides, {
-  required bool last,
-}) {
+Map<String, int>? _countsOn(Map<String, double> odds, int sides,
+    {required bool last}) {
   if (odds.length > sides) return null;
   final counts = {
-    for (final e in odds.entries) e.key: (e.value * sides).floor(),
+    for (final e in odds.entries) e.key: (e.value * sides).floor()
   };
   var left = sides - counts.values.fold<int>(0, (a, b) => a + b);
   final byRest = odds.keys.toList()
-    ..sort(
-      (a, b) => (odds[b]! * sides - counts[b]!).compareTo(
-        odds[a]! * sides - counts[a]!,
-      ),
-    );
+    ..sort((a, b) => (odds[b]! * sides - counts[b]!)
+        .compareTo(odds[a]! * sides - counts[a]!));
   for (final id in byRest) {
     if (left <= 0) break;
     counts[id] = counts[id]! + 1;
@@ -144,8 +133,7 @@ Map<String, int>? _countsOn(
   }
   if (last) return counts;
   final fits = odds.entries.every(
-    (e) => (counts[e.key]! / sides - e.value).abs() <= foeDieTolerance,
-  );
+      (e) => (counts[e.key]! / sides - e.value).abs() <= foeDieTolerance);
   return fits ? counts : null;
 }
 
@@ -155,16 +143,10 @@ Map<String, int>? _countsOn(
 /// record with its scaled `damage` (as the fight passes it to
 /// resolveEnemyMove).
 List<FoeDieFace> enemyDieFacesOf(
-  Map<String, dynamic> enemy,
-  Map<String, dynamic> skills, {
-  required double healthPercent,
-  Set<String> elementsHit = const {},
-}) {
-  final odds = enemyMoveOddsOf(
-    enemy,
-    healthPercent: healthPercent,
-    elementsHit: elementsHit,
-  );
+    Map<String, dynamic> enemy, Map<String, dynamic> skills,
+    {required double healthPercent, Set<String> elementsHit = const {}}) {
+  final odds = enemyMoveOddsOf(enemy,
+      healthPercent: healthPercent, elementsHit: elementsHit);
   Map<String, int>? counts;
   for (var i = 0; i < foeDieSides.length && counts == null; i++) {
     counts = _countsOn(odds, foeDieSides[i], last: i == foeDieSides.length - 1);
@@ -183,10 +165,7 @@ List<FoeDieFace> enemyDieFacesOf(
 /// The face of [enemy]'s move [skillId] ('' its plain attack), as
 /// resolveEnemyMove makes it.
 FoeDieFace foeDieFaceOf(
-  Map<String, dynamic> enemy,
-  Map<String, dynamic> skills,
-  String skillId,
-) {
+    Map<String, dynamic> enemy, Map<String, dynamic> skills, String skillId) {
   final move = resolveEnemyMove(
     enemy: {
       ...enemy,
@@ -247,8 +226,7 @@ class FoeDieFaceView {
             skillId: face.skillId,
             intent: face.intent,
             damage: face.damage,
-            element: face.element,
-          ),
+            element: face.element),
         TelegraphTier.category => FoeDieFaceView(category: face.category),
         _ => const FoeDieFaceView(),
       };

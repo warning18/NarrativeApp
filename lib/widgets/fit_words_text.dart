@@ -51,26 +51,12 @@ class FitWordsText extends StatelessWidget {
 
   /// The largest share of [style]'s size at which [text] fits [width] without
   /// breaking a word, in [maxLines] lines (1 when it already does).
-  static double bestScale(
-    BuildContext context,
-    String text,
-    TextStyle style,
-    double width,
-    int? maxLines, {
-    double minScale = 0.62,
-    TextAlign align = TextAlign.start,
-  }) {
+  static double bestScale(BuildContext context, String text, TextStyle style,
+      double width, int? maxLines,
+      {double minScale = 0.62, TextAlign align = TextAlign.start}) {
     final base = DefaultTextStyle.of(context).style.merge(style);
-    return _bestScale(
-      text,
-      base,
-      MediaQuery.textScalerOf(context),
-      Directionality.of(context),
-      width,
-      maxLines,
-      minScale,
-      align,
-    );
+    return _bestScale(text, base, MediaQuery.textScalerOf(context),
+        Directionality.of(context), width, maxLines, minScale, align);
   }
 
   @override
@@ -92,9 +78,8 @@ class FitWordsText extends StatelessWidget {
         fitHeight: fitHeight,
       );
     }
-    return LayoutBuilder(
-      builder: (context, box) {
-        final fit = _chooseFit(
+    return LayoutBuilder(builder: (context, box) {
+      final fit = _chooseFit(
           text,
           base,
           scaler,
@@ -104,53 +89,39 @@ class FitWordsText extends StatelessWidget {
           maxLines,
           minScale,
           align,
-          scale,
-        );
-        return Text(
-          text,
+          scale);
+      return Text(text,
           style: base.copyWith(fontSize: (base.fontSize ?? 14) * fit.scale),
           maxLines: fit.lines,
           textAlign: textAlign,
-          overflow: TextOverflow.ellipsis,
-        );
-      },
-    );
+          overflow: TextOverflow.ellipsis);
+    });
   }
 }
 
 /// The size (a share of the style's) and the line limit that keep [text]'s
 /// words whole, and, in a box of a fixed [maxHeight], the lines inside it.
 ({double scale, int? lines}) _chooseFit(
-  String text,
-  TextStyle base,
-  TextScaler scaler,
-  TextDirection direction,
-  double maxWidth,
-  double maxHeight,
-  int? maxLines,
-  double minScale,
-  TextAlign align,
-  double? fixed,
-) {
+    String text,
+    TextStyle base,
+    TextScaler scaler,
+    TextDirection direction,
+    double maxWidth,
+    double maxHeight,
+    int? maxLines,
+    double minScale,
+    TextAlign align,
+    double? fixed) {
   var scale = fixed ??
       _bestScale(
-        text,
-        base,
-        scaler,
-        direction,
-        maxWidth,
-        maxLines,
-        minScale,
-        align,
-      );
+          text, base, scaler, direction, maxWidth, maxLines, minScale, align);
   if (!maxWidth.isFinite || text.isEmpty || !maxHeight.isFinite) {
     return (scale: scale, lines: maxLines);
   }
   TextPainter make(double sc, int? lines) => TextPainter(
         text: TextSpan(
-          text: text,
-          style: base.copyWith(fontSize: (base.fontSize ?? 14) * sc),
-        ),
+            text: text,
+            style: base.copyWith(fontSize: (base.fontSize ?? 14) * sc)),
         textDirection: direction,
         textScaler: scaler,
         textAlign: align,
@@ -166,15 +137,7 @@ class FitWordsText extends StatelessWidget {
   for (final step in FitWordsText.steps) {
     if (step >= scale || step < minScale) continue;
     final words = _bestScale(
-      text,
-      base,
-      scaler,
-      direction,
-      maxWidth,
-      maxLines,
-      step,
-      align,
-    );
+        text, base, scaler, direction, maxWidth, maxLines, step, align);
     if (words > step + 0.001) continue;
     p.dispose();
     p = make(step, null);
@@ -189,20 +152,19 @@ class FitWordsText extends StatelessWidget {
   p.dispose();
   return (
     scale: scale,
-    lines: maxLines == null ? lines : math.min(maxLines, lines),
+    lines: maxLines == null ? lines : math.min(maxLines, lines)
   );
 }
 
 double _bestScale(
-  String text,
-  TextStyle base,
-  TextScaler scaler,
-  TextDirection direction,
-  double width,
-  int? maxLines,
-  double minScale,
-  TextAlign align,
-) {
+    String text,
+    TextStyle base,
+    TextScaler scaler,
+    TextDirection direction,
+    double width,
+    int? maxLines,
+    double minScale,
+    TextAlign align) {
   if (!width.isFinite || text.isEmpty) return 1;
   final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   final size = base.fontSize ?? 14;
@@ -212,11 +174,11 @@ double _bestScale(
     var ok = true;
     for (final w in words) {
       final p = TextPainter(
-        text: TextSpan(text: w, style: s),
-        textDirection: direction,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
+          text: TextSpan(text: w, style: s),
+          textDirection: direction,
+          textScaler: scaler,
+          maxLines: 1)
+        ..layout();
       final wide = p.width;
       p.dispose();
       if (wide > width + 0.5) {
@@ -226,12 +188,12 @@ double _bestScale(
     }
     if (ok && maxLines != null) {
       final p = TextPainter(
-        text: TextSpan(text: text, style: s),
-        textDirection: direction,
-        textScaler: scaler,
-        textAlign: align,
-        maxLines: maxLines,
-      )..layout(maxWidth: width);
+          text: TextSpan(text: text, style: s),
+          textDirection: direction,
+          textScaler: scaler,
+          textAlign: align,
+          maxLines: maxLines)
+        ..layout(maxWidth: width);
       ok = !p.didExceedMaxLines;
       p.dispose();
     }
@@ -265,7 +227,11 @@ class _FitWords extends LeafRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderFitWords()
-    ..update(
+    ..update(text, style, scaler, direction, maxLines, align, minScale,
+        fixedScale, fitHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFitWords r) => r.update(
       text,
       style,
       scaler,
@@ -274,21 +240,7 @@ class _FitWords extends LeafRenderObjectWidget {
       align,
       minScale,
       fixedScale,
-      fitHeight,
-    );
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderFitWords r) => r.update(
-        text,
-        style,
-        scaler,
-        direction,
-        maxLines,
-        align,
-        minScale,
-        fixedScale,
-        fitHeight,
-      );
+      fitHeight);
 }
 
 class _RenderFitWords extends RenderBox {
@@ -304,16 +256,15 @@ class _RenderFitWords extends RenderBox {
   TextPainter? _painter;
 
   void update(
-    String text,
-    TextStyle style,
-    TextScaler scaler,
-    TextDirection direction,
-    int? maxLines,
-    TextAlign align,
-    double minScale,
-    double? fixed,
-    bool fitHeight,
-  ) {
+      String text,
+      TextStyle style,
+      TextScaler scaler,
+      TextDirection direction,
+      int? maxLines,
+      TextAlign align,
+      double minScale,
+      double? fixed,
+      bool fitHeight) {
     if (_text == text &&
         _style == style &&
         _scaler == scaler &&
@@ -340,28 +291,24 @@ class _RenderFitWords extends RenderBox {
 
   /// The text laid out for [maxWidth] (and, in a box of a fixed [maxHeight]
   /// when asked, inside it), at the size that keeps its words whole.
-  TextPainter _layoutFor(
-    double maxWidth, {
-    double minWidth = 0,
-    double maxHeight = double.infinity,
-  }) {
+  TextPainter _layoutFor(double maxWidth,
+      {double minWidth = 0, double maxHeight = double.infinity}) {
     final fit = _chooseFit(
-      _text,
-      _style,
-      _scaler,
-      _direction,
-      maxWidth,
-      _fitHeight ? maxHeight : double.infinity,
-      _maxLines,
-      _minScale,
-      _align,
-      _fixed,
-    );
+        _text,
+        _style,
+        _scaler,
+        _direction,
+        maxWidth,
+        _fitHeight ? maxHeight : double.infinity,
+        _maxLines,
+        _minScale,
+        _align,
+        _fixed);
     return TextPainter(
       text: TextSpan(
-        text: _text,
-        style: _style.copyWith(fontSize: (_style.fontSize ?? 14) * fit.scale),
-      ),
+          text: _text,
+          style:
+              _style.copyWith(fontSize: (_style.fontSize ?? 14) * fit.scale)),
       textDirection: _direction,
       textScaler: _scaler,
       textAlign: _align,
@@ -375,14 +322,14 @@ class _RenderFitWords extends RenderBox {
     var widest = 0.0;
     for (final w in _text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty)) {
       final p = TextPainter(
-        text: TextSpan(
-          text: w,
-          style: _style.copyWith(fontSize: (_style.fontSize ?? 14) * _minScale),
-        ),
-        textDirection: _direction,
-        textScaler: _scaler,
-        maxLines: 1,
-      )..layout();
+          text: TextSpan(
+              text: w,
+              style: _style.copyWith(
+                  fontSize: (_style.fontSize ?? 14) * _minScale)),
+          textDirection: _direction,
+          textScaler: _scaler,
+          maxLines: 1)
+        ..layout();
       widest = math.max(widest, p.width);
       p.dispose();
     }
@@ -392,11 +339,11 @@ class _RenderFitWords extends RenderBox {
   @override
   double computeMaxIntrinsicWidth(double height) {
     final p = TextPainter(
-      text: TextSpan(text: _text, style: _style),
-      textDirection: _direction,
-      textScaler: _scaler,
-      maxLines: 1,
-    )..layout();
+        text: TextSpan(text: _text, style: _style),
+        textDirection: _direction,
+        textScaler: _scaler,
+        maxLines: 1)
+      ..layout();
     final w = p.width;
     p.dispose();
     return w;
@@ -418,29 +365,21 @@ class _RenderFitWords extends RenderBox {
   @override
   void performLayout() {
     _painter?.dispose();
-    final p = _layoutFor(
-      constraints.maxWidth,
-      minWidth: constraints.minWidth,
-      maxHeight: constraints.maxHeight,
-    );
+    final p = _layoutFor(constraints.maxWidth,
+        minWidth: constraints.minWidth, maxHeight: constraints.maxHeight);
     _painter = p;
     size = constraints.constrain(p.size);
   }
 
   @override
   double? computeDryBaseline(
-    BoxConstraints constraints,
-    TextBaseline baseline,
-  ) =>
+          BoxConstraints constraints, TextBaseline baseline) =>
       null;
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
-    final p = _layoutFor(
-      constraints.maxWidth,
-      minWidth: constraints.minWidth,
-      maxHeight: constraints.maxHeight,
-    );
+    final p = _layoutFor(constraints.maxWidth,
+        minWidth: constraints.minWidth, maxHeight: constraints.maxHeight);
     final s = constraints.constrain(p.size);
     p.dispose();
     return s;

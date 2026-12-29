@@ -33,21 +33,15 @@ const Map<int, (int, int)> rewardLeafCounts = {
 };
 
 /// A dark spring leaf: the green of the sprites, one step down.
-const ColorFilter _darkSpring = ColorFilter.mode(
-  Color(0xFFA9BDA9),
-  BlendMode.modulate,
-);
+const ColorFilter _darkSpring =
+    ColorFilter.mode(Color(0xFFA9BDA9), BlendMode.modulate);
 
 /// How far in from the left the leaves keep (the floor ladder's column).
 const double _clear = 64;
 
 class InkRewardLeaves extends StatefulWidget {
-  const InkRewardLeaves({
-    super.key,
-    required this.rarity,
-    this.startAt = 0,
-    this.quiet = false,
-  });
+  const InkRewardLeaves(
+      {super.key, required this.rarity, this.startAt = 0, this.quiet = false});
 
   /// 0 (common, nothing) to 4 (legendary).
   final int rarity;
@@ -85,10 +79,8 @@ class _InkRewardLeavesState extends State<InkRewardLeaves>
     return [
       for (final o in clock.occluders)
         if (o.occluderRect() case final r?)
-          Rect.fromPoints(
-            layer.globalToLocal(r.topLeft),
-            layer.globalToLocal(r.bottomRight),
-          ),
+          Rect.fromPoints(layer.globalToLocal(r.topLeft),
+              layer.globalToLocal(r.bottomRight)),
     ];
   }
 
@@ -127,13 +119,8 @@ class _InkRewardLeavesState extends State<InkRewardLeaves>
               child: CustomPaint(
                 key: Key('tower_reward_leaves_$_rarity'),
                 size: Size.infinite,
-                painter: RewardLeavesPainter(
-                  _rarity,
-                  time,
-                  _images,
-                  quiet: widget.quiet,
-                  behind: _behind,
-                ),
+                painter: RewardLeavesPainter(_rarity, time, _images,
+                    quiet: widget.quiet, behind: _behind),
               ),
             ),
           ),
@@ -142,13 +129,9 @@ class _InkRewardLeavesState extends State<InkRewardLeaves>
 
 /// The painter; public so pictures can drive its time by hand.
 class RewardLeavesPainter extends CustomPainter {
-  RewardLeavesPainter(
-    this.rarity,
-    this.time,
-    this.images, {
-    this.behind,
-    this.quiet = false,
-  }) : super(repaint: time);
+  RewardLeavesPainter(this.rarity, this.time, this.images,
+      {this.behind, this.quiet = false})
+      : super(repaint: time);
 
   /// The back layer alone (InkRewardLeaves.quiet).
   final bool quiet;

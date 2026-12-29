@@ -86,7 +86,7 @@ class CityChartFlat {
     0xFFD6DCE6,
     0xFF805CA8,
     0xFFBAB4A6,
-    0xFF2A5A2A,
+    0xFF2A5A2A
   ];
 
   /// The nearest colour of the shared palette.

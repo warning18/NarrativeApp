@@ -60,11 +60,7 @@ class TowerSave {
   }
 
   void _unreadableRun(
-    String raw,
-    Object? decoded,
-    Object error,
-    StackTrace stack,
-  ) {
+      String raw, Object? decoded, Object error, StackTrace stack) {
     // SharedPreferences keeps its values in memory at once; the writes to
     // disk follow.
     unawaited(prefs.setString(towerRunUnreadablePrefsKey, raw));
@@ -73,20 +69,16 @@ class TowerSave {
       unawaited(saveProgress(loadProgress().afterRun(ended)));
     }
     unawaited(prefs.remove(towerRunPrefsKey));
-    FlutterError.reportError(
-      FlutterErrorDetails(
-        exception: error,
-        stack: stack,
-        library: 'tower save',
-        context: ErrorDescription(
-          ended == null
-              ? 'while reading the Tower run; kept under '
-                  '$towerRunUnreadablePrefsKey, no marks could be read'
-              : 'while reading the Tower run; kept under '
-                  '$towerRunUnreadablePrefsKey, ${ended.marks} marks banked',
-        ),
-      ),
-    );
+    FlutterError.reportError(FlutterErrorDetails(
+      exception: error,
+      stack: stack,
+      library: 'tower save',
+      context: ErrorDescription(ended == null
+          ? 'while reading the Tower run; kept under '
+              '$towerRunUnreadablePrefsKey, no marks could be read'
+          : 'while reading the Tower run; kept under '
+              '$towerRunUnreadablePrefsKey, ${ended.marks} marks banked'),
+    ));
   }
 
   /// Saves [run]; an ended run clears the key (bank its marks first, see
@@ -110,9 +102,8 @@ class TowerSave {
     final raw = prefs.getString(towerMarksPrefsKey);
     if (raw == null) return const TowerProgress();
     try {
-      final progress = TowerProgress.fromJson(
-        jsonDecode(raw) as Map<String, dynamic>,
-      );
+      final progress =
+          TowerProgress.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       // The clans from the hero for good (v2.10.201) and every calling
       // open for good (v2.10.236): the marks paid for clans and callings
       // given back once each, saved at once.
@@ -125,17 +116,13 @@ class TowerSave {
       return refunded;
     } catch (error, stack) {
       unawaited(prefs.setString(towerMarksUnreadablePrefsKey, raw));
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stack,
-          library: 'tower save',
-          context: ErrorDescription(
-            'while reading the Tower marks; kept under '
-            '$towerMarksUnreadablePrefsKey',
-          ),
-        ),
-      );
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'tower save',
+        context: ErrorDescription('while reading the Tower marks; kept under '
+            '$towerMarksUnreadablePrefsKey'),
+      ));
       return const TowerProgress();
     }
   }

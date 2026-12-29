@@ -69,19 +69,15 @@ HeroCombatOdds heroCombatOddsFor({
     HeroCombatOdds(
       dodge: cannotDodge
           ? 0
-          : dodgeChanceFor(
-                dexterity,
-                perception: perception,
-                professionId: professionId,
-              ) +
+          : dodgeChanceFor(dexterity,
+                  perception: perception, professionId: professionId) +
               gearDodge,
       crit: min(
-        heroCritChanceCap,
-        criticalChanceFor(luck + luckBonus) +
-            gearCrit +
-            perceptionCritBonus(professionId, perception) +
-            chainBonus,
-      ),
+          heroCritChanceCap,
+          criticalChanceFor(luck + luckBonus) +
+              gearCrit +
+              perceptionCritBonus(professionId, perception) +
+              chainBonus),
       block: blockChanceWith(professionId, perception, gearBlock),
       nudgesLeft: nudgesLeft,
       telegraph: telegraph,

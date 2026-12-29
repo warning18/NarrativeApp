@@ -3,7 +3,6 @@
 // climb, the last blows, and the hint the bot's table gives for next time.
 // A panel in the end screen's column.
 import 'descent_words.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,14 +21,13 @@ import '../../data/tower/tower_enemy_name.dart';
 
 /// The words of a recap: the killer's name and place, its blows and the hint.
 class TowerRecapWords {
-  const TowerRecapWords({
-    required this.foe,
-    required this.place,
-    required this.tags,
-    required this.blows,
-    required this.potions,
-    required this.hint,
-  });
+  const TowerRecapWords(
+      {required this.foe,
+      required this.place,
+      required this.tags,
+      required this.blows,
+      required this.potions,
+      required this.hint});
 
   /// The foe that dealt the killing blow ("Slum Thug"; "" for none).
   final String foe;
@@ -53,11 +51,8 @@ class TowerRecapWords {
 
 /// [killer]'s words for the reader (the hint of [run] through its table).
 TowerRecapWords towerRecapWordsOf(
-  WidgetRef ref,
-  TowerKiller killer,
-  String hint, {
-  bool descent = false,
-}) {
+    WidgetRef ref, TowerKiller killer, String hint,
+    {bool descent = false}) {
   final lang = ref.watch(appLanguageProvider);
   final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
       const <String, dynamic>{};
@@ -81,10 +76,8 @@ TowerRecapWords towerRecapWordsOf(
         ? tr(ref, towerKeyFor('tower_recap_place', descent: descent))
             .replaceAll('{floor}', '${killer.floor}')
             .replaceAll('{round}', '${killer.round}')
-        : tr(
-            ref,
-            towerKeyFor('tower_recap_floor', descent: descent),
-          ).replaceAll('{floor}', '${killer.floor}'),
+        : tr(ref, towerKeyFor('tower_recap_floor', descent: descent))
+            .replaceAll('{floor}', '${killer.floor}'),
     tags: tags,
     blows: [
       for (final h in killer.hits)
@@ -95,10 +88,8 @@ TowerRecapWords towerRecapWordsOf(
           damage: h.damage,
         ),
     ],
-    potions: tr(
-      ref,
-      'tower_recap_potions',
-    ).replaceAll('{n}', '${killer.potionsLeft}'),
+    potions: tr(ref, 'tower_recap_potions')
+        .replaceAll('{n}', '${killer.potionsLeft}'),
     hint: hint,
   );
 }
@@ -118,33 +109,24 @@ class _Blows extends StatelessWidget {
           for (var i = 0; i < blows.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      blows[i].line,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: i == blows.length - 1
-                          ? style.copyWith(
-                              color: last, fontWeight: FontWeight.w800)
-                          : style,
-                    ),
-                  ),
-                  Text(
-                    '−${blows[i].damage}',
+              child: Row(children: [
+                Expanded(
+                    child: Text(blows[i].line,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: i == blows.length - 1
+                            ? style.copyWith(
+                                color: last, fontWeight: FontWeight.w800)
+                            : style)),
+                Text('−${blows[i].damage}',
                     style: (i == blows.length - 1
                             ? style.copyWith(
-                                color: last,
-                                fontWeight: FontWeight.w800,
-                              )
+                                color: last, fontWeight: FontWeight.w800)
                             : style)
-                        .copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
+                        .copyWith(fontFeatures: const [
+                      FontFeature.tabularFigures()
+                    ])),
+              ]),
             ),
         ],
       );
@@ -153,13 +135,12 @@ class _Blows extends StatelessWidget {
 /// The recap as a panel of the end screen: the picture and the killer on
 /// top, the last blows, the potions left and the hint under them.
 class TowerRecapPanel extends ConsumerWidget {
-  const TowerRecapPanel({
-    super.key,
-    required this.killer,
-    required this.hint,
-    this.descent = false,
-    this.compact = false,
-  });
+  const TowerRecapPanel(
+      {super.key,
+      required this.killer,
+      required this.hint,
+      this.descent = false,
+      this.compact = false});
 
   /// The end screen's own: the killer and the hint only (the blows and the
   /// potions left are one tap away, TowerRecapDetails).
@@ -181,63 +162,47 @@ class TowerRecapPanel extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 96,
-                height: compact ? 56 : 64,
-                decoration: BoxDecoration(
-                  border: Border.all(color: inkIron, width: 2),
-                ),
-                // The killer's own figure, as the fight draws it.
-                child: ColoredBox(
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 96,
+              height: compact ? 56 : 64,
+              decoration:
+                  BoxDecoration(border: Border.all(color: inkIron, width: 2)),
+              // The killer's own figure, as the fight draws it.
+              child: ColoredBox(
                   color: inkBlack,
                   child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      alignment: Alignment.bottomCenter,
-                      child: foeFigureOf(killer.foeId),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      w.foe,
+                      padding: const EdgeInsets.all(4),
+                      child: FittedBox(
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
+                          child: foeFigureOf(killer.foeId)))),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(w.foe,
                       key: const Key('tower_recap_foe'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: paper.titleMedium?.copyWith(
-                        fontFamily: InkFonts.display,
-                        color: inkRed,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(w.place, style: paper.bodySmall),
-                    if (w.tags.isNotEmpty)
-                      Text(
-                        w.tags.join(' · '),
-                        style: paper.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                  ],
-                ),
+                          fontFamily: InkFonts.display, color: inkRed)),
+                  const SizedBox(height: 2),
+                  Text(w.place, style: paper.bodySmall),
+                  if (w.tags.isNotEmpty)
+                    Text(w.tags.join(' · '),
+                        style: paper.bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                ],
               ),
-            ],
-          ),
+            ),
+          ]),
           if (!compact && w.blows.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(
-              tr(ref, 'tower_recap_blows').toUpperCase(),
-              style: paper.labelSmall?.copyWith(letterSpacing: 0.8),
-            ),
+            Text(tr(ref, 'tower_recap_blows').toUpperCase(),
+                style: paper.labelSmall?.copyWith(letterSpacing: 0.8)),
             const SizedBox(height: 3),
             _Blows(blows: w.blows, style: paper.bodyMedium!, last: inkRed),
           ],
@@ -250,13 +215,11 @@ class TowerRecapPanel extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.only(left: 10),
               decoration: const BoxDecoration(
-                border: Border(left: BorderSide(color: inkRed, width: 3)),
-              ),
-              child: Text(
-                w.hint,
-                key: const Key('tower_recap_hint'),
-                style: paper.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
-              ),
+                  border: Border(left: BorderSide(color: inkRed, width: 3))),
+              child: Text(w.hint,
+                  key: const Key('tower_recap_hint'),
+                  style:
+                      paper.bodyLarge?.copyWith(fontStyle: FontStyle.italic)),
             ),
           ],
         ],
@@ -267,12 +230,11 @@ class TowerRecapPanel extends ConsumerWidget {
 
 /// What the compact recap leaves out: the last blows and the potions left.
 class TowerRecapDetails extends ConsumerWidget {
-  const TowerRecapDetails({
-    super.key,
-    required this.killer,
-    required this.hint,
-    this.descent = false,
-  });
+  const TowerRecapDetails(
+      {super.key,
+      required this.killer,
+      required this.hint,
+      this.descent = false});
 
   final TowerKiller killer;
   final String hint;
@@ -282,20 +244,15 @@ class TowerRecapDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final w = towerRecapWordsOf(ref, killer, hint, descent: descent);
     final paper = towerEndText(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (w.blows.isNotEmpty) ...[
-          Text(
-            tr(ref, 'tower_recap_blows').toUpperCase(),
-            style: paper.labelSmall?.copyWith(letterSpacing: 0.8),
-          ),
-          const SizedBox(height: 3),
-          _Blows(blows: w.blows, style: paper.bodyMedium!, last: inkRed),
-        ],
-        const SizedBox(height: 4),
-        Text(w.potions, style: paper.bodySmall),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (w.blows.isNotEmpty) ...[
+        Text(tr(ref, 'tower_recap_blows').toUpperCase(),
+            style: paper.labelSmall?.copyWith(letterSpacing: 0.8)),
+        const SizedBox(height: 3),
+        _Blows(blows: w.blows, style: paper.bodyMedium!, last: inkRed),
       ],
-    );
+      const SizedBox(height: 4),
+      Text(w.potions, style: paper.bodySmall),
+    ]);
   }
 }

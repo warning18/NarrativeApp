@@ -97,12 +97,11 @@ class InkWeatherStore {
 /// A panel the season's leaves and petals fall behind without being a weather
 /// piece (no cap, no frost): it registers its box with the scope's clock.
 class InkSeasonBehind extends StatefulWidget {
-  const InkSeasonBehind({
-    super.key,
-    required this.child,
-    this.minWidth = inkSettleMinWidth,
-    this.tight = false,
-  });
+  const InkSeasonBehind(
+      {super.key,
+      required this.child,
+      this.minWidth = inkSettleMinWidth,
+      this.tight = false});
 
   final Widget child;
 
@@ -144,9 +143,7 @@ class _InkSeasonBehindState extends State<InkSeasonBehind>
     final sight = inkSightOf(box);
     if (sight.alpha < 0.5) return null;
     var r = MatrixUtils.transformRect(
-      box.getTransformTo(null),
-      Offset.zero & box.size,
-    );
+        box.getTransformTo(null), Offset.zero & box.size);
     if (sight.clip != null) r = r.intersect(sight.clip!);
     return r.isEmpty ? null : r;
   }
@@ -165,8 +162,7 @@ class _InkSeasonBehindState extends State<InkSeasonBehind>
             alignment: Alignment.centerLeft,
             widthFactor: 1,
             heightFactor: 1,
-            child: body,
-          )
+            child: body)
         : body;
   }
 }
@@ -181,34 +177,19 @@ abstract class SeasonOccluder {
 
 /// The one clock of a screen. The pieces below read it.
 class InkWeatherClock {
-  InkWeatherClock._(
-    this.kind,
-    this.fall,
-    this.reduceMotion,
-    this.snow,
-    this.seconds,
-    this.season,
-  );
+  InkWeatherClock._(this.kind, this.fall, this.reduceMotion, this.snow,
+      this.seconds, this.season);
 
-  factory InkWeatherClock(
-    WeatherKind kind,
-    double fall, {
-    required double start,
-    required bool reduceMotion,
-    TowerSeason? season,
-  }) {
+  factory InkWeatherClock(WeatherKind kind, double fall,
+      {required double start,
+      required bool reduceMotion,
+      TowerSeason? season}) {
     // Snow runs on the field's own clock.
     final snow = kind == WeatherKind.snow
         ? SnowField(fall: fall, reduceMotion: reduceMotion, start: start)
         : null;
-    return InkWeatherClock._(
-      kind,
-      fall,
-      reduceMotion,
-      snow,
-      snow?.time ?? ValueNotifier<double>(start),
-      season,
-    );
+    return InkWeatherClock._(kind, fall, reduceMotion, snow,
+        snow?.time ?? ValueNotifier<double>(start), season);
   }
 
   /// Screen seconds, for the layers that move every frame (the drift, the
@@ -383,13 +364,8 @@ class _WeatherScopeState extends State<WeatherScope>
     final start = reduce
         ? inkMediumLevel * _inkSecondsToHeavy(widget.fall)
         : (had ?? InkWeatherStore.restore(widget.id, widget.fall));
-    final clock = InkWeatherClock(
-      widget.kind,
-      widget.fall,
-      start: start,
-      reduceMotion: reduce,
-      season: widget.season,
-    );
+    final clock = InkWeatherClock(widget.kind, widget.fall,
+        start: start, reduceMotion: reduce, season: widget.season);
     _clock = clock;
     InkWeatherClock.live++;
     if (!reduce && clock.snow == null) {
@@ -411,17 +387,13 @@ class _WeatherScopeState extends State<WeatherScope>
     if (clock.steps && !reduce) {
       if (clock.snow != null) {
         // The snow moves: thirty frames a second, time on screen.
-        _timer = Timer.periodic(
-          const Duration(milliseconds: 33),
-          (_) => clock.seconds.value += 0.033,
-        );
+        _timer = Timer.periodic(const Duration(milliseconds: 33),
+            (_) => clock.seconds.value += 0.033);
       } else {
         // Half a second a tick: time on screen, not wall time (a paused app
         // builds nothing up), and a cap re-lays at most twice a second.
-        _timer = Timer.periodic(
-          const Duration(milliseconds: 500),
-          (_) => clock.seconds.value += 0.5,
-        );
+        _timer = Timer.periodic(const Duration(milliseconds: 500),
+            (_) => clock.seconds.value += 0.5);
       }
     }
   }
@@ -465,15 +437,12 @@ class _WeatherScopeState extends State<WeatherScope>
     // The snow is drawn over everything under the scope, by one painter.
     final child = snow == null
         ? widget.child
-        : Stack(
-            fit: StackFit.passthrough,
-            children: [
-              widget.child,
-              Positioned.fill(
-                child: WeatherBehindPieces(child: SnowfallLayer(field: snow)),
-              ),
-            ],
-          );
+        : Stack(fit: StackFit.passthrough, children: [
+            widget.child,
+            Positioned.fill(
+              child: WeatherBehindPieces(child: SnowfallLayer(field: snow)),
+            ),
+          ]);
     return _InkWeather(clock: clock, child: child);
   }
 }
@@ -548,7 +517,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final e = widget.edge ??
         (
           Offset(inset.left, inset.top),
-          Offset(math.max(inset.left, box.size.width - inset.right), inset.top),
+          Offset(math.max(inset.left, box.size.width - inset.right), inset.top)
         );
     return (box.localToGlobal(e.$1), box.localToGlobal(e.$2));
   }
@@ -567,9 +536,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final sight = snowSight();
     if (sight.alpha < 0.5) return null;
     var r = MatrixUtils.transformRect(
-      box.getTransformTo(null),
-      Offset.zero & box.size,
-    );
+        box.getTransformTo(null), Offset.zero & box.size);
     if (sight.clip != null) r = r.intersect(sight.clip!);
     return r.isEmpty ? null : r;
   }
@@ -644,9 +611,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final puff = level;
     _knockLevel = puff;
     final ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 450),
-    );
+        vsync: this, duration: const Duration(milliseconds: 450));
     _knock = ctrl;
     ctrl.addStatusListener((s) {
       if (s == AnimationStatus.completed) {
@@ -689,11 +654,7 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
             (season != TowerSeason.winter && !towerSeasonLeavesOn)
         ? body
         : InkSeasonSettle(
-            clock: clock,
-            season: season,
-            seed: widget.seed,
-            child: body,
-          );
+            clock: clock, season: season, seed: widget.seed, child: body);
     // The piece's box, for the snow's edge, what can be seen of it and what
     // the season falls behind.
     return KeyedSubtree(key: _boxKey, child: settled);
@@ -719,12 +680,9 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
       body = ValueListenableBuilder<double>(
         valueListenable: clock.seconds,
         builder: (context, _, child) => ColorFiltered(
-          colorFilter: ColorFilter.mode(
-            inkBlack.withValues(alpha: 0.16 * _wet),
-            BlendMode.srcATop,
-          ),
-          child: child,
-        ),
+            colorFilter: ColorFilter.mode(
+                inkBlack.withValues(alpha: 0.16 * _wet), BlendMode.srcATop),
+            child: child),
         child: body,
       );
     }
@@ -741,26 +699,20 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     // A storm's gusts lean the piece a pixel or two (ink_storm.dart).
     if (kind == WeatherKind.rain || kind == WeatherKind.dust) {
       body = ValueListenableBuilder<double>(
-        valueListenable: towerGust,
-        builder: (context, gust, child) => Transform.translate(
-          offset: Offset(math.max(0.0, gust - 0.45) * 3.5, 0),
-          child: child,
-        ),
-        child: body,
-      );
+          valueListenable: towerGust,
+          builder: (context, gust, child) => Transform.translate(
+              offset: Offset(math.max(0.0, gust - 0.45) * 3.5, 0),
+              child: child),
+          child: body);
     }
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _knocked(),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          body,
-          Positioned.fill(
-            child: IgnorePointer(child: CustomPaint(painter: painter)),
-          ),
-        ],
-      ),
+      child: Stack(clipBehavior: Clip.none, children: [
+        body,
+        Positioned.fill(
+            child: IgnorePointer(child: CustomPaint(painter: painter))),
+      ]),
     );
   }
 
@@ -769,10 +721,8 @@ class InkWeatherPieceState extends State<InkWeatherPiece>
     final c = _clock;
     if (c == null) return 0;
     if (c.reduceMotion) return 0.8;
-    return ((c.seconds.value - _baseline) / (8 / c.fall.clamp(0.3, 1.0))).clamp(
-      0.0,
-      1.0,
-    );
+    return ((c.seconds.value - _baseline) / (8 / c.fall.clamp(0.3, 1.0)))
+        .clamp(0.0, 1.0);
   }
 }
 
@@ -826,61 +776,39 @@ class InkSkyPainter extends CustomPainter {
       case WeatherKind.snow:
         _drift(canvas, s, r, wind, inkPaper, const Color(0xFFC9D2D6));
       case WeatherKind.dust:
-        _drift(
-          canvas,
-          s,
-          r,
-          wind,
-          inkSand,
-          const Color(0xFF9C8660),
-          ripples: true,
-        );
+        _drift(canvas, s, r, wind, inkSand, const Color(0xFF9C8660),
+            ripples: true);
       case WeatherKind.ash:
-        _drift(
-          canvas,
-          s,
-          r,
-          wind,
-          const Color(0xFF4A4A4E),
-          const Color(0xFF2A2A2E),
-          height: 0.55,
-        );
+        _drift(canvas, s, r, wind, const Color(0xFF4A4A4E),
+            const Color(0xFF2A2A2E),
+            height: 0.55);
         final l = level();
         if (l > 0.2 && knock() == 0) {
           for (var i = 0; i < 2 + (l * 6).round(); i++) {
             canvas.drawCircle(
-              Offset(r.nextDouble() * s.width, -2 - r.nextDouble() * 5 * l),
-              0.9,
-              Paint()..color = const Color(0xFFD06A1E),
-            );
+                Offset(r.nextDouble() * s.width, -2 - r.nextDouble() * 5 * l),
+                0.9,
+                Paint()..color = const Color(0xFFD06A1E));
           }
         }
       case WeatherKind.rain:
         _rain(canvas, s, r);
       case WeatherKind.fog:
         canvas.drawRect(
-          Offset.zero & s,
-          Paint()
-            ..shader = ui.Gradient.linear(Offset.zero, Offset(0, s.height), [
-              inkGrey.withValues(alpha: 0.05),
-              inkGrey.withValues(alpha: 0.2 + 0.2 * fall),
-            ]),
-        );
+            Offset.zero & s,
+            Paint()
+              ..shader = ui.Gradient.linear(Offset.zero, Offset(0, s.height), [
+                inkGrey.withValues(alpha: 0.05),
+                inkGrey.withValues(alpha: 0.2 + 0.2 * fall),
+              ]));
       default:
         break;
     }
   }
 
   void _drift(
-    Canvas canvas,
-    Size s,
-    math.Random r,
-    double wind,
-    Color top,
-    Color shade, {
-    bool ripples = false,
-    double height = 1,
-  }) {
+      Canvas canvas, Size s, math.Random r, double wind, Color top, Color shade,
+      {bool ripples = false, double height = 1}) {
     final k = knock();
     final lift = k * 20;
     final fade = (1 - k).clamp(0.0, 1.0);
@@ -889,18 +817,15 @@ class InkSkyPainter extends CustomPainter {
     if (h > 0.4 && fade > 0) {
       final pts = <Offset>[];
       for (var x = 0.0; x <= 1.0001; x += 1 / math.max(8, s.width / 2.5)) {
-        pts.add(
-          Offset(x * s.width, 1 + lift - _inkDriftProfile(x, seed.n, wind) * h),
-        );
+        pts.add(Offset(
+            x * s.width, 1 + lift - _inkDriftProfile(x, seed.n, wind) * h));
       }
       final path = Path()
         ..moveTo(-1, 2 + lift)
         ..lineTo(pts.first.dx, pts.first.dy);
       for (var i = 1; i < pts.length - 1; i++) {
         final mid = Offset(
-          (pts[i].dx + pts[i + 1].dx) / 2,
-          (pts[i].dy + pts[i + 1].dy) / 2,
-        );
+            (pts[i].dx + pts[i + 1].dx) / 2, (pts[i].dy + pts[i + 1].dy) / 2);
         path.quadraticBezierTo(pts[i].dx, pts[i].dy, mid.dx, mid.dy);
       }
       path
@@ -914,28 +839,25 @@ class InkSkyPainter extends CustomPainter {
       if (ripples) {
         for (var i = 0; i < 3; i++) {
           canvas.drawLine(
-            Offset(s.width * (0.2 + 0.15 * i), -h * 0.35 + lift),
-            Offset(s.width * (0.35 + 0.15 * i), -h * 0.45 + lift),
-            Paint()
-              ..color = shade.withValues(alpha: 0.6 * fade)
-              ..strokeWidth = 0.8,
-          );
+              Offset(s.width * (0.2 + 0.15 * i), -h * 0.35 + lift),
+              Offset(s.width * (0.35 + 0.15 * i), -h * 0.45 + lift),
+              Paint()
+                ..color = shade.withValues(alpha: 0.6 * fade)
+                ..strokeWidth = 0.8);
         }
       }
       for (var i = 0; i < (lv * 7).round(); i++) {
         final x = r.nextDouble() * s.width;
         canvas.drawCircle(
-          Offset(
-            x,
-            1 +
-                lift -
-                _inkDriftProfile(x / s.width, seed.n, wind) * h -
-                1.5 -
-                r.nextDouble() * 4,
-          ),
-          0.7 + r.nextDouble() * 1.1,
-          Paint()..color = top.withValues(alpha: 0.9 * fade),
-        );
+            Offset(
+                x,
+                1 +
+                    lift -
+                    _inkDriftProfile(x / s.width, seed.n, wind) * h -
+                    1.5 -
+                    r.nextDouble() * 4),
+            0.7 + r.nextDouble() * 1.1,
+            Paint()..color = top.withValues(alpha: 0.9 * fade));
       }
     }
     // The knock: a puff of flakes thrown off, the size of the cap it was.
@@ -945,13 +867,10 @@ class InkSkyPainter extends CustomPainter {
         final a = r.nextDouble() * math.pi * 2;
         final d = k * (8 + r.nextDouble() * 26);
         canvas.drawCircle(
-          Offset(
-            r.nextDouble() * s.width + math.cos(a) * d * 0.6,
-            -2 + math.sin(a).abs() * d,
-          ),
-          1.0 + r.nextDouble() * 1.8,
-          Paint()..color = top.withValues(alpha: (1 - k) * 0.95),
-        );
+            Offset(r.nextDouble() * s.width + math.cos(a) * d * 0.6,
+                -2 + math.sin(a).abs() * d),
+            1.0 + r.nextDouble() * 1.8,
+            Paint()..color = top.withValues(alpha: (1 - k) * 0.95));
       }
     }
   }
@@ -967,17 +886,13 @@ class InkSkyPainter extends CustomPainter {
       final len = (3 + r.nextDouble() * 11) * drip;
       if (len < 1) continue;
       canvas.drawLine(
-        Offset(x, s.height),
-        Offset(x, s.height + len),
-        Paint()
-          ..color = inkSlate
-          ..strokeWidth = 1.6,
-      );
+          Offset(x, s.height),
+          Offset(x, s.height + len),
+          Paint()
+            ..color = inkSlate
+            ..strokeWidth = 1.6);
       canvas.drawCircle(
-        Offset(x, s.height + len),
-        1.8,
-        Paint()..color = inkGrey,
-      );
+          Offset(x, s.height + len), 1.8, Paint()..color = inkGrey);
     }
   }
 

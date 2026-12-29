@@ -140,10 +140,8 @@ class _FoeBreathState extends State<FoeBreath>
   /// The "hero idle" setting (on when there is no store to ask).
   bool _setting() {
     try {
-      return ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(heroIdleAnimProvider);
+      return ProviderScope.containerOf(context, listen: false)
+          .read(heroIdleAnimProvider);
     } catch (_) {
       return true;
     }
@@ -153,8 +151,8 @@ class _FoeBreathState extends State<FoeBreath>
     final plays = _ready && _plays;
     if (plays && _ticker == null) {
       _ticker = createTicker(
-        (d) => _t.value = d.inMicroseconds / foeBreathPeriod.inMicroseconds,
-      )..start();
+          (d) => _t.value = d.inMicroseconds / foeBreathPeriod.inMicroseconds)
+        ..start();
     } else if (!plays && _ticker != null) {
       _ticker!.dispose();
       _ticker = null;
@@ -178,29 +176,16 @@ class _FoeBreathState extends State<FoeBreath>
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _BreathPainter(
-        widget.image,
-        widget.src,
-        widget.dst,
-        _ready ? _split : -1,
-        widget.phase,
-        _t,
-        _sheet,
-      ),
+      painter: _BreathPainter(widget.image, widget.src, widget.dst,
+          _ready ? _split : -1, widget.phase, _t, _sheet),
     );
   }
 }
 
 class _BreathPainter extends CustomPainter {
-  _BreathPainter(
-    this.image,
-    this.src,
-    this.dst,
-    this.split,
-    this.phase,
-    this.t,
-    this.sheet,
-  ) : super(repaint: t);
+  _BreathPainter(this.image, this.src, this.dst, this.split, this.phase, this.t,
+      this.sheet)
+      : super(repaint: t);
 
   /// Art's painted idle sheet, drawn instead of the code breath while it runs.
   final ui.Image? sheet;
@@ -224,11 +209,10 @@ class _BreathPainter extends CustomPainter {
       final step = (((t.value + phase * 0.37) % 1.0) * 16).floor();
       final f = step <= 8 ? step : 16 - step;
       canvas.drawImageRect(
-        sh,
-        Rect.fromLTWH(f * side, 0, src.width.clamp(0, side), src.height),
-        to,
-        p,
-      );
+          sh,
+          Rect.fromLTWH(f * side, 0, src.width.clamp(0, side), src.height),
+          to,
+          p);
       return;
     }
     final up = split > 0 && ((t.value + phase * 0.37) % 1.0) < foeBreathUp;
@@ -240,30 +224,20 @@ class _BreathPainter extends CustomPainter {
     final s = src.top + split;
     // The feet and the lower body, as they stand.
     canvas.drawImageRect(
-      image,
-      Rect.fromLTRB(src.left, s, src.right, src.bottom),
-      Rect.fromLTRB(to.left, to.top + split * art, to.right, to.bottom),
-      p,
-    );
+        image,
+        Rect.fromLTRB(src.left, s, src.right, src.bottom),
+        Rect.fromLTRB(to.left, to.top + split * art, to.right, to.bottom),
+        p);
     // The row the rise opens, filled with the upper body's last row.
-    canvas.drawImageRect(
-      image,
-      Rect.fromLTRB(src.left, s - 1, src.right, s),
-      Rect.fromLTWH(to.left, to.top + split * art - art, to.width, art),
-      p,
-    );
+    canvas.drawImageRect(image, Rect.fromLTRB(src.left, s - 1, src.right, s),
+        Rect.fromLTWH(to.left, to.top + split * art - art, to.width, art), p);
     // The head and shoulders, one art pixel higher.
     canvas.drawImageRect(
-      image,
-      Rect.fromLTRB(src.left, src.top, src.right, s),
-      Rect.fromLTRB(
-        to.left,
-        to.top - art,
-        to.right,
-        to.top + split * art - art,
-      ),
-      p,
-    );
+        image,
+        Rect.fromLTRB(src.left, src.top, src.right, s),
+        Rect.fromLTRB(
+            to.left, to.top - art, to.right, to.top + split * art - art),
+        p);
   }
 
   @override

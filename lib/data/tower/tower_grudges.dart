@@ -68,11 +68,8 @@ Set<String> towerAntagonisedOf(TowerRun run, TowerClanTables tables) {
   final lost = <String, int>{};
   for (final card in towerStandingCardsOf(run)) {
     if (card.clan.isEmpty) continue;
-    for (final MapEntry(:key, :value) in towerClanRipple(
-      card.clan,
-      tables,
-      heat: run.heat,
-    ).entries) {
+    for (final MapEntry(:key, :value)
+        in towerClanRipple(card.clan, tables, heat: run.heat).entries) {
       if (value < 0) lost[key] = (lost[key] ?? 0) - value;
     }
   }
@@ -115,9 +112,7 @@ TowerRun towerWithPast(TowerRun run, TowerProgress progress) {
   return progress.kills.isEmpty && progress.lastAntagonised.isEmpty
       ? withMemory
       : withMemory.copyWith(
-          pastKills: progress.kills,
-          pastAntagonised: progress.lastAntagonised,
-        );
+          pastKills: progress.kills, pastAntagonised: progress.lastAntagonised);
 }
 
 /// The reason a rival may come on [run]'s floor, or null when none holds:

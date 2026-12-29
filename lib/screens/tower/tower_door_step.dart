@@ -5,7 +5,6 @@
 // (tower_ladder.dart): a "?" for an Event, a coin for a Market, a flame for
 // a Rest, a skull for an Elite (stand-ins until Art's four icons).
 import '../../widgets/weather_holes.dart' show NoWeather;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,12 +34,8 @@ import 'tower_pinned_actions.dart';
 /// The card is narrower than the strip on a small phone: the strip is cropped
 /// evenly on both sides (Art left 36 art pixels of calm paper at each end).
 class TowerDoorStrip extends StatelessWidget {
-  const TowerDoorStrip(
-    this.kind, {
-    super.key,
-    this.height = 64,
-    this.alignment = Alignment.center,
-  });
+  const TowerDoorStrip(this.kind,
+      {super.key, this.height = 64, this.alignment = Alignment.center});
 
   final TowerDoorKind kind;
 
@@ -54,44 +49,40 @@ class TowerDoorStrip extends StatelessWidget {
         key: Key('tower_door_strip_${kind.name}'),
         height: height,
         width: double.infinity,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: ClipRect(
-                child: OverflowBox(
-                  alignment: alignment,
-                  minWidth: 336,
-                  maxWidth: 336,
-                  minHeight: 64,
-                  maxHeight: 64,
-                  child: Image.asset(
-                    'assets/visuals/tower_ink/door_strip_${kind.name}.png',
-                    width: 336,
-                    height: 64,
-                    fit: BoxFit.fill,
-                    filterQuality: FilterQuality.none,
-                    isAntiAlias: false,
-                    excludeFromSemantics: true,
-                    errorBuilder: (_, __, ___) =>
-                        const SizedBox(width: 336, height: 64),
-                  ),
+        child: Stack(children: [
+          Positioned.fill(
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: alignment,
+                minWidth: 336,
+                maxWidth: 336,
+                minHeight: 64,
+                maxHeight: 64,
+                child: Image.asset(
+                  'assets/visuals/tower_ink/door_strip_${kind.name}.png',
+                  width: 336,
+                  height: 64,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.none,
+                  isAntiAlias: false,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, __, ___) =>
+                      const SizedBox(width: 336, height: 64),
                 ),
               ),
             ),
-            Positioned(
-              left: 6,
-              top: 6,
-              child: Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: inkBlack,
-                  border: Border.all(color: inkSlate),
-                ),
-                child: TowerDoorIcon(kind),
-              ),
+          ),
+          Positioned(
+            left: 6,
+            top: 6,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                  color: inkBlack, border: Border.all(color: inkSlate)),
+              child: TowerDoorIcon(kind),
             ),
-          ],
-        ),
+          ),
+        ]),
       );
 }
 
@@ -110,9 +101,7 @@ class TowerDoorSign extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: inkBlack,
-          border: Border.all(color: inkSlate, width: 2),
-        ),
+            color: inkBlack, border: Border.all(color: inkSlate, width: 2)),
         child: TowerDoorIcon(kind, scale: 2),
       );
 }
@@ -145,15 +134,11 @@ String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
   if (line == key) return '';
   final chance = door.chance == null ? '' : '${(door.chance! * 100).round()}';
   return line
-      .replaceAll(
-        '{ability}',
-        door.ability == null ? '' : tr(ref, abilityAbbrevKey(door.ability!)),
-      )
+      .replaceAll('{ability}',
+          door.ability == null ? '' : tr(ref, abilityAbbrevKey(door.ability!)))
       .replaceAll('{chance}', chance)
       .replaceAll(
-        '{clan}',
-        door.clanId == null ? '' : towerClanName(ref, door.clanId!),
-      )
+          '{clan}', door.clanId == null ? '' : towerClanName(ref, door.clanId!))
       .replaceAll('{to}', '${door.landsOn ?? ''}')
       .replaceAll('{rounds}', '$towerRivalRounds')
       .replaceAll('{n}', '${door.heal ?? ''}')
@@ -163,13 +148,12 @@ String towerDoorFigures(WidgetRef ref, TowerDoorOption door) {
 /// The door step: the three doors of [run]'s fork, one chosen with a tap and
 /// taken with the button ([onTake] gets its index).
 class TowerDoorStep extends ConsumerStatefulWidget {
-  const TowerDoorStep({
-    super.key,
-    required this.run,
-    required this.data,
-    required this.onTake,
-    this.bare = false,
-  });
+  const TowerDoorStep(
+      {super.key,
+      required this.run,
+      required this.data,
+      required this.onTake,
+      this.bare = false});
 
   /// Less is more, round 2: the fire's bare page around the
   /// doors; one tap holds a door, Go through is pinned at the foot.
@@ -215,10 +199,8 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
   /// the length of the move.
   int _taken = -1;
   double _lift = 0;
-  late final AnimationController _exit = AnimationController(
-    vsync: this,
-    duration: TowerMotion.step,
-  );
+  late final AnimationController _exit =
+      AnimationController(vsync: this, duration: TowerMotion.step);
   final _column = GlobalKey();
   final _cards = <GlobalKey>[GlobalKey(), GlobalKey(), GlobalKey()];
 
@@ -310,63 +292,51 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
               // The floor's own header, the same on both sides of the move: it
               // stays still while the doors go and the step arrives.
               TowerFloorHeader(
-                run: widget.run,
-                floor: view.floor,
-                floorKey: const Key('tower_door_floor'),
-                extra: [
-                  quiet(
-                    Padding(
+                  run: widget.run,
+                  floor: view.floor,
+                  floorKey: const Key('tower_door_floor'),
+                  extra: [
+                    quiet(Padding(
                       padding: const EdgeInsets.only(top: 4, bottom: 14),
                       child: InkSeasonBehind(
                         minWidth: 0,
                         tight: true,
-                        child: Text(
-                          tr(ref, 'tower_door_title'),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
+                        child: Text(tr(ref, 'tower_door_title'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
                       ),
-                    ),
-                  ),
-                  // The fight after the doors holds an Elite: say so before
-                  // the choice (the playtest: a Cache before an Elite should
-                  // warn), bright on a soft dark ground over the bricks.
-                  if (view.landingElite || view.landingElitePack)
-                    quiet(
-                      Padding(
+                    )),
+                    // The fight after the doors holds an Elite: say so before
+                    // the choice (the playtest: a Cache before an Elite should
+                    // warn), bright on a soft dark ground over the bricks.
+                    if (view.landingElite || view.landingElitePack)
+                      quiet(Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: _landingElite(view, theme),
                         ),
-                      ),
-                    ),
-                ],
-              ),
+                      )),
+                  ]),
               // What the last event gave when it lands on a fork (a rival
               // outrun: the floor skipped), said above the doors.
               if (widget.run.lastEvent case final r?
                   when r.to == view.floor && r.passed)
-                quiet(
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: TowerEventResultLine(r, rolls: false),
-                  ),
-                ),
+                quiet(Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TowerEventResultLine(r, rolls: false),
+                )),
               for (var i = 0; i < view.doors.length; i++) ...[
                 if (i > 0) const SizedBox(height: 10),
                 _card(view, i, t),
               ],
               const SizedBox(height: 16),
-              quiet(
-                InkButton(
-                  buttonKey: const Key('tower_door_take'),
-                  primary: true,
-                  label: tr(ref, 'tower_door_take'),
-                  onPressed: _held < 0 ? null : () => _take(_held),
-                ),
-              ),
+              quiet(InkButton(
+                buttonKey: const Key('tower_door_take'),
+                primary: true,
+                label: tr(ref, 'tower_door_take'),
+                onPressed: _held < 0 ? null : () => _take(_held),
+              )),
             ],
           );
         },
@@ -378,24 +348,20 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
   /// door is taken, bright on a soft dark ground over the bricks.
   Widget _landingElite(TowerDoorView view, ThemeData theme) => DecoratedBox(
         decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(4),
-        ),
+            color: inkBlack.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(4)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Text(
-            tr(
-              ref,
-              view.landingElitePack
-                  ? 'tower_door_landing_elite_pack'
-                  : 'tower_door_landing_elite',
-            ).replaceAll('{n}', '${view.floor}'),
-            key: const Key('tower_door_landing_elite'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: Palette.warnRed,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+              tr(
+                      ref,
+                      view.landingElitePack
+                          ? 'tower_door_landing_elite_pack'
+                          : 'tower_door_landing_elite')
+                  .replaceAll('{n}', '${view.floor}'),
+              key: const Key('tower_door_landing_elite'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Palette.warnRed, fontWeight: FontWeight.w600)),
         ),
       );
 
@@ -423,10 +389,8 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
       lit: _held == i,
       onTap: () => _tapCard(i),
     );
-    final keyed = KeyedSubtree(
-      key: i < _cards.length ? _cards[i] : null,
-      child: card,
-    );
+    final keyed =
+        KeyedSubtree(key: i < _cards.length ? _cards[i] : null, child: card);
     if (_taken < 0) return keyed;
     if (i != _taken) {
       return Opacity(opacity: (1 - t * 1.6).clamp(0.0, 1.0), child: keyed);
@@ -438,9 +402,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
         scale: 1 + 0.03 * t,
         alignment: Alignment.topCenter,
         child: Opacity(
-          opacity: (1 - ((t - 0.55) / 0.45)).clamp(0.0, 1.0),
-          child: keyed,
-        ),
+            opacity: (1 - ((t - 0.55) / 0.45)).clamp(0.0, 1.0), child: keyed),
       ),
     );
   }
@@ -450,12 +412,11 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
 /// 6 px corners, drawn at 2x): the plain one, and the Tower red for the held
 /// door. The strip stands inside it.
 class _DoorFrame extends StatelessWidget {
-  const _DoorFrame({
-    required this.child,
-    required this.lit,
-    required this.onTap,
-    this.gold = false,
-  });
+  const _DoorFrame(
+      {required this.child,
+      required this.lit,
+      required this.onTap,
+      this.gold = false});
 
   final Widget child;
   final bool lit;
@@ -470,11 +431,9 @@ class _DoorFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: inkBlack,
         image: DecorationImage(
-          image: AssetImage(
-            lit && !gold
-                ? 'assets/visuals/tower_ink/door_frame_lit_red.png'
-                : 'assets/visuals/tower_ink/door_frame_normal.png',
-          ),
+          image: AssetImage(lit && !gold
+              ? 'assets/visuals/tower_ink/door_frame_lit_red.png'
+              : 'assets/visuals/tower_ink/door_frame_normal.png'),
           // The corners hold the rivets (art pixels 5-6 and 41-42): cut at
           // art pixels 7 and 41 x 25, else a rivet cut through is stretched
           // into a grey dash along the card's foot. With scale 0.5 the slice
@@ -489,33 +448,26 @@ class _DoorFrame extends StatelessWidget {
     );
     if (gold && lit) {
       return InkSeasonBehind(
-        child: InkWell(
-          onTap: onTap,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border.all(color: inkGold, width: 3),
-            ),
-            child: frame,
-          ),
-        ),
-      );
+          child: InkWell(
+              onTap: onTap,
+              child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                      border: Border.all(color: inkGold, width: 3)),
+                  child: frame)));
     }
-    return InkSeasonBehind(
-      child: InkWell(onTap: onTap, child: frame),
-    );
+    return InkSeasonBehind(child: InkWell(onTap: onTap, child: frame));
   }
 }
 
 class _DoorCard extends ConsumerWidget {
-  const _DoorCard({
-    super.key,
-    required this.door,
-    required this.lit,
-    required this.onTap,
-    this.fills,
-    this.lean = false,
-  });
+  const _DoorCard(
+      {super.key,
+      required this.door,
+      required this.lit,
+      required this.onTap,
+      this.fills,
+      this.lean = false});
 
   /// The lean card (round 2): a shorter picture, no kind label, no flavour
   /// line; a Rest door says the health it brings as a heart, "15 → 24".
@@ -538,136 +490,94 @@ class _DoorCard extends ConsumerWidget {
       gold: lean,
       lit: lit,
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (lean)
-            // The market's stall stands at the foot of its picture (the pots
-            // and the lantern's base); the middle cut showed only the sky.
-            TowerDoorStrip(
-              door.kind,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (lean)
+          // The market's stall stands at the foot of its picture (the pots
+          // and the lantern's base); the middle cut showed only the sky.
+          TowerDoorStrip(door.kind,
               height: 46,
               alignment: door.kind == TowerDoorKind.market
                   ? Alignment.bottomCenter
-                  : Alignment.center,
-            )
-          else
-            TowerDoorStrip(door.kind),
-          SizedBox(height: lean ? 6 : 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!lean)
-                Text(
-                  tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: inkSand,
-                    letterSpacing: 1,
-                  ),
-                ),
-              Text(
-                towerDoorName(ref, door),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontFamily: InkFonts.display,
-                  color: inkPaper,
-                ),
+                  : Alignment.center)
+        else
+          TowerDoorStrip(door.kind),
+        SizedBox(height: lean ? 6 : 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!lean)
+              Text(tr(ref, 'tower_door_kind_${door.kind.name}').toUpperCase(),
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: inkSand, letterSpacing: 1)),
+            Text(towerDoorName(ref, door),
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+            if (!lean) const SizedBox(height: 2),
+            if (!lean)
+              Text(towerDoorLine(ref, door),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            if (fills != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (lean) ...[
+                    const Icon(Icons.favorite,
+                        size: IconSize.s16, color: inkRed),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(fills!,
+                      key: Key('tower_door_fills_${door.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper, fontWeight: FontWeight.w700)),
+                ]),
               ),
-              if (!lean) const SizedBox(height: 2),
-              if (!lean)
-                Text(
-                  towerDoorLine(ref, door),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              if (fills != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (lean) ...[
-                        const Icon(
-                          Icons.favorite,
-                          size: IconSize.s16,
-                          color: inkRed,
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        fills!,
-                        key: Key('tower_door_fills_${door.id}'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: inkPaper,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              if (door.fallTo != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(
-                    tr(
-                      ref,
-                      'tower_door_fail',
-                    ).replaceAll('{n}', '${door.fallTo}'),
+            if (door.fallTo != null) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                    tr(ref, 'tower_door_fail')
+                        .replaceAll('{n}', '${door.fallTo}'),
                     key: Key('tower_door_fail_${door.id}'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: inkRed,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(
-                  tr(
-                    ref,
-                    'tower_door_setback',
-                  ).replaceAll('{n}', '${door.setbacksLeft ?? 0}'),
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: inkRed, fontWeight: FontWeight.w700)),
+              ),
+              Text(
+                  tr(ref, 'tower_door_setback')
+                      .replaceAll('{n}', '${door.setbacksLeft ?? 0}'),
                   key: Key('tower_door_setback_${door.id}'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: inkGrey),
-                ),
-              ],
-              if (towerDoorFigures(ref, door).isNotEmpty &&
-                  !(lean && fills != null))
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text.rich(
+                  style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+            ],
+            if (towerDoorFigures(ref, door).isNotEmpty &&
+                !(lean && fills != null))
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text.rich(
+                  TextSpan(children: [
                     TextSpan(
-                      children: [
-                        TextSpan(
-                          text: towerDoorFigures(ref, door),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: inkPaper,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        // A door that is a roll shows the stat it is made with.
-                        if (door.ability != null && door.chance != null) ...[
-                          const TextSpan(text: '  '),
-                          WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: InkAbilityMark(
+                        text: towerDoorFigures(ref, door),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                            color: inkPaper, fontWeight: FontWeight.w700)),
+                    // A door that is a roll shows the stat it is made with.
+                    if (door.ability != null && door.chance != null) ...[
+                      const TextSpan(text: '  '),
+                      WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: InkAbilityMark(
                               key: Key('tower_door_ability_${door.id}'),
                               small: true,
                               label: tr(ref, abilityAbbrevKey(door.ability!)),
                               tip: tr(ref, 'stat_mark_tip').replaceAll(
-                                '{ability}',
-                                tr(ref, '${door.ability}_label'),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    key: Key('tower_door_figures_${door.id}'),
-                  ),
+                                  '{ability}',
+                                  tr(ref, '${door.ability}_label')))),
+                    ],
+                  ]),
+                  key: Key('tower_door_figures_${door.id}'),
                 ),
-            ],
-          ),
-        ],
-      ),
+              ),
+          ],
+        ),
+      ]),
     );
   }
 }

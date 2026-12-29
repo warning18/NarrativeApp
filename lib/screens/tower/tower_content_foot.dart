@@ -135,23 +135,20 @@ class _TowerStepRoomState extends State<TowerStepRoom> {
             // rebuild the scroll view under it and lose its place).
             final fade = inset > 0 && _more;
             final faded = ShaderMask(
-              key: const Key('tower_step_fade'),
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (rect) => LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black,
-                  fade ? Colors.transparent : Colors.black,
-                ],
-                stops: [math.max(0, 1 - towerStepFade / rect.height), 1],
-              ).createShader(rect),
-              child: child,
-            );
+                key: const Key('tower_step_fade'),
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black,
+                        fade ? Colors.transparent : Colors.black
+                      ],
+                      stops: [math.max(0, 1 - towerStepFade / rect.height), 1],
+                    ).createShader(rect),
+                child: child);
             return Padding(
-              padding: EdgeInsets.only(bottom: inset),
-              child: faded,
-            );
+                padding: EdgeInsets.only(bottom: inset), child: faded);
           },
           child: widget.child,
         ),

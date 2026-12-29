@@ -54,9 +54,8 @@ Map<String, String> fightSnapshotOf({
       parts.isEmpty ? 'none' : parts.join(', ');
   return {
     'round': '$round',
-    'foes': orNone([
-      for (final f in foes) '${f.id} ${f.health}/${f.maxHealth}',
-    ]),
+    'foes':
+        orNone([for (final f in foes) '${f.id} ${f.health}/${f.maxHealth}']),
     'hero': '$heroHealth/$heroMaxHealth',
     'mana': '$mana/$maxMana',
     'dice': orNone([

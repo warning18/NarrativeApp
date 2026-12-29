@@ -60,7 +60,7 @@ const Map<TowerDeathCause, Map<int, List<TowerRecapChoice>>> towerRecapHints = {
     3: [
       TowerRecapChoice.potions,
       TowerRecapChoice.spell,
-      TowerRecapChoice.gear,
+      TowerRecapChoice.gear
     ],
     // Floors 21-25: spell 0.1/0.5%, die 0.0/0.3%, gear 0.1/0.3%.
     4: [TowerRecapChoice.spell, TowerRecapChoice.die, TowerRecapChoice.gear],

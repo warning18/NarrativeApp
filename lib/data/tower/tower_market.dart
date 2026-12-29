@@ -96,15 +96,11 @@ TowerMarketView? towerMarketOf(TowerRun run, TowerData data) {
     clanId: view.clanId,
     stalls: [
       TowerStallView(
-        keeper: TowerStallKeeper.trader,
-        open: trader.isNotEmpty,
-        goods: trader,
-      ),
+          keeper: TowerStallKeeper.trader,
+          open: trader.isNotEmpty,
+          goods: trader),
       TowerStallView(
-        keeper: TowerStallKeeper.smith,
-        open: smith.isNotEmpty,
-        goods: smith,
-      ),
+          keeper: TowerStallKeeper.smith, open: smith.isNotEmpty, goods: smith),
       const TowerStallView(keeper: TowerStallKeeper.closed, open: false),
     ],
   );

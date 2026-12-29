@@ -96,10 +96,7 @@ double towerMemoryMerchantWeight(Map<String, double> memory) =>
 /// The merchant's and the bargain's shares ([merchant], [bargain], today's)
 /// shared by their weights, their sum kept.
 (double, double) towerMemoryStoreShares(
-  Map<String, double> memory,
-  double merchant,
-  double bargain,
-) {
+    Map<String, double> memory, double merchant, double bargain) {
   final m = merchant * towerMemoryMerchantWeight(memory);
   final b = bargain * towerMemoryWeightOf(memory, 'bargain');
   final scale = (merchant + bargain) / (m + b);
@@ -109,13 +106,10 @@ double towerMemoryMerchantWeight(Map<String, double> memory) =>
 /// One of [ids] drawn on [random] by their weights in [memory] ([key] the
 /// memory id of each).
 String towerMemoryPick(
-  Map<String, double> memory,
-  List<String> ids,
-  Random random, {
-  String Function(String id)? key,
-}) {
+    Map<String, double> memory, List<String> ids, Random random,
+    {String Function(String id)? key}) {
   final ws = [
-    for (final id in ids) towerMemoryWeightOf(memory, key?.call(id) ?? id),
+    for (final id in ids) towerMemoryWeightOf(memory, key?.call(id) ?? id)
   ];
   var u = random.nextDouble() * ws.fold<double>(0, (a, b) => a + b);
   for (var i = 0; i < ids.length; i++) {
@@ -134,10 +128,7 @@ String towerMemoryPick(
 /// [towerMemoryRareCeiling]; the Stranger the rest of the half. [roll] as it
 /// is when none of them weighs other than 1.
 double towerMemoryKeeperRoll(
-  Map<String, double> memory,
-  double roll,
-  int floor,
-) {
+    Map<String, double> memory, double roll, int floor) {
   if (!towerMemoryMoves(memory, const [
     'trader',
     'stranger',
@@ -160,10 +151,9 @@ double towerMemoryKeeperRoll(
     if (floor < band.first || floor > band.last) continue;
     at++;
     acc += min(
-      towerMemoryRareCeiling,
-      towerMemoryRareShare *
-          towerMemoryWeightOf(memory, towerMemoryRareId(keeper)),
-    );
+        towerMemoryRareCeiling,
+        towerMemoryRareShare *
+            towerMemoryWeightOf(memory, towerMemoryRareId(keeper)));
     // The middle of his slot in today's layout.
     if (inHalf < acc) return towerRareMerchantShare * (at - .5);
   }

@@ -88,45 +88,29 @@ PaintedPlan auraPlanOf(String effect) {
           ],
           still: 'fx_aura_mana_rise');
     case 'aura_heal':
-      return const PaintedPlan(
-          1400,
-          200,
-          [
-            PaintedLayer('fx_aura_heal', 0, 1400, scale: 1.0, alpha: 0.72),
-          ],
+      return const PaintedPlan(1400, 200,
+          [PaintedLayer('fx_aura_heal', 0, 1400, scale: 1.0, alpha: 0.72)],
           still: 'fx_aura_heal');
     case 'aura_shield':
       return const PaintedPlan(
           1300,
           120,
           [
-            PaintedLayer(
-              'fx_aura_shield',
-              0,
-              1300,
-              sized: true,
-              pulse: true,
-              fadeFrom: 1000,
-            ),
+            PaintedLayer('fx_aura_shield', 0, 1300,
+                sized: true, pulse: true, fadeFrom: 1000),
           ],
           still: 'fx_aura_shield');
     case 'aura_stone':
       return const PaintedPlan(
-        1500,
-        500,
-        [
-          PaintedLayer('fx_aura_stone_ring', 0, 1500, move: PaintedMove.feet),
-          PaintedLayer(
-            'fx_aura_stone_slabs',
-            200,
-            1500,
-            move: PaintedMove.feet,
-            fadeFrom: 1200,
-          ),
-        ],
-        still: 'fx_aura_stone_slabs',
-        script: 'stone_lock',
-      );
+          1500,
+          500,
+          [
+            PaintedLayer('fx_aura_stone_ring', 0, 1500, move: PaintedMove.feet),
+            PaintedLayer('fx_aura_stone_slabs', 200, 1500,
+                move: PaintedMove.feet, fadeFrom: 1200),
+          ],
+          still: 'fx_aura_stone_slabs',
+          script: 'stone_lock');
     case 'aura_radiance':
       return const PaintedPlan(
           1500,
@@ -134,14 +118,8 @@ PaintedPlan auraPlanOf(String effect) {
           [
             PaintedLayer('fx_aura_radiance_halo', 0, 1500,
                 move: PaintedMove.feet),
-            PaintedLayer(
-              'fx_aura_radiance_shaft',
-              0,
-              1500,
-              move: PaintedMove.feet,
-              scale: 1.3,
-              alpha: 0.78,
-            ),
+            PaintedLayer('fx_aura_radiance_shaft', 0, 1500,
+                move: PaintedMove.feet, scale: 1.3, alpha: 0.78),
           ],
           still: 'fx_aura_radiance_shaft');
     case 'aura_shout':
@@ -149,13 +127,8 @@ PaintedPlan auraPlanOf(String effect) {
           1100,
           150,
           [
-            PaintedLayer(
-              'fx_aura_shout_rings',
-              0,
-              1100,
-              move: PaintedMove.feet,
-              scale: 1.4,
-            ),
+            PaintedLayer('fx_aura_shout_rings', 0, 1100,
+                move: PaintedMove.feet, scale: 1.4),
             PaintedLayer('fx_aura_shout_embers', 0, 1100,
                 move: PaintedMove.feet),
           ],

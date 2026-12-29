@@ -38,11 +38,8 @@ final Expando<Map<String, String>> _byFace = Expando();
 /// The basic skill [face] plays and the number it is worth with [tiers]
 /// (the hero's skill ranks): null for a face that is no basic one (a Skill
 /// face, a face with a skill on it).
-({String skillId, int value})? towerFaceSkillOf(
-  Map<String, dynamic> face,
-  Map<String, dynamic> skills,
-  Map<String, int> tiers,
-) {
+({String skillId, int value})? towerFaceSkillOf(Map<String, dynamic> face,
+    Map<String, dynamic> skills, Map<String, int> tiers) {
   final id = basicSkillsOf(skills)[face['type']];
   if (id == null) return null;
   final value = (face['value'] as num?)?.toInt() ?? 0;
@@ -54,11 +51,8 @@ int _rankOf(String id, Map<String, int> tiers) =>
 
 /// [faces] with each basic face's number raised by its skill's rank
 /// ([tiers]); the same list when no rank changes one.
-List<Map<String, dynamic>> towerBasicFaces(
-  List<Map<String, dynamic>> faces,
-  Map<String, dynamic> skills,
-  Map<String, int> tiers,
-) {
+List<Map<String, dynamic>> towerBasicFaces(List<Map<String, dynamic>> faces,
+    Map<String, dynamic> skills, Map<String, int> tiers) {
   final byFace = basicSkillsOf(skills);
   if (!byFace.values.any((id) => _rankOf(id, tiers) > 0)) return faces;
   return [
@@ -85,11 +79,8 @@ void towerApplyBasicSkills(SimCharacter hero, Map<String, dynamic> skills) {
 /// The basic skills a rank-up card could raise on a die of [faces]: one for
 /// each numbered face type the die has, below [maxSkillTier], the most
 /// faces first (ties by id).
-List<String> towerBasicRankUps(
-  List<Map<String, dynamic>> faces,
-  Map<String, dynamic> skills,
-  Map<String, int> tiers,
-) {
+List<String> towerBasicRankUps(List<Map<String, dynamic>> faces,
+    Map<String, dynamic> skills, Map<String, int> tiers) {
   final byFace = basicSkillsOf(skills);
   final count = <String, int>{};
   for (final face in faces) {

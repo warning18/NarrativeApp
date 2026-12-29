@@ -31,11 +31,8 @@ bool towerDiscoveryOn = true;
 /// Whether Core's lock on [feature] is open for [progress] (and [run], the
 /// climb under way, for the oaths): everything with the screens' discovery
 /// off (the tests).
-bool towerLockOpen(
-  core.TowerFeature feature,
-  TowerProgress progress, {
-  TowerRun? run,
-}) =>
+bool towerLockOpen(core.TowerFeature feature, TowerProgress progress,
+        {TowerRun? run}) =>
     !towerDiscoveryOn || core.towerFeatureUnlocked(feature, progress, run: run);
 
 /// The features that arrive, in the order the climb reaches them.
@@ -68,12 +65,11 @@ const String _showAllKey = 'tower_show_all';
 
 @immutable
 class TowerDiscoveryState {
-  const TowerDiscoveryState({
-    this.loaded = false,
-    this.unlocked = const {},
-    this.pending = const [],
-    this.showAll = false,
-  });
+  const TowerDiscoveryState(
+      {this.loaded = false,
+      this.unlocked = const {},
+      this.pending = const [],
+      this.showAll = false});
 
   /// Whether the saved state has been read.
   final bool loaded;
@@ -87,18 +83,16 @@ class TowerDiscoveryState {
   /// The Settings switch: everything open.
   final bool showAll;
 
-  TowerDiscoveryState copyWith({
-    bool? loaded,
-    Set<String>? unlocked,
-    List<String>? pending,
-    bool? showAll,
-  }) =>
+  TowerDiscoveryState copyWith(
+          {bool? loaded,
+          Set<String>? unlocked,
+          List<String>? pending,
+          bool? showAll}) =>
       TowerDiscoveryState(
-        loaded: loaded ?? this.loaded,
-        unlocked: unlocked ?? this.unlocked,
-        pending: pending ?? this.pending,
-        showAll: showAll ?? this.showAll,
-      );
+          loaded: loaded ?? this.loaded,
+          unlocked: unlocked ?? this.unlocked,
+          pending: pending ?? this.pending,
+          showAll: showAll ?? this.showAll);
 
   /// Whether [id] is on the screen.
   bool shows(String id) =>
@@ -118,69 +112,59 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
     if (raw != null) {
       final json = (jsonDecode(raw) as Map).cast<String, dynamic>();
       final unlocked = {
-        for (final s in (json['unlocked'] as List? ?? const [])) '$s',
+        for (final s in (json['unlocked'] as List? ?? const [])) '$s'
       };
       if (unlocked.containsAll(towerDiscoveryIds)) {
         unlocked.addAll(towerDiscoveryLaterIds);
       }
-      state = state.copyWith(
-        loaded: true,
-        showAll: showAll,
-        unlocked: unlocked,
-      );
+      state =
+          state.copyWith(loaded: true, showAll: showAll, unlocked: unlocked);
       return;
     }
     // Never seen: a player with Tower data already knows the Tower.
     final knows = prefs.containsKey(towerRunPrefsKey) ||
         prefs.containsKey(towerMarksPrefsKey);
     state = state.copyWith(
-      loaded: true,
-      showAll: showAll,
-      unlocked:
-          knows ? {...towerDiscoveryIds, ...towerDiscoveryLaterIds} : const {},
-    );
+        loaded: true,
+        showAll: showAll,
+        unlocked: knows
+            ? {...towerDiscoveryIds, ...towerDiscoveryLaterIds}
+            : const {});
     await _save();
   }
 
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _prefsKey,
-      jsonEncode({'unlocked': state.unlocked.toList()}),
-    );
+        _prefsKey, jsonEncode({'unlocked': state.unlocked.toList()}));
   }
 
   /// The climb reached [id]: it opens for good, and its line is told once.
   void reach(String id, {bool tell = true}) {
     if (state.unlocked.contains(id)) return;
     state = state.copyWith(
-      unlocked: {...state.unlocked, id},
-      pending: tell ? [...state.pending, id] : state.pending,
-    );
+        unlocked: {...state.unlocked, id},
+        pending: tell ? [...state.pending, id] : state.pending);
     unawaited(_save());
   }
 
   /// The player read the line of [id].
   void told(String id) {
     if (!state.pending.contains(id)) return;
-    state = state.copyWith(
-      pending: [
-        for (final p in state.pending)
-          if (p != id) p,
-      ],
-    );
+    state = state.copyWith(pending: [
+      for (final p in state.pending)
+        if (p != id) p
+    ]);
   }
 
   /// Vica says every line again, once each, the next time what it presents
   /// is on the screen (Settings: a long save that met everything before her).
   /// What the player has met stays open.
   Future<void> replayLines() async {
-    state = state.copyWith(
-      pending: [
-        for (final id in [...towerDiscoveryIds, ...towerDiscoveryLaterIds])
-          if (state.unlocked.contains(id)) id,
-      ],
-    );
+    state = state.copyWith(pending: [
+      for (final id in [...towerDiscoveryIds, ...towerDiscoveryLaterIds])
+        if (state.unlocked.contains(id)) id,
+    ]);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('tower_inventory_hint_seen');
   }
@@ -203,8 +187,7 @@ class TowerDiscovery extends StateNotifier<TowerDiscoveryState> {
 
 final towerDiscoveryProvider =
     StateNotifierProvider<TowerDiscovery, TowerDiscoveryState>(
-  (ref) => TowerDiscovery(),
-);
+        (ref) => TowerDiscovery());
 
 /// Whether [id] is on the screen (watching, so the screen redraws when it
 /// arrives).
@@ -215,11 +198,8 @@ bool towerShows(WidgetRef ref, String id) =>
 /// the first reward chosen (floor 2) opens the Stats tab and the weather's
 /// numbers, the first coin the purse.
 class TowerDiscoveryWatch extends ConsumerStatefulWidget {
-  const TowerDiscoveryWatch({
-    super.key,
-    required this.floor,
-    required this.coins,
-  });
+  const TowerDiscoveryWatch(
+      {super.key, required this.floor, required this.coins});
 
   final int floor;
   final int coins;

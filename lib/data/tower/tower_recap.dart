@@ -61,21 +61,15 @@ const int towerRecapAmbushRounds = 2;
 /// the ground), its move's skill id ('hit' for a plain blow; for no foe,
 /// 'poison' and the like), the health it took.
 class TowerKillerHit {
-  const TowerKillerHit({
-    required this.source,
-    required this.skill,
-    required this.damage,
-  });
+  const TowerKillerHit(
+      {required this.source, required this.skill, required this.damage});
 
   final String source;
   final String skill;
   final int damage;
 
-  Map<String, dynamic> toJson() => {
-        'source': source,
-        'skill': skill,
-        'damage': damage,
-      };
+  Map<String, dynamic> toJson() =>
+      {'source': source, 'skill': skill, 'damage': damage};
 
   static TowerKillerHit? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -319,13 +313,8 @@ int towerRecapGearScoreOf(SimCharacter hero, TowerData data) =>
 /// [recap] (null: none recorded, a fight left mid-way). [potionsLeft], the
 /// bag the fight left (null: as the run had it); [maxHealth], the hero's
 /// as the fight began (null: towerHeroOf's).
-TowerKiller towerKillerOf(
-  TowerRun run,
-  TowerData data,
-  FightRecap? recap, {
-  int? potionsLeft,
-  int? maxHealth,
-}) {
+TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
+    {int? potionsLeft, int? maxHealth}) {
   final floor = towerFloorOf(run, data);
   final hero = towerHeroOf(run, data);
   final most = max(1, maxHealth ?? hero.maxHealth);
@@ -346,10 +335,9 @@ TowerKiller towerKillerOf(
     int healthOf(String id) =>
         ((data.enemies[id] as Map?)?['maxHealth'] as num?)?.toInt() ?? 0;
     bool bossOf(String id) => isBossEnemy(
-          id,
-          (data.enemies[id] as Map?)?.cast<String, dynamic>() ??
-              const <String, dynamic>{},
-        );
+        id,
+        (data.enemies[id] as Map?)?.cast<String, dynamic>() ??
+            const <String, dynamic>{});
     index = 0;
     for (var i = 1; i < ids.length; i++) {
       final better = bossOf(ids[i]) != bossOf(ids[index])
@@ -406,10 +394,9 @@ TowerKiller towerKillerOf(
     hits: [
       for (final h in hits)
         TowerKillerHit(
-          source: h.foe >= 0 && h.foe < ids.length ? ids[h.foe] : '',
-          skill: h.skill,
-          damage: h.damage,
-        ),
+            source: h.foe >= 0 && h.foe < ids.length ? ids[h.foe] : '',
+            skill: h.skill,
+            damage: h.damage),
     ],
     potionsLeft: max(0, potionsLeft ?? run.potions),
     cause: cause,

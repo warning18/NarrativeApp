@@ -110,10 +110,7 @@ class _StatusEffectChip extends StatelessWidget {
               _ => '${effect.remainingTurns}',
             },
             style: TextStyle(
-              fontSize: 11,
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
+                fontSize: 11, color: color, fontWeight: FontWeight.bold),
           ),
         ],
       ),

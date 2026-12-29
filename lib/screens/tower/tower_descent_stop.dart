@@ -30,12 +30,8 @@ String descentStopStem(DescentStopView view) => switch (view.kind) {
 /// The key of what choice [option] gave ([passed]: a check's outcome), or
 /// null when the stop says nothing of it (the trader and the treasure go
 /// straight on).
-String? descentStopResultKey(
-  AppLanguage language,
-  String stem,
-  int option, {
-  bool? passed,
-}) {
+String? descentStopResultKey(AppLanguage language, String stem, int option,
+    {bool? passed}) {
   final key = passed == null
       ? 'descent_${stem}_result_$option'
       : 'descent_${stem}_${passed ? 'pass' : 'fail'}_$option';
@@ -91,64 +87,40 @@ class DescentStopScreen extends ConsumerWidget {
       key: const Key('tower_descent_stop'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        _behind(
-          Text(
-            tr(
-              ref,
-              'descent_depth_of',
-            ).replaceAll('{n}', '$depth').replaceAll('{max}', '$descentDepths'),
-            style: theme.textTheme.labelMedium?.copyWith(
-              letterSpacing: 1.2,
-              color: inkGrey,
-            ),
-          ),
-        ),
+        _behind(Text(
+            tr(ref, 'descent_depth_of')
+                .replaceAll('{n}', '$depth')
+                .replaceAll('{max}', '$descentDepths'),
+            style: theme.textTheme.labelMedium
+                ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
         if (health != null) ...[
           const SizedBox(height: 8),
           TowerBonfireInfo(
-            health: health!,
-            healthText: healthText,
-            healthKey: const Key('tower_descent_health'),
-            foes: const [],
-          ),
+              health: health!,
+              healthText: healthText,
+              healthKey: const Key('tower_descent_health'),
+              foes: const []),
         ],
         const SizedBox(height: 6),
-        _behind(
-          Text(
-            tr(ref, 'descent_${stem}_title'),
+        _behind(Text(tr(ref, 'descent_${stem}_title'),
             key: const Key('tower_descent_stop_title'),
             style: theme.textTheme.headlineSmall?.copyWith(
-              fontFamily: InkFonts.display,
-              color: inkPaper,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+                fontFamily: InkFonts.display,
+                color: inkPaper,
+                fontWeight: FontWeight.w800))),
         const SizedBox(height: 10),
-        _behind(
-          Text(
-            tr(ref, 'descent_${stem}_scene'),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontStyle: FontStyle.italic,
-              color: inkPaper,
-            ),
-          ),
-        ),
+        _behind(Text(tr(ref, 'descent_${stem}_scene'),
+            style: theme.textTheme.bodyLarge
+                ?.copyWith(fontStyle: FontStyle.italic, color: inkPaper))),
         const SizedBox(height: 18),
         if (resultKey case final key?) ...[
-          _behind(
-            Text(
-              tr(ref, key),
+          _behind(Text(tr(ref, key),
               key: const Key('tower_descent_stop_result'),
-              style: theme.textTheme.bodyLarge?.copyWith(color: inkPaper),
-            ),
-          ),
+              style: theme.textTheme.bodyLarge?.copyWith(color: inkPaper))),
           if (outcome case final line?) ...[
             const SizedBox(height: 8),
-            DescentStopOutcome(
-              line,
-              key: const Key('tower_descent_stop_outcome'),
-            ),
+            DescentStopOutcome(line,
+                key: const Key('tower_descent_stop_outcome')),
           ],
           const SizedBox(height: 16),
           InkButton(
@@ -167,10 +139,8 @@ class DescentStopScreen extends ConsumerWidget {
               onPressed: onChoose == null ? null : () => onChoose!(i),
             ),
             if (i < effects.length && effects[i] != null)
-              DescentStopEffect(
-                effects[i]!,
-                key: Key('tower_descent_stop_effect_$i'),
-              ),
+              DescentStopEffect(effects[i]!,
+                  key: Key('tower_descent_stop_effect_$i')),
           ],
       ],
     );

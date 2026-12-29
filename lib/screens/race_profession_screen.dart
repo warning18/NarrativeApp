@@ -1,11 +1,8 @@
 import 'tower/descent_words.dart' show towerKeyFor;
-
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-
 import 'tower/ink/ink_snow_behind.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,12 +42,8 @@ import 'tower/tower_mastery_view.dart';
 import 'tower/tower_providers.dart' show towerProvider;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
-  const RaceProfessionScreen({
-    super.key,
-    this.locks = const {},
-    this.onChosen,
-    this.descent = false,
-  });
+  const RaceProfessionScreen(
+      {super.key, this.locks = const {}, this.onChosen, this.descent = false});
 
   /// The hero is chosen for a Green Descent: its words (#1760).
   final bool descent;
@@ -165,34 +158,24 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           },
           loading: () => const InkLoading(),
           error: (error, stack) => InkErrorState(
-            message: tr(ref, 'failed_to_load_skills'),
-            detail: error,
-          ),
+              message: tr(ref, 'failed_to_load_skills'), detail: error),
         ),
         loading: () => const InkLoading(),
         error: (error, stack) => InkErrorState(
-          message: tr(ref, 'failed_to_load_professions'),
-          detail: error,
-        ),
+            message: tr(ref, 'failed_to_load_professions'), detail: error),
       ),
       loading: () => const InkLoading(),
       error: (error, stack) => InkErrorState(
-        message: tr(ref, 'failed_to_load_races'),
-        detail: error,
-      ),
+          message: tr(ref, 'failed_to_load_races'), detail: error),
     );
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          tr(
-            ref,
-            _tower
-                ? towerKeyFor('tower_name', descent: widget.descent)
-                : 'race_profession_title',
-          ),
-        ),
-      ),
+          title: Text(tr(
+              ref,
+              _tower
+                  ? towerKeyFor('tower_name', descent: widget.descent)
+                  : 'race_profession_title'))),
       body: _tower ? InkSnowBehind(child: content) : content,
     );
   }
@@ -215,8 +198,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                     for (final id in const ['rogue', 'ranger'])
                       id: tr(ref, 'descent_playstyle_$id'),
                   }
-                : const {},
-          )
+                : const {})
         : story;
     final raceIds = races.keys.toList()..sort();
     final professionIds = professions.keys.toList()..sort();
@@ -255,40 +237,28 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           onTap: () => pick(id),
         );
 
-    final hint = Row(
-      children: [
-        Expanded(
-          child: _tower && _step == 1
-              ? const SizedBox.shrink()
-              : Text(
-                  tr(
+    final hint = Row(children: [
+      Expanded(
+        child: _tower && _step == 1
+            ? const SizedBox.shrink()
+            : Text(
+                tr(
                     ref,
                     _step == 0
                         ? (_tower
-                            ? towerKeyFor(
-                                'tower_hint_people',
-                                descent: widget.descent,
-                              )
+                            ? towerKeyFor('tower_hint_people',
+                                descent: widget.descent)
                             : 'rp_hint_people')
-                        : 'rp_hint_calling',
-                  ),
-                  style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
-                ),
-        ),
-        const SizedBox(width: 6),
-        ActionChip(
-          key: const Key('rp_compare'),
-          avatar: Icon(
-            Icons.compare_arrows,
-            size: IconSize.s16,
-            color: ink.tide,
-          ),
-          label: Text(tr(ref, 'rp_compare'), style: TextStyle(color: ink.tide)),
-          visualDensity: VisualDensity.compact,
-          onPressed: () => showCompareSheet(
-            context,
-            ref,
-            book,
+                        : 'rp_hint_calling'),
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+      ),
+      const SizedBox(width: 6),
+      ActionChip(
+        key: const Key('rp_compare'),
+        avatar: Icon(Icons.compare_arrows, size: IconSize.s16, color: ink.tide),
+        label: Text(tr(ref, 'rp_compare'), style: TextStyle(color: ink.tide)),
+        visualDensity: VisualDensity.compact,
+        onPressed: () => showCompareSheet(context, ref, book,
             folder: folder,
             first: pickedHere ?? ids.first,
             showClans: !_tower,
@@ -303,28 +273,25 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                     }
                     _listAll = false;
                     _dollIdx.clear();
-                  }),
-          ),
-        ),
-        IconButton(
-          key: const Key('rp_randomize'),
-          tooltip: tr(ref, 'randomize_character_button'),
-          icon: const Icon(Icons.casino_outlined),
-          onPressed: () => setState(() {
-            final raceOpen =
-                raceIds.where((i) => !widget.locks.containsKey(i)).toList();
-            final professionOpen = professionIds
-                .where((i) => !widget.locks.containsKey(i))
-                .toList();
-            _selectedRaceId = raceOpen[Random().nextInt(raceOpen.length)];
-            _selectedProfessionId =
-                professionOpen[Random().nextInt(professionOpen.length)];
-            _listAll = false;
-            _dollIdx.clear();
-          }),
-        ),
-      ],
-    );
+                  })),
+      ),
+      IconButton(
+        key: const Key('rp_randomize'),
+        tooltip: tr(ref, 'randomize_character_button'),
+        icon: const Icon(Icons.casino_outlined),
+        onPressed: () => setState(() {
+          final raceOpen =
+              raceIds.where((i) => !widget.locks.containsKey(i)).toList();
+          final professionOpen =
+              professionIds.where((i) => !widget.locks.containsKey(i)).toList();
+          _selectedRaceId = raceOpen[Random().nextInt(raceOpen.length)];
+          _selectedProfessionId =
+              professionOpen[Random().nextInt(professionOpen.length)];
+          _listAll = false;
+          _dollIdx.clear();
+        }),
+      ),
+    ]);
 
     // The step's plate under the page, the page colour over it (the Tower's
     // own climb keeps its plain page).
@@ -358,12 +325,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final c = _callingCardKey.currentContext;
           if (c == null || !c.mounted) return;
-          Scrollable.ensureVisible(
-            c,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-          );
+          Scrollable.ensureVisible(c,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
         });
       }
       final people = _step == 0 ? shown : (_selectedRaceId ?? '');
@@ -371,12 +336,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
       // The figures exist for every people and calling (v2.10.149): before a
       // calling is chosen the people stands in as a warrior.
       final files = ref.watch(heroDollFilesProvider).value ?? const {};
-      final figure = heroDollFigureOf(
-        people,
-        calling ?? heroDollStandIn,
-        0,
-        files: files,
-      );
+      final figure =
+          heroDollFigureOf(people, calling ?? heroDollStandIn, 0, files: files);
       final ownFigure =
           people.isNotEmpty && heroSpriteFor(people, '').id != roninSprite.id;
       // Without the turntable a people with no figure of its own is still a
@@ -389,15 +350,11 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           heroSpriteFor(people, '').id == roninSprite.id;
       final keeps = _step == 1 && ownFigure && !figure.turnable;
       final note = waits
-          ? tr(
-              ref,
-              'tower_doll_waits',
-            ).replaceAll('{people}', book.nameOfChoice(folder, shown))
+          ? tr(ref, 'tower_doll_waits')
+              .replaceAll('{people}', book.nameOfChoice(folder, shown))
           : keeps
-              ? tr(ref, 'tower_doll_keeps').replaceAll(
-                  '{people}',
-                  book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!),
-                )
+              ? tr(ref, 'tower_doll_keeps').replaceAll('{people}',
+                  book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!))
               : tr(ref, 'tower_doll_swipe_hint');
       return [
         HeroDollStage(
@@ -411,10 +368,9 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             _dollIdx[_step] = (shownAt + d + ids.length) % ids.length;
           }),
           emblem: PresetMark(
-            folder: ChoiceBook.folderRaces,
-            preset: book.recordOf(ChoiceBook.folderRaces, people),
-            size: 48,
-          ),
+              folder: ChoiceBook.folderRaces,
+              preset: book.recordOf(ChoiceBook.folderRaces, people),
+              size: 48),
           // The badge only for a figure with no turntable of its own.
           badge: keeps ? book.nameOfChoice(folder, shown) : null,
           // Rank 4's look (calling mastery, the switch on): the weapon accent.
@@ -437,12 +393,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
-            child: Text(
-              note,
-              key: const Key('rp_doll_note'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
-            ),
+            child: Text(note,
+                key: const Key('rp_doll_note'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
           ),
         const SizedBox(height: 8),
         // The people's five callings together, each drawn as that people:
@@ -450,10 +404,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
         if (_step == 1 && _selectedRaceId != null) ...[
           TowerCallingTiles(
             people: _selectedRaceId!,
-            peopleName: book.nameOfChoice(
-              ChoiceBook.folderRaces,
-              _selectedRaceId!,
-            ),
+            peopleName:
+                book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!),
             callings: ids,
             nameOf: (c) => book.nameOfChoice(ChoiceBook.folderProfessions, c),
             shown: shown,
@@ -467,17 +419,15 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
         // a tap.
         if (_step == 1)
           KeyedSubtree(
-            key: _callingCardKey,
-            child: TowerCallingCard(
-              book: book,
-              id: shown,
-              descent: widget.descent,
-              people: _selectedRaceId,
-              selected: shown == pickedHere,
-              lockedNote: widget.locks[shown],
-              onTap: () => pick(shown),
-            ),
-          )
+              key: _callingCardKey,
+              child: TowerCallingCard(
+                  book: book,
+                  id: shown,
+                  descent: widget.descent,
+                  people: _selectedRaceId,
+                  selected: shown == pickedHere,
+                  lockedNote: widget.locks[shown],
+                  onTap: () => pick(shown)))
         else
           card(shown),
         // The calling's mastery: its rank strip, and (the switch on) the
@@ -519,11 +469,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               else if (open) ...[
                 card(pickedHere),
                 OpenChoice(
-                  book: book,
-                  folder: folder,
-                  id: pickedHere,
-                  showClans: !_tower,
-                ),
+                    book: book,
+                    folder: folder,
+                    id: pickedHere,
+                    showClans: !_tower),
                 for (final id in ids)
                   if (id != pickedHere) card(id, compact: true),
               ] else
@@ -540,112 +489,89 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // The Tower names the pick in its step chips and its card's
-                  // line: a summary box would say it twice (and cover the
-                  // rank band), so only the story's page has one.
-                  if (both && !_tower)
-                    SummaryCard(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                // The Tower names the pick in its step chips and its card's
+                // line: a summary box would say it twice (and cover the
+                // rank band), so only the story's page has one.
+                if (both && !_tower)
+                  SummaryCard(
                       book: book,
                       raceId: _selectedRaceId!,
                       professionId: _selectedProfessionId!,
-                      showClans: !_tower,
-                    ),
-                  const SizedBox(height: 8),
-                  if (!both && pickedHere == null && !(_tower && _step == 1))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(
+                      showClans: !_tower),
+                const SizedBox(height: 8),
+                if (!both && pickedHere == null && !(_tower && _step == 1))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
                         tr(
-                          ref,
-                          _selectedRaceId == null &&
-                                  _selectedProfessionId == null
-                              ? 'rp_missing_both'
-                              : _selectedRaceId == null
-                                  ? 'rp_missing_people'
-                                  : 'rp_missing_calling',
-                        ),
+                            ref,
+                            _selectedRaceId == null &&
+                                    _selectedProfessionId == null
+                                ? 'rp_missing_both'
+                                : _selectedRaceId == null
+                                    ? 'rp_missing_people'
+                                    : 'rp_missing_calling'),
                         key: const Key('rp_missing'),
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                    ),
-                  SizedBox(
-                    width: double.infinity,
-                    child: _tower && !chosenHere
-                        ? FilledButton(
-                            key: const Key('rp_doll_choose'),
-                            onPressed: widget.locks.containsKey(shown)
-                                ? null
-                                : chooseShown,
-                            child: Text(
-                              tr(ref, 'tower_doll_choose').replaceAll(
-                                '{name}',
-                                book.nameOfChoice(folder, shown),
-                              ),
-                            ),
-                          )
-                        : both || pickedHere == null
-                            ? FilledButton.icon(
-                                key: const Key('rp_start'),
-                                onPressed: !both || _starting
-                                    ? null
-                                    : _tower
-                                        ? _climb
-                                        : () => _confirmStart(
-                                              context,
-                                              races[_selectedRaceId!]
-                                                  as Map<String, dynamic>,
-                                              professions[
-                                                      _selectedProfessionId!]
-                                                  as Map<String, dynamic>,
-                                            ),
-                                icon: const Icon(Icons.play_arrow),
-                                label: Text(
-                                  tr(
-                                    ref,
-                                    _tower
-                                        ? towerKeyFor(
-                                            'tower_climb',
-                                            descent: widget.descent,
-                                          )
-                                        : 'start_new_game_button',
-                                  ),
-                                ),
-                              )
-                            : FilledButton.tonalIcon(
-                                key: const Key('rp_next'),
-                                onPressed: () => setState(() {
-                                  _step = _step == 0 ? 1 : 0;
-                                  _listAll = false;
-                                }),
-                                icon: const Icon(Icons.arrow_forward),
-                                label: Text(
-                                  tr(
-                                    ref,
-                                    _step == 0
-                                        ? 'rp_next_calling'
-                                        : 'rp_next_people',
-                                  ),
-                                ),
-                              ),
+                        style: Theme.of(context).textTheme.labelMedium),
                   ),
-                ],
-              ),
+                SizedBox(
+                  width: double.infinity,
+                  child: _tower && !chosenHere
+                      ? FilledButton(
+                          key: const Key('rp_doll_choose'),
+                          onPressed: widget.locks.containsKey(shown)
+                              ? null
+                              : chooseShown,
+                          child: Text(tr(ref, 'tower_doll_choose').replaceAll(
+                              '{name}', book.nameOfChoice(folder, shown))))
+                      : both || pickedHere == null
+                          ? FilledButton.icon(
+                              key: const Key('rp_start'),
+                              onPressed: !both || _starting
+                                  ? null
+                                  : _tower
+                                      ? _climb
+                                      : () => _confirmStart(
+                                            context,
+                                            races[_selectedRaceId!]
+                                                as Map<String, dynamic>,
+                                            professions[_selectedProfessionId!]
+                                                as Map<String, dynamic>,
+                                          ),
+                              icon: const Icon(Icons.play_arrow),
+                              label: Text(tr(
+                                  ref,
+                                  _tower
+                                      ? towerKeyFor('tower_climb',
+                                          descent: widget.descent)
+                                      : 'start_new_game_button')),
+                            )
+                          : FilledButton.tonalIcon(
+                              key: const Key('rp_next'),
+                              onPressed: () => setState(() {
+                                _step = _step == 0 ? 1 : 0;
+                                _listAll = false;
+                              }),
+                              icon: const Icon(Icons.arrow_forward),
+                              label: Text(tr(
+                                  ref,
+                                  _step == 0
+                                      ? 'rp_next_calling'
+                                      : 'rp_next_people')),
+                            ),
+                ),
+              ]),
             ),
           ),
         ),
       ],
     );
     if (plate == null) return column;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(child: ScreenPlate(asset: plate)),
-        column,
-      ],
-    );
+    return Stack(fit: StackFit.expand, children: [
+      Positioned.fill(child: ScreenPlate(asset: plate)),
+      column,
+    ]);
   }
 
   /// The Tower: the pick goes to the caller, nothing is asked or saved here.
@@ -765,18 +691,13 @@ class PresetMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final file = preset?['visualAsset']?.toString() ?? '';
-    final generic = Icon(
-      folder == 'races' ? raceIcon : professionIcon,
-      size: size,
-    );
+    final generic =
+        Icon(folder == 'races' ? raceIcon : professionIcon, size: size);
     if (file.isEmpty) return generic;
     // A preset whose picture the build does not carry (one added in the
     // Data tab) shows the generic mark rather than breaking the screen.
-    final mark = PixelIcon(
-      'assets/visuals/$folder/$file',
-      size: size,
-      fallback: generic,
-    );
+    final mark = PixelIcon('assets/visuals/$folder/$file',
+        size: size, fallback: generic);
     // The Tower's ink: the emblem in the ink greys.
     return TowerPanelStyle.of(context)
         ? ColorFiltered(colorFilter: _inkEmblem, child: mark)
@@ -810,13 +731,11 @@ class _BonusChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.7)),
         color: color.withValues(alpha: 0.1),
       ),
-      child: Text(
-        '${value > 0 ? '+' : ''}$value $label',
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
-            ?.copyWith(color: color, fontWeight: FontWeight.w600),
-      ),
+      child: Text('${value > 0 ? '+' : ''}$value $label',
+          style: Theme.of(context)
+              .textTheme
+              .labelSmall
+              ?.copyWith(color: color, fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -886,23 +805,16 @@ class _IdentityCard extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3,
-                          ),
+                              horizontal: 9, vertical: 3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(6),
                             color: scheme.primary.withValues(alpha: 0.14),
                             border: Border.all(
-                              color: scheme.primary.withValues(alpha: 0.6),
-                            ),
+                                color: scheme.primary.withValues(alpha: 0.6)),
                           ),
-                          child: Text(
-                            tag.toUpperCase(),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: scheme.primary,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
+                          child: Text(tag.toUpperCase(),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                  color: scheme.primary, letterSpacing: 0.8)),
                         ),
                       ],
                     ],
@@ -912,26 +824,20 @@ class _IdentityCard extends ConsumerWidget {
             ),
             if (lead.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Text(
-                lead,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurface,
-                  height: 1.45,
-                ),
-              ),
+              Text(lead,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurface,
+                      height: 1.45)),
             ],
             if (rest.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(
-                rest,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: 16,
-                  color: scheme.onSurface.withValues(alpha: 0.82),
-                  height: 1.6,
-                ),
-              ),
+              Text(rest,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: 16,
+                      color: scheme.onSurface.withValues(alpha: 0.82),
+                      height: 1.6)),
             ],
             if (preset != null) ...[
               const SizedBox(height: 12),
@@ -939,10 +845,8 @@ class _IdentityCard extends ConsumerWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  for (final e in presetBonuses(
-                    preset!,
-                    withOffers: withOffers,
-                  ))
+                  for (final e
+                      in presetBonuses(preset!, withOffers: withOffers))
                     _BonusChip(label: tr(ref, e.key), value: e.value),
                 ],
               ),
@@ -987,8 +891,7 @@ class _ChoiceRow extends ConsumerWidget {
       builder: (context) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.85,
-          ),
+              maxHeight: MediaQuery.of(context).size.height * 0.85),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
@@ -1066,23 +969,16 @@ class _ChoiceRow extends ConsumerWidget {
                         if (tag.isNotEmpty)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
+                                horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(4),
                               color: scheme.primary.withValues(alpha: 0.14),
                               border: Border.all(
-                                color: scheme.primary.withValues(alpha: 0.6),
-                              ),
+                                  color: scheme.primary.withValues(alpha: 0.6)),
                             ),
-                            child: Text(
-                              tag.toUpperCase(),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: scheme.primary,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
+                            child: Text(tag.toUpperCase(),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.primary, letterSpacing: 0.8)),
                           ),
                       ],
                     ),
@@ -1093,22 +989,17 @@ class _ChoiceRow extends ConsumerWidget {
                         runSpacing: 4,
                         children: [
                           if (preset != null)
-                            for (final e in presetBonuses(
-                              preset!,
-                              withOffers: withOffers,
-                            ))
+                            for (final e in presetBonuses(preset!,
+                                withOffers: withOffers))
                               _BonusChip(label: tr(ref, e.key), value: e.value),
                           if (_skillId.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
+                                  horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: scheme.outlineVariant,
-                                ),
+                                border:
+                                    Border.all(color: scheme.outlineVariant),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -1116,13 +1007,11 @@ class _ChoiceRow extends ConsumerWidget {
                                   SkillPixelIcon(_skillId, size: IconSize.s16),
                                   const SizedBox(width: 4),
                                   Text(
-                                    _skillNameIn(
-                                      ref.watch(appLanguageProvider),
-                                    ),
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  ),
+                                      _skillNameIn(
+                                          ref.watch(appLanguageProvider)),
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                              color: scheme.onSurfaceVariant)),
                                 ],
                               ),
                             ),
@@ -1186,31 +1075,20 @@ class _SkillCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label.toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.primary,
-                    letterSpacing: 1,
-                  ),
-                ),
+                Text(label.toUpperCase(),
+                    style: theme.textTheme.labelSmall
+                        ?.copyWith(color: scheme.primary, letterSpacing: 1)),
                 const SizedBox(height: 2),
-                Text(
-                  name,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: 18,
-                    color: scheme.onSurface,
-                  ),
-                ),
+                Text(name,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontSize: 18, color: scheme.onSurface)),
                 if (description.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontSize: 16,
-                      color: scheme.onSurface.withValues(alpha: 0.82),
-                      height: 1.45,
-                    ),
-                  ),
+                  Text(description,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 16,
+                          color: scheme.onSurface.withValues(alpha: 0.82),
+                          height: 1.45)),
                 ],
               ],
             ),
@@ -1285,28 +1163,20 @@ class _CharacterSheet extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding: padding ??
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: child,
-          ),
+              padding: padding ??
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: child),
         );
 
     /// A thin bar with its caption and numbers: health, experience.
-    Widget bar(
-      String label,
-      double value,
-      String numbers,
-      Color color, {
-      String? description,
-    }) {
+    Widget bar(String label, double value, String numbers, Color color,
+        {String? description}) {
       final body = Row(
         children: [
           SizedBox(
             width: 30,
-            child: Text(
-              label.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(color: color),
-            ),
+            child: Text(label.toUpperCase(),
+                style: theme.textTheme.labelSmall?.copyWith(color: color)),
           ),
           Expanded(
             child: ClipRRect(
@@ -1331,13 +1201,8 @@ class _CharacterSheet extends StatelessWidget {
       );
     }
 
-    Widget chip(
-      IconData icon,
-      String text,
-      String title,
-      String description, {
-      Key? key,
-    }) =>
+    Widget chip(IconData icon, String text, String title, String description,
+            {Key? key}) =>
         InkWell(
           key: key,
           borderRadius: BorderRadius.circular(4),
@@ -1375,7 +1240,7 @@ class _CharacterSheet extends StatelessWidget {
       (t('gold_field_label'), '${session.gold}'),
       (
         t('alignment_label'),
-        '${t(_alignmentKey(session.alignmentLabel))} (${session.alignmentScore})',
+        '${t(_alignmentKey(session.alignmentLabel))} (${session.alignmentScore})'
       ),
       (t('stat_points_label'), '${session.statPoints}'),
       (t('offers_waiting_label'), '${session.pendingOffers.length}'),
@@ -1391,17 +1256,14 @@ class _CharacterSheet extends StatelessWidget {
           builder: (sheetContext) => SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(sheetContext).size.height * 0.8,
-              ),
+                  maxHeight: MediaQuery.of(sheetContext).size.height * 0.8),
               child: ListView(
                 key: const Key('sheet_belongings_list'),
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
-                  Text(
-                    t('sheet_belongings_title'),
-                    style: theme.textTheme.titleLarge,
-                  ),
+                  Text(t('sheet_belongings_title'),
+                      style: theme.textTheme.titleLarge),
                   const SizedBox(height: 6),
                   for (final (i, (label, value)) in counters.indexed)
                     Container(
@@ -1415,9 +1277,8 @@ class _CharacterSheet extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child:
-                                Text(label, style: theme.textTheme.bodyLarge),
-                          ),
+                              child: Text(label,
+                                  style: theme.textTheme.bodyLarge)),
                           const SizedBox(width: 12),
                           Text(value, style: theme.textTheme.titleSmall),
                         ],
@@ -1454,18 +1315,15 @@ class _CharacterSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (session.characterName.isNotEmpty)
-                    Text(
-                      session.characterName,
+                    Text(session.characterName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall),
+                  Text('$raceName · $professionName',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                  Text(
-                    '$raceName · $professionName',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: ink.ash),
-                  ),
+                      style:
+                          theme.textTheme.bodyMedium?.copyWith(color: ink.ash)),
                 ],
               ),
             ),
@@ -1474,17 +1332,13 @@ class _CharacterSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(4),
                 color: scheme.primary.withValues(alpha: 0.14),
-                border: Border.all(
-                  color: scheme.primary.withValues(alpha: 0.6),
-                ),
+                border:
+                    Border.all(color: scheme.primary.withValues(alpha: 0.6)),
               ),
-              child: Text(
-                '${t('level_field_label')} ${session.level}',
-                key: const Key('sheet_level'),
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: scheme.primary,
-                ),
-              ),
+              child: Text('${t('level_field_label')} ${session.level}',
+                  key: const Key('sheet_level'),
+                  style: theme.textTheme.labelLarge
+                      ?.copyWith(color: scheme.primary)),
             ),
           ],
         ),
@@ -1536,19 +1390,14 @@ class _CharacterSheet extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   chip(
-                    Icons.gavel,
-                    '${t('damage_label')} ${session.baseDamage}',
-                    t('base_damage_label'),
-                    t('base_damage_desc'),
-                    key: const Key('sheet_damage'),
-                  ),
-                  chip(
-                    Icons.shield,
-                    '${t('arm_abbrev')} ${session.baseArmor}',
-                    t('base_armor_label'),
-                    t('base_armor_desc'),
-                    key: const Key('sheet_armor'),
-                  ),
+                      Icons.gavel,
+                      '${t('damage_label')} ${session.baseDamage}',
+                      t('base_damage_label'),
+                      t('base_damage_desc'),
+                      key: const Key('sheet_damage')),
+                  chip(Icons.shield, '${t('arm_abbrev')} ${session.baseArmor}',
+                      t('base_armor_label'), t('base_armor_desc'),
+                      key: const Key('sheet_armor')),
                 ],
               ),
             ],
@@ -1575,16 +1424,10 @@ class _CharacterSheet extends StatelessWidget {
                   children: [
                     for (final (i, (k, v)) in abilities.indexed)
                       InkWell(
-                        onTap: () => read(
-                          t('${k}_label'),
-                          t('${k}_desc'),
-                          icon: abilityIcon(k),
-                        ),
-                        onLongPress: () => read(
-                          t('${k}_label'),
-                          t('${k}_desc'),
-                          icon: abilityIcon(k),
-                        ),
+                        onTap: () => read(t('${k}_label'), t('${k}_desc'),
+                            icon: abilityIcon(k)),
+                        onLongPress: () => read(t('${k}_label'), t('${k}_desc'),
+                            icon: abilityIcon(k)),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           decoration: BoxDecoration(
@@ -1595,14 +1438,11 @@ class _CharacterSheet extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  t('${k}_label'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: ink.ash,
-                                  ),
-                                ),
+                                child: Text(t('${k}_label'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium
+                                        ?.copyWith(color: ink.ash)),
                               ),
                               Text('$v', style: theme.textTheme.titleSmall),
                             ],
@@ -1617,10 +1457,8 @@ class _CharacterSheet extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 8),
-          child: Text(
-            t('hold_stat_for_details_hint'),
-            style: theme.textTheme.labelSmall?.copyWith(color: ink.ash),
-          ),
+          child: Text(t('hold_stat_for_details_hint'),
+              style: theme.textTheme.labelSmall?.copyWith(color: ink.ash)),
         ),
         // The elements: a chip each, the chart a tap away.
         panel(
@@ -1634,26 +1472,20 @@ class _CharacterSheet extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        t('elements_title'),
-                        style: theme.textTheme.titleSmall,
-                      ),
+                      child: Text(t('elements_title'),
+                          style: theme.textTheme.titleSmall),
                     ),
                     if (!elements.isEmpty)
-                      Icon(
-                        Icons.chevron_right,
-                        size: IconSize.s16,
-                        color: ink.ash,
-                      ),
+                      Icon(Icons.chevron_right,
+                          size: IconSize.s16, color: ink.ash),
                   ],
                 ),
                 const SizedBox(height: 6),
                 if (elements.isEmpty)
-                  Text(
-                    t('elements_empty'),
-                    key: const Key('elements_empty'),
-                    style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
-                  )
+                  Text(t('elements_empty'),
+                      key: const Key('elements_empty'),
+                      style:
+                          theme.textTheme.bodySmall?.copyWith(color: ink.ash))
                 else
                   Wrap(
                     spacing: 6,
@@ -1688,10 +1520,8 @@ class _CharacterSheet extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      t('sheet_belongings_title'),
-                      style: theme.textTheme.titleSmall,
-                    ),
+                    child: Text(t('sheet_belongings_title'),
+                        style: theme.textTheme.titleSmall),
                   ),
                   for (final (icon, count) in [
                     (Icons.monetization_on, session.gold),
@@ -1717,9 +1547,7 @@ class _CharacterSheet extends StatelessWidget {
         if (onStartGame != null) ...[
           const SizedBox(height: 14),
           FilledButton(
-            onPressed: onStartGame,
-            child: Text(t('continue_button')),
-          ),
+              onPressed: onStartGame, child: Text(t('continue_button'))),
         ],
       ],
     );
@@ -1752,9 +1580,8 @@ class _NameDialog extends ConsumerStatefulWidget {
 }
 
 class _NameDialogState extends ConsumerState<_NameDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initialName,
-  );
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialName);
 
   @override
   void dispose() {

@@ -40,16 +40,15 @@ class TowerForkMark {
 }
 
 class TowerLadder extends StatefulWidget {
-  const TowerLadder({
-    super.key,
-    required this.floor,
-    this.jump,
-    this.best = 0,
-    this.forks = const [],
-    this.skipped = const [],
-    this.skies = const [],
-    this.storm,
-  });
+  const TowerLadder(
+      {super.key,
+      required this.floor,
+      this.jump,
+      this.best = 0,
+      this.forks = const [],
+      this.skipped = const [],
+      this.skies = const [],
+      this.storm});
 
   /// The weather's signs on the rail (rules 29): the sky, the floor it stands
   /// by, and whether it is the one in force (gold edge) or the next (paper).
@@ -93,10 +92,8 @@ const Duration _towerStepDuration = Duration(milliseconds: 1000);
 
 class TowerLadderState extends State<TowerLadder>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _step = AnimationController(
-    vsync: this,
-    duration: _towerStepDuration,
-  );
+  late final AnimationController _step =
+      AnimationController(vsync: this, duration: _towerStepDuration);
   late double _from = widget.floor.toDouble();
   late double _to = widget.floor.toDouble();
 
@@ -167,13 +164,12 @@ class TowerLadderState extends State<TowerLadder>
         decoration: BoxDecoration(
           color: night,
           border: Border.all(
-            color: storm
-                ? Palette.warnRed
-                : isBoss(n)
-                    ? inkRed
-                    : dark,
-            width: 1.2,
-          ),
+              color: storm
+                  ? Palette.warnRed
+                  : isBoss(n)
+                      ? inkRed
+                      : dark,
+              width: 1.2),
           boxShadow:
               here ? const [BoxShadow(color: inkRed, blurRadius: 6)] : null,
         ),
@@ -186,19 +182,14 @@ class TowerLadderState extends State<TowerLadder>
                 // push the number or the sign out of the notch.
                 ? FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const _StormMark(),
-                        if (isBoss(n)) ...[
-                          const SizedBox(width: 2),
-                          Text(
-                            '$n',
-                            style: label?.copyWith(color: inkGrey, height: 1),
-                          ),
-                        ],
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const _StormMark(),
+                      if (isBoss(n)) ...[
+                        const SizedBox(width: 2),
+                        Text('$n',
+                            style: label?.copyWith(color: inkGrey, height: 1)),
                       ],
-                    ),
+                    ]),
                   )
                 : isBoss(n)
                     ? Text('$n',
@@ -215,9 +206,7 @@ class TowerLadderState extends State<TowerLadder>
                               decoration: BoxDecoration(
                                 color: lit ? inkRed : inkRedDeep,
                                 border: Border.all(
-                                  color: lit ? inkPaper : dark,
-                                  width: 0.8,
-                                ),
+                                    color: lit ? inkPaper : dark, width: 0.8),
                               ),
                             ),
                           )
@@ -226,13 +215,13 @@ class TowerLadderState extends State<TowerLadder>
                             ? CustomPaint(
                                 key: Key('tower_ladder_skipped_$n'),
                                 size: Size(w * 0.4, 8),
-                                painter: const _SlashPainter(),
-                              )
+                                painter: const _SlashPainter())
                             : Container(
                                 width: w * 0.36,
                                 height: 4,
-                                decoration:
-                                    BoxDecoration(color: lit ? inkPaper : dark),
+                                decoration: BoxDecoration(
+                                  color: lit ? inkPaper : dark,
+                                ),
                               ),
       );
     }
@@ -240,192 +229,154 @@ class TowerLadderState extends State<TowerLadder>
     final rail = SizedBox(
       key: const Key('tower_ladder'),
       width: towerLadderWidth,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final rides = ridden(box.maxHeight / towerTop) != null;
-          return Column(
-            children: [
-              for (var n = towerTop; n >= 1; n--)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 1),
-                    child: Center(
-                      child: n == floor
-                          ? KeyedSubtree(
-                              key: const Key('tower_ladder_here'),
-                              child: stone(n, rides),
-                            )
-                          : stone(n, rides),
-                    ),
+      child: LayoutBuilder(builder: (context, box) {
+        final rides = ridden(box.maxHeight / towerTop) != null;
+        return Column(
+          children: [
+            for (var n = towerTop; n >= 1; n--)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 1),
+                  child: Center(
+                    child: n == floor
+                        ? KeyedSubtree(
+                            key: const Key('tower_ladder_here'),
+                            child: stone(n, rides))
+                        : stone(n, rides),
                   ),
                 ),
-            ],
-          );
-        },
-      ),
+              ),
+          ],
+        );
+      }),
     );
     final jump = widget.jump;
     final best = widget.best;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        rail,
-        // The best floor ever reached (Maps' design, option A): a small gold
-        // pennant in the margin left of the rail, pointing at its notch; it
-        // goes once the party is above it.
-        if (best >= 1 && best < towerTop)
-          Positioned.fill(
+    return Stack(clipBehavior: Clip.none, children: [
+      rail,
+      // The best floor ever reached (Maps' design, option A): a small gold
+      // pennant in the margin left of the rail, pointing at its notch; it
+      // goes once the party is above it.
+      if (best >= 1 && best < towerTop)
+        Positioned.fill(
             child: IgnorePointer(
-              child: AnimatedOpacity(
-                key: const Key('tower_ladder_best'),
-                opacity: floor <= best ? 1 : 0,
-                duration: Motion.slow,
-                child: CustomPaint(painter: _BestPainter(best)),
-              ),
-            ),
-          ),
-        // The forks of a door climb: a flat mark on the line between two
-        // floors, opening into the three doors, closing to the door taken.
-        if (widget.forks.isNotEmpty)
-          Positioned.fill(
+                child: AnimatedOpacity(
+                    key: const Key('tower_ladder_best'),
+                    opacity: floor <= best ? 1 : 0,
+                    duration: Motion.slow,
+                    child: CustomPaint(painter: _BestPainter(best))))),
+      // The forks of a door climb: a flat mark on the line between two
+      // floors, opening into the three doors, closing to the door taken.
+      if (widget.forks.isNotEmpty)
+        Positioned.fill(
             child: IgnorePointer(
+                child: CustomPaint(
+                    key: const Key('tower_ladder_forks'),
+                    painter: _ForkPainter(widget.forks),
+                    child: _ForkSigns(widget.forks)))),
+      // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
+      // band the climb is in is drawn in paper, the others in slate.
+      Positioned.fill(
+          child: IgnorePointer(
               child: CustomPaint(
-                key: const Key('tower_ladder_forks'),
-                painter: _ForkPainter(widget.forks),
-                child: _ForkSigns(widget.forks),
-              ),
-            ),
-          ),
-        // A thin bracket along each band (1 to 10, 11 to 20, 21 to 30): the
-        // band the climb is in is drawn in paper, the others in slate.
+                  key: const Key('tower_ladder_bands'),
+                  painter: _BandBracketPainter(floor)))),
+      if (jump != null)
+        Positioned.fill(
+            child: IgnorePointer(
+                child: CustomPaint(
+                    painter:
+                        _JumpPainter(jump.$1, jump.$2, inkPaper, inkRed)))),
+      // The weather's signs (rules 29): the sky in force and the next.
+      if (widget.skies.isNotEmpty)
         Positioned.fill(
           child: IgnorePointer(
-            child: CustomPaint(
-              key: const Key('tower_ladder_bands'),
-              painter: _BandBracketPainter(floor),
-            ),
-          ),
-        ),
-        if (jump != null)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _JumpPainter(jump.$1, jump.$2, inkPaper, inkRed),
-              ),
-            ),
-          ),
-        // The weather's signs (rules 29): the sky in force and the next.
-        if (widget.skies.isNotEmpty)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final row = box.maxHeight / towerTop;
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      for (final (kind, at, now) in widget.skies)
-                        Positioned(
-                          key: Key('tower_ladder_sky_${now ? 'now' : 'next'}'),
-                          left: ((box.maxWidth - 20) / 2).roundToDouble(),
-                          top: ((towerTop - at) * row + row / 2 - 10)
-                              .roundToDouble(),
-                          child: TowerSkySign(kind, now: now),
-                        ),
-                      if ((ridden(row), widget.storm)
-                          case (
-                            final sky?,
-                            final at?,
-                          ))
-                        Positioned(
-                          key: const Key('tower_ladder_sky_storm'),
-                          // Riding the next sky's sign: a small storm at its right
-                          // corner on the side of the storm's floor (the top when
-                          // they share it), still inside the rail.
-                          left: ((box.maxWidth - 20) / 2 + 13).roundToDouble(),
-                          top: ((towerTop - sky) * row +
-                                  row / 2 +
-                                  (at < sky ? 3 : -15))
-                              .roundToDouble(),
-                          child: const _StormMark(size: 12, edged: true),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        // The hero's head on the rail: it walks up (or down) to its notch.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final row = box.maxHeight / towerTop;
-                final size = min(row * 1.15, 26.0);
-                // On a short screen the tag above the head would lie over the
-                // notches around it (and the boss numbers): it moves onto the
-                // head's lower edge as a badge instead.
-                final short = row < 20;
-                // With a fork open under the head on a short screen the tag would
-                // cover the lower half of the head and the top of the middle
-                // door's sign: it is left out (the header names the floor).
-                final hideTag =
-                    short && widget.forks.any((f) => f.open != null);
-                return AnimatedBuilder(
-                  animation: _step,
-                  builder: (context, _) => Stack(
-                    children: [
-                      Positioned(
-                        key: const Key('tower_ladder_head'),
-                        left: (box.maxWidth - size) / 2,
-                        top: (towerTop - headFloor) * row + row / 2 - size / 2,
-                        width: size,
-                        height: size,
-                        child: HeadAvatar(id: 'hero', name: '', size: size),
-                      ),
-                      // The floor the head stands on, as a small gold tag above
-                      // it: the head covers the notch's own number.
-                      if (!hideTag)
-                        Positioned(
-                          key: const Key('tower_ladder_number'),
-                          left: 0,
-                          right: 0,
-                          top: max(
-                            0,
-                            (towerTop - headFloor) * row +
-                                row / 2 -
-                                size / 2 -
-                                (short ? -size + 9 : 15),
-                          ),
-                          child: Center(
-                            child: DecoratedBox(
-                              decoration: const BoxDecoration(color: inkRed),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                ),
-                                child: Text(
-                                  '${headFloor.round()}',
-                                  style: label?.copyWith(
-                                    fontFamily: InkFonts.prose,
-                                    fontWeight: FontWeight.w800,
-                                    color: inkPaper,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+            child: LayoutBuilder(builder: (context, box) {
+              final row = box.maxHeight / towerTop;
+              return Stack(clipBehavior: Clip.none, children: [
+                for (final (kind, at, now) in widget.skies)
+                  Positioned(
+                    key: Key('tower_ladder_sky_${now ? 'now' : 'next'}'),
+                    left: ((box.maxWidth - 20) / 2).roundToDouble(),
+                    top: ((towerTop - at) * row + row / 2 - 10).roundToDouble(),
+                    child: TowerSkySign(kind, now: now),
                   ),
-                );
-              },
-            ),
+                if ((ridden(row), widget.storm) case (final sky?, final at?))
+                  Positioned(
+                    key: const Key('tower_ladder_sky_storm'),
+                    // Riding the next sky's sign: a small storm at its right
+                    // corner on the side of the storm's floor (the top when
+                    // they share it), still inside the rail.
+                    left: ((box.maxWidth - 20) / 2 + 13).roundToDouble(),
+                    top: ((towerTop - sky) * row +
+                            row / 2 +
+                            (at < sky ? 3 : -15))
+                        .roundToDouble(),
+                    child: const _StormMark(size: 12, edged: true),
+                  ),
+              ]);
+            }),
           ),
         ),
-      ],
-    );
+      // The hero's head on the rail: it walks up (or down) to its notch.
+      Positioned.fill(
+        child: IgnorePointer(
+          child: LayoutBuilder(builder: (context, box) {
+            final row = box.maxHeight / towerTop;
+            final size = min(row * 1.15, 26.0);
+            // On a short screen the tag above the head would lie over the
+            // notches around it (and the boss numbers): it moves onto the
+            // head's lower edge as a badge instead.
+            final short = row < 20;
+            // With a fork open under the head on a short screen the tag would
+            // cover the lower half of the head and the top of the middle
+            // door's sign: it is left out (the header names the floor).
+            final hideTag = short && widget.forks.any((f) => f.open != null);
+            return AnimatedBuilder(
+              animation: _step,
+              builder: (context, _) => Stack(children: [
+                Positioned(
+                  key: const Key('tower_ladder_head'),
+                  left: (box.maxWidth - size) / 2,
+                  top: (towerTop - headFloor) * row + row / 2 - size / 2,
+                  width: size,
+                  height: size,
+                  child: HeadAvatar(id: 'hero', name: '', size: size),
+                ),
+                // The floor the head stands on, as a small gold tag above
+                // it: the head covers the notch's own number.
+                if (!hideTag)
+                  Positioned(
+                    key: const Key('tower_ladder_number'),
+                    left: 0,
+                    right: 0,
+                    top: max(
+                        0,
+                        (towerTop - headFloor) * row +
+                            row / 2 -
+                            size / 2 -
+                            (short ? -size + 9 : 15)),
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(color: inkRed),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: Text('${headFloor.round()}',
+                              style: label?.copyWith(
+                                  fontFamily: InkFonts.prose,
+                                  fontWeight: FontWeight.w800,
+                                  color: inkPaper,
+                                  height: 1.2)),
+                        ),
+                      ),
+                    ),
+                  ),
+              ]),
+            );
+          }),
+        ),
+      ),
+    ]);
   }
 }
 
@@ -487,13 +438,12 @@ class _BandBracketPainter extends CustomPainter {
         ..strokeWidth = 1.5
         ..color = here ? inkPaper.withValues(alpha: 0.85) : inkSlate;
       canvas.drawPath(
-        Path()
-          ..moveTo(4, top)
-          ..lineTo(0.75, top)
-          ..lineTo(0.75, bottom)
-          ..lineTo(4, bottom),
-        paint,
-      );
+          Path()
+            ..moveTo(4, top)
+            ..lineTo(0.75, top)
+            ..lineTo(0.75, bottom)
+            ..lineTo(4, bottom),
+          paint);
     }
   }
 
@@ -519,12 +469,11 @@ class _BestPainter extends CustomPainter {
       ..close();
     canvas.drawPath(path, Paint()..color = inkGold);
     canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = inkBlack,
-    );
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = inkBlack);
   }
 
   @override
@@ -553,29 +502,23 @@ class _ForkSigns extends StatelessWidget {
   final List<TowerForkMark> forks;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) {
-          final row = box.maxHeight / towerTop;
-          final mid = box.maxWidth / 2;
-          Widget at(TowerDoorKind kind, double cx, double y) => Positioned(
-                left: (cx - _forkBox / 2).roundToDouble(),
-                top: (y - _forkBox / 2).roundToDouble(),
-                child: TowerDoorIcon(kind),
-              );
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (final f in forks) ...[
-                if (f.open case final open?)
-                  for (var i = 0; i < open.length; i++)
-                    at(open[i], mid + (i - 1) * _forkStep, _forkY(f.after, row))
-                else if (f.taken case final taken?)
-                  at(taken, mid, _forkY(f.after, row)),
-              ],
-            ],
-          );
-        },
-      );
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final row = box.maxHeight / towerTop;
+        final mid = box.maxWidth / 2;
+        Widget at(TowerDoorKind kind, double cx, double y) => Positioned(
+            left: (cx - _forkBox / 2).roundToDouble(),
+            top: (y - _forkBox / 2).roundToDouble(),
+            child: TowerDoorIcon(kind));
+        return Stack(clipBehavior: Clip.none, children: [
+          for (final f in forks) ...[
+            if (f.open case final open?)
+              for (var i = 0; i < open.length; i++)
+                at(open[i], mid + (i - 1) * _forkStep, _forkY(f.after, row))
+            else if (f.taken case final taken?)
+              at(taken, mid, _forkY(f.after, row)),
+          ],
+        ]);
+      });
 }
 
 class _ForkPainter extends CustomPainter {
@@ -599,48 +542,33 @@ class _ForkPainter extends CustomPainter {
         for (var i = 0; i < open.length; i++) {
           final cx = mid + (i - 1) * _forkStep;
           canvas.drawRect(
-            Rect.fromCenter(
-              center: Offset(cx, y),
-              width: _forkBox,
-              height: _forkBox,
-            ),
-            fill,
-          );
+              Rect.fromCenter(
+                  center: Offset(cx, y), width: _forkBox, height: _forkBox),
+              fill);
         }
       } else if (taken != null) {
         final box = Rect.fromCenter(
-          center: Offset(mid, y),
-          width: _forkBox + 2,
-          height: _forkBox + 2,
-        );
+            center: Offset(mid, y), width: _forkBox + 2, height: _forkBox + 2);
         canvas.drawRect(box, fill);
         canvas.drawRect(
-          box,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4
-            ..color = inkGold,
-        );
+            box,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4
+              ..color = inkGold);
       } else {
-        final box = Rect.fromCenter(
-          center: Offset(mid, y),
-          width: 22,
-          height: 7,
-        );
+        final box =
+            Rect.fromCenter(center: Offset(mid, y), width: 22, height: 7);
         canvas.drawRect(box, fill);
         canvas.drawRect(
-          box,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1
-            ..color = inkSlate,
-        );
+            box,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
+              ..color = inkSlate);
         for (var i = -1; i <= 1; i++) {
           canvas.drawCircle(
-            Offset(mid + i * 5.5, y),
-            1.2,
-            Paint()..color = inkGrey,
-          );
+              Offset(mid + i * 5.5, y), 1.2, Paint()..color = inkGrey);
         }
       }
     }
@@ -669,13 +597,12 @@ class _SlashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawLine(
-      Offset(0, size.height),
-      Offset(size.width, 0),
-      Paint()
-        ..color = inkGold
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.square,
-    );
+        Offset(0, size.height),
+        Offset(size.width, 0),
+        Paint()
+          ..color = inkGold
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.square);
   }
 
   @override
@@ -693,23 +620,19 @@ class _StormMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final picture = Image.asset(
-      towerSkySignAsset(WeatherKind.rain, storm: true),
-      width: size,
-      height: size,
-      filterQuality: FilterQuality.none,
-    );
+        towerSkySignAsset(WeatherKind.rain, storm: true),
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.none);
     if (!edged) {
       return KeyedSubtree(
-        key: const Key('tower_ladder_sky_storm'),
-        child: picture,
-      );
+          key: const Key('tower_ladder_sky_storm'), child: picture);
     }
     return Container(
       padding: const EdgeInsets.all(0.5),
       decoration: BoxDecoration(
-        color: inkBlack,
-        border: Border.all(color: Palette.warnRed, width: 1),
-      ),
+          color: inkBlack,
+          border: Border.all(color: Palette.warnRed, width: 1)),
       child: picture,
     );
   }

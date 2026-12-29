@@ -54,10 +54,8 @@ class CityChartScreen extends ConsumerStatefulWidget {
 }
 
 class _CityChartScreenState extends ConsumerState<CityChartScreen> {
-  late final Future<CityChart> _stub = CityChart.load(
-    rootBundle,
-    CityChart.saltmouthStub,
-  );
+  late final Future<CityChart> _stub =
+      CityChart.load(rootBundle, CityChart.saltmouthStub);
   bool _fog = false;
 
   // The chart of the story's city, kept while what it is made of holds.
@@ -105,15 +103,13 @@ class _CityChartScreenState extends ConsumerState<CityChartScreen> {
       final district = districts[i];
       if (district == null || !record.districts.containsKey(district)) continue;
       choices.add(c);
-      inputs.add(
-        CityWayInput(
-          id: '${choices.length - 1}',
-          districtId: district,
-          kind: _wayKindOf(journeyStepKindOf(c)),
-          name: c.textFor(french),
-          sceneId: c.nextId,
-        ),
-      );
+      inputs.add(CityWayInput(
+        id: '${choices.length - 1}',
+        districtId: district,
+        kind: _wayKindOf(journeyStepKindOf(c)),
+        name: c.textFor(french),
+        sceneId: c.nextId,
+      ));
     }
     final key = [
       city,
@@ -175,46 +171,41 @@ class _CityChartScreenState extends ConsumerState<CityChartScreen> {
             )
           : live == null
               ? const InkLoading(wordKey: 'loading_map')
-              : Column(
-                  children: [
-                    Expanded(
+              : Column(children: [
+                  Expanded(
                       child: CityChartView(
-                        controlsAtFoot: true,
-                        chart: live.chart,
-                        look: look,
-                        text: _text(),
-                        hereDistrict: ref.watch(partyDistrictProvider),
-                        explored: ref.watch(foundDistrictsProvider),
-                        rulers: cityChartRulersOf(
-                          live.chart,
-                          ref.watch(townRulersProvider),
+                    controlsAtFoot: true,
+                    chart: live.chart,
+                    look: look,
+                    text: _text(),
+                    hereDistrict: ref.watch(partyDistrictProvider),
+                    explored: ref.watch(foundDistrictsProvider),
+                    rulers: cityChartRulersOf(
+                        live.chart, ref.watch(townRulersProvider)),
+                    locked: ref.watch(lockedDistrictsProvider),
+                    phase: ref.watch(dayPhaseProvider),
+                    onWay: (way) {
+                      final i = int.tryParse(way.id);
+                      if (i != null && i < live.choices.length) {
+                        Navigator.of(context).pop(live.choices[i]);
+                      }
+                    },
+                    onWalk: (d) => walkToDistrict(ref, d.id),
+                  )),
+                  if (widget.rungs case final rungs?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: LevelLadder(
+                          lit: LadderRung.town,
+                          open: {LadderRung.town, ...rungs},
+                          palette: ChartPalette.of(look),
+                          onPick: (rung) => Navigator.of(context).pop(rung),
                         ),
-                        locked: ref.watch(lockedDistrictsProvider),
-                        phase: ref.watch(dayPhaseProvider),
-                        onWay: (way) {
-                          final i = int.tryParse(way.id);
-                          if (i != null && i < live.choices.length) {
-                            Navigator.of(context).pop(live.choices[i]);
-                          }
-                        },
-                        onWalk: (d) => walkToDistrict(ref, d.id),
                       ),
                     ),
-                    if (widget.rungs case final rungs?)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: LevelLadder(
-                            lit: LadderRung.town,
-                            open: {LadderRung.town, ...rungs},
-                            palette: ChartPalette.of(look),
-                            onPick: (rung) => Navigator.of(context).pop(rung),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                ]),
     );
   }
 }

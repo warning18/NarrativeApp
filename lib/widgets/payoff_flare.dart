@@ -27,10 +27,8 @@ class PayoffFlare extends StatefulWidget {
 
 class _PayoffFlareState extends State<PayoffFlare>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: Motion.slow,
-  );
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: Motion.slow);
 
   @override
   void initState() {
@@ -84,9 +82,8 @@ class _PayoffFlareState extends State<PayoffFlare>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Palette.goldDark.withValues(alpha: 1 - t),
-                      width: 2,
-                    ),
+                        color: Palette.goldDark.withValues(alpha: 1 - t),
+                        width: 2),
                   ),
                 ),
               ),

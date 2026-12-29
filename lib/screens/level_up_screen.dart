@@ -3,7 +3,6 @@
 // (stat-picks.md), and the stats in their four groups.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../widgets/fit_title.dart';
 import '../widgets/help_hint.dart';
 
@@ -63,10 +62,9 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
     final picksDone = session.pendingStatPicks == 0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: FitTitle(tr(ref, 'level_up')),
-        actions: const [TourInfoButton(topic: TutorialTopic.levelUp)],
-      ),
+      appBar: AppBar(title: FitTitle(tr(ref, 'level_up')), actions: const [
+        TourInfoButton(topic: TutorialTopic.levelUp),
+      ]),
       // Once every pick is taken, a clear way on (the back arrow still
       // works, before and after).
       bottomNavigationBar: picksDone
@@ -75,8 +73,7 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
               child: FilledButton(
                 key: const Key('level_up_done'),
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
+                    minimumSize: const Size.fromHeight(48)),
                 onPressed: () => Navigator.of(context).maybePop(),
                 child: Text(tr(ref, widget.doneLabelKey)),
               ),
@@ -87,9 +84,7 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
               child: ValueListenableBuilder<VoidCallback?>(
                 valueListenable: _take,
                 builder: (context, take, _) => LevelUpTakeButton(
-                  label: tr(ref, 'stat_pick_take'),
-                  onPressed: take,
-                ),
+                    label: tr(ref, 'stat_pick_take'), onPressed: take),
               ),
             ),
       body: TutorialTrigger(
@@ -122,11 +117,10 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
                       Text(
                         '${tr(ref, 'xp_label')} ${session.currentXP} / ${session.xpToNextLevel}',
                         style: const TextStyle(
-                          fontFamily: InkFonts.prose,
-                          fontSize: 12,
-                          color: inkSlate,
-                          fontFeatures: [FontFeature.liningFigures()],
-                        ),
+                            fontFamily: InkFonts.prose,
+                            fontSize: 12,
+                            color: inkSlate,
+                            fontFeatures: [FontFeature.liningFigures()]),
                       ),
                       const Spacer(),
                       // With more than one pick waiting, a quiet count; with
@@ -137,15 +131,12 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
                         child: session.pendingStatPicks > 1
                             ? Text(
                                 tr(ref, 'stat_picks_count').replaceAll(
-                                  '{n}',
-                                  '${session.pendingStatPicks}',
-                                ),
+                                    '{n}', '${session.pendingStatPicks}'),
                                 key: const Key('level_up_points'),
                                 style: const TextStyle(
-                                  fontFamily: InkFonts.prose,
-                                  fontSize: 12,
-                                  color: inkSlate,
-                                ),
+                                    fontFamily: InkFonts.prose,
+                                    fontSize: 12,
+                                    color: inkSlate),
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -162,11 +153,10 @@ class _LevelUpScreenState extends ConsumerState<LevelUpScreen> {
                   ),
                   const SizedBox(height: 12),
                   StatPickPicker(
-                    art: true,
-                    tower: widget.tower,
-                    takeSlot: _take,
-                    previewSlot: _preview,
-                  ),
+                      art: true,
+                      tower: widget.tower,
+                      takeSlot: _take,
+                      previewSlot: _preview),
                 ],
               ),
             ),

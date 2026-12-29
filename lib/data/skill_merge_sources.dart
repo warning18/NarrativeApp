@@ -9,10 +9,7 @@
 /// merge's skill. A Tower copy ([skills]' row with `towerOf`) answers as
 /// its original.
 List<String>? mergeSourcesOf(
-  String skillId,
-  Map<String, dynamic> merges,
-  Map<String, dynamic> skills,
-) {
+    String skillId, Map<String, dynamic> merges, Map<String, dynamic> skills) {
   final row = skills[skillId];
   final id = row is Map && row['towerOf'] is String && row['towerOf'] != ''
       ? row['towerOf'] as String
@@ -31,9 +28,6 @@ List<String>? mergeSourcesOf(
 
 /// Whether [skillId] is a merged skill (it has [mergeSourcesOf]): the flag
 /// for the merge's animation when its face is played.
-bool isMergedSkill(
-  String skillId,
-  Map<String, dynamic> merges,
-  Map<String, dynamic> skills,
-) =>
+bool isMergedSkill(String skillId, Map<String, dynamic> merges,
+        Map<String, dynamic> skills) =>
     mergeSourcesOf(skillId, merges, skills) != null;

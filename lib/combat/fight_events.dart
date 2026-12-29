@@ -316,11 +316,8 @@ class FightFoesRolledEvent {
 /// The fight ended (the "so close" line after a fall, v2.10.437): each
 /// foe's health left and max health, in the foes' order.
 class FightEndedEvent {
-  const FightEndedEvent({
-    required this.won,
-    required this.foeHealth,
-    required this.foeMaxHealth,
-  });
+  const FightEndedEvent(
+      {required this.won, required this.foeHealth, required this.foeMaxHealth});
 
   final bool won;
   final List<int> foeHealth;
@@ -471,27 +468,23 @@ class FightEvents {
 /// The status events of [events] (element_stacks.dart) on [target], in
 /// their order: "Chilled 2/3", "Frozen!", "Shatter!", "Shocked!".
 List<FightStatusEvent> statusEventsOf(
-  FightTarget target,
-  List<StackEvent> events,
-  int round,
-) =>
+        FightTarget target, List<StackEvent> events, int round) =>
     [
       for (final e in events)
         FightStatusEvent(
-          target: target,
-          kind: switch (e.kind) {
-            StackEventKind.chilled => FightStatusKind.chilled,
-            StackEventKind.frozen => FightStatusKind.frozen,
-            StackEventKind.freezeResisted => FightStatusKind.freezeResisted,
-            StackEventKind.shattered => FightStatusKind.shattered,
-            StackEventKind.melted => FightStatusKind.melted,
-            StackEventKind.charged => FightStatusKind.charged,
-            StackEventKind.shocked => FightStatusKind.shocked,
-            StackEventKind.shockResisted => FightStatusKind.shockResisted,
-            StackEventKind.stormCrit => FightStatusKind.stormCrit,
-          },
-          power: e.stacks > 0 ? e.stacks : e.amount,
-          turns: 0,
-          round: round,
-        ),
+            target: target,
+            kind: switch (e.kind) {
+              StackEventKind.chilled => FightStatusKind.chilled,
+              StackEventKind.frozen => FightStatusKind.frozen,
+              StackEventKind.freezeResisted => FightStatusKind.freezeResisted,
+              StackEventKind.shattered => FightStatusKind.shattered,
+              StackEventKind.melted => FightStatusKind.melted,
+              StackEventKind.charged => FightStatusKind.charged,
+              StackEventKind.shocked => FightStatusKind.shocked,
+              StackEventKind.shockResisted => FightStatusKind.shockResisted,
+              StackEventKind.stormCrit => FightStatusKind.stormCrit,
+            },
+            power: e.stacks > 0 ? e.stacks : e.amount,
+            turns: 0,
+            round: round),
     ];

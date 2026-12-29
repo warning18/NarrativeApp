@@ -22,7 +22,6 @@ import 'tower_clan_rank.dart'
 import 'tower_fresh.dart';
 import 'tower_bargains.dart';
 import 'tower_early.dart' show towerCheapMerchantFloorMax;
-
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -150,19 +149,19 @@ List<TowerEventOption> towerEventOptionsOf(TowerEventKind? kind) =>
       TowerEventKind.rival => const [TowerEventOption.fight],
       TowerEventKind.shortcut => const [
           TowerEventOption.takeShortcut,
-          TowerEventOption.standardClimb,
+          TowerEventOption.standardClimb
         ],
       TowerEventKind.parley => const [
           TowerEventOption.talk,
-          TowerEventOption.fight,
+          TowerEventOption.fight
         ],
       TowerEventKind.bargain => const [
           TowerEventOption.accept,
-          TowerEventOption.refuse,
+          TowerEventOption.refuse
         ],
       TowerEventKind.merchant => const [
           TowerEventOption.shop,
-          TowerEventOption.leave,
+          TowerEventOption.leave
         ],
     };
 
@@ -302,20 +301,8 @@ class TowerEventResult {
       other.healed == healed;
 
   @override
-  int get hashCode => Object.hash(
-        kind,
-        roll,
-        total,
-        ability,
-        modifier,
-        dc,
-        passed,
-        from,
-        to,
-        bought.join(','),
-        paid,
-        healed,
-      );
+  int get hashCode => Object.hash(kind, roll, total, ability, modifier, dc,
+      passed, from, to, bought.join(','), paid, healed);
 }
 
 /// What a merchant sells (TowerStockView.kind).
@@ -640,21 +627,14 @@ _Drawn? _drawn(int seed, int floor) {
 /// floor from [towerPeacefulFirstFloor] below the top that holds no floor
 /// event (_drawn). A parley under [towerParleyShare]; the ranges above are
 /// PR 4's stores'.
-_Drawn? _peacefulDrawn(
-  int seed,
-  int floor,
-  int rules, {
-  Map<String, double> memory = const {},
-}) {
+_Drawn? _peacefulDrawn(int seed, int floor, int rules,
+    {Map<String, double> memory = const {}}) {
   if (floor < towerPeacefulFirstFloor || floor >= towerTop || _isGate(floor)) {
     return null;
   }
   if (_drawn(seed, floor) != null) return null;
-  final random = towerRandom(
-    seed,
-    towerPeacefulDraw + floor,
-    TowerStream.board,
-  );
+  final random =
+      towerRandom(seed, towerPeacefulDraw + floor, TowerStream.board);
   final u = random.nextDouble();
   final clanId = towerClans[random.nextInt(towerClans.length)];
   final roll = random.nextInt(20) + 1;
@@ -666,11 +646,8 @@ _Drawn? _peacefulDrawn(
   var merchant = towerMerchantShareOf(rules);
   var bargain = towerBargainShare;
   if (towerMemoryMoves(memory, const ['trader', 'stranger', 'bargain'])) {
-    (merchant, bargain) = towerMemoryStoreShares(
-      memory,
-      merchant,
-      towerBargainShare,
-    );
+    (merchant, bargain) =
+        towerMemoryStoreShares(memory, merchant, towerBargainShare);
   }
   if (u < towerParleyShare + merchant) {
     return _Drawn(TowerEventKind.merchant, 0, roll, clanId: clanId);
@@ -691,25 +668,14 @@ bool _isStore(TowerEventKind kind) =>
 /// [floor9], before the floor-10 one too),
 /// its clan drawn on that floor's own index of the draw (after its first
 /// draw, as _peacefulDrawn reads them).
-_Drawn? _storeDrawn(
-  int seed,
-  int floor,
-  int rules, {
-  bool floor9 = false,
-  Map<String, double> memory = const {},
-}) {
+_Drawn? _storeDrawn(int seed, int floor, int rules,
+    {bool floor9 = false, Map<String, double> memory = const {}}) {
   if (towerShopFloorsOf(rules, floor9: floor9).contains(floor)) {
-    final random = towerRandom(
-      seed,
-      towerPeacefulDraw + floor,
-      TowerStream.board,
-    )..nextDouble();
-    return _Drawn(
-      TowerEventKind.merchant,
-      0,
-      0,
-      clanId: towerClans[random.nextInt(towerClans.length)],
-    );
+    final random =
+        towerRandom(seed, towerPeacefulDraw + floor, TowerStream.board)
+          ..nextDouble();
+    return _Drawn(TowerEventKind.merchant, 0, 0,
+        clanId: towerClans[random.nextInt(towerClans.length)]);
   }
   final drawn = _peacefulDrawn(seed, floor, rules, memory: memory);
   return drawn != null && _isStore(drawn.kind) ? drawn : null;
@@ -727,30 +693,19 @@ _Drawn? _storeOf(TowerRun run, int floor) {
     final drawn = descentStoreAt(run, floor);
     if (drawn == null) return null;
     return _Drawn(
-      drawn.bargain ? TowerEventKind.bargain : TowerEventKind.merchant,
-      0,
-      0,
-      clanId: drawn.clanId,
-    );
+        drawn.bargain ? TowerEventKind.bargain : TowerEventKind.merchant, 0, 0,
+        clanId: drawn.clanId);
   }
   if (!run.doorsOn || !towerForkQuiet(floor)) {
-    return _storeDrawn(
-      run.seed,
-      floor,
-      run.rules,
-      floor9: run.floor9Stall,
-      memory: run.memory,
-    );
+    return _storeDrawn(run.seed, floor, run.rules,
+        floor9: run.floor9Stall, memory: run.memory);
   }
   final id = towerDoorTakenAt(run, floor + 1);
   final store = id == null ? null : towerDoorStoreOf(id);
   if (store == null) return null;
-  return _Drawn(
-    store,
-    0,
-    0,
-    clanId: towerDoorNumbersOf(run.seed, towerForkAt(floor + 1)!).merchantClan,
-  );
+  return _Drawn(store, 0, 0,
+      clanId:
+          towerDoorNumbersOf(run.seed, towerForkAt(floor + 1)!).merchantClan);
 }
 
 /// [next] (the run moved on from [chose], its floor's card picked or
@@ -762,10 +717,8 @@ _Drawn? _storeOf(TowerRun run, int floor) {
 /// spoils). [next] as it is otherwise. Then, on a door climb (rules 12),
 /// the doors of a fork's landing dealt (towerDealDoors).
 TowerRun towerOpenStore(TowerRun chose, TowerRun next, {TowerData? data}) {
-  final opened = towerDealDoors(
-    _withStore(chose, next, data: data),
-    data: data,
-  );
+  final opened =
+      towerDealDoors(_withStore(chose, next, data: data), data: data);
   // A card taken: the clans it antagonised brought up to date (a rival's
   // clan grudge, tower_grudges.dart).
   return data == null ? opened : towerNoteAntagonised(opened, data.clans);
@@ -851,11 +804,8 @@ int? towerExtraBoonPrice(TowerRun run) {
       !towerMarketKeepersAt(run, run.store!).trader) {
     return null;
   }
-  return towerExtraBoonPriceOf(
-    run,
-    run.store!,
-    sworn: run.clanIds.contains(store.clanId),
-  );
+  return towerExtraBoonPriceOf(run, run.store!,
+      sworn: run.clanIds.contains(store.clanId));
 }
 
 /// [run] buying the stall's next extra boon ([towerExtraBoonPrice]): its
@@ -869,14 +819,10 @@ TowerRun towerBuyExtraBoon(TowerRun run, TowerData data, {SimCharacter? hero}) {
   final floor = run.store!;
   final n = towerBoonsBoughtAt(run, floor);
   final cards = towerRunOfferFor(
-    run,
-    data,
-    floor,
-    hero ?? towerHeroOf(run, data),
-    boon: true,
-    levelUp: run.rules >= 2,
-    random: towerRandom(run.seed, floor * 4 + n, TowerStream.stallBoon),
-  );
+      run, data, floor, hero ?? towerHeroOf(run, data),
+      boon: true,
+      levelUp: run.rules >= 2,
+      random: towerRandom(run.seed, floor * 4 + n, TowerStream.stallBoon));
   if (cards.isEmpty) return run;
   final sold = run.bought[floor] ?? const [];
   final id = '$towerStallBoonId${n + 1}';
@@ -928,22 +874,16 @@ bool towerSmithUsedHere(TowerRun run) =>
 /// the smith sees them (towerSmithFacesOf). [hero], when given, is [run]'s
 /// hero already built.
 List<TowerSmithFace> towerSmithableFaces(
-  TowerRun run,
-  TowerData data,
-  int dieIndex, {
-  SimCharacter? hero,
-}) =>
+        TowerRun run, TowerData data, int dieIndex,
+        {SimCharacter? hero}) =>
     towerSmithFacesOf(run, hero ?? towerHeroOf(run, data), dieIndex, data);
 
 /// The skills on the faces of the hero's die [dieIndex] (towerSmithDiceOf's
 /// order), by face index: the smith's lists name them, so a hone is never
 /// paid for an "Attack 1" the die does not play (#1842).
 Map<String, String> towerSmithSkillsOf(
-  TowerRun run,
-  TowerData data,
-  int dieIndex, {
-  SimCharacter? hero,
-}) {
+    TowerRun run, TowerData data, int dieIndex,
+    {SimCharacter? hero}) {
   final dice = towerSmithDiceOf(hero ?? towerHeroOf(run, data));
   if (dieIndex < 0 || dieIndex >= dice.length) return const {};
   return towerDieAssignmentsOf(run, data, dice[dieIndex]);
@@ -953,13 +893,8 @@ Map<String, String> towerSmithSkillsOf(
 /// store on its landing: offered ([towerSmithOffered]), not used here yet,
 /// the face able to take it, the coins paying [towerSmithPriceOf]. [run]
 /// as it is otherwise. [hero], when given, is [run]'s hero already built.
-TowerRun towerSmith(
-  TowerRun run,
-  TowerData data,
-  int dieIndex,
-  int face, {
-  SimCharacter? hero,
-}) {
+TowerRun towerSmith(TowerRun run, TowerData data, int dieIndex, int face,
+    {SimCharacter? hero}) {
   if (!towerSmithOffered(run) || towerSmithUsedHere(run)) return run;
   final price = towerSmithPriceOf(run);
   if (price > run.coins) return run;
@@ -1037,12 +972,8 @@ int towerBargainCostOf(SimCharacter hero) =>
 /// the id goes to TowerRun.bought, and the store's sales so far to
 /// TowerRun.lastEvent (its paid in coins). [hero], when given, is [run]'s
 /// hero already built (towerHeroOf).
-TowerRun towerBuy(
-  TowerRun run,
-  TowerData data,
-  String stockId, {
-  SimCharacter? hero,
-}) {
+TowerRun towerBuy(TowerRun run, TowerData data, String stockId,
+    {SimCharacter? hero}) {
   final store = _openStore(run);
   if (store != null &&
       store.kind == TowerEventKind.merchant &&
@@ -1080,10 +1011,8 @@ TowerRun towerBuy(
       // What the bag has no room for is drunk, as the loot's (#1805).
       potions = min(towerBagCapOf(run), run.potions + towerBundlePotions);
       final drunk = run.potions + towerBundlePotions - potions;
-      health = min(
-        built.maxHealth,
-        run.health + towerOverflowHealOf(run, drunk),
-      );
+      health =
+          min(built.maxHealth, run.health + towerOverflowHealOf(run, drunk));
       paid = towerOverflowCoinsOf(run, drunk);
     case TowerStockKind.boon:
       stallOffer = towerStallBoonFor(run, data, floor, built);
@@ -1171,9 +1100,7 @@ TowerRareKeeper? _rareKeeperDrawnAt(TowerRun run, int floor) {
     return null;
   }
   final keeper = towerRareKeeperOfRoll(
-    towerStrangerRollValue(run.seed, floor, memory: run.memory),
-    floor,
-  );
+      towerStrangerRollValue(run.seed, floor, memory: run.memory), floor);
   if (keeper == null) return null;
   final store = _storeOf(run, floor);
   return store != null && store.kind == TowerEventKind.merchant ? keeper : null;
@@ -1252,9 +1179,8 @@ TowerKeeper towerKeeperOf(TowerRun run, int floor) {
 /// (towerKeeperOf at the stop's own depth, as if traded with), so the
 /// figure by the fire is the one who sells (v2.10.540).
 TowerKeeper descentStopKeeperOf(TowerRun run) => towerKeeperOf(
-      run.copyWith(descentStops: {...run.descentStops, run.floor: 'shop:0'}),
-      run.floor,
-    );
+    run.copyWith(descentStops: {...run.descentStops, run.floor: 'shop:0'}),
+    run.floor);
 
 /// The event the seed draws on [floor] of [run] (a floor event, else the
 /// peaceful draw's), before the climb's state is read.
@@ -1314,12 +1240,8 @@ TowerRun _strangerSold(TowerRun run, int floor, String id, int price) {
 /// replayed by towerHeroOf); the charm clears the next towerCharmFloors
 /// floors (TowerRun.skyClearUntil), the scrap shows the next towerMapFloors
 /// (TowerRun.mapUntil).
-TowerRun _strangerBuy(
-  TowerRun run,
-  TowerData data,
-  String id, {
-  SimCharacter? hero,
-}) {
+TowerRun _strangerBuy(TowerRun run, TowerData data, String id,
+    {SimCharacter? hero}) {
   final floor = run.store!;
   final kind = towerStrangerWareIds[id];
   if (kind == null ||
@@ -1330,35 +1252,25 @@ TowerRun _strangerBuy(
   }
   final price = towerStrangerPriceOf(kind);
   if (price > run.coins) return run;
-  TowerRun card(TowerReward reward) => run.copyWith(
-        stallExtra: {
-          ...run.stallExtra,
-          floor: [...?run.stallExtra[floor], reward],
-        },
-      );
+  TowerRun card(TowerReward reward) => run.copyWith(stallExtra: {
+        ...run.stallExtra,
+        floor: [...?run.stallExtra[floor], reward],
+      });
   final TowerRun next;
   switch (kind) {
     case TowerStockKind.rareCard:
-      final rare = towerStrangerRareOf(
-        run,
-        floor,
-        hero ?? towerHeroOf(run, data),
-      );
+      final rare =
+          towerStrangerRareOf(run, floor, hero ?? towerHeroOf(run, data));
       if (rare == null) return run;
       next = card(TowerReward(TowerRewardKind.rare, id: rare));
     case TowerStockKind.sealedGear:
-      final gear = towerSealedGearOf(
-        run,
-        data,
-        floor,
-        hero ?? towerHeroOf(run, data),
-      );
+      final gear =
+          towerSealedGearOf(run, data, floor, hero ?? towerHeroOf(run, data));
       if (gear == null) return run;
       next = card(TowerReward(TowerRewardKind.gear, id: gear));
     case TowerStockKind.weatherCharm:
       next = run.copyWith(
-        skyClearUntil: max(run.skyClearUntil, floor + towerCharmFloors),
-      );
+          skyClearUntil: max(run.skyClearUntil, floor + towerCharmFloors));
     case TowerStockKind.mapScrap:
       next = run.copyWith(mapUntil: max(run.mapUntil, floor + towerMapFloors));
     default:
@@ -1373,34 +1285,18 @@ TowerRun _strangerBuy(
 /// Whether rare ware [kind] has something for [hero] at the stall after
 /// [floor] of [run] (a recipe to fuse, a skill to raise, a die not owned, a
 /// face to hone, a Relic left, health to win back).
-bool _rareUsable(
-  TowerRun run,
-  TowerData data,
-  SimCharacter hero,
-  int floor,
-  TowerStockKind kind,
-) =>
+bool _rareUsable(TowerRun run, TowerData data, SimCharacter hero, int floor,
+        TowerStockKind kind) =>
     switch (kind) {
-      TowerStockKind.fuseSkills => towerRareFuseCards(
-          hero,
-          data,
-          merge: run.mergeRules,
-        ).isNotEmpty,
+      TowerStockKind.fuseSkills =>
+        towerRareFuseCards(hero, data, merge: run.mergeRules).isNotEmpty,
       TowerStockKind.chosenRank =>
         towerRareRankCards(run, hero, data).isNotEmpty,
-      TowerStockKind.freshSkills => towerRareFreshCards(
-          run,
-          hero,
-          data,
-          floor,
-        ).isNotEmpty,
+      TowerStockKind.freshSkills =>
+        towerRareFreshCards(run, hero, data, floor).isNotEmpty,
       TowerStockKind.masteryDie => towerRareMasteryDieOf(hero, data) != null,
-      TowerStockKind.clanDie => towerRareClanDiceCards(
-          run,
-          hero,
-          data,
-          floor,
-        ).isNotEmpty,
+      TowerStockKind.clanDie =>
+        towerRareClanDiceCards(run, hero, data, floor).isNotEmpty,
       TowerStockKind.trueCut => [
           for (var d = 0; d < towerSmithDiceOf(hero).length; d++)
             ...towerSmithFacesOf(run, hero, d, data),
@@ -1415,13 +1311,8 @@ bool _rareUsable(
 /// The stock of the rare merchant [keeper]'s stall after [floor] of [run]
 /// (TowerEventView.stock): his three wares, each once, each when it has
 /// something for the hero and the coins pay it.
-List<TowerStockView> _rareStockOf(
-  TowerRun run,
-  TowerData data,
-  SimCharacter hero,
-  int floor,
-  TowerRareKeeper keeper,
-) {
+List<TowerStockView> _rareStockOf(TowerRun run, TowerData data,
+    SimCharacter hero, int floor, TowerRareKeeper keeper) {
   final sold = run.bought[floor] ?? const [];
   return [
     for (final kind in towerRareWaresOf(keeper))
@@ -1450,11 +1341,8 @@ List<TowerStockView> _rareStockOf(
               run.stallOffer.isEmpty,
           cardId: switch (kind) {
             // Sold: the one bought here, not the next draw (#1729).
-            TowerStockKind.relic when sold.contains(id) => towerRareRelicSoldAt(
-                run,
-                data,
-                floor,
-              ),
+            TowerStockKind.relic when sold.contains(id) =>
+              towerRareRelicSoldAt(run, data, floor),
             TowerStockKind.masteryDie when sold.contains(id) =>
               towerRareMasteryDieIdOf(hero),
             TowerStockKind.relic => towerRareRelicOf(run, hero, data, floor),
@@ -1475,12 +1363,8 @@ List<TowerStockView> _rareStockOf(
 /// towerTakeStallBoon); the mastery die and the gear are the stall's cards
 /// (TowerRun.stallExtra, replayed by towerHeroOf); Last light sets the
 /// health to the max.
-TowerRun _rareBuy(
-  TowerRun run,
-  TowerData data,
-  String id, {
-  SimCharacter? hero,
-}) {
+TowerRun _rareBuy(TowerRun run, TowerData data, String id,
+    {SimCharacter? hero}) {
   final floor = run.store!;
   final keeper = towerRareKeeperAt(run, floor);
   final kind = towerRareWareIds[id];
@@ -1495,12 +1379,10 @@ TowerRun _rareBuy(
   final price = towerRarePriceOf(kind);
   if (price > run.coins) return run;
   final built = hero ?? towerHeroOf(run, data);
-  TowerRun card(TowerReward reward) => run.copyWith(
-        stallExtra: {
-          ...run.stallExtra,
-          floor: [...?run.stallExtra[floor], reward],
-        },
-      );
+  TowerRun card(TowerReward reward) => run.copyWith(stallExtra: {
+        ...run.stallExtra,
+        floor: [...?run.stallExtra[floor], reward],
+      });
   TowerRun offer(List<TowerReward> cards) => run.copyWith(stallOffer: cards);
   final TowerRun next;
   var healed = 0;
@@ -1545,13 +1427,8 @@ TowerRun _rareBuy(
 /// [run] with rare ware [id] sold at the stall of [floor]: [price] off the
 /// coins, the id in TowerRun.bought, the sale (and [healed]) in
 /// TowerRun.lastEvent.
-TowerRun _rareSold(
-  TowerRun run,
-  int floor,
-  String id,
-  int price, {
-  int healed = 0,
-}) {
+TowerRun _rareSold(TowerRun run, int floor, String id, int price,
+    {int healed = 0}) {
   final sold = _strangerSold(run, floor, id, price);
   if (healed == 0) return sold;
   final last = sold.lastEvent!;
@@ -1583,13 +1460,8 @@ bool towerTrueCutOffered(TowerRun run) {
 /// [dieIndex] (towerSmithDiceOf's order, towerSmithableFaces) honed
 /// [towerTrueCutHones] times, as many as it takes (TowerRun.smithed). [run]
 /// as it is when the cut is not on offer or the face takes no hone.
-TowerRun towerTrueCut(
-  TowerRun run,
-  TowerData data,
-  int dieIndex,
-  int face, {
-  SimCharacter? hero,
-}) {
+TowerRun towerTrueCut(TowerRun run, TowerData data, int dieIndex, int face,
+    {SimCharacter? hero}) {
   if (!towerTrueCutOffered(run)) return run;
   final built = hero ?? towerHeroOf(run, data);
   final faces = towerSmithFacesOf(run, built, dieIndex, data);
@@ -1599,13 +1471,11 @@ TowerRun towerTrueCut(
   final hones = min(towerTrueCutHones, faces[face].honesLeft);
   final key = towerSmithKey(towerSmithDiceOf(built)[dieIndex], face);
   return _rareSold(
-    run.copyWith(
-      smithed: {...run.smithed, key: (run.smithed[key] ?? 0) + hones},
-    ),
-    run.store!,
-    'dice_cut',
-    towerRareTrueCutPrice,
-  );
+      run.copyWith(
+          smithed: {...run.smithed, key: (run.smithed[key] ?? 0) + hones}),
+      run.store!,
+      'dice_cut',
+      towerRareTrueCutPrice);
 }
 
 /// The max health the Stranger's blood price costs [run]'s hero now, or
@@ -1615,10 +1485,8 @@ int? towerBloodCostOf(TowerRun run, TowerData data, {SimCharacter? hero}) {
   if (floor == null ||
       _openStore(run)?.kind != TowerEventKind.merchant ||
       !towerStrangerAt(run, floor) ||
-      !towerStrangerWaresOf(
-        run.seed,
-        floor,
-      ).contains(TowerStockKind.bloodPrice) ||
+      !towerStrangerWaresOf(run.seed, floor)
+          .contains(TowerStockKind.bloodPrice) ||
       (run.bought[floor] ?? const []).contains('blood')) {
     return null;
   }
@@ -1631,13 +1499,8 @@ int? towerBloodCostOf(TowerRun run, TowerData data, {SimCharacter? hero}) {
 /// from the max health for the rest of the climb (TowerRun.bloodCuts), the
 /// health held within the new max. [run] as it is when the price is not on
 /// offer, the face can take no hone, or the cut would leave no health.
-TowerRun towerBloodHone(
-  TowerRun run,
-  TowerData data,
-  int dieIndex,
-  int face, {
-  SimCharacter? hero,
-}) {
+TowerRun towerBloodHone(TowerRun run, TowerData data, int dieIndex, int face,
+    {SimCharacter? hero}) {
   final built = hero ?? towerHeroOf(run, data);
   final cost = towerBloodCostOf(run, data, hero: built);
   if (cost == null || built.maxHealth - cost < 1) return run;
@@ -1648,15 +1511,14 @@ TowerRun towerBloodHone(
   final floor = run.store!;
   final key = towerSmithKey(towerSmithDiceOf(built)[dieIndex], face);
   return _strangerSold(
-    run.copyWith(
-      smithed: {...run.smithed, key: (run.smithed[key] ?? 0) + 1},
-      bloodCuts: {...run.bloodCuts, floor: cost},
-      health: min(run.health, built.maxHealth - cost),
-    ),
-    floor,
-    'blood',
-    0,
-  );
+      run.copyWith(
+        smithed: {...run.smithed, key: (run.smithed[key] ?? 0) + 1},
+        bloodCuts: {...run.bloodCuts, floor: cost},
+        health: min(run.health, built.maxHealth - cost),
+      ),
+      floor,
+      'blood',
+      0);
 }
 
 /// [run] after its bargain's choice (floor events PR 4): only while the
@@ -1666,12 +1528,8 @@ TowerRun towerBloodHone(
 /// point, the health held within the new max. Refused: 0 saved. Either way
 /// the choice is TowerRun.lastEvent, and the store stays open until left.
 /// [hero], when given, is [run]'s hero already built (towerHeroOf).
-TowerRun towerChooseBargain(
-  TowerRun run,
-  TowerData data,
-  bool accept, {
-  SimCharacter? hero,
-}) {
+TowerRun towerChooseBargain(TowerRun run, TowerData data, bool accept,
+    {SimCharacter? hero}) {
   final store = _openStore(run);
   if (store == null || store.kind != TowerEventKind.bargain) return run;
   final floor = run.store!;
@@ -1679,42 +1537,30 @@ TowerRun towerChooseBargain(
   // Fresher Bargains (tower_bargains.dart): another character's deal.
   final deal = towerBargainDealAt(run, floor);
   if (deal != TowerBargainDeal.tally) {
-    final took = towerTakeFreshBargain(
-      run,
-      data,
-      floor,
-      deal,
-      accept,
-      hero: hero,
-    );
+    final took =
+        towerTakeFreshBargain(run, data, floor, deal, accept, hero: hero);
     if (!took.bargains.containsKey(floor)) return run;
     final after = towerHeroOf(took, data).maxHealth;
     return took.copyWith(
-      health: min(took.health, after),
-      lastEvent: TowerEventResult(
-        kind: TowerEventKind.bargain,
-        passed: accept,
-        from: floor,
-        to: floor + 1,
-      ),
-    );
+        health: min(took.health, after),
+        lastEvent: TowerEventResult(
+            kind: TowerEventKind.bargain,
+            passed: accept,
+            from: floor,
+            to: floor + 1));
   }
   // Clan rank 3 with the Tally-Clerk's clan: the cut one step lower.
   final cut = accept
-      ? towerClanBargainCostOf(
-          run,
-          TowerBargainDeal.tally,
-          towerBargainCostOf(hero ?? towerHeroOf(run, data)),
-        )
+      ? towerClanBargainCostOf(run, TowerBargainDeal.tally,
+          towerBargainCostOf(hero ?? towerHeroOf(run, data)))
       : 0;
   final chosen = run.copyWith(
     bargains: {...run.bargains, floor: cut},
     lastEvent: TowerEventResult(
-      kind: TowerEventKind.bargain,
-      passed: accept,
-      from: floor,
-      to: floor + 1,
-    ),
+        kind: TowerEventKind.bargain,
+        passed: accept,
+        from: floor,
+        to: floor + 1),
   );
   if (!accept) return chosen;
   final after = towerHeroOf(chosen, data).maxHealth;
@@ -2009,12 +1855,8 @@ String? towerParleyClanOf(TowerRun run) {
 /// up. Failed, TowerRun.parley true and the floor's fight. Either way the
 /// talk's end is TowerRun.lastEvent. [hero], when given, is [run]'s hero
 /// already built (towerHeroOf): the check's modifier is read from it.
-TowerRun towerChooseParley(
-  TowerRun run,
-  TowerData data,
-  bool talk, {
-  SimCharacter? hero,
-}) {
+TowerRun towerChooseParley(TowerRun run, TowerData data, bool talk,
+    {SimCharacter? hero}) {
   if (run.status != TowerStatus.climbing || run.parley != null) return run;
   final event = _eventOf(run);
   if (event == null || event.kind != TowerEventKind.parley) return run;
@@ -2023,11 +1865,7 @@ TowerRun towerChooseParley(
   final TowerEventResult result;
   if (run.clanIds.contains(event.clanId)) {
     result = TowerEventResult(
-      kind: TowerEventKind.parley,
-      passed: true,
-      from: from,
-      to: from + 1,
-    );
+        kind: TowerEventKind.parley, passed: true, from: from, to: from + 1);
   } else {
     final ability = towerParleyAbilityOf(from);
     final dc = towerSetbackDcOf(from);
@@ -2052,31 +1890,28 @@ TowerRun towerChooseParley(
   // The parley's floor was stood on (talked past, not jumped over): it is
   // not among TowerRun.skippedFloors.
   final landed = _land(
-    run.copyWith(
-      lastEvent: result,
-      parleyClans: {
-        ...run.parleyClans,
-        event.clanId: (run.parleyClans[event.clanId] ?? 0) + 1,
-      },
-      clearShortcut: true,
-      clearParley: true,
-      clearStore: true,
-    ),
-    from,
-    from + 1,
-    data,
-  );
+      run.copyWith(
+          lastEvent: result,
+          parleyClans: {
+            ...run.parleyClans,
+            event.clanId: (run.parleyClans[event.clanId] ?? 0) + 1,
+          },
+          clearShortcut: true,
+          clearParley: true,
+          clearStore: true),
+      from,
+      from + 1,
+      data);
   // The last landing: a Level Up earned by the talk is dealt here, no floor
   // won is left to deal it (#1842).
   if (landed.rules >= 2 &&
       landed.floor >= towerTop &&
       towerLevelUpsPending(landed) > 0) {
     final dealt = towerDealTable(
-      landed.copyWith(floor: from, status: TowerStatus.choosing),
-      data,
-      towerHeroOf(landed, data),
-      TowerTableKind.levelUp,
-    );
+        landed.copyWith(floor: from, status: TowerStatus.choosing),
+        data,
+        towerHeroOf(landed, data),
+        TowerTableKind.levelUp);
     if (dealt.hasTable) return dealt;
   }
   // A fixed shop is on the landing however its floor was passed (#1808).
@@ -2084,9 +1919,8 @@ TowerRun towerChooseParley(
       _fixedShopUnseen(run, from) &&
       _storeOf(run, from) != null;
   return towerDealDoors(
-    data: data,
-    shop ? towerNoteStoreSeen(landed.copyWith(store: from)) : landed,
-  );
+      data: data,
+      shop ? towerNoteStoreSeen(landed.copyWith(store: from)) : landed);
 }
 
 /// The floor after the last gate (warden or boss) below [floor]: 1 when
@@ -2116,11 +1950,8 @@ int towerSetbackFallOf(TowerRun run, int fall) =>
 /// floor met again gives a view with [TowerEventView.kind] null and
 /// [TowerEventView.revisit] true. [hero], when given, is [run]'s hero
 /// already built (towerHeroOf): a test's modifier is read from it.
-TowerEventView? towerEventOf(
-  TowerRun run,
-  TowerData data, {
-  SimCharacter? hero,
-}) {
+TowerEventView? towerEventOf(TowerRun run, TowerData data,
+    {SimCharacter? hero}) {
   // A descent has no floor events (events 0) but its stops open stores.
   if ((run.events < 1 && !run.isDescent) || run.isOver) return null;
   final store = _openStore(run);
@@ -2136,10 +1967,8 @@ TowerEventView? towerEventOf(
     case TowerEventKind.test:
       final ability = towerSetbackAbilityOf(floor);
       final dc = towerSetbackDcOf(floor);
-      final modifier = towerCheckModifierOf(
-        hero ?? towerHeroOf(run, data),
-        ability,
-      );
+      final modifier =
+          towerCheckModifierOf(hero ?? towerHeroOf(run, data), ability);
       return TowerEventView(
         kind: TowerEventKind.test,
         floor: floor,
@@ -2150,10 +1979,8 @@ TowerEventView? towerEventOf(
         modifier: modifier,
         picksBeforeCheck: towerPicksBeforeSetback(run),
         chance: checkChance(modifier: modifier, dc: dc),
-        fallTo: _towerSetbackFallTo(
-          floor,
-          towerSetbackFallOf(run, event!.fall),
-        ),
+        fallTo:
+            _towerSetbackFallTo(floor, towerSetbackFallOf(run, event!.fall)),
         gain: 1,
         background: _towerEventBackgroundOf(TowerEventKind.test),
         result: run.lastEvent,
@@ -2170,15 +1997,10 @@ TowerEventView? towerEventOf(
         result: run.lastEvent,
       );
     case TowerEventKind.shortcut:
-      final tough = towerShortcutFloor(
-        towerFloorsFor(
-          run.seed,
-          data.enemies,
+      final tough = towerShortcutFloor(towerFloorsFor(run.seed, data.enemies,
           heat: run.heat,
           rules: run.rules,
-          armour: run.armourMeter,
-        )[floor - 1],
-      );
+          armour: run.armourMeter)[floor - 1]);
       final landsOn = _shortcutLandsOn(run, floor, event!.fall);
       return TowerEventView(
         kind: TowerEventKind.shortcut,
@@ -2236,11 +2058,7 @@ TowerEventView? towerEventOf(
 /// The view of the store [store] open on [run]'s landing (floor events
 /// PR 4): TowerEventView.storeOpen.
 TowerEventView _storeView(
-  TowerRun run,
-  TowerData data,
-  _Drawn store,
-  SimCharacter? hero,
-) {
+    TowerRun run, TowerData data, _Drawn store, SimCharacter? hero) {
   final floor = run.store!;
   final built = hero ?? towerHeroOf(run, data);
   final setbacksLeft = max(0, towerSetbacksPerRun - run.setbacks);
@@ -2254,10 +2072,7 @@ TowerEventView _storeView(
       revisit: false,
       setbacksLeft: setbacksLeft,
       maxHealthCost: towerClanBargainCostOf(
-        run,
-        TowerBargainDeal.tally,
-        towerBargainCostOf(built),
-      ),
+          run, TowerBargainDeal.tally, towerBargainCostOf(built)),
       deal: deal,
       dealCost: numbers.cost,
       dealGain: numbers.gain,
@@ -2400,33 +2215,26 @@ TowerRun _land(TowerRun next, int from, int to, TowerData data) {
     for (var f = from + 1; f < to; f++) f,
   };
   var landed = next.copyWith(
-    floor: to,
-    crest: max(next.crest, to - 1),
-    skippedFloors: skipped.length == next.skippedFloors.length
-        ? null
-        : (skipped.toList()..sort()),
-  );
+      floor: to,
+      crest: max(next.crest, to - 1),
+      skippedFloors: skipped.length == next.skippedFloors.length
+          ? null
+          : (skipped.toList()..sort()));
   if (next.rules >= 2) {
-    final floors = towerFloorsFor(
-      next.seed,
-      data.enemies,
-      events: next.events,
-      heat: next.heat,
-      rules: next.rules,
-      armour: next.armourMeter,
-    );
-    landed = landed.copyWith(
-      xp: {
-        ...next.xp,
-        for (var f = next.heightCleared + 1; f <= to - 1; f++)
-          if (!next.xp.containsKey(f)) f: towerXpFor(floors[f - 1]),
-      },
-    );
+    final floors = towerFloorsFor(next.seed, data.enemies,
+        events: next.events,
+        heat: next.heat,
+        rules: next.rules,
+        armour: next.armourMeter);
+    landed = landed.copyWith(xp: {
+      ...next.xp,
+      for (var f = next.heightCleared + 1; f <= to - 1; f++)
+        if (!next.xp.containsKey(f)) f: towerXpFor(floors[f - 1]),
+    });
   }
   final after = towerHeroOf(landed, data).maxHealth;
   return landed.copyWith(
-    health: (next.health + after - before).clamp(1, after),
-  );
+      health: (next.health + after - before).clamp(1, after));
 }
 
 /// The rival's end after [run]'s fight of its floor, won in [rounds]
@@ -2480,13 +2288,8 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
       if (won.shortcut != true) return next;
       final to = _shortcutLandsOn(won, from, event.fall);
       final landed = _land(next, from, to, data).copyWith(
-        lastEvent: TowerEventResult(
-          kind: TowerEventKind.shortcut,
-          passed: true,
-          from: from,
-          to: to,
-        ),
-      );
+          lastEvent: TowerEventResult(
+              kind: TowerEventKind.shortcut, passed: true, from: from, to: to));
       // The card on landing (the proposal's "card on landing"): the floor
       // below the landing deals its offer, as the one just won would.
       final hero = towerHeroOf(landed, data);
@@ -2494,31 +2297,26 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
       // Level Ups waiting), as a floor won does.
       if (landed.rules >= 2) {
         final dealt = towerDealTable(
-          landed.copyWith(floor: to - 1, status: TowerStatus.choosing),
-          data,
-          hero,
-          TowerTableKind.loot,
-        );
+            landed.copyWith(floor: to - 1, status: TowerStatus.choosing),
+            data,
+            hero,
+            TowerTableKind.loot);
         return dealt.hasTable ? dealt : landed;
       }
       final offer = towerRunOfferFor(landed, data, to - 1, hero);
       if (offer.isEmpty) return landed;
       return landed.copyWith(
-        floor: to - 1,
-        status: TowerStatus.choosing,
-        offer: offer,
-      );
+          floor: to - 1, status: TowerStatus.choosing, offer: offer);
     case TowerEventKind.test:
       if (towerEventModalOn &&
           !won.checkPending &&
           next.status == TowerStatus.climbing &&
           next.floor == from + 1) {
         return next.copyWith(
-          status: TowerStatus.choosing,
-          floor: from,
-          offer: const [],
-          checkPending: true,
-        );
+            status: TowerStatus.choosing,
+            floor: from,
+            offer: const [],
+            checkPending: true);
       }
       final hero = towerHeroOf(next, data);
       final ability = towerSetbackAbilityOf(from);
@@ -2549,13 +2347,10 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
             : next.copyWith(
                 // The rare Brimming card's too (#1837).
                 health: min(
-                  hero.maxHealth,
-                  next.health + towerOverflowHealOf(next, 1),
-                ),
+                    hero.maxHealth, next.health + towerOverflowHealOf(next, 1)),
                 coins: next.coins + towerOverflowCoinsOf(next, 1),
                 coinsEarned: next.coinsEarned + towerOverflowCoinsOf(next, 1),
-                lastEvent: result,
-              );
+                lastEvent: result);
       }
       return next.copyWith(
         floor: to,
@@ -2581,9 +2376,6 @@ TowerRun towerAfterEvent(TowerRun won, TowerRun next, TowerData data) {
 TowerRun towerResolveCheck(TowerRun run, TowerData data) {
   if (!run.checkPending || run.status != TowerStatus.choosing) return run;
   final next = run.copyWith(
-    status: TowerStatus.climbing,
-    floor: run.floor + 1,
-    checkPending: false,
-  );
+      status: TowerStatus.climbing, floor: run.floor + 1, checkPending: false);
   return towerOpenStore(run, towerAfterEvent(run, next, data), data: data);
 }

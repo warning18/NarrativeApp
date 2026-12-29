@@ -109,7 +109,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Attack', 1.0),
     ('Defend', 1.0),
     ('Skill', 0.6),
-    ('Skill', 0.6),
+    ('Skill', 0.6)
   ],
   'arcane_die': [
     ('Skill', 0.7),
@@ -121,13 +121,13 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Attack', 1.0),
     ('Defend', 1.0),
     ('Skill', 0.6),
-    ('Attack', 1.0),
+    ('Attack', 1.0)
   ],
   'berserker_die': [
     ('Attack', 1.0),
     ('Skill', 0.6),
     ('Skill', 0.4),
-    ('Attack', 1.0),
+    ('Attack', 1.0)
   ],
   'bulwark_die': [
     ('Defend', 1.0),
@@ -135,7 +135,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.6),
     ('Attack', 0.8),
     ('Skill', 0.6),
-    ('Heal', 0.6),
+    ('Heal', 0.6)
   ],
   'chorus_die': [
     ('Attack', 1.0),
@@ -149,7 +149,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Heal', 1.0),
     ('Attack', 1.0),
     ('Defend', 1.0),
-    ('Heal', 1.0),
+    ('Heal', 1.0)
   ],
   'cinder_die': [
     ('Attack', 1.0),
@@ -157,7 +157,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Defend', 0.7),
     ('Skill', 0.7),
     ('Attack', 0.9),
-    ('Defend', 0.5),
+    ('Defend', 0.5)
   ],
   'court_die': [
     ('Attack', 1.0),
@@ -167,7 +167,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Defend', 1.0),
     ('Attack', 0.9),
     ('Skill', 0.5),
-    ('Mana', 0.5),
+    ('Mana', 0.5)
   ],
   'flame_die': [
     ('Skill', 0.8),
@@ -177,7 +177,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Heal', 0.6),
     ('Skill', 0.6),
     ('Attack', 1.0),
-    ('Skill', 0.6),
+    ('Skill', 0.6)
   ],
   'frost_die': [
     ('Attack', 1.0),
@@ -187,7 +187,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Heal', 0.6),
     ('Skill', 0.5),
     ('Attack', 1.0),
-    ('Defend', 1.0),
+    ('Defend', 1.0)
   ],
   'gambler_die': [
     ('Attack', 0.6),
@@ -201,7 +201,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Heal', 1.0),
     ('Attack', 1.0),
     ('Defend', 1.0),
-    ('Heal', 1.0),
+    ('Heal', 1.0)
   ],
   'greenwood_die': [
     ('Attack', 1.0),
@@ -211,7 +211,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.6),
     ('Mana', 1.0),
     ('Attack', 1.0),
-    ('Defend', 1.0),
+    ('Defend', 1.0)
   ],
   'grosh_die': [
     ('Attack', 1.0),
@@ -219,13 +219,13 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.5),
     ('Skill', 0.5),
     ('Skill', 0.4),
-    ('Heal', 0.5),
+    ('Heal', 0.5)
   ],
   'headsman_die': [
     ('Attack', 1.0),
     ('Attack', 1.0),
     ('Skill', 0.6),
-    ('Defend', 1.0),
+    ('Defend', 1.0)
   ],
   'holy_die': [
     ('Heal', 1.0),
@@ -233,7 +233,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.6),
     ('Skill', 0.6),
     ('Skill', 0.5),
-    ('Mana', 0.8),
+    ('Mana', 0.8)
   ],
   'hound_die': [
     ('Attack', 1.0),
@@ -241,7 +241,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Defend', 1.0),
     ('Defend', 1.0),
     ('Skill', 1.0),
-    ('Heal', 1.0),
+    ('Heal', 1.0)
   ],
   'huntsman_die': [
     ('Attack', 1.0),
@@ -251,7 +251,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Defend', 1.0),
     ('Skill', 0.4),
     ('Attack', 1.0),
-    ('Defend', 1.0),
+    ('Defend', 1.0)
   ],
   'iron_die': [
     ('Attack', 1.0),
@@ -259,7 +259,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.6),
     ('Attack', 1.0),
     ('Skill', 0.6),
-    ('Skill', 0.6),
+    ('Skill', 0.6)
   ],
   'lantern_die': [
     ('Attack', 1.0),
@@ -267,7 +267,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.8),
     ('Defend', 1.0),
     ('Attack', 0.9),
-    ('Skill', 0.6),
+    ('Skill', 0.6)
   ],
   'liora_die': [
     ('Attack', 1.0),
@@ -275,7 +275,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.5),
     ('Skill', 0.4),
     ('Heal', 0.6),
-    ('Skill', 0.4),
+    ('Skill', 0.4)
   ],
   'malrik_die': [
     ('Attack', 1.0),
@@ -283,7 +283,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.5),
     ('Skill', 0.5),
     ('Skill', 0.4),
-    ('Skill', 0.4),
+    ('Skill', 0.4)
   ],
   'ossuary_die': [
     ('Attack', 1.1),
@@ -295,7 +295,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Attack', 1.0),
     ('Defend', 0.6),
     ('Heal', 0.6),
-    ('Attack', 1.0),
+    ('Attack', 1.0)
   ],
   'pilgrim_die': [
     ('Heal', 1.0),
@@ -303,7 +303,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Attack', 1.0),
     ('Skill', 0.3),
     ('Skill', 0.5),
-    ('Defend', 0.8),
+    ('Defend', 0.8)
   ],
   'sage_die': [
     ('Mana', 1.0),
@@ -315,13 +315,13 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Attack', 1.0),
     ('Defend', 1.0),
     ('Heal', 1.0),
-    ('Attack', 1.0),
+    ('Attack', 1.0)
   ],
   'shadow_die': [
     ('Attack', 1.0),
     ('Skill', 0.5),
     ('Skill', 0.6),
-    ('Skill', 0.4),
+    ('Skill', 0.4)
   ],
   'starter_die': [
     ('Attack', 1.0),
@@ -329,13 +329,13 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.6),
     ('Defend', 1.0),
     ('Skill', 0.6),
-    ('Skill', 0.6),
+    ('Skill', 0.6)
   ],
   'stone_die': [
     ('Attack', 1.0),
     ('Skill', 0.5),
     ('Skill', 0.5),
-    ('Skill', 0.4),
+    ('Skill', 0.4)
   ],
   'storm_die': [
     ('Attack', 1.0),
@@ -347,7 +347,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Attack', 1.0),
     ('Defend', 0.6),
     ('Skill', 0.6),
-    ('Attack', 1.0),
+    ('Attack', 1.0)
   ],
   'tally_die': [
     ('Attack', 1.0),
@@ -361,7 +361,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Defend', 0.8),
     ('Attack', 1.0),
     ('Attack', 1.0),
-    ('Heal', 0.8),
+    ('Heal', 0.8)
   ],
   'tearglass_die': [
     ('Attack', 1.2),
@@ -375,7 +375,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Heal', 1.0),
     ('Attack', 1.0),
     ('Defend', 1.0),
-    ('Heal', 1.0),
+    ('Heal', 1.0)
   ],
   'tempest_die': [
     ('Attack', 1.0),
@@ -389,7 +389,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Heal', 1.0),
     ('Attack', 1.0),
     ('Defend', 1.0),
-    ('Heal', 1.0),
+    ('Heal', 1.0)
   ],
   'tide_die': [
     ('Heal', 0.8),
@@ -399,7 +399,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.6),
     ('Skill', 0.6),
     ('Attack', 1.0),
-    ('Skill', 0.6),
+    ('Skill', 0.6)
   ],
   'tobin_die': [
     ('Attack', 1.0),
@@ -407,13 +407,13 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.5),
     ('Skill', 0.4),
     ('Skill', 0.4),
-    ('Heal', 0.6),
+    ('Heal', 0.6)
   ],
   'twinfang_die': [
     ('Attack', 1.0),
     ('Skill', 0.4),
     ('Skill', 0.5),
-    ('Skill', 0.6),
+    ('Skill', 0.6)
   ],
   'vess_die': [
     ('Attack', 1.0),
@@ -423,7 +423,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.3),
     ('Heal', 0.5),
     ('Attack', 1.0),
-    ('Defend', 1.0),
+    ('Defend', 1.0)
   ],
   'vigil_die': [
     ('Attack', 1.0),
@@ -433,7 +433,7 @@ const Map<String, List<(String, double)>> foeDieFaces = {
     ('Skill', 0.5),
     ('Mana', 0.4),
     ('Skill', 0.6),
-    ('Attack', 1.0),
+    ('Attack', 1.0)
   ],
   'void_die': [('Skill', 0.35), ('Skill', 0.7), ('Heal', 0.8), ('Attack', 1.2)],
 };
@@ -547,9 +547,8 @@ FoeDieRoll rollFoeDie({
     final gate = switch (m['condition']?.toString() ?? 'Always') {
       'OnLowHealth' =>
         healthPercent <= ((m['healthThreshold'] as num?)?.toDouble() ?? 0),
-      'OnHitByElement' => elementsHitThisRound.contains(
-          m['requiredElement']?.toString() ?? '',
-        ),
+      'OnHitByElement' =>
+        elementsHitThisRound.contains(m['requiredElement']?.toString() ?? ''),
       _ => true,
     };
     if (gate) open.add((m, enemyIntentOf(skill)));
@@ -568,10 +567,8 @@ FoeDieRoll rollFoeDie({
   final heals = of({EnemyIntent.heal});
 
   // The plain blow weighs as a move that always fires.
-  Map<String, dynamic>? pick(
-    List<Map<String, dynamic>> moves, {
-    bool withBlow = false,
-  }) {
+  Map<String, dynamic>? pick(List<Map<String, dynamic>> moves,
+      {bool withBlow = false}) {
     if (moves.isEmpty) return null;
     final weights = [
       for (final m in moves) max(1.0, (m['chance'] as num?)?.toDouble() ?? 100),
@@ -630,12 +627,11 @@ FoeDieRoll rollFoeDie({
   // played. No extra draw: every move is as before.
   final shown = foeShownFace(faces, face, foeFaceTypeOfMove(move));
   return FoeDieRoll(
-    dieId: dieId,
-    face: shown,
-    faceType: faces[shown].$1,
-    move: move,
-    rolledFace: face,
-  );
+      dieId: dieId,
+      face: shown,
+      faceType: faces[shown].$1,
+      move: move,
+      rolledFace: face);
 }
 
 /// The face type of the move [move] plays: the plain blow an Attack, a

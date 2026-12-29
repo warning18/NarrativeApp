@@ -37,21 +37,14 @@ Future<({bool yes, bool mute})> showPracticeOfferSheet(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: Palette.practiceEdge,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text(title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                          color: Palette.practiceEdge,
+                          fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  Text(
-                    body,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Palette.practiceInk,
-                      height: 1.3,
-                    ),
-                  ),
+                  Text(body,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: Palette.practiceInk, height: 1.3)),
                   if (muteLabel != null)
                     StatefulBuilder(
                       builder: (context, setState) => CheckboxListTile(
@@ -66,39 +59,32 @@ Future<({bool yes, bool mute})> showPracticeOfferSheet(
                       ),
                     ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton(
-                          key: const Key('practice_offer_yes'),
-                          onPressed: () => Navigator.of(sheetContext).pop(true),
-                          style: FilledButton.styleFrom(
+                  Row(children: [
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('practice_offer_yes'),
+                        onPressed: () => Navigator.of(sheetContext).pop(true),
+                        style: FilledButton.styleFrom(
                             backgroundColor: Palette.practiceGreen,
                             foregroundColor: Palette.apolloCream,
-                            minimumSize: const Size.fromHeight(46),
-                          ),
-                          child: Text(play),
-                        ),
+                            minimumSize: const Size.fromHeight(46)),
+                        child: Text(play),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton(
-                          key: const Key('practice_offer_no'),
-                          onPressed: () =>
-                              Navigator.of(sheetContext).pop(false),
-                          style: OutlinedButton.styleFrom(
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('practice_offer_no'),
+                        onPressed: () => Navigator.of(sheetContext).pop(false),
+                        style: OutlinedButton.styleFrom(
                             foregroundColor: Palette.practiceEdge,
                             side: const BorderSide(
-                              color: Palette.practiceEdge,
-                              width: 2,
-                            ),
-                            minimumSize: const Size.fromHeight(46),
-                          ),
-                          child: Text(skip),
-                        ),
+                                color: Palette.practiceEdge, width: 2),
+                            minimumSize: const Size.fromHeight(46)),
+                        child: Text(skip),
                       ),
-                    ],
-                  ),
+                    ),
+                  ]),
                 ],
               ),
             ),

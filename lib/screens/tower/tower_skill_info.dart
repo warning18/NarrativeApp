@@ -42,11 +42,8 @@ int towerSkillRank(WidgetRef ref, String skillId) {
 /// hero's rank). [faceType] is set for a basic skill ('Attack', 'Defend'...),
 /// which adds the bonus its rank gives to every face of that kind.
 Future<void> showTowerSkillInfo(
-  BuildContext context,
-  WidgetRef ref,
-  String skillId, {
-  String? faceType,
-}) {
+    BuildContext context, WidgetRef ref, String skillId,
+    {String? faceType}) {
   final lang = ref.read(appLanguageProvider);
   // The Tower hero's calling words its labels (app_strings.dart).
   final calling = ref.read(towerProvider).value?.run?.professionId;
@@ -55,11 +52,8 @@ Future<void> showTowerSkillInfo(
   final skill = towerSkillWordsRow(skillId, data?.skills[skillId]);
   final element = skill['element']?.toString();
   final cost = (skill['cost'] as num?)?.toInt() ?? 0;
-  final description = skillDescriptionOf(
-    skill,
-    language: lang,
-    calling: calling,
-  );
+  final description =
+      skillDescriptionOf(skill, language: lang, calling: calling);
   final rank = towerSkillRank(ref, skillId);
   // What the blow does to the foes beside its target, as the offer card says
   // it ("others N": Whirlwind, Rain of Arrows).
@@ -67,13 +61,10 @@ Future<void> showTowerSkillInfo(
   final extras = SkillExtras.fromRecord(skill);
   final power = run == null || data == null
       ? null
-      : skillPowerAt(
-          skill,
-          rank,
+      : skillPowerAt(skill, rank,
           baseDamage: towerHeroOf(run, data).baseDamage,
           wardRanks: run.wardRanks,
-          rankFloor: run.rankFloor,
-        );
+          rankFloor: run.rankFloor);
   final splash = power?.kind == SkillPowerKind.damage
       ? (power!.value * extras.splashShare).round()
       : 0;
@@ -88,14 +79,11 @@ Future<void> showTowerSkillInfo(
       MapEntry(t('tower_skill_rank'), '$rank'),
       if (faceType != null && rank > 0)
         MapEntry(
-          t('tower_skill_bonus'),
-          '+$rank ${t(towerBasicUnitKey(faceType))}',
-        ),
+            t('tower_skill_bonus'), '+$rank ${t(towerBasicUnitKey(faceType))}'),
       if (splash > 0)
         MapEntry(
-          t(extras.splashTargets == 1 ? 'splash_label_one' : 'splash_label'),
-          '$splash',
-        ),
+            t(extras.splashTargets == 1 ? 'splash_label_one' : 'splash_label'),
+            '$splash'),
       if (element != null && element != 'None')
         MapEntry(t('element_label'), element),
       if (cost > 0) MapEntry(t('cost_label'), '$cost'),

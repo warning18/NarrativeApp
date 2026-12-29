@@ -36,10 +36,7 @@ class FoeCrumble extends StatefulWidget {
 class _FoeCrumbleState extends State<FoeCrumble>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: Motion.slow * 4,
-    value: widget.still ? 1 : 0,
-  );
+      vsync: this, duration: Motion.slow * 4, value: widget.still ? 1 : 0);
 
   @override
   void initState() {
@@ -64,12 +61,11 @@ class _FoeCrumbleState extends State<FoeCrumble>
             : CustomPaint(
                 key: const Key('foe_crumble'),
                 painter: _CrumblePainter(
-                  widget.image,
-                  widget.src,
-                  widget.cell ?? math.max(1, (widget.src.height / 56).round()),
-                  _c.value,
-                ),
-              ),
+                    widget.image,
+                    widget.src,
+                    widget.cell ??
+                        math.max(1, (widget.src.height / 56).round()),
+                    _c.value)),
       ),
     );
   }
@@ -99,11 +95,7 @@ class _CrumblePainter extends CustomPainter {
         final leaves = (r / rows) * .5 + noise * .3;
         final dst = Rect.fromLTWH(c * w, r * h, w + .5, h + .5);
         final from = Rect.fromLTWH(
-          src.left + c * cell,
-          src.top + r * cell,
-          cell * 1.0,
-          cell * 1.0,
-        );
+            src.left + c * cell, src.top + r * cell, cell * 1.0, cell * 1.0);
         if (t < leaves) {
           canvas.drawImageRect(image, from, dst, plain);
           continue;
@@ -121,12 +113,8 @@ class _CrumblePainter extends CustomPainter {
           0, 0, 1, 0, lift * .8,
           0, 0, 0, 1 - u, 0,
         ]);
-        canvas.drawImageRect(
-          image,
-          from,
-          dst.shift(Offset(drift, -rise - math.sin(u * math.pi) * 3)),
-          paint,
-        );
+        canvas.drawImageRect(image, from,
+            dst.shift(Offset(drift, -rise - math.sin(u * math.pi) * 3)), paint);
       }
     }
   }

@@ -100,14 +100,11 @@ class RimePassivesStrip extends StatelessWidget {
       runSpacing: 4,
       children: [
         if (held.isNotEmpty) ...[
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 10,
-              letterSpacing: 0.5,
-              color: Palette.goldLight.withValues(alpha: 0.9),
-            ),
-          ),
+          Text(title,
+              style: TextStyle(
+                  fontSize: 10,
+                  letterSpacing: 0.5,
+                  color: Palette.goldLight.withValues(alpha: 0.9))),
           const SizedBox(width: 6),
         ],
         for (final s in held)
@@ -124,21 +121,15 @@ class RimePassivesStrip extends StatelessWidget {
                   border: Border.all(color: ice),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    RimePassiveIcon(s),
-                    const SizedBox(width: 3),
-                    Text(
-                      nameOf(s),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  RimePassiveIcon(s),
+                  const SizedBox(width: 3),
+                  Text(nameOf(s),
                       style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: ice,
-                      ),
-                    ),
-                  ],
-                ),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: ice)),
+                ]),
               ),
             ),
           ),

@@ -80,13 +80,11 @@ class _RenderBehindPieces extends RenderProxyBox {
     holes.sort((a, b) => (b.width * b.height).compareTo(a.width * a.height));
     final keep = <Rect>[];
     for (final h in holes) {
-      if (keep.any(
-        (o) =>
-            o.left <= h.left &&
-            o.top <= h.top &&
-            o.right >= h.right &&
-            o.bottom >= h.bottom,
-      )) {
+      if (keep.any((o) =>
+          o.left <= h.left &&
+          o.top <= h.top &&
+          o.right >= h.right &&
+          o.bottom >= h.bottom)) {
         continue;
       }
       if (keep.length < weatherHolesMax) keep.add(h);
@@ -108,10 +106,7 @@ class _RenderBehindPieces extends RenderProxyBox {
         union.addRect(h);
       }
       _lastPath = Path.combine(
-        PathOperation.difference,
-        Path()..addRect(bounds),
-        union,
-      );
+          PathOperation.difference, Path()..addRect(bounds), union);
       _lastKeep = keep;
       _lastBounds = bounds;
     }
@@ -126,9 +121,7 @@ class _RenderBehindPieces extends RenderProxyBox {
   Rect? _seen(RenderBox box) {
     if (!box.attached || !box.hasSize || box.size.isEmpty) return null;
     var rect = MatrixUtils.transformRect(
-      box.getTransformTo(this),
-      Offset.zero & box.size,
-    );
+        box.getTransformTo(this), Offset.zero & box.size);
     var alpha = 1.0;
     RenderObject child = box;
     for (RenderObject? p = box.parent; p != null; p = p.parent) {
@@ -144,9 +137,8 @@ class _RenderBehindPieces extends RenderProxyBox {
       if (p is RenderAnimatedOpacity) alpha *= p.opacity.value;
       final c = p.describeApproximatePaintClip(child);
       if (c != null) {
-        rect = rect.intersect(
-          MatrixUtils.transformRect(p.getTransformTo(this), c),
-        );
+        rect = rect
+            .intersect(MatrixUtils.transformRect(p.getTransformTo(this), c));
       }
       child = p;
     }
@@ -155,10 +147,8 @@ class _RenderBehindPieces extends RenderProxyBox {
   }
 
   /// Whether [entry] is one of the theatre's first skipCount children.
-  bool _skipped(
-    ContainerRenderObjectMixin<RenderBox, StackParentData> theatre,
-    RenderObject entry,
-  ) {
+  bool _skipped(ContainerRenderObjectMixin<RenderBox, StackParentData> theatre,
+      RenderObject entry) {
     var skip = 0;
     try {
       skip = (theatre as dynamic).skipCount as int;

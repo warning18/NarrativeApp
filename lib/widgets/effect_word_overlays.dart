@@ -56,8 +56,7 @@ class EffectOverlays {
       try {
         final data = await rootBundle.load('assets/visuals/pixel_fx/$name.png');
         final codec = await ui.instantiateImageCodec(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        );
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
         final frame = await codec.getNextFrame();
         _images[name] = frame.image;
       } catch (_) {
