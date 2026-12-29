@@ -2138,7 +2138,7 @@ extension _FightView on _FightScreenState {
                                           if (keyword == FaceKeyword.pain)
                                             TextSpan(
                                                 text:
-                                                    ': ${trFor(lang, 'keyword_pain_cost_line').replaceAll('{n}', '${painCost(maxHealth: actor.maxHealth, currentHealth: actor.currentHealth)}').replaceAll('{pct}', '${(painHealthShare * 100).round()}')}',
+                                                    '${lang == AppLanguage.fr ? '\u00A0' : ''}: ${trFor(lang, 'keyword_pain_cost_line').replaceAll('{n}', '${painCost(maxHealth: actor.maxHealth, currentHealth: actor.currentHealth)}').replaceAll('{pct}', '${(painHealthShare * 100).round()}')}',
                                                 style: const TextStyle(
                                                     color: Palette.danger)),
                                         ]),
