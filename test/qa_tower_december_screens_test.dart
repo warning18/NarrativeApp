@@ -35,7 +35,6 @@ import 'package:narrative_data_app/widgets/ability_radar.dart'
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
-import 'support/tower_panel.dart';
 
 const _phone = Size(384, 832);
 
@@ -67,7 +66,6 @@ void main() {
   testWidgets(
       '#1833: while the door opens, the unseen Go down does not turn the '
       'climb into a Descent', (tester) async {
-    towerDoorWithoutHero();
     towerEntryPlays = descentOverride = true;
     addTearDown(() {
       towerEntryPlays = false;
@@ -75,11 +73,18 @@ void main() {
     });
     final rig = Rig152(tester, '', AppLanguage.en);
     await rig.boot({
+      // The door as a returning player finds it since 2.10.555: their last
+      // hero beside it.
+      'tower_last_race': 'human',
+      'tower_last_calling': 'cleric',
       towerMarksPrefsKey: jsonEncode(
           const TowerProgress(runs: 9, wins: 1, bestFloor: 30, heatWon: 0)
               .toJson()),
     }, size: _phone);
     await rig.tapKey('menu_tower');
+    final change = _key('tower_change_hero');
+    expect(change.hitTestable(), findsOneWidget,
+        reason: 'the last hero stands by the door');
     final down = _key('tower_descent');
     expect(down, findsOneWidget, reason: 'the Descent is open to this player');
     expect(down.hitTestable(), findsOneWidget);
@@ -89,6 +94,8 @@ void main() {
     expect(down, findsOneWidget, reason: 'the door is still opening');
     expect(down.hitTestable(), findsNothing,
         reason: 'the hidden button still answers a tap');
+    expect(change.hitTestable(), findsNothing,
+        reason: 'Change hero still answers a tap while the door opens');
     await rig.settle(30);
   });
 
