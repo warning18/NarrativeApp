@@ -10,6 +10,7 @@ import 'package:narrative_data_app/screens/tower/tower_bookmarks.dart';
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   test('a spell reward goes to the Spells tab, a skill to Dice', () {
@@ -31,7 +32,7 @@ void main() {
     await rig.boot(runPrefs152(run), size: const Size(412, 892), fightSeed: 7);
     await rig.openTower();
     await rig.settle(30);
-    await tester.tap(find.byKey(const Key('tower_bookmark_spells')));
+    await openTowerTab(tester, 'spells');
     await rig.settle(30);
     expect(
         find.byKey(const Key('tower_spell_spell_arcane_bolt')), findsOneWidget);

@@ -17,6 +17,7 @@ import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
 import 'support/bundle.dart';
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   freshBundlePerTest();
@@ -87,7 +88,8 @@ void main() {
     final rig = await open(tester, arrival: false);
     expect(rig.has('tower_arrival'), isFalse);
     expect(onFloor(rig), isTrue);
-    await rig.tapKey('tower_bookmark_dice');
+    await openTowerTab(tester, 'dice');
+    await rig.settle(8);
     expect(onFloor(rig), isFalse, reason: 'the tab did not open');
     await back(tester, rig);
     expect(onFloor(rig), isTrue, reason: 'Back did not close the tab');
@@ -100,7 +102,8 @@ void main() {
       (tester) async {
     final rig = await open(tester, arrival: true);
     expect(rig.has('tower_arrival'), isTrue);
-    await rig.tapKey('tower_bookmark_dice');
+    await openTowerTab(tester, 'dice');
+    await rig.settle(8);
     await back(tester, rig);
     expect(left(rig), isFalse, reason: 'Back left the floor from the tab');
     expect(rig.has('tower_arrival'), isTrue,

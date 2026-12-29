@@ -190,6 +190,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// the portrait's tap); Vica's line on it is spent.
   void _openPanel(TowerBookmark b) {
     towerInventoryHintSpent();
+    towerVicaTouched(ref, b.name);
     setState(() => _bookmark = b);
   }
 
@@ -1984,7 +1985,10 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       run: run,
                       data: data,
                       which: _bookmark!,
-                      onSwitch: (b) => setState(() => _bookmark = b),
+                      onSwitch: (b) {
+                        towerVicaTouched(ref, b.name);
+                        setState(() => _bookmark = b);
+                      },
                       onClose: () => setState(() => _bookmark = null)),
                 ),
               ),

@@ -35,6 +35,7 @@ import 'package:narrative_data_app/widgets/ability_radar.dart'
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 const _phone = Size(384, 832);
 
@@ -66,6 +67,7 @@ void main() {
   testWidgets(
       '#1833: while the door opens, the unseen Go down does not turn the '
       'climb into a Descent', (tester) async {
+    towerDoorWithoutHero();
     towerEntryPlays = descentOverride = true;
     addTearDown(() {
       towerEntryPlays = false;

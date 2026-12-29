@@ -1,9 +1,8 @@
 // Fire B (2.10.521, the less-is-more review the user approved): by the fire
 // no title bar and no rail; the back arrow, the floor's number and the weather
 // chip at the top (a guardian's storm: its red sign, its floor in white); the
-// floor's red tags under it; the four tabs behind a bag by the hero, which
-// wears a soft ring until first tapped; the health over the hero only when
-// hurt.
+// floor's red tags under it; the four tabs in the panel the hero opens
+// (2.10.555); the health over the hero only when hurt.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +21,7 @@ import 'package:narrative_data_app/screens/tower/tower_bonfire.dart'
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 /// A climb resting on a floor whose sky turns to a guardian's storm.
 TowerRun _storm() {
@@ -50,7 +50,7 @@ TowerRun? _condition() {
 void main() {
   setUpAll(loadAppFonts);
   // One test for every case (a second test in a file leaks the first's).
-  testWidgets('fire B: the top strip, the bag, the health, the storm',
+  testWidgets('fire B: the top strip, the hero, the health, the storm',
       (tester) async {
     towerBonfireOn = true;
     addTearDown(() => towerBonfireOn = false);
@@ -80,11 +80,12 @@ void main() {
           reason: at);
       expect(rig.has('tower_fire_floor'), isTrue, reason: at);
       expect(rig.has('tower_fire_sky'), isTrue, reason: '$at: the weather');
-      // The tabs fold behind the bag, which wears its ring until tapped.
-      expect(rig.has('tower_bookmark_stats'), isFalse, reason: at);
-      final bag = find.byKey(const Key('tower_fire_bag'));
-      expect(bag, findsOneWidget, reason: at);
-      final r = tester.getRect(bag);
+      // No tabs at rest: the hero holds the panel (2.10.555).
+      expect(towerPanelOpen(), isFalse, reason: at);
+      expect(rig.has('tower_hero_portrait'), isFalse, reason: at);
+      final hold = find.byKey(const Key('tower_hero_tap'));
+      expect(hold, findsOneWidget, reason: at);
+      final r = tester.getRect(hold);
       expect(r.width >= 48 && r.height >= 48, isTrue, reason: '$at: $r');
       switch (at) {
         case 'hurt':
@@ -103,12 +104,6 @@ void main() {
               tester.getRect(find.byKey(const Key('tower_fire_health')));
           expect(bar.center.dx, closeTo(hero.center.dx, 2), reason: '$bar');
           expect(bar.bottom, lessThanOrEqualTo(hero.bottom), reason: '$bar');
-          // The bag's ring, then the tabs; the ring goes for good.
-          expect(
-              find.descendant(
-                  of: bag, matching: find.byKey(const Key('tower_hint_ring'))),
-              findsOneWidget,
-              reason: 'the ring before the first tap');
           // The weather's chip always opens the forecast, a clear sky's
           // too (QA's recount); the floors said with their word.
           await tester.tap(find.byKey(const Key('tower_sky_chip')));
@@ -118,9 +113,10 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
           await rig.settle(8);
           expect(rig.has('tower_forecast'), isFalse, reason: 'closed');
-          await tester.tap(bag);
+          await openTowerPanel(tester);
           await rig.settle(8);
-          expect(rig.has('tower_bookmark_stats'), isTrue, reason: 'opened');
+          expect(rig.has('tower_bookmark_panel_stats'), isTrue,
+              reason: 'opened');
           // The notes keep a slot of the page's own, under the status bar.
           final notes = find.byKey(const Key('tower_fire_notes'));
           expect(notes, findsOneWidget);
@@ -129,14 +125,6 @@ void main() {
               greaterThanOrEqualTo(
                   MediaQuery.paddingOf(tester.element(notes)).top),
               reason: 'not in the status bar');
-          await tester.tap(find.byKey(const Key('tower_bookmark_stats')));
-          await rig.settle(8);
-          expect(
-              find.descendant(
-                  of: find.byKey(const Key('tower_fire_bag')),
-                  matching: find.byKey(const Key('tower_hint_ring'))),
-              findsNothing,
-              reason: 'no ring once tapped');
         case 'storm':
           final storm = towerSkiesAhead(e.value).first.storm!;
           // The floors with their word on the chip (« ét. 6 »).

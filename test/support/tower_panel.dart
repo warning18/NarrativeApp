@@ -5,6 +5,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/tower/tower_start_screen.dart'
+    show towerHeroFirstOn;
+
+/// The Tower's door as before 2.10.555, the character page only after Enter:
+/// for tests whose subject is not the start order. Call it at the start of a
+/// test or in setUp; it undoes itself after the test.
+void towerDoorWithoutHero() {
+  towerHeroFirstOn = false;
+  addTearDown(() => towerHeroFirstOn = true);
+}
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
@@ -16,9 +26,7 @@ Future<void> _settle(WidgetTester tester) async {
 bool towerPanelOpen() => find
     .byWidgetPredicate((w) =>
         w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>)
-            .value
-            .startsWith('tower_bookmark_panel_'))
+        (w.key! as ValueKey<String>).value.startsWith('tower_bookmark_panel_'))
     .evaluate()
     .isNotEmpty;
 

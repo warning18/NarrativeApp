@@ -85,18 +85,37 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
   @override
   void initState() {
     super.initState();
-    TowerLastHero.load().then((hero) {
-      if (!mounted) return;
-      setState(() => _hero = hero);
-      // Character first (2.10.555): a first visit, no climb saved, opens the
-      // character page before the Tower; its choice comes back to the door.
-      final run = ref.read(towerProvider).value?.run;
-      if (hero == null && (run == null || run.isOver) && towerHeroFirstOn) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _hero == null) _changeHero();
-        });
-      }
+    _loadHero();
+  }
+
+  Future<void> _loadHero() async {
+    final hero = await TowerLastHero.load();
+    if (!mounted) return;
+    setState(() {
+      _hero = hero;
+      _heroRead = true;
     });
+  }
+
+  /// The saved hero has been read ([_hero] null: none).
+  bool _heroRead = false;
+
+  /// The first visit's character page has been weighed (once).
+  bool _firstWeighed = false;
+
+  /// Character first (2.10.555): a first visit, no climb saved, opens the
+  /// character page before the Tower; its choice comes back to the door.
+  /// Weighed once the saved hero and the saved climb are both read (a climb
+  /// under way never gets the character page over it).
+  void _weighFirstVisit(AsyncValue<TowerState> tower) {
+    if (_firstWeighed || !_heroRead || !tower.hasValue) return;
+    _firstWeighed = true;
+    final run = tower.value?.run;
+    if (_hero == null && (run == null || run.isOver) && towerHeroFirstOn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _hero == null) _changeHero();
+      });
+    }
   }
 
   @override
@@ -285,7 +304,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final state = ref.watch(towerProvider).value ?? const TowerState();
+    final tower = ref.watch(towerProvider);
+    _weighFirstVisit(tower);
+    final state = tower.value ?? const TowerState();
     final progress = state.progress;
     final run = state.run;
     // A run lost by leaving its fight (the app closed mid-fight): its end.

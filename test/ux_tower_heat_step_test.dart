@@ -20,6 +20,7 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 
 import 'support/mocks.dart';
 import 'support/pump.dart';
+import 'support/tower_panel.dart';
 
 TowerProgress _progress(int heatWon,
         {Map<String, int> best = const {}, Set<String> won = const {}}) =>
@@ -34,6 +35,7 @@ TowerProgress _progress(int heatWon,
 
 void main() {
   testWidgets('the door asks the Heat on a step of its own', (t) async {
+    towerDoorWithoutHero();
     mockTts();
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,

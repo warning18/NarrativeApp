@@ -157,15 +157,17 @@ class _TowerGainWatchState extends ConsumerState<TowerGainWatch>
       animation: _pulse,
       builder: (context, child) {
         final p = _pulse.isAnimating ? math.sin(math.pi * _pulse.value) : 0.0;
+        // The glow only while it pulses: a decorated box takes taps, and the
+        // hero's seat lets them through (QA's fire page).
+        if (p <= 0) return child!;
         return Transform.scale(
           scale: 1 + 0.18 * p,
           child: DecoratedBox(
             decoration: BoxDecoration(boxShadow: [
-              if (p > 0)
-                BoxShadow(
-                    color: inkGold.withValues(alpha: 0.9 * p),
-                    blurRadius: 12 * p,
-                    spreadRadius: 2 * p),
+              BoxShadow(
+                  color: inkGold.withValues(alpha: 0.9 * p),
+                  blurRadius: 12 * p,
+                  spreadRadius: 2 * p),
             ]),
             child: child,
           ),
@@ -332,11 +334,13 @@ class TowerBookmarkPanel extends ConsumerWidget {
           child: onSwitch == null || !ribbons
               ? Text(tr(ref, title), style: inkDisplay(20, inkPaper))
               : Row(children: [
-                  for (final b in const [
-                    TowerBookmark.stats,
-                    TowerBookmark.gear,
-                    TowerBookmark.dice,
-                    TowerBookmark.spells
+                  // Only the tabs the climb has opened (the Tower's
+                  // discovery: Spells with Dice).
+                  for (final b in [
+                    if (towerShows(ref, 'stats')) TowerBookmark.stats,
+                    if (towerShows(ref, 'gear')) TowerBookmark.gear,
+                    if (towerShows(ref, 'dice')) TowerBookmark.dice,
+                    if (towerShows(ref, 'dice')) TowerBookmark.spells,
                   ])
                     Flexible(
                       child: GestureDetector(

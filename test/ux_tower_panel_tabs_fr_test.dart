@@ -15,6 +15,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_screens_152.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   setUp(() => towerDiscoveryOn = false);
@@ -35,8 +36,7 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(
         container: c, child: const MaterialApp(home: TowerFloorScreen())));
     await settleRounds(tester, rounds: 30, realMs: 30);
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')),
-        warnIfMissed: false);
+    await openTowerTab(tester, 'dice');
     await settleRounds(tester, rounds: 20, realMs: 40);
     final panel = find.byKey(const Key('tower_bookmark_panel_dice'));
     expect(panel, findsOneWidget);
