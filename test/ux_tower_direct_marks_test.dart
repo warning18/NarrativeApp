@@ -22,6 +22,12 @@ import 'package:narrative_data_app/widgets/fight_entrance.dart';
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 
+/// A figure's painter: a foe's (`fight_figure_painted`) or the hero's, which
+/// breathes from behind (`hero_breath`, 2.10.558).
+final _paintedFigure = find.byWidgetPredicate((w) =>
+    w.key == const Key('fight_figure_painted') ||
+    w.key == const Key('hero_breath'));
+
 void main() {
   final was = simpleFightPage;
   setUpAll(loadAppFonts);
@@ -116,8 +122,7 @@ void main() {
                                       .startsWith(f) &&
                                   (w.key! as ValueKey<String>).value !=
                                       'simple_foe_turn'),
-                              matching:
-                                  find.byKey(const Key('fight_figure_painted')))
+                              matching: _paintedFigure)
                           .evaluate()
                           .length,
                   ],
@@ -131,7 +136,7 @@ void main() {
       expect(firstFrame, [1, 1],
           reason: '$name: the hero and the foe on the first frame');
       expect(scene.page.canRoll, isTrue);
-      final painted = find.byKey(const Key('fight_figure_painted'));
+      final painted = _paintedFigure;
       expect(
           find.descendant(
               of: find.byKey(const Key('simple_hero')), matching: painted),
