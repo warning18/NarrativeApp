@@ -31,9 +31,15 @@ import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
 /// other new Tower looks: the floor's pop-in then closes by itself and the
 /// fight tests tap Fight under it; the tests about the weather's pop-in turn it
 /// back on.
+///
+/// Since 2.10.551 (the user on 2.10.548, an "Armoured" pop-in gone too
+/// quickly: "all popins should disappear by tapping again, no timed one")
+/// every pop-in stays until a tap, the weather or not, and the plain floor's
+/// banner too (it lets the tap that closes it go on to the floor).
 bool towerArrivalWeatherStays = true;
 
-/// How long the pop-in stays, and the plain floor's banner.
+/// How long the pop-in stays, and the plain floor's banner: the tests only
+/// (towerArrivalWeatherStays off).
 const Duration towerArrivalStay = Duration(milliseconds: 1500);
 const Duration towerArrivalBannerStay = Duration(milliseconds: 800);
 
@@ -138,13 +144,11 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
 
   bool get _plain => widget.effects.isEmpty;
 
-  /// The weather is announced until the player taps it away (the user, 8 Dec:
-  /// "it must not close by itself"): no timer, and the tap is the pop-in's own,
-  /// it does not go on to the floor.
-  bool get _stays =>
-      towerArrivalWeatherStays &&
-      !_plain &&
-      widget.effects.any((e) => e.kind == TowerFloorEffectKind.weather);
+  /// What the floor does is announced until the player taps it away (the
+  /// user, 8 Dec for the weather: "it must not close by itself"; 2.10.551 for
+  /// every row): no timer, and the tap is the pop-in's own, it does not go on
+  /// to the floor.
+  bool get _stays => towerArrivalWeatherStays && !_plain;
 
   @override
   void initState() {
@@ -153,7 +157,8 @@ class _TowerArrivalState extends ConsumerState<TowerArrival> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _shown = true);
     });
-    if (!_stays) {
+    // No timer in the game: the plain banner goes at the next tap too.
+    if (!towerArrivalWeatherStays) {
       _timer =
           Timer(_plain ? towerArrivalBannerStay : towerArrivalStay, _close);
     }

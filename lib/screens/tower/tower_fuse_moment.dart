@@ -1,3 +1,4 @@
+import '../../widgets/tap_notice.dart' show noticeStay;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -69,8 +70,12 @@ class _FuseMomentState extends State<_FuseMoment>
   void initState() {
     super.initState();
     if (!widget.reduced) {
+      // The new card stays until a tap (2.10.551: no timed pop-in); the
+      // tests keep the old breath.
       _c.forward().then((_) async {
-        await Future<void>.delayed(Motion.slow * 3);
+        final hold = noticeStay(Motion.slow * 3);
+        if (hold == null) return;
+        await Future<void>.delayed(hold);
         _close();
       });
     }

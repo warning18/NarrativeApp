@@ -1,0 +1,145 @@
+// The user on 2.10.548 (floor 8, a door step): "An 'armored' popin appeared
+// and disappeared too quickly. All popins should disappear by tapping again,
+// no timed one please." In the game the notices of the Tower, the Descent and
+// the fight wait for a tap (noticesWaitForTap, off in the other tests): the
+// floor's pop-in, the ambush, the standing toast (in line, the tap going on),
+// the centred notice, the tips.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/data/tower/tower_floor_effects.dart';
+import 'package:narrative_data_app/screens/tower/tower_arrival.dart';
+import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
+    show showTowerStandingToast;
+import 'package:narrative_data_app/screens/tower/tower_popins.dart';
+import 'package:narrative_data_app/theme/stitched_ink.dart';
+import 'package:narrative_data_app/widgets/immersive_notice.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart';
+
+import 'support/pump.dart';
+
+const _armoured = TowerFloorEffect(
+    kind: TowerFloorEffectKind.heat,
+    nameKey: 'affix_armored',
+    lineKey: 'affix_armored_desc',
+    red: true);
+
+void main() {
+  setUp(() {
+    // As in the game (both are off in the other tests).
+    noticesWaitForTap = true;
+    towerArrivalWeatherStays = true;
+    SharedPreferences.setMockInitialValues({});
+  });
+  tearDown(() {
+    noticesWaitForTap = false;
+    towerArrivalWeatherStays = false;
+  });
+
+  Future<void> page(WidgetTester tester, Widget over,
+      {VoidCallback? under}) async {
+    usePhone(tester, const Size(384, 832));
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+            home: Scaffold(
+                body: Stack(children: [
+      Positioned.fill(
+          child: Center(
+              child: TextButton(
+                  key: const Key('under'),
+                  onPressed: under,
+                  child: const Text('door')))),
+      Positioned.fill(child: over),
+    ])))));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('the Armoured pop-in stays until a tap, which picks no door',
+      (tester) async {
+    var closed = false, door = false;
+    await page(
+        tester,
+        TowerArrival(
+            floor: 8, effects: const [_armoured], onClose: () => closed = true),
+        under: () => door = true);
+    // Far past its old 1.5 s.
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.byKey(const Key('tower_arrival')), findsOneWidget);
+    expect(closed, isFalse);
+    await tester.tapAt(tester.getCenter(find.byKey(const Key('under'))));
+    await tester.pump(const Duration(seconds: 1));
+    expect(closed, isTrue);
+    expect(door, isFalse, reason: 'the closing tap goes no further');
+  });
+
+  testWidgets('the plain floor banner waits too; its tap goes on',
+      (tester) async {
+    var closed = false, door = false;
+    await page(tester,
+        TowerArrival(floor: 3, effects: const [], onClose: () => closed = true),
+        under: () => door = true);
+    await tester.pump(const Duration(seconds: 30));
+    expect(closed, isFalse);
+    await tester.tap(find.byKey(const Key('under')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(closed, isTrue);
+    expect(door, isTrue, reason: 'a banner covers no button');
+  });
+
+  testWidgets('the ambush waits for its tap', (tester) async {
+    var closed = false;
+    await page(tester, TowerAmbushBanner(onClose: () => closed = true));
+    await tester.pump(towerAmbushBannerStay * 10);
+    expect(closed, isFalse);
+    await tester.tap(find.byKey(const Key('tower_ambush_banner')));
+    await tester.pump();
+    expect(closed, isTrue);
+  });
+
+  testWidgets('standing toasts wait in line; each tap goes on', (tester) async {
+    var taps = 0;
+    await page(tester, const SizedBox.shrink(), under: () => taps++);
+    final context = tester.element(find.byKey(const Key('under')));
+    showTowerStandingToast(context, 'first');
+    showTowerStandingToast(context, 'second');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.text('first'), findsOneWidget);
+    expect(find.text('second'), findsNothing);
+    await tester.tap(find.byKey(const Key('under')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(taps, 1, reason: 'the tap went on to the button');
+    expect(find.text('first'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('second'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('under')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('second'), findsNothing);
+    expect(taps, 2);
+  });
+
+  testWidgets('the centred notice stays until a tap on it', (tester) async {
+    await page(tester, const SizedBox.shrink());
+    final context = tester.element(find.byKey(const Key('under')));
+    showImmersiveNotice(context,
+        message: 'The way down is shut.',
+        duration: noticeStay(const Duration(milliseconds: 2200)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('The way down is shut.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('immersive_notice_tap')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('The way down is shut.'), findsNothing);
+  });
+
+  test('a tip stays until a tap in the game, Flutter\'s pace in the tests', () {
+    final theme = buildAppTheme(const ColorScheme.dark());
+    expect(theme.tooltipTheme.showDuration, const Duration(days: 1));
+    noticesWaitForTap = false;
+    expect(buildAppTheme(const ColorScheme.dark()).tooltipTheme.showDuration,
+        const Duration(milliseconds: 1500));
+  });
+}

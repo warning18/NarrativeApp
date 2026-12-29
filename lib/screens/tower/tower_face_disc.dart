@@ -3,6 +3,7 @@
 // face a gold star ringed in gold (SKL). The Dice tab draws them round its
 // die; the die reward card and each "Fight with <die>" button show a row of
 // them, and a tap on a disc says what it is (a skill face: the skill's name).
+import '../../widgets/tap_notice.dart' show tipStay;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -330,7 +331,7 @@ class TowerFaceRow extends ConsumerWidget {
           message:
               towerFaceTip(f, lang, assigned: assigned['$i'], skills: skills),
           triggerMode: TooltipTriggerMode.tap,
-          showDuration: const Duration(seconds: 4),
+          showDuration: tipStay(const Duration(seconds: 4)),
           child: TowerFaceDisc(
               lang: lang,
               face: f,

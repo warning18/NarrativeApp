@@ -4,6 +4,7 @@
 // Narrative's (towerPerks, towerTrims, TowerProgress); this file draws them.
 // Marks are a pale square; a perk's picture is its letter until Art draws it.
 import '../../widgets/weather_holes.dart' show NoWeather;
+import '../../widgets/tap_notice.dart' show showTapSnackBar;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -326,10 +327,8 @@ class TowerPerksTab extends ConsumerWidget {
                 ? () => notifier.buyPerk(perk.id)
                 : !progress.treeFull
                     // A shut tap says why, once, where the finger is.
-                    ? () => ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(SnackBar(
-                          content: Text(tr(ref, 'tower_perks_locked'))))
+                    ? () => showTapSnackBar(
+                        context, Text(tr(ref, 'tower_perks_locked')))
                     : null,
         trailing: slot >= 0
             ? _status(
@@ -430,10 +429,8 @@ class TowerLooksTab extends ConsumerWidget {
                   ? () => notifier.showTrim(shown ? null : trim.id)
                   : ash
                       // The Ash trim says how it is earned, on a tap.
-                      ? () => ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                            SnackBar(content: Text(tr(ref, trim.nameKey))))
+                      ? () =>
+                          showTapSnackBar(context, Text(tr(ref, trim.nameKey)))
                       : null,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),

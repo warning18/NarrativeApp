@@ -2,8 +2,8 @@
 // 6 December 2026: "A for the ambush, B for the events").
 //
 // - [TowerAmbushBanner] (A): a band that slams across the top of the floor,
-//   "Ambush! The foes strike first.", for about 1.6 s; a tap closes it, and
-//   the fight starts with the foes first.
+//   "Ambush! The foes strike first.", until a tap (2.10.551: no timed
+//   pop-in); the tap closes it, and the fight starts with the foes first.
 // - [TowerEventIntro] (B): a card that flips in the middle with the event's
 //   own picture and its name; it waits for a tap, and the tap opens the
 //   choice (the event's modal).
@@ -23,8 +23,10 @@ import 'ink/ink_palette.dart';
 import 'tower_rival_reason.dart';
 import 'tower_motion.dart';
 import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
+import '../../widgets/tap_notice.dart' show noticeStay;
 
-/// How long the ambush banner stays before it closes by itself.
+/// How long the ambush banner stays before it closes by itself: the tests
+/// only (noticesWaitForTap off); in the game it waits for a tap.
 const Duration towerAmbushBannerStay = Duration(milliseconds: 1600);
 
 /// The ambush's banner (A).
@@ -49,7 +51,9 @@ class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _in = true);
     });
-    _timer = Timer(towerAmbushBannerStay, _close);
+    if (noticeStay(towerAmbushBannerStay) case final stay?) {
+      _timer = Timer(stay, _close);
+    }
   }
 
   @override

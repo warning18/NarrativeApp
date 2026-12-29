@@ -1965,9 +1965,19 @@ extension _FightSimple on _FightScreenState {
   /// Starts the clock that marks the hurry hint as seen (a few seconds after
   /// it first shows); true so it can sit in a condition.
   bool _armHurryHint() {
-    _hurryHintTimer ??= Timer(const Duration(seconds: 4), () {
+    void seen() {
       if (mounted) ref.read(hurryHintSeenProvider.notifier).setEnabled(true);
-    });
+    }
+
+    // Seen at the player's next tap (2.10.551: no timed notice; the tap
+    // hurries the foes as the hint says), four seconds in the tests.
+    if (_hurryHintTimer == null && _hurryHintUntap == null) {
+      if (noticeStay(const Duration(seconds: 4)) case final s?) {
+        _hurryHintTimer = Timer(s, seen);
+      } else {
+        _hurryHintUntap = onNextTap(seen);
+      }
+    }
     return true;
   }
 

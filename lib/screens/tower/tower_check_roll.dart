@@ -1,7 +1,7 @@
 // The skill check's d20 in its own pop-in, then straight on (v2.10.180, the
 // user's feedback of 5 December 2026, the storyboard docs/ux-shots/round-skill-
 // check): Face it saves the roll (towerResolveCheck); this pop-in then
-// tumbles the die, holds the verdict, and goes on by itself: back to the
+// tumbles the die, holds the verdict until a tap (2.10.551), and goes on: back to the
 // floor, or, when the landing's next step is the fight and the check failed,
 // to an "Ambush!" alert (red edge flashing twice, the word slamming in) that
 // stays until the player taps (v2.10.194, the user: "the ambush pop-in stays
@@ -24,6 +24,7 @@ import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/d20_roll.dart';
 import 'ink/ink_palette.dart';
 import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
+import '../../widgets/tap_notice.dart' show noticeStay;
 
 /// How long the verdict holds once the die has landed.
 const Duration towerCheckHoldPass = Duration(milliseconds: 1000);
@@ -88,8 +89,13 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
   void _landed() {
     if (!mounted || _phase != _Phase.rolling) return;
     setState(() => _phase = _Phase.holding);
-    _timer = Timer(
-        widget.result.passed ? towerCheckHoldPass : towerCheckHoldFail, _next);
+    // The verdict stays until a tap (2.10.551: no timed pop-in); the tests
+    // keep the old hold.
+    if (noticeStay(
+            widget.result.passed ? towerCheckHoldPass : towerCheckHoldFail)
+        case final hold?) {
+      _timer = Timer(hold, _next);
+    }
   }
 
   void _next() {
@@ -143,7 +149,14 @@ class _TowerCheckRollState extends ConsumerState<TowerCheckRoll>
     final alert = _phase == _Phase.alert;
     return GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: alert ? _finish : null,
+        onTap: alert
+            ? _finish
+            : _phase == _Phase.holding
+                ? () {
+                    _timer?.cancel();
+                    _next();
+                  }
+                : null,
         child: AnimatedOpacity(
           key: const Key('tower_check_roll'),
           opacity: _phase == _Phase.fading ? 0 : 1,

@@ -7,12 +7,14 @@ import 'ink_popup.dart';
 /// presentation instead of a flat Android bottom toast, so player-facing
 /// feedback (purchases, quest updates, skill unlocks, level-ups) feels part
 /// of the game rather than a system notification. Auto-dismisses after
-/// [duration], or immediately on tapping outside the card.
+/// [duration], or immediately on tapping outside the card. A null [duration]
+/// (the Tower, the Descent and the fight since 2.10.551: "no timed one
+/// please") keeps it until a tap, on the card or anywhere else.
 Future<void> showImmersiveNotice(
   BuildContext context, {
   required String message,
   IconData icon = Icons.auto_awesome,
-  Duration duration = const Duration(milliseconds: 2200),
+  Duration? duration = const Duration(milliseconds: 2200),
   String? actionLabel,
   VoidCallback? onAction,
 }) {
@@ -33,7 +35,9 @@ Future<void> showImmersiveNotice(
         // Give the player time to notice and tap the action button when
         // there is one, instead of it vanishing under the default toast
         // duration.
-        duration: actionLabel != null ? const Duration(seconds: 5) : duration,
+        duration: actionLabel != null && duration != null
+            ? const Duration(seconds: 5)
+            : duration,
         actionLabel: actionLabel,
         onAction: onAction,
       );
@@ -69,7 +73,7 @@ class _ImmersiveNoticeContent extends StatefulWidget {
   final InkPopupLook? iron;
   final String message;
   final IconData icon;
-  final Duration duration;
+  final Duration? duration;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -82,7 +86,9 @@ class _ImmersiveNoticeContentState extends State<_ImmersiveNoticeContent> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(widget.duration, () {
+    final duration = widget.duration;
+    if (duration == null) return;
+    Future.delayed(duration, () {
       if (!mounted) return;
       // Only its own card goes: a dialog opened over it since stays.
       final route = ModalRoute.of(context);
@@ -96,6 +102,18 @@ class _ImmersiveNoticeContentState extends State<_ImmersiveNoticeContent> {
 
   @override
   Widget build(BuildContext context) {
+    final card = _card(context);
+    // Until a tap: a tap on the card closes it too (an action button keeps
+    // its own tap).
+    if (widget.duration != null || widget.actionLabel != null) return card;
+    return GestureDetector(
+        key: const Key('immersive_notice_tap'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.of(context).maybePop(),
+        child: card);
+  }
+
+  Widget _card(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     // On the Tower's pages: the card in the iron frame (consistency PR 4).
     final iron = widget.iron;

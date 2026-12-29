@@ -2,6 +2,7 @@
 // party reads of a foe's next blow, as an eye (closed, half open, open, open
 // with its pupil), and the hero's odds, as three small plates (Dodge, Crit,
 // Block). Both are drawn, never asked for: no tap to read them.
+import '../../../widgets/tap_notice.dart' show tipStay;
 import 'package:flutter/material.dart';
 
 import '../../../combat/combat_engine.dart' show TelegraphTier;
@@ -30,7 +31,7 @@ class InkEyeMark extends StatelessWidget {
     return Tooltip(
         message: t,
         triggerMode: TooltipTriggerMode.tap,
-        showDuration: const Duration(seconds: 5),
+        showDuration: tipStay(const Duration(seconds: 5)),
         child: eye);
   }
 }
@@ -121,7 +122,7 @@ class InkOddsPip extends StatelessWidget {
     return Tooltip(
         message: t,
         triggerMode: TooltipTriggerMode.tap,
-        showDuration: const Duration(seconds: 5),
+        showDuration: tipStay(const Duration(seconds: 5)),
         child: plate);
   }
 }
@@ -181,7 +182,7 @@ class InkAbilityMark extends StatelessWidget {
     return Tooltip(
         message: tip,
         triggerMode: TooltipTriggerMode.tap,
-        showDuration: const Duration(seconds: 5),
+        showDuration: tipStay(const Duration(seconds: 5)),
         child: plate);
   }
 }
