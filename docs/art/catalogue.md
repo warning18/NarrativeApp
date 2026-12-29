@@ -534,3 +534,9 @@ Dropped: ink split (`i_split2`, seed 2) and cross (`i_cross3`, seed 3), wave cur
 Earlier styles tried and dropped: parchment page and carved frames (`genC`, `genD`, `genE`, `genF`, `genG`), Japanese/Hokusai/Tongan/Indian borders and painted brush-mark cards (`genH`, `genI`, `genJ`, `genK` strokes). The Indian style was stopped by the user.
 Cost: this card family used about 45 generations in all (the earlier drafts included); the last batch (gestures) 19 of its cap of 24. 5 kept in reserve.
 Files for UX-2: `art/handoff/card-gestures-chosen/` (bare card, gesture layer, sprite, `gestures.json`); the ink rarities: `art/handoff/card-ink-rarities/`; boards in `docs/art/boards/` (`card-gestures-all-112-at-2x.png`, `card-gestures-chosen-9.png`, `card-ink-rarities.png`).
+
+
+## Giants, calm idles by hand (29 Dec 2026, 0 generations)
+- **Blank Judge, floor 10, standing**: FINAL (user approved). A new hand-made drawing from the old one (reaching arm removed, right half mirrored, robe painted as folds), `art/handoff/giant-judge-standing/judge_standing_free_v3_180x320.png` + `anim/` (slow 1 px breath, chain, long pauses, background 0 px). Earlier tries (lean/sway/breath/gestures, S1/S2) in `art/handoff/giant-idles`, `giant-judge-final`, `giant-judge-still`, `slow-breath`. Scripts `art/pixellab-cards-boosters/giantJ*.py`, `standJ*.py`.
+- **Lantern giant** (`tower_lantern_giant`): `art/handoff/giant-lantern/` (breath 1 px, cage flame, robe lanterns' glow; 12.6 s loop; background 0 px outside the outline).
+- Hero seen from behind, slow breath for the 25 dolls: `art/handoff/hero-north-breath/`.
