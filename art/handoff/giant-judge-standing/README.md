@@ -1,7 +1,8 @@
-# Blank Judge standing: the free, hand-made version (0 generations)
+# Blank Judge standing: free hand-made version v2 (0 generations)
 
-`judge_standing_free_180x320.png` (and 2x): the present drawing, the reaching arm removed: below the shoulders the right half of the picture is mirrored onto the left
-(arm hanging, gauntlet near the body, window seen between arm and robe), the mirrored second censer painted out, so the central pale shape reads as hands folded low in front.
-Plate (arch, window, chains, ledge) untouched; same palette (only existing pixels). The hood, mask, chains, one brass censer, shoulder plates and robe are the originals.
-Limits: shoulders still hunch a little and the head is not raised; he is not taller. The PixelLab step (to redraw him upright, taller) uses this picture as the init, once the purchase is allowed in my session (max 12 generations).
-Script: `art/pixellab-cards-boosters/standJ.py`.
+`judge_standing_free_v2_180x320.png` (+360x640). From the present drawing, only existing pixels (same palette):
+reaching arm gone (right half mirrored onto the left below the shoulders; left shoulder is the mirror of the good right one); arms pulled 4 px toward the body;
+the middle is a plain robe with a centre fold, one chain and a sash line (the pale pommel shape is gone); one censer (the mirrored one and the doubled pendant painted out);
+the pale strip beside the chest removed; the ledge is the original, row for row; head and shoulders raised 3-4 px (the plate behind repainted), so he stands taller.
+Limits: the lower robe is still blocky where two cloth sources meet; the hands are the two hanging gauntlets. This is the init for PixelLab once the purchase is allowed (max 12).
+Scripts: `art/pixellab-cards-boosters/standJ2.py` (v2), `standJ.py` (v1).
