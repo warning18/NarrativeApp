@@ -53,10 +53,10 @@ const Map<String, TowerPrintShape> towerPrintShapes = {
 /// slate, green, blue, violet, gold; the shapes carry the brighter tones).
 Color towerPrintRarityColor(int rarity) => switch (rarity.clamp(0, 4)) {
       0 => inkSlate,
-      1 => const Color(0xFF468232),
-      2 => const Color(0xFF3C5E8B),
+      1 => Palette.apolloGreen,
+      2 => Palette.apolloBlueDeep,
       3 => const Color(0xFF7A367B),
-      _ => const Color(0xFFDE9E41),
+      _ => Palette.strokeOrange,
     };
 
 /// Pictures only: today's smoky halo and thick edge, to compare with the
@@ -102,6 +102,11 @@ class TowerPrintCard extends StatelessWidget {
     this.height = 207,
     this.itemSize = 160,
     this.itemWidth,
+    this.chip,
+    this.cost,
+    this.numberKey,
+    this.outline = 3,
+    this.outlineInk = false,
     this.edgeTint,
     this.bigNumber = false,
     this.coverLeft = 0,
@@ -111,6 +116,20 @@ class TowerPrintCard extends StatelessWidget {
   /// The picture's box, 160 art px high for a sprite; [itemWidth] when wider.
   final double itemSize;
   final double? itemWidth;
+
+  /// A small chip between the picture and the name (the stat a skill raises:
+  /// "+1 INT"), and the key of the first number's text.
+  final String? chip;
+
+  /// What taking the card costs (the large purse's "\u22128 health"): the same
+  /// place, in red.
+  final String? cost;
+  final Key? numberKey;
+
+  /// The hard vellum outline round the item, in art px; [outlineInk] adds a
+  /// dark 2 px line inside it (a pale item, a scroll, on the vellum).
+  final double outline;
+  final bool outlineInk;
 
   /// An edge colour of its own (a gamble card's hint), else the rarity's.
   final Color? edgeTint;
@@ -183,10 +202,15 @@ class TowerPrintCard extends StatelessWidget {
               ),
               if (shape != null)
                 Positioned.fill(
-                  child: Image.asset(shape!.asset(rarity),
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.none,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  child: Transform.scale(
+                    // The armour's sweep is drawn wider (a heavier stroke).
+                    scaleY: shape == TowerPrintShape.inkSweep ? 1.7 : 1,
+                    alignment: const Alignment(0, -0.26),
+                    child: Image.asset(shape!.asset(rarity),
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  ),
                 ),
               Positioned(
                 left: towerPrintHalo ? 7 : 9,
@@ -240,8 +264,35 @@ class TowerPrintCard extends StatelessWidget {
                 top: 148 - itemSize / 2,
                 width: itemWidth ?? itemSize,
                 height: itemSize,
-                child: FittedBox(fit: BoxFit.contain, child: _Outlined(item)),
+                child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: _Outlined(item, outline, outlineInk)),
               ),
+              if (chip != null || cost != null)
+                Positioned(
+                  left: _axis - 75,
+                  width: 150,
+                  top: 222,
+                  height: 26,
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                              color: cost != null ? inkRed : tint, width: 1.5)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(cost ?? chip!,
+                            key: cost != null
+                                ? const Key('tower_card_cost')
+                                : null,
+                            maxLines: 1,
+                            style: _type(19, cost != null ? inkRed : _ink,
+                                weight: FontWeight.w700)),
+                      ),
+                    ),
+                  ),
+                ),
               // The name: one line of 26, or two of 22 (none when the number is
               // the name).
               if (!bigNumber)
@@ -249,7 +300,7 @@ class TowerPrintCard extends StatelessWidget {
                   left: _axis - _span(168) / 2,
                   width: _span(168),
                   top: 247,
-                  height: 62,
+                  height: 58,
                   child: Center(
                     child: FitWordsText(name,
                         textAlign: TextAlign.center,
@@ -263,7 +314,7 @@ class TowerPrintCard extends StatelessWidget {
                 Positioned(
                   left: _axis - 24,
                   width: 48,
-                  top: 313,
+                  top: 309,
                   height: 2,
                   child: ColoredBox(color: _ink.withValues(alpha: 0.55)),
                 ),
@@ -286,6 +337,7 @@ class TowerPrintCard extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(numbers.first.value,
+                key: numberKey,
                 maxLines: 1,
                 style: _type(68, _ink, weight: FontWeight.w700, height: 1)),
           ),
@@ -323,14 +375,15 @@ class TowerPrintCard extends StatelessWidget {
           Positioned(
             left: _axis - (n * cell) / 2 + i * cell,
             width: cell,
-            top: 318,
-            height: 62,
+            top: 316,
+            height: 68,
             child: Column(children: [
               SizedBox(
-                height: 38,
+                height: 46,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(numbers[i].value,
+                      key: i == 0 ? numberKey : null,
                       maxLines: 1,
                       style: _type(n == 1 ? 44 : 36, _ink,
                           weight: FontWeight.w700, height: 1)),
@@ -368,34 +421,41 @@ class TowerPrintCard extends StatelessWidget {
   }
 }
 
-/// [child] with a hard 3 px vellum outline round its drawn shape (the item
-/// stands out of the gesture crisply, no wash): the shape's copies in the
-/// paper colour, shifted every way, under it.
+/// [child] with a hard vellum outline round its drawn shape (the item stands
+/// out of the gesture crisply, no wash): the shape's copies in the paper
+/// colour, shifted every way, under it. [ink]: a dark 2 px line between the
+/// item and the vellum.
 class _Outlined extends StatelessWidget {
-  const _Outlined(this.child);
+  const _Outlined(this.child, this.radius, this.ink);
   final Widget child;
+  final double radius;
+  final bool ink;
+
+  Widget _ring(double r, Color color) =>
+      Stack(clipBehavior: Clip.none, children: [
+        for (final d in [
+          Offset(r, 0),
+          Offset(-r, 0),
+          Offset(0, r),
+          Offset(0, -r),
+          Offset(r, r),
+          Offset(-r, -r),
+          Offset(r, -r),
+          Offset(-r, r),
+        ])
+          Transform.translate(
+            offset: d,
+            child: ColorFiltered(
+                colorFilter: ColorFilter.mode(color, BlendMode.srcATop),
+                child: child),
+          ),
+      ]);
 
   @override
-  Widget build(BuildContext context) {
-    const r = 3.0;
-    return Stack(clipBehavior: Clip.none, children: [
-      for (final d in const [
-        Offset(r, 0),
-        Offset(-r, 0),
-        Offset(0, r),
-        Offset(0, -r),
-        Offset(r, r),
-        Offset(-r, -r),
-        Offset(r, -r),
-        Offset(-r, r),
-      ])
-        Transform.translate(
-          offset: d,
-          child: ColorFiltered(
-              colorFilter: const ColorFilter.mode(_paper, BlendMode.srcATop),
-              child: child),
-        ),
-      child,
-    ]);
-  }
+  Widget build(BuildContext context) =>
+      Stack(clipBehavior: Clip.none, children: [
+        _ring(radius + (ink ? 2 : 0), _paper),
+        if (ink) _ring(2, inkBlack),
+        child,
+      ]);
 }

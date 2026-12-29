@@ -523,7 +523,7 @@ bool towerWordsCut(TowerReward reward, String text) => switch (reward.kind) {
 /// A card in hand with its rarity's smoky halo (towerCardRarityOf); none for a
 /// common card.
 Widget _hand(TowerReward reward, TowerData data, Widget card) =>
-    towerPrintCardsOn && !towerPrintHalo
+    towerPrintCardsOn && !towerPrintHalo && _towerIsPrint(reward)
         ? card
         : TowerHalo(
             index: towerCardRarityOf(reward, data), radius: 9, child: card);
@@ -696,6 +696,7 @@ Widget _styledCardFor(
     key: key,
     style: style,
     rarity: towerCardRarityOf(reward, data),
+    printOk: _towerIsPrint(reward),
     printType: reward.kind == TowerRewardKind.gear
         ? _towerGearPrintType(row(itemsSchema))
         : '',
@@ -813,6 +814,20 @@ String _towerKindWithElement(WidgetRef ref, TowerRun run, TowerData data,
 /// reader's language ("Weapon", "Shield", "Body", "Legs", "Head", "Feet",
 /// "Banner": the forge's slot words), not the word "Gear". A shield is a
 /// Weapon-slot piece that hits for nothing and blocks.
+/// Whether [reward] is drawn as a print card (loot, a clanless skill, a spell,
+/// a die): the rarity is its dots and its hairline, not a halo.
+bool _towerIsPrint(TowerReward reward) =>
+    reward.clan.isEmpty &&
+    const {
+      TowerRewardKind.gear,
+      TowerRewardKind.skill,
+      TowerRewardKind.rankUp,
+      TowerRewardKind.spell,
+      TowerRewardKind.die,
+      TowerRewardKind.bundle,
+      TowerRewardKind.purse,
+    }.contains(reward.kind);
+
 /// The picture of [reward] on a print card: the piece itself, a skill's own
 /// emblem alone, a spell's emblem (or its picture until Art keys the other
 /// three), the supplies, purse and die emblems without
@@ -826,7 +841,9 @@ Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
       errorBuilder: (_, __, ___) => const SizedBox.shrink());
   switch (reward.kind) {
     case TowerRewardKind.gear:
-      return ItemPixelIcon(reward.id, null, size: 160);
+      return KeyedSubtree(
+          key: Key('tower_gear_art_${reward.id}'),
+          child: ItemPixelIcon(reward.id, null, size: 160));
     case TowerRewardKind.skill:
     case TowerRewardKind.rankUp:
       return SkillIcons.hasOwn(reward.id)
@@ -840,7 +857,7 @@ Widget? _towerPrintArt(TowerReward reward, String vignette, String family) {
           ? image(emblem, 192, 128)
           : image(vignette, 192, 128);
     case TowerRewardKind.bundle:
-      return image('assets/visuals/tower_print/item_loot_item.png', 192, 128);
+      return image('assets/visuals/tower_print/item_loot_item.png', 168, 112);
     case TowerRewardKind.purse:
       return image('assets/visuals/tower_print/item_loot_money.png', 192, 128);
     case TowerRewardKind.die:
@@ -1635,9 +1652,31 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
             : t.text;
     final power = towerCardPowerLine(ref, widget.run, widget.data, reward,
         nudge: _nudgeOf(reward));
+    // A print card says one number and one word: the full effect line, the
+    // words and a die's faces are said here, under the hand.
+    final printed = towerPrintCardsOn &&
+        reward.clan.isEmpty &&
+        const {
+          TowerRewardKind.skill,
+          TowerRewardKind.rankUp,
+          TowerRewardKind.spell,
+          TowerRewardKind.die,
+          TowerRewardKind.bundle,
+          TowerRewardKind.purse,
+        }.contains(reward.kind);
     final lines = [
+      if (printed && reward.kind == TowerRewardKind.die)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: TowerFaceRow(
+              key: const Key('tower_card_faces'),
+              faces: widget.data.facesOf(reward.id),
+              side: 30,
+              alignment: WrapAlignment.start),
+        ),
       if (power != null &&
-          (reward.kind == TowerRewardKind.rare ||
+          (printed ||
+              reward.kind == TowerRewardKind.rare ||
               towerPowerCutOnFace(context, power,
                   paneled: reward.clan.isEmpty &&
                       reward.kind != TowerRewardKind.fuse,
@@ -1649,8 +1688,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ?.copyWith(fontWeight: FontWeight.w700)),
       // A skill's own words are on its card, under its effect.
       if (text.isNotEmpty &&
-          !_poetryUnderEffect(reward) &&
-          towerWordsCut(reward, text))
+          (printed ||
+              (!_poetryUnderEffect(reward) && towerWordsCut(reward, text))))
         Text(text, style: theme.textTheme.bodyMedium),
       // A piece's unique effect and set (the December review).
       if (reward.kind == TowerRewardKind.gear)

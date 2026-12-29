@@ -180,7 +180,7 @@ const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
 
 /// Whether the loot, skill, spell and die cards are drawn as abstract prints
 /// (tower_print_card.dart). Off: pictures for the user only, nothing shown.
-bool towerPrintCardsOn = false;
+bool towerPrintCardsOn = true;
 
 /// The drawn size of a card (width x height); a fan scales it.
 const double towerStyledCardWidth = 112;
@@ -314,10 +314,16 @@ class TowerStyledCard extends StatelessWidget {
     this.panel,
     this.rarity = 0,
     this.printType = '',
+    this.printOk = false,
   });
 
   /// The rarity, 0 common to 4 legendary (its dots on the print card).
   final int rarity;
+
+  /// This card may be drawn as a print card (the caller says so for loot,
+  /// skills, spells and dice; a clan's gift or oath, a stat point, a rare
+  /// rule card and a fusion keep their own look).
+  final bool printOk;
 
   /// The print card's type (towerPrintShapes): weapon, armour, shield, charm
   /// for gear; the others by their style.
@@ -428,7 +434,7 @@ class TowerStyledCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NoWeather(
-      child: towerPrintCardsOn && _printFamily != null
+      child: towerPrintCardsOn && printOk && _printFamily != null
           ? _print(context)
           : _build(context));
 
@@ -499,8 +505,15 @@ class TowerStyledCard extends StatelessWidget {
             ? line
             : null;
     return TowerPrintCard(
+      chip: nudge ?? stamp,
+      cost: cost,
+      numberKey:
+          stats.isEmpty && power != null ? const Key('tower_card_power') : null,
       itemSize: family == 'skill' || family == 'spell' ? 128 : 160,
       itemWidth: wide ? 192 : null,
+      outline:
+          family == 'die' || family == 'purse' || family == 'supplies' ? 5 : 3,
+      outlineInk: family == 'spell',
       bigNumber: purse != null,
       coverLeft: cover?.left ?? 0,
       coverRight: cover?.right ?? 0,
@@ -511,7 +524,9 @@ class TowerStyledCard extends StatelessWidget {
       rarity: rarity,
       numbers: isDie || (contents != null && !isPurse) ? const [] : numbers,
       below: contents != null && !isPurse
-          ? _PrintContents(contents!)
+          ? KeyedSubtree(
+              key: const Key('tower_card_contents'),
+              child: _PrintContents(contents!))
           : isDie
               ? Text(text,
                   style: const TextStyle(
