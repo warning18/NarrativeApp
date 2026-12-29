@@ -44,7 +44,7 @@ import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart'
 import 'package:narrative_data_app/screens/tower/tower_market_screen.dart'
     show towerMarketScreenOn;
 import 'package:narrative_data_app/screens/tower/tower_pouch_step.dart'
-    show towerPouchTakeOn, towerPouchTearOn;
+    show towerPouchTakeOn, towerPouchUnlaceOn;
 import 'package:narrative_data_app/tutorial/practice_fight.dart'
     show practiceOfferOverride;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
@@ -70,7 +70,7 @@ void main() {
     towerMarketScreenOn = true;
     towerPouchTakeOn = true;
     towerAmbushSkipsFire = true;
-    towerPouchTearOn = true;
+    towerPouchUnlaceOn = true;
     towerArrivalWeatherStays = true;
     descentOverride = null;
     // QA_HAND_PRACTICE=1: the practice fight is offered, as on a phone.
