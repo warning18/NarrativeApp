@@ -122,6 +122,20 @@ void main() {
         closed: () => closed);
   });
 
+  testWidgets('a plain floor whose foes\' dice can\'t be read: the hint waits',
+      (tester) async {
+    var closed = 0;
+    await show(
+        tester,
+        TowerArrival(
+            floor: 7,
+            effects: const [],
+            dicePerceptionHint: true,
+            onClose: () => closed++));
+    await waits(tester, find.byKey(const Key('tower_arrival')), 'the dice hint',
+        closed: () => closed);
+  });
+
   // A plain floor has nothing to say (the manager's decision, 29 December): no
   // "Floor 3" band to tap away, the header tells the floor.
   for (final floor in [1, 2, 4]) {
