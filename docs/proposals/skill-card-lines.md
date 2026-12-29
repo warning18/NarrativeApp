@@ -10,7 +10,7 @@ against `assets/gamedata/skills.json` descriptions.
 | `skill_line_brace` | Raises a guard. | Lève sa garde. |
 | `skill_line_rallying_cry` | The pack hits harder all fight. | La meute frappe plus fort. |
 | `skill_line_pack_howl` | The pack hits harder all fight. | La meute frappe plus fort. |
-| `skill_line_hex_of_ill_luck` | Their best die turns on them. | Leur meilleur dé se retourne. |
+| `skill_line_hex_of_ill_luck` | Your best die turns on you. | Votre meilleur dé se retourne. |
 | `skill_line_edict_of_silence` | No tricks or prayers for a round. | Ni ruses ni prières, une manche. |
 | `skill_line_rotting_mark` | Rots a die face: hits, and hurts. | Face pourrie : frappe et blesse. |
 | `skill_line_glass_reflection` | Sends your best blow back. | Renvoie votre meilleur coup. |
@@ -24,5 +24,5 @@ against `assets/gamedata/skills.json` descriptions.
 
 Notes: `brace`, `rallying_cry`, `pack_howl`, `hex_of_ill_luck`,
 `edict_of_silence`, `rotting_mark`, `glass_reflection` and `shroud_reflection`
-are foes' skills: the line says what the foe does ("Their best die turns on
-them" is the hero's view of `hex_of_ill_luck`). "Round" is « manche » in French.
+are foes' skills: each line says what it does to the hero
+(`hex_of_ill_luck`: "over your dice" in its battle message). "Round" is « manche » in French.
