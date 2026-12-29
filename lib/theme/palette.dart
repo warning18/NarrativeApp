@@ -80,6 +80,10 @@ abstract final class Palette {
   static const Color strokeCore = Color(0xFFFFF6E0);
   static const Color strokeOrange = Color(0xFFDE9E41);
 
+  /// Apollo's green and blue (the print cards' hairlines, the effect words).
+  static const Color apolloGreen = Color(0xFF468232);
+  static const Color apolloBlueDeep = Color(0xFF3C5E8B);
+
   /// The green of a rise (the inventory's compare bar).
   static const Color pixelRise = Color(0xFF6FBF73);
 

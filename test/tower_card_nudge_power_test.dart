@@ -58,7 +58,9 @@ void main() {
       final card = find.descendant(
           of: find.byKey(const Key('tower_card_0')),
           matching: find.byKey(const Key('tower_card_power')));
-      final onCard = damageOf(textOf(card));
+      // The card says the number alone (the words and the rest are on the
+      // placing step): the damage the hero will deal.
+      final onCard = damageOf('Damage ${textOf(card)}');
       // The card's stat chip: the skill raises a stat as it is taken ("+1
       // INT" at rest, "INT 6→7" in hand, 2.10.520).
       expect(

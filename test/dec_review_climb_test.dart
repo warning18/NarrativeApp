@@ -35,6 +35,7 @@ import 'package:narrative_data_app/utils/pixel_icons/game_pixel_icons.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_worn.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -318,7 +319,7 @@ void main() {
           find.byKey(Key('tower_fight_faces_$first'), skipOffstage: false));
       expect(row.assigned.values, contains('power_strike'));
 
-      await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
+      await openTowerTab(tester, 'dice');
       await settleRounds(tester, rounds: 10, realMs: 40);
       await tester.tap(find.byKey(Key('tower_die_$first')));
       await settleRounds(tester, rounds: 5, realMs: 40);

@@ -22,6 +22,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_panel.dart';
 
 final _data = towerDataFromAssets();
 const _progress = TowerProgress(
@@ -81,6 +82,7 @@ Rect _glyphs(WidgetTester tester, Finder finder) {
 void main() {
   testWidgets('the floor title and the door count suit small screens',
       (tester) async {
+    towerDoorWithoutHero();
     await tester.runAsync(loadAppFonts);
     for (final (size, lang, scale) in const [
       (Size(320, 568), AppLanguage.fr, 1.3),
@@ -93,11 +95,11 @@ void main() {
       await _open(tester, const TowerFloorScreen(), size, lang, scale,
           {towerRunPrefsKey: jsonEncode(run.toJson())});
       final title = _glyphs(tester, find.byKey(const Key('tower_floor_label')));
-      for (final b in ['stats', 'gear', 'dice', 'spells']) {
-        final tab = tester.getRect(find.byKey(Key('tower_bookmark_$b')));
-        expect(title.overlaps(tab), isFalse,
-            reason: '$tag: the floor title $title runs under the $b tab $tab');
-      }
+      final portrait =
+          tester.getRect(find.byKey(const Key('tower_hero_portrait')));
+      expect(title.overlaps(portrait), isFalse,
+          reason: '$tag: the floor title $title runs under the hero\'s '
+              'portrait $portrait');
 
       await _open(tester, const TowerStartScreen(), size, lang, scale,
           {towerMarksPrefsKey: jsonEncode(_progress.toJson())});

@@ -3,9 +3,10 @@
 // real screens, from a lost climb and from a left fight:
 //  - the same hero and Heat: ONE tap ("Climb again, same hero"); the new run
 //    is saved with the people, the calling and the Heat that ended;
-//  - another hero: "Climb again" (the door), Climb, the Heat step's Climb
-//    (v2.10.138: the Heat is asked on a step of its own once a level is
-//    open), the people, Next, the calling, Start: seven.
+//  - another hero: "Climb again" (the door), "Change hero" (2.10.555: the
+//    door keeps the last hero), the people, Next, the calling, Start, then
+//    Climb and the Heat step's Climb (v2.10.138: the Heat is asked on a step
+//    of its own once a level is open): ten.
 // A step added to either is a loss to "one more run" and fails here; a shorter
 // way must update this test, and the numbers above, with it.
 import 'dart:convert';
@@ -27,8 +28,7 @@ import 'support/tower_data.dart';
 
 const _otherHero = [
   'tower_end_again',
-  'tower_climb',
-  'tower_heat_climb',
+  'tower_change_hero',
   // The doll: dwarf, elf, human; then the callings, one arrow back from the
   // first (cleric) is the last (warrior).
   'rp_doll_next',
@@ -37,6 +37,8 @@ const _otherHero = [
   'rp_doll_prev',
   'rp_doll_choose',
   'rp_start',
+  'tower_climb',
+  'tower_heat_climb',
 ];
 
 void main() {
@@ -58,6 +60,9 @@ void main() {
           'app_language': 'en',
           'tutorial_enabled': false,
           towerMarksPrefsKey: jsonEncode(progress.toJson()),
+          // The ended climb's hero, kept as the last one (2.10.555).
+          'tower_last_race': 'orc',
+          'tower_last_calling': 'rogue',
         });
         usePhone(tester, const Size(412, 860));
         final data = towerDataFromAssets();
@@ -81,7 +86,8 @@ void main() {
         final same = taps.length == 1;
         var n = 0;
         for (var key in taps) {
-          // The other hero's picks are the human warrior; the same hero's run
+          // "Change hero" opens on the last hero (orc rogue), so the same
+          // arrows give the dwarf ranger; the same hero's run
           // is the orc rogue of the ended one.
           final f = find.byKey(Key(key));
           expect(f, findsOneWidget,
@@ -103,8 +109,8 @@ void main() {
             as Map<String, dynamic>;
         expect(saved['floor'], 1,
             reason: 'the last tap starts the next climb on its first floor');
-        expect(saved['race'], same ? 'orc' : 'human');
-        expect(saved['profession'], same ? 'rogue' : 'warrior');
+        expect(saved['race'], same ? 'orc' : 'dwarf');
+        expect(saved['profession'], same ? 'rogue' : 'ranger');
         // The Heat: the ended climb's for the same hero; the door's pick (the
         // highest open, 2 after a win at 1) for another.
         expect(saved['heat'], 2);

@@ -2550,12 +2550,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'PV {a} / {b}'
   },
   'tower_bm_level': {AppLanguage.en: 'Level {n}', AppLanguage.fr: 'Niveau {n}'},
-  // The bag by the hero on the fire page (2.10.521): the four tabs behind
-  // it, read out by screen readers.
-  'tower_fire_bag': {
-    AppLanguage.en: 'Bag: stats, gear, dice and spells',
-    AppLanguage.fr: 'Sac\u00a0: caractéristiques, équipement, dés et sorts',
-  },
   'tower_bm_seal_hp': {AppLanguage.en: 'HP', AppLanguage.fr: 'PV'},
   'tower_bm_seal_level': {AppLanguage.en: 'Level', AppLanguage.fr: 'Niveau'},
   'tower_bm_seal_armour': {AppLanguage.en: 'Armour', AppLanguage.fr: 'Armure'},
@@ -2579,6 +2573,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Dégâts {n}',
   },
   'tower_bm_in_play': {AppLanguage.en: 'In play', AppLanguage.fr: 'En jeu'},
+  // The hero's book (2.10.556): a die in the bag taken for the next fight,
+  // the bag's title, and the skill page's lines.
+  'tower_bm_use': {AppLanguage.en: 'Use', AppLanguage.fr: 'Prendre'},
+  'tower_bm_use_note': {
+    AppLanguage.en: 'Rolled from the next fight',
+    AppLanguage.fr: 'Lancé dès le prochain combat',
+  },
+  'tower_bm_bag_title': {
+    AppLanguage.en: 'In the bag',
+    AppLanguage.fr: 'Dans le sac',
+  },
+  'tower_book_faces': {AppLanguage.en: 'Faces', AppLanguage.fr: 'Faces'},
+  'tower_book_next_rank': {
+    AppLanguage.en: 'Next rank',
+    AppLanguage.fr: 'Rang suivant',
+  },
   'tower_die_sheet_faces': {
     AppLanguage.en: '{n} faces',
     AppLanguage.fr: '{n} faces',
@@ -4161,6 +4171,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana +{n}',
     AppLanguage.fr: 'Mana +{n}',
   },
+  'tower_card_power_mana_mage': {
+    AppLanguage.en: 'Ink +{n}',
+    AppLanguage.fr: 'Encre +{n}',
+  },
   'tower_card_power_block': {
     AppLanguage.en: 'Block {n}',
     AppLanguage.fr: 'Parade {n}',
@@ -4537,6 +4551,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Stat point',
     AppLanguage.fr: 'Point de stat',
   },
+  'tower_stat_pick_choice': {
+    AppLanguage.en: 'your choice',
+    AppLanguage.fr: 'au choix',
+  },
   'tower_stat_pick_text': {
     AppLanguage.en: 'Put +1 in a stat of your choice.',
     AppLanguage.fr: 'Mettez +1 dans une caractéristique de votre choix.',
@@ -4798,6 +4816,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Reach the top of the Tower: {n}\u00a0floors.',
     AppLanguage.fr: 'Atteignez le sommet de la Tour\u00a0: {n}\u00a0étages.',
   },
+  // The hero by the door (2.10.555): the character page again.
+  'tower_change_hero': {
+    AppLanguage.en: 'Change hero',
+    AppLanguage.fr: 'Changer de héros',
+  },
   'tower_enter': {
     AppLanguage.en: 'Enter',
     AppLanguage.fr: 'Entrer',
@@ -4947,6 +4970,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_next_loot': {
     AppLanguage.en: 'Next loot: floor {n}',
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
+  },
+  // The one short line of a basic skill's card (print cards): what a rank
+  // really does, +1 to every face of its kind on every die the hero holds
+  // (tower_basic_skills.dart). The face names are the game's own.
+  'skill_line_basic_strike': {
+    AppLanguage.en: '+1 to every Attack face.',
+    AppLanguage.fr: '+1 à chaque face Attaque.',
+  },
+  'skill_line_basic_guard': {
+    AppLanguage.en: '+1 to every Guard face.',
+    AppLanguage.fr: '+1 à chaque face Garde.',
+  },
+  'skill_line_basic_mend': {
+    AppLanguage.en: '+1 to every Heal face.',
+    AppLanguage.fr: '+1 à chaque face Soin.',
+  },
+  'skill_line_basic_focus': {
+    AppLanguage.en: '+1 to every Mana face.',
+    AppLanguage.fr: '+1 à chaque face Mana.',
+  },
+  'skill_line_basic_focus_mage': {
+    AppLanguage.en: '+1 to every Ink face.',
+    AppLanguage.fr: '+1 à chaque face Encre.',
   },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pack',
@@ -10557,6 +10603,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Pain',
     AppLanguage.fr: 'Douleur',
   },
+  'keyword_pain_cost_line': {
+    AppLanguage.en: 'costs {n} health ({pct}% of your max)',
+    AppLanguage.fr: 'coûte {n} PV ({pct}\u00a0% de votre max)',
+  },
   'keyword_pain_desc': {
     AppLanguage.en:
         'the strike hits for double, and costs its roller 8% of their max health.',
@@ -12292,6 +12342,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Roll the party’s dice, then keep or reroll.',
     AppLanguage.fr: 'Lancez les dés du groupe, puis gardez ou relancez.',
   },
+  'die_keep_hint': {
+    AppLanguage.en: 'Tap the die to keep it through a reroll.',
+    AppLanguage.fr: 'Touchez le dé pour le garder à la relance.',
+  },
   'lock_hint': {
     AppLanguage.en:
         'Tap a die to keep it through a reroll. Long-press for details.',
@@ -12491,6 +12545,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'status_shocked_label': {
     AppLanguage.en: 'Shocked',
     AppLanguage.fr: 'Électrisé'
+  },
+  'status_stun_phrase_one': {
+    AppLanguage.en: 'stuns {n} turn',
+    AppLanguage.fr: 'étourdit {n} tour'
+  },
+  'status_stun_phrase_many': {
+    AppLanguage.en: 'stuns {n} turns',
+    AppLanguage.fr: 'étourdit {n} tours'
   },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
@@ -17826,9 +17888,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Fire B: the tabs behind the bag by the hero; Vica points at it.
   'tower_bag_hint': {
-    AppLanguage.en: 'Tap your bag: I will show you what you carry.',
+    AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
     AppLanguage.fr:
-        'Touchez votre sac\u00a0: je vous montre ce que vous portez.',
+        'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
+  },
+  // The hero's panel (2.10.555): what a screen reader says on the hero and
+  // the portrait.
+  'tower_hero_open': {
+    AppLanguage.en: 'Your hero: stats, gear, dice and spells',
+    AppLanguage.fr:
+        'Votre héros\u00a0: caractéristiques, équipement, dés et sorts',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},

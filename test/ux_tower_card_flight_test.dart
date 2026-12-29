@@ -27,6 +27,7 @@ import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -103,7 +104,7 @@ void main() {
   }
 
   testWidgets(
-      'a card taken flies to its tab, which pulses; the pouch opens; Off skips it',
+      'a card taken flies to the hero, who pulses; the pouch opens; Off skips it',
       (tester) async {
     final data = towerDataFromAssets();
     final start = towerStart(
@@ -139,13 +140,13 @@ void main() {
       await settle(8);
       await tester.tap(find.byKey(const Key('tower_take')).first);
       await settle(8);
-      // The card taken (Confirm) flies to its tab.
+      // The card taken (Confirm) flies to the hero.
       await tester.tap(find.byKey(const Key('tower_confirm')).first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byKey(const Key('tower_flying_card')), findsWidgets,
-          reason: 'the card flies to its tab');
+          reason: 'the card flies to the hero');
       // A tap anywhere reads the flight to its end.
       await tester.tapAt(const Offset(180, 20));
       await tester.pump();
@@ -155,13 +156,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('tower_flying_card')), findsNothing,
           reason: 'landed within the 400 ms budget');
-      // The supplies flew to the Gear tab, where the bag shows them.
-      await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
+      // The supplies flew to the hero; the Gear tab's bag shows them.
+      await openTowerTab(tester, 'gear');
       await settle(8);
-      final bag = tester.widget<Text>(find.byKey(const Key('tower_bag_line')));
-      expect(bag.data, contains('Potions ×'));
-      expect(bag.data,
-          isNot(contains('Potions ×${towerFlaskOf(run)} · antidotes ×0')),
+      // The bag's tiles (2.10.556): more than the flask's potions alone, or
+      // an antidote.
+      String tile(String key) => find
+          .descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byWidgetPredicate(
+                  (w) => w is Text && (w.data ?? '').startsWith('×')))
+          .evaluate()
+          .map((e) => (e.widget as Text).data!)
+          .first;
+      expect(
+          tile('tower_bag_potions') != '×${towerFlaskOf(run)}' ||
+              tile('tower_bag_antidotes') != '×0',
+          isTrue,
           reason: 'the supplies taken are in the bag');
     });
   });

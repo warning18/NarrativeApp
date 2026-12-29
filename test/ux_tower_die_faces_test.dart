@@ -95,9 +95,16 @@ void main() {
     ]);
     await boot(tester, run);
     final faces = data.facesOf(dieId);
-    final row = find.descendant(
-        of: find.byKey(const Key('tower_card_0')),
-        matching: find.byKey(const Key('tower_card_faces')));
+    // The card says d6 alone; its faces are said under the hand once it is
+    // held.
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('tower_card_0')),
+            matching: find.byKey(const Key('tower_card_faces'))),
+        findsNothing);
+    await tester.tap(find.byKey(const Key('tower_card_0')));
+    await settleRounds(tester, rounds: 12, realMs: 40);
+    final row = find.byKey(const Key('tower_card_faces'));
     expect(row, findsOneWidget);
     expect(find.descendant(of: row, matching: find.byType(TowerFaceDisc)),
         findsNWidgets(faces.length));

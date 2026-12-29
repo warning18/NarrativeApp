@@ -28,6 +28,7 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+import 'support/tower_panel.dart';
 
 void main() {
   final data = towerDataFromAssets();
@@ -145,6 +146,7 @@ void main() {
   });
 
   testWidgets('Climb with no climb saved asks nothing', (tester) async {
+    towerDoorWithoutHero();
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 780));
