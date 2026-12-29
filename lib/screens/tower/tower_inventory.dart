@@ -7,6 +7,8 @@
 // a bar under it compares a tapped piece with the one worn in its slot (green
 // for a rise, red for a drop). Look only: nothing is worn from the bag, since
 // a piece replaced cannot be worn again (so the bag calls those "Set aside").
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -224,7 +226,6 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           },
         ),
     ];
-    const cap = towerBagCols * towerBagRows;
 
     // What the bar under the bag reads: a piece set aside against the worn
     // one, or a worn piece's own numbers.
@@ -239,16 +240,6 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 8),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Text(
-            tr(ref, 'tower_bm_bag')
-                .replaceAll('{t}', '${flask + run.potions}')
-                .replaceAll('{a}', '${run.antidotes}'),
-            key: const Key('tower_bag_line'),
-            style: towerBookType(14, towerBookInk, weight: FontWeight.w700),
-          ),
-        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -317,7 +308,13 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           children: [
-            for (var i = 0; i < cap; i++)
+            // As many rows as the bag needs, one empty row at most, so the
+            // piece's box stays in sight on a small phone.
+            for (var i = 0;
+                i <
+                    (math.min(towerBagRows, cells.length ~/ towerBagCols + 1) *
+                        towerBagCols);
+                i++)
               i < cells.length ? cells[i] : _emptyCell(),
           ],
         ),

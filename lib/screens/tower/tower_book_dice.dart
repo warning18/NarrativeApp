@@ -270,7 +270,8 @@ class TowerBookFaceRow extends ConsumerWidget {
 /// The page of [skillId] (a double tap or a long press on its row): its print
 /// card large, then what the card does not say: the whole sentence, the
 /// faces that carry it, its rank and what the next rank gives, its element
-/// and its cost. [faces]: the face numbers (from 1) that cast it.
+/// (a skill's table cost is its strength in the story, not a price in the
+/// Tower: its dots say it). [faces]: the face numbers (from 1) that cast it.
 Future<void> showTowerBookSkill(
   BuildContext context,
   WidgetRef ref, {
@@ -333,7 +334,6 @@ class _SkillPage extends ConsumerWidget {
     final row = towerSkillWordsRow(skillId, data.skills[skillId]);
     final sentence = skillDescriptionOf(row, language: lang, calling: calling);
     final element = row['element']?.toString();
-    final cost = (row['cost'] as num?)?.toInt() ?? 0;
     final tier = hero.skillTiers[skillId] ?? 0;
     final now = towerBookPower(ref, run, data, hero, skillId, tier);
     final next = tier >= maxSkillTier
@@ -458,11 +458,6 @@ class _SkillPage extends ConsumerWidget {
                           t('element_label'),
                           Text(elementLabel(element, lang),
                               style: towerBookType(16, ink)),
-                        ),
-                      if (cost > 0)
-                        line(
-                          t('cost_label'),
-                          Text('$cost', style: towerBookType(16, ink)),
                         ),
                     ],
                   ),

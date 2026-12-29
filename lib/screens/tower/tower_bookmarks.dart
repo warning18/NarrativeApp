@@ -555,10 +555,23 @@ class _StatsView extends ConsumerWidget {
         // nudges as boxes under its corner (filled: taken), "+n" by its name.
         LayoutBuilder(
           builder: (context, box) {
-            final side = math.min(box.maxWidth, 330.0);
+            // The star fits the page under the four numbers with the climb's
+            // line (whole at 360 x 640 x 1.3, the manager's check): the room
+            // the screen leaves under the bar and the tabs.
+            final scaler = MediaQuery.textScalerOf(context);
+            final screen = MediaQuery.sizeOf(context).height -
+                MediaQuery.paddingOf(context).vertical;
+            final room = screen -
+                56 -
+                50 -
+                40 -
+                scaler.scale(52) -
+                (run.rules >= 2 ? scaler.scale(36) : 0) -
+                64;
+            final side =
+                math.max(200.0, math.min(box.maxWidth, math.min(330.0, room)));
             final r = side / 2 - 50;
             final centre = Offset(side / 2, side / 2 + 4);
-            final scaler = MediaQuery.textScalerOf(context);
             return Center(
               child: SizedBox(
                 width: side,
