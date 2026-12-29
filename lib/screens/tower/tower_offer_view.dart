@@ -1828,10 +1828,10 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           padding: const EdgeInsets.only(top: 4),
           child: DecoratedBox(
             decoration: BoxDecoration(
-                color: inkBlack.withValues(alpha: 0.62),
+                color: inkBlack.withValues(alpha: 0.55),
                 borderRadius: BorderRadius.circular(4)),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               child: Text(warn,
                   key: const Key('tower_card_no_ink'),
                   style: theme.textTheme.bodyMedium
