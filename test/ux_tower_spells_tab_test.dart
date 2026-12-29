@@ -41,7 +41,11 @@ void main() {
     expect(find.byKey(const Key('tower_spells_list')), findsOneWidget);
     expect(find.byKey(const Key('tower_spell_mana_spell_arcane_bolt')),
         findsOneWidget);
-    expect(find.text('2 Mana'), findsOneWidget);
+    // The cost: its number and its word (the hero's book, 2.10.556).
+    final cost = find.byKey(const Key('tower_spell_mana_spell_arcane_bolt'));
+    expect(find.descendant(of: cost, matching: find.text('2')), findsOneWidget);
+    expect(
+        find.descendant(of: cost, matching: find.text('mana')), findsOneWidget);
     final row = find.byKey(const Key('tower_spell_spell_arcane_bolt'));
     await tester.tap(row);
     await tester.pump(const Duration(milliseconds: 40));

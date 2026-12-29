@@ -2573,6 +2573,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Dégâts {n}',
   },
   'tower_bm_in_play': {AppLanguage.en: 'In play', AppLanguage.fr: 'En jeu'},
+  // The hero's book (2.10.556): a die in the bag taken for the next fight,
+  // the bag's title, and the skill page's lines.
+  'tower_bm_use': {AppLanguage.en: 'Use', AppLanguage.fr: 'Prendre'},
+  'tower_bm_use_note': {
+    AppLanguage.en: 'Rolled from the next fight',
+    AppLanguage.fr: 'Lancé dès le prochain combat',
+  },
+  'tower_bm_bag_title': {
+    AppLanguage.en: 'In the bag',
+    AppLanguage.fr: 'Dans le sac',
+  },
+  'tower_book_faces': {AppLanguage.en: 'Faces', AppLanguage.fr: 'Faces'},
+  'tower_book_next_rank': {
+    AppLanguage.en: 'Next rank',
+    AppLanguage.fr: 'Rang suivant',
+  },
   'tower_die_sheet_faces': {
     AppLanguage.en: '{n} faces',
     AppLanguage.fr: '{n} faces',

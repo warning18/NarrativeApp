@@ -402,7 +402,7 @@ void main() {
       ..._skipped,
       'tower_practice_played': ['warrior'],
       'tower_discovery_v1': '{"unlocked":["flag","stats","card_taken",'
-          '"fire_bag","fire_sky","setback"]}',
+          '"fire_sky","setback"]}',
       'tower_inventory_hint_seen': true,
       'fight_aim_hint_seen': true,
       'fight_hurry_hint_seen': true,

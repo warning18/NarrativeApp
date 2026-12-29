@@ -67,8 +67,12 @@ void main() {
     // The potions of the next fight: the flask's and the bag's (#1943).
     final fight = towerHeroOf(run, data).potions;
     expect(fight, greaterThan(run.potions), reason: 'a flask on top');
-    expect(tester.widget<Text>(find.byKey(const Key('tower_bag_line'))).data,
-        'Potions ×$fight · antidotes ×${run.antidotes}');
+    // The bag's tiles say it (the line over them is gone, 2.10.556).
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('tower_bag_antidotes')),
+            matching: find.text('×${run.antidotes}')),
+        findsOneWidget);
     expect(
         find.descendant(
             of: find.byKey(const Key('tower_bag_potions')),

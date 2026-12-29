@@ -116,7 +116,6 @@ const Set<String> towerVicaFloorIds = {
 const Set<String> towerVicaStartIds = {'marks', 'oaths', 'descent'};
 const Set<String> towerVicaHeatIds = {'heat'};
 
-/// Whether something presenting [target] is on the screen.
 /// Where [id]'s line points: its target; a tab's line, at the portrait, or
 /// by the fire (no portrait) at the hero.
 String? _targetFor(String id) {
@@ -125,6 +124,7 @@ String? _targetFor(String id) {
   return t;
 }
 
+/// Whether something presenting [target] is on the screen.
 bool _present(String? target) =>
     (_targets[target] ?? const <BuildContext>{}).any((c) => c.mounted);
 
