@@ -54,3 +54,8 @@ Keys: `tower_oath_<clan>_gain` (Crows: `_gain_1/_2/_3`) and `tower_oath_<clan>_c
 - `tower_oath_die_yours` (shown when the die arrives): EN "The clan's die is yours: it is in your bag." / FR « Le dé du clan est à vous\u00a0: il est dans votre sac. »
 - `tower_oath_grows`: see above. Order: the grows line first, then the die line at the oath's second step.
 - `tower_mastery_die_in_bag` ("In your bag from the first floor.") is the *calling's* mastery die, not the clan's: unchanged.
+
+## The two missing log lines (QA's finding 7)
+
+- `tower_oath_thorns_log` (`{name}` = the foe, `{n}` = damage sent back): EN "Your oath turns the blow back: {name} takes {n}." / FR « Votre serment renvoie le coup\u00a0: {name} subit {n}. »
+- `tower_oath_mire_start_log` (`{n}` = poison): EN "The Mire marks you before the fight: {n} poison." / FR « Les Cours vous marquent avant le combat\u00a0: {n} de poison. »
