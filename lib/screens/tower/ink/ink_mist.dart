@@ -63,7 +63,11 @@ class _InkMistState extends State<InkMist> {
         child: CustomPaint(
           size: Size.infinite,
           painter: _MistPainter(
-              clock.frames, clock.fall, clock.reduceMotion, widget.wisp),
+            clock.frames,
+            clock.fall,
+            clock.reduceMotion,
+            widget.wisp,
+          ),
         ),
       ),
     );
@@ -107,24 +111,27 @@ class _MistPainter extends CustomPainter {
       final h = size.height * hh * (wisp ? 1.4 : 1);
       for (final dx in [-size.width, 0.0, size.width]) {
         canvas.drawOval(
-            Rect.fromCenter(
-                center: Offset(x + w / 2 + dx, size.height * y),
-                width: w,
-                height: h),
-            paint);
+          Rect.fromCenter(
+            center: Offset(x + w / 2 + dx, size.height * y),
+            width: w,
+            height: h,
+          ),
+          paint,
+        );
       }
     }
     // A thin lull along the foot, so the floor seems to stand in it.
     if (wisp) return;
     final foot = Paint()
       ..shader = ui.Gradient.linear(
-          Offset(0, size.height * 0.8), Offset(0, size.height), [
-        inkGrey.withValues(alpha: 0),
-        inkGrey.withValues(alpha: alpha * 0.8),
-      ]);
+        Offset(0, size.height * 0.8),
+        Offset(0, size.height),
+        [inkGrey.withValues(alpha: 0), inkGrey.withValues(alpha: alpha * 0.8)],
+      );
     canvas.drawRect(
-        Offset(0, size.height * 0.8) & Size(size.width, size.height * 0.2),
-        foot);
+      Offset(0, size.height * 0.8) & Size(size.width, size.height * 0.2),
+      foot,
+    );
     assert(math.pi > 0);
   }
 

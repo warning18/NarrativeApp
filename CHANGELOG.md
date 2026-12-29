@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.554+1636]
+
+- **The stat point, the rule and the fusion are print cards too.** The stat point shows "+1" large with the stat's word; a rule has no shape (the weapon's ink circle is not its own) and a violet hairline, its picture a medallion; a fusion sits on the wave arc with its two skills' emblems and its blow's number. What the face leaves out is said under the lifted card.
+- **Tapping the die panel's result line opens the glossary** of its effect (stun, weaken, poison, burn), with a dotted underline on the word.
+
 ## [2.10.553+1635]
 
 - **The die's panel is smaller and clearer.** Hold a die: one line (the face, its name, whose die), the die's faces in one row with the rolled one ringed in gold, then one line of what it does ("3 damage · 95 HP left · stuns 1 turn", or the skill's own words when it has no number). No legend and no title; the panel stops under the hero's health and the foes' plates and covers only the potion row (the "Potion" word hides while it is open).

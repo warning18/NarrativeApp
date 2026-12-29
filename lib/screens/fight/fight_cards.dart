@@ -16,8 +16,12 @@ extension _FightCards on _FightScreenState {
 
   /// A small labelled state chip on an enemy card: winding up, staggered,
   /// rallied.
-  Widget _stateChip(IconData icon, String label, Color color,
-      {String? tooltip}) {
+  Widget _stateChip(
+    IconData icon,
+    String label,
+    Color color, {
+    String? tooltip,
+  }) {
     final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
@@ -30,9 +34,14 @@ extension _FightCards on _FightScreenState {
         children: [
           Icon(icon, size: IconSize.inline, color: color),
           const SizedBox(width: 2),
-          Text(label,
-              style: TextStyle(
-                  fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
@@ -109,26 +118,32 @@ extension _FightCards on _FightScreenState {
       for (final e in known.weak)
         if (usable.contains(e))
           FightMark(
-              icon: elementIcon(e),
-              text: '×${weaknessMultiplier.round()}',
-              weak: true,
-              lit: e == picked,
-              tip: [
-                trFor(lang, 'tower_weak_tip_title')
-                    .replaceAll('{element}', elementLabel(e, lang)),
-                trFor(lang, 'tower_weak_tip_body')
-                    .replaceAll('{element}', elementLabel(e, lang))
-                    .replaceAll('{n}', '${weaknessMultiplier.round()}'),
-                trFor(lang, 'tower_weak_tip_glow')
-                    .replaceAll('{element}', elementLabel(e, lang)),
-                trFor(lang, 'tower_resist_tip'),
-              ].join('\n')),
+            icon: elementIcon(e),
+            text: '×${weaknessMultiplier.round()}',
+            weak: true,
+            lit: e == picked,
+            tip: [
+              trFor(
+                lang,
+                'tower_weak_tip_title',
+              ).replaceAll('{element}', elementLabel(e, lang)),
+              trFor(lang, 'tower_weak_tip_body')
+                  .replaceAll('{element}', elementLabel(e, lang))
+                  .replaceAll('{n}', '${weaknessMultiplier.round()}'),
+              trFor(
+                lang,
+                'tower_weak_tip_glow',
+              ).replaceAll('{element}', elementLabel(e, lang)),
+              trFor(lang, 'tower_resist_tip'),
+            ].join('\n'),
+          ),
       for (final e in known.resist)
         FightMark(
-            icon: elementIcon(e),
-            text: '×½',
-            weak: false,
-            tip: '${trFor(lang, 'resists_label')} ${elementLabel(e, lang)}'),
+          icon: elementIcon(e),
+          text: '×½',
+          weak: false,
+          tip: '${trFor(lang, 'resists_label')} ${elementLabel(e, lang)}',
+        ),
     ];
   }
 
@@ -146,7 +161,7 @@ extension _FightCards on _FightScreenState {
     int meter,
     int meterAfter,
     Map<String, int> losses,
-    bool unbroken
+    bool unbroken,
   }) _incomingBreakdown(_PartyMember member, Map<String, dynamic> items) {
     if (member.isKnockedOut) {
       return (
@@ -155,7 +170,7 @@ extension _FightCards on _FightScreenState {
         meter: member.armourMeter,
         meterAfter: member.armourMeter,
         losses: const {},
-        unbroken: _bastionUnbrokenUsed
+        unbroken: _bastionUnbrokenUsed,
       );
     }
     final skills =
@@ -198,8 +213,12 @@ extension _FightCards on _FightScreenState {
           meterAfter = hit.meter;
           first = false;
         }
-        final soak = _metered(member, hit.net + hit.absorbed, meterAfter,
-            unbroken: unbroken);
+        final soak = _metered(
+          member,
+          hit.net + hit.absorbed,
+          meterAfter,
+          unbroken: unbroken,
+        );
         final loss = _afterCapAndFire(member, soak.damage, fire);
         fire = loss.fire;
         unbroken = soak.unbroken;
@@ -221,7 +240,7 @@ extension _FightCards on _FightScreenState {
       meter: meter,
       meterAfter: meterAfter,
       losses: losses,
-      unbroken: unbroken
+      unbroken: unbroken,
     );
   }
 
@@ -229,8 +248,11 @@ extension _FightCards on _FightScreenState {
   /// it (_takeEnemyTurn): the Standfast's soak, and Bastion's Unbroken while
   /// it is not spent ([unbroken]).
   ({int damage, int meter, bool unbroken}) _metered(
-      _PartyMember member, int cut, int meter,
-      {required bool unbroken}) {
+    _PartyMember member,
+    int cut,
+    int meter, {
+    required bool unbroken,
+  }) {
     final soak = member.isPlayer && _core.has(Spec.standfast)
         ? standfastSoak(cut, meter)
         : armourMeterSoak(cut, meter);
@@ -248,7 +270,10 @@ extension _FightCards on _FightScreenState {
   /// What is left of a told blow once the Tower's blow cap and the Watchfire
   /// ([fire]) have met it, as in the foes' turn.
   ({int damage, int fire}) _afterCapAndFire(
-      _PartyMember member, int damage, int fire) {
+    _PartyMember member,
+    int damage,
+    int fire,
+  ) {
     final cap = widget.modifiers.towerBlowCap;
     final capped = member.isPlayer && cap != null
         ? min(damage, max(1, (member.maxHealth * cap).round()))
@@ -268,11 +293,14 @@ extension _FightCards on _FightScreenState {
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
     if (pending.move.intent == EnemyIntent.charge && !pending.release) {
       final plan = _plannedFaces(skills, items);
-      return _incomingDamage(foe, pending.move,
-          leaderStanding: _leaderStanding,
-          announced: true,
-          plan: plan,
-          round: _roundsStarted + 1);
+      return _incomingDamage(
+        foe,
+        pending.move,
+        leaderStanding: _leaderStanding,
+        announced: true,
+        plan: plan,
+        round: _roundsStarted + 1,
+      );
     }
     final hit = _expectedHit(foe, skills, items);
     return hit?.raw;
@@ -308,18 +336,23 @@ extension _FightCards on _FightScreenState {
       return now.losses[foe.key];
     }
     final plan = _plannedFaces(
-        ref.read(localizedDbProvider(skillsSchema)).value ?? const {}, items);
-    final raw = _incomingDamage(foe, pending.move,
-        leaderStanding: _leaderStanding,
-        announced: true,
-        plan: plan,
-        round: _roundsStarted + 1);
+      ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+      items,
+    );
+    final raw = _incomingDamage(
+      foe,
+      pending.move,
+      leaderStanding: _leaderStanding,
+      announced: true,
+      plan: plan,
+      round: _roundsStarted + 1,
+    );
     if (!_armourMeterOn) {
       return _afterCapAndFire(
-              target,
-              max(0, raw - _mitigationFor(target, pending.move.element, items)),
-              0)
-          .damage;
+        target,
+        max(0, raw - _mitigationFor(target, pending.move.element, items)),
+        0,
+      ).damage;
     }
     final armour = _armourOf(target, items);
     // The Briar Guard's armour comes back as the round opens.
@@ -341,16 +374,23 @@ extension _FightCards on _FightScreenState {
       }
       final blow = own
           ? raw
-          : _incomingDamage(e, move.move,
+          : _incomingDamage(
+              e,
+              move.move,
               leaderStanding: _leaderStanding,
               announced: true,
               plan: plan,
-              round: _roundsStarted + 1);
+              round: _roundsStarted + 1,
+            );
       final resist =
           _elementalResist(move.move.element, target.equippedItemIds, items) +
               armourMeterFlatCut(armour);
-      final soak =
-          _metered(target, max(0, blow - resist), meter, unbroken: unbroken);
+      final soak = _metered(
+        target,
+        max(0, blow - resist),
+        meter,
+        unbroken: unbroken,
+      );
       meter = soak.meter;
       unbroken = soak.unbroken;
       damage = soak.damage;
@@ -399,17 +439,21 @@ extension _FightCards on _FightScreenState {
       final loss = told.losses[e.key];
       final move = e.pendingMove?.move;
       if (loss == null || move == null) continue;
-      effects = burnAfterFoeBlow(effects,
-          skillId: move.skillId,
-          element: move.element,
-          skill: skills[move.skillId] as Map<String, dynamic>?,
-          foeDamage: e.damage,
-          dealt: loss);
+      effects = burnAfterFoeBlow(
+        effects,
+        skillId: move.skillId,
+        element: move.element,
+        skill: skills[move.skillId] as Map<String, dynamic>?,
+        foeDamage: e.damage,
+        dealt: loss,
+      );
       final laid = move.inflictedStatus ??
           (e.hasAffix(EnemyAffix.venomous) ? _venomousPoison : null);
       if (laid != null) {
         effects = applyStatusEffect(
-            effects, applyWisdomResistance(laid, hero.wisdom));
+          effects,
+          applyWisdomResistance(laid, hero.wisdom),
+        );
       }
     }
     final poison = poisonDamageFor(effects);
@@ -438,12 +482,15 @@ extension _FightCards on _FightScreenState {
     final breakdown = _incomingBreakdown(member, items);
     final incoming = breakdown.net;
     final metered = _armourMeterOn;
-    final bar = _buildHpBar(member.currentHealth, member.maxHealth,
-        pending: incoming,
-        // The meter's soak shows on the chip (its number), not on the bar.
-        absorbed: metered ? 0 : breakdown.absorbed,
-        statuses: member.statusEffects,
-        holdId: 'm:${member.id}');
+    final bar = _buildHpBar(
+      member.currentHealth,
+      member.maxHealth,
+      pending: incoming,
+      // The meter's soak shows on the chip (its number), not on the bar.
+      absorbed: metered ? 0 : breakdown.absorbed,
+      statuses: member.statusEffects,
+      holdId: 'm:${member.id}',
+    );
     // The Tower's armour chip under the bar: the meter and what the read
     // blows will drain of it, or the flat armour with the meter off.
     final chip = TowerPanelStyle.of(context) && !member.isKnockedOut
@@ -468,13 +515,15 @@ extension _FightCards on _FightScreenState {
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [bar, chip]);
+              children: [bar, chip],
+            );
     }
     final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
-      message: tr(ref, 'incoming_tip')
-          .replaceAll('{name}', member.displayName)
-          .replaceAll('{n}', '$incoming'),
+      message: tr(
+        ref,
+        'incoming_tip',
+      ).replaceAll('{name}', member.displayName).replaceAll('{n}', '$incoming'),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -484,11 +533,14 @@ extension _FightCards on _FightScreenState {
             children: [
               Expanded(child: bar),
               const SizedBox(width: 4),
-              Text('-$incoming',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: colorScheme.error)),
+              Text(
+                '-$incoming',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.error,
+                ),
+              ),
             ],
           ),
           if (chip != null) chip,
@@ -501,14 +553,17 @@ extension _FightCards on _FightScreenState {
   /// With [pending] damage on the way (the dice aimed at an enemy, see
   /// [_previewRoll]) the slice about to go is painted [_previewColor] and
   /// the numbers read "now → after / max".
-  Widget _buildHpBar(int current, int maxValue,
-      {double height = 14,
-      int pending = 0,
-      int absorbed = 0,
-      List<StatusEffect> statuses = const [],
-      bool executeLine = false,
-      bool foe = false,
-      String? holdId}) {
+  Widget _buildHpBar(
+    int current,
+    int maxValue, {
+    double height = 14,
+    int pending = 0,
+    int absorbed = 0,
+    List<StatusEffect> statuses = const [],
+    bool executeLine = false,
+    bool foe = false,
+    String? holdId,
+  }) {
     // A blow's number reads before the bar moves (fight_foe_dice.dart).
     if (holdId != null) current = _shownHp(holdId, current);
     // The Tower's ink: a taller bar with the numbers inside it (v2.10.43).
@@ -583,11 +638,13 @@ extension _FightCards on _FightScreenState {
                       bottom: 0,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: (inked ? inkGrey : _previewColor)
-                              .withValues(alpha: 0.9),
+                          color: (inked ? inkGrey : _previewColor).withValues(
+                            alpha: 0.9,
+                          ),
                           border: Border(
                             left: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.9)),
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
                           ),
                         ),
                       ),
@@ -601,7 +658,8 @@ extension _FightCards on _FightScreenState {
                       top: 0,
                       bottom: 0,
                       child: ColoredBox(
-                          color: Colors.white.withValues(alpha: 0.85)),
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
                     ),
                 ],
               ),
@@ -638,8 +696,12 @@ extension _FightCards on _FightScreenState {
 
   /// Overlays a floating "-N" on [child] for the combatant that was just
   /// hit -- fading with the screen shake for the party, static for an enemy.
-  Widget _withDamagePopup(Widget child,
-      {required bool show, required int amount, bool fade = false}) {
+  Widget _withDamagePopup(
+    Widget child, {
+    required bool show,
+    required int amount,
+    bool fade = false,
+  }) {
     if (!show) return child;
     final label = Text(
       '-$amount',
@@ -681,24 +743,32 @@ extension _FightCards on _FightScreenState {
         ? _expectedHit(
             enemy,
             ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
-            ref.read(localizedDbProvider(itemsSchema)).value ?? const {})
+            ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+          )
         : null;
     final textStyle = TextStyle(
-        fontSize: 10,
-        color: colorScheme.onErrorContainer,
-        fontWeight: FontWeight.w600);
+      fontSize: 10,
+      color: colorScheme.onErrorContainer,
+      fontWeight: FontWeight.w600,
+    );
 
     Widget content;
     if (enemy.staggered) {
       content = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.sync_problem,
-              size: IconSize.inline, color: colorScheme.onErrorContainer),
+          Icon(
+            Icons.sync_problem,
+            size: IconSize.inline,
+            color: colorScheme.onErrorContainer,
+          ),
           const SizedBox(width: 4),
           Flexible(
-            child: Text(tr(ref, 'intent_staggered_label'),
-                style: textStyle, maxLines: 2),
+            child: Text(
+              tr(ref, 'intent_staggered_label'),
+              style: textStyle,
+              maxLines: 2,
+            ),
           ),
         ],
       );
@@ -709,12 +779,18 @@ extension _FightCards on _FightScreenState {
       content = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.warning_amber,
-              size: IconSize.inline, color: colorScheme.onErrorContainer),
+          Icon(
+            Icons.warning_amber,
+            size: IconSize.inline,
+            color: colorScheme.onErrorContainer,
+          ),
           const SizedBox(width: 4),
           Flexible(
-            child: Text(tr(ref, 'intent_charged_label'),
-                style: textStyle, maxLines: 2),
+            child: Text(
+              tr(ref, 'intent_charged_label'),
+              style: textStyle,
+              maxLines: 2,
+            ),
           ),
         ],
       );
@@ -722,16 +798,22 @@ extension _FightCards on _FightScreenState {
       content = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.help_outline,
-              size: IconSize.inline, color: colorScheme.onErrorContainer),
+          Icon(
+            Icons.help_outline,
+            size: IconSize.inline,
+            color: colorScheme.onErrorContainer,
+          ),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-                tr(ref,
-                    compact ? 'intent_unknown_short' : 'intent_unknown_label'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textStyle),
+              tr(
+                ref,
+                compact ? 'intent_unknown_short' : 'intent_unknown_label',
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textStyle,
+            ),
           ),
         ],
       );
@@ -774,47 +856,63 @@ extension _FightCards on _FightScreenState {
         children: [
           Row(
             children: [
-              Icon(showCategory ? categoryIcon : Icons.visibility,
-                  size: IconSize.inline, color: colorScheme.onErrorContainer),
+              Icon(
+                showCategory ? categoryIcon : Icons.visibility,
+                size: IconSize.inline,
+                color: colorScheme.onErrorContainer,
+              ),
               if (swings && tier == TelegraphTier.full && hit != null) ...[
                 const SizedBox(width: 2),
                 // What lands after armor, resist and block, then (dimmed)
                 // what the blow carries before them.
                 Text('${hit.net}', style: textStyle),
                 if (hit.net != hit.raw)
-                  Text('/${hit.raw}',
-                      style: textStyle.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: colorScheme.onErrorContainer
-                              .withValues(alpha: 0.7))),
+                  Text(
+                    '/${hit.raw}',
+                    style: textStyle.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: colorScheme.onErrorContainer.withValues(
+                        alpha: 0.7,
+                      ),
+                    ),
+                  ),
                 if (hit.net == 0)
                   Padding(
                     padding: const EdgeInsets.only(left: 2),
-                    child: Icon(Icons.shield,
-                        size: IconSize.inline,
-                        color: colorScheme.onErrorContainer),
+                    child: Icon(
+                      Icons.shield,
+                      size: IconSize.inline,
+                      color: colorScheme.onErrorContainer,
+                    ),
                   ),
               ],
               const SizedBox(width: 3),
-              Icon(Icons.arrow_forward,
-                  size: IconSize.inline, color: colorScheme.onErrorContainer),
+              Icon(
+                Icons.arrow_forward,
+                size: IconSize.inline,
+                color: colorScheme.onErrorContainer,
+              ),
               const SizedBox(width: 3),
               Expanded(
                 child: Text(
-                    hitsParty
-                        ? targetName
-                        : showCategory
-                            ? stanceLabel
-                            : enemy.displayName,
-                    style: textStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                  hitsParty
+                      ? targetName
+                      : showCategory
+                          ? stanceLabel
+                          : enemy.displayName,
+                  style: textStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               if (swings &&
                   tier == TelegraphTier.full &&
                   pending.move.element != 'None')
-                Icon(elementIcon(pending.move.element),
-                    size: IconSize.inline, color: colorScheme.onErrorContainer),
+                Icon(
+                  elementIcon(pending.move.element),
+                  size: IconSize.inline,
+                  color: colorScheme.onErrorContainer,
+                ),
             ],
           ),
           if (tier == TelegraphTier.full && !compact)
@@ -823,9 +921,10 @@ extension _FightCards on _FightScreenState {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: 9,
-                  fontStyle: FontStyle.italic,
-                  color: colorScheme.onErrorContainer),
+                fontSize: 9,
+                fontStyle: FontStyle.italic,
+                color: colorScheme.onErrorContainer,
+              ),
             ),
         ],
       );
@@ -854,8 +953,11 @@ extension _FightCards on _FightScreenState {
           Row(
             key: Key('intent_then_${enemy.key}'),
             children: [
-              Icon(Icons.double_arrow,
-                  size: IconSize.inline, color: colorScheme.onErrorContainer),
+              Icon(
+                Icons.double_arrow,
+                size: IconSize.inline,
+                color: colorScheme.onErrorContainer,
+              ),
               const SizedBox(width: 3),
               Expanded(
                 child: Text(
@@ -888,12 +990,15 @@ extension _FightCards on _FightScreenState {
         : box;
   }
 
-  Widget _telegraphChip(IconData icon, String label,
-      {String? tip,
-      String? badge,
-      Color? color,
-      String subtitle = '',
-      Key? key}) {
+  Widget _telegraphChip(
+    IconData icon,
+    String label, {
+    String? tip,
+    String? badge,
+    Color? color,
+    String subtitle = '',
+    Key? key,
+  }) {
     final scheme = Theme.of(context).colorScheme;
     return FightStatusTile(
       key: key,
@@ -990,27 +1095,34 @@ extension _FightCards on _FightScreenState {
                 if (_simple || _colossus != null) ...[
                   // The plate above shows the figure: the sheet opens on what
                   // it does not say (v2).
-                  Text(enemy.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium),
+                  Text(
+                    enemy.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 2),
                   // Health, damage and weakness first: the foe's sentence can
                   // take three lines and must not push them out.
                   Text(
-                      '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
-                      ' · ${trFor(lang, 'damage_label')} ${enemy.damage}'
-                      '${elementLine.isEmpty ? '' : ' · $elementLine'}',
-                      style: theme.textTheme.bodyMedium),
+                    '${trFor(lang, 'hp_label')} ${enemy.currentHealth} / ${enemy.maxHealth}'
+                    ' · ${trFor(lang, 'damage_label')} ${enemy.damage}'
+                    '${elementLine.isEmpty ? '' : ' · $elementLine'}',
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 6),
-                  Text(trFor(lang, 'intent_label'),
-                      style: theme.textTheme.titleSmall),
+                  Text(
+                    trFor(lang, 'intent_label'),
+                    style: theme.textTheme.titleSmall,
+                  ),
                   Text(intentText, style: theme.textTheme.bodyMedium),
                   // A wind-up's number on a foe not yet read: with the move.
                   if (bigHit != null)
                     Text(
-                      trFor(lang, 'foe_sheet_big_hit')
-                          .replaceAll('{n}', bigHit),
+                      trFor(
+                        lang,
+                        'foe_sheet_big_hit',
+                      ).replaceAll('{n}', bigHit),
                       style: theme.textTheme.bodyMedium,
                     ),
                   const SizedBox(height: 6),
@@ -1023,19 +1135,22 @@ extension _FightCards on _FightScreenState {
                                   _frontAssetOf(enemy.enemyId)) !=
                               null)
                         Image.asset(
-                            bossSouthAsset(enemy.enemyId) ??
-                                _frontAssetOf(enemy.enemyId)!,
-                            key: const Key('enemy_sheet_front'),
-                            width: IconSize.s64,
-                            height: IconSize.s64,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.none)
+                          bossSouthAsset(enemy.enemyId) ??
+                              _frontAssetOf(enemy.enemyId)!,
+                          key: const Key('enemy_sheet_front'),
+                          width: IconSize.s64,
+                          height: IconSize.s64,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.none,
+                        )
                       else
                         EnemyPixelIcon(enemy.enemyId, size: IconSize.s64),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(enemy.displayName,
-                            style: theme.textTheme.titleMedium),
+                        child: Text(
+                          enemy.displayName,
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                     ],
                   ),
@@ -1094,14 +1209,17 @@ extension _FightCards on _FightScreenState {
                             '${enemy.phaseIndex}/${enemy.phases.length} — '
                             '${enemy.currentPhase!.nameFor(lang)}: '
                             '${enemy.currentPhase!.messageFor(lang)}',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: Palette.arcane),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Palette.arcane,
+                    ),
                   ),
                 ],
                 if (!(_simple || _colossus != null)) ...[
                   const SizedBox(height: 10),
-                  Text(trFor(lang, 'intent_label'),
-                      style: theme.textTheme.titleSmall),
+                  Text(
+                    trFor(lang, 'intent_label'),
+                    style: theme.textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 4),
                   Text(intentText, style: theme.textTheme.bodySmall),
                 ],
@@ -1112,28 +1230,44 @@ extension _FightCards on _FightScreenState {
                     rows: [
                       if (known.weak.isNotEmpty)
                         (
-                          mark: Icon(elementIcon(known.weak.first),
-                              size: IconSize.s24, color: Palette.alert),
+                          mark: Icon(
+                            elementIcon(known.weak.first),
+                            size: IconSize.s24,
+                            color: Palette.alert,
+                          ),
                           text: trFor(lang, 'tower_weak_tip_body')
-                              .replaceAll('{element}',
-                                  elementLabel(known.weak.first, lang))
                               .replaceAll(
-                                  '{n}', '${weaknessMultiplier.round()}')
+                                '{element}',
+                                elementLabel(known.weak.first, lang),
+                              )
+                              .replaceAll(
+                                '{n}',
+                                '${weaknessMultiplier.round()}',
+                              ),
                         ),
                       (
-                        mark: const Icon(Icons.bolt,
-                            size: IconSize.s24, color: Palette.alert),
-                        text: trFor(lang, 'simple_legend_next')
+                        mark: const Icon(
+                          Icons.bolt,
+                          size: IconSize.s24,
+                          color: Palette.alert,
+                        ),
+                        text: trFor(lang, 'simple_legend_next'),
                       ),
                       (
-                        mark: const Icon(Icons.help_outline,
-                            size: IconSize.s24, color: Palette.alert),
-                        text: trFor(lang, 'simple_cannot_read')
+                        mark: const Icon(
+                          Icons.help_outline,
+                          size: IconSize.s24,
+                          color: Palette.alert,
+                        ),
+                        text: trFor(lang, 'simple_cannot_read'),
                       ),
                       (
-                        mark: const Icon(Icons.hourglass_top,
-                            size: IconSize.s24, color: Palette.alert),
-                        text: trFor(lang, 'foe_windup_line')
+                        mark: const Icon(
+                          Icons.hourglass_top,
+                          size: IconSize.s24,
+                          color: Palette.alert,
+                        ),
+                        text: trFor(lang, 'foe_windup_line'),
                       ),
                     ],
                   )
@@ -1144,42 +1278,60 @@ extension _FightCards on _FightScreenState {
                     rows: [
                       if (known.weak.isNotEmpty)
                         (
-                          mark: Icon(elementIcon(known.weak.first),
-                              size: IconSize.s24, color: Palette.alert),
+                          mark: Icon(
+                            elementIcon(known.weak.first),
+                            size: IconSize.s24,
+                            color: Palette.alert,
+                          ),
                           text: trFor(lang, 'tower_weak_tip_body')
-                              .replaceAll('{element}',
-                                  elementLabel(known.weak.first, lang))
                               .replaceAll(
-                                  '{n}', '${weaknessMultiplier.round()}')
+                                '{element}',
+                                elementLabel(known.weak.first, lang),
+                              )
+                              .replaceAll(
+                                '{n}',
+                                '${weaknessMultiplier.round()}',
+                              ),
                         ),
                       (
-                        mark: const Icon(Icons.star,
-                            size: IconSize.s24, color: inkGold),
-                        text: trFor(lang, 'mark_rank_star')
+                        mark: const Icon(
+                          Icons.star,
+                          size: IconSize.s24,
+                          color: inkGold,
+                        ),
+                        text: trFor(lang, 'mark_rank_star'),
                       ),
                       (
                         mark: Container(
-                            width: 24,
-                            height: 24,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                                color: inkViolet,
-                                border: Border.all(color: inkPaper),
-                                borderRadius: BorderRadius.circular(4)),
-                            child: const Text('?',
-                                style: TextStyle(
-                                    fontFamily: InkFonts.display,
-                                    fontSize: 14,
-                                    color: inkPaper))),
-                        text: trFor(lang, 'mark_foe_die')
+                          width: 24,
+                          height: 24,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: inkViolet,
+                            border: Border.all(color: inkPaper),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text(
+                            '?',
+                            style: TextStyle(
+                              fontFamily: InkFonts.display,
+                              fontSize: 14,
+                              color: inkPaper,
+                            ),
+                          ),
+                        ),
+                        text: trFor(lang, 'mark_foe_die'),
                       ),
                       (
-                        mark: const Text('-5',
-                            style: TextStyle(
-                                fontFamily: InkFonts.display,
-                                fontSize: 15,
-                                color: Palette.alert)),
-                        text: trFor(lang, 'mark_damage_popup')
+                        mark: const Text(
+                          '-5',
+                          style: TextStyle(
+                            fontFamily: InkFonts.display,
+                            fontSize: 15,
+                            color: Palette.alert,
+                          ),
+                        ),
+                        text: trFor(lang, 'mark_damage_popup'),
                       ),
                     ],
                   ),

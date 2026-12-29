@@ -4,7 +4,9 @@
 // numbers are not read here and none of these is read by it.
 
 import 'tower_floor9_stall.dart' show towerFloor9Stall;
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'dart:math' show pow;
 
 /// The share of max health the hero gets back after each floor won, on top
@@ -44,9 +46,7 @@ const Map<String, double> towerProfessionScale = {
 /// lost there (10 to 24% for the others) and its top with every unlock was
 /// 13.3% (24.0 to 28.9% for the others). At 1.08 on those floors, 23.8%
 /// (seeds 1 to 2000; 22.8% over 4,000 seeds, the mage 23.1%).
-const Map<String, double> towerProfessionPeakScale = {
-  'cleric': 1.08,
-};
+const Map<String, double> towerProfessionPeakScale = {'cleric': 1.08};
 
 /// The rules a new climb plays (TowerRun.rules, docs/simulation/
 /// tower-levelup-loot.md): 1, the stat picks, the spoils chest, the boon
@@ -626,10 +626,7 @@ const Map<int, double> towerRetuneSurvivalScale = {4: 2.4};
 /// [_towerEarlyCallingFloors] this much for a calling, on top of the rest:
 /// the mage (33% of its climbs with no unlocks ended before floor 5) and
 /// the rogue (17.5%).
-const Map<String, double> _towerEarlyCallingScale = {
-  'mage': .80,
-  'rogue': .90,
-};
+const Map<String, double> _towerEarlyCallingScale = {'mage': .80, 'rogue': .90};
 const int _towerEarlyCallingFloors = 4;
 
 /// Rules 6 (N3, #1241): [towerProfessionPeakScale] in place of rules 1 to
@@ -743,8 +740,12 @@ const List<double> towerSurvivalScale = [
 /// On rules 7 ([towerKnobRules]): [towerR7SurvivalScale]'s floors (K1) and,
 /// on floor [towerR7BossFloor], the calling's [towerR7BossScale] (K2). On
 /// rules 11 ([towerCallingRules]): the calling's [towerR11ProfessionScale].
-double towerRulesScaleOf(int rules, String professionId,
-        {int floor = 0, bool armour = false}) =>
+double towerRulesScaleOf(
+  int rules,
+  String professionId, {
+  int floor = 0,
+  bool armour = false,
+}) =>
     _towerRulesScaleOf(rules, professionId, floor: floor, armour: armour) *
     (rules >= towerLootEveryRules
         ? (floor >= 1 && floor <= towerLootEveryEarlyFloors
@@ -755,16 +756,24 @@ double towerRulesScaleOf(int rules, String professionId,
                     : towerLootEveryLateScale))
         : 1.0);
 
-double _towerRulesScaleOf(int rules, String professionId,
-    {int floor = 0, bool armour = false}) {
+double _towerRulesScaleOf(
+  int rules,
+  String professionId, {
+  int floor = 0,
+  bool armour = false,
+}) {
   if (rules < 2) return 1.0;
   if (rules < towerSurvivalRules) {
     return towerLootFoeScale * (towerLootProfessionScale[professionId] ?? 1.0);
   }
   if (rules >= towerKnobRules) {
     return _survivalScaleOf(
-            rules, professionId, floor, towerR7SurvivalScale[floor],
-            armour: armour) *
+          rules,
+          professionId,
+          floor,
+          towerR7SurvivalScale[floor],
+          armour: armour,
+        ) *
         (floor == towerR7BossFloor
             ? towerR7BossScale[professionId] ?? 1.0
             : 1.0) *
@@ -781,8 +790,13 @@ double _towerRulesScaleOf(int rules, String professionId,
   return _survivalScaleOf(rules, professionId, floor, null, armour: armour);
 }
 
-double _survivalScaleOf(int rules, String professionId, int floor, double? knob,
-    {bool armour = false}) {
+double _survivalScaleOf(
+  int rules,
+  String professionId,
+  int floor,
+  double? knob, {
+  bool armour = false,
+}) {
   final retune = rules >= towerRetuneRules;
   return towerLootFoeScale *
       ((retune && armour ? towerArmourProfessionScale[professionId] : null) ??
@@ -860,15 +874,22 @@ bool towerAmbushRollOf(int rules, int floor) =>
 /// rules [rules]: the hero's unlock health factor (towerHero's
 /// `1 + towerHealthPerUnlockFor × unlocksOwned`) to the power
 /// [towerEarlyUnlockDamage]; 1 off the early floors.
-double towerEarlyDamageFor(int rules, int floor,
-    {required String raceId,
-    required String professionId,
-    required int unlocksOwned,
-    bool armour = false}) {
+double towerEarlyDamageFor(
+  int rules,
+  int floor, {
+  required String raceId,
+  required String professionId,
+  required int unlocksOwned,
+  bool armour = false,
+}) {
   if (!towerEarlyFloorOf(rules, floor) || unlocksOwned <= 0) return 1.0;
   final health = 1 +
-      towerHealthPerUnlockFor(raceId, professionId,
-              rules: rules, armour: armour) *
+      towerHealthPerUnlockFor(
+            raceId,
+            professionId,
+            rules: rules,
+            armour: armour,
+          ) *
           unlocksOwned;
   return pow(health, towerEarlyUnlockDamage).toDouble();
 }
@@ -905,8 +926,12 @@ const Map<String, double> towerSurvivalProfessionHealthPerUnlock = {
 /// The share of max health a hero of [raceId] and [professionId] gains per
 /// unlock owned on rules [rules] (rules 1 and 2: [towerHealthPerUnlockOf];
 /// rules 6: the people's [_towerRetunePeopleHealthPerUnlock]).
-double towerHealthPerUnlockFor(String raceId, String professionId,
-        {required int rules, bool armour = false}) =>
+double towerHealthPerUnlockFor(
+  String raceId,
+  String professionId, {
+  required int rules,
+  bool armour = false,
+}) =>
     (rules >= towerRetuneRules
         ? _towerRetunePeopleHealthPerUnlock[raceId] ?? towerHealthPerUnlock
         : towerHealthPerUnlockOf(raceId)) *
@@ -943,11 +968,13 @@ double towerRecoveryShareFor(int heat, {required int rules, int floor = 0}) =>
 /// [towerPeacefulFoeScale] in one playing the floors without a fight too
 /// ([towerPeacefulEvents] or more). On rules [rules] 6 and up the peak
 /// scale is [_towerRetuneProfessionPeakScale].
-double towerProfessionScaleOf(String professionId,
-        {int events = 0,
-        bool peak = false,
-        int rules = 1,
-        bool armour = false}) =>
+double towerProfessionScaleOf(
+  String professionId, {
+  int events = 0,
+  bool peak = false,
+  int rules = 1,
+  bool armour = false,
+}) =>
     ((peak
             ? (rules >= towerRetuneRules
                 ? _towerRetuneProfessionPeakScale
@@ -1101,10 +1128,7 @@ double towerHealthPerUnlockOf(String raceId) =>
 /// against dwarf and elf 20%): their races' bonuses go to stats the
 /// Tower's fights barely read. The story's races are unchanged (their
 /// 800-run spread is under 5 points).
-const Map<String, int> towerPeoplePoints = {
-  'human': 2,
-  'voidkin': 3,
-};
+const Map<String, int> towerPeoplePoints = {'human': 2, 'voidkin': 3};
 
 /// Every this many unlocks owned at the start: one more potion carried into
 /// each fight.
@@ -1174,165 +1198,237 @@ const List<TowerBudget> towerBudgets = [
   TowerBudget(1, 0.30, levelAfter: 2),
   TowerBudget(1, 0.30, levelAfter: 2),
   TowerBudget(1, 0.30, levelAfter: 3),
-  TowerBudget(2, 0.30,
-      maxFoes: 2, packChance: .30, eliteChance: .12, levelAfter: 3),
+  TowerBudget(
+    2,
+    0.30,
+    maxFoes: 2,
+    packChance: .30,
+    eliteChance: .12,
+    levelAfter: 3,
+  ),
   TowerBudget(2, 0.62, levelAfter: 4, kind: TowerFloorKind.warden),
-  TowerBudget(2, 0.36,
-      maxFoes: 2,
-      packChance: .30,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 4),
-  TowerBudget(2, 0.36,
-      maxFoes: 2,
-      packChance: .30,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 5),
-  TowerBudget(3, 0.34,
-      maxFoes: 2,
-      packChance: .30,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 5),
-  TowerBudget(3, 0.34,
-      maxFoes: 2,
-      packChance: .30,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 6),
+  TowerBudget(
+    2,
+    0.36,
+    maxFoes: 2,
+    packChance: .30,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 4,
+  ),
+  TowerBudget(
+    2,
+    0.36,
+    maxFoes: 2,
+    packChance: .30,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 5,
+  ),
+  TowerBudget(
+    3,
+    0.34,
+    maxFoes: 2,
+    packChance: .30,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 5,
+  ),
+  TowerBudget(
+    3,
+    0.34,
+    maxFoes: 2,
+    packChance: .30,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 6,
+  ),
   TowerBudget(3, 0.52, levelAfter: 7, kind: TowerFloorKind.boss),
-  TowerBudget(4, 0.31,
-      maxFoes: 2,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 7),
-  TowerBudget(4, 0.31,
-      maxFoes: 2,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 8),
-  TowerBudget(4, 0.33,
-      maxFoes: 2,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 8),
-  TowerBudget(4, 0.33,
-      maxFoes: 2,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .12,
-      levelAfter: 9),
-  TowerBudget(4, 0.50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      levelAfter: 10,
-      kind: TowerFloorKind.warden),
-  TowerBudget(4, 0.34,
-      maxFoes: 3,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .15,
-      levelAfter: 10),
-  TowerBudget(5, 0.26,
-      maxFoes: 3,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .15,
-      levelAfter: 11),
-  TowerBudget(5, 0.26,
-      maxFoes: 3,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .15,
-      levelAfter: 11),
-  TowerBudget(5, 0.28,
-      maxFoes: 3,
-      packChance: .50,
-      minAffixes: 1,
-      maxAffixes: 1,
-      eliteChance: .15,
-      levelAfter: 12),
+  TowerBudget(
+    4,
+    0.31,
+    maxFoes: 2,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 7,
+  ),
+  TowerBudget(
+    4,
+    0.31,
+    maxFoes: 2,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 8,
+  ),
+  TowerBudget(
+    4,
+    0.33,
+    maxFoes: 2,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 8,
+  ),
+  TowerBudget(
+    4,
+    0.33,
+    maxFoes: 2,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .12,
+    levelAfter: 9,
+  ),
+  TowerBudget(
+    4,
+    0.50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    levelAfter: 10,
+    kind: TowerFloorKind.warden,
+  ),
+  TowerBudget(
+    4,
+    0.34,
+    maxFoes: 3,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .15,
+    levelAfter: 10,
+  ),
+  TowerBudget(
+    5,
+    0.26,
+    maxFoes: 3,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .15,
+    levelAfter: 11,
+  ),
+  TowerBudget(
+    5,
+    0.26,
+    maxFoes: 3,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .15,
+    levelAfter: 11,
+  ),
+  TowerBudget(
+    5,
+    0.28,
+    maxFoes: 3,
+    packChance: .50,
+    minAffixes: 1,
+    maxAffixes: 1,
+    eliteChance: .15,
+    levelAfter: 12,
+  ),
   TowerBudget(5, 0.29, levelAfter: 13, kind: TowerFloorKind.boss),
-  TowerBudget(6, 0.30,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 1,
-      maxAffixes: 2,
-      eliteChance: .20,
-      levelAfter: 13),
-  TowerBudget(6, 0.31,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 1,
-      maxAffixes: 2,
-      eliteChance: .20,
-      levelAfter: 14),
-  TowerBudget(6, 0.33,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 1,
-      maxAffixes: 2,
-      eliteChance: .20,
-      levelAfter: 14),
-  TowerBudget(6, 0.32,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 1,
-      maxAffixes: 2,
-      eliteChance: .20,
-      levelAfter: 15),
-  TowerBudget(7, 0.43,
-      minAffixes: 1,
-      maxAffixes: 1,
-      levelAfter: 16,
-      kind: TowerFloorKind.warden),
-  TowerBudget(7, 0.30,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 2,
-      maxAffixes: 2,
-      eliteChance: .25,
-      levelAfter: 16),
-  TowerBudget(7, 0.31,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 2,
-      maxAffixes: 2,
-      eliteChance: .25,
-      levelAfter: 17),
-  TowerBudget(8, 0.31,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 2,
-      maxAffixes: 2,
-      eliteChance: .25,
-      levelAfter: 17),
-  TowerBudget(8, 0.30,
-      minFoes: 2,
-      maxFoes: 3,
-      packChance: .70,
-      minAffixes: 2,
-      maxAffixes: 2,
-      eliteChance: .25,
-      levelAfter: 18),
+  TowerBudget(
+    6,
+    0.30,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 1,
+    maxAffixes: 2,
+    eliteChance: .20,
+    levelAfter: 13,
+  ),
+  TowerBudget(
+    6,
+    0.31,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 1,
+    maxAffixes: 2,
+    eliteChance: .20,
+    levelAfter: 14,
+  ),
+  TowerBudget(
+    6,
+    0.33,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 1,
+    maxAffixes: 2,
+    eliteChance: .20,
+    levelAfter: 14,
+  ),
+  TowerBudget(
+    6,
+    0.32,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 1,
+    maxAffixes: 2,
+    eliteChance: .20,
+    levelAfter: 15,
+  ),
+  TowerBudget(
+    7,
+    0.43,
+    minAffixes: 1,
+    maxAffixes: 1,
+    levelAfter: 16,
+    kind: TowerFloorKind.warden,
+  ),
+  TowerBudget(
+    7,
+    0.30,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 2,
+    maxAffixes: 2,
+    eliteChance: .25,
+    levelAfter: 16,
+  ),
+  TowerBudget(
+    7,
+    0.31,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 2,
+    maxAffixes: 2,
+    eliteChance: .25,
+    levelAfter: 17,
+  ),
+  TowerBudget(
+    8,
+    0.31,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 2,
+    maxAffixes: 2,
+    eliteChance: .25,
+    levelAfter: 17,
+  ),
+  TowerBudget(
+    8,
+    0.30,
+    minFoes: 2,
+    maxFoes: 3,
+    packChance: .70,
+    minAffixes: 2,
+    maxAffixes: 2,
+    eliteChance: .25,
+    levelAfter: 18,
+  ),
   TowerBudget(8, 0.34, levelAfter: 18, kind: TowerFloorKind.boss),
 ];
 
@@ -1810,16 +1906,36 @@ const List<TowerUnlock> towerUnlocks = [
   TowerUnlock('crows', TowerUnlockKind.clan, 'crows', 10),
   TowerUnlock('flame_die', TowerUnlockKind.startDie, 'flame_die', 15),
   TowerUnlock('cleric', TowerUnlockKind.profession, 'cleric', 15),
-  TowerUnlock('tide_die', TowerUnlockKind.startDie, 'tide_die', 20,
-      needs: 'flame_die'),
+  TowerUnlock(
+    'tide_die',
+    TowerUnlockKind.startDie,
+    'tide_die',
+    20,
+    needs: 'flame_die',
+  ),
   TowerUnlock('vigil', TowerUnlockKind.clan, 'vigil', 20, needs: 'crows'),
-  TowerUnlock('sword_t4', TowerUnlockKind.startItem, 'sword_t4', 25,
-      needs: 'shield_t5'),
-  TowerUnlock('ranger', TowerUnlockKind.profession, 'ranger', 25,
-      needs: 'cleric'),
+  TowerUnlock(
+    'sword_t4',
+    TowerUnlockKind.startItem,
+    'sword_t4',
+    25,
+    needs: 'shield_t5',
+  ),
+  TowerUnlock(
+    'ranger',
+    TowerUnlockKind.profession,
+    'ranger',
+    25,
+    needs: 'cleric',
+  ),
   TowerUnlock('compact', TowerUnlockKind.clan, 'compact', 30, needs: 'vigil'),
-  TowerUnlock('tearglass_die', TowerUnlockKind.startDie, 'tearglass_die', 40,
-      needs: 'tide_die'),
+  TowerUnlock(
+    'tearglass_die',
+    TowerUnlockKind.startDie,
+    'tearglass_die',
+    40,
+    needs: 'tide_die',
+  ),
 ];
 
 /// What the first unlock a player buys costs, whichever it is (v2.10.326):
@@ -2325,8 +2441,12 @@ double _towerHeatScaleOf(int heat, int floor, {int rules = 1}) {
 /// The affixes added to a floor of [kind] at [heat] (rules 6:
 /// [_towerRetuneHeatPeakAffixes]; rules 15: the floor-10 boss
 /// [towerR15SmokeFirstBossAffixes]). [floor], the floor's number.
-int towerHeatAffixesOf(int heat, TowerFloorKind kind,
-        {int rules = 1, int floor = 0}) =>
+int towerHeatAffixesOf(
+  int heat,
+  TowerFloorKind kind, {
+  int rules = 1,
+  int floor = 0,
+}) =>
     towerHeatHas(heat, _towerHeatSmoke) && kind != TowerFloorKind.fight
         ? (rules >= towerHeatRules15 &&
                 kind == TowerFloorKind.boss &&

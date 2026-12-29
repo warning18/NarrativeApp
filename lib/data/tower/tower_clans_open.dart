@@ -39,8 +39,10 @@ bool get towerCallingsOpenOn =>
 /// TowerData.professions' ids) with the trial [on], else [progress]' (the
 /// start's three and those bought).
 Set<String> towerOpenCallingsFor(
-        TowerProgress progress, Iterable<String> professions,
-        {bool? on}) =>
+  TowerProgress progress,
+  Iterable<String> professions, {
+  bool? on,
+}) =>
     (on ?? towerCallingsOpenOn) ? professions.toSet() : progress.professions;
 
 /// The four heroes the matrix gives only three clans, each courted by a
@@ -59,13 +61,18 @@ const Map<String, String> towerFourthClans = {
 /// (ChoiceBook.firstCourtiers' set), with [towerFourthClans]' (unless
 /// [fourth] is false; on with the oath's own pace, new climbs only), in the
 /// Tower's clan order.
-List<String> towerClanPoolOf(String raceId, String professionId, TowerData data,
-    {bool fourth = towerClanOathPaceOn}) {
+List<String> towerClanPoolOf(
+  String raceId,
+  String professionId,
+  TowerData data, {
+  bool fourth = towerClanOathPaceOn,
+}) {
   final matrix = buildAffinityMatrix(
-      data: data.clanData,
-      skillTrees: data.skillTrees,
-      raceIds: [raceId],
-      professionIds: [professionId]);
+    data: data.clanData,
+    skillTrees: data.skillTrees,
+    raceIds: [raceId],
+    professionIds: [professionId],
+  );
   final backed = {
     ...matrix.clansOfRace(raceId),
     ...matrix.clansOfProfession(professionId),
@@ -80,9 +87,13 @@ List<String> towerClanPoolOf(String raceId, String professionId, TowerData data,
 
 /// The pool a new climb of [raceId] [professionId] starts with: the hero's
 /// clans ([towerClanPoolOf]) with the trial [on], else [progress]' clans.
-List<String> towerStartPoolFor(TowerProgress progress, String raceId,
-        String professionId, TowerData data,
-        {bool? on}) =>
+List<String> towerStartPoolFor(
+  TowerProgress progress,
+  String raceId,
+  String professionId,
+  TowerData data, {
+  bool? on,
+}) =>
     (on ?? towerClansOpenOn)
         ? towerClanPoolOf(raceId, professionId, data)
         : [
@@ -97,12 +108,19 @@ List<String> towerStartPoolFor(TowerProgress progress, String raceId,
 /// read the record's clans, so some oaths were dropped and some never
 /// offered). [clansOpen] and [ranked] as towerStartPoolFor's and
 /// towerClanRanksFor's switches.
-List<String> towerStartOathsFor(TowerProgress progress, String raceId,
-        String professionId, TowerData data,
-        {bool? clansOpen, bool ranked = true}) =>
-    towerClanStartOathsOf(towerClanRanksFor(progress.favour, on: ranked),
-        pool: towerStartPoolFor(progress, raceId, professionId, data,
-            on: clansOpen));
+List<String> towerStartOathsFor(
+  TowerProgress progress,
+  String raceId,
+  String professionId,
+  TowerData data, {
+  bool? clansOpen,
+  bool ranked = true,
+}) =>
+    towerClanStartOathsOf(
+      towerClanRanksFor(progress.favour, on: ranked),
+      pool: towerStartPoolFor(progress, raceId, professionId, data,
+          on: clansOpen),
+    );
 
 /// Whether unlock [unlock] is offered in the Ash Marks shop: not a clan's
 /// with the clans open ([on], towerClansOpenOn: every clan opens with the

@@ -33,14 +33,18 @@ extension _SimFightPartyTurn on _SimFight {
     }
     // Poison, and a foe's Burn (status_effect.dart), tick as the round opens.
     final poison = poisonDamageFor(c.statusEffects) +
-        nextTickFor(c.statusEffects, StatusEffectType.burn, sky: weather)
-            .amount;
+        nextTickFor(
+          c.statusEffects,
+          StatusEffectType.burn,
+          sky: weather,
+        ).amount;
     if (poison > 0) {
       recap?.hit(
-          foe: -1,
-          skill: 'poison',
-          damage: min(poison, c.currentHealth),
-          round: rounds);
+        foe: -1,
+        skill: 'poison',
+        damage: min(poison, c.currentHealth),
+        round: rounds,
+      );
       c.currentHealth = max(0, c.currentHealth - poison);
     }
     if (c.isKnockedOut) return finish(false);
@@ -56,8 +60,11 @@ extension _SimFightPartyTurn on _SimFight {
       a.stunned = false;
       if (a.isKnockedOut) continue;
       final aPoison = poisonDamageFor(a.statusEffects) +
-          nextTickFor(a.statusEffects, StatusEffectType.burn, sky: weather)
-              .amount;
+          nextTickFor(
+            a.statusEffects,
+            StatusEffectType.burn,
+            sky: weather,
+          ).amount;
       if (aPoison > 0) a.currentHealth = max(0, a.currentHealth - aPoison);
       if (a.isKnockedOut) continue;
       if (isStunned(a.statusEffects)) {
@@ -78,13 +85,16 @@ extension _SimFightPartyTurn on _SimFight {
       c.potions--;
       potionsUsed++;
       final drink = healed(
-          HealSource.potion, _potionHeal + s.potionBonus + perks.potionBonus,
-          round: rounds + 1);
+        HealSource.potion,
+        _potionHeal + s.potionBonus + perks.potionBonus,
+        round: rounds + 1,
+      );
       // The Brimming Draught: what spills past full feeds the fire.
       if (healFeedsFire(
-          source: HealSource.potion,
-          watchfire: core == ProfessionCore.watchfire,
-          brimmingDraught: has(Spec.brimmingDraught))) {
+        source: HealSource.potion,
+        watchfire: core == ProfessionCore.watchfire,
+        brimmingDraught: has(Spec.brimmingDraught),
+      )) {
         fire = fireAfterHeal(
           fire: fire,
           healing: drink,
@@ -137,11 +147,14 @@ extension _SimFightPartyTurn on _SimFight {
       c.potions--;
       potionsUsed++;
       c.currentHealth = min(
-          c.maxHealth,
-          c.currentHealth +
-              healed(HealSource.potion,
-                  _potionHeal + s.potionBonus + perks.potionBonus,
-                  round: rounds + 1));
+        c.maxHealth,
+        c.currentHealth +
+            healed(
+              HealSource.potion,
+              _potionHeal + s.potionBonus + perks.potionBonus,
+              round: rounds + 1,
+            ),
+      );
     }
     int castOnceRaw() => _castSpellIfWorth(
           c,
@@ -160,8 +173,9 @@ extension _SimFightPartyTurn on _SimFight {
           // The Watchfire: a spell's heal past full feeds the fire too.
           kindlerOverheal: kindlerOverheal,
           onSpellHeal: healFeedsFire(
-                  source: HealSource.spell,
-                  watchfire: core == ProfessionCore.watchfire)
+            source: HealSource.spell,
+            watchfire: core == ProfessionCore.watchfire,
+          )
               ? (heal) => fire = fireAfterHeal(
                     fire: fire,
                     healing: heal,
@@ -178,10 +192,13 @@ extension _SimFightPartyTurn on _SimFight {
                   final grounded = ground(raw, element, byParty: true);
                   return ctx == null
                       ? grounded
-                      : ctx.blow(grounded, rounds,
+                      : ctx.blow(
+                          grounded,
+                          rounds,
                           byParty: true,
                           element: element,
-                          bossFight: bossFlags.any((b) => b));
+                          bossFight: bossFlags.any((b) => b),
+                        );
                 },
           ashWell: core == ProfessionCore.ashWell &&
               ashWellDiscountFor(c.professionId),
@@ -311,8 +328,9 @@ extension _SimFightPartyTurn on _SimFight {
       if (move == null || move.intent != EnemyIntent.charge) continue;
       if (held == null) {
         final tier = telegraphTierFor(
-            c.perception + simFoeRead - (weather?.perceptionPenalty ?? 0),
-            (e.data['guile'] as num?)?.toInt() ?? 0);
+          c.perception + simFoeRead - (weather?.perceptionPenalty ?? 0),
+          (e.data['guile'] as num?)?.toInt() ?? 0,
+        );
         final read =
             condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
         if (read == TelegraphTier.none) {
@@ -321,11 +339,14 @@ extension _SimFightPartyTurn on _SimFight {
         }
       }
       if (count) debugSimWindUpsTold++;
-      loss += ctx?.blow(move.damage, rounds + (held == null ? 1 : 0),
-              byParty: false,
-              element: move.element,
-              bossFight: bossFlags.any((b) => b),
-              enemyTideCap: tideCap) ??
+      loss += ctx?.blow(
+            move.damage,
+            rounds + (held == null ? 1 : 0),
+            byParty: false,
+            element: move.element,
+            bossFight: bossFlags.any((b) => b),
+            enemyTideCap: tideCap,
+          ) ??
           move.damage;
     }
     return max(0, loss - meter - block);
@@ -365,14 +386,19 @@ extension _SimFightPartyTurn on _SimFight {
     // its notch.
     final carver = core == ProfessionCore.fury && carverOn;
     bool strikes(DiceFaceResult f) {
-      final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
-          c.diceSkillAssignments[f.faceIndex.toString()]);
+      final assigned = applyFaceAssignment(
+        f,
+        c.diceFaces[f.faceIndex],
+        c.diceSkillAssignments[f.faceIndex.toString()],
+      );
       if (simCarverAttackOnly) return assigned.type == 'Attack';
       final id = assigned.linkedSkillID.isEmpty
           ? 'heavy_attack'
           : assigned.linkedSkillID;
       return carverFaceStrikes(
-          assigned.type, availableSkills[id] as Map<String, dynamic>?);
+        assigned.type,
+        availableSkills[id] as Map<String, dynamic>?,
+      );
     }
 
     // The Inker's Edge (inker_core.dart): the live rules when the climb
@@ -394,8 +420,11 @@ extension _SimFightPartyTurn on _SimFight {
     // Whether a landed face kindles (a Mana face, or a Skill face that
     // heals or gives mana).
     bool kindles(DiceFaceResult f) {
-      final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
-          c.diceSkillAssignments[f.faceIndex.toString()]);
+      final assigned = applyFaceAssignment(
+        f,
+        c.diceFaces[f.faceIndex],
+        c.diceSkillAssignments[f.faceIndex.toString()],
+      );
       if (assigned.type == 'Mana' || assigned.type == 'Heal') return true;
       if (assigned.type != 'Skill') return false;
       final skill = availableSkills[assigned.linkedSkillID.isEmpty
@@ -424,8 +453,11 @@ extension _SimFightPartyTurn on _SimFight {
           !carverStarterFor(c.professionId, 'feet')) {
         return;
       }
-      final assigned = applyFaceAssignment(f, c.diceFaces[f.faceIndex],
-          c.diceSkillAssignments[f.faceIndex.toString()]);
+      final assigned = applyFaceAssignment(
+        f,
+        c.diceFaces[f.faceIndex],
+        c.diceSkillAssignments[f.faceIndex.toString()],
+      );
       if (assigned.type != 'Defend') return;
       simCarverFeetUsed = true;
       addMeter(s.guardValue(assigned.value, bank: guardBank));
@@ -440,13 +472,26 @@ extension _SimFightPartyTurn on _SimFight {
     // mean is rolled again too (simFaceValue; the round's last roll kept).
     final caster = c.knownSpells.isNotEmpty;
     final mean = rerollWeakFaces
-        ? simDieValue(c.diceFaces, c.diceSkillAssignments, skills,
-            damage: c.baseDamage, caster: caster, maxHealth: c.maxHealth)
+        ? simDieValue(
+            c.diceFaces,
+            c.diceSkillAssignments,
+            skills,
+            damage: c.baseDamage,
+            caster: caster,
+            maxHealth: c.maxHealth,
+          )
         : 0.0;
     bool weak(DiceFaceResult f) =>
         rerollWeakFaces &&
-        simFaceValue(c.diceFaces, f.faceIndex, c.diceSkillAssignments, skills,
-                damage: c.baseDamage, caster: caster, maxHealth: c.maxHealth) <
+        simFaceValue(
+              c.diceFaces,
+              f.faceIndex,
+              c.diceSkillAssignments,
+              skills,
+              damage: c.baseDamage,
+              caster: caster,
+              maxHealth: c.maxHealth,
+            ) <
             mean;
     // A wind-up told that would cost a quarter of the health left: a guard or
     // a heal is sought, and kept.
@@ -454,12 +499,13 @@ extension _SimFightPartyTurn on _SimFight {
         simWindUpGuards &&
         !spareTurn &&
         _windUpLoss() * 4 >= c.currentHealth;
-    bool shelters(DiceFaceResult f) =>
-        const {'Defend', 'Heal'}.contains(applyFaceAssignment(
-                f,
-                c.diceFaces[f.faceIndex],
-                c.diceSkillAssignments[f.faceIndex.toString()])
-            .type);
+    bool shelters(DiceFaceResult f) => const {'Defend', 'Heal'}.contains(
+          applyFaceAssignment(
+            f,
+            c.diceFaces[f.faceIndex],
+            c.diceSkillAssignments[f.faceIndex.toString()],
+          ).type,
+        );
     final canShelter = braces &&
         c.diceFaces.any((f) => const {'Defend', 'Heal'}.contains(f['type']));
     do {
@@ -520,8 +566,11 @@ extension _SimFightPartyTurn on _SimFight {
       // always rolls it again while a roll is left.
       final emptyFace = !spareTurn &&
           face.faceIndex < c.diceFaces.length &&
-          isTowerEmptyFace(c.diceFaces[face.faceIndex],
-              assigned: c.diceSkillAssignments, index: face.faceIndex);
+          isTowerEmptyFace(
+            c.diceFaces[face.faceIndex],
+            assigned: c.diceSkillAssignments,
+            index: face.faceIndex,
+          );
       if (emptyFace) debugSimEmptyFaceRolled++;
       again = !spareTurn &&
           (blank(face) ||
@@ -540,8 +589,10 @@ extension _SimFightPartyTurn on _SimFight {
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
       if (again && drawer && face.type == 'Mana' && !blank(face)) {
-        final pour =
-            drawerPourOf(s.manaValue(face.value), wisdomManaBonusFor(c.wisdom));
+        final pour = drawerPourOf(
+          s.manaValue(face.value),
+          wisdomManaBonusFor(c.wisdom),
+        );
         final overflow = max(0, c.mana + pour - c.maxMana);
         c.mana = min(c.maxMana, c.mana + pour);
         brim();
@@ -591,17 +642,21 @@ extension _SimFightPartyTurn on _SimFight {
           again &&
           !simKindleWardUsed &&
           kindleSt('ward') &&
-          applyFaceAssignment(face, c.diceFaces[face.faceIndex],
-                      c.diceSkillAssignments[face.faceIndex.toString()])
-                  .type ==
+          applyFaceAssignment(
+                face,
+                c.diceFaces[face.faceIndex],
+                c.diceSkillAssignments[face.faceIndex.toString()],
+              ).type ==
               'Defend';
       if (wardKindles) simKindleWardUsed = true;
       if (kindleFire > 0 &&
           core == ProfessionCore.watchfire &&
           !blank(face) &&
           (kindles(face) || wardKindles)) {
-        fire =
-            min((c.maxHealth * watchfireCapShare).round(), fire + kindleFire);
+        fire = min(
+          (c.maxHealth * watchfireCapShare).round(),
+          fire + kindleFire,
+        );
         simKindleCount.update('kindle', (n) => n + 1, ifAbsent: () => 1);
       }
       // Quick Hands (an Inker starter): once a turn, a face rolled away
@@ -633,8 +688,11 @@ extension _SimFightPartyTurn on _SimFight {
         }
       }
       if (inker && again && !blank(face)) {
-        shadow = applyFaceAssignment(face, c.diceFaces[face.faceIndex],
-            c.diceSkillAssignments[face.faceIndex.toString()]);
+        shadow = applyFaceAssignment(
+          face,
+          c.diceFaces[face.faceIndex],
+          c.diceSkillAssignments[face.faceIndex.toString()],
+        );
       }
       if (carver && !blank(face)) {
         carve(face);
@@ -647,8 +705,11 @@ extension _SimFightPartyTurn on _SimFight {
         rolls < maxRolls &&
         face.faceIndex < c.diceFaces.length &&
         !(aimTop > 0 && core == ProfessionCore.trail && fury >= aimTop) &&
-        isTowerEmptyFace(c.diceFaces[face.faceIndex],
-            assigned: c.diceSkillAssignments, index: face.faceIndex)) {
+        isTowerEmptyFace(
+          c.diceFaces[face.faceIndex],
+          assigned: c.diceSkillAssignments,
+          index: face.faceIndex,
+        )) {
       debugSimEmptyFaceKeptEarly++;
     }
     face = applyFaceAssignment(
@@ -699,15 +760,19 @@ extension _SimFightPartyTurn on _SimFight {
     // The guard, mend and spell signs on the face's number.
     face = switch (face.type) {
       'Defend' => face.withValue(s.guardValue(face.value, bank: guardBank)),
-      'Heal' => face.withValue(s
-          .mendValue(face.value, wisdomHealBonusFor(c.wisdom), bank: mendBank)),
+      'Heal' => face.withValue(
+          s.mendValue(face.value, wisdomHealBonusFor(c.wisdom), bank: mendBank),
+        ),
       'Mana' => face.withValue(s.manaValue(face.value)),
       _ => face,
     };
     final skillId =
         face.linkedSkillID.isEmpty ? 'heavy_attack' : face.linkedSkillID;
-    var element =
-        faceHitElement(face.type, face.element, availableSkills[skillId]);
+    var element = faceHitElement(
+      face.type,
+      face.element,
+      availableSkills[skillId],
+    );
     // A Water or Ice skill puts its player's own burn out.
     if (face.type == 'Skill') {
       c.statusEffects = selfDouse(c.statusEffects, element);
@@ -715,8 +780,10 @@ extension _SimFightPartyTurn on _SimFight {
     // The sky and the anomaly dampen or feed the element (the fight
     // screen's _totalDamageFor); unchanged without them.
     var damageBase = ground(
-        c.casterDamage(items, element, itemSets: itemSets), element,
-        byParty: true);
+      c.casterDamage(items, element, itemSets: itemSets),
+      element,
+      byParty: true,
+    );
     if (attack || face.type == 'Skill') {
       damageBase = s.strikeBase(
         damageBase,
@@ -742,8 +809,11 @@ extension _SimFightPartyTurn on _SimFight {
         ? simInkerSharpen * (rolls - 1)
         : 0;
     if (sharpen > 0) {
-      simInkerCount.update('sharpen', (n) => n + rolls - 1,
-          ifAbsent: () => rolls - 1);
+      simInkerCount.update(
+        'sharpen',
+        (n) => n + rolls - 1,
+        ifAbsent: () => rolls - 1,
+      );
     }
     PlayerActionResult rollFace({bool sure = false}) => resolvePlayerFace(
           face,
@@ -840,8 +910,10 @@ extension _SimFightPartyTurn on _SimFight {
           fury == 2 &&
           bastionShoulderBonus(meter) >= 4) {
         fury -= bastionShoulderCost;
-        result = coreResult(result,
-            damage: result.damageDealt + bastionShoulderBonus(meter));
+        result = coreResult(
+          result,
+          damage: result.damageDealt + bastionShoulderBonus(meter),
+        );
         simCarverCount.update('shoulder', (n) => n + 1, ifAbsent: () => 1);
       } else if (kit.contains(BastionSkill.brace) &&
           armourMeter &&
@@ -868,8 +940,10 @@ extension _SimFightPartyTurn on _SimFight {
         fury >= aimTop &&
         result.damageDealt > 0;
     if (called) {
-      result =
-          coreResult(result, damage: (result.damageDealt * aimMult).round());
+      result = coreResult(
+        result,
+        damage: (result.damageDealt * aimMult).round(),
+      );
       fury = 0;
       simAimCount.update('called', (n) => n + 1, ifAbsent: () => 1);
     }
@@ -990,9 +1064,9 @@ extension _SimFightPartyTurn on _SimFight {
       c.mana = min(c.maxMana, c.mana + crits * mods.relicMana);
       manaGained += c.mana - before;
       c.currentHealth = min(
-          c.maxHealth,
-          c.currentHealth +
-              (c.maxHealth * mods.relicHealShare * crits).round());
+        c.maxHealth,
+        c.currentHealth + (c.maxHealth * mods.relicHealShare * crits).round(),
+      );
     }
     if (core == ProfessionCore.ashWell && result.manaGained > 0) {
       result = coreResult(
@@ -1010,8 +1084,13 @@ extension _SimFightPartyTurn on _SimFight {
       dealt = weather!.strike(dealt);
     }
     if (ctx != null) {
-      dealt = ctx.blow(dealt, rounds,
-          byParty: true, element: element, bossFight: bossFlags.any((b) => b));
+      dealt = ctx.blow(
+        dealt,
+        rounds,
+        byParty: true,
+        element: element,
+        bossFight: bossFlags.any((b) => b),
+      );
     }
     if (pain) {
       final cost = painCost(
@@ -1047,23 +1126,28 @@ extension _SimFightPartyTurn on _SimFight {
     // its hit for one included.
     if (target != null && target.isAlive) {
       target.statusEffects = burnAfterStrike(
-          target.statusEffects,
-          burnForStrike(
-              faceType: face.type,
-              element: element,
-              skill: face.type == 'Skill'
-                  ? availableSkills[skillId] as Map<String, dynamic>?
-                  : null,
-              baseDamage: c.baseDamage,
-              dealt: dealt));
+        target.statusEffects,
+        burnForStrike(
+          faceType: face.type,
+          element: element,
+          skill: face.type == 'Skill'
+              ? availableSkills[skillId] as Map<String, dynamic>?
+              : null,
+          baseDamage: c.baseDamage,
+          dealt: dealt,
+        ),
+      );
     }
     if (target != null && dealt > 0) {
       final pierce = piercing;
       // An Armored foe shrugs off a point of an Attack face (not a Pierce).
       final plain = pierce
           ? dealt
-          : strikeDamageAfterAffixes(dealt, face.type,
-              armored: target.has(EnemyAffix.armored));
+          : strikeDamageAfterAffixes(
+              dealt,
+              face.type,
+              armored: target.has(EnemyAffix.armored),
+            );
       // Rime's Brittle: a Frozen foe takes more.
       final struck = plain + rimeHitBonus(target, plain);
       final landed = clash
@@ -1089,17 +1173,21 @@ extension _SimFightPartyTurn on _SimFight {
       // An Ice or Electricity strike stacks, a physical one shatters
       // (element_stacks.dart).
       if (target.isAlive && (chillOn || shockOn)) {
-        final stacked = stackAfterHit(target.statusEffects, element,
-            landed: landed,
-            power: stackPowerOf(
-                face.type == 'Skill'
-                    ? availableSkills[skillId] as Map<String, dynamic>?
-                    : null,
-                element),
-            sky: weather,
-            resists: target.resistsStacks,
-            strikerBase: c.baseDamage,
-            roll: random.nextDouble);
+        final stacked = stackAfterHit(
+          target.statusEffects,
+          element,
+          landed: landed,
+          power: stackPowerOf(
+            face.type == 'Skill'
+                ? availableSkills[skillId] as Map<String, dynamic>?
+                : null,
+            element,
+          ),
+          sky: weather,
+          resists: target.resistsStacks,
+          strikerBase: c.baseDamage,
+          roll: random.nextDouble,
+        );
         target.statusEffects = stacked.effects;
         if (stacked.bonus > 0) {
           target.health = max(0, target.health - stacked.bonus);
@@ -1115,21 +1203,25 @@ extension _SimFightPartyTurn on _SimFight {
       // Low Blow (an Inker starter): an Edge strike Weakens its target.
       if (edgeCrit && inkSt('lowblow') && target.isAlive) {
         target.statusEffects = applyWeakenOver(
-            target.statusEffects,
-            StatusEffect(
-                type: StatusEffectType.weaken,
-                remainingTurns: 1,
-                magnitude: lowBlow));
+          target.statusEffects,
+          StatusEffect(
+            type: StatusEffectType.weaken,
+            remainingTurns: 1,
+            magnitude: lowBlow,
+          ),
+        );
         simInkerCount.update('lowblow', (n) => n + 1, ifAbsent: () => 1);
       }
       // Venom (the Inker's kit): an Edge strike poisons its target.
       if (edgeCrit && simInkerKit.contains('venom') && target.isAlive) {
         target.statusEffects = applyStatusEffect(
-            target.statusEffects,
-            StatusEffect(
-                type: StatusEffectType.poison,
-                remainingTurns: 2,
-                magnitude: simInkerVenomPower));
+          target.statusEffects,
+          StatusEffect(
+            type: StatusEffectType.poison,
+            remainingTurns: 2,
+            magnitude: simInkerVenomPower,
+          ),
+        );
         simInkerCount.update('venom', (n) => n + 1, ifAbsent: () => 1);
       }
       // Hobble (a Tracker starter): a Called Shot slows its target.
@@ -1137,26 +1229,34 @@ extension _SimFightPartyTurn on _SimFight {
         target.statusEffects = applyWeakenOver(target.statusEffects, pitchSlow);
       }
       if (pitched && target.isAlive) {
-        target.statusEffects =
-            applyStatusEffect(target.statusEffects, pitchSlow);
+        target.statusEffects = applyStatusEffect(
+          target.statusEffects,
+          pitchSlow,
+        );
       }
       // Against an Evil foe the Vanguard's heavy blow heals; the
       // Inquisition's weakens.
       if (heavy && has(Spec.lanternVanguard)) {
         if (isEvilFoe(target.data)) {
-          c.currentHealth = min(c.maxHealth,
-              c.currentHealth + (landed * mods.vanguardEvilHeal).round());
+          c.currentHealth = min(
+            c.maxHealth,
+            c.currentHealth + (landed * mods.vanguardEvilHeal).round(),
+          );
         }
         if (mods.vanguardWeakens && target.isAlive) {
-          target.statusEffects =
-              applyStatusEffect(target.statusEffects, specWeaken);
+          target.statusEffects = applyStatusEffect(
+            target.statusEffects,
+            specWeaken,
+          );
         }
       }
       // The Fever Blade's Rot, a stack for each critical hit.
       if (has(Spec.feverBlade) && target.isAlive) {
         for (var i = 0; i < crits; i++) {
-          target.statusEffects =
-              mods.withRotOf(target.statusEffects, (landed / 2).round());
+          target.statusEffects = mods.withRotOf(
+            target.statusEffects,
+            (landed / 2).round(),
+          );
         }
       }
       // The Trail's Verdict stuns (Trapwright: the Scaffolders a second
@@ -1174,10 +1274,14 @@ extension _SimFightPartyTurn on _SimFight {
       }
       if (target.isAlive && firstOfRun && has(Spec.fenGuide)) {
         target.statusEffects = applyStatusEffect(
-            target.statusEffects, mods.fenPoisonFor((landed / 2).round()));
+          target.statusEffects,
+          mods.fenPoisonFor((landed / 2).round()),
+        );
         if (mods.fenSlows) {
-          target.statusEffects =
-              applyStatusEffect(target.statusEffects, specWeaken);
+          target.statusEffects = applyStatusEffect(
+            target.statusEffects,
+            specWeaken,
+          );
         }
       }
       bestHit = max(bestHit, landed);
@@ -1286,10 +1390,13 @@ extension _SimFightPartyTurn on _SimFight {
     // The heal rule (heal_rules.dart): the Anvil-Deaf's wall takes no Heal
     // faces; the Watchfire's heals from the die don't tire, they are its
     // fire.
-    final heal = healed(HealSource.face, result.healingDone,
-        noHealFaces:
-            mods.noHealFaces && has(Spec.briarGuard) && face.type == 'Heal',
-        round: rounds);
+    final heal = healed(
+      HealSource.face,
+      result.healingDone,
+      noHealFaces:
+          mods.noHealFaces && has(Spec.briarGuard) && face.type == 'Heal',
+      round: rounds,
+    );
     if (core == ProfessionCore.watchfire && heal > 0) {
       // Every heal from the die burns (under the Beacon, every enemy);
       // the part past full feeds the fire.
@@ -1378,10 +1485,14 @@ extension _SimFightPartyTurn on _SimFight {
       final burnTarget = firstLiving();
       if (has(Spec.censerMage) && overflow > 0 && burnTarget != null) {
         burnTarget.health = max(
-            0, burnTarget.health - mods.censerBurnFor(overflow, damageBase));
+          0,
+          burnTarget.health - mods.censerBurnFor(overflow, damageBase),
+        );
         if (mods.censerWeakens && burnTarget.isAlive) {
-          burnTarget.statusEffects =
-              applyStatusEffect(burnTarget.statusEffects, specWeaken);
+          burnTarget.statusEffects = applyStatusEffect(
+            burnTarget.statusEffects,
+            specWeaken,
+          );
         }
         phasesEntered += burnTarget.advancePhases();
       }
@@ -1415,8 +1526,11 @@ extension _SimFightPartyTurn on _SimFight {
       a.facesPlayed[face.type] = (a.facesPlayed[face.type] ?? 0) + 1;
       final skillId =
           face.linkedSkillID.isEmpty ? 'heavy_attack' : face.linkedSkillID;
-      final element =
-          faceHitElement(face.type, face.element, a.skills[skillId]);
+      final element = faceHitElement(
+        face.type,
+        face.element,
+        a.skills[skillId],
+      );
       if (face.type == 'Skill') {
         a.statusEffects = selfDouse(a.statusEffects, element);
       }
@@ -1439,47 +1553,64 @@ extension _SimFightPartyTurn on _SimFight {
           ? result.damageDealt * painDamageMultiplier
           : result.damageDealt;
       if (ctx != null) {
-        dealt = ctx.blow(dealt, rounds,
-            byParty: true,
-            element: element,
-            bossFight: bossFlags.any((b) => b));
+        dealt = ctx.blow(
+          dealt,
+          rounds,
+          byParty: true,
+          element: element,
+          bossFight: bossFlags.any((b) => b),
+        );
       }
       final target = on('squad') ? _focusTarget(ens) : firstLiving();
       if (target != null) {
         target.statusEffects = burnAfterStrike(
-            target.statusEffects,
-            burnForStrike(
-                faceType: face.type,
-                element: element,
-                skill: face.type == 'Skill'
-                    ? a.skills[skillId] as Map<String, dynamic>?
-                    : null,
-                baseDamage: a.damage,
-                dealt: dealt));
+          target.statusEffects,
+          burnForStrike(
+            faceType: face.type,
+            element: element,
+            skill: face.type == 'Skill'
+                ? a.skills[skillId] as Map<String, dynamic>?
+                : null,
+            baseDamage: a.damage,
+            dealt: dealt,
+          ),
+        );
       }
       if (target != null && dealt > 0) {
         final pierce = face.hasKeyword(FaceKeyword.pierce);
         final struck = pierce
             ? dealt
-            : strikeDamageAfterAffixes(dealt, face.type,
-                armored: target.has(EnemyAffix.armored));
+            : strikeDamageAfterAffixes(
+                dealt,
+                face.type,
+                armored: target.has(EnemyAffix.armored),
+              );
         final landed = clash
-            ? target.landHit(struck, element, rounds,
-                pierce: pierce, react: on('reaction'))
+            ? target.landHit(
+                struck,
+                element,
+                rounds,
+                pierce: pierce,
+                react: on('reaction'),
+              )
             : target.takeHit(struck, element, pierce: pierce);
         if (!clash) target.health = max(0, target.health - landed);
         if (target.isAlive && (chillOn || shockOn)) {
-          final stacked = stackAfterHit(target.statusEffects, element,
-              landed: landed,
-              power: stackPowerOf(
-                  face.type == 'Skill'
-                      ? a.skills[skillId] as Map<String, dynamic>?
-                      : null,
-                  element),
-              sky: weather,
-              resists: target.resistsStacks,
-              strikerBase: a.damage,
-              roll: random.nextDouble);
+          final stacked = stackAfterHit(
+            target.statusEffects,
+            element,
+            landed: landed,
+            power: stackPowerOf(
+              face.type == 'Skill'
+                  ? a.skills[skillId] as Map<String, dynamic>?
+                  : null,
+              element,
+            ),
+            sky: weather,
+            resists: target.resistsStacks,
+            strikerBase: a.damage,
+            roll: random.nextDouble,
+          );
           target.statusEffects = stacked.effects;
           if (stacked.bonus > 0) {
             target.health = max(0, target.health - stacked.bonus);
@@ -1491,8 +1622,10 @@ extension _SimFightPartyTurn on _SimFight {
       }
       final inflicted = result.inflictedStatus;
       if (target != null && inflicted != null && target.isAlive) {
-        target.statusEffects =
-            applyStatusEffect(target.statusEffects, inflicted);
+        target.statusEffects = applyStatusEffect(
+          target.statusEffects,
+          inflicted,
+        );
       }
       var heal = result.healingDone;
       if (condition == BattlefieldCondition.shrine) {

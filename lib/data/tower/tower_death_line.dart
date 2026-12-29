@@ -106,8 +106,11 @@ const Set<String> _towerOnlyLines = {
 
 /// The line's key for [killer]'s death, the same each time for the same
 /// [seed] (the run's seed) and floor.
-String towerDeathLineKeyOf(TowerKiller killer, int seed,
-    {bool descent = false}) {
+String towerDeathLineKeyOf(
+  TowerKiller killer,
+  int seed, {
+  bool descent = false,
+}) {
   final groups = towerDeathGroupsOf(killer, descent: descent);
   final rng = Random(seed * 1000 + killer.floor);
   final group = groups[rng.nextInt(groups.length)];

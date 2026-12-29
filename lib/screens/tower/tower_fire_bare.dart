@@ -37,11 +37,12 @@ bool _hintOn(WidgetRef ref, String id) =>
 /// The fire page's top strip: the back arrow and the floor's number at the
 /// left, the weather chip and the feedback button at the right.
 class TowerFireTop extends ConsumerWidget {
-  const TowerFireTop(
-      {super.key,
-      required this.run,
-      required this.onBack,
-      required this.onSky});
+  const TowerFireTop({
+    super.key,
+    required this.run,
+    required this.onBack,
+    required this.onSky,
+  });
 
   final TowerRun run;
 
@@ -57,41 +58,63 @@ class TowerFireTop extends ConsumerWidget {
     const shade = [Shadow(color: inkBlack, blurRadius: 4)];
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 2, 4, 0),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        IconButton(
-          key: const Key('tower_leave'),
-          tooltip: tr(ref, towerKeyFor('tower_leave', descent: run.isDescent)),
-          onPressed: onBack,
-          icon: const Icon(Icons.arrow_back,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          IconButton(
+            key: const Key('tower_leave'),
+            tooltip: tr(
+              ref,
+              towerKeyFor('tower_leave', descent: run.isDescent),
+            ),
+            onPressed: onBack,
+            icon: const Icon(
+              Icons.arrow_back,
               color: inkPaper,
-              shadows: [Shadow(color: inkBlack, blurRadius: 4)]),
-        ),
-        // The floor's number large, in the title's letters; "/30" small.
-        if (!run.isDescent)
-          Text.rich(
+              shadows: [Shadow(color: inkBlack, blurRadius: 4)],
+            ),
+          ),
+          // The floor's number large, in the title's letters; "/30" small.
+          if (!run.isDescent)
+            Text.rich(
               key: const Key('tower_fire_floor'),
-              TextSpan(children: [
-                TextSpan(
+              TextSpan(
+                children: [
+                  TextSpan(
                     text: '${run.floor}',
-                    style: inkDisplay(26, inkPaper, height: 1)
-                        .copyWith(shadows: shade)),
-                TextSpan(
+                    style: inkDisplay(
+                      26,
+                      inkPaper,
+                      height: 1,
+                    ).copyWith(shadows: shade),
+                  ),
+                  TextSpan(
                     text: ' / $towerTop',
-                    style: inkDisplay(13, inkGrey, height: 1)
-                        .copyWith(shadows: shade)),
-              ])),
-        // The weather takes the room left, smaller when a storm and the
-        // next sky need more (a cleared floor's chip ran over, Core's test).
-        Expanded(
+                    style: inkDisplay(
+                      13,
+                      inkGrey,
+                      height: 1,
+                    ).copyWith(shadows: shade),
+                  ),
+                ],
+              ),
+            ),
+          // The weather takes the room left, smaller when a storm and the
+          // next sky need more (a cleared floor's chip ran over, Core's test).
+          Expanded(
             child: onSky == null
                 ? const SizedBox.shrink()
                 : Align(
                     alignment: Alignment.centerRight,
                     child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: TowerFireSky(run: run, onTap: onSky!)))),
-        const FeedbackSlot(),
-      ]),
+                      fit: BoxFit.scaleDown,
+                      child: TowerFireSky(run: run, onTap: onSky!),
+                    ),
+                  ),
+          ),
+          const FeedbackSlot(),
+        ],
+      ),
     );
   }
 }
@@ -119,14 +142,16 @@ class TowerFireSky extends ConsumerWidget {
     final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(3)),
+        color: inkBlack.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(3),
+      ),
       child: TowerSkyChip(
-          run: run,
-          onOpen: open,
-          soon: towerTop,
-          floorWord: true,
-          stormColor: inkPaper),
+        run: run,
+        onOpen: open,
+        soon: towerTop,
+        floorWord: true,
+        stormColor: inkPaper,
+      ),
     );
     final hint = _hintOn(ref, towerFireSkySeen);
     return Semantics(
@@ -152,12 +177,16 @@ class TowerFireBag extends ConsumerWidget {
       width: 30,
       height: 30,
       decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.7),
-          border: Border.all(color: inkGold, width: 1.5),
-          borderRadius: BorderRadius.circular(4)),
+        color: inkBlack.withValues(alpha: 0.7),
+        border: Border.all(color: inkGold, width: 1.5),
+        borderRadius: BorderRadius.circular(4),
+      ),
       alignment: Alignment.center,
-      child: const PixelGlyph(PixelGlyphs.slotBag,
-          size: IconSize.s16, color: inkGold),
+      child: const PixelGlyph(
+        PixelGlyphs.slotBag,
+        size: IconSize.s16,
+        color: inkGold,
+      ),
     );
     final hint = _hintOn(ref, towerFireBagSeen);
     return Semantics(
@@ -197,27 +226,36 @@ class TowerFireHealth extends StatelessWidget {
       key: const Key('tower_fire_health'),
       padding: const EdgeInsets.fromLTRB(5, 3, 6, 3),
       decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(3)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 36,
-          height: 6,
-          // The empty part shows, its end too (the manager: the fill read
-          // as less than its share on a black track).
-          decoration: BoxDecoration(
-              color: inkIron, border: Border.all(color: inkGrey, width: 1)),
-          alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
+        color: inkBlack.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 36,
+            height: 6,
+            // The empty part shows, its end too (the manager: the fill read
+            // as less than its share on a black track).
+            decoration: BoxDecoration(
+              color: inkIron,
+              border: Border.all(color: inkGrey, width: 1),
+            ),
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
               widthFactor: share,
               heightFactor: 1,
-              child: const ColoredBox(color: inkRed)),
-        ),
-        const SizedBox(width: 5),
-        Text('$now/$max',
+              child: const ColoredBox(color: inkRed),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            '$now/$max',
             key: const Key('tower_fire_health_text'),
-            style: inkDisplay(12, inkPaper, height: 1)),
-      ]),
+            style: inkDisplay(12, inkPaper, height: 1),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -236,7 +274,9 @@ class TowerHintRing extends StatefulWidget {
 class _TowerHintRingState extends State<TowerHintRing>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1400));
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
 
   @override
   void didChangeDependencies() {
@@ -265,9 +305,10 @@ class _TowerHintRingState extends State<TowerHintRing>
             borderRadius: BorderRadius.circular(6),
             boxShadow: [
               BoxShadow(
-                  color: inkGold.withValues(alpha: 0.25 + 0.35 * _c.value),
-                  blurRadius: 4 + 6 * _c.value,
-                  spreadRadius: math.max(0, 1 + 2 * _c.value)),
+                color: inkGold.withValues(alpha: 0.25 + 0.35 * _c.value),
+                blurRadius: 4 + 6 * _c.value,
+                spreadRadius: math.max(0, 1 + 2 * _c.value),
+              ),
             ],
           ),
           child: child,

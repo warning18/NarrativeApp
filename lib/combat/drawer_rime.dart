@@ -89,7 +89,10 @@ const SpellSpec rimeColdSnap = SpellSpec(
   battleMessageFr: 'L\u2019encre givr\u00e9e mord.',
   vfx: 'frost',
   status: StatusEffect(
-      type: StatusEffectType.chill, remainingTurns: 1, magnitude: 1),
+    type: StatusEffectType.chill,
+    remainingTurns: 1,
+    magnitude: 1,
+  ),
 );
 
 /// Still Air: 1 mana, +2 Chill on one foe (at 2 or 3 the freeze cost a
@@ -113,7 +116,10 @@ const SpellSpec rimeStillAir = SpellSpec(
   battleMessageFr: 'La page retient son souffle.',
   vfx: 'frost',
   status: StatusEffect(
-      type: StatusEffectType.chill, remainingTurns: 1, magnitude: 2),
+    type: StatusEffectType.chill,
+    remainingTurns: 1,
+    magnitude: 2,
+  ),
 );
 
 /// Ice Lance: 3 mana, an Ice hit (the live Chill, +1).
@@ -277,8 +283,12 @@ String get rimeTrigger => rimeTriggerOverride ?? rimeTriggerLive;
 /// Whether a pour that left the pool at [pool] out of [maxMana], with
 /// [overflow] past the top, is Rime's landing under [rimeTrigger]
 /// ([iceCosts]: the costs of the Ice spells known, for 'spell').
-bool rimeLandingOf(int pool, int maxMana, int overflow,
-    {Iterable<int> iceCosts = const []}) {
+bool rimeLandingOf(
+  int pool,
+  int maxMana,
+  int overflow, {
+  Iterable<int> iceCosts = const [],
+}) {
   if (overflow > 0) return false;
   return switch (rimeTrigger) {
     'spell' => pool > 0 && iceCosts.contains(pool),
@@ -306,8 +316,10 @@ bool get rimeChillHolds => rimeChillHoldsOverride ?? rimeChillHoldsLive;
 /// A foe's stacks at its turn in a Rime fight: the live decay, the Chill
 /// kept when [rimeChillHolds], unless the foe [resists] (a boss or a foe
 /// with phases: a held Chill would sit at the cap all fight).
-List<StatusEffect> rimeDecay(List<StatusEffect> effects,
-    {bool resists = false}) {
+List<StatusEffect> rimeDecay(
+  List<StatusEffect> effects, {
+  bool resists = false,
+}) {
   final decayed = decayStacks(effects);
   if (!rimeChillHolds || resists) return decayed;
   final chill = stacksOf(effects, StatusEffectType.chill);
@@ -316,9 +328,10 @@ List<StatusEffect> rimeDecay(List<StatusEffect> effects,
       if (e.type != StatusEffectType.chill) e,
     if (chill > 0)
       StatusEffect(
-          type: StatusEffectType.chill,
-          remainingTurns: 1 << 20,
-          magnitude: chill),
+        type: StatusEffectType.chill,
+        remainingTurns: 1 << 20,
+        magnitude: chill,
+      ),
   ];
 }
 
@@ -332,10 +345,19 @@ List<StatusEffect> rimeMelt(List<StatusEffect> effects) => [
 /// [power] of the Drawer's Chill on a foe with [effects]: the live Chill
 /// (a boss or a foe with phases [resists]); a foe Frozen last round
 /// ([frozenLastRound]) is not frozen again: it stays at the cap.
-StackOutcome rimeChill(List<StatusEffect> effects, int power,
-        {required bool resists, required bool frozenLastRound}) =>
-    stackAfterHit(effects, 'Ice',
-        landed: 1, power: power, resists: resists || frozenLastRound);
+StackOutcome rimeChill(
+  List<StatusEffect> effects,
+  int power, {
+  required bool resists,
+  required bool frozenLastRound,
+}) =>
+    stackAfterHit(
+      effects,
+      'Ice',
+      landed: 1,
+      power: power,
+      resists: resists || frozenLastRound,
+    );
 
 /// Whether [spellId]'s status is the Drawer's Chill (laid as stacks, not as
 /// a plain status): Rime's Cold Snap and Still Air.
@@ -348,7 +370,10 @@ final Expando<int> rimeFrozenAt = Expando<int>('rimeFrozenAt');
 
 /// Notes the foes of [effectsOf] Frozen in [round].
 void rimeNoteFrozen<T extends Object>(
-    Iterable<T> foes, List<StatusEffect> Function(T) effectsOf, int round) {
+  Iterable<T> foes,
+  List<StatusEffect> Function(T) effectsOf,
+  int round,
+) {
   for (final f in foes) {
     if (isFrozen(effectsOf(f))) rimeFrozenAt[f] = round;
   }

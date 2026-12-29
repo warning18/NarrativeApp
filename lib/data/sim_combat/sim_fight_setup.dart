@@ -44,7 +44,9 @@ extension _SimFightSetup on _SimFight {
     // each wears as the fight opens; the elemental resists stay a cut.
     meter = armourMeter
         ? armourMeterOpening(
-            c.armor(items, itemSets: itemSets) + s.armor, c.maxHealth)
+            c.armor(items, itemSets: itemSets) + s.armor,
+            c.maxHealth,
+          )
         : 0;
     meterOpening = meter;
     for (final a in allies) {
@@ -234,10 +236,12 @@ extension _SimFightSetup on _SimFight {
             c.unlockedSkillIds.contains(entry.key))
           // A skill ranked up (the Tower's rank-up cards) plays at its tier.
           entry.key: applySkillTier(
-              entry.value as Map<String, dynamic>, c.skillTiers[entry.key] ?? 0,
-              wardRanks: wardRanks,
-              rankFloor: rankFloor,
-              baseDamage: c.baseDamage),
+            entry.value as Map<String, dynamic>,
+            c.skillTiers[entry.key] ?? 0,
+            wardRanks: wardRanks,
+            rankFloor: rankFloor,
+            baseDamage: c.baseDamage,
+          ),
     };
     casts = <String, int>{};
     manaGained = 0;

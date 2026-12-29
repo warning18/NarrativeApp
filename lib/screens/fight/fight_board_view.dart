@@ -35,8 +35,12 @@ const double _tileH = 138;
 ///
 /// In the Tower ([tower]) the dice are three quarters of that (the user's
 /// 19 December feedback: the bigger die of v2.10.381 was too big there).
-double _dieSquareFor(int faces,
-    {int count = 1, double boardWidth = 0, bool tower = false}) {
+double _dieSquareFor(
+  int faces, {
+  int count = 1,
+  double boardWidth = 0,
+  bool tower = false,
+}) {
   final scale = tower ? _towerDieScale : 1.0;
   final double base = scale *
       switch (dieShapeOf(faces)) {
@@ -80,7 +84,9 @@ extension _FightBoardView on _FightScreenState {
   /// The two columns of slots: the party on the left, the foes on the right,
   /// the same size.
   Widget _buildSlots(
-      Map<String, dynamic> items, Map<String, _FacePreview> previews) {
+    Map<String, dynamic> items,
+    Map<String, _FacePreview> previews,
+  ) {
     Widget column(int filled, Widget Function(int i) build, String tourId) {
       return TutorialTarget(
         id: tourId,
@@ -145,15 +151,21 @@ extension _FightBoardView on _FightScreenState {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
+          color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+        ),
       ),
     );
   }
 
   /// A fighter's head (head_avatar.dart): a crop of its sprite, or its
   /// initial in [accent] when it has none.
-  Widget _headTile(String id, String name, Color accent,
-      {double size = 36, bool dim = false}) {
+  Widget _headTile(
+    String id,
+    String name,
+    Color accent, {
+    double size = 36,
+    bool dim = false,
+  }) {
     return HeadAvatar(id: id, name: name, accent: accent, size: size, dim: dim);
   }
 
@@ -175,8 +187,9 @@ extension _FightBoardView on _FightScreenState {
     int? turns,
   }) {
     final group = _fxGroup;
-    group.add(FightEffectEntry(
-        effect: effect, title: title, body: body, badge: badge));
+    group.add(
+      FightEffectEntry(effect: effect, title: title, body: body, badge: badge),
+    );
     return Builder(
       builder: (iconContext) => FightEffectChip(
         key: Key('fight_effect_${effect.name}_$who'),
@@ -191,9 +204,10 @@ extension _FightBoardView on _FightScreenState {
             showFightEffectsPopin(
               context,
               anchor: rect,
-              title: tr(ref, 'effects_popin_title')
-                  .replaceAll('{name}', who)
-                  .replaceAll('{n}', '${group.length}'),
+              title: tr(
+                ref,
+                'effects_popin_title',
+              ).replaceAll('{name}', who).replaceAll('{n}', '${group.length}'),
               entries: List.of(group),
               closeHint: tr(ref, 'effect_popin_close'),
             );
@@ -206,9 +220,10 @@ extension _FightBoardView on _FightScreenState {
             title: title,
             subtitle: turns == null
                 ? who
-                : tr(ref, 'effect_popin_sub')
-                    .replaceAll('{name}', who)
-                    .replaceAll('{turns}', '$turns'),
+                : tr(
+                    ref,
+                    'effect_popin_sub',
+                  ).replaceAll('{name}', who).replaceAll('{turns}', '$turns'),
             body: body,
             closeHint: tr(ref, 'effect_popin_close'),
           );
@@ -222,64 +237,99 @@ extension _FightBoardView on _FightScreenState {
   /// blow, so a weaken says how much it cuts) and the general rule under it
   /// (fight_effect_info.dart). [atBlow]: a foe's effects as its next blow
   /// will find them, its Chill then one lower.
-  List<Widget> _statusIcons(List<StatusEffect> effects, String who,
-      {int damage = 0, List<StatusEffect>? atBlow}) {
+  List<Widget> _statusIcons(
+    List<StatusEffect> effects,
+    String who, {
+    int damage = 0,
+    List<StatusEffect>? atBlow,
+  }) {
     final lang = ref.read(appLanguageProvider);
-    String body(FightEffect fx, StatusEffect e) => fightEffectBody(lang, fx,
-        n: e.magnitude, turns: e.remainingTurns, damage: damage);
+    String body(FightEffect fx, StatusEffect e) => fightEffectBody(
+          lang,
+          fx,
+          n: e.magnitude,
+          turns: e.remainingTurns,
+          damage: damage,
+        );
     return [
       for (final effect in effects)
         switch (effect.type) {
           StatusEffectType.poison => _effectIcon(
-              FightEffect.poison, tr(ref, 'status_poison_label'),
+              FightEffect.poison,
+              tr(ref, 'status_poison_label'),
               badge: '${effect.remainingTurns}',
               who: who,
               turns: effect.remainingTurns,
-              body: body(FightEffect.poison, effect)),
+              body: body(FightEffect.poison, effect),
+            ),
           // A stun that Shock set wears its own electric chip (v2.10.334).
           StatusEffectType.stun => _effectIcon(
               stunChipOf(effect),
               tr(
-                  ref,
-                  stunChipOf(effect) == FightEffect.shocked
-                      ? 'status_shocked_label'
-                      : 'status_stun_label'),
+                ref,
+                stunChipOf(effect) == FightEffect.shocked
+                    ? 'status_shocked_label'
+                    : 'status_stun_label',
+              ),
               badge: '${effect.remainingTurns}',
               who: who,
               turns: effect.remainingTurns,
-              body: body(stunChipOf(effect), effect)),
+              body: body(stunChipOf(effect), effect),
+            ),
           StatusEffectType.weaken => _effectIcon(
-              FightEffect.weaken, tr(ref, 'status_weaken_label'),
+              FightEffect.weaken,
+              tr(ref, 'status_weaken_label'),
               badge: '${effect.remainingTurns}',
               who: who,
               turns: effect.remainingTurns,
-              body: body(FightEffect.weaken, effect)),
+              body: body(FightEffect.weaken, effect),
+            ),
           // Its turns too as the sky leaves them (a rain storm: one).
           StatusEffectType.burn => _effectIcon(
-              FightEffect.burn, tr(ref, 'status_burn_label'),
+              FightEffect.burn,
+              tr(ref, 'status_burn_label'),
               badge:
                   '${nextTickFor(effects, StatusEffectType.burn, sky: _sky).turnsLeft}',
               who: who,
-              turns: nextTickFor(effects, StatusEffectType.burn, sky: _sky)
-                  .turnsLeft,
+              turns: nextTickFor(
+                effects,
+                StatusEffectType.burn,
+                sky: _sky,
+              ).turnsLeft,
               // The next tick as the sky will make it (rain: −2 → −1).
-              body: fightEffectBody(lang, FightEffect.burn,
-                  tick:
-                      nextTickFor(effects, StatusEffectType.burn, sky: _sky))),
+              body: fightEffectBody(
+                lang,
+                FightEffect.burn,
+                tick: nextTickFor(effects, StatusEffectType.burn, sky: _sky),
+              ),
+            ),
           StatusEffectType.chill => _stackIcon(
-              effects, effect.type, FightEffect.chill, 'status_chill_label',
-              who: who, tip: 'chill_tip', atBlow: atBlow),
+              effects,
+              effect.type,
+              FightEffect.chill,
+              'status_chill_label',
+              who: who,
+              tip: 'chill_tip',
+              atBlow: atBlow,
+            ),
           StatusEffectType.shock => _stackIcon(
-              effects, effect.type, FightEffect.shock, 'status_shock_label',
-              who: who, tip: 'shock_tip'),
+              effects,
+              effect.type,
+              FightEffect.shock,
+              'status_shock_label',
+              who: who,
+              tip: 'shock_tip',
+            ),
           StatusEffectType.frozen => _effectIcon(
-              FightEffect.frozen, tr(ref, 'status_frozen_label'),
+              FightEffect.frozen,
+              tr(ref, 'status_frozen_label'),
               badge: '${effect.remainingTurns}',
               who: who,
               turns: effect.remainingTurns,
               body:
                   '${fightEffectBody(lang, FightEffect.frozen, turns: effect.remainingTurns)}'
-                  '\n\n${tr(ref, 'frozen_tip')}'),
+                  '\n\n${tr(ref, 'frozen_tip')}',
+            ),
         },
     ];
   }
@@ -288,20 +338,32 @@ extension _FightBoardView on _FightScreenState {
   /// it ("2/3": 2 under snow for Chill, under rain for Charge), and a pop-in
   /// that says so with the rule under it. No count of turns: stacks are kept
   /// "with no end", and the badge already says how many there are.
-  Widget _stackIcon(List<StatusEffect> effects, StatusEffectType type,
-      FightEffect icon, String labelKey,
-      {required String who, required String tip, List<StatusEffect>? atBlow}) {
+  Widget _stackIcon(
+    List<StatusEffect> effects,
+    StatusEffectType type,
+    FightEffect icon,
+    String labelKey, {
+    required String who,
+    required String tip,
+    List<StatusEffect>? atBlow,
+  }) {
     final lang = ref.read(appLanguageProvider);
     final stacks = stacksOf(effects, type);
     final max = stacksToTrigger(type, sky: _sky);
-    final impact = fightEffectImpact(lang, icon,
-        n: stacks,
-        max: max,
-        cutting: atBlow == null ? null : stacksOf(atBlow, type));
-    return _effectIcon(icon, tr(ref, labelKey),
-        badge: '$stacks/$max',
-        who: who,
-        body: '$impact\n\n${tr(ref, tip).replaceAll('{n}', '$stacks')}');
+    final impact = fightEffectImpact(
+      lang,
+      icon,
+      n: stacks,
+      max: max,
+      cutting: atBlow == null ? null : stacksOf(atBlow, type),
+    );
+    return _effectIcon(
+      icon,
+      tr(ref, labelKey),
+      badge: '$stacks/$max',
+      who: who,
+      body: '$impact\n\n${tr(ref, tip).replaceAll('{n}', '$stacks')}',
+    );
   }
 
   /// What acts on a party member, as icons: Fury or Watchfire (the hero's
@@ -312,29 +374,51 @@ extension _FightBoardView on _FightScreenState {
     _fxGroup = [];
     return [
       if (member.isPlayer && _core.core == ProfessionCore.fury)
-        _effectIcon(FightEffect.fury, tr(ref, 'fury_label'),
-            badge: '${_core.fury}', who: who, body: tr(ref, 'fury_tip')),
+        _effectIcon(
+          FightEffect.fury,
+          tr(ref, 'fury_label'),
+          badge: '${_core.fury}',
+          who: who,
+          body: tr(ref, 'fury_tip'),
+        ),
       if (member.isPlayer && _core.core == ProfessionCore.watchfire)
-        _effectIcon(FightEffect.watchfire, tr(ref, 'watchfire_label'),
-            badge: '${_core.fire}', who: who, body: tr(ref, 'watchfire_tip')),
+        _effectIcon(
+          FightEffect.watchfire,
+          tr(ref, 'watchfire_label'),
+          badge: '${_core.fire}',
+          who: who,
+          body: tr(ref, 'watchfire_tip'),
+        ),
       if (member.block > 0)
-        _effectIcon(FightEffect.block, tr(ref, 'effect_block_label'),
-            badge: '${member.block}',
-            who: who,
-            body: fightEffectBody(
-                ref.read(appLanguageProvider), FightEffect.block,
-                n: member.block)),
+        _effectIcon(
+          FightEffect.block,
+          tr(ref, 'effect_block_label'),
+          badge: '${member.block}',
+          who: who,
+          body: fightEffectBody(
+            ref.read(appLanguageProvider),
+            FightEffect.block,
+            n: member.block,
+          ),
+        ),
       if (!member.isKnockedOut && _isTelegraphedTarget(member))
-        _effectIcon(FightEffect.target, tr(ref, 'effect_target_label'),
-            who: who, body: tr(ref, 'effect_target_tip')),
+        _effectIcon(
+          FightEffect.target,
+          tr(ref, 'effect_target_label'),
+          who: who,
+          body: tr(ref, 'effect_target_tip'),
+        ),
       ..._statusIcons(member.statusEffects, who),
     ];
   }
 
   // --- A party slot --------------------------------------------------------
 
-  Widget _buildPartySlot(_PartyMember member, Map<String, dynamic> items,
-      [Map<String, _FacePreview> previews = const {}]) {
+  Widget _buildPartySlot(
+    _PartyMember member,
+    Map<String, dynamic> items, [
+    Map<String, _FacePreview> previews = const {},
+  ]) {
     final colorScheme = Theme.of(context).colorScheme;
     final accent = _accentFor(member);
     final canSelect = _enemies.length > 1 &&
@@ -408,8 +492,13 @@ extension _FightBoardView on _FightScreenState {
                 ? const Color(0xFFD9457A)
                 : null,
         borderWidth: picked || healed ? 3 : null,
-        head: _headTile(_headIdFor(member), member.displayName, accent,
-            size: 32, dim: member.isKnockedOut),
+        head: _headTile(
+          _headIdFor(member),
+          member.displayName,
+          accent,
+          size: 32,
+          dim: member.isKnockedOut,
+        ),
         armor: armor,
         damage: damage,
         bar: _buildPartyHp(member, items),
@@ -421,11 +510,14 @@ extension _FightBoardView on _FightScreenState {
           ...icons,
           if (_canParry(member)) _buildParryChip(member),
           if (member.isKnockedOut)
-            Text(tr(ref, 'knocked_out_label'),
-                style: TextStyle(
-                    fontSize: 10,
-                    color: colorScheme.error,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              tr(ref, 'knocked_out_label'),
+              style: TextStyle(
+                fontSize: 10,
+                color: colorScheme.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
         ],
       ),
     );
@@ -454,38 +546,48 @@ extension _FightBoardView on _FightScreenState {
     if (!TowerPanelStyle.of(context)) return bar;
     final row = blow <= 0
         ? bar
-        : Row(key: const Key('foe_blow_preview'), children: [
-            Expanded(child: bar),
-            const SizedBox(width: 4),
-            Text('-$blow',
+        : Row(
+            key: const Key('foe_blow_preview'),
+            children: [
+              Expanded(child: bar),
+              const SizedBox(width: 4),
+              Text(
+                '-$blow',
                 style: const TextStyle(
-                    fontFamily: InkFonts.display,
-                    fontSize: 12,
-                    color: inkPaper,
-                    shadows: [Shadow(color: inkBlack, blurRadius: 2)])),
-          ]);
+                  fontFamily: InkFonts.display,
+                  fontSize: 12,
+                  color: inkPaper,
+                  shadows: [Shadow(color: inkBlack, blurRadius: 2)],
+                ),
+              ),
+            ],
+          );
     // The guard it has up, under the bar (nothing at 0).
     if (guard <= 0) return row;
     return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          row,
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: InkArmourChip(
-                  key: const Key('foe_guard_chip'),
-                  value: guard,
-                  tip: tr(ref, 'armour_guard_tip')),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: InkArmourChip(
+              key: const Key('foe_guard_chip'),
+              value: guard,
+              tip: tr(ref, 'armour_guard_tip'),
             ),
           ),
-        ]);
+        ),
+      ],
+    );
   }
 
   Widget _buildEnemySlot(
-      _EnemyMember enemy, Map<String, _FacePreview> previews) {
+    _EnemyMember enemy,
+    Map<String, _FacePreview> previews,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
     var pending = 0;
     for (final preview in previews.values) {
@@ -548,8 +650,9 @@ extension _FightBoardView on _FightScreenState {
             color: Palette.lagoon,
           ),
         ),
-      for (final mark
-          in _squadMarks(enemy).skip(threeFoes && enemy.role != null ? 1 : 0))
+      for (final mark in _squadMarks(
+        enemy,
+      ).skip(threeFoes && enemy.role != null ? 1 : 0))
         Padding(
           padding: const EdgeInsets.only(right: 4, bottom: 3),
           child: ConstrainedBox(
@@ -557,33 +660,56 @@ extension _FightBoardView on _FightScreenState {
             child: FittedBox(fit: BoxFit.scaleDown, child: mark),
           ),
         ),
-      ..._statusIcons(enemy.statusEffects, who,
-          damage: enemy.damage, atBlow: _effectsAtBlow(enemy)),
+      ..._statusIcons(
+        enemy.statusEffects,
+        who,
+        damage: enemy.damage,
+        atBlow: _effectsAtBlow(enemy),
+      ),
       if (enemy.isAlive && enemy.guard > 0)
-        _effectIcon(FightEffect.guard, tr(ref, 'effect_guard_label'),
-            badge: '${enemy.guard}',
-            who: who,
-            body: tr(ref, 'enemy_guard_tooltip')),
+        _effectIcon(
+          FightEffect.guard,
+          tr(ref, 'effect_guard_label'),
+          badge: '${enemy.guard}',
+          who: who,
+          body: tr(ref, 'enemy_guard_tooltip'),
+        ),
       if (enemy.isAlive && enemy.chargedBlow != null)
-        _effectIcon(FightEffect.windUp, tr(ref, 'effect_windup_label'),
-            who: who, body: tr(ref, 'winding_up_tooltip')),
+        _effectIcon(
+          FightEffect.windUp,
+          tr(ref, 'effect_windup_label'),
+          who: who,
+          body: tr(ref, 'winding_up_tooltip'),
+        ),
       if (enemy.isAlive && enemy.staggered)
-        _effectIcon(FightEffect.staggered, tr(ref, 'staggered_label'),
-            who: who, body: tr(ref, 'intent_staggered_label')),
+        _effectIcon(
+          FightEffect.staggered,
+          tr(ref, 'staggered_label'),
+          who: who,
+          body: tr(ref, 'intent_staggered_label'),
+        ),
       if (enemy.isAlive &&
           !enemy.yielded &&
           !_enemies.any((e) => isBossEnemy(e.enemyId, e.data)) &&
           wavers(
-              health: enemy.currentHealth,
-              maxHealth: enemy.maxHealth,
-              presence: widget.modifiers.towerPresence))
-        _effectIcon(FightEffect.flee, tr(ref, 'effect_flee_label'),
-            who: who, body: tr(ref, 'wavering_tip')),
+            health: enemy.currentHealth,
+            maxHealth: enemy.maxHealth,
+            presence: widget.modifiers.towerPresence,
+          ))
+        _effectIcon(
+          FightEffect.flee,
+          tr(ref, 'effect_flee_label'),
+          who: who,
+          body: tr(ref, 'wavering_tip'),
+        ),
       if (enemy.isAlive && enemy.rallyStacks > 0)
-        _effectIcon(FightEffect.rally, tr(ref, 'rallied_label'),
-            badge: '${enemy.rallyStacks}',
-            who: who,
-            body: tr(ref, 'rallied_label')),
+        _effectIcon(
+          FightEffect.rally,
+          tr(ref, 'rallied_label'),
+          badge: '${enemy.rallyStacks}',
+          who: who,
+          body: tr(ref, 'rallied_label'),
+        ),
       if (extras > 0)
         Builder(
           builder: (_) => FightEffectChip(
@@ -627,20 +753,29 @@ extension _FightBoardView on _FightScreenState {
           borderColor: aimedByPicked ? Palette.goldDark : null,
           borderWidth: aimedByPicked ? 3 : null,
           marks: enemy.isAlive ? _elementMarks(enemy) : const [],
-          head: _headTile(enemy.enemyId, enemy.displayName, Palette.hot,
-              size: 32, dim: !enemy.isAlive),
+          head: _headTile(
+            enemy.enemyId,
+            enemy.displayName,
+            Palette.hot,
+            size: 32,
+            dim: !enemy.isAlive,
+          ),
           armor: enemy.isAlive && enemy.guard > 0 ? enemy.guard : null,
           bar: Tooltip(
             message: boss ? '' : tr(ref, 'execute_tick_tip'),
             child: _foeBarWithBlow(
-                _buildHpBar(enemy.currentHealth, enemy.maxHealth,
-                    holdId: 'e:${enemy.key}',
-                    pending: enemy.isAlive ? pending : 0,
-                    statuses: enemy.statusEffects,
-                    executeLine: enemy.isAlive && !boss,
-                    foe: true),
-                enemy.isAlive ? pending : 0,
-                guard: enemy.isAlive ? enemy.guard : 0),
+              _buildHpBar(
+                enemy.currentHealth,
+                enemy.maxHealth,
+                holdId: 'e:${enemy.key}',
+                pending: enemy.isAlive ? pending : 0,
+                statuses: enemy.statusEffects,
+                executeLine: enemy.isAlive && !boss,
+                foe: true,
+              ),
+              enemy.isAlive ? pending : 0,
+              guard: enemy.isAlive ? enemy.guard : 0,
+            ),
           ),
           chips: [
             // A Rime Drawer's fight: the foe's Frost leads its chip row.
@@ -652,8 +787,9 @@ extension _FightBoardView on _FightScreenState {
                   cap: rimeFreezeStacks,
                   label: tr(ref, 'frost_label'),
                   meltedLabel: tr(ref, 'frost_melted'),
-                  frozen: enemy.statusEffects
-                      .any((e) => e.type == StatusEffectType.frozen),
+                  frozen: enemy.statusEffects.any(
+                    (e) => e.type == StatusEffectType.frozen,
+                  ),
                   frozenLabel: tr(ref, 'frost_frozen'),
                 ),
               ),
@@ -678,12 +814,14 @@ extension _FightBoardView on _FightScreenState {
                             done: _foeActed.contains(enemy.key),
                             windUp: windUp,
                             compact: threeFoes,
-                            onTap: () => showFoeDieDetail(context, ref,
-                                view: dieView,
-                                foeName: enemy.displayName,
-                                windUp: windUp,
-                                targetName: (id) =>
-                                    _memberById(id)?.displayName),
+                            onTap: () => showFoeDieDetail(
+                              context,
+                              ref,
+                              view: dieView,
+                              foeName: enemy.displayName,
+                              windUp: windUp,
+                              targetName: (id) => _memberById(id)?.displayName,
+                            ),
                           ),
                   ),
                 ),
@@ -719,7 +857,9 @@ extension _FightBoardView on _FightScreenState {
           child: IgnorePointer(
             child: Center(
               child: BossRibbon(
-                  word: tr(ref, 'boss_beaten'), delay: Motion.slow * 2),
+                word: tr(ref, 'boss_beaten'),
+                delay: Motion.slow * 2,
+              ),
             ),
           ),
         ),
@@ -766,7 +906,10 @@ extension _FightBoardView on _FightScreenState {
   /// The plan of the throw under way, made once per roll from the seats the
   /// board gives the dice and kept until the next.
   DiceThrowPlan _throwPlanFor(
-      List<_PartyMember> acting, List<_PartyMember> onBoard, Size size) {
+    List<_PartyMember> acting,
+    List<_PartyMember> onBoard,
+    Size size,
+  ) {
     final reduced = MediaQuery.of(context).disableAnimations;
     final key = '$reduced|$_rollCount|$_roundsStarted|${size.width.round()}x'
         '${size.height.round()}|${[for (final a in onBoard) a.id].join(',')}';
@@ -774,21 +917,25 @@ extension _FightBoardView on _FightScreenState {
     final seats = [
       for (final a in onBoard)
         DiceThrowSeat(
-            _seatFor(acting.indexOf(a), acting.length, size),
-            _dieSquareFor(a.dieFaces.length,
-                    count: onBoard.length,
-                    boardWidth: size.width,
-                    tower: widget.modifiers.tower) *
-                0.5 *
-                dieSolidScale(dieShapeOf(a.dieFaces.length)) *
-                0.95),
+          _seatFor(acting.indexOf(a), acting.length, size),
+          _dieSquareFor(
+                a.dieFaces.length,
+                count: onBoard.length,
+                boardWidth: size.width,
+                tower: widget.modifiers.tower,
+              ) *
+              0.5 *
+              dieSolidScale(dieShapeOf(a.dieFaces.length)) *
+              0.95,
+        ),
     ];
     _throwKey = key;
     return _throwPlan = DiceThrowPlan.build(
-        seats: seats,
-        board: size,
-        seed: _rollCount * 131 + _roundsStarted,
-        reduced: reduced);
+      seats: seats,
+      board: size,
+      seed: _rollCount * 131 + _roundsStarted,
+      reduced: reduced,
+    );
   }
 
   Widget _buildDiceBoard(
@@ -886,9 +1033,7 @@ extension _FightBoardView on _FightScreenState {
                             top: 4,
                             child: IgnorePointer(
                               child: FightFigures(
-                                allies: [
-                                  for (final m in _party) _headIdFor(m),
-                                ],
+                                allies: [for (final m in _party) _headIdFor(m)],
                                 foes: [for (final e in _enemies) e.enemyId],
                                 height: fightFigureHeight(size.width),
                                 // The effects land on the figures (the Story
@@ -908,7 +1053,8 @@ extension _FightBoardView on _FightScreenState {
                           Positioned.fill(
                             child: IgnorePointer(
                               child: CustomPaint(
-                                  painter: DiceGroundPainter(throwPlan, u)),
+                                painter: DiceGroundPainter(throwPlan, u),
+                              ),
                             ),
                           ),
                         for (final actor in onBoard)
@@ -921,10 +1067,12 @@ extension _FightBoardView on _FightScreenState {
                                 ? throwPlan.position(k, u) - Offset(0, lift)
                                 : Offset.lerp(launch, seat, t)! -
                                     Offset(0, arc);
-                            final square = _dieSquareFor(actor.dieFaces.length,
-                                count: onBoard.length,
-                                boardWidth: size.width,
-                                tower: widget.modifiers.tower);
+                            final square = _dieSquareFor(
+                              actor.dieFaces.length,
+                              count: onBoard.length,
+                              boardWidth: size.width,
+                              tower: widget.modifiers.tower,
+                            );
                             final tileW = max(_tileW, square + 24);
                             final tileH = _tileH +
                                 (square - _dieCube) +
@@ -936,32 +1084,41 @@ extension _FightBoardView on _FightScreenState {
                               top: pos.dy - tileH / 2,
                               width: tileW,
                               height: tileH,
-                              child: _buildDieTile(actor, dice, skills, items,
-                                  canLock, plan.previews[actor.id],
-                                  cube: square,
-                                  hideName: TowerPanelStyle.of(context) &&
-                                      size.height <
-                                          tileH +
-                                              _hintHeight(
-                                                  hintText, size.width - 16) +
-                                              16,
-                                  // A thrown die turns by the plan's own
-                                  // angles (the throw's time is the roll);
-                                  // a reduced one keeps its short settle.
-                                  roll: throwPlan == null
-                                      ? null
-                                      : throwPlan.reduced
-                                          ? _rollController.drive(CurveTween(
-                                              curve: throwPlan.turnCurve(k)))
-                                          : _rollController,
-                                  tumbleAt:
-                                      throwPlan == null || throwPlan.reduced
-                                          ? null
-                                          : (u) => throwPlan.angles(k, u),
-                                  squashAt:
-                                      throwPlan == null || throwPlan.reduced
-                                          ? null
-                                          : (u) => throwPlan.squash(k, u)),
+                              child: _buildDieTile(
+                                actor,
+                                dice,
+                                skills,
+                                items,
+                                canLock,
+                                plan.previews[actor.id],
+                                cube: square,
+                                hideName: TowerPanelStyle.of(context) &&
+                                    size.height <
+                                        tileH +
+                                            _hintHeight(
+                                              hintText,
+                                              size.width - 16,
+                                            ) +
+                                            16,
+                                // A thrown die turns by the plan's own
+                                // angles (the throw's time is the roll);
+                                // a reduced one keeps its short settle.
+                                roll: throwPlan == null
+                                    ? null
+                                    : throwPlan.reduced
+                                        ? _rollController.drive(
+                                            CurveTween(
+                                              curve: throwPlan.turnCurve(k),
+                                            ),
+                                          )
+                                        : _rollController,
+                                tumbleAt: throwPlan == null || throwPlan.reduced
+                                    ? null
+                                    : (u) => throwPlan.angles(k, u),
+                                squashAt: throwPlan == null || throwPlan.reduced
+                                    ? null
+                                    : (u) => throwPlan.squash(k, u),
+                              ),
                             );
                           }(),
                         Positioned(
@@ -982,12 +1139,16 @@ extension _FightBoardView on _FightScreenState {
                                       .textTheme
                                       .labelSmall
                                       ?.copyWith(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.9),
-                                          shadows: const [
-                                        Shadow(
-                                            blurRadius: 4, color: Colors.black)
-                                      ]),
+                                    color: Colors.white.withValues(
+                                      alpha: 0.9,
+                                    ),
+                                    shadows: const [
+                                      Shadow(
+                                        blurRadius: 4,
+                                        color: Colors.black,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                           ),
                         ),
@@ -1014,10 +1175,13 @@ extension _FightBoardView on _FightScreenState {
         ),
         if (TowerPanelStyle.of(context) && acting.isNotEmpty)
           KeyedSubtree(
-              key: _faceStripKey,
-              // A short board: the hint is said in the strip, under the die.
-              child: _buildTowerKeptStrip(acting,
-                  hint: _towerHintInStrip(acting) ? hintText : null)),
+            key: _faceStripKey,
+            // A short board: the hint is said in the strip, under the die.
+            child: _buildTowerKeptStrip(
+              acting,
+              hint: _towerHintInStrip(acting) ? hintText : null,
+            ),
+          ),
         if (_momentum >= _momentumNeeded && !_rolling)
           _buildSurgePicker(acting),
         if (plan.combos.isNotEmpty || plan.duos.isNotEmpty)
@@ -1034,7 +1198,10 @@ extension _FightBoardView on _FightScreenState {
   // --- The kept row --------------------------------------------------------
 
   Widget _buildKeptRow(
-      List<_PartyMember> acting, bool canLock, ColorScheme colorScheme) {
+    List<_PartyMember> acting,
+    bool canLock,
+    ColorScheme colorScheme,
+  ) {
     final kept = [
       for (final a in acting)
         if (_lockedActorIds.contains(a.id)) a,
@@ -1066,22 +1233,29 @@ extension _FightBoardView on _FightScreenState {
           const SizedBox(width: 10),
           if (kept.isEmpty)
             Expanded(
-              child: Text(tr(ref, 'dice_kept_none'),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              child: Text(
+                tr(ref, 'dice_kept_none'),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
-                      fontStyle: FontStyle.italic)),
+                      fontStyle: FontStyle.italic,
+                    ),
+              ),
             )
           else
             for (final actor in kept) _keptDie(actor),
           if (kept.isNotEmpty) const Spacer(),
           if (kept.any((a) => _canReleaseDie(a.id)))
             Flexible(
-              child: Text(tr(ref, 'dice_kept_return_hint'),
-                  textAlign: TextAlign.end,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant, fontSize: 9)),
+              child: Text(
+                tr(ref, 'dice_kept_return_hint'),
+                textAlign: TextAlign.end,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontSize: 9,
+                    ),
+              ),
             ),
         ],
       ),
@@ -1104,19 +1278,22 @@ extension _FightBoardView on _FightScreenState {
             ? () => _update(() => _releaseDie(actor.id))
             : null,
         onTap: final_
-            ? () => showImmersiveNotice(context,
-                icon: Icons.lock_outline,
-                message: tr(ref, 'dice_sealed_tip'),
-                duration: noticeStay(const Duration(milliseconds: 2200)))
+            ? () => showImmersiveNotice(
+                  context,
+                  icon: Icons.lock_outline,
+                  message: tr(ref, 'dice_sealed_tip'),
+                  duration: noticeStay(const Duration(milliseconds: 2200)),
+                )
             : null,
         onLongPress: face == null
             ? null
             : () => _showFaceSheet(
-                actor,
-                face,
-                ref.read(localizedDbProvider(diceSchema)).value ?? const {},
-                ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
-                ref.read(localizedDbProvider(itemsSchema)).value ?? const {}),
+                  actor,
+                  face,
+                  ref.read(localizedDbProvider(diceSchema)).value ?? const {},
+                  ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+                  ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+                ),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -1129,16 +1306,20 @@ extension _FightBoardView on _FightScreenState {
                 border: Border.all(color: accent, width: 1.6),
               ),
               child: Center(
-                  child: face == null
-                      ? const SizedBox.shrink()
-                      : _buildFaceGlyph(face, size: 22)),
+                child: face == null
+                    ? const SizedBox.shrink()
+                    : _buildFaceGlyph(face, size: 22),
+              ),
             ),
             if (final_)
               const Positioned(
                 right: -4,
                 top: -6,
-                child: PixelGlyph(PixelGlyphs.lock,
-                    size: IconSize.s16, color: Palette.orange61),
+                child: PixelGlyph(
+                  PixelGlyphs.lock,
+                  size: IconSize.s16,
+                  color: Palette.orange61,
+                ),
               ),
           ],
         ),
@@ -1151,12 +1332,13 @@ extension _FightBoardView on _FightScreenState {
   /// The first tap on a landed die picks it (its line to the target shows);
   /// the second keeps it (the lock rules are Core's, die_locks.dart).
   void _onDieTap(
-      _PartyMember actor,
-      DiceFaceResult face,
-      bool canLock,
-      Map<String, dynamic> dice,
-      Map<String, dynamic> skills,
-      Map<String, dynamic> items) {
+    _PartyMember actor,
+    DiceFaceResult face,
+    bool canLock,
+    Map<String, dynamic> dice,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) {
     if (!canLock || _steadyActorIds.contains(actor.id)) {
       _showFaceSheet(actor, face, dice, skills, items);
       return;
@@ -1203,8 +1385,10 @@ extension _FightBoardView on _FightScreenState {
       if ((preview?.block ?? 0) > 0)
         fill('face_tip_blocks', {'n': '${preview!.block}'}),
       if (const {'weaken', 'stun', 'poison'}.contains(status) && turns > 0)
-        fill('face_tip_status',
-            {'status': trFor(lang, 'face_kind_$status'), 'n': '$turns'}),
+        fill('face_tip_status', {
+          'status': trFor(lang, 'face_kind_$status'),
+          'n': '$turns',
+        }),
     ];
     var line = parts.isEmpty
         ? preview?.result.message ?? ''
@@ -1250,13 +1434,15 @@ extension _FightBoardView on _FightScreenState {
       margin: const EdgeInsets.symmetric(horizontal: 36),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-          color: Palette.black.withValues(alpha: 0.92),
-          border: Border.all(color: inkGold, width: 1.5),
-          borderRadius: BorderRadius.circular(6)),
-      child: Text(tip,
-          textAlign: TextAlign.center,
-          style:
-              Theme.of(context).textTheme.bodySmall?.copyWith(color: inkPaper)),
+        color: Palette.black.withValues(alpha: 0.92),
+        border: Border.all(color: inkGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        tip,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: inkPaper),
+      ),
     );
   }
 
@@ -1302,9 +1488,9 @@ extension _FightBoardView on _FightScreenState {
       from: _dieKey(id),
       to: figure == null
           ? to
-          : _figureKey(figure.foe
-              ? _enemies[figure.index].key
-              : _party[figure.index].id),
+          : _figureKey(
+              figure.foe ? _enemies[figure.index].key : _party[figure.index].id,
+            ),
       space: _battleSpaceKey,
       // The Tower's ink: red for a blow, paper for the rest.
       color: TowerPanelStyle.of(context)

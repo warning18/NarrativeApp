@@ -70,9 +70,12 @@ class _FacePreview {
   /// shown only (#1745): [damage] stays what the rules around the preview
   /// (the Hex, a mirror) read.
   /// [landed]: what each foe reached loses to it (#1848).
-  _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
-          Map<String, int> landed, Map<String, int> sure,
-          {StrikeParts? parts}) =>
+  _FacePreview withPayoff(
+    ({int damage, bool pierces, bool payoff}) p,
+    Map<String, int> landed,
+    Map<String, int> sure, {
+    StrikeParts? parts,
+  }) =>
       _FacePreview(
         result: result,
         target: target,
@@ -162,9 +165,10 @@ class _FacePreview {
         (sureDamage != null &&
             damage > 0 &&
             executes(
-                health: foe.currentHealth - damage,
-                maxHealth: foe.maxHealth,
-                boss: isBossEnemy(foe.enemyId, foe.data)));
+              health: foe.currentHealth - damage,
+              maxHealth: foe.maxHealth,
+              boss: isBossEnemy(foe.enemyId, foe.data),
+            ));
   }
 
   /// True when what is shown would drop [target], but a resistance the party
@@ -213,7 +217,10 @@ int _elementalResist(
 /// shared by the player/ally-inflicted (enemy target) and enemy-inflicted
 /// (party target) paths so both read the same way.
 String _statusInflictedMessage(
-    StatusEffect effect, String targetName, AppLanguage lang) {
+  StatusEffect effect,
+  String targetName,
+  AppLanguage lang,
+) {
   final suffixKey = switch (effect.type) {
     StatusEffectType.poison => 'poisoned_suffix',
     StatusEffectType.stun => 'stunned_suffix',
@@ -363,11 +370,12 @@ class _PartyMember {
 /// [targetId] ever gets a live fallback re-pick, if the cached target was
 /// knocked out in the meantime.
 class _PendingEnemyMove {
-  const _PendingEnemyMove(
-      {required this.move,
-      required this.targetId,
-      this.release = false,
-      this.roll});
+  const _PendingEnemyMove({
+    required this.move,
+    required this.targetId,
+    this.release = false,
+    this.roll,
+  });
 
   final EnemyMoveResult move;
 
@@ -616,12 +624,13 @@ class _FightLength {
 /// The hero's profession core over a fight (profession_cores.dart): Fury
 /// built up, the Watchfire's fire, the Trail's deck.
 class _HeroCore {
-  _HeroCore(this.core,
-      {this.specs = const {},
-      this.halved = const {},
-      this.roundOf,
-      SpecMods? mods})
-      : mods = mods ?? SpecMods.none;
+  _HeroCore(
+    this.core, {
+    this.specs = const {},
+    this.halved = const {},
+    this.roundOf,
+    SpecMods? mods,
+  }) : mods = mods ?? SpecMods.none;
 
   final ProfessionCore core;
 

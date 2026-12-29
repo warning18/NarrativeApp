@@ -123,11 +123,13 @@ enum PracticeUntil {
 /// the part of the fight it lights up (a TutorialTarget id), and what it
 /// waits for.
 class PracticeStep {
-  const PracticeStep(this.textKey,
-      {this.target,
-      this.until,
-      this.speaker = PracticeSpeaker.guide,
-      this.sheet = false});
+  const PracticeStep(
+    this.textKey, {
+    this.target,
+    this.until,
+    this.speaker = PracticeSpeaker.guide,
+    this.sheet = false,
+  });
 
   final String textKey;
   final String? target;
@@ -154,17 +156,29 @@ enum PracticeSpeaker {
 
 const _opening = [
   PracticeStep('practice_intro'),
-  PracticeStep('practice_roll',
-      target: 'fight.actions', until: PracticeUntil.rolled),
-  PracticeStep('practice_face',
-      target: 'fight.dice', until: PracticeUntil.held),
-  PracticeStep('practice_reroll',
-      target: 'fight.actions', until: PracticeUntil.rerolled),
+  PracticeStep(
+    'practice_roll',
+    target: 'fight.actions',
+    until: PracticeUntil.rolled,
+  ),
+  PracticeStep(
+    'practice_face',
+    target: 'fight.dice',
+    until: PracticeUntil.held,
+  ),
+  PracticeStep(
+    'practice_reroll',
+    target: 'fight.actions',
+    until: PracticeUntil.rerolled,
+  ),
 ];
 
 const _confirm = [
-  PracticeStep('practice_confirm',
-      target: 'fight.actions', until: PracticeUntil.confirmed),
+  PracticeStep(
+    'practice_confirm',
+    target: 'fight.actions',
+    until: PracticeUntil.confirmed,
+  ),
   PracticeStep('practice_intent'),
 ];
 
@@ -175,8 +189,11 @@ List<PracticeStep> practiceStepsFor(String calling) => [
       ..._confirm,
       ...switch (calling) {
         'mage' => const [
-            PracticeStep('practice_mage_spell',
-                target: 'fight.meter', until: PracticeUntil.spellCast),
+            PracticeStep(
+              'practice_mage_spell',
+              target: 'fight.meter',
+              until: PracticeUntil.spellCast,
+            ),
           ],
         'cleric' => const [
             PracticeStep('practice_cleric_burn', target: 'fight.meter'),
@@ -184,14 +201,20 @@ List<PracticeStep> practiceStepsFor(String calling) => [
         // The payoff told once the meter tops out (Next: the fight may
         // already have played it, a last reroll confirming by itself).
         'ranger' => const [
-            PracticeStep('practice_ranger_full',
-                target: 'fight.meter', until: PracticeUntil.meterFull),
+            PracticeStep(
+              'practice_ranger_full',
+              target: 'fight.meter',
+              until: PracticeUntil.meterFull,
+            ),
             PracticeStep('practice_ranger_scatter', target: 'fight.meter'),
             PracticeStep('practice_ranger_shot', target: 'fight.actions'),
           ],
         _ => [
-            PracticeStep('practice_${calling}_full',
-                target: 'fight.meter', until: PracticeUntil.meterFull),
+            PracticeStep(
+              'practice_${calling}_full',
+              target: 'fight.meter',
+              until: PracticeUntil.meterFull,
+            ),
             PracticeStep('practice_${calling}_strike', target: 'fight.actions'),
           ],
       },
@@ -205,33 +228,51 @@ List<PracticeStep> practiceStepsFor(String calling) => [
 /// gesture. The gauge is explained in its own words (its strip sheet's).
 List<PracticeStep> practiceStepsNewPageFor(String calling) => [
       const PracticeStep('practice_intro', sheet: true),
-      const PracticeStep('practice_new_roll',
-          target: 'page.roll', until: PracticeUntil.rolled),
+      const PracticeStep(
+        'practice_new_roll',
+        target: 'page.roll',
+        until: PracticeUntil.rolled,
+      ),
       const PracticeStep('practice_new_face', target: 'page.die'),
-      const PracticeStep('practice_new_reroll',
-          target: 'page.reroll', until: PracticeUntil.rerolled),
+      const PracticeStep(
+        'practice_new_reroll',
+        target: 'page.reroll',
+        until: PracticeUntil.rerolled,
+      ),
       PracticeStep(practiceGaugeTipKey(calling),
           target: 'page.gauge', sheet: true),
       const PracticeStep('practice_new_foe', target: 'page.foe'),
-      const PracticeStep('practice_new_confirm',
-          target: 'page.confirm', until: PracticeUntil.confirmed),
+      const PracticeStep(
+        'practice_new_confirm',
+        target: 'page.confirm',
+        until: PracticeUntil.confirmed,
+      ),
       ...switch (calling) {
         'mage' => const [
-            PracticeStep('practice_mage_spell',
-                target: 'page.spells', until: PracticeUntil.spellCast),
+            PracticeStep(
+              'practice_mage_spell',
+              target: 'page.spells',
+              until: PracticeUntil.spellCast,
+            ),
           ],
         'cleric' => const [
             PracticeStep('practice_cleric_burn', target: 'page.gauge'),
           ],
         'ranger' => const [
-            PracticeStep('practice_ranger_full',
-                target: 'page.gauge', until: PracticeUntil.meterFull),
+            PracticeStep(
+              'practice_ranger_full',
+              target: 'page.gauge',
+              until: PracticeUntil.meterFull,
+            ),
             PracticeStep('practice_ranger_scatter', target: 'page.gauge'),
             PracticeStep('practice_ranger_shot', target: 'page.confirm'),
           ],
         _ => [
-            PracticeStep('practice_${calling}_full',
-                target: 'page.gauge', until: PracticeUntil.meterFull),
+            PracticeStep(
+              'practice_${calling}_full',
+              target: 'page.gauge',
+              until: PracticeUntil.meterFull,
+            ),
             // A Next, not the game's Confirm: the payoff may already have
             // played, or the dummy fallen, so no Confirm may come.
             PracticeStep('practice_${calling}_strike', target: 'page.confirm'),
@@ -336,8 +377,12 @@ Future<void> _markOffered(String calling) async {
 /// feedback of 28 December 2026): nothing is offered again, and the Tower's
 /// lessons stop (skipTowerTutorial), until Settings' "Show all tutorials
 /// again". Nor is anything offered with Settings' Tutorials off.
-Future<void> offerTowerPractice(BuildContext context, WidgetRef ref,
-    {required String raceId, required String calling}) async {
+Future<void> offerTowerPractice(
+  BuildContext context,
+  WidgetRef ref, {
+  required String raceId,
+  required String calling,
+}) async {
   if (!practiceFacesByCalling.containsKey(calling)) return;
   // As the tours: not under widget tests, unless a test asks for it.
   if (!(practiceOfferOverride ?? ref.read(tutorialAutoShowProvider))) return;
@@ -353,8 +398,10 @@ Future<void> offerTowerPractice(BuildContext context, WidgetRef ref,
   final answer = await showPracticeOfferSheet(
     context,
     title: tr(ref, first ? 'practice_offer_title' : 'practice_again_title'),
-    body:
-        tr(ref, first ? 'practice_offer_body_$calling' : 'practice_again_body'),
+    body: tr(
+      ref,
+      first ? 'practice_offer_body_$calling' : 'practice_again_body',
+    ),
     play: tr(ref, 'practice_play'),
     skip: tr(ref, 'practice_skip'),
     muteLabel: first ? null : tr(ref, 'practice_mute'),
@@ -366,8 +413,12 @@ Future<void> offerTowerPractice(BuildContext context, WidgetRef ref,
   if (mute) await settings.markTipSeen(practiceMuteTip);
   if (!yes) return settings.skipTowerTutorial();
   if (!context.mounted) return;
-  final finished =
-      await playTowerPractice(context, ref, raceId: raceId, calling: calling);
+  final finished = await playTowerPractice(
+    context,
+    ref,
+    raceId: raceId,
+    calling: calling,
+  );
   if (finished == null) return;
   if (finished) {
     await settings.markTipSeen(practiceDoneTip);
@@ -399,46 +450,65 @@ EncounterModifiers practiceModifiers(List<int> faces) => EncounterModifiers(
 /// does is kept: the Tower session it plays under is thrown away after.
 /// Returns whether the lesson was played to its end (false, left midway), or
 /// null when none was played.
-Future<bool?> playTowerPractice(BuildContext context, WidgetRef ref,
-    {required String raceId, required String calling}) async {
+Future<bool?> playTowerPractice(
+  BuildContext context,
+  WidgetRef ref, {
+  required String raceId,
+  required String calling,
+}) async {
   final faces = practiceFacesByCalling[calling];
   if (faces == null) return null;
   final data = await ref.read(towerDataProvider.future);
   if (!context.mounted) return null;
   // A climb that is never saved: the hero as floor 1 would see it.
   final run = towerStart(
-      seed: 1, raceId: raceId, professionId: calling, events: 0, data: data);
+    seed: 1,
+    raceId: raceId,
+    professionId: calling,
+    events: 0,
+    data: data,
+  );
   final session = TowerFightSession(run, data);
   final signals = practiceSignals = PracticeSignals();
   ref.read(combatActiveProvider.notifier).state = true;
   try {
-    await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => TowerNight(
-        floor: 1,
-        frames: false,
-        sky: true,
-        drift: false,
-        child: FightPlateOverride(
-          asset: towerFloorPlate(1) ?? towerBackdropAsset(towerPlateBandOf(1)),
-          boardStage: FightStage.hall,
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => TowerNight(
           floor: 1,
-          child: Stack(children: [
-            Positioned.fill(
-              child: session.wrap(FightScreen(
-                enemyId: practiceDummyId,
-                enemy: practiceDummyRecord(tr(ref, 'practice_dummy_name')),
-                modifiers: practiceModifiers(faces),
-                // The practice opens on the fight itself, as the real fights
-                // do (no pre-battle page): nothing is committed by a roll.
-                onFirstRoll: () {},
-              )),
+          frames: false,
+          sky: true,
+          drift: false,
+          child: FightPlateOverride(
+            asset:
+                towerFloorPlate(1) ?? towerBackdropAsset(towerPlateBandOf(1)),
+            boardStage: FightStage.hall,
+            floor: 1,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: session.wrap(
+                    FightScreen(
+                      enemyId: practiceDummyId,
+                      enemy: practiceDummyRecord(
+                        tr(ref, 'practice_dummy_name'),
+                      ),
+                      modifiers: practiceModifiers(faces),
+                      // The practice opens on the fight itself, as the real fights
+                      // do (no pre-battle page): nothing is committed by a roll.
+                      onFirstRoll: () {},
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: PracticeCoach(calling: calling, signals: signals),
+                ),
+              ],
             ),
-            Positioned.fill(
-                child: PracticeCoach(calling: calling, signals: signals)),
-          ]),
+          ),
         ),
       ),
-    ));
+    );
   } finally {
     if (identical(practiceSignals, signals)) practiceSignals = null;
     ref.read(combatActiveProvider.notifier).state = false;

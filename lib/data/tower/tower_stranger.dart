@@ -101,8 +101,11 @@ TowerKeeper towerKeeperLookOf(int seed, int floor) =>
 
 /// Whether the merchant met by chance after [floor] of the climb of [seed]
 /// is the Stranger (the seed's own draw, apart from every stream).
-bool towerStrangerRoll(int seed, int floor,
-        {Map<String, double> memory = const {}}) =>
+bool towerStrangerRoll(
+  int seed,
+  int floor, {
+  Map<String, double> memory = const {},
+}) =>
     towerStrangerRollValue(seed, floor, memory: memory) < towerStrangerChance;
 
 /// The keeper draw of the merchant met by chance after [floor] of the climb
@@ -110,10 +113,16 @@ bool towerStrangerRoll(int seed, int floor,
 /// rules 23, a rare merchant's: tower_rare_merchants.dart), else the
 /// trader's. Rules 36: read through the run's [memory]
 /// (towerMemoryKeeperRoll; today's draw when it weighs none).
-double towerStrangerRollValue(int seed, int floor,
-        {Map<String, double> memory = const {}}) =>
-    towerMemoryKeeperRoll(memory,
-        Random(seed * 48271 + floor * 2654435 + 911).nextDouble(), floor);
+double towerStrangerRollValue(
+  int seed,
+  int floor, {
+  Map<String, double> memory = const {},
+}) =>
+    towerMemoryKeeperRoll(
+      memory,
+      Random(seed * 48271 + floor * 2654435 + 911).nextDouble(),
+      floor,
+    );
 
 /// Whether a merchant after [floor] may be the Stranger on [rules]: rules
 /// 19 or more, and not a fixed shop's floor ([floor9], towerShopFloorsOf's).
@@ -171,16 +180,22 @@ String? towerStrangerRareOf(TowerRun run, int floor, SimCharacter hero) {
 /// that floor's loot would draw gear, [towerSealedTiers] chest tier higher,
 /// none [hero] owns; null when no piece is left.
 String? towerSealedGearOf(
-    TowerRun run, TowerData data, int floor, SimCharacter hero) {
+  TowerRun run,
+  TowerData data,
+  int floor,
+  SimCharacter hero,
+) {
   final plan = towerFloorOf(run.copyWith(floor: floor), data);
-  final context = towerLootContextOf(plan,
-      luck: hero.luck,
-      ownedItemIds: hero.ownedItemIds,
-      preferredScalingStat:
-          (data.professions[run.professionId] as Map?)?['preferredScalingStat']
-                  ?.toString() ??
-              '',
-      tierBonus: towerSealedTiers);
+  final context = towerLootContextOf(
+    plan,
+    luck: hero.luck,
+    ownedItemIds: hero.ownedItemIds,
+    preferredScalingStat:
+        (data.professions[run.professionId] as Map?)?['preferredScalingStat']
+                ?.toString() ??
+            '',
+    tierBonus: towerSealedTiers,
+  );
   final random = Random(run.seed * 613 + floor * 8191 + 17);
   final tier = towerLootTierFor(context, random);
   final weights = gearWeightsFor(context, data.items, tier);
@@ -253,10 +268,13 @@ List<TowerMapLine> towerMapScrapOf(TowerRun run, TowerData data) => [
             elite: plan.elite || plan.elitePack,
             event: towerMapEventKindAt(run, f),
             doors: run.doorsOn && k >= 0
-                ? towerDoorDrawOf(run.seed, k,
+                ? towerDoorDrawOf(
+                    run.seed,
+                    k,
                     memory: run.memory,
                     testOpen: run.setbacks < towerSetbacksPerRun,
-                    fresh: run.freshDoors)
+                    fresh: run.freshDoors,
+                  )
                 : const [],
           );
         }(),

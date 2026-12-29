@@ -40,13 +40,17 @@ const int towerBagCols = 6, towerBagRows = 3;
 /// The pieces the hero owns and does not wear: what the bag lists as set aside.
 List<String> towerSetAsideOf(SimCharacter hero) => [
       for (final id in hero.ownedItemIds)
-        if (!hero.equippedBySlot.values.contains(id)) id
+        if (!hero.equippedBySlot.values.contains(id)) id,
     ]..sort();
 
 /// What the picker of a bag cell chose: a worn slot or a piece set aside.
 class TowerInventoryView extends ConsumerStatefulWidget {
-  const TowerInventoryView(
-      {super.key, required this.run, required this.data, required this.hero});
+  const TowerInventoryView({
+    super.key,
+    required this.run,
+    required this.data,
+    required this.hero,
+  });
 
   final TowerRun run;
   final TowerData data;
@@ -102,8 +106,11 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
             active: on,
             child: id == null
                 ? null
-                : ItemPixelIcon(id, item?['itemType']?.toString(),
-                    size: IconSize.s32),
+                : ItemPixelIcon(
+                    id,
+                    item?['itemType']?.toString(),
+                    size: IconSize.s32,
+                  ),
           ),
         ),
       );
@@ -115,13 +122,21 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
             for (final n in names)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  slot(n),
-                  const SizedBox(height: 2),
-                  Text(tr(ref, 'forge_slot_$n').toUpperCase(),
-                      style: inkProse(8.5, inkGrey, weight: FontWeight.w700)
-                          .copyWith(letterSpacing: 0.5)),
-                ]),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    slot(n),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(ref, 'forge_slot_$n').toUpperCase(),
+                      style: inkProse(
+                        8.5,
+                        inkGrey,
+                        weight: FontWeight.w700,
+                      ).copyWith(letterSpacing: 0.5),
+                    ),
+                  ],
+                ),
               ),
           ],
         );
@@ -131,9 +146,11 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
     // What the next fight offers (#1943): the flask's potions, filled for each
     // fight, on top of the bag's. A floor won looks at the floor above.
     final run = widget.run;
-    final flask = towerFlaskOf(run.status == TowerStatus.choosing
-        ? run.copyWith(floor: run.floor + 1)
-        : run);
+    final flask = towerFlaskOf(
+      run.status == TowerStatus.choosing
+          ? run.copyWith(floor: run.floor + 1)
+          : run,
+    );
 
     // The bag's cells: the potions, the antidotes, then the pieces set aside.
     final cells = <Widget>[
@@ -145,9 +162,14 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
       ),
       _supply('tower_bag_antidotes', 'antidote', run.antidotes),
       for (final id in aside)
-        _bagPiece(id, row(id), on: _piece == id, onTap: () {
-          setState(() => _piece = _piece == id ? null : id);
-        }),
+        _bagPiece(
+          id,
+          row(id),
+          on: _piece == id,
+          onTap: () {
+            setState(() => _piece = _piece == id ? null : id);
+          },
+        ),
     ];
     const cap = towerBagCols * towerBagRows;
 
@@ -156,7 +178,7 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
     final readSlot = _slot ??
         [
           ...towerInventoryLeft,
-          ...towerInventoryRight
+          ...towerInventoryRight,
         ].firstWhere((n) => hero.equippedBySlot[n] != null, orElse: () => '');
     final readId = _piece ?? hero.equippedBySlot[readSlot];
     final read = row(readId);
@@ -167,11 +189,12 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Text(
-              tr(ref, 'tower_bm_bag')
-                  .replaceAll('{t}', '${flask + run.potions}')
-                  .replaceAll('{a}', '${run.antidotes}'),
-              key: const Key('tower_bag_line'),
-              style: inkProse(12, inkPaper, weight: FontWeight.w700)),
+            tr(ref, 'tower_bm_bag')
+                .replaceAll('{t}', '${flask + run.potions}')
+                .replaceAll('{a}', '${run.antidotes}'),
+            key: const Key('tower_bag_line'),
+            style: inkProse(12, inkPaper, weight: FontWeight.w700),
+          ),
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -182,25 +205,34 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
             SizedBox(
               width: 150,
               height: 236,
-              child: Stack(alignment: Alignment.center, children: [
-                Positioned.fill(
-                    child: Image.asset('${towerInkTabFolder}ink_alcove.png',
-                        key: const Key('tower_inventory_niche'),
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none,
-                        isAntiAlias: false,
-                        errorBuilder: (_, __, ___) => const SizedBox())),
-                Positioned(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    child: Image.asset(
+                      '${towerInkTabFolder}ink_alcove.png',
+                      key: const Key('tower_inventory_niche'),
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none,
+                      isAntiAlias: false,
+                      errorBuilder: (_, __, ___) => const SizedBox(),
+                    ),
+                  ),
+                  Positioned(
                     left: 0,
                     top: 52,
                     width: 150,
                     height: 150,
-                    child: Image.asset(levelUpHeroAsset(walk),
-                        height: 150,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.none,
-                        isAntiAlias: false)),
-              ]),
+                    child: Image.asset(
+                      levelUpHeroAsset(walk),
+                      height: 150,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.none,
+                      isAntiAlias: false,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(width: 6),
             column(towerInventoryRight),
@@ -208,11 +240,15 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
         ),
         const SizedBox(height: 8),
         Text(
-            aside.isEmpty
-                ? tr(ref, 'tower_inv_bag')
-                : tr(ref, 'tower_inv_bag_aside'),
-            style: inkProse(10, inkGrey, weight: FontWeight.w700)
-                .copyWith(letterSpacing: 0.6)),
+          aside.isEmpty
+              ? tr(ref, 'tower_inv_bag')
+              : tr(ref, 'tower_inv_bag_aside'),
+          style: inkProse(
+            10,
+            inkGrey,
+            weight: FontWeight.w700,
+          ).copyWith(letterSpacing: 0.6),
+        ),
         const SizedBox(height: 4),
         GridView.count(
           key: const Key('tower_inventory_bag'),
@@ -229,12 +265,13 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
         if (_piece == _potions) ...[
           const SizedBox(height: 8),
           Text(
-              tr(ref, 'tower_bm_potions')
-                  .replaceAll('{f}', '$flask')
-                  .replaceAll('{p}', '${run.potions}')
-                  .replaceAll('{cap}', '${towerBagCapOf(run)}'),
-              key: const Key('tower_bag_potions_detail'),
-              style: inkProse(12, inkPaper)),
+            tr(ref, 'tower_bm_potions')
+                .replaceAll('{f}', '$flask')
+                .replaceAll('{p}', '${run.potions}')
+                .replaceAll('{cap}', '${towerBagCapOf(run)}'),
+            key: const Key('tower_bag_potions_detail'),
+            style: inkProse(12, inkPaper),
+          ),
         ],
         if (read != null) ...[
           const SizedBox(height: 8),
@@ -246,31 +283,45 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
 
   Widget _emptyCell() => Container(
         decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.5),
-            border: Border.all(color: inkGrey.withValues(alpha: 0.5))),
+          color: inkBlack.withValues(alpha: 0.5),
+          border: Border.all(color: inkGrey.withValues(alpha: 0.5)),
+        ),
       );
 
   Widget _supply(String key, String icon, int n) => DecoratedBox(
         key: Key(key),
         decoration: BoxDecoration(
-            color: inkBlack, border: Border.all(color: inkGold, width: 1.2)),
-        child: Stack(alignment: Alignment.center, children: [
-          Icon(
+          color: inkBlack,
+          border: Border.all(color: inkGold, width: 1.2),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
               icon == 'potion'
                   ? Icons.local_drink_outlined
                   : Icons.healing_outlined,
               size: IconSize.s24,
-              color: n > 0 ? inkPaper : inkGrey),
-          Positioned(
+              color: n > 0 ? inkPaper : inkGrey,
+            ),
+            Positioned(
               right: 3,
               bottom: 1,
-              child: Text('×$n',
-                  style: inkProse(10, inkPaper, weight: FontWeight.w700))),
-        ]),
+              child: Text(
+                '×$n',
+                style: inkProse(10, inkPaper, weight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
       );
 
-  Widget _bagPiece(String id, Map<String, dynamic>? item,
-          {required bool on, required VoidCallback onTap}) =>
+  Widget _bagPiece(
+    String id,
+    Map<String, dynamic>? item, {
+    required bool on,
+    required VoidCallback onTap,
+  }) =>
       GestureDetector(
         key: Key('tower_bag_$id'),
         behavior: HitTestBehavior.opaque,
@@ -279,56 +330,83 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
           decoration: on
               ? BoxDecoration(
                   color: inkBlack,
-                  border: Border.all(color: inkPaper, width: 2.4))
-              : towerGearRarityDecoration(item?['rarity']?.toString(),
-                  fill: inkBlack),
+                  border: Border.all(color: inkPaper, width: 2.4),
+                )
+              : towerGearRarityDecoration(
+                  item?['rarity']?.toString(),
+                  fill: inkBlack,
+                ),
           child: Center(
-              child: ItemPixelIcon(id, item?['itemType']?.toString(),
-                  size: IconSize.s32)),
+            child: ItemPixelIcon(
+              id,
+              item?['itemType']?.toString(),
+              size: IconSize.s32,
+            ),
+          ),
         ),
       );
 
   /// The bar: the piece's name, then a row for each stat, green when the
   /// piece set aside beats the worn one and red when it falls short.
-  Widget _compareBar(Map<String, dynamic> item, String id, AppLanguage lang,
-      {required bool aside,
-      required Map<String, dynamic>? Function(String?) row}) {
+  Widget _compareBar(
+    Map<String, dynamic> item,
+    String id,
+    AppLanguage lang, {
+    required bool aside,
+    required Map<String, dynamic>? Function(String?) row,
+  }) {
     final compare =
         aside ? towerGearCompareOf(widget.run, widget.data, id) : null;
     final worn = compare == null ? null : row(compare.wornId);
-    final lines = gearStatLines(item, worn, lang)
-        .where((l) => l.value != 0 || l.delta != 0)
-        .toList();
+    final lines = gearStatLines(
+      item,
+      worn,
+      lang,
+    ).where((l) => l.value != 0 || l.delta != 0).toList();
     String fmt(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
     return Container(
       key: const Key('tower_inventory_compare'),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-          color: inkBlack, border: Border.all(color: inkGold, width: 1.2)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${item['itemName'] ?? id}', style: inkDisplay(14, inkPaper)),
-        if (aside)
-          Text(
+        color: inkBlack,
+        border: Border.all(color: inkGold, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${item['itemName'] ?? id}', style: inkDisplay(14, inkPaper)),
+          if (aside)
+            Text(
               worn == null
                   ? tr(ref, 'slot_empty_compare_note')
-                  : tr(ref, 'tower_gear_vs')
-                      .replaceAll('{worn}', '${worn['itemName']}'),
-              style: inkProse(10.5, inkGrey)),
-        const SizedBox(height: 4),
-        Wrap(spacing: 10, runSpacing: 2, children: [
-          for (final l in lines)
-            Text(
-                aside && worn != null && l.delta != 0
-                    ? '${l.label} ${fmt(l.value)} (${l.delta > 0 ? '+' : ''}${fmt(l.delta)})'
-                    : '${l.label} ${fmt(l.value)}',
-                style: inkProse(
+                  : tr(
+                      ref,
+                      'tower_gear_vs',
+                    ).replaceAll('{worn}', '${worn['itemName']}'),
+              style: inkProse(10.5, inkGrey),
+            ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 10,
+            runSpacing: 2,
+            children: [
+              for (final l in lines)
+                Text(
+                  aside && worn != null && l.delta != 0
+                      ? '${l.label} ${fmt(l.value)} (${l.delta > 0 ? '+' : ''}${fmt(l.delta)})'
+                      : '${l.label} ${fmt(l.value)}',
+                  style: inkProse(
                     11.5,
                     !aside || worn == null || l.delta == 0
                         ? inkPaper
                         : (l.delta > 0 ? Palette.pixelRise : inkRed),
-                    weight: FontWeight.w700)),
-        ]),
-      ]),
+                    weight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -370,8 +448,9 @@ BoxDecoration towerGearRarityDecoration(String? rarity, {Color? fill}) {
   return BoxDecoration(
     color: fill,
     border: Border.all(
-        color: common ? tint : Color.lerp(tint, Colors.white, .28)!,
-        width: common ? 1.6 : 3),
+      color: common ? tint : Color.lerp(tint, Colors.white, .28)!,
+      width: common ? 1.6 : 3,
+    ),
     boxShadow: common
         ? null
         : [BoxShadow(color: tint.withValues(alpha: .7), blurRadius: 7)],

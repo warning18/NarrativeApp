@@ -6,6 +6,7 @@ import 'tower_clans_open.dart' show towerUnlockOffered;
 import 'tower_mastery.dart'
     show towerFavourOf, towerMasteryOldWinPoints, towerMasteryPointsOf;
 import 'tower_early.dart' show towerEarlyEmbersFloor;
+
 import 'dart:math';
 
 import 'tower_coins.dart';
@@ -56,27 +57,32 @@ class TowerProgress {
     // calling that has won at the top rank 2's points (the user's
     // decision); the others start at none.
     if (json.containsKey('mastery')) return read;
-    return read.copyWith(mastery: {
-      for (final MapEntry(:key, :value) in read.heatWonBy.entries)
-        if (value >= 0) key: towerMasteryOldWinPoints,
-    });
+    return read.copyWith(
+      mastery: {
+        for (final MapEntry(:key, :value) in read.heatWonBy.entries)
+          if (value >= 0) key: towerMasteryOldWinPoints,
+      },
+    );
   }
 
   factory TowerProgress._withHeatWonBy(Map<String, dynamic> json) {
     final read = TowerProgress._fromJson(json);
     final by = json['heatWonBy'];
     if (by is Map) {
-      return read.copyWith(heatWonBy: {
-        for (final e in by.entries)
-          if (e.value is num)
-            e.key.toString(): (e.value as num).toInt().clamp(0, towerHeatMax),
-      });
+      return read.copyWith(
+        heatWonBy: {
+          for (final e in by.entries)
+            if (e.value is num)
+              e.key.toString(): (e.value as num).toInt().clamp(0, towerHeatMax),
+        },
+      );
     }
     // A save from before the record per calling (R6): it never kept which
     // calling won, so every calling open now takes the old heatWon.
     if (read.heatWon < 0) return read;
     return read.copyWith(
-        heatWonBy: {for (final p in read.professions) p: read.heatWon});
+      heatWonBy: {for (final p in read.professions) p: read.heatWon},
+    );
   }
 
   factory TowerProgress._fromJson(Map<String, dynamic> json) => TowerProgress(
@@ -114,16 +120,20 @@ class TowerProgress {
         bestDepth: (json['bestDepth'] as num?)?.toInt() ?? 0,
         descentRuns: (json['descentRuns'] as num?)?.toInt() ?? 0,
         descentWins: (json['descentWins'] as num?)?.toInt() ?? 0,
-        descentHeatWon: ((json['descentHeatWon'] as num?)?.toInt() ?? -1)
-            .clamp(-1, towerHeatMax),
+        descentHeatWon: ((json['descentHeatWon'] as num?)?.toInt() ?? -1).clamp(
+          -1,
+          towerHeatMax,
+        ),
         // A save from before Heat (v2.9.0): its wins were all at heat 0, so
         // one with a win opens Heat 1 at once.
         heatWon: ((json['heatWon'] as num?)?.toInt() ??
                 (((json['wins'] as num?)?.toInt() ?? 0) > 0 ? 0 : -1))
             .clamp(-1, towerHeatMax),
         // The Tower's own (#1801): absent in a save from before, [heatWon].
-        towerHeatWon:
-            (json['towerHeatWon'] as num?)?.toInt().clamp(-1, towerHeatMax),
+        towerHeatWon: (json['towerHeatWon'] as num?)?.toInt().clamp(
+              -1,
+              towerHeatMax,
+            ),
         // The marks shop (v2.10.0): absent in a save from before, none.
         perks: {
           for (final p in (json['perks'] as List?) ?? const [])
@@ -211,7 +221,8 @@ class TowerProgress {
       ? 0
       : towerUnlocks
           .where(
-              (u) => u.kind == TowerUnlockKind.clan && unlocked.contains(u.id))
+            (u) => u.kind == TowerUnlockKind.clan && unlocked.contains(u.id),
+          )
           .fold<int>(0, (n, u) => n + u.cost);
 
   /// This record with the clans' marks given back once ([clansRefund]):
@@ -232,8 +243,10 @@ class TowerProgress {
   int get callingsRefund => callingsRefunded
       ? 0
       : towerUnlocks
-          .where((u) =>
-              u.kind == TowerUnlockKind.profession && unlocked.contains(u.id))
+          .where(
+            (u) =>
+                u.kind == TowerUnlockKind.profession && unlocked.contains(u.id),
+          )
           .fold<int>(0, (n, u) => n + u.cost);
 
   /// This record with the callings' marks given back once
@@ -262,8 +275,10 @@ class TowerProgress {
     final mode = descent ? 'descent.' : 'tower.';
     final weights = <String, double>{
       for (final id in descent ? towerMemoryDescentIds : towerMemoryTowerIds)
-        id: towerMemoryWeight(memorySince['$mode$id'] ?? 0,
-            justMet: memoryMet.contains('$mode$id')),
+        id: towerMemoryWeight(
+          memorySince['$mode$id'] ?? 0,
+          justMet: memoryMet.contains('$mode$id'),
+        ),
     };
     return {
       for (final MapEntry(:key, :value) in weights.entries)
@@ -392,13 +407,14 @@ class TowerProgress {
   /// opened to everyone (tower_clans_open.dart) the shop no longer sells
   /// them, so they are not asked for (v2.10.433, QA's #1740: a new save could
   /// never open the Perks). A save that bought them before is full as it was.
-  bool get treeFull => towerUnlocks
-      .every((u) => unlocked.contains(u.id) || !towerUnlockOffered(u));
+  bool get treeFull => towerUnlocks.every(
+        (u) => unlocked.contains(u.id) || !towerUnlockOffered(u),
+      );
 
   /// The perks a new run wears: those of [worn] still owned.
   List<String> get wornPerks => towerWornPerks([
         for (final p in worn)
-          if (perks.contains(p)) p
+          if (perks.contains(p)) p,
       ]);
 
   /// The trims owned: those bought, and Ash's after a win at Heat 5.
@@ -430,10 +446,11 @@ class TowerProgress {
   /// This record wearing [ids] on the next climbs: the owned ones, at most
   /// towerPerkSlots, in order.
   TowerProgress wear(Iterable<String> ids) => copyWith(
-          worn: towerWornPerks([
-        for (final p in ids)
-          if (perks.contains(p)) p
-      ]));
+        worn: towerWornPerks([
+          for (final p in ids)
+            if (perks.contains(p)) p,
+        ]),
+      );
 
   /// This record with perk [id] put on (a free slot, else in place of the
   /// first worn: with one slot, the one worn) or, when worn, taken off. As it is when [id] is not owned.
@@ -490,7 +507,9 @@ class TowerProgress {
   /// unlocked: the cheapest unlock's cost down to it.
   int get _firstUnlockDiscount => unlocked.isEmpty
       ? max(
-          0, towerUnlocks.map((u) => u.cost).reduce(min) - towerFirstUnlockCost)
+          0,
+          towerUnlocks.map((u) => u.cost).reduce(min) - towerFirstUnlockCost,
+        )
       : 0;
 
   /// The cheapest perk not owned (the end tally's "next perk: n more"), or
@@ -757,16 +776,14 @@ class TowerProgress {
         // Written even empty once read, so a save from before is seeded once
         // ([TowerProgress.fromJson]).
         'mastery': {
-          for (final k in mastery.keys.toList()..sort()) k: mastery[k],
+          for (final k in mastery.keys.toList()..sort()) k: mastery[k]
         },
         if (favour.isNotEmpty)
           'favour': {
-            for (final k in favour.keys.toList()..sort()) k: favour[k],
+            for (final k in favour.keys.toList()..sort()) k: favour[k]
           },
         if (kills.isNotEmpty)
-          'kills': {
-            for (final k in kills.keys.toList()..sort()) k: kills[k],
-          },
+          'kills': {for (final k in kills.keys.toList()..sort()) k: kills[k]},
         if (lastAntagonised.isNotEmpty)
           'lastAntagonised': (lastAntagonised.toList()..sort()),
         if (carteBest.isNotEmpty)
@@ -789,10 +806,11 @@ class TowerProgress {
 
 /// Every unlock bought (the balance batch's "all unlocks" case).
 TowerProgress get towerAllUnlocked => TowerProgress(
-    unlocked: {for (final u in towerUnlocks) u.id},
-    // A player who bought every unlock has climbed past floor 10 (v2.10.426:
-    // the first Legate, tower_first_legate.dart, is a new player's).
-    bestFloor: towerAllUnlockedBestFloor);
+      unlocked: {for (final u in towerUnlocks) u.id},
+      // A player who bought every unlock has climbed past floor 10 (v2.10.426:
+      // the first Legate, tower_first_legate.dart, is a new player's).
+      bestFloor: towerAllUnlockedBestFloor,
+    );
 
 /// The best floor [towerAllUnlocked]'s player has reached.
 const int towerAllUnlockedBestFloor = 20;

@@ -8,6 +8,7 @@ import 'tower_mastery.dart' show towerMasteryDieFor, towerMasteryOn;
 import 'tower_fresh.dart';
 import 'tower_early.dart';
 import 'tower_pace.dart';
+
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -575,7 +576,10 @@ class TowerRun {
         for (final MapEntry(:key, :value)
             in ((json['doorTiers'] as Map?) ?? const {}).entries)
           if ((int.tryParse(key.toString()), value)
-              case (final int f, final num t))
+              case (
+                final int f,
+                final num t,
+              ))
             f: t.toInt(),
       },
       coinSink: json['coinSink'] == true,
@@ -1310,11 +1314,13 @@ class TowerRun {
   /// The marks the run has earned so far (§7), paid by the height cleared,
   /// before the stores (floor events PR 4), raised for its [heat]
   /// (towerHeatMarksOf).
-  int get marksEarned =>
-      towerMarksOf(heightCleared, refusalCoins ? 0 : refused.length,
-          heat: heat,
-          rules: rules,
-          kindOf: descentUpdate ? (f) => towerRewardKindOf(this, f) : null);
+  int get marksEarned => towerMarksOf(
+        heightCleared,
+        refusalCoins ? 0 : refused.length,
+        heat: heat,
+        rules: rules,
+        kindOf: descentUpdate ? (f) => towerRewardKindOf(this, f) : null,
+      );
 
   /// The marks the run banks when it ends: those it earned, less those it
   /// spent in the stores ([marksSpent]). Also what a store may still take.
@@ -1716,7 +1722,7 @@ class TowerRun {
         if (clearStart) 'clearStart': true,
         if (memory.isNotEmpty)
           'memory': {
-            for (final k in memory.keys.toList()..sort()) k: memory[k],
+            for (final k in memory.keys.toList()..sort()) k: memory[k]
           },
         if (seen.isNotEmpty) 'metIds': (seen.toList()..sort()),
         if (mergeRules) 'mergeRules': true,
@@ -1759,9 +1765,7 @@ class TowerRun {
             for (final k in clanRanks.keys.toList()..sort()) k: clanRanks[k],
           },
         if (slain.isNotEmpty)
-          'slain': {
-            for (final k in slain.keys.toList()..sort()) k: slain[k],
-          },
+          'slain': {for (final k in slain.keys.toList()..sort()) k: slain[k]},
         if (antagonised.isNotEmpty)
           'antagonised': (antagonised.toList()..sort()),
         if (pastKills.isNotEmpty)
@@ -1826,8 +1830,11 @@ List<int> _skippedFloorsFrom(Object? json) => json is List
 /// (TowerRun.pendingGear): the floor it was taken on and its item id, and
 /// whether it is a Twin gamble's second piece ([twin], #1822).
 class TowerPendingGear {
-  const TowerPendingGear(
-      {required this.floor, required this.itemId, this.twin = false});
+  const TowerPendingGear({
+    required this.floor,
+    required this.itemId,
+    this.twin = false,
+  });
 
   /// A saved one; null when [json] holds none.
   static TowerPendingGear? fromJson(Object? json) {
@@ -1836,15 +1843,21 @@ class TowerPendingGear {
     final item = json['item']?.toString();
     if (floor == null || item == null || item.isEmpty) return null;
     return TowerPendingGear(
-        floor: floor, itemId: item, twin: json['twin'] == true);
+      floor: floor,
+      itemId: item,
+      twin: json['twin'] == true,
+    );
   }
 
   final int floor;
   final String itemId;
   final bool twin;
 
-  Map<String, dynamic> toJson() =>
-      {'floor': floor, 'item': itemId, if (twin) 'twin': true};
+  Map<String, dynamic> toJson() => {
+        'floor': floor,
+        'item': itemId,
+        if (twin) 'twin': true,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -2015,8 +2028,11 @@ TowerRun towerStart({
     freshBargains: towerFreshBargainsOn,
     freshDoors: towerFreshDoorsOn,
     mastery: towerMasteryOn,
-    masteryDie:
-        towerMasteryDieFor(professionId, masteryPoints, on: towerMasteryOn),
+    masteryDie: towerMasteryDieFor(
+      professionId,
+      masteryPoints,
+      on: towerMasteryOn,
+    ),
     clanRank: towerClanRankOn,
     clanRanks: towerClanRanksFor(favour, on: towerClanRankOn),
     coinSink: towerCoinSinkOn,
@@ -2050,7 +2066,9 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
     // Rules 28's foes too, as the bot's descent meets them
     // (towerRareFloorOf).
     return towerEmptyFaceFloorOf(
-        run, run.decFixes ? towerHexFloor(run, node) : node);
+      run,
+      run.decFixes ? towerHexFloor(run, node) : node,
+    );
   }
   final floor = towerFloorsFor(
     run.seed,
@@ -2063,18 +2081,19 @@ TowerFloor towerFloorOf(TowerRun run, TowerData data) {
   final built = towerRareFloorOf(
     run,
     towerCallingBandFloorOf(
+      run,
+      towerDoorFloorOf(
         run,
-        towerDoorFloorOf(
+        towerHexFloor(
           run,
-          towerHexFloor(
-            run,
-            ((run.shortcut ?? false) &&
-                        towerEventKindOf(run) == TowerEventKind.shortcut) ||
-                    towerDoorEliteOf(run)
-                ? towerShortcutFloor(floor)
-                : floor,
-          ),
-        )),
+          ((run.shortcut ?? false) &&
+                      towerEventKindOf(run) == TowerEventKind.shortcut) ||
+                  towerDoorEliteOf(run)
+              ? towerShortcutFloor(floor)
+              : floor,
+        ),
+      ),
+    ),
   );
   // The calm first fight (tower_calm_first.dart): a plain fight.
   return run.calmFirst && run.floor == 1
@@ -2166,8 +2185,9 @@ TowerRun towerAfterFight(
   // its win paid (#1838).
   final revisit = towerIsRevisit(run);
   if (run.skippedFloors.contains(run.floor)) {
-    run =
-        run.copyWith(skippedFloors: [...run.skippedFloors]..remove(run.floor));
+    run = run.copyWith(
+      skippedFloors: [...run.skippedFloors]..remove(run.floor),
+    );
   }
   // The store on the landing closes with the fight (floor events PR 4), a
   // stall's boon bought and not chosen given its first card.
@@ -2197,14 +2217,15 @@ TowerRun towerAfterFight(
     // "Choose one reward" screen): the climb goes on to the next floor at
     // once, as taking nothing from the empty table did.
     return towerPick(
-        leveled.copyWith(
-          potions: potions,
-          antidotes: antidotes,
-          offer: const [],
-          health: healthLeft.clamp(1, hero.maxHealth),
-        ),
-        data,
-        null);
+      leveled.copyWith(
+        potions: potions,
+        antidotes: antidotes,
+        offer: const [],
+        health: healthLeft.clamp(1, hero.maxHealth),
+      ),
+      data,
+      null,
+    );
   }
   final before = maxHealthBefore ?? towerHeroOf(run, data).maxHealth;
   // Rules 2 (tower_levelup_loot.dart): the floor's XP, then its loot table
@@ -2312,7 +2333,8 @@ TowerRun towerResumeFight(TowerRun run) =>
         : run.copyWith(
             fightBegun: false,
             fightOpen: true,
-            fightRestarts: run.fightRestarts + 1);
+            fightRestarts: run.fightRestarts + 1,
+          );
 
 /// The most times one fight starts again after the app closed during it
 /// (the user's cap, approved with #1742): the next close counts as the
@@ -2365,8 +2387,12 @@ TowerRun towerFightLost(TowerRun run) => run.status != TowerStatus.climbing
 ///
 /// [pace] and [cap] are the oath's way ([towerOathStandingOf]); the clans'
 /// skills, gifts and dice read today's: 0 to [towerOathStep].
-Map<String, int> towerStandingOf(TowerRun run, TowerData data,
-    {double pace = 1.0, int cap = towerOathStep}) {
+Map<String, int> towerStandingOf(
+  TowerRun run,
+  TowerData data, {
+  double pace = 1.0,
+  int cap = towerOathStep,
+}) {
   final all = run.pouches
       ? towerStandingFrom(
           towerStandingCardsOf(run),
@@ -2416,8 +2442,12 @@ int towerOathStepOf(TowerRun run) =>
 /// [towerStandingOf].
 Map<String, int> towerOathStandingOf(TowerRun run, TowerData data) =>
     run.clanOathPace
-        ? towerStandingOf(run, data,
-            pace: towerOathPaceFactor, cap: towerOathStepFast)
+        ? towerStandingOf(
+            run,
+            data,
+            pace: towerOathPaceFactor,
+            cap: towerOathStepFast,
+          )
         : towerStandingOf(run, data);
 
 /// The cards [run]'s standing is replayed from, in order: Old friend's
@@ -2608,7 +2638,8 @@ TowerRun towerAbandon(TowerRun run) => run.isOver
     ? run
     : run.copyWith(
         status: TowerStatus.abandoned,
-        leftAtTable: run.status == TowerStatus.choosing ? true : null);
+        leftAtTable: run.status == TowerStatus.choosing ? true : null,
+      );
 
 /// The run's leading clan (v2.6.0, the ink accent's colour, UX's): the
 /// sworn clan once sworn; before, the clan with the highest run standing if
@@ -2645,7 +2676,9 @@ const int _towerLeadingClanMinStanding = 4;
 /// depths are quiet as those rules have them (TowerFloor.quietEarly, #1829).
 bool towerAmbushFloor(TowerRun run) =>
     towerForcedAmbushOf(
-        run.descentGate ? towerQuietEarlyRules : run.rules, run.floor) &&
+      run.descentGate ? towerQuietEarlyRules : run.rules,
+      run.floor,
+    ) &&
     !(run.calmFirst && run.floor == 1);
 
 /// The coins refusing [run]'s table pays at once: [towerCoinsPerRefusal] on

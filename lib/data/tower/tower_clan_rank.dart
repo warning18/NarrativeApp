@@ -83,8 +83,10 @@ int towerClanParleyEdgeOf(TowerRun run, String clanId) =>
 
 /// The clans a new climb may start sworn to (rank 4), in [towerClans]'
 /// order, among [pool] (the clans open to it).
-List<String> towerClanStartOathsOf(Map<String, int> ranks,
-        {Iterable<String> pool = towerClans}) =>
+List<String> towerClanStartOathsOf(
+  Map<String, int> ranks, {
+  Iterable<String> pool = towerClans,
+}) =>
     [
       for (final clan in towerClans)
         if (pool.contains(clan) && (ranks[clan] ?? 0) >= towerClanStartRank)

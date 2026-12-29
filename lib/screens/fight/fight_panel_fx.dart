@@ -112,18 +112,20 @@ class PanelFxPlayer extends ChangeNotifier {
     PanelFxKind kind = PanelFxKind.hit,
     double delayMs = 0,
   }) =>
-      add(PanelFxPlay(
-        skill: skill,
-        kind: kind,
-        onFoe: onFoe,
-        index: index,
-        count: count,
-        startMs: (frozenMs == null ? nowMs : 0) + delayMs,
-        strong: strong,
-        crit: crit,
-        text: text,
-        seed: active.length * 7 + 3,
-      ));
+      add(
+        PanelFxPlay(
+          skill: skill,
+          kind: kind,
+          onFoe: onFoe,
+          index: index,
+          count: count,
+          startMs: (frozenMs == null ? nowMs : 0) + delayMs,
+          strong: strong,
+          crit: crit,
+          text: text,
+          seed: active.length * 7 + 3,
+        ),
+      );
 
   /// The time of [p] now.
   double msOf(PanelFxPlay p) => (frozenMs ?? nowMs) - p.startMs;
@@ -141,8 +143,9 @@ class PanelFxPlayer extends ChangeNotifier {
   }
 
   /// Whether a blow has just landed on a side's panel (its snow comes off).
-  bool hitOn(bool foe) => active
-      .any((p) => p.kind == PanelFxKind.hit && p.onFoe == foe && msOf(p) < 150);
+  bool hitOn(bool foe) => active.any(
+        (p) => p.kind == PanelFxKind.hit && p.onFoe == foe && msOf(p) < 150,
+      );
 
   /// How far the foes' panel moves now (a pixel or two, only that panel).
   Offset panelOffset(bool foe) {
@@ -227,8 +230,9 @@ class PanelFxShake extends ConsumerWidget {
       listenable: panelFx,
       child: child,
       builder: (context, child) => Transform.translate(
-          offset: tremble ? panelFx.panelOffset(foe) : Offset.zero,
-          child: child),
+        offset: tremble ? panelFx.panelOffset(foe) : Offset.zero,
+        child: child,
+      ),
     );
   }
 }
@@ -247,7 +251,9 @@ class PanelFxScreenShake extends ConsumerWidget {
       listenable: panelFx,
       child: child,
       builder: (context, child) => Transform.translate(
-          offset: tremble ? panelFx.screenOffset() : Offset.zero, child: child),
+        offset: tremble ? panelFx.screenOffset() : Offset.zero,
+        child: child,
+      ),
     );
   }
 }
@@ -350,8 +356,10 @@ class _PanelFxLayerState extends ConsumerState<PanelFxLayer>
             Rect? card(bool foe, int i) {
               final g = widget.targets.cardOf(foe, i);
               if (g == null) return null;
-              return Rect.fromPoints(box.globalToLocal(g.topLeft),
-                  box.globalToLocal(g.bottomRight));
+              return Rect.fromPoints(
+                box.globalToLocal(g.topLeft),
+                box.globalToLocal(g.bottomRight),
+              );
             }
 
             final foe = local(keys.foe);
@@ -415,8 +423,12 @@ class _FxPainter extends CustomPainter {
     ..isAntiAlias = false
     ..color = c.withValues(alpha: a.clamp(0.0, 1.0));
 
-  Rect _snap(Rect r) => Rect.fromLTRB(r.left.roundToDouble(),
-      r.top.roundToDouble(), r.right.roundToDouble(), r.bottom.roundToDouble());
+  Rect _snap(Rect r) => Rect.fromLTRB(
+        r.left.roundToDouble(),
+        r.top.roundToDouble(),
+        r.right.roundToDouble(),
+        r.bottom.roundToDouble(),
+      );
 
   Rect _panel(bool onFoe) => onFoe ? foe : party;
 
@@ -427,13 +439,25 @@ class _FxPainter extends CustomPainter {
     final panel = _panel(p.onFoe);
     if (card != null) {
       return Rect.fromLTRB(
-          card.left + 10, card.bottom - 13, card.right - 10, card.bottom - 6);
+        card.left + 10,
+        card.bottom - 13,
+        card.right - 10,
+        card.bottom - 6,
+      );
     }
     return p.onFoe
         ? Rect.fromLTRB(
-            panel.left + 20, panel.top + 36, panel.right - 114, panel.top + 43)
+            panel.left + 20,
+            panel.top + 36,
+            panel.right - 114,
+            panel.top + 43,
+          )
         : Rect.fromLTRB(
-            panel.left + 112, panel.top + 24, panel.right - 16, panel.top + 31);
+            panel.left + 112,
+            panel.top + 24,
+            panel.right - 16,
+            panel.top + 31,
+          );
   }
 
   /// Where a blow's number floats: over the target's body, clear of its plate.
@@ -455,24 +479,36 @@ class _FxPainter extends CustomPainter {
   void _sq(Canvas c, Offset p, double s, Color col, double a) {
     final h = (s / 2).roundToDouble();
     c.drawRect(
-        Rect.fromLTWH(
-            p.dx.roundToDouble() - h, p.dy.roundToDouble() - h, h * 2, h * 2),
-        _px(col, a));
+      Rect.fromLTWH(
+        p.dx.roundToDouble() - h,
+        p.dy.roundToDouble() - h,
+        h * 2,
+        h * 2,
+      ),
+      _px(col, a),
+    );
   }
 
   void _frameFlash(Canvas c, Rect r, Color col, double a, {double w = 3}) {
     if (a <= 0) return;
     c.drawRect(
-        _snap(r.deflate(4)),
-        _px(col, a)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w);
+      _snap(r.deflate(4)),
+      _px(col, a)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w,
+    );
   }
 
   /// The chunk of the HP bar that breaks off and falls.
   void _chunk(
-      Canvas c, double ms, Rect bar, double at, double frac, Color tintCol,
-      {double at0 = 0.55}) {
+    Canvas c,
+    double ms,
+    Rect bar,
+    double at,
+    double frac,
+    Color tintCol, {
+    double at0 = 0.55,
+  }) {
     if (ms < at) return;
     final w = max(3.0, (bar.width * frac).roundToDouble());
     final x = bar.left + bar.width * at0;
@@ -485,31 +521,43 @@ class _FxPainter extends CustomPainter {
     c.save();
     c.translate(hole.center.dx, hole.center.dy + dy);
     c.rotate(0.5 * fall * (frac > 0.2 ? 1 : -1));
-    final piece =
-        Rect.fromCenter(center: Offset.zero, width: w, height: bar.height);
+    final piece = Rect.fromCenter(
+      center: Offset.zero,
+      width: w,
+      height: bar.height,
+    );
     c.drawRect(piece, _px(inkRed, alpha));
     c.drawRect(piece, _px(inkPaper, flash * alpha));
     c.restore();
   }
 
   void _number(
-      Canvas c, double ms, String text, Offset origin, double at, Color col,
-      {double size = 20, double life = 420}) {
+    Canvas c,
+    double ms,
+    String text,
+    Offset origin,
+    double at,
+    Color col, {
+    double size = 20,
+    double life = 420,
+  }) {
     if (text.isEmpty || ms < at || ms > at + life) return;
     final p = _seg(ms, at, at + life);
     final y = origin.dy - 18 * _easeOut(p);
     final a = 1 - _seg(ms, at + life * 0.65, at + life);
     TextPainter mk(Color col) => TextPainter(
-        text: TextSpan(
+          text: TextSpan(
             text: text,
             style: TextStyle(
-                fontFamily: InkFonts.display,
-                fontSize: size,
-                fontWeight: FontWeight.w700,
-                color: col.withValues(alpha: a),
-                height: 1)),
-        textDirection: TextDirection.ltr)
-      ..layout();
+              fontFamily: InkFonts.display,
+              fontSize: size,
+              fontWeight: FontWeight.w700,
+              color: col.withValues(alpha: a),
+              height: 1,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
     final ink = mk(inkBlack);
     final fill = mk(col);
     final o = Offset(origin.dx - fill.width / 2, y);
@@ -517,7 +565,7 @@ class _FxPainter extends CustomPainter {
       Offset(-1, 0),
       Offset(1, 0),
       Offset(0, -1),
-      Offset(0, 1)
+      Offset(0, 1),
     ]) {
       ink.paint(c, o + d * 1.5);
     }
@@ -601,8 +649,13 @@ class _FxPainter extends CustomPainter {
     const hit = 260.0;
     if (ms < hit) return;
     _frameFlash(c, f, _fireMid, 1 - _seg(ms, hit, hit + 320));
-    _frameFlash(c, f.deflate(3), _fireHi, 0.8 * (1 - _seg(ms, hit, hit + 120)),
-        w: 2);
+    _frameFlash(
+      c,
+      f.deflate(3),
+      _fireHi,
+      0.8 * (1 - _seg(ms, hit, hit + 120)),
+      w: 2,
+    );
     final n = strong ? 40 : 18;
     final rnd = Random(p.seed);
     for (var i = 0; i < n; i++) {
@@ -627,16 +680,24 @@ class _FxPainter extends CustomPainter {
               ? _fireMid
               : _fireLow;
       _sq(
-          c,
-          Offset(sx + dx, sy - vy * dt / 1000),
-          (3 + rnd.nextInt(2) + (strong ? 1 : 0)).toDouble(),
-          col,
-          1 - _seg(dt, life * .6, life));
+        c,
+        Offset(sx + dx, sy - vy * dt / 1000),
+        (3 + rnd.nextInt(2) + (strong ? 1 : 0)).toDouble(),
+        col,
+        1 - _seg(dt, life * .6, life),
+      );
     }
     final bar = _bar(p);
     _chunk(c, ms, bar, hit, strong ? 0.2 : 0.1, _fireMid);
-    _number(c, ms, p.text, _numberAt(p), hit + 10, inkRed,
-        size: strong ? 24 : 20);
+    _number(
+      c,
+      ms,
+      p.text,
+      _numberAt(p),
+      hit + 10,
+      inkRed,
+      size: strong ? 24 : 20,
+    );
     if (tint) {
       // The warm vignette.
       final a = (strong ? 0.26 : 0.10) *
@@ -645,17 +706,18 @@ class _FxPainter extends CustomPainter {
       if (a > 0) {
         final rect = Offset.zero & size;
         c.drawRect(
-            rect,
-            Paint()
-              ..shader = RadialGradient(radius: 0.95, colors: [
+          rect,
+          Paint()
+            ..shader = RadialGradient(
+              radius: 0.95,
+              colors: [
                 Colors.transparent,
                 Colors.transparent,
                 _fireLow.withValues(alpha: a),
-              ], stops: const [
-                0,
-                0.55,
-                1
-              ]).createShader(rect));
+              ],
+              stops: const [0, 0.55, 1],
+            ).createShader(rect),
+        );
       }
     }
   }
@@ -679,14 +741,26 @@ class _FxPainter extends CustomPainter {
       final t = dt / 1000;
       final pos = spot +
           Offset(cos(ang) * speed * t, sin(ang) * speed * t + 260 * t * t);
-      _sq(c, pos, (3 + (i % 3)).toDouble(), i.isEven ? _poisonHi : _poisonMid,
-          1 - _seg(dt, life * .6, life));
+      _sq(
+        c,
+        pos,
+        (3 + (i % 3)).toDouble(),
+        i.isEven ? _poisonHi : _poisonMid,
+        1 - _seg(dt, life * .6, life),
+      );
     }
     _frameFlash(c, r, _poisonHi, 1 - _seg(ms, hit, hit + (strong ? 300 : 200)));
     final bar = _bar(p);
     _chunk(c, ms, bar, hit, strong ? 0.18 : 0.1, _poisonMid);
-    _number(c, ms, p.text, _numberAt(p), hit + 10, inkRed,
-        size: strong ? 24 : 20);
+    _number(
+      c,
+      ms,
+      p.text,
+      _numberAt(p),
+      hit + 10,
+      inkRed,
+      size: strong ? 24 : 20,
+    );
   }
 
   // ---- A poison tick: the bar pulses green ----
@@ -698,8 +772,13 @@ class _FxPainter extends CustomPainter {
     _frameFlash(c, _panel(p.onFoe), _poisonMid, 0.5 * pulse, w: 2);
     _chunk(c, ms, bar, 0, 0.05, _poisonMid, at0: 0.35);
     _number(c, ms, p.text, _numberAt(p), 10, _poisonHi, size: 16, life: 400);
-    _sq(c, Offset(bar.left + bar.width * .5, bar.bottom + 5), 3, _poisonLow,
-        0.6 * pulse);
+    _sq(
+      c,
+      Offset(bar.left + bar.width * .5, bar.bottom + 5),
+      3,
+      _poisonLow,
+      0.6 * pulse,
+    );
   }
 
   // ---- The lingering poison: drips on the border and the bar ----
@@ -710,18 +789,20 @@ class _FxPainter extends CustomPainter {
     final left = card?.left ?? panel.left + 14;
     final right = card?.right ?? panel.right - 14;
     final p = PanelFxPlay(
-        skill: PanelFxSkill.poison,
-        kind: PanelFxKind.hit,
-        onFoe: onFoe,
-        index: index,
-        count: 1,
-        startMs: 0);
+      skill: PanelFxSkill.poison,
+      kind: PanelFxKind.hit,
+      onFoe: onFoe,
+      index: index,
+      count: 1,
+      startMs: 0,
+    );
     final bar = _bar(p);
     c.drawRect(
-        _snap(panel.deflate(4)),
-        _px(_poisonMid, 0.5)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
+      _snap(panel.deflate(4)),
+      _px(_poisonMid, 0.5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
     const drips = 4;
     for (var i = 0; i < drips; i++) {
       final x = (left + (right - left) * (.12 + .76 * (i + .5) / drips))
@@ -735,12 +816,16 @@ class _FxPainter extends CustomPainter {
       _sq(c, Offset(x, y0 + len + 2 + drop), 4, _poisonMid, 1 - drop / 14);
     }
     c.drawRect(
-        Rect.fromLTWH(bar.left, bar.bottom, bar.width, 2), _px(_poisonMid));
+      Rect.fromLTWH(bar.left, bar.bottom, bar.width, 2),
+      _px(_poisonMid),
+    );
     for (var i = 0; i < 2; i++) {
       final x = (bar.left + bar.width * (.3 + .3 * i)).roundToDouble();
       final ph = (nowMs / 900 + i * .4) % 1.0;
-      c.drawRect(Rect.fromLTWH(x, bar.bottom + 2, 2, 2 + 6 * ph),
-          _px(_poisonHi, 1 - ph * .5));
+      c.drawRect(
+        Rect.fromLTWH(x, bar.bottom + 2, 2, 2 + 6 * ph),
+        _px(_poisonHi, 1 - ph * .5),
+      );
     }
   }
 

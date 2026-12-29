@@ -40,8 +40,8 @@ BattlefieldCondition? towerConditionOf(TowerRun run, TowerFloor floor) {
     return node == null ? null : descentConditionFor(run, node, floor);
   }
   return rollBattlefieldCondition(
-      enemyCount: floor.enemyIds.length,
-      random:
-          towerRandom(run.seed, towerFightDrawOf(run), TowerStream.condition),
-      ambush: towerAmbushRollOf(run.rules, floor.floor));
+    enemyCount: floor.enemyIds.length,
+    random: towerRandom(run.seed, towerFightDrawOf(run), TowerStream.condition),
+    ambush: towerAmbushRollOf(run.rules, floor.floor),
+  );
 }

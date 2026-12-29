@@ -213,8 +213,11 @@ class TowerPedlarRecord extends TowerEventRecord {
 
 /// A bargain on a landing: taken or refused, and the max health it cost.
 class TowerBargainRecord extends TowerEventRecord {
-  const TowerBargainRecord(
-      {required super.floor, required this.taken, required this.cut});
+  const TowerBargainRecord({
+    required super.floor,
+    required this.taken,
+    required this.cut,
+  });
 
   final bool taken;
 
@@ -222,8 +225,12 @@ class TowerBargainRecord extends TowerEventRecord {
   final int cut;
 
   @override
-  Map<String, dynamic> toJson() =>
-      {'event': 'bargain', 'floor': floor, 'taken': taken, 'cut': cut};
+  Map<String, dynamic> toJson() => {
+        'event': 'bargain',
+        'floor': floor,
+        'taken': taken,
+        'cut': cut,
+      };
 }
 
 /// A parley: talked or fought. A talk's check numbers are null when it
@@ -266,8 +273,12 @@ class TowerParleyRecord extends TowerEventRecord {
 /// won (reported on landing, [landedOn]) or lost (reported after the
 /// fight, the climb over).
 class TowerShortcutRecord extends TowerEventRecord {
-  const TowerShortcutRecord(
-      {required super.floor, required this.taken, this.won, this.landedOn});
+  const TowerShortcutRecord({
+    required super.floor,
+    required this.taken,
+    this.won,
+    this.landedOn,
+  });
 
   final bool taken;
 
@@ -324,4 +335,7 @@ typedef TowerEventHook = void Function(TowerRun run, TowerEventRecord event);
 /// range, the bot's). QA's hook to record or force the pouch opened; the
 /// cards taken after it are still the bot's.
 typedef TowerPouchChoice = int Function(
-    TowerRun run, List<TowerPouch> pouches, int botIndex);
+  TowerRun run,
+  List<TowerPouch> pouches,
+  int botIndex,
+);

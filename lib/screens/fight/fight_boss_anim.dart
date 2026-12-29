@@ -143,8 +143,14 @@ Future<_Strips?> _load(String enemyId, String stillAsset) async {
         }
       }
       if (maxX >= 0) {
-        union = union.expandToInclude(Rect.fromLTRB(
-            minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0));
+        union = union.expandToInclude(
+          Rect.fromLTRB(
+            minX.toDouble(),
+            minY.toDouble(),
+            maxX + 1.0,
+            maxY + 1.0,
+          ),
+        );
       }
     }
     return _Strips(still, idle, attack, union);
@@ -224,11 +230,14 @@ class _BossAnimFigureState extends State<BossAnimFigure>
             final f = snap.data;
             if (f == null) return SizedBox(height: widget.height);
             return FoeCrumble(
-                image: f.image,
-                src: f.box,
-                size: Size(
-                    widget.height * f.box.width / f.box.height, widget.height),
-                still: widget.still || _still);
+              image: f.image,
+              src: f.box,
+              size: Size(
+                widget.height * f.box.width / f.box.height,
+                widget.height,
+              ),
+              still: widget.still || _still,
+            );
           },
         ),
       );
@@ -250,9 +259,7 @@ class _BossAnimFigureState extends State<BossAnimFigure>
         // up over the nameplate.
         child: ClipRect(
           clipper: const _NoUpClip(),
-          child: CustomPaint(
-            painter: _AnimPainter(strips, _pose, scale),
-          ),
+          child: CustomPaint(painter: _AnimPainter(strips, _pose, scale)),
         ),
       ),
     );
@@ -298,18 +305,27 @@ class _AnimPainter extends CustomPainter {
     final fw = strip.width / bossAnimFrames;
     final u = strips.union;
     final src = Rect.fromLTRB(
-        p.frame * fw + u.left, u.top, p.frame * fw + u.right, u.bottom);
+      p.frame * fw + u.left,
+      u.top,
+      p.frame * fw + u.right,
+      u.bottom,
+    );
     // The still's box sits on this widget's box; the union may reach past it.
     final still = strips.still.box;
-    final dst = Rect.fromLTWH((u.left - still.left) * scale,
-        (u.top - still.top) * scale, u.width * scale, u.height * scale);
+    final dst = Rect.fromLTWH(
+      (u.left - still.left) * scale,
+      (u.top - still.top) * scale,
+      u.width * scale,
+      u.height * scale,
+    );
     canvas.drawImageRect(
-        strip,
-        src,
-        dst,
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..isAntiAlias = false);
+      strip,
+      src,
+      dst,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false,
+    );
   }
 
   @override

@@ -58,8 +58,11 @@ class FuryMeter extends StatelessWidget {
                 ? heavyLabel
                 : null);
     final labelColor = line != null
-        ? coreReadable(context, lineHot ? Palette.flame.shade900 : ink,
-            onDark: onDark)
+        ? coreReadable(
+            context,
+            lineHot ? Palette.flame.shade900 : ink,
+            onDark: onDark,
+          )
         : overflow > 0
             ? PoolMeter.overColor
             : Palette.goldLight;
@@ -67,8 +70,10 @@ class FuryMeter extends StatelessWidget {
       key: const Key('fury_meter'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(title,
-            style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: words)),
+        Text(
+          title,
+          style: TextStyle(fontSize: 11, letterSpacing: 0.5, color: words),
+        ),
         const SizedBox(width: 6),
         Container(
           key: full && spend == 0 ? const Key('fury_full_bracket') : null,
@@ -76,14 +81,20 @@ class FuryMeter extends StatelessWidget {
           decoration: full && spend == 0
               ? BoxDecoration(
                   border: Border.all(color: Palette.goldDark),
-                  borderRadius: BorderRadius.circular(6))
+                  borderRadius: BorderRadius.circular(6),
+                )
               : null,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (var i = 0; i < furyMax; i++)
-              _notch(i < fury,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < furyMax; i++)
+                _notch(
+                  i < fury,
                   spending: spend > 0 && i >= spendFrom && i < fury,
-                  ghost: gain > 0 && i >= fury && i < fury + gain),
-          ]),
+                  ghost: gain > 0 && i >= fury && i < fury + gain,
+                ),
+            ],
+          ),
         ),
         for (var i = 0; i < overflow && spend == 0; i++)
           Padding(
@@ -99,13 +110,16 @@ class FuryMeter extends StatelessWidget {
           ),
         if (label != null) ...[
           const SizedBox(width: 6),
-          Text(label,
-              key: const Key('fury_label_text'),
-              maxLines: 1,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: labelColor)),
+          Text(
+            label,
+            key: const Key('fury_label_text'),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: labelColor,
+            ),
+          ),
         ],
       ],
     );
@@ -224,44 +238,54 @@ class _FuryChipState extends State<FuryChip> {
             opacity: widget.enabled ? 1 : 0.5,
             child: Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: widget.compact ? 5 : 8, vertical: 5),
+                horizontal: widget.compact ? 5 : 8,
+                vertical: 5,
+              ),
               decoration: BoxDecoration(
                 color: c.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                    color: widget.short
-                        ? Colors.red.shade700
-                        : c.withValues(alpha: 0.7)),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(widget.name,
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color:
-                            coreReadable(context, c, onDark: widget.onDark))),
-                SizedBox(width: widget.compact ? 3 : 5),
-                for (var i = 0; i < widget.cost; i++)
-                  Container(
-                    width: 4,
-                    height: 4,
-                    margin: const EdgeInsets.only(left: 2),
-                    transform: Matrix4.rotationZ(0.785398),
-                    transformAlignment: Alignment.center,
-                    color: FuryMeter.notch,
-                  ),
-                GestureDetector(
-                  key: widget.infoKey,
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onInfo,
-                  child: Padding(
-                    padding: EdgeInsets.only(left: widget.compact ? 3 : 5),
-                    child: Icon(Icons.info_outline,
-                        size: widget.compact ? 14 : IconSize.s16,
-                        color: c.withValues(alpha: 0.8)),
-                  ),
+                  color: widget.short
+                      ? Colors.red.shade700
+                      : c.withValues(alpha: 0.7),
                 ),
-              ]),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.name,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: coreReadable(context, c, onDark: widget.onDark),
+                    ),
+                  ),
+                  SizedBox(width: widget.compact ? 3 : 5),
+                  for (var i = 0; i < widget.cost; i++)
+                    Container(
+                      width: 4,
+                      height: 4,
+                      margin: const EdgeInsets.only(left: 2),
+                      transform: Matrix4.rotationZ(0.785398),
+                      transformAlignment: Alignment.center,
+                      color: FuryMeter.notch,
+                    ),
+                  GestureDetector(
+                    key: widget.infoKey,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onInfo,
+                    child: Padding(
+                      padding: EdgeInsets.only(left: widget.compact ? 3 : 5),
+                      child: Icon(
+                        Icons.info_outline,
+                        size: widget.compact ? 14 : IconSize.s16,
+                        color: c.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

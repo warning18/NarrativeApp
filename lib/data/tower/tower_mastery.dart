@@ -131,7 +131,7 @@ const Map<String, TowerMasteryDie> towerMasteryDice = {
     'Heavy Blow',
     'Strike',
     'Profession Technique',
-    'Heritage Technique'
+    'Heritage Technique',
   ]),
   'rogue': TowerMasteryDie('rogue_mastery_die', 'starter_die', [
     'Strike',
@@ -139,7 +139,7 @@ const Map<String, TowerMasteryDie> towerMasteryDice = {
     'Profession Technique',
     'Guard',
     'Profession Technique',
-    'Heritage Technique'
+    'Heritage Technique',
   ]),
   'ranger': TowerMasteryDie('ranger_mastery_die', 'starter_die', [
     'Strike',
@@ -147,7 +147,7 @@ const Map<String, TowerMasteryDie> towerMasteryDice = {
     'Heavy Blow',
     'Guard',
     'Profession Technique',
-    'Heritage Technique'
+    'Heritage Technique',
   ]),
   'mage': TowerMasteryDie('mage_mastery_die', 'apprentice_die', [
     'Focus',
@@ -155,7 +155,7 @@ const Map<String, TowerMasteryDie> towerMasteryDice = {
     'Arcane Jab',
     'Focus',
     'Profession Technique',
-    'Heritage Technique'
+    'Heritage Technique',
   ]),
   'cleric': TowerMasteryDie('cleric_mastery_die', 'apprentice_die', [
     'Focus',
@@ -163,7 +163,7 @@ const Map<String, TowerMasteryDie> towerMasteryDice = {
     'Ward',
     'Ward',
     'Profession Technique',
-    'Heritage Technique'
+    'Heritage Technique',
   ]),
 };
 
@@ -174,9 +174,7 @@ Map<String, dynamic> towerMasteryDiceTable(Map<String, dynamic> dice) {
   for (final spec in towerMasteryDice.values) {
     final base = dice[spec.base];
     if (base is! Map || dice.containsKey(spec.id)) continue;
-    final faces = [
-      for (final name in spec.faces) towerFaceNamed(base, name),
-    ];
+    final faces = [for (final name in spec.faces) towerFaceNamed(base, name)];
     if (faces.any((f) => f == null)) continue;
     added[spec.id] = {
       ...base.cast<String, dynamic>(),
@@ -229,8 +227,9 @@ Map<String, int> towerFavourOf(TowerRun run) {
 
   // The cards the clans' standing is replayed from (Old friend's start
   // gift is the perk's, not a card taken: left out).
-  for (final card
-      in towerStandingCardsOf(run).skip(run.friend.isNotEmpty ? 1 : 0)) {
+  for (final card in towerStandingCardsOf(
+    run,
+  ).skip(run.friend.isNotEmpty ? 1 : 0)) {
     if (card.kind == TowerRewardKind.clanOath) {
       add(card.id, towerFavourSworn);
     } else {
@@ -241,8 +240,10 @@ Map<String, int> towerFavourOf(TowerRun run) {
   for (final clan in run.clanIds) {
     for (var floor = 1; floor <= cleared; floor++) {
       if (towerRewardKindOf(run, floor) == TowerFloorKind.boss) {
-        add(clan,
-            floor == towerTop ? towerFavourSwornTop : towerFavourSwornPerBoss);
+        add(
+          clan,
+          floor == towerTop ? towerFavourSwornTop : towerFavourSwornPerBoss,
+        );
       }
     }
   }

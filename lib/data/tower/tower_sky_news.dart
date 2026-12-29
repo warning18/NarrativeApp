@@ -10,12 +10,13 @@ import 'tower_weather.dart' show towerRunWeatherAt, towerStretchWeatherRules;
 
 /// A guardian's storm the player can foresee, as its fight will play it.
 class TowerStormAhead {
-  const TowerStormAhead(
-      {required this.floor,
-      required this.id,
-      required this.onset,
-      required this.last,
-      required this.percent});
+  const TowerStormAhead({
+    required this.floor,
+    required this.id,
+    required this.onset,
+    required this.last,
+    required this.percent,
+  });
 
   /// The guardian's floor.
   final int floor;
@@ -35,11 +36,12 @@ class TowerStormAhead {
 
 /// One sky over the climb's floors [from] to [until].
 class TowerSkySpan {
-  const TowerSkySpan(
-      {required this.kind,
-      required this.from,
-      required this.until,
-      this.storm});
+  const TowerSkySpan({
+    required this.kind,
+    required this.from,
+    required this.until,
+    this.storm,
+  });
 
   /// The sky; WeatherKind.clear, nothing to say.
   final WeatherKind kind;
@@ -81,16 +83,18 @@ List<TowerSkySpan> towerSkiesAhead(TowerRun run) {
       if (weather.stormCertain) {
         final plan = weather.anomaly!;
         storm = TowerStormAhead(
-            floor: at,
-            id: plan.anomaly.id,
-            onset: plan.onset,
-            last: plan.last,
-            percent: plan.anomaly.tick!.percent);
+          floor: at,
+          id: plan.anomaly.id,
+          onset: plan.onset,
+          last: plan.last,
+          percent: plan.anomaly.tick!.percent,
+        );
       }
       at++;
     }
-    spans
-        .add(TowerSkySpan(kind: kind, from: from, until: at - 1, storm: storm));
+    spans.add(
+      TowerSkySpan(kind: kind, from: from, until: at - 1, storm: storm),
+    );
     from = at;
   }
   return spans;

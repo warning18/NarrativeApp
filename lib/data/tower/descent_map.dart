@@ -131,8 +131,9 @@ class DescentMap {
   DescentNode get entry => nodes[descentNodeId(1, descentMiddleLane)]!;
 
   /// The nodes [id] leads to (none from the heart, or for an id not here).
-  List<DescentNode> nextOf(String id) =>
-      [for (final n in nodes[id]?.next ?? const <String>[]) nodes[n]!];
+  List<DescentNode> nextOf(String id) => [
+        for (final n in nodes[id]?.next ?? const <String>[]) nodes[n]!,
+      ];
 }
 
 /// The stretch [depth] stands in: 0 to 3, each from the single node above
@@ -180,7 +181,7 @@ DescentMap _build(int seed, int rules) {
     final random = towerRandom(seed, depth * 4 + 1, TowerStream.descentMap);
     List<int> reach(int lane) => [
           for (final b in below)
-            if ((b - lane).abs() <= 1) b
+            if ((b - lane).abs() <= 1) b,
         ];
     final ways = {for (final a in above) a: <int>{}};
     if (above.length == 1 || below.length == 1) {
@@ -268,14 +269,23 @@ DescentMap _build(int seed, int rules) {
   }
   for (final single in descentSingleDepths.keys.where((d) => d > 1)) {
     _ensure(
-        seed, kinds, lanes[single - 1]!, single - 1, DescentNodeKind.rest, 0);
+      seed,
+      kinds,
+      lanes[single - 1]!,
+      single - 1,
+      DescentNodeKind.rest,
+      0,
+    );
   }
   for (final (half, depths) in [
     (0, [for (var d = 2; d < 12; d++) d]),
     (1, [for (var d = 13; d < 24; d++) d]),
   ]) {
-    final has = depths.any((d) => lanes[d]!
-        .any((l) => kinds[descentNodeId(d, l)] == DescentNodeKind.shop));
+    final has = depths.any(
+      (d) => lanes[d]!.any(
+        (l) => kinds[descentNodeId(d, l)] == DescentNodeKind.shop,
+      ),
+    );
     if (has) continue;
     final random = towerRandom(seed, 1000 + half, TowerStream.descentMap);
     final spots = [
@@ -318,8 +328,14 @@ DescentNodeKind _drawKind(Map<DescentNodeKind, int> weights, Random random) {
 
 /// Makes one node of [depth] a [kind] if none is: an ordinary fight there
 /// turned into it, drawn with stream [n].
-void _ensure(int seed, Map<String, DescentNodeKind> kinds, List<int> lanes,
-    int depth, DescentNodeKind kind, int n) {
+void _ensure(
+  int seed,
+  Map<String, DescentNodeKind> kinds,
+  List<int> lanes,
+  int depth,
+  DescentNodeKind kind,
+  int n,
+) {
   final ids = [for (final l in lanes) descentNodeId(depth, l)];
   if (ids.any((id) => kinds[id] == kind)) return;
   final random = towerRandom(seed, depth * 4 + 3 + n, TowerStream.descentMap);

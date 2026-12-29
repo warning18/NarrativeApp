@@ -5,10 +5,18 @@ import 'dart:async';
 /// ask tries again instead of finding the failure for ever (a picture that
 /// failed to load once stayed empty until the app closed).
 Future<V> cachedFuture<K, V>(
-    Map<K, Future<V>> cache, K key, Future<V> Function() make) {
+  Map<K, Future<V>> cache,
+  K key,
+  Future<V> Function() make,
+) {
   final future = cache.putIfAbsent(key, make);
-  unawaited(future.then<void>((_) {}, onError: (Object _) {
-    if (identical(cache[key], future)) cache.remove(key);
-  }));
+  unawaited(
+    future.then<void>(
+      (_) {},
+      onError: (Object _) {
+        if (identical(cache[key], future)) cache.remove(key);
+      },
+    ),
+  );
   return future;
 }

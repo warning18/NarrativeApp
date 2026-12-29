@@ -2,6 +2,7 @@
 // Tower's screens, v1.871): the surface colour, a seam border and round
 // corners, with a gold edge when lit; a label over a group of panels.
 import 'weather_holes.dart' show NoWeather;
+
 import 'package:flutter/material.dart';
 
 import '../screens/tower/ink/ink_palette.dart';
@@ -52,15 +53,18 @@ class InkPanel extends StatelessWidget {
       );
       // Leaves and petals fall behind it (never over its text).
       return InkSeasonBehind(
-          child: onTap == null ? panel : InkWell(onTap: onTap, child: panel));
+        child: onTap == null ? panel : InkWell(onTap: onTap, child: panel),
+      );
     }
     final body = Container(
       padding: padding,
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(10),
-        border:
-            Border.all(color: lit ? ink.gold : ink.seam, width: lit ? 1.6 : 1),
+        border: Border.all(
+          color: lit ? ink.gold : ink.seam,
+          width: lit ? 1.6 : 1,
+        ),
       ),
       child: Opacity(opacity: dim ? .5 : 1, child: child),
     );

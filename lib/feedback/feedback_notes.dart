@@ -41,8 +41,9 @@ import '../screens/tower/tower_sky.dart' show towerDriftOn, towerSkyOfRun;
 /// Whether the feedback button shows (Settings: "Feedback notes"). On by
 /// default for now.
 final feedbackEnabledProvider =
-    StateNotifierProvider<PersistedFlagNotifier, bool>((ref) =>
-        PersistedFlagNotifier('feedback_notes_enabled', defaultValue: true));
+    StateNotifierProvider<PersistedFlagNotifier, bool>(
+  (ref) => PersistedFlagNotifier('feedback_notes_enabled', defaultValue: true),
+);
 
 /// One line of a note: a fixed label and its value.
 typedef FeedbackLine = (String label, String value);
@@ -80,14 +81,14 @@ class FeedbackNote {
         'screen': screen,
         'time': time.toIso8601String(),
         'lines': [
-          for (final l in lines) [l.$1, l.$2]
+          for (final l in lines) [l.$1, l.$2],
         ],
         'tower': [
-          for (final l in tower) [l.$1, l.$2]
+          for (final l in tower) [l.$1, l.$2],
         ],
         if (fight.isNotEmpty)
           'fight': [
-            for (final l in fight) [l.$1, l.$2]
+            for (final l in fight) [l.$1, l.$2],
           ],
       };
 
@@ -177,7 +178,9 @@ class FeedbackNotesNotifier extends StateNotifier<List<FeedbackNote>> {
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        _key, jsonEncode([for (final n in state) n.toJson()]));
+      _key,
+      jsonEncode([for (final n in state) n.toJson()]),
+    );
   }
 
   Future<void> add(FeedbackNote note) async {
@@ -193,7 +196,8 @@ class FeedbackNotesNotifier extends StateNotifier<List<FeedbackNote>> {
 
 final feedbackNotesProvider =
     StateNotifierProvider<FeedbackNotesNotifier, List<FeedbackNote>>(
-        (ref) => FeedbackNotesNotifier());
+  (ref) => FeedbackNotesNotifier(),
+);
 
 // ---------------------------------------------------------------------------
 // Which screen the player is on.
@@ -206,8 +210,9 @@ class FeedbackRouteObserver extends NavigatorObserver {
   /// button where the top screen asks for it listens to it.
   final ValueNotifier<int> version = ValueNotifier(0);
 
-  void _changed() => WidgetsBinding.instance
-      .addPostFrameCallback((_) => version.value = version.value + 1);
+  void _changed() => WidgetsBinding.instance.addPostFrameCallback(
+        (_) => version.value = version.value + 1,
+      );
 
   /// The top page route (a screen, not a dialog or a sheet), or null.
   PageRoute<dynamic>? get topPage {
@@ -249,8 +254,9 @@ class FeedbackRouteObserver extends NavigatorObserver {
   }
 }
 
-final feedbackRoutesProvider =
-    Provider<FeedbackRouteObserver>((ref) => FeedbackRouteObserver());
+final feedbackRoutesProvider = Provider<FeedbackRouteObserver>(
+  (ref) => FeedbackRouteObserver(),
+);
 
 /// The routes whose header holds the button (the Tower's screens): each puts a
 /// [FeedbackSlot] in its app bar. The button lies in the slot while one of them
@@ -265,8 +271,9 @@ class FeedbackSlots {
 
   bool has(Route<dynamic> route) => _held.containsKey(route);
 
-  void _changed() => WidgetsBinding.instance
-      .addPostFrameCallback((_) => version.value = version.value + 1);
+  void _changed() => WidgetsBinding.instance.addPostFrameCallback(
+        (_) => version.value = version.value + 1,
+      );
 
   void add(Route<dynamic> route) {
     _held[route] = (_held[route] ?? 0) + 1;
@@ -313,8 +320,10 @@ String feedbackScreenOf(PageRoute<dynamic>? route) {
 
 /// "TowerFloorScreen" as words: "Tower floor screen".
 String feedbackScreenWords(String type) {
-  final words =
-      type.replaceAllMapped(RegExp('(?<=[a-z])(?=[A-Z])'), (m) => ' ');
+  final words = type.replaceAllMapped(
+    RegExp('(?<=[a-z])(?=[A-Z])'),
+    (m) => ' ',
+  );
   if (words.isEmpty) return type;
   return words[0] + words.substring(1).toLowerCase();
 }
@@ -324,8 +333,13 @@ String feedbackScreenWords(String type) {
 
 /// A note's lines for the screen the player is on, read from the app as it is
 /// now.
-FeedbackNote captureFeedback(WidgetRef ref, BuildContext context,
-    {required String comment, PageRoute<dynamic>? page, bool overlay = false}) {
+FeedbackNote captureFeedback(
+  WidgetRef ref,
+  BuildContext context, {
+  required String comment,
+  PageRoute<dynamic>? page,
+  bool overlay = false,
+}) {
   final media = MediaQuery.of(context);
   // The phone's own screen: a page is told only its room (main.dart).
   final phone = MediaQueryData.fromView(View.of(context)).size;
@@ -352,11 +366,11 @@ FeedbackNote captureFeedback(WidgetRef ref, BuildContext context,
       (
         'size',
         '${phone.width.round()} x ${phone.height.round()} dp, '
-            'text scale ${media.textScaler.scale(1).toStringAsFixed(2)}'
+            'text scale ${media.textScaler.scale(1).toStringAsFixed(2)}',
       ),
       (
         'theme',
-        '${Theme.of(context).brightness.name}, palette ${palette.name}'
+        '${Theme.of(context).brightness.name}, palette ${palette.name}',
       ),
     ],
     tower: towerScreen && run != null ? _towerLines(ref, run) : const [],
@@ -408,12 +422,12 @@ List<FeedbackLine> _towerLines(WidgetRef ref, TowerRun run) {
           'rare cards ${_on(run.rareCards)} (app ${_on(towerRareCardsOn)}), '
           'fuse ${_on(run.fuseCards)} (app ${_on(towerFuseCardOn)}), '
           'filler cut ${_on(run.fillerCut)} (app ${_on(towerFillerCutOn)}), '
-          'weather drift ${_on(towerDriftOn)}, seasons ${_on(towerSeasonsLive)}'
+          'weather drift ${_on(towerDriftOn)}, seasons ${_on(towerSeasonsLive)}',
     ),
     (
       'sky',
       '${sky.kind.name}${sky.storm ? ' (storm)' : ''}, fall '
-          '${sky.fall.toStringAsFixed(2)}'
+          '${sky.fall.toStringAsFixed(2)}',
     ),
     ('season', seasonOfFloor(run.floor).name),
     ('health', healthText),

@@ -23,6 +23,7 @@
 // boons and the clans' tables as before. Pure, as the rest of the Tower.
 
 import 'tower_discovery.dart' show towerOathsOpenIn;
+
 import 'dart:math';
 
 import '../../combat/loot_box.dart';
@@ -133,7 +134,8 @@ int towerLevelUpsPending(TowerRun run) => run.rules < 2 || run.isOver
         0,
         towerXpLevelOf(towerXpOf(run), rules: run.rules) -
             1 -
-            towerLevelUpsTaken(run));
+            towerLevelUpsTaken(run),
+      );
 
 /// The draw of [run]'s next Level Up table on TowerStream.boon (its number
 /// in the climb): the same table on a reload.
@@ -167,8 +169,11 @@ int towerNudgeClimbCapOf(int rules) => rules >= towerSurvivalRules
 /// Water, Intelligence; Wind, Dexterity; Earth, Strength; Light, Wisdom;
 /// then Poison, Dexterity; Stun, Strength; else the hero's damage stat
 /// ([fallback] for a calling with none).
-String towerNudgeStatOf(Map<String, dynamic> skill, String professionId,
-    {String fallback = 'wisdom'}) {
+String towerNudgeStatOf(
+  Map<String, dynamic> skill,
+  String professionId, {
+  String fallback = 'wisdom',
+}) {
   num n(String key) => (skill[key] as num?) ?? 0;
   bool set(String key) {
     final v = skill[key];
@@ -224,8 +229,12 @@ String towerNudgeStatOf(Map<String, dynamic> skill, String professionId,
 /// cap, counted against that cap only, never the climb's (kept apart,
 /// [towerStatCardPointsOf]); on rules 7 a skill's nudge reads those points
 /// against the stat's cap too.
-String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
-    {required int rules}) {
+String? towerNudgeOn(
+  SimCharacter hero,
+  TowerReward card,
+  TowerData data, {
+  required int rules,
+}) {
   if (card.kind == TowerRewardKind.statPick &&
       card.clan.isNotEmpty &&
       rules >= towerKnobRules) {
@@ -246,8 +255,11 @@ String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
   }
   final skill = data.skills[card.id];
   if (skill is! Map<String, dynamic>) return null;
-  final stat =
-      towerNudgeStatOf(skill, hero.professionId, fallback: hero.preferredStat);
+  final stat = towerNudgeStatOf(
+    skill,
+    hero.professionId,
+    fallback: hero.preferredStat,
+  );
   final total = hero.pickedPoints.values.fold<int>(0, (n, p) => n + p);
   if (total >= towerNudgeClimbCapOf(rules) ||
       (hero.pickedPoints[stat] ?? 0) +
@@ -336,11 +348,13 @@ int towerLootBandOf(int floor) => ((floor - 1) ~/ 10).clamp(0, 2);
 /// chest roll: an Elite or a warden as an Elite, a boss's never below
 /// Gold), its tier raised [towerLootTierShiftOf] its rules for the band
 /// and [tierBonus] more (rules 4: Keen eye, a Gilded gamble, Old friend).
-LootContext towerLootContextOf(TowerFloor floor,
-        {int luck = 0,
-        Iterable<String> ownedItemIds = const [],
-        String preferredScalingStat = '',
-        int tierBonus = 0}) =>
+LootContext towerLootContextOf(
+  TowerFloor floor, {
+  int luck = 0,
+  Iterable<String> ownedItemIds = const [],
+  String preferredScalingStat = '',
+  int tierBonus = 0,
+}) =>
     LootContext(
       chapter: floor.chapter,
       playerLuck: luck,
@@ -384,11 +398,13 @@ List<TowerReward> towerLootFor({
   bool fillerCut = false,
 }) {
   final drawn = random ?? towerRandom(seed, floor.floor, TowerStream.spoils);
-  final context = towerLootContextOf(floor,
-      luck: luck,
-      ownedItemIds: ownedItemIds,
-      preferredScalingStat: preferredScalingStat,
-      tierBonus: tierBonus);
+  final context = towerLootContextOf(
+    floor,
+    luck: luck,
+    ownedItemIds: ownedItemIds,
+    preferredScalingStat: preferredScalingStat,
+    tierBonus: tierBonus,
+  );
   final tier = towerLootTierFor(context, drawn);
   final weights = gearWeightsFor(context, items, tier);
   // Rules 10's filler cut (refilled): the filler gear and the dead bundles
@@ -440,12 +456,21 @@ List<TowerReward> towerLootFor({
         gear.remove(id);
         cards.add(TowerReward(TowerRewardKind.gear, id: id));
       case TowerRewardKind.bundle:
-        cards.add(TowerReward(TowerRewardKind.bundle,
-            id: bundles.removeAt(0), amount: tier.index));
+        cards.add(
+          TowerReward(
+            TowerRewardKind.bundle,
+            id: bundles.removeAt(0),
+            amount: tier.index,
+          ),
+        );
       default:
         purse = true;
-        cards.add(TowerReward(TowerRewardKind.purse,
-            amount: towerPurseCoinsOf(tier, floor.floor)));
+        cards.add(
+          TowerReward(
+            TowerRewardKind.purse,
+            amount: towerPurseCoinsOf(tier, floor.floor),
+          ),
+        );
     }
   }
   return cards;
@@ -453,7 +478,9 @@ List<TowerReward> towerLootFor({
 
 /// The chest tier of a loot table in [context], d100 drawn with [random].
 ChestTier towerLootTierFor(LootContext context, Random random) => finalTierFor(
-    context, tierForRoll(fortuneRollFor(context, 1 + random.nextInt(100))));
+      context,
+      tierForRoll(fortuneRollFor(context, 1 + random.nextInt(100))),
+    );
 
 /// A purse's coins at [tier] on [floor]: [towerLootPurse], and
 /// [_towerLootPurseBand] for each band above the first.
@@ -461,7 +488,10 @@ int towerPurseCoinsOf(ChestTier tier, int floor) =>
     towerLootPurse[tier.index] + _towerLootPurseBand * towerLootBandOf(floor);
 
 String _pickWeighted(
-    List<String> ids, Map<String, double> weights, Random random) {
+  List<String> ids,
+  Map<String, double> weights,
+  Random random,
+) {
   final total = ids.fold<double>(0, (n, id) => n + (weights[id] ?? 0));
   var r = random.nextDouble() * total;
   for (final id in ids) {
@@ -476,8 +506,13 @@ String _pickWeighted(
 /// Elite too). [random] and [avoid] as towerLootFor's; [tierBonus] on top
 /// of the perk's (rules 4: towerLootTierBonusOf, towerLootCardsOf).
 List<TowerReward> towerRunLootFor(
-    TowerRun run, TowerData data, SimCharacter hero,
-    {Random? random, Set<String> avoid = const {}, int tierBonus = 0}) {
+  TowerRun run,
+  TowerData data,
+  SimCharacter hero, {
+  Random? random,
+  Set<String> avoid = const {},
+  int tierBonus = 0,
+}) {
   final cards = towerLootFor(
     seed: run.seed,
     floor: towerFloorOf(run, data),
@@ -507,7 +542,11 @@ List<TowerReward> towerRunLootFor(
 /// last card that is not a piece as good; unchanged when nothing beats what
 /// [hero] wears, or every card is as good.
 List<TowerReward> descentTreasureCards(
-    TowerRun run, TowerData data, SimCharacter hero, List<TowerReward> cards) {
+  TowerRun run,
+  TowerData data,
+  SimCharacter hero,
+  List<TowerReward> cards,
+) {
   if (!run.treasureRule || cards.isEmpty) return cards;
   final node = descentNodeOf(run);
   if (node == null ||
@@ -521,8 +560,9 @@ List<TowerReward> descentTreasureCards(
   bool replaceable(TowerReward c) =>
       c.kind != TowerRewardKind.gear ||
       _gearNumberOf(data.items, c.id) < upNumber;
-  var at =
-      cards.indexWhere((c) => c.kind == TowerRewardKind.gear && replaceable(c));
+  var at = cards.indexWhere(
+    (c) => c.kind == TowerRewardKind.gear && replaceable(c),
+  );
   if (at < 0) at = cards.lastIndexWhere(replaceable);
   if (at < 0) return cards;
   return [
@@ -537,7 +577,9 @@ List<TowerReward> descentTreasureCards(
 /// never below +2, any chapter, not owned, the Descent's own pieces first
 /// on a tie; null when nothing in the game beats it.
 String? descentTreasureUpgradeOf(
-    SimCharacter hero, Map<String, dynamic> items) {
+  SimCharacter hero,
+  Map<String, dynamic> items,
+) {
   String? weakest;
   var low = 1 << 30;
   for (final slot in const ['Head', 'Foot', 'Bottom', 'Top', 'Weapon']) {
@@ -572,8 +614,10 @@ String? descentTreasureUpgradeOf(
 int _gearNumberOf(Map<String, dynamic> items, String id) {
   final m = items[id];
   if (m is! Map) return 0;
-  return max((m['armor'] as num?)?.toInt() ?? 0,
-      (m['attackDamage'] as num?)?.toInt() ?? 0);
+  return max(
+    (m['armor'] as num?)?.toInt() ?? 0,
+    (m['attackDamage'] as num?)?.toInt() ?? 0,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -607,11 +651,15 @@ int towerFloorCoinsOf(TowerRun run, TowerData data, {TowerFloor? floor}) =>
     towerDoorCoinsOf(run);
 
 /// recovery, then the first table dealt ([towerDealTable] from the loot).
-TowerRun towerAfterFightRules2(TowerRun run, TowerRun leveled, TowerData data,
-    {required int healthLeft,
-    required int maxHealthBefore,
-    required int potions,
-    required int antidotes}) {
+TowerRun towerAfterFightRules2(
+  TowerRun run,
+  TowerRun leveled,
+  TowerData data, {
+  required int healthLeft,
+  required int maxHealthBefore,
+  required int potions,
+  required int antidotes,
+}) {
   final fought = towerFloorOf(run, data);
   final paid = leveled.copyWith(
     xp: {...run.xp, run.floor: towerXpFor(fought)},
@@ -626,20 +674,25 @@ TowerRun towerAfterFightRules2(TowerRun run, TowerRun leveled, TowerData data,
           hero.maxHealth -
           maxHealthBefore +
           (hero.maxHealth *
-                  towerRecoveryShareFor(run.heat,
-                      rules: run.rules, floor: run.floor))
+                  towerRecoveryShareFor(
+                    run.heat,
+                    rules: run.rules,
+                    floor: run.floor,
+                  ))
               .round() +
           (hero.maxHealth * towerSecondWindShareOf(run)).round())
       .clamp(1, hero.maxHealth);
   hero.currentHealth = health;
   return towerDealTable(
-      paid.copyWith(
-          coins: run.coins + coins,
-          coinsEarned: run.coinsEarned + coins,
-          health: health),
-      data,
-      hero,
-      TowerTableKind.loot);
+    paid.copyWith(
+      coins: run.coins + coins,
+      coinsEarned: run.coinsEarned + coins,
+      health: health,
+    ),
+    data,
+    hero,
+    TowerTableKind.loot,
+  );
 }
 
 /// The next floor whose win deals [run]'s loot table, from the floor being
@@ -665,8 +718,12 @@ int? towerNextLootFloor(TowerRun run) {
 /// none is left: towerPick then moves on. [hero] is [run]'s hero as it
 /// stands.
 TowerRun towerDealTable(
-    TowerRun run, TowerData data, SimCharacter hero, TowerTableKind from,
-    {bool oathShown = false}) {
+  TowerRun run,
+  TowerData data,
+  SimCharacter hero,
+  TowerTableKind from, {
+  bool oathShown = false,
+}) {
   // A door's finer chest on a floor with no loot table waits for the next
   // one (towerKeepDoorTiers, the December review).
   if (from == TowerTableKind.loot) run = towerKeepDoorTiers(run);
@@ -677,11 +734,12 @@ TowerRun towerDealTable(
   TowerRun? pouchStep(TowerTableKind table) {
     if (!run.pouches) return null;
     final step = run.copyWith(
-        offer: const [],
-        table: table,
-        clearPouch: true,
-        clearGamble: true,
-        gambleOutcomes: const []);
+      offer: const [],
+      table: table,
+      clearPouch: true,
+      clearGamble: true,
+      gambleOutcomes: const [],
+    );
     return towerPouchesOf(step, data).isEmpty ? null : step;
   }
 
@@ -717,8 +775,14 @@ TowerRun towerDealTable(
   if ((ownStep || from != TowerTableKind.oath) &&
       towerLevelUpsPending(run) > 0) {
     if (pouchStep(TowerTableKind.levelUp) case final step?) return step;
-    final cards = towerRunOfferFor(run, data, run.floor, hero,
-        levelUp: true, levelUpOaths: !ownStep && !oathShown);
+    final cards = towerRunOfferFor(
+      run,
+      data,
+      run.floor,
+      hero,
+      levelUp: true,
+      levelUpOaths: !ownStep && !oathShown,
+    );
     if (cards.isNotEmpty) {
       return _dealt(run, cards, TowerTableKind.levelUp, hero, data);
     }
@@ -733,8 +797,13 @@ TowerRun towerDealTable(
 /// gamble and stat-pick cards (towerDealRoundTwo), the gamble's outcome
 /// saved apart; on rules 10 a Level Up table with its rare and fuse cards
 /// at the end (towerDealRareCards, [hero] the hero as it stands).
-TowerRun _dealt(TowerRun run, List<TowerReward> cards, TowerTableKind table,
-    SimCharacter hero, TowerData data) {
+TowerRun _dealt(
+  TowerRun run,
+  List<TowerReward> cards,
+  TowerTableKind table,
+  SimCharacter hero,
+  TowerData data,
+) {
   List<TowerReward> rare(List<TowerReward> offer) =>
       table == TowerTableKind.levelUp
           ? towerDealRareCards(run, offer, hero, data)
@@ -744,10 +813,11 @@ TowerRun _dealt(TowerRun run, List<TowerReward> cards, TowerTableKind table,
   }
   final dealt = towerDealRoundTwo(run, cards, table);
   return run.copyWith(
-      offer: rare(dealt.offer),
-      table: table,
-      gambleOutcome: dealt.outcome,
-      clearGamble: dealt.outcome == null);
+    offer: rare(dealt.offer),
+    table: table,
+    gambleOutcome: dealt.outcome,
+    clearGamble: dealt.outcome == null,
+  );
 }
 
 /// The cards of [run]'s table drawn again with [random] (towerReroll on
@@ -755,13 +825,29 @@ TowerRun _dealt(TowerRun run, List<TowerReward> cards, TowerTableKind table,
 /// again in front: the reroll keeps those on the table); the cards shown
 /// kept off while others are left.
 List<TowerReward> towerRedrawTable(
-    TowerRun run, TowerData data, SimCharacter hero, Random random) {
+  TowerRun run,
+  TowerData data,
+  SimCharacter hero,
+  Random random,
+) {
   final avoid = {for (final c in run.offer) c.id};
   return switch (run.table) {
-    TowerTableKind.loot =>
-      towerRunLootFor(run, data, hero, random: random, avoid: avoid),
-    TowerTableKind.levelUp => towerRunOfferFor(run, data, run.floor, hero,
-        levelUp: true, random: random, avoid: avoid),
+    TowerTableKind.loot => towerRunLootFor(
+        run,
+        data,
+        hero,
+        random: random,
+        avoid: avoid,
+      ),
+    TowerTableKind.levelUp => towerRunOfferFor(
+        run,
+        data,
+        run.floor,
+        hero,
+        levelUp: true,
+        random: random,
+        avoid: avoid,
+      ),
     _ => const [],
   };
 }
@@ -771,7 +857,11 @@ List<TowerReward> towerRedrawTable(
 /// each healing the story's potion) and its antidotes, a purse's coins in
 /// hand (and earned). [hero] is given the gear and the healing.
 TowerRun towerTakeLoot(
-    TowerRun run, TowerReward card, SimCharacter hero, TowerData data) {
+  TowerRun run,
+  TowerReward card,
+  SimCharacter hero,
+  TowerData data,
+) {
   var next = run.copyWith(loot: {...run.loot, run.floor: card});
   switch (card.kind) {
     case TowerRewardKind.gear:
@@ -782,24 +872,31 @@ TowerRun towerTakeLoot(
       final drunk = max(0, bag - towerBagCapOf(run));
       // Rules 10's Overflow (tower_rare_cards.dart): double, and a coin each.
       hero.currentHealth = min(
-          hero.maxHealth, hero.currentHealth + towerOverflowHealOf(run, drunk));
+        hero.maxHealth,
+        hero.currentHealth + towerOverflowHealOf(run, drunk),
+      );
       final paid = towerOverflowCoinsOf(run, drunk);
       next = next.copyWith(
-          potions: bag - drunk, antidotes: run.antidotes + bundle.antidotes);
+        potions: bag - drunk,
+        antidotes: run.antidotes + bundle.antidotes,
+      );
       if (paid > 0) {
         next = next.copyWith(
-            coins: next.coins + paid, coinsEarned: next.coinsEarned + paid);
+          coins: next.coins + paid,
+          coinsEarned: next.coinsEarned + paid,
+        );
       }
     case TowerRewardKind.purse:
       next = next.copyWith(
-          coins: run.coins + card.amount,
-          coinsEarned: run.coinsEarned + card.amount);
+        coins: run.coins + card.amount,
+        coinsEarned: run.coinsEarned + card.amount,
+      );
       // Rules 7's Purse pouch: the large purse's catch, health lost.
       if (card.id == towerPurseCatchId) {
         hero.currentHealth = max(
-            1,
-            hero.currentHealth -
-                (hero.maxHealth * towerPurseCatchShare).round());
+          1,
+          hero.currentHealth - (hero.maxHealth * towerPurseCatchShare).round(),
+        );
       }
     default:
       break;
@@ -814,9 +911,13 @@ List<String>? towerStatChoicesOf(TowerRun run, TowerData data, int index) {
   if (index < 0 || index >= run.offer.length) return null;
   final card = run.offer[index];
   if (card.kind != TowerRewardKind.statPick || card.clan.isEmpty) return null;
-  return towerClanStatChoices(card.clan, card.id, run.professionId,
-      towerHeroOf(run, data).preferredStat,
-      pace: run.clanOathPace);
+  return towerClanStatChoices(
+    card.clan,
+    card.id,
+    run.professionId,
+    towerHeroOf(run, data).preferredStat,
+    pace: run.clanOathPace,
+  );
 }
 
 /// [run] after its table on rules 2 (towerPick): card [index] taken, or
@@ -832,8 +933,13 @@ List<String>? towerStatChoicesOf(TowerRun run, TowerData data, int index) {
 /// what it was); the stat-pick card raises [stat] (one of
 /// towerStatPickStats; none given, the hero's damage stat; another,
 /// refused: [run] as it is), saved as TowerReward(statPick, id: stat).
-TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
-    {SimCharacter? hero, String? stat}) {
+TowerRun towerPickRules2(
+  TowerRun run,
+  TowerData data,
+  int? index, {
+  SimCharacter? hero,
+  String? stat,
+}) {
   final built = hero ?? towerHeroOf(run, data);
   var card = index != null && index >= 0 && index < run.offer.length
       ? run.offer[index]
@@ -851,8 +957,12 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     // own (towerClanStatChoices), the bot's its damage stat when offered;
     // anything else, the card's stat.
     final choices = towerClanStatChoices(
-        card.clan, card.id, run.professionId, built.preferredStat,
-        pace: true);
+      card.clan,
+      card.id,
+      run.professionId,
+      built.preferredStat,
+      pace: true,
+    );
     final want = stat ?? towerBotStatChoice(built);
     final chosen = choices.contains(want) ? want : card.id;
     card = TowerReward(TowerRewardKind.statPick, id: chosen, clan: card.clan);
@@ -865,7 +975,8 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
           (run.gambleOutcomes.length == run.offer.length
                   ? run.gambleOutcomes[index!]
                   : run.gambleOutcome) ??
-              TowerGambleOutcome.dud)
+              TowerGambleOutcome.dud,
+        )
       : null;
   var next = run;
   TowerTableKind? from;
@@ -873,9 +984,10 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
   void refuse() {
     if (run.offer.isNotEmpty) {
       next = next.copyWith(
-          refused: {...run.refused, run.floor},
-          coins: next.coins + towerRefusalCoinsOf(run),
-          coinsEarned: next.coinsEarned + towerRefusalCoinsOf(run));
+        refused: {...run.refused, run.floor},
+        coins: next.coins + towerRefusalCoinsOf(run),
+        coinsEarned: next.coinsEarned + towerRefusalCoinsOf(run),
+      );
     }
   }
 
@@ -933,7 +1045,10 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
   if (towerRoundTwoOf(run.rules)) {
     // The table closes: its gamble's outcome goes, the reveal stays.
     next = next.copyWith(
-        clearGamble: true, lastGamble: gamble, clearLastGamble: gamble == null);
+      clearGamble: true,
+      lastGamble: gamble,
+      clearLastGamble: gamble == null,
+    );
   }
   // The gear choice (tower_gear_choice.dart): the loot card's gear waits for
   // the player (towerEquip, towerDiscard), the table left as it was, before
@@ -942,7 +1057,10 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     final got = next.loot[run.floor];
     if (card != null && got != null && got.kind == TowerRewardKind.gear) {
       return towerAskGear(
-          next, data, TowerPendingGear(floor: run.floor, itemId: got.id));
+        next,
+        data,
+        TowerPendingGear(floor: run.floor, itemId: got.id),
+      );
     }
     // A Twin whose first card is no gear: its second asks at once (#1822).
     if (card != null) {
@@ -958,26 +1076,33 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
 /// floor's next table dealt ([towerDealTable] from [from]), or, with none
 /// left, on to the next floor, its event and store as on rules 1.
 /// towerPickRules2's end, and the gear choice's (towerEquip, towerDiscard).
-TowerRun towerAfterTable(TowerRun chose, TowerRun next, TowerData data,
-    SimCharacter hero, TowerTableKind? from,
-    {bool oathShown = false}) {
+TowerRun towerAfterTable(
+  TowerRun chose,
+  TowerRun next,
+  TowerData data,
+  SimCharacter hero,
+  TowerTableKind? from, {
+  bool oathShown = false,
+}) {
   if (from != null) {
     final dealt = towerDealTable(next, data, hero, from, oathShown: oathShown);
     if (dealt.hasTable) return dealt;
     next = dealt;
   }
   return towerOpenStore(
+    chose,
+    towerAfterEvent(
       chose,
-      towerAfterEvent(
-          chose,
-          next.copyWith(
-            status: TowerStatus.climbing,
-            floor: chose.floor + 1,
-            offer: const [],
-            clearTable: true,
-            clearShortcut: true,
-            clearParley: true,
-          ),
-          data),
-      data: data);
+      next.copyWith(
+        status: TowerStatus.climbing,
+        floor: chose.floor + 1,
+        offer: const [],
+        clearTable: true,
+        clearShortcut: true,
+        clearParley: true,
+      ),
+      data,
+    ),
+    data: data,
+  );
 }

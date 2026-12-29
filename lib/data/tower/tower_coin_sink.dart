@@ -97,7 +97,11 @@ typedef TowerSmithFace = ({int face, String type, int value, int honesLeft});
 /// the number Strike and Guard ranks raise it to (#1842; a climb begun before
 /// keeps the count it was shown).
 List<TowerSmithFace> towerSmithFacesOf(
-    TowerRun run, SimCharacter hero, int dieIndex, TowerData data) {
+  TowerRun run,
+  SimCharacter hero,
+  int dieIndex,
+  TowerData data,
+) {
   final dice = towerSmithDiceOf(hero);
   if (dieIndex < 0 || dieIndex >= dice.length) return const [];
   final dieId = dice[dieIndex];

@@ -15,33 +15,42 @@ import 'ink/ink_palette.dart';
 bool towerOathSworn(TowerRun run) => run.clanIds.isNotEmpty;
 
 /// "Serment 2/4": [n] of the oath's [max].
-String towerOathLabel(WidgetRef ref, int n, int max) =>
-    tr(ref, 'tower_oath_progress')
-        .replaceAll('{n}', '$n')
-        .replaceAll('{max}', '$max');
+String towerOathLabel(WidgetRef ref, int n, int max) => tr(
+      ref,
+      'tower_oath_progress',
+    ).replaceAll('{n}', '$n').replaceAll('{max}', '$max');
 
 /// "Estime 3/6": a clan's skill rank.
-String towerRankLabel(WidgetRef ref, int n, int max) =>
-    tr(ref, 'tower_standing_line')
-        .replaceAll('{n}', '$n')
-        .replaceAll('{max}', '$max');
+String towerRankLabel(WidgetRef ref, int n, int max) => tr(
+      ref,
+      'tower_standing_line',
+    ).replaceAll('{n}', '$n').replaceAll('{max}', '$max');
 
 /// The line about [clan] for [run]: the oath's way before the oath, the rank
 /// after it.
 String towerClanLine(WidgetRef ref, TowerRun run, TowerData data, String clan) {
   if (towerOathSworn(run)) {
     return towerRankLabel(
-        ref, towerStandingOf(run, data)[clan] ?? 0, towerOathStep);
+      ref,
+      towerStandingOf(run, data)[clan] ?? 0,
+      towerOathStep,
+    );
   }
   return towerOathLabel(
-      ref, towerOathStandingOf(run, data)[clan] ?? 0, towerOathStepOf(run));
+    ref,
+    towerOathStandingOf(run, data)[clan] ?? 0,
+    towerOathStepOf(run),
+  );
 }
 
 /// The pips of a gift card of [clan]: [now] filled, [gain] lit (what this
 /// gift adds, at most two and never past the oath), out of [max]; null once
 /// an oath is sworn (the card then says the rank).
 ({int now, int gain, int max})? towerOathPipsFor(
-    TowerRun run, TowerData data, String clan) {
+  TowerRun run,
+  TowerData data,
+  String clan,
+) {
   if (towerOathSworn(run)) return null;
   final max = towerOathStepOf(run);
   final now = (towerOathStandingOf(run, data)[clan] ?? 0).clamp(0, max);
@@ -68,40 +77,46 @@ class TowerOathPips extends StatelessWidget {
   Widget build(BuildContext context) {
     // A size down rather than past the card's edge when room is short.
     return FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          key: const Key('tower_oath_pips'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(word, style: TextStyle(fontSize: 8, color: color)),
-            const SizedBox(width: 4),
-            for (var i = 0; i < max; i++)
-              Container(
-                key: Key('tower_oath_pip_$i'),
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(right: 2),
-                // What the card adds reads as new, not as won: a gold outline
-                // round a hollow, and "+2" after the pips (2.10.520: two lit
-                // pips beside "Serment 0/6" read as a contradiction).
-                decoration: BoxDecoration(
-                    color: i < now ? color : Colors.transparent,
-                    border: Border.all(
-                        color: i < now
-                            ? color
-                            : i < now + gain
-                                ? inkGold
-                                : color.withValues(alpha: .5),
-                        width: i >= now && i < now + gain ? 1.5 : 1)),
+      fit: BoxFit.scaleDown,
+      child: Row(
+        key: const Key('tower_oath_pips'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(word, style: TextStyle(fontSize: 8, color: color)),
+          const SizedBox(width: 4),
+          for (var i = 0; i < max; i++)
+            Container(
+              key: Key('tower_oath_pip_$i'),
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.only(right: 2),
+              // What the card adds reads as new, not as won: a gold outline
+              // round a hollow, and "+2" after the pips (2.10.520: two lit
+              // pips beside "Serment 0/6" read as a contradiction).
+              decoration: BoxDecoration(
+                color: i < now ? color : Colors.transparent,
+                border: Border.all(
+                  color: i < now
+                      ? color
+                      : i < now + gain
+                          ? inkGold
+                          : color.withValues(alpha: .5),
+                  width: i >= now && i < now + gain ? 1.5 : 1,
+                ),
               ),
-            if (gain > 0)
-              Text('+$gain',
-                  key: const Key('tower_oath_gain'),
-                  style: const TextStyle(
-                      fontSize: 8,
-                      color: inkGold,
-                      fontWeight: FontWeight.w800)),
-          ],
-        ));
+            ),
+          if (gain > 0)
+            Text(
+              '+$gain',
+              key: const Key('tower_oath_gain'),
+              style: const TextStyle(
+                fontSize: 8,
+                color: inkGold,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

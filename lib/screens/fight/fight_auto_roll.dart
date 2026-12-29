@@ -45,8 +45,10 @@ extension _FightAutoRoll on _FightScreenState {
     // A sheet or a dialog over the fight: the roll waits for it to close.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
       if (tries < 480) {
-        Future<void>.delayed(const Duration(milliseconds: 250),
-            () => _autoFirstRollFor(round, tries + 1));
+        Future<void>.delayed(
+          const Duration(milliseconds: 250),
+          () => _autoFirstRollFor(round, tries + 1),
+        );
       }
       return;
     }
@@ -68,9 +70,10 @@ extension _FightAutoRoll on _FightScreenState {
   /// N · rolled". It takes no touch (a tap on the board lands the dice).
   Widget _buildAutoRollStamp() {
     final round = _autoStampRound;
-    final text = trFor(ref.watch(appLanguageProvider), 'fight_auto_rolled')
-        .replaceAll('{n}', '${round ?? _roundsStarted}')
-        .toUpperCase();
+    final text = trFor(
+      ref.watch(appLanguageProvider),
+      'fight_auto_rolled',
+    ).replaceAll('{n}', '${round ?? _roundsStarted}').toUpperCase();
     return IgnorePointer(
       child: Align(
         alignment: Alignment.topCenter,

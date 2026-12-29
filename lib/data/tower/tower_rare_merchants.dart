@@ -178,11 +178,17 @@ Random _rareRandom(TowerRun run, int floor, int n) =>
 
 /// The skill seller's fuse: one card per recipe [hero] can fuse, at most
 /// [towerRareChoiceCards], in id order. Empty when it can fuse none.
-List<TowerReward> towerRareFuseCards(SimCharacter hero, TowerData data,
-        {bool merge = false}) =>
+List<TowerReward> towerRareFuseCards(
+  SimCharacter hero,
+  TowerData data, {
+  bool merge = false,
+}) =>
     [
-      for (final r in towerFuseRecipesFor(hero, data, merge: merge)
-          .take(towerRareChoiceCards))
+      for (final r in towerFuseRecipesFor(
+        hero,
+        data,
+        merge: merge,
+      ).take(towerRareChoiceCards))
         TowerReward(TowerRewardKind.fuse, id: r.id),
     ];
 
@@ -190,7 +196,10 @@ List<TowerReward> towerRareFuseCards(SimCharacter hero, TowerData data,
 /// with a tier left, best first (towerRankUpsFor's order), at most
 /// [towerRareChoiceCards]. Empty when none can be raised.
 List<TowerReward> towerRareRankCards(
-    TowerRun run, SimCharacter hero, TowerData data) {
+  TowerRun run,
+  SimCharacter hero,
+  TowerData data,
+) {
   final ups = towerRankUpsFor('', towerHeroView(run, hero), data.skills) ??
       const <String>[];
   return [
@@ -204,7 +213,11 @@ List<TowerReward> towerRareRankCards(
 /// top step), as a table deals them (a skill with no face for it a rank-up
 /// card, towerCardOf), drawn after [floor] of [run].
 List<TowerReward> towerRareFreshCards(
-    TowerRun run, SimCharacter hero, TowerData data, int floor) {
+  TowerRun run,
+  SimCharacter hero,
+  TowerData data,
+  int floor,
+) {
   final random = _rareRandom(run, floor, 1);
   final step = min(maxRarityStep, towerRarityStep(floor, random) + 1);
   final view = towerHeroView(run, hero);
@@ -216,13 +229,15 @@ List<TowerReward> towerRareFreshCards(
   ]..sort();
   // The pool a step lower when the step's is too thin.
   if (pool.length < towerRareChoiceCards && step > 0) {
-    pool.addAll([
-      for (final MapEntry(:key, :value) in data.skills.entries)
-        if (!gone(key) &&
-            !pool.contains(key) &&
-            towerSkillInPool(view, key, value, step - 1))
-          key,
-    ]..sort());
+    pool.addAll(
+      [
+        for (final MapEntry(:key, :value) in data.skills.entries)
+          if (!gone(key) &&
+              !pool.contains(key) &&
+              towerSkillInPool(view, key, value, step - 1))
+            key,
+      ]..sort(),
+    );
   }
   final cards = <TowerReward>[];
   while (pool.isNotEmpty && cards.length < towerRareChoiceCards) {
@@ -250,10 +265,18 @@ String? towerRareMasteryDieOf(SimCharacter hero, TowerData data) {
 /// (towerClanPoolOf) not sworn, none the hero owns, at most
 /// [towerRareChoiceCards], drawn after [floor] of [run].
 List<TowerReward> towerRareClanDiceCards(
-    TowerRun run, SimCharacter hero, TowerData data, int floor) {
+  TowerRun run,
+  SimCharacter hero,
+  TowerData data,
+  int floor,
+) {
   final dice = <String>{
-    for (final clan in towerClanPoolOf(run.raceId, run.professionId, data,
-        fourth: run.clanOathPace))
+    for (final clan in towerClanPoolOf(
+      run.raceId,
+      run.professionId,
+      data,
+      fourth: run.clanOathPace,
+    ))
       if (!run.clanIds.contains(clan))
         if (towerClanDieOf(clan, data.dice) case final die?)
           if (!hero.ownedDice.containsKey(die) &&
@@ -265,8 +288,12 @@ List<TowerReward> towerRareClanDiceCards(
   final random = _rareRandom(run, floor, 2);
   final cards = <TowerReward>[];
   while (dice.isNotEmpty && cards.length < towerRareChoiceCards) {
-    cards.add(TowerReward(TowerRewardKind.die,
-        id: dice.removeAt(random.nextInt(dice.length))));
+    cards.add(
+      TowerReward(
+        TowerRewardKind.die,
+        id: dice.removeAt(random.nextInt(dice.length)),
+      ),
+    );
   }
   return cards;
 }
@@ -275,7 +302,11 @@ List<TowerReward> towerRareClanDiceCards(
 /// the Phoenix Sigil, none the hero owns), drawn after [floor] of [run];
 /// null when none is left.
 String? towerRareRelicOf(
-    TowerRun run, SimCharacter hero, TowerData data, int floor) {
+  TowerRun run,
+  SimCharacter hero,
+  TowerData data,
+  int floor,
+) {
   final relics = [
     for (final MapEntry(:key, :value) in data.items.entries)
       if (value is Map &&

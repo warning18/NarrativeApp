@@ -37,25 +37,27 @@ extension _FightQueries on _FightScreenState {
     final rarity = skill == null
         ? _weaponOf(actor)?.$2
         : skill['rarity']?.toString().toLowerCase();
-    events.hit(FightHitEvent(
-      kind: kind,
-      target: _foeTarget(target),
-      source: _memberTarget(actor),
-      amount: amount,
-      power: vfxPowerFor(
-        rarity: rarity,
-        tier: skill == null ? 0 : actor.skillTiers[skillId] ?? 0,
+    events.hit(
+      FightHitEvent(
+        kind: kind,
+        target: _foeTarget(target),
+        source: _memberTarget(actor),
         amount: amount,
-        targetMaxHealth: target.maxHealth,
-        critical: crit,
+        power: vfxPowerFor(
+          rarity: rarity,
+          tier: skill == null ? 0 : actor.skillTiers[skillId] ?? 0,
+          amount: amount,
+          targetMaxHealth: target.maxHealth,
+          critical: crit,
+        ),
+        crit: crit,
+        skillId: skillId,
+        element: element,
+        blows: blows,
+        round: _roundsStarted,
+        weatherMod: _sky.modFor(element),
       ),
-      crit: crit,
-      skillId: skillId,
-      element: element,
-      blows: blows,
-      round: _roundsStarted,
-      weatherMod: _sky.modFor(element),
-    ));
+    );
   }
 
   /// A log line's actor prefix — only shown once there's more than one
@@ -75,10 +77,13 @@ extension _FightQueries on _FightScreenState {
   int get _tideNow => _tideOn ? tideLevel(_roundsStarted) : 0;
 
   /// What the Tide adds to the enemies' blows in [round], in percent.
-  int _tideEnemyPercent(int round) => ((tideEnemyMultiplier(round,
-                  bossFight:
-                      _enemies.any((e) => isBossEnemy(e.enemyId, e.data)),
-                  cap: _tideCap) -
+  int _tideEnemyPercent(int round) => ((tideEnemyMultiplier(
+                round,
+                bossFight: _enemies.any(
+                  (e) => isBossEnemy(e.enemyId, e.data),
+                ),
+                cap: _tideCap,
+              ) -
               1) *
           100)
       .round();
@@ -108,7 +113,9 @@ extension _FightQueries on _FightScreenState {
     }
     // Fog, dust and snow take from the party's read (v1.208).
     final tier = telegraphTierFor(
-        _bestPartyPerception() + read - _groundPerceptionPenalty, enemy.guile);
+      _bestPartyPerception() + read - _groundPerceptionPenalty,
+      enemy.guile,
+    );
     return _condition == BattlefieldCondition.dark ? darkenedTier(tier) : tier;
   }
 
@@ -221,7 +228,8 @@ extension _FightQueries on _FightScreenState {
   /// beaten its kind before; otherwise only the ones a hit has revealed
   /// this fight.
   ({List<String> weak, List<String> resist}) _knownElementsFor(
-      _EnemyMember enemy) {
+    _EnemyMember enemy,
+  ) {
     final tier = _effectiveTierFor(enemy);
     final knowsAll = tier == TelegraphTier.category ||
         tier == TelegraphTier.full ||
@@ -284,20 +292,21 @@ extension _FightQueries on _FightScreenState {
     // The day's sky and the ground's anomaly dampen or feed the element
     // (v1.208, v1.241).
     return _groundDamage(
-        strikeDamageFor(
-          baseDamage: actor.baseDamage,
-          equippedItemIds: actor.equippedItemIds,
-          items: items,
-          element: element,
-          gearAttack: actor.gear.attackDamage,
-          strength: actor.strength,
-          dexterity: actor.dexterity,
-          constitution: actor.constitution,
-          intelligence: actor.intelligence,
-          alignmentLabel: _alignmentLabel,
-        ),
-        element,
-        byParty: true);
+      strikeDamageFor(
+        baseDamage: actor.baseDamage,
+        equippedItemIds: actor.equippedItemIds,
+        items: items,
+        element: element,
+        gearAttack: actor.gear.attackDamage,
+        strength: actor.strength,
+        dexterity: actor.dexterity,
+        constitution: actor.constitution,
+        intelligence: actor.intelligence,
+        alignmentLabel: _alignmentLabel,
+      ),
+      element,
+      byParty: true,
+    );
   }
 
   /// The enemy a strike by [actor] lands on if confirmed now: the only
@@ -320,8 +329,11 @@ extension _FightQueries on _FightScreenState {
   /// spent before it wears the statuses down).
   /// [strike]: the hero's face on the table; a full Edge's Low Blow weakens
   /// the foe it is aimed at before it strikes (inker_core.dart).
-  List<StatusEffect> _effectsAtBlow(_EnemyMember enemy,
-      {int turnsAhead = 0, _FacePreview? strike}) {
+  List<StatusEffect> _effectsAtBlow(
+    _EnemyMember enemy, {
+    int turnsAhead = 0,
+    _FacePreview? strike,
+  }) {
     var effects = enemy.statusEffects;
     if (_inker &&
         strike != null &&
@@ -329,11 +341,13 @@ extension _FightQueries on _FightScreenState {
         strike.target?.key == enemy.key &&
         inkerStarter('lowblow')) {
       effects = applyWeakenOver(
-          effects,
-          const StatusEffect(
-              type: StatusEffectType.weaken,
-              remainingTurns: 1,
-              magnitude: inkerLowBlowPercent));
+        effects,
+        const StatusEffect(
+          type: StatusEffectType.weaken,
+          remainingTurns: 1,
+          magnitude: inkerLowBlowPercent,
+        ),
+      );
     }
     for (var i = 0; i < turnsAhead; i++) {
       effects = tickStatusEffects(_foeDecay(enemy, effects));
@@ -360,7 +374,9 @@ extension _FightQueries on _FightScreenState {
   /// The faces on the table once they have landed: what the foes' blows will
   /// find when they are confirmed. Empty before.
   Map<String, _FacePreview> _plannedFaces(
-          Map<String, dynamic> skills, Map<String, dynamic> items) =>
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) =>
       (_awaitingDecision || _landing) && !_rolling
           ? _previewShown(skills, items, ref.read(appLanguageProvider))
           : const {};
@@ -374,12 +390,15 @@ extension _FightQueries on _FightScreenState {
   /// [round]: the round it lands in, this one when not said (a wind-up lands
   /// in the next: that round's Tide and anomaly, the statuses left by then).
   /// [plan]: the faces on the table, for a blow told before they are confirmed.
-  int _incomingDamage(_EnemyMember enemy, EnemyMoveResult move,
-      {required bool leaderStanding,
-      int? mirrorFrom,
-      bool announced = false,
-      int? round,
-      Map<String, _FacePreview> plan = const {}}) {
+  int _incomingDamage(
+    _EnemyMember enemy,
+    EnemyMoveResult move, {
+    required bool leaderStanding,
+    int? mirrorFrom,
+    bool announced = false,
+    int? round,
+    Map<String, _FacePreview> plan = const {},
+  }) {
     final lands = round ?? _roundsStarted;
     // A Mirror sends back the party's best blow of the round (see
     // dice_tamper.dart): the best landed, a spell's included, or while the
@@ -387,15 +406,19 @@ extension _FightQueries on _FightScreenState {
     final base = move.tamper == DiceTamper.mirror
         ? mirrorDamage(
             bestPartyHit: mirrorFrom ?? _bestHitThisRound,
-            enemyDamage: enemy.damage)
+            enemyDamage: enemy.damage,
+          )
         : move.damage;
     var damage = applyWeaken(
-        base,
-        announced
-            ? _effectsAtBlow(enemy,
-                turnsAhead: lands - _roundsStarted,
-                strike: plan.values.where((p) => p.payoff).firstOrNull)
-            : enemy.statusEffects);
+      base,
+      announced
+          ? _effectsAtBlow(
+              enemy,
+              turnsAhead: lands - _roundsStarted,
+              strike: plan.values.where((p) => p.payoff).firstOrNull,
+            )
+          : enemy.statusEffects,
+    );
     // The sky dampens or feeds the enemy's element too (v1.208).
     damage = _groundDamage(damage, move.element, byParty: false, round: lands);
     damage = _sky.foeBlow(damage);
@@ -413,19 +436,25 @@ extension _FightQueries on _FightScreenState {
     // Provoked by a heavy blow, or pressing a party that only defended
     // (v1.215, see enemy_response.dart).
     final answer = responseDamageMultiplier(
-        provoked: enemy.provoked, pressing: enemy.pressing);
+      provoked: enemy.provoked,
+      pressing: enemy.pressing,
+    );
     if (answer != 1.0) damage = (damage * answer).round();
     // A pact's curse, while it runs (see signs.dart); then the Tide and
     // the place's rule (context_rules.dart).
     // A beast tires (foe_kind.dart).
     return foeBlow(
-        _length.rule.blow(_signs.enemyDamage(damage), lands,
-            byParty: false,
-            bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)),
-            enemyTideCap: _tideCap),
-        enemy.data,
+      _length.rule.blow(
+        _signs.enemyDamage(damage),
         lands,
-        boss: isBossEnemy(enemy.enemyId, enemy.data));
+        byParty: false,
+        bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)),
+        enemyTideCap: _tideCap,
+      ),
+      enemy.data,
+      lands,
+      boss: isBossEnemy(enemy.enemyId, enemy.data),
+    );
   }
 
   /// Whether this fight plays armour as a meter (combat/armour_meter.dart):
@@ -437,14 +466,19 @@ extension _FightQueries on _FightScreenState {
   /// [member]'s meter raised by [amount] armour, never past the cap.
   void _addArmourMeter(_PartyMember member, int amount) {
     member.armourMeter = armourMeterGained(
-        member.armourMeter, amount, member.maxHealth,
-        cap: _meterCapOf(member));
+      member.armourMeter,
+      amount,
+      member.maxHealth,
+      cap: _meterCapOf(member),
+    );
   }
 
   /// [member]'s meter cap: half of max health, three quarters for a
   /// Bastion Carver holding Bedrock (carver_bastion.dart).
-  int _meterCapOf(_PartyMember member) => bastionMeterCap(member.maxHealth,
-      bedrock: member.isPlayer && _bastionKit.contains(BastionSkill.bedrock));
+  int _meterCapOf(_PartyMember member) => bastionMeterCap(
+        member.maxHealth,
+        bedrock: member.isPlayer && _bastionKit.contains(BastionSkill.bedrock),
+      );
 
   /// [member]'s meter once the dice on the table have played, as
   /// [_confirmRoll] fills it: a share of each heal that lands on [member]
@@ -454,7 +488,9 @@ extension _FightQueries on _FightScreenState {
   /// Bastion's Ram, paid, halves the player's meter first when the die on
   /// the table strikes, as [_applyHeroCore] does before those gains.
   int _meterAfterPlannedFaces(
-      _PartyMember member, Map<String, _FacePreview> previews) {
+    _PartyMember member,
+    Map<String, _FacePreview> previews,
+  ) {
     var start = member.armourMeter;
     if (_bastionRam &&
         member.isPlayer &&
@@ -478,8 +514,12 @@ extension _FightQueries on _FightScreenState {
         }
       }
     }
-    return armourMeterGained(start, gain, member.maxHealth,
-        cap: _meterCapOf(member));
+    return armourMeterGained(
+      start,
+      gain,
+      member.maxHealth,
+      cap: _meterCapOf(member),
+    );
   }
 
   /// [member]'s armour with no element's resist: what fills the meter as
@@ -492,7 +532,10 @@ extension _FightQueries on _FightScreenState {
   /// an armed Iron Skin charm and the gear's resist to the element. Block
   /// comes on top of this.
   int _mitigationFor(
-      _PartyMember target, String element, Map<String, dynamic> items) {
+    _PartyMember target,
+    String element,
+    Map<String, dynamic> items,
+  ) {
     final scaling = equipmentScalingBonusFor(
       target.equippedItemIds,
       items,
@@ -501,8 +544,11 @@ extension _FightQueries on _FightScreenState {
       constitution: target.constitution,
       intelligence: target.intelligence,
     );
-    final aligned =
-        alignmentGearBonusFor(target.equippedItemIds, items, _alignmentLabel);
+    final aligned = alignmentGearBonusFor(
+      target.equippedItemIds,
+      items,
+      _alignmentLabel,
+    );
     return target.armor +
         equipmentBonusFor(target.equippedItemIds, items, 'armor') +
         scaling.armorBonus +
@@ -524,10 +570,15 @@ extension _FightQueries on _FightScreenState {
   /// [member]'s armour meter as the foes' turn finds it: the dice on the table
   /// played, their block in it.
   int _meterAtFoesTurn(
-          _PartyMember member, Map<String, _FacePreview> previews) =>
-      armourMeterRaised(_meterAfterPlannedFaces(member, previews),
-          _plannedBlock(member, previews), member.maxHealth,
-          cap: _meterCapOf(member));
+    _PartyMember member,
+    Map<String, _FacePreview> previews,
+  ) =>
+      armourMeterRaised(
+        _meterAfterPlannedFaces(member, previews),
+        _plannedBlock(member, previews),
+        member.maxHealth,
+        cap: _meterCapOf(member),
+      );
 
   /// The telegraphed hit as it would land: [enemy]'s pending move against
   /// its target, less the target's armor, resist and block -- the block
@@ -538,9 +589,10 @@ extension _FightQueries on _FightScreenState {
       _condition == BattlefieldCondition.ambush && _roundsStarted <= 1;
 
   ({int raw, int net, int absorbed, int meter})? _expectedHit(
-      _EnemyMember enemy,
-      Map<String, dynamic> skills,
-      Map<String, dynamic> items) {
+    _EnemyMember enemy,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) {
     final pending = enemy.pendingMove;
     if (pending == null) return null;
     final target = _memberById(pending.targetId);
@@ -550,21 +602,29 @@ extension _FightQueries on _FightScreenState {
     // bars already do (_roundPlan), so the hero's bar and the meter chip
     // don't show the read before the roll for that beat.
     final previews = _plannedFaces(skills, items);
-    final raw = _incomingDamage(enemy, pending.move,
-        leaderStanding: _leaderStanding,
-        announced: true,
-        plan: previews,
-        mirrorFrom: previews.isEmpty
-            ? null
-            : previews.values.fold<int>(
-                _bestHitThisRound, (best, p) => max(best, p.damage)));
+    final raw = _incomingDamage(
+      enemy,
+      pending.move,
+      leaderStanding: _leaderStanding,
+      announced: true,
+      plan: previews,
+      mirrorFrom: previews.isEmpty
+          ? null
+          : previews.values.fold<int>(
+              _bestHitThisRound,
+              (best, p) => max(best, p.damage),
+            ),
+    );
     final block = _plannedBlock(target, previews);
     if (_armourMeterOn) {
       // The meter (armour_meter.dart): the element's resist cuts the blow,
       // the meter as it will stand in the foes' turn (this turn's block in
       // it) soaks the rest. [absorbed] is what the meter takes.
       final resist = _elementalResist(
-              pending.move.element, target.equippedItemIds, items) +
+            pending.move.element,
+            target.equippedItemIds,
+            items,
+          ) +
           armourMeterFlatCut(_armourOf(target, items));
       final meter = _meterAtFoesTurn(target, previews);
       final cut = max(0, raw - resist);
@@ -573,11 +633,13 @@ extension _FightQueries on _FightScreenState {
         raw: raw,
         net: soak.damage,
         absorbed: cut - soak.damage,
-        meter: meter
+        meter: meter,
       );
     }
     final net = max(
-        0, raw - block - _mitigationFor(target, pending.move.element, items));
+      0,
+      raw - block - _mitigationFor(target, pending.move.element, items),
+    );
     return (raw: raw, net: net, absorbed: min(raw, block), meter: 0);
   }
 
@@ -626,8 +688,11 @@ extension _FightQueries on _FightScreenState {
   /// What the target makes of it (its weakness, its guard) is [_blowsLanding].
   /// [sum] keeps where the number comes from (strike_parts.dart).
   ({int damage, bool pierces, bool payoff})? _heroPayoffPreview(
-      Map<String, dynamic> skills, Map<String, dynamic> items, AppLanguage lang,
-      {StrikeLedger? sum}) {
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+    AppLanguage lang, {
+    StrikeLedger? sum,
+  }) {
     final plan = _roundPlan(skills, items, lang);
     final heroes = _actingParty.where((m) => m.isPlayer);
     if (heroes.isEmpty) return null;
@@ -646,11 +711,23 @@ extension _FightQueries on _FightScreenState {
     int? second;
     if (flurry) {
       if (edge) {
-        raw = _resolveFor(hero, face, skills, items, lang, surge: true)
-            .damageDealt;
+        raw = _resolveFor(
+          hero,
+          face,
+          skills,
+          items,
+          lang,
+          surge: true,
+        ).damageDealt;
       }
-      second =
-          _resolveFor(hero, face, skills, items, lang, surge: edge).damageDealt;
+      second = _resolveFor(
+        hero,
+        face,
+        skills,
+        items,
+        lang,
+        surge: edge,
+      ).damageDealt;
     }
     final fury = raw > 0 && _core.core == ProfessionCore.fury;
     final heavy = fury && _core.fury >= furyMax;
@@ -693,8 +770,11 @@ extension _FightQueries on _FightScreenState {
     final damage =
         target == null || pierces || face.hasKeyword(FaceKeyword.pierce)
             ? combined
-            : strikeDamageAfterAffixes(combined, face.type,
-                armored: target.hasAffix(EnemyAffix.armored));
+            : strikeDamageAfterAffixes(
+                combined,
+                face.type,
+                armored: target.hasAffix(EnemyAffix.armored),
+              );
     sum?.reach(StrikePart.foe, damage);
     return (
       damage: damage,
@@ -743,16 +823,23 @@ extension _FightQueries on _FightScreenState {
     StrikeLedger? sum,
   }) {
     final landed = <String, int>{};
-    void land(_EnemyMember enemy, int blow,
-        {bool edge = false, StrikeLedger? sum}) {
+    void land(
+      _EnemyMember enemy,
+      int blow, {
+      bool edge = false,
+      StrikeLedger? sum,
+    }) {
       if (blow <= 0) return;
       var hit = blow + _rimeHitBonus(enemy, blow, spell: false);
       sum?.add(StrikePart.calling, hit - blow);
       final cold = hit;
-      hit = _length.rule.blow(hit, _roundsStarted,
-          byParty: true,
-          element: element,
-          bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)));
+      hit = _length.rule.blow(
+        hit,
+        _roundsStarted,
+        byParty: true,
+        element: element,
+        bossFight: _enemies.any((e) => isBossEnemy(e.enemyId, e.data)),
+      );
       sum?.add(StrikePart.bonuses, hit - cold);
       final secret = enemyResistances(enemy.data).contains(element) &&
           !_knownElementsFor(enemy).resist.contains(element);
@@ -770,10 +857,10 @@ extension _FightQueries on _FightScreenState {
         guards[enemy.key] = through.guard;
         hit = through.damage;
         if (enemy.role != SquadRole.guard &&
-            _enemies.any((e) =>
-                e != enemy &&
-                health[e.key]! > 0 &&
-                e.role == SquadRole.guard)) {
+            _enemies.any(
+              (e) =>
+                  e != enemy && health[e.key]! > 0 && e.role == SquadRole.guard,
+            )) {
           hit -= (hit * guardCoverShare).round();
         }
       }
@@ -784,8 +871,12 @@ extension _FightQueries on _FightScreenState {
     final blows = max(1, extras.strikes);
     for (var i = 0; i < blows; i++) {
       if (i > 0 && health[target.key]! <= 0) break;
-      land(target, blows > 1 ? (damage / blows).round() : damage,
-          edge: edge, sum: sum);
+      land(
+        target,
+        blows > 1 ? (damage / blows).round() : damage,
+        edge: edge,
+        sum: sum,
+      );
     }
     if (sum != null) {
       // The blows rounded one by one, then what the foe makes of them.
@@ -854,7 +945,8 @@ extension _FightQueries on _FightScreenState {
     }
     return order
         .map(
-            (name) => (counts[name] ?? 1) > 1 ? '${counts[name]}x $name' : name)
+          (name) => (counts[name] ?? 1) > 1 ? '${counts[name]}x $name' : name,
+        )
         .join(', ');
   }
 
@@ -882,7 +974,9 @@ extension _FightQueries on _FightScreenState {
   }
 
   Map<String, dynamic> _availableSkillsFor(
-      _PartyMember actor, Map<String, dynamic> skills) {
+    _PartyMember actor,
+    Map<String, dynamic> skills,
+  ) {
     return <String, dynamic>{
       for (final entry in skills.entries)
         if (((entry.value as Map<String, dynamic>)['isUnlocked'] as bool? ??
@@ -903,13 +997,16 @@ extension _FightQueries on _FightScreenState {
   /// skipped for the round entirely, announced in [_startPartyRound]).
   /// In Dexterity order, the quickest first (v1.213, see turn_order.dart).
   List<_PartyMember> get _actingParty => actingOrder(
-      _party
-          .where((m) =>
-              !m.isKnockedOut &&
-              !isStunned(m.statusEffects) &&
-              !_sittingOut.contains(m.id))
-          .toList(),
-      (m) => m.dexterity);
+        _party
+            .where(
+              (m) =>
+                  !m.isKnockedOut &&
+                  !isStunned(m.statusEffects) &&
+                  !_sittingOut.contains(m.id),
+            )
+            .toList(),
+        (m) => m.dexterity,
+      );
 
   /// [member]'s place in this round's order (1 is first), or null when
   /// they act alone or not at all.
@@ -936,8 +1033,11 @@ extension _FightQueries on _FightScreenState {
       maxMana: _maxMana,
       dice: [
         for (final m in _party)
-          FightSnapshotDie(m.id, _currentFaces[m.id]?.faceName,
-              held: _dieLocks.locked.contains(m.id)),
+          FightSnapshotDie(
+            m.id,
+            _currentFaces[m.id]?.faceName,
+            held: _dieLocks.locked.contains(m.id),
+          ),
       ],
       modifiers: widget.modifiers,
       anomaly: _anomaly?.anomaly.id,

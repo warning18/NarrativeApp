@@ -19,10 +19,12 @@ import 'tower_weather.dart' show towerFightWeatherOf;
 List<int?> towerFoeWindUpOf(TowerRun run, TowerData data) {
   final floor = towerFloorOf(run, data);
   final hero = towerHeroOf(run, data);
-  final modifiers = floor.modifiersFor(run.professionId,
-      raceId: run.raceId,
-      unlocksOwned: run.unlocksOwned,
-      weather: towerFightWeatherOf(run, floor));
+  final modifiers = floor.modifiersFor(
+    run.professionId,
+    raceId: run.raceId,
+    unlocksOwned: run.unlocksOwned,
+    weather: towerFightWeatherOf(run, floor),
+  );
   final pack = packStatMultipliers[floor.enemyIds.length] ?? 1.0;
   return [
     for (var i = 0; i < floor.enemyIds.length; i++)
@@ -43,8 +45,11 @@ List<int?> towerFoeWindUpOf(TowerRun run, TowerData data) {
                 .round();
         final elite = floor.elitePack || (i == 0 && floor.elite);
         if (elite) damage = (damage * eliteStatMultiplier).round();
-        final faces = enemyDieFacesOf({...raw, 'damage': damage}, data.skills,
-            healthPercent: 100);
+        final faces = enemyDieFacesOf(
+          {...raw, 'damage': damage},
+          data.skills,
+          healthPercent: 100,
+        );
         final windUps = [
           for (final f in faces)
             if (f.category == MoveCategory.charge) f.damage,

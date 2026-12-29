@@ -75,18 +75,22 @@ const Color towerPrintPaper = Palette.strokeCore;
 const Color _ink = towerPrintInk;
 const Color _paper = towerPrintPaper;
 
-TextStyle _type(double size, Color color,
-        {FontWeight weight = FontWeight.w500,
-        double spacing = 0,
-        double? height}) =>
+TextStyle _type(
+  double size,
+  Color color, {
+  FontWeight weight = FontWeight.w500,
+  double spacing = 0,
+  double? height,
+}) =>
     TextStyle(
-        fontFamily: 'Spectral',
-        fontSize: size,
-        fontWeight: weight,
-        letterSpacing: spacing,
-        height: height,
-        color: color,
-        decoration: TextDecoration.none);
+      fontFamily: 'Spectral',
+      fontSize: size,
+      fontWeight: weight,
+      letterSpacing: spacing,
+      height: height,
+      color: color,
+      decoration: TextDecoration.none,
+    );
 
 class TowerPrintCard extends StatelessWidget {
   const TowerPrintCard({
@@ -193,156 +197,191 @@ class TowerPrintCard extends StatelessWidget {
           child: SizedBox(
             width: _w,
             height: _h,
-            child: Stack(clipBehavior: Clip.none, children: [
-              // The card: vellum, a crisp dark edge, a hairline in the rarity's
-              // colour (today's thick edge for the comparison picture).
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: _paper,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: inkBlack, width: 3),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // The card: vellum, a crisp dark edge, a hairline in the rarity's
+                // colour (today's thick edge for the comparison picture).
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: _paper,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: inkBlack, width: 3),
+                    ),
                   ),
                 ),
-              ),
-              if (shape != null)
-                Positioned.fill(
-                  child: Transform.scale(
-                    // The armour's sweep is drawn wider (a heavier stroke).
-                    scaleY: shape == TowerPrintShape.inkSweep ? 1.7 : 1,
-                    alignment: const Alignment(0, -0.26),
-                    child: Image.asset(shape!.asset(rarity),
+                if (shape != null)
+                  Positioned.fill(
+                    child: Transform.scale(
+                      // The armour's sweep is drawn wider (a heavier stroke).
+                      scaleY: shape == TowerPrintShape.inkSweep ? 1.7 : 1,
+                      alignment: const Alignment(0, -0.26),
+                      child: Image.asset(
+                        shape!.asset(rarity),
                         fit: BoxFit.fill,
                         filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-                  ),
-                ),
-              Positioned(
-                left: towerPrintHalo ? 7 : 9,
-                top: towerPrintHalo ? 7 : 9,
-                right: towerPrintHalo ? 7 : 9,
-                bottom: towerPrintHalo ? 7 : 9,
-                child: IgnorePointer(
-                    child: DecoratedBox(
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                                color: edgeTint ?? tint,
-                                width: towerPrintHalo ? 3 : 1.5)))),
-              ),
-              // The dots: their count is the rarity.
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 22,
-                child:
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  for (var i = 0; i <= rarity.clamp(0, 4); i++)
-                    Container(
-                      width: 6,
-                      height: 6,
-                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                      decoration:
-                          BoxDecoration(shape: BoxShape.circle, color: tint),
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
                     ),
-                ]),
-              ),
-              // The slot word.
-              Positioned(
-                left: _axis - _span(120) / 2,
-                width: _span(120),
-                top: 31,
-                height: 24,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(slot.toUpperCase(),
-                        maxLines: 1,
-                        style: _type(21, _ink.withValues(alpha: 0.72),
-                            spacing: 2)),
                   ),
-                ),
-              ),
-              // The item, whole, on the axis.
-              Positioned(
-                left: _axis - (itemWidth ?? itemSize) / 2,
-                top: 148 - itemSize / 2,
-                width: itemWidth ?? itemSize,
-                height: itemSize,
-                child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: _Outlined(item, outline, outlineInk)),
-              ),
-              if (chip != null || cost != null)
                 Positioned(
-                  left: _axis - 75,
-                  width: 150,
-                  top: 219,
-                  height: 26,
-                  child: Center(
+                  left: towerPrintHalo ? 7 : 9,
+                  top: towerPrintHalo ? 7 : 9,
+                  right: towerPrintHalo ? 7 : 9,
+                  bottom: towerPrintHalo ? 7 : 9,
+                  child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                          color: _paper,
-                          borderRadius: BorderRadius.circular(13),
-                          border: Border.all(
-                              color: cost != null ? inkRed : tint, width: 1.5)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child:
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                              if (chipBanner != null && cost == null)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 5),
-                                  child: SizedBox(
-                                      width: 20,
-                                      height: 26,
-                                      child: OverflowBox(
-                                          maxHeight: 44,
-                                          child: ClanFlag(
-                                              factionId: chipBanner!,
-                                              height: 40))),
-                                ),
-                              Text(cost ?? chip!,
-                                  key: cost != null
-                                      ? const Key('tower_card_cost')
-                                      : null,
-                                  maxLines: 1,
-                                  style: _type(19, cost != null ? inkRed : _ink,
-                                      weight: FontWeight.w700)),
-                            ])),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: edgeTint ?? tint,
+                          width: towerPrintHalo ? 3 : 1.5,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              // The name: one line of 26, or two of 22 (none when the number is
-              // the name).
-              if (!bigNumber)
+                // The dots: their count is the rarity.
                 Positioned(
-                  left: _axis - _span(168) / 2,
-                  width: _span(168),
-                  top: 254,
-                  height: 54,
+                  left: 0,
+                  right: 0,
+                  top: 22,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i <= rarity.clamp(0, 4); i++)
+                        Container(
+                          width: 6,
+                          height: 6,
+                          margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: tint,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                // The slot word.
+                Positioned(
+                  left: _axis - _span(120) / 2,
+                  width: _span(120),
+                  top: 31,
+                  height: 24,
                   child: Center(
-                    child: FitWordsText(name,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        slot.toUpperCase(),
+                        maxLines: 1,
+                        style: _type(
+                          21,
+                          _ink.withValues(alpha: 0.72),
+                          spacing: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // The item, whole, on the axis.
+                Positioned(
+                  left: _axis - (itemWidth ?? itemSize) / 2,
+                  top: 148 - itemSize / 2,
+                  width: itemWidth ?? itemSize,
+                  height: itemSize,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: _Outlined(item, outline, outlineInk),
+                  ),
+                ),
+                if (chip != null || cost != null)
+                  Positioned(
+                    left: _axis - 75,
+                    width: 150,
+                    top: 219,
+                    height: 26,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: _paper,
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                            color: cost != null ? inkRed : tint,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (chipBanner != null && cost == null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 5),
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 26,
+                                      child: OverflowBox(
+                                        maxHeight: 44,
+                                        child: ClanFlag(
+                                          factionId: chipBanner!,
+                                          height: 40,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                Text(
+                                  cost ?? chip!,
+                                  key: cost != null
+                                      ? const Key('tower_card_cost')
+                                      : null,
+                                  maxLines: 1,
+                                  style: _type(
+                                    19,
+                                    cost != null ? inkRed : _ink,
+                                    weight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                // The name: one line of 26, or two of 22 (none when the number is
+                // the name).
+                if (!bigNumber)
+                  Positioned(
+                    left: _axis - _span(168) / 2,
+                    width: _span(168),
+                    top: 254,
+                    height: 54,
+                    child: Center(
+                      child: FitWordsText(
+                        name,
                         textAlign: TextAlign.center,
                         maxLines: coverLeft + coverRight > 0 ? 3 : 2,
                         minScale: 0.6,
-                        style: _type(25, _ink, height: 1.08)),
+                        style: _type(25, _ink, height: 1.08),
+                      ),
+                    ),
                   ),
-                ),
-              // The fine line.
-              if (!bigNumber)
-                Positioned(
-                  left: _axis - 24,
-                  width: 48,
-                  top: 309,
-                  height: 2,
-                  child: ColoredBox(color: _ink.withValues(alpha: 0.55)),
-                ),
-              ..._lower(),
-            ]),
+                // The fine line.
+                if (!bigNumber)
+                  Positioned(
+                    left: _axis - 24,
+                    width: 48,
+                    top: 309,
+                    height: 2,
+                    child: ColoredBox(color: _ink.withValues(alpha: 0.55)),
+                  ),
+                ..._lower(),
+              ],
+            ),
           ),
         ),
       ),
@@ -359,10 +398,12 @@ class TowerPrintCard extends StatelessWidget {
           height: 72,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(numbers.first.value,
-                key: numberKey,
-                maxLines: 1,
-                style: _type(68, _ink, weight: FontWeight.w700, height: 1)),
+            child: Text(
+              numbers.first.value,
+              key: numberKey,
+              maxLines: 1,
+              style: _type(68, _ink, weight: FontWeight.w700, height: 1),
+            ),
           ),
         ),
         Positioned(
@@ -372,9 +413,11 @@ class TowerPrintCard extends StatelessWidget {
           height: 30,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(numbers.first.word.toUpperCase(),
-                maxLines: 1,
-                style: _type(24, _ink.withValues(alpha: 0.72), spacing: 2)),
+            child: Text(
+              numbers.first.word.toUpperCase(),
+              maxLines: 1,
+              style: _type(24, _ink.withValues(alpha: 0.72), spacing: 2),
+            ),
           ),
         ),
       ];
@@ -386,7 +429,9 @@ class TowerPrintCard extends StatelessWidget {
           width: 160,
           top: 322,
           height: 58,
-          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: below)),
+          child: Center(
+            child: FittedBox(fit: BoxFit.scaleDown, child: below),
+          ),
         ),
       ];
     }
@@ -400,29 +445,42 @@ class TowerPrintCard extends StatelessWidget {
             width: cell,
             top: 316,
             height: 68,
-            child: Column(children: [
-              SizedBox(
-                height: 46,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(numbers[i].value,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 46,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      numbers[i].value,
                       key: i == 0 ? numberKey : null,
                       maxLines: 1,
-                      style: _type(n == 1 ? 44 : 36, _ink,
-                          weight: FontWeight.w700, height: 1)),
+                      style: _type(
+                        n == 1 ? 44 : 36,
+                        _ink,
+                        weight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              SizedBox(
-                height: 22,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(numbers[i].word.toUpperCase(),
+                SizedBox(
+                  height: 22,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      numbers[i].word.toUpperCase(),
                       maxLines: 1,
-                      style: _type(21, _ink.withValues(alpha: 0.72),
-                          spacing: 1.5)),
+                      style: _type(
+                        21,
+                        _ink.withValues(alpha: 0.72),
+                        spacing: 1.5,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
       ];
     }
@@ -433,11 +491,13 @@ class TowerPrintCard extends StatelessWidget {
         top: 326,
         height: 54,
         child: Center(
-          child: FitWordsText(lines ?? '',
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              minScale: 0.9,
-              style: _type(18, _ink, height: 1.2)),
+          child: FitWordsText(
+            lines ?? '',
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            minScale: 0.9,
+            style: _type(18, _ink, height: 1.2),
+          ),
         ),
       ),
     ];
@@ -454,31 +514,36 @@ class _Outlined extends StatelessWidget {
   final double radius;
   final bool ink;
 
-  Widget _ring(double r, Color color) =>
-      Stack(clipBehavior: Clip.none, children: [
-        for (final d in [
-          Offset(r, 0),
-          Offset(-r, 0),
-          Offset(0, r),
-          Offset(0, -r),
-          Offset(r, r),
-          Offset(-r, -r),
-          Offset(r, -r),
-          Offset(-r, r),
-        ])
-          Transform.translate(
-            offset: d,
-            child: ColorFiltered(
+  Widget _ring(double r, Color color) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final d in [
+            Offset(r, 0),
+            Offset(-r, 0),
+            Offset(0, r),
+            Offset(0, -r),
+            Offset(r, r),
+            Offset(-r, -r),
+            Offset(r, -r),
+            Offset(-r, r),
+          ])
+            Transform.translate(
+              offset: d,
+              child: ColorFiltered(
                 colorFilter: ColorFilter.mode(color, BlendMode.srcATop),
-                child: child),
-          ),
-      ]);
+                child: child,
+              ),
+            ),
+        ],
+      );
 
   @override
-  Widget build(BuildContext context) =>
-      Stack(clipBehavior: Clip.none, children: [
-        _ring(radius + (ink ? 2 : 0), _paper),
-        if (ink) _ring(2, inkBlack),
-        child,
-      ]);
+  Widget build(BuildContext context) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          _ring(radius + (ink ? 2 : 0), _paper),
+          if (ink) _ring(2, inkBlack),
+          child,
+        ],
+      );
 }

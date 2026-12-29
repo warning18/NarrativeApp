@@ -66,8 +66,10 @@ extension _FightDrawer on _FightScreenState {
     } else {
       final open = living.where(_rimeCanFreeze).toList();
       if (open.isNotEmpty) {
-        _rimeChillFoe(open.reduce((a, b) => a.damage >= b.damage ? a : b),
-            rimeExactChill);
+        _rimeChillFoe(
+          open.reduce((a, b) => a.damage >= b.damage ? a : b),
+          rimeExactChill,
+        );
       }
     }
   }
@@ -77,12 +79,18 @@ extension _FightDrawer on _FightScreenState {
   /// it.
   void _rimeChillFoe(_EnemyMember e, int power) {
     if (!e.isAlive) return;
-    final outcome = rimeChill(e.statusEffects, power,
-        resists: _resistsStacks(e),
-        frozenLastRound: rimeFrozenLastRound(e, _roundsStarted));
+    final outcome = rimeChill(
+      e.statusEffects,
+      power,
+      resists: _resistsStacks(e),
+      frozenLastRound: rimeFrozenLastRound(e, _roundsStarted),
+    );
     e.statusEffects = outcome.effects;
-    for (final event
-        in statusEventsOf(_foeTarget(e), outcome.events, _roundsStarted)) {
+    for (final event in statusEventsOf(
+      _foeTarget(e),
+      outcome.events,
+      _roundsStarted,
+    )) {
       _events.status(event);
     }
     _rimeChillLaid += power;
@@ -91,9 +99,12 @@ extension _FightDrawer on _FightScreenState {
         _rimeChillLaid >= rimeAbsoluteZeroChill) {
       _rimeZeroUsed = true;
       for (final f in _enemies.where(_rimeCanFreeze).toList()) {
-        f.statusEffects = rimeChill(f.statusEffects, rimeFreezeStacks,
-                resists: false, frozenLastRound: false)
-            .effects;
+        f.statusEffects = rimeChill(
+          f.statusEffects,
+          rimeFreezeStacks,
+          resists: false,
+          frozenLastRound: false,
+        ).effects;
       }
     }
   }

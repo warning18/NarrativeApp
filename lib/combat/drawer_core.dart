@@ -163,8 +163,12 @@ bool drawerVeinCovers(int mana, int cost, int health, {required bool used}) =>
 /// Two Hands: what a spell of [cost] and [element] costs after a spell of
 /// [lastElement] (this fight's last; null before the first), the round's
 /// [used] or not.
-int drawerTwoHandsCost(int cost, String element,
-        {String? lastElement, required bool used}) =>
+int drawerTwoHandsCost(
+  int cost,
+  String element, {
+  String? lastElement,
+  required bool used,
+}) =>
     _starter('hands') &&
             !used &&
             lastElement != null &&

@@ -40,8 +40,9 @@ class AppModeNotifier extends StateNotifier<AppMode> {
   }
 }
 
-final appModeProvider =
-    StateNotifierProvider<AppModeNotifier, AppMode>(AppModeNotifier.new);
+final appModeProvider = StateNotifierProvider<AppModeNotifier, AppMode>(
+  AppModeNotifier.new,
+);
 
 /// Whether edit mode was chosen in Settings (saved), not only the app's
 /// default: the Tower and the Descent hide edit mode's tools from a player

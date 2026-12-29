@@ -59,12 +59,14 @@ int strikeGearFor({
   required String alignmentLabel,
 }) =>
     equipmentBonusFor(equippedItemIds, items, 'attackDamage') +
-    equipmentScalingBonusFor(equippedItemIds, items,
-            strength: strength,
-            dexterity: dexterity,
-            constitution: constitution,
-            intelligence: intelligence)
-        .damageBonus +
+    equipmentScalingBonusFor(
+      equippedItemIds,
+      items,
+      strength: strength,
+      dexterity: dexterity,
+      constitution: constitution,
+      intelligence: intelligence,
+    ).damageBonus +
     alignmentGearBonusFor(equippedItemIds, items, alignmentLabel).damageBonus +
     gearAttack +
     elementalDamageBonusFor(element, equippedItemIds, items);

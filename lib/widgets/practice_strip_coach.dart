@@ -95,72 +95,87 @@ class PracticeStripCoach extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = target;
-    return Stack(children: [
-      // The game's red buttons while Next is asked: a grey veil that takes
-      // the tap (Next is the one red button then).
-      for (final v in veils)
-        Positioned.fromRect(
-          rect: v,
-          child: AbsorbPointer(
-            child: DecoratedBox(
-              key: const Key('practice_veil'),
-              decoration: BoxDecoration(
-                color: inkPopupFill.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(3),
+    return Stack(
+      children: [
+        // The game's red buttons while Next is asked: a grey veil that takes
+        // the tap (Next is the one red button then).
+        for (final v in veils)
+          Positioned.fromRect(
+            rect: v,
+            child: AbsorbPointer(
+              child: DecoratedBox(
+                key: const Key('practice_veil'),
+                decoration: BoxDecoration(
+                  color: inkPopupFill.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(3),
+                ),
               ),
             ),
           ),
-        ),
-      // The lit part: a gold outline only, never a fill (its words stay as
-      // bright as they are); no dim (the scene stays as it is).
-      if (t != null)
-        Positioned.fromRect(
-          rect: t.inflate(4),
-          child: IgnorePointer(
-            child: DecoratedBox(
-              key: const Key('practice_lit'),
-              decoration: BoxDecoration(
-                border: Border.all(color: Palette.apolloSand, width: 2.5),
-                borderRadius: BorderRadius.circular(6),
+        // The lit part: a gold outline only, never a fill (its words stay as
+        // bright as they are); no dim (the scene stays as it is).
+        if (t != null)
+          Positioned.fromRect(
+            rect: t.inflate(4),
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: const Key('practice_lit'),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Palette.apolloSand, width: 2.5),
+                  borderRadius: BorderRadius.circular(6),
+                ),
               ),
             ),
           ),
-        ),
-      if (look == PracticeStripLook.line) _line(context) else _sheet(context),
-    ]);
+        if (look == PracticeStripLook.line) _line(context) else _sheet(context),
+      ],
+    );
   }
 
   Widget _face(double side) => portrait == null
       ? const SizedBox.shrink()
       : ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: Image.asset(portrait!,
-              width: side,
-              height: side,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) => SizedBox(width: side)));
+          child: Image.asset(
+            portrait!,
+            width: side,
+            height: side,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) => SizedBox(width: side),
+          ),
+        );
 
   TextStyle _words(BuildContext context, double size) =>
-      (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
-          .copyWith(color: inkPopupText, fontSize: size, height: 1.25);
+      (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).copyWith(
+        color: inkPopupText,
+        fontSize: size,
+        height: 1.25,
+      );
 
   /// Skip: readable (the cream of the words, underlined) and 44 dp to tap.
   Widget _skip(BuildContext context) => TextButton(
         key: const Key('practice_end'),
         onPressed: onSkip,
         style: TextButton.styleFrom(
-            minimumSize: const Size(44, 44),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            foregroundColor: inkPopupText),
-        child: Text(skipLabel,
-            style: _words(context, 13).copyWith(
-                decoration: TextDecoration.underline,
-                decorationColor: inkPopupText)),
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          foregroundColor: inkPopupText,
+        ),
+        child: Text(
+          skipLabel,
+          style: _words(context, 13).copyWith(
+            decoration: TextDecoration.underline,
+            decorationColor: inkPopupText,
+          ),
+        ),
       );
 
   Widget _next() => InkPopupButton(
-      key: const Key('practice_next'), label: nextLabel, onPressed: onNext);
+        key: const Key('practice_next'),
+        label: nextLabel,
+        onPressed: onNext,
+      );
 
   /// One short line at the top of the scene, under the title bar; on a short
   /// phone in the first of [lineRooms] it fits in.
@@ -174,40 +189,50 @@ class PracticeStripCoach extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
         child: () {
           final says = Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 // On a short phone the portrait alone says who speaks.
                 if (title.isNotEmpty && !small)
-                  Text(title,
-                      style: _words(context, 11).copyWith(
-                          color: Palette.apolloSand,
-                          fontWeight: FontWeight.w700)),
-                Text(text,
-                    key: const Key('practice_line_text'),
-                    style: _words(context, small ? 12.5 : 13.5)),
-              ]));
+                  Text(
+                    title,
+                    style: _words(context, 11).copyWith(
+                      color: Palette.apolloSand,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                Text(
+                  text,
+                  key: const Key('practice_line_text'),
+                  style: _words(context, small ? 12.5 : 13.5),
+                ),
+              ],
+            ),
+          );
           final buttons = [
-            if (nextLabel.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              _next(),
-            ],
+            if (nextLabel.isNotEmpty) ...[const SizedBox(width: 6), _next()],
             _skip(context),
           ];
           final face = [_face(small ? 26 : 34), const SizedBox(width: 8)];
           if (!stacked) return Row(children: [...face, says, ...buttons]);
-          return Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [...face, says, const SizedBox(width: 6)]),
-            Row(mainAxisAlignment: MainAxisAlignment.end, children: buttons),
-          ]);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(children: [...face, says, const SizedBox(width: 6)]),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: buttons),
+            ],
+          );
         }(),
       ),
     );
     if (small) {
       return Positioned.fill(
-          child: CustomSingleChildLayout(
-              delegate: _RoomsLayout(lineRooms, lineAvoid), child: words));
+        child: CustomSingleChildLayout(
+          delegate: _RoomsLayout(lineRooms, lineAvoid),
+          child: words,
+        ),
+      );
     }
     return Positioned(
       left: 10,
@@ -251,19 +276,23 @@ class PracticeStripCoach extends StatelessWidget {
         // The frame's foot takes some of the height: room under the words.
         padding: EdgeInsets.fromLTRB(20, 14, 16, shrink ? 22 : 10),
         child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: shrink ? MainAxisSize.min : MainAxisSize.max,
-            children: [
-              Row(children: [
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: shrink ? MainAxisSize.min : MainAxisSize.max,
+          children: [
+            Row(
+              children: [
                 _face(30),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _words(context, 12).copyWith(
-                          color: Palette.apolloSand,
-                          fontWeight: FontWeight.w700)),
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _words(context, 12).copyWith(
+                      color: Palette.apolloSand,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 // Skip and Next on the title's row: the words get the rest. The
                 // counter gives way to a long Next (End practice); Skip keeps
@@ -272,27 +301,36 @@ class PracticeStripCoach extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
-                    child: Text(counter,
-                        style: _words(context, 12)
-                            .copyWith(fontWeight: FontWeight.w600)),
+                    child: Text(
+                      counter,
+                      style: _words(
+                        context,
+                        12,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
                 // The last step's End practice does what Skip does.
                 if (!last) _skip(context),
                 if (nextLabel.isNotEmpty) _next(),
-              ]),
-              const SizedBox(height: 6),
-              // At the top of the scene the sheet is as tall as its words (up
-              // to its room: a larger phone text scrolls); over the die strip
-              // it fills the strip.
-              Flexible(
-                  fit: shrink ? FlexFit.loose : FlexFit.tight,
-                  child: SingleChildScrollView(
-                      child: Text(text,
-                          key: const Key('practice_sheet_text'),
-                          style: _words(
-                              context, text.length > 110 ? 12.5 : 13.5)))),
-            ]),
+              ],
+            ),
+            const SizedBox(height: 6),
+            // At the top of the scene the sheet is as tall as its words (up
+            // to its room: a larger phone text scrolls); over the die strip
+            // it fills the strip.
+            Flexible(
+              fit: shrink ? FlexFit.loose : FlexFit.tight,
+              child: SingleChildScrollView(
+                child: Text(
+                  text,
+                  key: const Key('practice_sheet_text'),
+                  style: _words(context, text.length > 110 ? 12.5 : 13.5),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -322,9 +360,11 @@ class _RoomsLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final room = rooms.firstWhere((r) => r.rect.height >= childSize.height,
-        orElse: () =>
-            rooms.reduce((a, b) => b.rect.height > a.rect.height ? b : a));
+    final room = rooms.firstWhere(
+      (r) => r.rect.height >= childSize.height,
+      orElse: () =>
+          rooms.reduce((a, b) => b.rect.height > a.rect.height ? b : a),
+    );
     final r = room.rect;
     final h = childSize.height;
     var y = room.foot ? r.bottom - h : r.top;
@@ -354,6 +394,6 @@ class _RoomsLayout extends SingleChildLayoutDelegate {
       [
         for (var i = 0; i < rooms.length; i++)
           old.rooms[i].rect != rooms[i].rect ||
-              old.rooms[i].foot != rooms[i].foot
+              old.rooms[i].foot != rooms[i].foot,
       ].any((d) => d);
 }

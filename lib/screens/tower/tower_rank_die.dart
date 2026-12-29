@@ -31,8 +31,11 @@ import 'tower_skill_info.dart';
 /// The indexes of the faces of [faces] that hold [skillId]: any face the
 /// skill is set on ([assigned], by index: a numbered face such as Guard
 /// too), or else a Skill face linked to it.
-List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
-    Map<String, String> assigned, String skillId) {
+List<int> towerRankDieLitFaces(
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assigned,
+  String skillId,
+) {
   return [
     for (final (i, f) in faces.indexed)
       if (assigned.containsKey('$i')
@@ -47,23 +50,33 @@ List<int> towerRankDieLitFaces(List<Map<String, dynamic>> faces,
 /// applySkillTier, no second formula). Each row is its label key and the two
 /// values as written.
 List<({String key, String from, String to})> towerRankDieNumbers(
-    Map<String, dynamic> skill, int tier,
-    {int? baseDamage,
-    int? nextBaseDamage,
-    bool wardRanks = false,
-    bool rankFloor = false}) {
+  Map<String, dynamic> skill,
+  int tier, {
+  int? baseDamage,
+  int? nextBaseDamage,
+  bool wardRanks = false,
+  bool rankFloor = false,
+}) {
   final next = (tier + 1).clamp(0, maxSkillTier);
   // With the hero's base damage: the whole blow, as the fight resolves it
   // (#1856: the skill's own addition alone read "3 to 4" at every rank).
   if (baseDamage != null) {
-    final a = skillPowerAt(skill, tier,
-        baseDamage: baseDamage, wardRanks: wardRanks, rankFloor: rankFloor);
+    final a = skillPowerAt(
+      skill,
+      tier,
+      baseDamage: baseDamage,
+      wardRanks: wardRanks,
+      rankFloor: rankFloor,
+    );
     // [nextBaseDamage]: the hero's once the card's +1 stat is in (the
     // card's chip, towerNudgeOn).
-    final b = skillPowerAt(skill, next,
-        baseDamage: nextBaseDamage ?? baseDamage,
-        wardRanks: wardRanks,
-        rankFloor: rankFloor);
+    final b = skillPowerAt(
+      skill,
+      next,
+      baseDamage: nextBaseDamage ?? baseDamage,
+      wardRanks: wardRanks,
+      rankFloor: rankFloor,
+    );
     // Rules 33 (rankFloor): a mana skill's rank gives a mana (Channel,
     // Prayer), told as such.
     if (a != null &&
@@ -79,40 +92,46 @@ List<({String key, String from, String to})> towerRankDieNumbers(
             _ => 'tower_rank_die_damage',
           },
           from: '${a.value}',
-          to: '${b.value}'
-        )
+          to: '${b.value}',
+        ),
       ];
     }
   }
-  final a = applySkillTier(skill, tier,
-          wardRanks: wardRanks,
-          rankFloor: rankFloor,
-          baseDamage: baseDamage ?? 0),
-      b = applySkillTier(skill, next,
-          wardRanks: wardRanks,
-          rankFloor: rankFloor,
-          baseDamage: baseDamage ?? 0);
+  final a = applySkillTier(
+        skill,
+        tier,
+        wardRanks: wardRanks,
+        rankFloor: rankFloor,
+        baseDamage: baseDamage ?? 0,
+      ),
+      b = applySkillTier(
+        skill,
+        next,
+        wardRanks: wardRanks,
+        rankFloor: rankFloor,
+        baseDamage: baseDamage ?? 0,
+      );
   int n(Map<String, dynamic> m, String k) => (m[k] as num?)?.toInt() ?? 0;
   final rows = <({String key, String from, String to})>[];
   if (n(b, 'damageMod') != n(a, 'damageMod')) {
     rows.add((
       key: 'tower_rank_die_damage',
       from: '${n(a, 'damageMod')}',
-      to: '${n(b, 'damageMod')}'
+      to: '${n(b, 'damageMod')}',
     ));
   }
   if (n(b, 'healAmount') != n(a, 'healAmount')) {
     rows.add((
       key: 'tower_rank_die_heal',
       from: '${n(a, 'healAmount')}',
-      to: '${n(b, 'healAmount')}'
+      to: '${n(b, 'healAmount')}',
     ));
   }
   if (n(b, 'blockAmount') != n(a, 'blockAmount')) {
     rows.add((
       key: 'tower_rank_die_block',
       from: '${n(a, 'blockAmount')}',
-      to: '${n(b, 'blockAmount')}'
+      to: '${n(b, 'blockAmount')}',
     ));
   }
   if (rows.isEmpty) {
@@ -172,8 +191,11 @@ class TowerRankDie extends ConsumerWidget {
             for (final (i, f) in faces.indexed)
               if (f['type'] == basicType) i,
           }
-        : towerRankDieLitFaces(faces, hero.diceSkillAssignments, skillId)
-            .toSet();
+        : towerRankDieLitFaces(
+            faces,
+            hero.diceSkillAssignments,
+            skillId,
+          ).toSet();
     final skillRow = (data.skills[skillId] as Map?)?.cast<String, dynamic>();
     // A basic skill adds one to every face of its kind: one line, "+1 damage".
     final numbers = basicType != null
@@ -182,19 +204,24 @@ class TowerRankDie extends ConsumerWidget {
               key: 'tower_basic_rank_gain',
               from: '',
               to: trFor(
-                  ref.watch(appLanguageProvider), towerBasicUnitKey(basicType),
-                  calling: run.professionId)
-            )
+                ref.watch(appLanguageProvider),
+                towerBasicUnitKey(basicType),
+                calling: run.professionId,
+              ),
+            ),
           ]
         : skillRow == null
             ? const <({String key, String from, String to})>[]
-            : towerRankDieNumbers(skillRow, tier,
+            : towerRankDieNumbers(
+                skillRow,
+                tier,
                 baseDamage: hero.baseDamage,
                 nextBaseDamage: nudge == null
                     ? null
                     : (hero.copy()..addAbilities({nudge!: 1})).baseDamage,
                 wardRanks: run.wardRanks,
-                rankFloor: run.rankFloor);
+                rankFloor: run.rankFloor,
+              );
     final skin = dieSkinOf(hero.diceId);
     final plated = skin.plate != null;
     final placement = CubeFacePlacement.of(0, Matrix4.identity(), tile / 2);
@@ -202,33 +229,46 @@ class TowerRankDie extends ConsumerWidget {
     // The skill each face casts, as the fight rolls it: a pick that holds on
     // a numbered face too, else a skill face's own.
     final kept = limitedFaceAssignments(
-        faces, hero.diceSkillAssignments, data.skills.cast<String, dynamic>());
+      faces,
+      hero.diceSkillAssignments,
+      data.skills.cast<String, dynamic>(),
+    );
     Widget face(int i) {
       final f = faces[i];
       final cast = faceSkillId(f, kept['$i']);
       final isSkill = cast != null;
       final id = cast ?? '';
       final skillRow = isSkill ? (skills[id] as Map?) : null;
-      final kind =
-          faceKind('${f['type']}', skill: skillRow?.cast<String, dynamic>());
+      final kind = faceKind(
+        '${f['type']}',
+        skill: skillRow?.cast<String, dynamic>(),
+      );
       final on = lit.contains(i);
       final value = (f['value'] as num?)?.toInt() ?? 0;
       final glyph = isSkill
           ? SkillPixelIcon(id, size: tile * 0.7)
-          : Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(kind.icon,
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  kind.icon,
                   size: value > 0 ? tile * 0.42 : tile * 0.6,
                   color: plated ? diePlateGlyphColor : kind.color,
-                  shadows: plated ? diePlateGlyphShadows : null),
-              if (value > 0)
-                Text('$value',
+                  shadows: plated ? diePlateGlyphShadows : null,
+                ),
+                if (value > 0)
+                  Text(
+                    '$value',
                     style: TextStyle(
-                        fontSize: tile * 0.3,
-                        fontWeight: FontWeight.bold,
-                        height: 1,
-                        color: plated ? diePlateGlyphColor : kind.color,
-                        shadows: plated ? diePlateGlyphShadows : null)),
-            ]);
+                      fontSize: tile * 0.3,
+                      fontWeight: FontWeight.bold,
+                      height: 1,
+                      color: plated ? diePlateGlyphColor : kind.color,
+                      shadows: plated ? diePlateGlyphShadows : null,
+                    ),
+                  ),
+              ],
+            );
       final tint = kind == FaceKind.attack ? inkRed : inkGrey;
       final tile0 = AnimatedOpacity(
         key: Key('tower_rank_die_face_$i'),
@@ -236,15 +276,17 @@ class TowerRankDie extends ConsumerWidget {
         opacity: on || lit.isEmpty ? 1 : 0.5,
         child: DecoratedBox(
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(tile * 0.1),
-              boxShadow: on
-                  ? [
-                      BoxShadow(
-                          color: inkGold.withValues(alpha: 0.7),
-                          blurRadius: 10,
-                          spreadRadius: 1),
-                    ]
-                  : const []),
+            borderRadius: BorderRadius.circular(tile * 0.1),
+            boxShadow: on
+                ? [
+                    BoxShadow(
+                      color: inkGold.withValues(alpha: 0.7),
+                      blurRadius: 10,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : const [],
+          ),
           child: DieFaceTile(
             face: DieCubeFace(glyph: glyph, color: tint),
             size: tile,
@@ -260,7 +302,8 @@ class TowerRankDie extends ConsumerWidget {
           ? GestureDetector(
               behavior: HitTestBehavior.opaque,
               onDoubleTap: () => showTowerSkillInfo(context, ref, id),
-              child: tile0)
+              child: tile0,
+            )
           : tile0;
     }
 
@@ -269,30 +312,40 @@ class TowerRankDie extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-            tr(ref, lit.isEmpty ? 'tower_rank_die_none' : 'tower_rank_die_lit'),
-            key: const Key('tower_rank_die_title'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          tr(ref, lit.isEmpty ? 'tower_rank_die_none' : 'tower_rank_die_lit'),
+          key: const Key('tower_rank_die_title'),
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
         const SizedBox(height: 6),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (var i = 0; i < faces.length; i++) face(i),
-        ]),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [for (var i = 0; i < faces.length; i++) face(i)],
+        ),
         for (final r in (showNumbers ? numbers : const <dynamic>[]))
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                  border: Border.all(color: inkGold, width: 1.5),
-                  color: inkDark.withValues(alpha: 0.5)),
+                border: Border.all(color: inkGold, width: 1.5),
+                color: inkDark.withValues(alpha: 0.5),
+              ),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 child: Text(
-                    tr(ref, r.key)
-                        .replaceAll('{from}', r.from)
-                        .replaceAll('{to}', r.to),
-                    key: Key('${r.key}_line'),
-                    style: Theme.of(context).textTheme.titleSmall),
+                  tr(
+                    ref,
+                    r.key,
+                  ).replaceAll('{from}', r.from).replaceAll('{to}', r.to),
+                  key: Key('${r.key}_line'),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
               ),
             ),
           ),

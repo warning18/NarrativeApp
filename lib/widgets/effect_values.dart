@@ -10,8 +10,9 @@ import 'package:flutter/material.dart';
 const Color effectRiseColor = Color(0xFFA8CA58);
 const Color effectDropColor = Color(0xFFCF573C);
 
-final RegExp _signedPercent =
-    RegExp(r'[+−\-–][\s \u202f]?\d+(?:[.,]\d+)?[\s \u202f]?%');
+final RegExp _signedPercent = RegExp(
+  r'[+−\-–][\s \u202f]?\d+(?:[.,]\d+)?[\s \u202f]?%',
+);
 
 /// [text] as spans: each signed percentage bold, green for a rise (+) and red
 /// for a drop (−, the minus sign or a hyphen), the rest in [base].
@@ -23,11 +24,15 @@ List<InlineSpan> effectValueSpans(String text, TextStyle? base) {
       spans.add(TextSpan(text: text.substring(at, m.start), style: base));
     }
     final rise = text[m.start] == '+';
-    spans.add(TextSpan(
+    spans.add(
+      TextSpan(
         text: m.group(0),
         style: (base ?? const TextStyle()).copyWith(
-            color: rise ? effectRiseColor : effectDropColor,
-            fontWeight: FontWeight.w800)));
+          color: rise ? effectRiseColor : effectDropColor,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
     at = m.end;
   }
   if (at < text.length) {
@@ -38,8 +43,14 @@ List<InlineSpan> effectValueSpans(String text, TextStyle? base) {
 
 /// A text whose signed percentages are coloured and bold.
 class EffectValueText extends StatelessWidget {
-  const EffectValueText(this.text,
-      {super.key, this.style, this.textAlign, this.maxLines, this.overflow});
+  const EffectValueText(
+    this.text, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  });
 
   final String text;
   final TextStyle? style;

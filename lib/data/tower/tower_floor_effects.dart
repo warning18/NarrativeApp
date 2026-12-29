@@ -96,89 +96,99 @@ List<TowerFloorEffect> towerFloorEffectsOf(TowerRun run, TowerData data) {
   return [
     if (floor.kind == TowerFloorKind.boss)
       TowerFloorEffect(
-          kind: TowerFloorEffectKind.boss,
-          nameKey: descent ? 'descent_floor_boss' : 'tower_floor_boss',
-          lineKey: descent
-              ? 'descent_boss_line_${run.floor}'
-              : 'tower_boss_line_${floor.floor}',
-          red: true,
-          args: n),
+        kind: TowerFloorEffectKind.boss,
+        nameKey: descent ? 'descent_floor_boss' : 'tower_floor_boss',
+        lineKey: descent
+            ? 'descent_boss_line_${run.floor}'
+            : 'tower_boss_line_${floor.floor}',
+        red: true,
+        args: n,
+      ),
     if (floor.kind == TowerFloorKind.warden)
       TowerFloorEffect(
-          kind: TowerFloorEffectKind.warden,
-          nameKey: descent ? 'descent_floor_warden' : 'tower_floor_warden',
-          lineKey: descent
-              ? (run.floor == 18
-                  ? 'descent_boss_line_18'
-                  : 'descent_arrival_warden_line')
-              : towerArrivalWardenLineKey,
-          red: true,
-          args: n),
+        kind: TowerFloorEffectKind.warden,
+        nameKey: descent ? 'descent_floor_warden' : 'tower_floor_warden',
+        lineKey: descent
+            ? (run.floor == 18
+                ? 'descent_boss_line_18'
+                : 'descent_arrival_warden_line')
+            : towerArrivalWardenLineKey,
+        red: true,
+        args: n,
+      ),
     if (floor.ambush)
       const TowerFloorEffect(
-          kind: TowerFloorEffectKind.ambush,
-          nameKey: towerArrivalAmbushKey,
-          lineKey: towerArrivalAmbushLineKey,
-          red: true),
+        kind: TowerFloorEffectKind.ambush,
+        nameKey: towerArrivalAmbushKey,
+        lineKey: towerArrivalAmbushLineKey,
+        red: true,
+      ),
     if (floor.elite || floor.elitePack)
       TowerFloorEffect(
-          kind: TowerFloorEffectKind.elite,
-          // A pack whose foes are all Elites has its own words (QA: the
-          // fight page had none for it).
-          id: floor.elitePack && !floor.elite ? 'elite_pack' : null,
-          nameKey: floor.elitePack && !floor.elite
-              ? 'tower_floor_elite_pack'
-              : 'tower_floor_elite',
-          // No word of a chest where none is dealt (#1792); an Elite door's
-          // waits for the next one.
-          lineKey: towerDoorEliteOf(run) ||
-                  (towerLootFloorOf(run.rules, run.floor) &&
-                      !towerFloorEmptiedOf(run))
-              ? towerArrivalEliteLineKey
-              : towerArrivalElitePlainLineKey,
-          red: true),
+        kind: TowerFloorEffectKind.elite,
+        // A pack whose foes are all Elites has its own words (QA: the
+        // fight page had none for it).
+        id: floor.elitePack && !floor.elite ? 'elite_pack' : null,
+        nameKey: floor.elitePack && !floor.elite
+            ? 'tower_floor_elite_pack'
+            : 'tower_floor_elite',
+        // No word of a chest where none is dealt (#1792); an Elite door's
+        // waits for the next one.
+        lineKey: towerDoorEliteOf(run) ||
+                (towerLootFloorOf(run.rules, run.floor) &&
+                    !towerFloorEmptiedOf(run))
+            ? towerArrivalEliteLineKey
+            : towerArrivalElitePlainLineKey,
+        red: true,
+      ),
     if (towerHexedOf(run))
       const TowerFloorEffect(
-          kind: TowerFloorEffectKind.hex,
-          nameKey: 'tower_hex_tag',
-          lineKey: towerArrivalHexLineKey,
-          red: true),
+        kind: TowerFloorEffectKind.hex,
+        nameKey: 'tower_hex_tag',
+        lineKey: towerArrivalHexLineKey,
+        red: true,
+      ),
     for (final affix in floor.affixes)
       TowerFloorEffect(
-          kind: TowerFloorEffectKind.affix,
-          id: 'affix_${affix.name}',
-          nameKey: affixLabelKey(affix),
-          lineKey: affixDescriptionKey(affix),
-          red: true),
+        kind: TowerFloorEffectKind.affix,
+        id: 'affix_${affix.name}',
+        nameKey: affixLabelKey(affix),
+        lineKey: affixDescriptionKey(affix),
+        red: true,
+      ),
     if (weather?.effects.effectKey case final effect?)
       TowerFloorEffect(
-          kind: TowerFloorEffectKind.weather,
-          nameKey: 'weather_${weather!.sky.kind.name}',
-          lineKey: effect,
-          args: weather.effects.effectArgs,
-          red: false),
+        kind: TowerFloorEffectKind.weather,
+        nameKey: 'weather_${weather!.sky.kind.name}',
+        lineKey: effect,
+        args: weather.effects.effectArgs,
+        red: false,
+      ),
     if (weather != null && weather.stormCertain)
       TowerFloorEffect(
-          kind: TowerFloorEffectKind.storm,
-          nameKey: 'anomaly_${weather.anomaly!.anomaly.id}',
-          lineKey: 'anomaly_omen_storm',
-          red: true,
-          args: {'name': 'anomaly_${weather.anomaly!.anomaly.id}'}),
+        kind: TowerFloorEffectKind.storm,
+        nameKey: 'anomaly_${weather.anomaly!.anomaly.id}',
+        lineKey: 'anomaly_omen_storm',
+        red: true,
+        args: {'name': 'anomaly_${weather.anomaly!.anomaly.id}'},
+      ),
     if (!floor.ambush)
       if (towerConditionOf(run, floor) case final condition?)
         TowerFloorEffect(
-            kind: TowerFloorEffectKind.condition,
-            id: 'condition_${condition.name}',
-            nameKey: conditionLabelKey(condition),
-            lineKey: conditionDescriptionKey(condition),
-            red: condition == BattlefieldCondition.ambush ||
-                condition == BattlefieldCondition.dark),
+          kind: TowerFloorEffectKind.condition,
+          id: 'condition_${condition.name}',
+          nameKey: conditionLabelKey(condition),
+          lineKey: conditionDescriptionKey(condition),
+          red: condition == BattlefieldCondition.ambush ||
+              condition == BattlefieldCondition.dark,
+        ),
     for (final level in towerHeatCursesOf(run.heat))
       TowerFloorEffect(
-          kind: TowerFloorEffectKind.heat,
-          id: 'heat_${level.nameKey}',
-          nameKey: level.nameKey,
-          lineKey: level.lineKey,
-          red: false),
+        kind: TowerFloorEffectKind.heat,
+        id: 'heat_${level.nameKey}',
+        nameKey: level.nameKey,
+        lineKey: level.lineKey,
+        red: false,
+      ),
   ];
 }

@@ -242,24 +242,33 @@ int _castSpellIfWorth(
 
   int baseCostOf(SpellSpec spell) =>
       max(
-          1,
-          (ashWell
-                  ? ashWellSpellCost(signs.spellCost(spell.manaCost))
-                  : signs.spellCost(spell.manaCost)) -
-              spellDiscount) +
+        1,
+        (ashWell
+                ? ashWellSpellCost(signs.spellCost(spell.manaCost))
+                : signs.spellCost(spell.manaCost)) -
+            spellDiscount,
+      ) +
       (simSpellCostDelta[spell.id] ?? 0) +
       simSpellStep * simSpellsThisRound;
   // Two Hands: once a round, a spell of another element than the last
   // costs 1 less.
   int costOf(SpellSpec spell) => drawerStarters
-      ? drawerTwoHandsCost(baseCostOf(spell), spell.element,
-          lastElement: simDrawerLastElement, used: simDrawerHandsUsed)
+      ? drawerTwoHandsCost(
+          baseCostOf(spell),
+          spell.element,
+          lastElement: simDrawerLastElement,
+          used: simDrawerHandsUsed,
+        )
       : baseCostOf(spell);
   // Open Vein: the one mana the pool is short of, paid in health.
   bool vein(SpellSpec spell) =>
       drawerStarters &&
-      drawerVeinCovers(c.mana, costOf(spell), c.currentHealth,
-          used: simDrawerVeinUsed);
+      drawerVeinCovers(
+        c.mana,
+        costOf(spell),
+        c.currentHealth,
+        used: simDrawerVeinUsed,
+      );
   int amountOf(SpellSpec spell) {
     // Rime's Glacier: block equal to the pool (before it is paid).
     if (spell.id == rimeGlacierId) return c.mana;
@@ -323,11 +332,13 @@ int _castSpellIfWorth(
   // The Tower's Kindler only ([kindlerOverheal]): the story's cleric
   // keeps its heal-below-half rule (boss_balance_test).
   if (simKindlerOverheal && kindlerOverheal && onSpellHeal != null) {
-    final heals = affordable
-        .where((s) => s.effect == SpellEffectKind.heal)
-        .toList()
-      ..sort((a, b) => (amountOf(b) / max(1, costOf(b)))
-          .compareTo(amountOf(a) / max(1, costOf(a))));
+    final heals =
+        affordable.where((s) => s.effect == SpellEffectKind.heal).toList()
+          ..sort(
+            (a, b) => (amountOf(b) / max(1, costOf(b))).compareTo(
+              amountOf(a) / max(1, costOf(a)),
+            ),
+          );
     if (heals.isNotEmpty) {
       final amount = amountOf(heals.first);
       onSpellHeal(healed?.call(amount) ?? amount);
@@ -359,10 +370,12 @@ int _castSpellIfWorth(
     for (final spell in chills) {
       final power = spell.status?.magnitude ?? 1;
       final freezes = living
-          .where((e) =>
-              rime.canFreeze(e) &&
-              stacksOf(e.statusEffects, StatusEffectType.chill) + power >=
-                  rimeFreezeStacks)
+          .where(
+            (e) =>
+                rime.canFreeze(e) &&
+                stacksOf(e.statusEffects, StatusEffectType.chill) + power >=
+                    rimeFreezeStacks,
+          )
           .toList();
       if (freezes.isEmpty) continue;
       if (spell.target == SpellTarget.allEnemies) {
@@ -371,7 +384,9 @@ int _castSpellIfWorth(
         }
       } else {
         rime.chill(
-            freezes.reduce((a, b) => a.damage >= b.damage ? a : b), power);
+          freezes.reduce((a, b) => a.damage >= b.damage ? a : b),
+          power,
+        );
       }
       cast(spell);
       return 0;
@@ -398,9 +413,11 @@ int _castSpellIfWorth(
       // Saving for it: no other spell while the pool cannot pay the freeze
       // yet, unless one finishes a foe.
       if (simRimeSaves &&
-          !affordable.any((s) =>
-              s.effect == SpellEffectKind.damage &&
-              living.any((e) => e.health <= amountOf(s)))) {
+          !affordable.any(
+            (s) =>
+                s.effect == SpellEffectKind.damage &&
+                living.any((e) => e.health <= amountOf(s)),
+          )) {
         return 0;
       }
     }
@@ -437,9 +454,11 @@ int _castSpellIfWorth(
     // Rime's bot does not melt its own Chill with Fire.
     if (rime != null &&
         spell.element == 'Fire' &&
-        living.any((e) =>
-            stacksOf(e.statusEffects, StatusEffectType.chill) > 0 ||
-            isFrozen(e.statusEffects))) {
+        living.any(
+          (e) =>
+              stacksOf(e.statusEffects, StatusEffectType.chill) > 0 ||
+              isFrozen(e.statusEffects),
+        )) {
       continue;
     }
     final raw = (amountOf(spell) * fullWell).round();
@@ -469,38 +488,49 @@ int _castSpellIfWorth(
       // Rime: Brittle on a Frozen foe, Rime Bite per Chill.
       final hit = amount + (rime?.spellBonus(e, amount) ?? 0);
       if (clash) {
-        e.landHit(hit, spell.element, round,
-            react: react,
-            reactionTimes: spell.element == 'Fire' ? fireReactionTimes : 1);
+        e.landHit(
+          hit,
+          spell.element,
+          round,
+          react: react,
+          reactionTimes: spell.element == 'Fire' ? fireReactionTimes : 1,
+        );
       } else {
         e.health = max(0, e.health - e.takeHit(hit, spell.element));
       }
       if (e.isAlive) {
         e.statusEffects = burnAfterStrike(
-            e.statusEffects,
-            burnForStrike(
-                faceType: 'Spell',
-                element: spell.element,
-                baseDamage: c.baseDamage,
-                dealt: before - e.health));
+          e.statusEffects,
+          burnForStrike(
+            faceType: 'Spell',
+            element: spell.element,
+            baseDamage: c.baseDamage,
+            dealt: before - e.health,
+          ),
+        );
       }
       // The Tempest Toll: the spell takes back a share as health; the
       // Spire-Fallen's full-Well spell heals too; the Whisper Ledger steals.
       final dealtHere = before - e.health;
       if (e.isAlive && (chillOn || shockOn)) {
-        final stacked = stackAfterHit(e.statusEffects, spell.element,
-            landed: dealtHere,
-            sky: sky,
-            resists: e.resistsStacks,
-            strikerBase: c.baseDamage,
-            roll: random.nextDouble);
+        final stacked = stackAfterHit(
+          e.statusEffects,
+          spell.element,
+          landed: dealtHere,
+          sky: sky,
+          resists: e.resistsStacks,
+          strikerBase: c.baseDamage,
+          roll: random.nextDouble,
+        );
         e.statusEffects = stacked.effects;
         if (stacked.bonus > 0) e.health = max(0, e.health - stacked.bonus);
       }
       final healShare = spellLifeShare + (fullWell > 1 ? fullWellHealShare : 0);
       if (healShare > 0 && dealtHere > 0) {
-        c.currentHealth =
-            min(c.maxHealth, c.currentHealth + (dealtHere * healShare).round());
+        c.currentHealth = min(
+          c.maxHealth,
+          c.currentHealth + (dealtHere * healShare).round(),
+        );
       }
       if (dealtHere > 0) onSpellHit?.call();
       if (spell.element != 'None') e.elementsHit.add(spell.element);

@@ -4,6 +4,7 @@
 // this file only draws them. Paper and ink, one spot of colour: the picked
 // level's ring and the chip's line take the level's flame colour, never red.
 import 'descent_words.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,12 +47,16 @@ String towerHeatName(WidgetRef ref, int heat, {bool descent = false}) =>
         : tr(
             ref,
             towerHeatLevelOf(heat)?.nameKey ??
-                towerKeyFor(towerHeatPlainKey, descent: descent));
+                towerKeyFor(towerHeatPlainKey, descent: descent),
+          );
 
 String _towerHeatLine(WidgetRef ref, int heat, {bool descent = false}) => tr(
-    ref,
-    towerKeyFor(towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey,
-        descent: descent));
+      ref,
+      towerKeyFor(
+        towerHeatLevelOf(heat)?.lineKey ?? towerHeatPlainLineKey,
+        descent: descent,
+      ),
+    );
 
 /// "1.25", "1.5", "2": no trailing zero (the French comma comes from the
 /// reader's language).
@@ -146,7 +151,8 @@ class TowerHeatPicker extends ConsumerWidget {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child:
-                                _flames(h, on ? _towerHeatColor(h) : inkPaper)),
+                                _flames(h, on ? _towerHeatColor(h) : inkPaper),
+                          ),
               ),
               Expanded(
                 child: Column(
@@ -163,10 +169,14 @@ class TowerHeatPicker extends ConsumerWidget {
                       locked
                           ? tr(
                               ref,
-                              towerKeyFor('tower_heat_locked',
-                                  descent: descent),
-                            ).replaceAll('{heat}',
-                              towerHeatName(ref, h - 1, descent: descent))
+                              towerKeyFor(
+                                'tower_heat_locked',
+                                descent: descent,
+                              ),
+                            ).replaceAll(
+                              '{heat}',
+                              towerHeatName(ref, h - 1, descent: descent),
+                            )
                           : _towerHeatLine(ref, h, descent: descent),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: locked ? inkGrey : inkPaper,
@@ -219,34 +229,50 @@ class TowerHeatRecord extends ConsumerWidget {
       key: const Key('tower_heat_record'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr(ref, 'tower_heat_by_calling'),
-            style: theme.textTheme.labelMedium?.copyWith(color: inkGrey)),
+        Text(
+          tr(ref, 'tower_heat_by_calling'),
+          style: theme.textTheme.labelMedium?.copyWith(color: inkGrey),
+        ),
         const SizedBox(height: 6),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final e in entries)
-            Container(
-              key: Key('tower_heat_record_${e.key}'),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(towerSeamRadius),
-                color: inkBlack,
-                border: Border.all(color: _towerHeatColor(e.value), width: 1.5),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (e.value > 0) ...[
-                  const PixelGlyph(PixelGlyphs.towerHeat, size: IconSize.s16),
-                  const SizedBox(width: 4),
-                ],
-                Flexible(
-                  child: Text(
-                    '${name(e.key)} · ${towerHeatName(ref, e.value)}',
-                    style:
-                        theme.textTheme.labelLarge?.copyWith(color: inkPaper),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final e in entries)
+              Container(
+                key: Key('tower_heat_record_${e.key}'),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(towerSeamRadius),
+                  color: inkBlack,
+                  border: Border.all(
+                    color: _towerHeatColor(e.value),
+                    width: 1.5,
                   ),
                 ),
-              ]),
-            ),
-        ]),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (e.value > 0) ...[
+                      const PixelGlyph(
+                        PixelGlyphs.towerHeat,
+                        size: IconSize.s16,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Flexible(
+                      child: Text(
+                        '${name(e.key)} · ${towerHeatName(ref, e.value)}',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: inkPaper,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -315,7 +341,9 @@ Future<void> _showTowerHeatCurses(
           child: Padding(
             // The text keeps clear of the frame's ring.
             padding: EdgeInsets.symmetric(
-                horizontal: frame.inset + 6, vertical: frame.inset + 4),
+              horizontal: frame.inset + 6,
+              vertical: frame.inset + 4,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

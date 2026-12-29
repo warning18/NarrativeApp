@@ -18,9 +18,11 @@ extension _FightGround on _FightScreenState {
 
   /// Where this fight is drawn (fight_ground_rule.dart): the scene's own
   /// stage, the place's, a town's streets, the biome's, open country.
-  FightStage _stageHere() =>
-      fightStageAt(ref.read(geographyProvider), _placeIdHere(),
-          forcedStage: widget.modifiers.forcedStage);
+  FightStage _stageHere() => fightStageAt(
+        ref.read(geographyProvider),
+        _placeIdHere(),
+        forcedStage: widget.modifiers.forcedStage,
+      );
 
   /// The light this fight is fought in (see place_traits.dart): the place's,
   /// else the day's.
@@ -47,11 +49,12 @@ extension _FightGround on _FightScreenState {
     // A Tower fight plays the Tide, as the bot does (towerBotFight: no
     // place, no context).
     if (!modifiers.isTest) {
-      _length.rule = fightContextRuleFor(modifiers,
-          placeRulesOpen: ref
-              .read(playerSessionProvider)
-              .featureOpen(GameFeature.placeRules),
-          placeRule: _contextRuleHere);
+      _length.rule = fightContextRuleFor(
+        modifiers,
+        placeRulesOpen:
+            ref.read(playerSessionProvider).featureOpen(GameFeature.placeRules),
+        placeRule: _contextRuleHere,
+      );
     }
     final forced = modifiers.forcedAnomaly;
     if (forced != null) {
@@ -75,12 +78,15 @@ extension _FightGround on _FightScreenState {
   /// The rule this fight plays by its place and foe (fight_ground_rule.dart):
   /// the watch in a city, a holy place's ground, the stage's own, the Tide
   /// where none applies or a boss is fought.
-  ContextRule _contextRuleHere() =>
-      fightGroundAt(ref.read(geographyProvider), _placeIdHere(),
-              forcedStage: _stage,
-              bossFight: isBossFight(widget._allEnemyEntries,
-                  zoneBoss: widget.modifiers.isZoneBoss))
-          .rule;
+  ContextRule _contextRuleHere() => fightGroundAt(
+        ref.read(geographyProvider),
+        _placeIdHere(),
+        forcedStage: _stage,
+        bossFight: isBossFight(
+          widget._allEnemyEntries,
+          zoneBoss: widget.modifiers.isZoneBoss,
+        ),
+      ).rule;
 
   /// The context rule as a round starts (context_rules.dart): its omen the
   /// round before it rises, its level as it rises, the ground's toll on
@@ -97,19 +103,27 @@ extension _FightGround on _FightScreenState {
       if (round == foeRuleStartRound &&
           !boss &&
           foeKindOf(enemy.data) == FoeKind.beast) {
-        entries.add(_LogEntry(
-            trFor(lang, 'foe_tiring_log')
-                .replaceAll('{name}', enemy.displayName),
-            _LogKind.info));
+        entries.add(
+          _LogEntry(
+            trFor(
+              lang,
+              'foe_tiring_log',
+            ).replaceAll('{name}', enemy.displayName),
+            _LogKind.info,
+          ),
+        );
       }
       final dust = crumble(enemy.data, enemy.maxHealth, round, boss: boss);
       if (dust > 0) {
         enemy.currentHealth = afterTick(enemy.currentHealth, dust);
-        entries.add(_LogEntry(
+        entries.add(
+          _LogEntry(
             trFor(lang, 'foe_crumbles_log')
                 .replaceAll('{name}', enemy.displayName)
                 .replaceAll('{n}', '$dust'),
-            _LogKind.playerDamage));
+            _LogKind.playerDamage,
+          ),
+        );
       }
     }
     if (round == tideStartRound &&
@@ -123,21 +137,26 @@ extension _FightGround on _FightScreenState {
     final start =
         rule == ContextRule.risingWater ? waterStartRound : risingStartRound;
     if (round == start - 1) {
-      entries
-          .add(_LogEntry(trFor(lang, 'context_${stem}_omen'), _LogKind.info));
+      entries.add(
+        _LogEntry(trFor(lang, 'context_${stem}_omen'), _LogKind.info),
+      );
     }
     if (rule.guardsCome(round)) {
       int sum(Iterable<int> values) => values.fold(0, (a, b) => a + b);
       final ahead = partyAheadOnHealth(
         partyHealth: sum(_party.map((m) => max(0, m.currentHealth))),
         partyMax: sum(_party.map((m) => m.maxHealth)),
-        enemyHealth:
-            sum(_enemies.where((e) => e.isAlive).map((e) => e.currentHealth)),
+        enemyHealth: sum(
+          _enemies.where((e) => e.isAlive).map((e) => e.currentHealth),
+        ),
         enemyMax: sum(_enemies.map((e) => e.maxHealth)),
       );
-      entries.add(_LogEntry(
+      entries.add(
+        _LogEntry(
           trFor(lang, ahead ? 'context_guards_won_log' : 'context_guards_log'),
-          _LogKind.info));
+          _LogKind.info,
+        ),
+      );
       if (ahead) {
         for (final e in _enemies.where((e) => e.isAlive)) {
           e.fled = true;
@@ -151,18 +170,25 @@ extension _FightGround on _FightScreenState {
         ? level > 0 && level <= waterMaxLevel && round < start + waterMaxLevel
         : level > 0;
     if (!rising) return null;
-    entries.add(_LogEntry(
+    entries.add(
+      _LogEntry(
         trFor(lang, 'context_${stem}_log').replaceAll('{n}', '$level'),
-        _LogKind.info));
+        _LogKind.info,
+      ),
+    );
     // The mist's and the heat's toll, on both sides: it never finishes.
     final party = _party.where((m) => !m.isKnockedOut);
     for (final member in party) {
-      member.currentHealth =
-          afterTick(member.currentHealth, rule.tick(member.maxHealth, round));
+      member.currentHealth = afterTick(
+        member.currentHealth,
+        rule.tick(member.maxHealth, round),
+      );
     }
     for (final enemy in _enemies.where((e) => e.isAlive)) {
-      enemy.currentHealth =
-          afterTick(enemy.currentHealth, rule.tick(enemy.maxHealth, round));
+      enemy.currentHealth = afterTick(
+        enemy.currentHealth,
+        rule.tick(enemy.maxHealth, round),
+      );
     }
     return null;
   }
@@ -173,9 +199,11 @@ extension _FightGround on _FightScreenState {
   /// never in a boss's fight, and never the finishing blow.
   void _reinforcements(List<_LogEntry> entries, AppLanguage lang, int round) {
     final bossFight = widget.modifiers.isZoneBoss ||
-        _enemies.any((e) =>
-            isBossEnemy(e.enemyId, e.data) ||
-            zoneBossEnemyIds.contains(e.enemyId));
+        _enemies.any(
+          (e) =>
+              isBossEnemy(e.enemyId, e.data) ||
+              zoneBossEnemyIds.contains(e.enemyId),
+        );
     if (!reinforcementsCome(round, bossFight: bossFight)) return;
     final geography = ref.read(geographyProvider);
     final politics = ref.read(politicsProvider);
@@ -193,11 +221,15 @@ extension _FightGround on _FightScreenState {
         enemy.currentHealth = afterTick(enemy.currentHealth, blow);
         struck = max(struck, blow);
       }
-      entries.add(_LogEntry(
-          trFor(lang, 'reinforce_allies_log')
-              .replaceAll('{of}', clan)
-              .replaceAll('{n}', '$struck'),
-          _LogKind.playerDamage));
+      entries.add(
+        _LogEntry(
+          trFor(
+            lang,
+            'reinforce_allies_log',
+          ).replaceAll('{of}', clan).replaceAll('{n}', '$struck'),
+          _LogKind.playerDamage,
+        ),
+      );
     } else {
       var struck = 0;
       for (final member in _party.where((m) => !m.isKnockedOut)) {
@@ -205,11 +237,15 @@ extension _FightGround on _FightScreenState {
         member.currentHealth = afterTick(member.currentHealth, blow);
         struck = max(struck, blow);
       }
-      entries.add(_LogEntry(
-          trFor(lang, 'reinforce_foes_log')
-              .replaceAll('{of}', clan)
-              .replaceAll('{n}', '$struck'),
-          _LogKind.enemyDamage));
+      entries.add(
+        _LogEntry(
+          trFor(
+            lang,
+            'reinforce_foes_log',
+          ).replaceAll('{of}', clan).replaceAll('{n}', '$struck'),
+          _LogKind.enemyDamage,
+        ),
+      );
     }
   }
 
@@ -220,13 +256,21 @@ extension _FightGround on _FightScreenState {
   /// [amount] of [element] after the day's sky and the anomaly (when it is
   /// upon the fight), struck by the party or by an enemy.
   /// [round]: the round it lands in, this one when not said.
-  int _groundDamage(int amount, String element,
-      {required bool byParty, int? round}) {
+  int _groundDamage(
+    int amount,
+    String element, {
+    required bool byParty,
+    int? round,
+  }) {
     final skied = _sky.damage(amount, element);
     final plan = _anomaly;
     if (plan == null) return skied;
-    return plan.damage(skied, element,
-        byParty: byParty, round: round ?? _roundsStarted);
+    return plan.damage(
+      skied,
+      element,
+      byParty: byParty,
+      round: round ?? _roundsStarted,
+    );
   }
 
   /// What is taken off the party's Perception by the sky and the anomaly.
@@ -250,34 +294,47 @@ extension _FightGround on _FightScreenState {
       case AnomalyPhase.quiet:
         return;
       case AnomalyPhase.omen:
-        final omen = trFor(lang, 'anomaly_omen_${plan.anomaly.family.name}')
-            .replaceAll('{name}', name);
+        final omen = trFor(
+          lang,
+          'anomaly_omen_${plan.anomaly.family.name}',
+        ).replaceAll('{name}', name);
         final favour = trFor(
-            lang, _readsTheOmen ? _favourKey(plan) : 'anomaly_for_unknown');
+          lang,
+          _readsTheOmen ? _favourKey(plan) : 'anomaly_for_unknown',
+        );
         entries.add(_LogEntry('$omen $favour', _LogKind.info));
-        _showAnomalyToast(_AnomalyToast(
+        _showAnomalyToast(
+          _AnomalyToast(
             family: plan.anomaly.family,
             omen: true,
             title: omen,
-            line: favour));
+            line: favour,
+          ),
+        );
       case AnomalyPhase.active:
         if (round == plan.onset) {
           final effect = anomalyEffectText(plan, lang).join(' · ');
           entries.add(_LogEntry('$name: $effect', _LogKind.phase));
-          _showAnomalyToast(_AnomalyToast(
+          _showAnomalyToast(
+            _AnomalyToast(
               family: plan.anomaly.family,
               omen: false,
               // French sets a narrow no-break space before "!".
               title: lang == AppLanguage.fr ? '$name\u202F!' : '$name!',
               line: effect,
-              rounds: plan.rounds));
+              rounds: plan.rounds,
+            ),
+          );
         }
         _applyTicks(plan, name, entries, lang);
       case AnomalyPhase.over:
         if (round == plan.last + 1) {
-          entries.add(_LogEntry(
+          entries.add(
+            _LogEntry(
               trFor(lang, 'anomaly_over').replaceAll('{name}', name),
-              _LogKind.info));
+              _LogKind.info,
+            ),
+          );
         }
     }
   }
@@ -288,8 +345,12 @@ extension _FightGround on _FightScreenState {
         null => 'anomaly_for_both',
       };
 
-  void _applyTicks(FieldAnomalyPlan plan, String name, List<_LogEntry> entries,
-      AppLanguage lang) {
+  void _applyTicks(
+    FieldAnomalyPlan plan,
+    String name,
+    List<_LogEntry> entries,
+    AppLanguage lang,
+  ) {
     final style = anomalyVfxStyle(plan.anomaly);
     var delay = 0;
     for (final hit in plan.ticksAt(_roundsStarted)) {
@@ -313,14 +374,25 @@ extension _FightGround on _FightScreenState {
             you: member.isPlayer,
             change: change,
             mend: hit.mend,
-            round: _roundsStarted
+            round: _roundsStarted,
           ));
-          _fx(hit.mend ? VfxStyle.heal : style, _memberAimKey(member.id),
-              delayMs: delay += 140,
-              text: '${hit.mend ? '+' : '-'}$change',
-              textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.hurt);
-          entries.add(_tickEntry(lang, hit.mend, name, member.displayName,
-              change, hit.mend ? _LogKind.playerHeal : _LogKind.enemyDamage));
+          _fx(
+            hit.mend ? VfxStyle.heal : style,
+            _memberAimKey(member.id),
+            delayMs: delay += 140,
+            text: '${hit.mend ? '+' : '-'}$change',
+            textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.hurt,
+          );
+          entries.add(
+            _tickEntry(
+              lang,
+              hit.mend,
+              name,
+              member.displayName,
+              change,
+              hit.mend ? _LogKind.playerHeal : _LogKind.enemyDamage,
+            ),
+          );
         }
       } else {
         final living = [
@@ -342,16 +414,27 @@ extension _FightGround on _FightScreenState {
             you: false,
             change: change,
             mend: hit.mend,
-            round: _roundsStarted
+            round: _roundsStarted,
           ));
-          _fx(hit.mend ? VfxStyle.heal : style, _enemyAimKey(enemy.key),
-              // Never over a wind-up's ring: a foe holding a blow takes its
-              // heal a beat later.
-              delayMs: delay += 140 + (enemy.chargedBlow != null ? 900 : 0),
-              text: '${hit.mend ? '+' : '-'}$change',
-              textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.damage);
-          entries.add(_tickEntry(lang, hit.mend, name, enemy.displayName,
-              change, hit.mend ? _LogKind.enemyDamage : _LogKind.playerDamage));
+          _fx(
+            hit.mend ? VfxStyle.heal : style,
+            _enemyAimKey(enemy.key),
+            // Never over a wind-up's ring: a foe holding a blow takes its
+            // heal a beat later.
+            delayMs: delay += 140 + (enemy.chargedBlow != null ? 900 : 0),
+            text: '${hit.mend ? '+' : '-'}$change',
+            textKind: hit.mend ? VfxTextKind.heal : VfxTextKind.damage,
+          );
+          entries.add(
+            _tickEntry(
+              lang,
+              hit.mend,
+              name,
+              enemy.displayName,
+              change,
+              hit.mend ? _LogKind.enemyDamage : _LogKind.playerDamage,
+            ),
+          );
         }
       }
     }
@@ -363,8 +446,14 @@ extension _FightGround on _FightScreenState {
     return [living[_random.nextInt(living.length)]];
   }
 
-  _LogEntry _tickEntry(AppLanguage lang, bool mend, String name, String who,
-      int amount, _LogKind kind) {
+  _LogEntry _tickEntry(
+    AppLanguage lang,
+    bool mend,
+    String name,
+    String who,
+    int amount,
+    _LogKind kind,
+  ) {
     return _LogEntry(
       trFor(lang, mend ? 'anomaly_mends_line' : 'anomaly_hurts_line')
           .replaceAll('{name}', name)
@@ -384,8 +473,10 @@ extension _FightGround on _FightScreenState {
     if (override != null) return override;
     final place = fightPlaceOf(widget.modifiers, _placeIdHere());
     return fightPlateAsset(
-        _stage, ref.read(geographyProvider).locationOf(place)?.id,
-        placeId: place);
+      _stage,
+      ref.read(geographyProvider).locationOf(place)?.id,
+      placeId: place,
+    );
   }
 
   /// The stage whose ground skin the dice board wears: the stage's own, the
@@ -454,33 +545,35 @@ extension _FightGround on _FightScreenState {
   /// camera's x), across the upper part of the screen and faded into the
   /// stage's ground below, standing still.
   Widget _buildLand(List<SideLayer> layers) {
-    return LayoutBuilder(builder: (context, box) {
-      final height = (box.maxHeight * 0.5).clamp(160.0, 340.0);
-      return Align(
-        alignment: Alignment.topCenter,
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (rect) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            // Softer than the scene is on its own, so the names and bars
-            // over it keep their contrast.
-            colors: [
-              Color(0xB3FFFFFF),
-              Color(0xB3FFFFFF),
-              Palette.alpha00Paper100
-            ],
-            stops: [0, 0.6, 1],
-          ).createShader(rect),
-          child: SideViewScene(
-            key: const Key('fight_land'),
-            layers: layers,
-            moving: false,
-            height: height,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final height = (box.maxHeight * 0.5).clamp(160.0, 340.0);
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              // Softer than the scene is on its own, so the names and bars
+              // over it keep their contrast.
+              colors: [
+                Color(0xB3FFFFFF),
+                Color(0xB3FFFFFF),
+                Palette.alpha00Paper100,
+              ],
+              stops: [0, 0.6, 1],
+            ).createShader(rect),
+            child: SideViewScene(
+              key: const Key('fight_land'),
+              layers: layers,
+              moving: false,
+              height: height,
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   /// The sky the fight draws: the day's, or in the Tower the floor's own
@@ -581,8 +674,9 @@ extension _FightGround on _FightScreenState {
         child: SizedBox.expand(
           key: _atmosphereKey,
           child: AnomalyAtmosphere(
-              family: plan.anomaly.family,
-              level: phase == AnomalyPhase.omen ? 0.3 : 1.0),
+            family: plan.anomaly.family,
+            level: phase == AnomalyPhase.omen ? 0.3 : 1.0,
+          ),
         ),
       ),
     );
@@ -630,10 +724,12 @@ extension _FightGround on _FightScreenState {
         ),
         child: CompositedTransformTarget(
           link: _toastLink,
-          child: LayoutBuilder(builder: (_, c) {
-            _toastWidth = c.maxWidth;
-            return const SizedBox(width: double.infinity, height: 0);
-          }),
+          child: LayoutBuilder(
+            builder: (_, c) {
+              _toastWidth = c.maxWidth;
+              return const SizedBox(width: double.infinity, height: 0);
+            },
+          ),
         ),
       ),
     );
@@ -646,50 +742,66 @@ extension _FightGround on _FightScreenState {
       key: Key(toast.omen ? 'anomaly_toast_omen' : 'anomaly_toast_active'),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-          color: inkBlack.withValues(alpha: 0.92),
-          border: Border.all(color: toast.omen ? inkGold : inkRed, width: 2),
-          borderRadius: BorderRadius.circular(6)),
-      child: Row(children: [
-        Container(
-          width: 38,
-          height: 38,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
+        color: inkBlack.withValues(alpha: 0.92),
+        border: Border.all(color: toast.omen ? inkGold : inkRed, width: 2),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
               border: Border.all(color: inkPaper, width: 1.5),
-              borderRadius: BorderRadius.circular(4)),
-          child: Icon(anomalyIcon(toast.family),
-              size: IconSize.s32 - 8, color: inkPaper),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Icon(
+              anomalyIcon(toast.family),
+              size: IconSize.s32 - 8,
+              color: inkPaper,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(toast.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: (theme.textTheme.titleSmall ?? const TextStyle())
-                        .copyWith(
-                            fontFamily: inked ? InkFonts.display : null,
-                            color: inkPaper)),
-                Text(toast.line,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: (theme.textTheme.bodySmall ?? const TextStyle())
-                        .copyWith(color: inkGrey)),
-              ]),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          color: toast.omen ? inkGold : inkRed,
-          child: Text(toast.omen ? '!' : '${toast.rounds}',
+                Text(
+                  toast.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: (theme.textTheme.titleSmall ?? const TextStyle())
+                      .copyWith(
+                    fontFamily: inked ? InkFonts.display : null,
+                    color: inkPaper,
+                  ),
+                ),
+                Text(
+                  toast.line,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: (theme.textTheme.bodySmall ?? const TextStyle())
+                      .copyWith(color: inkGrey),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            color: toast.omen ? inkGold : inkRed,
+            child: Text(
+              toast.omen ? '!' : '${toast.rounds}',
               style: TextStyle(
-                  fontFamily: inked ? InkFonts.display : null,
-                  fontWeight: FontWeight.w800,
-                  color: toast.omen ? inkBlack : inkPaper)),
-        ),
-      ]),
+                fontFamily: inked ? InkFonts.display : null,
+                fontWeight: FontWeight.w800,
+                color: toast.omen ? inkBlack : inkPaper,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -742,10 +854,12 @@ extension _FightGround on _FightScreenState {
       subtitle: soon,
       // The Tower and the Descent: the side stays unsaid here too while the
       // omen cannot be read (#1842).
-      tip: anomalyEffectText(plan, lang,
-              knowsSide: reads || !widget.modifiers.tower,
-              strikeNote: widget.modifiers.tower)
-          .join('\n'),
+      tip: anomalyEffectText(
+        plan,
+        lang,
+        knowsSide: reads || !widget.modifiers.tower,
+        strikeNote: widget.modifiers.tower,
+      ).join('\n'),
     );
   }
 
@@ -757,8 +871,10 @@ extension _FightGround on _FightScreenState {
         ? trFor(lang, 'stage_${_stage.name}')
         : (ref.read(towerProvider).value?.run?.isDescent ?? false)
             // The Green Descent says its own name and depth (QA #1728).
-            ? trFor(lang, 'descent_fight_ground')
-                .replaceAll('{n}', '${tower.floor}')
+            ? trFor(
+                lang,
+                'descent_fight_ground',
+              ).replaceAll('{n}', '${tower.floor}')
             : trFor(lang, 'tower_fight_ground')
                 .replaceAll('{n}', '${tower.floor}');
   }
@@ -773,29 +889,35 @@ extension _FightGround on _FightScreenState {
       mainAxisSize: MainAxisSize.min,
       children: [
         FitTitle('${tr(ref, 'fight_prefix')}: ${_battleTitle()}'),
-        LayoutBuilder(builder: (context, box) {
-          final style = Theme.of(context).textTheme.labelSmall;
-          var line = '${_groundName(lang)}$sky';
-          // The Descent's line, shortened only when the full one does not
-          // fit (French at 360, 2.10.438).
-          final descent =
-              ref.read(towerProvider).value?.run?.isDescent ?? false;
-          final tower = FightPlateOverride.maybeOf(context);
-          if (descent && tower != null) {
-            final painter = TextPainter(
-              text: TextSpan(text: line, style: style),
-              textDirection: Directionality.of(context),
-              textScaler: MediaQuery.textScalerOf(context),
-              maxLines: 1,
-            )..layout();
-            if (painter.width > box.maxWidth) {
-              line =
-                  '${trFor(lang, 'descent_fight_ground_short').replaceAll('{n}', '${tower.floor}')}$sky';
+        LayoutBuilder(
+          builder: (context, box) {
+            final style = Theme.of(context).textTheme.labelSmall;
+            var line = '${_groundName(lang)}$sky';
+            // The Descent's line, shortened only when the full one does not
+            // fit (French at 360, 2.10.438).
+            final descent =
+                ref.read(towerProvider).value?.run?.isDescent ?? false;
+            final tower = FightPlateOverride.maybeOf(context);
+            if (descent && tower != null) {
+              final painter = TextPainter(
+                text: TextSpan(text: line, style: style),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                maxLines: 1,
+              )..layout();
+              if (painter.width > box.maxWidth) {
+                line =
+                    '${trFor(lang, 'descent_fight_ground_short').replaceAll('{n}', '${tower.floor}')}$sky';
+              }
+              painter.dispose();
             }
-            painter.dispose();
-          }
-          return Text(line, key: const Key('fight_ground_strip'), style: style);
-        }),
+            return Text(
+              line,
+              key: const Key('fight_ground_strip'),
+              style: style,
+            );
+          },
+        ),
       ],
     );
   }
@@ -806,8 +928,12 @@ extension _FightGround on _FightScreenState {
 /// [knowsSide] the lines of the side it picks give way to
 /// 'anomaly_for_unknown'. [strikeNote] adds what a percentage counts on for
 /// the party's strikes, when one reaches them (#1842).
-List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang,
-    {bool knowsSide = true, bool strikeNote = false}) {
+List<String> anomalyEffectText(
+  FieldAnomalyPlan plan,
+  AppLanguage lang, {
+  bool knowsSide = true,
+  bool strikeNote = false,
+}) {
   final anomaly = plan.anomaly;
   String pct(num factor) {
     final n = ((factor - 1) * 100).round();
@@ -820,13 +946,12 @@ List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang,
       trFor(lang, 'element_name_${name.toLowerCase()}');
   String who(AnomalySide side) => trFor(lang, 'anomaly_who_${side.name}');
   final lines = <String>[];
-  final elements = {
-    for (final e in anomaly.elements.entries) e.key: e.value,
-  };
+  final elements = {for (final e in anomaly.elements.entries) e.key: e.value};
   if (elements.isNotEmpty) {
-    lines.add([
-      for (final e in elements.entries) '${element(e.key)} ${pct(e.value)}',
-    ].join(', '));
+    lines.add(
+      [for (final e in elements.entries) '${element(e.key)} ${pct(e.value)}']
+          .join(', '),
+    );
   }
   if (anomaly.picksSide && knowsSide) {
     final side = plan.side;
@@ -854,8 +979,10 @@ List<String> anomalyEffectText(FieldAnomalyPlan plan, AppLanguage lang,
     final n = '${tick.mend ? '+' : '−'}${tick.percent}'
         '${lang == AppLanguage.fr ? ' ' : ''}%';
     final one = tick.one ? trFor(lang, 'anomaly_one_suffix') : '';
-    lines.add('${who(plan.side)}${lang == AppLanguage.fr ? ' ' : ''}: '
-        '$n ${trFor(lang, 'anomaly_health_round')}$one');
+    lines.add(
+      '${who(plan.side)}${lang == AppLanguage.fr ? ' ' : ''}: '
+      '$n ${trFor(lang, 'anomaly_health_round')}$one',
+    );
   }
   if (!knowsSide && anomaly.picksSide) {
     lines.add(trFor(lang, 'anomaly_for_unknown'));

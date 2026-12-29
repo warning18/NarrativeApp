@@ -34,13 +34,16 @@ String fightEffectRule(AppLanguage lang, FightEffect effect) =>
 /// [damage] the fighter's own blow (a weaken then says how much it cuts).
 /// [cutting] the Chill stacks left when the fighter strikes (a foe's falls by
 /// one first), [n] unless said. '' for an effect with no number to say.
-String fightEffectImpact(AppLanguage lang, FightEffect effect,
-    {int n = 0,
-    int turns = 0,
-    int damage = 0,
-    int max = 3,
-    int? cutting,
-    StatusTick? tick}) {
+String fightEffectImpact(
+  AppLanguage lang,
+  FightEffect effect, {
+  int n = 0,
+  int turns = 0,
+  int damage = 0,
+  int max = 3,
+  int? cutting,
+  StatusTick? tick,
+}) {
   String fill(String key, Map<String, String> values) {
     var out = trFor(lang, key);
     values.forEach((k, v) => out = out.replaceAll('{$k}', v));
@@ -59,7 +62,7 @@ String fightEffectImpact(AppLanguage lang, FightEffect effect,
               'from': '${tick.base}',
               'n': '${tick.amount}',
               'why': tick.reasons.map((r) => trFor(lang, r)).join(', '),
-              'turns': '${tick.turnsLeft}',
+              'turns': '${tick.turnsLeft}'
             })}$storm';
       }
       return '${fill('impact_burn', {
@@ -84,8 +87,11 @@ String fightEffectImpact(AppLanguage lang, FightEffect effect,
     case FightEffect.weaken:
       final cut = damage > 0 ? (damage * n / 100).round() : 0;
       return cut > 0
-          ? fill(
-              'impact_weaken_dmg', {'d': '$cut', 'n': '$n', 'turns': '$turns'})
+          ? fill('impact_weaken_dmg', {
+              'd': '$cut',
+              'n': '$n',
+              'turns': '$turns',
+            })
           : fill('impact_weaken', {'n': '$n', 'turns': '$turns'});
     case FightEffect.block:
       return fill('impact_block', {'n': '$n'});
@@ -95,11 +101,27 @@ String fightEffectImpact(AppLanguage lang, FightEffect effect,
 }
 
 /// The pop-in's body: the impact now, then the general rule under it.
-String fightEffectBody(AppLanguage lang, FightEffect effect,
-    {int n = 0, int turns = 0, int damage = 0, int max = 3, StatusTick? tick}) {
-  final impact = fightEffectImpact(lang, effect,
-      n: n, turns: turns, damage: damage, max: max, tick: tick);
+String fightEffectBody(
+  AppLanguage lang,
+  FightEffect effect, {
+  int n = 0,
+  int turns = 0,
+  int damage = 0,
+  int max = 3,
+  StatusTick? tick,
+}) {
+  final impact = fightEffectImpact(
+    lang,
+    effect,
+    n: n,
+    turns: turns,
+    damage: damage,
+    max: max,
+    tick: tick,
+  );
   final rule = fightEffectRule(lang, effect);
-  return [if (impact.isNotEmpty) impact, if (rule.isNotEmpty) rule]
-      .join('\n\n');
+  return [
+    if (impact.isNotEmpty) impact,
+    if (rule.isNotEmpty) rule,
+  ].join('\n\n');
 }

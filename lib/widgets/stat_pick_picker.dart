@@ -268,11 +268,14 @@ class _StatPickPickerState extends ConsumerState<StatPickPicker> {
     if (slot != null) {
       final StatPickPreview? now = chosen == null
           ? null
-          : statPickPreviewOf(session, chosen.gains,
+          : statPickPreviewOf(
+              session,
+              chosen.gains,
               tower: widget.tower,
               items: items,
               itemSets: itemSets,
-              signs: signs);
+              signs: signs,
+            );
       String sig(StatPickPreview? p) =>
           p == null ? '' : p.rows.map((r) => '${r.labelKey}${r.after}').join();
       if (sig(now) != sig(slot.value)) {

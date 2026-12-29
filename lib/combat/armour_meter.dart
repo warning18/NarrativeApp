@@ -122,8 +122,10 @@ int armourMeterOpening(int armour, int maxHealth) =>
 /// never past the cap, and never lowered by it.
 int armourMeterRaised(int meter, int block, int maxHealth, {int? cap}) {
   if (block <= 0) return meter;
-  return max(meter,
-      min(cap ?? armourMeterCap(maxHealth), meter + block * _blockScale));
+  return max(
+    meter,
+    min(cap ?? armourMeterCap(maxHealth), meter + block * _blockScale),
+  );
 }
 
 /// A blow of [damage] met by the meter [meter]: what gets through, and the

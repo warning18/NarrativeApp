@@ -50,100 +50,127 @@ class TowerVicaLine extends StatelessWidget {
   Widget _barrier(Rect r, {Key? key}) => Positioned.fromRect(
         rect: r,
         child: GestureDetector(
-            key: key,
-            behavior: HitTestBehavior.opaque,
-            onTap: onClose,
-            child: const SizedBox.expand()),
+          key: key,
+          behavior: HitTestBehavior.opaque,
+          onTap: onClose,
+          child: const SizedBox.expand(),
+        ),
       );
 
   @override
   Widget build(BuildContext context) => SizedBox.expand(
-        child: LayoutBuilder(builder: (context, box) {
-          final all = Offset.zero & box.biggest;
-          // Kept inside the page, so a ring on an edge never makes a box of
-          // negative size.
-          final hole = ring?.inflate(3).intersect(all);
-          return Stack(children: [
-            // The tap that closes is taken here: the page never sees it,
-            // except on the main buttons.
-            _Holes(
-                holes: [for (final t in through) t.intersect(all)],
-                child: Stack(children: [
-                  if (hole == null)
-                    _barrier(all, key: const Key('tower_vica_line_tap'))
-                  else ...[
-                    _barrier(Rect.fromLTRB(0, 0, all.width, hole.top),
-                        key: const Key('tower_vica_line_tap')),
-                    _barrier(
-                        Rect.fromLTRB(0, hole.bottom, all.width, all.height)),
-                    _barrier(
-                        Rect.fromLTRB(0, hole.top, hole.left, hole.bottom)),
-                    _barrier(Rect.fromLTRB(
-                        hole.right, hole.top, all.width, hole.bottom)),
-                  ],
-                ])),
-            for (final t in through)
-              Positioned.fromRect(
-                rect: t,
-                child: Listener(
-                    behavior: HitTestBehavior.translucent,
-                    onPointerUp: (_) => onClose(),
-                    child: const IgnorePointer(child: SizedBox.expand())),
-              ),
-            if (ring != null)
-              Positioned.fromRect(
-                rect: ring!.inflate(3),
-                // The tap goes through to the thing (it does what the line
-                // says) and the line reads away with it.
-                child: Listener(
-                  behavior: HitTestBehavior.translucent,
-                  onPointerUp: (_) => onClose(),
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      key: const Key('tower_vica_line_ring'),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: inkGold, width: 2)),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final all = Offset.zero & box.biggest;
+            // Kept inside the page, so a ring on an edge never makes a box of
+            // negative size.
+            final hole = ring?.inflate(3).intersect(all);
+            return Stack(
+              children: [
+                // The tap that closes is taken here: the page never sees it,
+                // except on the main buttons.
+                _Holes(
+                  holes: [for (final t in through) t.intersect(all)],
+                  child: Stack(
+                    children: [
+                      if (hole == null)
+                        _barrier(all, key: const Key('tower_vica_line_tap'))
+                      else ...[
+                        _barrier(
+                          Rect.fromLTRB(0, 0, all.width, hole.top),
+                          key: const Key('tower_vica_line_tap'),
+                        ),
+                        _barrier(
+                          Rect.fromLTRB(0, hole.bottom, all.width, all.height),
+                        ),
+                        _barrier(
+                          Rect.fromLTRB(0, hole.top, hole.left, hole.bottom),
+                        ),
+                        _barrier(
+                          Rect.fromLTRB(
+                            hole.right,
+                            hole.top,
+                            all.width,
+                            hole.bottom,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                for (final t in through)
+                  Positioned.fromRect(
+                    rect: t,
+                    child: Listener(
+                      behavior: HitTestBehavior.translucent,
+                      onPointerUp: (_) => onClose(),
+                      child: const IgnorePointer(child: SizedBox.expand()),
+                    ),
+                  ),
+                if (ring != null)
+                  Positioned.fromRect(
+                    rect: ring!.inflate(3),
+                    // The tap goes through to the thing (it does what the line
+                    // says) and the line reads away with it.
+                    child: Listener(
+                      behavior: HitTestBehavior.translucent,
+                      onPointerUp: (_) => onClose(),
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          key: const Key('tower_vica_line_ring'),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: inkGold, width: 2),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  left: left,
+                  right: 12,
+                  top: top,
+                  bottom: bottom,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onClose,
+                    child: InkPopupNotice(
+                      pad: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+                      // One flat fill under the portrait and the words.
+                      child: ColoredBox(
+                        color: inkPopupFill,
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              portrait,
+                              key: const Key('tower_vica_line_portrait'),
+                              // Whole pixels: the 64 px picture at one dp a pixel.
+                              width: 64,
+                              height: 64,
+                              filterQuality: FilterQuality.none,
+                              isAntiAlias: false,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                text,
+                                key: const Key('tower_vica_line_text'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                        color: inkPopupText, height: 1.25),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            Positioned(
-              left: left,
-              right: 12,
-              top: top,
-              bottom: bottom,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onClose,
-                child: InkPopupNotice(
-                  pad: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-                  // One flat fill under the portrait and the words.
-                  child: ColoredBox(
-                      color: inkPopupFill,
-                      child: Row(children: [
-                        Image.asset(portrait,
-                            key: const Key('tower_vica_line_portrait'),
-                            // Whole pixels: the 64 px picture at one dp a pixel.
-                            width: 64,
-                            height: 64,
-                            filterQuality: FilterQuality.none,
-                            isAntiAlias: false),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(text,
-                              key: const Key('tower_vica_line_text'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                      color: inkPopupText, height: 1.25)),
-                        ),
-                      ])),
-                ),
-              ),
-            ),
-          ]);
-        }),
+              ],
+            );
+          },
+        ),
       );
 }
 
