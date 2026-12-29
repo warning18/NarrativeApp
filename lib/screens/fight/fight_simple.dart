@@ -3059,9 +3059,13 @@ class _SceneFigure extends StatelessWidget {
                           borderRadius:
                               BorderRadius.all(Radius.elliptical(60, 20))))),
               Positioned.fill(
-                  child: CustomPaint(
-                      key: const Key('fight_figure_painted'),
-                      painter: _SceneFigurePainter(f))),
+                  child: heroBreathAssetOf(asset) != null
+                      // The hero seen from behind breathes slowly (fight_hero_breath.dart);
+                      // the still when it must.
+                      ? HeroBreathLayer(asset: asset, still: f)
+                      : CustomPaint(
+                          key: const Key('fight_figure_painted'),
+                          painter: _SceneFigurePainter(f))),
             ]));
       });
 }

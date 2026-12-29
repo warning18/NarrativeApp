@@ -218,6 +218,7 @@ import 'fight/fight_boss_scene.dart';
 import 'fight/fight_foe_places.dart';
 import 'fight/fight_page_parts.dart';
 import 'fight/fight_boss_anim.dart';
+import 'fight/fight_hero_breath.dart';
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
