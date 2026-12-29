@@ -17806,7 +17806,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Fire B: the tabs behind the bag by the hero; Vica points at it.
   'tower_bag_hint': {
-    AppLanguage.en: 'Tap your bag: I will show you what you carry.',
+    AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
     AppLanguage.fr:
         'Touchez votre sac\u00a0: je vous montre ce que vous portez.',
   },

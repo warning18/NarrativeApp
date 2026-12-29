@@ -158,6 +158,43 @@ String _floorTitleOf(WidgetRef ref, TowerRun run) => run.isDescent
 const double _towerTabsHang = 84;
 
 /// The Tower's floor, in the Tower's night theme (its body below).
+/// Scratch (551 pictures): no bag, no tabs; the ladder by the fire.
+bool p551NoBag = false;
+bool p551Ladder = false;
+
+String p551Doll = 'assets/visuals/heroes/doll/human_cleric_south.png';
+
+class P551Face extends StatelessWidget {
+  const P551Face({super.key});
+  @override
+  Widget build(BuildContext context) => ClipOval(
+      child: OverflowBox(
+          maxWidth: 80,
+          maxHeight: 80,
+          alignment: const Alignment(0, -0.2),
+          child: Image.asset(p551Doll,
+              width: 80, height: 80, filterQuality: FilterQuality.none)));
+}
+
+/// Scratch (551 pictures): the hero's button on a page without the hero.
+class P551HeroButton extends StatelessWidget {
+  const P551HeroButton({super.key, required this.onOpen});
+  final VoidCallback onOpen;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+      key: const Key('p551_hero_button'),
+      onTap: onOpen,
+      onDoubleTap: onOpen,
+      child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+              color: inkDark,
+              border: Border.all(color: inkGold, width: 2),
+              shape: BoxShape.circle),
+          child: const P551Face()));
+}
+
 class TowerFloorScreen extends StatefulWidget {
   const TowerFloorScreen({super.key});
 
@@ -1791,7 +1828,33 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
             // The bookmarks sit over the whole floor (the weather too). By the
             // fire they fold behind the bag (fire B), and open from it.
-            if (!bare || _bookmark != null)
+            if (p551Ladder && fireBare && _bookmark == null && !run.isDescent)
+              Positioned(
+                top: top + 56,
+                left: 8,
+                bottom: 24,
+                width: towerLadderWidth,
+                child: IgnorePointer(
+                  child: TowerLadder(
+                      floor: headFloor,
+                      jump: jump,
+                      forks: _forkMarks(run),
+                      skipped: run.skippedFloors,
+                      skies: towerSkySigns(run),
+                      storm: towerStormSignFloor(run),
+                      best: ref.watch(towerProvider).value?.progress.bestFloor ??
+                          0),
+                ),
+              ),
+            if (p551NoBag && !bare && _bookmark == null)
+              Positioned(
+                top: 2,
+                right: 8,
+                child: P551HeroButton(
+                    onOpen: () =>
+                        setState(() => _bookmark = TowerBookmark.stats)),
+              ),
+            if ((!bare && !p551NoBag) || _bookmark != null)
               Positioned(
                 top: bare ? top : 0,
                 // By the fire the notes button keeps the top right corner
@@ -1837,7 +1900,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                         top: seat.center.dy - 24,
                         child: TowerVicaTarget(
                             id: 'bag',
-                            child: TowerFireBag(onTap: () {
+                            child: p551NoBag ? const SizedBox.shrink() : TowerFireBag(onTap: () {
                               towerInventoryHintSpent();
                               setState(() => _bookmark = TowerBookmark.stats);
                             })),
@@ -1878,7 +1941,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   child: TowerVicaGuide(
                       floorKey: '${run.seed}:${run.floor}',
                       heroHint: bonfire || (merchant && _storeUp != storeKey),
-                      bag: fireBare,
+                      bag: fireBare && !p551NoBag,
                       fills: {
                     if (towerSetbackOnBanner(run, data)?.ability case final a?)
                       '{stat}': tr(ref, '${a}_label'),
@@ -1900,9 +1963,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               Positioned(
                 top: top + 56,
                 right: 10,
-                child: TowerFireBag(
-                    onTap: () =>
-                        setState(() => _bookmark = TowerBookmark.stats)),
+                child: p551NoBag
+                    ? const SizedBox.shrink()
+                    : TowerFireBag(
+                        onTap: () =>
+                            setState(() => _bookmark = TowerBookmark.stats)),
               ),
               if (run.health < towerHeroOf(run, data).maxHealth)
                 Positioned(

@@ -46,6 +46,9 @@ class TowerFoeInfo {
   final String? windUp;
 }
 
+/// Scratch (551 pictures): the foes' names off under the flag.
+bool p551NoNames = false;
+
 class TowerFoeBanner extends ConsumerStatefulWidget {
   const TowerFoeBanner({
     super.key,
@@ -411,7 +414,7 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                                           'tower_foe_banner_guardian'),
                                       style: wordStyle?.copyWith(
                                           color: inkGold, fontSize: 11)),
-                                if (showNames)
+                                if (showNames && !p551NoNames)
                                   Text(names.join(', '),
                                       key: const Key('tower_foe_banner_names'),
                                       textAlign: TextAlign.center,

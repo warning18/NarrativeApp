@@ -43,6 +43,10 @@ import 'tower_motion.dart';
 import 'tower_providers.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
+/// Scratch (551 pictures): the chosen hero at the door, and its label.
+String? p551StartDoll;
+String p551HeroLabel = 'Human Kindler\nChange';
+
 /// The Tower's door, in the Tower's night theme (its body below).
 class TowerStartScreen extends StatelessWidget {
   const TowerStartScreen({super.key});
@@ -453,6 +457,60 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                         )),
                                   ),
                                 )),
+                            if (p551StartDoll case final doll?) ...[
+                              Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: room.height -
+                                      foot -
+                                      _enterHeight -
+                                      (saved ? _continueHeight : 0) -
+                                      (progress.bestFloor == 0 &&
+                                              (!saved ||
+                                                  run.floorsCleared == 0)
+                                          ? 36
+                                          : 0) -
+                                      112,
+                                  height: 108,
+                                  child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        const SizedBox(width: 96),
+                                        Image.asset(doll,
+                                            height: 104,
+                                            fit: BoxFit.contain,
+                                            filterQuality: FilterQuality.none),
+                                        SizedBox(
+                                          width: 96,
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 6, bottom: 6),
+                                            child: DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                  color: inkBlack
+                                                      .withValues(alpha: 0.82),
+                                                  border: Border.all(
+                                                      color: inkIron)),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 4),
+                                                child: Text(p551HeroLabel,
+                                                    style: theme
+                                                        .textTheme.bodySmall
+                                                        ?.copyWith(
+                                                            color: inkPaper,
+                                                            height: 1.2)),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ])),
+                            ],
                             // The Green Descent beside the climb (the setting "Try the
                             // Green Descent", or once the game opens it).
                             if (descentSign)
