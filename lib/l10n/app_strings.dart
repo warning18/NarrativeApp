@@ -2550,12 +2550,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'PV {a} / {b}'
   },
   'tower_bm_level': {AppLanguage.en: 'Level {n}', AppLanguage.fr: 'Niveau {n}'},
-  // The bag by the hero on the fire page (2.10.521): the four tabs behind
-  // it, read out by screen readers.
-  'tower_fire_bag': {
-    AppLanguage.en: 'Bag: stats, gear, dice and spells',
-    AppLanguage.fr: 'Sac\u00a0: caractéristiques, équipement, dés et sorts',
-  },
   'tower_bm_seal_hp': {AppLanguage.en: 'HP', AppLanguage.fr: 'PV'},
   'tower_bm_seal_level': {AppLanguage.en: 'Level', AppLanguage.fr: 'Niveau'},
   'tower_bm_seal_armour': {AppLanguage.en: 'Armour', AppLanguage.fr: 'Armure'},
@@ -4777,6 +4771,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_door_goal': {
     AppLanguage.en: 'Reach the top of the Tower: {n}\u00a0floors.',
     AppLanguage.fr: 'Atteignez le sommet de la Tour\u00a0: {n}\u00a0étages.',
+  },
+  // The hero by the door (2.10.555): the character page again.
+  'tower_change_hero': {
+    AppLanguage.en: 'Change hero',
+    AppLanguage.fr: 'Changer de héros',
   },
   'tower_enter': {
     AppLanguage.en: 'Enter',
@@ -17806,9 +17805,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Fire B: the tabs behind the bag by the hero; Vica points at it.
   'tower_bag_hint': {
-    AppLanguage.en: 'Tap your bag: I will show you what you carry.',
+    AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
     AppLanguage.fr:
-        'Touchez votre sac\u00a0: je vous montre ce que vous portez.',
+        'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
+  },
+  // The hero's panel (2.10.555): what a screen reader says on the hero and
+  // the portrait.
+  'tower_hero_open': {
+    AppLanguage.en: 'Your hero: stats, gear, dice and spells',
+    AppLanguage.fr:
+        'Votre héros\u00a0: caractéristiques, équipement, dés et sorts',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},

@@ -106,6 +106,7 @@ import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
 import 'tower_providers.dart';
 import 'tower_bookmarks.dart';
+import 'tower_hero_portrait.dart';
 import 'tower_fire_bare.dart';
 import 'tower_sky_hole.dart';
 import 'tower_content_foot.dart';
@@ -185,6 +186,13 @@ class _TowerFloorBody extends ConsumerStatefulWidget {
 }
 
 class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
+  /// The hero's panel open on [b] (the hero's double tap or long press, or
+  /// the portrait's tap); Vica's line on it is spent.
+  void _openPanel(TowerBookmark b) {
+    towerInventoryHintSpent();
+    setState(() => _bookmark = b);
+  }
+
   bool _busy = false;
   bool _resumed = false;
 
@@ -1795,20 +1803,51 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                 ),
               )),
             TowerDiscoveryWatch(floor: run.floor, coins: run.coins),
-            // The bookmarks sit over the whole floor (the weather too). By the
-            // fire they fold behind the bag (fire B), and open from it.
-            if (!bare || _bookmark != null)
+            // By the fire, the climb's ladder at the left as on the other
+            // pages (2.10.555); the foe's name over the flag stays.
+            if (fireBare && _bookmark == null)
               Positioned(
-                top: bare ? top : 0,
-                // By the fire the notes button keeps the top right corner
-                // (QA: it lay on the Spells tab): the tabs stand left of it.
-                right: bare ? 6 + feedbackSlotWidth : 6,
-                child: TowerBookmarkTabs(
-                    open: _bookmark,
-                    onTap: (b) {
-                      towerVicaTouched(ref, b.name);
-                      setState(() => _bookmark = _bookmark == b ? null : b);
-                    }),
+                top: top + 56,
+                left: 0,
+                bottom: 24 + MediaQuery.paddingOf(context).bottom,
+                width: towerLadderWidth + 12,
+                child: IgnorePointer(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
+                    child: TowerLadder(
+                        key: const Key('tower_fire_ladder'),
+                        floor: headFloor,
+                        jump: jump,
+                        forks: _forkMarks(run),
+                        skipped: run.skippedFloors,
+                        skies: towerSkySigns(run),
+                        storm: towerStormSignFloor(run),
+                        best: ref
+                                .watch(towerProvider)
+                                .value
+                                ?.progress
+                                .bestFloor ??
+                            0),
+                  ),
+                ),
+              ),
+            // One panel (2.10.555): no tab banners. Where the hero does not
+            // stand, his portrait in the top right corner opens it; by the
+            // fire, the hero himself (below).
+            if (!bare &&
+                _bookmark == null &&
+                !((bonfire || merchant) && run.stallOffer.isEmpty))
+              Positioned(
+                top: 4,
+                right: 8,
+                child: TowerVicaTarget(
+                  id: 'portrait',
+                  child: TowerGainWatch(
+                      child: TowerHeroPortrait(
+                          raceId: run.raceId,
+                          professionId: run.professionId,
+                          onOpen: () => _openPanel(TowerBookmark.stats))),
+                ),
               ),
             if (_bookmark == null &&
                 (bonfire || merchant) &&
@@ -1837,29 +1876,25 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                 child: TowerFireHealth(
                                     now: run.health, max: maxHp))),
                       ),
-                    if (fireBare)
-                      Positioned(
-                        left: seat.left - 50,
-                        top: seat.center.dy - 24,
-                        child: TowerVicaTarget(
-                            id: 'bag',
-                            child: TowerFireBag(onTap: () {
-                              towerInventoryHintSpent();
-                              setState(() => _bookmark = TowerBookmark.stats);
-                            })),
-                      ),
                     Positioned.fromRect(
                       rect: seat,
                       child: TowerVicaTarget(
                         id: 'hero',
-                        child: GestureDetector(
-                          key: const Key('tower_hero_tap'),
-                          behavior: HitTestBehavior.translucent,
-                          onDoubleTap: () {
-                            towerInventoryHintSpent();
-                            setState(() => _bookmark = TowerBookmark.gear);
-                          },
-                        ),
+                        // A double tap opens the panel; a long press too,
+                        // and a screen reader's tap, for who cannot double
+                        // tap.
+                        child: TowerGainWatch(
+                            child: Semantics(
+                          button: true,
+                          label: tr(ref, 'tower_hero_open'),
+                          onTap: () => _openPanel(TowerBookmark.stats),
+                          child: GestureDetector(
+                            key: const Key('tower_hero_tap'),
+                            behavior: HitTestBehavior.translucent,
+                            onDoubleTap: () => _openPanel(TowerBookmark.stats),
+                            onLongPress: () => _openPanel(TowerBookmark.stats),
+                          ),
+                        )),
                       ),
                     ),
                   ]);
@@ -1906,9 +1941,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               Positioned(
                 top: top + 56,
                 right: 10,
-                child: TowerFireBag(
-                    onTap: () =>
-                        setState(() => _bookmark = TowerBookmark.stats)),
+                child: TowerGainWatch(
+                    child: TowerHeroPortrait(
+                        raceId: run.raceId,
+                        professionId: run.professionId,
+                        onOpen: () => _openPanel(TowerBookmark.stats))),
               ),
               if (run.health < towerHeroOf(run, data).maxHealth)
                 Positioned(
@@ -1937,7 +1974,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               ),
             if (_bookmark != null)
               Positioned(
-                top: bare ? top + 82 : 82,
+                top: bare ? top + 56 : 8,
                 left: 8,
                 right: 8,
                 bottom: 8 + MediaQuery.paddingOf(context).bottom,
@@ -1947,7 +1984,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       run: run,
                       data: data,
                       which: _bookmark!,
-                      ribbons: !bare,
                       onSwitch: (b) => setState(() => _bookmark = b),
                       onClose: () => setState(() => _bookmark = null)),
                 ),

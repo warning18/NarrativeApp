@@ -191,8 +191,8 @@ class TowerVicaGuide extends ConsumerStatefulWidget {
   final Set<String> ids;
   final bool heroHint;
 
-  /// The fire's tabs fold behind a bag (fire B): her line on what the hero
-  /// carries points at the bag, and says to tap it.
+  /// By the fire (2.10.555): her line on what the hero carries points at
+  /// the hero, and says to double-tap him.
   final bool bag;
 
   /// The floor she speaks on ('seed:floor'), or null (the start page, the
@@ -270,7 +270,7 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
       _shown = id;
       _shownOn = floorKey;
     }
-    _measure(id == 'hero' ? (widget.bag ? 'bag' : 'hero') : _targetOf[id]);
+    _measure(id == 'hero' ? 'hero' : _targetOf[id]);
     // Where the line sits: on the offer page (the cards' target is in sight)
     // in the column right of the ladder, between the last button and the foot;
     // elsewhere under the bar, so it never lies on the floor's main button,
@@ -287,7 +287,7 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
         for (final k in const [towerVicaKeepId, towerVicaKeepTagsId])
           ..._rectsIn(me, k).map((r) => r.bottom),
       ];
-      final hero = _rectIn(me, widget.bag ? 'bag' : 'hero');
+      final hero = _rectIn(me, 'hero');
       if (keep.isNotEmpty && hero != null) {
         // The floor's main buttons: Fight, and by the fire the foe's flag.
         final floor = [
