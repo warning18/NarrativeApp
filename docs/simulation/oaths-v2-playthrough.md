@@ -185,3 +185,54 @@ What the simulator can't see:
 - what a lost third roll costs a player;
 - choosing an oath to suit a build;
 - a player's timing to keep Crows' Momentum.
+
+## The final rules (rules 38, 2.10.561)
+
+The user's yes of 30 December 2026: set B with the Compact's riposte.
+Measured on the release code (claude/core-561), seeds as above.
+
+- **Dominion**: Attack faces +1/+2/+3, Skill strikes +1/+1/+2; a roll fewer each round.
+- **Vigil**: heal 1/2/3 as each round opens; hits deal 2/3/4 less (never below 1).
+- **Compact**: 25/40/55% of what is blocked is stored and added to the next hit that lands (a hit that lands nothing keeps it); hits deal 2 less.
+- **Mire**: each hit that lands adds 1/2/3 poison to the foe's, up to 4; 3 poison on the hero as each fight opens.
+- **Crows**: Momentum builds twice as fast and survives the first 1/2/3 hits taken each fight; past those, a hit ends it.
+- Growth at floors 15 and 25 (depths 12 and 18); the clan's die at step II; Penitents set aside.
+
+### The natural climb (rules 37 → 38, 3,200 climbs per cell)
+
+| calling | new player, 37 | 38 | change | every unlock, 37 | 38 | change |
+|---|---|---|---|---|---|---|
+| warrior | 4.81 | 5.91 | +1.09 | 28.88 | 34.53 | +5.66 |
+| rogue | 3.78 | 4.53 | +0.75 | 29.31 | 31.19 | +1.87 |
+| ranger | 4.97 | 5.81 | +0.84 | 30.62 | 34.88 | +4.25 |
+| mage | 4.00 | 4.47 | +0.47 | 24.34 | 27.53 | +3.19 |
+| cleric | 4.47 | 5.38 | +0.91 | 20.12 | 22.56 | +2.44 |
+| all | 4.41 | 5.22 | **+0.81** | 26.66 | 30.14 | **+3.48** |
+
+New players stay within the 1.5-point target. The cleric with every unlock
+is at 22.6 %, under its 27 % limit.
+
+### Each oath sworn from floor 1 (every unlock, 800 climbs per cell, about ±3)
+
+| oath | warrior | rogue | ranger | mage | cleric |
+|---|---|---|---|---|---|
+| unsworn | 27.6 | 28.8 | 26.8 | 24.5 | 17.0 |
+| Dominion | 34.1 | 30.5 | 37.4 | 31.8 | 22.0 |
+| Vigil | 35.8 | 34.8 | 31.6 | 30.8 | 19.2 |
+| Compact | 37.1 | 33.1 | 32.9 | 29.9 | 28.4 |
+| Mire | 34.2 | 29.4 | 35.9 | 25.5 | 24.4 |
+| Crows | 34.1 | 29.8 | 32.0 | 30.5 | 21.6 |
+| spread | 3.0 | 5.4 | 5.8 | 6.2 | 9.1 |
+
+No oath falls under unsworn: the nearest are the rogue's Mire (+0.6) and the
+mage's Mire (+1.0). The cleric's Compact leads its other oaths by 4 to 9
+points: its small hits gain most from a stored riposte, and its long fights
+fill the store. The user chose the riposte at 25/40/55 % knowing this
+(20/30/40 % would close the cleric's gap and open the ranger's).
+
+The bot never keeps a Defend face: what fills the Compact's store here is
+the armour and the guard. A player who keeps Defend faces fills it faster.
+
+The live pin (qa_tower_live_pin_test, seeds 1 to 500): no unlocks 31 / 174 /
+8824 (rules 37: 19 / 162 / 8576), all unlocks 140 / 402 / 12426 (133 / 395 /
+12339).
