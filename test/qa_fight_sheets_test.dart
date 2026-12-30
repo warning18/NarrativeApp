@@ -6,6 +6,10 @@
 // no mana row, and every explanation opened at mid-screen over the hero.)
 // Since 2.10.510 the full sheets too (a foe's, the hero's and its log, a
 // spell's, the die's), and the round's line: nobody and nothing covers it.
+// Two sheets are apart (the user's choice of 30 December 2026, the tall
+// version): the effects panel may lie on the hero, his plate and the round's
+// line, never on a foe nor its plate; the glossary, a page to read, on anyone.
+// Both keep their way out in sight.
 // QA_SHEETS_ALL=1: six phones, every calling;
 // QA_SHEETS_OUT=<folder>: pictures; QA_SHEETS_DPR, QA_SHEETS_TEXT: another
 // pixel ratio, another size of text.
@@ -239,7 +243,17 @@ void main() {
               .evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
         ];
+        final reads = up('fight_glossary');
+        final acts = up('fight_effects_panel');
+        if ((reads || acts) &&
+            key('strip_sheet_close').hitTestable().evaluate().isEmpty) {
+          faults.add('$phone, $what: no way out in sight');
+        }
         for (final MapEntry(key: who, value: r) in figures.entries) {
+          // The two tall sheets (see the top).
+          if (reads || acts && (who.contains('hero') || who.contains('line'))) {
+            continue;
+          }
           for (final o in over) {
             final i = o.intersect(r);
             if (i.width > 0 && i.height > 0) {

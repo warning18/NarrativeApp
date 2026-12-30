@@ -176,19 +176,27 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final s = await openStill(
             tester,
-            Still('info', (_) async {}, calling: calling, floor: 24, faces: [
-              skillFace(skill)
-            ], foes: [
-              ('demon_imp', foe('demon_imp', health: 90))
-            ], session: {
-              'maxHealth': 90,
-              'currentHealth': 60,
-              if (calling == 'mage') 'knownSpellIds': _spells,
-            }),
+            Still('info', (_) async {},
+                calling: calling,
+                floor: foeId == _giant ? 15 : 24,
+                faces: [
+                  skillFace(skill)
+                ],
+                foes: [
+                  (foeId, foe(foeId, health: 90))
+                ],
+                session: {
+                  'maxHealth': 90,
+                  'currentHealth': 60,
+                  if (calling == 'mage') 'knownSpellIds': _spells,
+                }),
             lang,
             '',
             size: size,
             bars: bars);
+        expect(keyed((k) => k == 'colossus_hero').evaluate().isNotEmpty,
+            foeId == _giant,
+            reason: 'the page of $foeId');
         final faults = <String>[];
         await s.roll();
 
