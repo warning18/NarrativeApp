@@ -872,7 +872,12 @@ extension _FightRounds on _FightScreenState {
       if (target != null) {
         final armored = target.hasAffix(EnemyAffix.armored);
         // A Flank or a Volley lands every strike harder.
-        final struck = comboDamage(_sky.strike(result.damageDealt), combos);
+        // The Vigil's oath (rules 38): the hero's hits deal less.
+        final costed = _oathStruck(
+            actor, comboDamage(_sky.strike(result.damageDealt), combos));
+        // The Compact's riposte (rules 38): its store rides the hit.
+        final riposte = _oathRiposte(actor, costed);
+        final struck = costed + riposte;
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -909,6 +914,15 @@ extension _FightRounds on _FightScreenState {
           }
         }
         dealt = landed;
+        _oathRiposteSpent(riposte, landed, newEntries, lang);
+        // The Dominion's oath (rules 38): the log says what it added.
+        final blowBonus = actor.isPlayer ? _oathBlowBonus(face) : 0;
+        if (blowBonus > 0 && landed > 0) {
+          newEntries.add(_LogEntry(
+              trFor(lang, 'tower_oath_blow_log')
+                  .replaceAll('{n}', '$blowBonus'),
+              _LogKind.playerDamage));
+        }
         _publishStrike(
             kind: FightHitKind.strike,
             actor: actor,
@@ -930,6 +944,23 @@ extension _FightRounds on _FightScreenState {
           hitsLanded += max(1, blowsLanded);
           // The Crow's Price steals on each hit the player lands.
           if (actor.isPlayer) _crowsHits++;
+          // The Mire's oath (rules 38): the hero's hit poisons.
+          final mire = widget.modifiers.towerOath?.poisonOnHit ?? 0;
+          if (actor.isPlayer && mire > 0 && target.isAlive) {
+            target.statusEffects = applyStatusEffect(
+                target.statusEffects,
+                StatusEffect(
+                    type: StatusEffectType.poison,
+                    remainingTurns: oathMirePoisonTurns,
+                    magnitude: oathMirePoisonAfter(
+                        target.statusEffects
+                            .where((e) => e.type == StatusEffectType.poison)
+                            .fold<int>(0, (m, e) => max(m, e.magnitude)),
+                        mire)));
+            _oathTally.mireLast = target.statusEffects
+                .where((e) => e.type == StatusEffectType.poison)
+                .fold<int>(0, (m, e) => max(m, e.magnitude));
+          }
           // Lifesteal (a Bloodthorn Blade, the full Hollow Court set) and
           // mana on hit (a Siphon Wand) pay out per landed hit.
           final drained = actor.gear.lifestealFor(landed);
@@ -1143,7 +1174,11 @@ extension _FightRounds on _FightScreenState {
 
     if (hitsLanded > 0) {
       final before = _momentum;
-      _momentum = min(_momentumNeeded, _momentum + hitsLanded);
+      // The Crows' oath (rules 38): it builds faster.
+      _momentum = min(
+          _momentumNeeded,
+          _momentum +
+              hitsLanded * (widget.modifiers.towerOath?.momentumRate ?? 1));
       if (before < _momentumNeeded && _momentum >= _momentumNeeded) {
         newEntries.add(
             _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info));
@@ -1409,6 +1444,19 @@ extension _FightRounds on _FightScreenState {
           }
         }
       }
+      // The Vigil's oath (rules 38): the hero heals as the round opens.
+      final vigil = widget.modifiers.towerOath?.roundHeal ?? 0;
+      if (vigil > 0 && member.isPlayer && !member.isKnockedOut) {
+        final before = member.currentHealth;
+        member.currentHealth =
+            min(member.maxHealth, member.currentHealth + vigil);
+        _oathTally.vigil(member.currentHealth - before);
+        if (member.currentHealth > before) {
+          _fx(VfxStyle.heal, _memberAimKey(member.id),
+              text: '+${member.currentHealth - before}',
+              textKind: VfxTextKind.heal);
+        }
+      }
       // The Tower's stun rule: the hero lost the last round, so what would
       // cost this one too falls off (_sittingOut is still the last round's).
       if (widget.modifiers.towerStunRule &&
@@ -1623,14 +1671,19 @@ extension _FightRounds on _FightScreenState {
         final pierce = face.hasKeyword(FaceKeyword.pierce) ||
             result.extras.pierces ||
             _core.piercing;
+        // The Tower oath's cost (rules 38), as on every hero hit.
+        final costed = _oathStruck(player, _sky.strike(result.damageDealt));
+        // The Compact's riposte (rules 38): its store rides the hit.
+        final riposte = _oathRiposte(player, costed);
+        final struck = costed + riposte;
         final damage = pierce
-            ? _sky.strike(result.damageDealt)
-            : strikeDamageAfterAffixes(
-                _sky.strike(result.damageDealt), face.type,
+            ? struck
+            : strikeDamageAfterAffixes(struck, face.type,
                 armored: target.hasAffix(EnemyAffix.armored));
         final landed = _landHitOnEnemy(target, damage, element, entries, lang,
             pierce: pierce, edge: true);
         target.currentHealth = max(0, target.currentHealth - landed);
+        _oathRiposteSpent(riposte, landed, entries, lang);
         _publishStrike(
             kind: FightHitKind.strike,
             actor: player,

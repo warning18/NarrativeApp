@@ -2,6 +2,7 @@
 // fights, under the Tower hero's own session (TowerFightSession, Core's
 // v1.849: it never reads or writes the story save), with the floor's foes and
 // settings. What it says goes back to the run through towerAfterFight.
+import '../../data/tower/tower_oaths.dart' show towerOathTermsOf;
 import '../../providers/fight_random_provider.dart' show fightSeedProvider;
 import '../../data/tower/tower_pace.dart' show towerMageOpeningManaOf;
 import 'package:flutter/material.dart';
@@ -98,6 +99,8 @@ FightScreen towerFightScreen(
         rankFloor: run.rankFloor,
         // The stun rule and its counterweight (tower_stun_rule.dart).
         stunRule: run.stunRule,
+        // The oath's gain and cost (rules 38, tower_oaths.dart).
+        oath: towerOathTermsOf(run, floor: floor.floor),
         foeHealthTimes: towerStunFoeHealthOf(run),
         presence: data == null || !run.presence
             ? 0

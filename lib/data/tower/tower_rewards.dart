@@ -351,6 +351,8 @@ List<TowerReward> towerOfferFor({
   required int floor,
   required TowerHeroView hero,
   List<String> clanPool = const [],
+  // The clans whose oath may be dealt (TowerRun.oathPool); null, the pool.
+  List<String>? oathPool,
   Map<String, int> standing = const {},
   Map<String, int>? oathStanding,
   int oathStep = towerOathStep,
@@ -518,7 +520,7 @@ List<TowerReward> towerOfferFor({
   // [towerPityOathFloor] the highest-standing clan's (towerOathCardsFor).
   List<TowerReward> oathsDue() => towerOathCardsFor(
       hero: hero,
-      clanPool: clanPool,
+      clanPool: oathPool ?? clanPool,
       standing: oathStanding ?? standing,
       oathStep: oathStep,
       oathOpen: oathOpen,

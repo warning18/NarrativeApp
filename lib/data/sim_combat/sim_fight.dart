@@ -55,6 +55,7 @@ class _SimFight {
     this.wardRanks = false,
     this.rankFloor = false,
     this.stunRule = false,
+    this.oath,
     this.foeHealthTimes = 1.0,
     this.trackerOn = false,
     this.rimeSkills = const {},
@@ -150,6 +151,9 @@ class _SimFight {
   /// The hero never loses two rounds in a row to a stun or a freeze
   /// (EncounterModifiers.towerStunRule).
   final bool stunRule;
+
+  /// The Tower oath's gain and cost (rules 38, tower_oaths.dart); null, none.
+  final TowerOathTerms? oath;
 
   /// Every foe's health times (EncounterModifiers.foeHealthTimes).
   final double foeHealthTimes;
@@ -353,6 +357,11 @@ class _SimFight {
   var acted = false;
   var guardArmed = false;
   var stunned = false;
+  // The Crows' oath (rules 38): the hits the momentum still holds through
+  // this fight.
+  var oathHolds = 0;
+  // The Compact's store (studies: OathCompactGain), this fight.
+  var oathStore = 0.0;
   var block = 0;
   // The app's fight (simEchoFaces, simMomentum, simWardBite, simBonusRolls):
   // the face played last round, the momentum, the ward on the shield, the

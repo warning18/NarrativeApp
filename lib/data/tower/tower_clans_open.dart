@@ -13,6 +13,7 @@
 // since v2.10.236 (the user's call of 7 December 2026); the marks paid for
 // them are given back once (TowerProgress.withCallingsRefunded).
 
+import 'tower_oath_terms.dart' show towerOathsSetAside;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../clan_affinity.dart' show buildAffinityMatrix;
@@ -102,7 +103,11 @@ List<String> towerStartOathsFor(TowerProgress progress, String raceId,
         {bool? clansOpen, bool ranked = true}) =>
     towerClanStartOathsOf(towerClanRanksFor(progress.favour, on: ranked),
         pool: towerStartPoolFor(progress, raceId, professionId, data,
-            on: clansOpen));
+            on: clansOpen),
+        // A new climb plays the live rules: rules 38 sets oaths aside.
+        setAside: towerRulesLive >= towerOathTermsRules
+            ? towerOathsSetAside
+            : const {});
 
 /// Whether unlock [unlock] is offered in the Ash Marks shop: not a clan's
 /// with the clans open ([on], towerClansOpenOn: every clan opens with the

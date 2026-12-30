@@ -5,6 +5,7 @@ import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart'
     show TowerGearFallback, debugGearFallback, towerGearPouchFallback;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_oath_terms.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
     show towerRulesLive;
@@ -39,6 +40,16 @@ void main() {
       _ => TowerGearFallback.up,
     };
     debugGearFallback.clear();
+    // The oaths (rules 38, the user's yes of 30 December 2026): their
+    // numbers are fixed; ROATHNUM 'nooaths=1' offers none (the unsworn
+    // column), ROATH plays one half of the oath (the cost-alone check).
+    debugNoOaths = (e['ROATHNUM'] ?? '').contains('nooaths=1');
+    debugOathParts = switch (e['ROATH']) {
+      'gain' => TowerOathParts.gainOnly,
+      'cost' => TowerOathParts.costOnly,
+      'none' => TowerOathParts.none,
+      _ => TowerOathParts.both,
+    };
     final careful = e['RCAREFUL'];
     if (careful != null) simSpellFirst = true;
     final out = StringBuffer();
@@ -57,10 +68,17 @@ void main() {
                   e['RC'] == null || e['RC'] == 'any' ? null : e['RC'],
               descent: e['RDESC'] == '1',
               rules: int.parse(e['RRULES'] ?? '$towerRulesLive'),
+              clanId: e['RCLAN'],
               progress:
                   e['RU'] == 'all' ? towerAllUnlocked : const TowerProgress());
+          const keys = [
+            'fights', 'rounds', 'dealt', 'taken', //
+            'gainActs', 'gainAmt', 'costActs', 'costAmt',
+          ];
           out.writeln('$s ${run.status == TowerStatus.won ? 1 : 0} '
-              '${run.floorReached}');
+              '${run.floorReached}'
+              '${e['RSTATS'] == '1' ? ' ${run.mainClanId.isEmpty ? '-' : run.mainClanId} ${keys.map((k) => debugOathStats[k] ?? 0).join(' ')}' : ''}');
+          debugOathStats.clear();
         }
       }
     } finally {
@@ -69,6 +87,8 @@ void main() {
     }
     out.writeln(
         '# ${debugSimAppFight.entries.map((x) => '${x.key}=${x.value}').join(' ')}');
+    out.writeln('# oathhits ${debugOathHits['hits'] ?? 0} '
+        '${debugOathHits['atOne'] ?? 0}');
     out.writeln(
         '# gf ${debugGearFallback.entries.map((x) => '${x.key}=${x.value}').join(' ')}');
     File(e['ROUT']!).writeAsStringSync(out.toString());

@@ -729,7 +729,7 @@ TowerDoorView? towerDoorViewOf(TowerRun run, TowerData data,
             event: TowerEventKind.parley,
             ability: ability,
             dc: dc,
-            chance: run.clanIds.contains(numbers.clanId)
+            chance: run.oathPerksWith(numbers.clanId)
                 ? 1.0
                 : checkChance(
                     modifier: towerCheckModifierOf(built, ability) +

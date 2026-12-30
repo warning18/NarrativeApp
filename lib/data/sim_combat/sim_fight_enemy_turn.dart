@@ -544,6 +544,9 @@ extension _SimFightEnemyTurn on _SimFight {
         if (mods.briarBreaksGuard) e.guard = 0;
         phasesEntered += e.advancePhases();
       }
+      // The Compact's oath (rules 38): a share of what was blocked is
+      // stored for the hero's next hit (the riposte, sim_fight_party_turn).
+      if (oath != null) oathStore = oath!.stored(oathStore, stopped);
       // A guard sign bites back while the Defend face's block holds.
       final retaliation =
           guardArmed && !dodged && block > 0 ? s.guardRetaliate : 0;
@@ -554,12 +557,30 @@ extension _SimFightEnemyTurn on _SimFight {
           round: rounds);
       // The app's fight: a blow taken costs a momentum; a ward on the raised
       // shield wounds the foe that strikes it.
-      if (simMomentum && taken > 0) momentum = max(0, momentum - 1);
+      // The Crows' oath (rules 38): a hit taken ends it, past the hits it
+      // holds through.
+      if (simMomentum && taken > 0) {
+        if (oath?.hitEndsMomentum ?? false) {
+          if (oathHolds > 0) {
+            oathHolds--;
+            oathStat('gainActs');
+          } else {
+            if (momentum > 0) {
+              oathStat('costActs');
+              oathStat('costAmt', momentum);
+            }
+            momentum = 0;
+          }
+        } else {
+          momentum = max(0, momentum - 1);
+        }
+      }
       final bite = ward;
       if (simWardBite && bite != null && !dodged && block > 0 && e.isAlive) {
         e.statusEffects = applyStatusEffect(e.statusEffects, bite);
         countAppFight('ward');
       }
+      oathStat('taken', min(taken, c.currentHealth));
       c.currentHealth = max(0, c.currentHealth - taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {

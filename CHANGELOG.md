@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.564+1646]
+
+- **Foes are a little sturdier from floor 6 on a new Tower climb, by calling,** to balance the stronger oaths: a mage's foes have 5% more health, a warrior's and a ranger's 3%, a cleric's 2%.
+- **The oaths, second version.** Each oath has a gain and a cost, and grows twice: after the guardians of floors 15 and 25 (depths 12 and 18 in the Descent). The clan's die joins your bag after floor 15.
+- **The oath card says it plainly:** its gain first, its cost second, then three steps with each step's figure (the Dominion counts its attacks and its skills on two rows) and when it grows. On the oath's own screen, on the loot page and on the sheet before a climb. The floor's page names your oath and its step ("Dominion II").
+- **In the fight, the oath shows on the plates** in the clan's colour: the Riposte waiting ("+3" by a shield), the Mire's poison on the foe ("2/4"), the Crows' Momentum.
+- **When your oath grows,** a notice says so once, with the new gain (and the clan's die at the first growth); the weather never falls over it.
+
 ## [2.10.563+1645]
 
 - **Tap a plate to see what acts on that fighter now.** A tap on your plate, or on a foe's when you are not choosing a target, opens a panel listing only what is in play: its sign, its name, its number (Fury 3, Poison 1, Weaken −30%), the turns left and one line in plain words. "No effect" when nothing is. A poison or a burn that a foe's next blow will lay shows too, as "On its way". Your own panel speaks to you ("You lose health at the start of your turn"). At its foot: your whole sheet, or the foe's next move. A long press still opens the whole sheet.

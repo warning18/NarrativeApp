@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../data/tower/tower_oath_terms.dart' show TowerOathTerms;
 import '../data/climate.dart' show WeatherKind;
 import '../models/story_node.dart';
 import 'battlefield_condition.dart';
@@ -88,6 +89,7 @@ class EncounterModifiers {
     this.towerWardRanks = false,
     this.towerRankFloor = false,
     this.towerStunRule = false,
+    this.towerOath,
     this.foeHealthTimes = 1.0,
     this.towerBlowCap,
     this.towerPresence = 0,
@@ -284,6 +286,11 @@ class EncounterModifiers {
   /// 34, TowerRun.stunRule). False in the story and on an older climb.
   final bool towerStunRule;
 
+  /// The oath the Tower hero fights under (rules 38, tower_oaths.dart): its
+  /// gain at the floor's level and its cost. Null in the story, with no
+  /// oath sworn, and on an older climb.
+  final TowerOathTerms? towerOath;
+
   /// What every foe's max health is times (rules 34's counterweight,
   /// tower_stun_rule.dart); [healthMultiplier] is the first foe's alone.
   final double foeHealthTimes;
@@ -413,6 +420,7 @@ class EncounterModifiers {
         towerWardRanks: towerWardRanks,
         towerRankFloor: towerRankFloor,
         towerStunRule: towerStunRule,
+        towerOath: towerOath,
         foeHealthTimes: foeHealthTimes,
         towerBlowCap: towerBlowCap,
         towerPresence: towerPresence,

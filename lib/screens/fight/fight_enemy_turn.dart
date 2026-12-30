@@ -890,7 +890,35 @@ extension _FightEnemyTurn on _FightScreenState {
                   .replaceAll('{n}', '$briar'),
               _LogKind.playerDamage));
         }
-        if (damageTaken > 0) _momentum = momentumAfterHit(_momentum);
+        if (damageTaken > 0) {
+          // The Crows' oath (rules 38): a hit the hero takes ends it, past
+          // the hits it holds through.
+          final oath = widget.modifiers.towerOath;
+          if (target.isPlayer && (oath?.hitEndsMomentum ?? false)) {
+            if (_oathHolds > 0) {
+              _oathHolds--;
+            } else {
+              _momentum = 0;
+            }
+          } else {
+            _momentum = momentumAfterHit(_momentum);
+          }
+        }
+        // The Compact's oath (rules 38): a share of what was blocked is
+        // stored for the hero's next hit that lands (the riposte); the log
+        // says the new total when it grows.
+        final oathTerms = widget.modifiers.towerOath;
+        if (target.isPlayer && oathTerms != null && stopped > 0) {
+          final before = oathTerms.riposteFrom(_oathStore);
+          _oathStore = oathTerms.stored(_oathStore, stopped);
+          final ready = oathTerms.riposteFrom(_oathStore);
+          if (ready > before) {
+            _log.add(_LogEntry(
+                trFor(lang, 'tower_oath_riposte_stored_log')
+                    .replaceAll('{n}', '$ready'),
+                _LogKind.info));
+          }
+        }
         if (damageTaken > 0 && target.isPlayer) {
           _lastStruckBy = enemy.displayName;
         }

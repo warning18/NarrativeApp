@@ -52,6 +52,9 @@ import '../../data/tower/tower_pouch.dart'
         towerPurseCatchShare;
 import '../../data/tower/tower_run.dart';
 import 'tower_die_sheet.dart' show showTowerDieSheet;
+import '../../data/tower/tower_oath_terms.dart'
+    show towerOathLevelAt, towerOathOf;
+import 'tower_oath_card.dart';
 import 'tower_oath_line.dart';
 import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
@@ -1386,8 +1389,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       nameKey = Key('tower_oath_title_${reward.id}');
       text = [
         ..._oathLines(reward.id),
-        if (die != null)
-          tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die)),
+        if (die != null) _oathDieText(die),
         if (die != null)
           ...[towerNoInkLine(ref, widget.run, widget.data, die)].nonNulls,
       ].join(' ');
@@ -1511,6 +1513,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           // one-word name has no article to agree with.
           final clanFull = faction?.nameFor(lang) ?? reward.id;
           final die = towerClanDieOf(reward.id, widget.data.dice);
+          final oath = widget.run.oathTerms ? towerOathOf(reward.id) : null;
           return _swipable(
               i,
               TowerClanOathRow(
@@ -1523,11 +1526,17 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 name:
                     tr(ref, 'tower_oath_title').replaceAll('{clan}', clanFull),
                 tags: [towerClanTag(tr(ref, 'tower_kind_oath'))],
+                // Oaths v2: the approved card, its gain, cost and steps.
+                terms: oath == null
+                    ? null
+                    : TowerOathTermsView(
+                        oath: oath,
+                        step: towerOathLevelAt(widget.run.floor,
+                            descent: widget.run.isDescent),
+                        descent: widget.run.isDescent),
                 text: [
-                  tr(ref, 'tower_oath_line_${reward.id}'),
-                  if (die != null)
-                    tr(ref, 'tower_oath_die')
-                        .replaceAll('{die}', towerDieName(ref, die)),
+                  if (oath == null) tr(ref, 'tower_oath_line_${reward.id}'),
+                  if (die != null) _oathDieText(die),
                   if (die != null)
                     ...[towerNoInkLine(ref, widget.run, widget.data, die)]
                         .nonNulls,
@@ -1648,8 +1657,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       name = tr(ref, 'tower_oath_title').replaceAll('{clan}', clan);
       text = [
         ..._oathLines(reward.id),
-        if (die != null)
-          tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die)),
+        if (die != null) _oathDieText(die),
         if (die != null)
           ...[towerNoInkLine(ref, widget.run, widget.data, die)].nonNulls,
       ].join(' ');
@@ -1746,6 +1754,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// on a newer one gifts count double towards it and it is due at 4.
   Map<String, int> get _oathStanding =>
       towerOathStandingOf(widget.run, widget.data);
+
+  /// "Their die: Lantern Die"; with the oaths' second version (rules 38) it
+  /// comes after the first growth: "Their die after floor 15: ...".
+  String _oathDieText(String die) => widget.run.oathTerms
+      ? towerOathDieLine(ref, towerDieName(ref, die),
+          descent: widget.run.isDescent)
+      : tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die));
 
   /// The standing at which the run's oath is dealt.
   int get _oathStep => towerOathStepOf(widget.run);
