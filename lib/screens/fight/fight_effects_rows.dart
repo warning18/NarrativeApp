@@ -6,7 +6,8 @@ part of '../fight_screen.dart';
 extension _FightEffectsRows on _FightScreenState {
   /// A fighter's statuses as panel rows: icon, name, its figure, the turns
   /// left (none for stacks, kept until used), its sentence now.
-  List<FightEffectRow> _statusRows(List<StatusEffect> effects) {
+  List<FightEffectRow> _statusRows(List<StatusEffect> effects,
+      {bool you = false}) {
     final plates = _plateStatuses(effects);
     return [
       for (final (i, s) in effects.indexed)
@@ -31,7 +32,8 @@ extension _FightEffectsRows on _FightScreenState {
               : s.remainingTurns >= 1000
                   ? null
                   : s.remainingTurns,
-          line: tr(ref, 'glossary_${_glossaryIdOf(s)}_line'),
+          // The hero's own panel speaks to the player.
+          line: tr(ref, 'glossary_${_glossaryIdOf(s)}_${you ? 'you' : 'line'}'),
           glossaryId: _glossaryIdOf(s),
         ),
     ];
@@ -50,7 +52,9 @@ extension _FightEffectsRows on _FightScreenState {
 
   /// What acts on the hero now: the calling's gauge, the block, the armour
   /// meter, then the statuses.
-  List<FightEffectRow> _heroEffectRows(_PartyMember hero) => [
+  List<FightEffectRow> _heroEffectRows(_PartyMember hero,
+          [Map<String, dynamic>? items]) =>
+      [
         if (_core.core == ProfessionCore.fury && _core.fury > 0)
           FightEffectRow(
               icon: Icons.local_fire_department,
@@ -84,8 +88,28 @@ extension _FightEffectsRows on _FightScreenState {
                   '${hero.armourMeter}/${max(hero.armourOpening, hero.armourMeter)}',
               line: tr(ref, 'glossary_armour_meter_line'),
               glossaryId: 'armour_meter'),
-        ..._statusRows(hero.statusEffects),
+        ..._statusRows(hero.statusEffects, you: true),
+        // The poison or the burn the plate counts in its loss that the hero
+        // does not carry yet: a foe's blow lays it (the plate's sign, said).
+        if (items != null) ...?_comingTick(hero, items),
       ];
+
+  List<FightEffectRow>? _comingTick(
+      _PartyMember hero, Map<String, dynamic> items) {
+    final tick = _heroTickStatus(hero, items);
+    final kind = _heroLossSplit(hero, items).tickKind;
+    if (tick == null || kind == null) return null;
+    if (hero.statusEffects.any((e) => e.type == kind)) return null;
+    return [
+      FightEffectRow(
+          icon: tick.icon,
+          color: tick.color,
+          name: tick.tip,
+          figure: '${tick.count}',
+          line: tr(ref, 'glossary_coming'),
+          glossaryId: kind == StatusEffectType.burn ? 'burn' : 'poison'),
+    ];
+  }
 
   /// What acts on a foe now: its wind-up, guard and rally, then its
   /// statuses.
@@ -153,13 +177,10 @@ extension _FightEffectsRows on _FightScreenState {
             _openGlossary(at: r.glossaryId);
           },
         );
+    // As tall as its rows need, under every fighter and plate (the page's
+    // rule); it scrolls past that.
     if (_simple || _colossus != null) {
-      // As tall as its rows need, up to the foes' plates (over the hero).
-      final plates = _plateBottom();
-      _openStripSheet<void>(
-          grow: true,
-          growTo: plates == null ? null : plates + 28,
-          builder: (c, close) => panel(close));
+      _openStripSheet<void>(grow: true, builder: (c, close) => panel(close));
       return;
     }
     _inkSheet<void>(
@@ -167,25 +188,6 @@ extension _FightEffectsRows on _FightScreenState {
       builder: (sheetContext) =>
           SafeArea(child: panel(() => Navigator.of(sheetContext).maybePop())),
     );
-  }
-
-  /// The lowest foe plate's bottom on the overlay, or null.
-  double? _plateBottom() {
-    double? low;
-    void visit(Element e) {
-      final k = e.widget.key;
-      if (k is ValueKey<String> && k.value.startsWith('enemy_slot_')) {
-        final box = e.renderObject;
-        if (box is RenderBox && box.attached && box.hasSize) {
-          final b = rectOnOverlay(context, box).bottom;
-          low = low == null ? b : max(low!, b);
-        }
-      }
-      e.visitChildren(visit);
-    }
-
-    context.visitChildElements(visit);
-    return low;
   }
 
   void _openFoeEffects(_EnemyMember e) => _openEffectsPanel(
@@ -204,7 +206,7 @@ extension _FightEffectsRows on _FightScreenState {
   void _openHeroEffects(_PartyMember hero, Map<String, dynamic> items) =>
       _openEffectsPanel(
         hero.displayName,
-        _heroEffectRows(hero),
+        _heroEffectRows(hero, items),
         footer: (close) => _PanelLink(
             key: const Key('fight_effects_hero_sheet'),
             icon: Icons.person_outline,
@@ -221,9 +223,10 @@ extension _FightEffectsRows on _FightScreenState {
   void _openGlossary({String? at}) {
     final scope = _glossaryScope();
     if (_simple || _colossus != null) {
+      // The raised sheet keeps off every fighter and plate (the page's
+      // rule); the list scrolls inside it.
       _openStripSheet<void>(
           raised: true,
-          topAt: MediaQuery.paddingOf(context).top + 56,
           builder: (c, close) => FightGlossary(scope: scope, startAt: at));
       return;
     }

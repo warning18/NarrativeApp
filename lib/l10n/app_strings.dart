@@ -16343,18 +16343,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Un combattant gelé perd son prochain tour. Un coup sans élément brise la glace et frappe en critique assuré. Le feu la fait fondre.',
   },
   'glossary_shrugged': {
-    AppLanguage.en: 'Shrugged off',
-    AppLanguage.fr: 'Sans effet',
+    AppLanguage.en: 'Quick recovery',
+    AppLanguage.fr: 'Remise sur pied',
   },
   'glossary_shrugged_line': {
-    AppLanguage.en: 'A stun that falls off.',
-    AppLanguage.fr: 'Un étourdissement qui s’efface.',
+    AppLanguage.en: 'A long stun costs you one round only.',
+    AppLanguage.fr: 'Un long étourdissement ne vous coûte qu’une manche.',
   },
   'glossary_shrugged_detail': {
     AppLanguage.en:
-        'In the Tower and the Descent, a hero who lost the last round and is still stunned or frozen shrugs it off. So a long stun costs one round only. Foes and companions do not.',
+        'In the Tower and the Descent, a hero who lost the last round and is still stunned or frozen gets back up: the second turn is not lost. Foes and companions do not. The fight log says “No effect!” when it happens.',
     AppLanguage.fr:
-        'Dans la Tour et la Descente, un héros qui a perdu la manche précédente et reste étourdi ou gelé s’en défait. Un long étourdissement ne coûte donc qu’une manche. Les ennemis et les compagnons n’en profitent pas.',
+        'Dans la Tour et la Descente, un héros qui a perdu la manche précédente et reste étourdi ou gelé se relève : le second tour n’est pas perdu. Les ennemis et les compagnons n’en profitent pas. Le journal du combat dit « Sans effet ! » quand cela arrive.',
   },
   'glossary_chill': {
     AppLanguage.en: 'Chill',
@@ -17172,6 +17172,44 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'glossary_next_move': {
     AppLanguage.en: 'Its next move',
     AppLanguage.fr: 'Son prochain coup',
+  },
+  'glossary_coming': {
+    AppLanguage.en: 'On its way: a foe’s next blow lays it.',
+    AppLanguage.fr: 'À venir\u00a0: le prochain coup d’un ennemi l’inflige.',
+  },
+  // The hero's own panel speaks to the player (Narrative's hero versions).
+  'glossary_poison_you': {
+    AppLanguage.en: 'You lose health at the start of your turn.',
+    AppLanguage.fr: 'Vous perdez de la santé au début de votre tour.',
+  },
+  'glossary_burn_you': {
+    AppLanguage.en: 'You take fire damage at the start of your turn.',
+    AppLanguage.fr: 'Vous subissez des dégâts de feu au début de votre tour.',
+  },
+  'glossary_stun_you': {
+    AppLanguage.en: 'You lose your next turn.',
+    AppLanguage.fr: 'Vous perdez votre prochain tour.',
+  },
+  'glossary_weaken_you': {
+    AppLanguage.en: 'Your hits deal less damage.',
+    AppLanguage.fr: 'Vos coups infligent moins de dégâts.',
+  },
+  'glossary_frozen_you': {
+    AppLanguage.en: 'You are frozen: you lose your next turn.',
+    AppLanguage.fr: 'Le gel vous prend : vous perdez votre prochain tour.',
+  },
+  'glossary_chill_you': {
+    AppLanguage.en: 'Your hits weaken; enough Chill freezes you.',
+    AppLanguage.fr: 'Vos coups faiblissent ; assez de Froid vous gèle.',
+  },
+  'glossary_charge_you': {
+    AppLanguage.en: 'Enough Charge shocks you: you lose a turn.',
+    AppLanguage.fr: 'Assez de Charge vous électrise : vous perdez un tour.',
+  },
+  'glossary_shocked_you': {
+    AppLanguage.en: 'A Charge went off: you lose your next turn.',
+    AppLanguage.fr:
+        'Une Charge s’est déchargée : vous perdez votre prochain tour.',
   },
   'glossary_hero_sheet': {
     AppLanguage.en: 'Hero sheet',

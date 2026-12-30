@@ -1554,9 +1554,9 @@ extension _FightSimple on _FightScreenState {
                               e.isAlive
                           ? _simpleTapFoe(i)
                           : _nextBlowLine(e),
-                      // A tap aims while a strike waits (two foes or more);
-                      // otherwise, and a long press always, shows what acts
-                      // on it now (562).
+                      // A tap aims while a strike waits (two foes or more),
+                      // else shows what acts on it now (562); a long press
+                      // opens its whole sheet, as before.
                       onTap: () => foes.length >= 2 &&
                               _awaitingDecision &&
                               !_rolling &&
@@ -1564,7 +1564,7 @@ extension _FightSimple on _FightScreenState {
                               e.isAlive
                           ? _simpleTapFoe(i)
                           : _openFoeEffects(e),
-                      onLongPress: () => _openFoeEffects(e)))),
+                      onLongPress: () => _showEnemySheet(e)))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
           left: box.width * .22 +
@@ -1612,8 +1612,10 @@ extension _FightSimple on _FightScreenState {
                   statuses: _plateStatuses(hero.statusEffects),
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
+                  // A tap: what acts on him now (562); a long press: his
+                  // whole sheet, as before.
                   onTap: () => _openHeroEffects(hero, items),
-                  onLongPress: () => _openHeroEffects(hero, items)))),
+                  onLongPress: () => _openHeroSheet(hero, items)))),
     ];
   }
 

@@ -1053,19 +1053,13 @@ extension _FightControls on _FightScreenState {
     String? label,
     bool raised = false,
     bool grow = false,
-    double? topAt,
-    double? growTo,
   }) {
-    // [topAt]: a sheet of its own height (the effects' glossary, from under
-    // the top buttons); [growTo]: how high an info sheet may grow (the
-    // plates' effects panel: over the hero, under the foes' plates).
-    final top = topAt ?? _stripSheetTop(raised: raised);
+    final top = _stripSheetTop(raised: raised);
     // [grow] (an info sheet: a skill, a face, a foe's blow, a status, a
     // gauge; the user's note of 30 December 2026): as tall as its words need,
     // up from the strip, never higher than the die's raised sheet (under the
     // plates and the fighters' feet); it scrolls only past that.
-    final highest =
-        growTo ?? (grow && !raised ? _stripSheetTop(raised: true) : null);
+    final highest = grow && !raised ? _stripSheetTop(raised: true) : null;
     final look = InkPopupLook.of(context);
     final stripBox = _stripKey.currentContext?.findRenderObject();
     final stripBottom =
