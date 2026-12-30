@@ -1,0 +1,316 @@
+{
+ "canvas": [
+  128,
+  176
+ ],
+ "frames": [
+  {
+   "file": "brush3d_f00.png",
+   "tip_x": 64.0,
+   "tip_y": 150.0,
+   "stage": "in",
+   "bend": "pointed",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": -12.0,
+    "pitch": 58.0,
+    "roll": 0.0
+   }
+  },
+  {
+   "file": "brush3d_f01.png",
+   "tip_x": 64.0,
+   "tip_y": 155.0,
+   "stage": "in",
+   "bend": "pointed",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": -10.0,
+    "pitch": 49.0,
+    "roll": 5.0
+   }
+  },
+  {
+   "file": "brush3d_f02.png",
+   "tip_x": 64.0,
+   "tip_y": 167.5,
+   "stage": "in",
+   "bend": "pointed",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": -8.0,
+    "pitch": 40.0,
+    "roll": 10.0
+   }
+  },
+  {
+   "file": "brush3d_f03.png",
+   "tip_x": 64.0,
+   "tip_y": 170.0,
+   "stage": "swing",
+   "bend": "light",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": -5.0,
+    "pitch": 27.0,
+    "roll": 12.5
+   }
+  },
+  {
+   "file": "brush3d_f04.png",
+   "tip_x": 64.0,
+   "tip_y": 166.3,
+   "stage": "swing",
+   "bend": "light",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": -2.0,
+    "pitch": 14.0,
+    "roll": 15.0
+   }
+  },
+  {
+   "file": "brush3d_f05.png",
+   "tip_x": 64.0,
+   "tip_y": 162.6,
+   "stage": "lower",
+   "bend": "light",
+   "press": 0.1,
+   "stroke_t": null,
+   "pose": {
+    "lean": 3.0,
+    "pitch": 6.0,
+    "roll": 15.0
+   }
+  },
+  {
+   "file": "brush3d_f06.png",
+   "tip_x": 64.0,
+   "tip_y": 157.2,
+   "stage": "touch",
+   "bend": "pressed",
+   "press": 0.5,
+   "stroke_t": 0.0,
+   "pose": {
+    "lean": 6.0,
+    "pitch": 5.0,
+    "roll": 20.0
+   }
+  },
+  {
+   "file": "brush3d_f07.png",
+   "tip_x": 64.0,
+   "tip_y": 151.3,
+   "stage": "press",
+   "bend": "pressed",
+   "press": 1.0,
+   "stroke_t": 0.1,
+   "pose": {
+    "lean": 8.0,
+    "pitch": 5.0,
+    "roll": 20.0
+   }
+  },
+  {
+   "file": "brush3d_f08.png",
+   "tip_x": 64.0,
+   "tip_y": 152.1,
+   "stage": "pull",
+   "bend": "dragging",
+   "press": 0.75,
+   "stroke_t": 0.2,
+   "pose": {
+    "lean": 12.0,
+    "pitch": 6.0,
+    "roll": 30.0
+   }
+  },
+  {
+   "file": "brush3d_f09.png",
+   "tip_x": 64.0,
+   "tip_y": 151.0,
+   "stage": "pull",
+   "bend": "dragging",
+   "press": 0.68,
+   "stroke_t": 0.3,
+   "pose": {
+    "lean": 15.0,
+    "pitch": 7.5,
+    "roll": 47.5
+   }
+  },
+  {
+   "file": "brush3d_f10.png",
+   "tip_x": 64.0,
+   "tip_y": 150.0,
+   "stage": "pull",
+   "bend": "dragging",
+   "press": 0.6,
+   "stroke_t": 0.4,
+   "pose": {
+    "lean": 18.0,
+    "pitch": 9.0,
+    "roll": 65.0
+   }
+  },
+  {
+   "file": "brush3d_f11.png",
+   "tip_x": 62.1,
+   "tip_y": 151.7,
+   "stage": "rise",
+   "bend": "dragging",
+   "press": 0.25,
+   "stroke_t": 0.5,
+   "pose": {
+    "lean": 20.0,
+    "pitch": 10.0,
+    "roll": 85.0
+   }
+  },
+  {
+   "file": "brush3d_f12.png",
+   "tip_x": 59.2,
+   "tip_y": 150.1,
+   "stage": "rise",
+   "bend": "dragging",
+   "press": 0.25,
+   "stroke_t": 0.6,
+   "pose": {
+    "lean": 21.0,
+    "pitch": 10.0,
+    "roll": 100.0
+   }
+  },
+  {
+   "file": "brush3d_f13.png",
+   "tip_x": 58.2,
+   "tip_y": 150.0,
+   "stage": "press_again",
+   "bend": "dragging",
+   "press": 0.85,
+   "stroke_t": 0.7,
+   "pose": {
+    "lean": 22.0,
+    "pitch": 12.0,
+    "roll": 110.0
+   }
+  },
+  {
+   "file": "brush3d_f14.png",
+   "tip_x": 38.5,
+   "tip_y": 150.0,
+   "stage": "whip",
+   "bend": "dragging",
+   "press": 0.5,
+   "stroke_t": 0.8,
+   "pose": {
+    "lean": 30.0,
+    "pitch": 4.0,
+    "roll": 150.0
+   }
+  },
+  {
+   "file": "brush3d_f15.png",
+   "tip_x": 21.5,
+   "tip_y": 150.0,
+   "stage": "whip",
+   "bend": "dragging",
+   "press": 0.3,
+   "stroke_t": 0.9,
+   "pose": {
+    "lean": 40.0,
+    "pitch": -8.0,
+    "roll": 200.0
+   }
+  },
+  {
+   "file": "brush3d_f16.png",
+   "tip_x": 18.1,
+   "tip_y": 150.0,
+   "stage": "end",
+   "bend": "dragging",
+   "press": 0.1,
+   "stroke_t": 1.0,
+   "pose": {
+    "lean": 44.0,
+    "pitch": -12.0,
+    "roll": 240.0
+   }
+  },
+  {
+   "file": "brush3d_f17.png",
+   "tip_x": 35.7,
+   "tip_y": 150.0,
+   "stage": "lift_flick",
+   "bend": "leaving",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": 36.0,
+    "pitch": -4.0,
+    "roll": 260.0
+   }
+  },
+  {
+   "file": "brush3d_f18.png",
+   "tip_x": 58.4,
+   "tip_y": 153.4,
+   "stage": "lift",
+   "bend": "leaving",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": 24.0,
+    "pitch": 10.0,
+    "roll": 280.0
+   }
+  },
+  {
+   "file": "brush3d_f19.png",
+   "tip_x": 64.0,
+   "tip_y": 168.1,
+   "stage": "away",
+   "bend": "pointed",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": 14.0,
+    "pitch": 30.0,
+    "roll": 300.0
+   }
+  },
+  {
+   "file": "brush3d_f20.png",
+   "tip_x": 64.0,
+   "tip_y": 159.8,
+   "stage": "away",
+   "bend": "pointed",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": 8.0,
+    "pitch": 48.0,
+    "roll": 330.0
+   }
+  },
+  {
+   "file": "brush3d_f21.png",
+   "tip_x": 64.0,
+   "tip_y": 150.0,
+   "stage": "away",
+   "bend": "pointed",
+   "press": 0.0,
+   "stroke_t": null,
+   "pose": {
+    "lean": 4.0,
+    "pitch": 62.0,
+    "roll": 350.0
+   }
+  }
+ ]
+}
