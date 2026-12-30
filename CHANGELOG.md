@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.562+1644]
+
+- **A small "New" stamp on cards you have never seen.** A dark-red ink label (« NEW » / « NOUVEAU »), slightly tilted, sits on the top corner of a die, skill, spell, piece of gear, rare card or fusion the first time it is offered, from your first climb. It is read out as "New" by screen readers, and goes once you have met the card (also at a stall or in the Ash Marks shop).
+- **A card's name is never cut.** A long name on a card, such as « Lanterne de la Garde du port » at large text sizes, now shrinks a step instead of losing its last word.
+
 ## [2.10.560+1642]
 
 - **The other giants stand and breathe too.** The Caged Flame (floor 15), the Buried Watcher (20), the Empty Hood (25), the Hollow Crown (30) and the Root-Crowned (Descent depth 18) each move on Art's own slow loop of 12 to 14 s: breath, lantern glow and cage flame; the eye's glow and a thin trickle of sand; the hem; the glow of the stairs in his chest; the Root-Crowned's breath and gold cracks. Only the giant moves: with Reduce Motion or the hero's idle off, the still.
