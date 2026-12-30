@@ -1,8 +1,12 @@
 // QA guard (the user, 30 December 2026: "Skill info in the fight is too
 // small", docs/feedback/2026-12-30-skill-info-too-small.jpg): what a player
-// opens to read a skill in the fight shows whole, with nothing to scroll and
-// nothing cut, on a plain phone and on a small one with large text. The
-// number said of a status is the skill's own. One shadow under each foe.
+// opens to read a skill in the fight shows whole on a plain phone, with
+// nothing to scroll and nothing cut. On a small phone with large text, and on
+// a giant's page, it may scroll (the manager's decision of the same day: the
+// hero stays in sight first); then it opens at its top, its first row whole,
+// takes all the room under the hero and shows that there is more. Nowhere does
+// it lie on the hero or a plate. The number said of a status is the skill's
+// own. One shadow under each foe.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -29,9 +33,11 @@ const _spells = [
 ];
 
 const _phones = [
-  (AppLanguage.en, Size(384, 832), 1.0),
-  (AppLanguage.fr, Size(360, 640), 1.3),
+  (AppLanguage.en, Size(384, 832), 1.0, (41.0, 48.0)),
+  (AppLanguage.fr, Size(360, 640), 1.3, (24.0, 48.0)),
 ];
+
+const _giant = 'tower_lantern_giant';
 
 /// The page or box opened last, over the fight.
 Finder _panel() {
@@ -51,34 +57,94 @@ Iterable<String> _words(Finder panel) => [
         (e.widget as RichText).text.toPlainText()
     ];
 
-/// What is not whole in the panel now open.
-List<String> _cuts(WidgetTester tester) {
+/// What is wrong with the panel now open; [scrolls]: it may scroll.
+Future<List<String>> _cuts(WidgetTester tester, {required bool scrolls}) async {
   final panel = _panel();
   if (panel.evaluate().isEmpty) return ['nothing opened'];
   final out = <String>[];
-  final screen = Offset.zero & tester.view.physicalSize;
+  Rect rectOf(Element e) =>
+      tester.getRect(find.byElementPredicate((x) => x == e));
   final box = tester.getRect(panel);
-  for (final e in find
-      .descendant(of: panel, matching: find.byType(Scrollable))
-      .evaluate()) {
-    final p = ((e as StatefulElement).state as ScrollableState).position;
-    if (p.axis == Axis.vertical && p.maxScrollExtent > .5) {
-      out.add('${p.maxScrollExtent.round()} dp to scroll');
+
+  // Never on the hero nor on a plate (2 dp of a foot under the frame's edge
+  // hide nobody), its close button either (drawn 9 dp inside its box).
+  final hero = tester
+      .getRect(keyed((k) => k == 'simple_hero' || k == 'colossus_hero').first);
+  final close = find.byKey(const Key('strip_sheet_close'));
+  for (final (what, r) in [
+    ('the hero', hero),
+    (
+      'the hero\'s plate',
+      tester.getRect(keyed((k) => k == 'party_slot_player').first)
+    ),
+    (
+      'the foe\'s plate',
+      tester.getRect(keyed((k) => k == 'enemy_slot_enemy_0').first)
+    ),
+  ]) {
+    for (final over in [
+      box,
+      if (close.evaluate().isNotEmpty) tester.getRect(close.first).deflate(9),
+    ]) {
+      final i = over.intersect(r);
+      if (i.width > 0 && i.height > 3) {
+        out.add('lies ${i.height.round()} dp on $what');
+      }
     }
-    if (p.pixels > .5) out.add('opens scrolled');
   }
-  for (final e in find
-      .descendant(of: panel, matching: find.byType(RichText))
-      .evaluate()) {
-    final r = tester.getRect(find.byElementPredicate((x) => x == e));
+
+  final texts = find.descendant(of: panel, matching: find.byType(RichText));
+  for (final e in texts.evaluate()) {
     final said = (e.widget as RichText).text.toPlainText();
-    final whole = box.inflate(1).intersect(screen);
-    if (r.top < whole.top || r.bottom > whole.bottom) out.add('cut: "$said"');
     if (said.contains('…') ||
         (e.renderObject! as RenderParagraph).didExceedMaxLines) {
       out.add('words cut: "$said"');
     }
   }
+
+  var seen = box;
+  ScrollPosition? long;
+  for (final e in find
+      .descendant(of: panel, matching: find.byType(Scrollable))
+      .evaluate()) {
+    final p = ((e as StatefulElement).state as ScrollableState).position;
+    if (p.axis != Axis.vertical) continue;
+    seen = seen.intersect(rectOf(e));
+    if (p.pixels > .5) out.add('opens scrolled');
+    if (p.maxScrollExtent > .5) long = p;
+  }
+  bool whole(Element e) {
+    final r = rectOf(e);
+    return r.top >= seen.top - 1 && r.bottom <= seen.bottom + 1;
+  }
+
+  String words(Element e) => (e.widget as RichText).text.toPlainText();
+  if (long == null || !scrolls) {
+    if (long != null) out.add('${long.maxScrollExtent.round()} dp to scroll');
+    for (final e in texts.evaluate()) {
+      if (!whole(e)) out.add('cut: "${words(e)}"');
+    }
+    return out;
+  }
+  // It scrolls: the row of its name (the symbol, the name, the cost) whole.
+  final name = rectOf(texts.evaluate().first);
+  for (final e in texts.evaluate()) {
+    final r = rectOf(e);
+    if (r.top < name.bottom && r.bottom > name.top && !whole(e)) {
+      out.add('its first row is cut: "${words(e)}"');
+    }
+  }
+  if (keyed((k) => k == 'sheet_more').evaluate().isEmpty) {
+    out.add('nothing says there is more');
+  }
+  if (box.top > hero.bottom + 4) {
+    out.add('${(box.top - hero.bottom).round()} dp unused under the hero');
+  }
+  // And its last words come up whole.
+  long.jumpTo(long.maxScrollExtent);
+  await tester.pump();
+  final last = texts.evaluate().last;
+  if (!whole(last)) out.add('its end stays cut: "${words(last)}"');
   return out;
 }
 
@@ -94,13 +160,17 @@ void main() {
 
   Finder key(String k) => find.byKey(Key(k));
 
-  for (final (lang, size, text) in _phones) {
+  for (final (lang, size, text, bars) in _phones) {
     final phone = '${lang.name} ${size.width.round()}x${size.height.round()}';
-    for (final (calling, skill) in [
-      ('mage', 'mage_rime_lance'),
-      ('warrior', 'power_strike'),
+    for (final (calling, skill, foeId) in [
+      ('mage', 'mage_rime_lance', 'demon_imp'),
+      ('warrior', 'power_strike', 'demon_imp'),
+      ('mage', 'mage_rime_lance', _giant),
     ]) {
-      testWidgets('$phone, $calling: a skill read in the fight shows whole',
+      final scrolls = size.width < 384 || foeId == _giant;
+      testWidgets(
+          '$phone, $calling, $foeId: a skill read in the fight '
+          '${scrolls ? 'opens at its top, off the hero' : 'shows whole'}',
           (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = text;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -117,7 +187,8 @@ void main() {
             }),
             lang,
             '',
-            size: size);
+            size: size,
+            bars: bars);
         final faults = <String>[];
         await s.roll();
 
@@ -128,13 +199,19 @@ void main() {
 
         await tester.longPress(key('die_tile_player').first);
         await s.tick(14);
-        faults.addAll([for (final c in _cuts(tester)) 'the die\'s skill: $c']);
+        faults.addAll([
+          for (final c in await _cuts(tester, scrolls: scrolls))
+            'the die\'s skill: $c'
+        ]);
         await shut();
 
         if (calling == 'warrior') {
           await tester.tap(key('fury_info_shoulderIn'));
           await s.tick(14);
-          faults.addAll([for (final c in _cuts(tester)) 'Shoulder In: $c']);
+          faults.addAll([
+            for (final c in await _cuts(tester, scrolls: scrolls))
+              'Shoulder In: $c'
+          ]);
           await shut();
         } else {
           final button = keyed((k) => k == 'spells_button').first;
@@ -149,7 +226,7 @@ void main() {
           };
           // Not a guard that read nothing: the mage's own and the Rime's.
           expect(ids, containsAll(_spells));
-          expect(ids, containsAll(rimeSpells.keys));
+          expect(ids, containsAll(rimeSpellsAt(foeId == _giant ? 15 : 24)));
           final specs = {
             for (final MapEntry(:key, :value) in gameData('spells').entries)
               key: SpellSpec.fromJson(key, value as Map<String, dynamic>),
@@ -164,7 +241,9 @@ void main() {
             await s.tick(2);
             await tester.tap(key('spell_info_$id'));
             await s.tick(14);
-            faults.addAll([for (final c in _cuts(tester)) '$id: $c']);
+            faults.addAll([
+              for (final c in await _cuts(tester, scrolls: scrolls)) '$id: $c'
+            ]);
             // The Chill said is the Chill laid.
             final status = specs[id]!.status;
             if (status?.type == StatusEffectType.chill) {
