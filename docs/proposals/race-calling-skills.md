@@ -82,3 +82,25 @@ line, not in the name).
 - "Prayer" is the Kindler's own start-die face, so "Flame" avoids it.
 - "Dark X" is gone. "Costly" says the price in the hero's own health; the line on the card can say "costs 3 health" (figure from Core).
 - One word per race, one per calling: the 25 are learned as 5 + 5. If the user prefers names with more flavour, section 2's names stay as the alternative (a culture word + a thing).
+
+## 5. The names, third set: the race's culture first (manager's preference)
+
+The first word is the way the race carries its power; the second is the
+calling's thing (Blow / Ink / Cut / Flame / Shot). The card's text says the
+rule (steady, fading, lasting, angry, at a price).
+
+| race (culture) | EN word | FR word | Carver | Drawer | Inker | Kindler | Tracker |
+|---|---|---|---|---|---|---|---|
+| human (vows on the banner) | Vowed | Voué | Vowed Blow / Coup voué | Vowed Ink / Encre vouée | Vowed Cut / Entaille vouée | Vowed Flame / Flamme vouée | Vowed Shot / Tir voué |
+| elf (paint) | Painted | Peint | Painted Blow / Coup peint | Painted Ink / Encre peinte | Painted Cut / Entaille peinte | Painted Flame / Flamme peinte | Painted Shot / Tir peint |
+| dwarf (cut in stone) | Chiselled | Taillé | Chiselled Blow / Coup taillé | Chiselled Ink / Encre taillée | Chiselled Cut / Entaille taillée | Chiselled Flame / Flamme taillée | Chiselled Shot / Tir taillé |
+| orc (under the scar) | Scarred | Balafré | Scarred Blow / Coup balafré | Scarred Ink / Encre balafrée | Scarred Cut / Entaille balafrée | Scarred Flame / Flamme balafrée | Scarred Shot / Tir balafré |
+| voidkin (left on them) | Marked | Marqué | Marked Blow / Coup marqué | Marked Ink / Encre marquée | Marked Cut / Entaille marquée | Marked Flame / Flamme marquée | Marked Shot / Tir marqué |
+
+Clashes checked:
+- **"Carved" (dwarf) and the Carver.** "Carved Blow" reads as the Carver's own name, so I use **Chiselled** (FR « Taillé », no clash with « Graveur »). If the user wants "Carved", only the Carver column is a problem.
+- **"Chiselled Cut" / « Entaille taillée »** repeats itself: if it bothers, call the Inker's noun "Stab" / « Estoc » for every race.
+- **"Void" (voidkin).** The game has a Void element and a Light + Void reaction (Eclipse), so "Void Blow" would read as a Void-element blow. **Marked** avoids that and keeps « marque du Néant » in the race line.
+- **"Painted", "Vowed", "Marked", "Scarred"** match no existing skill, face or status name (« Marqué » is not a status; « Marque » in the Tower is the Ash Mark, a currency: « Marque de cendre », a different word).
+- **Orc "Tattooed"** (the user's own word): « Tatoué » reads oddly on a blow; **Scarred** / « Balafré » keeps the "under the scar" line.
+- **The Carver's own face names** (Shield Bash, Heavy Blow) don't clash with any of the 25.
