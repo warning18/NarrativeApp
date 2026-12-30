@@ -45,11 +45,8 @@ Questions for Core are marked **(?)** at the end.
 | id | EN name | line | detail | FR name | ligne | détail |
 |---|---|---|---|---|---|---|
 | momentum | Momentum | Each hit builds it; full, a sure critical. | Every hit you land adds one, spells too. When it is full, the next strike is a sure critical and Momentum falls to nothing. A blow that hurts you takes one away. | Élan | Chaque coup le fait monter\u00a0; plein, un critique sûr. | Chaque coup que vous portez en ajoute un, les sorts aussi. Quand il est plein, le prochain coup est un critique sûr et l’Élan retombe à zéro. Un coup qui vous blesse en retire un. |
-| block | Block | Stops the next blow, then is used up. | Subtracted from the next blow that reaches this fighter, doubled against a blow an enemy has announced. It lasts until the party’s next roll. | Blocage | Arrête le prochain coup, puis s’épuise. | Retiré du prochain coup qui atteint ce combattant, doublé contre un coup annoncé par un ennemi. Il dure jusqu’au prochain lancer du groupe. |
-| parry | Parry | A guard set on a blow counts more. | A Defend face set on a foe’s blow counts for more against that blow only. If it stops the blow whole, the foe takes part of it back. | Parade | Une garde posée sur un coup compte plus. | Une face de défense posée sur le coup d’un ennemi compte davantage contre ce coup seulement. Si elle l’arrête entièrement, l’ennemi en subit une partie en retour. |
+| block | Block | Goes into your armour meter. | Your block goes into your armour meter, and what is left stays there for the fight. It counts double against a blow a foe is winding up. | Blocage | Va dans votre jauge d’armure. | Votre blocage va dans votre jauge d’armure, et ce qui reste y demeure pour le combat. Il compte double contre un coup qu’un ennemi prépare. |
 | armour_meter | Armour meter | Your armour soaks blows before health. | In the Tower it fills from armour and from the round’s block. Each blow drains the meter first. It lasts the whole fight. | Jauge d’armure | L’armure absorbe les coups avant la santé. | Dans la Tour, elle se remplit avec l’armure et le blocage de la manche. Chaque coup vide d’abord la jauge. Elle dure tout le combat. |
-| warding_knot | Warding Knot | Cancels the first blow that would hurt. | A charm. The first blow of the fight that would still hurt the hero is cancelled. One use a fight. | Nœud protecteur | Annule le premier coup qui ferait mal. | Un charme. Le premier coup du combat qui blesserait encore le héros est annulé. Une fois par combat. |
-| iron_skin | Iron Skin | A little armour for the fight. | A charm. It adds one armour for the whole fight. | Peau de fer | Un peu d’armure pour le combat. | Un charme. Il ajoute un point d’armure pour tout le combat. |
 
 ## 4. The callings’ gauges
 
@@ -91,9 +88,9 @@ for the glossary:
 
 | id | EN name | line | detail | FR name | ligne | détail |
 |---|---|---|---|---|---|---|
-| ground_ambush | Ambush | Foes strike first, unseen. | The foes strike before your first roll. Their intentions cannot be read in the opening round. It pays more spoils. | Embuscade | Les ennemis frappent d’abord, sans être vus. | Les ennemis frappent avant votre premier lancer. Leurs intentions sont illisibles lors de la première manche. Elle rapporte plus de butin. |
-| ground_dark | Dark | Foes’ moves are hard to read. | Every warning about a foe’s next blow tells less. A keen enough eye sees through. It pays more spoils. | Obscurité | Les coups des ennemis sont difficiles à lire. | Chaque avertissement sur le prochain coup d’un ennemi en dit moins. Un œil assez vif voit à travers. Elle rapporte plus de butin. |
-| ground_cramped | Cramped | Only two foes act each round. | When three foes or more stand, only two act each round. The others wait their turn. It pays more spoils. | À l’étroit | Seuls deux ennemis agissent par manche. | Quand trois ennemis ou plus sont là, seuls deux agissent par manche. Les autres attendent leur tour. Cela rapporte plus de butin. |
+| ground_ambush | Ambush | Foes strike first, unseen. | The foes strike before your first roll. Their intentions cannot be read in the opening round. | Embuscade | Les ennemis frappent d’abord, sans être vus. | Les ennemis frappent avant votre premier lancer. Leurs intentions sont illisibles lors de la première manche. |
+| ground_dark | Dark | Foes’ moves are hard to read. | Every warning about a foe’s next blow tells less. A keen enough eye sees through. | Obscurité | Les coups des ennemis sont difficiles à lire. | Chaque avertissement sur le prochain coup d’un ennemi en dit moins. Un œil assez vif voit à travers. |
+| ground_cramped | Cramped | Only two foes act each round. | When three foes or more stand, only two act each round. The others wait their turn. | À l’étroit | Seuls deux ennemis agissent par manche. | Quand trois ennemis ou plus sont là, seuls deux agissent par manche. Les autres attendent leur tour. |
 | ground_high | High ground | Your guard blocks more. | Every Defend face blocks more. | Hauteur | Votre garde bloque davantage. | Chaque face de défense bloque davantage. |
 | ground_shrine | Shrine | Healing heals more. | Every Heal face and every potion heals more. | Sanctuaire | Les soins soignent davantage. | Chaque face de soin et chaque potion soignent davantage. |
 
@@ -143,3 +140,7 @@ Key `glossary_<id>_you`. The panel shows the figure beside the name.
 | shocked | A Charge went off: you lose your next turn. | Une Charge s’est déchargée : vous perdez votre prochain tour. |
 
 (« Vous êtes gelé » agrees with a man; if the hero can be a woman, use « Le gel vous prend : vous perdez votre prochain tour. ». Recommended: the second, no agreement.)
+
+## Changes made by UX-3 in #2001 (applied here)
+
+Removed: Parry, Warding Knot, Iron Skin (none happens in a Tower or Descent fight). "It pays more spoils" dropped from Ambush, Dark, Cramped. Block reads as above. Held until the oaths ship (2.10.563): Poison's "The Mire’s oath adds to it." and the Compact's "parries" (Riposte detail).
