@@ -48,3 +48,6 @@ Helix radius 17 (+4 each side), canvas 64 wide, heat smoothed over 3 cells each 
 
 ## Round 9: ink stroke v3 (by hand, 120x44, ~15 degrees rising to the right; no generation, still 21 of 30)
 `ink_of_death/ink_stroke.png`: one brush stroke: a pointed, lighter landing that swells (thick middle), hair streaks (thin gaps along the stroke, more and more toward the end), the dry end splitting into bristle tails of different lengths, thrown splashes, black with a soft broken cream edge (two paper tones). Previous club-like version kept as `ink_stroke_prev_club.png`; x4 previews on dark and cream. Script `art/pixellab-newskills/post9.py`.
+
+## Round 10: pillar "6" = spiral4's own noise and cooling + from 5: radius 17, 64 wide, red-orange body with a yellow heart, 3-7 px source with 1 px wobble; only single pixels dropped; drift mostly 0 (flames rise straight)
+`pillar_of_fire/pillar_fire_spiral6_8f.png` (64x80, 8 frames), `_x4.gif`, `_x2.gif`; side-by-side `compare_spiral4_6_5_x3.png` (left 4, middle 6, right 5). Exact loop. Script `art/pixellab-newskills/post10.py`. spiral5 (smooth noise) read as a thorny vine and is not used.
