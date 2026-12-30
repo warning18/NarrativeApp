@@ -1,7 +1,13 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
 import '../data/tower/tower_oath_terms.dart'
-    show TowerOath, oathMirePoisonAfter, oathMirePoisonTurns;
+    show
+        TowerOath,
+        descentOathGrowDepths,
+        oathMirePoisonAfter,
+        oathMirePoisonTurns,
+        towerOathGrowFloors,
+        towerOathOf;
 import 'tower/tower_oath_card.dart' show towerOathColour;
 import '../data/tower/tower_oath_live.dart' show TowerOathLive, TowerOathTally;
 import '../widgets/tap_notice.dart'

@@ -16421,9 +16421,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'glossary_poison_detail': {
     AppLanguage.en:
-        'Takes damage at the start of each of its turns, for a few turns. One poison at a time: a new one replaces the old. A cleanse or an Antidote ends it.',
+        'Takes damage at the start of each of its turns, for a few turns. One poison at a time: a new one replaces the old. The Mire’s oath adds to it. A cleanse or an Antidote ends it.',
     AppLanguage.fr:
-        'Subit des dégâts au début de chacun de ses tours, pendant quelques tours. Un seul poison à la fois : un nouveau remplace l’ancien. Un remède ou un antidote le fait cesser.',
+        'Subit des dégâts au début de chacun de ses tours, pendant quelques tours. Un seul poison à la fois : un nouveau remplace l’ancien. Le serment des Cours s’y ajoute. Un remède ou un antidote le fait cesser.',
   },
   'glossary_burn': {
     AppLanguage.en: 'Burn',

@@ -210,6 +210,13 @@ extension _FightEffectsRows on _FightScreenState {
       oath: _swornOathWithTerms(),
       inPlay: inPlay,
       figures: {
+        if (_swornOathWithTerms() case final clan?)
+          'oath_$clan': {
+            'a':
+                '${(_runIsDescent() ? descentOathGrowDepths : towerOathGrowFloors)[0]}',
+            'b':
+                '${(_runIsDescent() ? descentOathGrowDepths : towerOathGrowFloors)[1]}',
+          },
         'chill': {'n': '${stacksToTrigger(StatusEffectType.chill, sky: _sky)}'},
         'charge': {
           'n': '${stacksToTrigger(StatusEffectType.shock, sky: _sky)}'
@@ -220,7 +227,15 @@ extension _FightEffectsRows on _FightScreenState {
 
   /// The clan whose oath (with gain and cost) the hero swore, or null: on
   /// today's main no oath carries terms, so none is listed.
-  String? _swornOathWithTerms() => null;
+  bool _runIsDescent() =>
+      ref.read(towerProvider).value?.run?.isDescent ?? false;
+
+  String? _swornOathWithTerms() {
+    final run = ref.read(towerProvider).value?.run;
+    if (run == null || !run.oathTerms) return null;
+    final clan = run.mainClanId;
+    return towerOathOf(clan) == null ? null : clan;
+  }
 
   /// A plate's panel: only what acts on that fighter now; a row opens its
   /// glossary entry; [footer] reaches the foe's next move or the hero's
@@ -329,10 +344,14 @@ extension _FightEffectsRows on _FightScreenState {
   }
 
   /// The round (i) beside the notes' button, top right: the glossary.
-  /// Left of the giants' name plate (QA: at the right it lay on a giant's
-  /// name, #2001) and right of the floor's and the sky's words.
+  /// Beside the notes button; on a tall giant's page left of its name plate
+  /// (QA: there it lay on the giant's name, #2001).
   Widget _glossaryButton(EdgeInsets pad) => Positioned(
-        right: 190,
+        // On a short screen a giant's plate stands low: its old place at the
+        // right is free there, as on an ordinary fight (QA, 2.10.564).
+        right: _colossus != null && overlaySizeOf(context).height >= 700
+            ? 190
+            : 46,
         top: pad.top + 2,
         child: Semantics(
           button: true,
