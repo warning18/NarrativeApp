@@ -179,8 +179,10 @@ void main() {
   });
 
   test('the controller chooses a die, saved at once', () async {
-    // On today's rules: a rules-1 climb is retired as it loads (v2.10.179).
-    final start = sworn(rules: towerRulesLive);
+    // On rules 37, the last before the oaths: a rules-1 climb is retired as
+    // it loads (v2.10.179), and from rules 38 a sworn clan's die waits for
+    // step II (the floor-15 guardian), so it isn't in the bag yet.
+    final start = sworn(rules: towerOathTermsRules - 1);
     SharedPreferences.setMockInitialValues(
         {towerRunPrefsKey: jsonEncode(start.toJson())});
     final container = ProviderContainer();
