@@ -329,11 +329,11 @@ extension _FightEffectsRows on _FightScreenState {
   }
 
   /// The round (i) beside the notes' button, top right: the glossary.
-  /// It stands in the notes button's row, in the phone's bar (QA: lower,
-  /// it lay on a giant's name), left of it.
+  /// Left of the giants' name plate (QA: at the right it lay on a giant's
+  /// name, #2001) and right of the floor's and the sky's words.
   Widget _glossaryButton(EdgeInsets pad) => Positioned(
-        right: 44,
-        top: max(0.0, (pad.top - 48) / 2),
+        right: 190,
+        top: pad.top + 2,
         child: Semantics(
           button: true,
           label: tr(ref, 'glossary_open'),

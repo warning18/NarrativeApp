@@ -16407,8 +16407,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Une Charge qui s’est déchargée. La cible perd son prochain tour, comme un étourdissement. Un boss ou un ennemi à phases y résiste.',
   },
   'glossary_conduct': {
-    AppLanguage.en: 'Conduct',
-    AppLanguage.fr: 'Conduction',
+    AppLanguage.en: 'Conduct (Water + Lightning)',
+    AppLanguage.fr: 'Conduction (eau + foudre)',
   },
   'glossary_conduct_line': {
     AppLanguage.en: 'Water then Lightning: a bigger hit that chains.',
@@ -16421,8 +16421,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Un ennemi marqué par un élément reçoit son partenaire. Le coup gagne une part, et une partie passe aux autres ennemis. La marque est consommée.',
   },
   'glossary_shatter': {
-    AppLanguage.en: 'Shatter',
-    AppLanguage.fr: 'Éclatement',
+    AppLanguage.en: 'Shatter (Fire + Ice)',
+    AppLanguage.fr: 'Éclatement (feu + glace)',
   },
   'glossary_shatter_line': {
     AppLanguage.en: 'Fire and Ice: a bigger hit, and its guard breaks.',
@@ -16435,8 +16435,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'Un ennemi marqué par le feu ou la glace reçoit l’autre. Le coup gagne une part et la garde de l’ennemi se brise. La marque est consommée.',
   },
   'glossary_firestorm': {
-    AppLanguage.en: 'Firestorm',
-    AppLanguage.fr: 'Tempête de feu',
+    AppLanguage.en: 'Firestorm (Fire + Wind)',
+    AppLanguage.fr: 'Tempête de feu (feu + vent)',
   },
   'glossary_firestorm_line': {
     AppLanguage.en: 'Fire and Wind: a bigger hit that spreads.',
@@ -16449,8 +16449,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'L’élément partenaire arrive dans la même manche ou la suivante. Le coup gagne une part, et la moitié éclabousse tous les autres ennemis.',
   },
   'glossary_freeze': {
-    AppLanguage.en: 'Freeze',
-    AppLanguage.fr: 'Gel',
+    AppLanguage.en: 'Freeze (Water + Ice)',
+    AppLanguage.fr: 'Gel (eau + glace)',
   },
   'glossary_freeze_line': {
     AppLanguage.en: 'Water and Ice: the foe loses a turn.',
@@ -16463,8 +16463,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'L’élément partenaire arrive à temps et l’ennemi est étourdi un tour. Un boss ou un ennemi à phases y résiste.',
   },
   'glossary_sandblast': {
-    AppLanguage.en: 'Sandblast',
-    AppLanguage.fr: 'Tempête de sable',
+    AppLanguage.en: 'Sandblast (Earth + Wind)',
+    AppLanguage.fr: 'Tempête de sable (terre + vent)',
   },
   'glossary_sandblast_line': {
     AppLanguage.en: 'Earth and Wind: the foe hits less.',
@@ -16477,8 +16477,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'L’élément partenaire arrive à temps et l’ennemi est affaibli pendant deux tours.',
   },
   'glossary_eclipse': {
-    AppLanguage.en: 'Eclipse',
-    AppLanguage.fr: 'Éclipse',
+    AppLanguage.en: 'Eclipse (Light + Void)',
+    AppLanguage.fr: 'Éclipse (lumière + vide)',
   },
   'glossary_eclipse_line': {
     AppLanguage.en: 'Light and Void: a much bigger hit.',
