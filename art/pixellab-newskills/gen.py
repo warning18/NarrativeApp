@@ -14,6 +14,9 @@ P={
 
  'brush_b':("a large Japanese calligraphy brush tilted diagonally, a thick bamboo handle at the top right, a big plump round tuft of bristles at the bottom left dripping with black and violet ink, a pointed ink-wet tip",36,110),
  'pillar_mid_b':("seamless vertical texture of flames, a wall of fire filling the entire canvas from edge to edge, no ground, no tip, no empty space, orange and yellow tongues with red edges",32,32),
+
+ 'fire_col':("a tall straight pillar of fire filling the canvas from top to bottom, about 36 pixels wide, a bright white-gold core, orange sides, ragged red edges with flames flowing down and outwards at the edges, no ground, no empty top",40,160),
+ 'fude':("a Japanese fude calligraphy brush, a straight plain bamboo handle with a small hanging string loop at the top, a full long pointed bristle tip soaked in wet shiny black ink, black ink only, no purple, held at a slight slant",48,140),
 }
 def call(tool,args):
     return subprocess.run(CLI+[tool,json.dumps(args)],capture_output=True,text=True).stdout
