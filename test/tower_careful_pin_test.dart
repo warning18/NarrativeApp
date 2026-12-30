@@ -118,6 +118,10 @@ void main() {
     // (on 8,000 seeds 24.55 -> 24.62 %).
     // 2.10.550, rules 37 (floors 1 to 5 under a clear sky; QA's OK): was
     // 57 / 5843.
-    expect(pin, (top: 57, floorSum: 5839));
-  });
+    // 2.10.564, rules 38 and its counterweight (the oaths, then the foes'
+    // health by calling from floor 6, the user's option 1), read on 2,400
+    // seeds against 26 %, the user's decision (QA's OK): was 57 / 5839 on 240
+    // seeds.
+    expect(pin, (top: 584, floorSum: 58940));
+  }, timeout: const Timeout(Duration(minutes: 10)));
 }

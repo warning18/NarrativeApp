@@ -94,6 +94,9 @@ void main() {
     // shield's ward, Windwalker; the user's yes of 28 December 2026; QA's OK):
     // was 555 / 60202.
     // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 580 / 60184.
-    expect(pin, (top: 582, floorSum: 60189));
+    // 2.10.564, rules 38 and its counterweight (the oaths, then the foes'
+    // health by calling from floor 6, the user's option 1; QA's OK): was
+    // 582 / 60189.
+    expect(pin, (top: 617, floorSum: 59942));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }
