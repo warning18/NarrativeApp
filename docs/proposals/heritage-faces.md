@@ -119,6 +119,21 @@ Working names (English placeholders) for Narrative to replace, with what each do
 | orc (1 / 2 hurt / 3 badly hurt) | *Blood Up* | *Cornered Fang* | *Wounded Hunt* | *Bitter Ink* | *Fire in the Wound* |
 | voidkin (3 for 3 health) | *Hollow Fury* | *Shroud Edge* | *Void Sight* | *Black Ink* | *Shadow Pyre* |
 
+### In the Descent: the rogue's and the ranger's face
+
+In a Descent begun with its gate, the Inker's Edge and the Tracker's Aim are asleep (towerCoreSleepsOf, v2.10.470). With every unlock, those two alone had lifted the Descent by ten points. The Carver's Fury, the Drawer's ink and the Kindler's Watchfire stay on, so those three callings' faces work as in the Tower.
+
+For the rogue and the ranger in the Descent, I propose that **a notch becomes +1 damage on the next strike**, up to 5:
+- the notches wait on the face's place as a small stack;
+- the next striking face spends them all;
+- for the rogue, the +1s go on the first of its two Flurry hits.
+
+The people's rule is unchanged: the elf's 3 then 2 then 1 is +3 then +2 then +1 on the next strike, the dwarf's seam adds +1 each round, and so on.
+
+This is about the worth of a notch elsewhere (1.5 damage-equivalent) and less than a sleeping gauge's payoff. It can't bring back what the sleep took away: no sure crits and no Called Shot.
+
+Narrative's header already reads it this way ("the next face in the Descent"). One effect line serves the name in both places: "it builds your next blow".
+
 ## 3. Rough strength, risk to the limits, work and measuring time
 
 ### Against today's techniques
@@ -175,8 +190,45 @@ Limits: new players 4.92% of 5 (on 16,000 seeds), careful mage 24.33% of 26, car
 - Per round: new players on 16,000 seeds (by people and calling), every unlock on 4,000, careful mage and careful cleric on 2,400 seeds each with both policies, the Descent on 2,000.
 - About 3 hours per round on this machine. Expect 2 rounds (one to read, one to tune the notches), so about one working day before a release.
 
+## 4. Variant: the face also does one small visible thing
+
+The manager's point: a face that only moves a gauge may feel like nothing happened to a newcomer, and it is the most personal face on the die. Elf and orc also come out weaker than today.
+
+In the variant, the face also does **one small thing, set by the calling**, every time it lands, whatever the people:
+
+| calling | the visible part | why this one |
+|---|---|---|
+| warrior | hits 2 (3 from rank 2) | a blow, so it also carves its own Fury notch as a striking face, by the existing rule |
+| rogue | hits 2 (3 from rank 2) | the same; carves Edge as a strike in the Tower |
+| ranger | hits 2 (3 from rank 2) | the same; carves Aim as a strike in the Tower |
+| mage | wards 2 | the mage is "frail up close"; a light hit would mostly feed the careful mage's spell race |
+| cleric | heals 2; **this heal doesn't feed the Watchfire** | otherwise it would count twice, with the face's own fire |
+
+The human's "heal 1" is dropped in the variant: the calling's action replaces it, so each people keeps exactly one rule.
+
+**What it does to strength:** a light hit of 2 per landing (the face lands about once every six faces rolled) adds about 2 damage-equivalent. That brings the average face back to about today's technique (≈ 5.5 against ≈ 6):
+
+| people | gauge only | with the visible part | today |
+|---|---|---|---|
+| human | ≈ 4 | ≈ 5 | heal 3 |
+| elf | ≈ 3–4 | ≈ 5–6 | hit 7 |
+| dwarf | 6 by round 4, 10+ in a boss fight | ≈ 8 / 12+ | heal 4 |
+| orc | 1.5–4.5 | ≈ 3.5–6.5 | hit 9 |
+| voidkin | 4.5 for 3 health | ≈ 6.5 for 3 health | hit 5, heal 2 |
+
+**Cost on the limits** (estimates to measure; today's room in brackets):
+- **New players (0.08 of room at 4.92%):** about +0.1 to +0.3 over version A without the variant, back near today. Human × warrior, rogue and ranger gain a little over today's heal 3. If the measure goes over, the visible part starts at 1 instead of 2 for the three striking callings.
+- **Careful mage (1.7):** the ward is the cheap choice, about +0.2 to +0.5. A hit would be about +0.5 to +1.
+- **Careful cleric (1.3):** heal 2 that doesn't feed the Watchfire, about +0.3 to +0.6.
+- **The dwarf's long fights** stay the most likely to run hot (dwarf × mage, dwarf × cleric). The dwarf's seam starting from the second round is the valve.
+
+**Recommendation:** the variant. A newcomer sees something happen, the face says what its name says, and the limits stay within measuring distance.
+
+The extra work is small: the visible part is an existing face kind (Attack 2, Defend 2, Heal 2) laid on the same face. Add about half a day, and one more measuring round if the new players come out over.
+
 ## Questions for the user
 
 1. Version A (one Empty face, recommended) or B (all five filled, needs a counterweight on floors 1–5)?
 2. The five rules as above, or the sketch as given (human "helps the next round" only)?
-3. If a high-risk pair runs over a limit: trim that pair's notches (it then plays a little differently from the others of its people), or count the mage's and cleric's notch at half for every people (one rule stays one rule)? I recommend the second.
+3. The variant of section 4 (the face also hits, wards or heals a little, by calling): yes or no? I recommend yes.
+4. If a high-risk pair runs over a limit: trim that pair's notches (it then plays a little differently from the others of its people), or count the mage's and cleric's notch at half for every people (one rule stays one rule)? I recommend the second.
