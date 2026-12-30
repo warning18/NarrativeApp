@@ -31,8 +31,9 @@ enum FoeStance {
 /// foe's id: several foes share one picture. A picture not listed stands.
 const Map<String, FoeStance> _stances = {
   'angel_sentinel': FoeStance.winged,
-  // No wings drawn: it floats (high in the air it would read as a mistake).
-  'demon_imp': FoeStance.floating,
+  // The Pit Wretch ('demon_imp') stands: its picture has its feet and its
+  // own shadow on the floor; lifted, a second shadow showed under it (the
+  // user's screenshot of 30 December 2026).
   'void_wisp': FoeStance.floating,
   'void_manifestation': FoeStance.floating,
   'harbor_rat': FoeStance.low,
