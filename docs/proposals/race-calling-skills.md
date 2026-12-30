@@ -61,3 +61,24 @@ the hero). Same hero lines in the Descent: nothing differs.
 3. Whether the human version is chosen (sewn or written) before I finalise the five human names.
 
 Correction (manager): in the Tower the Inker feeds Edge and the Tracker Aim; the double strike and the next face are the Descent's (Edge and Aim are asleep there). Names are to be revisited with Core's effects (fewer "Dark X" for the voidkin).
+
+## 4. The names, second version (after Core's effects, `docs/proposals/heritage-faces.md`)
+
+Each name now says the race's rule (one word) and the calling's own thing (one
+word), so a newcomer can read both: the race word tells how the power
+behaves, the noun tells what it feeds. The same 25 in the Tower and the
+Descent, whichever human version is kept (the human's culture is in the race
+line, not in the name).
+
+| race (rule) | word | Carver (Fury) | Drawer (ink) | Inker (Edge) | Kindler (fire) | Tracker (Aim) |
+|---|---|---|---|---|---|---|
+| human (steady: now and next round) | Steady / Constant | Steady Blow / Coup constant | Steady Ink / Encre constante | Steady Cut / Entaille constante | Steady Flame / Flamme constante | Steady Shot / Tir constant |
+| elf (bright, then fading) | Bright / Éclatant | Bright Blow / Coup éclatant | Bright Ink / Encre éclatante | Bright Cut / Entaille éclatante | Bright Flame / Flamme éclatante | Bright Shot / Tir éclatant |
+| dwarf (lasting: every round after) | Lasting / Durable | Lasting Blow / Coup durable | Lasting Ink / Encre durable | Lasting Cut / Entaille durable | Lasting Flame / Flamme durable | Lasting Shot / Tir durable |
+| orc (angry: more when hurt) | Savage / Sauvage | Savage Blow / Coup sauvage | Savage Ink / Encre sauvage | Savage Cut / Entaille sauvage | Savage Flame / Flamme sauvage | Savage Shot / Tir sauvage |
+| voidkin (at a price: 3 for 3 health) | Costly / Coûteux | Costly Blow / Coup coûteux | Costly Ink / Encre coûteuse | Costly Cut / Entaille coûteuse | Costly Flame / Flamme coûteuse | Costly Shot / Tir coûteux |
+
+- The Drawer's face is a ward that also fills ink, and the Kindler's a heal that feeds the fire: "Ink" and "Flame" say what the race word adds to, not the visible 2.
+- "Prayer" is the Kindler's own start-die face, so "Flame" avoids it.
+- "Dark X" is gone. "Costly" says the price in the hero's own health; the line on the card can say "costs 3 health" (figure from Core).
+- One word per race, one per calling: the 25 are learned as 5 + 5. If the user prefers names with more flavour, section 2's names stay as the alternative (a culture word + a thing).
