@@ -75,9 +75,10 @@ void main() {
     expect(card, findsOneWidget);
     expect(find.byType(TowerTarotCard), findsNothing);
     final size = tester.getSize(card);
-    // The oath's line and its die read in full (up to five lines, v2.10.64),
-    // so the row is a little taller than with two; still nowhere near a screen.
-    expect(size.height, lessThan(260), reason: 'short, not screen-high');
+    // The oath's gain, cost and three steps (oaths v2, 2.10.561) and its
+    // die read in full, so the row is a little taller; still nowhere near a
+    // screen.
+    expect(size.height, lessThan(300), reason: 'short, not screen-high');
     expect(size.width, lessThan(360));
     expect(tester.takeException(), isNull);
   });
