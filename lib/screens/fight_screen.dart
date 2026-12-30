@@ -1,7 +1,8 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
 import '../data/tower/tower_oath_terms.dart'
-    show oathMirePoisonAfter, oathMirePoisonTurns;
+    show TowerOath, oathMirePoisonAfter, oathMirePoisonTurns;
+import 'tower/tower_oath_card.dart' show towerOathColour;
 import '../data/tower/tower_oath_live.dart' show TowerOathLive, TowerOathTally;
 import '../widgets/tap_notice.dart'
     show afterNextTap, noticeStay, onNextTap, showTapSnackBar;
@@ -856,7 +857,6 @@ class _FightScreenState extends ConsumerState<FightScreen>
   double _oathStore = 0;
 
   /// The sworn oath now, for the screens (null: no oath this fight).
-  // ignore: unused_element, UX-3 shows it in the fight (oaths v2).
   TowerOathLive? get _oathLive {
     final terms = widget.modifiers.towerOath;
     return terms == null
