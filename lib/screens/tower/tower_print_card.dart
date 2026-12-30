@@ -325,11 +325,13 @@ class TowerPrintCard extends StatelessWidget {
                   top: 254,
                   height: 54,
                   child: Center(
-                    child: FitWordsText(name,
-                        textAlign: TextAlign.center,
-                        maxLines: coverLeft + coverRight > 0 ? 3 : 2,
-                        minScale: 0.6,
-                        style: _type(25, _ink, height: 1.08)),
+                    // The card is a drawing scaled as a whole: the phone's
+                    // text size would only push the name out of its box.
+                    child: MediaQuery(
+                      data: MediaQuery.of(context)
+                          .copyWith(textScaler: TextScaler.noScaling),
+                      child: _NameFit(name, _type(25, _ink, height: 1.08), 54),
+                    ),
                   ),
                 ),
               // The fine line.
@@ -481,4 +483,61 @@ class _Outlined extends StatelessWidget {
         if (ink) _ring(2, inkBlack),
         child,
       ]);
+}
+
+/// A card's name, whole: the largest size (down to 45% of [style]'s) at which
+/// no word breaks and every line fits the box [height] tall; centred, never
+/// cut with an ellipsis.
+class _NameFit extends StatelessWidget {
+  const _NameFit(this.name, this.style, this.height);
+
+  final String name;
+  final TextStyle style;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final size = style.fontSize ?? 25;
+        var best = 0.45;
+        for (final step in const [
+          1.0,
+          .92,
+          .85,
+          .78,
+          .72,
+          .66,
+          .62,
+          .56,
+          .5,
+          .45
+        ]) {
+          final p = TextPainter(
+              text: TextSpan(
+                  text: name, style: style.copyWith(fontSize: size * step)),
+              textDirection: Directionality.of(context),
+              textAlign: TextAlign.center)
+            ..layout(maxWidth: box.maxWidth);
+          final words = [
+            for (final w in name.split(RegExp(r'\s+')))
+              if (w.isNotEmpty)
+                (TextPainter(
+                        text: TextSpan(
+                            text: w,
+                            style: style.copyWith(fontSize: size * step)),
+                        textDirection: Directionality.of(context))
+                      ..layout())
+                    .width
+          ];
+          final fits = p.height <= height + 0.5 &&
+              words.every((w) => w <= box.maxWidth + 0.5);
+          p.dispose();
+          if (fits) {
+            best = step;
+            break;
+          }
+        }
+        return Text(name,
+            textAlign: TextAlign.center,
+            style: style.copyWith(fontSize: size * best));
+      });
 }

@@ -21,6 +21,7 @@ import '../theme/palette.dart';
 import '../theme/pixel_chip.dart';
 import '../theme/stitched_ink.dart';
 import '../screens/tower/tower_swipe_card.dart';
+import 'new_stamp.dart';
 import 'pixel_banner.dart';
 
 /// A card's tier: the frame, the plate and the backdrop it wears.
@@ -363,6 +364,8 @@ class ClanHandFan extends StatelessWidget {
     this.spread = false,
     this.apart = false,
     this.maxHeight,
+    this.stamp,
+    this.stamps = const [],
   });
 
   /// The Tower's clan offer (2.10.520): on a narrow hand the resting cards
@@ -380,6 +383,12 @@ class ClanHandFan extends StatelessWidget {
 
   /// The room the hand may take (with [spread]); null: what it needs.
   final double? maxHeight;
+
+  /// The "New" stamp (null: none) and, per card, whether it wears it: on the
+  /// corner no neighbour covers (the left card's top-left, the others'
+  /// top-right).
+  final NewStamp? stamp;
+  final List<bool> stamps;
 
   /// How big the card in hand draws, and how far it rises: a short phone
   /// passes less so the card in hand stays whole above the offer's buttons.
@@ -612,11 +621,14 @@ class ClanHandFan extends StatelessWidget {
                   child: SizedBox(
                     width: w,
                     height: w * _clanCardHeight / _clanCardWidth,
-                    child: HandCardCover(
-                        left: cover.left,
-                        right: cover.right,
-                        rest: !isUp,
-                        child: FittedBox(child: cards[i])),
+                    child: withNewStamp(
+                        HandCardCover(
+                            left: cover.left,
+                            right: cover.right,
+                            rest: !isUp,
+                            child: FittedBox(child: cards[i])),
+                        i < stamps.length && stamps[i] ? stamp : null,
+                        left: i == 0 && cards.length > 1),
                   ),
                 ),
               )),
