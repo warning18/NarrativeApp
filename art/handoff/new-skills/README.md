@@ -54,3 +54,6 @@ Helix radius 17 (+4 each side), canvas 64 wide, heat smoothed over 3 cells each 
 
 ## Round 11: ink stroke v4, from the FIRST PixelLab stroke (no new generation, still 21 of 30)
 `ink_of_death/ink_stroke.png` 120x44: the round 1 PixelLab brush mark, violet recoloured to black and dark grey, its torn dry end kept and lengthened (14 columns, thinning), sheared ~13 degrees column by column (lossless, no rotation), NO outline: a cream light on the lower edge only, cream in the gaps of the dry end, splashes = solid black dots with one cream pixel below. Previews `ink_stroke_x5_on_dark.png`, `_on_cream.png`; earlier versions `ink_stroke_prev_v3.png`, `ink_stroke_prev_club.png`. Script `art/pixellab-newskills/post11.py`.
+
+## Round 12: no halo (the user: "No halo on the brush or the ink please"), by hand, no purchase (still 21 of 30)
+`ink_of_death/brush_huge_tilt20.png` and `brush_huge.png`: no cream edge; the handle keeps a dark brown outline, the wet tip is black with a small dark blue-grey sheen inside it. `ink_stroke.png`: no cream lower edge, no cream in the gaps (transparent), no cream pixel under the splashes; a few dark grey sheen pixels in the wet part. Same sizes and places. Previews `_x5_on_dark/cream.png`, `brush_tilt20_x3_on_dark/cream.png`. Script `art/pixellab-newskills/post12.py` (run after post11/post5).
