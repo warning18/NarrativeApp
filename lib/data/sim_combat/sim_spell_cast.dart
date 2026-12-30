@@ -239,9 +239,7 @@ int _castSpellIfWorth(
   TowerOathTerms? oath,
 }) {
   final living = ens.where((e) => e.isAlive).toList();
-  // The Penitents' oath (rules 38): a free spell casts with no mana.
-  final free = oath?.spellFree(simSpellsThisRound) ?? false;
-  if (c.knownSpells.isEmpty || living.isEmpty || (c.mana <= 0 && !free)) {
+  if (c.knownSpells.isEmpty || living.isEmpty || c.mana <= 0) {
     return 0;
   }
   // The Penitents' oath: a spell's health price; none is cast that would
@@ -261,7 +259,6 @@ int _castSpellIfWorth(
   // Two Hands: once a round, a spell of another element than the last
   // costs 1 less.
   int costOf(SpellSpec spell) {
-    if (free) return 0;
     final cost = drawerStarters
         ? drawerTwoHandsCost(baseCostOf(spell), spell.element,
             lastElement: simDrawerLastElement, used: simDrawerHandsUsed)
@@ -289,9 +286,7 @@ int _castSpellIfWorth(
     final scaled = (amount * (simSpellAmountScale[spell.id] ?? 1)).round();
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
-        // The Penitents' oath (rules 38): spells hit and heal harder.
-        ? (oath?.spellAmount(signs.spellAmount(scaled)) ??
-            signs.spellAmount(scaled))
+        ? signs.spellAmount(scaled)
         : scaled;
   }
 
@@ -309,10 +304,9 @@ int _castSpellIfWorth(
     if (drawerStarters) {
       // Two Hands' own saving, not the oath's (rules 38).
       final base = baseCostOf(spell);
-      if (!free &&
-          drawerTwoHandsCost(base, spell.element,
-                  lastElement: simDrawerLastElement, used: simDrawerHandsUsed) <
-              base) {
+      if (drawerTwoHandsCost(base, spell.element,
+              lastElement: simDrawerLastElement, used: simDrawerHandsUsed) <
+          base) {
         simDrawerHandsUsed = true;
       }
       simDrawerLastElement = spell.element;

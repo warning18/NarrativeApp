@@ -765,10 +765,6 @@ extension _FightEnemyTurn on _FightScreenState {
       final briar = target.isPlayer && _core.has(Spec.briarGuard) && stopped > 0
           ? _core.mods.briarBack(stopped)
           : 0;
-      final oathShare = widget.modifiers.towerOath?.thornShare ?? 0;
-      final oathThorns = target.isPlayer && oathShare > 0 && stopped > 0
-          ? (stopped * oathShare).round()
-          : 0;
       // The Tower's blow cap (tower_gentle_start.dart): one blow takes at
       // most a share of the player's max health on the first floors;
       // before the Watchfire, so its fire is never spent on what the cap stops
@@ -908,33 +904,20 @@ extension _FightEnemyTurn on _FightScreenState {
             _momentum = momentumAfterHit(_momentum);
           }
         }
-        // The Compact's oath (rules 38): a share of what was blocked goes
-        // back.
-        // The Compact's store (its burst or its riposte): what was blocked
-        // is kept; the burst sends it all back once it is full.
+        // The Compact's oath (rules 38): a share of what was blocked is
+        // stored for the hero's next hit that lands (the riposte); the log
+        // says the new total when it grows.
         final oathTerms = widget.modifiers.towerOath;
         if (target.isPlayer && oathTerms != null && stopped > 0) {
+          final before = oathTerms.riposteFrom(_oathStore);
           _oathStore = oathTerms.stored(_oathStore, stopped);
-          final burst = oathTerms.burstFrom(_oathStore);
-          if (burst > 0 && enemy.isAlive) {
-            _oathStore = 0;
-            enemy.currentHealth = max(0, enemy.currentHealth - burst);
-            _oathTally.thorns(burst);
+          final ready = oathTerms.riposteFrom(_oathStore);
+          if (ready > before) {
             _log.add(_LogEntry(
-                trFor(lang, 'tower_oath_burst_log')
-                    .replaceAll('{name}', enemy.displayName)
-                    .replaceAll('{n}', '$burst'),
-                _LogKind.playerDamage));
+                trFor(lang, 'tower_oath_riposte_stored_log')
+                    .replaceAll('{n}', '$ready'),
+                _LogKind.info));
           }
-        }
-        if (oathThorns > 0 && enemy.isAlive) {
-          enemy.currentHealth = max(0, enemy.currentHealth - oathThorns);
-          _oathTally.thorns(oathThorns);
-          _log.add(_LogEntry(
-              trFor(lang, 'tower_oath_thorns_log')
-                  .replaceAll('{name}', enemy.displayName)
-                  .replaceAll('{n}', '$oathThorns'),
-              _LogKind.playerDamage));
         }
         if (damageTaken > 0 && target.isPlayer) {
           _lastStruckBy = enemy.displayName;

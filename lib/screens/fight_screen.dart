@@ -686,10 +686,6 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawerHandsUsed = false;
   String? _drawerLastElement;
 
-  /// The spells cast this round (the Penitents' oath, rules 38: the first
-  /// costs no mana).
-  int _oathSpellsThisRound = 0;
-
   /// The pool's hooks this fight registered (drawer_core.dart's
   /// drawerPoolApi), let go as it closes.
   DrawerPoolApi? _poolApi;

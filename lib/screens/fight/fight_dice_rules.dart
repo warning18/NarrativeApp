@@ -315,7 +315,8 @@ extension _FightDiceRules on _FightScreenState {
     _oathStore = 0;
     _oathTally.riposte(bonus);
     log.add(_LogEntry(
-        trFor(lang, 'tower_oath_riposte_log').replaceAll('{n}', '$bonus'),
+        trFor(lang, 'tower_oath_riposte_struck_log')
+            .replaceAll('{n}', '$bonus'),
         _LogKind.playerDamage));
   }
 
@@ -356,10 +357,19 @@ extension _FightDiceRules on _FightScreenState {
               maxHealth: actor.maxHealth,
               firstRound: _roundsStarted <= 1,
             )) +
-        // The Dominion's oath (rules 38): an Attack face hits harder.
-        (attack
-            ? widget.modifiers.towerOath?.attackBonus ?? 0
-            : widget.modifiers.towerOath?.skillBonus ?? 0);
+        _oathBlowBonus(played);
+  }
+
+  /// The Dominion's oath (rules 38): what the hero's strike [face] gains (an
+  /// Attack face's bonus, a Skill face's), 0 for another face or oath.
+  int _oathBlowBonus(DiceFaceResult face) {
+    final oath = widget.modifiers.towerOath;
+    if (oath == null) return 0;
+    return switch (face.type) {
+      'Attack' => oath.attackBonus,
+      'Skill' => oath.skillBonus,
+      _ => 0,
+    };
   }
 
   /// The parts of the hero's strike [face] up to [raw], the face resolved

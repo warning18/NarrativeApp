@@ -136,7 +136,7 @@ void main() {
   }
 
   test('every oath line of the fight has its words', () {
-    for (final key in ['tower_oath_thorns_log', 'tower_oath_mire_start_log']) {
+    for (final key in ['tower_oath_riposte_struck_log', 'tower_oath_mire_start_log']) {
       for (final lang in AppLanguage.values) {
         expect(trFor(lang, key), isNot(key), reason: '$key, $lang');
         expect(trFor(lang, key), contains('{n}'), reason: '$key, $lang');

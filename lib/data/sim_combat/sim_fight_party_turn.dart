@@ -1126,7 +1126,7 @@ extension _SimFightPartyTurn on _SimFight {
             target.statusEffects,
             StatusEffect(
                 type: StatusEffectType.poison,
-                remainingTurns: oathMireFoeTurns ?? oathMirePoisonTurns,
+                remainingTurns: oathMirePoisonTurns,
                 magnitude: oathMirePoisonAfter(
                     target.statusEffects
                         .where((e) => e.type == StatusEffectType.poison)
@@ -1346,12 +1346,7 @@ extension _SimFightPartyTurn on _SimFight {
     // The heal rule (heal_rules.dart): the Anvil-Deaf's wall takes no Heal
     // faces; the Watchfire's heals from the die don't tire, they are its
     // fire.
-    // The Compact's oath (rules 38): Heal faces heal less.
-    final heal = healed(
-        HealSource.face,
-        face.type == 'Heal' && oath != null
-            ? oath!.healFaceRaw(result.healingDone)
-            : result.healingDone,
+    final heal = healed(HealSource.face, result.healingDone,
         noHealFaces:
             mods.noHealFaces && has(Spec.briarGuard) && face.type == 'Heal',
         round: rounds);
@@ -1390,10 +1385,7 @@ extension _SimFightPartyTurn on _SimFight {
     overhealed(heal, current: currentOf(mended), full: maxOf(mended));
     mend(mended, heal);
     // The High Ground: what the face blocks, before the parry and the meter.
-    // The Dominion's oath (rules 38): a Defend face blocks less.
-    final faceBlock = highGround(face.type == 'Defend' && oath != null
-        ? oath!.blockAfterCost(result.blockAmount)
-        : result.blockAmount);
+    final faceBlock = highGround(result.blockAmount);
     // A Defend face meets the strongest blow coming at it as a parry,
     // worth half again as much, instead of guarding the first to strike.
     var parried = false;

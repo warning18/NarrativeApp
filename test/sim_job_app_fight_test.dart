@@ -40,83 +40,10 @@ void main() {
       _ => TowerGearFallback.up,
     };
     debugGearFallback.clear();
-    // The oaths' numbers for a tuning run: ROATHNUM 'key=a,b,c/key=n'.
-    for (final part in (e['ROATHNUM'] ?? '').split('/')) {
-      if (!part.contains('=')) continue;
-      final [key, value] = part.split('=');
-      final v = value.split(',').map(num.parse).toList();
-      void ints(List<int> l) {
-        for (var i = 0; i < 3; i++) {
-          l[i] = v[i].toInt();
-        }
-      }
-
-      switch (key) {
-        case 'dominion':
-          ints(oathDominionAttack);
-        case 'allhits':
-          oathDominionAllHits = v[0] != 0;
-        case 'compactcost':
-          oathCompactCost = OathCompactCost.values[v[0].toInt()];
-        case 'dombl':
-          oathDominionBlockShare = v[0].toDouble();
-        case 'domcost':
-          oathDominionCost = OathDominionCost.values[v[0].toInt()];
-        case 'dieattwo':
-          oathDieAtTwo = v[0] != 0;
-        case 'rolls':
-          oathDominionRollsLess = v[0].toInt();
-        case 'vigil':
-          ints(oathVigilHeal);
-        case 'hitless':
-          oathVigilHitLess = v[0].toInt();
-        case 'compact':
-          for (var i = 0; i < 3; i++) {
-            oathCompactThorns[i] = v[i].toDouble();
-          }
-        case 'compacthitless':
-          oathCompactHitLess = v[0].toInt();
-        case 'healshare':
-          oathCompactHealShare = v[0].toDouble();
-        case 'mire':
-          ints(oathMirePoison);
-        case 'cgain':
-          oathCompactGain = OathCompactGain.values[v[0].toInt()];
-        case 'cstore':
-          oathCompactStoreShare = [for (final x in v.take(3)) x.toDouble()];
-          oathCompactRiposteShare = [...oathCompactStoreShare];
-        case 'cburst':
-          oathCompactBurstAt = [for (final x in v.take(3)) x.toInt()];
-        case 'mirecap':
-          oathMireStackCap = v[0].toInt();
-        case 'vigilcost':
-          oathVigilHitLessByLevel = [for (final x in v.take(3)) x.toInt()];
-        case 'mirefoeturns':
-          oathMireFoeTurns = v[0].toInt();
-        case 'domskill':
-          oathDominionSkill = [for (final x in v.take(3)) x.toInt()];
-        case 'nooaths':
-          debugNoOaths = v[0] != 0;
-        case 'mireturns':
-          oathMirePoisonTurns = v[0].toInt();
-        case 'mirestart':
-          oathMireStartPoison = v[0].toInt();
-        case 'crowsrate':
-          oathCrowsRate = v[0].toInt();
-        case 'crowsholds':
-          ints(oathCrowsHolds);
-        case 'penpower':
-          ints(oathPenitentsPower);
-        case 'penhealth':
-          oathPenitentsHealth = v[0].toInt();
-        case 'pendiscount':
-          ints(oathPenitentsDiscount);
-        case 'pengain':
-          oathPenitentsGain = OathPenitentsGain.values[v[0].toInt()];
-        case 'penfree':
-          oathPenitentsFreeSpells = v[0].toInt();
-      }
-    }
+    // The oaths (rules 38, the user's yes of 30 December 2026): their
+    // numbers are fixed; ROATHNUM 'nooaths=1' offers none (the unsworn
+    // column), ROATH plays one half of the oath (the cost-alone check).
+    debugNoOaths = (e['ROATHNUM'] ?? '').contains('nooaths=1');
     debugOathParts = switch (e['ROATH']) {
       'gain' => TowerOathParts.gainOnly,
       'cost' => TowerOathParts.costOnly,

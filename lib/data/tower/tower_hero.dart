@@ -3,8 +3,7 @@
 // gave, the cards it took), so the save holds no character and a reload
 // can never drift from the run.
 
-import 'tower_oath_terms.dart'
-    show descentOathGrowDepths, oathDieAtTwo, towerOathGrowFloors;
+import 'tower_oath_terms.dart' show descentOathGrowDepths, towerOathGrowFloors;
 import 'tower_mastery.dart' show towerMasteryDiceTable;
 import 'tower_bargains.dart'
     show towerApplyFreshBargains, towerBargainCutGivesStat;
@@ -278,7 +277,7 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     case TowerRewardKind.clanOath:
       // Sworn: the clan's die at once (the user's call: in the bag, with
       // [bag]); its standing is the session's (towerSessionOf).
-      // (Rules 38, oathDieAtTwo: at step II instead, towerHeroOf.)
+      // (Rules 38: at step II instead, towerHeroOf.)
       if (!oathDie) break;
       if (towerClanDieOf(reward.id, data.dice) case final die?) {
         _takeDie(hero, die, data, bag: bag);
@@ -501,9 +500,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     floor--;
   }
   late SimCharacter hero;
-  // Rules 38, oathDieAtTwo: an oath sworn before step II's floor (the
+  // Rules 38: an oath sworn before step II's floor (the
   // guardian of floor 15, a descent's depth 12) brings its die there.
-  final dieAt = run.oathTerms && oathDieAtTwo
+  final dieAt = run.oathTerms
       ? (run.isDescent ? descentOathGrowDepths : towerOathGrowFloors).first
       : 0;
   void oathDieDue(int floor) {

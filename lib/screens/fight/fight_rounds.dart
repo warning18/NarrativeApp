@@ -25,13 +25,7 @@ extension _FightRounds on _FightScreenState {
   /// the round's preview, which counts no heal (fight_dice_rules.dart).
   int _healDealt(_PartyMember actor, DiceFaceResult face, int raw,
           {bool count = true}) =>
-      _healOf(
-          actor,
-          HealSource.face,
-          // The Compact's oath (rules 38): the hero's Heal faces heal less.
-          actor.isPlayer && face.type == 'Heal'
-              ? (widget.modifiers.towerOath?.healFaceRaw(raw) ?? raw)
-              : raw,
+      _healOf(actor, HealSource.face, raw,
           count: count,
           noHealFaces: actor.isPlayer &&
               face.type == 'Heal' &&
@@ -772,13 +766,10 @@ extension _FightRounds on _FightScreenState {
           healing > 0) {
         _shelterFrom(actor, healed, healing, newEntries, lang);
       }
-      // The Dominion's oath (rules 38): the hero's Defend face blocks less.
-      final faceBlock = actor.isPlayer && face.type == 'Defend'
-          ? widget.modifiers.towerOath?.blockAfterCost(result.blockAmount) ??
-              result.blockAmount
+      final braced = result.blockAmount > 0 && _isTelegraphedTarget(actor);
+      var block = braced
+          ? result.blockAmount * _telegraphBraceMultiplier
           : result.blockAmount;
-      final braced = faceBlock > 0 && _isTelegraphedTarget(actor);
-      var block = braced ? faceBlock * _telegraphBraceMultiplier : faceBlock;
       if (_condition == BattlefieldCondition.highGround && block > 0) {
         block = (block * highGroundBlockMultiplier).round();
       }
@@ -924,6 +915,14 @@ extension _FightRounds on _FightScreenState {
         }
         dealt = landed;
         _oathRiposteSpent(riposte, landed, newEntries, lang);
+        // The Dominion's oath (rules 38): the log says what it added.
+        final blowBonus = actor.isPlayer ? _oathBlowBonus(face) : 0;
+        if (blowBonus > 0 && landed > 0) {
+          newEntries.add(_LogEntry(
+              trFor(lang, 'tower_oath_blow_log')
+                  .replaceAll('{n}', '$blowBonus'),
+              _LogKind.playerDamage));
+        }
         _publishStrike(
             kind: FightHitKind.strike,
             actor: actor,
@@ -1237,7 +1236,6 @@ extension _FightRounds on _FightScreenState {
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
       _drawerHandsUsed = false;
-      _oathSpellsThisRound = 0;
       _currentFaces.clear();
       _selectedTargets.clear();
       _parryTargets.clear();
@@ -1565,7 +1563,6 @@ extension _FightRounds on _FightScreenState {
       _drawerBrimmed = false;
       _drawerVeinUsed = false;
       _drawerHandsUsed = false;
-      _oathSpellsThisRound = 0;
       _bonusRolls = _bonusRollsNext;
       _bonusRollsNext = 0;
       _currentFaces.clear();

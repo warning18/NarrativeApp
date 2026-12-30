@@ -2394,9 +2394,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_clan_sworn_hint': {
     AppLanguage.en:
-        'A clan that counts you as its own may take your oath before the climb: its die is in your bag from the first floor.',
+        'A clan that counts you as its own may take your oath before the climb. Its oath works at once; its die joins your bag after floor {n}\'s guardian.',
     AppLanguage.fr:
-        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension\u00a0: son dé est dans votre sac dès le premier étage.',
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension. Son serment agit tout de suite\u00a0; son dé rejoint votre sac après le gardien de l’étage\u00a0{n}.',
+  },
+  'descent_clan_sworn_hint': {
+    AppLanguage.en:
+        'A clan that counts you as its own may take your oath before the descent. Its oath works at once; its die joins your bag after depth {n}\'s guardian.',
+    AppLanguage.fr:
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant la descente. Son serment agit tout de suite\u00a0; son dé rejoint votre sac après le gardien de la profondeur\u00a0{n}.',
   },
   'tower_clan_sworn_none': {
     AppLanguage.en: 'No oath: swear on the way up',
@@ -4756,30 +4762,118 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Cost: only one oath a climb.',
     AppLanguage.fr: 'Coût\u00a0: un seul serment par ascension.',
   },
-  // The oaths of rules 38 in the fight's log (Narrative may reword).
-  'tower_oath_thorns_log': {
-    AppLanguage.en: 'Your oath bites back: {name} takes {n}.',
-    AppLanguage.fr: 'Votre serment rend le coup\u00a0: {name} subit {n}.',
+  // The oaths of rules 38 (Narrative's words, docs/proposals/
+  // oaths-v2-words.md on claude/narrative-oaths-v2): the cards' gain and cost
+  // ({n} the step's figure, TowerOathView), the fight's log, the growth.
+  'tower_oath_dominion_gain': {
+    AppLanguage.en: 'Attacks deal +{n}, skills +{m}.',
+    AppLanguage.fr: 'Les attaques infligent +{n}, les compétences +{m}.',
   },
-  'tower_oath_burst_log': {
-    AppLanguage.en: 'Your oath strikes back all you held: {name} takes {n}.',
+  'tower_oath_dominion_cost': {
+    AppLanguage.en: 'One roll fewer each round.',
+    AppLanguage.fr: 'Un lancer de moins par manche.',
+  },
+  'tower_oath_vigil_gain': {
+    AppLanguage.en: 'Heal {n} at the start of each round.',
+    AppLanguage.fr: 'Soin de {n} au début de chaque manche.',
+  },
+  'tower_oath_vigil_cost': {
+    AppLanguage.en: 'Your hits deal {n} less.',
+    AppLanguage.fr: 'Vos coups infligent {n} de moins.',
+  },
+  'tower_oath_compact_gain': {
+    AppLanguage.en:
+        'What you block, you strike back with on your next hit: {n}%.',
     AppLanguage.fr:
-        'Votre serment rend tout ce que vous avez retenu\u00a0: {name} subit {n}.',
+        'Ce que vous bloquez, vous le rendez au prochain coup\u00a0: {n}\u00a0%.',
   },
-  'tower_oath_riposte_log': {
-    AppLanguage.en: 'Your oath rides the blow: +{n}.',
-    AppLanguage.fr: 'Votre serment porte le coup\u00a0: +{n}.',
+  'tower_oath_compact_gain_short': {
+    AppLanguage.en: 'Block now, strike back next hit: {n}%.',
+    AppLanguage.fr: 'Bloquez, rendez au prochain coup\u00a0: {n}\u00a0%.',
+  },
+  'tower_oath_compact_cost': {
+    AppLanguage.en: 'Your hits deal {n} less.',
+    AppLanguage.fr: 'Vos coups infligent {n} de moins.',
+  },
+  'tower_oath_mire_gain': {
+    AppLanguage.en: 'Your hits add {n} poison to the foe, up to {max}.',
+    AppLanguage.fr:
+        'Vos coups ajoutent {n} de poison à l’ennemi, jusqu’à {max}.',
+  },
+  'tower_oath_mire_cost': {
+    AppLanguage.en: 'Each fight starts with {n} poison on you.',
+    AppLanguage.fr: 'Chaque combat commence avec {n} de poison sur vous.',
+  },
+  'tower_oath_crows_gain_1': {
+    AppLanguage.en:
+        'Your Momentum builds twice as fast and survives the first hit you take each fight.',
+    AppLanguage.fr:
+        'Votre Élan monte deux fois plus vite et survit au premier coup reçu à chaque combat.',
+  },
+  'tower_oath_crows_gain_2': {
+    AppLanguage.en:
+        'Your Momentum builds twice as fast and survives the first two hits you take each fight.',
+    AppLanguage.fr:
+        'Votre Élan monte deux fois plus vite et survit aux deux premiers coups reçus à chaque combat.',
+  },
+  'tower_oath_crows_gain_3': {
+    AppLanguage.en:
+        'Your Momentum builds twice as fast and survives the first three hits you take each fight.',
+    AppLanguage.fr:
+        'Votre Élan monte deux fois plus vite et survit aux trois premiers coups reçus à chaque combat.',
+  },
+  'tower_oath_crows_cost': {
+    AppLanguage.en: 'After that, a hit ends it.',
+    AppLanguage.fr: 'Ensuite, un coup le brise.',
+  },
+  'tower_oath_riposte_stored_log': {
+    AppLanguage.en: 'Riposte stored: +{n} on your next hit.',
+    AppLanguage.fr: 'Riposte en réserve\u00a0: +{n} au prochain coup.',
+  },
+  'tower_oath_riposte_struck_log': {
+    AppLanguage.en: 'Riposte! +{n} damage.',
+    AppLanguage.fr: 'Riposte\u00a0! +{n} dégâts.',
   },
   'tower_oath_mire_start_log': {
-    AppLanguage.en:
-        'Your oath to the Mire: you start the fight with {n} poison.',
+    AppLanguage.en: 'The Mire marks you before the fight: {n} poison.',
     AppLanguage.fr:
-        'Votre serment au Marais\u00a0: vous commencez le combat avec {n} de poison.',
+        'Les Cours vous marquent avant le combat\u00a0: {n} de poison.',
   },
-  // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
-  // gift on a card, what it moves, the standing it stands at; Narrative's
-  // lines (docs/narrative/drafts/tower-offers-and-briefs.md §1) below.
-  // The oath's way, before an oath is sworn (v2.10.447, UX's line).
+  'tower_oath_blow_log': {
+    AppLanguage.en: 'Your oath adds {n} to the blow.',
+    AppLanguage.fr: 'Votre serment ajoute {n} au coup.',
+  },
+  'tower_oath_grows': {
+    AppLanguage.en: 'Your oath grows: {gain}',
+    AppLanguage.fr: 'Votre serment grandit\u00a0: {gain}',
+  },
+  'tower_oath_grows_note': {
+    AppLanguage.en: 'Grows after floors {a} and {b}.',
+    AppLanguage.fr: 'Grandit après les étages {a} et {b}.',
+  },
+  'descent_oath_grows_note': {
+    AppLanguage.en: 'Grows after depths {a} and {b}.',
+    AppLanguage.fr: 'Grandit après les profondeurs {a} et {b}.',
+  },
+  'tower_oath_level': {
+    AppLanguage.en: '{clan} {level}',
+    AppLanguage.fr: '{clan} {level}',
+  },
+  'tower_oath_die_yours': {
+    AppLanguage.en: 'The clan\'s die is yours: it is in your bag.',
+    AppLanguage.fr: 'Le dé du clan est à vous\u00a0: il est dans votre sac.',
+  },
+  'tower_oath_tip_riposte': {
+    AppLanguage.en: 'Riposte: what you block is added to your next hit.',
+    AppLanguage.fr:
+        'Riposte\u00a0: ce que vous bloquez s’ajoute à votre prochain coup.',
+  },
+  'tower_oath_tip_momentum': {
+    AppLanguage.en:
+        'Momentum: builds with every strike you land. Enough hits taken break it.',
+    AppLanguage.fr:
+        'Élan\u00a0: monte à chaque coup porté. Assez de coups reçus le brisent.',
+  },
   'tower_oath_progress': {
     AppLanguage.en: 'Oath {n}/{max}',
     AppLanguage.fr: 'Serment {n}/{max}',
