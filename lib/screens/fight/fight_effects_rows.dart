@@ -309,12 +309,16 @@ extension _FightEffectsRows on _FightScreenState {
       // rule); the list scrolls inside it.
       _openStripSheet<void>(
           raised: true,
-          topAt: fightInfoTall
-              ? switch (_foePlatesBottom()) {
-                  final b? => b + 28,
-                  null => null,
-                }
-              : null,
+          // On a giant's page from the top (its plate stands low there,
+          // #2001), under the phone's bar and the close button.
+          topAt: !fightInfoTall
+              ? null
+              : _colossus != null
+                  ? MediaQuery.paddingOf(context).top + 48
+                  : switch (_foePlatesBottom()) {
+                      final b? => b + 28,
+                      null => null,
+                    },
           builder: (c, close) => FightGlossary(scope: scope, startAt: at));
       return;
     }
@@ -325,9 +329,11 @@ extension _FightEffectsRows on _FightScreenState {
   }
 
   /// The round (i) beside the notes' button, top right: the glossary.
+  /// It stands in the notes button's row, in the phone's bar (QA: lower,
+  /// it lay on a giant's name), left of it.
   Widget _glossaryButton(EdgeInsets pad) => Positioned(
-        right: 46,
-        top: pad.top + 2,
+        right: 44,
+        top: max(0.0, (pad.top - 48) / 2),
         child: Semantics(
           button: true,
           label: tr(ref, 'glossary_open'),
