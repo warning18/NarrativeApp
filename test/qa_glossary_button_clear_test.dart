@@ -2,6 +2,7 @@
 // glossary stands on no word of a foe's plate. On a giant's page the plate is
 // at the top right, under it: it hid half of "The Buried Watcher".
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,21 +54,18 @@ void main() {
       for (final e in find
           .descendant(
               of: keyed((k) => k.startsWith('enemy_slot_')).first,
-              matching: find.byType(Text))
+              matching: find.byType(RichText))
           .evaluate()) {
-        final text = e.widget as Text;
-        final box = tester.getRect(find.byElementPredicate((x) => x == e));
         // The words themselves, not the row they stand in.
-        final said = TextPainter(
-            text: TextSpan(
-                text: text.data ?? '',
-                style: DefaultTextStyle.of(e).style.merge(text.style)),
-            textDirection: TextDirection.ltr)
-          ..layout();
-        final words = Rect.fromLTWH(box.left, box.top, said.width, box.height);
-        said.dispose();
-        final i = words.intersect(button);
-        if (i.width > 1 && i.height > 1) under.add(text.data ?? '');
+        final said = e.renderObject! as RenderParagraph;
+        final words = said.text.toPlainText();
+        for (final b in said.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: words.length))) {
+          final i =
+              MatrixUtils.transformRect(said.getTransformTo(null), b.toRect())
+                  .intersect(button);
+          if (i.width > 1 && i.height > 1) under.add(words);
+        }
       }
       expect(under, isEmpty, reason: 'under the (i)');
       await tester.pumpWidget(const SizedBox());
