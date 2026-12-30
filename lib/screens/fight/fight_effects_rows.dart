@@ -1,10 +1,10 @@
 part of '../fight_screen.dart';
 
-/// The effects panel and glossary in their tall version (the user's choice
-/// pending, 30 December 2026): the panel grows over the hero up to the foes'
-/// plates when its rows need it, the glossary opens from under the top
-/// buttons. Off: both keep under every fighter and plate.
-bool fightInfoTall = false;
+/// The effects panel and glossary in their tall version (the user's choice,
+/// 30 December 2026: "Tall panel"): the panel grows over the hero up to the
+/// foes' plates when its rows need it, the glossary opens from there. The
+/// foes and their plates stay in sight. Off: both keep under every fighter.
+bool fightInfoTall = true;
 
 /// The plates' effects panel and the effects glossary (562,
 /// fight_glossary_view.dart): what acts on a fighter now, from the fight's
@@ -309,7 +309,12 @@ extension _FightEffectsRows on _FightScreenState {
       // rule); the list scrolls inside it.
       _openStripSheet<void>(
           raised: true,
-          topAt: fightInfoTall ? MediaQuery.paddingOf(context).top + 56 : null,
+          topAt: fightInfoTall
+              ? switch (_foePlatesBottom()) {
+                  final b? => b + 28,
+                  null => null,
+                }
+              : null,
           builder: (c, close) => FightGlossary(scope: scope, startAt: at));
       return;
     }

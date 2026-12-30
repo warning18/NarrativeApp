@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.561+1643]
+
+- **Tap a plate to see what acts on that fighter now.** A tap on your plate, or on a foe's when you are not choosing a target, opens a panel listing only what is in play: its sign, its name, its number (Fury 3, Poison 1, Weaken −30%), the turns left and one line in plain words. "No effect" when nothing is. A poison or a burn that a foe's next blow will lay shows too, as "On its way". Your own panel speaks to you ("You lose health at the start of your turn"). At its foot: your whole sheet, or the foe's next move. A long press still opens the whole sheet.
+- **A round (i) beside the notes button opens every fight effect.** What is in play now comes first, then short groups: harmful, elements, helpful, your calling, sky and ground, the foes. Only your own calling's gauge is listed. A tap opens an effect's detail; Back returns to the same place in the list.
+- **Both are tall while open** (your choice): they may cover the hero while you read; the foes and their plates stay in sight.
+- **A fight's info sheet grows with its words** from the dice strip, its text a step larger where there is room; a poison spell keeps its strength line (1 × 3).
+- **The Pit Wretch and the foes in the air keep one shadow** (the floor's).
+
 ## [2.10.560+1642]
 
 - **The other giants stand and breathe too.** The Caged Flame (floor 15), the Buried Watcher (20), the Empty Hood (25), the Hollow Crown (30) and the Root-Crowned (Descent depth 18) each move on Art's own slow loop of 12 to 14 s: breath, lantern glow and cage flame; the eye's glow and a thin trickle of sand; the hem; the glow of the stairs in his chest; the Root-Crowned's breath and gold cracks. Only the giant moves: with Reduce Motion or the hero's idle off, the still.
