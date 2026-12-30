@@ -1052,8 +1052,20 @@ extension _FightControls on _FightScreenState {
     T? Function(Offset overlayPoint)? pickAt,
     String? label,
     bool raised = false,
+    bool grow = false,
+    double? topAt,
+    double? growTo,
   }) {
-    final top = _stripSheetTop(raised: raised);
+    // [topAt]: a sheet from a set height (the effects' glossary, tall
+    // version); [growTo]: how high an info sheet may grow (the plates'
+    // effects panel, tall version: over the hero, under the foes' plates).
+    final top = topAt ?? _stripSheetTop(raised: raised);
+    // [grow] (an info sheet: a skill, a face, a foe's blow, a status, a
+    // gauge; the user's note of 30 December 2026): as tall as its words need,
+    // up from the strip, never higher than the die's raised sheet (under the
+    // plates and the fighters' feet); it scrolls only past that.
+    final highest =
+        growTo ?? (grow && !raised ? _stripSheetTop(raised: true) : null);
     final look = InkPopupLook.of(context);
     final stripBox = _stripKey.currentContext?.findRenderObject();
     final stripBottom =
@@ -1063,11 +1075,19 @@ extension _FightControls on _FightScreenState {
     // A dialog route does not carry the page's theme: the sheet's words wear
     // it again (the ink pages' light-on-dark text).
     final base = Theme.of(context);
-    final pageTheme = look == null
+    final themed = look == null
         ? base
         : base.copyWith(
             textTheme: base.textTheme
                 .apply(bodyColor: inkPopupText, displayColor: inkPopupText));
+    // An info sheet's words a step larger: it has the room now.
+    // Only where it has room to grow: on a short phone or the giants' page,
+    // a larger letter would only scroll more.
+    final roomy = highest != null && top != null && highest < top - 24;
+    final pageTheme = !roomy
+        ? themed
+        : themed.copyWith(
+            textTheme: themed.textTheme.apply(fontSizeFactor: 1.1));
     // Measured now: the tree is not walked while the sheet builds.
     final rings = _ringsRect();
     if (raised) fightRingWordsHidden.value = true;
@@ -1082,7 +1102,25 @@ extension _FightControls on _FightScreenState {
       pageBuilder: (dialogContext, _, __) {
         final size = overlaySizeOf(dialogContext);
         final at = top ?? size.height * 0.5;
+        final grows = highest != null && highest < at;
         void close([T? value]) => Navigator.of(dialogContext).pop(value);
+        Widget closeButton() => IconButton(
+            key: const Key('strip_sheet_close'),
+            tooltip: tr(ref, 'close_button'),
+            padding: EdgeInsets.zero,
+            alignment: const Alignment(0, 0.5),
+            onPressed: close,
+            icon: const DecoratedBox(
+                decoration: BoxDecoration(
+                    color: Color(0xFF0E1018),
+                    shape: BoxShape.circle,
+                    border: Border.fromBorderSide(
+                        BorderSide(color: Color(0xFF6B7F8C), width: 2))),
+                child: SizedBox(
+                    width: 30,
+                    height: 30,
+                    child: Icon(Icons.close,
+                        size: IconSize.s16, color: Colors.white70))));
         final ringV = look == null
             ? 0.0
             : max(0.0, InkPopupBorder(pixel: look.pixel).inset - 6);
@@ -1097,74 +1135,64 @@ extension _FightControls on _FightScreenState {
               Positioned(
                   left: 12,
                   right: 12,
-                  top: at,
-                  child: ConstrainedBox(
-                      // Fills the strip: nothing of the strip shows under a short
-                      // sheet.
-                      constraints: BoxConstraints(
-                          minHeight: min(max(80.0, size.height - at - 6),
-                              max(80.0, stripBottom - at)),
-                          maxHeight: max(80.0, size.height - at - 6)),
-                      child: Material(
-                          key: const Key('strip_sheet'),
-                          color: look == null
-                              ? Theme.of(dialogContext).colorScheme.surface
-                              : inkPopupFill,
-                          shape: look == null
-                              ? null
-                              : InkPopupBorder(pixel: look.pixel),
-                          clipBehavior: Clip.antiAlias,
-                          child: Padding(
-                              // Close to the frame: the sheet has little room.
-                              padding: EdgeInsets.fromLTRB(
-                                  look == null
-                                      ? 8
-                                      : (InkPopupBorder(pixel: look.pixel)
-                                                  .dimensions as EdgeInsets)
-                                              .left +
-                                          8,
-                                  ringV + 8,
-                                  look == null
-                                      ? 8
-                                      : (InkPopupBorder(pixel: look.pixel)
-                                                  .dimensions as EdgeInsets)
-                                              .right +
-                                          8,
-                                  ringV + 4),
-                              child: _FadeAtFoot(
-                                  sign: true,
-                                  child: Scrollbar(
-                                      thumbVisibility: true,
-                                      child: SingleChildScrollView(
-                                          // Clear of the scrollbar's thumb.
-                                          padding:
-                                              const EdgeInsets.only(right: 8),
-                                          child: Builder(
-                                              builder: (inner) =>
-                                                  builder(inner, close))))))))),
-              Positioned(
-                  top: at - 40,
-                  left: _closeLeft(size.width, at - 40, rings),
-                  width: 48,
-                  height: 48,
-                  child: IconButton(
-                      key: const Key('strip_sheet_close'),
-                      tooltip: tr(ref, 'close_button'),
-                      padding: EdgeInsets.zero,
-                      alignment: const Alignment(0, 0.5),
-                      onPressed: close,
-                      icon: const DecoratedBox(
-                          decoration: BoxDecoration(
-                              color: Color(0xFF0E1018),
-                              shape: BoxShape.circle,
-                              border: Border.fromBorderSide(BorderSide(
-                                  color: Color(0xFF6B7F8C), width: 2))),
-                          child: SizedBox(
-                              width: 30,
-                              height: 30,
-                              child: Icon(Icons.close,
-                                  size: IconSize.s16,
-                                  color: Colors.white70))))),
+                  top: grows ? null : at,
+                  bottom: grows ? 6 : null,
+                  child: _withClose(
+                      grows,
+                      _closeLeft(size.width, at - 40, rings) - 12,
+                      closeButton(),
+                      ConstrainedBox(
+                          // Fills the strip: nothing of the strip shows under a short
+                          // sheet. An info sheet grows up to [highest].
+                          constraints: BoxConstraints(
+                              minHeight: min(max(80.0, size.height - at - 6),
+                                  max(80.0, stripBottom - at)),
+                              maxHeight: max(80.0,
+                                  size.height - (grows ? highest : at) - 6)),
+                          child: Material(
+                              key: const Key('strip_sheet'),
+                              color: look == null
+                                  ? Theme.of(dialogContext).colorScheme.surface
+                                  : inkPopupFill,
+                              shape: look == null
+                                  ? null
+                                  : InkPopupBorder(pixel: look.pixel),
+                              clipBehavior: Clip.antiAlias,
+                              child: Padding(
+                                  // Close to the frame: the sheet has little room.
+                                  padding: EdgeInsets.fromLTRB(
+                                      look == null
+                                          ? 8
+                                          : (InkPopupBorder(pixel: look.pixel)
+                                                      .dimensions as EdgeInsets)
+                                                  .left +
+                                              8,
+                                      ringV + 8,
+                                      look == null
+                                          ? 8
+                                          : (InkPopupBorder(pixel: look.pixel)
+                                                      .dimensions as EdgeInsets)
+                                                  .right +
+                                              8,
+                                      ringV + 4),
+                                  child: _FadeAtFoot(
+                                      sign: true,
+                                      child: Scrollbar(
+                                          thumbVisibility: true,
+                                          child: SingleChildScrollView(
+                                              // Clear of the scrollbar's thumb.
+                                              padding: const EdgeInsets.only(
+                                                  right: 8),
+                                              child: Builder(
+                                                  builder: (inner) =>
+                                                      builder(inner, close)))))))))),
+              if (!grows)
+                Positioned(
+                    top: at - 40,
+                    left: _closeLeft(size.width, at - 40, rings),
+                    width: 48,
+                    height: 48,
+                    child: closeButton()),
             ]));
       },
     ).whenComplete(() => fightRingWordsHidden.value = false);
@@ -1190,14 +1218,15 @@ extension _FightControls on _FightScreenState {
     }
     return _openStripSheet<T>(
         builder: (c, close) => builder(c),
-        raised: raised && fightDieSheetRaised);
+        raised: raised && fightDieSheetRaised,
+        grow: true);
   }
 
   /// A plain modal sheet of the page's own (the hero's): over the die strip on
   /// the new pages, a bottom sheet elsewhere.
   Future<T?> _hereSheet<T>(WidgetBuilder builder) =>
       (_simple || _colossus != null)
-          ? _openStripSheet<T>(builder: (c, close) => builder(c))
+          ? _openStripSheet<T>(builder: (c, close) => builder(c), grow: true)
           : showModalBottomSheet<T>(context: context, builder: builder);
 
   /// Where the close button of a sheet over the die strip stands (its left
@@ -1897,10 +1926,15 @@ extension _FightControls on _FightScreenState {
                   '${spell.element != 'None' ? ' · ${elementLabel(spell.element, lang)}' : ''}',
                   style: theme.textTheme.bodySmall,
                 ),
-                if (status != null)
+                // The status it gives is in its sentence ("+2 Chill"): the
+                // fight's own line ("The enemy is chilled! (1)") said it again,
+                // with its turns as a bare number (the user's note of 30
+                // December 2026). A poison keeps it: its strength ("1 x 3")
+                // is said nowhere else.
+                if (status != null && status.type == StatusEffectType.poison)
                   Text(
                     '${_statusInflictedMessage(status, trFor(lang, 'the_enemy_label'), lang)}'
-                    '${status.type == StatusEffectType.poison ? ' (${status.magnitude} x ${status.remainingTurns})' : ' (${status.remainingTurns})'}',
+                    ' (${status.magnitude} x ${status.remainingTurns})',
                     style: theme.textTheme.bodySmall,
                   ),
               ],
@@ -1981,4 +2015,29 @@ class _FadeAtFootState extends State<_FadeAtFoot> {
                       size: IconSize.s16,
                       color: inkGold))),
       ]);
+}
+
+/// A growing info sheet with its close button on its top edge (the button
+/// follows the sheet up, its box half over the frame as on the strip's
+/// sheet); [grows] false: the sheet alone (its button stands by itself).
+Widget _withClose(bool grows, double left, Widget button, Widget sheet) {
+  if (!grows) return sheet;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        height: 40,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned(
+              left: max(0.0, left),
+              top: 0,
+              width: 48,
+              height: 48,
+              child: button),
+        ]),
+      ),
+      sheet,
+    ],
+  );
 }
