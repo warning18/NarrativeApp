@@ -188,35 +188,35 @@ void main() {
     }
   }
 
-  testWidgets('one shadow under each foe, on the floor or in the air',
-      (tester) async {
-    await openStill(
-        tester,
-        Still('shadows', (_) async {}, floor: 4, faces: [
-          attack()
-        ], foes: [
-          for (final id in ['demon_imp', 'street_bandit'])
-            (id, foe(id, health: 90))
-        ]),
-        AppLanguage.en,
-        '',
-        size: const Size(384, 832));
-    // A shadow: a flat dark ellipse. The hero's is one of them.
-    final shadows = find.byWidgetPredicate((w) =>
-        w is DecoratedBox &&
-        switch (w.decoration) {
-          BoxDecoration(
-            :final Color color,
-            borderRadius: BorderRadius(:final topLeft)
-          ) =>
-            color.a < .6 &&
-                color.r + color.g + color.b < .1 &&
-                topLeft.x > topLeft.y,
-          _ => false,
-        });
-    expect(shadows.evaluate().length, 3,
-        reason: 'the hero, a foe in the air, a foe on the floor');
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 5));
-  });
+  // The Pit Wretch, a wisp, a winged foe: each beside one on the floor.
+  for (final flyer in ['demon_imp', 'void_wisp', 'angel_sentinel']) {
+    testWidgets('one shadow under each foe: $flyer', (tester) async {
+      await openStill(
+          tester,
+          Still('shadows', (_) async {}, floor: 4, faces: [
+            attack()
+          ], foes: [
+            for (final id in [flyer, 'street_bandit']) (id, foe(id, health: 90))
+          ]),
+          AppLanguage.en,
+          '',
+          size: const Size(384, 832));
+      // A shadow: a flat dark ellipse. The hero's is one of them.
+      final shadows = find.byWidgetPredicate((w) =>
+          w is DecoratedBox &&
+          switch (w.decoration) {
+            BoxDecoration(
+              :final Color color,
+              borderRadius: BorderRadius(:final topLeft)
+            ) =>
+              color.a < .6 &&
+                  color.r + color.g + color.b < .1 &&
+                  topLeft.x > topLeft.y,
+            _ => false,
+          });
+      expect(shadows.evaluate().length, 3, reason: 'the hero and two foes');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+  }
 }
