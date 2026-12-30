@@ -168,7 +168,8 @@ void main() {
         'the log', (tester) async {
       final scene = await open(tester, id);
       await scene.round();
-      await tester.tap(keyed((k) => k.startsWith('party_slot_')).first);
+      // 562: the hero's whole sheet is his plate's long press.
+      await tester.longPress(keyed((k) => k.startsWith('party_slot_')).first);
       await scene.tick(12);
       expect(anySheet, findsOneWidget);
       for (final old in [
