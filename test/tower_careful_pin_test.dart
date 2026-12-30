@@ -27,7 +27,7 @@ const _seeds = 60;
 /// seeds, as the cleric's (QA: 240 are too few for a limit this close).
 const _mageSeeds = 2400;
 
-/// The careful mage's ceiling: 26 % (the user's choice of 30 December 2026,
+/// The careful mage's ceiling: 26 % (the user's decision of 30 December 2026,
 /// with rules 38's counterweight; it was 25 %).
 const _mageCeiling = 0.26;
 
