@@ -45,3 +45,6 @@ Scripts: `art/pixellab-newskills/post5.py`, `post6.py`.
 
 ## Round 8: same simulation, "5" files (`pillar_of_fire/pillar_fire_spiral5_8f.png` 8 frames of 64x80, `_x4.gif`, `_x2.gif`)
 Helix radius 17 (+4 each side), canvas 64 wide, heat smoothed over 3 cells each step, smooth value noise on a 4 px lattice that rises at half the flames' speed (drift -1/0/+1), cooling 4-8 a step (tongues ~14-20 px), source 3-7 px thick along the helix changing frame to frame and wobbling 1 px, red-orange body with a 2 px yellow heart, clusters under 4 px removed except a few embers, no isolated speckle. Exact loop (one more cycle reproduces the state). Script `art/pixellab-newskills/post8.py`.
+
+## Round 9: ink stroke v3 (by hand, 120x44, ~15 degrees rising to the right; no generation, still 21 of 30)
+`ink_of_death/ink_stroke.png`: one brush stroke: a pointed, lighter landing that swells (thick middle), hair streaks (thin gaps along the stroke, more and more toward the end), the dry end splitting into bristle tails of different lengths, thrown splashes, black with a soft broken cream edge (two paper tones). Previous club-like version kept as `ink_stroke_prev_club.png`; x4 previews on dark and cream. Script `art/pixellab-newskills/post9.py`.
