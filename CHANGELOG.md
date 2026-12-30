@@ -10,6 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.564+1646]
 
+- **Foes are a little sturdier from floor 6 on a new Tower climb, by calling,** to balance the stronger oaths: a mage's foes have 5% more health, a warrior's and a ranger's 3%, a cleric's 2%.
 - **The oaths, second version.** Each oath has a gain and a cost, and grows twice: after the guardians of floors 15 and 25 (depths 12 and 18 in the Descent). The clan's die joins your bag after floor 15.
 - **The oath card says it plainly:** its gain first, its cost second, then three steps with each step's figure (the Dominion counts its attacks and its skills on two rows) and when it grows. On the oath's own screen, on the loot page and on the sheet before a climb. The floor's page names your oath and its step ("Dominion II").
 - **In the fight, the oath shows on the plates** in the clan's colour: the Riposte waiting ("+3" by a shield), the Mire's poison on the foe ("2/4"), the Crows' Momentum.
