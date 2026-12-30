@@ -1,0 +1,1 @@
+Each file is a square canvas; the pivot (bottom centre of the handle) is the canvas centre (side//2, side//2). Angles clockwise from upright (head up): small sizes a0=-20, a1=45, a2=90 (lossless quarter turn); huge a0=-20, a1=30, a2=65, a3=90. Upright small ones are drawn per size, huge is rotated (nearest) from its own drawing and cleaned.
