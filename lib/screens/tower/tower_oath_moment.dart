@@ -203,8 +203,12 @@ class _State extends ConsumerState<TowerOathMoment> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                  tr(ref,
-                                                      'tower_oath_their_die'),
+                                                  (oath != null
+                                                      ? towerOathDieLabel(ref,
+                                                          descent: widget
+                                                              .run.isDescent)
+                                                      : tr(ref,
+                                                          'tower_oath_their_die')),
                                                   style: inkProse(10, inkGrey,
                                                       height: 1.25)),
                                               FitWordsText(

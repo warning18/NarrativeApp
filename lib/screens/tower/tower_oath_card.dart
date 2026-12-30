@@ -9,10 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_oath_terms.dart';
+import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../theme/stitched_ink.dart';
 import 'ink/ink_palette.dart';
+import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
 
 /// The oath's terms at [step] (1 to 3), as a screen reads them: the parts
 /// both on, whatever the debug switch (the card says what the oath is).
@@ -45,6 +47,21 @@ String towerOathGrowsNote(WidgetRef ref, {bool descent = false}) {
       .replaceAll('{a}', '${at[0]}')
       .replaceAll('{b}', '${at[1]}');
 }
+
+/// Where the clan's die comes with an oath of the second version: after the
+/// first growth ("Their die, after floor 15").
+String towerOathDieLabel(WidgetRef ref, {bool descent = false}) => tr(ref,
+        descent ? 'descent_oath_their_die_after' : 'tower_oath_their_die_after')
+    .replaceAll('{n}',
+        '${(descent ? descentOathGrowDepths : towerOathGrowFloors).first}');
+
+/// "Their die after floor 15: Lantern Die".
+String towerOathDieLine(WidgetRef ref, String dieName,
+        {bool descent = false}) =>
+    tr(ref, descent ? 'descent_oath_die_after' : 'tower_oath_die_after')
+        .replaceAll('{n}',
+            '${(descent ? descentOathGrowDepths : towerOathGrowFloors).first}')
+        .replaceAll('{die}', dieName);
 
 /// "I", "II", "III".
 String towerOathRoman(int step) =>
@@ -95,6 +112,14 @@ class TowerOathTermsView extends ConsumerWidget {
       for (var s = 1; s <= 3; s++) towerOathTermsAt(oath, s).view().costFigure,
     ];
     final costGrows = costs.toSet().length > 1;
+    // The Dominion's skills grow on their own row (+1 / +1 / +2).
+    final skills = oath == TowerOath.dominion
+        ? [
+            for (var s = 1; s <= 3; s++)
+              towerOathTermsAt(oath, s).view().skillGainFigure ?? 0,
+          ]
+        : null;
+    final lang = ref.watch(appLanguageProvider);
     final prose = inkProse(size, ink, height: 1.25);
     Widget line(String label, Color tone, String text, bool bold, Key key) =>
         Text.rich(
@@ -130,6 +155,7 @@ class TowerOathTermsView extends ConsumerWidget {
           ),
           const SizedBox(height: 2),
           Text(_short(oath, s), style: figure),
+          if (skills != null) Text('+${skills[s - 1]}', style: figure),
           if (costGrows)
             Text('\u2212${costs[s - 1]}',
                 style: figure.copyWith(color: on ? costInk : soft)),
@@ -157,6 +183,20 @@ class TowerOathTermsView extends ConsumerWidget {
             const Key('tower_oath_cost')),
         const SizedBox(height: 6),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // Two rows of figures: each says what it counts (ATK, SKL).
+          if (skills != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Column(
+                  key: const Key('tower_oath_rows'),
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const SizedBox(height: 20),
+                    for (final kind in const ['Attack', 'Skill'])
+                      Text(towerFaceKindAbbr(kind, lang),
+                          style: inkDisplay(size - 4, soft, height: 1.5)),
+                  ]),
+            ),
           for (var s = 1; s <= 3; s++) box(s),
           Expanded(
             child: Padding(

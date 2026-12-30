@@ -1388,8 +1388,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       nameKey = Key('tower_oath_title_${reward.id}');
       text = [
         ..._oathLines(reward.id),
-        if (die != null)
-          tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die)),
+        if (die != null) _oathDieText(die),
         if (die != null)
           ...[towerNoInkLine(ref, widget.run, widget.data, die)].nonNulls,
       ].join(' ');
@@ -1536,9 +1535,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                         descent: widget.run.isDescent),
                 text: [
                   if (oath == null) tr(ref, 'tower_oath_line_${reward.id}'),
-                  if (die != null)
-                    tr(ref, 'tower_oath_die')
-                        .replaceAll('{die}', towerDieName(ref, die)),
+                  if (die != null) _oathDieText(die),
                   if (die != null)
                     ...[towerNoInkLine(ref, widget.run, widget.data, die)]
                         .nonNulls,
@@ -1659,8 +1656,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       name = tr(ref, 'tower_oath_title').replaceAll('{clan}', clan);
       text = [
         ..._oathLines(reward.id),
-        if (die != null)
-          tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die)),
+        if (die != null) _oathDieText(die),
         if (die != null)
           ...[towerNoInkLine(ref, widget.run, widget.data, die)].nonNulls,
       ].join(' ');
@@ -1757,6 +1753,13 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// on a newer one gifts count double towards it and it is due at 4.
   Map<String, int> get _oathStanding =>
       towerOathStandingOf(widget.run, widget.data);
+
+  /// "Their die: Lantern Die"; with the oaths' second version (rules 38) it
+  /// comes after the first growth: "Their die after floor 15: ...".
+  String _oathDieText(String die) => widget.run.oathTerms
+      ? towerOathDieLine(ref, towerDieName(ref, die),
+          descent: widget.run.isDescent)
+      : tr(ref, 'tower_oath_die').replaceAll('{die}', towerDieName(ref, die));
 
   /// The standing at which the run's oath is dealt.
   int get _oathStep => towerOathStepOf(widget.run);

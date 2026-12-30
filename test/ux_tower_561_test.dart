@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,6 +34,7 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart'
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_oath_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_oath_grows.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky_hole.dart';
 import 'package:narrative_data_app/widgets/tap_notice.dart'
@@ -208,5 +210,22 @@ void main() {
         await t.pump(const Duration(seconds: 5));
       });
     }
+  });
+
+  testWidgets('the Dominion\'s card counts its attacks and its skills apart',
+      (t) async {
+    await t.runAsync(loadAppFonts);
+    await t.pumpWidget(const ProviderScope(
+        child: MaterialApp(
+            home: Scaffold(
+                body: TowerOathTermsView(oath: TowerOath.dominion, step: 2)))));
+    await t.pump();
+    expect(find.byKey(const Key('tower_oath_rows')), findsOneWidget);
+    expect(find.text('ATK'), findsOneWidget);
+    expect(find.text('SKL'), findsOneWidget);
+    // Attacks +1 / +2 / +3, skills +1 / +1 / +2 (Core's figures).
+    expect(find.text('+3'), findsOneWidget);
+    expect(find.text('+1'), findsNWidgets(3));
+    expect(find.textContaining('Attacks deal +2, skills +1'), findsOneWidget);
   });
 }

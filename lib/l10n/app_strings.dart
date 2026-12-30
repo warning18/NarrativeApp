@@ -4707,6 +4707,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Their die: {die}',
     AppLanguage.fr: 'Leur dé : {die}',
   },
+  'tower_oath_die_after': {
+    AppLanguage.en: 'Their die after floor {n}: {die}',
+    AppLanguage.fr: 'Leur dé après l\u2019étage {n}\u00a0: {die}',
+  },
+  'descent_oath_die_after': {
+    AppLanguage.en: 'Their die after depth {n}: {die}',
+    AppLanguage.fr: 'Leur dé après la profondeur {n}\u00a0: {die}',
+  },
   'tower_die_no_ink': {
     AppLanguage.en: 'No Mana face for your spells',
     AppLanguage.fr: 'Aucune face de Mana pour vos sorts',
@@ -4722,6 +4730,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_oath_their_die': {
     AppLanguage.en: 'Their die',
     AppLanguage.fr: 'Leur dé',
+  },
+  // Oaths v2 (2.10.561): the clan's die comes after the first growth.
+  'tower_oath_their_die_after': {
+    AppLanguage.en: 'Their die, after floor {n}',
+    AppLanguage.fr: 'Leur dé, après l\u2019étage {n}',
+  },
+  'descent_oath_their_die_after': {
+    AppLanguage.en: 'Their die, after depth {n}',
+    AppLanguage.fr: 'Leur dé, après la profondeur {n}',
   },
   'tower_oath_standing': {
     AppLanguage.en: 'Standing',
