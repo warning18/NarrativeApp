@@ -24,7 +24,7 @@ Shared rules:
 
 | Effect (id) | Carried by | What it does | Lasts | Stacks | Ends |
 |---|---|---|---|---|---|
-| **Poison** (`poison`) | both | Its magnitude in damage at the start of the carrier's turn; all poisons add up, no cap. Sources: skills (1 for 2–3 turns), a Venomous foe (1 × 2), the duo poison critical (max(3, hit÷5) × 3), the Fen Guide (a quarter of half the strike × 3). | its turns | Replaces. Exceptions: the Fever Blade's Rot adds a share of a critical (0.2 × rank of the hit, at least 1) on top and lasts the fight, also passing to the next foe on a kill; the Mire's oath adds per hit, up to 4. | turns, a cleanse |
+| **Poison** (`poison`) | both | Its magnitude in damage at the start of the carrier's turn. Sources: skills (1 for 2–3 turns), a Venomous foe (1 × 2), the duo poison critical (max(3, hit÷5) × 3), the Fen Guide (a quarter of half the strike × 3), the Mire's oath. | its turns | **One poison at a time: a new poison replaces the old one** (newest wins, even when weaker). Only two things add to the poison already there: the Mire's oath (+1/+2/+3 a hit, up to 4) and the Fever Blade's Rot (story only: a share of a critical, lasting the fight). | turns, a cleanse |
 | **Burn** (`burn`) | both | Damage at the start of the carrier's turn: 5% of the striker's base for a plain Fire face or spell; a Fire skill 2–10% by its strength (36% or 60% for the burn skills); +25% per skill tier; at least 1. In the Tower and the Descent only rain changes it (Fire ×0.7). | 2 turns (3 for one skill) | Keeps the longer duration and the higher damage: a small burn never cools a big one. | turns; a landed Water or Ice hit; the carrier using a Water or Ice skill |
 | **Stun** (`stun`) | both | The carrier loses its turn. A stunned foe also loses its wind-up and its stagger. | 1 turn (2 for Trapwright rank 2) | Replaces. | its turn passes |
 | **Weaken** (`weaken`) | both | Cuts every hit the carrier deals by its %. All weakens and the Chill cut add up, 0–100%. Sources: skills 10–30% × 2 (one 20% × 3), sign 25% × 2, duo 25% × 2, Sandblast 30% × 2, Pitch Hand 15% × 1, Low Blow 10% × 1. | its turns | Replaces (a weaker new one overwrites). Low Blow, Hobble and the Pitch Hand keep the stronger % and the longer duration. | turns, a cleanse |
@@ -212,3 +212,44 @@ Since rules 29 a sky brings one good and one bad thing, and nothing else. The ol
 - **Execute:** a non-boss struck below 10% health falls.
 - **Fleeing:** below 25% a foe may flee, 50% each round. When the pack's leader falls, each other foe flees at 70%.
 - **No foe parry:** foes have none; parry is the party's own.
+
+## 9. What a player meets in a Tower or Descent fight today (2.10.561)
+
+The hero fights alone in the Tower and the Descent: no companion, no duo
+technique, no specialisation from the story's skill trees. So the panel
+shows these, and only these.
+
+**In:**
+- **Statuses:** Poison, Burn, Stun, Weaken, Frozen; the Tower's stun rule.
+- **Element stacks:** Chill and Charge (shown as "shocked" when it stuns).
+- **Reactions:** Conduct, Shatter, Firestorm, Freeze, Sandblast, Eclipse.
+- **The callings' gauges:**
+  - warrior: Fury as the Carver, with Bastion's arts as the kit comes by floor;
+  - rogue: Flurry, with Edge;
+  - ranger: the Trail, with Aim;
+  - mage: the Drawer's pool, its starters, Rime and Brittle Page;
+  - cleric: the Watchfire, as the Kindler.
+- **The party:** Momentum, Block, Parry, the armour meter, block chance (Perception), the Warding Knot and Iron Skin (when worn).
+- **The oaths:** Dominion, Vigil, Compact (Riposte), Mire, Crows.
+- **The sky:** rain, fog, dust, ash, snow (pairs only); Thunderstorm, Sandstorm.
+- **The ground:** Ambush, Dark, Cramped, High Ground, Shrine.
+- **The foes:**
+  - Elite, wardens, giants, bosses and their phases;
+  - Wind-up / staggered, Guard, Rally, Heal;
+  - the tampers Hex, Silence (a warden), Curse, Mirror (the Void Sovereign, a warden);
+  - Venomous, Armored, Skittish, Frenzied, Pack Leader;
+  - Healer, Guard, Striker;
+  - Counter, Press, Hunt the healer (the Tower only; no Descent foe has a response);
+  - Beast (tires), Undead (crumbles);
+  - weakness and resistance, guile, the Tide, execute, fleeing.
+
+**Out (story only, or not reachable):**
+- **Story versions the Tower replaces:**
+  - the story warrior's Fury (the Tower's warrior is the Carver);
+  - the Ash Well's ×2 mana and discount (the Tower's mage is the Drawer).
+- **No companion or specialisation in the Tower:**
+  - the duo techniques: the duo poison critical, weaken all, stun blow, party heal;
+  - every specialisation: the Fever Blade's Rot, the Fen Guide, the Ashen Hand, Lantern Vanguard, Beacon, Briar Guard, Standfast, Long Vigil, Trapwright, Pitch Hand, Ledger Knife, Relicbreaker, Ember Sisters.
+- **No longer in the Tower or the Descent since rules 29:** the old weather element factors and the storm extras (a rain storm dousing Burn, the storm's crit, the snowstorm's freeze).
+- **Places outside the Tower:** mist, heat, water, holy ground, town guards and reinforcements.
+- **Set aside:** the Penitents' oath.
