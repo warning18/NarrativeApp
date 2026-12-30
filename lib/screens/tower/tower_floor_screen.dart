@@ -205,23 +205,26 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   OverlayEntry? _oathNotice;
   String? _oathWeighed;
 
-  /// The growth is being weighed: the landing's pop-in waits (the notice
-  /// first, then the pop-in once it is closed; never both, nor one tap for
-  /// both).
-  bool _oathWeighing = false;
-
   /// Whether the oath grew since its step was last told (once a floor).
+  /// The floor's own panels come first (the landing's pop-in, an ambush's
+  /// banner, a check's die, the pedlar): the notice waits until none is up
+  /// or still to come, so it never stands over one, nor shares its tap.
   void _weighOathGrowth(TowerRun run, TowerData data) {
     final at = '${run.seed}:${run.mode.name}:${run.floor}';
     if (_oathWeighed == at || towerOathStepNow(run) == 0) return;
+    if (!_arrivalLoaded ||
+        _arrivalUp != null ||
+        _ambushUp != null ||
+        _checkRolling != null) {
+      return;
+    }
+    final landing = towerLandingStepOf(run, data);
+    if (landing == TowerLandingStep.pedlar) return;
+    if (landing != null && _arrivalSeen != '${run.seed}:${run.floor}') return;
     _oathWeighed = at;
-    _oathWeighing = true;
     towerOathGrownSince(run).then((step) {
-      _oathWeighing = false;
       if (!mounted) return;
       if (step == null) {
-        // Nothing grew: the landing's pop-in may come.
-        setState(() {});
         return;
       }
       _oathNotice?.remove();
@@ -240,7 +243,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       onDone: () {
                         if (_oathNotice == entry) _oathNotice = null;
                         if (entry.mounted) entry.remove();
-                        // Then the landing's pop-in, if it has one.
                         if (mounted) setState(() {});
                       }),
                 ),
@@ -421,8 +423,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Puts the pop-in up the first time [run]'s landing is reached.
   void _maybeArrival(TowerRun run, TowerData data) {
     if (!_arrivalLoaded || _arrivalUp != null) return;
-    // The oath's growth notice first.
-    if (_oathWeighing || _oathNotice != null) return;
     if (towerLandingStepOf(run, data) == null) return;
     if (_checkRolling != null) return;
     final key = '${run.seed}:${run.floor}';
@@ -1305,6 +1305,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         _bookmark == null;
     _maybePedlar(run, data);
     _maybeArrival(run, data);
+    // Once the landing's panels are decided (and closed), the oath's growth.
+    _weighOathGrowth(run, data);
     // The floor's event (off for a run that plays without them).
     final event = towerEventOf(run, data);
     // An ordinary floor with nothing else on it: the hero sits by a bonfire on

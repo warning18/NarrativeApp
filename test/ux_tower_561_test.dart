@@ -126,14 +126,22 @@ void main() {
       expect(run.floor, floor);
       await rig.boot({
         ...prefs,
-        // The landing's pop-in not seen yet: it must wait for the notice.
+        // The landing's pop-in not seen yet: the notice waits for it.
         ...runPrefs152(run, arrival: true),
         towerOathToldKey: told!,
       }, size: const Size(384, 832));
       await rig.openTower();
       await rig.settle(16);
+      // The floor's own panel first (the landing's pop-in, if it has one);
+      // the notice after it, never over it nor on the same tap.
+      for (var i = 0; i < 6 && !rig.has('tower_oath_grows_notice'); i++) {
+        await t.tapAt(const Offset(200, 300));
+        await rig.settle(8);
+      }
       expect(rig.has('tower_oath_grows_notice'), isTrue,
           reason: 'floor $floor: ${rig.errors.join()}');
+      expect(rig.has('tower_arrival'), isFalse,
+          reason: 'the pop-in first, then the notice');
       // The clan's die, once, with the first growth when it is in the bag.
       final die = towerClanDieOf(clan, data152.dice);
       expect(
@@ -147,9 +155,6 @@ void main() {
           rig.has('tower_oath_cost_line'),
           TowerOathTerms.of(oath, step).view().costFigure !=
               TowerOathTerms.of(oath, step - 1).view().costFigure);
-      // The landing's pop-in waits for the notice: never both at once.
-      expect(rig.has('tower_arrival'), isFalse,
-          reason: 'the notice first, then the pop-in');
       final line =
           t.widget<Text>(find.byKey(const Key('tower_oath_grows_line')));
       expect(line.data, startsWith('Your oath grows: '));
@@ -165,8 +170,8 @@ void main() {
       await t.tapAt(const Offset(200, 300));
       await rig.settle(6);
       expect(rig.has('tower_oath_grows_notice'), isFalse);
-      expect(rig.has('tower_arrival'), isTrue,
-          reason: 'the landing\'s pop-in once the notice is closed');
+      expect(rig.has('tower_arrival'), isFalse,
+          reason: 'the pop-in is not shown again');
       final again = await t.runAsync(SharedPreferences.getInstance);
       expect(again!.getString(towerOathToldKey), endsWith(':$step'));
     }
