@@ -4097,6 +4097,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Take',
     AppLanguage.fr: 'Prendre',
   },
+  'tower_new_stamp': {
+    AppLanguage.en: 'NEW',
+    AppLanguage.fr: 'NOUVEAU',
+  },
+  'tower_new_said': {
+    AppLanguage.en: 'New',
+    AppLanguage.fr: 'Nouveau',
+  },
   'tower_swipe_hint': {
     AppLanguage.en: 'Tap a card, or swipe it up to take it.',
     AppLanguage.fr:
