@@ -19,6 +19,9 @@ P={
  'fude':("a Japanese fude calligraphy brush, a straight plain bamboo handle with a small hanging string loop at the top, a full long pointed bristle tip soaked in wet shiny black ink, black ink only, no purple, held at a slight slant",48,140),
 
  'sword_light':("a sword made only of light, a long tapering blade of pure white light with a soft pale gold glow, a plain thin cross of light as the guard, the glow breaks into loose glowing pixels at the edges, no metal, no grip, no ornament, pointing straight down",48,144),
+
+ 'pillar_spiral':("a straight vertical beam of white-gold fire with two thick ribbons of orange-red flame coiling around it, the ribbons have ragged licking tips, bare bright column visible between the turns, filling the canvas from top to bottom, no ground",48,160),
+ 'pillar_spiral2':("a thin straight vertical column of white-gold light fire, one broad deep orange-red flame ribbon spiralling around it with ragged flame tips sticking out on both sides, flames flowing, from the top edge to the bottom edge of the canvas",48,160),
 }
 def call(tool,args):
     return subprocess.run(CLI+[tool,json.dumps(args)],capture_output=True,text=True).stdout
