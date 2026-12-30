@@ -4764,7 +4764,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The oaths of rules 38 (Narrative's words, docs/proposals/
   // oaths-v2-words.md on claude/narrative-oaths-v2): the cards' gain and cost
-  // ({n} the step's figure, TowerOathView), the fight's log, the growth.
+  // (each figure from TowerOathView), the fight's log, the growth.
   'tower_oath_dominion_gain': {
     AppLanguage.en: 'Attacks deal +{n}, skills +{m}.',
     AppLanguage.fr: 'Les attaques infligent +{n}, les compétences +{m}.',
