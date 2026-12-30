@@ -2,17 +2,18 @@
 python3 art/pixellab-newskills/gen.py <piece> [seed]    (repo root). Logs art/pixellab-newskills/jobs.json; the receipt text is printed (read the cost line)."""
 import json,subprocess,sys,base64,os,time,re
 CLI=['python3','tool/pixellab_client.py','call']
-TAIL=", pixel art game skill effect piece, dark 1 px ink outline, medium shading, no text, no border, no frame, no character, transparent background"
+TAIL=", pixel art game skill effect piece, hard pixels, no blur, no anti-aliasing, dark 1 px ink outline, medium shading, no text, no border, no frame, no character, transparent background"
 P={
- 'arrow':    ("a single long wooden arrow with a steel head and green fletching, pointing straight down, a short pale speed streak above it",24,64),
- 'fire_pillar':("a tall column of fire rising straight up, orange and red flames with a bright yellow core, licking tongues, narrow at the top, flat wide at the base",48,96),
- 'fire_foot':("a ring of fire and glowing embers on the ground seen from the front, flat low flames spreading left and right, bright yellow core",64,32),
- 'saint_sword':("a long straight sword made of pale gold and cream holy light, pointing straight down, glowing edges, small sparkles",32,96),
- 'light_shafts':("three narrow soft shafts of pale gold and cream light falling straight down, fading at the bottom, a few dust motes",64,96),
- 'brush':    ("a big Japanese calligraphy brush pointing down-left, bamboo handle, black ink-soaked bristles, a drop of ink on its tip",48,64),
- 'ink_stroke':("one bold sweeping black brush stroke of sumi ink, dry-brush edges, a few splatters, dark violet shadows",96,48),
- 'hammer':   ("a huge berserker war hammer with a heavy steel head and a wrapped dark wooden handle, held diagonally, rough and battered",48,48),
- 'sparks':   ("a burst of orange and yellow sparks and tiny shards radiating outward from the centre",32,32),
+ 'holy_sword':("a huge straight broadsword pointing straight down, made of pale gold and white holy light, glowing cream edge, white core, a wide blade and crossguard, no hand",48,144),
+ 'light_grave':("one tall narrow pointed blade of holy light standing upright, pointed top, cream and pale gold with a white core, flat base",32,64),
+ 'brush_huge':("a calligraphy brush seen from the side held at a slant, bamboo handle at the top right, bristle tip at the bottom left loaded with black and violet ink, a drop of ink",28,110),
+ 'ink_stroke':("one bold horizontal sweeping sumi ink brush stroke, thick in the middle, dry-brush bristle streaks at the right end, a couple of splatter dots, black with a violet highlight",120,24),
+ 'hammer_huge':("a huge berserker war hammer standing head down, battered cracked steel head with rivets, long dark wooden handle wrapped with leather straps, seen from the front",96,128),
+ 'pillar_mid':("a flickering column of fire filling the whole canvas, orange and yellow core with red edges, vertical tongues of flame, edges at the top and bottom match so it tiles vertically",32,32),
+ 'pillar_base':("a burst of flames where a pillar of fire lands on the ground, wide fire licking up and out, orange and yellow core, red edges, sparks, seen from the front",56,40),
+
+ 'brush_b':("a large Japanese calligraphy brush tilted diagonally, a thick bamboo handle at the top right, a big plump round tuft of bristles at the bottom left dripping with black and violet ink, a pointed ink-wet tip",36,110),
+ 'pillar_mid_b':("seamless vertical texture of flames, a wall of fire filling the entire canvas from edge to edge, no ground, no tip, no empty space, orange and yellow tongues with red edges",32,32),
 }
 def call(tool,args):
     return subprocess.run(CLI+[tool,json.dumps(args)],capture_output=True,text=True).stdout
