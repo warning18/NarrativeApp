@@ -38,11 +38,20 @@ import '../../data/tower/tower_discovery.dart' show TowerFeature;
 import 'tower_discovery.dart';
 import 'tower_vica.dart';
 import 'tower_entry_door.dart';
+import 'tower_door_hero.dart';
+import '../../data/tower/tower_last_hero.dart';
 import '../../widgets/tower_lights.dart';
 import 'tower_marks_screen.dart';
 import 'tower_motion.dart';
 import 'tower_providers.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot;
+
+/// The door's buttons' red: Enter and Continue alike, bright (2.10.555).
+const Color towerDoorRed = inkRed;
+
+/// Character first (2.10.555): a first visit opens the character page
+/// before the Tower. Tests that walk the old door turn it off.
+bool towerHeroFirstOn = true;
 
 /// The Tower's door, in the Tower's night theme (its body below).
 class TowerStartScreen extends StatelessWidget {
@@ -71,6 +80,46 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       duration: towerEntryOpening +
           towerEntryZoom +
           const Duration(milliseconds: 250));
+
+  /// The hero who climbs next (TowerLastHero): the last one chosen, shown by
+  /// the door; null on a first visit, which opens the character page first.
+  TowerLastHero? _hero;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHero();
+  }
+
+  Future<void> _loadHero() async {
+    final hero = await TowerLastHero.load();
+    if (!mounted) return;
+    setState(() {
+      _hero = hero;
+      _heroRead = true;
+    });
+  }
+
+  /// The saved hero has been read ([_hero] null: none).
+  bool _heroRead = false;
+
+  /// The first visit's character page has been weighed (once).
+  bool _firstWeighed = false;
+
+  /// Character first (2.10.555): a first visit, no climb saved, opens the
+  /// character page before the Tower; its choice comes back to the door.
+  /// Weighed once the saved hero and the saved climb are both read (a climb
+  /// under way never gets the character page over it).
+  void _weighFirstVisit(AsyncValue<TowerState> tower) {
+    if (_firstWeighed || !_heroRead || !tower.hasValue) return;
+    _firstWeighed = true;
+    final run = tower.value?.run;
+    if (_hero == null && (run == null || run.isOver) && towerHeroFirstOn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _hero == null) _changeHero();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -158,6 +207,35 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       }
       _heat = heat;
     }
+    // A hero chosen by the door: the climb begins with them (a climb under way
+    // ended picks again, as before; a Descent always picks).
+    if (!_descent && (saved == null || saved.isOver) && _hero != null) {
+      await _begin(_hero!.raceId, _hero!.professionId);
+      if (mounted) _entry.value = 0;
+      return;
+    }
+    await _pickHero(onChosen: _begin, descent: _descent);
+    // Back from the choice: the door is shut again.
+    if (mounted) _entry.value = 0;
+  }
+
+  /// "Change hero" (and a first visit): the character page; its choice is
+  /// the hero by the door, kept for the next visit.
+  Future<void> _changeHero() => _pickHero(
+      descent: false,
+      onChosen: (race, profession) async {
+        final hero = TowerLastHero(raceId: race, professionId: profession);
+        await hero.save();
+        if (!mounted) return;
+        setState(() => _hero = hero);
+        Navigator.of(context).pop();
+      });
+
+  /// The main game's Race & Profession screen, its padlocks the record's.
+  Future<void> _pickHero(
+      {required Future<void> Function(String, String) onChosen,
+      required bool descent}) async {
+    final progress = ref.read(towerProvider).value?.progress;
     // Every calling open (a rule since v2.10.236): no padlock at all.
     final allCallings = {
       ...towerStartProfessions,
@@ -172,13 +250,11 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       builder: (_) => TowerNight(
         child: RaceProfessionScreen(
           locks: locks,
-          onChosen: _begin,
-          descent: _descent,
+          onChosen: onChosen,
+          descent: descent,
         ),
       ),
     ));
-    // Back from the choice: the door is shut again.
-    if (mounted) _entry.value = 0;
   }
 
   Future<void> _begin(String race, String profession) async {
@@ -209,6 +285,11 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       if (!mounted) return;
     }
     setState(() => _starting = true);
+    if (!_descent) {
+      final hero = TowerLastHero(raceId: race, professionId: profession);
+      await hero.save();
+      _hero = hero;
+    }
     final data = await ref.read(towerDataProvider.future);
     await ref.read(towerProvider.notifier).start(
         data: data,
@@ -226,7 +307,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final state = ref.watch(towerProvider).value ?? const TowerState();
+    final tower = ref.watch(towerProvider);
+    _weighFirstVisit(tower);
+    final state = tower.value ?? const TowerState();
     final progress = state.progress;
     final run = state.run;
     // A run lost by leaving its fight (the app closed mid-fight): its end.
@@ -415,6 +498,28 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                       ),
                                     ),
                                   ))),
+                            // The hero who climbs next, by the door (a climb
+                            // under way: its own hero, no change), clear of
+                            // the windows' middle and above the goal's line.
+                            if (saved || _hero != null)
+                              Positioned(
+                                  left: 8,
+                                  bottom: foot +
+                                      _enterHeight +
+                                      (saved ? _continueHeight : 0) +
+                                      (progress.bestFloor == 0 &&
+                                              (!saved || run.floorsCleared == 0)
+                                          ? 34
+                                          : 4),
+                                  child: saved
+                                      ? TowerDoorHero(
+                                          raceId: run.raceId,
+                                          professionId: run.professionId)
+                                      : TowerDoorHero(
+                                          raceId: _hero!.raceId,
+                                          professionId: _hero!.professionId,
+                                          onChange:
+                                              _starting ? null : _changeHero)),
                             // A climb under way (#1764, #1851): Continue is the
                             // main button, in Enter's place under the question,
                             // its floor under it; Enter (a new climb) the second
@@ -443,6 +548,9 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
                                         child: InkButton(
                                           buttonKey: const Key('tower_climb'),
                                           primary: !saved,
+                                          // The same bright red as Continue
+                                          // (one red for "go on" at the door).
+                                          red: towerDoorRed,
                                           height: saved ? 44 : 48,
                                           minWidth: 190,
                                           label: tr(
@@ -492,6 +600,7 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
         child: InkButton(
           buttonKey: const Key('tower_continue'),
           primary: true,
+          red: towerDoorRed,
           height: _continueHeight - 16,
           minWidth: 210,
           label: [

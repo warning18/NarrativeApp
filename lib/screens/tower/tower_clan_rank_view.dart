@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_clan_rank.dart';
 import '../../data/tower/tower_mastery.dart' show towerFavourOf;
+import '../../data/tower/tower_oath_terms.dart' show towerOathGrowFloors;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
@@ -352,7 +353,9 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
                   style: theme.textTheme.titleLarge?.copyWith(
                       color: inkPaper, fontFamily: InkFonts.display)),
               const SizedBox(height: 4),
-              Text(tr(ref, 'tower_clan_sworn_hint'),
+              Text(
+                  tr(ref, 'tower_clan_sworn_hint')
+                      .replaceAll('{n}', '${towerOathGrowFloors.first}'),
                   style: theme.textTheme.bodyMedium?.copyWith(color: inkGrey)),
               const SizedBox(height: 10),
               _choice('', tr(ref, 'tower_clan_sworn_none'), null),

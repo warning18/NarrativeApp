@@ -8,6 +8,50 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.559+1641]
+
+- **A mage's mana is Ink everywhere in the Tower and the Descent:** the small word under a face's number says INK (« ENCRE »), and so do the rank die's line and the warning on a die with no Ink face. A cleric keeps Mana; the story is unchanged.
+- **The hero's book:** picking a die in the bag takes the Dice page back to its top, so the new die opens on its first faces; a tap outside the panel closes it, like the other pop-ups.
+
+## [2.10.558+1640]
+
+- **The hero breathes, seen from behind.** In the Tower and Descent fights the hero stands in a slow breath (a 6.8 s loop of Art's 25 frames) instead of a still picture; it stops with Reduce Motion or the hero-idle setting.
+- **The Blank Judge stands.** The Judge is drawn standing (Art's nine-frame strip, a 24 s loop with a slow sway) in place of the chained head and body.
+- **Giant pages: the back arrow no longer lies on "Floor 10".** The top-left marks make room for it.
+
+## [2.10.557+1639]
+
+- **Skill cards show their fight effect.** A skill with a strong coloured effect (fire, ice, poison, lightning, void, a quake, a ward's dome, a heal's ring...) shows that effect's first frame on its card, a little smaller than the card's art so the rarity wave stays in sight, with the skill's own symbol in the middle. A pale strike, a shout, the stone slabs, the splash, the mana streaks and every skill without an effect keep their symbol. A poison is green on the card. One table (`tower_skill_pictures.dart`) says which, and a test checks every skill has one or the other.
+- **The stat point card names its two stats.** When a stat point offers two stats to choose from, the card reads "STR / CON" instead of a generic line.
+
+## [2.10.556+1638]
+
+- **The hero's panel is a book.** One page each for Stats, Gear, Dice and Spells, behind paper tabs that appear as the climb opens them.
+- **Stats and Gear:** the star with each stat's number and the nudges left this climb; the hero in an alcove with their gear around them, a first line on each piece, and a comparison when you pick a piece from the bag.
+- **Dice:** one row per face with the skill's picture, name, dots and the number it plays. Pick a die in the bag and press "Use" to roll it from the next fight. Double-tap a face (or hold it) to open the skill's page: its card large, the faces it sits on, its rank and the next one, what it does to the other foes, its element.
+- **Spells:** each spell with its picture, dots and cost (ink for the mage).
+
+## [2.10.555+1637]
+
+- **Your hero first, then the Tower.** The first time you open the Tower, you choose your hero before you see the door. After that, your last hero waits by the door with "Change hero" under their name; Enter starts the climb with them. A climb in progress shows its own hero. Enter and Continue are the same bright red.
+- **One panel, opened from the hero.** The four tab flags and the bag by the fire are gone. Double-tap your hero by the fire (or hold your finger on them) to open the panel. On pages without your hero, tap their small portrait in the top right corner. Inside, one row of tabs: Stats, Gear, Dice, Spells. A card you take flies to your hero.
+- **The climb's ladder by the fire**, on the left as on the other pages.
+
+## [2.10.554+1636]
+
+- **The stat point is a print card too:** "+1" large with the stat's word ("your choice" when you pick it). The rare rule and fusion cards are drawn the same way, ready for when they are switched on (they are off in the app today). What a face leaves out is said under the lifted card.
+
+## [2.10.553+1635]
+
+- **The die's panel is smaller and clearer.** Hold a die: one line (the face, its name, whose die), the die's faces in one row with the rolled one ringed in gold, then one line of what it does ("3 damage · 95 HP left · stuns 1 turn", or the skill's own words when it has no number). No legend and no title; a tap on that line opens the glossary of its effect (stun, weaken, poison, burn). The panel stops under the hero's health and the foes' plates and covers only the potion row (the "Potion" word hides while it is open).
+- **Bigger hit words.** "CRITICAL!" and the other hit words are larger, centred over the foes (over the hero's head when they are hit), with no thin rectangle round the spatter; the spatter stops above the hero's health.
+
+## [2.10.552+1634]
+
+- **Print cards.** Loot, skills, spells, dice and the clans' gifts are drawn as print cards: a shape tells the type (weapon, armour, shield, charm, skill, spell, supplies, die, purse), its colour the rarity (dots and hairline say it too), one number and one word on the card. A hand of three shows side by side. A clan gift keeps the clan's small banner and its standing gain in the pill.
+- **Under a lifted card**, only what the card does not print: a piece's resistances and element damage, a die's missing Mana face, a gift's stat, oath pips, rank and health line. A piece of gear never reads "0 ARM" and is no longer compared with the worn piece.
+- **The four basic skills say their effect** ("+1 to every Attack face").
+
 ## [2.10.551+1633]
 
 - **Nothing closes by itself any more.** In the Tower, the Descent and the fight, every notice waits for your tap: a floor's announcement (an Armoured foe, the weather), the ambush, a check's die, a fused card, the notes at the top, a giant's new phase, the hints, the tips you hold your finger on. A tap anywhere closes it. A box over the page keeps that tap, so it never picks a door by accident; a line at the top lets it go through, so it never stands in front of a button. "Tap to close" is written where a box waits. At most two notes wait their turn. A floor with nothing to announce shows no band at all: its number is at the top.

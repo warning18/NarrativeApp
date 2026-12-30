@@ -3,7 +3,7 @@ import 'package:narrative_data_app/data/tower/tower_oath_live.dart';
 import 'package:narrative_data_app/data/tower/tower_oath_terms.dart';
 
 void main() {
-  test('set B: Vigil costs 2/3/4 by step, the view says so', () {
+  test('Vigil costs 2/3/4 by step, the view says so', () {
     for (final (step, cost) in [(1, 2), (2, 3), (3, 4)]) {
       final t = TowerOathTerms.of(TowerOath.vigil, step);
       expect(t.hitLess, cost);
@@ -13,7 +13,7 @@ void main() {
     }
   });
 
-  test('set B: Mire opens on 3 poison and stacks to 4 on a foe', () {
+  test('Mire opens on 3 poison and stacks to 4 on a foe', () {
     final t = TowerOathTerms.of(TowerOath.mire, 1);
     expect(t.startPoison, 3);
     expect(t.view().mireCap, 4);
@@ -28,13 +28,13 @@ void main() {
 
   test('the live look reads the tally, and only its own oath\'s figures', () {
     final tally = TowerOathTally()
-      ..thorns(3)
-      ..thorns(2)
+      ..riposte(3)
+      ..riposte(2)
       ..vigil(1)
       ..vigil(2)
       ..mireLast = 4;
-    expect(tally.thornsLast, 2);
-    expect(tally.thornsTotal, 5);
+    expect(tally.riposteLast, 2);
+    expect(tally.riposteTotal, 5);
     expect(tally.vigilLast, 2);
     expect(tally.vigilTotal, 3);
 
@@ -48,9 +48,10 @@ void main() {
 
     final compact = TowerOathLive.of(
         TowerOathTerms.of(TowerOath.compact, 1), tally,
-        momentum: 5, holdsLeft: 1);
-    expect(compact.thornsLast, 2);
-    expect(compact.thornsTotal, 5);
+        momentum: 5, holdsLeft: 1, store: 4.75);
+    expect(compact.riposteReady, 4);
+    expect(compact.riposteLast, 2);
+    expect(compact.riposteTotal, 5);
     expect(compact.momentum, 0);
     expect(compact.holdsLeft, 0);
 

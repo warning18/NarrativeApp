@@ -28,7 +28,7 @@ import '../widgets/whole_word_text.dart';
 import 'tower/tower_armour_try.dart';
 import '../tutorial/practice_fight.dart' show forgetPracticeOffers;
 import 'tower/tower_discovery.dart';
-import 'tower/tower_fire_bare.dart' show towerFireBagSeen, towerFireSkySeen;
+import 'tower/tower_fire_bare.dart' show towerFireSkySeen;
 import 'tower/tower_offer_view.dart' show towerCardTakenId;
 import 'tower/tower_motion.dart';
 
@@ -706,7 +706,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 .read(towerDiscoveryProvider.notifier)
                 .replayLessons(const {
               towerCardTakenId,
-              towerFireBagSeen,
               towerFireSkySeen,
               'setback',
             });

@@ -221,6 +221,8 @@ import 'fight/fight_boss_scene.dart';
 import 'fight/fight_foe_places.dart';
 import 'fight/fight_page_parts.dart';
 import 'fight/fight_boss_anim.dart';
+import 'fight/fight_hero_breath.dart';
+import '../widgets/hero_anim.dart' show heroAnimOn;
 import 'fight/fight_panel_fx.dart';
 import 'tower/ink/ink_palette.dart' show inkBlack, inkDeep, inkPaper;
 import 'tower/tower_look.dart' show TowerPanelStyle;
@@ -683,10 +685,6 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawerVeinUsed = false;
   bool _drawerHandsUsed = false;
   String? _drawerLastElement;
-
-  /// The spells cast this round (the Penitents' oath, rules 38: the first
-  /// costs no mana).
-  int _oathSpellsThisRound = 0;
 
   /// The pool's hooks this fight registered (drawer_core.dart's
   /// drawerPoolApi), let go as it closes.

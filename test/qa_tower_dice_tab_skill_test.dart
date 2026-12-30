@@ -47,13 +47,16 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_die_as_rolled.dart';
+import 'support/tower_panel.dart';
 
 /// The kind a numbered face is drawn with on a disc today (tower_face_disc).
 const _kindAbbr = {
   'Attack': 'ATK',
   'Defend': 'DEF',
   'Heal': 'HEAL',
-  'Mana': 'MANA',
+  // The mage's word (2.10.559): the warrior, the other calling here, has no
+  // Mana face.
+  'Mana': 'INK',
 };
 
 /// A climb stopped at a Level Up table that deals a skill card.
@@ -211,17 +214,8 @@ void main() {
   }
 
   Future<void> openDice(WidgetTester tester) async {
-    if (find.byKey(const Key('tower_bookmark_panel_dice')).evaluate().isEmpty) {
-      // On a bare page (the fire, and the doors since round 2) the tabs are
-      // folded behind the bag.
-      final tab = find.byKey(const Key('tower_bookmark_dice'));
-      if (tab.evaluate().isEmpty) {
-        await tester.tap(find.byKey(const Key('tower_fire_bag')));
-        await settle(tester);
-      }
-      await tester.tap(tab);
-      await settle(tester);
-    }
+    await openTowerTab(tester, 'dice');
+    await settle(tester);
     expect(find.byKey(const Key('tower_bookmark_panel_dice')), findsOneWidget);
   }
 

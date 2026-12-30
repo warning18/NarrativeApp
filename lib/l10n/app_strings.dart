@@ -2394,9 +2394,15 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_clan_sworn_hint': {
     AppLanguage.en:
-        'A clan that counts you as its own may take your oath before the climb: its die is in your bag from the first floor.',
+        'A clan that counts you as its own may take your oath before the climb. Its oath works at once; its die joins your bag after floor {n}\'s guardian.',
     AppLanguage.fr:
-        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension\u00a0: son dé est dans votre sac dès le premier étage.',
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant l’ascension. Son serment agit tout de suite\u00a0; son dé rejoint votre sac après le gardien de l’étage\u00a0{n}.',
+  },
+  'descent_clan_sworn_hint': {
+    AppLanguage.en:
+        'A clan that counts you as its own may take your oath before the descent. Its oath works at once; its die joins your bag after depth {n}\'s guardian.',
+    AppLanguage.fr:
+        'Un clan qui vous compte parmi les siens peut recevoir votre serment avant la descente. Son serment agit tout de suite\u00a0; son dé rejoint votre sac après le gardien de la profondeur\u00a0{n}.',
   },
   'tower_clan_sworn_none': {
     AppLanguage.en: 'No oath: swear on the way up',
@@ -2550,12 +2556,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'PV {a} / {b}'
   },
   'tower_bm_level': {AppLanguage.en: 'Level {n}', AppLanguage.fr: 'Niveau {n}'},
-  // The bag by the hero on the fire page (2.10.521): the four tabs behind
-  // it, read out by screen readers.
-  'tower_fire_bag': {
-    AppLanguage.en: 'Bag: stats, gear, dice and spells',
-    AppLanguage.fr: 'Sac\u00a0: caractéristiques, équipement, dés et sorts',
-  },
   'tower_bm_seal_hp': {AppLanguage.en: 'HP', AppLanguage.fr: 'PV'},
   'tower_bm_seal_level': {AppLanguage.en: 'Level', AppLanguage.fr: 'Niveau'},
   'tower_bm_seal_armour': {AppLanguage.en: 'Armour', AppLanguage.fr: 'Armure'},
@@ -2579,6 +2579,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Dégâts {n}',
   },
   'tower_bm_in_play': {AppLanguage.en: 'In play', AppLanguage.fr: 'En jeu'},
+  // The hero's book (2.10.556): a die in the bag taken for the next fight,
+  // the bag's title, and the skill page's lines.
+  'tower_bm_use': {AppLanguage.en: 'Use', AppLanguage.fr: 'Prendre'},
+  'tower_bm_use_note': {
+    AppLanguage.en: 'Rolled from the next fight',
+    AppLanguage.fr: 'Lancé dès le prochain combat',
+  },
+  'tower_bm_bag_title': {
+    AppLanguage.en: 'In the bag',
+    AppLanguage.fr: 'Dans le sac',
+  },
+  'tower_book_faces': {AppLanguage.en: 'Faces', AppLanguage.fr: 'Faces'},
+  'tower_book_next_rank': {
+    AppLanguage.en: 'Next rank',
+    AppLanguage.fr: 'Rang suivant',
+  },
   'tower_die_sheet_faces': {
     AppLanguage.en: '{n} faces',
     AppLanguage.fr: '{n} faces',
@@ -4161,6 +4177,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Mana +{n}',
     AppLanguage.fr: 'Mana +{n}',
   },
+  'tower_card_power_mana_mage': {
+    AppLanguage.en: 'Ink +{n}',
+    AppLanguage.fr: 'Encre +{n}',
+  },
   'tower_card_power_block': {
     AppLanguage.en: 'Block {n}',
     AppLanguage.fr: 'Parade {n}',
@@ -4193,6 +4213,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_rank_die_mana': {
     AppLanguage.en: 'Mana {from} to {to}',
     AppLanguage.fr: 'Mana {from} \u00e0 {to}',
+  },
+  // A mage's mana is Ink in the Tower and the Descent (2.10.559).
+  'tower_rank_die_mana_mage': {
+    AppLanguage.en: 'Ink {from} to {to}',
+    AppLanguage.fr: 'Encre {from} \u00e0 {to}',
   },
   'tower_rank_die_power': {
     AppLanguage.en: 'Power \u00d7{from} to \u00d7{to}',
@@ -4537,6 +4562,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Stat point',
     AppLanguage.fr: 'Point de stat',
   },
+  'tower_stat_pick_choice': {
+    AppLanguage.en: 'your choice',
+    AppLanguage.fr: 'au choix',
+  },
   'tower_stat_pick_text': {
     AppLanguage.en: 'Put +1 in a stat of your choice.',
     AppLanguage.fr: 'Mettez +1 dans une caractéristique de votre choix.',
@@ -4682,6 +4711,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'No Mana face for your spells',
     AppLanguage.fr: 'Aucune face de Mana pour vos sorts',
   },
+  'tower_die_no_ink_mage': {
+    AppLanguage.en: 'No Ink face for your spells',
+    AppLanguage.fr: 'Aucune face d\u2019Encre pour vos sorts',
+  },
   'tower_oath_ask': {
     AppLanguage.en: 'Swear to {clan}?',
     AppLanguage.fr: 'Prêter serment\u00a0: {clan}\u00a0?',
@@ -4729,30 +4762,118 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Cost: only one oath a climb.',
     AppLanguage.fr: 'Coût\u00a0: un seul serment par ascension.',
   },
-  // The oaths of rules 38 in the fight's log (Narrative may reword).
-  'tower_oath_thorns_log': {
-    AppLanguage.en: 'Your oath bites back: {name} takes {n}.',
-    AppLanguage.fr: 'Votre serment rend le coup\u00a0: {name} subit {n}.',
+  // The oaths of rules 38 (Narrative's words, docs/proposals/
+  // oaths-v2-words.md on claude/narrative-oaths-v2): the cards' gain and cost
+  // ({n} the step's figure, TowerOathView), the fight's log, the growth.
+  'tower_oath_dominion_gain': {
+    AppLanguage.en: 'Attacks deal +{n}, skills +{m}.',
+    AppLanguage.fr: 'Les attaques infligent +{n}, les compétences +{m}.',
   },
-  'tower_oath_burst_log': {
-    AppLanguage.en: 'Your oath strikes back all you held: {name} takes {n}.',
+  'tower_oath_dominion_cost': {
+    AppLanguage.en: 'One roll fewer each round.',
+    AppLanguage.fr: 'Un lancer de moins par manche.',
+  },
+  'tower_oath_vigil_gain': {
+    AppLanguage.en: 'Heal {n} at the start of each round.',
+    AppLanguage.fr: 'Soin de {n} au début de chaque manche.',
+  },
+  'tower_oath_vigil_cost': {
+    AppLanguage.en: 'Your hits deal {n} less.',
+    AppLanguage.fr: 'Vos coups infligent {n} de moins.',
+  },
+  'tower_oath_compact_gain': {
+    AppLanguage.en:
+        'What you block, you strike back with on your next hit: {n}%.',
     AppLanguage.fr:
-        'Votre serment rend tout ce que vous avez retenu\u00a0: {name} subit {n}.',
+        'Ce que vous bloquez, vous le rendez au prochain coup\u00a0: {n}\u00a0%.',
   },
-  'tower_oath_riposte_log': {
-    AppLanguage.en: 'Your oath rides the blow: +{n}.',
-    AppLanguage.fr: 'Votre serment porte le coup\u00a0: +{n}.',
+  'tower_oath_compact_gain_short': {
+    AppLanguage.en: 'Block now, strike back next hit: {n}%.',
+    AppLanguage.fr: 'Bloquez, rendez au prochain coup\u00a0: {n}\u00a0%.',
+  },
+  'tower_oath_compact_cost': {
+    AppLanguage.en: 'Your hits deal {n} less.',
+    AppLanguage.fr: 'Vos coups infligent {n} de moins.',
+  },
+  'tower_oath_mire_gain': {
+    AppLanguage.en: 'Your hits add {n} poison to the foe, up to {max}.',
+    AppLanguage.fr:
+        'Vos coups ajoutent {n} de poison à l’ennemi, jusqu’à {max}.',
+  },
+  'tower_oath_mire_cost': {
+    AppLanguage.en: 'Each fight starts with {n} poison on you.',
+    AppLanguage.fr: 'Chaque combat commence avec {n} de poison sur vous.',
+  },
+  'tower_oath_crows_gain_1': {
+    AppLanguage.en:
+        'Your Momentum builds twice as fast and survives the first hit you take each fight.',
+    AppLanguage.fr:
+        'Votre Élan monte deux fois plus vite et survit au premier coup reçu à chaque combat.',
+  },
+  'tower_oath_crows_gain_2': {
+    AppLanguage.en:
+        'Your Momentum builds twice as fast and survives the first two hits you take each fight.',
+    AppLanguage.fr:
+        'Votre Élan monte deux fois plus vite et survit aux deux premiers coups reçus à chaque combat.',
+  },
+  'tower_oath_crows_gain_3': {
+    AppLanguage.en:
+        'Your Momentum builds twice as fast and survives the first three hits you take each fight.',
+    AppLanguage.fr:
+        'Votre Élan monte deux fois plus vite et survit aux trois premiers coups reçus à chaque combat.',
+  },
+  'tower_oath_crows_cost': {
+    AppLanguage.en: 'After that, a hit ends it.',
+    AppLanguage.fr: 'Ensuite, un coup le brise.',
+  },
+  'tower_oath_riposte_stored_log': {
+    AppLanguage.en: 'Riposte stored: +{n} on your next hit.',
+    AppLanguage.fr: 'Riposte en réserve\u00a0: +{n} au prochain coup.',
+  },
+  'tower_oath_riposte_struck_log': {
+    AppLanguage.en: 'Riposte! +{n} damage.',
+    AppLanguage.fr: 'Riposte\u00a0! +{n} dégâts.',
   },
   'tower_oath_mire_start_log': {
-    AppLanguage.en:
-        'Your oath to the Mire: you start the fight with {n} poison.',
+    AppLanguage.en: 'The Mire marks you before the fight: {n} poison.',
     AppLanguage.fr:
-        'Votre serment au Marais\u00a0: vous commencez le combat avec {n} de poison.',
+        'Les Cours vous marquent avant le combat\u00a0: {n} de poison.',
   },
-  // The clans' offers (docs/simulation/tower-clan-offers.md): a clan's
-  // gift on a card, what it moves, the standing it stands at; Narrative's
-  // lines (docs/narrative/drafts/tower-offers-and-briefs.md §1) below.
-  // The oath's way, before an oath is sworn (v2.10.447, UX's line).
+  'tower_oath_blow_log': {
+    AppLanguage.en: 'Your oath adds {n} to the blow.',
+    AppLanguage.fr: 'Votre serment ajoute {n} au coup.',
+  },
+  'tower_oath_grows': {
+    AppLanguage.en: 'Your oath grows: {gain}',
+    AppLanguage.fr: 'Votre serment grandit\u00a0: {gain}',
+  },
+  'tower_oath_grows_note': {
+    AppLanguage.en: 'Grows after floors {a} and {b}.',
+    AppLanguage.fr: 'Grandit après les étages {a} et {b}.',
+  },
+  'descent_oath_grows_note': {
+    AppLanguage.en: 'Grows after depths {a} and {b}.',
+    AppLanguage.fr: 'Grandit après les profondeurs {a} et {b}.',
+  },
+  'tower_oath_level': {
+    AppLanguage.en: '{clan} {level}',
+    AppLanguage.fr: '{clan} {level}',
+  },
+  'tower_oath_die_yours': {
+    AppLanguage.en: 'The clan\'s die is yours: it is in your bag.',
+    AppLanguage.fr: 'Le dé du clan est à vous\u00a0: il est dans votre sac.',
+  },
+  'tower_oath_tip_riposte': {
+    AppLanguage.en: 'Riposte: what you block is added to your next hit.',
+    AppLanguage.fr:
+        'Riposte\u00a0: ce que vous bloquez s’ajoute à votre prochain coup.',
+  },
+  'tower_oath_tip_momentum': {
+    AppLanguage.en:
+        'Momentum: builds with every strike you land. Enough hits taken break it.',
+    AppLanguage.fr:
+        'Élan\u00a0: monte à chaque coup porté. Assez de coups reçus le brisent.',
+  },
   'tower_oath_progress': {
     AppLanguage.en: 'Oath {n}/{max}',
     AppLanguage.fr: 'Serment {n}/{max}',
@@ -4797,6 +4918,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_door_goal': {
     AppLanguage.en: 'Reach the top of the Tower: {n}\u00a0floors.',
     AppLanguage.fr: 'Atteignez le sommet de la Tour\u00a0: {n}\u00a0étages.',
+  },
+  // The hero by the door (2.10.555): the character page again.
+  'tower_change_hero': {
+    AppLanguage.en: 'Change hero',
+    AppLanguage.fr: 'Changer de héros',
   },
   'tower_enter': {
     AppLanguage.en: 'Enter',
@@ -4947,6 +5073,29 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'tower_next_loot': {
     AppLanguage.en: 'Next loot: floor {n}',
     AppLanguage.fr: 'Prochain butin\u00a0: étage {n}',
+  },
+  // The one short line of a basic skill's card (print cards): what a rank
+  // really does, +1 to every face of its kind on every die the hero holds
+  // (tower_basic_skills.dart). The face names are the game's own.
+  'skill_line_basic_strike': {
+    AppLanguage.en: '+1 to every Attack face.',
+    AppLanguage.fr: '+1 à chaque face Attaque.',
+  },
+  'skill_line_basic_guard': {
+    AppLanguage.en: '+1 to every Guard face.',
+    AppLanguage.fr: '+1 à chaque face Garde.',
+  },
+  'skill_line_basic_mend': {
+    AppLanguage.en: '+1 to every Heal face.',
+    AppLanguage.fr: '+1 à chaque face Soin.',
+  },
+  'skill_line_basic_focus': {
+    AppLanguage.en: '+1 to every Mana face.',
+    AppLanguage.fr: '+1 à chaque face Mana.',
+  },
+  'skill_line_basic_focus_mage': {
+    AppLanguage.en: '+1 to every Ink face.',
+    AppLanguage.fr: '+1 à chaque face Encre.',
   },
   'tower_pouch_pick': {
     AppLanguage.en: 'Choose a pack',
@@ -9112,6 +9261,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'face_kind_skill_abbr': {AppLanguage.en: 'SKL', AppLanguage.fr: 'COMP'},
   'face_kind_heal_abbr': {AppLanguage.en: 'HEAL', AppLanguage.fr: 'SOIN'},
   'face_kind_mana_abbr': {AppLanguage.en: 'MANA', AppLanguage.fr: 'MANA'},
+  'face_kind_mana_abbr_mage': {AppLanguage.en: 'INK', AppLanguage.fr: 'ENCRE'},
   'arm_abbrev': {AppLanguage.en: 'ARM', AppLanguage.fr: 'ARM'},
   'str_abbrev': {AppLanguage.en: 'STR', AppLanguage.fr: 'FOR'},
   'dex_abbrev': {AppLanguage.en: 'DEX', AppLanguage.fr: 'DEX'},
@@ -10556,6 +10706,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'keyword_pain': {
     AppLanguage.en: 'Pain',
     AppLanguage.fr: 'Douleur',
+  },
+  'keyword_pain_cost_line': {
+    AppLanguage.en: 'costs {n} health ({pct}% of your max)',
+    AppLanguage.fr: 'coûte {n} PV ({pct}\u00a0% de votre max)',
   },
   'keyword_pain_desc': {
     AppLanguage.en:
@@ -12292,6 +12446,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Roll the party’s dice, then keep or reroll.',
     AppLanguage.fr: 'Lancez les dés du groupe, puis gardez ou relancez.',
   },
+  'die_keep_hint': {
+    AppLanguage.en: 'Tap the die to keep it through a reroll.',
+    AppLanguage.fr: 'Touchez le dé pour le garder à la relance.',
+  },
   'lock_hint': {
     AppLanguage.en:
         'Tap a die to keep it through a reroll. Long-press for details.',
@@ -12491,6 +12649,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'status_shocked_label': {
     AppLanguage.en: 'Shocked',
     AppLanguage.fr: 'Électrisé'
+  },
+  'status_stun_phrase_one': {
+    AppLanguage.en: 'stuns {n} turn',
+    AppLanguage.fr: 'étourdit {n} tour'
+  },
+  'status_stun_phrase_many': {
+    AppLanguage.en: 'stuns {n} turns',
+    AppLanguage.fr: 'étourdit {n} tours'
   },
   'status_stun_label': {
     AppLanguage.en: 'Stun',
@@ -17826,9 +17992,16 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Fire B: the tabs behind the bag by the hero; Vica points at it.
   'tower_bag_hint': {
-    AppLanguage.en: 'Tap your bag: I will show you what you carry.',
+    AppLanguage.en: 'Double-tap your hero: I will show you what you carry.',
     AppLanguage.fr:
-        'Touchez votre sac\u00a0: je vous montre ce que vous portez.',
+        'Touchez deux fois votre héros\u00a0: je vous montre ce que vous portez.',
+  },
+  // The hero's panel (2.10.555): what a screen reader says on the hero and
+  // the portrait.
+  'tower_hero_open': {
+    AppLanguage.en: 'Your hero: stats, gear, dice and spells',
+    AppLanguage.fr:
+        'Votre héros\u00a0: caractéristiques, équipement, dés et sorts',
   },
   'tower_motion_full': {AppLanguage.en: 'Full', AppLanguage.fr: 'Complet'},
   'tower_motion_short': {AppLanguage.en: 'Short', AppLanguage.fr: 'Court'},
@@ -21652,6 +21825,11 @@ bool hasStringKey(String key) => _strings.containsKey(key);
 /// read in place of `<key>` for a hero of that calling. Every other calling
 /// keeps `<key>`.
 const Set<String> callingLabelKeys = {
+  // A mage's Ink on the Tower's faces, its rank die and its no-Ink line
+  // (2.10.559).
+  'face_kind_mana_abbr',
+  'tower_die_no_ink',
+  'tower_rank_die_mana',
   'chill_tip',
   'frozen_tip',
   'ash_well_tip',

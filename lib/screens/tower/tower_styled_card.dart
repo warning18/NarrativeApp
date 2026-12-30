@@ -25,6 +25,7 @@ import 'tower_tattoo_back.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 import 'tower_oath_line.dart';
+import 'tower_print_card.dart';
 
 /// The styles, one per kind of card on a table.
 enum TowerCardStyle {
@@ -177,9 +178,13 @@ const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
       'assets/visuals/tower_cards/card_panel_purse.png', Palette.apolloNavy),
 };
 
+/// Whether the loot, skill, spell and die cards are drawn as abstract prints
+/// (tower_print_card.dart). Off: pictures for the user only, nothing shown.
+bool towerPrintCardsOn = true;
+
 /// The drawn size of a card (width x height); a fan scales it.
-const double towerStyledCardWidth = 122;
-const double towerStyledCardHeight = 201;
+const double towerStyledCardWidth = 112;
+const double towerStyledCardHeight = 207;
 
 class _Look {
   const _Look({
@@ -307,7 +312,37 @@ class TowerStyledCard extends StatelessWidget {
     this.art,
     this.ground,
     this.panel,
+    this.rarity = 0,
+    this.printType = '',
+    this.printOk = false,
+    this.printLine,
+    this.clanChip,
+    this.clanBannerId,
+    this.bigArt = false,
   });
+
+  /// The rarity, 0 common to 4 legendary (its dots on the print card).
+  final int rarity;
+
+  /// This card may be drawn as a print card (the caller says so for loot,
+  /// skills, spells and dice; a clan's gift or oath, a stat point, a rare
+  /// rule card and a fusion keep their own look).
+  final bool printOk;
+
+  /// A skill's frame picture (192 art px, its symbol in the middle).
+  final bool bigArt;
+
+  /// A clan's gift on a print card: the pill's words ("Corneilles +2") and
+  /// the banner that stands before them.
+  final String? clanChip;
+  final String? clanBannerId;
+
+  /// The one short line of a skill with no number (a print card).
+  final String? printLine;
+
+  /// The print card's type (towerPrintShapes): weapon, armour, shield, charm
+  /// for gear; the others by their style.
+  final String printType;
 
   /// The painted ground behind the picture (Art's ink set, v2.10.409): an
   /// asset path; the picture over it is then a keyed emblem, or an item's
@@ -413,7 +448,120 @@ class TowerStyledCard extends StatelessWidget {
           .copyWith(fontStyle: FontStyle.italic);
 
   @override
-  Widget build(BuildContext context) => NoWeather(child: _build(context));
+  Widget build(BuildContext context) => NoWeather(
+      child: towerPrintCardsOn && printOk && _printFamily != null
+          ? _print(context)
+          : _build(context));
+
+  /// The family of the print card's gesture, null for the cards that keep
+  /// their own look (a clan's gift, a stat point, a rare, a fuse).
+  String? get _printFamily => switch (style) {
+        TowerCardStyle.gear => 'gear',
+        TowerCardStyle.skill || TowerCardStyle.rankUp => 'skill',
+        TowerCardStyle.spell => 'spell',
+        TowerCardStyle.bundle => 'supplies',
+        TowerCardStyle.purse => 'purse',
+        TowerCardStyle.die => 'die',
+        _ => null,
+      };
+
+  Widget _print(BuildContext context) {
+    final family = _printFamily!;
+    // "Damage 9" / "Damage 14 -> 18 . Burn 2": the first number of the first
+    // part, and its word (one number and one word on the card).
+    ({String value, String word})? fromPower() {
+      final p = power;
+      if (p == null || p.trim().isEmpty) return null;
+      final first = p.split('\u00b7').first.trim();
+      final m =
+          RegExp(r'^(.*?)\s*(\d+(?:\s*\u2192\s*\d+)?)(.*)$').firstMatch(first);
+      if (m == null) return null;
+      var word = m.group(1)!.replaceAll(RegExp(r'[\s:,]+$'), '');
+      if (word.isEmpty) {
+        word =
+            m.group(3)!.replaceAll(RegExp(r'^[\s:,x]+'), '').split(',').first;
+      }
+      if (word.isEmpty) return null;
+      return (word: word, value: m.group(2)!.trim());
+    }
+
+    // The two main numbers (ATQ, ARM...), not the resistances: those are in
+    // the sheet.
+    final short = [
+      for (final st in stats)
+        if (st.label.length <= 4) st
+    ];
+    final fromStats = [
+      for (final st in (short.isEmpty ? stats : short).take(2))
+        (value: st.value, word: st.label),
+    ];
+    var numbers = fromStats.isNotEmpty
+        ? fromStats
+        : [if (fromPower() != null) fromPower()!];
+    final isDie = family == 'die';
+    final isPurse = family == 'purse';
+    // A purse's name is its number ("12 pieces"): the number large, its word
+    // under it, no name.
+    final purse = isPurse ? RegExp(r'^(\d+)\s*(.*)$').firstMatch(name) : null;
+    if (purse != null) {
+      numbers = [(value: purse.group(1)!, word: purse.group(2)!)];
+    }
+    final item = art ??
+        Image.asset(vignette,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink());
+    final cover = HandCardCover.maybeOf(context);
+    final wide = family == 'die' || family == 'purse' || family == 'supplies';
+    // A short whole line or nothing: the sheet tells the rest.
+    final line = (printLine ?? text).trim();
+    final shortLine =
+        line.isNotEmpty && line.length <= 34 && !line.contains('\n')
+            ? line
+            : null;
+    return TowerPrintCard(
+      chip: clanChip ?? nudge,
+      chipBanner: clanBannerId,
+      cost: cost,
+      numberKey:
+          stats.isEmpty && power != null ? const Key('tower_card_power') : null,
+      itemSize: bigArt
+          ? 192
+          : family == 'skill' || family == 'spell'
+              ? 128
+              : 160,
+      itemWidth: wide || bigArt ? 192 : null,
+      outline:
+          family == 'die' || family == 'purse' || family == 'supplies' ? 5 : 3,
+      outlineInk: family == 'spell',
+      bigNumber: purse != null,
+      coverLeft: cover?.left ?? 0,
+      coverRight: cover?.right ?? 0,
+      shape: towerPrintShapes[family == 'gear' ? printType : family],
+      slot: kind,
+      name: purse != null ? '' : name,
+      item: item,
+      rarity: rarity,
+      numbers: isDie || (contents != null && !isPurse) ? const [] : numbers,
+      below: contents != null && !isPurse
+          ? KeyedSubtree(
+              key: const Key('tower_card_contents'),
+              child: _PrintContents(contents!))
+          : isDie
+              ? Text(text,
+                  style: const TextStyle(
+                      fontFamily: 'Spectral',
+                      fontSize: 56,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                      color: towerPrintInk,
+                      decoration: TextDecoration.none))
+              : null,
+      lines: numbers.isEmpty && (contents == null || isPurse) && !isDie
+          ? shortLine
+          : null,
+    );
+  }
 
   Widget _build(BuildContext context) {
     final look = _lookOf(style);
@@ -982,4 +1130,36 @@ class _ContentsRow extends StatelessWidget {
               ],
             ],
           ]);
+}
+
+/// What a supplies card holds, for the print card: each icon with its count
+/// large beside it (no times sign).
+class _PrintContents extends StatelessWidget {
+  const _PrintContents(this.entries);
+  final List<({Widget icon, int count, bool always})> entries;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Transform.scale(scale: 1.7, child: e.icon),
+                if (e.count > 1 || e.always) ...[
+                  const SizedBox(width: 14),
+                  Text('${e.count}',
+                      style: const TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: 40,
+                          fontWeight: FontWeight.w700,
+                          height: 1,
+                          color: towerPrintInk,
+                          decoration: TextDecoration.none)),
+                ],
+              ]),
+            ),
+        ],
+      );
 }

@@ -1,9 +1,9 @@
 // The Tower fight's hero panel has no die chip (v2.10.309, the user: "for the
 // player only, I don't need the die info below armour"; it was a chip under
 // the bar since v2.10.279). The die's sheet opens from the die itself, and a
-// tap on a face of its "Every face of this die" row turns the sheet to that
-// face (name, what it does), the rolled face staying marked; a legend chip
-// opens its glossary pop-in (v2.10.312).
+// tap on a face of its row turns the sheet to that face (name, what it does),
+// the rolled face staying marked. (v2.10.553: the sheet is one line, one row
+// of faces and one result line: no title and no legend chip.)
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
@@ -39,7 +39,6 @@ void main() {
     await tester.longPress(find.byKey(const Key('die_tile_player')));
     await rig.settle(30);
     expect(anySheet, findsWidgets);
-    expect(find.text('Every face of this die'), findsOneWidget);
     final faces = find.byWidgetPredicate((w) =>
         w.key is ValueKey<String> &&
         (w.key! as ValueKey<String>).value.startsWith('die_sheet_face_'));
@@ -57,13 +56,6 @@ void main() {
     await rig.settle(10);
     expect(header(), isNot(before),
         reason: 'the sheet now reads the face that was tapped');
-    // A legend chip opens the glossary pop-in: the effect's general rule.
-    await tester.ensureVisible(find.byKey(const Key('face_legend_poison')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('face_legend_poison')));
-    await rig.settle(10);
-    expect(find.byKey(const Key('fight_effect_popin')), findsOneWidget);
-    expect(find.textContaining('Loses health at the start'), findsOneWidget);
     expect(rig.errors, isEmpty);
   });
 }

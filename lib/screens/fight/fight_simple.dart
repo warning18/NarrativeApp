@@ -1807,6 +1807,17 @@ extension _FightSimple on _FightScreenState {
   /// until a throw waits. Shared with the giants' page.
   Widget? _wordLine(List<_PartyMember> acting, _FacePreview? preview,
       int heroBlow, TextStyle Function(double, {Color c}) ts) {
+    final line = _wordLineRaw(acting, preview, heroBlow, ts);
+    if (line == null) return null;
+    // A raised sheet stands over it: no sliver of it shows below the panel.
+    return ValueListenableBuilder<bool>(
+        valueListenable: fightRingWordsHidden,
+        builder: (_, hidden, __) =>
+            Opacity(opacity: hidden ? 0 : 1, child: line));
+  }
+
+  Widget? _wordLineRaw(List<_PartyMember> acting, _FacePreview? preview,
+      int heroBlow, TextStyle Function(double, {Color c}) ts) {
     if (acting.length != 1 || !(_awaitingDecision || _rolling) || _rolling) {
       return null;
     }
@@ -2932,9 +2943,14 @@ Widget _simpleRing(IconData ic, int count, bool enabled, VoidCallback onTap,
                                         style: ts(10,
                                             c: lit ? spellsLitGold : fxPaper))),
                               ])))),
-                  Text(label,
-                      key: Key('${(key as ValueKey).value}_word'),
-                      style: ts(11, c: lit ? spellsLitGold : fxPaper)),
+                  ValueListenableBuilder<bool>(
+                      valueListenable: fightRingWordsHidden,
+                      builder: (_, hidden, __) => Opacity(
+                          opacity: hidden ? 0 : 1,
+                          child: Text(label,
+                              key: Key('${(key as ValueKey).value}_word'),
+                              style:
+                                  ts(11, c: lit ? spellsLitGold : fxPaper)))),
                 ]))));
 
 /// Builds [builder] over the sprite of [figure] (the box FigureAnchors reads),
@@ -3043,9 +3059,13 @@ class _SceneFigure extends StatelessWidget {
                           borderRadius:
                               BorderRadius.all(Radius.elliptical(60, 20))))),
               Positioned.fill(
-                  child: CustomPaint(
-                      key: const Key('fight_figure_painted'),
-                      painter: _SceneFigurePainter(f))),
+                  child: heroBreathAssetOf(asset) != null
+                      // The hero seen from behind breathes slowly (fight_hero_breath.dart);
+                      // the still when it must.
+                      ? HeroBreathLayer(asset: asset, still: f)
+                      : CustomPaint(
+                          key: const Key('fight_figure_painted'),
+                          painter: _SceneFigurePainter(f))),
             ]));
       });
 }

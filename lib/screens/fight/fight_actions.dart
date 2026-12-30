@@ -119,20 +119,13 @@ extension _FightActions on _FightScreenState {
     // A spell sign lifts what spells deal and heal (not their block).
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
-        // The Penitents' oath (rules 38): spells hit and heal harder.
-        ? (widget.modifiers.towerOath
-                ?.spellAmount(_signs.spellAmount(amount)) ??
-            _signs.spellAmount(amount))
+        ? _signs.spellAmount(amount)
         : amount;
   }
 
   /// What [spell] costs the player now: its mana, less a spell sign's
   /// saving (never under 1).
   int _spellCost(SpellSpec spell) {
-    // The Penitents' oath (rules 38): the round's first spell is free.
-    if (widget.modifiers.towerOath?.spellFree(_oathSpellsThisRound) ?? false) {
-      return 0;
-    }
     final cost = _baseSpellCost(spell);
     // Two Hands: once a round, a spell of another element than the last
     // costs 1 less.
@@ -467,14 +460,11 @@ extension _FightActions on _FightScreenState {
     } else {
       // The session takes it when the fight ends (v1.713).
       final cost = _spellCost(spell);
-      final oathFree =
-          widget.modifiers.towerOath?.spellFree(_oathSpellsThisRound) ?? false;
       // The Penitents' oath (rules 38): the spell's health price.
       final price = widget.modifiers.towerOath?.spellHealth ?? 0;
       if (price > 0) {
         player.currentHealth = max(1, player.currentHealth - price);
       }
-      _oathSpellsThisRound++;
       if (_mana < cost) {
         // Open Vein: the mana the pool is short of, paid in health.
         _drawerVeinUsed = true;
@@ -487,10 +477,9 @@ extension _FightActions on _FightScreenState {
       if (_drawerStarters) {
         // Two Hands' own saving, not the oath's (rules 38).
         final base = _baseSpellCost(spell);
-        if (!oathFree &&
-            drawerTwoHandsCost(base, spell.element,
-                    lastElement: _drawerLastElement, used: _drawerHandsUsed) <
-                base) {
+        if (drawerTwoHandsCost(base, spell.element,
+                lastElement: _drawerLastElement, used: _drawerHandsUsed) <
+            base) {
           _drawerHandsUsed = true;
         }
         _drawerLastElement = spell.element;
