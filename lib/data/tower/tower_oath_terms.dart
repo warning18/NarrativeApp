@@ -65,7 +65,7 @@ int? towerOathNextGrowth(int floor, {bool descent = false}) {
 }
 
 // The numbers (the user's yes of 30 December 2026: set B of the playthrough
-// with the Compact's riposte; docs/simulation/tower-oaths-v2-sims.md).
+// with the Compact's riposte; docs/simulation/oaths-v2-playthrough.md).
 
 /// Dominion: an Attack face's flat bonus, by level.
 const List<int> oathDominionAttack = [1, 2, 3];
