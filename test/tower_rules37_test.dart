@@ -27,8 +27,9 @@ void main() {
   const userSeed = 1851774021;
 
   test('live and the newest', () {
-    expect(towerRulesLive, 37);
-    expect(towerRulesMax, 37);
+    // Rules 38 (the oaths, 2.10.561) is live and keeps the clear start.
+    expect(towerRulesLive, 38);
+    expect(towerRulesMax, 38);
     expect(towerClearStartRules, 37);
   });
 
@@ -87,7 +88,7 @@ void main() {
     final climb = towerStart(
         seed: 7, raceId: 'human', professionId: 'cleric', data: data);
     expect(climb.clearStart, isTrue);
-    expect(climb.rules, 37);
+    expect(climb.rules, towerRulesLive);
     final descent = descentStart(
         seed: 7,
         raceId: 'human',
