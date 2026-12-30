@@ -44,6 +44,29 @@ class _TowerMarksBodyState extends ConsumerState<_TowerMarksBody> {
   /// 0 unlocks, 1 perks, 2 looks.
   int _tab = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    // The shop shows its dice and items: not new in a later loot ("New"
+    // stamp, Core's rule).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Only once the saved progress is loaded: the call saves it.
+      if (ref.read(towerProvider).hasValue) {
+        ref.read(towerProvider.notifier).unlocksShown(towerUnlocks);
+      } else {
+        ref.listenManual(towerProvider, (_, next) {
+          if (next.hasValue && !_marked) {
+            _marked = true;
+            ref.read(towerProvider.notifier).unlocksShown(towerUnlocks);
+          }
+        });
+      }
+    });
+  }
+
+  bool _marked = false;
+
   static const _groups = <(String, Set<TowerUnlockKind>)>[
     (
       'tower_group_peoples',

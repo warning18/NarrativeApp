@@ -103,6 +103,7 @@ import 'tower_skill_picture.dart';
 import 'tower_swipe_card.dart';
 import 'tower_tarot_card.dart';
 import 'tower_styled_card.dart';
+import '../../widgets/new_stamp.dart';
 import 'tower_motion.dart';
 import 'tower_tabs_clear.dart';
 import 'tower_vica.dart';
@@ -1841,6 +1842,41 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         'charisma': hero.charisma as int,
       };
 
+  /// The "New" stamps of the offer on screen, worked out once per offer (an
+  /// offer keeps its stamps while it is shown, even after a stall marks its
+  /// goods as shown).
+  List<TowerReward>? _stampOffer;
+  List<bool> _stampCache = const [];
+  List<bool> get _stamps {
+    final offer = widget.run.offer;
+    if (!identical(offer, _stampOffer)) {
+      _stampOffer = offer;
+      final progress = ref.read(towerProvider).value?.progress;
+      _stampCache = [
+        for (final r in offer) progress?.cardIsNew(r) ?? false,
+      ];
+    }
+    return _stampCache;
+  }
+
+  bool _newAt(int i) => i < _stamps.length && _stamps[i];
+
+  @override
+  void initState() {
+    super.initState();
+    // A stall's goods are shown: not new in the next loot (Core's rule).
+    if (widget.boon) {
+      final shown = widget.run.offer;
+      _stamps;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Only once the saved progress is loaded: the call saves it.
+        if (mounted && ref.read(towerProvider).hasValue) {
+          ref.read(towerProvider.notifier).cardsShown(shown);
+        }
+      });
+    }
+  }
+
   Widget _styledCard(int i) {
     final stat = _nudgeOf(widget.run.offer[i]);
     return towerStyledCardFor(ref, widget.run, widget.data, widget.run.offer[i],
@@ -2312,11 +2348,21 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                               for (var i = 0; i < offer.length; i++)
                                 Key('tower_card_$i')
                             ],
-                            // Read out by screen readers.
+                            // Read out by screen readers ("New" first for a card
+                            // never shown).
                             names: [
                               for (var i = 0; i < offer.length; i++)
-                                _cardName(i)
+                                _newAt(i)
+                                    ? '${tr(ref, 'tower_new_said')}, ${_cardName(i)}'
+                                    : _cardName(i)
                             ],
+                            // The "New" stamp on a card the player was never shown
+                            // (Core's cardIsNew; never on a rank-up, a purse, a
+                            // gamble, a stat pick, a bundle or an oath).
+                            stamp: NewStamp(
+                                word: tr(ref, 'tower_new_stamp'),
+                                label: tr(ref, 'tower_new_said')),
+                            stamps: _stamps,
                             lit: _has ? _held : -1,
                             // Rules 10: a rule or fuse card, dealt last, is drawn in
                             // front.
