@@ -5,17 +5,25 @@ from PIL import Image
 import giantT as T_
 B=T_.BASE
 SEAM=119
-def v1(y0=100):
+def v1(y0=100,src=None):
+    B=T_.BASE if src is None else src
     o=B.copy()
     for y in range(y0,228):
         for x in range(90,180): o[y,x]=B[y,179-x]
     for y in range(36,y0):
         for x in range(SEAM,180): o[y,x]=B[y,179-x]
     return o
+T_MISTHI=(225,237,219,255);T_MISTMID=(175,194,175,255)
 INK=(16,12,22,255);T0=(21,16,30,255);T1=(41,45,58,255);T2=(58,66,75,255);T3=(60,69,78,255);T4=(93,118,111,255);T5=(175,194,175,255)
 def belt(o):
     from scipy import ndimage as ndi
     o=o.copy()
+    def mist_at(x):
+        for d in range(0,30):
+            for xx in (x-d,x+d):
+                if 0<=xx<180 and int(o[233,xx,:3].astype(int).sum())>=450: return o[233,xx].copy()
+        return o[233,x].copy()
+    MIST=[mist_at(x) for x in range(180)]
     body=T_.mask_of(o); inner=ndi.binary_erosion(body,iterations=2)
     sel=np.zeros(body.shape,bool); sel[166:228,40:140]=True; sel&=inner
     # thighs: plain stone with a darker outer side
@@ -28,20 +36,34 @@ def belt(o):
             if d==14 and y%9: o[y,x]=T4
             if (x//4+y//4)%9==0: o[y,x]=T3
     # loincloth hanging from the belt: x 62..118 flaring to 54..126, vertical folds
-    for y in range(188,228):
+    for y in range(188,236):
         f=(y-188)/40.0; xl=int(round(63-8*f)); xr=179-xl
         for x in range(xl,xr+1):
-            if not sel[y,x]: continue
+            if not (sel[y,x] or y>=228): continue
             k=(x-xl+ (y-188)//9)%14
             t=T0 if k<2 else (T1 if k<5 else (T2 if k<10 else (T3 if k<12 else T1)))
             if y>218 and k in (3,4): t=T0
             o[y,x]=t
         for x in (xl,xr):
-            if sel[y,x]: o[y,x]=INK
+            if sel[y,x] or y>=228: o[y,x]=INK
     for (cx,cy,ln) in ((52,200,9),(58,214,7),(128,204,8),(122,216,7)):     # cracks in the thighs
         for i in range(ln):
             xx,yy=cx+i//2*(1 if cx<90 else -1),cy+i
             if sel[yy,xx]: o[yy,xx]=INK
+    # the mist rises over the thighs (a clean lit cloud edge) and the cloth ends in ragged tatters
+    rng=np.random.RandomState(11)
+    for x in range(36,144):
+        ym=221+int(round(3*np.sin(x/5.5)+1.5*np.sin(x/2.3)))
+        for y in range(ym,236): o[y,x]=MIST[x]
+        o[ym,x]=T_MISTHI; o[ym+1,x]=T_MISTMID
+    x=60
+    while x<121:
+        w=int(rng.randint(4,9)); depth=int(rng.randint(2,9))
+        for i in range(w):
+            yb=222+depth-int(abs(i-w/2.0)*2*depth/w)       # a tooth: longest in its middle
+            for y in range(yb+1,236): o[y,x+i]=MIST[x+i]
+            o[yb,x+i]=T1; 
+        x+=w
     # the belt: a carved stone band, square ends, notches every 11 px, a knotted root buckle in the middle
     for y in range(173,189):
         for x in range(46,134):

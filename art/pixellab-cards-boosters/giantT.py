@@ -33,7 +33,7 @@ def setup(B,mask):
     G.weight=weight
     def tor(fi):
         im=G.BASE.copy()
-        for y in range(96,108):
+        for y in range(96,106):
             m=G.HEADM[y]; im[y][m]=im[110][m]
         return im
     G.torso_source=tor; G.frame_with_chains=lambda fi:G.BASE.copy()
