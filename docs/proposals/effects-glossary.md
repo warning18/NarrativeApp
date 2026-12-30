@@ -24,7 +24,7 @@ Questions for Core are marked **(?)** at the end.
 | stun | Stun | Loses its next turn. | A stunned hero does not roll. A stunned enemy makes no move and drops a blow it was winding up. It lasts one turn. | Étourdissement | Perd son prochain tour. | Un héros étourdi ne lance pas son dé. Un ennemi étourdi n’agit pas et perd le coup qu’il préparait. Cela dure un tour. |
 | weaken | Weaken | Its hits deal less damage. | Cuts every hit it deals by a share, for a few turns. A new weaken replaces the old one. Several sources of weakness add up. | Affaiblissement | Ses coups font moins de dégâts. | Réduit d’une part chaque coup qu’il inflige, pendant quelques tours. Un nouvel affaiblissement remplace l’ancien. Plusieurs sources de faiblesse s’additionnent. |
 | frozen | Frozen | Loses its next turn, and shatters. | A frozen fighter loses its next turn. A blow with no element shatters the ice and lands as a sure critical. Fire melts it. | Gel | Perd son prochain tour, et se brise. | Un combattant gelé perd son prochain tour. Un coup sans élément brise la glace et frappe en critique assuré. Le feu la fait fondre. |
-| shrugged | Shrugged off | A stun that falls off. | In the Tower and the Descent, a hero who lost the last round and is still stunned or frozen shrugs it off. So a long stun costs one round only. Foes and companions do not. | Sans effet | Un étourdissement qui s’efface. | Dans la Tour et la Descente, un héros qui a perdu la manche précédente et reste étourdi ou gelé s’en défait. Un long étourdissement ne coûte donc qu’une manche. Les ennemis et les compagnons n’en profitent pas. |
+| shrugged | Quick recovery | A long stun costs you one round only. | In the Tower and the Descent, a hero who lost the last round and is still stunned or frozen gets back up: the second turn is not lost. Foes and companions do not. The fight log says “No effect!” when it happens. | Remise sur pied | Un long étourdissement ne vous coûte qu’une manche. | Dans la Tour et la Descente, un héros qui a perdu la manche précédente et reste étourdi ou gelé se relève : le second tour n’est pas perdu. Les ennemis et les compagnons n’en profitent pas. Le journal du combat dit « Sans effet ! » quand cela arrive. |
 
 ## 2. Element stacks and reactions
 
@@ -126,3 +126,20 @@ for the glossary:
 - Bastion's arts and Flurry live in the Fury and Edge details; the Trail in Aim's.
 - Tamper names are the game's (Hex / « Maléfice », Silence, Curse / « Malédiction », Mirror / « Miroir »): reuse the `tamper_*_desc` texts.
 - Out of the glossary (the hero fights alone): duo techniques, specialisations, the story warrior's Fury, the Ash Well, old weather factors and storm extras, the places' rules, Penitents. Counter, Press and Hunt are Tower only.
+
+## Hero versions (second person, for the "You" panel; no figure)
+
+Key `glossary_<id>_you`. The panel shows the figure beside the name.
+
+| id | EN | FR |
+|---|---|---|
+| poison | You lose health at the start of your turn. | Vous perdez de la santé au début de votre tour. |
+| burn | You take fire damage at the start of your turn. | Vous subissez des dégâts de feu au début de votre tour. |
+| stun | You lose your next turn. | Vous perdez votre prochain tour. |
+| weaken | Your hits deal less damage. | Vos coups infligent moins de dégâts. |
+| frozen | You are frozen: you lose your next turn. | Vous êtes gelé : vous perdez votre prochain tour. |
+| chill | Your hits weaken; enough Chill freezes you. | Vos coups faiblissent ; assez de Froid vous gèle. |
+| charge | Enough Charge shocks you: you lose a turn. | Assez de Charge vous électrise : vous perdez un tour. |
+| shocked | A Charge went off: you lose your next turn. | Une Charge s’est déchargée : vous perdez votre prochain tour. |
+
+(« Vous êtes gelé » agrees with a man; if the hero can be a woman, use « Le gel vous prend : vous perdez votre prochain tour. ». Recommended: the second, no agreement.)
