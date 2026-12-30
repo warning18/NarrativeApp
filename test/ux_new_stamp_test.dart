@@ -88,7 +88,7 @@ void main() {
     const name = 'Lanterne de la Garde du Port';
     t.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(t.platformDispatcher.clearAllTestValues);
-    await t.pumpWidget(MaterialApp(
+    await t.pumpWidget(const MaterialApp(
         home: Scaffold(
             body: Center(
                 child: SizedBox(
@@ -96,7 +96,7 @@ void main() {
                     height: 254,
                     child: TowerPrintCard(
                       slot: 'TÊTE',
-                      item: const SizedBox(),
+                      item: SizedBox(),
                       name: name,
                       coverLeft: .3,
                       numbers: const [(value: '1', word: 'ARM')],
