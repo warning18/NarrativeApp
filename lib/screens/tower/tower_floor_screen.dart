@@ -205,13 +205,25 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   OverlayEntry? _oathNotice;
   String? _oathWeighed;
 
+  /// The growth is being weighed: the landing's pop-in waits (the notice
+  /// first, then the pop-in once it is closed; never both, nor one tap for
+  /// both).
+  bool _oathWeighing = false;
+
   /// Whether the oath grew since its step was last told (once a floor).
   void _weighOathGrowth(TowerRun run, TowerData data) {
     final at = '${run.seed}:${run.mode.name}:${run.floor}';
     if (_oathWeighed == at || towerOathStepNow(run) == 0) return;
     _oathWeighed = at;
+    _oathWeighing = true;
     towerOathGrownSince(run).then((step) {
-      if (step == null || !mounted) return;
+      _oathWeighing = false;
+      if (!mounted) return;
+      if (step == null) {
+        // Nothing grew: the landing's pop-in may come.
+        setState(() {});
+        return;
+      }
       _oathNotice?.remove();
       late final OverlayEntry entry;
       entry = OverlayEntry(
@@ -228,6 +240,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       onDone: () {
                         if (_oathNotice == entry) _oathNotice = null;
                         if (entry.mounted) entry.remove();
+                        // Then the landing's pop-in, if it has one.
+                        if (mounted) setState(() {});
                       }),
                 ),
               ));
@@ -407,6 +421,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   /// Puts the pop-in up the first time [run]'s landing is reached.
   void _maybeArrival(TowerRun run, TowerData data) {
     if (!_arrivalLoaded || _arrivalUp != null) return;
+    // The oath's growth notice first.
+    if (_oathWeighing || _oathNotice != null) return;
     if (towerLandingStepOf(run, data) == null) return;
     if (_checkRolling != null) return;
     final key = '${run.seed}:${run.floor}';

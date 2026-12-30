@@ -122,7 +122,8 @@ void main() {
       expect(run.floor, floor);
       await rig.boot({
         ...prefs,
-        ...runPrefs152(run),
+        // The landing's pop-in not seen yet: it must wait for the notice.
+        ...runPrefs152(run, arrival: true),
         towerOathToldKey: told!,
       }, size: const Size(384, 832));
       await rig.openTower();
@@ -136,6 +137,15 @@ void main() {
           step == 2 &&
               die != null &&
               towerHeroOf(run, data152).ownedDice.containsKey(die));
+      // A cost that moved with the step is told too (the Vigil's 2, 3, 4).
+      final oath = towerOathOf(clan)!;
+      expect(
+          rig.has('tower_oath_cost_line'),
+          TowerOathTerms.of(oath, step).view().costFigure !=
+              TowerOathTerms.of(oath, step - 1).view().costFigure);
+      // The landing's pop-in waits for the notice: never both at once.
+      expect(rig.has('tower_arrival'), isFalse,
+          reason: 'the notice first, then the pop-in');
       final line =
           t.widget<Text>(find.byKey(const Key('tower_oath_grows_line')));
       expect(line.data, startsWith('Your oath grows: '));
@@ -151,6 +161,8 @@ void main() {
       await t.tapAt(const Offset(200, 300));
       await rig.settle(6);
       expect(rig.has('tower_oath_grows_notice'), isFalse);
+      expect(rig.has('tower_arrival'), isTrue,
+          reason: 'the landing\'s pop-in once the notice is closed');
       final again = await t.runAsync(SharedPreferences.getInstance);
       expect(again!.getString(towerOathToldKey), endsWith(':$step'));
     }

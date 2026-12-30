@@ -99,6 +99,9 @@ class _TowerOathGrowsNoticeState extends ConsumerState<TowerOathGrowsNotice> {
         die != null &&
         towerHeroOf(run, widget.data).ownedDice.containsKey(die);
     final banner = clanBannerId(clan);
+    final costMoved = widget.step > 1 &&
+        towerOathTermsAt(oath, widget.step).view().costFigure !=
+            towerOathTermsAt(oath, widget.step - 1).view().costFigure;
     return TowerSkyHole(
       child: Container(
         key: const Key('tower_oath_grows_notice'),
@@ -143,6 +146,22 @@ class _TowerOathGrowsNoticeState extends ConsumerState<TowerOathGrowsNotice> {
                       key: const Key('tower_oath_grows_line'),
                       style: inkProse(14, inkPaper,
                           height: 1.25, weight: FontWeight.w700)),
+                  // A cost that moves with the step (the Vigil's) is told
+                  // too, in the card's words.
+                  if (costMoved) ...[
+                    const SizedBox(height: 4),
+                    Text.rich(
+                        TextSpan(children: [
+                          TextSpan(
+                              text:
+                                  '${tr(ref, 'tower_bargain_cost').toUpperCase()}\u2002',
+                              style: inkDisplay(12, inkSand, height: 1.25)),
+                          TextSpan(
+                              text: towerOathCostText(ref, oath, widget.step)),
+                        ]),
+                        key: const Key('tower_oath_cost_line'),
+                        style: inkProse(13, inkPaper, height: 1.25)),
+                  ],
                   if (dieIn) ...[
                     const SizedBox(height: 4),
                     Text(tr(ref, 'tower_oath_die_yours'),
