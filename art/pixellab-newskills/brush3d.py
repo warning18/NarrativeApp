@@ -11,7 +11,7 @@ CORD=[(77,43,50),(122,72,65),(173,119,87),(192,148,115)]
 INK=[(9,10,20),(13,17,26),(32,46,55),(57,74,80),(87,114,119)]
 EDGE=(9,10,20)
 LIGHT=np.array([-0.45,-0.55,0.70]); LIGHT/=np.linalg.norm(LIGHT)
-LEN_H=96.0; LEN_F=5.0; LEN_HEAD=48.0
+LEN_H=96.0; LEN_F=6.0; LEN_HEAD=50.0
 def rot(phi,theta,roll):
     p,t,r=map(math.radians,(phi,theta,roll))
     Rz=np.array([[math.cos(p),-math.sin(p),0],[math.sin(p),math.cos(p),0],[0,0,1]])     # lean in the screen plane (+ leans the handle to the right)
@@ -28,94 +28,119 @@ def lathe(s0,s1,rfun,ds,col_ramp,nth=None,kind='wood'):
         x=r*np.cos(th); z=r*np.sin(th); y=np.full_like(th,s)
         nx=np.cos(th); nz=np.sin(th); ny=np.full_like(th,-dr)
         nn=np.stack([nx,ny,nz],1); nn/=np.linalg.norm(nn,axis=1,keepdims=True)
-        pts.append(np.stack([x,y,z],1)); nrm.append(nn); ids.append(np.full(n,s))
+        pts.append(np.stack([x,y,z],1)); nrm.append(nn); ids.append(np.stack([np.full(n,s),th],1))
     return np.concatenate(pts),np.concatenate(nrm),np.concatenate(ids)
 def head_profile(t,press):
     t=min(1.0,max(0.0,t))
-    base=6.2*math.sin(min(1.0,t/0.32)*math.pi/2)*(1-max(0,(t-0.32))/0.68)**0.95+0.35
-    splay=1.0+0.65*press*(t>0.25)*math.sin(min(1.0,max(0.0,(t-0.25)/0.5))*math.pi)
-    return base*splay
+    base=7.4*math.sin(min(1.0,t/0.32)*math.pi/2)*(1-max(0,(t-0.32))/0.68)**0.95+0.35
+    if press>0.05:
+        # pressed: the belly spreads flat and wide on the page, the point is lost
+        belly=math.sin(min(1.0,max(0.0,(t-0.18)/0.62))*math.pi)
+        base=base*(1+0.35*press)+ (10.5*press)*belly**0.8*(t>0.18)
+        if t>0.88: base=max(base*0.3,0.4)
+    return base
+
+RED=[(65,29,49),(117,36,56),(165,48,48),(207,87,60)]
+BEND_K=26.0
 def render(phi,theta,roll,bend=(0.0,0.0),press=0.0,persp=0.0,tipxy=(64,150)):
     R=rot(phi,theta,roll)
     layers=[]
-    # handle: bamboo with nodes and a slight taper
     def rh(s):
-        r=2.2+0.5*(s/LEN_H)
+        r=3.7+0.5*(s/LEN_H)
         for n in (0.22,0.5,0.78):
-            r+=0.55*math.exp(-((s/LEN_H-n)*LEN_H/1.2)**2)
+            r+=0.6*math.exp(-((s/LEN_H-n)*LEN_H/1.4)**2)
         return r
-    P,N,S=lathe(3.0,LEN_H,rh,0.2,None); layers.append((P,N,'wood'))
-    # ferrule
-    P,N,S=lathe(LEN_H,LEN_H+LEN_F,lambda s:3.1-0.3*abs((s-LEN_H)/LEN_F-0.5),0.15,None); layers.append((P,N,'brass'))
-    # head: a pointed teardrop; length shrinks a little when pressed
-    hl=LEN_HEAD*(1-0.22*press)
-    P,N,S=lathe(LEN_H+LEN_F,LEN_H+LEN_F+hl,lambda s:head_profile((s-LEN_H-LEN_F)/hl,press),0.12,None); layers.append((P,N,'ink',S,hl))
-    # the loop: a thin cord ring hanging from the top end, in the plane that follows the roll
-    # cord: a small teardrop loop hanging from a knot at the top (local), lying in the plane x-y rotated by the roll via R
+    P,N,S=lathe(3.0,LEN_H,rh,0.2,None); layers.append(dict(P=P,N=N,kind='wood',S=S))
+    P,N,S=lathe(LEN_H,LEN_H+LEN_F,lambda s:4.6-0.4*abs((s-LEN_H)/LEN_F-0.5),0.15,None); layers.append(dict(P=P,N=N,kind='brass',S=S))
+    hl=LEN_HEAD*(1-0.30*press)
+    P,N,S=lathe(LEN_H+LEN_F,LEN_H+LEN_F+hl,lambda s:head_profile((s-LEN_H-LEN_F)/hl,press),0.10,None); layers.append(dict(P=P,N=N,kind='ink',S=S,hl=hl))
+    # separate hairs at the edge of a pressed head
+    if press>0.35:
+        hp=[];hn=[]
+        rng=np.random.RandomState(5)
+        for k in range(7):
+            t0=0.5+0.3*rng.rand(); ang=rng.rand()*2*math.pi
+            s0=LEN_H+LEN_F+hl*t0; r0=head_profile(t0,press)
+            dirv=np.array([math.cos(ang),0.55,math.sin(ang)]); dirv/=np.linalg.norm(dirv)
+            ln=3+4*rng.rand()
+            for u in np.arange(0,ln,0.12):
+                hp.append(np.array([r0*math.cos(ang),s0,r0*math.sin(ang)])+dirv*u); hn.append([0,0,1.0])
+        layers.append(dict(P=np.array(hp),N=np.array(hn),kind='hair',S=np.zeros((len(hp),2)),hl=hl))
     cord=[]
-    for a in np.linspace(0,2*math.pi,160,endpoint=False):
-        cord.append([4.0*math.sin(a)*0.8, -1.0-(1.0-math.cos(a))*4.2, 0.9*math.sin(2*a)])
-    cord=np.array(cord); layers.append((cord,np.tile(np.array([[0,0,1.0]]),(len(cord),1)),'cord'))
-    # draw into a supersampled buffer
+    for a_ in np.linspace(0,2*math.pi,260,endpoint=False):
+        cord.append([4.2*math.sin(a_)*0.9, 1.0-(1.0-math.cos(a_))*4.6, 1.0*math.sin(2*a_)])
+    cord=np.array(cord); layers.append(dict(P=cord,N=np.tile(np.array([[0,0,1.0]]),(len(cord),1)),kind='cord',S=np.zeros((len(cord),2))))
     Hs,Ws=H*SS,W*SS
-    col=np.zeros((Hs,Ws,3),np.uint8); alpha=np.zeros((Hs,Ws),bool); zb=np.full((Hs,Ws),-1e9)
+    col=np.zeros((Hs,Ws,3),np.uint8); alpha=np.zeros((Hs,Ws),bool)
     allp=[];alln=[];allk=[];alls=[]
-    # first pass: the tip's position (local) for the head's end, to anchor the sprite
+    kid={'wood':0,'brass':1,'ink':2,'cord':3,'hair':4}
     tip_local=np.array([0,LEN_H+LEN_F+hl,0.0])
     for L in layers:
-        P,N,kind=L[0],L[1],L[2]
-        bendw=np.zeros_like(P)
-        if kind=='ink':
-            t=np.clip((P[:,1]-LEN_H-LEN_F)/L[4],0,1)
-            wp=P@R.T
-            wp[:,0]+=bend[0]*14.0*t**2; wp[:,1]+=bend[1]*14.0*t**2         # world displacement: the head drags / springs
-        else:
-            wp=P@R.T
-        wn=N@R.T
-        allp.append(wp);alln.append(wn);allk.append(np.full(len(P),{'wood':0,'brass':1,'ink':2,'cord':3}[kind]))
-    wp=np.concatenate(allp);wn=np.concatenate(alln);wk=np.concatenate(allk)
-    tipw=tip_local@R.T+np.array([bend[0]*14.0,bend[1]*14.0,0])
-    sc=1.0+persp*(wp[:,2]/60.0)
-    sx=(wp[:,0]*sc-(tipw[0]*(1.0+persp*tipw[2]/60.0)))+tipxy[0]; sy=(wp[:,1]*sc-(tipw[1]*(1.0+persp*tipw[2]/60.0)))+tipxy[1]
+        P,N,kind=L['P'],L['N'],L['kind']
+        wp=P@R.T
+        if kind in ('ink','hair'):
+            t=np.clip((P[:,1]-LEN_H-LEN_F)/L['hl'],0,1)
+            wp[:,0]+=bend[0]*BEND_K*t**2; wp[:,1]+=bend[1]*BEND_K*t**2
+        allp.append(wp);alln.append(N@R.T);allk.append(np.full(len(P),kid[kind]));alls.append(L['S'] if L['S'].ndim==2 else np.zeros((len(P),2)))
+    wp=np.concatenate(allp);wn=np.concatenate(alln);wk=np.concatenate(allk);ws=np.concatenate(alls)
+    tipw=tip_local@R.T+np.array([bend[0]*BEND_K,bend[1]*BEND_K,0])
+    sc=1.0+persp*(wp[:,2]/60.0); tsc=1.0+persp*tipw[2]/60.0
+    sx=wp[:,0]*sc-tipw[0]*tsc+tipxy[0]; sy=wp[:,1]*sc-tipw[1]*tsc+tipxy[1]
+    # keep only the faces turned towards the viewer (no see-through speckle)
+    vis=(wk>=3)|(wn[:,2]>-0.02)
+    # shading
     I=np.clip(wn@LIGHT,0,1)
-    # specular for the wet ink
-    ref=2*(wn@LIGHT)[:,None]*wn-LIGHT; spec=np.clip(ref[:,2],0,1)**18
-    order=np.argsort(wp[:,2])
-    for i in order:
-        pass
-    mnx,mxx,mny,mxy=sx.min(),sx.max(),sy.min(),sy.max(); ox=oy=0.0
+    ref=2*(wn@LIGHT)[:,None]*wn-LIGHT; spec=np.clip(ref[:,2],0,1)**22
+    rimL=np.array([0.75,0.30,0.35]); rimL/=np.linalg.norm(rimL); rim=np.clip(wn@rimL,0,1)
+    mnx,mxx,mny,mxy=sx[vis].min(),sx[vis].max(),sy[vis].min(),sy[vis].max(); ox=oy=0.0
     if mnx<4: ox=4-mnx
     if mxx+ox>W-4: ox=W-4-mxx
     if mny<4: oy=4-mny
     if mxy+oy>H-4: oy=H-4-mxy
     sx=sx+ox; sy=sy+oy; tipxy=(tipxy[0]+ox,tipxy[1]+oy)
     X=np.round(sx*SS).astype(int); Y=np.round(sy*SS).astype(int)
-    ok=(X>=0)&(X<Ws-2)&(Y>=0)&(Y<Hs-2)
+    ok=(X>=4)&(X<Ws-5)&(Y>=4)&(Y<Hs-5)&vis
     idx=np.nonzero(ok)[0]; idx=idx[np.argsort(wp[idx,2])]
-    for dx in (0,1,2):
-        for dy in (0,1,2):
+    def colours(idx_):
+        k=wk[idx_]; I_=I[idx_]; sp=spec[idx_]; rm=rim[idx_]; sS=ws[idx_]
+        cols=np.zeros((len(idx_),3),np.uint8)
+        m=k==0   # bamboo, a dark red lacquer band near the top and a thin spiral that turns round the handle (the roll becomes readable)
+        lv=np.minimum(3,(I_[m]*4.2).astype(int)); c=np.array(WOOD)[lv]
+        s_=sS[m,0]; th_=sS[m,1]
+        band=(s_>9)&(s_<21); dphi=(th_-0.55*s_+math.pi)%(2*math.pi)-math.pi; spiral=(np.abs(dphi)<0.30)&(s_>24)
+        rr=np.array(RED)[np.minimum(3,lv+1)]; c[band|spiral]=rr[band|spiral]; cols[m]=c
+        m=k==1; lv=np.minimum(3,(I_[m]*4.2).astype(int)); cols[m]=np.array(BRASS)[lv]
+        m=k==3; lv=np.minimum(3,(I_[m]*4.2).astype(int)); cols[m]=np.array(CORD)[lv]
+        m=k==4; cols[m]=INK[1]
+        m=k==2   # the wet bristles: three or four flat tones and two long highlights, no dither
+        lv=np.where(I_[m]>0.80,2,np.where(I_[m]>0.42,1,0)); c=np.array(INK)[1+lv]
+        c=np.where((sp[m]>0.50)[:,None],np.array(INK[4]),c)               # main wet highlight
+        c=np.where(((rm[m]>0.93)&(sp[m]<=0.50))[:,None],np.array(INK[3]),c) # a thinner rim highlight on the far side
+        cols[m]=c
+        return cols
+    for dx in (-1,0,1):
+        for dy in (-1,0,1):
+            # the cord is drawn thicker (2 px): extra offsets
             xi=X[idx]+dx; yi=Y[idx]+dy
-            I_=I[idx]; k=wk[idx]; sp=spec[idx]
-            cols=np.zeros((len(idx),3),np.uint8)
-            for kk,ramp in ((0,WOOD),(1,BRASS),(3,CORD)):
-                m=k==kk; lv=np.minimum(3,(I_[m]*4.2).astype(int)); cols[m]=np.array(ramp)[lv]
-            m=k==2; lv=np.minimum(2,(I_[m]*2.3).astype(int)); c=np.array(INK)[1+lv]
-            c[sp[m]>0.62]=INK[4]; cols[m]=c
+            cols=colours(idx)
             col[yi,xi]=cols; alpha[yi,xi]=True
-    # reduce to the pixel grid by majority colour, opaque if half covered
+    cidx=idx[wk[idx]==3]
+    for dx in range(-3,4):
+        for dy in range(-3,4):
+            if dx*dx+dy*dy>9: continue
+            xi=X[cidx]+dx; yi=Y[cidx]+dy; cols=colours(cidx)
+            col[yi,xi]=cols; alpha[yi,xi]=True
     b=col.reshape(H,SS,W,SS,3).transpose(0,2,1,3,4).reshape(H,W,SS*SS,3); ab=alpha.reshape(H,SS,W,SS).transpose(0,2,1,3).reshape(H,W,SS*SS)
-    out=np.zeros((H,W,4),np.uint8)
-    cov=ab.sum(2)
+    out=np.zeros((H,W,4),np.uint8); cov=ab.sum(2)
     for y,x in zip(*np.nonzero(cov*2>=SS*SS)):
         px=b[y,x][ab[y,x]]
         v,c=np.unique(px,axis=0,return_counts=True); out[y,x,:3]=v[c.argmax()]; out[y,x,3]=255
     al=out[...,3]>0; ring=ndi.binary_dilation(al,structure=ndi.generate_binary_structure(2,1))&~al
     out[ring,:3]=EDGE; out[ring,3]=255
-    tip=(float(tipxy[0]),float(tipxy[1]))
-    return out,tip
+    return out,(float(tipxy[0]),float(tipxy[1]))
 if __name__=='__main__':
     os.makedirs(O,exist_ok=True)
-    tests=[(-10,55,0,(0,0),0,0.5),(0,8,0,(0,0),0,0.2),(8,8,20,(-0.2,0),1.0,0.2),(24,14,110,(-0.6,0),0.5,0.2)]
+    tests=[(-10,72,0,(0,0),0,0.36),(8,5,20,(-0.25,0),1.0,0.05),(22,10,100,(-0.6,0),0.5,0.05),(-26,-6,260,(0.25,-0.1),0,0.08)]
     ims=[]
     for t in tests:
         im,tip=render(t[0],t[1],t[2],t[3],t[4],t[5]); ims.append(im)

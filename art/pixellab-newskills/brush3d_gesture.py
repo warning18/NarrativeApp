@@ -5,11 +5,12 @@ from PIL import Image
 import brush3d as B
 O=B.O
 # (frame, phi, theta, roll, bend_x, bend_y, press, persp, stage)
-K=[(0,-12,58,0,0,0,0,0.30,'in'),(2,-8,40,10,0,0,0,0.24,'in'),(4,-2,14,15,-0.1,0,0,0.10,'swing'),(5,3,6,15,-0.15,0,0.1,0.06,'lower'),
-   (6,6,5,20,-0.2,0,0.5,0.05,'touch'),(7,8,5,20,-0.25,0,1.0,0.05,'press'),(8,12,6,30,-0.45,0,0.75,0.05,'pull'),(10,18,9,65,-0.6,0,0.6,0.05,'pull'),
-   (11,20,10,85,-0.55,0.05,0.25,0.05,'rise'),(12,21,10,100,-0.55,0,0.25,0.05,'rise'),(13,22,12,110,-0.6,0,0.85,0.05,'press_again'),
-   (14,30,4,150,-0.5,0,0.5,0.05,'whip'),(15,40,-8,200,-0.35,0,0.3,0.06,'whip'),(16,44,-12,240,-0.15,0,0.1,0.06,'end'),
-   (17,36,-4,260,0.25,-0.1,0,0.08,'lift_flick'),(18,24,10,280,0.12,0,0,0.12,'lift'),(19,14,30,300,0,0,0,0.20,'away'),(20,8,48,330,0,0,0,0.28,'away'),(21,4,62,350,0,0,0,0.34,'away')]
+K=[(0,-12,72,0,0,0,0,0.36,'in'),(2,-8,48,10,0,0,0,0.26,'in'),(4,-2,14,15,-0.1,0,0,0.10,'swing'),(5,3,6,15,-0.2,0,0.1,0.06,'lower'),
+   (6,6,5,20,-0.25,0,0.5,0.05,'touch'),(7,8,5,20,-0.3,0,1.0,0.05,'press'),(8,12,6,30,-0.55,0,0.8,0.05,'pull'),(10,18,9,65,-0.7,0,0.6,0.05,'pull'),
+   (11,20,10,85,-0.65,0.05,0.25,0.05,'rise'),(12,21,10,100,-0.65,0,0.25,0.05,'rise'),(13,22,12,110,-0.7,0,1.0,0.05,'press_again'),
+   (14,22,4,150,-0.55,0,0.5,0.05,'whip'),(15,6,-8,200,-0.35,0,0.3,0.06,'whip'),(16,-12,-12,240,-0.15,0,0.1,0.06,'end'),
+   (17,-28,-6,260,0.3,-0.1,0,0.08,'lift_flick'),(18,-22,8,285,0.15,0,0,0.12,'lift'),(19,-12,28,305,0,0,0,0.20,'away'),(20,-4,52,330,0,0,0,0.30,'away'),(21,0,74,350,0,0,0,0.36,'away')]
+FRAMES=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,13.5,14,15,15.5,16,16.5,17,17.5,18,19,20,21]
 def sstep(t): return t*t*(3-2*t)
 def pose(f):
     for a,b in zip(K,K[1:]):
@@ -20,16 +21,16 @@ def pose(f):
     return [K[-1][i] for i in range(1,8)],K[-1][8]
 os.makedirs(O,exist_ok=True)
 meta=[];frames=[]
-for f in range(22):
+for n_,f in enumerate(FRAMES):
     (phi,theta,roll,bx,by,press,persp),stage=pose(f)
     img,tip=B.render(phi,theta,roll,(bx,by),press,persp,(64,150))
-    fn=f'brush3d_f{f:02d}.png'; Image.fromarray(img).save(O+fn); frames.append(img)
+    fn=f'brush3d_f{n_:02d}.png'; Image.fromarray(img).save(O+fn); frames.append(img)
     st=None
-    if 6<=f<=16: st=round((f-6)/10.0,2)
+    if 6<=f<=16: st=round((f-6)/10.0,3)
     bend=('leaving' if stage in ('lift_flick','lift') else 'dragging' if stage in ('pull','rise','press_again','whip','end') else 'pressed' if stage in ('press','touch') else 'light' if stage in ('swing','lower') else 'pointed')
-    meta.append(dict(file=fn,tip_x=round(tip[0],1),tip_y=round(tip[1],1),stage=stage,bend=bend,press=round(press,2),stroke_t=st,pose=dict(lean=round(phi,1),pitch=round(theta,1),roll=round(roll,1))))
+    meta.append(dict(t=f,file=fn,tip_x=round(tip[0],1),tip_y=round(tip[1],1),stage=stage,bend=bend,press=round(press,2),stroke_t=st,pose=dict(lean=round(phi,1),pitch=round(theta,1),roll=round(roll,1))))
 json.dump(dict(canvas=[B.W,B.H],frames=meta),open(O+'tips.json','w'),indent=1)
-S=2;cols=6;rows=4
+S=2;cols=7;rows=4
 sheet=Image.new('RGBA',(B.W*S*cols,B.H*S*rows),(24,22,32,255))
 for i,a in enumerate(frames):
     sheet.alpha_composite(Image.fromarray(a).resize((B.W*S,B.H*S),Image.NEAREST),((i%cols)*B.W*S,(i//cols)*B.H*S))
