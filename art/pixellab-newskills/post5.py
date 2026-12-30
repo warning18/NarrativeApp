@@ -80,6 +80,20 @@ br=ld(O+'ink_of_death/brush_fude.png'); x0,x1,y0,y1=bbox(br); b=br[y0:y1,x0:x1].
 al=b[...,3]>0; lab,n=ndi.label(al,structure=np.ones((3,3))); keep=lab==(1+int(np.argmax(ndi.sum(al,lab,range(1,n+1)))))
 b[~keep]=0
 hgt=b.shape[0]
+ink_rows=[y for y in range(hgt) if ((b[y,:,:3]==(13,17,26)).all(1)&(b[y,:,3]>0)).any()]
+fy=ink_rows[0]; cxb=int(np.mean(np.nonzero(((b[fy,:,:3]==(13,17,26)).all(1))&(b[fy,:,3]>0))[0]))
+b[fy:,:,3]=0                                               # erase the old tip, draw a long pointed one
+INKB=(13,17,26,255);INK2=(32,46,55,255);HI=(87,114,119,255)
+Lt=50
+nb=np.zeros((fy+Lt+2,b.shape[1],4),np.uint8); nb[:fy]=b[:fy]
+for u in range(Lt):
+    t=u/float(Lt)
+    w=5.5*math.sin(min(1.0,t/0.30)*math.pi/2)*(1-max(0,(t-0.30))/0.70)**1.1+0.6
+    for x in range(int(cxb-w),int(cxb+w)+1):
+        if 0<=x<nb.shape[1]: nb[fy+u,x]=INKB
+    xl=int(cxb-w)
+    if w>2 and 0<=xl+1<nb.shape[1]: nb[fy+u,xl+1]=HI if (u%5)<2 else INK2
+b=nb; hgt=b.shape[0]
 print('brush bbox',b.shape)
 def soften(a,CREAM=(255,246,224,255)):
     o=a.copy()
@@ -103,7 +117,7 @@ def tilt_brush(ang,W,H):
     for y in range(H):
         for x in range(W):
             bl=blocks[y,x]; a=bl[:,3]>0
-            if a.sum()*2<=k*k: continue
+            if a.sum()*10<=k*k*3: continue
             v,c=np.unique(bl[a],axis=0,return_counts=True); out[y,x]=v[c.argmax()]
     return out
 up=tilt_brush(7,44,160); sv(soften(up),O+'ink_of_death/brush_huge.png')

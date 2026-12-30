@@ -34,3 +34,8 @@ Sheet: `new_skills_pieces_sheet4_x2_dark_with_foe.png`. Script `art/pixellab-new
 - Brush: stray ticks gone, tip inside the canvas, edge softened: `ink_of_death/brush_huge.png` (44x160, ~7 degrees) and `brush_huge_tilt20.png` (96x160, tilted 20 degrees, handle leaning right, tip lower left).
 - Hammers: the small ones are again round 2's drawings (the huge one's dark iron head, wrapped handle), turned head up and posed at -20/45/90 (`angles/hammer_16/24/36/52_a0..a2.png`); huge at -20/30/65/90 and 45 (`hammer_96_*.png`) cleaned with a 3x3 majority on the outline to remove stair steps.
 Script `art/pixellab-newskills/post5.py`.
+
+## Round 6 (by hand, no generation; still 21 of 30)
+- `pillar_of_fire/pillar_fire_spiral3_8f.png` (8 frames of 48x80, period 80) + `pillar_fire_spiral3_x4.gif`: the coil is now fire: deep orange-red with a yellow heart streak, tongues of flame 4-10 px along its upper edge bending up and back and changing every frame, a ragged lower edge, curved flames licking outward and up at the turns, dark-red flames (not a flat band) on the part behind, loose embers rising, and the column has a soft vertical shimmer instead of dots. (spiral2 kept for comparison.)
+- Brush at 20 degrees: the tip is redrawn long and pointed (50 px) and the rotation keeps thin parts: `ink_of_death/brush_huge_tilt20.png` and `brush_huge.png`.
+Scripts: `art/pixellab-newskills/post5.py`, `post6.py`.
