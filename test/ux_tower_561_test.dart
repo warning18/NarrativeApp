@@ -302,4 +302,56 @@ void main() {
     expect(t.getRect(find.byKey(const Key('tower_oath_scroll'))).bottom,
         lessThanOrEqualTo(button.top));
   });
+
+  // QA (30 December): the user's phone, 384x832 with its bars (41 top, 48
+  // bottom). The banner takes only the room left: every oath, every calling
+  // (the mage's no-Ink line too) shows whole above Swear, with no scroll.
+  for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
+    testWidgets('the oath\'s page whole at 384x832 with bars: $calling',
+        (t) async {
+      await t.runAsync(loadAppFonts);
+      SharedPreferences.setMockInitialValues({'app_language': 'en'});
+      final data = towerDataFromAssets();
+      for (final clan in ['dominion', 'vigil', 'compact', 'mire', 'crows']) {
+        final at = towerStart(
+            seed: 5, raceId: 'human', professionId: calling, data: data);
+        final run = at.copyWith(
+            status: TowerStatus.choosing,
+            table: TowerTableKind.oath,
+            offer: [TowerReward(TowerRewardKind.clanOath, id: clan)]);
+        usePhone(t, const Size(384, 832), bars: (41, 48));
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+                body: SafeArea(
+                    child:
+                        TowerOathMoment(run: run, data: data, onPick: (_) {}))),
+          ),
+        ));
+        await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 60)));
+        await t.pump(const Duration(milliseconds: 100));
+        expect(t.takeException(), isNull, reason: '$calling $clan');
+        final swear = t.getRect(find.byWidgetPredicate((w) =>
+            w.key is ValueKey &&
+            (w.key! as ValueKey)
+                .value
+                .toString()
+                .startsWith('tower_oath_swear_')));
+        expect(swear.bottom, lessThanOrEqualTo(832 - 48));
+        final scroll = t.state<ScrollableState>(find.descendant(
+            of: find.byKey(const Key('tower_oath_scroll')),
+            matching: find.byType(Scrollable)));
+        expect(scroll.position.maxScrollExtent, 0,
+            reason: '$calling $clan: no scroll');
+        for (final k in ['tower_oath_panel', 'tower_oath_no_ink']) {
+          final f = find.byKey(Key(k));
+          if (f.evaluate().isEmpty) continue;
+          expect(t.getRect(f).bottom, lessThanOrEqualTo(swear.top),
+              reason: '$calling $clan: $k above Swear');
+        }
+      }
+    });
+  }
 }

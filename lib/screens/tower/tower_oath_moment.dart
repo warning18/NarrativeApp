@@ -84,19 +84,37 @@ class _State extends ConsumerState<TowerOathMoment> {
       String clanFull,
       String motto,
       String? banner) {
-    final height = MediaQuery.sizeOf(context).height;
+    // The phone's own bars are not the page's: the room is what they leave.
+    final media = MediaQuery.of(context);
+    final height = media.size.height - media.padding.vertical;
     final short = height < 700, tall = height >= 800;
     final descent = widget.run.isDescent;
     final edge = Color.lerp(colour, inkPaper, .45)!;
-    final bannerH = short ? 134.0 : (tall ? 260.0 : 224.0);
     return [
-      SizedBox(height: short ? 24 : 56),
+      SizedBox(height: short ? 8 : 16),
+      // The banner takes the height left once the words, the panel and the
+      // answers are laid out: 260 at most, 134 at least (then the middle
+      // scrolls). What is left over sits above it.
       if (banner != null)
-        SizedBox(
-            width: bannerH / 2,
-            height: bannerH,
-            child: FittedBox(
-                fit: BoxFit.fill, child: PixelBanner(id: banner, scale: 1))),
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 134, maxHeight: 260),
+              child: CustomSingleChildLayout(
+                delegate: const _BannerRoom(),
+                child: FittedBox(
+                    fit: BoxFit.fill,
+                    child: SizedBox(
+                        width: pixelBannerSize.width,
+                        height: pixelBannerSize.height,
+                        child: PixelBanner(id: banner, scale: 1))),
+              ),
+            ),
+          ),
+        )
+      else
+        const Spacer(),
       const SizedBox(height: 6),
       Text(tr(ref, 'tower_oath_ask').replaceAll('{clan}', clanFull),
           key: Key('tower_oath_title_$id'),
@@ -147,11 +165,13 @@ class _State extends ConsumerState<TowerOathMoment> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           FitWordsText(towerOathDieLabel(ref, descent: descent),
+                              intrinsicSafe: true,
                               maxLines: 1,
                               minScale: 0.7,
                               style: inkProse(13, Palette.seamLight,
                                   height: 1.25)),
                           FitWordsText(towerDieName(ref, dieId),
+                              intrinsicSafe: true,
                               maxLines: 1,
                               minScale: 0.7,
                               style: inkDisplay(16, inkPaper)),
@@ -168,10 +188,16 @@ class _State extends ConsumerState<TowerOathMoment> {
             padding: const EdgeInsets.only(top: 6),
             child: TowerNoInkChip(noInk, key: const Key('tower_oath_no_ink')),
           ),
-      // A tall phone keeps room above the button.
-      if (tall) const SizedBox(height: 48),
+      // A little room above the answers.
+      const SizedBox(height: 16),
     ];
   }
+
+  /// The second version's column sizes its banner from the room left (its
+  /// Expanded needs the height the scroll gives it, at least the screen's).
+  Widget _fitted(bool v2, {required List<Widget> children}) => v2
+      ? IntrinsicHeight(child: Column(children: children))
+      : Column(children: children);
 
   List<int> get _oaths => [
         for (var i = 0; i < widget.run.offer.length; i++)
@@ -245,7 +271,7 @@ class _State extends ConsumerState<TowerOathMoment> {
                         child: ConstrainedBox(
                           constraints:
                               BoxConstraints(minHeight: room.maxHeight),
-                          child: Column(
+                          child: _fitted(oath != null,
                               children: oath != null
                                   ? _v2(context, id, oath, colour, dieId, faces,
                                       clanFull, motto, banner)
@@ -475,4 +501,27 @@ class _Box extends StatelessWidget {
             borderRadius: BorderRadius.circular(8)),
         child: child,
       );
+}
+
+/// The banner as tall as the room it is given (half as wide), centred. It
+/// asks for no height of its own, so an IntrinsicHeight above it counts only
+/// its least height (the ConstrainedBox around it).
+class _BannerRoom extends SingleChildLayoutDelegate {
+  const _BannerRoom();
+
+  @override
+  Size getSize(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final h = constraints.maxHeight;
+    return BoxConstraints.tight(Size(h / 2, h));
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => Offset(
+      (size.width - childSize.width) / 2, size.height - childSize.height);
+
+  @override
+  bool shouldRelayout(_BannerRoom oldDelegate) => false;
 }
