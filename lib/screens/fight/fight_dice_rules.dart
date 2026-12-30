@@ -297,6 +297,35 @@ extension _FightDiceRules on _FightScreenState {
     );
   }
 
+  /// The Compact's riposte (rules 38): what its store adds to [actor]'s hit
+  /// of [struck] (the hero's), 0 else. Read only: the preview and the hit
+  /// add it; [_oathRiposteSpent] empties the store once the hit lands.
+  int _oathRiposte(_PartyMember actor, int struck) {
+    final oath = widget.modifiers.towerOath;
+    if (oath == null || !actor.isPlayer || struck <= 0) return 0;
+    return oath.riposteFrom(_oathStore);
+  }
+
+  /// The riposte's [bonus] rode a hit that [landed]: the store empties and
+  /// the log says so. A hit that lands nothing (a raised guard soaks it
+  /// whole) keeps the store for the next (QA's call, 29 December 2026).
+  void _oathRiposteSpent(
+      int bonus, int landed, List<_LogEntry> log, AppLanguage lang) {
+    if (bonus <= 0 || landed <= 0) return;
+    _oathStore = 0;
+    _oathTally.riposte(bonus);
+    log.add(_LogEntry(
+        trFor(lang, 'tower_oath_riposte_log').replaceAll('{n}', '$bonus'),
+        _LogKind.playerDamage));
+  }
+
+  /// [struck], a strike of [actor]'s, after the Tower oath's cost (rules 38:
+  /// the Vigil's hits deal less, never under 1); the hero's alone.
+  int _oathStruck(_PartyMember actor, int struck) {
+    final oath = widget.modifiers.towerOath;
+    return oath == null || !actor.isPlayer ? struck : oath.hitAfterCost(struck);
+  }
+
   /// What [actor]'s damage is worth behind [played] before the face is
   /// resolved: [_totalDamageFor], Growth and Steady ([bonus]) on a skill, and
   /// the strike signs.
@@ -318,15 +347,19 @@ extension _FightDiceRules on _FightScreenState {
     }
     final attack = played.type == 'Attack';
     return _signs.strikeBase(damage, played.value,
-        attackFace: attack,
-        bank: actor.strikeBank,
-        keep: keep,
-        percent: _signs.strikePercentFor(
-          attackFace: attack,
-          currentHealth: actor.currentHealth,
-          maxHealth: actor.maxHealth,
-          firstRound: _roundsStarted <= 1,
-        ));
+            attackFace: attack,
+            bank: actor.strikeBank,
+            keep: keep,
+            percent: _signs.strikePercentFor(
+              attackFace: attack,
+              currentHealth: actor.currentHealth,
+              maxHealth: actor.maxHealth,
+              firstRound: _roundsStarted <= 1,
+            )) +
+        // The Dominion's oath (rules 38): an Attack face hits harder.
+        (attack
+            ? widget.modifiers.towerOath?.attackBonus ?? 0
+            : widget.modifiers.towerOath?.skillBonus ?? 0);
   }
 
   /// The parts of the hero's strike [face] up to [raw], the face resolved
@@ -515,9 +548,11 @@ extension _FightDiceRules on _FightScreenState {
       if (face == null || result == null) continue;
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
       final target = isStrike ? _strikeTargetFor(actor) : null;
-      final dealt = comboDamage(
-          isStrike ? _sky.strike(result.damageDealt) : result.damageDealt,
-          combos);
+      final dealt = _oathStruck(
+          actor,
+          comboDamage(
+              isStrike ? _sky.strike(result.damageDealt) : result.damageDealt,
+              combos));
       final damage = target == null
           ? dealt
           : face.hasKeyword(FaceKeyword.pierce)
@@ -1140,6 +1175,9 @@ extension _FightDiceRules on _FightScreenState {
         }
         result = coreResult(result,
             damage: flurryDamage(hit(result), hit(second)) + twist,
+            // Either hit's critical is the blow's (QA: the second's alone
+            // went unsaid).
+            critical: result.isCritical || second.isCritical,
             mana: result.manaGained +
                 (_core.has(Spec.relicbreaker)
                     ? _core.crits * _core.mods.relicMana

@@ -1,5 +1,8 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
+import '../data/tower/tower_oath_terms.dart'
+    show oathMirePoisonAfter, oathMirePoisonTurns;
+import '../data/tower/tower_oath_live.dart' show TowerOathLive, TowerOathTally;
 import '../widgets/tap_notice.dart'
     show afterNextTap, noticeStay, onNextTap, showTapSnackBar;
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
@@ -683,6 +686,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _drawerHandsUsed = false;
   String? _drawerLastElement;
 
+  /// The spells cast this round (the Penitents' oath, rules 38: the first
+  /// costs no mana).
+  int _oathSpellsThisRound = 0;
+
   /// The pool's hooks this fight registered (drawer_core.dart's
   /// drawerPoolApi), let go as it closes.
   DrawerPoolApi? _poolApi;
@@ -839,6 +846,28 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// (see momentumAfterHit). At [_momentumThreshold] the next Attack/Skill
   /// face is a guaranteed critical (which spends it).
   int _momentum = 0;
+
+  /// The Crows' oath (rules 38): the hits the momentum still holds through
+  /// this fight.
+  int _oathHolds = 0;
+
+  /// The Tower oath (rules 38): what it did this fight (written by the
+  /// fight; the screens read [_oathLive]).
+  final TowerOathTally _oathTally = TowerOathTally();
+
+  /// The Compact's oath (rules 38): what it has stored of the blocked blows
+  /// this fight (its burst, or its riposte on the hero's next hit).
+  double _oathStore = 0;
+
+  /// The sworn oath now, for the screens (null: no oath this fight).
+  // ignore: unused_element, UX-3 shows it in the fight (oaths v2).
+  TowerOathLive? get _oathLive {
+    final terms = widget.modifiers.towerOath;
+    return terms == null
+        ? null
+        : TowerOathLive.of(terms, _oathTally,
+            momentum: _momentum, holdsLeft: _oathHolds, store: _oathStore);
+  }
 
   /// The member the player chose to cash a ready momentum surge on (see
   /// [_FightQueries._surgeRecipient]); null lets the game pick.

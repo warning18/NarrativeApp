@@ -3,6 +3,7 @@
 // stream, so a floor's foes never depend on how the floors below it were
 // played.
 
+import 'tower_oath_terms.dart' show TowerOathTerms;
 import 'tower_first_legate.dart' show towerFirstLegateScaleOf;
 import 'tower_upper_slope.dart' show towerUpperSlopeOf;
 import '../../combat/foe_die.dart' show foeDiceOn;
@@ -365,6 +366,7 @@ class TowerFloor {
           bool wardRanks = false,
           bool rankFloor = false,
           bool stunRule = false,
+          TowerOathTerms? oath,
           double foeHealthTimes = 1.0}) =>
       EncounterModifiers(
         chapter: chapter,
@@ -401,6 +403,7 @@ class TowerFloor {
         towerWardRanks: wardRanks,
         towerRankFloor: rankFloor,
         towerStunRule: stunRule,
+        towerOath: oath,
         foeHealthTimes: foeHealthTimes,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
