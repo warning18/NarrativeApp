@@ -26,7 +26,7 @@ import 'support/tower_screens_152.dart';
 /// The rewards read, and one fact of each that must be there.
 const _facts = {
   'skill:mage_chain_lightning': 'others',
-  'rankUp:warrior_whirlwind': 'others',
+  _rare: 'others',
   'skill:radiant_judgment': 'Stun for 1 turn',
   'skill:second_wind': 'More health for the rest of the climb',
   'gear:harborwatch_cutlass': 'Water Dmg 1',
@@ -34,33 +34,45 @@ const _facts = {
   'die:hound_die': 'No Mana face',
 };
 
+const _rare = 'rankUp:warrior_whirlwind';
+
 void main() {
   tearDown(() => towerPrintCardsOn = true);
 
   testWidgets('the lifted card says all the old face said', (tester) async {
     // The first table that offers each, from the bot's climbs.
     final found = <String, (TowerRun, int)>{};
+    void climb(int seed, String calling, TowerProgress progress,
+            {int rules = towerRulesLive, Iterable<String>? only}) =>
+        playTowerRun(
+            seed: seed,
+            data: data152,
+            professionId: calling,
+            progress: progress,
+            events: towerEventsLive,
+            rules: rules,
+            choice: (run) {
+              if (!run.atPouchStep) {
+                for (final (i, r) in run.offer.indexed) {
+                  final key = '${r.kind.name}:${r.id}';
+                  if ((only ?? _facts.keys).contains(key)) {
+                    found.putIfAbsent(key, () => (run, i));
+                  }
+                }
+              }
+              return towerBotChoice(run, clans: data152.clans);
+            });
+    // Whirlwind's rank-up is rare (once in some 30 climbs, by luck): from the
+    // rules before the oaths', whose climbs are known to meet it. The card is
+    // the same one.
+    for (var seed = 1; seed <= 30 && found[_rare] == null; seed++) {
+      climb(seed, 'warrior', towerAllUnlocked,
+          rules: towerOathTermsRules - 1, only: const [_rare]);
+    }
     for (final progress in [towerAllUnlocked, const TowerProgress()]) {
       for (final calling in ['mage', 'cleric', 'warrior', 'rogue', 'ranger']) {
         for (var seed = 1; seed <= 30 && found.length < _facts.length; seed++) {
-          playTowerRun(
-              seed: seed,
-              data: data152,
-              professionId: calling,
-              progress: progress,
-              events: towerEventsLive,
-              rules: towerRulesLive,
-              choice: (run) {
-                if (!run.atPouchStep) {
-                  for (final (i, r) in run.offer.indexed) {
-                    final key = '${r.kind.name}:${r.id}';
-                    if (_facts.containsKey(key)) {
-                      found.putIfAbsent(key, () => (run, i));
-                    }
-                  }
-                }
-                return towerBotChoice(run, clans: data152.clans);
-              });
+          climb(seed, calling, progress);
         }
       }
     }
