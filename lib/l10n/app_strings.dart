@@ -16761,6 +16761,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les attaques et les compétences frappent plus fort. Vous avez un lancer de moins par manche. Il grandit après les gardiens des étages {a} et {b}.',
   },
+  'glossary_oath_dominion_detail_descent': {
+    AppLanguage.en:
+        'Attacks and skills hit harder. You get one roll fewer each round. It grows after the guardians of depths {a} and {b}.',
+    AppLanguage.fr:
+        'Les attaques et les compétences frappent plus fort. Vous avez un lancer de moins par manche. Il grandit après les gardiens des profondeurs {a} et {b}.',
+  },
   'glossary_oath_vigil': {
     AppLanguage.en: 'Vigil’s oath',
     AppLanguage.fr: 'Serment de la Veille',
@@ -16774,6 +16780,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'You heal a little as each round opens. Your hits deal less. It grows after the guardians of floors {a} and {b}.',
     AppLanguage.fr:
         'Vous vous soignez un peu à chaque début de manche. Vos coups infligent moins. Il grandit après les gardiens des étages {a} et {b}.',
+  },
+  'glossary_oath_vigil_detail_descent': {
+    AppLanguage.en:
+        'You heal a little as each round opens. Your hits deal less. It grows after the guardians of depths {a} and {b}.',
+    AppLanguage.fr:
+        'Vous vous soignez un peu à chaque début de manche. Vos coups infligent moins. Il grandit après les gardiens des profondeurs {a} et {b}.',
   },
   'glossary_oath_compact': {
     AppLanguage.en: 'Compact’s oath: Riposte',

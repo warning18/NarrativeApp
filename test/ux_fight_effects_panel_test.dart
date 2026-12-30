@@ -114,4 +114,13 @@ void main() {
     const none = GlossaryScope(calling: 'mage');
     expect(none.items.where((i) => i.id.startsWith('oath_')), isEmpty);
   });
+
+  test('in the Descent the oaths count depths', () {
+    const tower = GlossaryScope(oath: 'vigil');
+    const descent = GlossaryScope(oath: 'vigil', descent: true);
+    expect(tower.detailKey('oath_vigil'), 'glossary_oath_vigil_detail');
+    expect(
+        descent.detailKey('oath_vigil'), 'glossary_oath_vigil_detail_descent');
+    expect(descent.detailKey('oath_mire'), 'glossary_oath_mire_detail');
+  });
 }

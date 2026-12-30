@@ -208,6 +208,7 @@ extension _FightEffectsRows on _FightScreenState {
       // The sworn oath's entry: only with an oath that has terms (rules 38),
       // which today's main does not carry yet.
       oath: _swornOathWithTerms(),
+      descent: _runIsDescent(),
       inPlay: inPlay,
       figures: {
         if (_swornOathWithTerms() case final clan?)
