@@ -1,5 +1,11 @@
 part of '../fight_screen.dart';
 
+/// The effects panel and glossary in their tall version (the user's choice
+/// pending, 30 December 2026): the panel grows over the hero up to the foes'
+/// plates when its rows need it, the glossary opens from under the top
+/// buttons. Off: both keep under every fighter and plate.
+bool fightInfoTall = false;
+
 /// The plates' effects panel and the effects glossary (562,
 /// fight_glossary_view.dart): what acts on a fighter now, from the fight's
 /// own state; the glossary scoped to the player's calling, sky and ground.
@@ -71,6 +77,30 @@ extension _FightEffectsRows on _FightScreenState {
               figure: '${_core.fire}',
               line: tr(ref, 'glossary_watchfire_line'),
               glossaryId: 'watchfire'),
+        if (_inker && _inkerEdge > 0)
+          FightEffectRow(
+              icon: Icons.content_cut,
+              color: inkPaper,
+              name: tr(ref, 'edge_label'),
+              figure: '$_inkerEdge/$inkerEdgeTop',
+              line: tr(ref, 'glossary_edge_line'),
+              glossaryId: 'edge'),
+        if (_tracker && _trackerAim > 0)
+          FightEffectRow(
+              icon: Icons.gps_fixed,
+              color: inkGold,
+              name: tr(ref, 'aim_label'),
+              figure: '$_trackerAim/$trackerAimTop',
+              line: tr(ref, 'glossary_aim_line'),
+              glossaryId: 'aim'),
+        if (_momentum > 0)
+          FightEffectRow(
+              icon: Icons.double_arrow,
+              color: inkGold,
+              name: tr(ref, 'glossary_momentum'),
+              figure: '$_momentum/$_momentumNeeded',
+              line: tr(ref, 'glossary_momentum_line'),
+              glossaryId: 'momentum'),
         if (hero.block > 0)
           FightEffectRow(
               icon: Icons.shield,
@@ -151,8 +181,33 @@ extension _FightEffectsRows on _FightScreenState {
         for (final r in _foeEffectRows(e))
           if (r.glossaryId != null) r.glossaryId!,
     };
+    // The sky, the storm and the ground of this fight, and the calling's
+    // standing rules (the Drawer's pool, the armour meter).
+    final kind = _sky.pair == null ? null : _sky.kind;
+    final storm = _anomaly?.anomaly.id;
+    inPlay.addAll([
+      if (kind != null &&
+          kind != WeatherKind.clear &&
+          kind != WeatherKind.cloud)
+        'sky_${kind.name}',
+      if (storm == 'thunderstorm') 'storm_thunder',
+      if (storm == 'sandstorm') 'storm_sand',
+      ...switch (_condition) {
+        BattlefieldCondition.ambush => ['ground_ambush'],
+        BattlefieldCondition.dark => ['ground_dark'],
+        BattlefieldCondition.cramped => ['ground_cramped'],
+        BattlefieldCondition.highGround => ['ground_high'],
+        BattlefieldCondition.shrine => ['ground_shrine'],
+        _ => const <String>[],
+      },
+      if (_drawer) 'ink',
+      if (_armourMeterOn) 'armour_meter',
+    ]);
     return GlossaryScope(
       calling: heroIdsOf(context).calling,
+      // The sworn oath's entry: only with an oath that has terms (rules 38),
+      // which today's main does not carry yet.
+      oath: _swornOathWithTerms(),
       inPlay: inPlay,
       figures: {
         'chill': {'n': '${stacksToTrigger(StatusEffectType.chill, sky: _sky)}'},
@@ -162,6 +217,10 @@ extension _FightEffectsRows on _FightScreenState {
       },
     );
   }
+
+  /// The clan whose oath (with gain and cost) the hero swore, or null: on
+  /// today's main no oath carries terms, so none is listed.
+  String? _swornOathWithTerms() => null;
 
   /// A plate's panel: only what acts on that fighter now; a row opens its
   /// glossary entry; [footer] reaches the foe's next move or the hero's
@@ -180,7 +239,11 @@ extension _FightEffectsRows on _FightScreenState {
     // As tall as its rows need, under every fighter and plate (the page's
     // rule); it scrolls past that.
     if (_simple || _colossus != null) {
-      _openStripSheet<void>(grow: true, builder: (c, close) => panel(close));
+      final plates = fightInfoTall ? _foePlatesBottom() : null;
+      _openStripSheet<void>(
+          grow: true,
+          growTo: plates == null ? null : plates + 28,
+          builder: (c, close) => panel(close));
       return;
     }
     _inkSheet<void>(
@@ -188,6 +251,25 @@ extension _FightEffectsRows on _FightScreenState {
       builder: (sheetContext) =>
           SafeArea(child: panel(() => Navigator.of(sheetContext).maybePop())),
     );
+  }
+
+  /// The lowest foe plate's bottom on the overlay, or null.
+  double? _foePlatesBottom() {
+    double? low;
+    void visit(Element e) {
+      final k = e.widget.key;
+      if (k is ValueKey<String> && k.value.startsWith('enemy_slot_')) {
+        final box = e.renderObject;
+        if (box is RenderBox && box.attached && box.hasSize) {
+          final b = rectOnOverlay(context, box).bottom;
+          low = low == null ? b : max(low!, b);
+        }
+      }
+      e.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
+    return low;
   }
 
   void _openFoeEffects(_EnemyMember e) => _openEffectsPanel(
@@ -227,6 +309,7 @@ extension _FightEffectsRows on _FightScreenState {
       // rule); the list scrolls inside it.
       _openStripSheet<void>(
           raised: true,
+          topAt: fightInfoTall ? MediaQuery.paddingOf(context).top + 56 : null,
           builder: (c, close) => FightGlossary(scope: scope, startAt: at));
       return;
     }
