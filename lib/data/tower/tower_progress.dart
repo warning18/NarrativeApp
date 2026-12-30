@@ -13,6 +13,8 @@ import 'tower_heat_carte.dart';
 import 'tower_memory.dart';
 import 'tower_recap.dart';
 import 'tower_run.dart';
+import 'tower_seen_cards.dart';
+import 'tower_rewards.dart' show TowerReward;
 import 'tower_tables.dart';
 
 /// The Tower's lasting record.
@@ -48,6 +50,7 @@ class TowerProgress {
     this.descentHeatWon = -1,
     this.memorySince = const {},
     this.memoryMet = const {},
+    this.seenCards = const {},
   }) : towerHeatWon = towerHeatWon ?? heatWon;
 
   factory TowerProgress.fromJson(Map<String, dynamic> json) {
@@ -148,6 +151,14 @@ class TowerProgress {
           for (final k in (json['memoryMet'] as List?) ?? const [])
             k.toString(),
         },
+        // The "New" stamp's record (tower_seen_cards.dart): absent in a save
+        // from before, seeded once from what it proves the player had.
+        seenCards: json['seenCards'] is List
+            ? {for (final k in json['seenCards'] as List) k.toString()}
+            : towerSeenSeed({
+                for (final u in (json['unlocked'] as List?) ?? const [])
+                  u.toString(),
+              }, _lastClimbOf(json['lastClimb'])),
       );
 
   static TowerRun? _lastClimbOf(Object? json) {
@@ -255,6 +266,24 @@ class TowerProgress {
   /// met ([memoryMet]). Empty in a save from before: no memory.
   final Map<String, int> memorySince;
   final Set<String> memoryMet;
+
+  /// The loot cards the player was ever shown, by key ("kind:id",
+  /// tower_seen_cards.dart): the "New" stamp's record, display only.
+  final Set<String> seenCards;
+
+  /// The record with [keys] shown; this one when none is new.
+  TowerProgress withCardsSeen(Iterable<String> keys) {
+    final added = keys.where((k) => !seenCards.contains(k)).toSet();
+    if (added.isEmpty) return this;
+    return copyWith(seenCards: {...seenCards, ...added});
+  }
+
+  /// Whether [card] wears the "New" stamp: one that can (dice, skills,
+  /// spells, gear, rare and fuse cards) and that the player was never shown.
+  bool cardIsNew(TowerReward card) {
+    final key = towerCardKey(card);
+    return key != null && !seenCards.contains(key);
+  }
 
   /// The weights a run of [descent] (or a Tower climb) begun now draws
   /// with (TowerRun.memory): each element's, only those not 1.
@@ -556,75 +585,78 @@ class TowerProgress {
   /// with it.
   TowerProgress afterRun(TowerRun run) => !run.isOver
       ? this
-      : _withMemoryAfter(run).copyWith(
-          marks: marks + run.marks + firstWinBonusOf(run),
-          firstWinSettled: true,
-          bestFloor: !run.isDescent && run.floorReached > bestFloor
-              ? run.floorReached
-              : bestFloor,
-          runs: runs + 1,
-          bestDepth: run.isDescent && run.floorReached > bestDepth
-              ? run.floorReached
-              : bestDepth,
-          descentRuns: descentRuns + (run.isDescent ? 1 : 0),
-          descentWins: descentWins +
-              (run.isDescent && run.status == TowerStatus.won ? 1 : 0),
-          descentHeatWon: run.isDescent &&
-                  !run.carte &&
-                  run.status == TowerStatus.won &&
-                  run.heat > descentHeatWon
-              ? run.heat
-              : descentHeatWon,
-          // Early Embers: the floor-10 boss beaten opens Heat 1.
-          embersOpen: embersOpen ||
-              (run.earlyEmbers &&
-                  !run.isDescent &&
-                  !run.carte &&
-                  // Left at its table too: the boss is beaten (#1842).
-                  run.heightCleared >= towerEarlyEmbersFloor),
-          carteBest: run.carte &&
-                  !run.isDescent &&
-                  run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)
-              ? {...carteBest, towerCarteKey(run.heat): run.floorReached}
-              : carteBest,
-          carteWon: run.carte && !run.isDescent && run.status == TowerStatus.won
-              ? {...carteWon, towerCarteKey(run.heat)}
-              : carteWon,
-          wins: wins + (run.status == TowerStatus.won ? 1 : 0),
-          // À la carte opens no ladder level; its own record is kept.
-          heatWon:
-              !run.carte && run.status == TowerStatus.won && run.heat > heatWon
-                  ? run.heat
-                  : heatWon,
-          towerHeatWon: !run.isDescent &&
-                  !run.carte &&
-                  run.status == TowerStatus.won &&
-                  run.heat > towerHeatWon
-              ? run.heat
-              : towerHeatWon,
-          mastery: _added(mastery, {
-            if (towerMasteryPointsOf(run) case final n when n > 0)
-              run.professionId: n,
-          }),
-          favour: _added(favour, towerFavourOf(run)),
-          kills: _added(kills, run.slain),
-          lastAntagonised: run.antagonised,
-          heatWonBy: !run.carte &&
-                  run.status == TowerStatus.won &&
-                  run.heat > heatWonByCalling(run.professionId)
-              ? {...heatWonBy, run.professionId: run.heat}
-              : heatWonBy,
-          // An unreadable save's stand-in (no race) is not a climb to show;
-          // its coins end with it, and are not kept.
-          lastClimb: (run.status == TowerStatus.won ||
-                      run.status == TowerStatus.dead) &&
-                  run.raceId.isNotEmpty
-              ? run.copyWith(coins: 0, coinsEarned: 0)
-              : lastClimb,
-          lastHint: run.status == TowerStatus.dead && run.killer != null
-              ? towerRecapHintOf(run.killer!, run, last: lastHint)
-              : lastHint,
-        );
+      // Its cards taken and the table it ended on: shown ("New" stamp).
+      : _withMemoryAfter(run).withCardsSeen(towerRunCardKeys(run)).copyWith(
+            marks: marks + run.marks + firstWinBonusOf(run),
+            firstWinSettled: true,
+            bestFloor: !run.isDescent && run.floorReached > bestFloor
+                ? run.floorReached
+                : bestFloor,
+            runs: runs + 1,
+            bestDepth: run.isDescent && run.floorReached > bestDepth
+                ? run.floorReached
+                : bestDepth,
+            descentRuns: descentRuns + (run.isDescent ? 1 : 0),
+            descentWins: descentWins +
+                (run.isDescent && run.status == TowerStatus.won ? 1 : 0),
+            descentHeatWon: run.isDescent &&
+                    !run.carte &&
+                    run.status == TowerStatus.won &&
+                    run.heat > descentHeatWon
+                ? run.heat
+                : descentHeatWon,
+            // Early Embers: the floor-10 boss beaten opens Heat 1.
+            embersOpen: embersOpen ||
+                (run.earlyEmbers &&
+                    !run.isDescent &&
+                    !run.carte &&
+                    // Left at its table too: the boss is beaten (#1842).
+                    run.heightCleared >= towerEarlyEmbersFloor),
+            carteBest: run.carte &&
+                    !run.isDescent &&
+                    run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)
+                ? {...carteBest, towerCarteKey(run.heat): run.floorReached}
+                : carteBest,
+            carteWon:
+                run.carte && !run.isDescent && run.status == TowerStatus.won
+                    ? {...carteWon, towerCarteKey(run.heat)}
+                    : carteWon,
+            wins: wins + (run.status == TowerStatus.won ? 1 : 0),
+            // À la carte opens no ladder level; its own record is kept.
+            heatWon: !run.carte &&
+                    run.status == TowerStatus.won &&
+                    run.heat > heatWon
+                ? run.heat
+                : heatWon,
+            towerHeatWon: !run.isDescent &&
+                    !run.carte &&
+                    run.status == TowerStatus.won &&
+                    run.heat > towerHeatWon
+                ? run.heat
+                : towerHeatWon,
+            mastery: _added(mastery, {
+              if (towerMasteryPointsOf(run) case final n when n > 0)
+                run.professionId: n,
+            }),
+            favour: _added(favour, towerFavourOf(run)),
+            kills: _added(kills, run.slain),
+            lastAntagonised: run.antagonised,
+            heatWonBy: !run.carte &&
+                    run.status == TowerStatus.won &&
+                    run.heat > heatWonByCalling(run.professionId)
+                ? {...heatWonBy, run.professionId: run.heat}
+                : heatWonBy,
+            // An unreadable save's stand-in (no race) is not a climb to show;
+            // its coins end with it, and are not kept.
+            lastClimb: (run.status == TowerStatus.won ||
+                        run.status == TowerStatus.dead) &&
+                    run.raceId.isNotEmpty
+                ? run.copyWith(coins: 0, coinsEarned: 0)
+                : lastClimb,
+            lastHint: run.status == TowerStatus.dead && run.killer != null
+                ? towerRecapHintOf(run.killer!, run, last: lastHint)
+                : lastHint,
+          );
 
   /// This record with [run]'s memory counted (rules 36): once, as it is
   /// banked here ([afterRun]); a run without the memory changes nothing.
@@ -695,8 +727,10 @@ class TowerProgress {
     int? descentHeatWon,
     Map<String, int>? memorySince,
     Set<String>? memoryMet,
+    Set<String>? seenCards,
   }) =>
       TowerProgress(
+        seenCards: seenCards ?? this.seenCards,
         memorySince: memorySince ?? this.memorySince,
         memoryMet: memoryMet ?? this.memoryMet,
         carteBest: carteBest ?? this.carteBest,
@@ -784,6 +818,8 @@ class TowerProgress {
               k: memorySince[k],
           },
         if (memoryMet.isNotEmpty) 'memoryMet': (memoryMet.toList()..sort()),
+        // Written even empty once read, so a save from before is seeded once.
+        'seenCards': (seenCards.toList()..sort()),
       };
 }
 
