@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.560+1642]
+
+- **The other giants stand and breathe too.** The Caged Flame (floor 15), the Buried Watcher (20), the Empty Hood (25), the Hollow Crown (30) and the Root-Crowned (Descent depth 18) each move on Art's own slow loop of 12 to 14 s: breath, lantern glow and cage flame; the eye's glow and a thin trickle of sand; the hem; the glow of the stairs in his chest; the Root-Crowned's breath and gold cracks. Only the giant moves: with Reduce Motion or the hero's idle off, the still.
+- **The Root-Crowned stands with both arms down** (the reaching hand is gone); a hit on you still shows as dust, a shake and the flash. Morrow's hand and the Sovereign's arm still come down on their blows.
+
 ## [2.10.559+1641]
 
 - **A mage's mana is Ink everywhere in the Tower and the Descent:** the small word under a face's number says INK (« ENCRE »), and so do the rank die's line and the warning on a die with no Ink face. A cleric keeps Mana; the story is unchanged.
