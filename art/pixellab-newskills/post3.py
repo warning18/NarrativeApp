@@ -14,6 +14,16 @@ def pale_edge(a,col=CREAM):
 def ink_edge(a,col=INK):
     al=a[...,3]>0; ring=ndi.binary_dilation(al,structure=ndi.generate_binary_structure(2,1))&~al
     o=a.copy(); o[ring]=col; return o
+def soften(a):
+    o=a.copy(); H,W=a.shape[:2]
+    for y in range(H):
+        for x in range(W):
+            if tuple(o[y,x])==CREAM:
+                h=((x*73856093)^(y*19349663))%100
+                if h<26: o[y,x]=(0,0,0,0)                    # broken in places
+                elif h<60: o[y,x]=(184,172,146,255)          # duller paper
+                else: o[y,x]=(206,196,170,255)
+    return o
 # arrow 6x40: long, tip down, feathers on top
 ar=np.zeros((40,6,4),np.uint8)
 wood=(173,119,87,255);wd=(122,72,65,255);stl=(163,181,178,255);sd=(87,114,119,255);g1=(117,167,67,255);g2=(70,130,50,255);fe=(231,213,179,255)
@@ -60,7 +70,7 @@ for y in range(160):
     for x in range(b.shape[1]):
         xx=xs+x-int(round(159*0.13*0.5))
         if 0<=xx<Wd and row[x,3]: can[y,xx]=row[x]
-sv(can,O+'ink_of_death/brush_huge.png')
+sv(soften(can),O+'ink_of_death/brush_huge.png')
 # ink stroke 140x30: thick black, slight wave, thick start, dry broken end, drops, cream edge
 st=ld(O+'ink_of_death/ink_stroke.png')[1:-1,2:-2]       # the 120x22 without the cream edge ring
 al=st[...,3]>0
@@ -85,7 +95,7 @@ for k in range(6):                                      # a sheen on the wet thi
     if len(ys_)>10: body[ys_.min()+3,xx:xx+6]=(57,74,80,255)
 for (x,y) in ((118,5),(124,24),(131,9),(128,19)):
     body[y:y+2,x:x+2]=(13,17,26,255)
-sv(pale_edge(body),O+'ink_of_death/ink_stroke.png')
+sv(soften(pale_edge(body)),O+'ink_of_death/ink_stroke.png')
 # hammers: 4 small sizes as their own drawings, each in 3 angles (-20, 45, 95->90 lossless); huge in 4 (-20, 30, 65, 90)
 STL=(163,181,178);STD=(87,114,119);STH=(199,207,204);WOOD=(173,119,87);WD=(122,72,65);BAND=(77,43,50)
 def hammer_upright(w,h,hw):
@@ -104,6 +114,18 @@ def hammer_upright(w,h,hw):
     for y in range(hh+3,h-2,max(5,h//6)):
         for x in range(hx0,hx0+hw): a[y,x]=BAND+(255,)
     a=ink_edge(a); return a
+def rot_clean(can,ang,k=6):
+    side=can.shape[0]; c=side/2.0
+    big=Image.fromarray(can).resize((side*k,side*k),Image.NEAREST)
+    r=np.array(big.rotate(-ang,resample=Image.NEAREST,center=(c*k,c*k),expand=False))
+    out=np.zeros_like(can)
+    blocks=r.reshape(side,k,side,k,4).transpose(0,2,1,3,4).reshape(side,side,k*k,4)
+    for y in range(side):
+        for x in range(side):
+            b=blocks[y,x]; al=b[:,3]>0
+            if al.sum()*2<=k*k: continue
+            vals,cnt=np.unique(b[al],axis=0,return_counts=True); out[y,x]=vals[cnt.argmax()]
+    return out
 def pose(sprite,ang,pivot,side):
     """paste sprite on a square canvas with the pivot at its centre, rotate clockwise by ang (nearest), clean"""
     can=np.zeros((side,side,4),np.uint8); h,w=sprite.shape[:2]
@@ -111,18 +133,33 @@ def pose(sprite,ang,pivot,side):
     can[oy:oy+h,ox:ox+w]=sprite
     if ang==0: return can
     if ang==90: return np.rot90(can,-1).copy()
-    r=Image.fromarray(can).rotate(-ang,resample=Image.NEAREST,center=(c,c),expand=False); a=np.array(r)
+    a=rot_clean(can,ang)
     al=a[...,3]>0; nb=ndi.convolve(al.astype(int),np.ones((3,3)),mode='constant')-al
     a[al&(nb<=2),3]=0
     return a
 os.makedirs(O+'berserkers_hammer/angles',exist_ok=True)
+def hammer_poly(w,h,hw,ang):
+    side=2*(h+4); c=side//2; import math
+    th=math.radians(ang); sx,sy=math.sin(th),-math.cos(th)         # direction from the pivot to the head (clockwise from up)
+    px,py=-sy,sx                                                    # perpendicular
+    hh=max(6,int(round(h*0.34))); L=h-hh
+    def P(u,v): return (c+0.5+u*sx+v*px, c+0.5+u*sy+v*py)          # u along the handle, v across
+    img=Image.new('RGBA',(side,side),(0,0,0,0)); d=ImageDraw.Draw(img)
+    def poly(u0,u1,v0,v1,col): d.polygon([P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],fill=col+(255,))
+    poly(0,L,-hw/2.0,hw/2.0,WOOD); poly(0,L,hw/2.0-max(1,hw//3),hw/2.0,WD)
+    for u in range(max(5,h//6)+2,L-1,max(5,h//6)): poly(u,u+1.2,-hw/2.0,hw/2.0,BAND)
+    poly(L,h,-w/2.0,w/2.0,STL); poly(h-max(1,hh//5),h,-w/2.0,w/2.0,STH); poly(L,L+max(2,hh//4),-w/2.0,w/2.0,STD)
+    poly(L,h,-w/2.0,-w/2.0+max(1,w/12.0),STD); poly(L,h,w/2.0-max(1,w/12.0),w/2.0,STD)
+    return ink_edge(np.array(img))
+
 for (w,h,hw) in ((16,24,2),(24,36,3),(36,52,4),(52,72,5)):
     up=hammer_upright(w,h,hw); side=2*(h+4)
     for i,ang in enumerate((-20,45,90)):
-        sv(pose(up,ang,(w//2,h-1),side),O+f'berserkers_hammer/angles/hammer_{w}_a{i}.png')
+        sv(hammer_poly(w,h,hw,ang) if ang not in (90,) else pose(up,ang,(w//2,h-1),side),O+f'berserkers_hammer/angles/hammer_{w}_a{i}.png')
 hu=ld(O+'berserkers_hammer/hammer_huge_head_up.png'); x0,x1,y0,y1=bbox(hu); hs=hu[y0:y1,x0:x1]; hh_,ww_=hs.shape[:2]
 side=2*(hh_+6)
 for i,ang in enumerate((-20,30,65,90)):
     sv(pose(hs,ang,(ww_//2,hh_-1),side),O+f'berserkers_hammer/angles/hammer_96_a{i}.png')
+sv(pose(hs,45,(ww_//2,hh_-1),side),O+'berserkers_hammer/angles/hammer_96_45.png')
 open(O+'berserkers_hammer/angles/PIVOT.txt','w').write('Each file is a square canvas; the pivot (bottom centre of the handle) is the canvas centre (side//2, side//2). Angles clockwise from upright (head up): small sizes a0=-20, a1=45, a2=90 (lossless quarter turn); huge a0=-20, a1=30, a2=65, a3=90. Upright small ones are drawn per size, huge is rotated (nearest) from its own drawing and cleaned.\n')
 print('ok')

@@ -17,6 +17,8 @@ P={
 
  'fire_col':("a tall straight pillar of fire filling the canvas from top to bottom, about 36 pixels wide, a bright white-gold core, orange sides, ragged red edges with flames flowing down and outwards at the edges, no ground, no empty top",40,160),
  'fude':("a Japanese fude calligraphy brush, a straight plain bamboo handle with a small hanging string loop at the top, a full long pointed bristle tip soaked in wet shiny black ink, black ink only, no purple, held at a slight slant",48,140),
+
+ 'sword_light':("a sword made only of light, a long tapering blade of pure white light with a soft pale gold glow, a plain thin cross of light as the guard, the glow breaks into loose glowing pixels at the edges, no metal, no grip, no ornament, pointing straight down",48,144),
 }
 def call(tool,args):
     return subprocess.run(CLI+[tool,json.dumps(args)],capture_output=True,text=True).stdout
@@ -25,8 +27,9 @@ def field(r,k):
 if __name__=='__main__':
     k=sys.argv[1]; seed=int(sys.argv[2]) if len(sys.argv)>2 else None
     d,w,h=P[k]
+    tail=TAIL if not k.startswith('sword_light') else ', pixel art game skill effect piece, hard pixels, no blur, no dark outline, no black outline, glowing light, no text, no border, no frame, no character, transparent background'
     pal=base64.b64encode(open('art/pixellab-stats/apollo_forced.png','rb').read()).decode()
-    args={"description":d+TAIL,"width":w,"height":h,"no_background":True,"outline":"single color black outline","shading":"medium shading","detail":"medium detail","color_image_base64":pal}
+    args={"description":d+tail,"width":w,"height":h,"no_background":True,"outline":("lineless" if k.startswith("sword_light") else "single color black outline"),"shading":"medium shading","detail":"medium detail","color_image_base64":pal}
     if seed: args["seed"]=seed
     r=call('create_image_pixflux',args); print(r[:1500])
     jid=field(r,'job_id')
