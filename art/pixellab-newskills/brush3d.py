@@ -32,7 +32,7 @@ def lathe(s0,s1,rfun,ds,col_ramp,nth=None,kind='wood'):
     return np.concatenate(pts),np.concatenate(nrm),np.concatenate(ids)
 def head_profile(t,press):
     t=min(1.0,max(0.0,t))
-    base=7.4*math.sin(min(1.0,t/0.32)*math.pi/2)*(1-max(0,(t-0.32))/0.68)**0.95+0.35
+    base=7.4*math.sin(min(1.0,t/0.32)*math.pi/2)*max(0.0,1-max(0,(t-0.32))/0.68)**0.95+0.35
     if press>0.05:
         # pressed: the belly spreads flat and wide on the page, the point is lost
         belly=math.sin(min(1.0,max(0.0,(t-0.18)/0.62))*math.pi)
@@ -52,20 +52,49 @@ def render(phi,theta,roll,bend=(0.0,0.0),press=0.0,persp=0.0,tipxy=(64,150)):
         return r
     P,N,S=lathe(3.0,LEN_H,rh,0.2,None); layers.append(dict(P=P,N=N,kind='wood',S=S))
     P,N,S=lathe(LEN_H,LEN_H+LEN_F,lambda s:4.6-0.4*abs((s-LEN_H)/LEN_F-0.5),0.15,None); layers.append(dict(P=P,N=N,kind='brass',S=S))
-    hl=LEN_HEAD*(1-0.30*press)
-    P,N,S=lathe(LEN_H+LEN_F,LEN_H+LEN_F+hl,lambda s:head_profile((s-LEN_H-LEN_F)/hl,press),0.10,None); layers.append(dict(P=P,N=N,kind='ink',S=S,hl=hl))
-    # separate hairs at the edge of a pressed head
-    if press>0.35:
-        hp=[];hn=[]
-        rng=np.random.RandomState(5)
-        for k in range(7):
-            t0=0.5+0.3*rng.rand(); ang=rng.rand()*2*math.pi
-            s0=LEN_H+LEN_F+hl*t0; r0=head_profile(t0,press)
-            dirv=np.array([math.cos(ang),0.55,math.sin(ang)]); dirv/=np.linalg.norm(dirv)
-            ln=3+4*rng.rand()
-            for u in np.arange(0,ln,0.12):
-                hp.append(np.array([r0*math.cos(ang),s0,r0*math.sin(ang)])+dirv*u); hn.append([0,0,1.0])
-        layers.append(dict(P=np.array(hp),N=np.array(hn),kind='hair',S=np.zeros((len(hp),2)),hl=hl))
+    hl=LEN_HEAD                                     # the hair does not shrink when pressed
+    Fw=np.array([0,LEN_H+LEN_F,0.0])@R.T; dw=np.array([0,1.0,0])@R.T
+    wmix=press*press*(3-2*press)                    # smooth blend air -> lying on the page
+    Rmax_air=7.4; Rmax_p=11.0                       # at most 1.5x wider than at rest
+    ypage=Fw[1]+0.88*hl
+    def sstep_(x): x=min(1.0,max(0.0,x)); return x*x*(3-2*x)
+    def r_air(t): return head_profile(t,0.0)
+    def r_pr(t):
+        t=min(1.0,max(0.0,t))
+        if t<0.42: return 3.2+(Rmax_p-3.2)*sstep_(t/0.42)
+        return Rmax_p*max(0.0,1-(t-0.42)/0.58)**1.15+0.4
+    def spine(t):
+        air=Fw+dw*(t*hl)+np.array([bend[0]*BEND_K,bend[1]*BEND_K,0])*t*t
+        # pressed: leaves the ferrule along the handle as a narrow neck, widens into a fan lying on the page, then sweeps LEFT into a long tapering tail in the ink
+        P0=Fw; P1=Fw+dw*0.30*hl; P3=np.array([Fw[0]-0.80*hl,ypage-0.5,Fw[2]]); P2=np.array([Fw[0]-0.42*hl,ypage-r_pr(0.55)-0.3,Fw[2]])
+        u=t; pr=(1-u)**3*P0+3*(1-u)**2*u*P1+3*(1-u)*u**2*P2+u**3*P3
+        # the fan's centre sits one radius above the page, so its under edge is flat on the page line
+        w_t=sstep_((t-0.18)/0.3)
+        pr=pr.copy(); pr[1]=(1-w_t)*pr[1]+w_t*(ypage-r_pr(t)*0.9)
+        return (1-wmix)*air+wmix*pr
+    def radius(t): return (1-wmix)*r_air(t)+wmix*r_pr(t)
+    hp=[];hn=[]; ts=np.linspace(0,1,int(hl*9))
+    sp=np.array([spine(t) for t in ts]); tg=np.gradient(sp,axis=0); tg/=np.linalg.norm(tg,axis=1,keepdims=True)+1e-9
+    for i,t in enumerate(ts):
+        r=max(radius(t),0.05); n=int(max(10,min(110,round(2*math.pi*r/0.22))))
+        T_=tg[i]; N1=np.cross(T_,np.array([0,0,1.0])); 
+        if np.linalg.norm(N1)<1e-3: N1=np.array([1.0,0,0])
+        N1/=np.linalg.norm(N1); N2=np.cross(T_,N1)
+        th=np.linspace(0,2*math.pi,n,endpoint=False); dirs=np.outer(np.cos(th),N1)+np.outer(np.sin(th),N2)
+        pts=sp[i]+r*dirs; nr=dirs.copy()
+        if wmix>0.12:                               # flat under edge along the page line
+            low=pts[:,1]>ypage
+            pts[low,1]=ypage; nr[low]=np.array([0,0.5,0.85])
+        hp.append(pts);hn.append(nr)
+    hp=np.concatenate(hp);hn=np.concatenate(hn)
+    layers.append(dict(P=hp,N=hn,kind='ink',S=np.zeros((len(hp),2)),hl=hl,world=True))
+    if press>0.3:                                   # one or two hairs split off, only at the tail
+        pt=spine(0.92); tg_=sp[-1]-sp[-6]; tg_/=np.linalg.norm(tg_)+1e-9
+        hh=[]
+        for sgn,ln in ((1,4.5),(-1,3.2)):
+            dirv=tg_+np.array([0,0.25*sgn,0]); dirv/=np.linalg.norm(dirv)
+            for u_ in np.arange(0,ln,0.12): hh.append(pt+dirv*u_+np.array([0,0.4*sgn*u_/ln,0]))
+        hh=np.array(hh); layers.append(dict(P=hh,N=np.tile(np.array([[0,0,1.0]]),(len(hh),1)),kind='hair',S=np.zeros((len(hh),2)),hl=hl,world=True))
     cord=[]
     for a_ in np.linspace(0,2*math.pi,260,endpoint=False):
         cord.append([4.2*math.sin(a_)*0.9, 1.0-(1.0-math.cos(a_))*4.6, 1.0*math.sin(2*a_)])
@@ -74,16 +103,16 @@ def render(phi,theta,roll,bend=(0.0,0.0),press=0.0,persp=0.0,tipxy=(64,150)):
     col=np.zeros((Hs,Ws,3),np.uint8); alpha=np.zeros((Hs,Ws),bool)
     allp=[];alln=[];allk=[];alls=[]
     kid={'wood':0,'brass':1,'ink':2,'cord':3,'hair':4}
-    tip_local=np.array([0,LEN_H+LEN_F+hl,0.0])
     for L in layers:
         P,N,kind=L['P'],L['N'],L['kind']
-        wp=P@R.T
-        if kind in ('ink','hair'):
-            t=np.clip((P[:,1]-LEN_H-LEN_F)/L['hl'],0,1)
-            wp[:,0]+=bend[0]*BEND_K*t**2; wp[:,1]+=bend[1]*BEND_K*t**2
-        allp.append(wp);alln.append(N@R.T);allk.append(np.full(len(P),kid[kind]));alls.append(L['S'] if L['S'].ndim==2 else np.zeros((len(P),2)))
+        if L.get('world'): wp=P.copy(); wnn=N
+        else: wp=P@R.T; wnn=N@R.T
+        allp.append(wp);alln.append(wnn);allk.append(np.full(len(P),kid[kind]));alls.append(L['S'] if L['S'].ndim==2 else np.zeros((len(P),2)))
     wp=np.concatenate(allp);wn=np.concatenate(alln);wk=np.concatenate(allk);ws=np.concatenate(alls)
-    tipw=tip_local@R.T+np.array([bend[0]*BEND_K,bend[1]*BEND_K,0])
+    # the anchor: the tip in the air, sliding to the centre of the fan on the page as the brush is pressed (continuous)
+    tip_air=spine_air_end=Fw+dw*hl+np.array([bend[0]*BEND_K,bend[1]*BEND_K,0])
+    contact=spine(0.5) if wmix>0 else tip_air
+    tipw=(1-wmix)*tip_air+wmix*spine(0.5)
     sc=1.0+persp*(wp[:,2]/60.0); tsc=1.0+persp*tipw[2]/60.0
     sx=wp[:,0]*sc-tipw[0]*tsc+tipxy[0]; sy=wp[:,1]*sc-tipw[1]*tsc+tipxy[1]
     # keep only the faces turned towards the viewer (no see-through speckle)
