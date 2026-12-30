@@ -354,4 +354,46 @@ void main() {
       }
     });
   }
+
+  // The manager (30 December): on a small phone with large words (360x640,
+  // text x1.3, bars 24/48, French), the banner gives way first, so the gain
+  // and the cost show together above Swear, for every oath. Played in the
+  // app: the floor's page around the oath is what leaves it its room.
+  for (final clan in ['dominion', 'vigil', 'compact', 'mire', 'crows']) {
+    testWidgets('$clan: the gain and the cost above Swear, 360x640 x1.3 FR',
+        (t) async {
+      await t.runAsync(loadAppFonts);
+      rootBundle.clear();
+      InkSprites.reset();
+      final at = towerStart(
+          seed: 5, raceId: 'human', professionId: 'mage', data: data152);
+      final run = at.copyWith(
+          status: TowerStatus.choosing,
+          table: TowerTableKind.oath,
+          offer: [TowerReward(TowerRewardKind.clanOath, id: clan)]);
+      final rig = Rig152(t, '', AppLanguage.fr);
+      await rig.boot(runPrefs152(run), size: const Size(360, 640));
+      await rig.openTower();
+      await rig.settle(16);
+      usePhone(t, const Size(360, 640), bars: (24, 48));
+      t.platformDispatcher.textScaleFactorTestValue = 1.3;
+      await rig.settle(10);
+      final swearF = find.byWidgetPredicate((w) =>
+          w.key is ValueKey &&
+          (w.key! as ValueKey)
+              .value
+              .toString()
+              .startsWith('tower_oath_swear_'));
+      expect(swearF, findsOneWidget, reason: '$clan: ${rig.errors.join()}');
+      final swear = t.getRect(swearF);
+      expect(t.getRect(find.byKey(const Key('tower_oath_cost'))).bottom,
+          lessThanOrEqualTo(swear.top),
+          reason: '$clan: the cost is above Swear');
+      expect(t.getRect(find.byKey(const Key('tower_oath_gain'))).top,
+          greaterThanOrEqualTo(24),
+          reason: '$clan: the gain is in sight');
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 5));
+    });
+  }
 }

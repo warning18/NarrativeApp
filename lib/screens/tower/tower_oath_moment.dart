@@ -93,14 +93,14 @@ class _State extends ConsumerState<TowerOathMoment> {
     return [
       SizedBox(height: short ? 8 : 16),
       // The banner takes the height left once the words, the panel and the
-      // answers are laid out: 260 at most, 134 at least (then the middle
+      // answers are laid out: 260 at most, 90 at least, so gain and cost show together on a small phone (then the middle
       // scrolls). What is left over sits above it.
       if (banner != null)
         Expanded(
           child: Align(
             alignment: Alignment.bottomCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 134, maxHeight: 260),
+              constraints: const BoxConstraints(minHeight: 90, maxHeight: 260),
               child: CustomSingleChildLayout(
                 delegate: const _BannerRoom(),
                 child: FittedBox(
