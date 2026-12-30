@@ -1934,15 +1934,17 @@ extension _FightView on _FightScreenState {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
+                  // A little tighter than the old sheet (the user's note of 30
+                  // December 2026): a skill with a status reads whole at 384.
                   Container(
-                    width: 32,
-                    height: 32,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       color: _faceKindOf(face).color.withValues(alpha: 0.16),
                       border: Border.all(color: accent, width: 2),
                     ),
-                    child: Center(child: _buildFaceGlyph(face, size: 22)),
+                    child: Center(child: _buildFaceGlyph(face, size: 20)),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -1968,7 +1970,7 @@ extension _FightView on _FightScreenState {
                     ),
                   ),
                 ]),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 // The faces: one row up to six, two rows from seven (an 8, 10
                 // or 12-face die), every tile square, none squeezed.
                 if (faces.isNotEmpty)
@@ -1976,7 +1978,7 @@ extension _FightView on _FightScreenState {
                     final perRow = faces.length <= 6
                         ? faces.length
                         : (faces.length / 2).ceil();
-                    final tile = min(faces.length <= 6 ? 46.0 : 34.0,
+                    final tile = min(faces.length <= 6 ? 38.0 : 34.0,
                         box.maxWidth / perRow - 6);
                     Widget cell(int i) => _buildMiniFace(faces[i], i,
                         i == rolled.faceIndex, accent, actor, sheetContext,
@@ -2000,7 +2002,7 @@ extension _FightView on _FightScreenState {
                         ),
                     ]);
                   }),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (element != 'None') ...[
                     Padding(

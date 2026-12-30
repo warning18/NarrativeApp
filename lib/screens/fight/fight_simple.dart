@@ -1065,6 +1065,9 @@ extension _FightSimple on _FightScreenState {
                                         child: _HitFlash(
                                             hp: e.currentHealth,
                                             child: _SceneFigure(
+                                                shadow:
+                                                    !foePlaceOf(spots[i].stance)
+                                                        .shadow,
                                                 asset: bossSouthAsset(
                                                         e.enemyId) ??
                                                     _frontAssetOf(e.enemyId) ??
@@ -3018,7 +3021,13 @@ Widget foeFigureOf(String enemyId, {double k = 2}) => _SceneFigure(
     k: k);
 
 class _SceneFigure extends StatelessWidget {
-  const _SceneFigure({required this.asset, required this.k});
+  const _SceneFigure(
+      {required this.asset, required this.k, this.shadow = true});
+
+  /// The soft shadow at its feet: off for a foe in the air, whose shadow is
+  /// the one on the floor under it (one shadow per foe, the user's note of
+  /// 30 December 2026).
+  final bool shadow;
 
   /// Null: no picture of this fighter exists (a last resort no foe reaches
   /// today): a neutral dark silhouette, never someone else's picture.
@@ -3048,16 +3057,17 @@ class _SceneFigure extends StatelessWidget {
             height: h,
             child: Stack(clipBehavior: Clip.none, children: [
               // A soft shadow under the feet.
-              Positioned(
-                  left: w * .1,
-                  width: w * .8,
-                  bottom: -3 * k / 2,
-                  height: 3 * k,
-                  child: const DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: Color(0x55000000),
-                          borderRadius:
-                              BorderRadius.all(Radius.elliptical(60, 20))))),
+              if (shadow)
+                Positioned(
+                    left: w * .1,
+                    width: w * .8,
+                    bottom: -3 * k / 2,
+                    height: 3 * k,
+                    child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: Color(0x55000000),
+                            borderRadius:
+                                BorderRadius.all(Radius.elliptical(60, 20))))),
               Positioned.fill(
                   child: heroBreathAssetOf(asset) != null
                       // The hero seen from behind breathes slowly (fight_hero_breath.dart);
