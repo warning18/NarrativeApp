@@ -465,8 +465,9 @@ Future<TowerPlay> playTower(
             shotRolled = true;
             if (!platesChecked) {
               platesChecked = true;
-              // The plates' bars carry their numbers (v2.10.43); one tap on
-              // the hero's still opens the sheet.
+              // The plates' bars carry their numbers (v2.10.43). One tap on
+              // the hero's opens what acts on them now, a long press the whole
+              // sheet (the user's choice, 30 December 2026).
               final page = FightPageDriver.of(tester, lang);
               note('PAGE ${page.runtimeType}');
               if (page.healthLines().isEmpty) {
@@ -478,18 +479,27 @@ Future<TowerPlay> playTower(
               if (plate.evaluate().length != 1) {
                 note('FINDING plates: ${plate.evaluate().length} hero plates');
               } else {
-                await tester.tap(plate);
-                await settle(6);
-                if (!has('tower_hero_sheet_hp')) {
-                  note('FINDING plates: one tap on the hero shows no health');
-                } else {
-                  await shot('floor-$floorsPlayed-hero-sheet');
-                  await tester.tapAt(const Offset(4, 4));
+                // Closes by its button, and lets the page be pressed again.
+                Future<void> shut(String key, String what) async {
+                  if (!has(key)) {
+                    note('FINDING plates: $what does not open');
+                    return;
+                  }
+                  await tester.tap(find.byKey(const Key('strip_sheet_close')));
                   await settle(6);
-                  if (has('tower_hero_sheet_hp')) {
-                    note('FINDING plates: the hero sheet does not close');
+                  if (has(key)) {
+                    note('FINDING plates: $what does not close');
                   }
                 }
+
+                await tester.tap(plate);
+                await settle(6);
+                await shot('floor-$floorsPlayed-hero-effects');
+                await shut('fight_effects_panel', 'the hero\'s effects');
+                await tester.longPress(plate);
+                await settle(6);
+                await shot('floor-$floorsPlayed-hero-sheet');
+                await shut('tower_hero_sheet_hp', 'the hero\'s sheet');
               }
             }
           }

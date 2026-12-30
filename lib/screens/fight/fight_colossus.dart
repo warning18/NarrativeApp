@@ -66,6 +66,18 @@ int judgeStandingFrameAt(int step) {
   return 0;
 }
 
+/// Art's standing loop of [kind] (v2.10.560: the lantern, Morrow, the hooded
+/// giant and the Void Sovereign), null for the others (the Judge has his own
+/// strip above, the Titan none yet).
+GiantLoop? _loopOf(_Colossus kind) => switch (kind) {
+      _Colossus.lantern => giantLoops['lantern'],
+      _Colossus.statue => giantLoops['morrow'],
+      _Colossus.shroud => giantLoops['shroud'],
+      _Colossus.titan => giantLoops['titan'],
+      _Colossus.hollow => giantLoops['void'],
+      _ => null,
+    };
+
 /// The colossus of [enemyId] (Tower floors 20 and 30, Descent depth 18), or null.
 _Colossus? _colossusOf(String enemyId, {int floor = 0}) => switch (enemyId) {
       'descent_waking_finger' => _Colossus.titan,
@@ -364,7 +376,9 @@ extension _FightColossus on _FightScreenState {
               child: GestureDetector(
                   key: Key('enemy_slot_${foe.key}'),
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => _showEnemySheet(foe),
+                  // A tap: what acts on it now (562); a long press: its
+                  // whole sheet.
+                  onTap: () => _openFoeEffects(foe),
                   onLongPress: () => _showEnemySheet(foe),
                   child: backed(Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -466,7 +480,8 @@ extension _FightColossus on _FightScreenState {
           child: GestureDetector(
               key: const Key('colossus_hero'),
               behavior: HitTestBehavior.opaque,
-              onTap: () => _openHeroSheet(hero, items),
+              // A tap: what acts on him now (562); a long press: his sheet.
+              onTap: () => _openHeroEffects(hero, items),
               onLongPress: () => _openHeroSheet(hero, items),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -1257,20 +1272,12 @@ class _ColossusScene extends StatefulWidget {
 
 class _ColossusSceneState extends State<_ColossusScene>
     with TickerProviderStateMixin {
-  // The idle at half its first pace (the user on 2.10.548, on the Blank
-  // Judge's page: "idle animation is too quick"): the breath 3.4 -> 6.8 s,
-  // the running strips (chains, flame, snow, sand) over 16 s, not 8. The
-  // blows (hand, slash, dust, shake) keep theirs.
-  late final AnimationController _breath = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 6800))
-    ..repeat(reverse: true);
-  late final AnimationController _loop =
-      AnimationController(vsync: this, duration: const Duration(seconds: 16))
-        ..repeat();
-  // The Blank Judge's standing loop (24 s), made only for him.
-  late final AnimationController _standing =
-      AnimationController(vsync: this, duration: const Duration(seconds: 24))
-        ..repeat();
+  // The giants' standing loops (Art's frames and timing: the Judge's 24 s,
+  // the others' in giant_loops.dart); the blows keep their own clocks.
+  late final AnimationController _standing = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: _loopOf(widget.kind)?.loopMs ?? 24000))
+    ..repeat();
   late final AnimationController _hand = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 700));
   late final AnimationController _hurt = AnimationController(
@@ -1303,9 +1310,9 @@ class _ColossusSceneState extends State<_ColossusScene>
 
   @override
   void dispose() {
-    _breath.dispose();
-    _loop.dispose();
-    if (widget.kind == _Colossus.judge) _standing.dispose();
+    if (widget.kind == _Colossus.judge || _loopOf(widget.kind) != null) {
+      _standing.dispose();
+    }
     _hand.dispose();
     _hurt.dispose();
     _slash.dispose();
@@ -1336,16 +1343,32 @@ class _ColossusSceneState extends State<_ColossusScene>
                       filterQuality: FilterQuality.none,
                       gaplessPlayback: true))));
 
-  /// The statue's sand: irregular grains falling from the break at the skull
-  /// to the ledge, a small pile where they land (drawn in code: Art's strip
-  /// read as a dashed line).
-  Widget _sand(double t, bool still) => Positioned(
-      left: 0,
-      top: 0,
-      width: 360,
-      height: 640,
-      child: IgnorePointer(
-          child: CustomPaint(painter: _SandPainter(still ? .37 : t * 6))));
+  /// Frame [i] of [loop]'s sheet over the still: the cell, 2x, at the box's
+  /// place (outside the box the frames are the still's own pixels).
+  Widget _cell(GiantLoop loop, int i) {
+    final (x, y, w, h) = loop.box;
+    final rows = (loop.frames + loop.cols - 1) ~/ loop.cols;
+    return Positioned(
+        key: Key('${loop.name}_frame_$i'),
+        left: x * 2.0,
+        top: y * 2.0,
+        width: w * 2.0,
+        height: h * 2.0,
+        child: ClipRect(
+            child: OverflowBox(
+                alignment: Alignment.topLeft,
+                minWidth: loop.cols * w * 2.0,
+                maxWidth: loop.cols * w * 2.0,
+                minHeight: rows * h * 2.0,
+                maxHeight: rows * h * 2.0,
+                child: Transform.translate(
+                    offset: Offset(-(i % loop.cols) * w * 2.0,
+                        -(i ~/ loop.cols) * h * 2.0),
+                    child: Image.asset('$_dir${loop.sheet}.png',
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none,
+                        gaplessPlayback: true)))));
+  }
 
   /// A strip of four 180 x 320 frames (Art's `_4f` files), frame [i] shown.
   Widget _strip(String name, int i, {int frames = 4, Key? key}) => Positioned(
@@ -1397,7 +1420,6 @@ class _ColossusSceneState extends State<_ColossusScene>
       LayoutBuilder(builder: (context, c) => _buildIn(context, c.biggest));
 
   Widget _buildIn(BuildContext context, Size size) {
-    final titan = widget.kind == _Colossus.titan;
     final kind = widget.kind;
     final top = switch (kind) {
       _Colossus.titan => const Color(0xFFAFC2AF),
@@ -1413,9 +1435,7 @@ class _ColossusSceneState extends State<_ColossusScene>
     final reduced = MediaQuery.of(context).disableAnimations;
     return AnimatedBuilder(
         animation: Listenable.merge([
-          _breath,
-          _loop,
-          if (kind == _Colossus.judge) _standing,
+          if (kind == _Colossus.judge || _loopOf(kind) != null) _standing,
           _hand,
           _hurt,
           _slash,
@@ -1423,17 +1443,11 @@ class _ColossusSceneState extends State<_ColossusScene>
           _shake
         ]),
         builder: (context, _) {
-          final b = reduced ? 0.0 : _breath.value;
           final hk = reduced ? 0.0 : sin(_hand.value * pi);
           final shakeDx = reduced
               ? 0.0
               : sin(_shake.value * pi * 10) * 5 * (1 - _shake.value);
           final recoil = reduced ? 0.0 : sin(_hurt.value * pi);
-          // Frames of a running strip: about 3 fps over the 16 s loop.
-          final frame = reduced ? 0 : (_loop.value * 48).floor() % 4;
-          final frame6 = reduced ? 0 : (_loop.value * 72).floor() % 6;
-          final frame8 = reduced ? 0 : (_loop.value * 64).floor() % 8;
-          final turn = reduced ? 0.0 : sin(_loop.value * 2 * pi);
           // The Judge standing breathes on Art's own 24 s loop; the still
           // (frame 0) with Reduce Motion or the idle setting off.
           final judgeMoves = kind == _Colossus.judge &&
@@ -1443,6 +1457,14 @@ class _ColossusSceneState extends State<_ColossusScene>
           final judgeFrame = judgeMoves
               ? judgeStandingFrameAt(
                   (_standing.value * judgeStandingSteps).floor())
+              : 0;
+          // The other giants on Art's loops (the same gates).
+          final loop = _loopOf(kind);
+          final loopFrame = loop != null &&
+                  !reduced &&
+                  heroAnimOn &&
+                  ProviderScope.containerOf(context).read(heroIdleAnimProvider)
+              ? loop.frameAt((_standing.value * loop.steps).floor())
               : 0;
           final margin = max(0.0, (size.width - 360) / 2);
           Widget composite() => ColorFiltered(
@@ -1458,51 +1480,39 @@ class _ColossusSceneState extends State<_ColossusScene>
                           ? top
                           : null,
                       () => [
-                            if (titan) ...[
-                              _layer('titan_base'),
-                              _layer('titan_head_shoulders',
-                                  shift: Offset(0, -b)),
-                              _layer('titan_cracks_gold'),
-                              _layer('titan_cracks_gold_bright',
-                                  alpha: .15 + .85 * b),
-                              _layer('titan_hand',
-                                  shift: Offset(-10 * hk, 24 * hk),
-                                  scale: 1 + .3 * hk,
-                                  about: const Alignment(.22, .19)),
+                            if (kind == _Colossus.titan) ...[
+                              // The standing Titan on Art's loop: his blow is
+                              // the dust, the shake and the flash, as the
+                              // other giants'.
+                              _layer(loop!.still),
+                              _cell(loop, loopFrame),
                             ] else if (kind == _Colossus.statue) ...[
-                              _layer('crumb_base'),
-                              _sand(_loop.value, reduced),
-                              _layer('crumb_eye_lit', alpha: .3 + .7 * b),
-                              _layer('crumb_hand',
-                                  shift: Offset(0, 14 * hk),
-                                  scale: 1 + .15 * hk,
-                                  about: const Alignment(.2, .2)),
+                              _layer(loop!.still),
+                              _cell(loop, loopFrame),
+                              // The hand is the still's own at rest.
+                              if (hk > 0)
+                                _layer('crumb_hand',
+                                    shift: Offset(0, 14 * hk),
+                                    scale: 1 + .15 * hk,
+                                    about: const Alignment(.2, .2)),
                             ] else if (kind == _Colossus.judge) ...[
                               _strip('judge_standing_9f', judgeFrame,
                                   frames: 9,
                                   key: Key('judge_standing_frame_$judgeFrame')),
-                            ] else if (kind == _Colossus.lantern) ...[
-                              _layer('lantern_base'),
-                              _layer('lantern_glow'),
-                              _layer('lantern_glow_bright', alpha: b),
-                              _strip('lantern_flame_6f', frame6, frames: 6),
-                              _layer('lantern_head', shift: Offset(0, -b)),
-                            ] else if (kind == _Colossus.shroud) ...[
-                              _layer('shroud_base'),
-                              _strip('shroud_snow_8f', frame8, frames: 8),
-                              _layer('shroud_head', shift: Offset(0, -b)),
+                            ] else if (kind == _Colossus.lantern ||
+                                kind == _Colossus.shroud) ...[
+                              _layer(loop!.still),
+                              _cell(loop, loopFrame),
                             ] else ...[
-                              _layer('hollow_base'),
-                              _layer('hollow_mask',
-                                  shift: Offset(turn * .5, 0)),
-                              _layer('hollow_stairs'),
-                              _layer('hollow_stairs_glow',
-                                  alpha: .5 + .5 * turn),
-                              _strip('hollow_sand_column_4f', frame),
-                              _layer('hollow_arm',
-                                  shift: Offset(-10 * hk, 20 * hk),
-                                  scale: 1 + .2 * hk,
-                                  about: const Alignment(.2, .2)),
+                              _layer(loop!.still),
+                              _cell(loop, loopFrame),
+                              // The arm's blow stays code; at rest it is the
+                              // still's own.
+                              if (hk > 0)
+                                _layer('hollow_arm',
+                                    shift: Offset(-10 * hk, 20 * hk),
+                                    scale: 1 + .2 * hk,
+                                    about: const Alignment(.2, .2)),
                             ],
                           ])));
           final below = max(0.0, size.height - skyH - 640);
@@ -1574,12 +1584,17 @@ class _ColossusSceneState extends State<_ColossusScene>
                                       heightFactor: 2 / 640,
                                       child: Image.asset(
                                           '${_ColossusSceneState._dir}${switch (kind) {
-                                            _Colossus.titan => 'titan_base',
-                                            _Colossus.statue => 'crumb_base',
-                                            _Colossus.hollow => 'hollow_base',
+                                            _Colossus.titan =>
+                                              'giant_titan_still',
+                                            _Colossus.statue =>
+                                              'giant_morrow_still',
+                                            _Colossus.hollow =>
+                                              'giant_void_still',
                                             _Colossus.judge => 'judge_standing',
-                                            _Colossus.lantern => 'lantern_base',
-                                            _Colossus.shroud => 'shroud_base',
+                                            _Colossus.lantern =>
+                                              'giant_lantern_still',
+                                            _Colossus.shroud =>
+                                              'giant_shroud_still',
                                           }}.png',
                                           width: 360,
                                           height: 640,
@@ -1662,45 +1677,4 @@ class _ColossusFxPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ColossusFxPainter old) =>
       old.slash != slash || old.dust != dust || old.hero != hero;
-}
-
-/// Grains falling in the dark crack of the statue (native x 106-114, from the
-/// break at y 94 to the ledge at y 272), and the pile they make there.
-class _SandPainter extends CustomPainter {
-  _SandPainter(this.phase);
-
-  final double phase;
-
-  static const _sand = Color(0xFFD9A878);
-  static const _shade = Color(0xFFA9774F);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..isAntiAlias = false;
-    const top = 94.0, ground = 272.0;
-    for (var i = 0; i < 16; i++) {
-      final seed = (i * 0.6180339) % 1.0;
-      final t = (phase * (0.8 + 0.4 * ((i * 37) % 7) / 7) + seed) % 1.0;
-      final y = top +
-          (ground - top) * t * t.clamp(0.0, 1.0) * 0.35 +
-          (ground - top) * t * 0.65;
-      final x = 106 + 8 * ((i * 53) % 11) / 11 + 1.5 * sin(t * 9 + i);
-      final big = i % 3 == 0 ? 2.0 : 1.0;
-      paint.color = i.isEven ? _sand : _shade;
-      canvas.drawRect(
-          Rect.fromLTWH(
-              x.floorToDouble() * 2, y.floorToDouble() * 2, big * 2, big * 2),
-          paint);
-    }
-    // The pile: a small mound, wider than it is high.
-    paint.color = _shade;
-    canvas.drawRect(const Rect.fromLTWH(98 * 2, 270 * 2, 24 * 2, 3 * 2), paint);
-    paint.color = _sand;
-    canvas.drawRect(
-        const Rect.fromLTWH(102 * 2, 268 * 2, 16 * 2, 2 * 2), paint);
-    canvas.drawRect(const Rect.fromLTWH(106 * 2, 266 * 2, 8 * 2, 2 * 2), paint);
-  }
-
-  @override
-  bool shouldRepaint(_SandPainter old) => old.phase != phase;
 }

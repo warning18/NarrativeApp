@@ -62,13 +62,18 @@ void main() {
               .evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
         ];
-        await tester.tap(
-            switch (what) {
-              'hero' => keyed((k) => k.startsWith('party_slot_')).first,
-              'foe' => keyed((k) => k.startsWith('simple_foe_')).first,
-              _ => keyed((k) => k.startsWith('die_tile_')).first,
-            },
-            warnIfMissed: false);
+        // The hero's whole sheet is his plate's long press (562: a tap
+        // shows what acts on him now).
+        if (what == 'hero') {
+          await tester
+              .longPress(keyed((k) => k.startsWith('party_slot_')).first);
+        } else {
+          await tester.tap(
+              what == 'foe'
+                  ? keyed((k) => k.startsWith('simple_foe_')).first
+                  : keyed((k) => k.startsWith('die_tile_')).first,
+              warnIfMissed: false);
+        }
         if (what == 'die') {
           await tester.longPress(keyed((k) => k.startsWith('die_tile_')).first);
         }

@@ -4103,6 +4103,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Take',
     AppLanguage.fr: 'Prendre',
   },
+  'tower_new_stamp': {
+    AppLanguage.en: 'NEW',
+    AppLanguage.fr: 'NOUVEAU',
+  },
+  'tower_new_said': {
+    AppLanguage.en: 'New',
+    AppLanguage.fr: 'Nouveau',
+  },
   'tower_swipe_hint': {
     AppLanguage.en: 'Tap a card, or swipe it up to take it.',
     AppLanguage.fr:
@@ -16382,6 +16390,911 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'effect_popin_close': {
     AppLanguage.en: 'Tap anywhere to close.',
     AppLanguage.fr: 'Touchez ailleurs pour fermer.',
+  },
+  // The fight effects' glossary (562): name, one line, the detail. Words by
+  // Narrative (docs/proposals/effects-glossary.md), rules by Core; the
+  // figures are filled from the live rules.
+  'glossary_poison': {
+    AppLanguage.en: 'Poison',
+    AppLanguage.fr: 'Poison',
+  },
+  'glossary_poison_line': {
+    AppLanguage.en: 'Loses health at the start of its turn.',
+    AppLanguage.fr: 'Perd de la santé au début de son tour.',
+  },
+  'glossary_poison_detail': {
+    AppLanguage.en:
+        'Takes damage at the start of each of its turns, for a few turns. One poison at a time: a new one replaces the old. A cleanse or an Antidote ends it.',
+    AppLanguage.fr:
+        'Subit des dégâts au début de chacun de ses tours, pendant quelques tours. Un seul poison à la fois : un nouveau remplace l’ancien. Un remède ou un antidote le fait cesser.',
+  },
+  'glossary_burn': {
+    AppLanguage.en: 'Burn',
+    AppLanguage.fr: 'Brûlure',
+  },
+  'glossary_burn_line': {
+    AppLanguage.en: 'Fire damage at the start of its turn.',
+    AppLanguage.fr: 'Dégâts de feu au début de son tour.',
+  },
+  'glossary_burn_detail': {
+    AppLanguage.en:
+        'Takes fire damage at the start of each of its turns. A new burn never cools a bigger one: the stronger and the longer is kept. Water or Ice puts it out.',
+    AppLanguage.fr:
+        'Subit des dégâts de feu au début de chacun de ses tours. Une nouvelle brûlure ne refroidit jamais une plus forte : la plus forte et la plus longue est gardée. L’eau ou la glace l’éteint.',
+  },
+  'glossary_stun': {
+    AppLanguage.en: 'Stun',
+    AppLanguage.fr: 'Étourdissement',
+  },
+  'glossary_stun_line': {
+    AppLanguage.en: 'Loses its next turn.',
+    AppLanguage.fr: 'Perd son prochain tour.',
+  },
+  'glossary_stun_detail': {
+    AppLanguage.en:
+        'A stunned hero does not roll. A stunned enemy makes no move and drops a blow it was winding up. It lasts one turn.',
+    AppLanguage.fr:
+        'Un héros étourdi ne lance pas son dé. Un ennemi étourdi n’agit pas et perd le coup qu’il préparait. Cela dure un tour.',
+  },
+  'glossary_weaken': {
+    AppLanguage.en: 'Weaken',
+    AppLanguage.fr: 'Affaiblissement',
+  },
+  'glossary_weaken_line': {
+    AppLanguage.en: 'Its hits deal less damage.',
+    AppLanguage.fr: 'Ses coups font moins de dégâts.',
+  },
+  'glossary_weaken_detail': {
+    AppLanguage.en:
+        'Cuts every hit it deals by a share, for a few turns. A new weaken replaces the old one. Several sources of weakness add up.',
+    AppLanguage.fr:
+        'Réduit d’une part chaque coup qu’il inflige, pendant quelques tours. Un nouvel affaiblissement remplace l’ancien. Plusieurs sources de faiblesse s’additionnent.',
+  },
+  'glossary_frozen': {
+    AppLanguage.en: 'Frozen',
+    AppLanguage.fr: 'Gel',
+  },
+  'glossary_frozen_line': {
+    AppLanguage.en: 'Loses its next turn, and shatters.',
+    AppLanguage.fr: 'Perd son prochain tour, et se brise.',
+  },
+  'glossary_frozen_detail': {
+    AppLanguage.en:
+        'A frozen fighter loses its next turn. A blow with no element shatters the ice and lands as a sure critical. Fire melts it.',
+    AppLanguage.fr:
+        'Un combattant gelé perd son prochain tour. Un coup sans élément brise la glace et frappe en critique assuré. Le feu la fait fondre.',
+  },
+  'glossary_shrugged': {
+    AppLanguage.en: 'Quick recovery',
+    AppLanguage.fr: 'Remise sur pied',
+  },
+  'glossary_shrugged_line': {
+    AppLanguage.en: 'A long stun costs you one round only.',
+    AppLanguage.fr: 'Un long étourdissement ne vous coûte qu’une manche.',
+  },
+  'glossary_shrugged_detail': {
+    AppLanguage.en:
+        'In the Tower and the Descent, a hero who lost the last round and is still stunned or frozen gets back up: the second turn is not lost. Foes and companions do not. The fight log says “No effect!” when it happens.',
+    AppLanguage.fr:
+        'Dans la Tour et la Descente, un héros qui a perdu la manche précédente et reste étourdi ou gelé se relève : le second tour n’est pas perdu. Les ennemis et les compagnons n’en profitent pas. Le journal du combat dit « Sans effet ! » quand cela arrive.',
+  },
+  'glossary_chill': {
+    AppLanguage.en: 'Chill',
+    AppLanguage.fr: 'Froid',
+  },
+  'glossary_chill_line': {
+    AppLanguage.en: 'Ice builds Chill. Enough freezes.',
+    AppLanguage.fr: 'La glace donne du Froid. Assez, et ça gèle.',
+  },
+  'glossary_chill_detail': {
+    AppLanguage.en:
+        'Each Ice hit adds a stack, and each stack cuts the carrier’s hits. At {n} stacks it freezes and the stacks clear. It loses one stack each turn, and a Fire hit melts it.',
+    AppLanguage.fr:
+        'Chaque coup de glace ajoute un cumul, et chaque cumul réduit les coups de la cible. À {n} cumuls elle gèle et les cumuls disparaissent. Elle perd un cumul par tour, et un coup de feu le fait fondre.',
+  },
+  'glossary_charge': {
+    AppLanguage.en: 'Charge',
+    AppLanguage.fr: 'Charge',
+  },
+  'glossary_charge_line': {
+    AppLanguage.en: 'Lightning builds Charge. Enough stuns.',
+    AppLanguage.fr: 'La foudre donne de la Charge. Assez, et ça étourdit.',
+  },
+  'glossary_charge_detail': {
+    AppLanguage.en:
+        'Each Lightning hit adds a stack. At {n} stacks the charge goes off and the carrier is shocked: it loses a turn. It loses one stack each turn.',
+    AppLanguage.fr:
+        'Chaque coup de foudre ajoute un cumul. À {n} cumuls la charge se décharge et la cible est électrisée : elle perd un tour. Elle perd un cumul par tour.',
+  },
+  'glossary_shocked': {
+    AppLanguage.en: 'Shocked',
+    AppLanguage.fr: 'Électrisé',
+  },
+  'glossary_shocked_line': {
+    AppLanguage.en: 'A discharged Charge: it loses a turn.',
+    AppLanguage.fr: 'Une Charge déchargée : un tour perdu.',
+  },
+  'glossary_shocked_detail': {
+    AppLanguage.en:
+        'Charge that went off. The carrier loses its next turn, like a stun. A boss or a foe in phases resists it.',
+    AppLanguage.fr:
+        'Une Charge qui s’est déchargée. La cible perd son prochain tour, comme un étourdissement. Un boss ou un ennemi à phases y résiste.',
+  },
+  'glossary_conduct': {
+    AppLanguage.en: 'Conduct (Water + Lightning)',
+    AppLanguage.fr: 'Conduction (eau + foudre)',
+  },
+  'glossary_conduct_line': {
+    AppLanguage.en: 'Water then Lightning: a bigger hit that chains.',
+    AppLanguage.fr: 'Eau puis foudre : un coup plus fort, qui se propage.',
+  },
+  'glossary_conduct_detail': {
+    AppLanguage.en:
+        'A foe marked by one element is hit by its partner. The hit gains a share, and part of it jumps to the other foes. The mark is used up.',
+    AppLanguage.fr:
+        'Un ennemi marqué par un élément reçoit son partenaire. Le coup gagne une part, et une partie passe aux autres ennemis. La marque est consommée.',
+  },
+  'glossary_shatter': {
+    AppLanguage.en: 'Shatter (Fire + Ice)',
+    AppLanguage.fr: 'Éclatement (feu + glace)',
+  },
+  'glossary_shatter_line': {
+    AppLanguage.en: 'Fire and Ice: a bigger hit, and its guard breaks.',
+    AppLanguage.fr: 'Feu et glace : un coup plus fort, la garde brisée.',
+  },
+  'glossary_shatter_detail': {
+    AppLanguage.en:
+        'A foe marked by Fire or Ice is hit by the other. The hit gains a share and the foe’s guard breaks. The mark is used up.',
+    AppLanguage.fr:
+        'Un ennemi marqué par le feu ou la glace reçoit l’autre. Le coup gagne une part et la garde de l’ennemi se brise. La marque est consommée.',
+  },
+  'glossary_firestorm': {
+    AppLanguage.en: 'Firestorm (Fire + Wind)',
+    AppLanguage.fr: 'Tempête de feu (feu + vent)',
+  },
+  'glossary_firestorm_line': {
+    AppLanguage.en: 'Fire and Wind: a bigger hit that spreads.',
+    AppLanguage.fr: 'Feu et vent : un coup plus fort qui s’étend.',
+  },
+  'glossary_firestorm_detail': {
+    AppLanguage.en:
+        'The partner element lands in the same round or the next. The hit gains a share and half of it splashes to every other foe.',
+    AppLanguage.fr:
+        'L’élément partenaire arrive dans la même manche ou la suivante. Le coup gagne une part, et la moitié éclabousse tous les autres ennemis.',
+  },
+  'glossary_freeze': {
+    AppLanguage.en: 'Freeze (Water + Ice)',
+    AppLanguage.fr: 'Gel (eau + glace)',
+  },
+  'glossary_freeze_line': {
+    AppLanguage.en: 'Water and Ice: the foe loses a turn.',
+    AppLanguage.fr: 'Eau et glace : l’ennemi perd un tour.',
+  },
+  'glossary_freeze_detail': {
+    AppLanguage.en:
+        'The partner element lands in time and the foe is stunned for a turn. A boss or a foe in phases resists.',
+    AppLanguage.fr:
+        'L’élément partenaire arrive à temps et l’ennemi est étourdi un tour. Un boss ou un ennemi à phases y résiste.',
+  },
+  'glossary_sandblast': {
+    AppLanguage.en: 'Sandblast (Earth + Wind)',
+    AppLanguage.fr: 'Tempête de sable (terre + vent)',
+  },
+  'glossary_sandblast_line': {
+    AppLanguage.en: 'Earth and Wind: the foe hits less.',
+    AppLanguage.fr: 'Terre et vent : l’ennemi frappe moins fort.',
+  },
+  'glossary_sandblast_detail': {
+    AppLanguage.en:
+        'The partner element lands in time and the foe is weakened for a couple of turns.',
+    AppLanguage.fr:
+        'L’élément partenaire arrive à temps et l’ennemi est affaibli pendant deux tours.',
+  },
+  'glossary_eclipse': {
+    AppLanguage.en: 'Eclipse (Light + Void)',
+    AppLanguage.fr: 'Éclipse (lumière + vide)',
+  },
+  'glossary_eclipse_line': {
+    AppLanguage.en: 'Light and Void: a much bigger hit.',
+    AppLanguage.fr: 'Lumière et vide : un coup bien plus fort.',
+  },
+  'glossary_eclipse_detail': {
+    AppLanguage.en:
+        'The partner element lands in time and the hit doubles. The mark is used up.',
+    AppLanguage.fr:
+        'L’élément partenaire arrive à temps et le coup double. La marque est consommée.',
+  },
+  'glossary_momentum': {
+    AppLanguage.en: 'Momentum',
+    AppLanguage.fr: 'Élan',
+  },
+  'glossary_momentum_line': {
+    AppLanguage.en: 'Each hit builds it; full, a sure critical.',
+    AppLanguage.fr: 'Chaque coup le fait monter ; plein, un critique sûr.',
+  },
+  'glossary_momentum_detail': {
+    AppLanguage.en:
+        'Every hit you land adds one, spells too. When it is full, the next strike is a sure critical and Momentum falls to nothing. A blow that hurts you takes one away.',
+    AppLanguage.fr:
+        'Chaque coup que vous portez en ajoute un, les sorts aussi. Quand il est plein, le prochain coup est un critique sûr et l’Élan retombe à zéro. Un coup qui vous blesse en retire un.',
+  },
+  'glossary_block': {
+    AppLanguage.en: 'Block',
+    AppLanguage.fr: 'Blocage',
+  },
+  'glossary_block_line': {
+    AppLanguage.en: 'Goes into your armour meter.',
+    AppLanguage.fr: 'Va dans votre jauge d’armure.',
+  },
+  'glossary_block_detail': {
+    AppLanguage.en:
+        'Your block goes into your armour meter, and what is left stays there for the fight. It counts double against a blow a foe is winding up.',
+    AppLanguage.fr:
+        'Votre blocage va dans votre jauge d’armure, et ce qui reste y demeure pour le combat. Il compte double contre un coup qu’un ennemi prépare.',
+  },
+  'glossary_armour_meter': {
+    AppLanguage.en: 'Armour meter',
+    AppLanguage.fr: 'Jauge d’armure',
+  },
+  'glossary_armour_meter_line': {
+    AppLanguage.en: 'Your armour soaks blows before health.',
+    AppLanguage.fr: 'L’armure absorbe les coups avant la santé.',
+  },
+  'glossary_armour_meter_detail': {
+    AppLanguage.en:
+        'In the Tower it fills from armour and from the round’s block. Each blow drains the meter first. It lasts the whole fight.',
+    AppLanguage.fr:
+        'Dans la Tour, elle se remplit avec l’armure et le blocage de la manche. Chaque coup vide d’abord la jauge. Elle dure tout le combat.',
+  },
+  'glossary_fury': {
+    AppLanguage.en: 'Fury',
+    AppLanguage.fr: 'Fureur',
+  },
+  'glossary_fury_line': {
+    AppLanguage.en: 'Fills as you hit. Full, the next blow is huge.',
+    AppLanguage.fr: 'Monte à chaque coup. Pleine, le prochain est énorme.',
+  },
+  'glossary_fury_detail': {
+    AppLanguage.en:
+        'The Carver. It fills as damaging faces land, and when a foe’s blow gets through. When it is full, the next damaging face is a heavy blow and Fury empties. It lasts the fight.',
+    AppLanguage.fr:
+        'Le Graveur. Elle monte quand une face qui frappe est jouée, et quand le coup d’un ennemi passe. Pleine, la prochaine face qui frappe est un coup lourd et la Fureur se vide. Elle dure le combat.',
+  },
+  'glossary_edge': {
+    AppLanguage.en: 'Edge',
+    AppLanguage.fr: 'Fil',
+  },
+  'glossary_edge_line': {
+    AppLanguage.en: 'Fills as you strike. Full, two sure crits.',
+    AppLanguage.fr: 'Monte à chaque frappe. Plein, deux critiques sûrs.',
+  },
+  'glossary_edge_detail': {
+    AppLanguage.en:
+        'The Inker. Every blow strikes twice. Edge fills as strikes land. When it is full, both hits of the next strike are sure critical hits and Edge empties.',
+    AppLanguage.fr:
+        'L’Encreur. Chaque coup frappe deux fois. Le Fil monte à chaque frappe. Plein, les deux touches de la prochaine frappe sont des critiques sûrs et le Fil se vide.',
+  },
+  'glossary_aim': {
+    AppLanguage.en: 'Aim',
+    AppLanguage.fr: 'Visée',
+  },
+  'glossary_aim_line': {
+    AppLanguage.en: 'Fills as you strike. Full, a Called Shot.',
+    AppLanguage.fr: 'Monte à chaque frappe. Pleine, un tir visé.',
+  },
+  'glossary_aim_detail': {
+    AppLanguage.en:
+        'The Tracker. You see the die’s next face. Aim fills as strikes land. When it is full, the next strike is a Called Shot that pierces armour. One strike too many scatters it.',
+    AppLanguage.fr:
+        'Le Pisteur. Vous voyez la prochaine face du dé. La Visée monte à chaque frappe. Pleine, la prochaine frappe est un tir visé qui perce l’armure. Une frappe de trop la disperse.',
+  },
+  'glossary_ink': {
+    AppLanguage.en: 'Ink',
+    AppLanguage.fr: 'Encre',
+  },
+  'glossary_ink_line': {
+    AppLanguage.en: 'Mana faces fill it. Spells spend it.',
+    AppLanguage.fr: 'Les faces de mana la remplissent. Les sorts la dépensent.',
+  },
+  'glossary_ink_detail': {
+    AppLanguage.en:
+        'The Drawer. A mana face pours ink into the pool as it lands, even on a reroll. Spells are cast from it between rolls. Ink past the top is lost.',
+    AppLanguage.fr:
+        'Le Dessinateur. Une face de mana verse de l’encre dans la réserve dès qu’elle tombe, même relancée. Les sorts se lancent avec elle entre deux lancers. L’encre au-delà du plafond est perdue.',
+  },
+  'glossary_brittle_page': {
+    AppLanguage.en: 'Brittle Page',
+    AppLanguage.fr: 'Page cassante',
+  },
+  'glossary_brittle_page_line': {
+    AppLanguage.en: 'A frozen foe takes more from you.',
+    AppLanguage.fr: 'Un ennemi gelé subit plus de vos coups.',
+  },
+  'glossary_brittle_page_detail': {
+    AppLanguage.en:
+        'The Drawer’s passive. A foe frozen by Chill takes more damage from your hits and spells.',
+    AppLanguage.fr:
+        'Passif du Dessinateur. Un ennemi gelé par le Froid subit plus de dégâts de vos coups et de vos sorts.',
+  },
+  'glossary_watchfire': {
+    AppLanguage.en: 'Watchfire',
+    AppLanguage.fr: 'Feu de veille',
+  },
+  'glossary_watchfire_line': {
+    AppLanguage.en: 'Heals past full feed a fire that soaks blows.',
+    AppLanguage.fr: 'Un soin en trop nourrit un feu qui absorbe les coups.',
+  },
+  'glossary_watchfire_detail': {
+    AppLanguage.en:
+        'The Kindler. Healing past full feeds the fire. The fire soaks foes’ blows, and at the end of the round what is left burns the foe.',
+    AppLanguage.fr:
+        'L’Attiseur. Le soin au-delà du maximum nourrit le feu. Le feu absorbe les coups des ennemis, et à la fin de la manche ce qui reste brûle l’ennemi.',
+  },
+  'glossary_oath_dominion': {
+    AppLanguage.en: 'Dominion’s oath',
+    AppLanguage.fr: 'Serment du Domaine',
+  },
+  'glossary_oath_dominion_line': {
+    AppLanguage.en: 'Hit harder, roll less.',
+    AppLanguage.fr: 'Frappez plus fort, lancez moins.',
+  },
+  'glossary_oath_dominion_detail': {
+    AppLanguage.en:
+        'Attacks and skills hit harder. You get one roll fewer each round. It grows after the guardians of floors {a} and {b}.',
+    AppLanguage.fr:
+        'Les attaques et les compétences frappent plus fort. Vous avez un lancer de moins par manche. Il grandit après les gardiens des étages {a} et {b}.',
+  },
+  'glossary_oath_vigil': {
+    AppLanguage.en: 'Vigil’s oath',
+    AppLanguage.fr: 'Serment de la Veille',
+  },
+  'glossary_oath_vigil_line': {
+    AppLanguage.en: 'Heal each round, hit less.',
+    AppLanguage.fr: 'Soin à chaque manche, coups moins forts.',
+  },
+  'glossary_oath_vigil_detail': {
+    AppLanguage.en:
+        'You heal a little as each round opens. Your hits deal less. It grows after the guardians of floors {a} and {b}.',
+    AppLanguage.fr:
+        'Vous vous soignez un peu à chaque début de manche. Vos coups infligent moins. Il grandit après les gardiens des étages {a} et {b}.',
+  },
+  'glossary_oath_compact': {
+    AppLanguage.en: 'Compact’s oath: Riposte',
+    AppLanguage.fr: 'Serment du Pacte : Riposte',
+  },
+  'glossary_oath_compact_line': {
+    AppLanguage.en: 'What you block, you strike back with.',
+    AppLanguage.fr: 'Ce que vous bloquez, vous le rendez.',
+  },
+  'glossary_oath_compact_detail': {
+    AppLanguage.en:
+        'A share of what blocks, parries and armour stop is stored. It is added to your next hit that lands. Your hits deal less.',
+    AppLanguage.fr:
+        'Une part de ce que le blocage, la parade et l’armure arrêtent est mise en réserve. Elle s’ajoute à votre prochain coup qui porte. Vos coups infligent moins.',
+  },
+  'glossary_oath_mire': {
+    AppLanguage.en: 'Mire’s oath',
+    AppLanguage.fr: 'Serment des Cours',
+  },
+  'glossary_oath_mire_line': {
+    AppLanguage.en: 'Your hits poison, you start poisoned.',
+    AppLanguage.fr: 'Vos coups empoisonnent, vous commencez empoisonné.',
+  },
+  'glossary_oath_mire_detail': {
+    AppLanguage.en:
+        'Each hit you land adds poison to the foe, up to a cap. Each fight opens with poison on you.',
+    AppLanguage.fr:
+        'Chaque coup que vous portez ajoute du poison à l’ennemi, jusqu’à un plafond. Chaque combat commence avec du poison sur vous.',
+  },
+  'glossary_oath_crows': {
+    AppLanguage.en: 'Crows’ oath',
+    AppLanguage.fr: 'Serment des Corneilles',
+  },
+  'glossary_oath_crows_line': {
+    AppLanguage.en: 'Momentum builds fast, then breaks.',
+    AppLanguage.fr: 'L’Élan monte vite, puis se brise.',
+  },
+  'glossary_oath_crows_detail': {
+    AppLanguage.en:
+        'Momentum builds twice as fast and survives the first hits you take each fight. After those, a hit empties it.',
+    AppLanguage.fr:
+        'L’Élan monte deux fois plus vite et survit aux premiers coups reçus à chaque combat. Ensuite, un coup le vide.',
+  },
+  'glossary_sky_rain': {
+    AppLanguage.en: 'Rain',
+    AppLanguage.fr: 'Pluie',
+  },
+  'glossary_sky_rain_line': {
+    AppLanguage.en: 'You heal more. Fire burns less.',
+    AppLanguage.fr: 'Vous soignez plus. Le feu brûle moins.',
+  },
+  'glossary_sky_rain_detail': {
+    AppLanguage.en:
+        'Healing is stronger. Fire, burns included, is weaker, and Charge stuns one stack sooner. It holds for its stretch of floors.',
+    AppLanguage.fr:
+        'Les soins sont plus forts. Le feu, brûlure comprise, est plus faible, et la Charge étourdit un cumul plus tôt. Elle dure toute sa série d’étages.',
+  },
+  'glossary_sky_fog': {
+    AppLanguage.en: 'Fog',
+    AppLanguage.fr: 'Brouillard',
+  },
+  'glossary_sky_fog_line': {
+    AppLanguage.en: 'Foes hit a little less, but are hidden.',
+    AppLanguage.fr: 'Les ennemis frappent un peu moins, mais cachés.',
+  },
+  'glossary_sky_fog_detail': {
+    AppLanguage.en:
+        'Foes’ blows are a little weaker. Their intentions are hidden, and a keen enough eye reads through.',
+    AppLanguage.fr:
+        'Les coups des ennemis sont un peu plus faibles. Leurs intentions sont cachées, et un œil assez vif les perce.',
+  },
+  'glossary_sky_dust': {
+    AppLanguage.en: 'Dust',
+    AppLanguage.fr: 'Poussière',
+  },
+  'glossary_sky_dust_line': {
+    AppLanguage.en: 'You hit harder, so do they.',
+    AppLanguage.fr: 'Vous frappez plus fort, eux aussi.',
+  },
+  'glossary_sky_dust_detail': {
+    AppLanguage.en:
+        'Your strikes are stronger. Foes’ blows are stronger too, a little less.',
+    AppLanguage.fr:
+        'Vos frappes sont plus fortes. Les coups des ennemis le sont aussi, un peu moins.',
+  },
+  'glossary_sky_ash': {
+    AppLanguage.en: 'Ash',
+    AppLanguage.fr: 'Cendre',
+  },
+  'glossary_sky_ash_line': {
+    AppLanguage.en: 'You hit harder, but heal less.',
+    AppLanguage.fr: 'Vous frappez plus fort, mais soignez moins.',
+  },
+  'glossary_sky_ash_detail': {
+    AppLanguage.en: 'Your strikes are stronger. Your healing is weaker.',
+    AppLanguage.fr:
+        'Vos frappes sont plus fortes. Vos soins sont plus faibles.',
+  },
+  'glossary_sky_snow': {
+    AppLanguage.en: 'Snow',
+    AppLanguage.fr: 'Neige',
+  },
+  'glossary_sky_snow_line': {
+    AppLanguage.en: 'Foes hit less, you hit less, Chill is quick.',
+    AppLanguage.fr: 'Les ennemis frappent moins, vous aussi. Le Froid va vite.',
+  },
+  'glossary_sky_snow_detail': {
+    AppLanguage.en:
+        'Foes’ blows and your strikes are weaker. Chill freezes one stack sooner.',
+    AppLanguage.fr:
+        'Les coups des ennemis et vos frappes sont plus faibles. Le Froid gèle un cumul plus tôt.',
+  },
+  'glossary_storm_thunder': {
+    AppLanguage.en: 'Thunderstorm',
+    AppLanguage.fr: 'Orage',
+  },
+  'glossary_storm_thunder_line': {
+    AppLanguage.en: 'A bolt falls on one side each round.',
+    AppLanguage.fr: 'La foudre tombe sur un camp à chaque manche.',
+  },
+  'glossary_storm_thunder_detail': {
+    AppLanguage.en:
+        'Lightning is stronger, Fire weaker, for both sides. It falls on one side, and each storm round one fighter there loses health, never to the last point. It plays rounds two to four.',
+    AppLanguage.fr:
+        'La foudre est plus forte, le feu plus faible, pour les deux camps. Elle tombe sur un camp ; chaque manche d’orage, un combattant de ce camp perd de la santé, jamais jusqu’au dernier point. Il dure de la deuxième à la quatrième manche.',
+  },
+  'glossary_storm_sand': {
+    AppLanguage.en: 'Sandstorm',
+    AppLanguage.fr: 'Tempête de sable',
+  },
+  'glossary_storm_sand_line': {
+    AppLanguage.en: 'Everyone loses health, nobody sees well.',
+    AppLanguage.fr: 'Tous perdent de la santé, personne ne voit bien.',
+  },
+  'glossary_storm_sand_detail': {
+    AppLanguage.en:
+        'Wind and Fire are stronger, Water weaker, for both sides, and Perception drops. Every fighter loses a little health each storm round, never to the last point.',
+    AppLanguage.fr:
+        'Le vent et le feu sont plus forts, l’eau plus faible, pour les deux camps, et la Perception baisse. Chaque combattant perd un peu de santé à chaque manche de tempête, jamais jusqu’au dernier point.',
+  },
+  'glossary_ground_ambush': {
+    AppLanguage.en: 'Ambush',
+    AppLanguage.fr: 'Embuscade',
+  },
+  'glossary_ground_ambush_line': {
+    AppLanguage.en: 'Foes strike first, unseen.',
+    AppLanguage.fr: 'Les ennemis frappent d’abord, sans être vus.',
+  },
+  'glossary_ground_ambush_detail': {
+    AppLanguage.en:
+        'The foes strike before your first roll. Their intentions cannot be read in the opening round.',
+    AppLanguage.fr:
+        'Les ennemis frappent avant votre premier lancer. Leurs intentions sont illisibles lors de la première manche.',
+  },
+  'glossary_ground_dark': {
+    AppLanguage.en: 'Dark',
+    AppLanguage.fr: 'Obscurité',
+  },
+  'glossary_ground_dark_line': {
+    AppLanguage.en: 'Foes’ moves are hard to read.',
+    AppLanguage.fr: 'Les coups des ennemis sont difficiles à lire.',
+  },
+  'glossary_ground_dark_detail': {
+    AppLanguage.en:
+        'Every warning about a foe’s next blow tells less. A keen enough eye sees through.',
+    AppLanguage.fr:
+        'Chaque avertissement sur le prochain coup d’un ennemi en dit moins. Un œil assez vif voit à travers.',
+  },
+  'glossary_ground_cramped': {
+    AppLanguage.en: 'Cramped',
+    AppLanguage.fr: 'À l’étroit',
+  },
+  'glossary_ground_cramped_line': {
+    AppLanguage.en: 'Only two foes act each round.',
+    AppLanguage.fr: 'Seuls deux ennemis agissent par manche.',
+  },
+  'glossary_ground_cramped_detail': {
+    AppLanguage.en:
+        'When three foes or more stand, only two act each round. The others wait their turn.',
+    AppLanguage.fr:
+        'Quand trois ennemis ou plus sont là, seuls deux agissent par manche. Les autres attendent leur tour.',
+  },
+  'glossary_ground_high': {
+    AppLanguage.en: 'High ground',
+    AppLanguage.fr: 'Hauteur',
+  },
+  'glossary_ground_high_line': {
+    AppLanguage.en: 'Your guard blocks more.',
+    AppLanguage.fr: 'Votre garde bloque davantage.',
+  },
+  'glossary_ground_high_detail': {
+    AppLanguage.en: 'Every Defend face blocks more.',
+    AppLanguage.fr: 'Chaque face de défense bloque davantage.',
+  },
+  'glossary_ground_shrine': {
+    AppLanguage.en: 'Shrine',
+    AppLanguage.fr: 'Sanctuaire',
+  },
+  'glossary_ground_shrine_line': {
+    AppLanguage.en: 'Healing heals more.',
+    AppLanguage.fr: 'Les soins soignent davantage.',
+  },
+  'glossary_ground_shrine_detail': {
+    AppLanguage.en: 'Every Heal face and every potion heals more.',
+    AppLanguage.fr: 'Chaque face de soin et chaque potion soignent davantage.',
+  },
+  'glossary_windup': {
+    AppLanguage.en: 'Winding up',
+    AppLanguage.fr: 'Coup préparé',
+  },
+  'glossary_windup_line': {
+    AppLanguage.en: 'Its next blow lands much harder.',
+    AppLanguage.fr: 'Son prochain coup sera bien plus fort.',
+  },
+  'glossary_windup_detail': {
+    AppLanguage.en:
+        'The foe prepares. Its next turn’s blow lands much harder. A big enough hit, a stun, or an element it is weak to breaks the wind-up: the blow is lost and the foe loses its next turn (staggered).',
+    AppLanguage.fr:
+        'L’ennemi se prépare. Le coup de son prochain tour sera bien plus fort. Un coup assez gros, un étourdissement ou un élément auquel il est faible casse la préparation : le coup est perdu et l’ennemi perd son prochain tour (il chancelle).',
+  },
+  'glossary_guard': {
+    AppLanguage.en: 'Guard',
+    AppLanguage.fr: 'Garde',
+  },
+  'glossary_guard_line': {
+    AppLanguage.en: 'It soaks your hits until its next turn.',
+    AppLanguage.fr: 'Elle absorbe vos coups jusqu’à son prochain tour.',
+  },
+  'glossary_guard_detail': {
+    AppLanguage.en:
+        'The foe blocks as much as it deals. It soaks your hits and wears down. Piercing blows ignore it, and a Shatter breaks it.',
+    AppLanguage.fr:
+        'L’ennemi bloque autant qu’il inflige. Elle absorbe vos coups et s’use. Les coups perçants l’ignorent, et un Éclatement la brise.',
+  },
+  'glossary_rally': {
+    AppLanguage.en: 'Rally',
+    AppLanguage.fr: 'Ralliement',
+  },
+  'glossary_rally_line': {
+    AppLanguage.en: 'It and its pack hit harder.',
+    AppLanguage.fr: 'Lui et sa meute frappent plus fort.',
+  },
+  'glossary_rally_detail': {
+    AppLanguage.en:
+        'The foe and the living members of its pack hit harder, up to twice, for the rest of the fight.',
+    AppLanguage.fr:
+        'L’ennemi et les membres vivants de sa meute frappent plus fort, jusqu’à deux fois, pour le reste du combat.',
+  },
+  'glossary_tamper': {
+    AppLanguage.en: 'Tampering',
+    AppLanguage.fr: 'Maléfice',
+  },
+  'glossary_tamper_line': {
+    AppLanguage.en: 'It meddles with your dice.',
+    AppLanguage.fr: 'Il touche à vos dés.',
+  },
+  'glossary_tamper_detail': {
+    AppLanguage.en:
+        'A foe may make your best die reroll next round (Hex), blank your skill faces next round (Silence), turn a face into a Pain face for the rest of the fight (Curse), or send your best blow back (Mirror).',
+    AppLanguage.fr:
+        'Un ennemi peut relancer votre meilleur dé à la prochaine manche (Maléfice), rendre vos faces de compétence vides à la prochaine manche (Silence), changer une face en face de douleur jusqu’à la fin du combat (Malédiction), ou vous renvoyer votre meilleur coup (Miroir).',
+  },
+  'glossary_venomous': {
+    AppLanguage.en: 'Venomous',
+    AppLanguage.fr: 'Venimeux',
+  },
+  'glossary_venomous_line': {
+    AppLanguage.en: 'Its blows poison.',
+    AppLanguage.fr: 'Ses coups empoisonnent.',
+  },
+  'glossary_venomous_detail': {
+    AppLanguage.en: 'Its plain attacks poison you for a couple of turns.',
+    AppLanguage.fr:
+        'Ses attaques simples vous empoisonnent pendant quelques tours.',
+  },
+  'glossary_armoured': {
+    AppLanguage.en: 'Armoured',
+    AppLanguage.fr: 'Cuirassé',
+  },
+  'glossary_armoured_line': {
+    AppLanguage.en: 'Your Attack faces hit it less.',
+    AppLanguage.fr: 'Vos faces d’attaque le touchent moins.',
+  },
+  'glossary_armoured_detail': {
+    AppLanguage.en:
+        'Your Attack faces deal a little less to it. Skill faces go through whole.',
+    AppLanguage.fr:
+        'Vos faces d’attaque lui infligent un peu moins. Les faces de compétence passent entièrement.',
+  },
+  'glossary_skittish': {
+    AppLanguage.en: 'Skittish',
+    AppLanguage.fr: 'Craintif',
+  },
+  'glossary_skittish_line': {
+    AppLanguage.en: 'Runs when weak, taking loot with it.',
+    AppLanguage.fr: 'Il fuit quand il faiblit, avec une part du butin.',
+  },
+  'glossary_skittish_detail': {
+    AppLanguage.en:
+        'When badly hurt it may flee after your action, leaving only part of its spoils.',
+    AppLanguage.fr:
+        'Très blessé, il peut fuir après votre action, en ne laissant qu’une part de son butin.',
+  },
+  'glossary_frenzied': {
+    AppLanguage.en: 'Frenzied',
+    AppLanguage.fr: 'Frénétique',
+  },
+  'glossary_frenzied_line': {
+    AppLanguage.en: 'Hits much harder when hurt.',
+    AppLanguage.fr: 'Il frappe bien plus fort blessé.',
+  },
+  'glossary_frenzied_detail': {
+    AppLanguage.en: 'When hurt, its blows hit much harder.',
+    AppLanguage.fr: 'Blessé, ses coups frappent bien plus fort.',
+  },
+  'glossary_pack_leader': {
+    AppLanguage.en: 'Pack Leader',
+    AppLanguage.fr: 'Chef de meute',
+  },
+  'glossary_pack_leader_line': {
+    AppLanguage.en: 'It strengthens its pack while it stands.',
+    AppLanguage.fr: 'Il renforce sa meute tant qu’il tient.',
+  },
+  'glossary_pack_leader_detail': {
+    AppLanguage.en:
+        'It has more health. While it stands, the other living members of its pack hit harder. When it falls, they may flee.',
+    AppLanguage.fr:
+        'Il a plus de santé. Tant qu’il tient, les autres membres vivants de sa meute frappent plus fort. S’il tombe, ils peuvent fuir.',
+  },
+  'glossary_squad_roles': {
+    AppLanguage.en: 'Healer, Guard, Striker',
+    AppLanguage.fr: 'Soigneur, Garde, Frappeur',
+  },
+  'glossary_squad_roles_line': {
+    AppLanguage.en: 'Some pack members have a job.',
+    AppLanguage.fr: 'Certains membres de la meute ont un rôle.',
+  },
+  'glossary_squad_roles_detail': {
+    AppLanguage.en:
+        'A Healer heals its hurt packmates. A Guard cuts your hits on the others while it stands. A Striker hits hard but is frail.',
+    AppLanguage.fr:
+        'Un Soigneur soigne ses camarades blessés. Un Garde réduit vos coups sur les autres tant qu’il tient. Un Frappeur frappe fort mais résiste peu.',
+  },
+  'glossary_responses': {
+    AppLanguage.en: 'Counter, Press, Hunt',
+    AppLanguage.fr: 'Riposte, Pression, Chasse',
+  },
+  'glossary_responses_line': {
+    AppLanguage.en: 'A foe’s answer to how you play (Tower only).',
+    AppLanguage.fr: 'La réponse d’un ennemi à votre façon de jouer.',
+  },
+  'glossary_responses_detail': {
+    AppLanguage.en:
+        'A foe may counter after a heavy blow, press when you all defend, or hunt whoever healed most. Counter and press do not stack.',
+    AppLanguage.fr:
+        'Un ennemi peut riposter après un gros coup, presser quand vous défendez tous, ou chasser celui qui a le plus soigné. La riposte et la pression ne se cumulent pas.',
+  },
+  'glossary_elite': {
+    AppLanguage.en: 'Elite',
+    AppLanguage.fr: 'Élite',
+  },
+  'glossary_elite_line': {
+    AppLanguage.en: 'A stronger foe.',
+    AppLanguage.fr: 'Un ennemi plus fort.',
+  },
+  'glossary_elite_detail': {
+    AppLanguage.en:
+        'A lone foe with more health and a harder hit. It shows on the map and on the flag.',
+    AppLanguage.fr:
+        'Un ennemi seul, avec plus de santé et des coups plus durs. Elle se voit sur la carte et sur le drapeau.',
+  },
+  'glossary_boss_phase': {
+    AppLanguage.en: 'Phase',
+    AppLanguage.fr: 'Phase',
+  },
+  'glossary_boss_phase_line': {
+    AppLanguage.en: 'A boss changes when hurt.',
+    AppLanguage.fr: 'Un boss change quand il est blessé.',
+  },
+  'glossary_boss_phase_detail': {
+    AppLanguage.en:
+        'At set health marks a boss changes once. It hits harder from then on, and some phases cleanse and heal it.',
+    AppLanguage.fr:
+        'À certains seuils de santé, un boss change une fois. Il frappe plus fort ensuite, et certaines phases le purgent et le soignent.',
+  },
+  'glossary_kind_beast': {
+    AppLanguage.en: 'Beast',
+    AppLanguage.fr: 'Bête',
+  },
+  'glossary_kind_beast_line': {
+    AppLanguage.en: 'It tires in long fights.',
+    AppLanguage.fr: 'Elle se fatigue dans les longs combats.',
+  },
+  'glossary_kind_beast_detail': {
+    AppLanguage.en:
+        'After a few rounds its blows lose a little each round, down to a floor.',
+    AppLanguage.fr:
+        'Après quelques manches, ses coups perdent un peu à chaque manche, jusqu’à un plancher.',
+  },
+  'glossary_kind_undead': {
+    AppLanguage.en: 'Undead',
+    AppLanguage.fr: 'Mort-vivant',
+  },
+  'glossary_kind_undead_line': {
+    AppLanguage.en: 'It crumbles in long fights.',
+    AppLanguage.fr: 'Il s’effrite dans les longs combats.',
+  },
+  'glossary_kind_undead_detail': {
+    AppLanguage.en:
+        'After a few rounds it loses a little health each round, never the last point.',
+    AppLanguage.fr:
+        'Après quelques manches, il perd un peu de santé à chaque manche, jamais le dernier point.',
+  },
+  'glossary_tide': {
+    AppLanguage.en: 'The Tide',
+    AppLanguage.fr: 'La Marée',
+  },
+  'glossary_tide_line': {
+    AppLanguage.en: 'Long fights get deadlier for all.',
+    AppLanguage.fr: 'Les longs combats deviennent plus mortels.',
+  },
+  'glossary_tide_detail': {
+    AppLanguage.en:
+        'After many rounds, your blows and the foes’ grow each round. A boss fight turns enraged.',
+    AppLanguage.fr:
+        'Après de nombreuses manches, vos coups et ceux des ennemis grandissent à chaque manche. Un combat de boss s’enrage.',
+  },
+  'glossary_execute': {
+    AppLanguage.en: 'Execute',
+    AppLanguage.fr: 'Coup de grâce',
+  },
+  'glossary_execute_line': {
+    AppLanguage.en: 'A weak foe falls at once.',
+    AppLanguage.fr: 'Un ennemi faible tombe d’un coup.',
+  },
+  'glossary_execute_detail': {
+    AppLanguage.en:
+        'A foe that is not a boss falls when a blow leaves it almost dead.',
+    AppLanguage.fr:
+        'Un ennemi qui n’est pas un boss tombe quand un coup le laisse presque mort.',
+  },
+  'glossary_title': {
+    AppLanguage.en: 'Fight effects',
+    AppLanguage.fr: 'Effets en combat',
+  },
+  'glossary_in_play': {
+    AppLanguage.en: 'In play now',
+    AppLanguage.fr: 'En jeu',
+  },
+  'glossary_harmful': {
+    AppLanguage.en: 'Harmful',
+    AppLanguage.fr: 'Néfastes',
+  },
+  'glossary_helpful': {
+    AppLanguage.en: 'Helpful',
+    AppLanguage.fr: 'Favorables',
+  },
+  'glossary_elements': {
+    AppLanguage.en: 'Elements',
+    AppLanguage.fr: 'Éléments',
+  },
+  'glossary_yours': {
+    AppLanguage.en: 'Your oath and calling',
+    AppLanguage.fr: 'Votre serment et votre vocation',
+  },
+  'glossary_sky': {
+    AppLanguage.en: 'Sky and ground',
+    AppLanguage.fr: 'Ciel et terrain',
+  },
+  'glossary_foes': {
+    AppLanguage.en: 'The foes',
+    AppLanguage.fr: 'Les ennemis',
+  },
+  'glossary_back': {
+    AppLanguage.en: 'Back',
+    AppLanguage.fr: 'Retour',
+  },
+  'glossary_open': {
+    AppLanguage.en: 'All fight effects',
+    AppLanguage.fr: 'Tous les effets en combat',
+  },
+  'glossary_none': {
+    AppLanguage.en: 'No effect',
+    AppLanguage.fr: 'Aucun effet',
+  },
+  'glossary_turns': {
+    AppLanguage.en: '{n} turns left',
+    AppLanguage.fr: 'Encore {n} tours',
+  },
+  'glossary_turn': {
+    AppLanguage.en: '1 turn left',
+    AppLanguage.fr: 'Encore 1 tour',
+  },
+  'glossary_next_move': {
+    AppLanguage.en: 'Its next move',
+    AppLanguage.fr: 'Son prochain coup',
+  },
+  'glossary_coming': {
+    AppLanguage.en: 'On its way: a foe’s next blow lays it.',
+    AppLanguage.fr: 'À venir\u00a0: le prochain coup d’un ennemi l’inflige.',
+  },
+  // The hero's own panel speaks to the player (Narrative's hero versions).
+  'glossary_poison_you': {
+    AppLanguage.en: 'You lose health at the start of your turn.',
+    AppLanguage.fr: 'Vous perdez de la santé au début de votre tour.',
+  },
+  'glossary_burn_you': {
+    AppLanguage.en: 'You take fire damage at the start of your turn.',
+    AppLanguage.fr: 'Vous subissez des dégâts de feu au début de votre tour.',
+  },
+  'glossary_stun_you': {
+    AppLanguage.en: 'You lose your next turn.',
+    AppLanguage.fr: 'Vous perdez votre prochain tour.',
+  },
+  'glossary_weaken_you': {
+    AppLanguage.en: 'Your hits deal less damage.',
+    AppLanguage.fr: 'Vos coups infligent moins de dégâts.',
+  },
+  'glossary_frozen_you': {
+    AppLanguage.en: 'You are frozen: you lose your next turn.',
+    AppLanguage.fr: 'Le gel vous prend : vous perdez votre prochain tour.',
+  },
+  'glossary_chill_you': {
+    AppLanguage.en: 'Your hits weaken; enough Chill freezes you.',
+    AppLanguage.fr: 'Vos coups faiblissent ; assez de Froid vous gèle.',
+  },
+  'glossary_charge_you': {
+    AppLanguage.en: 'Enough Charge shocks you: you lose a turn.',
+    AppLanguage.fr: 'Assez de Charge vous électrise : vous perdez un tour.',
+  },
+  'glossary_shocked_you': {
+    AppLanguage.en: 'A Charge went off: you lose your next turn.',
+    AppLanguage.fr:
+        'Une Charge s’est déchargée : vous perdez votre prochain tour.',
+  },
+  'glossary_hero_sheet': {
+    AppLanguage.en: 'Hero sheet',
+    AppLanguage.fr: 'Fiche du héros',
   },
   // The dice board (combat redesign A'').
   'dice_pick_hint': {
