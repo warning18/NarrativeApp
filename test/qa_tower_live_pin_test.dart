@@ -333,7 +333,12 @@ void main() {
   // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 19 / 162 / 8591.
   // 2.10.550, rules 37 (floors 1 to 5 under a clear sky; QA's OK): was
   // 20 / 161 / 8586.
-  const none = (top: 19, floor20: 162, floorSum: 8576);
+  // 2.10.561, rules 38 (the oaths' second version, the user's yes of 30
+  // December 2026; QA's OK; on rules 37 the bot still gives the old pin): was
+  // 19 / 162 / 8576.
+  // 2.10.564, rules 38's counterweight (the foes' health by calling from
+  // floor 6 on new climbs, the user's option 1; QA's OK): was 31 / 174 / 8824.
+  const none = (top: 22, floor20: 156, floorSum: 8527);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -364,7 +369,11 @@ void main() {
   // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 135 / 398 / 12401.
   // 2.10.550, rules 37 (floors 1 to 5 under a clear sky; QA's OK): was
   // 135 / 398 / 12383.
-  const all = (top: 133, floor20: 395, floorSum: 12339);
+  // 2.10.561, rules 38 (the oaths' second version; QA's OK; on rules 37 the
+  // bot still gives the old pin): was 133 / 395 / 12339.
+  // 2.10.564, rules 38's counterweight (the user's option 1; QA's OK): was
+  // 140 / 402 / 12426.
+  const all = (top: 126, floor20: 405, floorSum: 12397);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

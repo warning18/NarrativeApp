@@ -37,8 +37,8 @@ void main() {
           rules: rules ?? towerRulesLive);
 
   test('live and the newest', () {
-    expect(towerRulesLive, 37);
-    expect(towerRulesMax, 37);
+    expect(towerRulesLive, 38);
+    expect(towerRulesMax, 38);
     expect(towerDescentUpdateRules, 32);
   });
 

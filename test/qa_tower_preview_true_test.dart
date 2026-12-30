@@ -7,7 +7,9 @@
 //
 // It also counts the strikes that dealt more than twice the number shown:
 // criticals do it now and then, a weakness left out does it every time. Beside
-// a "?" (an element not tried on the foe yet) the number is half the blow.
+// a "?" (an element not tried on the foe yet) the number is half the blow. The
+// blow itself is read there (fight_events.dart), not what a poison takes after
+// it: under the Mire's oath a small strike leaves up to 4 on the foe.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_one_choice.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
+import 'package:narrative_data_app/providers/fight_events_provider.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 import 'support/fonts.dart';
@@ -100,6 +103,13 @@ void main() {
         await tester.tap(find.byKey(Key(k)).first, warnIfMissed: false);
         await rig.settle(12);
       }
+      final hits = <FightHitEvent>[];
+      final heard = rig.container
+          .read(fightEventsProvider)
+          .hits
+          .where((h) => h.kind != FightHitKind.foeMove)
+          .listen(hits.add);
+      addTearDown(heard.cancel);
       final fight = find.textContaining('Fight with ');
       if (fight.evaluate().isNotEmpty) {
         await tester.ensureVisible(fight.first);
@@ -121,6 +131,7 @@ void main() {
         if (_ready(tester, confirm) case final button?) {
           final before = foes();
           final least = [for (final b in before) b.current];
+          hits.clear();
           await tester.tap(button);
           // Until the next Roll: the lowest each foe's bar goes.
           for (var s = 0; s < 120; s++) {
@@ -135,6 +146,12 @@ void main() {
             if (_ready(tester, roll) != null) break;
           }
           rounds++;
+          // The most the round's blows took from one foe, no tick counted.
+          final blows = <String, int>{};
+          for (final h in hits) {
+            blows[h.target.id] = (blows[h.target.id] ?? 0) + h.amount;
+          }
+          final blow = blows.values.fold(0, (a, b) => a > b ? a : b);
           for (var k = 0; k < before.length; k++) {
             final shown = before[k].pending;
             if (shown <= 0) continue;
@@ -148,7 +165,7 @@ void main() {
             }
             // Under a "?" the number is half the blow (#1918).
             final whole = before[k].unsure ? shown * 2 : shown;
-            if (dealt > whole * 2) over++;
+            if (dealt > whole * 2 && blow > whole * 2) over++;
           }
         } else if (_ready(tester, roll) case final button?) {
           await tester.tap(button);

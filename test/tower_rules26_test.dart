@@ -18,8 +18,8 @@ void main() {
           as Map<String, dynamic>;
 
   test('rules 26 holds the giants; 29 is live', () {
-    expect(towerRulesLive, 37);
-    expect(towerRulesMax, 37);
+    expect(towerRulesLive, 38);
+    expect(towerRulesMax, 38);
     expect(towerGiantWardensRules, 26);
   });
 

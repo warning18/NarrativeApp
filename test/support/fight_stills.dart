@@ -1,6 +1,8 @@
 // QA: a Tower fight set up by hand for pictures of its page: who fights whom,
 // where, with which die (qa_fight_page_stills_test.dart,
 // qa_fight_page_skills_test.dart).
+import 'package:narrative_data_app/data/tower/tower_oath_terms.dart'
+    show TowerOathTerms;
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -195,6 +197,7 @@ class Still {
       this.winLoot,
       this.descentRun = false,
       this.coreSleeps = false,
+      this.oath,
       this.seed = 7});
   final String name, calling;
   final Future<void> Function(Scene s) play;
@@ -215,6 +218,9 @@ class Still {
 
   /// The calling's core asleep (the Green Descent's gated floors).
   final bool coreSleeps;
+
+  /// The Tower oath the hero fights under (rules 38), if any.
+  final TowerOathTerms? oath;
 
   /// The Tower's armour, a meter the blows drain.
   final bool armourMeter;
@@ -383,6 +389,7 @@ Future<void> pushStill(Scene scene, Still still,
                       foeDice: true,
                       foeDiceRead: still.read,
                       towerMageMana: still.calling == 'mage' ? 4 : 0,
+                      towerOath: still.oath,
                     ),
                   )))));
   if (still.onFirstFrame != null) {

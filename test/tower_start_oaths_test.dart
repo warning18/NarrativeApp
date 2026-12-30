@@ -6,6 +6,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
+import 'package:narrative_data_app/data/tower/tower_oath_terms.dart'
+    show towerOathsSetAside;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
@@ -25,7 +27,11 @@ void main() {
             towerStartOathsFor(progress, race, calling, data),
             [
               for (final c in towerClans)
-                if (pool.contains(c)) c
+                // Rules 38 sets some oaths aside (the Penitents').
+                if (pool.contains(c) &&
+                    !(towerRulesLive >= towerOathTermsRules &&
+                        towerOathsSetAside.contains(c)))
+                  c
             ],
             reason: '$race $calling');
         expect(pool, isNotEmpty, reason: '$race $calling');

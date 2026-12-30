@@ -275,8 +275,14 @@ const Map<String, double> towerProfessionPeakScale = {
 /// standard"): the first stretch of sky is clear (floors 1 to 5; a
 /// descent's depths 1 to 6, TowerRun.clearStart), so the first fight is a
 /// plain one in clear weather; the later stretches and the forecast as
-/// before. Live: a new climb plays rules 37 (36 is the switch back).
-const int towerRulesLive = 37;
+/// before.
+///
+/// 38, the oaths' second version (towerOathTermsRules, the user's yes of 29
+/// December 2026; tower_oaths.dart): each oath a gain and a cost in the
+/// fight, growing at the guardians of floors 15 and 25 (a descent's depths
+/// 12 and 18); no half-price stall or free parley any more. Live: a new
+/// climb plays rules 38 (37 is the switch back).
+const int towerRulesLive = 38;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -381,6 +387,9 @@ const int towerMemoryRules = 36;
 /// tower_weather.dart's towerStretchKindsOf and descentSkyKindsOf).
 const int towerClearStartRules = 37;
 
+/// The first rules of the oaths' second version (TowerRun.oathTerms).
+const int towerOathTermsRules = 38;
+
 /// The first depth whose Treasure holds the step up, and from which the
 /// foes are [descentTreasureFoeScale] times stronger.
 const int descentTreasureDepth = 7;
@@ -481,7 +490,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 37;
+const int towerRulesMax = 38;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

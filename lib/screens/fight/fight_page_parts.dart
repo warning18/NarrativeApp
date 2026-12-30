@@ -31,7 +31,36 @@ class FightPlateStatus {
       required this.count,
       required this.color,
       required this.tip,
-      this.body = ''});
+      this.body = '',
+      this.cap = 0,
+      this.sign,
+      this.prefix = '',
+      this.custom});
+
+  /// Oaths v2: how high it stacks ("2/4", the Mire's poison), 0 for no cap.
+  final int cap;
+
+  /// Oaths v2: the sworn clan's colour, a small diamond before the icon (the
+  /// clan's sign), the icon and the count in it.
+  final Color? sign;
+
+  /// Before the count: "+" for the Riposte's bonus.
+  final String prefix;
+
+  /// A mark drawn its own way (the Crows' Momentum gauge).
+  final Widget? custom;
+
+  /// This mark with the oath's [cap] and [sign].
+  FightPlateStatus withOath({int cap = 0, Color? sign}) => FightPlateStatus(
+      icon: icon,
+      count: count,
+      color: color,
+      tip: tip,
+      body: body,
+      cap: cap,
+      sign: sign,
+      prefix: prefix,
+      custom: custom);
 
   final IconData icon;
   final int count;
@@ -305,12 +334,44 @@ class _Status extends StatelessWidget {
           message: s.tip,
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(s.icon, size: 12, color: s.color),
-              if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
-            ]),
+            child: s.custom ??
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (s.sign case final sign?)
+                    Padding(
+                        padding: const EdgeInsets.only(right: 2),
+                        child: FightOathSign(sign)),
+                  Icon(s.icon, size: 12, color: s.sign ?? s.color),
+                  if (s.count > 0)
+                    Text(
+                        '${s.prefix}${s.count}'
+                        '${s.cap > 0 ? '/${s.cap}' : ''}',
+                        style: s.sign == null
+                            ? fightPlateText(11)
+                            : fightPlateText(11,
+                                color: s.sign!, weight: FontWeight.w800)),
+                ]),
           ),
         ),
+      );
+}
+
+/// A sworn clan's sign on a plate (oaths v2): a small diamond in its colour,
+/// [filled] or only drawn round (an empty step of the Crows' gauge).
+class FightOathSign extends StatelessWidget {
+  const FightOathSign(this.colour, {super.key, this.filled = true});
+  final Color colour;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: math.pi / 4,
+        child: Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+                color: filled ? colour : Colors.transparent,
+                border:
+                    Border.all(color: filled ? fxPaper : colour, width: 1))),
       );
 }
 

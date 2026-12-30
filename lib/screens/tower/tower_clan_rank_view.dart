@@ -12,13 +12,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_clan_rank.dart';
 import '../../data/tower/tower_mastery.dart' show towerFavourOf;
+import '../../data/tower/tower_oath_terms.dart' show towerOathGrowFloors;
 import '../../data/tower/tower_progress.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/pixel_banner.dart';
 import 'ink/ink_palette.dart';
+import '../../data/tower/tower_oath_terms.dart' show towerOathOf;
 import 'tower_end_style.dart';
+import 'tower_oath_card.dart';
 import 'tower_mastery_view.dart' show TowerMasteryBar;
 import 'tower_offer_view.dart' show towerClanName;
 import 'ink/ink_kit.dart';
@@ -283,16 +286,20 @@ const List<String> towerClansOrder = [
 /// The sheet at the start of a climb that offers an oath to a clan of rank 4
 /// or more: [clans] (towerClanStartOathsOf). The clan picked, '' for none
 /// (swear on the way up), null when the sheet is dismissed.
-Future<String?> showTowerSwornSheet(BuildContext context, List<String> clans) =>
+/// [terms]: the oaths of the second version (rules 38): each clan's row says
+/// its oath's gain, cost and steps ([descent]: grown at depths).
+Future<String?> showTowerSwornSheet(BuildContext context, List<String> clans,
+        {bool terms = false, bool descent = false}) =>
     showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _SwornSheet(clans),
+      builder: (_) => _SwornSheet(clans, terms: terms, descent: descent),
     );
 
 class _SwornSheet extends ConsumerStatefulWidget {
-  const _SwornSheet(this.clans);
+  const _SwornSheet(this.clans, {this.terms = false, this.descent = false});
   final List<String> clans;
+  final bool terms, descent;
 
   @override
   ConsumerState<_SwornSheet> createState() => _SwornSheetState();
@@ -303,6 +310,7 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
 
   Widget _choice(String clan, String label, String? sub) {
     final on = _pick == clan;
+    final oath = widget.terms ? towerOathOf(clan) : null;
     final theme = Theme.of(context);
     return GestureDetector(
       key: Key('tower_sworn_${clan.isEmpty ? 'none' : clan}'),
@@ -325,7 +333,11 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
               Text(label,
                   style: theme.textTheme.titleSmall
                       ?.copyWith(color: inkPaper, fontFamily: InkFonts.system)),
-              if (sub != null)
+              if (oath != null) ...[
+                const SizedBox(height: 4),
+                TowerOathTermsView(
+                    oath: oath, descent: widget.descent, dark: true, size: 12),
+              ] else if (sub != null)
                 Text(sub,
                     style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
             ]),
@@ -352,7 +364,9 @@ class _SwornSheetState extends ConsumerState<_SwornSheet> {
                   style: theme.textTheme.titleLarge?.copyWith(
                       color: inkPaper, fontFamily: InkFonts.display)),
               const SizedBox(height: 4),
-              Text(tr(ref, 'tower_clan_sworn_hint'),
+              Text(
+                  tr(ref, 'tower_clan_sworn_hint')
+                      .replaceAll('{n}', '${towerOathGrowFloors.first}'),
                   style: theme.textTheme.bodyMedium?.copyWith(color: inkGrey)),
               const SizedBox(height: 10),
               _choice('', tr(ref, 'tower_clan_sworn_none'), null),
