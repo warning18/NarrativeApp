@@ -1363,11 +1363,11 @@ extension _FightSimple on _FightScreenState {
     final sign = towerOathColour(ref, live.oath.name);
     switch (live.oath) {
       case TowerOath.compact:
-        if (live.store <= 0) return const [];
+        if (live.riposteReady <= 0) return const [];
         return [
           FightPlateStatus(
               icon: Icons.shield,
-              count: live.store,
+              count: live.riposteReady,
               prefix: '+',
               color: sign,
               sign: sign,

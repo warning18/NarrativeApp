@@ -29,7 +29,7 @@ String towerOathGainText(WidgetRef ref, TowerOath oath, int step) {
       : 'tower_oath_${oath.name}_gain';
   return tr(ref, key)
       .replaceAll('{n}', '${v.gainFigure}')
-      .replaceAll('{m}', '${t.skillBonus}')
+      .replaceAll('{m}', '${v.skillGainFigure ?? ''}')
       .replaceAll('{max}', '${v.mireCap ?? ''}');
 }
 
