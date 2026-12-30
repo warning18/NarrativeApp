@@ -20,7 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_oath_terms.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart'
-    show towerClanDieOf;
+    show TowerReward, towerClanDieOf;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart'
@@ -36,12 +36,16 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_oath_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_oath_grows.dart';
+import 'package:narrative_data_app/screens/tower/tower_oath_moment.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky_hole.dart';
+import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/tap_notice.dart'
     show noticesWaitForTap;
 
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
+import 'support/pump.dart';
+import 'support/tower_data.dart';
 import 'support/tower_screens_152.dart';
 
 /// [run] won floor after floor (the first card of each table) until it
@@ -233,11 +237,64 @@ void main() {
                 body: TowerOathTermsView(oath: TowerOath.dominion, step: 2)))));
     await t.pump();
     expect(find.byKey(const Key('tower_oath_rows')), findsOneWidget);
-    expect(find.text('ATK'), findsOneWidget);
-    expect(find.text('SKL'), findsOneWidget);
+    // Each row of figures has its sign: a blow for attacks, a spark for
+    // skills.
+    expect(find.byIcon(FaceKind.attack.icon), findsOneWidget);
+    expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
     // Attacks +1 / +2 / +3, skills +1 / +1 / +2 (Core's figures).
     expect(find.text('+3'), findsOneWidget);
     expect(find.text('+1'), findsNWidgets(3));
     expect(find.textContaining('Attacks deal +2, skills +1'), findsOneWidget);
+  });
+
+  testWidgets('the Crows\' gain ends with the momentum mark', (t) async {
+    await t.runAsync(loadAppFonts);
+    await t.pumpWidget(const ProviderScope(
+        child: MaterialApp(
+            home: Scaffold(
+                body: TowerOathTermsView(oath: TowerOath.crows, step: 1)))));
+    await t.pump();
+    expect(find.byKey(const Key('tower_oath_momentum_mark')), findsOneWidget);
+  });
+
+  testWidgets(
+      'the oath\'s page at 360x640 x1.3: one panel, the die in one row, '
+      'no standing, nothing under the button', (t) async {
+    await t.runAsync(loadAppFonts);
+    SharedPreferences.setMockInitialValues({'app_language': 'fr'});
+    final data = towerDataFromAssets();
+    final at = towerStart(
+        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+    expect(at.oathTerms, isTrue);
+    final run = at.copyWith(
+        status: TowerStatus.choosing,
+        table: TowerTableKind.oath,
+        offer: [TowerReward(TowerRewardKind.clanOath, id: at.oathsLeft.first)]);
+    usePhone(t, const Size(360, 640));
+    await t.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!),
+        home: Scaffold(
+            body: TowerOathMoment(run: run, data: data, onPick: (_) {})),
+      ),
+    ));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('tower_oath_panel')), findsOneWidget);
+    expect(find.byKey(const Key('tower_oath_die_row')), findsOneWidget);
+    expect(find.byKey(const Key('tower_oath_standing')), findsNothing);
+    final swear = find.byWidgetPredicate((w) =>
+        w.key is ValueKey &&
+        (w.key! as ValueKey).value.toString().startsWith('tower_oath_swear_'));
+    expect(swear, findsOneWidget);
+    final button = t.getRect(swear);
+    expect(button.bottom, lessThanOrEqualTo(640));
+    // The scroll ends above the button: nothing is drawn under it.
+    expect(t.getRect(find.byKey(const Key('tower_oath_scroll'))).bottom,
+        lessThanOrEqualTo(button.top));
   });
 }

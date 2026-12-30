@@ -14,6 +14,7 @@ import '../../data/tower/tower_oath_terms.dart';
 import '../../data/tower/tower_rewards.dart' show towerClanDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
+import '../../theme/palette.dart' show Palette;
 import '../../theme/stitched_ink.dart';
 import '../../widgets/pixel_banner.dart';
 import '../../widgets/tap_notice.dart' show onNextTap;
@@ -108,7 +109,8 @@ class _TowerOathGrowsNoticeState extends ConsumerState<TowerOathGrowsNotice> {
         padding: const EdgeInsets.fromLTRB(10, 10, 12, 12),
         decoration: BoxDecoration(
           color: inkDeep,
-          border: Border.all(color: inkSlate, width: 2),
+          border:
+              Border.all(color: Color.lerp(colour, inkPaper, .45)!, width: 2),
           borderRadius: BorderRadius.circular(4),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -130,18 +132,6 @@ class _TowerOathGrowsNoticeState extends ConsumerState<TowerOathGrowsNotice> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(children: [
-                    for (var s = 1; s <= 3; s++)
-                      Container(
-                        width: 18,
-                        height: 12,
-                        margin: const EdgeInsets.only(right: 4, bottom: 4),
-                        decoration: BoxDecoration(
-                            color:
-                                s <= widget.step ? colour : Colors.transparent,
-                            border: Border.all(color: inkPaper, width: 1.5)),
-                      ),
-                  ]),
                   Text(tr(ref, 'tower_oath_grows').replaceAll('{gain}', gain),
                       key: const Key('tower_oath_grows_line'),
                       style: inkProse(14, inkPaper,
@@ -155,13 +145,21 @@ class _TowerOathGrowsNoticeState extends ConsumerState<TowerOathGrowsNotice> {
                           TextSpan(
                               text:
                                   '${tr(ref, 'tower_bargain_cost').toUpperCase()}\u2002',
-                              style: inkDisplay(12, inkSand, height: 1.25)),
+                              style: inkDisplay(13, Palette.warnRed,
+                                  height: 1.25)),
                           TextSpan(
                               text: towerOathCostText(ref, oath, widget.step)),
                         ]),
                         key: const Key('tower_oath_cost_line'),
                         style: inkProse(13, inkPaper, height: 1.25)),
                   ],
+                  // The same steps as on the oath's page, the new one lit.
+                  const SizedBox(height: 6),
+                  TowerOathTrack(
+                      oath: oath,
+                      step: widget.step,
+                      descent: run.isDescent,
+                      short: true),
                   if (dieIn) ...[
                     const SizedBox(height: 4),
                     Text(tr(ref, 'tower_oath_die_yours'),

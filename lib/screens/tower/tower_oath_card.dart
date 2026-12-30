@@ -9,12 +9,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_oath_terms.dart';
-import '../../l10n/app_locale.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/clans_provider.dart';
 import '../../theme/stitched_ink.dart';
+import '../../theme/icon_sizes.dart';
+import '../../theme/palette.dart' show Palette;
+import '../../utils/face_style.dart';
 import 'ink/ink_palette.dart';
-import 'tower_ink_tabs.dart' show towerFaceKindAbbr;
 
 /// The oath's terms at [step] (1 to 3), as a screen reads them: the parts
 /// both on, whatever the debug switch (the card says what the oath is).
@@ -84,8 +85,14 @@ Color towerOathColour(WidgetRef ref, String clanId) {
   return f == null ? inkGold : Color(f.color | 0xFF000000);
 }
 
-/// Gain, cost, the three steps and when it grows: the body of every oath card.
-/// [dark]: on the oath's own moment (paper ink otherwise).
+/// Gain, cost, the three steps and when it grows: the body of every oath
+/// card (the art review of 30 December 2026). GAIN and COST share one column
+/// so both sentences start at the same x; the steps are one track, I II III
+/// joined by a line, the floors that raise it by II and III, each step's
+/// figure under its box with the fight's own sign before the row. [dark]:
+/// on the oath's own moment, the sheet, the notice (paper ink otherwise).
+/// [tall]: a tall phone's larger words; [short]: a short phone's smaller
+/// track.
 class TowerOathTermsView extends ConsumerWidget {
   const TowerOathTermsView({
     super.key,
@@ -94,120 +101,246 @@ class TowerOathTermsView extends ConsumerWidget {
     this.descent = false,
     this.dark = false,
     this.size = 13,
+    this.tall = false,
+    this.short = false,
   });
 
   final TowerOath oath;
   final int step;
-  final bool descent, dark;
+  final bool descent, dark, tall, short;
   final double size;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ink = dark ? inkPaper : inkOnPaper;
-    final soft = dark ? inkGrey : inkSlate;
     final gainInk = dark ? inkGold : inkVerdigris;
-    final costInk = dark ? inkSand : inkRedDeep;
-    final colour = towerOathColour(ref, oath.name);
-    final costs = [
-      for (var s = 1; s <= 3; s++) towerOathTermsAt(oath, s).view().costFigure,
-    ];
-    final costGrows = costs.toSet().length > 1;
-    // The Dominion's skills grow on their own row (+1 / +1 / +2).
-    final skills = oath == TowerOath.dominion
-        ? [
-            for (var s = 1; s <= 3; s++)
-              towerOathTermsAt(oath, s).view().skillGainFigure ?? 0,
-          ]
-        : null;
-    final lang = ref.watch(appLanguageProvider);
-    final prose = inkProse(size, ink, height: 1.25);
-    Widget line(String label, Color tone, String text, bool bold, Key key) =>
-        Text.rich(
-          TextSpan(children: [
-            TextSpan(
-                text: '${label.toUpperCase()}\u2002',
-                style: inkDisplay(size - 2, tone, height: 1.25)),
-            TextSpan(
-                text: text,
-                style: prose.copyWith(
-                    fontWeight: bold ? FontWeight.w700 : FontWeight.w400)),
-          ]),
-          key: key,
+    final costInk = dark ? Palette.warnRed : inkRedDeep;
+    final gainSize = tall ? 18.0 : size;
+    final costSize = tall ? 17.0 : size;
+    Widget label(String t, Color tone, double at) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Text(t.toUpperCase(),
+              style: inkDisplay(at - 1, tone, height: 1.45)),
         );
-    Widget box(int s) {
-      final on = s <= step;
-      final figure = inkProse(size - 2, on ? ink : soft, height: 1.2)
-          .copyWith(fontWeight: s == step ? FontWeight.w700 : FontWeight.w400);
-      return Padding(
-        padding: const EdgeInsets.only(right: 10),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            key: Key('tower_oath_step_$s'),
-            width: 26,
-            height: 18,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? colour : Colors.transparent,
-              border: Border.all(color: on ? ink : soft, width: 2),
-            ),
-            child: Text(towerOathRoman(s),
-                style: inkDisplay(size - 3, on ? inkOnPaper : soft)),
-          ),
-          const SizedBox(height: 2),
-          Text(_short(oath, s), style: figure),
-          if (skills != null) Text('+${skills[s - 1]}', style: figure),
-          if (costGrows)
-            Text('\u2212${costs[s - 1]}',
-                style: figure.copyWith(color: on ? costInk : soft)),
-        ]),
-      );
-    }
-
+    final gain = towerOathGainText(ref, oath, step);
     return Column(
       key: Key('tower_oath_terms_${oath.name}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        line(
-            tr(ref, 'tower_bargain_gain'),
-            gainInk,
-            towerOathGainText(ref, oath, step),
-            true,
-            const Key('tower_oath_gain')),
-        const SizedBox(height: 4),
-        line(
-            tr(ref, 'tower_bargain_cost'),
-            costInk,
-            towerOathCostText(ref, oath, step),
-            false,
-            const Key('tower_oath_cost')),
-        const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Two rows of figures: each says what it counts (ATK, SKL).
-          if (skills != null)
+        Table(
+          columnWidths: const {
+            0: IntrinsicColumnWidth(),
+            1: FlexColumnWidth(),
+          },
+          defaultVerticalAlignment: TableCellVerticalAlignment.top,
+          children: [
+            TableRow(children: [
+              label(tr(ref, 'tower_bargain_gain'), gainInk, gainSize),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: gain),
+                  // The Crows' gain is the fight's Momentum: its own mark.
+                  if (oath == TowerOath.crows)
+                    WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: TowerOathMomentumMark(
+                              colour: towerOathColour(ref, oath.name)),
+                        )),
+                ]),
+                key: const Key('tower_oath_gain'),
+                style: inkProse(gainSize, ink, height: 1.3)
+                    .copyWith(fontWeight: FontWeight.w700),
+              ),
+            ]),
+            const TableRow(
+                children: [SizedBox(height: 6), SizedBox(height: 6)]),
+            TableRow(children: [
+              label(tr(ref, 'tower_bargain_cost'), costInk, costSize),
+              Text(towerOathCostText(ref, oath, step),
+                  key: const Key('tower_oath_cost'),
+                  style: inkProse(costSize, ink, height: 1.3)),
+            ]),
+          ],
+        ),
+        const SizedBox(height: 8),
+        TowerOathTrack(
+            oath: oath, step: step, descent: descent, dark: dark, short: short),
+      ],
+    );
+  }
+}
+
+/// The Crows' Momentum as the fight shows it: chevrons, then three diamonds.
+class TowerOathMomentumMark extends StatelessWidget {
+  const TowerOathMomentumMark({super.key, required this.colour});
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        key: const Key('tower_oath_momentum_mark'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.keyboard_double_arrow_right,
+              size: IconSize.inline, color: colour),
+          for (var i = 0; i < 3; i++)
             Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Column(
-                  key: const Key('tower_oath_rows'),
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    const SizedBox(height: 20),
-                    for (final kind in const ['Attack', 'Skill'])
-                      Text(towerFaceKindAbbr(kind, lang),
-                          style: inkDisplay(size - 4, soft, height: 1.5)),
-                  ]),
+              padding: const EdgeInsets.only(right: 1),
+              child: Transform.rotate(
+                angle: 0.785,
+                child: Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                        color: i == 0 ? colour : Colors.transparent,
+                        border: Border.all(color: colour, width: 1))),
+              ),
             ),
-          for (var s = 1; s <= 3; s++) box(s),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Text(towerOathGrowsNote(ref, descent: descent),
-                  key: const Key('tower_oath_grows_note'),
-                  style: inkProse(size - 2, soft, height: 1.25)
-                      .copyWith(fontStyle: FontStyle.italic)),
-            ),
-          ),
+        ],
+      );
+}
+
+/// The oath's three steps as one track: I, II, III joined by a line, the
+/// current one filled in the clan's colour, "15" and "25" (depths 12 and 18)
+/// by the steps they open, and under each box its figure(s), the fight's own
+/// sign before each row (the Vigil's heart, the Crows' shield, the
+/// Dominion's blow and skill; a cost that grows in soft red).
+class TowerOathTrack extends ConsumerWidget {
+  const TowerOathTrack({
+    super.key,
+    required this.oath,
+    required this.step,
+    this.descent = false,
+    this.dark = true,
+    this.short = false,
+  });
+
+  final TowerOath oath;
+  final int step;
+  final bool descent, dark, short;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ink = dark ? inkPaper : inkOnPaper;
+    final soft = dark ? Palette.seamLight : inkSlate;
+    final costInk = dark ? Palette.warnRed : inkRedDeep;
+    final colour = towerOathColour(ref, oath.name);
+    final views = [
+      for (var s = 1; s <= 3; s++) towerOathTermsAt(oath, s).view()
+    ];
+    final grows = descent ? descentOathGrowDepths : towerOathGrowFloors;
+    final boxW = short ? 32.0 : 40.0, boxH = short ? 22.0 : 26.0;
+    final valueSize = short ? 14.0 : 16.0;
+    // The rows of figures, each with its sign.
+    final rows = <(IconData?, Color, List<String>)>[
+      (
+        switch (oath) {
+          TowerOath.vigil => FaceKind.heal.icon,
+          TowerOath.crows => Icons.shield_outlined,
+          TowerOath.dominion => FaceKind.attack.icon,
+          _ => null,
+        },
+        ink,
+        [for (var s = 1; s <= 3; s++) _short(oath, s)],
+      ),
+      if (oath == TowerOath.dominion)
+        (
+          Icons.auto_awesome,
+          ink,
+          [for (final v in views) '+${v.skillGainFigure ?? 0}'],
+        ),
+      if (views.map((v) => v.costFigure).toSet().length > 1)
+        (
+          FaceKind.attack.icon,
+          costInk,
+          [for (final v in views) '\u2212${v.costFigure}'],
+        ),
+    ];
+    final hasSigns = rows.any((r) => r.$1 != null);
+    // A figure may be wider than its box ("25 %"): the column grows, never
+    // the line count.
+    Widget cell(Widget child) => ConstrainedBox(
+        constraints: BoxConstraints(minWidth: boxW),
+        child: Center(child: child));
+    Color joinTone(bool lit) => lit ? colour : soft.withValues(alpha: .6);
+    Widget join(bool lit) =>
+        Container(width: 14, height: 2, color: joinTone(lit));
+    TableRow line(List<Widget> boxes, {Widget? lead, bool joins = false}) =>
+        TableRow(children: [
+          if (hasSigns) lead ?? const SizedBox.shrink(),
+          boxes[0],
+          joins ? Center(child: join(step >= 2)) : const SizedBox.shrink(),
+          boxes[1],
+          joins ? Center(child: join(step >= 3)) : const SizedBox.shrink(),
+          boxes[2],
+        ]);
+    return Table(
+      key: oath == TowerOath.dominion ? const Key('tower_oath_rows') : null,
+      defaultColumnWidth: const IntrinsicColumnWidth(),
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      children: [
+        // "15" and "25" by the steps they open.
+        line([
+          cell(const SizedBox.shrink()),
+          cell(Text('${grows[0]}',
+              key: const Key('tower_oath_grows_note'),
+              style: inkProse(13, soft, height: 1.2))),
+          cell(Text('${grows[1]}', style: inkProse(13, soft, height: 1.2))),
         ]),
+        line([
+          for (var s = 1; s <= 3; s++)
+            // The joining line runs to the box's edge, however wide the
+            // column under it.
+            Stack(alignment: Alignment.center, children: [
+              Positioned.fill(
+                child: Row(children: [
+                  Expanded(
+                      child: s > 1
+                          ? Container(height: 2, color: joinTone(step >= s))
+                          : const SizedBox.shrink()),
+                  SizedBox(width: boxW),
+                  Expanded(
+                      child: s < 3
+                          ? Container(height: 2, color: joinTone(step > s))
+                          : const SizedBox.shrink()),
+                ]),
+              ),
+              Container(
+                key: Key('tower_oath_step_$s'),
+                width: boxW,
+                height: boxH,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: s <= step ? colour : Colors.transparent,
+                  border: Border.all(color: s <= step ? ink : soft, width: 2),
+                ),
+                child: Text(towerOathRoman(s),
+                    style: inkDisplay(
+                        short ? 11 : 13, s <= step ? inkOnPaper : soft)),
+              ),
+            ]),
+        ], joins: true),
+        for (final (icon, tone, figures) in rows)
+          line(
+            [
+              for (var s = 1; s <= 3; s++)
+                cell(Text(figures[s - 1],
+                    softWrap: false,
+                    style: inkProse(valueSize, s <= step ? tone : soft,
+                            height: 1.25)
+                        .copyWith(
+                            fontWeight: s == step
+                                ? FontWeight.w700
+                                : FontWeight.w400))),
+            ],
+            lead: icon == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Icon(icon, size: IconSize.inline, color: tone)),
+          ),
       ],
     );
   }
