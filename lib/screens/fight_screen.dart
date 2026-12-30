@@ -221,6 +221,7 @@ import 'tower/ink/ink_kit.dart'
 import 'fight/fight_boss_scene.dart';
 import 'fight/fight_foe_places.dart';
 import 'fight/fight_page_parts.dart';
+import 'fight/fight_glossary_view.dart';
 import 'fight/fight_boss_anim.dart';
 import 'fight/fight_hero_breath.dart';
 import 'fight/giant_loops.dart';
@@ -251,6 +252,7 @@ part 'fight/fight_controls.dart';
 part 'fight/fight_clash.dart';
 part 'fight/fight_dice_rules.dart';
 part 'fight/fight_effects.dart';
+part 'fight/fight_effects_rows.dart';
 part 'fight/fight_enemy_turn.dart';
 part 'fight/fight_goals.dart';
 part 'fight/fight_ground.dart';

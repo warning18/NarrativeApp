@@ -53,7 +53,9 @@ void main() {
     // The log, from the hero's sheet, says what the dust made of it.
     await pumpUntil(tester, () => shows('Your turn'));
     await settle(tester);
-    await tester.tap(find
+    // 562: the whole sheet is the plate's long press (a tap shows the
+    // effects in play).
+    await tester.longPress(find
         .byWidgetPredicate((w) =>
             w.key is ValueKey<String> &&
             (w.key! as ValueKey<String>).value.startsWith('party_slot_'))

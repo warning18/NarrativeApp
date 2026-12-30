@@ -379,7 +379,9 @@ extension _FightColossus on _FightScreenState {
               child: GestureDetector(
                   key: Key('enemy_slot_${foe.key}'),
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => _showEnemySheet(foe),
+                  // A tap: what acts on it now (562); a long press: its
+                  // whole sheet.
+                  onTap: () => _openFoeEffects(foe),
                   onLongPress: () => _showEnemySheet(foe),
                   child: backed(Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -481,7 +483,8 @@ extension _FightColossus on _FightScreenState {
           child: GestureDetector(
               key: const Key('colossus_hero'),
               behavior: HitTestBehavior.opaque,
-              onTap: () => _openHeroSheet(hero, items),
+              // A tap: what acts on him now (562); a long press: his sheet.
+              onTap: () => _openHeroEffects(hero, items),
               onLongPress: () => _openHeroSheet(hero, items),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,

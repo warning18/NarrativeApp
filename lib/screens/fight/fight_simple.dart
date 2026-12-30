@@ -962,6 +962,8 @@ extension _FightSimple on _FightScreenState {
       // not in it (QA's replay of 522).
       if (widget.modifiers.tower)
         const Positioned(left: 0, top: 0, child: FeedbackSlot()),
+      // The (i) beside the notes: every effect of the fight, in words.
+      if (widget.modifiers.tower) _glossaryButton(pad),
       if (_directBack)
         Positioned(
             left: 2,
@@ -1065,6 +1067,9 @@ extension _FightSimple on _FightScreenState {
                                         child: _HitFlash(
                                             hp: e.currentHealth,
                                             child: _SceneFigure(
+                                                shadow:
+                                                    !foePlaceOf(spots[i].stance)
+                                                        .shadow,
                                                 asset: bossSouthAsset(
                                                         e.enemyId) ??
                                                     _frontAssetOf(e.enemyId) ??
@@ -1568,10 +1573,10 @@ extension _FightSimple on _FightScreenState {
                       heavy: _plateNext(e).windUp,
                       // A sign with a count: the turns till the heavy blow
                       // lands (1 next turn, 0 now), not a sentence.
-                      heavyLabel: e.chargedBlow != null ||
-                              (e.pendingMove?.release ?? false)
-                          ? '0'
-                          : '1',
+                      heavyLabel:
+                          e.chargedBlow != null || (e.pendingMove?.release ?? false)
+                              ? '0'
+                              : '1',
                       hp: _shownHp('e:${e.key}', e.currentHealth),
                       maxHp: e.maxHealth,
                       // The aimed foe loses the blow (a resistance not yet met may
@@ -1588,10 +1593,9 @@ extension _FightSimple on _FightScreenState {
                       unsure:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
                       stopped: e.isAlive && _toldStopped(e),
-                      previewMax:
-                          heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
-                              ? min(heroPreview!.shownOn(e), e.currentHealth)
-                              : 0,
+                      previewMax: heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
+                          ? min(heroPreview!.shownOn(e), e.currentHealth)
+                          : 0,
                       // A blow that surely fells it says KO after the arrow.
                       ko: heroBlow > 0 &&
                           e.isAlive &&
@@ -1600,8 +1604,7 @@ extension _FightSimple on _FightScreenState {
                               : _splashFells(heroPreview, e)),
                       // A first climb's floors 1 and 2: an unread blow ("?") is not
                       // shown yet (a big hit always is), as on today's page.
-                      next: _simpleNewcomer &&
-                              _plateNext(e).icon == Icons.help_outline
+                      next: _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
                       statuses: _oathFoeMarks(_plateStatuses(e.statusEffects)),
@@ -1617,7 +1620,16 @@ extension _FightSimple on _FightScreenState {
                               e.isAlive
                           ? _simpleTapFoe(i)
                           : _nextBlowLine(e),
-                      onTap: () => _simpleTapFoe(i),
+                      // A tap aims while a strike waits (two foes or more),
+                      // else shows what acts on it now (562); a long press
+                      // opens its whole sheet, as before.
+                      onTap: () => foes.length >= 2 &&
+                              _awaitingDecision &&
+                              !_rolling &&
+                              !_over &&
+                              e.isAlive
+                          ? _simpleTapFoe(i)
+                          : _openFoeEffects(e),
                       onLongPress: () => _showEnemySheet(e)))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
@@ -1669,7 +1681,9 @@ extension _FightSimple on _FightScreenState {
                   ],
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
-                  onTap: () => _openHeroSheet(hero, items),
+                  // A tap: what acts on him now (562); a long press: his
+                  // whole sheet, as before.
+                  onTap: () => _openHeroEffects(hero, items),
                   onLongPress: () => _openHeroSheet(hero, items)))),
     ];
   }
@@ -3087,7 +3101,13 @@ Widget foeFigureOf(String enemyId, {double k = 2}) => _SceneFigure(
     k: k);
 
 class _SceneFigure extends StatelessWidget {
-  const _SceneFigure({required this.asset, required this.k});
+  const _SceneFigure(
+      {required this.asset, required this.k, this.shadow = true});
+
+  /// The soft shadow at its feet: off for a foe in the air, whose shadow is
+  /// the one on the floor under it (one shadow per foe, the user's note of
+  /// 30 December 2026).
+  final bool shadow;
 
   /// Null: no picture of this fighter exists (a last resort no foe reaches
   /// today): a neutral dark silhouette, never someone else's picture.
@@ -3117,16 +3137,17 @@ class _SceneFigure extends StatelessWidget {
             height: h,
             child: Stack(clipBehavior: Clip.none, children: [
               // A soft shadow under the feet.
-              Positioned(
-                  left: w * .1,
-                  width: w * .8,
-                  bottom: -3 * k / 2,
-                  height: 3 * k,
-                  child: const DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: Color(0x55000000),
-                          borderRadius:
-                              BorderRadius.all(Radius.elliptical(60, 20))))),
+              if (shadow)
+                Positioned(
+                    left: w * .1,
+                    width: w * .8,
+                    bottom: -3 * k / 2,
+                    height: 3 * k,
+                    child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: Color(0x55000000),
+                            borderRadius:
+                                BorderRadius.all(Radius.elliptical(60, 20))))),
               Positioned.fill(
                   child: heroBreathAssetOf(asset) != null
                       // The hero seen from behind breathes slowly (fight_hero_breath.dart);

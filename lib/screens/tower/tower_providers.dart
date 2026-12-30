@@ -36,6 +36,9 @@ import '../../data/tower/tower_rules4.dart' show towerBuyPotion;
 import '../../data/tower/tower_change.dart';
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_save.dart';
+import '../../data/tower/tower_seen_cards.dart';
+import '../../data/tower/tower_rewards.dart' show TowerReward;
+import '../../data/tower/tower_tables.dart' show TowerUnlock;
 import '../../data/tower/tower_tables.dart' show towerRulesLive;
 import '../../gamedata/db_schema.dart';
 import '../../providers/game_config_provider.dart';
@@ -274,8 +277,14 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
           firstWinBonus: before.firstWinBonusOf(ended)));
       return;
     }
-    state =
-        AsyncValue.data(TowerState(progress: save.loadProgress(), run: run));
+    // The "New" stamp: a running climb's cards taken were shown (a save
+    // from before the record).
+    final loaded = save.loadProgress();
+    final progress = run == null
+        ? loaded
+        : loaded.withCardsSeen(towerCardKeys(run.taken.values));
+    if (!identical(progress, loaded)) await save.saveProgress(progress);
+    state = AsyncValue.data(TowerState(progress: progress, run: run));
   }
 
   /// The fight of the run's floor begun (its first round): saved at once,
@@ -437,7 +446,15 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
             professionId, progress.masteryOf(professionId),
             on: mastery));
     await save.saveRun(run);
-    state = AsyncValue.data(TowerState(progress: progress, run: run));
+    // The "New" stamp: the hero's starting kit is shown.
+    final hero = towerHeroOf(run, data);
+    final shown = progress.withCardsSeen(towerKitCardKeys(
+        dice: hero.ownedDice.keys,
+        skills: hero.unlockedSkillIds,
+        spells: [for (final s in hero.knownSpells) s.id],
+        gear: hero.equippedItemIds));
+    if (!identical(shown, progress)) await save.saveProgress(shown);
+    state = AsyncValue.data(TowerState(progress: shown, run: run));
     return run;
   }
 
@@ -456,7 +473,37 @@ class TowerController extends StateNotifier<AsyncValue<TowerState>> {
     _fightHealth = null;
     final change = towerChangeOf(before, run, fight: fight);
     if (change != null && !_changes.isClosed) _changes.add(change);
+    // The "New" stamp: an offer left (a card taken, refused, rerolled, the
+    // table closed) was shown; one still on the table stays new.
+    if (before != null &&
+        before.offer.isNotEmpty &&
+        !_sameCards(before.offer, run.offer)) {
+      await _setProgress(
+          _now.progress.withCardsSeen(towerCardKeys(before.offer)));
+    }
   }
+
+  static bool _sameCards(List<TowerReward> a, List<TowerReward> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  /// The "New" stamp: [cards] shown at a stall or a merchant (the screen
+  /// calls it as it shows them), saved; a card there is not new in the next
+  /// loot.
+  Future<void> cardsShown(Iterable<TowerReward> cards) =>
+      _setProgress(_now.progress.withCardsSeen(towerCardKeys(cards)));
+
+  /// The "New" stamp: the Ash Marks shop's [unlocks] shown (their dice and
+  /// items), saved.
+  Future<void> unlocksShown(Iterable<TowerUnlock> unlocks) =>
+      _setProgress(_now.progress.withCardsSeen({
+        for (final u in unlocks)
+          if (towerUnlockCardKey(u) case final key?) key,
+      }));
 
   /// The fight just played: the hero's health as it began ([before]), as
   /// the fight left it ([left]), and after the floor's recovery ([after]):
