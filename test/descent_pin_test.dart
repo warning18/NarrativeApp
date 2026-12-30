@@ -93,12 +93,15 @@ void main() {
     // 2.10.550, rules 37 (a new descent's first stretch of sky clear; QA's
     // OK): was warrior (5, 372), mage (9, 406), rogue (9, 392), cleric
     // (2, 322), ranger (4, 355); 29 wins, now 31.
+    // 2.10.561, rules 38 (the oaths; with them off, this pin is unchanged;
+    // QA's OK; 31 wins, now 36): was warrior (5, 372), mage (8, 401), rogue
+    // (10, 393), cleric (3, 325), ranger (5, 357).
     expect(play(), const {
-      'warrior': (5, 372),
-      'mage': (8, 401),
-      'rogue': (10, 393),
-      'cleric': (3, 325),
-      'ranger': (5, 357),
+      'warrior': (8, 391),
+      'mage': (7, 399),
+      'rogue': (7, 397),
+      'cleric': (4, 325),
+      'ranger': (10, 400),
     });
   });
 
