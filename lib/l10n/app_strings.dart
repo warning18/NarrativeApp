@@ -16785,9 +16785,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'glossary_oath_compact_detail': {
     AppLanguage.en:
-        'A share of what blocks, parries and armour stop is stored. It is added to your next hit that lands. Your hits deal less.',
+        'A share of what your block and armour meter stop is stored. It is added to your next hit that lands. Your hits deal less.',
     AppLanguage.fr:
-        'Une part de ce que le blocage, la parade et l’armure arrêtent est mise en réserve. Elle s’ajoute à votre prochain coup qui porte. Vos coups infligent moins.',
+        'Une part de ce que votre blocage et votre jauge d’armure arrêtent est mise en réserve. Elle s’ajoute à votre prochain coup qui porte. Vos coups infligent moins.',
   },
   'glossary_oath_mire': {
     AppLanguage.en: 'Mire’s oath',
