@@ -1877,6 +1877,7 @@ extension _FightControls on _FightScreenState {
   Future<void> _showSpellSheet(SpellSpec spell, Map<String, dynamic> items) {
     final lang = ref.read(appLanguageProvider);
     final amount = _spellAmountNow(spell, items);
+    final status = spellStatusFor(spell, level: _playerLevel);
     final color = spellEffectColor(spell.effect);
     return _inkSheet<void>(
       context: context,
@@ -1922,7 +1923,14 @@ extension _FightControls on _FightScreenState {
                 // The status it gives is in its sentence ("+2 Chill"): the
                 // fight's own line ("The enemy is chilled! (1)") said it again,
                 // with its turns as a bare number (the user's note of 30
-                // December 2026).
+                // December 2026). A poison keeps it: its strength ("1 x 3")
+                // is said nowhere else.
+                if (status != null && status.type == StatusEffectType.poison)
+                  Text(
+                    '${_statusInflictedMessage(status, trFor(lang, 'the_enemy_label'), lang)}'
+                    ' (${status.magnitude} x ${status.remainingTurns})',
+                    style: theme.textTheme.bodySmall,
+                  ),
               ],
             ),
           ),
