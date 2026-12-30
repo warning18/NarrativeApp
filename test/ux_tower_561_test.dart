@@ -1,0 +1,202 @@
+// 2.10.561, the oaths' second version on screen (the user's yes of 29
+// December 2026, docs/ux-shots/oaths-v2/): an oath sworn through the app
+// (the sworn-start sheet shows each oath's gain, cost and steps), then the
+// climb past the guardians of floors 15 and 25: each time, once, the notice
+// that the oath grew, the weather kept off it, and the floor's sworn line
+// says the step. The fight's marks: the Riposte waiting, the Mire's poison
+// n/cap, the Crows' Momentum.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:narrative_data_app/data/tower/tower_gear_choice.dart'
+    show towerBotGear;
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_oath_terms.dart';
+import 'package:narrative_data_app/data/tower/tower_pouch.dart';
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_save.dart';
+import 'package:narrative_data_app/data/tower/tower_skill_face.dart'
+    show towerBotPlaceSkills;
+import 'package:narrative_data_app/data/tower/tower_clans_open.dart'
+    show towerStartOathsFor;
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
+import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/tower/tower_providers.dart'
+    show towerProvider;
+import 'package:narrative_data_app/screens/fight_screen.dart'
+    show simpleFightPage;
+import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+import 'package:narrative_data_app/screens/tower/tower_oath_grows.dart';
+import 'package:narrative_data_app/screens/tower/tower_sky_hole.dart';
+import 'package:narrative_data_app/widgets/tap_notice.dart'
+    show noticesWaitForTap;
+
+import 'support/fight_stills.dart';
+import 'support/fonts.dart';
+import 'support/tower_screens_152.dart';
+
+/// [run] won floor after floor (the first card of each table) until it
+/// stands on [floor].
+TowerRun _climbTo(TowerRun run, int floor) {
+  for (var g = 0; g < 400 && run.floor < floor && !run.isOver; g++) {
+    if (run.pendingGear != null) {
+      run = towerBotGear(run, data152);
+    } else if (run.status == TowerStatus.climbing) {
+      final full = run.copyWith(health: towerHeroOf(run, data152).maxHealth);
+      run = towerAfterFight(full, data152, won: true, healthLeft: full.health);
+    } else if (run.status == TowerStatus.choosing) {
+      run = run.atPouchStep
+          ? towerOpenPouch(run, data152, 0)
+          : towerPick(run, data152, run.offer.isEmpty ? null : 0);
+    } else {
+      break;
+    }
+  }
+  // Its skills set on faces, so the floor's own page is up.
+  run = towerBotPlaceSkills(run, data152);
+  return run.copyWith(health: towerHeroOf(run, data152).maxHealth);
+}
+
+void main() {
+  setUp(() {
+    rootBundle.clear();
+    InkSprites.reset();
+    noticesWaitForTap = false;
+  });
+  tearDown(() => noticesWaitForTap = true);
+
+  testWidgets(
+      'sworn through the app, the oath grows after floors 15 and 25, told '
+      'once each time, the weather off its notice', (t) async {
+    await t.runAsync(loadAppFonts);
+    const race = 'human', calling = 'warrior';
+    final progress = TowerProgress(
+        runs: 3, wins: 1, favour: {for (final c in towerClans) c: 1000});
+    final clans = towerStartOathsFor(progress, race, calling, data152);
+    expect(clans, isNotEmpty, reason: 'a clan of rank 4 offers its oath');
+    final clan = clans.first;
+    final rig = Rig152(t, '', AppLanguage.en);
+    final prefs = <String, Object>{
+      towerMarksPrefsKey: jsonEncode(progress.toJson()),
+      'tower_last_race': race,
+      'tower_last_calling': calling,
+      'tower_practice_played': [calling],
+    };
+    await rig.boot(prefs, size: const Size(384, 832));
+    await rig.openTower(continueRun: false);
+    await rig.settle(10);
+
+    // A player with a win picks the Heat first.
+    if (rig.has('tower_heat_climb')) await rig.tapKey('tower_heat_climb');
+    await rig.settle(10);
+    // The sheet before the climb: each clan's oath card.
+    expect(rig.has('tower_sworn_$clan'), isTrue, reason: rig.errors.join());
+    expect(rig.has('tower_oath_terms_$clan'), isTrue);
+    expect(rig.has('tower_oath_gain'), isTrue);
+    expect(rig.has('tower_oath_cost'), isTrue);
+    expect(rig.has('tower_oath_step_3'), isTrue);
+    await rig.tapKey('tower_sworn_$clan');
+    await rig.tapKey('tower_sworn_go', rounds: 20);
+    await rig.settle(20);
+    final sworn = rig.container.read(towerProvider).value?.run;
+    expect(sworn?.mainClanId, clan, reason: 'sworn through the app');
+    expect(sworn?.oathTerms, isTrue);
+
+    // Past floor 15's guardian, then 25's: the notice once each time.
+    for (final (floor, step) in [(16, 2), (26, 3)]) {
+      final saved = await t.runAsync(SharedPreferences.getInstance);
+      final told = saved!.getString(towerOathToldKey);
+      expect(told, isNotNull, reason: 'the step was noted');
+      final run =
+          _climbTo(rig.container.read(towerProvider).value!.run!, floor);
+      expect(run.floor, floor);
+      await rig.boot({
+        ...prefs,
+        ...runPrefs152(run),
+        towerOathToldKey: told!,
+      }, size: const Size(384, 832));
+      await rig.openTower();
+      await rig.settle(16);
+      expect(rig.has('tower_oath_grows_notice'), isTrue,
+          reason: 'floor $floor: ${rig.errors.join()}');
+      final line =
+          t.widget<Text>(find.byKey(const Key('tower_oath_grows_line')));
+      expect(line.data, startsWith('Your oath grows: '));
+      // The weather is not drawn over it.
+      final notice =
+          t.getRect(find.byKey(const Key('tower_oath_grows_notice')));
+      expect(towerSkyHole.value, isNotNull);
+      expect(towerSkyHole.value!.overlaps(notice), isTrue);
+      expect(find.byKey(const Key('tower_oath_level')), findsOneWidget);
+      expect(t.widget<Text>(find.byKey(const Key('tower_oath_level'))).data,
+          endsWith(step == 2 ? ' II' : ' III'));
+      // A tap puts it away; the page again, it is not told twice.
+      await t.tapAt(const Offset(200, 300));
+      await rig.settle(6);
+      expect(rig.has('tower_oath_grows_notice'), isFalse);
+      final again = await t.runAsync(SharedPreferences.getInstance);
+      expect(again!.getString(towerOathToldKey), endsWith(':$step'));
+    }
+  });
+
+  group('the fight\'s marks', () {
+    final was = simpleFightPage;
+    setUp(() => simpleFightPage = true);
+    tearDown(() => simpleFightPage = was);
+
+    for (final o in [TowerOath.compact, TowerOath.mire, TowerOath.crows]) {
+      testWidgets(o.name, (t) async {
+        await t.runAsync(loadAppFonts);
+        final scene = await openStill(
+            t,
+            Still(o.name, (_) async {},
+                calling: o == TowerOath.crows ? 'rogue' : 'warrior',
+                faces: [attack('None', 6), guard, attack('None', 6)],
+                foes: [
+                  (
+                    'street_bandit',
+                    foe('street_bandit', health: 200, also: {
+                      'weakTo': <String>[],
+                      'resists': <String>[],
+                      'damage': 6,
+                      'phases': <dynamic>[],
+                    })
+                  )
+                ],
+                oath: TowerOathTerms.of(o, 2, parts: TowerOathParts.both),
+                session: const {'maxHealth': 200, 'currentHealth': 200}),
+            AppLanguage.en,
+            '',
+            size: const Size(384, 832));
+        await scene.tick(20);
+        var seen = false;
+        for (var r = 0; r < 4 && !seen && scene.won == null; r++) {
+          await scene.rollFor(
+              (d) => r == 0 ? d.contains('Guard') : !d.contains('Guard'));
+          seen = switch (o) {
+            TowerOath.compact =>
+              find.textContaining(RegExp(r'^\+\d+$')).evaluate().isNotEmpty,
+            TowerOath.mire =>
+              find.textContaining(RegExp(r'^\d+/4$')).evaluate().isNotEmpty,
+            _ => find
+                .byKey(const Key('fight_oath_momentum'))
+                .evaluate()
+                .isNotEmpty,
+          };
+          if (seen) break;
+          await scene.confirm();
+          await scene.until(() => scene.page.canRoll || scene.won != null);
+          await scene.tick(10);
+        }
+        expect(seen, isTrue, reason: '${o.name}\'s mark on its plate');
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 5));
+      });
+    }
+  });
+}

@@ -200,17 +200,39 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   bool _busy = false;
   bool _resumed = false;
 
-  /// The oath's step to tell (it grew after a guardian), shown once.
-  int? _oathGrown;
+  /// The oath's notice, over whatever page the floor shows (a card to
+  /// place, the fire...), the weather under it.
+  OverlayEntry? _oathNotice;
   String? _oathWeighed;
 
   /// Whether the oath grew since its step was last told (once a floor).
-  void _weighOathGrowth(TowerRun run) {
+  void _weighOathGrowth(TowerRun run, TowerData data) {
     final at = '${run.seed}:${run.mode.name}:${run.floor}';
     if (_oathWeighed == at || towerOathStepNow(run) == 0) return;
     _oathWeighed = at;
     towerOathGrownSince(run).then((step) {
-      if (step != null && mounted) setState(() => _oathGrown = step);
+      if (step == null || !mounted) return;
+      _oathNotice?.remove();
+      late final OverlayEntry entry;
+      entry = OverlayEntry(
+          builder: (context) => Positioned(
+                left: 8,
+                right: 8,
+                bottom: 8 + MediaQuery.paddingOf(context).bottom,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: TowerOathGrowsNotice(
+                      run: run,
+                      data: data,
+                      step: step,
+                      onDone: () {
+                        if (_oathNotice == entry) _oathNotice = null;
+                        if (entry.mounted) entry.remove();
+                      }),
+                ),
+              ));
+      _oathNotice = entry;
+      Overlay.of(context).insert(entry);
     });
   }
 
@@ -265,6 +287,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   void dispose() {
     labelCallingOverride = _labelCallingBefore;
     _merchantHint?.cancel();
+    if (_oathNotice?.mounted ?? false) _oathNotice!.remove();
     super.dispose();
   }
 
@@ -1187,7 +1210,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               actions: const [FeedbackSlot()]),
           body: const InkLoading());
     }
-    _weighOathGrowth(run);
+    _weighOathGrowth(run, data);
     // A card held when the screen was left: its question again (once, as
     // the screen opens; a Change since is the player's).
     if (!_heldRestored) {
@@ -1990,21 +2013,6 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   // recount of fire B).
                   onSky: () => showTowerForecast(context, run),
                 ),
-              ),
-            // The oath grew (after the guardian of 15 or 25): its notice at
-            // the foot of the page, the weather behind it.
-            if (_oathGrown case final step?)
-              Positioned(
-                left: 8,
-                right: 8,
-                bottom: 8 + MediaQuery.paddingOf(context).bottom,
-                child: TowerOathGrowsNotice(
-                    run: run,
-                    data: data,
-                    step: step,
-                    onDone: () {
-                      if (mounted) setState(() => _oathGrown = null);
-                    }),
               ),
             // A tap outside the panel closes it, as the other pop-ins
             // (2.10.559): the page behind waits until it is shut.
