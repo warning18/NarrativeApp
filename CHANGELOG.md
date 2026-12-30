@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.561+1643]
+
+- **The oaths, second version.** Each oath has a gain and a cost, and grows twice: after the guardians of floors 15 and 25 (depths 12 and 18 in the Descent). The clan's die joins your bag after floor 15.
+- **The oath card says it plainly:** its gain first, its cost second, then three steps with each step's figure (the Dominion counts its attacks and its skills on two rows) and when it grows. On the oath's own screen, on the loot page and on the sheet before a climb. The floor's page names your oath and its step ("Dominion II").
+- **In the fight, the oath shows on the plates** in the clan's colour: the Riposte waiting ("+3" by a shield), the Mire's poison on the foe ("2/4"), the Crows' Momentum.
+- **When your oath grows,** a notice says so once, with the new gain (and the clan's die at the first growth); the weather never falls over it.
+
 ## [2.10.560+1642]
 
 - **The other giants stand and breathe too.** The Caged Flame (floor 15), the Buried Watcher (20), the Empty Hood (25), the Hollow Crown (30) and the Root-Crowned (Descent depth 18) each move on Art's own slow loop of 12 to 14 s: breath, lantern glow and cage flame; the eye's glow and a thin trickle of sand; the hem; the glow of the stairs in his chest; the Root-Crowned's breath and gold cracks. Only the giant moves: with Reduce Motion or the hero's idle off, the still.
