@@ -101,6 +101,8 @@ import 'tower_weather_tag.dart';
 import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart' show towerHexedOf, towerPedlarPrice;
 import '../../theme/icon_sizes.dart';
+import '../../data/tower/tower_oath_terms.dart' show towerOathLevelAt;
+import 'tower_oath_card.dart' show towerOathRoman;
 import 'tower_oath_moment.dart';
 import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
@@ -2757,7 +2759,21 @@ class _SwornRow extends ConsumerWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ClanDisc(faction, size: 28, name: true),
+                        // Oaths v2: the sworn clan and its oath's step
+                        // ("Dominion II").
+                        if (run.oathTerms && id == run.mainClanId) ...[
+                          ClanDisc(faction, size: 28),
+                          const SizedBox(width: 6),
+                          Text(
+                              key: const Key('tower_oath_level'),
+                              tr(ref, 'tower_oath_level')
+                                  .replaceAll('{clan}', towerClanName(ref, id))
+                                  .replaceAll(
+                                      '{level}',
+                                      towerOathRoman(towerOathLevelAt(run.floor,
+                                          descent: run.isDescent)))),
+                        ] else
+                          ClanDisc(faction, size: 28, name: true),
                         if (id == run.mainClanId && sworn.length > 1)
                           Padding(
                             padding: const EdgeInsets.only(left: 4),

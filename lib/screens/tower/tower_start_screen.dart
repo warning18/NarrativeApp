@@ -273,7 +273,8 @@ class _TowerStartScreenState extends ConsumerState<_TowerStartBody>
       if (!mounted) return;
       final oaths = towerStartOathsFor(progress, race, profession, data);
       if (oaths.isNotEmpty) {
-        final pick = await showTowerSwornSheet(context, oaths);
+        final pick = await showTowerSwornSheet(context, oaths,
+            terms: towerRulesLive >= towerOathTermsRules, descent: _descent);
         if (pick == null || !mounted) return;
         sworn = pick;
       }

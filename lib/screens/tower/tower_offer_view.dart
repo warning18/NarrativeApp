@@ -52,6 +52,9 @@ import '../../data/tower/tower_pouch.dart'
         towerPurseCatchShare;
 import '../../data/tower/tower_run.dart';
 import 'tower_die_sheet.dart' show showTowerDieSheet;
+import '../../data/tower/tower_oath_terms.dart'
+    show towerOathLevelAt, towerOathOf;
+import 'tower_oath_card.dart';
 import 'tower_oath_line.dart';
 import 'tower_rank_die.dart';
 import '../../data/tower/tower_tables.dart';
@@ -1510,6 +1513,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
           // one-word name has no article to agree with.
           final clanFull = faction?.nameFor(lang) ?? reward.id;
           final die = towerClanDieOf(reward.id, widget.data.dice);
+          final oath = widget.run.oathTerms ? towerOathOf(reward.id) : null;
           return _swipable(
               i,
               TowerClanOathRow(
@@ -1522,8 +1526,16 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 name:
                     tr(ref, 'tower_oath_title').replaceAll('{clan}', clanFull),
                 tags: [towerClanTag(tr(ref, 'tower_kind_oath'))],
+                // Oaths v2: the approved card, its gain, cost and steps.
+                terms: oath == null
+                    ? null
+                    : TowerOathTermsView(
+                        oath: oath,
+                        step: towerOathLevelAt(widget.run.floor,
+                            descent: widget.run.isDescent),
+                        descent: widget.run.isDescent),
                 text: [
-                  tr(ref, 'tower_oath_line_${reward.id}'),
+                  if (oath == null) tr(ref, 'tower_oath_line_${reward.id}'),
                   if (die != null)
                     tr(ref, 'tower_oath_die')
                         .replaceAll('{die}', towerDieName(ref, die)),

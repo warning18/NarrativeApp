@@ -281,6 +281,7 @@ class TowerClanOathRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.standing,
+    this.terms,
   });
 
   final Color color;
@@ -294,6 +295,11 @@ class TowerClanOathRow extends StatelessWidget {
   final String? standing;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Oaths v2: the oath's gain, cost and steps (TowerOathTermsView), in
+  /// place of its old line; [text] then says only what comes with it (its
+  /// die).
+  final Widget? terms;
 
   @override
   Widget build(BuildContext context) {
@@ -351,12 +357,19 @@ class TowerClanOathRow extends StatelessWidget {
                         const SizedBox(height: 4),
                         Wrap(spacing: 4, runSpacing: 2, children: tags),
                         const SizedBox(height: 4),
+                        if (terms != null) ...[
+                          terms!,
+                          if (text.isNotEmpty) const SizedBox(height: 4),
+                        ],
                         // The oath's line and its die: both read in full (a
                         // French line is long on a 360 px phone).
-                        Text(text,
-                            maxLines: 5,
-                            overflow: TextOverflow.ellipsis,
-                            style: ink),
+                        if (terms == null || text.isNotEmpty)
+                          Text(text,
+                              maxLines: 5,
+                              overflow: TextOverflow.ellipsis,
+                              style: terms == null
+                                  ? ink
+                                  : ink.copyWith(fontSize: 11)),
                         if (standing != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 3),

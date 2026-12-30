@@ -20,7 +20,10 @@ import '../../widgets/pixel_banner.dart';
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanFull, towerClanMotto;
 import 'tower_offer_view.dart' show towerDieName;
+import '../../data/tower/tower_oath_terms.dart'
+    show towerOathLevelAt, towerOathOf;
 import 'tower_no_ink.dart';
+import 'tower_oath_card.dart';
 
 class TowerOathMoment extends ConsumerStatefulWidget {
   const TowerOathMoment({
@@ -103,6 +106,7 @@ class _State extends ConsumerState<TowerOathMoment> {
     final now = towerOathStandingOf(widget.run, widget.data)[id] ?? 0;
     final step = towerOathStepOf(widget.run);
     final banner = clanBannerId(id);
+    final oath = widget.run.oathTerms ? towerOathOf(id) : null;
     // A short phone (640 px tall): the banner at about 60% and tighter gaps, so
     // the title, the die box and both answers show without a scroll (#1725).
     final compact = MediaQuery.sizeOf(context).height < 720;
@@ -161,9 +165,26 @@ class _State extends ConsumerState<TowerOathMoment> {
                                   style: inkProse(14, inkGold, height: 1.25)
                                       .copyWith(fontStyle: FontStyle.italic)),
                             SizedBox(height: compact ? 4 : 8),
-                            Text(tr(ref, 'tower_oath_line_$id'),
-                                textAlign: TextAlign.center,
-                                style: inkProse(13, inkPaper, height: 1.25)),
+                            // Oaths v2 (the user's yes of 29 December): what
+                            // the oath gives is its gain, its cost and its
+                            // three steps, as on the approved card.
+                            if (oath != null)
+                              _Box(
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: TowerOathTermsView(
+                                      oath: oath,
+                                      step: towerOathLevelAt(widget.run.floor,
+                                          descent: widget.run.isDescent),
+                                      descent: widget.run.isDescent,
+                                      dark: true,
+                                      size: 14),
+                                ),
+                              )
+                            else
+                              Text(tr(ref, 'tower_oath_line_$id'),
+                                  textAlign: TextAlign.center,
+                                  style: inkProse(13, inkPaper, height: 1.25)),
                             SizedBox(height: compact ? 8 : 14),
                             Row(children: [
                               if (dieId != null)
