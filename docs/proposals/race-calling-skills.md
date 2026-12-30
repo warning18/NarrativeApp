@@ -18,6 +18,7 @@ Built on `powerMedium` and the race's description in `races.json`.
 | race | medium (today) | EN line | FR line |
 |---|---|---|---|
 | human (sewn, as today) | banner | Humans sew their power into a banner. | Les humains cousent leur pouvoir dans une bannière. |
+| human (written on the banner, third version) | banner (unchanged) | Humans write their vows on the banner they carry. | Les humains écrivent leurs vœux sur la bannière qu’ils portent. |
 | human (written, the user's idea) | written or drawn marks | Humans write their power onto what they carry. | Les humains écrivent leur pouvoir sur ce qu’ils portent. |
 | elf | painted sigil | Elves paint their power on skin and bark. | Les elfes peignent leur pouvoir sur la peau et l’écorce. |
 | dwarf | stone-mark | Dwarves cut their power into stone and steel. | Les nains taillent leur pouvoir dans la pierre et l’acier. |
@@ -25,6 +26,8 @@ Built on `powerMedium` and the race's description in `races.json`.
 | voidkin | void-mark | Voidkin made no mark: it was left on them. | Les enfants du Néant n’ont fait aucune marque\u00a0: elle leur a été laissée. |
 
 ### What each human version would change
+
+- **Written on the banner (third version).** Keeps the user's writing idea, `powerMedium` "banner" and the `{sigil}` token, so the narration, the race card, the Banner slot and the clans' banners stay as they are. Only the human description in `races.json` gains a clause (EN "...sewn and written: a human’s vows are stitched or inked on the banner they carry", FR « ...cousu et écrit : les vœux d’un humain sont cousus ou encrés sur la bannière qu’il porte »); that is Narrative's own text. Care: « vœu »/"vow" must not be mixed up with the clans' « serment »/"oath" (a different thing in the Tower), so the card says "vow" and the clan side keeps "oath". It is the version that changes least while keeping the user's idea.
 
 - **Sewn banner (today).** Nothing changes. `powerMedium` "banner" is read by the narration tokens (`{sigil}` in `narration_tokens.dart`, so across the story's text), by the race card (`race_profession_cards.dart`) and matches the Banner equipment slot and the clans' banners in the Tower. The dwarf, elf and orc lines above already match their descriptions.
 - **Written or drawn on objects.** Narrative would change `powerMedium` (EN "mark", FR « marque », say) and the human description in `races.json`, and re-read every use of the `{sigil}` token in the story (so « bannière » does not appear where a human's power is meant). The Banner slot and the clans' banners are gear and heraldry, not a race's power, so they stay; but a human would no longer "carry a banner" as the source of strength, so lines like "a human without one is a pair of empty hands" are rewritten. It also sits close to the Drawer and the Inker, whose ink and lines are about writing: the human would feel like a Drawer by birth. I recommend keeping the sewn banner and giving the user's "written objects" idea to the Inker/Drawer flavour instead; the user decides.
@@ -37,9 +40,10 @@ pair; no word the game already uses for something else (Fury, Edge, Aim, Ink,
 Momentum). For each name, "feeds" is the calling's own core; "behaves" is the
 race: Core fills the effect.
 
-| race \\ calling | Carver (Fury) | Drawer (Ink) | Inker (double strike) | Kindler (Watchfire) | Tracker (the next face) |
+| race \\ calling | Carver (Fury) | Drawer (Ink) | Inker (Edge; the double strike is everywhere) | Kindler (Watchfire) | Tracker (Aim; the next face in the Descent) |
 |---|---|---|---|---|---|
 | **human, sewn** | Banner Blow / Coup d’étendard | Stitched Spell / Sort cousu | Needle Strike / Frappe d’aiguille | Banner Light / Lumière d’étendard | Banner Shot / Tir sous bannière |
+| **human, written on the banner** (third) | Vowed Blow / Coup voué | Penned Spell / Sort griffonné | Quick Verse / Vers vif | Vow of Light / Vœu de lumière | Promise Shot / Tir promis |
 | **human, written** (alternative) | Marked Blow / Coup marqué | Written Spell / Sort écrit | Quick Sketch / Croquis vif | Penned Prayer / Prière écrite | Drawn Shot / Tir tracé |
 | **elf** (painted, fades, renewed by hand) | Painted Blow / Coup peint | Wet Paint / Peinture fraîche | Fresh Coat / Couche fraîche | Glowing Paint / Peinture rougeoyante | Painted Arrow / Flèche peinte |
 | **dwarf** (cut, does not wash off) | Stoneblow / Coup de pierre | Cut Rune / Rune taillée | Chisel Stab / Estoc au ciseau | Forge Mark / Marque de forge | Stone Bolt / Carreau de pierre |
@@ -55,3 +59,5 @@ the hero). Same hero lines in the Descent: nothing differs.
 1. Which pairs the Tower and the Descent can use (the Drawer's and the Kindler's names assume the skill is a spell or a prayer; the others a blow or a shot).
 2. The effect of each, one line, so I can check the name says what it does (e.g. elf: "the bonus is bigger on the first use and fades"; dwarf: "steady, a little less at first"; orc: "stronger when you are hurt"; voidkin: "big but costs health"). The names above are placeholders until the effects exist.
 3. Whether the human version is chosen (sewn or written) before I finalise the five human names.
+
+Correction (manager): in the Tower the Inker feeds Edge and the Tracker Aim; the double strike and the next face are the Descent's (Edge and Aim are asleep there). Names are to be revisited with Core's effects (fewer "Dark X" for the voidkin).
