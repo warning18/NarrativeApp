@@ -99,7 +99,7 @@ void main() {
                       item: SizedBox(),
                       name: name,
                       coverLeft: .3,
-                      numbers: const [(value: '1', word: 'ARM')],
+                      numbers: [(value: '1', word: 'ARM')],
                     ))))));
     await t.pump();
     final text = t.widget<Text>(find.text(name));
