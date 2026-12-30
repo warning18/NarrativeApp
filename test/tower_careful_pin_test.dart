@@ -23,8 +23,13 @@ const _seeds = 60;
 
 /// The careful mage's seeds (v2.10.447): on 60 its top moved 14 to 16 with
 /// the fourth clan while 240 seeds put it at 21-22 % with or without it, so
-/// its ceiling reads 240 seeds (the same 25 %, not looser).
-const _mageSeeds = 240;
+/// its ceiling reads 240 seeds (the same 25 %, not looser). 2.10.564: 2,400
+/// seeds, as the cleric's (QA: 240 are too few for a limit this close).
+const _mageSeeds = 2400;
+
+/// The careful mage's ceiling: 26 % (the user's choice of 30 December 2026,
+/// with rules 38's counterweight; it was 25 %).
+const _mageCeiling = 0.26;
 
 /// (won the top, sum of the floors reached) of [calling]'s careful player
 /// on seeds 1 to [seeds].
@@ -56,7 +61,7 @@ void main() {
 
   test('the careful mage, every unlock, Heat 0', () {
     final pin = _careful('mage', seeds: _mageSeeds);
-    expect(pin.top, lessThanOrEqualTo(_mageSeeds * 0.25),
+    expect(pin.top, lessThanOrEqualTo(_mageSeeds * _mageCeiling),
         reason: 'the careful mage wins far more than the retune allows');
     // v2.10.326 (proposal A): was 6 / 1234.
     // v2.10.335 (rules 22): was 5 / 1262.

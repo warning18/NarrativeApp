@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_descent.dart';
 import 'package:narrative_data_app/data/tower/tower_oaths.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_stun_rule.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 import 'support/tower_data.dart';
@@ -75,5 +76,41 @@ void main() {
 
   test('the set-aside oath is never offered on rules 38', () {
     expect(climb().oathPool, isNot(contains('penitents')));
+  });
+
+  // 2.10.564 (the user's choice of 30 December 2026, option 1): on a climb
+  // begun on rules 38, from floor 6, the foes' health times rules 34's and
+  // this, by calling, sworn or not; floors 1 to 5, a climb begun before and
+  // the Descent keep theirs.
+  test('the oaths\' counterweight: by calling, new climbs, from floor 6', () {
+    const want = {
+      'warrior': 1.03,
+      'mage': 1.05,
+      'rogue': 1.0,
+      'cleric': 1.02,
+      'ranger': 1.03,
+    };
+    expect(towerOathFoeHealth, want);
+    for (final MapEntry(key: calling, value: times) in want.entries) {
+      TowerRun start({int? rules, bool descent = false}) =>
+          (descent ? descentStart : towerStart)(
+              seed: 7,
+              raceId: 'human',
+              professionId: calling,
+              data: data,
+              rules: rules ?? towerRulesLive);
+      for (final floor in [1, 5, 6, 20]) {
+        final stun = floor < 6 ? 1.0 : towerStunFoeHealth[calling]!;
+        final descentStun = floor < 6 ? 1.0 : descentStunFoeHealth[calling]!;
+        expect(towerStunFoeHealthOf(start().copyWith(floor: floor)),
+            floor < 6 ? 1.0 : stun * times,
+            reason: '$calling floor $floor');
+        expect(towerStunFoeHealthOf(start(rules: 37).copyWith(floor: floor)),
+            stun);
+        expect(
+            towerStunFoeHealthOf(start(descent: true).copyWith(floor: floor)),
+            descentStun);
+      }
+    }
   });
 }

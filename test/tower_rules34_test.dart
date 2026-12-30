@@ -55,8 +55,12 @@ void main() {
       'ranger': 1.01,
     };
     for (final MapEntry(key: calling, value: times) in tower.entries) {
+      // A climb on rules 37: from rules 38 the oaths' counterweight comes on
+      // top (tower_rules38_test.dart); the Descent keeps these.
+      TowerRun climb37(String calling, {int rules = towerOathTermsRules - 1}) =>
+          climb(calling, rules: rules);
       for (final (start, want) in [
-        (climb, times),
+        (climb37, times),
         (descent, calling == 'cleric' ? 1.01 : times),
       ]) {
         for (final floor in [1, 5, 6, 20]) {
