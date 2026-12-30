@@ -962,6 +962,8 @@ extension _FightSimple on _FightScreenState {
       // not in it (QA's replay of 522).
       if (widget.modifiers.tower)
         const Positioned(left: 0, top: 0, child: FeedbackSlot()),
+      // The (i) beside the notes: every effect of the fight, in words.
+      if (widget.modifiers.tower) _glossaryButton(pad),
       if (_directBack)
         Positioned(
             left: 2,
@@ -1505,10 +1507,10 @@ extension _FightSimple on _FightScreenState {
                       heavy: _plateNext(e).windUp,
                       // A sign with a count: the turns till the heavy blow
                       // lands (1 next turn, 0 now), not a sentence.
-                      heavyLabel: e.chargedBlow != null ||
-                              (e.pendingMove?.release ?? false)
-                          ? '0'
-                          : '1',
+                      heavyLabel:
+                          e.chargedBlow != null || (e.pendingMove?.release ?? false)
+                              ? '0'
+                              : '1',
                       hp: _shownHp('e:${e.key}', e.currentHealth),
                       maxHp: e.maxHealth,
                       // The aimed foe loses the blow (a resistance not yet met may
@@ -1525,10 +1527,9 @@ extension _FightSimple on _FightScreenState {
                       unsure:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
                       stopped: e.isAlive && _toldStopped(e),
-                      previewMax:
-                          heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
-                              ? min(heroPreview!.shownOn(e), e.currentHealth)
-                              : 0,
+                      previewMax: heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
+                          ? min(heroPreview!.shownOn(e), e.currentHealth)
+                          : 0,
                       // A blow that surely fells it says KO after the arrow.
                       ko: heroBlow > 0 &&
                           e.isAlive &&
@@ -1537,8 +1538,7 @@ extension _FightSimple on _FightScreenState {
                               : _splashFells(heroPreview, e)),
                       // A first climb's floors 1 and 2: an unread blow ("?") is not
                       // shown yet (a big hit always is), as on today's page.
-                      next: _simpleNewcomer &&
-                              _plateNext(e).icon == Icons.help_outline
+                      next: _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
                       statuses: _plateStatuses(e.statusEffects),
@@ -1554,8 +1554,17 @@ extension _FightSimple on _FightScreenState {
                               e.isAlive
                           ? _simpleTapFoe(i)
                           : _nextBlowLine(e),
-                      onTap: () => _simpleTapFoe(i),
-                      onLongPress: () => _showEnemySheet(e)))),
+                      // A tap aims while a strike waits (two foes or more);
+                      // otherwise, and a long press always, shows what acts
+                      // on it now (562).
+                      onTap: () => foes.length >= 2 &&
+                              _awaitingDecision &&
+                              !_rolling &&
+                              !_over &&
+                              e.isAlive
+                          ? _simpleTapFoe(i)
+                          : _openFoeEffects(e),
+                      onLongPress: () => _openFoeEffects(e)))),
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
           left: box.width * .22 +
@@ -1603,8 +1612,8 @@ extension _FightSimple on _FightScreenState {
                   statuses: _plateStatuses(hero.statusEffects),
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
-                  onTap: () => _openHeroSheet(hero, items),
-                  onLongPress: () => _openHeroSheet(hero, items)))),
+                  onTap: () => _openHeroEffects(hero, items),
+                  onLongPress: () => _openHeroEffects(hero, items)))),
     ];
   }
 

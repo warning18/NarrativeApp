@@ -1,0 +1,297 @@
+part of '../fight_screen.dart';
+
+/// The plates' effects panel and the effects glossary (562,
+/// fight_glossary_view.dart): what acts on a fighter now, from the fight's
+/// own state; the glossary scoped to the player's calling, sky and ground.
+extension _FightEffectsRows on _FightScreenState {
+  /// A fighter's statuses as panel rows: icon, name, its figure, the turns
+  /// left (none for stacks, kept until used), its sentence now.
+  List<FightEffectRow> _statusRows(List<StatusEffect> effects) {
+    final plates = _plateStatuses(effects);
+    return [
+      for (final (i, s) in effects.indexed)
+        FightEffectRow(
+          icon: plates[i].icon,
+          color: plates[i].color,
+          name: plates[i].tip,
+          figure: switch (s.type) {
+            StatusEffectType.chill ||
+            StatusEffectType.shock =>
+              '${stacksOf(effects, s.type)}/${stacksToTrigger(s.type, sky: _sky)}',
+            StatusEffectType.burn =>
+              '${nextTickFor(effects, s.type, sky: _sky).amount}',
+            StatusEffectType.stun || StatusEffectType.frozen => null,
+            // A share of each hit: said as one ("−30%").
+            StatusEffectType.weaken => '\u2212${s.magnitude}'
+                '${ref.read(appLanguageProvider) == AppLanguage.fr ? '\u00a0%' : '%'}',
+            _ => '${s.magnitude}',
+          },
+          turns: s.type == StatusEffectType.burn
+              ? nextTickFor(effects, s.type, sky: _sky).turnsLeft
+              : s.remainingTurns >= 1000
+                  ? null
+                  : s.remainingTurns,
+          line: tr(ref, 'glossary_${_glossaryIdOf(s)}_line'),
+          glossaryId: _glossaryIdOf(s),
+        ),
+    ];
+  }
+
+  String _glossaryIdOf(StatusEffect s) => switch (s.type) {
+        StatusEffectType.poison => 'poison',
+        StatusEffectType.burn => 'burn',
+        StatusEffectType.chill => 'chill',
+        StatusEffectType.shock => 'charge',
+        StatusEffectType.frozen => 'frozen',
+        StatusEffectType.stun =>
+          stunChipOf(s) == FightEffect.shocked ? 'shocked' : 'stun',
+        StatusEffectType.weaken => 'weaken',
+      };
+
+  /// What acts on the hero now: the calling's gauge, the block, the armour
+  /// meter, then the statuses.
+  List<FightEffectRow> _heroEffectRows(_PartyMember hero) => [
+        if (_core.core == ProfessionCore.fury && _core.fury > 0)
+          FightEffectRow(
+              icon: Icons.local_fire_department,
+              color: Palette.warnRed,
+              name: tr(ref, 'fury_label'),
+              figure: '${_core.fury}',
+              line: tr(ref, 'glossary_fury_line'),
+              glossaryId: 'fury'),
+        if (_core.core == ProfessionCore.watchfire && _core.fire > 0)
+          FightEffectRow(
+              icon: Icons.fireplace,
+              color: fxAffliction,
+              name: tr(ref, 'watchfire_label'),
+              figure: '${_core.fire}',
+              line: tr(ref, 'glossary_watchfire_line'),
+              glossaryId: 'watchfire'),
+        if (hero.block > 0)
+          FightEffectRow(
+              icon: Icons.shield,
+              color: fxGuard,
+              name: tr(ref, 'effect_block_label'),
+              figure: '${hero.block}',
+              line: tr(ref, 'glossary_block_line'),
+              glossaryId: 'block'),
+        if (_armourMeterOn && hero.armourMeter > 0)
+          FightEffectRow(
+              icon: Icons.security,
+              color: fxGuard,
+              name: tr(ref, 'glossary_armour_meter'),
+              figure:
+                  '${hero.armourMeter}/${max(hero.armourOpening, hero.armourMeter)}',
+              line: tr(ref, 'glossary_armour_meter_line'),
+              glossaryId: 'armour_meter'),
+        ..._statusRows(hero.statusEffects),
+      ];
+
+  /// What acts on a foe now: its wind-up, guard and rally, then its
+  /// statuses.
+  List<FightEffectRow> _foeEffectRows(_EnemyMember e) => [
+        if (e.chargedBlow != null || (e.pendingMove?.release ?? false))
+          FightEffectRow(
+              icon: Icons.hourglass_top,
+              color: fxWindUp,
+              name: tr(ref, 'glossary_windup'),
+              line: tr(ref, 'glossary_windup_line'),
+              glossaryId: 'windup'),
+        if (e.guard > 0)
+          FightEffectRow(
+              icon: Icons.shield,
+              color: fxGuard,
+              name: tr(ref, 'glossary_guard'),
+              figure: '${e.guard}',
+              line: tr(ref, 'glossary_guard_line'),
+              glossaryId: 'guard'),
+        if (e.rallyStacks > 0)
+          FightEffectRow(
+              icon: Icons.campaign,
+              color: Palette.warnRed,
+              name: tr(ref, 'glossary_rally'),
+              figure: '×${e.rallyStacks}',
+              line: tr(ref, 'glossary_rally_line'),
+              glossaryId: 'rally'),
+        ..._statusRows(e.statusEffects),
+      ];
+
+  /// The glossary as this player reads it: the calling's gauge, what is in
+  /// play on the page (statuses, the sky, the ground), the live figures.
+  GlossaryScope _glossaryScope() {
+    final hero = _party.firstWhere((m) => m.isPlayer, orElse: () => _party[0]);
+    final inPlay = <String>{
+      for (final r in _heroEffectRows(hero))
+        if (r.glossaryId != null) r.glossaryId!,
+      for (final e in _enemies.where((e) => e.isAlive))
+        for (final r in _foeEffectRows(e))
+          if (r.glossaryId != null) r.glossaryId!,
+    };
+    return GlossaryScope(
+      calling: heroIdsOf(context).calling,
+      inPlay: inPlay,
+      figures: {
+        'chill': {'n': '${stacksToTrigger(StatusEffectType.chill, sky: _sky)}'},
+        'charge': {
+          'n': '${stacksToTrigger(StatusEffectType.shock, sky: _sky)}'
+        },
+      },
+    );
+  }
+
+  /// A plate's panel: only what acts on that fighter now; a row opens its
+  /// glossary entry; [footer] reaches the foe's next move or the hero's
+  /// sheet.
+  void _openEffectsPanel(String name, List<FightEffectRow> rows,
+      {Widget Function(VoidCallback close)? footer}) {
+    Widget panel(void Function() close) => FightEffectsPanel(
+          name: name,
+          rows: rows,
+          footer: footer?.call(close),
+          onRow: (r) {
+            close();
+            _openGlossary(at: r.glossaryId);
+          },
+        );
+    if (_simple || _colossus != null) {
+      // As tall as its rows need, up to the foes' plates (over the hero).
+      final plates = _plateBottom();
+      _openStripSheet<void>(
+          grow: true,
+          growTo: plates == null ? null : plates + 28,
+          builder: (c, close) => panel(close));
+      return;
+    }
+    _inkSheet<void>(
+      context: context,
+      builder: (sheetContext) =>
+          SafeArea(child: panel(() => Navigator.of(sheetContext).maybePop())),
+    );
+  }
+
+  /// The lowest foe plate's bottom on the overlay, or null.
+  double? _plateBottom() {
+    double? low;
+    void visit(Element e) {
+      final k = e.widget.key;
+      if (k is ValueKey<String> && k.value.startsWith('enemy_slot_')) {
+        final box = e.renderObject;
+        if (box is RenderBox && box.attached && box.hasSize) {
+          final b = rectOnOverlay(context, box).bottom;
+          low = low == null ? b : max(low!, b);
+        }
+      }
+      e.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
+    return low;
+  }
+
+  void _openFoeEffects(_EnemyMember e) => _openEffectsPanel(
+        e.displayName,
+        _foeEffectRows(e),
+        footer: (close) => _PanelLink(
+            key: const Key('fight_effects_next_move'),
+            icon: Icons.visibility_outlined,
+            label: tr(ref, 'glossary_next_move'),
+            onTap: () {
+              close();
+              _showEnemySheet(e);
+            }),
+      );
+
+  void _openHeroEffects(_PartyMember hero, Map<String, dynamic> items) =>
+      _openEffectsPanel(
+        hero.displayName,
+        _heroEffectRows(hero),
+        footer: (close) => _PanelLink(
+            key: const Key('fight_effects_hero_sheet'),
+            icon: Icons.person_outline,
+            label: tr(ref, 'glossary_hero_sheet'),
+            onTap: () {
+              close();
+              _openHeroSheet(hero, items);
+            }),
+      );
+
+  /// Every effect of a Tower or Descent fight, in play first.
+  /// It takes the raised sheet's whole height (a long list), on the
+  /// pages with the die strip; a plain sheet elsewhere.
+  void _openGlossary({String? at}) {
+    final scope = _glossaryScope();
+    if (_simple || _colossus != null) {
+      _openStripSheet<void>(
+          raised: true,
+          topAt: MediaQuery.paddingOf(context).top + 56,
+          builder: (c, close) => FightGlossary(scope: scope, startAt: at));
+      return;
+    }
+    _inkSheet<void>(
+        context: context,
+        builder: (sheetContext) =>
+            SafeArea(child: FightGlossary(scope: scope, startAt: at)));
+  }
+
+  /// The round (i) beside the notes' button, top right: the glossary.
+  Widget _glossaryButton(EdgeInsets pad) => Positioned(
+        right: 46,
+        top: pad.top + 2,
+        child: Semantics(
+          button: true,
+          label: tr(ref, 'glossary_open'),
+          child: InkResponse(
+            key: const Key('fight_glossary_button'),
+            radius: 24,
+            onTap: _openGlossary,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: fxBacking,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: fxPaper, width: 1.5),
+                  ),
+                  child: const Icon(Icons.info_outline,
+                      size: IconSize.s16, color: fxPaper),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// The panel's way on: the foe's next move, the hero's sheet.
+class _PanelLink extends StatelessWidget {
+  const _PanelLink(
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(children: [
+            Icon(icon, size: IconSize.s16, color: Palette.seamLight),
+            const SizedBox(width: 10),
+            Expanded(
+                child:
+                    Text(label, style: Theme.of(context).textTheme.titleSmall)),
+            const Icon(Icons.chevron_right,
+                size: IconSize.s16, color: Palette.seamLight),
+          ]),
+        ),
+      );
+}
