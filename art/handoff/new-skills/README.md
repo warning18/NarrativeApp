@@ -51,3 +51,6 @@ Helix radius 17 (+4 each side), canvas 64 wide, heat smoothed over 3 cells each 
 
 ## Round 10: pillar "6" = spiral4's own noise and cooling + from 5: radius 17, 64 wide, red-orange body with a yellow heart, 3-7 px source with 1 px wobble; only single pixels dropped; drift mostly 0 (flames rise straight)
 `pillar_of_fire/pillar_fire_spiral6_8f.png` (64x80, 8 frames), `_x4.gif`, `_x2.gif`; side-by-side `compare_spiral4_6_5_x3.png` (left 4, middle 6, right 5). Exact loop. Script `art/pixellab-newskills/post10.py`. spiral5 (smooth noise) read as a thorny vine and is not used.
+
+## Round 11: ink stroke v4, from the FIRST PixelLab stroke (no new generation, still 21 of 30)
+`ink_of_death/ink_stroke.png` 120x44: the round 1 PixelLab brush mark, violet recoloured to black and dark grey, its torn dry end kept and lengthened (14 columns, thinning), sheared ~13 degrees column by column (lossless, no rotation), NO outline: a cream light on the lower edge only, cream in the gaps of the dry end, splashes = solid black dots with one cream pixel below. Previews `ink_stroke_x5_on_dark.png`, `_on_cream.png`; earlier versions `ink_stroke_prev_v3.png`, `ink_stroke_prev_club.png`. Script `art/pixellab-newskills/post11.py`.
