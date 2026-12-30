@@ -1393,7 +1393,7 @@ extension _FightSimple on _FightScreenState {
                               FightOathSign(sign, filled: i < live.momentum)),
                     if (live.holdsLeft > 0) ...[
                       const SizedBox(width: 3),
-                      Icon(Icons.shield_outlined, size: 11, color: sign),
+                      Icon(Icons.shield_outlined, size: 12, color: sign),
                       Text('${live.holdsLeft}',
                           style: fightPlateText(11,
                               color: sign, weight: FontWeight.w800)),

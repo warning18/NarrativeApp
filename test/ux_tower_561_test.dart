@@ -18,6 +18,8 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_oath_terms.dart';
 import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rewards.dart'
+    show towerClanDieOf;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart'
@@ -100,6 +102,7 @@ void main() {
     expect(rig.has('tower_oath_gain'), isTrue);
     expect(rig.has('tower_oath_cost'), isTrue);
     expect(rig.has('tower_oath_step_3'), isTrue);
+    expect(rig.has('tower_oath_grows_note'), isTrue, reason: 'when it grows');
     await rig.tapKey('tower_sworn_$clan');
     await rig.tapKey('tower_sworn_go', rounds: 20);
     await rig.settle(20);
@@ -124,6 +127,13 @@ void main() {
       await rig.settle(16);
       expect(rig.has('tower_oath_grows_notice'), isTrue,
           reason: 'floor $floor: ${rig.errors.join()}');
+      // The clan's die, once, with the first growth when it is in the bag.
+      final die = towerClanDieOf(clan, data152.dice);
+      expect(
+          rig.has('tower_oath_die_line'),
+          step == 2 &&
+              die != null &&
+              towerHeroOf(run, data152).ownedDice.containsKey(die));
       final line =
           t.widget<Text>(find.byKey(const Key('tower_oath_grows_line')));
       expect(line.data, startsWith('Your oath grows: '));
