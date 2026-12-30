@@ -7,7 +7,7 @@ def hsh(a,b,c=0): return (((int(a)*73856093)^(int(b)*19349663)^(int(c)*83492791)
 WH=(255,246,224);CR=(231,213,179);GL=(232,193,112);BR=(242,193,78);OR=(222,158,65)
 # ---------- sword cut at half its height, lost in light at the cut, with cracks and raised slabs of light at the entry
 sw=np.array(Image.open(O+'holy_sword_light_A.png').convert('RGBA'))
-ys=np.nonzero((sw[...,3]>0).any(1))[0]; top,bot=ys.min(),ys.max(); half=(top+bot)//2
+ys=np.nonzero((sw[...,3]>0).any(1))[0]; top,bot=ys.min(),ys.max(); half=top+int(round(0.40*(bot-top+1)))-1      # 40% of the sword's height stays visible (guard included), 60% is in the ground
 blade=sw[:half+1].copy(); Hh=blade.shape[0]; W=sw.shape[1]
 pad=8; out=np.zeros((Hh+pad,W,4),np.uint8); out[:Hh]=blade
 cx=W//2
@@ -38,7 +38,7 @@ for sgn in (-1,1):                                     # cracks along the ground
     for i in range(6):
         x=cx+sgn*(19+i); y=gy+(i%2)
         if 0<=x<W and y<out.shape[0]: out[y,x]=(BR if i%2 else GL)+(255,)
-sv(out,O+'holy_sword_half_planted.png'); print('sword',out.shape)
+sv(out,O+'holy_sword_half_planted.png'); print('sword',out.shape,'sword full height',bot-top+1,'visible',half-top+1,'ground row (0-based)',gy,'rows below ground row',out.shape[0]-1-gy)
 # ---------- the circle of light on the ground: 110x30 ellipse; ring, fainter inner ring, short engraved strokes; 4 growing frames + 2 pulse frames; back half / front half
 CW,CH=112,32; CX,CY=CW/2.0-0.5,CH/2.0-0.5; A,B=54.0,14.0
 def ellipse_pts(a,b,n=1400):
