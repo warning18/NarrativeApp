@@ -16282,9 +16282,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'glossary_poison_detail': {
     AppLanguage.en:
-        'Takes damage at the start of each of its turns, for a few turns. One poison at a time: a new one replaces the old. The Mire’s oath adds to it. A cleanse or an Antidote ends it.',
+        'Takes damage at the start of each of its turns, for a few turns. One poison at a time: a new one replaces the old. A cleanse or an Antidote ends it.',
     AppLanguage.fr:
-        'Subit des dégâts au début de chacun de ses tours, pendant quelques tours. Un seul poison à la fois : un nouveau remplace l’ancien. Le serment des Cours s’y ajoute. Un remède ou un antidote le fait cesser.',
+        'Subit des dégâts au début de chacun de ses tours, pendant quelques tours. Un seul poison à la fois : un nouveau remplace l’ancien. Un remède ou un antidote le fait cesser.',
   },
   'glossary_burn': {
     AppLanguage.en: 'Burn',
@@ -16501,28 +16501,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Blocage',
   },
   'glossary_block_line': {
-    AppLanguage.en: 'Stops the next blow, then is used up.',
-    AppLanguage.fr: 'Arrête le prochain coup, puis s’épuise.',
+    AppLanguage.en: 'Goes into your armour meter.',
+    AppLanguage.fr: 'Va dans votre jauge d’armure.',
   },
   'glossary_block_detail': {
     AppLanguage.en:
-        'Subtracted from the next blow that reaches this fighter, doubled against a blow an enemy has announced. It lasts until the party’s next roll.',
+        'Your block goes into your armour meter, and what is left stays there for the fight. It counts double against a blow a foe is winding up.',
     AppLanguage.fr:
-        'Retiré du prochain coup qui atteint ce combattant, doublé contre un coup annoncé par un ennemi. Il dure jusqu’au prochain lancer du groupe.',
-  },
-  'glossary_parry': {
-    AppLanguage.en: 'Parry',
-    AppLanguage.fr: 'Parade',
-  },
-  'glossary_parry_line': {
-    AppLanguage.en: 'A guard set on a blow counts more.',
-    AppLanguage.fr: 'Une garde posée sur un coup compte plus.',
-  },
-  'glossary_parry_detail': {
-    AppLanguage.en:
-        'A Defend face set on a foe’s blow counts for more against that blow only. If it stops the blow whole, the foe takes part of it back.',
-    AppLanguage.fr:
-        'Une face de défense posée sur le coup d’un ennemi compte davantage contre ce coup seulement. Si elle l’arrête entièrement, l’ennemi en subit une partie en retour.',
+        'Votre blocage va dans votre jauge d’armure, et ce qui reste y demeure pour le combat. Il compte double contre un coup qu’un ennemi prépare.',
   },
   'glossary_armour_meter': {
     AppLanguage.en: 'Armour meter',
@@ -16537,33 +16523,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'In the Tower it fills from armour and from the round’s block. Each blow drains the meter first. It lasts the whole fight.',
     AppLanguage.fr:
         'Dans la Tour, elle se remplit avec l’armure et le blocage de la manche. Chaque coup vide d’abord la jauge. Elle dure tout le combat.',
-  },
-  'glossary_warding_knot': {
-    AppLanguage.en: 'Warding Knot',
-    AppLanguage.fr: 'Nœud protecteur',
-  },
-  'glossary_warding_knot_line': {
-    AppLanguage.en: 'Cancels the first blow that would hurt.',
-    AppLanguage.fr: 'Annule le premier coup qui ferait mal.',
-  },
-  'glossary_warding_knot_detail': {
-    AppLanguage.en:
-        'A charm. The first blow of the fight that would still hurt the hero is cancelled. One use a fight.',
-    AppLanguage.fr:
-        'Un charme. Le premier coup du combat qui blesserait encore le héros est annulé. Une fois par combat.',
-  },
-  'glossary_iron_skin': {
-    AppLanguage.en: 'Iron Skin',
-    AppLanguage.fr: 'Peau de fer',
-  },
-  'glossary_iron_skin_line': {
-    AppLanguage.en: 'A little armour for the fight.',
-    AppLanguage.fr: 'Un peu d’armure pour le combat.',
-  },
-  'glossary_iron_skin_detail': {
-    AppLanguage.en: 'A charm. It adds one armour for the whole fight.',
-    AppLanguage.fr:
-        'Un charme. Il ajoute un point d’armure pour tout le combat.',
   },
   'glossary_fury': {
     AppLanguage.en: 'Fury',
@@ -16826,9 +16785,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'glossary_ground_ambush_detail': {
     AppLanguage.en:
-        'The foes strike before your first roll. Their intentions cannot be read in the opening round. It pays more spoils.',
+        'The foes strike before your first roll. Their intentions cannot be read in the opening round.',
     AppLanguage.fr:
-        'Les ennemis frappent avant votre premier lancer. Leurs intentions sont illisibles lors de la première manche. Elle rapporte plus de butin.',
+        'Les ennemis frappent avant votre premier lancer. Leurs intentions sont illisibles lors de la première manche.',
   },
   'glossary_ground_dark': {
     AppLanguage.en: 'Dark',
@@ -16840,9 +16799,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'glossary_ground_dark_detail': {
     AppLanguage.en:
-        'Every warning about a foe’s next blow tells less. A keen enough eye sees through. It pays more spoils.',
+        'Every warning about a foe’s next blow tells less. A keen enough eye sees through.',
     AppLanguage.fr:
-        'Chaque avertissement sur le prochain coup d’un ennemi en dit moins. Un œil assez vif voit à travers. Elle rapporte plus de butin.',
+        'Chaque avertissement sur le prochain coup d’un ennemi en dit moins. Un œil assez vif voit à travers.',
   },
   'glossary_ground_cramped': {
     AppLanguage.en: 'Cramped',
@@ -16854,9 +16813,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'glossary_ground_cramped_detail': {
     AppLanguage.en:
-        'When three foes or more stand, only two act each round. The others wait their turn. It pays more spoils.',
+        'When three foes or more stand, only two act each round. The others wait their turn.',
     AppLanguage.fr:
-        'Quand trois ennemis ou plus sont là, seuls deux agissent par manche. Les autres attendent leur tour. Cela rapporte plus de butin.',
+        'Quand trois ennemis ou plus sont là, seuls deux agissent par manche. Les autres attendent leur tour.',
   },
   'glossary_ground_high': {
     AppLanguage.en: 'High ground',

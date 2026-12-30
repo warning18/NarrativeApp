@@ -62,11 +62,7 @@ const List<GlossaryItem> glossaryItems = [
   GlossaryItem('eclipse', Icons.brightness_3, inkPaper, GlossaryGroup.elements),
   GlossaryItem('momentum', Icons.double_arrow, inkGold, GlossaryGroup.helpful),
   GlossaryItem('block', Icons.shield, fxGuard, GlossaryGroup.helpful),
-  GlossaryItem('parry', Icons.shield_outlined, fxGuard, GlossaryGroup.helpful),
   GlossaryItem('armour_meter', Icons.security, fxGuard, GlossaryGroup.helpful),
-  GlossaryItem(
-      'warding_knot', Icons.all_inclusive, inkGold, GlossaryGroup.helpful),
-  GlossaryItem('iron_skin', Icons.layers, inkGrey, GlossaryGroup.helpful),
   GlossaryItem('fury', Icons.local_fire_department, _red, GlossaryGroup.yours),
   GlossaryItem('edge', Icons.content_cut, inkPaper, GlossaryGroup.yours),
   GlossaryItem('aim', Icons.gps_fixed, inkGold, GlossaryGroup.yours),
