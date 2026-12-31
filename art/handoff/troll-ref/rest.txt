@@ -1,0 +1,18 @@
+sleeping | 48px | 2026-09-09 | 479eba0d
+Idle (copy) | 48px | 2026-09-09 | 37fe5186
+Idle-Walking (copy) | 48px | 2026-09-09 | 3cd4c1e2
+Idle-Walking (copy 2) | 48px | 2026-09-09 | 17503a22
+Without a weapon and (copy) | 48px | 2026-09-10 | d7ac8750
+Wearing same weapon | 64px | 2026-09-10 | 20e1ac76
+Add cheap medieval a | 48px | 2026-09-10 | 26b212a1
+Hero_Mage | 48px | 2026-10-16 | 6ba1dc51
+Hero_Rogue_Basic | 48px | 2026-10-16 | 9a4b92f1
+rogue starter | 48px | 2026-10-16 | c12e5b2d
+Hero_Mage_Basic | 48px | 2026-10-16 | 0956210a
+cleric | 48px | 2026-10-27 | 798d283e
+No weapon cheaper eq | 48px | 2026-10-27 | ee518ef0
+cleric starter | 48px | 2026-10-27 | ea17dde3
+Hero_Warrior_Basic (copy 2) | 48px | 2026-11-13 | fa40dd88
+Keeper_hammersmith | 48px | 2026-11-15 | cad5b4c4
+Companion_liora | 48px | 2026-11-15 | d84b42f5
+Companion_grosh | 48px | 2026-11-15 | cdd2b8a4
