@@ -7,6 +7,7 @@ import '../../combat/people_core.dart'
     show takePeopleGoblinUses, takePeopleTrollNight;
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
+import '../../widgets/native_figure.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -179,8 +180,17 @@ class _TowerFloorFrameState extends State<TowerFloorScreen> {
   final GlobalKey _body = GlobalKey();
 
   @override
-  Widget build(BuildContext context) =>
-      TowerNight(sky: true, child: _TowerFloorBody(key: _body));
+  Widget build(BuildContext context) => Consumer(builder: (context, ref, _) {
+        // The hero's native figure (native_figure.dart) for the bands, the
+        // heads and the fire, on a climb under the peoples' rules.
+        final run = ref.watch(towerProvider).value?.run;
+        return NativeHeroScope(
+            figure: run == null
+                ? null
+                : nativeHeroFigureOf(run.raceId, run.professionId,
+                    peoples: run.peopleSkills),
+            child: TowerNight(sky: true, child: _TowerFloorBody(key: _body)));
+      });
 }
 
 class _TowerFloorBody extends ConsumerStatefulWidget {

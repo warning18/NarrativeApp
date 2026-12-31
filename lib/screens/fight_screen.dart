@@ -1489,7 +1489,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   String? _roundLostWord;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // The hero's native figure for the heads on the fight's cards (a Tower
+      // or Descent fight under the peoples' rules).
+      NativeHeroScope(figure: _nativeHero(), child: _buildFight(context));
+
+  Widget _buildFight(BuildContext context) {
     final diceAsync = ref.watch(localizedDbProvider(diceSchema));
     final skillsAsync = ref.watch(localizedDbProvider(skillsSchema));
     final itemsAsync = ref.watch(localizedDbProvider(itemsSchema));

@@ -22,6 +22,7 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart' show TowerFloorKind;
 import '../../l10n/app_strings.dart';
+import '../../widgets/native_figure.dart';
 import 'ink/ink_kit.dart' show InkBar;
 import 'ink/ink_palette.dart';
 
@@ -332,6 +333,13 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   DateTime _start = DateTime.now();
   _Sheet? _fire, _hero, _walk, _guest, _guestWalk, _dog;
 
+  /// The hero drawn from its native figure (native_figure.dart): seated
+  /// (or standing) from its own still, sliding in on its side view; no old
+  /// people's sheet.
+  NativeHeroFigure? _native;
+  _Sheet? _nativeStand;
+  bool _heroAsked = false;
+
   /// Tests: the figures whose pictures are loaded and drawn (fire, hero,
   /// guest, dog).
   @visibleForTesting
@@ -411,18 +419,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     _c.addListener(_onTick);
     _loadSheet('assets/visuals/tower_bonfire/bonfire_loop.png', 0)
         .then((s) => mounted ? setState(() => _fire = s) : null);
-    _loadSheet(
-            widget.keeperSheet ??
-                'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
-            _sitFrames - 1)
-        .then((s) async {
-      if (s == null && widget.keeperSheet != null) {
-        s = await _loadSheet(
-            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
-            _sitFrames - 1);
-      }
-      if (mounted) setState(() => _hero = s);
-    });
+
     if (widget.stall) {
       rootBundle
           .load('assets/visuals/tower_bonfire/merchant_stall.png')
@@ -461,6 +458,36 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
             .then((s) => mounted ? setState(() => _guestWalk = s) : null);
       }
     }
+  }
+
+  /// The hero's sheets, once the scope above says whether he is drawn from
+  /// a native figure.
+  void _askHero() {
+    if (_heroAsked) return;
+    _heroAsked = true;
+    final native =
+        widget.keeperSheet == null ? NativeHeroScope.of(context) : null;
+    _native = native;
+    if (native != null) {
+      final stand = native.asset('east');
+      _loadSheet(native.sitEast ?? stand, 0)
+          .then((s) => mounted ? setState(() => _hero = s) : null);
+      _loadSheet(stand, 0)
+          .then((s) => mounted ? setState(() => _nativeStand = s) : null);
+      return;
+    }
+    _loadSheet(
+            widget.keeperSheet ??
+                'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
+            _sitFrames - 1)
+        .then((s) async {
+      if (s == null && widget.keeperSheet != null) {
+        s = await _loadSheet(
+            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
+            _sitFrames - 1);
+      }
+      if (mounted) setState(() => _hero = s);
+    });
     if (widget.keeperSheet == null) {
       _loadSheet(
               'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png',
@@ -485,6 +512,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _askHero();
     if (MediaQuery.of(context).disableAnimations) {
       _c.stop();
     } else if (!_c.isAnimating) {
@@ -567,7 +595,13 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               // first) slides in his place, so the floor never shows his
               // shadow alone.
               var heroK = _k;
-              if (walking) {
+              if (_native case final native?) {
+                // A native figure: its still at its display scale, its side
+                // view sliding in and out.
+                heroK = _k * native.scale;
+                if (walking && _nativeStand != null) sheet = _nativeStand;
+                frame = 0;
+              } else if (walking) {
                 if (_walk != null) {
                   sheet = _walk;
                   heroK = _walkK;

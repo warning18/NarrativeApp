@@ -28,7 +28,12 @@ class NativeHeroFigure {
     required this.headRow,
     required this.halfWidth,
     this.strips = const {},
+    this.sitEast,
   });
+
+  /// Seated by the fire, facing the fire (east): Art's still; null: the
+  /// standing side view stands there.
+  final String? sitEast;
 
   /// The first row of the head (a portrait shows the face where the doll's
   /// was).
@@ -114,6 +119,7 @@ const NativeHeroFigure goblinCarverFigure = NativeHeroFigure(
   feetRow: 54,
   headRow: 7,
   halfWidth: 13,
+  sitEast: 'assets/visuals/heroes/native/goblin_warrior_sit_east.png',
 );
 
 /// The Carver Naga (Art's finished 8 views, 56 px tall, feet on row 61),
@@ -448,4 +454,86 @@ class NativeHeroStand extends StatelessWidget {
               Positioned(left: 0, top: 0, width: w, height: h, child: frames),
             ])));
   }
+}
+
+/// The hero's native figure on the screens below (the Tower's floor and a
+/// Tower or Descent fight under the peoples' rules): the bands, the heads
+/// and the fire read it; the story never sets one.
+class NativeHeroScope extends InheritedWidget {
+  const NativeHeroScope(
+      {super.key, required this.figure, required super.child});
+
+  final NativeHeroFigure? figure;
+
+  static NativeHeroFigure? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NativeHeroScope>()?.figure;
+
+  @override
+  bool updateShouldNotify(NativeHeroScope old) => old.figure != figure;
+}
+
+final Map<String, Future<(ui.Image, Rect)?>> _heads = {};
+
+/// [figure]'s head, cut from its side view (east): a square as wide as the
+/// figure, from the top of its head, as the other heroes' heads are cut.
+Future<(ui.Image, Rect)?> _headOf(NativeHeroFigure figure) =>
+    _heads.putIfAbsent(figure.prefix, () async {
+      final image = await _loadStrip(figure.asset('east'));
+      if (image == null) return null;
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (data == null) return null;
+      var minX = image.width, minY = image.height, maxX = -1;
+      for (var y = 0; y < image.height; y++) {
+        for (var x = 0; x < image.width; x++) {
+          if (data.getUint8((y * image.width + x) * 4 + 3) > 8) {
+            minX = math.min(minX, x);
+            maxX = math.max(maxX, x);
+            minY = math.min(minY, y);
+          }
+        }
+      }
+      if (maxX < 0) return null;
+      final side = (maxX - minX + 1).toDouble();
+      final cx = (minX + maxX + 1) / 2;
+      return (image, Rect.fromLTWH(cx - side / 2, minY - 1.0, side, side));
+    });
+
+/// [figure]'s head in a square, nearest-neighbour ([fallback] while it
+/// loads).
+class NativeHeroHead extends StatelessWidget {
+  const NativeHeroHead(
+      {super.key, required this.figure, required this.fallback});
+
+  final NativeHeroFigure figure;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<(ui.Image, Rect)?>(
+      future: _headOf(figure),
+      builder: (context, snap) {
+        final got = snap.data;
+        if (got == null) return fallback;
+        return CustomPaint(
+            key: const Key('native_hero_head'),
+            painter: _HeadCut(got.$1, got.$2));
+      });
+}
+
+class _HeadCut extends CustomPainter {
+  _HeadCut(this.image, this.rect);
+
+  final ui.Image image;
+  final Rect rect;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawImageRect(
+      image,
+      rect,
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false);
+
+  @override
+  bool shouldRepaint(_HeadCut old) => old.image != image || old.rect != rect;
 }
