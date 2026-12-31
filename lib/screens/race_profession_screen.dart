@@ -388,16 +388,28 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               ? tr(ref, 'tower_doll_keeps').replaceAll('{people}',
                   book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!))
               : tr(ref, 'tower_doll_swipe_hint');
+      final native =
+          nativeHeroFigureOf(people, stageCalling, peoples: _peoples);
       return [
         HeroDollStage(
           id: '$_step$shown',
           people: people,
           calling: stageCalling,
-          native: nativeHeroFigureOf(people, stageCalling, peoples: _peoples),
+          native: native,
+          // A short screen: the figure smaller; on the calling step (the
+          // tiles and the card under it), no taller than 110 dp, whatever
+          // the people's height.
           side: !_shortScreen
               ? 192
               : _step == 1
-                  ? 96
+                  ? (native == null
+                      ? 96
+                      : min(
+                          96.0,
+                          110 *
+                              48 /
+                              ((native.feetRow - native.headRow) *
+                                  native.scale)))
                   : 136,
           index: shownAt,
           count: ids.length,

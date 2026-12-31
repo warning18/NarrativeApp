@@ -1948,7 +1948,21 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                         // 1.3x); the plate scales down past it.
                         left: seat.center.dx - 64,
                         width: 128,
-                        top: seat.top + seat.height * 0.45 - 22,
+                        // A native figure stands by the fire: over its
+                        // head (the seat's ground is 60 of its 64 rows,
+                        // at 2 dp a row), never on it.
+                        top: min(
+                            seat.top + seat.height * 0.45 - 22,
+                            switch (NativeHeroScope.of(context)) {
+                              final n? => seat.top +
+                                  seat.height * 60 / 64 -
+                                  (n.feetRow - n.headRow) *
+                                      seat.height /
+                                      64 *
+                                      n.scale -
+                                  24,
+                              null => double.infinity,
+                            }),
                         child: Center(
                             child: FittedBox(
                                 fit: BoxFit.scaleDown,
