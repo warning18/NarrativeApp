@@ -26,3 +26,6 @@ troll_b3_native.png: wider (shoulders +2 px each side, forearms and fists thicke
 
 ## back views (by hand, 0 generations)
 troll_b3_back_native.png (30x56) and naga_a_back_56.png (34x56): from behind. Troll: hair over the skull with the knot and its tie, tattooed shoulders, arms and spine, the hide baldric crossing the other way, no buckle. Naga: back of the crested head, scale mantle, leather back with spine and strap, dorsal scales on the tail (no belly). backs_sheet.png = troll front/back, Naga front/back, human, goblin front/back.
+
+## troll c (generation 3, 1 of the last 2 used)
+troll3_A (raw, seed 51, strength 200, init = the hand version without tattoos): natural arms with elbows, broad sloping shoulders, strap, knot, calm gold eyes; lost the tusks and came out olive. By hand: skin greyer, tusks back, finger lines, 1 px soft pale-grey-green tattoos (two bands per arm, sun and moon on the chest, one cheek line). troll_c_front_native.png and troll_c_back_native.png (30x56 each). troll_c_sheet.png = before, raw, front, back, human, goblin.
