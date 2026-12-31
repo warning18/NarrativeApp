@@ -646,14 +646,21 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                       .clamp(0, _sitFrames - 1);
                 } else {
                   walking = true;
-                  heroX = heroHome + (leaveMs - standing) / 1000 * exitSpeed;
+                  heroX = heroHome +
+                      (nativeWalk != null
+                          ? nativeWalk.leftAfter(
+                              (leaveMs - standing).toDouble(), exitSpeed)
+                          : (leaveMs - standing) / 1000 * exitSpeed);
                   frame = nativeWalk != null
                       ? nativeWalk.frameAt(leaveMs - standing)
                       : ((leaveMs - standing) ~/ 130) % 6;
                 }
               } else if (ms < walkMs) {
                 walking = true;
-                heroX = startX + ms / 1000 * walkSpeed;
+                heroX = nativeWalk != null
+                    ? startX +
+                        (heroHome - startX) * nativeWalk.along(ms / walkMs)
+                    : startX + ms / 1000 * walkSpeed;
                 frame = nativeWalk != null
                     ? nativeWalk.frameAt(ms)
                     : (ms ~/ 130) % 6;

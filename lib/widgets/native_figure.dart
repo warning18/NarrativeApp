@@ -89,7 +89,8 @@ class NativeStrip {
       required this.times,
       this.width,
       this.feetRow,
-      this.stride = 0});
+      this.stride = 0,
+      this.glide = false});
 
   final String asset;
   final int frames;
@@ -105,6 +106,28 @@ class NativeStrip {
   /// The slide's speed in logical pixels a second, at [k] display pixels a
   /// native pixel.
   double speedAt(double k) => stride * k / (_time(0) / 1000);
+
+  /// A slide with no feet (the Naga's glide): it keeps [stride] as its
+  /// average pace but starts slow and ends slow ([along]).
+  final bool glide;
+
+  /// How far along a slide of [t] (0..1) has gone: straight for a walk,
+  /// slow in and slow out for a glide.
+  double along(double t) {
+    final c = t.clamp(0.0, 1.0);
+    return glide ? Curves.easeInOut.transform(c) : c;
+  }
+
+  /// How far (logical pixels) a slide leaving at [speed] has gone after
+  /// [ms]: a glide eases in over its first [glideEaseMs].
+  double leftAfter(double ms, double speed) {
+    if (!glide || ms >= glideEaseMs) {
+      return (glide ? ms - glideEaseMs / 2 : ms) / 1000 * speed;
+    }
+    return ms * ms / (2 * glideEaseMs) / 1000 * speed;
+  }
+
+  static const double glideEaseMs = 400;
 
   /// Milliseconds per frame: one for every frame, or one per frame.
   final List<int> times;
@@ -215,9 +238,53 @@ const NativeHeroFigure nagaCarverFigure = NativeHeroFigure(
   feetRow: 63,
   headRow: 3,
   halfWidth: 21,
+  // Art's naga-clips (88 px frames, the body's lowest row 75): a glide in
+  // place of a walk, a steady slide (3 px a frame, slow in and slow out);
+  // the breaths there and back at 190 ms; settling by the fire once at
+  // 140 ms, then the rest breath.
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_warrior_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 88,
+      feetRow: 75,
+      stride: 3,
+      glide: true),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/naga_warrior_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/naga_warrior_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/naga_warrior_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_warrior_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 88,
+      feetRow: 75),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_warrior_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 88,
+      feetRow: 75),
 );
 
-/// The Carver troll (Art's troll_blue_horns_final: lean, blue, horned,
+/// The Carver troll (Art's troll_blue_horns_final2: lean, blue, horned,
 /// 33 x 58, the feet on row 61), at its own size.
 const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
   prefix: 'assets/visuals/heroes/native/troll_warrior',
@@ -237,6 +304,48 @@ const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
   feetRow: 62,
   headRow: 4,
   halfWidth: 17,
+  // Art's troll-clips (84 px frames, the feet on row 72): heavy steps, a
+  // planted foot going back 3 px a frame at 110 ms; the breaths there and
+  // back at 190 ms; sitting down once at 140 ms, then the seated breath.
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_warrior_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 84,
+      feetRow: 72,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/troll_warrior_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/troll_warrior_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/troll_warrior_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_warrior_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 84,
+      feetRow: 72),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_warrior_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 84,
+      feetRow: 72),
 );
 
 /// Pictures and tests: the native figures without the Tower's switch.
@@ -713,7 +822,7 @@ class _NativeWalkInState extends State<NativeWalkIn>
       return SizedBox(width: widget.side, height: widget.side);
     }
     final walkMs = _walkMs;
-    final x = -widget.from * widget.side * (1 - t / walkMs);
+    final x = -widget.from * widget.side * (1 - walk.along(t / walkMs));
     final fw = (walk.width ?? widget.figure.width).toDouble();
     final feet = (walk.feetRow ?? widget.figure.feetRow).toDouble();
     final k = _k;

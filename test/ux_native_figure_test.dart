@@ -90,6 +90,28 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
   }
 
+  test('the three Carvers have their six clips; the Naga glides', () {
+    for (final f in [goblinCarverFigure, trollCarverFigure, nagaCarverFigure]) {
+      expect(f.strips.keys, containsAll(['north', 'east', 'south']));
+      expect(f.walkEast?.stride, greaterThan(0));
+      expect(f.sitDownEast, isNotNull);
+      expect(f.seatedEast, isNotNull);
+    }
+    final glide = nagaCarverFigure.walkEast!,
+        walk = trollCarverFigure.walkEast!;
+    expect(glide.glide, isTrue);
+    expect(walk.glide, isFalse);
+    // A walk goes straight; a glide starts slow, ends slow, same ends.
+    expect(walk.along(.1), closeTo(.1, 1e-9));
+    expect(glide.along(.1), lessThan(.1));
+    expect(glide.along(.9), greaterThan(.9));
+    expect(glide.along(1), 1);
+    // Leaving: a glide eases in, then keeps the walk's pace.
+    expect(glide.leftAfter(100, 50), lessThan(walk.leftAfter(100, 50)));
+    expect(glide.leftAfter(2000, 50) - glide.leftAfter(1000, 50),
+        closeTo(50, 1e-9));
+  });
+
   testWidgets('frames where Art made some, the still where there are none',
       (t) async {
     final was = heroAnimOn;
@@ -117,7 +139,17 @@ void main() {
     expect(find.byKey(const Key('native_hero_south')), findsNothing);
     await t.pumpWidget(const SizedBox());
     // No strip, or one that will not load: the still.
-    await pumpPicture(t, trollCarverFigure);
+    const none = NativeHeroFigure(
+      prefix: 'assets/visuals/heroes/native/troll_warrior',
+      directions: ['south'],
+      scale: 1,
+      width: 64,
+      height: 64,
+      feetRow: 62,
+      headRow: 6,
+      halfWidth: 16,
+    );
+    await pumpPicture(t, none);
     expect(find.byKey(const Key('native_hero_south')), findsOneWidget);
     const broken = NativeHeroFigure(
       prefix: 'assets/visuals/heroes/native/troll_warrior',
