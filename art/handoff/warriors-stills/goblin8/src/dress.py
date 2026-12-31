@@ -8,11 +8,11 @@ def isink(p): return p[3]==0 or (int(p[0])+int(p[1])+int(p[2]))<60
 # per view: seed, x-window, neck centre (None=back), patch
 V={'south':dict(seed=(30,34),win=(23,37),neck=30),
    'south-east':dict(seed=(31,34),win=(24,38),neck=33),
-   'east':dict(seed=(30,34),win=(22,38),neck=None,side=True,armcut=(28,37)),
+   'east':dict(seed=(32,34),win=(22,38),neck=None,side=True,armcut=(19,27)),
    'north-east':dict(seed=(30,34),win=(22,38),neck=None),
    'north':dict(seed=(30,34),win=(22,39),neck=None),
    'north-west':dict(seed=(30,34),win=(23,40),neck=None),
-   'west':dict(seed=(36,34),win=(24,40),neck=None,side=True,armcut=(24,33)),
+   'west':dict(seed=(29,34),win=(24,40),neck=None,side=True,armcut=(34,41)),
    'south-west':dict(seed=(31,34),win=(24,38),neck=29)}
 def lens(px,x0,x1,y0,y1):
     for y in range(y0,y1+1):
@@ -51,9 +51,9 @@ def dress(name):
         reg.add((x,y)); q.extend([(x+1,y),(x-1,y),(x,y+1),(x,y-1)])
     ac=v.get('armcut')
     if ac:
-        reg={(x,y) for (x,y) in reg if not(ac[0]<=x<=ac[1] and y>=32)}
+        reg={(x,y) for (x,y) in reg if not(ac[0]<=x<=ac[1] and y>=31)}
         for x in range(ac[0],ac[1]+1):
-            if not isink(px[x,32]) or True: px[x,32]=H('090A14')+(255,)
+            if px[x,31][3]: px[x,31]=H('090A14')+(255,)
     # neck opening
     ncx=v.get('neck')
     if ncx:
