@@ -16,27 +16,27 @@ _detail (on tap) | _log…` (log lines have their own suffixes). Slots:
 
 ### Troll: Elder’s Rite / Rite de l’ancien (die: Rite)
 - `heritage_warrior_troll_line`: EN "By day it guards you, by night it strikes." / FR « Le jour, il vous protège\u00a0; la nuit, il frappe. »
-- `_detail`: EN "Day and night swap each turn. By day this face adds {n} block. By night it hits for {m}. A skill can move you from one to the other." / FR « Le jour et la nuit alternent à chaque tour. Le jour, cette face ajoute {n} de blocage. La nuit, elle frappe pour {m}. Une compétence peut vous faire passer de l’un à l’autre. »
+- `_detail`: EN "Day and night swap each turn. By day this face adds {n} block. By night it hits for {m}." / FR « Le jour et la nuit alternent à chaque tour. Le jour, cette face ajoute {n} de blocage. La nuit, elle frappe pour {m}. »
 - `_log_day`: EN "Day: the Elder’s Rite guards you for {n}." / FR « Jour\u00a0: le rite de l’ancien vous protège de {n}. »
 - `_log_night`: EN "Night: the Elder’s Rite strikes {name} for {m}." / FR « Nuit\u00a0: le rite de l’ancien frappe {name} de {m}. »
 
 ### Goblin: Boom Hammer / Marteau boum
 - `_line`: EN "It hits harder every time you use it. It may explode." / FR « Il frappe plus fort à chaque usage. Il peut exploser. »
-- `_detail`: EN "Each use raises its version, up to version 3: version {v} hits for {n}. It may explode and hurt everyone, you too." / FR « Chaque usage augmente sa version, jusqu’à la version 3\u00a0: la version {v} frappe pour {n}. Il peut exploser et blesser tout le monde, vous aussi. »
+- `_detail`: EN "Each use raises its version, up to version 3: version {v} hits for {n}. Version 3 may explode and hurt everyone, you too, but never to your last point. Then it starts again at version 1." / FR « Chaque usage augmente sa version, jusqu’à la version 3\u00a0: la version {v} frappe pour {n}. La version 3 peut exploser et blesser tout le monde, vous aussi, mais jamais jusqu’à votre dernier point. Ensuite, il repart de la version 1. »
 - `_log`: EN "Boom Hammer, version {v}: {n} damage." / FR « Marteau boum, version {v}\u00a0: {n} dégâts. »
 - `_log_boom`: EN "It exploded! Everyone takes {n}." / FR « Ça a explosé\u00a0! Tout le monde subit {n}. »
 
 ### Naga: Rising Wave / Vague montante
 - `_line`: EN "A wave breaks as your next turn opens." / FR « Une vague déferle à l’ouverture de votre prochain tour. »
-- `_detail`: EN "The wave hits for {n} as your next turn opens. When the sky helps, nature answers and it hits harder." / FR « La vague frappe pour {n} à l’ouverture de votre prochain tour. Quand le ciel s’y prête, la nature répond et elle frappe plus fort. »
+- `_detail`: EN "The wave hits for {n} as your next turn opens. Nature answers to the sky: rain heals you, fog weakens the foe, dust strips its guard, ash burns it, snow chills it, and a guardian’s storm sends the wave at a second foe." / FR « La vague frappe pour {n} à l’ouverture de votre prochain tour. La nature répond au ciel : la pluie vous soigne, le brouillard affaiblit l’ennemi, la poussière brise sa garde, la cendre le brûle, la neige le glace, et l’orage d’un gardien envoie la vague sur un second ennemi. »
 - `_log_set`: EN "A wave gathers." / FR « Une vague se forme. »
 - `_log`: EN "The wave breaks on {name}: {n} damage." / FR « La vague s’abat sur {name}\u00a0: {n} dégâts. »
-- `_log_nature`: EN "Nature answers: +{x}." / FR « La nature répond\u00a0: +{x}. »
+- `_log_nature`: EN "Nature answers: {sky effect}." / FR « La nature répond\u00a0: {effet du ciel}. » (one short line per sky: rain "you heal {x}" / « vous récupérez {x} »; fog "the foe is weakened" / « l’ennemi est affaibli »; dust "its guard breaks" / « sa garde se brise »; ash "it burns" / « il brûle »; snow "it chills" / « il se glace »; storm "a second foe is struck" / « un second ennemi est touché »)
 
 ### Human: "I will strike" / « Je frapperai »
 - `_line`: EN "Vow: attack next turn for +{n}." / FR « Vœu\u00a0: attaquez au prochain tour pour +{n}. »
-- `_detail`: EN "Play an Attack face on your next turn and the vow is kept: it hits +{n}. If you do not, the vow is broken. A turn lost to a stun does not count, and a foe that has fallen does not break it." / FR « Jouez une face d’attaque au prochain tour et le vœu est tenu\u00a0: elle frappe de +{n}. Sinon, le vœu est brisé. Un tour perdu à cause d’un étourdissement ne compte pas, et un ennemi tombé ne le brise pas. »
-- `_log_kept`: EN "Vow kept: +{n}." / FR « Vœu tenu\u00a0: +{n}. » — `_log_broken`: EN "Vow broken." / FR « Vœu brisé. »
+- `_detail`: EN "Play an Attack face on your next turn and the vow is kept: it hits +{n}. If you do not, the vow is broken and you lose {h} health, never your last point. A turn lost to a stun does not count, and a foe that has fallen does not break it." / FR « Jouez une face d’attaque au prochain tour et le vœu est tenu\u00a0: elle frappe de +{n}. Sinon, le vœu est brisé et vous perdez {h} de santé, jamais jusqu’à votre dernier point. Un tour perdu à cause d’un étourdissement ne compte pas, et un ennemi tombé ne le brise pas. »
+- `_log_kept`: EN "Vow kept: +{n}." / FR « Vœu tenu\u00a0: +{n}. » — `_log_broken`: EN "Vow broken: you lose {h} health." / FR « Vœu brisé\u00a0: vous perdez {h} de santé. »
 
 ### Voidkin: Unfinished Blow / Coup inachevé
 - `_line`: EN "A strong blow that costs you health." / FR « Un coup puissant qui vous coûte de la santé. »
@@ -76,10 +76,6 @@ The story's own race names (`races.json`, the narration) are not touched now.
 | `heritage_word_vow_broken` | Vow broken | Vœu brisé |
 | `heritage_word_nature` | Nature answers | La nature répond |
 
-## 5. Questions for Core (the lines are true only if…)
+## 5. Core's answers (applied)
 
-1. **Troll:** is the night blow hitting one foe (`{m}`, 11 today) and the day block `{n}` (4)? "A skill can move you" is only said if a skill really does.
-2. **Goblin:** from which version can it explode, and how often? I wrote "it may explode" without a figure; say if the card should say "from version 2".
-3. **Naga:** which skies add to the wave ("when the sky helps")? If it is the storm only, the detail says "in a storm, nature answers".
-4. **Human:** what does a broken vow cost the warrior (nothing, as I wrote)? The rogue's costs 2.
-5. **Voidkin:** the health comes back "if a foe falls before your next turn", as in your one rule for all five.
+Troll: night is one blow on one foe, day a block; the turns alternate by themselves (a fight opens by day), no skill moves you (so that sentence is out). Goblin: only version 3 may explode (the hero's last point is never taken); after version 3 it goes back to version 1. Naga: the sky's extras are listed in the detail; clear or cloudy adds nothing. Human: a broken vow costs {h} health (never the last point), a stun does not break it. Voidkin: the health comes back if a foe falls before your next turn, from the blow or later that turn.
