@@ -22,13 +22,13 @@ _detail (on tap) | _log…` (log lines have their own suffixes). Slots:
 
 ### Goblin: Boom Hammer / Marteau boum
 - `_line`: EN "It hits harder every time you use it. It may explode." / FR « Il frappe plus fort à chaque usage. Il peut exploser. »
-- `_detail`: EN "Each use raises its version, up to version 3: version {v} hits for {n}. Version 3 may explode and hurt everyone, you too, but never to your last point. Then it starts again at version 1." / FR « Chaque usage augmente sa version, jusqu’à la version 3\u00a0: la version {v} frappe pour {n}. La version 3 peut exploser et blesser tout le monde, vous aussi, mais jamais jusqu’à votre dernier point. Ensuite, il repart de la version 1. »
+- `_detail`: EN "Each use raises its version, up to version 3: version {v} hits for {n}. The version carries over from one fight to the next in a climb. Version 3 may explode and hurt everyone, you too, but never to your last point. Then it starts again at version 1." / FR « Chaque usage augmente sa version, jusqu’à la version 3\u00a0: la version {v} frappe pour {n}. La version se conserve d’un combat à l’autre durant une ascension. La version 3 peut exploser et blesser tout le monde, vous aussi, mais jamais jusqu’à votre dernier point. Ensuite, il repart de la version 1. »
 - `_log`: EN "Boom Hammer, version {v}: {n} damage." / FR « Marteau boum, version {v}\u00a0: {n} dégâts. »
 - `_log_boom`: EN "It exploded! Everyone takes {n}." / FR « Ça a explosé\u00a0! Tout le monde subit {n}. »
 
 ### Naga: Rising Wave / Vague montante
 - `_line`: EN "A wave breaks as your next turn opens." / FR « Une vague déferle à l’ouverture de votre prochain tour. »
-- `_detail`: EN "The wave hits for {n} as your next turn opens. Nature answers to the sky: rain heals you, fog weakens the foe, dust strips its guard, ash burns it, snow chills it, and a guardian’s storm sends the wave at a second foe." / FR « La vague frappe pour {n} à l’ouverture de votre prochain tour. La nature répond au ciel : la pluie vous soigne, le brouillard affaiblit l’ennemi, la poussière brise sa garde, la cendre le brûle, la neige le glace, et l’orage d’un gardien envoie la vague sur un second ennemi. »
+- `_detail`: EN "The drawing hits for {d} at once. Then the wave hits for {n} as your next turn opens. Nature answers to the sky: rain heals you, fog weakens the foe, dust strips its guard, ash burns it, snow chills it, and a guardian’s storm sends the wave at a second foe." / FR « Le tracé frappe aussitôt pour {d}. Puis la vague frappe pour {n} à l’ouverture de votre prochain tour. La nature répond au ciel : la pluie vous soigne, le brouillard affaiblit l’ennemi, la poussière brise sa garde, la cendre le brûle, la neige le glace, et l’orage d’un gardien envoie la vague sur un second ennemi. »
 - `_log_set`: EN "A wave gathers." / FR « Une vague se forme. »
 - `_log`: EN "The wave breaks on {name}: {n} damage." / FR « La vague s’abat sur {name}\u00a0: {n} dégâts. »
 - `_log_nature`: EN "Nature answers: {sky effect}." / FR « La nature répond\u00a0: {effet du ciel}. » (one short line per sky: rain "you heal {x}" / « vous récupérez {x} »; fog "the foe is weakened" / « l’ennemi est affaibli »; dust "its guard breaks" / « sa garde se brise »; ash "it burns" / « il brûle »; snow "it chills" / « il se glace »; storm "a second foe is struck" / « un second ennemi est touché »)
@@ -79,3 +79,16 @@ The story's own race names (`races.json`, the narration) are not touched now.
 ## 5. Core's answers (applied)
 
 Troll: night is one blow on one foe, day a block; the turns alternate by themselves (a fight opens by day), no skill moves you (so that sentence is out). Goblin: only version 3 may explode (the hero's last point is never taken); after version 3 it goes back to version 1. Naga: the sky's extras are listed in the detail; clear or cloudy adds nothing. Human: a broken vow costs {h} health (never the last point), a stun does not break it. Voidkin: the health comes back if a foe falls before your next turn, from the blow or later that turn.
+
+## 6. Check of UX-3's draft signs (claude/ux-3-565): final text
+
+Changes only; the others are kept as written. `\u00a0` before `: ; ! ?`.
+- **One word for a broken vow: « brisé », not « rompu »** (the glossary and the rule words say « Vœu brisé »): `people_vow_broken_log` FR « Vœu brisé\u00a0: vous perdez {n} de santé. » (« santé », not « PV », in a sentence); `heritage_vow_broken` FR « Vœu brisé »; `heritage_vow_price` FR « Brisé, vous perdez {p} de santé. »
+- `heritage_vow_made_line` EN "Keep it next turn for +{b}. Break it and you lose {p} health." / FR « Tenez-le au prochain tour\u00a0: +{b}. Brisé, vous perdez {p} de santé. »
+- `people_paid_log` FR « Le coup vous coûte {n} de santé. »; `people_refund_log` FR « Un ennemi est tombé\u00a0: {n} de santé rendue. » (EN fine).
+- **No tunable figure typed:** `heritage_goblin_line3` EN "Next time, but it may explode: {n} to everyone, you too." / FR « La prochaine fois, mais elle peut exploser\u00a0: {n} à tous, à vous aussi. » (not "1 chance in 3": slot it as {c} if you want the odds).
+- `heritage_goblin_line` EN "The version your next use plays." / FR « La version que jouera votre prochain usage. »
+- `heritage_naga_line` EN "The wave hits next turn." / FR « La vague frappe au prochain tour. » ("Hits it" is unclear).
+- **NBSP:** the French strings `heritage_day_line`, `heritage_night_line`, `heritage_goblin_line3`, `heritage_vow_made_line`, `heritage_vow_act_*` use a plain space before the colon: use `\u00a0`.
+- `heritage_vow_act_ranger` EN/FR as written. `heritage_lent` "Lent health" / « Santé prêtée »: fine.
+- Not changed: Day/Night, rolls, the vow names, the rain lines, the explosion log.
