@@ -197,7 +197,12 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     final figure =
         heroDollFigureOf(widget.people, widget.calling, _dir, files: files);
     final cut = MediaQuery.of(context).disableAnimations;
+    final native = widget.native;
     Widget picture() {
+      if (native != null) {
+        return NativeHeroPicture(
+            figure: native, direction: native.turn(_dir), side: 192);
+      }
       if (figure.silhouette) {
         return Stack(alignment: Alignment.center, children: [
           const ColorFiltered(
@@ -205,10 +210,6 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
               child: InkFigure(roninSprite, size: 150)),
           Opacity(opacity: 0.9, child: widget.emblem),
         ]);
-      }
-      if (widget.native case final native?) {
-        return NativeHeroPicture(
-            figure: native, direction: heroDollDirections[_dir % 8], side: 192);
       }
       return Image.asset(figure.asset!,
           width: 192,
@@ -230,7 +231,8 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
 
     // A swipe that starts outside the figure's box changes the choice; on the
     // figure it turns it (when it turns), else it changes the choice too.
-    final turns = figure.turnable;
+    final turns =
+        native != null ? native.directions.length > 1 : figure.turnable;
     final stage = SizedBox(
       width: double.infinity,
       height: 232,
@@ -292,7 +294,11 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
         if (turns)
           Positioned(
             bottom: 2,
-            child: _Ring(key: const Key('rp_doll_ring'), lit: _dir),
+            child: _Ring(
+                key: const Key('rp_doll_ring'),
+                lit: native == null
+                    ? _dir
+                    : heroDollDirections.indexOf(native.turn(_dir))),
           ),
         if (_showHint && turns)
           Positioned(

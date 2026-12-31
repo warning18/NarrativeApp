@@ -1126,9 +1126,13 @@ extension _FightSimple on _FightScreenState {
                               child: native == null
                                   ? _SceneFigure(asset: heroAsset, k: k)
                                   : PixelSnap(
-                                      child: _SceneFigure(
-                                          asset: heroAsset,
-                                          k: k * native.scale))))))),
+                                      child: NativeHeroStand(
+                                          figure: native,
+                                          direction: 'north',
+                                          k: k,
+                                          still: _SceneFigure(
+                                              asset: heroAsset,
+                                              k: k * native.scale)))))))),
           w: heroH * 1.2),
     ];
   }

@@ -1007,8 +1007,13 @@ extension _FightColossus on _FightScreenState {
           child: Align(
               alignment: Alignment.bottomCenter,
               child: PixelSnap(
-                  child: _SceneFigure(
-                      asset: native.asset('north'), k: 1.5 * native.scale))));
+                  child: NativeHeroStand(
+                      figure: native,
+                      direction: 'north',
+                      k: 1.5,
+                      still: _SceneFigure(
+                          asset: native.asset('north'),
+                          k: 1.5 * native.scale)))));
     }
     final doll = heroDollNorthAsset(ids.race, ids.calling);
     if (doll != null) {

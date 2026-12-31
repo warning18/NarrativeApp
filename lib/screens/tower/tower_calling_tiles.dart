@@ -121,7 +121,8 @@ class _Tile extends StatelessWidget {
                         figure: native,
                         direction: 'south',
                         side: c.biggest.shortestSide,
-                        opacity: locked ? 0.35 : 1))
+                        opacity: locked ? 0.35 : 1,
+                        roomAbove: false))
               else if (asset != null)
                 Opacity(
                   opacity: locked ? 0.35 : 1,

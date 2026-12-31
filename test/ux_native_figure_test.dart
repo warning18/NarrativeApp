@@ -16,6 +16,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_look.dart';
+import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
 import 'package:narrative_data_app/widgets/native_figure.dart';
 
 import 'support/fight_stills.dart';
@@ -24,22 +25,106 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 
 void main() {
-  test('only the Carver goblin, and only under the peoples\' rules', () {
+  test('the Carvers of the three peoples, under the peoples\' rules only', () {
     expect(nativeHeroFigureOf('dwarf', 'warrior', peoples: true),
         goblinCarverFigure);
+    expect(
+        nativeHeroFigureOf('elf', 'warrior', peoples: true), nagaCarverFigure);
+    expect(
+        nativeHeroFigureOf('orc', 'warrior', peoples: true), trollCarverFigure);
     expect(nativeHeroFigureOf('dwarf', 'warrior', peoples: false), isNull);
     for (final (race, calling) in [
       ('dwarf', 'mage'),
       ('human', 'warrior'),
-      ('orc', 'warrior'),
-      ('elf', 'warrior'),
+      ('orc', 'mage'),
+      ('elf', 'rogue'),
       ('voidkin', 'rogue'),
     ]) {
       expect(nativeHeroFigureOf(race, calling, peoples: true), isNull,
           reason: '$race $calling');
     }
-    // 47 native pixels at the height of 38.
+    // The heights beside the human's 43 (SIZES.md).
     expect(goblinCarverFigure.scale * 47, closeTo(38, 1e-9));
+    expect(nagaCarverFigure.scale * 56, closeTo(50, 1e-9));
+    expect(trollCarverFigure.scale * 53, 53);
+    // Front and back only: a turn goes between the two.
+    expect([for (var i = 0; i < 4; i++) trollCarverFigure.turn(i)],
+        ['south', 'north', 'south', 'north']);
+  });
+
+  test('a strip of frames: each frame for its own time, then round again', () {
+    const strip = NativeStrip('x', frames: 3, times: [100, 50, 50]);
+    expect([
+      for (final ms in [0, 99, 100, 149, 150, 199, 200]) strip.frameAt(ms)
+    ], [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      0
+    ]);
+    const even = NativeStrip('x', frames: 4, times: [120]);
+    expect(even.frameAt(250), 2);
+  });
+
+  Future<void> pumpPicture(WidgetTester t, NativeHeroFigure figure) async {
+    await t.pumpWidget(MaterialApp(
+        home: Center(
+            child: NativeHeroPicture(
+                figure: figure, direction: 'south', side: 96))));
+    await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await t.pump(const Duration(milliseconds: 50));
+  }
+
+  testWidgets('frames where Art made some, the still where there are none',
+      (t) async {
+    final was = heroAnimOn;
+    heroAnimOn = true;
+    addTearDown(() => heroAnimOn = was);
+    // A strip of one frame (the still's own file) stands for Art's strips.
+    const withFrames = NativeHeroFigure(
+      prefix: 'assets/visuals/heroes/native/troll_warrior',
+      directions: ['south', 'north'],
+      scale: 1,
+      width: 64,
+      height: 64,
+      feetRow: 62,
+      headRow: 6,
+      halfWidth: 16,
+      strips: {
+        'south': NativeStrip(
+            'assets/visuals/heroes/native/troll_warrior_south.png',
+            frames: 1,
+            times: [200]),
+      },
+    );
+    await pumpPicture(t, withFrames);
+    expect(find.byKey(const Key('native_frames_south')), findsOneWidget);
+    expect(find.byKey(const Key('native_hero_south')), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    // No strip, or one that will not load: the still.
+    await pumpPicture(t, trollCarverFigure);
+    expect(find.byKey(const Key('native_hero_south')), findsOneWidget);
+    const broken = NativeHeroFigure(
+      prefix: 'assets/visuals/heroes/native/troll_warrior',
+      directions: ['south'],
+      scale: 1,
+      width: 64,
+      height: 64,
+      feetRow: 62,
+      headRow: 6,
+      halfWidth: 16,
+      strips: {
+        'south': NativeStrip('assets/none.png', frames: 6, times: [100])
+      },
+    );
+    await t.pumpWidget(const SizedBox());
+    await pumpPicture(t, broken);
+    expect(find.byKey(const Key('native_hero_south')), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
 
   Future<void> fight(WidgetTester t, {String? giant}) async {
@@ -104,6 +189,17 @@ void main() {
     await settleRounds(t, rounds: 25, realMs: 60);
     // The doll stands on the dwarf (the goblin), the Carver its stand-in.
     expect(find.byKey(const Key('native_hero_south')), findsOneWidget);
+    // The next people, the elf (the Naga): front and back only, a drag
+    // turns between them.
+    await t.tap(find.byIcon(Icons.chevron_right).first);
+    await settleRounds(t, rounds: 6, realMs: 40);
+    expect(find.byKey(const Key('native_hero_south')), findsOneWidget);
+    final doll = find.byKey(const Key('native_hero_south'));
+    await t.drag(doll, const Offset(-40, 0));
+    await settleRounds(t, rounds: 4, realMs: 40);
+    expect(find.byKey(const Key('native_hero_north')), findsOneWidget);
+    await t.tap(find.byIcon(Icons.chevron_left).first);
+    await settleRounds(t, rounds: 6, realMs: 40);
     await t.tap(find.byKey(const Key('rp_doll_choose')));
     await settleRounds(t, rounds: 20, realMs: 60);
     expect(

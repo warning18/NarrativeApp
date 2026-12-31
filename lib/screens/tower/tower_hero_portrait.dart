@@ -61,7 +61,9 @@ class TowerHeroPortrait extends ConsumerWidget {
                         ? NativeHeroPicture(
                             figure: native,
                             direction: 'south',
-                            side: towerHeroPortraitSide * 1.6)
+                            side: towerHeroPortraitSide * 1.6,
+                            roomAbove: false,
+                            byHead: true)
                         : Image.asset(asset,
                             width: towerHeroPortraitSide * 1.6,
                             height: towerHeroPortraitSide * 1.6,
