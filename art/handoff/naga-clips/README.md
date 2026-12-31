@@ -1,0 +1,4 @@
+# Naga clips (PixelLab, pixminimax custom text, one direction each, 88x88, never scaled)
+Character 71152a59-82c7-464f-bb35-6af10578711e (Naga mix #4, final views). Receipts (each "cost: 1 generation"): breath_back (north), breath_side (east, 9 frames stored), breath_front (south), glide_side (east, 9 frames, no legs: body rippling, tail sweeping), settle (east, 9 frames, words only: coils down by the fire), rest_breath (east, started from the last frame of settle). 6 generations in all, no redo.
+Per clip: naga_<clip>_strip.png, naga_<clip>_x1.gif and _x6.gif, raw_<clip>/ (raw frames, untouched), timing.json (frames, frame size, ms, feet_row).
+Breaths and rest_breath are delivered there and back (frames 0..N-1 then N-2..1); every frame is shifted so its lowest pixel sits on one row. glide_side loops at 110 ms, settle plays once at 140 ms. Frames are 88x88, shown pixel for pixel; the game scales. Not scaled, not hand-edited beyond the row alignment.
