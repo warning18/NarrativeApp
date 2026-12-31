@@ -29,7 +29,7 @@
 // people's technique.
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show Listenable;
+import 'package:flutter/foundation.dart' show Listenable, visibleForTesting;
 
 import '../data/climate.dart' show WeatherKind;
 
@@ -57,12 +57,45 @@ const Map<String, Map<String, String>> peopleSkillIds = {
     'human': 'warrior_human_vow',
     'voidkin': 'warrior_voidkin_blow',
   },
+  // The ranger's (the manager's answers of 31 December 2026), behind
+  // [peopleRangerLive].
+  'ranger': {
+    'orc': 'ranger_troll_volley',
+    'dwarf': 'ranger_goblin_arrows',
+    'elf': 'ranger_naga_roots',
+    'human': 'ranger_human_mark',
+    'voidkin': 'ranger_voidkin_shot',
+  },
 };
+
+/// The ranger's people skills, off until their looks are approved: the
+/// warriors' may go out alone. When it turns on, a climb begun before must
+/// not change: give it its own rules number then.
+const bool peopleRangerLive = false;
+
+/// The simulator's studies and the tests turn the ranger's on.
+@visibleForTesting
+bool debugPeopleRanger = false;
+
+/// Whether the ranger plays its people skill.
+bool get peopleRangerOn => peopleRangerLive || debugPeopleRanger;
 
 /// The people skill on the sixth face of a hero of [raceId] and
 /// [professionId], or null (that calling keeps its people's technique).
-String? peopleSkillFor(String raceId, String professionId) =>
-    peopleSkillIds[professionId]?[raceId];
+String? peopleSkillFor(String raceId, String professionId) {
+  if (professionId == 'ranger' && !peopleRangerOn) return null;
+  return peopleSkillIds[professionId]?[raceId];
+}
+
+/// The calling whose people skill [skillId] is (its base, a side or a
+/// version), or null.
+String? peopleCallingOfSkillId(String skillId) {
+  final base = peopleBaseSkillId(skillId);
+  for (final MapEntry(key: calling, value: byRace) in peopleSkillIds.entries) {
+    if (byRace.containsValue(base)) return calling;
+  }
+  return null;
+}
 
 /// The rule of the people skill [skillId] ([peopleSkillIds]), or null.
 PeopleRule? peopleRuleOfSkillId(String skillId) {
@@ -118,6 +151,30 @@ const int peopleTrollNightStrike = 3;
 const int peopleTrollDayGuard = 2;
 const int peopleTrollNightPrep = 3;
 
+/// The ranger's (the manager's answers of 31 December 2026):
+/// - the troll's night side: [peopleVolley] to every foe, [peopleVolleyAlone]
+///   to a foe that stands alone; its day side readies the next shot: it
+///   ignores guard and hits [peopleReadiedShot] harder;
+/// - the naga's roots: as the next turn opens, [peopleRootsHit] to every
+///   foe, [peopleRootsAlone] to one that stands alone, the sky's extra on
+///   each;
+/// - the human's "This One": a vow on one foe; strike it next turn and the
+///   blow lands a second time (a plain blow, the Called Shot's ×1.5 left
+///   out); a fallen foe keeps it;
+/// - the voidkin's shot strikes again as the next turn opens, the same blow
+///   at the first foe standing (it never carves Aim, never a Called Shot).
+const int peopleVolley = 5;
+const int peopleVolleyAlone = 8;
+const int peopleReadiedShot = 2;
+const int peopleRootsHit = 5;
+const int peopleRootsAlone = 8;
+
+/// The ranger's volley or roots on [foesStanding] foes: each foe's hit.
+int peopleVolleyOn(int foesStanding) =>
+    foesStanding == 1 ? peopleVolleyAlone : peopleVolley;
+int peopleRootsOn(int foesStanding) =>
+    foesStanding == 1 ? peopleRootsAlone : peopleRootsHit;
+
 /// The goblin's explosion: its odds on the third version, and what it does
 /// to everyone (the hero included).
 const double peopleGoblinExplodeChance = 1 / 3;
@@ -152,9 +209,32 @@ const int peopleVoidkinCost = 3;
 /// [damage] plus what a skill adds over a plain blow (simSkillScore: a hit
 /// of about 3 as the base), a block 0.8 a point. The rule's true worth, so
 /// the bot keeps the face only when it beats the card it would give way to.
-double peopleFaceWorth(PeopleRule rule, int damage) {
+///
+/// The ranger's ([ranger]) play some rules their own way.
+double peopleFaceWorth(PeopleRule rule, int damage, {bool ranger = false}) {
   const base = 3.0;
   double over(int mod, double mult) => (base + mod) * mult - base;
+  if (ranger) {
+    return switch (rule) {
+      // The volley by night (alone, its most), the readied shot by day
+      // (its 2 and the guard ignored); about half each.
+      PeopleRule.troll => (peopleVolleyAlone + peopleReadiedShot + 1.0) / 2,
+      // One, two then four arrows in turn; the last may cost 3 (1 in 3).
+      PeopleRule.goblin => damage +
+          (over(-1, 1.0) + over(2, 1.0) + over(2, 2.0)) / peopleGoblinVersions -
+          peopleGoblinExplosion *
+              peopleGoblinExplodeChance /
+              peopleGoblinVersions,
+      // Nothing now; next turn's roots on every foe, a little less for the
+      // wait.
+      PeopleRule.naga => peopleRootsHit * 1.3 * 0.8,
+      // Nothing now; next turn's blow again, kept about 3 times in 4.
+      PeopleRule.human => damage * 0.75 - peopleVowBroken * 0.25,
+      // The shot now and again next turn, about half its price given back.
+      PeopleRule.voidkin =>
+        damage + over(1, 1.0) + (damage + 1) * 0.8 - peopleVoidkinCost / 2,
+    };
+  }
   return switch (rule) {
     // A block of 4 by day, the night's blow; about half each (the sky's
     // bonuses left out: they come with the sky, the face or not).
@@ -182,7 +262,37 @@ double peopleFaceWorth(PeopleRule rule, int damage) {
 /// the goblin's next version, a wave, a vow and a price waiting. The
 /// screens read it (read only); the fights move it.
 class PeopleFight {
-  PeopleFight(this.rule);
+  PeopleFight(this.rule, {this.calling = 'warrior'});
+
+  /// The hero's calling (the warrior's and the ranger's people skills play
+  /// some rules their own way).
+  final String calling;
+  bool get ranger => calling == 'ranger';
+
+  /// The ranger troll's day side readied the next shot (it ignores guard
+  /// and hits [peopleReadiedShot] harder).
+  bool readied = false;
+
+  /// The ranger human's vowed foe (its key in the fight), while the vow
+  /// waits.
+  String? vowTarget;
+
+  /// The ranger voidkin's shot, to strike again as the next turn opens.
+  int strikeAgainPending = 0;
+
+  /// The readied shot meets a blow of [dealt]: true when it rides it (spent).
+  bool takeReadied(int dealt) {
+    if (!readied || dealt <= 0) return false;
+    readied = false;
+    return true;
+  }
+
+  /// The voidkin's second strike, taken as the turn opens (0: none).
+  int takeStrikeAgain() {
+    final again = strikeAgainPending;
+    strikeAgainPending = 0;
+    return again;
+  }
 
   /// The hero's people's rule.
   final PeopleRule rule;
@@ -314,9 +424,21 @@ class PeopleFight {
   /// The people skill's face resolved this turn (the face's own effect is
   /// the skill's record). [roll] draws the goblin's explosion (0 to 1).
   PeopleCast cast(
-      {required int foesStanding, required double Function() roll}) {
+      {required int foesStanding,
+      required double Function() roll,
+      int blow = 0}) {
     switch (rule) {
       case PeopleRule.troll:
+        if (ranger) {
+          // The ranger's: by night a volley on every foe, by day the next
+          // shot readied.
+          if (night) {
+            return PeopleCast(
+                night: true, volley: peopleVolleyOn(foesStanding));
+          }
+          readied = true;
+          return const PeopleCast();
+        }
         // The day side readies the next night strike.
         if (!night) nightPrep = peopleTrollNightPrep;
         return PeopleCast(night: night);
@@ -338,6 +460,8 @@ class PeopleFight {
       case PeopleRule.voidkin:
         refundPending = peopleVoidkinCost;
         foesWhenPaid = foesStanding;
+        // The ranger's shot strikes again as the next turn opens.
+        if (ranger) strikeAgainPending = blow;
         return const PeopleCast(cost: peopleVoidkinCost);
     }
   }
@@ -354,9 +478,22 @@ class PeopleFight {
   /// The armed vow meets the face this turn plays: [strikes] (it deals
   /// damage) keeps it, [targetGone] (every foe it could strike fell) keeps
   /// it too. Null with no vow armed.
-  PeopleVow? judgeVow({required bool strikes, bool targetGone = false}) {
+  ///
+  /// The ranger's vow is on one foe: [onTarget] (the blow struck it) keeps
+  /// it, and its bonus is the blow again, [blow] (a plain blow).
+  PeopleVow? judgeVow(
+      {required bool strikes,
+      bool targetGone = false,
+      bool onTarget = true,
+      int blow = 0}) {
     if (!vowArmed) return null;
     vowArmed = false;
+    vowTarget = null;
+    if (ranger) {
+      return lastVow = (strikes && onTarget) || targetGone
+          ? PeopleVow.kept(strikes ? blow : 0)
+          : const PeopleVow.broken(peopleVowBroken);
+    }
     return lastVow = strikes || targetGone
         ? const PeopleVow.kept(peopleVowBonus)
         : const PeopleVow.broken(peopleVowBroken);
@@ -401,7 +538,11 @@ class PeopleCast {
     this.wave = false,
     this.vow = false,
     this.cost = 0,
+    this.volley = 0,
   });
+
+  /// The ranger troll's volley: each foe's hit (0: none).
+  final int volley;
 
   /// The troll's side.
   final bool night;

@@ -482,7 +482,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         // The merges' rules (v2.10.449): a fuse gives the Tower's copy.
         '${run.mergeRules ? '|merge' : ''}'
         '${run.emptyFace ? '|empty' : ''}'
-        '${run.peopleSkills ? '|people' : ''}',
+        // The people skill the face takes (a calling's switch may hold it).
+        '${run.peopleSkills ? '|people:${peopleSkillFor(run.raceId, run.professionId)}' : ''}',
   ];
   final picksAt = <List<int>>[const []];
   // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP

@@ -686,7 +686,11 @@ extension _FightRounds on _FightScreenState {
       final extras = result.extras;
       final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
-          (actor.isPlayer && _core.piercing);
+          (actor.isPlayer && _core.piercing) ||
+          // The ranger troll's readied shot ignores guard (rules 39).
+          (actor.isPlayer &&
+              (_people?.readied ?? false) &&
+              result.damageDealt > 0);
       final fxDelay = fxIndex++ * _fxStagger +
           (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);
       var dealt = 0;
@@ -889,8 +893,16 @@ extension _FightRounds on _FightScreenState {
         final riposte = _oathRiposte(actor, costed);
         // By night the troll's strike deals more (rules 39).
         final night = actor.isPlayer ? _people?.strikeBonus(costed) ?? 0 : 0;
-        final struck =
-            costed + riposte + (actor.isPlayer ? peopleVow : 0) + night;
+        // The ranger troll's readied shot hits harder (spent).
+        final readied =
+            actor.isPlayer && (_people?.takeReadied(costed) ?? false)
+                ? peopleReadiedShot
+                : 0;
+        final struck = costed +
+            riposte +
+            (actor.isPlayer ? peopleVow : 0) +
+            night +
+            readied;
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);

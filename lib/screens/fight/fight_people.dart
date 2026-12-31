@@ -14,7 +14,7 @@ extension _FightPeople on _FightScreenState {
       for (final id in faces.values) {
         final rule = peopleRuleOfSkillId(id);
         if (rule == null) continue;
-        _peopleOpen(rule);
+        _peopleOpen(rule, id);
         _peopleApiOpen(id);
         return;
       }
@@ -23,15 +23,16 @@ extension _FightPeople on _FightScreenState {
     final hero = _party.where((m) => m.isPlayer).firstOrNull;
     for (final id in hero?.unlockedSkillIds ?? const <String>[]) {
       if (peopleRuleOfSkillId(id) != PeopleRule.troll) continue;
-      _peopleOpen(PeopleRule.troll).covered = true;
+      _peopleOpen(PeopleRule.troll, id).covered = true;
       _peopleApiOpen(id);
       return;
     }
   }
 
   /// The rule's fight state, with what the climb carried in.
-  PeopleFight _peopleOpen(PeopleRule rule) {
-    final p = _people = PeopleFight(rule);
+  PeopleFight _peopleOpen(PeopleRule rule, String id) {
+    final p = _people =
+        PeopleFight(rule, calling: peopleCallingOfSkillId(id) ?? 'warrior');
     // The goblin's hammer, carried from the climb's last fight.
     if (rule == PeopleRule.goblin) {
       p.goblinUses = widget.modifiers.peopleGoblinUses;
@@ -62,12 +63,23 @@ extension _FightPeople on _FightScreenState {
           _people!.rule == PeopleRule.goblin ? _people!.faceSkillId(id) : null),
       waveFigure: () {
         final hero = _peopleHero;
+        // The ranger naga's roots: fixed, a lone foe harder.
+        if (_people?.ranger ?? false) {
+          return peopleRootsOn(_peopleFoesStanding);
+        }
         return hero == null ? 0 : peopleWaveDamage(_peopleWaterBlow(hero));
       },
       waveTargetKey: () => _firstLivingEnemy()?.key,
       waveTargetKeys: () {
         final first = _firstLivingEnemy();
         if (first == null) return const [];
+        // The ranger naga's roots strike every foe.
+        if (_people?.ranger ?? false) {
+          return [
+            for (final e in _enemies)
+              if (e.isAlive) e.key
+          ];
+        }
         return [
           first.key,
           if (widget.modifiers.skyStorm)
@@ -153,6 +165,21 @@ extension _FightPeople on _FightScreenState {
     if (p == null || hero == null) return false;
     _peopleSkills = skills;
     _peopleItems = items;
+    // The ranger voidkin's shot strikes again first: a foe it fells counts
+    // for the price.
+    final again = p.takeStrikeAgain();
+    if (again > 0) {
+      final first = _firstLivingEnemy();
+      if (first != null) {
+        final landed = _landHitOnEnemy(first, again, 'Void', entries, lang);
+        first.currentHealth = max(0, first.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_again_log')
+                .replaceAll('{name}', first.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
     final open = p.openTurn(foesStanding: _peopleFoesStanding, lost: lost);
     if (p.rule == PeopleRule.troll) peopleTrollNightLeft = p.skyNight;
     _peopleTick.value++;
@@ -171,19 +198,28 @@ extension _FightPeople on _FightScreenState {
     if (open.wave) {
       final first = _firstLivingEnemy();
       if (first != null) {
-        final blow = peopleWaveDamage(_peopleWaterBlow(hero));
         final storm = widget.modifiers.skyStorm;
-        final struck = [
-          first,
-          if (storm)
-            ..._enemies.where((e) => e.isAlive && !identical(e, first)).take(1),
-        ];
+        // The ranger naga's roots: every foe, a lone one harder.
+        final living = _enemies.where((e) => e.isAlive).toList();
+        final blow = p.ranger
+            ? peopleRootsOn(living.length)
+            : peopleWaveDamage(_peopleWaterBlow(hero));
+        final struck = p.ranger
+            ? living
+            : [
+                first,
+                if (storm)
+                  ..._enemies
+                      .where((e) => e.isAlive && !identical(e, first))
+                      .take(1),
+              ];
+        final element = p.ranger ? 'Earth' : 'Water';
         final extra = peopleWaveExtraOf(widget.modifiers.sky);
         for (final e in struck) {
-          final landed = _landHitOnEnemy(e, blow, 'Water', entries, lang);
+          final landed = _landHitOnEnemy(e, blow, element, entries, lang);
           e.currentHealth = max(0, e.currentHealth - landed);
           entries.add(_LogEntry(
-              trFor(lang, 'people_wave_log')
+              trFor(lang, p.ranger ? 'people_roots_log' : 'people_wave_log')
                   .replaceAll('{name}', e.displayName)
                   .replaceAll('{n}', '$landed'),
               _LogKind.playerDamage));
@@ -246,9 +282,17 @@ extension _FightPeople on _FightScreenState {
         ? null
         : peopleBaseSkillId(face.linkedSkillID);
     if (face == null || base == null) return null;
-    played[hero.id] = face.withLinkedSkillID(p.faceSkillId(base));
-    final cast =
-        p.cast(foesStanding: _peopleFoesStanding, roll: _random.nextDouble);
+    final shown = face.withLinkedSkillID(p.faceSkillId(base));
+    played[hero.id] = shown;
+    // The ranger voidkin's shot: its blow, to strike again next turn.
+    final cast = p.cast(
+        foesStanding: _peopleFoesStanding,
+        roll: _random.nextDouble,
+        blow: _peopleFigure(shown.linkedSkillID));
+    // The ranger human's vow: on the foe the hero aims at now.
+    if (cast.vow && p.ranger) {
+      p.vowTarget = _selectedTargets[hero.id] ?? _firstLivingEnemy()?.key;
+    }
     if (p.rule == PeopleRule.goblin) peopleGoblinUsesLeft = p.goblinUses;
     if (cast.cost > 0) {
       hero.currentHealth = max(1, hero.currentHealth - cast.cost);
@@ -273,7 +317,18 @@ extension _FightPeople on _FightScreenState {
     // A hero who sat the turn out keeps the vow for the next.
     final result = results[hero.id];
     if (result == null) return 0;
-    final vow = p.judgeVow(strikes: result.damageDealt > 0);
+    // The ranger's vow is on one foe; its bonus the blow again, the Called
+    // Shot's ×1.5 left out.
+    final vowed = p.vowTarget == null ? null : _enemyByKey(p.vowTarget!);
+    final aimed = _selectedTargets[hero.id] ?? _firstLivingEnemy()?.key;
+    final called = _payoffWord == 'aim_label';
+    final vow = p.judgeVow(
+        strikes: result.damageDealt > 0,
+        targetGone: p.vowTarget != null && !(vowed?.isAlive ?? false),
+        onTarget: p.vowTarget == null || aimed == p.vowTarget,
+        blow: called
+            ? (result.damageDealt / trackerCalledShot).round()
+            : result.damageDealt);
     if (vow == null) return 0;
     _peopleTick.value++;
     if (vow.kept) {
@@ -296,6 +351,22 @@ extension _FightPeople on _FightScreenState {
     final p = _people;
     final hero = _peopleHero;
     if (p == null || hero == null) return;
+    // The ranger troll's volley on every foe; the night's strike bonus on
+    // the first.
+    if (cast != null && cast.volley > 0) {
+      var first = true;
+      for (final e in _enemies.where((e) => e.isAlive).toList()) {
+        final hit = cast.volley + (first ? p.strikeBonus(cast.volley) : 0);
+        first = false;
+        final landed = _landHitOnEnemy(e, hit, 'None', entries, lang);
+        e.currentHealth = max(0, e.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_volley_log')
+                .replaceAll('{name}', e.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
     if (cast != null && cast.explosion > 0) {
       for (final e in _enemies.where((e) => e.isAlive)) {
         e.currentHealth = max(0, e.currentHealth - cast.explosion);

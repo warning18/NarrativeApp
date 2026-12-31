@@ -18,10 +18,11 @@ extension _SimPeople on _SimFight {
   /// variants among the skills the fight can cast (setup).
   void _peopleSetup(Map<String, dynamic> skills) {
     void open(String id, PeopleRule rule, {bool covered = false}) {
-      people = PeopleFight(rule)
-        ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
-        ..skyNight = rule == PeopleRule.troll && peopleTrollNight
-        ..covered = covered;
+      people =
+          PeopleFight(rule, calling: peopleCallingOfSkillId(id) ?? 'warrior')
+            ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
+            ..skyNight = rule == PeopleRule.troll && peopleTrollNight
+            ..covered = covered;
       for (final e in skills.entries) {
         if (e.key.startsWith('${id}_')) availableSkills[e.key] = e.value;
       }
@@ -49,12 +50,25 @@ extension _SimPeople on _SimFight {
   bool _peopleOpenTurn(bool lost) {
     final p = people;
     if (p == null) return false;
+    // The ranger voidkin's shot strikes again first: a foe it fells counts
+    // for the price.
+    final again = p.takeStrikeAgain();
+    if (again > 0) {
+      final first = firstLiving();
+      if (first != null) {
+        final landed = first.takeHit(again, 'Void');
+        first.health = max(0, first.health - landed);
+        _peopleStat('again', landed);
+      }
+    }
     final open = p.openTurn(foesStanding: _foesStanding, lost: lost);
     if (open.refund > 0) {
       c.currentHealth = min(c.maxHealth, c.currentHealth + open.refund);
       _peopleStat('refund');
     }
-    if (open.wave) {
+    if (open.wave && p.ranger) {
+      _rangerRoots();
+    } else if (open.wave) {
       _peopleStat('wave');
       final first = firstLiving();
       if (first != null) {
@@ -110,6 +124,69 @@ extension _SimPeople on _SimFight {
     return ens.every((e) => !e.isAlive);
   }
 
+  /// The ranger naga's roots as the turn opens: every foe, alone harder,
+  /// the sky's extra on each.
+  void _rangerRoots() {
+    _peopleStat('roots');
+    final living = ens.where((e) => e.isAlive).toList();
+    if (living.isEmpty) return;
+    final hit = peopleRootsOn(living.length);
+    final extra = peopleWaveExtraOf(weather?.kind);
+    for (final e in living) {
+      final landed = e.takeHit(hit, 'Earth');
+      e.health = max(0, e.health - landed);
+      _peopleStat('rootsDealt', landed);
+      if (!e.isAlive) continue;
+      switch (extra) {
+        case PeopleWaveExtra.fogWeaken:
+          e.statusEffects = applyStatusEffect(
+              e.statusEffects,
+              const StatusEffect(
+                  type: StatusEffectType.weaken,
+                  remainingTurns: 1,
+                  magnitude: peopleWaveFogWeaken));
+        case PeopleWaveExtra.dustStrip:
+          e.guard = 0;
+        case PeopleWaveExtra.ashBurn:
+          e.statusEffects = applyStatusEffect(
+              e.statusEffects,
+              const StatusEffect(
+                  type: StatusEffectType.burn,
+                  remainingTurns: 2,
+                  magnitude: peopleWaveAshBurn));
+        case PeopleWaveExtra.snowChill:
+          e.statusEffects = applyStatusEffect(
+              e.statusEffects,
+              const StatusEffect(
+                  type: StatusEffectType.chill,
+                  remainingTurns: 2,
+                  magnitude: peopleWaveSnowChill));
+        case PeopleWaveExtra.rainHeal || PeopleWaveExtra.none:
+          break;
+      }
+    }
+    if (extra == PeopleWaveExtra.rainHeal) {
+      c.currentHealth = min(c.maxHealth, c.currentHealth + peopleWaveRainHeal);
+    }
+  }
+
+  /// Whether face [index] of the hero's die is the troll's.
+  bool _trollFaceAt(int index) {
+    final id = c.diceSkillAssignments['$index'];
+    return id != null &&
+        peopleBaseSkillId(id) != null &&
+        people?.rule == PeopleRule.troll;
+  }
+
+  /// The Tracker troll's sky (the bot): it wants the night while it stands
+  /// well (the volley, strikes harder), the day when it is hurt (guards
+  /// harder, more rolls). Null with no say: not a ranger troll.
+  bool? get _rangerWantsNight {
+    final p = people;
+    if (p == null || p.rule != PeopleRule.troll || !p.ranger) return null;
+    return c.currentHealth * 5 > c.maxHealth * 2;
+  }
+
   /// A face lands (kept or rolled away): the troll's turns the sky.
   void _peopleLanded(DiceFaceResult face) {
     final p = people;
@@ -138,7 +215,23 @@ extension _SimPeople on _SimFight {
     if (p == null || !_peopleFace(face)) return (face, null);
     final played = face.withLinkedSkillID(
         p.faceSkillId(peopleBaseSkillId(face.linkedSkillID)!));
-    final cast = p.cast(foesStanding: _foesStanding, roll: random.nextDouble);
+    final played0 = played.linkedSkillID;
+    final record = availableSkills[played0] as Map<String, dynamic>?;
+    // The ranger voidkin's shot: its blow, to strike again next turn.
+    final blow = record == null
+        ? 0
+        : ((c.baseDamage + ((record['damageMod'] as num?)?.toInt() ?? 0)) *
+                ((record['damageMultiplier'] as num?)?.toDouble() ?? 0))
+            .round();
+    final cast = p.cast(
+        foesStanding: _foesStanding, roll: random.nextDouble, blow: blow);
+    // The ranger human's vow: on the foe the die strikes now.
+    if (cast.vow && p.ranger) {
+      final target = dieTarget();
+      p.vowTarget = target == null ? null : '${ens.indexOf(target)}';
+    }
+    if (cast.volley > 0) _peopleStat('volley');
+    if (p.readied) _peopleStat('readied');
     _peopleStat('cast');
     if (cast.night) _peopleStat('night');
     if (cast.version > 0) _peopleStat('goblin${cast.version}');
@@ -152,8 +245,19 @@ extension _SimPeople on _SimFight {
 
   /// The armed vow meets this turn's blow [dealt]: the blow it adds (kept),
   /// or the health it costs (broken, never the last point).
-  int _peopleVow(int dealt) {
-    final vow = people?.judgeVow(strikes: dealt > 0);
+  ///
+  /// The ranger's vow is on one foe, and its bonus the blow again, [plain]
+  /// (the Called Shot's ×1.5 left out).
+  int _peopleVow(int dealt, {int? plain}) {
+    final p = people;
+    final vowed = p?.vowTarget == null ? null : int.tryParse(p!.vowTarget!);
+    final target = dieTarget();
+    final vow = p?.judgeVow(
+        strikes: dealt > 0,
+        targetGone: vowed != null && !ens[vowed].isAlive,
+        onTarget:
+            vowed == null || (target != null && ens.indexOf(target) == vowed),
+        blow: plain ?? dealt);
     if (vow == null) return 0;
     if (vow.kept) {
       _peopleStat('vowKept');
@@ -169,6 +273,18 @@ extension _SimPeople on _SimFight {
   void _peopleAfter(PeopleCast? cast) {
     final p = people;
     if (p == null) return;
+    // The ranger troll's volley on every foe; the night's strike bonus on
+    // the first.
+    if (cast != null && cast.volley > 0) {
+      var first = true;
+      for (final e in ens.where((e) => e.isAlive).toList()) {
+        final hit = cast.volley + (first ? p.strikeBonus(cast.volley) : 0);
+        first = false;
+        final landed = e.takeHit(hit, 'None');
+        e.health = max(0, e.health - landed);
+        _peopleStat('volleyDealt', landed);
+      }
+    }
     if (cast != null && cast.explosion > 0) {
       _peopleStat('explode');
       for (final e in ens.where((e) => e.isAlive)) {

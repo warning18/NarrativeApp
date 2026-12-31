@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/people_core.dart'
+    show debugPeopleRanger;
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/sim_combat.dart' as sim
     show debugPeopleStats;
@@ -31,6 +33,8 @@ void main() {
     final careful = e['RCAREFUL'];
     if (careful != null) simSpellFirst = true;
     sim.debugPeopleStats.clear();
+    // RRANGER=1: the ranger's people skills on (their switch is off).
+    debugPeopleRanger = e['RRANGER'] == '1';
     final out = StringBuffer();
     try {
       for (var s = s0; s < s0 + n; s++) {

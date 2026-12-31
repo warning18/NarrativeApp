@@ -4873,6 +4873,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The wave strikes {name} for {n}.',
     AppLanguage.fr: 'La vague frappe {name} de {n}.',
   },
+  'people_roots_log': {
+    AppLanguage.en: 'The roots strike {name} for {n}.',
+    AppLanguage.fr: 'Les racines frappent {name} de {n}.',
+  },
+  'people_volley_log': {
+    AppLanguage.en: 'The volley strikes {name} for {n}.',
+    AppLanguage.fr: 'La volée frappe {name} de {n}.',
+  },
+  'people_again_log': {
+    AppLanguage.en: 'The shot strikes {name} again for {n}.',
+    AppLanguage.fr: 'Le tir frappe encore {name} de {n}.',
+  },
   'people_wave_rain_log': {
     AppLanguage.en: 'The rain mends you: +{n}.',
     AppLanguage.fr: 'La pluie vous soigne\u00a0: +{n}.',
