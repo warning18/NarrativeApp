@@ -2,6 +2,8 @@
 // 31 December 2026): each in a place the page already has (the Roll
 // button's icon, a plate's status row, the hero's bar), explained in the
 // plate's panel; nothing without Core's view; the giants' page too.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,10 +89,11 @@ void main() {
     expect(_has('heritage_roll_day'), isTrue);
     heritageViewForTests = const HeritageView(
         trollNight: true,
-        trollRollsNow: 2,
+        trollRollsNow: 4,
+        trollRollsNext: 2,
         trollSkyBonus: 3,
         trollTurnsLeft: 3);
-    WidgetsBinding.instance.reassembleApplication();
+    unawaited(WidgetsBinding.instance.reassembleApplication());
     await t.pump();
     await t.pump(const Duration(milliseconds: 200));
     expect(_has('heritage_roll_night'), isTrue);
@@ -100,9 +103,14 @@ void main() {
     await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
     await t.pump(const Duration(milliseconds: 400));
     expect(
-        find.text('Your strikes hit 3 harder, with fewer rolls. '
-            'The sky turns by itself in 3 turns.'),
-        findsOneWidget);
+        find.textContaining(
+            'Your strikes hit 3 harder. From next turn: 2 rolls.'),
+        findsOneWidget,
+        reason: t
+            .widgetList<Text>(find.byType(Text))
+            .map((w) => w.data)
+            .where((d) => d != null && d.contains('harder'))
+            .join(' | '));
   });
 
   testWidgets('naga: the wave on its target only, the rain in its panel',

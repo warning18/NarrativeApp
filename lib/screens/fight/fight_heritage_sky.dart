@@ -99,3 +99,43 @@ class _HeritageSkyIconState extends State<HeritageSkyIcon>
             }));
   }
 }
+
+/// An option to show the user (31 December 2026), off: the troll's sky
+/// laid over the scene's picture only, bluer and darker at night, warmer by
+/// day, strongest in the sky and light by the ground. Pictures only.
+bool heritageSkyTintOption = false;
+
+const Color _nightTint = Color(0xFF14204A);
+const Color _dayTint = Color(0xFFFFB24D);
+
+/// The sky over the scene's picture, below everything else on the page.
+/// It fades in about a second when the sky turns (reduced motion: at once).
+class HeritageSkyTint extends StatelessWidget {
+  const HeritageSkyTint({super.key, required this.night});
+
+  final bool night;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+      child: TweenAnimationBuilder<double>(
+          tween: Tween(end: night ? 1 : 0),
+          duration: MediaQuery.of(context).disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 1000),
+          curve: Curves.easeInOut,
+          builder: (context, t, _) {
+            // Night: up to .42 at the top; day: up to .16.
+            Color at(double top) => Color.lerp(
+                _dayTint.withValues(alpha: .16 * top),
+                _nightTint.withValues(alpha: .42 * top),
+                t)!;
+            return DecoratedBox(
+                key: Key(night ? 'heritage_tint_night' : 'heritage_tint_day'),
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [at(1), at(.7), at(.35)],
+                        stops: const [0, .55, 1])));
+          }));
+}

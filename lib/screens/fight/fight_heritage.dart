@@ -64,6 +64,14 @@ extension _FightHeritage on _FightScreenState {
         null => null,
       };
 
+  /// The option: the troll's sky over the scene's picture (off).
+  Widget? _heritageSkyTint() => heritageSkyTintOption
+      ? switch (_heritageView()?.trollNight) {
+          final night? => HeritageSkyTint(night: night),
+          null => null,
+        }
+      : null;
+
   /// The marks on the hero's plate: the goblin's next version, the human's
   /// vow.
   List<FightPlateStatus> _heritageHeroMarks() {
@@ -174,12 +182,19 @@ extension _FightHeritage on _FightScreenState {
           icon: night ? Icons.dark_mode : Icons.wb_sunny,
           color: night ? fxSkyText : _sun,
           name: tr(ref, night ? 'heritage_night' : 'heritage_day'),
-          figure: rolls(v.trollRollsNow),
+          // The turn's rolls are fixed when it opens: a sky that turned in
+          // the middle of it changes them from the next turn only.
+          figure: v.trollSkyBonus > 0 && v.trollRollsNext != v.trollRollsNow
+              ? null
+              : rolls(v.trollRollsNow),
           line: [
-            if (v.trollSkyBonus > 0)
+            if (v.trollSkyBonus > 0) ...[
               tr(ref, night ? 'heritage_night_now' : 'heritage_day_now')
-                  .replaceAll('{b}', '${v.trollSkyBonus}')
-            else
+                  .replaceAll('{b}', '${v.trollSkyBonus}'),
+              if (v.trollRollsNext != v.trollRollsNow)
+                tr(ref, 'heritage_rolls_from_next')
+                    .replaceAll('{n}', '${v.trollRollsNext}'),
+            ] else
               tr(
                       ref,
                       (v.trollNightNext ?? !night)

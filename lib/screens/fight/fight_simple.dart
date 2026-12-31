@@ -430,6 +430,13 @@ extension _FightSimple on _FightScreenState {
           top: -_cropOf(box),
           bottom: 0,
           child: _buildBackdrop(veil: 0)),
+      if (_heritageSkyTint() case final tint?)
+        Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: pad.bottom + dieZone,
+            child: tint),
       // The sky tints the plate only, never the figures, lines or die.
       // Weather and atmosphere stop at the die strip.
       Positioned(

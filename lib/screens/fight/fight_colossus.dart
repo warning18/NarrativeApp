@@ -344,6 +344,13 @@ extension _FightColossus on _FightScreenState {
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
+      if (_heritageSkyTint() case final tint?)
+        Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: pad.bottom + dieZone,
+            child: tint),
       // Weather and dust lie over the giant and its picture, never over the
       // plates, the hero, the gauge or the buttons (drawn after it), nor the
       // dice strip: as on the ordinary page.

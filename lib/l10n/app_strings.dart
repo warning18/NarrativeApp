@@ -17389,8 +17389,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vos parades bloquent {b} de plus.',
   },
   'heritage_night_now': {
-    AppLanguage.en: 'Your strikes hit {b} harder, with fewer rolls.',
-    AppLanguage.fr: 'Vos coups frappent {b} plus fort, avec moins de lancers.',
+    AppLanguage.en: 'Your strikes hit {b} harder.',
+    AppLanguage.fr: 'Vos coups frappent {b} plus fort.',
+  },
+  'heritage_rolls_from_next': {
+    AppLanguage.en: 'From next turn: {n} rolls.',
+    AppLanguage.fr: 'Dès le prochain tour\u00a0: {n}\u00a0lancers.',
   },
   'heritage_sky_left': {
     AppLanguage.en: 'The sky turns by itself in {t} turns.',
