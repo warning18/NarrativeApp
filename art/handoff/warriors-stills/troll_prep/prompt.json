@@ -1,0 +1,3 @@
+{"description":"tall lean troll elder, long narrow face with a strong nose and small tusks, long pointed ears lying back along the head, calm half-lowered eyes, dark hair tied back, stone grey-green skin, long arms and big hands, sleeveless plain brown tunic with a belt, empty hands no weapon, standing straight",
+ "width":64,"height":64,"no_background":true,"view":"low top-down","direction":"south","outline":"single color black outline","shading":"medium shading","detail":"medium detail",
+ "init_image":"init_tall_lean.png","init_image_strength":"170 on try A (keeps the lean goblin-family build), 120 on try B if A stays a goblin","seed":"41, 42, 43, 44"}
