@@ -34,7 +34,7 @@ data. Humans and voidkin keep their own texts.
 | id | EN name | FR name | tag EN / FR | playstyle EN / FR | description EN / FR |
 |---|---|---|---|---|---|
 | goblin (dwarf) | Goblin | Gobelin | Tinkerer / Bricoleur | Tough little tinkerer: extra health and armour / Petit bricoleur coriace : plus de santé et d’armure | Tireless inventors, curious about everything. They take the knocks and keep tinkering. / Inventeurs infatigables, curieux de tout. Ils encaissent les coups et continuent de bricoler. |
-| troll (orc) | Troll | Troll | Mighty / Puissant | Strong and enduring; two faces, day and night / Fort et endurant ; deux visages, le jour et la nuit | Tattooed seers, strong and enduring. Wise by day, wild by night. / Devins tatoués, forts et endurants. Sages le jour, sauvages la nuit. |
+| troll (orc) | Troll | Troll | Mighty / Puissant | Strong and enduring, wise by nature / Fort et endurant, sage par nature | Tattooed seers, strong and enduring, wise by nature. / Devins tatoués, forts et endurants, sages par nature. |
 | naga (elf) | Naga | Naga | Quick / Vif | Quick and lucky, reads the water; frail if caught / Vif et chanceux, lit l’eau ; fragile si on l’attrape | Calm sea folk who draw on water, ground and trees. Quick and sharp-eyed, but frail. / Peuple calme de la mer, qui puise dans l’eau, la terre et les arbres. Vif et perspicace, mais frêle. |
 
 (The tag for the goblin changes from "Sturdy" because the lore calls the
@@ -77,3 +77,5 @@ The anvil on the old dwarf card goes.
 - **UX-3:** the new keys (`tower_people_<id>_*`) and the five icons (words above); the anvil on the dwarf card.
 - **Core:** the Tower layer for `raceName`/`tag`/`playstyle`/`description`; the three skill texts in `skills.json`; the answer on `dwarf_stoneskin` above.
 - Three ranger log lines come later (the manager said not now).
+
+Update (manager): the troll's line no longer mentions day and night, which is true only for the Carver until the other callings' own sky skills exist; day and night stay in the Carver's own text.
