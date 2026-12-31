@@ -1,0 +1,4 @@
+# Olive goblin, 8 views, 38 px tall, 48x48 canvas, feet on row 46
+By hand, 0 generations. Source: the user's own 8 views (docs/feedback/goblin-ref). Each view: Apollo vest (leather browns, one patch, stitches) and goggles pushed up (strap, brass rims, blue lenses) painted on the 64x64 view (src/dressed64_*.png, scripts in src/), then reduced to 38 tall by the same block-majority as the south still (same window for all 8, so size and feet line match).
+Files: goblin_olive_38_<direction>.png (south, south-east, east, north-east, north, north-west, west, south-west). goblin_8views_38_x7.png = all eight at x7.
+The south here is made with the same pipeline as the other seven; the approved south is still ../goblin_olive_38_48.png (it differs by a few pixels). East and west are not mirrors of each other in the reference, so they are painted separately.
