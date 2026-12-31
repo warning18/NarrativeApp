@@ -264,7 +264,17 @@ extension _FightColossus on _FightScreenState {
     // screens) he stands on the strip's row, never behind Reroll.
     final heroFeet = min(feet, box.height - dieTop);
     final gaugeBottom = dieTop + 4;
-    final plateBottom = gaugeBottom + (_carver ? 30 : 56);
+    // On a short screen the giant's line stands over the potion rings, never
+    // on them: the ring (48 dp) and its word, at the player's text size.
+    final ringsTop = session.potionCount > 0
+        ? pad.bottom +
+            zoneH +
+            4 +
+            48 +
+            MediaQuery.textScalerOf(context).scale(11) * 1.5 +
+            6
+        : 0.0;
+    final plateBottom = max(gaugeBottom + (_carver ? 30 : 56), ringsTop);
 
     // A soft dark backing under small words over the picture (a sleeve, the
     // snow): they read on any giant.
