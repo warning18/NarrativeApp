@@ -58,6 +58,7 @@ class _SimFight {
     this.oath,
     this.foeHealthTimes = 1.0,
     this.trackerOn = false,
+    this.peopleGoblinUses = 0,
     this.rimeSkills = const {},
   });
 
@@ -161,6 +162,9 @@ class _SimFight {
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).
   final bool trackerOn;
+
+  /// The goblin's hammer's uses carried in (rules 39).
+  final int peopleGoblinUses;
   int get aimTop => trackerOn ? trackerAimTop : simAimTop;
   double get aimMult => trackerOn ? trackerCalledShot : simAimMult;
   bool get aimBust => trackerOn || simAimBust;

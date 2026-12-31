@@ -2,14 +2,21 @@
 // hero's sixth face plays its people's rule on the real screen, and the
 // screens read it (peopleFightApi).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/people_core.dart';
 
 import 'dec_fight_harness.dart';
 
 const _peopleFace = {'faceName': 'People', 'type': 'Skill', 'value': 0};
 
-Future<DecFight> _enter(WidgetTester tester, String race, String skill) =>
+Future<DecFight> _enter(WidgetTester tester, String race, String skill,
+        {int goblinUses = 0}) =>
     enterDecFight(tester,
+        modifiers: EncounterModifiers(
+            tower: true,
+            calmOpening: true,
+            towerFloor: 20,
+            peopleGoblinUses: goblinUses),
         professionId: 'warrior',
         // One face: it always lands (a skill holds a few faces at most).
         faces: const [
@@ -69,6 +76,22 @@ void main() {
     await fight.confirm();
     // The price, and the foe's blow on top: at least 3 less.
     expect(fight.health, lessThanOrEqualTo(before - peopleVoidkinCost));
+    await fight.end();
+  });
+
+  testWidgets('the goblin: the count carried in from the last fight',
+      (tester) async {
+    final fight =
+        await _enter(tester, 'dwarf', 'warrior_goblin_hammer', goblinUses: 2);
+    final api = peopleFightApi!;
+    expect(api.state.goblinVersion, 3);
+    expect(peopleGoblinUsesLeft, 2);
+    await fight.roll();
+    await fight.confirm();
+    // Back to the first version; the climb keeps the count.
+    expect(api.state.goblinVersion, 1);
+    expect(takePeopleGoblinUses(), 0);
+    expect(peopleGoblinUsesLeft, isNull);
     await fight.end();
   });
 }

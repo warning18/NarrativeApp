@@ -166,6 +166,7 @@ class TowerRun {
     this.clearStart = false,
     this.oathTerms = false,
     this.peopleSkills = false,
+    this.goblinUses = 0,
     this.memory = const {},
     this.seen = const {},
     this.mergeRules = false,
@@ -462,6 +463,7 @@ class TowerRun {
       clearStart: json['clearStart'] == true,
       oathTerms: json['oathTerms'] == true,
       peopleSkills: json['peopleSkills'] == true,
+      goblinUses: (json['goblinUses'] as num?)?.toInt() ?? 0,
       memory: {
         for (final MapEntry(:key, :value)
             in ((json['memory'] as Map?) ?? const {}).entries)
@@ -1054,6 +1056,11 @@ class TowerRun {
   /// bear their Tower names. A climb or a descent begun on rules 39 or
   /// later; older saves keep the people's technique.
   final bool peopleSkills;
+
+  /// The goblin's hammer, its uses carried from fight to fight in the climb
+  /// (the user's yes of 31 December 2026; people_core.dart): the next
+  /// fight's first swing is version [goblinUses] % 3 + 1. 0 with none.
+  final int goblinUses;
   final Set<String> seen;
 
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
@@ -1361,6 +1368,7 @@ class TowerRun {
   /// [store] can't be cleared by passing null: [clearLastEvent],
   /// [clearShortcut], [clearParley] and [clearStore] clear them.
   TowerRun copyWith({
+    int? goblinUses,
     int? floor,
     int? health,
     TowerStatus? status,
@@ -1561,6 +1569,7 @@ class TowerRun {
         clearStart: clearStart,
         oathTerms: oathTerms,
         peopleSkills: peopleSkills,
+        goblinUses: goblinUses ?? this.goblinUses,
         memory: memory ?? this.memory,
         seen: seen ?? this.seen,
         mergeRules: mergeRules,
@@ -1755,6 +1764,7 @@ class TowerRun {
         if (clearStart) 'clearStart': true,
         if (oathTerms) 'oathTerms': true,
         if (peopleSkills) 'peopleSkills': true,
+        if (goblinUses != 0) 'goblinUses': goblinUses,
         if (memory.isNotEmpty)
           'memory': {
             for (final k in memory.keys.toList()..sort()) k: memory[k],
@@ -2183,8 +2193,13 @@ TowerRun towerAfterFight(
   int? maxHealthBefore,
   int? rounds,
   FightRecap? recap,
+  int? goblinUses,
 }) {
   if (run.status != TowerStatus.climbing) return run;
+  // The goblin's hammer (rules 39): its uses carried to the next fight.
+  if (goblinUses != null && goblinUses != run.goblinUses) {
+    run = run.copyWith(goblinUses: goblinUses);
+  }
   if (!won) {
     final lost = towerFightLost(run);
     // A fight with no recap (one left mid-way reads the same) keeps none.

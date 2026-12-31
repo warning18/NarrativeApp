@@ -167,6 +167,8 @@ extension _SimFightEnd on _SimFight {
       goldStolen: s.crowsGold(crowsHits) + specGold,
       healedBy: Map.unmodifiable(healedBy),
       recap: recap?.build(),
+      peopleGoblinUses:
+          people?.rule == PeopleRule.goblin ? people!.goblinUses : null,
     );
   }
 }

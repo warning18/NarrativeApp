@@ -20,7 +20,8 @@ extension _SimPeople on _SimFight {
     for (final id in c.diceSkillAssignments.values) {
       final rule = peopleRuleOfSkill(skills[id] as Map?);
       if (rule == null) continue;
-      people = PeopleFight(rule);
+      people = PeopleFight(rule)
+        ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0;
       for (final e in skills.entries) {
         if (e.key.startsWith('${id}_')) availableSkills[e.key] = e.value;
       }

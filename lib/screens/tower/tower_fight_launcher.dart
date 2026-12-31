@@ -102,6 +102,8 @@ FightScreen towerFightScreen(
         // The oath's gain and cost (rules 38, tower_oaths.dart).
         oath: towerOathTermsOf(run, floor: floor.floor),
         foeHealthTimes: towerStunFoeHealthOf(run),
+        // The goblin's hammer, carried from the climb's last fight (rules 39).
+        peopleGoblinUses: run.goblinUses,
         presence: data == null || !run.presence
             ? 0
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),

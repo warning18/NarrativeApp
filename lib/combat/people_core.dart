@@ -146,9 +146,10 @@ double peopleFaceWorth(PeopleRule rule, int damage) {
         peopleGoblinExplosion *
             peopleGoblinExplodeChance /
             peopleGoblinVersions,
-    // Next turn's wave, a little less for the wait.
+    // A blow now (the user's yes of 31 December 2026), and next turn's
+    // wave, a little less for the wait.
     PeopleRule.naga =>
-      (damage + over(peopleWaveMod, peopleWaveMultiplier)) * 0.8,
+      damage + (damage + over(peopleWaveMod, peopleWaveMultiplier)) * 0.8,
     // Nothing now; next turn's bonus, kept about 4 times in 5.
     PeopleRule.human => peopleVowBonus * 0.8 - peopleVowBroken * 0.2,
     // The blow through the guard, about half its price given back.
@@ -243,7 +244,9 @@ class PeopleFight {
         return PeopleCast(night: night);
       case PeopleRule.goblin:
         final version = goblinVersion;
-        goblinUses++;
+        // The count stays in 0..2: back to the first version after the
+        // third, exploded or not.
+        goblinUses = (goblinUses + 1) % peopleGoblinVersions;
         final explodes = version == peopleGoblinVersions &&
             roll() < peopleGoblinExplodeChance;
         return PeopleCast(
@@ -410,3 +413,15 @@ class PeopleFightApi {
 
 /// Set by the fight screen while a fight with a people skill is open.
 PeopleFightApi? peopleFightApi;
+
+/// The goblin's hammer's uses as the last fight left them (the fight
+/// screen writes it, the climb keeps it: TowerRun.goblinUses); null with
+/// no goblin fight since it was taken.
+int? peopleGoblinUsesLeft;
+
+/// [peopleGoblinUsesLeft], taken (it is cleared).
+int? takePeopleGoblinUses() {
+  final left = peopleGoblinUsesLeft;
+  peopleGoblinUsesLeft = null;
+  return left;
+}
