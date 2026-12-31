@@ -388,6 +388,7 @@ class PeopleFightApi {
     required this.goblinNextFigure,
     required this.waveFigure,
     required this.waveTargetKey,
+    required this.waveTargetKeys,
     required this.waveExtra,
   });
 
@@ -408,6 +409,10 @@ class PeopleFightApi {
   /// none standing), and the sky's extra on it.
   final int Function() waveFigure;
   final String? Function() waveTargetKey;
+
+  /// Every foe the wave will strike: [waveTargetKey]'s, and a second one
+  /// under the guardians' storm.
+  final List<String> Function() waveTargetKeys;
   final PeopleWaveExtra Function() waveExtra;
 }
 
