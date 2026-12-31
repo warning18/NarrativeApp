@@ -1,0 +1,27 @@
+# The 25 sixth-face skills: short lore lines (manager draft, shown to the user on the page Peoples and callings; not approved line by line)
+
+- **warrior-troll:** An elder carved these tattoos during a ritual only the chosen survive. By day they hold the troll steady and wise: they protect. By night the same marks burn, and the troll strikes without holding back.
+- **warrior-goblin:** A hammer with a spell packed in its head, rebuilt between every fight. Each version is better than the last, and nobody checked the third. “It didn’t explode. It’s version one.”
+- **warrior-naga:** The Naga draws a wave on the ground, not on the weapon. The power belongs to the sea, so it answers in its own time.
+- **warrior-human:** Humans can’t bear the Titans’ power in their body, so they write it on a banner. The words are a promise, and a promise kept gives strength.
+- **warrior-voidkin:** People say a Voidkin carries someone else’s last fight. This blow was started long ago, by another hand, and it has never been finished.
+- **ranger-troll:** Trolls follow the sun, then the moon. By day the archer reads the light and waits for the right shot. By night they shoot at everything that moves.
+- **ranger-goblin:** Why draw a bow when a machine can do it? It loads itself, faster each time. Stopping it is a problem for a later version.
+- **ranger-naga:** No arrow here. The Naga draws on the ground, and the roots below do the hunting.
+- **ranger-human:** A name spoken aloud over a banner. Once an enemy has been named, looking elsewhere is a broken promise.
+- **ranger-voidkin:** People say the arrow remembers a wound it made before. It always goes back to it.
+- **rogue-troll:** Two faces, one troll. The day face watches and slips aside. The night face laughs and cuts at random.
+- **rogue-goblin:** A failed perfume, sold as a weapon. Each batch smells worse, which the goblin calls progress.
+- **rogue-naga:** A quiet line drawn in the dust, and the ground gives way. Nagas would rather stop a fight than win one.
+- **rogue-human:** A proud vow for someone who lives in the shadows. If it holds, everyone will know the words were true.
+- **rogue-voidkin:** People say Voidkin wake with a stranger’s memories. This one takes the blow from the enemy’s mind before it’s struck.
+- **cleric-troll:** The elders sing to the sun to heal the tribe. At night the same song turns hungry, and takes life from the enemy.
+- **cleric-goblin:** It heals whoever stands nearest. Teaching it to tell friends from enemies is planned for a later version.
+- **cleric-naga:** The sea gives back what it takes. Call the tide, and it comes in with health for you.
+- **cleric-human:** The oldest vow on human banners. Whoever stands behind it is safe, as long as the bearer holds the line.
+- **cleric-voidkin:** People say a Voidkin is a grudge made flesh. Hurt it, and the pain finds its way back to you.
+- **mage-troll:** The ink sleeps under the troll’s skin. The sun lets a drop through. The moon opens the marks and it pours out.
+- **mage-goblin:** Drawing ink from the air by hand is slow, so the goblin built a pump. The third setting has no safety valve.
+- **mage-naga:** The Naga draws a spring and waits. Water always comes back to those who don’t force it.
+- **mage-human:** Every word a human writes has meaning. Promise to speak, and the ink waits for you.
+- **mage-voidkin:** People say Voidkin speak in the words of the dead. One of them lends you the end of a spell.
