@@ -1135,6 +1135,7 @@ class SimFightOutcome {
     this.goldStolen = 0,
     this.healedBy = const {},
     this.recap,
+    this.peopleGoblinUses,
   });
 
   final bool won;
@@ -1168,6 +1169,10 @@ class SimFightOutcome {
   /// The blows the hero took (fight_recap.dart: the Tower's death recap),
   /// when the fight was given a recorder; null otherwise.
   final FightRecap? recap;
+
+  /// The goblin's hammer's uses as the fight left them (rules 39), for the
+  /// climb to carry; null with no goblin hammer.
+  final int? peopleGoblinUses;
 }
 
 // The fight screen's own numbers (fight_numbers.dart).
@@ -1306,6 +1311,7 @@ SimFightOutcome simulateSimFight({
   double foeHealthTimes = 1.0,
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
+  int peopleGoblinUses = 0,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1362,6 +1368,7 @@ SimFightOutcome simulateSimFight({
     foeHealthTimes: foeHealthTimes,
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
+    peopleGoblinUses: peopleGoblinUses,
   ).._setup();
   return fight.run();
 }

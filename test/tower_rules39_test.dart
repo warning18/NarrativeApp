@@ -107,7 +107,8 @@ void main() {
     expect(damage('warrior_goblin_hammer'), 4);
     expect(damage('warrior_goblin_hammer_2'), 8);
     expect(damage('warrior_goblin_hammer_3'), 13);
-    expect(damage('warrior_naga_wave'), 0);
+    // The naga's draw hits at once (the user's yes of 31 December 2026).
+    expect(damage('warrior_naga_wave'), 4);
     expect(damage('warrior_human_vow'), 0);
     expect(damage('warrior_voidkin_blow'), 9);
     expect((data.skills['warrior_voidkin_blow'] as Map)['pierces'], isTrue);
@@ -155,5 +156,37 @@ void main() {
         rules: 39,
         progress: towerAllUnlocked);
     expect(debugPeopleStats, isEmpty);
+  });
+
+  // The goblin's hammer carries from fight to fight in a climb (the user's
+  // yes of 31 December 2026): saved with the climb, back to 1 after 3.
+  test('the goblin\'s count: saved with the climb, carried by the bot', () {
+    final run = climb('dwarf', 'warrior').copyWith(goblinUses: 2);
+    expect(TowerRun.fromJson(run.toJson()).goblinUses, 2);
+    expect(
+        climb('dwarf', 'warrior').toJson().containsKey('goblinUses'), isFalse);
+    // A climb begun before rules 39 never counts.
+    final before = playTowerRun(
+        seed: 2,
+        data: data,
+        raceId: 'dwarf',
+        professionId: 'warrior',
+        rules: 38,
+        progress: towerAllUnlocked);
+    expect(before.goblinUses, 0);
+    // The bot's climbs carry it: some end with a count other than 0.
+    final counts = {
+      for (var seed = 1; seed <= 6; seed++)
+        playTowerRun(
+                seed: seed,
+                data: data,
+                raceId: 'dwarf',
+                professionId: 'warrior',
+                rules: 39,
+                progress: towerAllUnlocked)
+            .goblinUses,
+    };
+    expect(counts.every((c) => c >= 0 && c < 3), isTrue);
+    expect(counts.any((c) => c != 0), isTrue);
   });
 }

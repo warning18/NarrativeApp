@@ -3,6 +3,7 @@
 // and the way to fight it; once it is won, its cards (take one, or none).
 // A run is moved only through lib/data/tower/ and the controller; the fight
 // itself is played by the launcher (tower_providers.dart).
+import '../../combat/people_core.dart' show takePeopleGoblinUses;
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
 import 'dart:async';
@@ -748,7 +749,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           potionsLeft: result.potionsLeft,
           antidotesLeft: result.antidotesLeft,
           rounds: result.rounds,
-          recap: result.recap);
+          recap: result.recap,
+          // The goblin's hammer (rules 39), carried to the next fight.
+          goblinUses: takePeopleGoblinUses());
       // The fight's damage and the floor's recovery, for the move's change.
       ref.read(towerProvider.notifier).noteFight(
           before: run.health, left: result.healthLeft, after: next.health);

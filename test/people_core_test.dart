@@ -59,6 +59,8 @@ void main() {
     ]);
     // A draw under 1/3 explodes the third version only, for 3.
     expect(explosions, [0, 0, 3, 0, 0, 3]);
+    // The count stays in 0..2: after the third, the first again.
+    expect(p.goblinUses, 0);
     final safe = PeopleFight(PeopleRule.goblin)..goblinUses = 2;
     expect(safe.cast(foesStanding: 2, roll: () => 0.5).explosion, 0);
   });

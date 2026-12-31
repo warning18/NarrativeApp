@@ -15,6 +15,11 @@ extension _FightPeople on _FightScreenState {
         final rule = peopleRuleOfSkillId(id);
         if (rule == null) continue;
         _people = PeopleFight(rule);
+        // The goblin's hammer, carried from the climb's last fight.
+        if (rule == PeopleRule.goblin) {
+          _people!.goblinUses = widget.modifiers.peopleGoblinUses;
+          peopleGoblinUsesLeft = _people!.goblinUses;
+        }
         peopleFightApi = _peopleApi = PeopleFightApi(
           state: _people!,
           changes: _peopleTick,
@@ -192,6 +197,7 @@ extension _FightPeople on _FightScreenState {
     played[hero.id] = face.withLinkedSkillID(p.faceSkillId(base));
     final cast =
         p.cast(foesStanding: _peopleFoesStanding, roll: _random.nextDouble);
+    if (p.rule == PeopleRule.goblin) peopleGoblinUsesLeft = p.goblinUses;
     if (cast.cost > 0) {
       hero.currentHealth = max(1, hero.currentHealth - cast.cost);
       entries.add(_LogEntry(
