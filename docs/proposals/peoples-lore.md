@@ -1,5 +1,7 @@
 # The peoples: lore page (doc only, nothing in the game)
 
+**Approved by the user ("Yes, approve the lore and design the 25 skills"), 31 December, with the manager's proposals and the five fight rules.** Nothing is in the game yet.
+
 One page. Each line is marked: **[user]** = the user's own words and
 decisions; **[manager's proposal, not approved]** = a proposal waiting for the
 user. The user says the full story will be rewritten later, so existing story
@@ -45,7 +47,7 @@ du Néant »).
 
 - The rarest and most mysterious. Said to be the Titans' offspring, or grudges made flesh in the Titans' blood.
 
-## The thread that joins them [manager's proposal, not approved]
+## The thread that joins them [approved, with the manager's proposals]
 
 - The Titans' power is like ink: nothing until written on something.
 - The Trolls gave the day of the war; the Goblins, the weapons.
@@ -53,7 +55,15 @@ du Néant »).
 - A Voidkin is an unfinished sentence: a dying person's grudge, written in pooled Titans' blood. It wakes adult with a stranger's memories and one name, and fades if the grudge is settled. Humans recognise their own war dead.
 - At the bottom of the reverse towers, humans found a sleeping Titan.
 
-## Notes from Narrative (for the user to weigh)
+## Additions (approved)
+
+- **Troll elders.** A few troll elders saw the war. Their account does not match the humans' books.
+- **The Tower's clans.** They are human ways of life: some open to all peoples, some not.
+- **The blood-bearers.** The rare humans who bore the Titans' blood are officially denied.
+- **Goblin motto.** "It didn't explode. It's version one." (FR « Ça n’a pas explosé. C’est la version un. »)
+- **Rule for the Voidkin.** The game only tells the *rumours* about the Voidkin (what people say they are). The truth stays on this page.
+
+## Notes from Narrative (older, kept for the record)
 
 1. **The rule "the Titans, the Void and the tear are never explained"** has been mine until now. The manager's thread explains the Titans' power and what a Voidkin is. That is the user's call; I follow whatever is decided, but until it is, nothing here goes into the game.
 2. **Words that change when this lands:** every race name in `races.json`, the race cards, the narration token `{sigil}` (today "banner", "painted sigil", "stone-mark", "ink", "void-mark"), and the Tower's clan texts that mention orcs, dwarves or elves. Humans keep "banner", which is what the user now wants.
