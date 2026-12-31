@@ -31,10 +31,7 @@ for y in range(18,24):
 for (x,y,c) in [(32,24,MID),(33,24,SH),(31,24,DEEP),(34,24,DEEP),
                 (31,25,SH),(32,25,MID),(33,25,SH),(34,25,DEEP),
                 (31,26,DEEP),(32,26,SH),(33,26,SH),(34,26,DEEP),(35,26,DEEP)]: P(x,y,c)
-# ---- chest mark: a small disc and a crescent, black ink
-for (x,y) in [(30,33),(31,33),(29,34),(30,34),(31,34),(32,34),(29,35),(30,35),(31,35),(32,35),(30,36),(31,36),
-              (35,33),(36,33),(34,34),(34,35),(35,36),(36,36)]:
-    P(x,y,(6,6,9))
+# ---- chest mark dropped: #8's own chest pixels stay
 # ---- feet: visible toes, no black blocks
 for y in range(58,64):
     for x in range(20,48):
