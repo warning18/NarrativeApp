@@ -18,7 +18,8 @@
 //   ));
 //   run = fight.after(run, won: won ?? false);
 
-import '../combat/people_core.dart' show takePeopleGoblinUses;
+import '../combat/people_core.dart'
+    show takePeopleGoblinUses, takePeopleTrollNight;
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -136,7 +137,8 @@ class TowerFightSession {
           antidotesLeft: antidotesLeft,
           rounds: rounds,
           recap: recap,
-          goblinUses: takePeopleGoblinUses());
+          goblinUses: takePeopleGoblinUses(),
+          trollNight: takePeopleTrollNight());
 }
 
 /// Listens to the fight's events (fightEventsProvider, the hub the fight

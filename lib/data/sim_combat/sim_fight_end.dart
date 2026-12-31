@@ -169,6 +169,8 @@ extension _SimFightEnd on _SimFight {
       recap: recap?.build(),
       peopleGoblinUses:
           people?.rule == PeopleRule.goblin ? people!.goblinUses : null,
+      peopleTrollNight:
+          people?.rule == PeopleRule.troll ? people!.skyNight : null,
     );
   }
 }

@@ -104,6 +104,7 @@ FightScreen towerFightScreen(
         foeHealthTimes: towerStunFoeHealthOf(run),
         // The goblin's hammer, carried from the climb's last fight (rules 39).
         peopleGoblinUses: run.goblinUses,
+        peopleTrollNight: run.trollNight,
         presence: data == null || !run.presence
             ? 0
             : towerPresenceFor(run, towerHeroOf(run, data), floor.kind)),

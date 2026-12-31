@@ -17,14 +17,27 @@ extension _SimPeople on _SimFight {
   /// The hero's people skill on the die, its rule's fight state, and its
   /// variants among the skills the fight can cast (setup).
   void _peopleSetup(Map<String, dynamic> skills) {
-    for (final id in c.diceSkillAssignments.values) {
-      final rule = peopleRuleOfSkill(skills[id] as Map?);
-      if (rule == null) continue;
+    void open(String id, PeopleRule rule, {bool covered = false}) {
       people = PeopleFight(rule)
-        ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0;
+        ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
+        ..skyNight = rule == PeopleRule.troll && peopleTrollNight
+        ..covered = covered;
       for (final e in skills.entries) {
         if (e.key.startsWith('${id}_')) availableSkills[e.key] = e.value;
       }
+    }
+
+    for (final id in c.diceSkillAssignments.values) {
+      final rule = peopleRuleOfSkill(skills[id] as Map?);
+      if (rule == null) continue;
+      open(id, rule);
+      return;
+    }
+    // A card covers the troll's face: its sky still turns, each turn.
+    for (final id in c.unlockedSkillIds) {
+      if (peopleRuleOfSkill(skills[id] as Map?) != PeopleRule.troll) continue;
+      if (peopleBaseSkillId(id) != id) continue;
+      open(id, PeopleRule.troll, covered: true);
       return;
     }
   }
@@ -95,6 +108,16 @@ extension _SimPeople on _SimFight {
       }
     }
     return ens.every((e) => !e.isAlive);
+  }
+
+  /// A face lands (kept or rolled away): the troll's turns the sky.
+  void _peopleLanded(DiceFaceResult face) {
+    final p = people;
+    if (p == null || p.rule != PeopleRule.troll) return;
+    final id = c.diceSkillAssignments[face.faceIndex.toString()];
+    if (id != null && peopleBaseSkillId(id) != null && p.turnSky()) {
+      _peopleStat('skyTurned');
+    }
   }
 
   /// This turn's rolls: the troll's day and night.

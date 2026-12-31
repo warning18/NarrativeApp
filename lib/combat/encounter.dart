@@ -100,6 +100,7 @@ class EncounterModifiers {
     this.skyStorm = false,
     this.towerSkyPairs = false,
     this.peopleGoblinUses = 0,
+    this.peopleTrollNight = false,
     this.conditionTold = false,
     this.practiceFaces = const [],
   });
@@ -331,6 +332,10 @@ class EncounterModifiers {
   /// (rules 39, TowerRun.goblinUses).
   final int peopleGoblinUses;
 
+  /// The troll's sky carried in from the climb's last fight (rules 39,
+  /// TowerRun.trollNight): night when true.
+  final bool peopleTrollNight;
+
   /// The battlefield condition was told before the fight (rules 29,
   /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
   /// other.
@@ -435,6 +440,7 @@ class EncounterModifiers {
         skyStorm: skyStorm,
         towerSkyPairs: towerSkyPairs,
         peopleGoblinUses: peopleGoblinUses,
+        peopleTrollNight: peopleTrollNight,
         conditionTold: conditionTold,
         practiceFaces: practiceFaces,
       );

@@ -368,7 +368,8 @@ class TowerFloor {
           bool stunRule = false,
           TowerOathTerms? oath,
           double foeHealthTimes = 1.0,
-          int peopleGoblinUses = 0}) =>
+          int peopleGoblinUses = 0,
+          bool peopleTrollNight = false}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -407,6 +408,7 @@ class TowerFloor {
         towerOath: oath,
         foeHealthTimes: foeHealthTimes,
         peopleGoblinUses: peopleGoblinUses,
+        peopleTrollNight: peopleTrollNight,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,

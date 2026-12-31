@@ -59,6 +59,7 @@ class _SimFight {
     this.foeHealthTimes = 1.0,
     this.trackerOn = false,
     this.peopleGoblinUses = 0,
+    this.peopleTrollNight = false,
     this.rimeSkills = const {},
   });
 
@@ -165,6 +166,9 @@ class _SimFight {
 
   /// The goblin's hammer's uses carried in (rules 39).
   final int peopleGoblinUses;
+
+  /// The troll's sky carried in (rules 39): night when true.
+  final bool peopleTrollNight;
   int get aimTop => trackerOn ? trackerAimTop : simAimTop;
   double get aimMult => trackerOn ? trackerCalledShot : simAimMult;
   bool get aimBust => trackerOn || simAimBust;

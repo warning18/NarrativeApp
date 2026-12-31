@@ -239,6 +239,8 @@ extension _FightRounds on _FightScreenState {
   void _faceLanded(
       _PartyMember actor, DiceFaceResult face, Map<String, dynamic> skills) {
     if (!actor.isPlayer) return;
+    // The troll's face turns the sky as it lands (rules 39).
+    _peopleLanded(actor, face);
     face = _meterFace(actor, face);
     if (_drawer) _drawerPourFace(actor, face);
     if (_kindler) _kindlerOnFace(actor, face, skills);
@@ -777,6 +779,10 @@ extension _FightRounds on _FightScreenState {
       if (_condition == BattlefieldCondition.highGround && block > 0) {
         block = (block * highGroundBlockMultiplier).round();
       }
+      // By day the troll's guard blocks more (rules 39).
+      if (actor.isPlayer && face.type == 'Defend' && block > 0) {
+        block += _people?.dayGuardNow ?? 0;
+      }
       // A spell's block this round (Mana Ward, War Shout) stacks under the
       // face's own -- see [_spellBlock].
       // A parry (v1.214): the Defend face met an enemy's coming blow
@@ -881,7 +887,10 @@ extension _FightRounds on _FightScreenState {
             actor, comboDamage(_sky.strike(result.damageDealt), combos));
         // The Compact's riposte (rules 38): its store rides the hit.
         final riposte = _oathRiposte(actor, costed);
-        final struck = costed + riposte + (actor.isPlayer ? peopleVow : 0);
+        // By night the troll's strike deals more (rules 39).
+        final night = actor.isPlayer ? _people?.strikeBonus(costed) ?? 0 : 0;
+        final struck =
+            costed + riposte + (actor.isPlayer ? peopleVow : 0) + night;
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
