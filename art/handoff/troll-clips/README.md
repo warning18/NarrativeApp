@@ -1,0 +1,5 @@
+# Troll clips (PixelLab, pixminimax custom text, one direction each, 84x84, never scaled)
+Character 2a661a94-87f4-4b91-add3-14bb5e84730c (blue troll, final2 views). Receipts (each "cost: 1 generation"): breath_back (north), breath_side (east, 9 frames stored), breath_front (south), walk_side (east, 9 frames, "heavy slow steps, arms swinging"), sit_down (east, 9 frames, words only from the standing side view), seated_breath (east, started from the last frame of sit_down). 6 generations in all, no redo.
+Per clip: troll_<clip>_strip.png (frames side by side), troll_<clip>_x1.gif and _x6.gif, raw_<clip>/ (raw frames, untouched), timing.json (frames, frame size, ms, feet_row).
+Breaths and the seated breath are delivered there and back (frames 0..N-1 then N-2..1) so the loop has no jump; every frame is shifted so its lowest pixel sits on one row (feet/seat fixed). The walk loops at 110 ms and the sit_down plays once at 140 ms. Frames are 84x84 (the character plus room to move), shown pixel for pixel; the game scales.
+Not scaled, not hand-edited beyond the row alignment.
