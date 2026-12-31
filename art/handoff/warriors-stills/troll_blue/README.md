@@ -1,0 +1,2 @@
+# New blue troll (user's direction: blue, dreadlocks, long nose, pointed ears)
+4 generations, pixflux 64x64, one at a time, each charged 1 (seeds 61-64; raw_try1..4). try 3 chosen (long thin nose, lean, small head), finished by hand: dreadlock hair lightened with strands and a dark edge, ivory tusks, dark solid tattoos (brow, shoulders, arms, chest mark), light rim on arms. runner-up: try 4. lineup_sheet.png, on_dark_page.png, on_night_stone.png. The former troll stays aside.
