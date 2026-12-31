@@ -135,4 +135,29 @@ void main() {
     expect(_has('heritage_roll_night'), isTrue);
     expect(_has('heritage_lent'), isTrue);
   });
+
+  testWidgets('Core\'s troll skill on the die: the sun on Roll, from its state',
+      (t) async {
+    await t.runAsync(loadAppFonts);
+    rootBundle.clear();
+    InkSprites.reset();
+    final was = simpleFightPage;
+    simpleFightPage = true;
+    addTearDown(() => simpleFightPage = was);
+    await openStill(
+        t,
+        Still('core', (_) async {}, floor: 6, faces: [
+          attack(),
+          skillFace('warrior_troll_rite')
+        ], foes: [
+          ('street_bandit', foe('street_bandit', health: 60))
+        ], session: const {
+          'diceSkillAssignments': {
+            'd6': {'5': 'warrior_troll_rite'},
+          },
+        }),
+        AppLanguage.en,
+        '');
+    expect(_has('heritage_roll_day') || _has('heritage_roll_night'), isTrue);
+  });
 }

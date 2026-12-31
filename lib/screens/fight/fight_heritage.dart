@@ -7,9 +7,67 @@ extension _FightHeritage on _FightScreenState {
   /// What the page shows of the hero's people, or null (the story, or Core's
   /// switch off). Core's half fills it from the fight's state.
   HeritageView? _heritageView() {
-    if (!heritageSignsLive && heritageViewForTests == null) return null;
     if (!widget.modifiers.tower) return null;
-    return heritageViewForTests;
+    if (heritageViewForTests case final v?) return v;
+    // Core's state (rules 39, people_core.dart): only on a climb that plays
+    // the peoples' skills, with one on the hero's die.
+    final p = _people;
+    if (p == null) return null;
+    switch (p.rule) {
+      case PeopleRule.troll:
+        final base = _maxRollsThisFight + _bonusRolls;
+        return HeritageView(
+            trollNight: p.night,
+            trollRollsNow: p.rollsFor(base),
+            trollRollsNext: max(
+                1,
+                base +
+                    (p.night ? peopleTrollDayRolls : peopleTrollNightRolls)));
+      case PeopleRule.goblin:
+        return HeritageView(goblinNextVersion: p.goblinVersion);
+      case PeopleRule.naga:
+        if (!p.wavePending) return null;
+        final first = _firstLivingEnemy();
+        return HeritageView(
+            nagaTargetKey: first?.key,
+            nagaNextValue: _heritageWaveFigure(),
+            nagaRainHeal:
+                peopleWaveExtraOf(_sky.pair == null ? null : _sky.kind) ==
+                        PeopleWaveExtra.rainHeal
+                    ? peopleWaveRainHeal
+                    : 0);
+      case PeopleRule.human:
+        if (!p.vowPending && !p.vowArmed) return null;
+        return const HeritageView(
+            vow: HeritageVow.made,
+            vowBonus: peopleVowBonus,
+            vowPrice: peopleVowBroken);
+      case PeopleRule.voidkin:
+        return p.refundPending > 0
+            ? HeritageView(voidkinLent: p.refundPending)
+            : null;
+    }
+  }
+
+  /// The wave's blow as Core lands it (fight_people.dart): the hero's blow
+  /// as a Water face, gear and stats in.
+  int _heritageWaveFigure() {
+    final hero = _peopleHero;
+    if (hero == null) return 0;
+    final skills =
+        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
+    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
+    return peopleWaveDamage(_totalDamageFor(
+        hero,
+        const DiceFaceResult(
+            faceIndex: 0,
+            faceName: 'Wave',
+            type: 'Attack',
+            value: 0,
+            linkedSkillID: '',
+            element: 'Water'),
+        skills,
+        items));
   }
 
   static const _sun = Color(0xFFF2C94C);
@@ -136,7 +194,7 @@ extension _FightHeritage on _FightScreenState {
           icon: n >= 3 ? Icons.local_fire_department : Icons.build,
           color: n >= 3 ? Palette.warnRed : inkGold,
           name: tr(ref, 'heritage_goblin_version').replaceAll('{n}', '$n'),
-          figure: '${v.goblinNextValue}',
+          figure: v.goblinNextValue > 0 ? '${v.goblinNextValue}' : null,
           line: tr(
               ref, n >= 3 ? 'heritage_goblin_line3' : 'heritage_goblin_line'),
         ),

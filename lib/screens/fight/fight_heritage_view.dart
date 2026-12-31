@@ -4,13 +4,10 @@
 //
 // The page only reads this. Core fills it from the fight's own state (its
 // names may replace these: the view is UX's reading of Core's rules sheet,
-// docs/proposals/peoples-skills-check.md). Until Core's half is in,
-// [heritageSignsLive] is off and nothing is drawn.
+// docs/proposals/peoples-skills-check.md), read from Core's PeopleFight
+// (people_core.dart): nothing without a climb that plays the peoples'
+// skills (Core's switch, towerPeopleSkillsLive).
 import 'package:flutter/foundation.dart';
-
-/// Core's switch: the peoples' signs on the Tower's and the Descent's fight
-/// page (never the story's).
-bool heritageSignsLive = false;
 
 /// The vow of a human, the turn it is made, then the turn it resolves.
 enum HeritageVow { made, kept, broken }
