@@ -3,68 +3,57 @@ import random
 R='/home/user/NarrativeApp/art/handoff/warriors-stills/'
 im=Image.open(R+'troll_pro/cand_08.png').convert('RGBA'); px=im.load()
 SK={(87,114,139),(81,106,130),(56,80,105),(49,69,91),(67,90,114),(74,98,122),(38,55,76),(26,40,53)}
-MID=(87,114,139);LIGHT=(112,146,176);SH=(56,80,105);DEEP=(38,55,76);INK=(1,2,6)
+MID=(87,114,139);LIGHT=(112,146,176);SH=(56,80,105);DEEP=(38,55,76);INK=(1,2,6);BR=(128,164,194)
 def P(x,y,c): px[x,y]=tuple(c)+(255,)
-# ears: long, pointed, sticking out of the dreadlocks (left, then mirrored x -> 63-x)
-ear=[(18,24,20),(17,23,19),(16,22,18),(15,20,17),(14,18,16),(13,16,15),(12,14,14)]  # (x0,x1,y) wide at the head, thin tip going up-out
-left=[]
-rows={19:(21,24),18:(19,24),17:(18,23),16:(17,21),15:(16,19),14:(15,17),13:(14,15)}
+def Q(x,y): px[x,y]=(0,0,0,0)
+# ---- ears: shorter, wide at the base, inner shadow, lighter upper edge
+rows={19:(22,24),18:(21,24),17:(20,24),16:(19,23),15:(19,22),14:(18,20),13:(17,18)}
 for y,(a,b) in rows.items():
-    for x in range(a,b+1): left.append((x,y))
-for (x,y) in left:
+    for x in range(a,b+1):
+        for X in (x,63-x):
+            c=MID
+            if x>=b-0: c=SH                      # inner shadow next to the head
+            P(X,y,c)
+top={}
+for y,(a,b) in rows.items():
+    for x in range(a,b+1):
+        top.setdefault(x,y); top[x]=min(top[x],y)
+for x,y in top.items():
+    for X in (x,63-x): P(X,y,LIGHT)              # lighter upper edge
+for y,(a,b) in rows.items():
+    for X in (a-1,63-(a-1)): P(X,y,INK)          # outer outline
+for x,y in top.items():
     for X in (x,63-x):
-        P(X,y,MID)
-# shading and outline of the ears
-def edge(X,y,c): P(X,y,c)
-for y,(a,b) in rows.items():
-    for X0 in (a,):
-        pass
-for (x,y) in left:
-    nbrs=[(x-1,y),(x,y-1),(x,y+1),(x+1,y)]
-    for X in (x,63-x):
-        # lower edge darker, upper edge lighter
-        P(X,y,MID)
-for y,(a,b) in rows.items():
-    for sgn in (1,-1):
-        xs=[(x if sgn==1 else 63-x) for x in range(a,b+1)]
-        outer=min(xs) if sgn==1 else max(xs)
-        P(outer-sgn,y,INK)
-for x in range(13,16): P(x,12,INK); P(63-x,12,INK)
-for y,(a,b) in rows.items():
-    # inner shade next to the head
-    for sgn in (1,-1):
-        xs=[(x if sgn==1 else 63-x) for x in range(a,b+1)]
-        inner=max(xs) if sgn==1 else min(xs)
-        if y>=17: P(inner,y,SH)
-# nose: long, thin, drooping to the upper lip
-BR=(128,164,194)
-nose=[(32,18,BR),(33,18,MID),(32,19,BR),(33,19,MID),(32,20,BR),(33,20,SH),(32,21,BR),(33,21,SH),(32,22,MID),(33,22,DEEP),(34,22,DEEP),(33,23,DEEP),(34,23,DEEP)]
-for x,y,c in nose: P(x,y,c)
-for y in (19,20,21): P(34,y,DEEP)
-for y in (19,20,21,22): P(31,y,SH)
-P(31,20,SH);P(31,21,SH)
-# sun-and-moon mark in black ink, small
-for j,row in enumerate(["X.XX.",".X..X","XXX.X",".X..X","X.XX."]):
-    for i,ch in enumerate(row):
-        if ch=="X": P(30+i,33+j,(6,6,9))
-# bare feet
-SKIN=(74,98,122)
-for (xa,xb) in ((26,29),(37,40)):
-    for y in (59,60,61):
-        for x in range(xa,xb+1): P(x,y,SKIN if y<61 else MID)
-    for y in (60,61): P(xa-1,y,INK);P(xb+1,y,INK)
-    for x in range(xa-1,xb+2): P(x,62,INK)
-    P(xa+1,61,SH);P(xa+3,61,SH)
-for (x,y) in [(25,60),(25,61),(24,61),(24,62),(30,60),(30,61),(31,61),(36,60),(36,61),(35,61),(41,60),(41,61),(42,61),(42,62),(35,62),(31,62)]:
-    pass
-# light edge on shoulders and arms
-for y in range(23,56):
+        if y>0: P(X,y-1,INK)
+# ---- nose: long, drooping over the mouth, dark edge both sides, wider tip
+for y in range(18,24):
+    P(32,y,BR); P(33,y,MID if y<20 else SH); P(31,y,DEEP); P(34,y,DEEP)
+for (x,y,c) in [(32,24,MID),(33,24,SH),(31,24,DEEP),(34,24,DEEP),
+                (31,25,SH),(32,25,MID),(33,25,SH),(34,25,DEEP),
+                (31,26,DEEP),(32,26,SH),(33,26,SH),(34,26,DEEP),(35,26,DEEP)]: P(x,y,c)
+# ---- chest mark: a small disc and a crescent, black ink
+for (x,y) in [(30,33),(31,33),(29,34),(30,34),(31,34),(32,34),(29,35),(30,35),(31,35),(32,35),(30,36),(31,36),
+              (35,33),(36,33),(34,34),(34,35),(35,36),(36,36)]:
+    P(x,y,(6,6,9))
+# ---- feet: visible toes, no black blocks
+for y in range(58,64):
+    for x in range(20,48):
+        r,g,b,a=px[x,y]
+        if a and (r+g+b<60) : Q(x,y)
+        elif y>=59 and a and tuple((r,g,b)) in SK: Q(x,y)
+for cx in (28,38):
+    for (y,a,b) in ((59,cx-2,cx+2),(60,cx-3,cx+3),(61,cx-4,cx+4)):
+        for x in range(a,b+1): P(x,y,MID if y<61 else (74,98,122))
+    for x in (cx-2,cx,cx+2): P(x,61,DEEP)          # toe gaps
+    for x in range(cx-4,cx+5): P(x,62,(26,40,53))   # thin sole shadow, not a black block
+# ---- light edge: one shade darker, broken, upper shoulders and forearms only
+LE=(120,154,184)
+for y in list(range(23,34))+list(range(38,51)):
     xs=[x for x in range(64) if px[x,y][3] and px[x,y][:3] in SK]
     if not xs: continue
-    for x in (min(xs),max(xs)):
-        P(x,y,(150,184,214))
+    for k,x in enumerate((min(xs),max(xs))):
+        if (y+k)%3!=0: P(x,y,LE)
 im.save(R+'troll_pro/cand_08_finished.png')
-def fig(p): i=Image.open(p).convert('RGBA'); return i
 def stone():
     s=Image.new('RGBA',(64,64),(28,38,66,255)); d=ImageDraw.Draw(s); random.seed(3)
     for y in range(0,64,8):
@@ -76,7 +65,7 @@ F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',12)
 def sheet(bg,out):
     S=8
     s=Image.new('RGB',(2*(64*S+10)+64*2+20,64*S+20),(24,22,32)); d=ImageDraw.Draw(s)
-    for i,(n,p) in enumerate((('before',R+'troll_pro/cand_08.png'),('after',R+'troll_pro/cand_08_finished.png'))):
+    for i,(n,p) in enumerate((('before (raw #8)',R+'troll_pro/cand_08.png'),('after (pass 2)',R+'troll_pro/cand_08_finished.png'))):
         c=(bg() if callable(bg) else Image.new('RGBA',(64,64),bg)); c.alpha_composite(Image.open(p).convert('RGBA'))
         s.paste(c.convert('RGB').resize((64*S,64*S),Image.NEAREST),(i*(64*S+10),20)); d.text((i*(64*S+10)+4,3),n,font=F,fill=(255,255,0))
         s.paste(c.convert('RGB'),(2*(64*S+10)+i*66,20))
