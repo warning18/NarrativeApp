@@ -210,8 +210,7 @@ class NativeHeroPicture extends StatelessWidget {
       required this.side,
       this.opacity = 1,
       this.roomAbove = true,
-      this.byHead = false,
-      this.fitInside = false});
+      this.byHead = false});
 
   final NativeHeroFigure figure;
   final String direction;
@@ -226,22 +225,23 @@ class NativeHeroPicture extends StatelessWidget {
   /// A portrait: the head where the doll's head was (row 3), not the feet.
   final bool byHead;
 
-  /// A figure alone in a fixed box (the choice's turning doll): drawn no
-  /// taller than the box holds above the doll's feet row.
-  final bool fitInside;
+  /// How far [figure]'s head reaches above the doll's square of [side]
+  /// (0: it fits), at its display scale, its feet on the doll's feet row.
+  static double headAbove(NativeHeroFigure figure, double side) {
+    final k = side / 48;
+    final s = k * figure.scale;
+    return math.max(0, (figure.feetRow - figure.headRow) * s - dollFeetRow * k);
+  }
 
   @override
   Widget build(BuildContext context) {
     final k = side / 48;
-    final s = fitInside
-        ? math.min(k * figure.scale,
-            dollFeetRow * k / (figure.feetRow - figure.headRow))
-        : k * figure.scale;
+    final s = k * figure.scale;
     final w = figure.width * s, h = figure.height * s;
     final top = byHead
         ? 3 * k - figure.headRow * s
         : dollFeetRow * k - figure.feetRow * s;
-    final above = roomAbove && top < 0 ? -top : 0.0;
+    final above = roomAbove ? headAbove(figure, side) : 0.0;
     return SizedBox(
         width: side,
         height: side + above,

@@ -201,11 +201,7 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     Widget picture() {
       if (native != null) {
         return NativeHeroPicture(
-            figure: native,
-            direction: native.turn(_dir),
-            side: 192,
-            roomAbove: false,
-            fitInside: true);
+            figure: native, direction: native.turn(_dir), side: 192);
       }
       if (figure.silhouette) {
         return Stack(alignment: Alignment.center, children: [
@@ -237,9 +233,14 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     // figure it turns it (when it turns), else it changes the choice too.
     final turns =
         native != null ? native.directions.length > 1 : figure.turnable;
+    // A native figure taller than the doll's square: the stage grows by
+    // what it reaches above, so its head never runs into the row above and
+    // it is never shrunk.
+    final taller =
+        native == null ? 0.0 : NativeHeroPicture.headAbove(native, 192);
     final stage = SizedBox(
       width: double.infinity,
-      height: 232,
+      height: 232 + taller,
       child: Stack(alignment: Alignment.center, children: [
         // The whole stage swipes to change the choice...
         Positioned.fill(
@@ -253,6 +254,27 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
             child: const SizedBox.expand(),
           ),
         ),
+        // A faint light of the page's own ink behind every figure: a dark
+        // figure (the troll's black hair) stands off the night.
+        if (!widget.accent && !figure.silhouette)
+          IgnorePointer(
+            child: Container(
+              key: const Key('rp_doll_glow'),
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    inkPaper.withValues(alpha: 0.10),
+                    inkPaper.withValues(alpha: 0.04),
+                    inkPaper.withValues(alpha: 0),
+                  ], stops: const [
+                    0.0,
+                    0.55,
+                    1.0
+                  ])),
+            ),
+          ),
         // Rank 4's look: a gold gleam behind the figure.
         if (widget.accent)
           IgnorePointer(
