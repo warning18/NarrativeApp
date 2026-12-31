@@ -356,7 +356,15 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// (or standing) from its own still, sliding in on its side view; no old
   /// people's sheet.
   NativeHeroFigure? _native;
-  _Sheet? _nativeStand;
+  _Sheet? _nativeStand, _nativeSitDown, _nativeSeated;
+
+  /// A native hero's sitting down, in ms (0: it stands by the fire).
+  int get _nativeSitMs {
+    final sit = _native?.sitDownEast;
+    if (sit == null || _native?.seatedEast == null) return 0;
+    return sit.frames * sit.times.first;
+  }
+
   bool _heroAsked = false;
 
   /// Tests: the figures whose pictures are loaded and drawn (fire, hero,
@@ -435,9 +443,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// A tap on the floor during the walk in: the hero is at the fire.
   void _skipWalk() {
     final ms = DateTime.now().difference(_start).inMilliseconds;
-    if (_leaveAt == null && ms < _walkMs && _walkMs.isFinite) {
-      setState(() => _start =
-          DateTime.now().subtract(Duration(milliseconds: _walkMs.ceil())));
+    // A native hero goes straight to seated (his sitting down skipped too).
+    final at = _walkMs + _nativeSitMs;
+    if (_leaveAt == null && ms < at && _walkMs.isFinite) {
+      setState(() =>
+          _start = DateTime.now().subtract(Duration(milliseconds: at.ceil())));
     }
   }
 
@@ -503,6 +513,18 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
           .then((s) => mounted ? setState(() => _hero = s) : null);
       _loadSheet(stand, 0)
           .then((s) => mounted ? setState(() => _nativeStand = s) : null);
+      for (final (strip, seated) in [
+        (native.sitDownEast, false),
+        (native.seatedEast, true),
+      ]) {
+        if (strip == null) continue;
+        _loadSheet(strip.asset, seated ? 0 : strip.frames - 1,
+                strip.width ?? native.width)
+            .then((s) => mounted
+                ? setState(
+                    () => seated ? _nativeSeated = s : _nativeSitDown = s)
+                : null);
+      }
       if (native.walkEast case final walk?) {
         _loadSheet(walk.asset, 0, walk.width ?? native.width)
             .then((s) => mounted ? setState(() => _walk = s) : null);
@@ -650,10 +672,35 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                 // A native figure: its still at its display scale, its side
                 // view sliding in and out.
                 heroK = _k * native.scale;
+                final sitDown = native.sitDownEast, seated = native.seatedEast;
                 if (walking && _walk != null) {
                   sheet = _walk;
+                } else if (!walking &&
+                    sitDown != null &&
+                    seated != null &&
+                    _nativeSitDown != null &&
+                    _nativeSeated != null) {
+                  // By the fire: sits down once, then breathes seated;
+                  // stands up again (the sitting down backwards) to leave.
+                  // Reduce Motion: seated, still.
+                  final t = ms - walkMs;
+                  if (still) {
+                    sheet = _nativeSeated;
+                    frame = 0;
+                  } else if (leaveMs >= 0) {
+                    sheet = _nativeSitDown;
+                    frame = (sitDown.frames - 1 - leaveMs ~/ _standMs)
+                        .clamp(0, sitDown.frames - 1);
+                  } else if (t < _nativeSitMs) {
+                    sheet = _nativeSitDown;
+                    frame =
+                        (t ~/ sitDown.times.first).clamp(0, sitDown.frames - 1);
+                  } else {
+                    sheet = _nativeSeated;
+                    frame = seated.frameAt((t - _nativeSitMs).round());
+                  }
                 } else {
-                  if (walking && _nativeStand != null) sheet = _nativeStand;
+                  if (_nativeStand != null) sheet = _nativeStand;
                   frame = 0;
                 }
               } else if (walking) {

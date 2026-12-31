@@ -30,7 +30,13 @@ class NativeHeroFigure {
     this.strips = const {},
     this.sitEast,
     this.walkEast,
+    this.sitDownEast,
+    this.seatedEast,
   });
+
+  /// Sitting down by the fire, once; then breathing seated (east): Art's
+  /// clips; null: it stands by the fire.
+  final NativeStrip? sitDownEast, seatedEast;
 
   /// Walking to the right (east): Art's frames; null: the side still
   /// slides.
@@ -150,6 +156,43 @@ const NativeHeroFigure goblinCarverFigure = NativeHeroFigure(
       width: 72,
       feetRow: 57,
       stride: 4),
+  // Art's clips (goblin-clips): the breaths, back for the fights, side for
+  // the band, front where he faces us; there and back, 190 ms a frame, the
+  // feet on row 58.
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/goblin_warrior_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 72,
+        feetRow: 58),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/goblin_warrior_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 72,
+        feetRow: 58),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/goblin_warrior_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 72,
+        feetRow: 58),
+  },
+  // By the fire: sitting down once (140 ms a frame), then the seated
+  // breath (190 ms), the seat on row 61.
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_warrior_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 72,
+      feetRow: 61),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_warrior_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 72,
+      feetRow: 61),
 );
 
 /// The Carver Naga (Art's finished 8 views, 56 px tall, feet on row 61),
@@ -416,13 +459,27 @@ class _NativeFramesState extends State<NativeFrames>
         MediaQuery.of(context).disableAnimations) {
       return widget.still;
     }
-    return SizedBox(
+    // A strip's frames may be larger than the still (Art's 72 px clips):
+    // centred on it, their feet on the still's feet row.
+    final figure = widget.figure;
+    final k = widget.width / figure.width;
+    final fw = (strip.width ?? figure.width).toDouble();
+    final feet = (strip.feetRow ?? figure.feetRow).toDouble();
+    final frames = SizedBox(
         key: Key('native_frames_${widget.direction}'),
         width: widget.width,
         height: widget.height,
-        child: CustomPaint(
-            painter:
-                _FramePainter(image, strip.frames, _frame % strip.frames)));
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned(
+              left: (figure.width - fw) / 2 * k,
+              top: (figure.feetRow - feet) * k,
+              width: fw * k,
+              height: image.height * k,
+              child: CustomPaint(
+                  painter: _FramePainter(
+                      image, strip.frames, _frame % strip.frames))),
+        ]));
+    return widget.wrap?.call(frames) ?? frames;
   }
 }
 
