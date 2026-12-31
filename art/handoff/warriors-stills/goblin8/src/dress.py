@@ -8,11 +8,11 @@ def isink(p): return p[3]==0 or (int(p[0])+int(p[1])+int(p[2]))<60
 # per view: seed, x-window, neck centre (None=back), patch
 V={'south':dict(seed=(30,34),win=(23,37),neck=30),
    'south-east':dict(seed=(31,34),win=(24,38),neck=33),
-   'east':dict(seed=(30,34),win=(22,38),neck=None,side=True),
+   'east':dict(seed=(30,34),win=(22,38),neck=None,side=True,armcut=(28,37)),
    'north-east':dict(seed=(30,34),win=(22,38),neck=None),
    'north':dict(seed=(30,34),win=(22,39),neck=None),
    'north-west':dict(seed=(30,34),win=(23,40),neck=None),
-   'west':dict(seed=(32,34),win=(24,40),neck=None,side=True),
+   'west':dict(seed=(36,34),win=(24,40),neck=None,side=True,armcut=(24,33)),
    'south-west':dict(seed=(31,34),win=(24,38),neck=29)}
 def lens(px,x0,x1,y0,y1):
     for y in range(y0,y1+1):
@@ -34,9 +34,9 @@ GOG={ # (strap xa,xb,y), lenses list (x0,x1,y0,y1)
  'south':((23,37,15),[(24,28,13,17),(32,36,13,17)]),
  'south-east':((24,40,15),[(27,31,13,17),(35,38,13,17)]),
  'east':((22,30,14),[(31,36,12,16)]),
- 'north-east':((23,39,15),[(37,40,13,17)]),
- 'north':((21,40,15),[(21,23,13,16),(38,40,13,16)]),
- 'north-west':((23,40,15),[(23,25,13,17)]),
+ 'north-east':((23,39,15),[(39,40,14,16)]),
+ 'north':((21,40,15),[]),
+ 'north-west':((23,40,15),[(23,24,14,16)]),
  'west':((28,40,14),[(24,29,12,16)]),
  'south-west':((22,38,15),[(21,24,13,17),(27,31,13,17)]),
 }
@@ -49,6 +49,11 @@ def dress(name):
         if (x,y) in reg or not(xa<=x<=xb) or not(30<=y<=38): continue
         if isink(px[x,y]): continue
         reg.add((x,y)); q.extend([(x+1,y),(x-1,y),(x,y+1),(x,y-1)])
+    ac=v.get('armcut')
+    if ac:
+        reg={(x,y) for (x,y) in reg if not(ac[0]<=x<=ac[1] and y>=32)}
+        for x in range(ac[0],ac[1]+1):
+            if not isink(px[x,32]) or True: px[x,32]=H('090A14')+(255,)
     # neck opening
     ncx=v.get('neck')
     if ncx:
