@@ -11,3 +11,6 @@ goblin_olive_still.png = original olive skin, hair and trousers, with the same A
 
 ## goblin sizes (free)
 goblin_olive_38_48.png and goblin_olive_34_48.png: the olive goblin reduced by hand-checked block majority (outline, eyes and goggles weighted), on a 48x48 canvas, feet on row 46; goblin_olive_47_48.png is option (a). goblin_size_sheet.png: human 43, naga 45, goblin 47/38/34, x3 and real size, same feet line.
+
+## troll and naga (9 generations in all with the goblin's 3)
+troll_a/b_still.png (raw tries in art/pixellab-warriors/raw/troll_try1..3, try1 not used), naga_a/b_still.png (naga_try1 text-only: a side-view serpent, not used; try2 = B, try3 = A). troll_naga_sheet.png: human, goblin 38, trolls A/B, nagas A/B (x3, real size, feet on one line, Apollo palette).
