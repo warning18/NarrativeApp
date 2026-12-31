@@ -1943,10 +1943,30 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       towerGroundKeyOf(run.floor),
                       centred: merchant);
                   final maxHp = towerHeroOf(run, data).maxHealth;
+                  final plateShown =
+                      fireBare && run.health < maxHp && maxHp > 0;
+                  final plateTop = min(
+                      seat.top + seat.height * 0.45 - 22,
+                      switch (NativeHeroScope.of(context)) {
+                        final n? => seat.top +
+                            seat.height * 60 / 64 -
+                            (n.feetRow - n.headRow) *
+                                seat.height /
+                                64 *
+                                n.scale -
+                            24,
+                        null => double.infinity,
+                      });
+                  // Vica's ring round the hero takes his health plate in
+                  // too (a tall native's plate rose over the seat's top).
+                  final heroRect = plateShown && plateTop - 4 < seat.top
+                      ? Rect.fromLTRB(
+                          seat.left, plateTop - 4, seat.right, seat.bottom)
+                      : seat;
                   return Stack(children: [
                     // Fire B: the health just over the hero, only when hurt,
                     // and the bag that holds the four tabs beside him.
-                    if (fireBare && run.health < maxHp && maxHp > 0)
+                    if (plateShown)
                       Positioned(
                         // Centred over his head, on its own dark plate.
                         // Room for large text (QA: "13/29" ran over at
@@ -1956,18 +1976,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                         // A native figure stands by the fire: over its
                         // head (the seat's ground is 60 of its 64 rows,
                         // at 2 dp a row), never on it.
-                        top: min(
-                            seat.top + seat.height * 0.45 - 22,
-                            switch (NativeHeroScope.of(context)) {
-                              final n? => seat.top +
-                                  seat.height * 60 / 64 -
-                                  (n.feetRow - n.headRow) *
-                                      seat.height /
-                                      64 *
-                                      n.scale -
-                                  24,
-                              null => double.infinity,
-                            }),
+                        top: plateTop,
                         child: Center(
                             child: FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -1975,7 +1984,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                     now: run.health, max: maxHp))),
                       ),
                     Positioned.fromRect(
-                      rect: seat,
+                      rect: heroRect,
                       child: TowerVicaTarget(
                         id: 'hero',
                         // A double tap opens the panel; a long press too,

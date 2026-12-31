@@ -778,6 +778,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                           ms < 250
                       ? (ms / 250).clamp(0.0, 1.0)
                       : 1,
+                  heroKeepsColour: _native != null,
                   fireX: fireAt,
                   heroX: heroX,
                   groundY: gy,
@@ -817,6 +818,7 @@ class _StagePainter extends CustomPainter {
     required this.stallRight,
     required this.heroScale,
     this.heroOpacity = 1,
+    this.heroKeepsColour = false,
     required this.fireX,
     required this.heroX,
     required this.groundY,
@@ -843,6 +845,11 @@ class _StagePainter extends CustomPainter {
   /// The hero fading in over his first steps (a native walk that starts on
   /// the floor, not at the edge).
   final double heroOpacity;
+
+  /// A native hero keeps his own colours under the fire's light: drawn
+  /// again over it, with only a warm edge on the fire's side (the light
+  /// turned the troll's blue grey).
+  final bool heroKeepsColour;
 
   /// Where the plate ends: the fire's light stops there (never on the strip
   /// under the picture).
@@ -905,7 +912,7 @@ class _StagePainter extends CustomPainter {
               center: Offset(heroX, groundY), width: 78, height: 11),
           shade);
     }
-    void draw(_Sheet sheet, int frame, double cx, double dy, double k,
+    Rect draw(_Sheet sheet, int frame, double cx, double dy, double k,
         {double opacity = 1}) {
       final c = sheet.cell.toDouble(), r = sheet.rows.toDouble();
       final src = Rect.fromLTWH(frame * c, 0, c, r);
@@ -919,6 +926,7 @@ class _StagePainter extends CustomPainter {
             ..color = Color.fromRGBO(0, 0, 0, opacity)
             ..filterQuality = FilterQuality.none
             ..isAntiAlias = false);
+      return dst;
     }
 
     final st = stall;
@@ -941,8 +949,9 @@ class _StagePainter extends CustomPainter {
     }
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, _fireDrop, _fireK);
+    Rect? heroAt;
     if (hr != null) {
-      draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale,
+      heroAt = draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale,
           opacity: heroOpacity);
     }
     // Vica seated beside him, at her Tower size, silent.
@@ -991,6 +1000,28 @@ class _StagePainter extends CustomPainter {
     blob(Offset(fireX, fireY - 34), reach, reach * 0.9,
         const Color(0xFFFF9430).withValues(alpha: 0.50 * flicker),
         add: true, mid: 0.35);
+    if (heroKeepsColour && hr != null && heroAt != null) {
+      // Over the light: the hero in his own colours, then a warm edge
+      // (added) that fades from the fire's side across him.
+      canvas.saveLayer(heroAt, Paint());
+      draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale,
+          opacity: heroOpacity);
+      final toFire = fireX >= heroX ? 1.0 : -1.0;
+      canvas.drawRect(
+          heroAt,
+          Paint()
+            ..blendMode = BlendMode.srcATop
+            ..shader = LinearGradient(
+              begin: Alignment(toFire, 0),
+              end: Alignment(-toFire, 0),
+              colors: [
+                const Color(0xFFFF9430).withValues(alpha: 0.30 * flicker),
+                const Color(0x00FF9430),
+              ],
+              stops: const [0, 0.7],
+            ).createShader(heroAt));
+      canvas.restore();
+    }
     canvas.restore();
   }
 
@@ -1009,6 +1040,7 @@ class _StagePainter extends CustomPainter {
       old.guestFrame != guestFrame ||
       old.heroScale != heroScale ||
       old.heroOpacity != heroOpacity ||
+      old.heroKeepsColour != heroKeepsColour ||
       old.groundY != groundY ||
       old.fireX != fireX ||
       old.heroX != heroX ||

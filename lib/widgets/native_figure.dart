@@ -303,7 +303,8 @@ const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
   height: 64,
   feetRow: 62,
   headRow: 4,
-  halfWidth: 17,
+  // His body is 17 each side; 20 leaves his health plate a clear gap.
+  halfWidth: 20,
   // Art's troll-clips (84 px frames, the feet on row 72): heavy steps, a
   // planted foot going back 3 px a frame at 110 ms; the breaths there and
   // back at 190 ms; sitting down once at 140 ms, then the seated breath.
