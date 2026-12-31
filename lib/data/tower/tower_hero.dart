@@ -481,7 +481,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         '${run.rules >= towerSurvivalRules ? '|r${run.rules}' : ''}'
         // The merges' rules (v2.10.449): a fuse gives the Tower's copy.
         '${run.mergeRules ? '|merge' : ''}'
-        '${run.emptyFace ? '|empty' : ''}',
+        '${run.emptyFace ? '|empty' : ''}'
+        '${run.peopleSkills ? '|people' : ''}',
   ];
   final picksAt = <List<int>>[const []];
   // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP
@@ -550,6 +551,11 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         bag: bag,
         rules: run.rules,
         armour: run.armourMeter);
+    // Rules 39's peoples' skills (TowerRun.peopleSkills): the people's
+    // technique on the sixth face becomes the skill of the people and the
+    // calling (the callings built so far), from the start, so every floor's
+    // cards and placements read the face the fights play.
+    if (run.peopleSkills) towerApplyPeopleSkill(hero, run.raceId, data);
     // Rules 33: the hero weighs its ranked skills as the climb plays them.
     hero.rankFloor = run.rankFloor;
     // A clan sworn at the start: its oath on floor 0 (towerStart).
@@ -707,10 +713,6 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   towerApplyDieUpgrades(hero, towerDieUpgradesOf(run, data));
   // Rules 28's one Empty Face (TowerRun.emptyFace): the start dice's.
   if (run.emptyFace) towerApplyEmptyFace(hero);
-  // Rules 39's peoples' skills (TowerRun.peopleSkills): the people's
-  // technique on the sixth face becomes the skill of the people and the
-  // calling (the callings built so far).
-  if (run.peopleSkills) towerApplyPeopleSkill(hero, run.raceId, data);
   // The basic faces as skills (tower_basic_skills.dart): each worth its
   // skill's rank, after the smith's work (a recast face counts as its new
   // kind).

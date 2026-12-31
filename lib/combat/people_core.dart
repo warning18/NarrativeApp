@@ -129,18 +129,32 @@ const int peopleVowBroken = 2;
 const int peopleVoidkinCost = 3;
 
 /// What the sixth face is worth to the simulator's bot when it weighs a
-/// face to keep (sim_policy.dart's simFaceValue): the skill's damage
-/// equivalent at a hero of [damage], the pending effects counted.
-double peopleFaceWorth(PeopleRule rule, int damage) => switch (rule) {
-      // A day block 4 and a night 11, half each.
-      PeopleRule.troll => (4 + (damage + 4) * 1.4) / 2,
-      // The versions 1, 2 and 3 in turn.
-      PeopleRule.goblin =>
-        (damage + (damage + 4) + (damage + 4) * 1.6) / peopleGoblinVersions,
-      PeopleRule.naga => (damage + peopleWaveMod) * peopleWaveMultiplier,
-      PeopleRule.human => peopleVowBonus.toDouble(),
-      PeopleRule.voidkin => (damage + 2) * 1.5 - peopleVoidkinCost / 2,
-    };
+/// face to keep or to set a new skill over (sim_policy.dart's
+/// simFaceValue), in that function's own scale: a blow is the hero's
+/// [damage] plus what a skill adds over a plain blow (simSkillScore: a hit
+/// of about 3 as the base), a block 0.8 a point. The rule's true worth, so
+/// the bot keeps the face only when it beats the card it would give way to.
+double peopleFaceWorth(PeopleRule rule, int damage) {
+  const base = 3.0;
+  double over(int mod, double mult) => (base + mod) * mult - base;
+  return switch (rule) {
+    // A block of 4 by day, the night's blow; about half each.
+    PeopleRule.troll => (4 * 0.8 + damage + over(4, 1.4)) / 2,
+    // The versions 1, 2 and 3 in turn; the third may cost 3 (1 in 3).
+    PeopleRule.goblin => damage +
+        (0 + over(4, 1.0) + over(4, 1.6)) / peopleGoblinVersions -
+        peopleGoblinExplosion *
+            peopleGoblinExplodeChance /
+            peopleGoblinVersions,
+    // Next turn's wave, a little less for the wait.
+    PeopleRule.naga =>
+      (damage + over(peopleWaveMod, peopleWaveMultiplier)) * 0.8,
+    // Nothing now; next turn's bonus, kept about 4 times in 5.
+    PeopleRule.human => peopleVowBonus * 0.8 - peopleVowBroken * 0.2,
+    // The blow through the guard, about half its price given back.
+    PeopleRule.voidkin => damage + over(2, 1.5) - peopleVoidkinCost / 2,
+  };
+}
 
 // ---- One fight's state. ----
 
