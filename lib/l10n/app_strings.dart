@@ -4861,12 +4861,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // The peoples' skills (rules 39, people_core.dart): the fight's log.
   'people_day_log': {
-    AppLanguage.en: 'Day: one roll more.',
-    AppLanguage.fr: 'Jour\u00a0: un lancer de plus.',
+    AppLanguage.en: 'Day: your guards block more.',
+    AppLanguage.fr: 'Jour\u00a0: vos gardes bloquent plus.',
   },
   'people_night_log': {
-    AppLanguage.en: 'Night: one roll fewer, the rite strikes.',
-    AppLanguage.fr: 'Nuit\u00a0: un lancer de moins, le rite frappe.',
+    AppLanguage.en: 'Night: your strikes hit harder, with fewer rolls.',
+    AppLanguage.fr: 'Nuit\u00a0: vos coups frappent plus fort, avec moins de lancers.',
   },
   'people_wave_log': {
     AppLanguage.en: 'The wave strikes {name} for {n}.',
