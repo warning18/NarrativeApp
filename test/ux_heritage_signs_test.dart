@@ -95,6 +95,28 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('naga: the guardians\' storm marks both foes it strikes',
+      (t) async {
+    await _open(
+        t,
+        const HeritageView(
+            nagaTargetKey: 'enemy_0',
+            nagaTargetKeys: ['enemy_0', 'enemy_2'],
+            nagaNextValue: 9),
+        foes: 3);
+    final mark = find.byKey(const Key('heritage_naga_mark'));
+    expect(mark, findsNWidgets(2));
+    for (final (k, n) in [
+      ('enemy_slot_enemy_0', 1),
+      ('enemy_slot_enemy_1', 0),
+      ('enemy_slot_enemy_2', 1),
+    ]) {
+      expect(find.descendant(of: keyed((x) => x == k), matching: mark),
+          findsNWidgets(n),
+          reason: k);
+    }
+  });
+
   testWidgets('human: the vow made says what was vowed and its price',
       (t) async {
     await _open(

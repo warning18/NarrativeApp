@@ -19,7 +19,8 @@ extension _FightHeritage on _FightScreenState {
         return HeritageView(
             trollNight: p.night,
             trollRollsNow: api.rollsNow(),
-            trollRollsNext: api.rollsNext());
+            trollRollsNext: api.rollsNext(),
+            trollNightNext: p.nightNext);
       case PeopleRule.goblin:
         return HeritageView(
             goblinNextVersion: p.goblinVersion,
@@ -29,6 +30,7 @@ extension _FightHeritage on _FightScreenState {
         final extra = api.waveExtra();
         return HeritageView(
             nagaTargetKey: api.waveTargetKey(),
+            nagaTargetKeys: api.waveTargetKeys(),
             nagaNextValue: api.waveFigure(),
             nagaExtra: extra,
             nagaRainHeal:
@@ -122,7 +124,7 @@ extension _FightHeritage on _FightScreenState {
   List<FightPlateStatus> _heritageFoeMarks(_EnemyMember e) {
     final v = _heritageView();
     if (v == null || !v.naga || !e.isAlive) return const [];
-    if (!v.nagaEveryFoe && v.nagaTargetKey != e.key) return const [];
+    if (!v.nagaHits(e.key)) return const [];
     return [
       FightPlateStatus(
         icon: Icons.waves,
@@ -177,7 +179,11 @@ extension _FightHeritage on _FightScreenState {
           color: night ? fxSkyText : _sun,
           name: tr(ref, night ? 'heritage_night' : 'heritage_day'),
           figure: rolls(v.trollRollsNow),
-          line: tr(ref, night ? 'heritage_night_line' : 'heritage_day_line')
+          line: tr(
+                  ref,
+                  (v.trollNightNext ?? !night)
+                      ? 'heritage_day_line'
+                      : 'heritage_night_line')
               .replaceAll('{n}', '${v.trollRollsNext}'),
         ),
       if (v.goblinNextVersion case final n?)
@@ -232,7 +238,7 @@ extension _FightHeritage on _FightScreenState {
   List<FightEffectRow> _heritageFoeRows(_EnemyMember e) {
     final v = _heritageView();
     if (v == null || !v.naga) return const [];
-    if (!v.nagaEveryFoe && v.nagaTargetKey != e.key) return const [];
+    if (!v.nagaHits(e.key)) return const [];
     return [
       FightEffectRow(
         icon: Icons.waves,

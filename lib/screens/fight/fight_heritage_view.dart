@@ -22,9 +22,11 @@ class HeritageView {
     this.trollNight,
     this.trollRollsNow = 0,
     this.trollRollsNext = 0,
+    this.trollNightNext,
     this.goblinNextVersion,
     this.goblinNextValue = 0,
     this.nagaTargetKey,
+    this.nagaTargetKeys = const [],
     this.nagaEveryFoe = false,
     this.nagaNextValue = 0,
     this.nagaRainHeal = 0,
@@ -39,6 +41,9 @@ class HeritageView {
   final bool? trollNight;
   final int trollRollsNow, trollRollsNext;
 
+  /// Next turn's sky (Core's nightNext); null: the other one.
+  final bool? trollNightNext;
+
   /// A goblin: the version its skill plays next time (1, 2 or 3; 3 may
   /// explode), and that version's figure.
   final int? goblinNextVersion;
@@ -47,6 +52,9 @@ class HeritageView {
   /// A naga: the foe its wave hits next turn ([nagaEveryFoe]: all of them),
   /// the wave's figure, and what the rain heals the hero as it lands.
   final String? nagaTargetKey;
+
+  /// Every foe the wave strikes (the guardians' storm adds a second).
+  final List<String> nagaTargetKeys;
   final bool nagaEveryFoe;
   final int nagaNextValue, nagaRainHeal;
 
@@ -62,7 +70,13 @@ class HeritageView {
   /// hero's next turn.
   final int voidkinLent;
 
-  bool get naga => nagaNextValue > 0 && (nagaTargetKey != null || nagaEveryFoe);
+  /// Whether the wave strikes the foe [key].
+  bool nagaHits(String key) =>
+      nagaEveryFoe || nagaTargetKey == key || nagaTargetKeys.contains(key);
+
+  bool get naga =>
+      nagaNextValue > 0 &&
+      (nagaTargetKey != null || nagaTargetKeys.isNotEmpty || nagaEveryFoe);
 }
 
 /// Pictures and tests only: the view the page reads while Core's half is not
