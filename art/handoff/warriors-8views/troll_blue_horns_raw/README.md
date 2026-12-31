@@ -1,0 +1,1 @@
+# Troll blue (horns 60%) 8 views, RAW from PixelLab (character 2a661a94-87f4-4b91-add3-14bb5e84730c, 1 generation), made from the front BEFORE the horn/ear separation. South here is the old front; the corrected front is art/handoff/warriors-stills/troll_lean/FINAL_front_C_horns60.png. In the other 7 views the horns still sit on the ears. Not final.
