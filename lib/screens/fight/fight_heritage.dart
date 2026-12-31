@@ -9,34 +9,37 @@ extension _FightHeritage on _FightScreenState {
   HeritageView? _heritageView() {
     if (!widget.modifiers.tower) return null;
     if (heritageViewForTests case final v?) return v;
-    // Core's state (rules 39, people_core.dart): only on a climb that plays
-    // the peoples' skills, with one on the hero's die.
-    final p = _people;
-    if (p == null) return null;
+    // Core's read-only handle (rules 39, people_core.dart): set only while a
+    // Tower fight with a people skill is open (towerPeopleSkillsLive).
+    final api = peopleFightApi;
+    if (api == null) return null;
+    final p = api.state;
     switch (p.rule) {
       case PeopleRule.troll:
-        final base = _maxRollsThisFight + _bonusRolls;
         return HeritageView(
             trollNight: p.night,
-            trollRollsNow: p.rollsFor(base),
-            trollRollsNext: max(
-                1,
-                base +
-                    (p.night ? peopleTrollDayRolls : peopleTrollNightRolls)));
+            trollRollsNow: api.rollsNow(),
+            trollRollsNext: api.rollsNext());
       case PeopleRule.goblin:
-        return HeritageView(goblinNextVersion: p.goblinVersion);
+        return HeritageView(
+            goblinNextVersion: p.goblinVersion,
+            goblinNextValue: api.goblinNextFigure());
       case PeopleRule.naga:
         if (!p.wavePending) return null;
-        final first = _firstLivingEnemy();
+        final extra = api.waveExtra();
         return HeritageView(
-            nagaTargetKey: first?.key,
-            nagaNextValue: _heritageWaveFigure(),
+            nagaTargetKey: api.waveTargetKey(),
+            nagaNextValue: api.waveFigure(),
+            nagaExtra: extra,
             nagaRainHeal:
-                peopleWaveExtraOf(_sky.pair == null ? null : _sky.kind) ==
-                        PeopleWaveExtra.rainHeal
-                    ? peopleWaveRainHeal
-                    : 0);
+                extra == PeopleWaveExtra.rainHeal ? peopleWaveRainHeal : 0);
       case PeopleRule.human:
+        if (p.lastVow case final vow?) {
+          return HeritageView(
+              vow: vow.kept ? HeritageVow.kept : HeritageVow.broken,
+              vowBonus: vow.kept ? vow.bonus : peopleVowBonus,
+              vowPrice: vow.kept ? peopleVowBroken : vow.cost);
+        }
         if (!p.vowPending && !p.vowArmed) return null;
         return const HeritageView(
             vow: HeritageVow.made,
@@ -47,27 +50,6 @@ extension _FightHeritage on _FightScreenState {
             ? HeritageView(voidkinLent: p.refundPending)
             : null;
     }
-  }
-
-  /// The wave's blow as Core lands it (fight_people.dart): the hero's blow
-  /// as a Water face, gear and stats in.
-  int _heritageWaveFigure() {
-    final hero = _peopleHero;
-    if (hero == null) return 0;
-    final skills =
-        ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
-    final items = ref.read(localizedDbProvider(itemsSchema)).value ?? const {};
-    return peopleWaveDamage(_totalDamageFor(
-        hero,
-        const DiceFaceResult(
-            faceIndex: 0,
-            faceName: 'Wave',
-            type: 'Attack',
-            value: 0,
-            linkedSkillID: '',
-            element: 'Water'),
-        skills,
-        items));
   }
 
   static const _sun = Color(0xFFF2C94C);
@@ -153,10 +135,9 @@ extension _FightHeritage on _FightScreenState {
             children: [
               const Icon(Icons.waves, size: IconSize.inline, color: fxSkyText),
               Text('${v.nagaNextValue}', style: fightPlateText(11)),
-              if (v.nagaRainHeal > 0) ...[
+              if (_waveExtraIcon(v.nagaExtra) case final icon?) ...[
                 const SizedBox(width: 2),
-                const Icon(Icons.water_drop,
-                    size: IconSize.inline, color: fxSkyText),
+                Icon(icon, size: IconSize.inline, color: fxSkyText),
               ],
             ]),
       ),
@@ -170,6 +151,16 @@ extension _FightHeritage on _FightScreenState {
         ? c
         : null;
   }
+
+  /// The sky's own sign on the wave (its extra), or null.
+  IconData? _waveExtraIcon(PeopleWaveExtra extra) => switch (extra) {
+        PeopleWaveExtra.rainHeal => Icons.water_drop,
+        PeopleWaveExtra.fogWeaken => Icons.cloud,
+        PeopleWaveExtra.dustStrip => Icons.blur_on,
+        PeopleWaveExtra.ashBurn => Icons.local_fire_department,
+        PeopleWaveExtra.snowChill => Icons.ac_unit,
+        PeopleWaveExtra.none => null,
+      };
 
   /// The voidkin's lent health, drawn on the hero's bar.
   int _heritageLent() => _heritageView()?.voidkinLent ?? 0;
@@ -247,8 +238,8 @@ extension _FightHeritage on _FightScreenState {
         figure: '${v.nagaNextValue}',
         line: [
           tr(ref, 'heritage_naga_line'),
-          if (v.nagaRainHeal > 0)
-            tr(ref, 'heritage_naga_rain')
+          if (v.nagaExtra != PeopleWaveExtra.none)
+            tr(ref, 'heritage_naga_${v.nagaExtra.name}')
                 .replaceAll('{n}', '${v.nagaRainHeal}'),
         ].join(' '),
       ),

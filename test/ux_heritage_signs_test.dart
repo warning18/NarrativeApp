@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:narrative_data_app/combat/people_core.dart'
+    show PeopleWaveExtra;
 import 'package:narrative_data_app/data/tower/tower_oath_terms.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/fight/fight_heritage_view.dart';
@@ -80,7 +82,10 @@ void main() {
     await _open(
         t,
         const HeritageView(
-            nagaTargetKey: 'enemy_1', nagaNextValue: 9, nagaRainHeal: 2),
+            nagaTargetKey: 'enemy_1',
+            nagaNextValue: 9,
+            nagaRainHeal: 2,
+            nagaExtra: PeopleWaveExtra.rainHeal),
         foes: 3);
     final mark = find.byKey(const Key('heritage_naga_mark'));
     expect(mark, findsOneWidget);

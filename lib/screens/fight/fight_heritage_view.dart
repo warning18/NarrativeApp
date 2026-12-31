@@ -9,6 +9,8 @@
 // skills (Core's switch, towerPeopleSkillsLive).
 import 'package:flutter/foundation.dart';
 
+import '../../combat/people_core.dart' show PeopleWaveExtra;
+
 /// The vow of a human, the turn it is made, then the turn it resolves.
 enum HeritageVow { made, kept, broken }
 
@@ -26,6 +28,7 @@ class HeritageView {
     this.nagaEveryFoe = false,
     this.nagaNextValue = 0,
     this.nagaRainHeal = 0,
+    this.nagaExtra = PeopleWaveExtra.none,
     this.vow,
     this.vowBonus = 0,
     this.vowPrice = 0,
@@ -46,6 +49,9 @@ class HeritageView {
   final String? nagaTargetKey;
   final bool nagaEveryFoe;
   final int nagaNextValue, nagaRainHeal;
+
+  /// The sky's extra on the wave (Core's PeopleWaveExtra).
+  final PeopleWaveExtra nagaExtra;
 
   /// A human: the vow made, then kept or broken (only the turn it resolves),
   /// with its bonus and its price in health.

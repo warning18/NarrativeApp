@@ -17406,9 +17406,25 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Hits it next turn.',
     AppLanguage.fr: 'Le frappe au prochain tour.',
   },
-  'heritage_naga_rain': {
+  'heritage_naga_rainHeal': {
     AppLanguage.en: 'In the rain it also heals you {n}.',
     AppLanguage.fr: 'Sous la pluie, elle vous soigne aussi de {n}.',
+  },
+  'heritage_naga_fogWeaken': {
+    AppLanguage.en: 'In the fog it also weakens it.',
+    AppLanguage.fr: 'Dans le brouillard, elle l’affaiblit aussi.',
+  },
+  'heritage_naga_dustStrip': {
+    AppLanguage.en: 'In the dust it also breaks its guard.',
+    AppLanguage.fr: 'Dans la poussière, elle brise aussi sa garde.',
+  },
+  'heritage_naga_ashBurn': {
+    AppLanguage.en: 'Under ash it also burns it.',
+    AppLanguage.fr: 'Sous la cendre, elle le brûle aussi.',
+  },
+  'heritage_naga_snowChill': {
+    AppLanguage.en: 'In the snow it also chills it.',
+    AppLanguage.fr: 'Sous la neige, elle le glace aussi.',
   },
   'heritage_vow_made': {
     AppLanguage.en: 'Vow',
