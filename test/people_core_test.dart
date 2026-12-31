@@ -23,22 +23,82 @@ void main() {
     expect(peopleBaseSkillId('fireball'), isNull);
   });
 
-  test('the troll: a fight opens by day, 4 rolls by day and 2 by night', () {
+  test('the troll: the face turns the sky; the rolls are fixed at the open',
+      () {
     final p = PeopleFight(PeopleRule.troll);
     p.openTurn(foesStanding: 1);
     expect(p.day, isTrue);
     expect(p.rollsFor(3), 4);
     expect(p.faceSkillId('warrior_troll_rite'), 'warrior_troll_rite_day');
-    p.openTurn(foesStanding: 1);
+    expect(p.nightNext, isFalse);
+    // The face lands: night at once, the turn's rolls unchanged.
+    expect(p.turnSky(), isTrue);
     expect(p.night, isTrue);
-    expect(p.rollsFor(3), 2);
+    expect(p.rollsFor(3), 4);
     expect(p.faceSkillId('warrior_troll_rite'), 'warrior_troll_rite');
+    expect(p.nightNext, isTrue);
+    p.openTurn(foesStanding: 1);
+    expect(p.rollsFor(3), 2);
     // The Dominion's roll fewer: never under one.
     expect(p.rollsFor(2), 1);
+    // Rolled away and back: the sky turns each time the face lands.
+    p.turnSky();
+    p.turnSky();
+    expect(p.night, isTrue);
+    // Another people's rolls are its own, and it has no sky.
+    final human = PeopleFight(PeopleRule.human);
+    expect(human.rollsFor(3), 3);
+    expect(human.turnSky(), isFalse);
+    expect(human.skyTurnsLeft, isNull);
+  });
+
+  test('the troll: the sky turns by itself after 3 turns unchanged', () {
+    final p = PeopleFight(PeopleRule.troll);
+    final skies = <bool>[];
+    final left = <int?>[];
+    for (var i = 0; i < 7; i++) {
+      p.openTurn(foesStanding: 1);
+      skies.add(p.night);
+      left.add(p.skyTurnsLeft);
+    }
+    expect(skies, [false, false, false, true, true, true, false]);
+    expect(left, [3, 2, 1, 3, 2, 1, 3]);
+    // On the third turn, the next opens under the other sky.
+    final q = PeopleFight(PeopleRule.troll);
+    for (var i = 0; i < 3; i++) {
+      q.openTurn(foesStanding: 1);
+    }
+    expect(q.nightNext, isTrue);
+  });
+
+  test('the troll: a covered face, the sky turns as each turn opens', () {
+    final p = PeopleFight(PeopleRule.troll)
+      ..covered = true
+      ..skyNight = true;
+    final skies = <bool>[];
+    for (var i = 0; i < 4; i++) {
+      p.openTurn(foesStanding: 1);
+      skies.add(p.night);
+    }
+    // It opens under the sky carried in.
+    expect(skies, [true, false, true, false]);
+    expect(p.nightNext, isTrue);
+  });
+
+  test('the troll: night strikes, day guards, the rite readies the night', () {
+    final p = PeopleFight(PeopleRule.troll);
     p.openTurn(foesStanding: 1);
-    expect(p.day, isTrue);
-    // Another people's rolls are its own.
-    expect(PeopleFight(PeopleRule.human).rollsFor(3), 3);
+    expect(p.dayGuardNow, peopleTrollDayGuard);
+    expect(p.strikeBonus(5), 0);
+    // The rite's day side readies the next night strike.
+    expect(p.cast(foesStanding: 1, roll: () => 0.5).night, isFalse);
+    p.turnSky();
+    expect(p.dayGuardNow, 0);
+    expect(p.nightStrikeNow, peopleTrollNightStrike + peopleTrollNightPrep);
+    // A blow that deals nothing spends nothing.
+    expect(p.strikeBonus(0), 0);
+    expect(p.strikeBonus(5), peopleTrollNightStrike + peopleTrollNightPrep);
+    expect(p.strikeBonus(5), peopleTrollNightStrike);
   });
 
   test('the goblin: 1, 2, 3 then 1 again; the third explodes 1 in 3', () {
@@ -73,8 +133,8 @@ void main() {
     expect(p.openTurn(foesStanding: 1).wave, isTrue);
     expect(p.wavePending, isFalse);
     expect(p.openTurn(foesStanding: 1).wave, isFalse);
-    // 9 for a hero of 4 damage.
-    expect(peopleWaveDamage(4), 9);
+    // 6 for a hero of 4 damage (the user's yes of 31 December 2026).
+    expect(peopleWaveDamage(4), 6);
     expect(peopleWaveExtraOf(WeatherKind.rain), PeopleWaveExtra.rainHeal);
     expect(peopleWaveExtraOf(WeatherKind.fog), PeopleWaveExtra.fogWeaken);
     expect(peopleWaveExtraOf(WeatherKind.dust), PeopleWaveExtra.dustStrip);

@@ -1136,6 +1136,7 @@ class SimFightOutcome {
     this.healedBy = const {},
     this.recap,
     this.peopleGoblinUses,
+    this.peopleTrollNight,
   });
 
   final bool won;
@@ -1173,6 +1174,10 @@ class SimFightOutcome {
   /// The goblin's hammer's uses as the fight left them (rules 39), for the
   /// climb to carry; null with no goblin hammer.
   final int? peopleGoblinUses;
+
+  /// The troll's sky as the fight left it (rules 39; night when true), for
+  /// the climb to carry; null with no troll sky.
+  final bool? peopleTrollNight;
 }
 
 // The fight screen's own numbers (fight_numbers.dart).
@@ -1312,6 +1317,7 @@ SimFightOutcome simulateSimFight({
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
   int peopleGoblinUses = 0,
+  bool peopleTrollNight = false,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1369,6 +1375,7 @@ SimFightOutcome simulateSimFight({
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
     peopleGoblinUses: peopleGoblinUses,
+    peopleTrollNight: peopleTrollNight,
   ).._setup();
   return fight.run();
 }

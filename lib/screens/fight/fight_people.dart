@@ -14,53 +14,92 @@ extension _FightPeople on _FightScreenState {
       for (final id in faces.values) {
         final rule = peopleRuleOfSkillId(id);
         if (rule == null) continue;
-        _people = PeopleFight(rule);
-        // The goblin's hammer, carried from the climb's last fight.
-        if (rule == PeopleRule.goblin) {
-          _people!.goblinUses = widget.modifiers.peopleGoblinUses;
-          peopleGoblinUsesLeft = _people!.goblinUses;
-        }
-        peopleFightApi = _peopleApi = PeopleFightApi(
-          state: _people!,
-          changes: _peopleTick,
-          rollsNow: () => _rollCap,
-          rollsNext: () {
-            final p = _people!;
-            final base = _maxRollsThisFight + _bonusRollsNext;
-            if (p.rule != PeopleRule.troll) return base;
-            return max(
-                1,
-                base +
-                    (p.nightNext
-                        ? peopleTrollNightRolls
-                        : peopleTrollDayRolls));
-          },
-          goblinNextFigure: () => _peopleFigure(
-              _people!.rule == PeopleRule.goblin
-                  ? _people!.faceSkillId(id)
-                  : null),
-          waveFigure: () {
-            final hero = _peopleHero;
-            return hero == null ? 0 : peopleWaveDamage(_peopleWaterBlow(hero));
-          },
-          waveTargetKey: () => _firstLivingEnemy()?.key,
-          waveTargetKeys: () {
-            final first = _firstLivingEnemy();
-            if (first == null) return const [];
-            return [
-              first.key,
-              if (widget.modifiers.skyStorm)
-                ..._enemies
-                    .where((e) => e.isAlive && !identical(e, first))
-                    .take(1)
-                    .map((e) => e.key),
-            ];
-          },
-          waveExtra: () => peopleWaveExtraOf(widget.modifiers.sky),
-        );
+        _peopleOpen(rule);
+        _peopleApiOpen(id);
         return;
       }
     }
+    // A card covers the troll's face: its sky still turns, each turn.
+    final hero = _party.where((m) => m.isPlayer).firstOrNull;
+    for (final id in hero?.unlockedSkillIds ?? const <String>[]) {
+      if (peopleRuleOfSkillId(id) != PeopleRule.troll) continue;
+      _peopleOpen(PeopleRule.troll).covered = true;
+      _peopleApiOpen(id);
+      return;
+    }
+  }
+
+  /// The rule's fight state, with what the climb carried in.
+  PeopleFight _peopleOpen(PeopleRule rule) {
+    final p = _people = PeopleFight(rule);
+    // The goblin's hammer, carried from the climb's last fight.
+    if (rule == PeopleRule.goblin) {
+      p.goblinUses = widget.modifiers.peopleGoblinUses;
+      peopleGoblinUsesLeft = p.goblinUses;
+    }
+    // The troll's sky, carried too.
+    if (rule == PeopleRule.troll) {
+      p.skyNight = widget.modifiers.peopleTrollNight;
+      peopleTrollNightLeft = p.skyNight;
+    }
+    return p;
+  }
+
+  /// The screens' read-only handle on the people skill [id].
+  void _peopleApiOpen(String id) {
+    peopleFightApi = _peopleApi = PeopleFightApi(
+      state: _people!,
+      changes: _peopleTick,
+      rollsNow: () => _rollCap,
+      rollsNext: () {
+        final p = _people!;
+        final base = _maxRollsThisFight + _bonusRollsNext;
+        if (p.rule != PeopleRule.troll) return base;
+        return max(1,
+            base + (p.nightNext ? peopleTrollNightRolls : peopleTrollDayRolls));
+      },
+      goblinNextFigure: () => _peopleFigure(
+          _people!.rule == PeopleRule.goblin ? _people!.faceSkillId(id) : null),
+      waveFigure: () {
+        final hero = _peopleHero;
+        return hero == null ? 0 : peopleWaveDamage(_peopleWaterBlow(hero));
+      },
+      waveTargetKey: () => _firstLivingEnemy()?.key,
+      waveTargetKeys: () {
+        final first = _firstLivingEnemy();
+        if (first == null) return const [];
+        return [
+          first.key,
+          if (widget.modifiers.skyStorm)
+            ..._enemies
+                .where((e) => e.isAlive && !identical(e, first))
+                .take(1)
+                .map((e) => e.key),
+        ];
+      },
+      waveExtra: () => peopleWaveExtraOf(widget.modifiers.sky),
+    );
+  }
+
+  /// [face] just landed on [actor]'s die (kept or rolled away later): the
+  /// troll's face turns the sky, the face shown takes the side it now
+  /// casts, and the screens redraw.
+  void _peopleLanded(_PartyMember actor, DiceFaceResult face) {
+    final p = _people;
+    if (p == null || !actor.isPlayer || p.rule != PeopleRule.troll) return;
+    final base =
+        face.type == 'Skill' ? peopleBaseSkillId(face.linkedSkillID) : null;
+    if (base == null || !p.turnSky()) return;
+    peopleTrollNightLeft = p.skyNight;
+    final shown = _currentFaces[actor.id];
+    if (shown != null && shown.faceIndex == face.faceIndex) {
+      _currentFaces[actor.id] = shown.withLinkedSkillID(p.faceSkillId(base));
+    }
+    _log.add(_LogEntry(
+        trFor(ref.read(appLanguageProvider),
+            p.night ? 'people_night_log' : 'people_day_log'),
+        _LogKind.info));
+    _peopleTick.value++;
   }
 
   /// [face], just landed on [actor]'s die: the people skill's face shows
@@ -115,6 +154,7 @@ extension _FightPeople on _FightScreenState {
     _peopleSkills = skills;
     _peopleItems = items;
     final open = p.openTurn(foesStanding: _peopleFoesStanding, lost: lost);
+    if (p.rule == PeopleRule.troll) peopleTrollNightLeft = p.skyNight;
     _peopleTick.value++;
     if (p.rule == PeopleRule.troll) {
       entries.add(_LogEntry(

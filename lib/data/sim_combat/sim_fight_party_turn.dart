@@ -504,6 +504,8 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // An Echo plays last round's face, its meter counting the copy.
       face = echoed(face);
+      // The troll's face turns the sky the moment it lands (rules 39).
+      _peopleLanded(face);
       // The Second Broadside: once a fight, a face that would not strike
       // goes back, and the Trail draws again.
       redraw = trail != null &&
@@ -1046,6 +1048,8 @@ extension _SimFightPartyTurn on _SimFight {
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
     // A human's vow armed meets this blow (rules 39).
     dealt += _peopleVow(dealt);
+    // By night the troll's strike deals more (rules 39).
+    dealt += people?.strikeBonus(dealt) ?? 0;
     // The Tower's sky (rules 29), an Attack or Skill face's.
     if (weather != null && (attack || face.type == 'Skill')) {
       dealt = weather!.strike(dealt);
@@ -1426,6 +1430,10 @@ extension _SimFightPartyTurn on _SimFight {
         (face.linkedSkillID == glacialWardSkillId ||
             (verdict && face.type == 'Defend'));
     if (!parried) block += faceBlock * (doubled ? 2 : 1);
+    // By day the troll's guard blocks more (rules 39).
+    if (face.type == 'Defend' && faceBlock > 0) {
+      block += people?.dayGuardNow ?? 0;
+    }
     // The Last Watch: a Defend face feeds the fire.
     if (face.type == 'Defend' &&
         has(Spec.longVigil) &&

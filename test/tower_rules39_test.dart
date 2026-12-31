@@ -104,9 +104,10 @@ void main() {
     expect(damage('warrior_troll_rite'), 11);
     expect(damage('warrior_troll_rite_day'), 0);
     expect((data.skills['warrior_troll_rite_day'] as Map)['blockAmount'], 4);
-    expect(damage('warrior_goblin_hammer'), 4);
-    expect(damage('warrior_goblin_hammer_2'), 8);
-    expect(damage('warrior_goblin_hammer_3'), 13);
+    // The goblin's 8 / 12 / 19 (the user's yes of 31 December 2026).
+    expect(damage('warrior_goblin_hammer'), 8);
+    expect(damage('warrior_goblin_hammer_2'), 12);
+    expect(damage('warrior_goblin_hammer_3'), 19);
     // The naga's draw hits at once (the user's yes of 31 December 2026).
     expect(damage('warrior_naga_wave'), 4);
     expect(damage('warrior_human_vow'), 0);
@@ -188,5 +189,37 @@ void main() {
     };
     expect(counts.every((c) => c >= 0 && c < 3), isTrue);
     expect(counts.any((c) => c != 0), isTrue);
+  });
+
+  // The troll's sky carries from fight to fight in a climb (the user's yes
+  // of 31 December 2026): saved with the climb; a climb, and an older save,
+  // opens by day.
+  test('the troll\'s sky: saved with the climb, carried by the bot', () {
+    final run = climb('orc', 'warrior').copyWith(trollNight: true);
+    expect(TowerRun.fromJson(run.toJson()).trollNight, isTrue);
+    expect(climb('orc', 'warrior').toJson().containsKey('trollNight'), isFalse);
+    expect(climb('orc', 'warrior').trollNight, isFalse);
+    // A climb begun before rules 39 has no sky.
+    final before = playTowerRun(
+        seed: 2,
+        data: data,
+        raceId: 'orc',
+        professionId: 'warrior',
+        rules: 38,
+        progress: towerAllUnlocked);
+    expect(before.trollNight, isFalse);
+    // The bot's climbs carry it: some end by night, some by day.
+    final skies = {
+      for (var seed = 1; seed <= 8; seed++)
+        playTowerRun(
+                seed: seed,
+                data: data,
+                raceId: 'orc',
+                professionId: 'warrior',
+                rules: 39,
+                progress: towerAllUnlocked)
+            .trollNight,
+    };
+    expect(skies, {true, false});
   });
 }

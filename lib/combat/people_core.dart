@@ -3,9 +3,13 @@
 // on claude/core-heritage): the starting die's sixth face is a skill of the
 // hero's people AND calling, and each people plays by ONE rule.
 //
-// - Troll (the orcs' Tower name): turns alternate Day and Night, a fight
-//   opening by day. By day the hero has one roll more (4), by night one
-//   fewer (2), and the skill has a day side and a much stronger night side.
+// - Troll (the orcs' Tower name): a sky of Day or Night, turned each time
+//   the troll's face lands, carried from fight to fight (a climb opens by
+//   day), turning by itself after 3 turns unchanged, and as each turn opens
+//   while a card covers the face. By day the hero has one roll more (4) and
+//   guards block more; by night one fewer (2) and strikes deal more; the
+//   skill has a day side (a guard that readies the next night strike) and
+//   a much stronger night side.
 // - Goblin (the dwarves'): each use in a fight is the next version, 1, 2
 //   then 3 (1 chance in 3 to explode, 3 to everyone, the hero too), then
 //   back to 1.
@@ -95,10 +99,24 @@ PeopleRule? peopleRuleOfSkill(Map<dynamic, dynamic>? skill) {
 
 // ---- The numbers (a hero of 4 damage reads them on the card). ----
 
-/// The troll's rolls: one more by day, one fewer by night (3 is
-/// maxRollsPerTurn); never under one.
+/// The troll's sky (the user's decision of 31 December 2026): the troll's
+/// face turns it, day to night or back, each time it lands (kept or rolled
+/// away); it carries from fight to fight in a climb (a climb opens by day);
+/// it turns by itself after [peopleTrollSkyHold] turns opened under it; and
+/// while a card covers the face it turns as each turn opens.
+const int peopleTrollSkyHold = 3;
+
+/// The troll's rolls, fixed as the turn opens: one more by day, one fewer by
+/// night (3 is maxRollsPerTurn); never under one.
 const int peopleTrollDayRolls = 1;
 const int peopleTrollNightRolls = -1;
+
+/// By night each strike deals [peopleTrollNightStrike] more; by day each
+/// guard blocks [peopleTrollDayGuard] more; the rite's day side readies the
+/// next night strike for [peopleTrollNightPrep] more.
+const int peopleTrollNightStrike = 3;
+const int peopleTrollDayGuard = 2;
+const int peopleTrollNightPrep = 3;
 
 /// The goblin's explosion: its odds on the third version, and what it does
 /// to everyone (the hero included).
@@ -109,9 +127,9 @@ const int peopleGoblinExplosion = 3;
 const int peopleGoblinVersions = 3;
 
 /// The naga's wave: (the hero's damage + [peopleWaveMod]) ×
-/// [peopleWaveMultiplier], Water, as the next turn opens (9 at 4 damage).
+/// [peopleWaveMultiplier], Water, as the next turn opens (6 at 4 damage).
 const int peopleWaveMod = 2;
-const double peopleWaveMultiplier = 1.5;
+const double peopleWaveMultiplier = 1.0;
 
 /// The sky's extra on the wave: rain heals, fog weakens, dust strips the
 /// guard, ash burns, snow chills; the guardians' storm strikes a second foe.
@@ -138,7 +156,8 @@ double peopleFaceWorth(PeopleRule rule, int damage) {
   const base = 3.0;
   double over(int mod, double mult) => (base + mod) * mult - base;
   return switch (rule) {
-    // A block of 4 by day, the night's blow; about half each.
+    // A block of 4 by day, the night's blow; about half each (the sky's
+    // bonuses left out: they come with the sky, the face or not).
     PeopleRule.troll => (4 * 0.8 + damage + over(4, 1.4)) / 2,
     // The versions 1, 2 and 3 in turn; the third may cost 3 (1 in 3).
     PeopleRule.goblin => damage +
@@ -188,9 +207,25 @@ class PeopleFight {
   int refundPending = 0;
   int foesWhenPaid = 0;
 
-  /// Night for a troll: the second turn, the fourth... (a fight opens by
-  /// day). False for every other people.
-  bool get night => rule == PeopleRule.troll && turn > 0 && turn.isEven;
+  /// The troll's sky now: night (true) or day. It opens as the last fight
+  /// left it (by day the first fight of a climb).
+  bool skyNight = false;
+
+  /// The sky the turn opened under (its rolls).
+  bool openedNight = false;
+
+  /// Turns opened in a row under this sky (the troll).
+  int skyHeld = 0;
+
+  /// A card covers the troll's face this fight: the sky turns as each turn
+  /// opens.
+  bool covered = false;
+
+  /// The rite's day side readied the next night strike for this much.
+  int nightPrep = 0;
+
+  /// Night for a troll, as the sky stands now. False for every other people.
+  bool get night => rule == PeopleRule.troll && skyNight;
 
   /// Day for a troll.
   bool get day => rule == PeopleRule.troll && !night;
@@ -202,7 +237,37 @@ class PeopleFight {
   /// troll's day and night; never under one.
   int rollsFor(int rolls) => rule != PeopleRule.troll
       ? rolls
-      : max(1, rolls + (night ? peopleTrollNightRolls : peopleTrollDayRolls));
+      : max(1,
+          rolls + (openedNight ? peopleTrollNightRolls : peopleTrollDayRolls));
+
+  /// The troll's face lands (kept or rolled away): the sky turns. True when
+  /// it did (a troll's).
+  bool turnSky() {
+    if (rule != PeopleRule.troll) return false;
+    skyNight = !skyNight;
+    return true;
+  }
+
+  /// Turns the sky has left before it turns by itself as a turn opens
+  /// (1: the next turn opens under the other sky, unless the face turns it
+  /// first). Null for every other people.
+  int? get skyTurnsLeft => rule != PeopleRule.troll
+      ? null
+      : max(1, peopleTrollSkyHold - skyHeld + 1);
+
+  /// The troll's bonus on a strike now (by night, the readied part in), and
+  /// on a guard now (by day). Zero for every other people.
+  int get nightStrikeNow => night ? peopleTrollNightStrike + nightPrep : 0;
+  int get dayGuardNow => day ? peopleTrollDayGuard : 0;
+
+  /// A strike of [dealt] lands under the troll's sky: what it adds (the
+  /// readied part spent). Zero by day, or for a blow that deals nothing.
+  int strikeBonus(int dealt) {
+    if (!night || dealt <= 0) return 0;
+    final bonus = peopleTrollNightStrike + nightPrep;
+    nightPrep = 0;
+    return bonus;
+  }
 
   /// The skill the face [skillId] casts this turn: the troll's day side
   /// (`_day`), the goblin's version 2 or 3 (`_2`, `_3`); [skillId] itself
@@ -218,6 +283,17 @@ class PeopleFight {
   /// frozen). Returns what happens now.
   PeopleTurnOpen openTurn({required int foesStanding, bool lost = false}) {
     turn++;
+    if (rule == PeopleRule.troll) {
+      // A covered face: the sky turns as each turn opens (not the first).
+      if (covered && turn > 1) skyNight = !skyNight;
+      skyHeld = turn > 1 && skyNight == openedNight ? skyHeld + 1 : 1;
+      // Held too long: it turns by itself.
+      if (skyHeld > peopleTrollSkyHold) {
+        skyNight = !skyNight;
+        skyHeld = 1;
+      }
+      openedNight = skyNight;
+    }
     lastVow = null;
     final wave = wavePending;
     wavePending = false;
@@ -241,6 +317,8 @@ class PeopleFight {
       {required int foesStanding, required double Function() roll}) {
     switch (rule) {
       case PeopleRule.troll:
+        // The day side readies the next night strike.
+        if (!night) nightPrep = peopleTrollNightPrep;
         return PeopleCast(night: night);
       case PeopleRule.goblin:
         final version = goblinVersion;
@@ -288,8 +366,15 @@ class PeopleFight {
   /// next turn opens.
   PeopleVow? lastVow;
 
-  /// Night next turn for a troll (the turns alternate).
-  bool get nightNext => rule == PeopleRule.troll && !night;
+  /// Night as the next turn opens for a troll, as things stand now (the
+  /// face landing again, or a covered face, turns it).
+  bool get nightNext {
+    if (rule != PeopleRule.troll) return false;
+    var next = skyNight;
+    if (covered) next = !next;
+    final held = next == openedNight ? skyHeld + 1 : 1;
+    return held > peopleTrollSkyHold ? !next : next;
+  }
 }
 
 /// What opens with a turn.
@@ -401,7 +486,7 @@ class PeopleFightApi {
   final int Function() rollsNext;
 
   /// The goblin's next version's blow at the hero's damage now (its card
-  /// figure: 4 / 8 / 13 at 4 damage); 0 for another people.
+  /// figure: 8 / 12 / 19 at 4 damage); 0 for another people.
   final int Function() goblinNextFigure;
 
   /// The naga's wave: its blow at the hero's damage now (before the foe's
@@ -423,6 +508,18 @@ PeopleFightApi? peopleFightApi;
 /// screen writes it, the climb keeps it: TowerRun.goblinUses); null with
 /// no goblin fight since it was taken.
 int? peopleGoblinUsesLeft;
+
+/// The troll's sky as the last fight left it (night: true); the fight
+/// screen writes it, the climb keeps it (TowerRun.trollNight); null with no
+/// troll fight since it was taken.
+bool? peopleTrollNightLeft;
+
+/// [peopleTrollNightLeft], taken (it is cleared).
+bool? takePeopleTrollNight() {
+  final left = peopleTrollNightLeft;
+  peopleTrollNightLeft = null;
+  return left;
+}
 
 /// [peopleGoblinUsesLeft], taken (it is cleared).
 int? takePeopleGoblinUses() {
