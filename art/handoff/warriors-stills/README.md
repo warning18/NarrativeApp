@@ -23,3 +23,6 @@ troll2_A (seed 41, strength 170): tunic, young face, no tusks; troll2_B (seed 42
 
 ## troll b3 (free touches)
 troll_b3_native.png: wider (shoulders +2 px each side, forearms and fists thicker, chest broader), calm half-lowered eyes in pale gold, no goblin vest: a bare tattooed chest and arms (2 px zigzag bands) with a dark hide baldric, hair knot above the head. Native 30 wide, 56 tall with the knot (53 without). troll_b3_sheet.png = before, after, human, goblin.
+
+## back views (by hand, 0 generations)
+troll_b3_back_native.png (30x56) and naga_a_back_56.png (34x56): from behind. Troll: hair over the skull with the knot and its tie, tattooed shoulders, arms and spine, the hide baldric crossing the other way, no buckle. Naga: back of the crested head, scale mantle, leather back with spine and strap, dorsal scales on the tail (no belly). backs_sheet.png = troll front/back, Naga front/back, human, goblin front/back.
