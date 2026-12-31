@@ -39,7 +39,8 @@ extension _FightPeople on _FightScreenState {
 
   /// The hero's turn opens ([lost]: they sit it out): day or night, the
   /// price back if a foe fell, the wave. True when the wave won the fight.
-  bool _peopleOpenTurn(bool lost, List<_LogEntry> entries, AppLanguage lang) {
+  bool _peopleOpenTurn(bool lost, List<_LogEntry> entries, AppLanguage lang,
+      Map<String, dynamic> skills, Map<String, dynamic> items) {
     final p = _people;
     final hero = _peopleHero;
     if (p == null || hero == null) return false;
@@ -60,7 +61,18 @@ extension _FightPeople on _FightScreenState {
     if (open.wave) {
       final first = _firstLivingEnemy();
       if (first != null) {
-        final blow = peopleWaveDamage(hero.baseDamage);
+        // The hero's blow as a Water face strikes (gear and stats in).
+        final blow = peopleWaveDamage(_totalDamageFor(
+            hero,
+            const DiceFaceResult(
+                faceIndex: 0,
+                faceName: 'Wave',
+                type: 'Attack',
+                value: 0,
+                linkedSkillID: '',
+                element: 'Water'),
+            skills,
+            items));
         final storm = widget.modifiers.skyStorm;
         final struck = [
           first,

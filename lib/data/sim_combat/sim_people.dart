@@ -44,7 +44,9 @@ extension _SimPeople on _SimFight {
       _peopleStat('wave');
       final first = firstLiving();
       if (first != null) {
-        final blow = peopleWaveDamage(c.baseDamage);
+        // The hero's blow as a Water face strikes (gear and stats in).
+        final blow = peopleWaveDamage(
+            c.casterDamage(items, 'Water', itemSets: itemSets));
         final storm = weather?.storm ?? false;
         final struck = [
           first,

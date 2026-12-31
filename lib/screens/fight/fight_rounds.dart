@@ -1501,7 +1501,9 @@ extension _FightRounds on _FightScreenState {
         _peopleOpenTurn(
             _party.any((m) => m.isPlayer && _sittingOut.contains(m.id)),
             newEntries,
-            lang);
+            lang,
+            skills,
+            items);
     final canAct = _actingParty.isNotEmpty;
     final out = _party
         .where((m) => m.isPlayer && _sittingOut.contains(m.id))
