@@ -20,7 +20,10 @@ extension _FightHeritage on _FightScreenState {
             trollNight: p.night,
             trollRollsNow: api.rollsNow(),
             trollRollsNext: api.rollsNext(),
-            trollNightNext: p.nightNext);
+            trollNightNext: p.nightNext,
+            trollSkyBonus: p.night ? p.nightStrikeNow : p.dayGuardNow,
+            trollTurnsLeft: p.skyTurnsLeft ?? 0,
+            trollCovered: p.covered);
       case PeopleRule.goblin:
         return HeritageView(
             goblinNextVersion: p.goblinVersion,
@@ -201,7 +204,9 @@ extension _FightHeritage on _FightScreenState {
                           ? 'heritage_day_line'
                           : 'heritage_night_line')
                   .replaceAll('{n}', '${v.trollRollsNext}'),
-            if (v.trollTurnsLeft > 0)
+            if (v.trollCovered)
+              tr(ref, 'heritage_sky_covered')
+            else if (v.trollTurnsLeft > 0)
               tr(
                       ref,
                       v.trollTurnsLeft == 1

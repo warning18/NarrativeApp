@@ -17397,6 +17397,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'From next turn: {n} rolls.',
     AppLanguage.fr: 'Dès le prochain tour\u00a0: {n}\u00a0lancers.',
   },
+  'heritage_sky_covered': {
+    AppLanguage.en:
+        'While a card covers the face, the sky turns as each turn opens.',
+    AppLanguage.fr:
+        'Tant qu’une carte couvre la face, le ciel tourne à l’ouverture de chaque tour.',
+  },
   'heritage_sky_left': {
     AppLanguage.en: 'The sky turns by itself in {t} turns.',
     AppLanguage.fr: 'Le ciel tourne de lui-même dans {t} tours.',

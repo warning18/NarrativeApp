@@ -25,6 +25,7 @@ class HeritageView {
     this.trollNightNext,
     this.trollSkyBonus = 0,
     this.trollTurnsLeft = 0,
+    this.trollCovered = false,
     this.goblinNextVersion,
     this.goblinNextValue = 0,
     this.nagaTargetKey,
@@ -53,6 +54,9 @@ class HeritageView {
 
   /// The turns before the sky turns by itself (0: not shown).
   final int trollTurnsLeft;
+
+  /// A card covers the troll's face: the sky turns as each turn opens.
+  final bool trollCovered;
 
   /// A goblin: the version its skill plays next time (1, 2 or 3; 3 may
   /// explode), and that version's figure.
