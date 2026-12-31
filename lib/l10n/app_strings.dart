@@ -4866,7 +4866,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'people_night_log': {
     AppLanguage.en: 'Night: your strikes hit harder, with fewer rolls.',
-    AppLanguage.fr: 'Nuit\u00a0: vos coups frappent plus fort, avec moins de lancers.',
+    AppLanguage.fr:
+        'Nuit\u00a0: vos coups frappent plus fort, avec moins de lancers.',
   },
   'people_wave_log': {
     AppLanguage.en: 'The wave strikes {name} for {n}.',
