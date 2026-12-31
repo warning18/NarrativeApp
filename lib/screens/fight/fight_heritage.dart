@@ -186,8 +186,9 @@ extension _FightHeritage on _FightScreenState {
           color: n >= 3 ? Palette.warnRed : inkGold,
           name: tr(ref, 'heritage_goblin_version').replaceAll('{n}', '$n'),
           figure: v.goblinNextValue > 0 ? '${v.goblinNextValue}' : null,
-          line: tr(
-              ref, n >= 3 ? 'heritage_goblin_line3' : 'heritage_goblin_line'),
+          line:
+              tr(ref, n >= 3 ? 'heritage_goblin_line3' : 'heritage_goblin_line')
+                  .replaceAll('{n}', '$peopleGoblinExplosion'),
         ),
       if (v.vow case final vow?)
         FightEffectRow(

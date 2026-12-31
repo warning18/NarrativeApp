@@ -17389,22 +17389,21 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Version {n}',
   },
   'heritage_goblin_line': {
-    AppLanguage.en: 'What your skill plays next time.',
-    AppLanguage.fr: 'Ce que votre compétence joue la prochaine fois.',
+    AppLanguage.en: 'The version your next use plays.',
+    AppLanguage.fr: 'La version que jouera votre prochain usage.',
   },
   'heritage_goblin_line3': {
-    AppLanguage.en:
-        'Next time, but 1 chance in 3 it explodes: 3 to everyone, you too.',
+    AppLanguage.en: 'Next time, but it may explode: {n} to everyone, you too.',
     AppLanguage.fr:
-        'La prochaine fois, mais 1 chance sur 3 qu’elle explose : 3 à tous, à vous aussi.',
+        'La prochaine fois, mais elle peut exploser : {n} à tous, à vous aussi.',
   },
   'heritage_naga': {
     AppLanguage.en: 'On its way',
     AppLanguage.fr: 'En route',
   },
   'heritage_naga_line': {
-    AppLanguage.en: 'Hits it next turn.',
-    AppLanguage.fr: 'Le frappe au prochain tour.',
+    AppLanguage.en: 'The wave hits next turn.',
+    AppLanguage.fr: 'La vague frappe au prochain tour.',
   },
   'heritage_naga_rainHeal': {
     AppLanguage.en: 'In the rain it also heals you {n}.',
@@ -17431,9 +17430,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vœu',
   },
   'heritage_vow_made_line': {
-    AppLanguage.en: 'Keep it next turn: +{b}. Broken, you lose {p} health.',
+    AppLanguage.en:
+        'Keep it next turn for +{b}. Break it and you lose {p} health.',
     AppLanguage.fr:
-        'Tenez-le au prochain tour : +{b}. Rompu, vous perdez {p} de santé.',
+        'Tenez-le au prochain tour : +{b}. Brisé, vous perdez {p} de santé.',
   },
   'heritage_vow_name_warrior': {
     AppLanguage.en: '"I will strike"',
@@ -17481,7 +17481,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_vow_price': {
     AppLanguage.en: 'Broken, you lose {p} health.',
-    AppLanguage.fr: 'Rompu, vous perdez {p} de santé.',
+    AppLanguage.fr: 'Brisé, vous perdez {p} de santé.',
   },
   'heritage_vow_kept': {
     AppLanguage.en: 'Vow kept',
@@ -17493,7 +17493,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_vow_broken': {
     AppLanguage.en: 'Vow broken',
-    AppLanguage.fr: 'Vœu rompu',
+    AppLanguage.fr: 'Vœu brisé',
   },
   'heritage_vow_broken_line': {
     AppLanguage.en: 'You lose {p} health.',
