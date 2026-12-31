@@ -15,8 +15,32 @@ extension _FightPeople on _FightScreenState {
         final rule = peopleRuleOfSkillId(id);
         if (rule == null) continue;
         _people = PeopleFight(rule);
-        peopleFightApi =
-            _peopleApi = PeopleFightApi(state: _people!, changes: _peopleTick);
+        peopleFightApi = _peopleApi = PeopleFightApi(
+          state: _people!,
+          changes: _peopleTick,
+          rollsNow: () => _rollCap,
+          rollsNext: () {
+            final p = _people!;
+            final base = _maxRollsThisFight + _bonusRollsNext;
+            if (p.rule != PeopleRule.troll) return base;
+            return max(
+                1,
+                base +
+                    (p.nightNext
+                        ? peopleTrollNightRolls
+                        : peopleTrollDayRolls));
+          },
+          goblinNextFigure: () => _peopleFigure(
+              _people!.rule == PeopleRule.goblin
+                  ? _people!.faceSkillId(id)
+                  : null),
+          waveFigure: () {
+            final hero = _peopleHero;
+            return hero == null ? 0 : peopleWaveDamage(_peopleWaterBlow(hero));
+          },
+          waveTargetKey: () => _firstLivingEnemy()?.key,
+          waveExtra: () => peopleWaveExtraOf(widget.modifiers.sky),
+        );
         return;
       }
     }
@@ -32,6 +56,33 @@ extension _FightPeople on _FightScreenState {
     return base == null ? face : face.withLinkedSkillID(p.faceSkillId(base));
   }
 
+  /// The blow of people skill [skillId] at the hero's damage now (its card
+  /// figure), 0 with none.
+  int _peopleFigure(String? skillId) {
+    final hero = _peopleHero;
+    final skill = skillId == null
+        ? null
+        : _peopleSkills[skillId] as Map<String, dynamic>?;
+    if (hero == null || skill == null) return 0;
+    final mod = (skill['damageMod'] as num?)?.toInt() ?? 0;
+    final mult = (skill['damageMultiplier'] as num?)?.toDouble() ?? 1.0;
+    return ((hero.baseDamage + mod) * mult).round();
+  }
+
+  /// The hero's blow as a Water face strikes (gear and stats in): the
+  /// wave's base. The skills and items are the fight's own.
+  int _peopleWaterBlow(_PartyMember hero) => _totalDamageFor(
+      hero,
+      const DiceFaceResult(
+          faceIndex: 0,
+          faceName: 'Wave',
+          type: 'Attack',
+          value: 0,
+          linkedSkillID: '',
+          element: 'Water'),
+      _peopleSkills,
+      _peopleItems);
+
   _PartyMember? get _peopleHero =>
       _party.where((m) => m.isPlayer && !m.isKnockedOut).firstOrNull;
 
@@ -44,6 +95,8 @@ extension _FightPeople on _FightScreenState {
     final p = _people;
     final hero = _peopleHero;
     if (p == null || hero == null) return false;
+    _peopleSkills = skills;
+    _peopleItems = items;
     final open = p.openTurn(foesStanding: _peopleFoesStanding, lost: lost);
     _peopleTick.value++;
     if (p.rule == PeopleRule.troll) {
@@ -61,18 +114,7 @@ extension _FightPeople on _FightScreenState {
     if (open.wave) {
       final first = _firstLivingEnemy();
       if (first != null) {
-        // The hero's blow as a Water face strikes (gear and stats in).
-        final blow = peopleWaveDamage(_totalDamageFor(
-            hero,
-            const DiceFaceResult(
-                faceIndex: 0,
-                faceName: 'Wave',
-                type: 'Attack',
-                value: 0,
-                linkedSkillID: '',
-                element: 'Water'),
-            skills,
-            items));
+        final blow = peopleWaveDamage(_peopleWaterBlow(hero));
         final storm = widget.modifiers.skyStorm;
         final struck = [
           first,
