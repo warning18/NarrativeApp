@@ -452,6 +452,12 @@ extension _SimFightEnemyTurn on _SimFight {
                       perception: c.perception, professionId: c.professionId) +
                   gear.dodgeChance &&
           !has(Spec.briarGuard);
+      // The rogue troll's day side: the next blow that lands is halved,
+      // before the block (rules 39).
+      if (!dodged && moveDamage > 0 && (people?.takeHalve() ?? false)) {
+        moveDamage = (moveDamage / 2).round();
+        _peopleStat('halved');
+      }
       var taken = dodged
           ? 0
           : armourMeter
@@ -582,6 +588,7 @@ extension _SimFightEnemyTurn on _SimFight {
       }
       oathStat('taken', min(taken, c.currentHealth));
       c.currentHealth = max(0, c.currentHealth - taken);
+      people?.hurt(taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {
         e.health = max(0, e.health - parryCounter(parry));

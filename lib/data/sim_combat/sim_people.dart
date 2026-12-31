@@ -62,12 +62,21 @@ extension _SimPeople on _SimFight {
       }
     }
     final open = p.openTurn(foesStanding: _foesStanding, lost: lost);
+    // The rogue human's vow broken: its price, never the last point.
+    if (open.vowCost > 0) {
+      c.currentHealth = max(1, c.currentHealth - open.vowCost);
+      _peopleStat('vowBroken');
+    } else if (p.rogue && (p.lastVow?.kept ?? false)) {
+      _peopleStat('vowKept');
+    }
     if (open.refund > 0) {
       c.currentHealth = min(c.maxHealth, c.currentHealth + open.refund);
       _peopleStat('refund');
     }
     if (open.wave && p.ranger) {
       _rangerRoots();
+    } else if (open.wave && p.rogue) {
+      _rogueQuicksand();
     } else if (open.wave) {
       _peopleStat('wave');
       final first = firstLiving();
@@ -170,6 +179,48 @@ extension _SimPeople on _SimFight {
     }
   }
 
+  /// The rogue naga's quicksand as the turn opens: the marked foe's attack
+  /// halved for a turn, the sky's extra on it.
+  void _rogueQuicksand() {
+    final p = people!;
+    final i = p.markTarget == null ? null : int.tryParse(p.markTarget!);
+    p.markTarget = null;
+    if (i == null || i >= ens.length || !ens[i].isAlive) return;
+    final e = ens[i];
+    _peopleStat('quicksand');
+    e.statusEffects = applyStatusEffect(
+        e.statusEffects,
+        const StatusEffect(
+            type: StatusEffectType.weaken,
+            remainingTurns: 1,
+            magnitude: peopleQuicksandWeaken));
+    switch (peopleWaveExtraOf(weather?.kind)) {
+      case PeopleWaveExtra.fogWeaken:
+        break; // the quicksand's own halving is the stronger
+      case PeopleWaveExtra.dustStrip:
+        e.guard = 0;
+      case PeopleWaveExtra.ashBurn:
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            const StatusEffect(
+                type: StatusEffectType.burn,
+                remainingTurns: 2,
+                magnitude: peopleWaveAshBurn));
+      case PeopleWaveExtra.snowChill:
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            const StatusEffect(
+                type: StatusEffectType.chill,
+                remainingTurns: 2,
+                magnitude: peopleWaveSnowChill));
+      case PeopleWaveExtra.rainHeal:
+        c.currentHealth =
+            min(c.maxHealth, c.currentHealth + peopleWaveRainHeal);
+      case PeopleWaveExtra.none:
+        break;
+    }
+  }
+
   /// Whether face [index] of the hero's die is the troll's.
   bool _trollFaceAt(int index) {
     final id = c.diceSkillAssignments['$index'];
@@ -225,6 +276,13 @@ extension _SimPeople on _SimFight {
             .round();
     final cast = p.cast(
         foesStanding: _foesStanding, roll: random.nextDouble, blow: blow);
+    // The rogue's: the naga marks the foe the die strikes now, the human's
+    // vow face may guard (a study).
+    if (p.rogue && p.rule == PeopleRule.naga) {
+      final target = dieTarget();
+      p.markTarget = target == null ? null : '${ens.indexOf(target)}';
+    }
+    if (cast.guard > 0) block += cast.guard;
     // The ranger human's vow: on the foe the die strikes now.
     if (cast.vow && p.ranger) {
       final target = dieTarget();
@@ -283,6 +341,59 @@ extension _SimPeople on _SimFight {
         final landed = e.takeHit(hit, 'None');
         e.health = max(0, e.health - landed);
         _peopleStat('volleyDealt', landed);
+      }
+    }
+    // The rogue troll's hits on foes at random (the night's +3 once in all);
+    // the rogue goblin's poison on every foe; the rogue voidkin's blow.
+    if (cast != null && cast.hits > 0) {
+      var first = true;
+      for (var h = 0; h < cast.hits; h++) {
+        final living = ens.where((e) => e.isAlive).toList();
+        if (living.isEmpty) break;
+        final e = living[random.nextInt(living.length)];
+        final hit =
+            peopleTwoFacesHit + (first ? p.strikeBonus(peopleTwoFacesHit) : 0);
+        first = false;
+        final landed = e.takeHit(hit, 'None');
+        e.health = max(0, e.health - landed);
+        _peopleStat('hitsDealt', landed);
+      }
+    }
+    if (cast != null && cast.poison > 0) {
+      for (final e in ens.where((e) => e.isAlive)) {
+        final had = e.statusEffects
+            .where((s) => s.type == StatusEffectType.poison)
+            .fold<int>(0, (m, s) => max(m, s.magnitude));
+        if (had >= cast.poison) continue;
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: peopleStinkPoisonTurns,
+                magnitude: cast.poison));
+        _peopleStat('poisoned');
+      }
+    }
+    if (cast != null && p.rogue && p.rule == PeopleRule.voidkin) {
+      final target = dieTarget();
+      final planned = target?.charged ?? target?.planned;
+      if (target != null && target.isAlive) {
+        var blow = peopleMemoryBlow(
+            attacks: planned != null &&
+                (planned.intent == EnemyIntent.attack ||
+                    planned.intent == EnemyIntent.charge),
+            damage: planned?.damage ?? 0);
+        // A study: the Edge strike on the flat blow.
+        final edgeTop = inkerOn ? inkerEdgeTop : simInkerEdgeTop;
+        if (debugRogueVoidEdge && edgeTop > 0 && fury >= edgeTop) {
+          blow = (blow * 1.5).round();
+          fury = 0;
+          _peopleStat('memoryEdge');
+        }
+        blow += p.strikeBonus(blow);
+        final landed = target.takeHit(blow, 'Void');
+        target.health = max(0, target.health - landed);
+        _peopleStat('memoryDealt', landed);
       }
     }
     if (cast != null && cast.explosion > 0) {

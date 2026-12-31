@@ -386,9 +386,10 @@ double simFaceValue(
         // A people skill (rules 39): its rule's worth, the pending part
         // counted.
         if (peopleRuleOfSkill(skills[id] as Map?) case final rule?) {
+          final calling =
+              (skills[id] as Map?)?['restrictedProfessionID'] as String?;
           return peopleFaceWorth(rule, damage,
-              ranger:
-                  (skills[id] as Map?)?['restrictedProfessionID'] == 'ranger');
+              ranger: calling == 'ranger', rogue: calling == 'rogue');
         }
         if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
         return strike(

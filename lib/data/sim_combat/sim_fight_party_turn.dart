@@ -42,6 +42,7 @@ extension _SimFightPartyTurn on _SimFight {
           damage: min(poison, c.currentHealth),
           round: rounds);
       c.currentHealth = max(0, c.currentHealth - poison);
+      people?.hurt(poison);
     }
     if (c.isKnockedOut) return finish(false);
     // The Vigil's oath (rules 38): a heal as the round opens.
@@ -554,6 +555,8 @@ extension _SimFightPartyTurn on _SimFight {
               fish ||
               // A human's vow armed: the bot seeks a strike to keep it.
               ((people?.vowArmed ?? false) && !strikes(face)) ||
+              // The rogue human's vow watched (a study): a guard to keep it.
+              ((people?.vowWatching ?? false) && !shelters(face)) ||
               carveFish ||
               inkFish ||
               edgeFish) &&
@@ -1068,6 +1071,8 @@ extension _SimFightPartyTurn on _SimFight {
     // A human's vow armed meets this blow (rules 39).
     dealt +=
         _peopleVow(dealt, plain: called ? (dealt / aimMult).round() : dealt);
+    // The rogue human's kept vow: the next hit counts double.
+    dealt += people?.takeDouble(dealt) ?? 0;
     // By night the troll's strike deals more (rules 39).
     dealt += people?.strikeBonus(dealt) ?? 0;
     // The ranger troll's readied shot: it ignores guard and hits harder.

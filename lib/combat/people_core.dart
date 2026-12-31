@@ -66,7 +66,38 @@ const Map<String, Map<String, String>> peopleSkillIds = {
     'human': 'ranger_human_mark',
     'voidkin': 'ranger_voidkin_shot',
   },
+  // The rogue's (the manager's reading of the approved page, 31 December
+  // 2026), behind [peopleRogueLive].
+  'rogue': {
+    'orc': 'rogue_troll_faces',
+    'dwarf': 'rogue_goblin_stink',
+    'elf': 'rogue_naga_quicksand',
+    'human': 'rogue_human_untouched',
+    'voidkin': 'rogue_voidkin_memory',
+  },
 };
+
+/// The rogue's people skills, off (a study first).
+const bool peopleRogueLive = false;
+
+@visibleForTesting
+bool debugPeopleRogue = false;
+
+bool get peopleRogueOn => peopleRogueLive || debugPeopleRogue;
+
+/// Study: the rogue human's vow. 0, as approved: no damage before your
+/// next turn; 1, judged on the next turn (play a guard then, take no
+/// damage in the foes' answer); 2, as approved, the vow face guarding
+/// [peopleUntouchedGuard].
+@visibleForTesting
+int debugRogueVowMode = 0;
+
+/// Study: the rogue voidkin's flat blow may be the Edge strike.
+bool debugRogueVoidEdge = false;
+
+/// Study: the bot's weight of the rogue's people faces.
+@visibleForTesting
+double debugRogueWorth = 1.0;
 
 /// The ranger's people skills, off until their looks are approved: the
 /// warriors' may go out alone. When it turns on, a climb begun before must
@@ -84,6 +115,7 @@ bool get peopleRangerOn => peopleRangerLive || debugPeopleRanger;
 /// [professionId], or null (that calling keeps its people's technique).
 String? peopleSkillFor(String raceId, String professionId) {
   if (professionId == 'ranger' && !peopleRangerOn) return null;
+  if (professionId == 'rogue' && !peopleRogueOn) return null;
   return peopleSkillIds[professionId]?[raceId];
 }
 
@@ -173,6 +205,33 @@ const int peopleReadiedShot = 2;
 const int peopleRootsHit = 5;
 const int peopleRootsAlone = 8;
 
+/// The rogue's (the manager's reading of the approved page):
+/// - the troll's night side: [peopleTwoFacesHits] hits of [peopleTwoFacesHit]
+///   on foes drawn at random, each through guard (the night's +3 once in
+///   all); its day side halves the next blow that lands on the hero (once,
+///   before the block);
+/// - the goblin: poison set to 2 / 3 / 5 on every foe (never lowering a
+///   stronger one), the shared explosion;
+/// - the naga: the targeted foe's attack halved as the next turn opens, the
+///   sky's extra on it;
+/// - the human: a vow (see [debugRogueVowMode]); kept, the next hit counts
+///   double; broken, 2 health;
+/// - the voidkin: one flat blow as hard as the targeted foe's announced
+///   move, [peopleMemoryMin] if it does not attack, [peopleMemoryMax] at
+///   most; the one voidkin price.
+const int peopleTwoFacesHits = 3;
+const int peopleTwoFacesHit = 4;
+const List<int> peopleStinkPoison = [2, 3, 5];
+const int peopleStinkPoisonTurns = 3;
+const int peopleQuicksandWeaken = 50;
+const int peopleUntouchedGuard = 4;
+const int peopleMemoryMin = 4;
+const int peopleMemoryMax = 12;
+
+/// The rogue voidkin's blow from the targeted foe's announced move.
+int peopleMemoryBlow({required bool attacks, required int damage}) =>
+    attacks ? damage.clamp(peopleMemoryMin, peopleMemoryMax) : peopleMemoryMin;
+
 /// The ranger's volley or roots on [foesStanding] foes: each foe's hit.
 int peopleVolleyOn(int foesStanding) =>
     foesStanding == 1 ? peopleVolleyAlone : peopleVolley;
@@ -215,9 +274,28 @@ const int peopleVoidkinCost = 3;
 /// the bot keeps the face only when it beats the card it would give way to.
 ///
 /// The ranger's ([ranger]) play some rules their own way.
-double peopleFaceWorth(PeopleRule rule, int damage, {bool ranger = false}) {
+double peopleFaceWorth(PeopleRule rule, int damage,
+    {bool ranger = false, bool rogue = false}) {
   const base = 3.0;
   double over(int mod, double mult) => (base + mod) * mult - base;
+  if (rogue) {
+    return debugRogueWorth *
+        switch (rule) {
+          // Three hits of 4 by night; a blow taken halved by day (about 3);
+          // about half each.
+          PeopleRule.troll =>
+            (peopleTwoFacesHits * peopleTwoFacesHit * 0.8 + 3.0) / 2,
+          // The poison set on every foe for a few turns, the last version's
+          // explosion.
+          PeopleRule.goblin => 4.0,
+          // A foe's attack halved for a turn (about 3).
+          PeopleRule.naga => 3.0,
+          // Next turn's blow again, kept about half the time.
+          PeopleRule.human => damage * 0.5 - peopleVowBroken * 0.5,
+          // About 7 on a foe that attacks, half the price given back.
+          PeopleRule.voidkin => 7.0 - peopleVoidkinCost / 2,
+        };
+  }
   if (ranger) {
     return switch (rule) {
       // The volley by night (alone, its most), the readied shot by day
@@ -287,6 +365,60 @@ class PeopleFight {
 
   /// The ranger voidkin's shot, to strike again as the next turn opens.
   int strikeAgainPending = 0;
+
+  bool get rogue => calling == 'rogue';
+
+  /// The rogue troll's day side: the next blow that lands is halved.
+  bool halveNext = false;
+
+  /// The rogue naga's marked foe (its key in the fight) and the human's
+  /// vow: watched (mode 1), the damage taken since it counts, the next hit
+  /// doubled.
+  String? markTarget;
+  bool vowWatching = false;
+  int hurtSinceVow = 0;
+  bool doubleNext = false;
+
+  /// The hero takes [damage] (a blow, a poison): the rogue human's vow
+  /// counts it.
+  void hurt(int damage) {
+    if (damage > 0) hurtSinceVow += damage;
+  }
+
+  /// The next blow that lands on the hero: halved (spent) by the rogue
+  /// troll's day side.
+  bool takeHalve() {
+    if (!halveNext) return false;
+    halveNext = false;
+    return true;
+  }
+
+  /// The rogue human's kept vow doubles the next hit of [dealt] (spent).
+  int takeDouble(int dealt) {
+    if (!doubleNext || dealt <= 0) return 0;
+    doubleNext = false;
+    return dealt;
+  }
+
+  /// The rogue human's vow judged as a turn opens: true kept, false broken,
+  /// null none.
+  bool? _judgeRogueVow({required bool lost}) {
+    if (debugRogueVowMode == 1) {
+      if (vowWatching && !lost) {
+        vowWatching = false;
+        return hurtSinceVow == 0;
+      }
+      if (vowPending && !lost) {
+        vowPending = false;
+        vowWatching = true;
+        hurtSinceVow = 0;
+      }
+      return null;
+    }
+    if (!vowPending) return null;
+    vowPending = false;
+    return hurtSinceVow == 0;
+  }
 
   /// The turn the shot was readied: its own face's blow does not spend it.
   int readiedOn = -1;
@@ -359,8 +491,10 @@ class PeopleFight {
   /// troll's day and night; never under one.
   int rollsFor(int rolls) => rule != PeopleRule.troll
       ? rolls
-      : max(1,
-          rolls + (openedNight ? peopleTrollNightRolls : peopleTrollDayRolls));
+      : max(
+          1,
+          rolls + (openedNight ? peopleTrollNightRolls : peopleTrollDayRolls),
+        );
 
   /// The troll's face lands (kept or rolled away): the sky turns. True when
   /// it did (a troll's).
@@ -424,6 +558,21 @@ class PeopleFight {
     final refund =
         refundPending > 0 && foesStanding < foesWhenPaid ? refundPending : 0;
     refundPending = 0;
+    // The rogue human's vow is judged on the damage taken.
+    if (rogue && rule == PeopleRule.human) {
+      final kept = _judgeRogueVow(lost: lost);
+      if (kept ?? false) doubleNext = true;
+      lastVow = switch (kept) {
+        true => const PeopleVow.kept(0),
+        false => const PeopleVow.broken(peopleVowBroken),
+        null => null,
+      };
+      return PeopleTurnOpen(
+        wave: wave,
+        refund: refund,
+        vowCost: kept == false ? peopleVowBroken : 0,
+      );
+    }
     // A vow made last turn is judged on this turn's face; a lost turn
     // keeps it for the next.
     if (vowPending) {
@@ -435,18 +584,30 @@ class PeopleFight {
 
   /// The people skill's face resolved this turn (the face's own effect is
   /// the skill's record). [roll] draws the goblin's explosion (0 to 1).
-  PeopleCast cast(
-      {required int foesStanding,
-      required double Function() roll,
-      int blow = 0}) {
+  PeopleCast cast({
+    required int foesStanding,
+    required double Function() roll,
+    int blow = 0,
+  }) {
     switch (rule) {
       case PeopleRule.troll:
+        if (rogue) {
+          // By night three hits on foes at random; by day the next blow
+          // taken halved.
+          if (night) {
+            return const PeopleCast(night: true, hits: peopleTwoFacesHits);
+          }
+          halveNext = true;
+          return const PeopleCast();
+        }
         if (ranger) {
           // The ranger's: by night a volley on every foe, by day the next
           // shot readied.
           if (night) {
             return PeopleCast(
-                night: true, volley: peopleVolleyOn(foesStanding));
+              night: true,
+              volley: peopleVolleyOn(foesStanding),
+            );
           }
           readied = true;
           readiedOn = turn;
@@ -463,12 +624,22 @@ class PeopleFight {
         final explodes = version == peopleGoblinVersions &&
             roll() < peopleGoblinExplodeChance;
         return PeopleCast(
-            version: version, explosion: explodes ? peopleGoblinExplosion : 0);
+          version: version,
+          explosion: explodes ? peopleGoblinExplosion : 0,
+          poison: rogue ? peopleStinkPoison[version - 1] : 0,
+        );
       case PeopleRule.naga:
         wavePending = true;
         return const PeopleCast(wave: true);
       case PeopleRule.human:
         vowPending = true;
+        if (rogue) {
+          hurtSinceVow = 0;
+          return PeopleCast(
+            vow: true,
+            guard: debugRogueVowMode == 2 ? peopleUntouchedGuard : 0,
+          );
+        }
         return const PeopleCast(vow: true);
       case PeopleRule.voidkin:
         refundPending = peopleVoidkinCost;
@@ -494,11 +665,12 @@ class PeopleFight {
   ///
   /// The ranger's vow is on one foe: [onTarget] (the blow struck it) keeps
   /// it, and its bonus is the blow again, [blow] (a plain blow).
-  PeopleVow? judgeVow(
-      {required bool strikes,
-      bool targetGone = false,
-      bool onTarget = true,
-      int blow = 0}) {
+  PeopleVow? judgeVow({
+    required bool strikes,
+    bool targetGone = false,
+    bool onTarget = true,
+    int blow = 0,
+  }) {
     if (!vowArmed) return null;
     vowArmed = false;
     vowTarget = null;
@@ -529,8 +701,15 @@ class PeopleFight {
 
 /// What opens with a turn.
 class PeopleTurnOpen {
-  const PeopleTurnOpen(
-      {this.wave = false, this.refund = 0, this.vowWaits = false});
+  const PeopleTurnOpen({
+    this.wave = false,
+    this.refund = 0,
+    this.vowWaits = false,
+    this.vowCost = 0,
+  });
+
+  /// The rogue human's vow broken as the turn opens: its price.
+  final int vowCost;
 
   /// The naga's wave breaks now.
   final bool wave;
@@ -552,7 +731,16 @@ class PeopleCast {
     this.vow = false,
     this.cost = 0,
     this.volley = 0,
+    this.hits = 0,
+    this.poison = 0,
+    this.guard = 0,
   });
+
+  /// The rogue troll's hits at random; the rogue goblin's poison on every
+  /// foe; the rogue human's vow face guarding (a study).
+  final int hits;
+  final int poison;
+  final int guard;
 
   /// The ranger troll's volley: each foe's hit (0: none).
   final int volley;
@@ -600,7 +788,7 @@ enum PeopleWaveExtra {
   fogWeaken,
   dustStrip,
   ashBurn,
-  snowChill
+  snowChill,
 }
 
 /// The wave's extra under [sky] (none in a clear or cloudy sky, or none at

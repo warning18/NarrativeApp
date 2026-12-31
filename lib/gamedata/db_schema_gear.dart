@@ -453,8 +453,9 @@ final DbSchema skillsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'strikesAll',
-      label: 'Strikes every foe (the people skill deals it, not the record; '
-          'counts as a striking face for the meters)',
+      label: 'Strikes (the people skill deals its hits, not the record: every '
+          'foe, foes at random, a flat blow); counts as a striking face for '
+          'the meters',
       type: FieldType.boolean,
       defaultValue: false,
     ),

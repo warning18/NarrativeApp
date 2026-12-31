@@ -2,7 +2,17 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/people_core.dart'
-    show debugPeopleRanger;
+    show
+        debugPeopleRanger,
+        debugPeopleRogue,
+        debugRogueVoidEdge,
+        debugRogueVowMode,
+        debugRogueWorth;
+        debugPeopleRanger,
+        debugPeopleRogue,
+        debugRogueVowMode,
+        debugRogueVoidEdge,
+        debugRogueWorth;
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/sim_combat.dart' as sim
     show debugPeopleStats;
@@ -35,6 +45,21 @@ void main() {
     sim.debugPeopleStats.clear();
     // RRANGER=1: the ranger's people skills on (their switch is off).
     debugPeopleRanger = e['RRANGER'] == '1';
+    // RROGUE=1: the rogue's people skills on; RVOW its vow mode (0, 1, 2);
+    // RVEDGE=1 the voidkin's blow may be the Edge strike; RRWORTH the bot's
+    // weight; RSET=id:mod:mult,... a skill's numbers.
+    debugPeopleRogue = e['RROGUE'] == '1';
+    debugRogueVowMode = int.parse(e['RVOW'] ?? '0');
+    debugRogueVoidEdge = e['RVEDGE'] == '1';
+    if (e['RRWORTH'] case final v?) debugRogueWorth = double.parse(v);
+    for (final part in (e['RSET'] ?? '').split(',')) {
+      final f = part.split(':');
+      if (f.length != 3) continue;
+      final m = Map<String, dynamic>.from(data.skills[f[0]] as Map);
+      m['damageMod'] = int.parse(f[1]);
+      m['damageMultiplier'] = double.parse(f[2]);
+      data.skills[f[0]] = m;
+    }
     final out = StringBuffer();
     try {
       for (var s = s0; s < s0 + n; s++) {
