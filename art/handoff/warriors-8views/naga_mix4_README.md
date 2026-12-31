@@ -1,0 +1,1 @@
+# Naga mix #4: 8 views (character 71152a59-82c7-464f-bb35-6af10578711e, 1 generation). naga_mix4_raw/ = PixelLab output; naga_mix4_finished/ = the same with a coral crest running down the back of the head and neck in the north view (the fight view). naga_mix4_8views_x6.png = the sheet. Not done by hand yet: the tail coil changes side between views, the diagonals' cheek fins.
