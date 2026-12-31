@@ -183,7 +183,7 @@ extension _FightColossus on _FightScreenState {
     final dieZone = max(tight ? 100.0 : 150.0, box.height - feet - pad.bottom);
 
     Widget line(double w, double frac,
-            {double pale = 0, double possible = 0}) =>
+            {double pale = 0, double possible = 0, double lent = 0}) =>
         SizedBox(
             width: w,
             height: 5,
@@ -213,6 +213,15 @@ extension _FightColossus on _FightScreenState {
                       top: 0,
                       bottom: 0,
                       child: const ColoredBox(color: fxRedPale)),
+                // A voidkin's lent health after the bar's end (2.10.565).
+                if (lent > 0)
+                  Positioned(
+                      key: const Key('heritage_lent'),
+                      left: frac.clamp(0.0, 1.0) * (w - 2),
+                      width: min(lent, 1 - frac.clamp(0.0, 1.0)) * (w - 2),
+                      top: 0,
+                      bottom: 0,
+                      child: const FightLentPiece()),
               ]),
             ));
 
@@ -289,6 +298,7 @@ extension _FightColossus on _FightScreenState {
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _oathFoeMarks(_plateStatuses(foe.statusEffects)))
         FightStatusChip(s),
+      for (final s in _heritageFoeMarks(foe)) FightStatusChip(s),
     ];
     final heroArmour = _armourMeterOn
         ? hero.armourMeter
@@ -314,6 +324,8 @@ extension _FightColossus on _FightScreenState {
       for (final s in _plateStatuses(hero.statusEffects)) FightStatusChip(s),
       // Oaths v2: the Riposte waiting, the Crows' Momentum.
       for (final s in _oathHeroMarks()) FightStatusChip(s),
+      // The hero's people (2.10.565).
+      for (final s in _heritageHeroMarks()) FightStatusChip(s),
     ];
     final elements = foe.isAlive ? _elementMarks(foe) : const <FightMark>[];
     final foesTurn = _foeTurn || _foePhase || _foeActing != null;
@@ -537,6 +549,10 @@ extension _FightColossus on _FightScreenState {
                                               ? 0
                                               : min(incoming,
                                                       hero.currentHealth) /
+                                                  hero.maxHealth,
+                                          lent: hero.maxHealth <= 0
+                                              ? 0
+                                              : _heritageLent() /
                                                   hero.maxHealth)),
                                   if (heroMarks.isNotEmpty) ...[
                                     const SizedBox(height: 2),
@@ -1192,6 +1208,7 @@ extension _FightColossus on _FightScreenState {
                                     rerollLabel: '',
                                     confirmLabel: '',
                                     rollLabel: tr(ref, 'roll_dice_button'),
+                                    rollIcon: _heritageRollIcon(),
                                     onRoll: rollNow)))
                         // Reroll and Confirm: the ordinary page's own boxes,
                         // either side of the die.

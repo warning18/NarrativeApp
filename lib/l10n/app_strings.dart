@@ -17321,6 +17321,87 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Une Charge s’est déchargée : vous perdez votre prochain tour.',
   },
+  // The peoples' signs on the fight page (2.10.565): drafts, Narrative's
+  // words to come.
+  'heritage_day': {
+    AppLanguage.en: 'Day',
+    AppLanguage.fr: 'Jour',
+  },
+  'heritage_night': {
+    AppLanguage.en: 'Night',
+    AppLanguage.fr: 'Nuit',
+  },
+  'heritage_rolls': {
+    AppLanguage.en: '{n} rolls',
+    AppLanguage.fr: '{n} lancers',
+  },
+  'heritage_day_line': {
+    AppLanguage.en: 'Next turn, night: {n} rolls.',
+    AppLanguage.fr: 'Au prochain tour, la nuit : {n} lancers.',
+  },
+  'heritage_night_line': {
+    AppLanguage.en: 'Next turn, day: {n} rolls.',
+    AppLanguage.fr: 'Au prochain tour, le jour : {n} lancers.',
+  },
+  'heritage_goblin_version': {
+    AppLanguage.en: 'Version {n}',
+    AppLanguage.fr: 'Version {n}',
+  },
+  'heritage_goblin_line': {
+    AppLanguage.en: 'What your skill plays next time.',
+    AppLanguage.fr: 'Ce que votre compétence joue la prochaine fois.',
+  },
+  'heritage_goblin_line3': {
+    AppLanguage.en:
+        'Next time, but 1 chance in 3 it explodes: 3 to everyone, you too.',
+    AppLanguage.fr:
+        'La prochaine fois, mais 1 chance sur 3 qu’elle explose : 3 à tous, à vous aussi.',
+  },
+  'heritage_naga': {
+    AppLanguage.en: 'On its way',
+    AppLanguage.fr: 'En route',
+  },
+  'heritage_naga_line': {
+    AppLanguage.en: 'Hits it next turn.',
+    AppLanguage.fr: 'Le frappe au prochain tour.',
+  },
+  'heritage_naga_rain': {
+    AppLanguage.en: 'In the rain it also heals you {n}.',
+    AppLanguage.fr: 'Sous la pluie, elle vous soigne aussi de {n}.',
+  },
+  'heritage_vow_made': {
+    AppLanguage.en: 'Vow',
+    AppLanguage.fr: 'Vœu',
+  },
+  'heritage_vow_made_line': {
+    AppLanguage.en: 'Keep it next turn: +{b}. Broken, you lose {p} health.',
+    AppLanguage.fr:
+        'Tenez-le au prochain tour : +{b}. Rompu, vous perdez {p} de santé.',
+  },
+  'heritage_vow_kept': {
+    AppLanguage.en: 'Vow kept',
+    AppLanguage.fr: 'Vœu tenu',
+  },
+  'heritage_vow_kept_line': {
+    AppLanguage.en: '+{b} this turn.',
+    AppLanguage.fr: '+{b} ce tour-ci.',
+  },
+  'heritage_vow_broken': {
+    AppLanguage.en: 'Vow broken',
+    AppLanguage.fr: 'Vœu rompu',
+  },
+  'heritage_vow_broken_line': {
+    AppLanguage.en: 'You lose {p} health.',
+    AppLanguage.fr: 'Vous perdez {p} de santé.',
+  },
+  'heritage_lent': {
+    AppLanguage.en: 'Lent health',
+    AppLanguage.fr: 'Santé prêtée',
+  },
+  'heritage_lent_line': {
+    AppLanguage.en: 'Comes back if a foe falls before your next turn.',
+    AppLanguage.fr: 'Revient si un ennemi tombe avant votre prochain tour.',
+  },
   'glossary_hero_sheet': {
     AppLanguage.en: 'Hero sheet',
     AppLanguage.fr: 'Fiche du héros',

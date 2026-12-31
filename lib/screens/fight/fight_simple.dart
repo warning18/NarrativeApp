@@ -1607,7 +1607,10 @@ extension _FightSimple on _FightScreenState {
                       next: _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
-                      statuses: _oathFoeMarks(_plateStatuses(e.statusEffects)),
+                      statuses: [
+                        ..._oathFoeMarks(_plateStatuses(e.statusEffects)),
+                        ..._heritageFoeMarks(e),
+                      ],
                       guard: e.guard,
                       guardTip: tr(ref, 'effect_block_label'),
                       aimed: foeAimedKey == e.key,
@@ -1678,7 +1681,10 @@ extension _FightSimple on _FightScreenState {
                   statuses: [
                     ..._plateStatuses(hero.statusEffects),
                     ..._oathHeroMarks(),
+                    ..._heritageHeroMarks(),
                   ],
+                  // A voidkin's lent health, on the bar (2.10.565).
+                  lent: _heritageLent(),
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   // A tap: what acts on him now (562); a long press: his
@@ -2365,6 +2371,7 @@ extension _FightSimple on _FightScreenState {
                       dieSize: dieSize,
                       deciding: rolled,
                       rerollLabel: '${tr(ref, 'reroll_button')} ($rollsLeft)',
+                      rollIcon: _heritageRollIcon(),
                       onGreyTap: _greyRowTap,
                       confirmLabel: tr(ref, 'confirm_roll_button'),
                       rollLabel: tr(ref, 'roll_dice_button'),

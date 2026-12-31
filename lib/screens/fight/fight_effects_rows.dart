@@ -119,6 +119,7 @@ extension _FightEffectsRows on _FightScreenState {
               line: tr(ref, 'glossary_armour_meter_line'),
               glossaryId: 'armour_meter'),
         ..._statusRows(hero.statusEffects, you: true),
+        ..._heritageHeroRows(),
         // The poison or the burn the plate counts in its loss that the hero
         // does not carry yet: a foe's blow lays it (the plate's sign, said).
         if (items != null) ...?_comingTick(hero, items),
@@ -168,6 +169,7 @@ extension _FightEffectsRows on _FightScreenState {
               line: tr(ref, 'glossary_rally_line'),
               glossaryId: 'rally'),
         ..._statusRows(e.statusEffects),
+        ..._heritageFoeRows(e),
       ];
 
   /// The glossary as this player reads it: the calling's gauge, what is in

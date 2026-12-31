@@ -1,0 +1,67 @@
+// What the fight page shows of the hero's people (2.10.565, the user's yes of
+// 31 December 2026): the troll's day or night, the goblin's next version, the
+// naga's coming wave, the human's vow, the voidkin's lent health.
+//
+// The page only reads this. Core fills it from the fight's own state (its
+// names may replace these: the view is UX's reading of Core's rules sheet,
+// docs/proposals/peoples-skills-check.md). Until Core's half is in,
+// [heritageSignsLive] is off and nothing is drawn.
+import 'package:flutter/foundation.dart';
+
+/// Core's switch: the peoples' signs on the Tower's and the Descent's fight
+/// page (never the story's).
+bool heritageSignsLive = false;
+
+/// The vow of a human, the turn it is made, then the turn it resolves.
+enum HeritageVow { made, kept, broken }
+
+/// What the fight shows of the hero's people this turn. A field left null
+/// (or 0) is not this hero's people.
+@immutable
+class HeritageView {
+  const HeritageView({
+    this.trollNight,
+    this.trollRollsNow = 0,
+    this.trollRollsNext = 0,
+    this.goblinNextVersion,
+    this.goblinNextValue = 0,
+    this.nagaTargetKey,
+    this.nagaEveryFoe = false,
+    this.nagaNextValue = 0,
+    this.nagaRainHeal = 0,
+    this.vow,
+    this.vowBonus = 0,
+    this.vowPrice = 0,
+    this.voidkinLent = 0,
+  });
+
+  /// A troll: this turn is night (fewer rolls), else day.
+  final bool? trollNight;
+  final int trollRollsNow, trollRollsNext;
+
+  /// A goblin: the version its skill plays next time (1, 2 or 3; 3 may
+  /// explode), and that version's figure.
+  final int? goblinNextVersion;
+  final int goblinNextValue;
+
+  /// A naga: the foe its wave hits next turn ([nagaEveryFoe]: all of them),
+  /// the wave's figure, and what the rain heals the hero as it lands.
+  final String? nagaTargetKey;
+  final bool nagaEveryFoe;
+  final int nagaNextValue, nagaRainHeal;
+
+  /// A human: the vow made, then kept or broken (only the turn it resolves),
+  /// with its bonus and its price in health.
+  final HeritageVow? vow;
+  final int vowBonus, vowPrice;
+
+  /// A voidkin: the health spent that comes back if a foe falls before the
+  /// hero's next turn.
+  final int voidkinLent;
+
+  bool get naga => nagaNextValue > 0 && (nagaTargetKey != null || nagaEveryFoe);
+}
+
+/// Pictures and tests only: the view the page reads while Core's half is not
+/// in. Never set in the app.
+HeritageView? heritageViewForTests;
