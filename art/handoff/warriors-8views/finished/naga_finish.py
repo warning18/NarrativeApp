@@ -27,30 +27,59 @@ def jaw(a,x0,x1,ytop,ink_row=True):
     for x in range(x0,x1+1):
         setp(a,x,ytop,H('A8B5B2')); setp(a,x,ytop+1,H('95A5A4'))
         if ink_row: setp(a,x,ytop+2,INK)
+
+def bar(a,pts):
+    for i,(x,y) in enumerate(pts): setp(a,x,y,H('A8B5B2') if i%4==0 else H('C7CFCC'))
 def east(a):
-    clear(a,36,47,22,31,pales_only=False) if False else None
-    for y in range(22,32):
-        for x in range(37,47):
-            a[y,x]=(0,0,0,0)
+    for y in range(22,34):
+        for x in range(37,47): a[y,x]=(0,0,0,0)
     jaw(a,36,44,22)
     setp(a,45,22,INK);setp(a,45,23,INK);setp(a,44,24,INK)
-    barbel(a,[(39,25),(39,26),(40,27),(40,28),(39,29),(39,30)])
-    barbel(a,[(42,25),(42,26),(42,27),(43,28),(43,29)])
-    barbel(a,[(37,25),(37,26),(37,27),(37,28)])
+    bar(a,[(43,25),(43,26),(43,27),(43,28),(42,29),(42,30),(41,31),(41,32)])      # from the chin tip, curving back
+    bar(a,[(38,25),(38,26),(38,27),(38,28),(38,29),(37,30),(37,31)])               # from the corner
 run('east',east)
-
 def west(a):
-    for y in range(24,31):
+    for y in range(24,34):
         for x in range(17,27): a[y,x]=(0,0,0,0)
     for x in range(19,28):
         setp(a,x,23,H('A8B5B2')); setp(a,x,24,H('95A5A4')); setp(a,x,25,INK)
     setp(a,18,23,INK);setp(a,18,24,INK);setp(a,19,25,INK)
-    barbel(a,[(26,26),(26,27),(25,28),(25,29),(26,30),(26,31)])
-    barbel(a,[(23,26),(23,27),(23,28),(22,29),(22,30)])
-    barbel(a,[(21,26),(21,27),(21,28),(21,29)])
+    bar(a,[(20,26),(20,27),(20,28),(20,29),(21,30),(21,31),(22,32),(22,33)])
+    bar(a,[(25,26),(25,27),(25,28),(25,29),(25,30),(26,31),(26,32)])
 run('west',west)
+BROWN=H('7A4841')
+def wipe(a,x0,x1,y0,y1,fill=BROWN):
+    PAL={H('A8B5B2'),H('C7CFCC'),H('EBEDE9'),(212,217,213),(188,193,187),(180,164,148),(106,100,99),(88,83,86),(103,56,57),(52,28,39),(80,60,59),(28,20,30),(117,92,88),(24,30,40),(58,53,59),(86,76,78)}
+    for y in range(y0,y1+1):
+        for x in range(x0,x1+1):
+            if a[y,x,3]:
+                c=col(a,x,y)
+                pale=min(c)>=128 and max(c)-min(c)<=45
+                darkred=c[0]>c[2]+25 and c[0]<115 and c[1]<70
+                hole=(c==INK and 32<=x<=40)
+                if c in PAL or pale or darkred or hole: setp(a,x,y,fill)
+def se(a):
+    wipe(a,30,43,23,41)
+    bar(a,[(38,24),(38,25),(38,26),(38,27),(38,28),(38,29),(37,30),(37,31)])
+    bar(a,[(34,24),(34,25),(34,26),(34,27),(34,28),(33,29),(33,30)])
+run('south-east',se)
+def sw(a):
+    wipe(a,21,36,24,41)
+    bar(a,[(26,25),(26,26),(26,27),(26,28),(26,29),(27,30),(27,31),(27,32)])
+    bar(a,[(31,25),(31,26),(31,27),(31,28),(31,29),(32,30),(32,31)])
+run('south-west',sw)
+def ne(a):
+    wipe(a,38,44,20,26)
+    bar(a,[(41,21),(41,22),(41,23),(40,24),(40,25),(39,26),(39,27),(38,28)])
+    bar(a,[(43,21),(43,22),(43,23),(43,24),(42,25),(42,26)])
+run('north-east',ne)
+def nw(a):
+    wipe(a,18,25,21,27)
+    bar(a,[(21,23),(21,24),(21,25),(22,26),(22,27),(23,28),(23,29),(24,30)])
+    bar(a,[(19,23),(19,24),(19,25),(19,26),(20,27),(20,28)])
+run('north-west',nw)
+
 def north(a):
-    # tan highlights of the pouch -> leather; spine and crossed straps
     tans={H('AD7757'),H('C09473'),H('D7B594'),(216,160,120),(181,135,104),(192,148,115),(196,161,132)}
     for y in range(26,44):
         for x in range(20,41):
@@ -66,5 +95,4 @@ def north(a):
     for x in range(24,39):
         if a[28,x,3] and col(a,x,28)!=INK: setp(a,x,28,H('4D2B32'))
 run('north',north)
-for n in ['south','south-east','south-west','north-east','north-west']:
-    a=load(n); Image.fromarray(a).save(OUT+f'naga_{n}.png')
+a=load('south'); Image.fromarray(a).save(OUT+'naga_south.png')

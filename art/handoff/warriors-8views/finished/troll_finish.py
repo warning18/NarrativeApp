@@ -29,6 +29,14 @@ for n in dirs:
         if (x,y) in seen or not cand(x,y): continue
         seen.add((x,y)); hairmask[y,x]=True
         for dx,dy in((1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1),(1,-1),(-1,1)): q.append((x+dx,y+dy))
+    if n in ('south-east','south-west'):
+        for y in range(18,41):
+            for x in range(W):
+                inx=(x<=26) if n=='south-east' else (x>=37)
+                if inx and col(x,y) in hc and not hairmask[y,x]:
+                    nb=[col(x+dx,y+dy) for dx,dy in((1,0),(-1,0),(0,1),(0,-1))]
+                    if all((c is None or c in hc) for c in nb):
+                        hairmask[y,x]=True
     # also the knot and any hair colour pixel touching the component
     for y in range(H):
         for x in range(W):
@@ -37,10 +45,11 @@ for n in dirs:
     for y in range(H):
         for x in range(W):
             if hairmask[y,x]:
-                c=col(x,y); k=(x*3+y*5)%9
+                c=col(x,y)
+                strand = (x%3==1) and (((y+(x*7)%6)%7)<3)
                 if c==HAIR2: a[y,x,:3]=NEW2
-                elif c==INK: a[y,x,:3]=NEW3 if k else NEW1
-                else: a[y,x,:3]=NEW4 if k==0 else NEW1
+                elif c==INK: a[y,x,:3]=NEW4 if strand else NEW1
+                else: a[y,x,:3]=NEW4 if strand else NEW1
     # facial finishing (needs the eye)
     eyes=[(x,y) for y in range(H) for x in range(W) if col(x,y)==(194,152,67)]
     skin=lambda c: c in (SK,SKS,(79,87,74),(92,101,87),(57,62,52))
