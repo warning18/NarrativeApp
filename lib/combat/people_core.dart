@@ -217,6 +217,7 @@ class PeopleFight {
   /// frozen). Returns what happens now.
   PeopleTurnOpen openTurn({required int foesStanding, bool lost = false}) {
     turn++;
+    lastVow = null;
     final wave = wavePending;
     wavePending = false;
     // The price comes back if a foe fell since it was paid (in the foes'
@@ -275,10 +276,17 @@ class PeopleFight {
   PeopleVow? judgeVow({required bool strikes, bool targetGone = false}) {
     if (!vowArmed) return null;
     vowArmed = false;
-    return strikes || targetGone
+    return lastVow = strikes || targetGone
         ? const PeopleVow.kept(peopleVowBonus)
         : const PeopleVow.broken(peopleVowBroken);
   }
+
+  /// The vow judged this turn (kept or broken), for the sign; null once the
+  /// next turn opens.
+  PeopleVow? lastVow;
+
+  /// Night next turn for a troll (the turns alternate).
+  bool get nightNext => rule == PeopleRule.troll && !night;
 }
 
 /// What opens with a turn.
@@ -369,10 +377,35 @@ PeopleWaveExtra peopleWaveExtraOf(WeatherKind? sky) => switch (sky) {
 /// a price waiting) and a tick each time it changes. Null with no fight
 /// open or no people skill on the hero's die.
 class PeopleFightApi {
-  const PeopleFightApi({required this.state, required this.changes});
+  const PeopleFightApi({
+    required this.state,
+    required this.changes,
+    required this.rollsNow,
+    required this.rollsNext,
+    required this.goblinNextFigure,
+    required this.waveFigure,
+    required this.waveTargetKey,
+    required this.waveExtra,
+  });
 
   final PeopleFight state;
   final Listenable changes;
+
+  /// The hero's rolls this turn and next (the troll's day and night, the
+  /// Dominion's roll fewer, a bonus roll in).
+  final int Function() rollsNow;
+  final int Function() rollsNext;
+
+  /// The goblin's next version's blow at the hero's damage now (its card
+  /// figure: 4 / 8 / 13 at 4 damage); 0 for another people.
+  final int Function() goblinNextFigure;
+
+  /// The naga's wave: its blow at the hero's damage now (before the foe's
+  /// defences), the foe it will strike (its key in the fight; null with
+  /// none standing), and the sky's extra on it.
+  final int Function() waveFigure;
+  final String? Function() waveTargetKey;
+  final PeopleWaveExtra Function() waveExtra;
 }
 
 /// Set by the fight screen while a fight with a people skill is open.

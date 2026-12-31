@@ -625,6 +625,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
   PeopleFight? _people;
   PeopleFightApi? _peopleApi;
   final ValueNotifier<int> _peopleTick = ValueNotifier(0);
+  Map<String, dynamic> _peopleSkills = const {};
+  Map<String, dynamic> _peopleItems = const {};
   final ValueNotifier<int> _trackerTick = ValueNotifier(0);
 
   /// The foes' own dice (foe_real_dice.dart): the screen's hooks, ticked

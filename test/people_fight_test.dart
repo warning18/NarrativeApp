@@ -33,6 +33,8 @@ void main() {
     final api = peopleFightApi!;
     expect(api.state.rule, PeopleRule.goblin);
     expect(api.state.goblinVersion, 1);
+    // The next version's figure at the hero's damage.
+    expect(api.goblinNextFigure(), greaterThan(0));
     for (final next in [2, 3, 1]) {
       await fight.roll();
       await fight.confirm();
@@ -47,6 +49,8 @@ void main() {
     expect(api.state.rule, PeopleRule.troll);
     expect(api.state.day, isTrue);
     expect(api.state.rollsFor(3), 4);
+    // The screens' read: 4 rolls now, 2 next.
+    expect((api.rollsNow(), api.rollsNext()), (4, 2));
     await fight.roll();
     await fight.confirm();
     expect(api.state.night, isTrue);
