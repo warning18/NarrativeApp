@@ -1,0 +1,4 @@
+# Warrior stills: goblin, naga (troll waits for the user's pick of the base)
+Files (Apollo palette, no weapon, south view): human_warrior_still (today's game doll), goblin_a_still (keeps the reference's face; bare chest, studded belt), goblin_b_still (leather strap and headband, but a younger face), naga_still (the user's own PixelLab character "Naga warrior with no weapon and cheap armor", used as is, 48x48).
+Goblin: pixflux restyle of docs/feedback/goblin-ref south.png, 3 generations (1 each, seeds 11/12/13); raw tries in art/pixellab-warriors/raw/ (try1 changed nothing).
+`comparison_sheet.png`: x3 and real size. Troll: not drawn, see ../troll-ref.
