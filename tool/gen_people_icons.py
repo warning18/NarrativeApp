@@ -137,45 +137,31 @@ def goblin():
 
 
 def naga():
-    """One open wave with a clear crest, and a leaf apart above it."""
+    """A wave seen from the side: a low swell rising to one breaking crest,
+    three points of foam at its lip."""
     img = blank()
-    # The wave: a band along the foot rising at the right into a crest that
-    # curls over to the left and ends in a hook.
-    cx, cy, R, r = 27, 27, 15, 8
-    def wave(dd):
-        dd.pieslice((cx - R, cy - R, cx + R, cy + R), 180, 450, fill=1)
-        dd.rectangle((4, cy + r, cx, cy + R), fill=1)
-    w = mask_of(wave)
-    inner = mask_of(lambda dd: dd.ellipse((cx - r, cy - r, cx + r, cy + r),
-                                          fill=1))
-    wm, im = w.load(), inner.load()
-    for y in range(N):
-        for x in range(N):
-            if im[x, y]:
-                wm[x, y] = 0
-    # The hook at the crest's left end, curling down into the hollow.
-    hook = mask_of(lambda dd: dd.ellipse((cx - R, cy - 4, cx - R + 9, cy + 5),
-                                         fill=1))
-    hole = mask_of(lambda dd: dd.ellipse((cx - R + 3, cy - 1, cx - R + 7, cy + 3),
-                                         fill=1))
-    hm, ho = hook.load(), hole.load()
-    for y in range(N):
-        for x in range(N):
-            if hm[x, y]:
-                wm[x, y] = 0 if ho[x, y] else 1
-    paste(img, shade(w, [WATER[0], WATER[0], WATER[1]], cx, cy - 8, 16))
+    # The swell from the left, rising to the crest at the right; its front
+    # falls steep and hollow, the lip leaning forward over it.
+    body = [(2, 40), (2, 35), (7, 33), (11, 34), (15, 31), (20, 27),
+            (25, 21), (30, 15), (35, 12), (40, 12), (44, 15), (46, 19),
+            (43, 18), (40, 18), (37, 21), (36, 26), (38, 31), (42, 35),
+            (45, 40)]
+    w = mask_of(lambda d: d.polygon(body, fill=1))
+    paste(img, shade(w, WATER, 30, 16, 20))
     d = ImageDraw.Draw(img)
-    # White foam along the crest.
-    d.arc((cx - R + 1, cy - R + 1, cx + R - 1, cy + R - 1), 205, 330,
-          fill=GREY[0] + (255,), width=2)
-    # The leaf, on its own at the top left, a darker green than the water.
-    lx, ly = 11, 11
-    leaf = mask_of(lambda dd: dd.polygon(
-        [(lx - 6, ly + 6), (lx - 4, ly - 1), (lx + 1, ly - 5), (lx + 7, ly - 6),
-         (lx + 6, ly), (lx + 2, ly + 5)], fill=1))
-    paste(img, outline_only(shade(leaf, LEAF[1:], lx, ly, 7)))
-    d = ImageDraw.Draw(img)
-    d.line((lx - 5, ly + 5, lx + 5, ly - 5), fill=LEAF[0] + (255,), width=1)
+    # The lighter back of the swell, the dark hollow under the lip.
+    d.line([(4, 35), (8, 34), (12, 34), (16, 31), (21, 26), (26, 20),
+            (31, 15)], fill=WATER[0] + (255,), width=2)
+    d.polygon([(40, 19), (38, 22), (38, 27), (40, 31), (42, 27), (42, 21)],
+              fill=WATER[2] + (255,))
+    # Foam along the crest and three points thrown off the lip.
+    d.line([(32, 14), (36, 12), (40, 12), (44, 15), (46, 19)],
+           fill=GREY[0] + (255,), width=2)
+    for x, y in ((46, 23), (44, 25), (46, 27)):
+        d.point((x, y), fill=GREY[0] + (255,))
+    # Foam along the foot.
+    d.line([(4, 38), (14, 37), (24, 38), (34, 37), (42, 38)],
+           fill=GREY[1] + (255,), width=1)
     return outline(img)
 
 

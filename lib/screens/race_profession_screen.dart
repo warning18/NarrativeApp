@@ -397,7 +397,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           side: !_shortScreen
               ? 192
               : _step == 1
-                  ? 104
+                  ? 96
                   : 136,
           index: shownAt,
           count: ids.length,

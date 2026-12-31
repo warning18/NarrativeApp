@@ -28,6 +28,7 @@ import '../../utils/pixel_icons/game_pixel_icons.dart';
 import '../../widgets/fight_sprites.dart' show heroWalkName;
 import '../../widgets/item_stats.dart';
 import '../../widgets/level_up_art.dart' show levelUpHeroAsset;
+import '../../widgets/native_figure.dart';
 import 'ink/ink_palette.dart';
 import 'tower_book_kit.dart';
 import 'tower_print_card.dart' show towerPrintRarityColor, towerPrintShapes;
@@ -304,12 +305,20 @@ class _InventoryState extends ConsumerState<TowerInventoryView> {
                         child: FractionallySizedBox(
                           widthFactor: 1,
                           heightFactor: 150 / 236,
-                          child: Image.asset(
-                            levelUpHeroAsset(walk),
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.none,
-                            isAntiAlias: false,
-                          ),
+                          child: NativeHeroScope.of(context) != null
+                              ? LayoutBuilder(
+                                  builder: (_, c) => Center(
+                                      child: NativeHeroPicture(
+                                          figure: NativeHeroScope.of(context)!,
+                                          direction: 'south',
+                                          side: c.biggest.shortestSide,
+                                          roomAbove: false)))
+                              : Image.asset(
+                                  levelUpHeroAsset(walk),
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.none,
+                                  isAntiAlias: false,
+                                ),
                         ),
                       ),
                     ],

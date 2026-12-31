@@ -326,9 +326,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     _resumed = true;
     final session = TowerLevelUpSession(run, data);
     await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => TowerNight(
-            child: session.wrap(const LevelUpScreen(
-                doneLabelKey: 'tower_continue', tower: true)))));
+        builder: (_) => NativeHeroScope(
+            figure: nativeHeroFigureOf(run.raceId, run.professionId,
+                peoples: run.peopleSkills),
+            child: TowerNight(
+                child: session.wrap(const LevelUpScreen(
+                    doneLabelKey: 'tower_continue', tower: true))))));
     if (!mounted) return;
     await ref.read(towerProvider.notifier).setRun(session.run);
   }

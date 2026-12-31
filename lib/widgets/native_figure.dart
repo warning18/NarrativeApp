@@ -119,7 +119,6 @@ const NativeHeroFigure goblinCarverFigure = NativeHeroFigure(
   feetRow: 54,
   headRow: 7,
   halfWidth: 13,
-  sitEast: 'assets/visuals/heroes/native/goblin_warrior_sit_east.png',
 );
 
 /// The Carver Naga (Art's finished 8 views, 56 px tall, feet on row 61),
