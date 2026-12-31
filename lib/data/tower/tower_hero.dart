@@ -10,6 +10,7 @@ import 'tower_bargains.dart'
 import 'dart:math';
 
 import '../../combat/dice_faces.dart' show emptyFaceOf;
+import '../../combat/people_core.dart' show peopleSkillFor;
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../../combat/spells.dart';
 import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
@@ -375,6 +376,26 @@ int _gearScore(String itemId, TowerData data) {
   return n('attackDamage') + n('damage') + n('armor');
 }
 
+/// Rules 39 (TowerRun.peopleSkills, people_core.dart): [hero]'s people
+/// technique, wherever a face holds it, becomes the skill of the people of
+/// [raceId] and the hero's calling ([peopleSkillFor]); a calling not built
+/// yet keeps its technique.
+void towerApplyPeopleSkill(SimCharacter hero, String raceId, TowerData data) {
+  final skill = peopleSkillFor(raceId, hero.professionId);
+  if (skill == null || !data.skills.containsKey(skill)) return;
+  final old =
+      (data.races[raceId] as Map?)?['standardSkillID']?.toString() ?? '';
+  if (old.isEmpty) return;
+  if (!hero.diceSkillAssignments.containsValue(old)) return;
+  hero.diceSkillAssignments = {
+    for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
+      key: value == old ? skill : value,
+  };
+  hero.unlockedSkillIds
+    ..remove(old)
+    ..add(skill);
+}
+
 /// Rules 28 (TowerRun.emptyFace): [hero]'s start dice with their one Empty
 /// Face (towerEmptyFace): the starter die's second Strike ("Slash" before
 /// 2.10.537, read too), the apprentice
@@ -460,7 +481,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         '${run.rules >= towerSurvivalRules ? '|r${run.rules}' : ''}'
         // The merges' rules (v2.10.449): a fuse gives the Tower's copy.
         '${run.mergeRules ? '|merge' : ''}'
-        '${run.emptyFace ? '|empty' : ''}',
+        '${run.emptyFace ? '|empty' : ''}'
+        '${run.peopleSkills ? '|people' : ''}',
   ];
   final picksAt = <List<int>>[const []];
   // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP
@@ -529,6 +551,11 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         bag: bag,
         rules: run.rules,
         armour: run.armourMeter);
+    // Rules 39's peoples' skills (TowerRun.peopleSkills): the people's
+    // technique on the sixth face becomes the skill of the people and the
+    // calling (the callings built so far), from the start, so every floor's
+    // cards and placements read the face the fights play.
+    if (run.peopleSkills) towerApplyPeopleSkill(hero, run.raceId, data);
     // Rules 33: the hero weighs its ranked skills as the climb plays them.
     hero.rankFloor = run.rankFloor;
     // A clan sworn at the start: its oath on floor 0 (towerStart).

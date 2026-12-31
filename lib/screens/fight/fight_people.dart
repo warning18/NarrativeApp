@@ -1,0 +1,218 @@
+part of '../fight_screen.dart';
+
+// The peoples' skills in the app's fight (rules 39, people_core.dart), as
+// the simulator plays them (sim_people.dart): the troll's rolls by day and
+// night, the goblin's versions and explosion, the naga's wave as the next
+// turn opens, the human's vow and the voidkin's price.
+
+extension _FightPeople on _FightScreenState {
+  /// The hero's people skill among [assignments] (every die's), its rule's
+  /// state, and the screens' read-only handle (a Tower fight only).
+  void _peopleSetup(Map<String, Map<String, String>> assignments) {
+    if (!widget.modifiers.tower) return;
+    for (final faces in assignments.values) {
+      for (final id in faces.values) {
+        final rule = peopleRuleOfSkillId(id);
+        if (rule == null) continue;
+        _people = PeopleFight(rule);
+        peopleFightApi =
+            _peopleApi = PeopleFightApi(state: _people!, changes: _peopleTick);
+        return;
+      }
+    }
+  }
+
+  /// [face], just landed on [actor]'s die: the people skill's face shows
+  /// the side or version it casts this turn (the card and the preview read
+  /// it).
+  DiceFaceResult _peopleShown(_PartyMember actor, DiceFaceResult face) {
+    final p = _people;
+    if (p == null || !actor.isPlayer || face.type != 'Skill') return face;
+    final base = peopleBaseSkillId(face.linkedSkillID);
+    return base == null ? face : face.withLinkedSkillID(p.faceSkillId(base));
+  }
+
+  _PartyMember? get _peopleHero =>
+      _party.where((m) => m.isPlayer && !m.isKnockedOut).firstOrNull;
+
+  int get _peopleFoesStanding => _enemies.where((e) => e.isAlive).length;
+
+  /// The hero's turn opens ([lost]: they sit it out): day or night, the
+  /// price back if a foe fell, the wave. True when the wave won the fight.
+  bool _peopleOpenTurn(bool lost, List<_LogEntry> entries, AppLanguage lang,
+      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    final p = _people;
+    final hero = _peopleHero;
+    if (p == null || hero == null) return false;
+    final open = p.openTurn(foesStanding: _peopleFoesStanding, lost: lost);
+    _peopleTick.value++;
+    if (p.rule == PeopleRule.troll) {
+      entries.add(_LogEntry(
+          trFor(lang, p.night ? 'people_night_log' : 'people_day_log'),
+          _LogKind.info));
+    }
+    if (open.refund > 0) {
+      hero.currentHealth =
+          min(hero.maxHealth, hero.currentHealth + open.refund);
+      entries.add(_LogEntry(
+          trFor(lang, 'people_refund_log').replaceAll('{n}', '${open.refund}'),
+          _LogKind.playerHeal));
+    }
+    if (open.wave) {
+      final first = _firstLivingEnemy();
+      if (first != null) {
+        // The hero's blow as a Water face strikes (gear and stats in).
+        final blow = peopleWaveDamage(_totalDamageFor(
+            hero,
+            const DiceFaceResult(
+                faceIndex: 0,
+                faceName: 'Wave',
+                type: 'Attack',
+                value: 0,
+                linkedSkillID: '',
+                element: 'Water'),
+            skills,
+            items));
+        final storm = widget.modifiers.skyStorm;
+        final struck = [
+          first,
+          if (storm)
+            ..._enemies.where((e) => e.isAlive && !identical(e, first)).take(1),
+        ];
+        final extra = peopleWaveExtraOf(widget.modifiers.sky);
+        for (final e in struck) {
+          final landed = _landHitOnEnemy(e, blow, 'Water', entries, lang);
+          e.currentHealth = max(0, e.currentHealth - landed);
+          entries.add(_LogEntry(
+              trFor(lang, 'people_wave_log')
+                  .replaceAll('{name}', e.displayName)
+                  .replaceAll('{n}', '$landed'),
+              _LogKind.playerDamage));
+          if (!e.isAlive) continue;
+          switch (extra) {
+            case PeopleWaveExtra.fogWeaken:
+              e.statusEffects = applyStatusEffect(
+                  e.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.weaken,
+                      remainingTurns: 1,
+                      magnitude: peopleWaveFogWeaken));
+            case PeopleWaveExtra.dustStrip:
+              e.guard = 0;
+            case PeopleWaveExtra.ashBurn:
+              e.statusEffects = applyStatusEffect(
+                  e.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.burn,
+                      remainingTurns: 2,
+                      magnitude: peopleWaveAshBurn));
+            case PeopleWaveExtra.snowChill:
+              e.statusEffects = applyStatusEffect(
+                  e.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.chill,
+                      remainingTurns: 2,
+                      magnitude: peopleWaveSnowChill));
+            case PeopleWaveExtra.rainHeal || PeopleWaveExtra.none:
+              break;
+          }
+        }
+        if (extra == PeopleWaveExtra.rainHeal) {
+          final before = hero.currentHealth;
+          hero.currentHealth =
+              min(hero.maxHealth, hero.currentHealth + peopleWaveRainHeal);
+          if (hero.currentHealth > before) {
+            entries.add(_LogEntry(
+                trFor(lang, 'people_wave_rain_log')
+                    .replaceAll('{n}', '${hero.currentHealth - before}'),
+                _LogKind.playerHeal));
+          }
+        }
+      }
+    }
+    return _enemies.every((e) => !e.isAlive);
+  }
+
+  /// The hero's face in [played] as its people skill casts it this turn (the
+  /// troll's side, the goblin's version), its rule played: the price paid,
+  /// the vow and the wave set. What it does besides its record, or null
+  /// when the hero's face is no people skill.
+  PeopleCast? _peopleCastPlayed(Map<String, DiceFaceResult> played,
+      List<_LogEntry> entries, AppLanguage lang) {
+    final p = _people;
+    final hero = _peopleHero;
+    if (p == null || hero == null) return null;
+    final face = played[hero.id];
+    final base = face == null || face.type != 'Skill'
+        ? null
+        : peopleBaseSkillId(face.linkedSkillID);
+    if (face == null || base == null) return null;
+    played[hero.id] = face.withLinkedSkillID(p.faceSkillId(base));
+    final cast =
+        p.cast(foesStanding: _peopleFoesStanding, roll: _random.nextDouble);
+    if (cast.cost > 0) {
+      hero.currentHealth = max(1, hero.currentHealth - cast.cost);
+      entries.add(_LogEntry(
+          trFor(lang, 'people_paid_log').replaceAll('{n}', '${cast.cost}'),
+          _LogKind.enemyDamage));
+    }
+    if (cast.vow) {
+      entries.add(_LogEntry(trFor(lang, 'people_vow_made_log'), _LogKind.info));
+    }
+    _peopleTick.value++;
+    return cast;
+  }
+
+  /// The armed vow meets the hero's [result] this turn: the bonus on the
+  /// strike (kept), or its price paid now (broken, never the last point).
+  int _peopleVow(Map<String, PlayerActionResult> results,
+      List<_LogEntry> entries, AppLanguage lang) {
+    final p = _people;
+    final hero = _peopleHero;
+    if (p == null || hero == null) return 0;
+    // A hero who sat the turn out keeps the vow for the next.
+    final result = results[hero.id];
+    if (result == null) return 0;
+    final vow = p.judgeVow(strikes: result.damageDealt > 0);
+    if (vow == null) return 0;
+    _peopleTick.value++;
+    if (vow.kept) {
+      entries.add(_LogEntry(
+          trFor(lang, 'people_vow_kept_log').replaceAll('{n}', '${vow.bonus}'),
+          _LogKind.playerDamage));
+      return vow.bonus;
+    }
+    hero.currentHealth = max(1, hero.currentHealth - vow.cost);
+    entries.add(_LogEntry(
+        trFor(lang, 'people_vow_broken_log').replaceAll('{n}', '${vow.cost}'),
+        _LogKind.enemyDamage));
+    return 0;
+  }
+
+  /// After the round's blows: the goblin's explosion on everyone (the hero
+  /// never below 1), the voidkin's price back if a foe fell.
+  void _peopleAfter(
+      PeopleCast? cast, List<_LogEntry> entries, AppLanguage lang) {
+    final p = _people;
+    final hero = _peopleHero;
+    if (p == null || hero == null) return;
+    if (cast != null && cast.explosion > 0) {
+      for (final e in _enemies.where((e) => e.isAlive)) {
+        e.currentHealth = max(0, e.currentHealth - cast.explosion);
+      }
+      hero.currentHealth = max(1, hero.currentHealth - cast.explosion);
+      entries.add(_LogEntry(
+          trFor(lang, 'people_explode_log')
+              .replaceAll('{n}', '${cast.explosion}'),
+          _LogKind.playerDamage));
+    }
+    final back = p.refundNow(_peopleFoesStanding);
+    if (back > 0) {
+      hero.currentHealth = min(hero.maxHealth, hero.currentHealth + back);
+      entries.add(_LogEntry(
+          trFor(lang, 'people_refund_log').replaceAll('{n}', '$back'),
+          _LogKind.playerHeal));
+    }
+    _peopleTick.value++;
+  }
+}

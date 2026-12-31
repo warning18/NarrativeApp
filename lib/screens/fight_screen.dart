@@ -34,6 +34,7 @@ import '../combat/starters_by_floor.dart'
         starterThirdFloor,
         starterTowerFloor;
 import '../combat/tracker_core.dart';
+import '../combat/people_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
@@ -279,6 +280,7 @@ part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
 part 'fight/fight_drawer.dart';
+part 'fight/fight_people.dart';
 
 const int _potionHealAmount = potionHealAmount;
 
@@ -618,6 +620,11 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _trackerBreathUsed = false;
   bool _trackerPatienceUsed = false;
   TrackerAimApi? _aimApi;
+
+  /// The hero's people skill (rules 39, people_core.dart), null with none.
+  PeopleFight? _people;
+  PeopleFightApi? _peopleApi;
+  final ValueNotifier<int> _peopleTick = ValueNotifier(0);
   final ValueNotifier<int> _trackerTick = ValueNotifier(0);
 
   /// The foes' own dice (foe_real_dice.dart): the screen's hooks, ticked
@@ -915,7 +922,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   int _bonusRollsNext = 0;
 
   /// Rolls the party may make this round.
-  int get _rollCap => _maxRollsThisFight + _bonusRolls;
+  // The troll's day and night (rules 39): a roll more, a roll fewer.
+  int get _rollCap =>
+      _people?.rollsFor(_maxRollsThisFight + _bonusRolls) ??
+      _maxRollsThisFight + _bonusRolls;
 
   /// The player's level-up perks (see perks.dart), read at party build.
   PerkEffects _perks = PerkEffects.none;
@@ -1282,6 +1292,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
           patienceUsed: () => _trackerPatienceUsed,
           nextScatters: _trackerNextScatters);
     }
+    // The peoples' skills (rules 39): the hero's sixth face, its rule.
+    _peopleSetup(session.diceSkillAssignments);
     if (_inker) {
       inkerEdgeApi = _edgeApi = InkerEdgeApi(
           edge: () => _inkerEdge,
@@ -1365,6 +1377,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
       trackerAimApi = null;
     }
     _trackerTick.dispose();
+    if (_peopleApi != null && identical(peopleFightApi, _peopleApi)) {
+      peopleFightApi = null;
+    }
+    _peopleTick.dispose();
     if (_foeDiceApi != null && identical(foeRealDiceApi, _foeDiceApi)) {
       foeRealDiceApi = null;
     }

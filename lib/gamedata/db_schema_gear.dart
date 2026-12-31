@@ -446,6 +446,12 @@ final DbSchema skillsSchema = DbSchema(
       defaultValue: false,
     ),
     FieldSchema(
+      key: 'peopleSkill',
+      label: 'People skill (its people rule: troll, goblin, naga, human, '
+          'voidkin; the sixth face, never dealt, 2.10.565)',
+      type: FieldType.text,
+    ),
+    FieldSchema(
       key: 'towerOf',
       label:
           'Tower copy of (the Tower numbers for this merged skill, v2.10.449)',
@@ -681,6 +687,14 @@ final DbSchema racesSchema = DbSchema(
     FieldSchema(key: 'raceName', label: 'Race Name', type: FieldType.text),
     FieldSchema(
         key: 'raceName_fr', label: 'Race Name (FR)', type: FieldType.text),
+    // The Tower's own name for the people (2.10.565: Troll, Goblin, Naga),
+    // shown on a climb begun with the peoples' skills; empty, raceName.
+    FieldSchema(
+        key: 'towerName',
+        label: 'Tower Name (rules 39; empty: the Race Name)',
+        type: FieldType.text),
+    FieldSchema(
+        key: 'towerName_fr', label: 'Tower Name (FR)', type: FieldType.text),
     FieldSchema(
         key: 'tag',
         label: 'Tag (one word on the picker: Sturdy, Quick…)',

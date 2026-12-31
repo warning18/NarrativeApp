@@ -650,6 +650,8 @@ extension _FightRounds on _FightScreenState {
     // with its own critical roll in party order, then what they add up to
     // (see party_combos.dart).
     final played = _playedFaces();
+    // The people skill (rules 39): its side or version, its rule played.
+    final peopleCast = _peopleCastPlayed(played, newEntries, lang);
     final surgeTo = _surgeRecipient(played);
     final results = <String, PlayerActionResult>{};
     for (final actor in _actingParty) {
@@ -660,6 +662,8 @@ extension _FightRounds on _FightScreenState {
           surge: isStrike && actor.id == surgeTo, rollCritical: true);
     }
     _applyHeroCore(played, results, skills, items, lang, newEntries);
+    // A human's vow armed meets the hero's face (rules 39).
+    final peopleVow = _peopleVow(results, newEntries, lang);
     final combos = partyCombosFor([for (final r in results.values) _roleOf(r)]);
     for (final actor in _actingParty) {
       final face = played[actor.id];
@@ -877,7 +881,7 @@ extension _FightRounds on _FightScreenState {
             actor, comboDamage(_sky.strike(result.damageDealt), combos));
         // The Compact's riposte (rules 38): its store rides the hit.
         final riposte = _oathRiposte(actor, costed);
-        final struck = costed + riposte;
+        final struck = costed + riposte + (actor.isPlayer ? peopleVow : 0);
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -1149,6 +1153,9 @@ extension _FightRounds on _FightScreenState {
       _lastPlayedFaces[entry.key] = entry.value;
     }
     _bonusRollsNext += bonusRollsNext;
+    // The people skill after the blows (rules 39): an explosion, a price
+    // back.
+    _peopleAfter(peopleCast, newEntries, lang);
     manaGained += _applyAfterFaceCombos(combos, newEntries, lang);
     _applyDuos(newEntries, lang);
     _feedSignKills(newEntries, lang);
@@ -1488,6 +1495,15 @@ extension _FightRounds on _FightScreenState {
       for (final member in _party)
         if (!member.isKnockedOut && isStunned(member.statusEffects)) member.id,
     };
+    // The peoples' skills (rules 39): the hero's turn opens (the troll's
+    // day or night, the naga's wave, the voidkin's price back, a vow armed).
+    final peopleWon = !playerDied &&
+        _peopleOpenTurn(
+            _party.any((m) => m.isPlayer && _sittingOut.contains(m.id)),
+            newEntries,
+            lang,
+            skills,
+            items);
     final canAct = _actingParty.isNotEmpty;
     final out = _party
         .where((m) => m.isPlayer && _sittingOut.contains(m.id))
@@ -1528,7 +1544,8 @@ extension _FightRounds on _FightScreenState {
     // A rain storm puts the burns out as the round turns.
     _stormDouseBurns(newEntries, lang);
 
-    final sellswordWon = !playerDied && _sellswordStrikes(newEntries, lang);
+    final sellswordWon =
+        !playerDied && !peopleWon && _sellswordStrikes(newEntries, lang);
     // Last round's blocks go before the spare die, so its own stays (#1842).
     _spellBlock.clear();
     // An ambush's first party round (the enemies struck first): the spare
@@ -1593,7 +1610,7 @@ extension _FightRounds on _FightScreenState {
       _roundsStarted--;
       widget.onRound?.call(_roundsStarted);
     }
-    if (sellswordWon || spareWon || fireWon || (watch ?? false)) {
+    if (peopleWon || sellswordWon || spareWon || fireWon || (watch ?? false)) {
       _finishFight(won: true);
       return;
     }

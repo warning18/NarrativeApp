@@ -6,6 +6,7 @@
 // measured with it); [SimPolicy.competent] plays those choices the way a
 // competent real player would, so its numbers read as "the game for
 // someone who plays it well"; [SimPolicy.typical] sits between them.
+import '../combat/people_core.dart' show peopleFaceWorth, peopleRuleOfSkill;
 import 'dart:math' show max;
 
 import '../combat/combat_engine.dart'
@@ -382,6 +383,11 @@ double simFaceValue(
             assignments['$i'] ?? (linked.isEmpty ? 'heavy_attack' : linked);
         // Rules 28's Empty Face with nothing set: it casts nothing.
         if (id == 'tower_blank') return 0.0;
+        // A people skill (rules 39): its rule's worth, the pending part
+        // counted.
+        if (peopleRuleOfSkill(skills[id] as Map?) case final rule?) {
+          return peopleFaceWorth(rule, damage);
+        }
         if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
         return strike(
             damage + simSkillScore(skills[id] as Map<String, dynamic>?));

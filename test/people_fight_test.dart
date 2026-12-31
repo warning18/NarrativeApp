@@ -1,0 +1,70 @@
+// The peoples' skills in the app's fight (rules 39, fight_people.dart): the
+// hero's sixth face plays its people's rule on the real screen, and the
+// screens read it (peopleFightApi).
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/people_core.dart';
+
+import 'dec_fight_harness.dart';
+
+const _peopleFace = {'faceName': 'People', 'type': 'Skill', 'value': 0};
+
+Future<DecFight> _enter(WidgetTester tester, String race, String skill) =>
+    enterDecFight(tester,
+        professionId: 'warrior',
+        // One face: it always lands (a skill holds a few faces at most).
+        faces: const [
+          _peopleFace
+        ],
+        foes: [
+          sturdyFoe()
+        ],
+        session: {
+          'raceId': race,
+          'unlockedSkillIds': [skill],
+          'diceSkillAssignments': {
+            'dec_die': {'0': skill},
+          },
+        });
+
+void main() {
+  testWidgets('the goblin: each use the next version, on the screen',
+      (tester) async {
+    final fight = await _enter(tester, 'dwarf', 'warrior_goblin_hammer');
+    final api = peopleFightApi!;
+    expect(api.state.rule, PeopleRule.goblin);
+    expect(api.state.goblinVersion, 1);
+    for (final next in [2, 3, 1]) {
+      await fight.roll();
+      await fight.confirm();
+      expect(api.state.goblinVersion, next);
+    }
+    await fight.end();
+  });
+
+  testWidgets('the troll: day then night as the turns open', (tester) async {
+    final fight = await _enter(tester, 'orc', 'warrior_troll_rite');
+    final api = peopleFightApi!;
+    expect(api.state.rule, PeopleRule.troll);
+    expect(api.state.day, isTrue);
+    expect(api.state.rollsFor(3), 4);
+    await fight.roll();
+    await fight.confirm();
+    expect(api.state.night, isTrue);
+    expect(api.state.rollsFor(3), 2);
+    await fight.roll();
+    await fight.confirm();
+    expect(api.state.day, isTrue);
+    await fight.end();
+  });
+
+  testWidgets('the voidkin: the blow costs 3 health', (tester) async {
+    final fight = await _enter(tester, 'voidkin', 'warrior_voidkin_blow');
+    expect(peopleFightApi!.state.rule, PeopleRule.voidkin);
+    await fight.roll();
+    final before = fight.health;
+    await fight.confirm();
+    // The price, and the foe's blow on top: at least 3 less.
+    expect(fight.health, lessThanOrEqualTo(before - peopleVoidkinCost));
+    await fight.end();
+  });
+}
