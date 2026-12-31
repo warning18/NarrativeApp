@@ -4903,8 +4903,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vous retournez son propre coup contre {name}\u00a0: {n}.',
   },
   'people_vow_double_log': {
-    AppLanguage.en: 'Untouched: your next hit counts double.',
-    AppLanguage.fr: 'Intouché\u00a0: votre prochain coup compte double.',
+    AppLanguage.en: 'Vow kept: your next hit counts double.',
+    AppLanguage.fr: 'Vœu tenu\u00a0: votre prochain coup compte double.',
   },
   'people_wave_rain_log': {
     AppLanguage.en: 'The rain mends you: +{n}.',
