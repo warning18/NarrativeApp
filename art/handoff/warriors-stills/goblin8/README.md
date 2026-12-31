@@ -8,3 +8,6 @@ Revision 2: north has the strap only (no lenses); the back 3/4 views keep a thin
 Revision 3: east and west corrected: the vest is on the torso (patch, hem), the near arm is bare green from the shoulder to the hand with the original outline, only a thin strap crosses the top of the shoulder. compare_east_west_original_vs_dressed.png = original east | dressed east | original west | dressed west. All figures stay inside the 48 frame (east x 13-32, west x 15-34).
 
 Revision 4: the 38 px reduction had dropped the outer outline on the near arm (east left, west right) and on the west face's front edge; a 1 px ink line was added outside the figure on those two views (13 pixels each). These two final files are the references (the src/ scripts do not add it).
+
+## Deliverable set (new rule: never shrink)
+native64/goblin_olive_64_<direction>.png: the 8 dressed views at the native 64x64 (figure 47 tall), same feet row (bottom of the figure at row 53) in all 8; north without lenses, NE/NW with a thin rim, east and west with the vest on the torso, the bare near arm and a closed outline. goblin_8views_64_x5.png is the sheet. The 38 px files above are kept aside, unused. In game the goblin should be shown at 38 beside the human's 43.
