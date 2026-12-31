@@ -29,7 +29,12 @@ class NativeHeroFigure {
     required this.halfWidth,
     this.strips = const {},
     this.sitEast,
+    this.walkEast,
   });
+
+  /// Walking to the right (east): Art's frames; null: the side still
+  /// slides.
+  final NativeStrip? walkEast;
 
   /// Seated by the fire, facing the fire (east): Art's still; null: the
   /// standing side view stands there.
@@ -73,10 +78,27 @@ class NativeHeroFigure {
 /// size, the feet on the same row), each shown for its own time.
 @immutable
 class NativeStrip {
-  const NativeStrip(this.asset, {required this.frames, required this.times});
+  const NativeStrip(this.asset,
+      {required this.frames,
+      required this.times,
+      this.width,
+      this.feetRow,
+      this.stride = 0});
 
   final String asset;
   final int frames;
+
+  /// A frame's width and the row under the feet, in native pixels, when
+  /// they differ from the still's (Art's walk: 72 px frames, feet on 57).
+  final int? width, feetRow;
+
+  /// How far a planted foot travels in one frame, in native pixels: a walk
+  /// slides at this pace so the feet never skate (0: it stands in place).
+  final double stride;
+
+  /// The slide's speed in logical pixels a second, at [k] display pixels a
+  /// native pixel.
+  double speedAt(double k) => stride * k / (_time(0) / 1000);
 
   /// Milliseconds per frame: one for every frame, or one per frame.
   final List<int> times;
@@ -119,6 +141,15 @@ const NativeHeroFigure goblinCarverFigure = NativeHeroFigure(
   feetRow: 54,
   headRow: 7,
   halfWidth: 13,
+  // Art's final walk (goblin-walk-final: 8 frames of 72 px, 110 ms, the
+  // feet on row 57; a planted foot goes back 4 px a frame).
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_warrior_walk_east.png',
+      frames: 8,
+      times: [110],
+      width: 72,
+      feetRow: 57,
+      stride: 4),
 );
 
 /// The Carver Naga (Art's finished 8 views, 56 px tall, feet on row 61),
@@ -535,4 +566,114 @@ class _HeadCut extends CustomPainter {
 
   @override
   bool shouldRepaint(_HeadCut old) => old.image != image || old.rect != rect;
+}
+
+/// [figure] walking in from the left on its own walk (east) into the doll's
+/// square of [side], at its feet's pace (constant: the feet never skate),
+/// after [delayMs]; then its side still. No walk, Reduce Motion or the
+/// heroes' animation off: the still at once.
+class NativeWalkIn extends StatefulWidget {
+  const NativeWalkIn(
+      {super.key,
+      required this.figure,
+      required this.side,
+      this.from = 1.2,
+      this.delayMs = 0});
+
+  final NativeHeroFigure figure;
+  final double side;
+
+  /// How far it starts, in squares to the left.
+  final double from;
+  final int delayMs;
+
+  @override
+  State<NativeWalkIn> createState() => _NativeWalkInState();
+}
+
+class _NativeWalkInState extends State<NativeWalkIn>
+    with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker(_tick);
+  ui.Image? _image;
+  Duration _now = Duration.zero;
+  bool _done = false;
+
+  NativeStrip? get _walk => widget.figure.walkEast;
+
+  @override
+  void initState() {
+    super.initState();
+    final walk = _walk;
+    if (walk == null || !heroAnimOn) {
+      _done = true;
+      return;
+    }
+    _loadStrip(walk.asset).then((img) {
+      if (!mounted) return;
+      if (img == null) return setState(() => _done = true);
+      setState(() => _image = img);
+      _ticker.start();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) _done = true;
+  }
+
+  double get _k => widget.side / 48 * widget.figure.scale;
+
+  int get _walkMs {
+    final walk = _walk!;
+    final speed = walk.speedAt(_k);
+    return speed <= 0 ? 0 : (widget.from * widget.side / speed * 1000).round();
+  }
+
+  void _tick(Duration d) {
+    if (d.inMilliseconds >= widget.delayMs + _walkMs) {
+      _ticker.stop();
+      setState(() => _done = true);
+      return;
+    }
+    setState(() => _now = d);
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = NativeHeroPicture(
+        figure: widget.figure, direction: 'east', side: widget.side);
+    final walk = _walk, image = _image;
+    if (_done || walk == null || image == null) return still;
+    final t = _now.inMilliseconds - widget.delayMs;
+    if (t < 0) {
+      return SizedBox(width: widget.side, height: widget.side);
+    }
+    final walkMs = _walkMs;
+    final x = -widget.from * widget.side * (1 - t / walkMs);
+    final fw = (walk.width ?? widget.figure.width).toDouble();
+    final feet = (walk.feetRow ?? widget.figure.feetRow).toDouble();
+    final k = _k;
+    return SizedBox(
+        key: const Key('native_walk_in'),
+        width: widget.side,
+        height: widget.side,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned(
+              left: x + (widget.side - fw * k) / 2,
+              top: dollFeetRow * widget.side / 48 - feet * k,
+              width: fw * k,
+              height: image.height * k,
+              child: PixelSnap(
+                  child: CustomPaint(
+                      painter:
+                          _FramePainter(image, walk.frames, walk.frameAt(t))))),
+        ]));
+  }
 }

@@ -682,7 +682,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       return true;
     }
     final from = _merchantFrom.putIfAbsent(key, DateTime.now);
-    final left = towerGuestArrivalMs(stage) -
+    final left = towerGuestArrivalMs(stage,
+            heroSpeed: towerBonfireHeroSpeed(NativeHeroScope.of(context))) -
         DateTime.now().difference(from).inMilliseconds;
     if (left <= 0) return true;
     _merchantHint?.cancel();

@@ -231,10 +231,10 @@ class InkHeroBand extends StatelessWidget {
               left: 14,
               bottom: 8,
               child: NativeHeroScope.of(context) != null
-                  ? NativeHeroPicture(
+                  ? NativeWalkIn(
                       figure: NativeHeroScope.of(context)!,
-                      direction: 'east',
-                      side: 84)
+                      side: 84,
+                      delayMs: 400)
                   : raceId.isEmpty
                       ? InkFigure(sprite, size: 84)
                       : HeroAnim(

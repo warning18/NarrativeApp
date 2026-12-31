@@ -251,9 +251,14 @@ Rect towerGuestSeatRect(Size size, int band, {bool stands = false}) {
 /// stands at his place (ms after the stage opens): the hero's walk in and sit,
 /// a breath, then his own walk (the timings of TowerBonfireStage). The floor
 /// screen holds the "tap the merchant" plate until then.
-int towerGuestArrivalMs(Size size) {
+/// The hero's walking pace by the fire (pixels a second): a native walk's
+/// own (its feet's pace at the fire's scale), else the old 120.
+double towerBonfireHeroSpeed(NativeHeroFigure? native) =>
+    native?.walkEast?.speedAt(_k * native.scale) ?? 120;
+
+int towerGuestArrivalMs(Size size, {double heroSpeed = 120}) {
   final heroHome = size.width / 2 - 88;
-  final walkMs = (heroHome + 36) / 120 * 1000;
+  final walkMs = (heroHome + 36) / heroSpeed * 1000;
   return (walkMs + 150 + 9 * 110 + 500 + 1600).round();
 }
 
@@ -474,6 +479,10 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
           .then((s) => mounted ? setState(() => _hero = s) : null);
       _loadSheet(stand, 0)
           .then((s) => mounted ? setState(() => _nativeStand = s) : null);
+      if (native.walkEast case final walk?) {
+        _loadSheet(walk.asset, 0, walk.width ?? native.width)
+            .then((s) => mounted ? setState(() => _walk = s) : null);
+      }
       return;
     }
     _loadSheet(
@@ -556,9 +565,15 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   ? fireAt - 88
                   : dx + (ground.dx - 0.17) * 360 * s;
               const startX = -36.0;
+              // A native walk slides at its own feet's pace.
+              final nativeWalk = _native?.walkEast;
+              final walkSpeed = nativeWalk != null
+                  ? nativeWalk.speedAt(_k * _native!.scale)
+                  : _walkSpeed;
+              final exitSpeed = nativeWalk != null ? walkSpeed : _exitSpeed;
               final walkMs = widget.keeperSheet != null
                   ? 0.0
-                  : (heroHome - startX) / _walkSpeed * 1000;
+                  : (heroHome - startX) / walkSpeed * 1000;
               _walkMs = walkMs;
               var heroX = heroHome;
               var sheet = _hero;
@@ -577,13 +592,17 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                       .clamp(0, _sitFrames - 1);
                 } else {
                   walking = true;
-                  heroX = heroHome + (leaveMs - standing) / 1000 * _exitSpeed;
-                  frame = ((leaveMs - standing) ~/ 130) % 6;
+                  heroX = heroHome + (leaveMs - standing) / 1000 * exitSpeed;
+                  frame = nativeWalk != null
+                      ? nativeWalk.frameAt(leaveMs - standing)
+                      : ((leaveMs - standing) ~/ 130) % 6;
                 }
               } else if (ms < walkMs) {
                 walking = true;
-                heroX = startX + ms / 1000 * _walkSpeed;
-                frame = (ms ~/ 130) % 6;
+                heroX = startX + ms / 1000 * walkSpeed;
+                frame = nativeWalk != null
+                    ? nativeWalk.frameAt(ms)
+                    : (ms ~/ 130) % 6;
               } else {
                 frame = ((ms - walkMs - 150) ~/ 110).clamp(0, _sitFrames - 1);
                 if (frame == _sitFrames - 1) {
@@ -599,8 +618,12 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                 // A native figure: its still at its display scale, its side
                 // view sliding in and out.
                 heroK = _k * native.scale;
-                if (walking && _nativeStand != null) sheet = _nativeStand;
-                frame = 0;
+                if (walking && _walk != null) {
+                  sheet = _walk;
+                } else {
+                  if (walking && _nativeStand != null) sheet = _nativeStand;
+                  frame = 0;
+                }
               } else if (walking) {
                 if (_walk != null) {
                   sheet = _walk;
