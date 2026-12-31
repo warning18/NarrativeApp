@@ -17535,6 +17535,61 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Comes back if a foe falls before your next turn.',
     AppLanguage.fr: 'Revient si un ennemi tombe avant votre prochain tour.',
   },
+
+  // The Tower's peoples (2.10.565, Narrative's peoples-tower-texts.md): the
+  // people card on a climb under the peoples' rules; the story keeps its own.
+  'tower_people_goblin_name': {
+    AppLanguage.en: 'Goblin',
+    AppLanguage.fr: 'Gobelin',
+  },
+  'tower_people_goblin_tag': {
+    AppLanguage.en: 'Tinkerer',
+    AppLanguage.fr: 'Bricoleur',
+  },
+  'tower_people_goblin_playstyle': {
+    AppLanguage.en: 'Tough little tinkerer: extra health and armour',
+    AppLanguage.fr: 'Petit bricoleur coriace : plus de santé et d’armure',
+  },
+  'tower_people_goblin_desc': {
+    AppLanguage.en:
+        'Tireless inventors, curious about everything. They take the knocks and keep tinkering.',
+    AppLanguage.fr:
+        'Inventeurs infatigables, curieux de tout. Ils encaissent les coups et continuent de bricoler.',
+  },
+  'tower_people_troll_name': {
+    AppLanguage.en: 'Troll',
+    AppLanguage.fr: 'Troll',
+  },
+  'tower_people_troll_tag': {
+    AppLanguage.en: 'Mighty',
+    AppLanguage.fr: 'Puissant',
+  },
+  'tower_people_troll_playstyle': {
+    AppLanguage.en: 'Strong and enduring, wise by nature',
+    AppLanguage.fr: 'Fort et endurant, sage par nature',
+  },
+  'tower_people_troll_desc': {
+    AppLanguage.en: 'Tattooed seers, strong and enduring, wise by nature.',
+    AppLanguage.fr: 'Devins tatoués, forts et endurants, sages par nature.',
+  },
+  'tower_people_naga_name': {
+    AppLanguage.en: 'Naga',
+    AppLanguage.fr: 'Naga',
+  },
+  'tower_people_naga_tag': {
+    AppLanguage.en: 'Quick',
+    AppLanguage.fr: 'Vif',
+  },
+  'tower_people_naga_playstyle': {
+    AppLanguage.en: 'Quick and lucky, reads the water; frail if caught',
+    AppLanguage.fr: 'Vif et chanceux, lit l’eau ; fragile si on l’attrape',
+  },
+  'tower_people_naga_desc': {
+    AppLanguage.en:
+        'Calm sea folk who draw on water, ground and trees. Quick and sharp-eyed, but frail.',
+    AppLanguage.fr:
+        'Peuple calme de la mer, qui puise dans l’eau, la terre et les arbres. Vif et perspicace, mais frêle.',
+  },
   'glossary_hero_sheet': {
     AppLanguage.en: 'Hero sheet',
     AppLanguage.fr: 'Fiche du héros',

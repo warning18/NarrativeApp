@@ -189,6 +189,10 @@ void main() {
     await settleRounds(t, rounds: 25, realMs: 60);
     // The doll stands on the dwarf (the goblin), the Carver its stand-in.
     expect(find.byKey(const Key('native_hero_south')), findsOneWidget);
+    // The Tower's words for the people (Narrative's layer) and its emblem.
+    expect(find.textContaining('Tinkerer'), findsWidgets);
+    expect(find.textContaining('Tough little tinkerer'), findsWidgets);
+    expect(find.textContaining('Sturdy'), findsNothing);
     // The next people, the elf (the Naga): front and back only, a drag
     // turns between them.
     await t.tap(find.byIcon(Icons.chevron_right).first);

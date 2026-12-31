@@ -71,6 +71,28 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
 
   bool get _tower => widget.onChosen != null;
 
+  /// A climb under the peoples' rules (rules 39): the dwarf, the orc and
+  /// the elf are the Tower's Goblin, Troll and Naga on the choice.
+  bool get _peoples =>
+      _tower && (towerPeopleSkillsLive || nativeHeroFiguresForTests);
+
+  /// The Tower's peoples' words and emblems (Narrative's Tower layer), by
+  /// race id.
+  Map<String, Map<String, String>> _towerPeoples() => {
+        for (final (id, people) in const [
+          ('dwarf', 'goblin'),
+          ('orc', 'troll'),
+          ('elf', 'naga'),
+        ])
+          id: {
+            'raceName': tr(ref, 'tower_people_${people}_name'),
+            'tag': tr(ref, 'tower_people_${people}_tag'),
+            'playstyle': tr(ref, 'tower_people_${people}_playstyle'),
+            'description': tr(ref, 'tower_people_${people}_desc'),
+            'visualAsset': 'tower_$people.png',
+          },
+      };
+
   static const _lastRaceKey = 'tower_last_race';
   static const _lastCallingKey = 'tower_last_calling';
 
@@ -195,6 +217,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     // (Flurry, the Trail), and their lines say so (#1756).
     final book = _tower
         ? story.forTower(
+            peoples: _peoples ? _towerPeoples() : const {},
             playstyles: widget.descent
                 ? {
                     for (final id in const ['rogue', 'ranger'])
@@ -363,8 +386,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           id: '$_step$shown',
           people: people,
           calling: stageCalling,
-          native: nativeHeroFigureOf(people, stageCalling,
-              peoples: _tower && towerPeopleSkillsLive),
+          native: nativeHeroFigureOf(people, stageCalling, peoples: _peoples),
           index: shownAt,
           count: ids.length,
           onStep: (d) => setState(() {

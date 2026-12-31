@@ -5,6 +5,7 @@
 // art/handoff/warriors-stills/SIZES.md), nearest-neighbour, its origin on a
 // whole device pixel so the pixels stay put. Every other figure is drawn as
 // before: this only answers for the figures listed here.
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -209,7 +210,8 @@ class NativeHeroPicture extends StatelessWidget {
       required this.side,
       this.opacity = 1,
       this.roomAbove = true,
-      this.byHead = false});
+      this.byHead = false,
+      this.fitInside = false});
 
   final NativeHeroFigure figure;
   final String direction;
@@ -224,10 +226,17 @@ class NativeHeroPicture extends StatelessWidget {
   /// A portrait: the head where the doll's head was (row 3), not the feet.
   final bool byHead;
 
+  /// A figure alone in a fixed box (the choice's turning doll): drawn no
+  /// taller than the box holds above the doll's feet row.
+  final bool fitInside;
+
   @override
   Widget build(BuildContext context) {
     final k = side / 48;
-    final s = k * figure.scale;
+    final s = fitInside
+        ? math.min(k * figure.scale,
+            dollFeetRow * k / (figure.feetRow - figure.headRow))
+        : k * figure.scale;
     final w = figure.width * s, h = figure.height * s;
     final top = byHead
         ? 3 * k - figure.headRow * s

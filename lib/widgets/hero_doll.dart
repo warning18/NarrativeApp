@@ -201,7 +201,11 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     Widget picture() {
       if (native != null) {
         return NativeHeroPicture(
-            figure: native, direction: native.turn(_dir), side: 192);
+            figure: native,
+            direction: native.turn(_dir),
+            side: 192,
+            roomAbove: false,
+            fitInside: true);
       }
       if (figure.silhouette) {
         return Stack(alignment: Alignment.center, children: [
