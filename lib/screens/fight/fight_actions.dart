@@ -129,16 +129,26 @@ extension _FightActions on _FightScreenState {
     final cost = _baseSpellCost(spell);
     // Two Hands: once a round, a spell of another element than the last
     // costs 1 less.
-    return _drawerStarters
+    final paid = _drawerStarters
         ? drawerTwoHandsCost(cost, spell.element,
             lastElement: _drawerLastElement, used: _drawerHandsUsed)
         : cost;
+    // The Penitents' oath (rules 38): a spell costs less mana.
+    return widget.modifiers.towerOath?.spellCost(paid) ?? paid;
   }
 
   /// Whether the player can pay for [spell] now: the pool, or Open Vein's
   /// health for the one mana it is short of.
   bool _canPaySpell(SpellSpec spell) =>
-      _mana >= _spellCost(spell) || _veinPays(spell);
+      _oathSpellHealthOk && (_mana >= _spellCost(spell) || _veinPays(spell));
+
+  /// The Penitents' oath (rules 38): no spell that would leave the hero at
+  /// its health price or under.
+  bool get _oathSpellHealthOk {
+    final price = widget.modifiers.towerOath?.spellHealth ?? 0;
+    return price == 0 ||
+        _party.firstWhere((m) => m.isPlayer).currentHealth > price;
+  }
 
   /// Whether Open Vein pays the last mana of [spell] (drawer_core.dart).
   bool _veinPays(SpellSpec spell) =>
@@ -426,7 +436,11 @@ extension _FightActions on _FightScreenState {
     _advanceBossPhases(entries, lang, skills);
     if (hitsLanded > 0) {
       final before = _momentum;
-      _momentum = min(_momentumNeeded, _momentum + hitsLanded);
+      // The Crows' oath (rules 38): it builds faster.
+      _momentum = min(
+          _momentumNeeded,
+          _momentum +
+              hitsLanded * (widget.modifiers.towerOath?.momentumRate ?? 1));
       if (before < _momentumNeeded && _momentum >= _momentumNeeded) {
         entries.add(
             _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info));
@@ -446,6 +460,11 @@ extension _FightActions on _FightScreenState {
     } else {
       // The session takes it when the fight ends (v1.713).
       final cost = _spellCost(spell);
+      // The Penitents' oath (rules 38): the spell's health price.
+      final price = widget.modifiers.towerOath?.spellHealth ?? 0;
+      if (price > 0) {
+        player.currentHealth = max(1, player.currentHealth - price);
+      }
       if (_mana < cost) {
         // Open Vein: the mana the pool is short of, paid in health.
         _drawerVeinUsed = true;
@@ -456,7 +475,13 @@ extension _FightActions on _FightScreenState {
       }
       _drawerChanged();
       if (_drawerStarters) {
-        if (cost < _baseSpellCost(spell)) _drawerHandsUsed = true;
+        // Two Hands' own saving, not the oath's (rules 38).
+        final base = _baseSpellCost(spell);
+        if (drawerTwoHandsCost(base, spell.element,
+                lastElement: _drawerLastElement, used: _drawerHandsUsed) <
+            base) {
+          _drawerHandsUsed = true;
+        }
         _drawerLastElement = spell.element;
       }
       // The Kindler (kindler_core.dart): a spell cast feeds the Watchfire.

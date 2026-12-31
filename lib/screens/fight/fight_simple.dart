@@ -1344,6 +1344,72 @@ extension _FightSimple on _FightScreenState {
 
   /// A fighter's statuses as the plates draw them: an icon, the turns left,
   /// the name for a long press.
+  /// Oaths v2 on a foe's plate: the Mire's poison says how high it stacks
+  /// ("2/4") in the Mire's colour, with its sign.
+  List<FightPlateStatus> _oathFoeMarks(List<FightPlateStatus> marks) {
+    final live = _oathLive;
+    if (live == null || live.oath != TowerOath.mire) return marks;
+    final sign = towerOathColour(ref, live.oath.name);
+    return [
+      for (final m in marks)
+        m.icon == Icons.science_outlined
+            ? m.withOath(cap: live.mireCap ?? 0, sign: sign)
+            : m,
+    ];
+  }
+
+  /// Oaths v2 on the hero's plate, discreet, in the sworn clan's colour: the
+  /// Compact's Riposte waiting ("+5" by a shield) while it waits, the Crows'
+  /// Momentum (its three steps to the burst, and the hits it still holds
+  /// through). Nothing for the other oaths (their gain is in the numbers).
+  List<FightPlateStatus> _oathHeroMarks() {
+    final live = _oathLive;
+    if (live == null) return const [];
+    final sign = towerOathColour(ref, live.oath.name);
+    switch (live.oath) {
+      case TowerOath.compact:
+        if (live.riposteReady <= 0) return const [];
+        return [
+          FightPlateStatus(
+              icon: Icons.shield,
+              count: live.riposteReady,
+              prefix: '+',
+              color: sign,
+              sign: sign,
+              tip: tr(ref, 'tower_oath_tip_riposte')),
+        ];
+      case TowerOath.crows:
+        return [
+          FightPlateStatus(
+              icon: Icons.keyboard_double_arrow_right,
+              count: 0,
+              color: sign,
+              tip: tr(ref, 'tower_oath_tip_momentum'),
+              custom: Row(
+                  key: const Key('fight_oath_momentum'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.keyboard_double_arrow_right,
+                        size: 12, color: sign),
+                    for (var i = 0; i < 3; i++)
+                      Padding(
+                          padding: const EdgeInsets.only(right: 1),
+                          child:
+                              FightOathSign(sign, filled: i < live.momentum)),
+                    if (live.holdsLeft > 0) ...[
+                      const SizedBox(width: 3),
+                      Icon(Icons.shield_outlined, size: 12, color: sign),
+                      Text('${live.holdsLeft}',
+                          style: fightPlateText(11,
+                              color: sign, weight: FontWeight.w800)),
+                    ],
+                  ])),
+        ];
+      default:
+        return const [];
+    }
+  }
+
   List<FightPlateStatus> _plateStatuses(List<StatusEffect> effects) => [
         for (final s in effects)
           FightPlateStatus(
@@ -1541,7 +1607,7 @@ extension _FightSimple on _FightScreenState {
                       next: _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
-                      statuses: _plateStatuses(e.statusEffects),
+                      statuses: _oathFoeMarks(_plateStatuses(e.statusEffects)),
                       guard: e.guard,
                       guardTip: tr(ref, 'effect_block_label'),
                       aimed: foeAimedKey == e.key,
@@ -1609,7 +1675,10 @@ extension _FightSimple on _FightScreenState {
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
                   gain: aimOn && !heroStrikes ? (heroPreview?.healing ?? 0) : 0,
-                  statuses: _plateStatuses(hero.statusEffects),
+                  statuses: [
+                    ..._plateStatuses(hero.statusEffects),
+                    ..._oathHeroMarks(),
+                  ],
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   // A tap: what acts on him now (562); a long press: his

@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/fight/fight_glossary_view.dart'
+    show GlossaryScope;
 import 'package:narrative_data_app/screens/fight/fight_page_parts.dart'
     show FightFoePlate;
 import 'package:narrative_data_app/screens/fight_screen.dart'
@@ -101,5 +103,15 @@ void main() {
     await scene.tick(8);
     expect(find.byKey(const Key('glossary_row_frenzied')), findsOneWidget,
         reason: 'Back returns to the list');
+  });
+
+  test('the glossary lists the sworn oath only, and none without one', () {
+    const sworn = GlossaryScope(calling: 'mage', oath: 'mire');
+    final ids = sworn.items.map((i) => i.id).toList();
+    expect(ids.where((i) => i.startsWith('oath_')), ['oath_mire']);
+    expect(ids, containsAll(['ink', 'brittle_page']));
+    expect(ids, isNot(contains('fury')));
+    const none = GlossaryScope(calling: 'mage');
+    expect(none.items.where((i) => i.id.startsWith('oath_')), isEmpty);
   });
 }

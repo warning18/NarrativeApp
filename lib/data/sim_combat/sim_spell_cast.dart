@@ -236,9 +236,16 @@ int _castSpellIfWorth(
   WeatherEffects? sky,
   bool drawerStarters = false,
   _RimeHooks? rime,
+  TowerOathTerms? oath,
 }) {
   final living = ens.where((e) => e.isAlive).toList();
-  if (c.knownSpells.isEmpty || living.isEmpty || c.mana <= 0) return 0;
+  if (c.knownSpells.isEmpty || living.isEmpty || c.mana <= 0) {
+    return 0;
+  }
+  // The Penitents' oath: a spell's health price; none is cast that would
+  // leave the hero under it.
+  final price = oath?.spellHealth ?? 0;
+  if (price > 0 && c.currentHealth <= price) return 0;
 
   int baseCostOf(SpellSpec spell) =>
       max(
@@ -251,10 +258,15 @@ int _castSpellIfWorth(
       simSpellStep * simSpellsThisRound;
   // Two Hands: once a round, a spell of another element than the last
   // costs 1 less.
-  int costOf(SpellSpec spell) => drawerStarters
-      ? drawerTwoHandsCost(baseCostOf(spell), spell.element,
-          lastElement: simDrawerLastElement, used: simDrawerHandsUsed)
-      : baseCostOf(spell);
+  int costOf(SpellSpec spell) {
+    final cost = drawerStarters
+        ? drawerTwoHandsCost(baseCostOf(spell), spell.element,
+            lastElement: simDrawerLastElement, used: simDrawerHandsUsed)
+        : baseCostOf(spell);
+    // The Penitents' oath (rules 38): a spell costs less mana.
+    return oath?.spellCost(cost) ?? cost;
+  }
+
   // Open Vein: the one mana the pool is short of, paid in health.
   bool vein(SpellSpec spell) =>
       drawerStarters &&
@@ -279,6 +291,8 @@ int _castSpellIfWorth(
   }
 
   void cast(SpellSpec spell) {
+    // The Penitents' oath: the spell's health price.
+    if (price > 0) c.currentHealth = max(1, c.currentHealth - price);
     final cost = costOf(spell);
     if (c.mana < cost) {
       simDrawerVeinUsed = true;
@@ -288,7 +302,13 @@ int _castSpellIfWorth(
       c.mana -= cost;
     }
     if (drawerStarters) {
-      if (cost < baseCostOf(spell)) simDrawerHandsUsed = true;
+      // Two Hands' own saving, not the oath's (rules 38).
+      final base = baseCostOf(spell);
+      if (drawerTwoHandsCost(base, spell.element,
+              lastElement: simDrawerLastElement, used: simDrawerHandsUsed) <
+          base) {
+        simDrawerHandsUsed = true;
+      }
       simDrawerLastElement = spell.element;
     }
     casts[spell.id] = (casts[spell.id] ?? 0) + 1;

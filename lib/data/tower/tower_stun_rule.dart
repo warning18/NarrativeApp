@@ -34,11 +34,32 @@ const Map<String, double> descentStunFoeHealth = {
   'ranger': 1.01,
 };
 
-/// What [run]'s stun rule times the health of every foe on its floor.
-double towerStunFoeHealthOf(TowerRun run) =>
-    !run.stunRule || run.floor < towerStunFoeHealthFrom
-        ? 1.0
-        : (run.isDescent
-                ? descentStunFoeHealth
-                : towerStunFoeHealth)[run.professionId] ??
-            1.0;
+/// Rules 38's counterweight (2.10.564, the user's choice of 30 December
+/// 2026, "option 1"): on a Tower climb begun with the oaths
+/// (TowerRun.oathTerms), from floor 6 on, every foe has this much more
+/// health again, by the hero's calling, sworn or not. It brings the careful
+/// mage, the careful cleric and the new player back under their limits; the
+/// rogue's is unchanged. Old climbs and the Descent keep theirs.
+const Map<String, double> towerOathFoeHealth = {
+  'warrior': 1.03,
+  'mage': 1.05,
+  'rogue': 1.0,
+  'cleric': 1.02,
+  'ranger': 1.03,
+};
+
+/// What [run]'s stun rule times the health of every foe on its floor, and
+/// rules 38's counterweight on top ([towerOathFoeHealth]).
+double towerStunFoeHealthOf(TowerRun run) {
+  if (run.floor < towerStunFoeHealthFrom) return 1.0;
+  final stun = !run.stunRule
+      ? 1.0
+      : (run.isDescent
+              ? descentStunFoeHealth
+              : towerStunFoeHealth)[run.professionId] ??
+          1.0;
+  final oath = run.oathTerms && !run.isDescent
+      ? towerOathFoeHealth[run.professionId] ?? 1.0
+      : 1.0;
+  return stun * oath;
+}

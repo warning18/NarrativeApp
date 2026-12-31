@@ -40,15 +40,17 @@ import 'support/tower_panel.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  TowerRun climb({int seed = 3, int floor = 1, int crest = 0}) => towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          clanId: 'vigil',
-          unlocksOwned: 0,
-          events: towerEventsLive,
-          data: data)
-      .copyWith(floor: floor, crest: crest);
+  TowerRun climb({int seed = 3, int floor = 1, int crest = 0, int? rules}) =>
+      towerStart(
+              seed: seed,
+              rules: rules ?? towerRulesLive,
+              raceId: 'human',
+              professionId: 'warrior',
+              clanId: 'vigil',
+              unlocksOwned: 0,
+              events: towerEventsLive,
+              data: data)
+          .copyWith(floor: floor, crest: crest);
 
   TowerRun brimming(TowerRun run) => run.copyWith(levelUps: {
         6: const [TowerReward(TowerRewardKind.rare, id: towerRareOverflow)]
@@ -273,7 +275,11 @@ void main() {
     // Power Strike on the first Attack face of the starting die, then a
     // clan's die in play, Spare die held.
     TowerRun held() {
-      final bagged = climb(floor: 9, crest: 8).copyWith(taken: {
+      // Sworn at the start on rules 37, the last before the oaths: the
+      // clan's die is in the bag from floor 1 (on rules 38 it waits for
+      // step II, the floor-15 guardian).
+      final bagged = climb(floor: 9, crest: 8, rules: towerOathTermsRules - 1)
+          .copyWith(taken: {
         0: const TowerReward(TowerRewardKind.clanOath, id: 'vigil'),
       }, levelUps: {
         6: const [

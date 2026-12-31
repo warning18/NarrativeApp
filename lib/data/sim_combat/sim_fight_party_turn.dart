@@ -44,6 +44,17 @@ extension _SimFightPartyTurn on _SimFight {
       c.currentHealth = max(0, c.currentHealth - poison);
     }
     if (c.isKnockedOut) return finish(false);
+    // The Vigil's oath (rules 38): a heal as the round opens.
+    final vigil = oath?.roundHeal ?? 0;
+    oathStat('rounds');
+    if (vigil > 0) {
+      final before = c.currentHealth;
+      c.currentHealth = min(c.maxHealth, c.currentHealth + vigil);
+      if (c.currentHealth > before) {
+        oathStat('gainActs');
+        oathStat('gainAmt', c.currentHealth - before);
+      }
+    }
     // The stun rule: a round lost, the next one is played.
     if (stunRule && stunned) {
       c.statusEffects = withoutLostTurn(c.statusEffects);
@@ -192,6 +203,7 @@ extension _SimFightPartyTurn on _SimFight {
           spellDiscount: has(Spec.tempestToll) ? mods.spellDiscount : 0,
           fireReactionTimes: has(Spec.doubleKindling) ? 2 : 1,
           lingeringHex: has(Spec.lingeringHex),
+          oath: oath,
           // Each foe a damage spell lands on: the Tempest's toll, and with
           // the app's fight (simMomentum) a point of momentum, as the fight
           // screen's spell cast (fight_actions.dart: hitsLanded++).
@@ -200,7 +212,10 @@ extension _SimFightPartyTurn on _SimFight {
                   if (has(Spec.tempestToll) && mods.spellsSteal) {
                     specGold += ledgerStealGold;
                   }
-                  if (simMomentum && momentum < simMomentumNeeded) momentum++;
+                  if (simMomentum) {
+                    momentum = min(simMomentumNeeded,
+                        momentum + (oath?.momentumRate ?? 1));
+                  }
                 }
               : null,
           sky: weather,
@@ -345,7 +360,9 @@ extension _SimFightPartyTurn on _SimFight {
       bonusRolls = bonusRollsNext;
       bonusRollsNext = 0;
     }
-    final maxRolls = _maxRolls + (simBonusRolls ? bonusRolls : 0);
+    // The Dominion's oath (rules 38): a roll fewer, never under one.
+    final maxRolls = max(1,
+        _maxRolls + (simBonusRolls ? bonusRolls : 0) - (oath?.rollsLess ?? 0));
     var redraw = false;
     var again = false;
     final drawer = drawerCoreFor(c.professionId);
@@ -641,6 +658,8 @@ extension _SimFightPartyTurn on _SimFight {
         if (again) feet(face);
       }
     } while (again);
+    // Studies: the Dominion's cost bites when the hero ran out of rolls.
+    if ((oath?.rollsLess ?? 0) > 0 && rolls >= maxRolls) oathStat('costActs');
     // Tests only: an unset Empty Face kept with a roll left (a Tracker at
     // full Aim keeps what it rolls, its Aim at stake).
     if (!spareTurn &&
@@ -730,6 +749,17 @@ extension _SimFightPartyTurn on _SimFight {
           firstRound: rounds == 1,
         ),
       );
+    }
+    // The Dominion's oath (rules 38): an Attack face hits harder.
+    final oathBonus = attack
+        ? oath?.attackBonus ?? 0
+        : face.type == 'Skill'
+            ? oath?.skillBonus ?? 0
+            : 0;
+    damageBase += oathBonus;
+    if (oathBonus > 0) {
+      oathStat('gainActs');
+      oathStat('gainAmt', oathBonus);
     }
     // The Relicbreaker's mana makes a sure critical of the strike.
     final sureCrit = has(Spec.relicbreaker) &&
@@ -1013,6 +1043,12 @@ extension _SimFightPartyTurn on _SimFight {
       dealt = ctx.blow(dealt, rounds,
           byParty: true, element: element, bossFight: bossFlags.any((b) => b));
     }
+    // The Vigil's oath (rules 38): the hero's hits deal less.
+    if (oath != null) dealt = oath!.hitAfterCost(dealt);
+    // The Compact's riposte: the store rides the hero's hit, spent once the
+    // hit lands (below).
+    final riposte = oath?.riposteFrom(oathStore) ?? 0;
+    if (dealt > 0) dealt += riposte;
     if (pain) {
       final cost = painCost(
         maxHealth: c.maxHealth,
@@ -1076,11 +1112,35 @@ extension _SimFightPartyTurn on _SimFight {
             )
           : target.takeHit(struck, element, pierce: pierce);
       if (landed > 0) crowsHits++;
+      if (landed > 0 && riposte > 0) {
+        oathStore = 0;
+        oathStat('gainActs');
+        oathStat('gainAmt', riposte);
+      }
+      if (landed > 0) oathStat('dealt', landed);
+      // The Mire's oath (rules 38): the hero's hit poisons.
+      if (landed > 0 && (oath?.poisonOnHit ?? 0) > 0 && target.isAlive) {
+        oathStat('gainActs');
+        oathStat('gainAmt', oath!.poisonOnHit);
+        target.statusEffects = applyStatusEffect(
+            target.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: oathMirePoisonTurns,
+                magnitude: oathMirePoisonAfter(
+                    target.statusEffects
+                        .where((e) => e.type == StatusEffectType.poison)
+                        .fold<int>(0, (m, e) => max(m, e.magnitude)),
+                    oath!.poisonOnHit)));
+      }
       // The app's fight (simMomentum): a strike that lands builds the
       // momentum, one a blow (an Inker's two Flurry hits are one strike, as
       // the screen merges them); a blow stopped whole builds none.
       if (simMomentum && landed > 0) {
-        final int blows = extras.strikes < 1 ? 1 : extras.strikes;
+        // The Crows' oath (rules 38): it builds faster.
+        final int blows = (extras.strikes < 1 ? 1 : extras.strikes) *
+            (oath?.momentumRate ?? 1);
+        if ((oath?.momentumRate ?? 1) > 1) oathStat('gainActs');
         momentum = momentum + blows > simMomentumNeeded
             ? simMomentumNeeded
             : momentum + blows;

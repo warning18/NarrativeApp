@@ -184,6 +184,9 @@ TowerRun descentStart({
     // Rules 37's quiet start, for a descent begun on rules 37 or later.
     if (descentClearStartOverride ?? asked >= towerClearStartRules)
       'clearStart': true,
+    // Rules 38's oaths, for a descent begun on rules 38 or later.
+    if (descentOathTermsOverride ?? asked >= towerOathTermsRules)
+      'oathTerms': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
@@ -399,6 +402,11 @@ bool? descentConditionToldOverride;
 /// clear first stretch, TowerRun.clearStart); null, by its rules.
 @visibleForTesting
 bool? descentClearStartOverride;
+
+/// Tests only: false begins a descent as one begun before rules 38 (its
+/// old oath, TowerRun.oathTerms); null, by its rules.
+@visibleForTesting
+bool? descentOathTermsOverride;
 
 /// The battlefield condition [node]'s fight on [run]'s map is fought under,
 /// told before it (v2.10.541, TowerRun.descentConditionTold; the user's yes):

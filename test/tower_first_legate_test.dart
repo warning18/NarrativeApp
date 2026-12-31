@@ -103,6 +103,10 @@ void main() {
         // 2.10.544 (#1978: a gear pouch holds what it says late in a climb; QA's OK): was 9 / 7 / 3488.
         // 2.10.550, rules 37 (floors 1 to 5 under a clear sky; QA's OK): was
         // 9 / 8 / 3487.
-        (wall: 8, top: 7, floorSum: 3486));
+        // 2.10.561, rules 38 (the oaths; rules 37 gives the old pin exactly;
+        // QA's OK): was 8 / 7 / 3486.
+        // 2.10.564, rules 38's counterweight (the user's option 1; QA's OK):
+        // was 8 / 14 / 3620.
+        (wall: 8, top: 10, floorSum: 3477));
   });
 }

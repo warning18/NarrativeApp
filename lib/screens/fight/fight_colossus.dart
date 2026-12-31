@@ -287,7 +287,8 @@ extension _FightColossus on _FightScreenState {
             count: foe.guard,
             color: fxGuard,
             tip: tr(ref, 'effect_block_label'))),
-      for (final s in _plateStatuses(foe.statusEffects)) FightStatusChip(s),
+      for (final s in _oathFoeMarks(_plateStatuses(foe.statusEffects)))
+        FightStatusChip(s),
     ];
     final heroArmour = _armourMeterOn
         ? hero.armourMeter
@@ -311,6 +312,8 @@ extension _FightColossus on _FightScreenState {
             color: fxGuard,
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _plateStatuses(hero.statusEffects)) FightStatusChip(s),
+      // Oaths v2: the Riposte waiting, the Crows' Momentum.
+      for (final s in _oathHeroMarks()) FightStatusChip(s),
     ];
     final elements = foe.isAlive ? _elementMarks(foe) : const <FightMark>[];
     final foesTurn = _foeTurn || _foePhase || _foeActing != null;

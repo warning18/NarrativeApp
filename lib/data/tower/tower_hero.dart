@@ -3,6 +3,7 @@
 // gave, the cards it took), so the save holds no character and a reload
 // can never drift from the run.
 
+import 'tower_oath_terms.dart' show descentOathGrowDepths, towerOathGrowFloors;
 import 'tower_mastery.dart' show towerMasteryDiceTable;
 import 'tower_bargains.dart'
     show towerApplyFreshBargains, towerBargainCutGivesStat;
@@ -252,7 +253,7 @@ void _towerTakePickOn(SimCharacter hero, StatPickOffer pick) {
 /// [merge]: the climb plays the merges' rules (TowerRun.mergeRules): a fuse
 /// gives the Tower's copy of its skill.
 void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
-    {bool bag = false, bool merge = false}) {
+    {bool bag = false, bool merge = false, bool oathDie = true}) {
   switch (reward.kind) {
     case TowerRewardKind.die:
       _takeDie(hero, reward.id, data, bag: bag);
@@ -276,6 +277,8 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     case TowerRewardKind.clanOath:
       // Sworn: the clan's die at once (the user's call: in the bag, with
       // [bag]); its standing is the session's (towerSessionOf).
+      // (Rules 38: at step II instead, towerHeroOf.)
+      if (!oathDie) break;
       if (towerClanDieOf(reward.id, data.dice) case final die?) {
         _takeDie(hero, die, data, bag: bag);
       }
@@ -497,6 +500,23 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     floor--;
   }
   late SimCharacter hero;
+  // Rules 38: an oath sworn before step II's floor (the
+  // guardian of floor 15, a descent's depth 12) brings its die there.
+  final dieAt = run.oathTerms
+      ? (run.isDescent ? descentOathGrowDepths : towerOathGrowFloors).first
+      : 0;
+  void oathDieDue(int floor) {
+    if (dieAt == 0 || floor != dieAt) return;
+    for (final f in run.taken.keys) {
+      final card = run.taken[f]!;
+      if (f < dieAt && card.kind == TowerRewardKind.clanOath) {
+        if (towerClanDieOf(card.id, data.dice) case final die?) {
+          _takeDie(hero, die, data, bag: bag);
+        }
+      }
+    }
+  }
+
   if (floor >= 0) {
     hero = built[keys[floor]]!.copy();
     pick = 0;
@@ -513,7 +533,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     hero.rankFloor = run.rankFloor;
     // A clan sworn at the start: its oath on floor 0 (towerStart).
     if (run.taken[0] case final oath?) {
-      towerApplyReward(hero, oath, data, bag: bag, merge: run.mergeRules);
+      towerApplyReward(hero, oath, data,
+          bag: bag, merge: run.mergeRules, oathDie: dieAt == 0);
     }
     // Old friend's gear (rules 4), worn from the start.
     if (run.startGear case final gear?) {
@@ -546,8 +567,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         }
       }
       if (run.taken[floor] case final card?) {
-        towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
+        towerApplyReward(hero, card, data,
+            bag: bag, merge: run.mergeRules, oathDie: floor >= dieAt);
       }
+      oathDieDue(floor);
       for (final card in run.levelUps[floor] ?? const <TowerReward?>[]) {
         if (card == null) continue;
         towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
@@ -596,8 +619,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     towerWearSpoils(hero, run.spoils[floor] ?? const [], data);
     final card = run.taken[floor];
     if (card != null) {
-      towerApplyReward(hero, card, data, bag: bag, merge: run.mergeRules);
+      towerApplyReward(hero, card, data,
+          bag: bag, merge: run.mergeRules, oathDie: floor >= dieAt);
     }
+    oathDieDue(floor);
     // The boon bought at the stall on this floor's landing (v2.10.0).
     if (run.stallBoons[floor] case final boon?) {
       towerApplyReward(hero, boon, data, bag: bag, merge: run.mergeRules);

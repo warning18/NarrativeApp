@@ -101,6 +101,9 @@ import 'tower_weather_tag.dart';
 import 'tower_ladder.dart';
 import '../../data/tower/tower_rules4.dart' show towerHexedOf, towerPedlarPrice;
 import '../../theme/icon_sizes.dart';
+import '../../data/tower/tower_oath_terms.dart' show towerOathLevelAt;
+import 'tower_oath_card.dart' show towerOathRoman;
+import 'tower_oath_grows.dart';
 import 'tower_oath_moment.dart';
 import 'tower_rules4_views.dart';
 import 'tower_offer_view.dart';
@@ -197,6 +200,58 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   bool _busy = false;
   bool _resumed = false;
 
+  /// The oath's notice, over whatever page the floor shows (a card to
+  /// place, the fire...), the weather under it.
+  OverlayEntry? _oathNotice;
+  String? _oathWeighed;
+
+  /// Whether the oath grew since its step was last told (once a floor).
+  /// The floor's own panels come first (the landing's pop-in, an ambush's
+  /// banner, a check's die, the pedlar): the notice waits until none is up
+  /// or still to come, so it never stands over one, nor shares its tap.
+  void _weighOathGrowth(TowerRun run, TowerData data) {
+    final at = '${run.seed}:${run.mode.name}:${run.floor}';
+    if (_oathWeighed == at || towerOathStepNow(run) == 0) return;
+    if (!_arrivalLoaded ||
+        _arrivalUp != null ||
+        _ambushUp != null ||
+        _checkRolling != null) {
+      return;
+    }
+    final landing = towerLandingStepOf(run, data);
+    if (landing == TowerLandingStep.pedlar) return;
+    if (landing != null && _arrivalSeen != '${run.seed}:${run.floor}') return;
+    _oathWeighed = at;
+    towerOathGrownSince(run).then((step) {
+      if (!mounted) return;
+      if (step == null) {
+        return;
+      }
+      _oathNotice?.remove();
+      late final OverlayEntry entry;
+      entry = OverlayEntry(
+          builder: (context) => Positioned(
+                left: 8,
+                right: 8,
+                bottom: 8 + MediaQuery.paddingOf(context).bottom,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: TowerOathGrowsNotice(
+                      run: run,
+                      data: data,
+                      step: step,
+                      onDone: () {
+                        if (_oathNotice == entry) _oathNotice = null;
+                        if (entry.mounted) entry.remove();
+                        if (mounted) setState(() {});
+                      }),
+                ),
+              ));
+      _oathNotice = entry;
+      Overlay.of(context).insert(entry);
+    });
+  }
+
   /// The rail, to skip its step on a tap.
   final _ladder = GlobalKey<TowerLadderState>();
 
@@ -248,6 +303,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
   void dispose() {
     labelCallingOverride = _labelCallingBefore;
     _merchantHint?.cancel();
+    if (_oathNotice?.mounted ?? false) _oathNotice!.remove();
     super.dispose();
   }
 
@@ -1170,6 +1226,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
               actions: const [FeedbackSlot()]),
           body: const InkLoading());
     }
+    _weighOathGrowth(run, data);
     // A card held when the screen was left: its question again (once, as
     // the screen opens; a Change since is the player's).
     if (!_heldRestored) {
@@ -1248,6 +1305,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         _bookmark == null;
     _maybePedlar(run, data);
     _maybeArrival(run, data);
+    // Once the landing's panels are decided (and closed), the oath's growth.
+    _weighOathGrowth(run, data);
     // The floor's event (off for a run that plays without them).
     final event = towerEventOf(run, data);
     // An ordinary floor with nothing else on it: the hero sits by a bonfire on
@@ -2757,7 +2816,21 @@ class _SwornRow extends ConsumerWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ClanDisc(faction, size: 28, name: true),
+                        // Oaths v2: the sworn clan and its oath's step
+                        // ("Dominion II").
+                        if (run.oathTerms && id == run.mainClanId) ...[
+                          ClanDisc(faction, size: 28),
+                          const SizedBox(width: 6),
+                          Text(
+                              key: const Key('tower_oath_level'),
+                              tr(ref, 'tower_oath_level')
+                                  .replaceAll('{clan}', towerClanName(ref, id))
+                                  .replaceAll(
+                                      '{level}',
+                                      towerOathRoman(towerOathLevelAt(run.floor,
+                                          descent: run.isDescent)))),
+                        ] else
+                          ClanDisc(faction, size: 28, name: true),
                         if (id == run.mainClanId && sworn.length > 1)
                           Padding(
                             padding: const EdgeInsets.only(left: 4),
