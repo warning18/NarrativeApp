@@ -251,14 +251,28 @@ Rect towerGuestSeatRect(Size size, int band, {bool stands = false}) {
 /// stands at his place (ms after the stage opens): the hero's walk in and sit,
 /// a breath, then his own walk (the timings of TowerBonfireStage). The floor
 /// screen holds the "tap the merchant" plate until then.
+/// A tap anywhere on the floor while the hero walks in to the fire: he is
+/// there at once (the player never waits on the walk).
+final ValueNotifier<int> towerBonfireSkipWalk = ValueNotifier(0);
+
+/// The longest a native hero's walk in lasts: he starts closer when his
+/// pace would take longer.
+const int towerNativeWalkInMaxMs = 1500;
+
 /// The hero's walking pace by the fire (pixels a second): a native walk's
 /// own (its feet's pace at the fire's scale), else the old 120.
 double towerBonfireHeroSpeed(NativeHeroFigure? native) =>
-    native?.walkEast?.speedAt(_k * native.scale) ?? 120;
+    native?.walkEast?.speedAt(_k * native.scale) ?? _heroWalkSpeed;
 
-int towerGuestArrivalMs(Size size, {double heroSpeed = 120}) {
+/// The old heroes' walk in, pixels a second.
+const double _heroWalkSpeed = 120;
+
+int towerGuestArrivalMs(Size size, {double heroSpeed = _heroWalkSpeed}) {
   final heroHome = size.width / 2 - 88;
-  final walkMs = (heroHome + 36) / heroSpeed * 1000;
+  var walkMs = (heroHome + 36) / heroSpeed * 1000;
+  if (heroSpeed != _heroWalkSpeed) {
+    walkMs = math.min(walkMs, towerNativeWalkInMaxMs.toDouble());
+  }
   return (walkMs + 150 + 9 * 110 + 500 + 1600).round();
 }
 
@@ -404,11 +418,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     _tick.value++;
   }
 
-  /// The hero walks in from the left at [_walkSpeed] pixels a second, stands
+  /// The hero walks in from the left at [_heroWalkSpeed] pixels a second, stands
   /// again at [_standMs] a frame, and leaves right at [_exitSpeed]. The walk
   /// frames are drawn a sixth larger: the seated sheet is drawn on a bigger
   /// canvas.
-  static const double _walkSpeed = 120, _exitSpeed = 150;
+  static const double _exitSpeed = 150;
   static const int _standMs = 70;
   static const double _walkK = _k * 46 / 40;
 
@@ -418,9 +432,19 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// The hero sits down over frames 0..8 (110 ms each) after a short pause.
   static const _sitFrames = 9;
 
+  /// A tap on the floor during the walk in: the hero is at the fire.
+  void _skipWalk() {
+    final ms = DateTime.now().difference(_start).inMilliseconds;
+    if (_leaveAt == null && ms < _walkMs && _walkMs.isFinite) {
+      setState(() => _start =
+          DateTime.now().subtract(Duration(milliseconds: _walkMs.ceil())));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    towerBonfireSkipWalk.addListener(_skipWalk);
     _c.addListener(_onTick);
     _loadSheet('assets/visuals/tower_bonfire/bonfire_loop.png', 0)
         .then((s) => mounted ? setState(() => _fire = s) : null);
@@ -531,6 +555,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
 
   @override
   void dispose() {
+    towerBonfireSkipWalk.removeListener(_skipWalk);
     _c.dispose();
     _tick.dispose();
     super.dispose();
@@ -564,12 +589,19 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               final heroHome = widget.centred
                   ? fireAt - 88
                   : dx + (ground.dx - 0.17) * 360 * s;
-              const startX = -36.0;
+              // A native walk starts closer when its pace would take longer
+              // than towerNativeWalkInMaxMs.
+              final startX = math.max(
+                  -36.0,
+                  _native?.walkEast == null
+                      ? -36.0
+                      : heroHome -
+                          towerBonfireHeroSpeed(_native) *
+                              towerNativeWalkInMaxMs /
+                              1000);
               // A native walk slides at its own feet's pace.
               final nativeWalk = _native?.walkEast;
-              final walkSpeed = nativeWalk != null
-                  ? nativeWalk.speedAt(_k * _native!.scale)
-                  : _walkSpeed;
+              final walkSpeed = towerBonfireHeroSpeed(_native);
               final exitSpeed = nativeWalk != null ? walkSpeed : _exitSpeed;
               final walkMs = widget.keeperSheet != null
                   ? 0.0

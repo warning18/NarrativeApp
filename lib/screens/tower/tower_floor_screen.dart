@@ -189,7 +189,11 @@ class _TowerFloorFrameState extends State<TowerFloorScreen> {
                 ? null
                 : nativeHeroFigureOf(run.raceId, run.professionId,
                     peoples: run.peopleSkills),
-            child: TowerNight(sky: true, child: _TowerFloorBody(key: _body)));
+            // Any tap during the hero's walk in to the fire: he is there.
+            child: Listener(
+                onPointerDown: (_) => towerBonfireSkipWalk.value++,
+                child:
+                    TowerNight(sky: true, child: _TowerFloorBody(key: _body))));
       });
 }
 
