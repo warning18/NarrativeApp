@@ -1,0 +1,3 @@
+saved: character:71152a59-82c7-464f-bb35-6af10578711e:south-west (rotation, 64x64)
+changed: 6 px
+undo: save_to_asset(image="036a4eaf-4899-41f8-8967-970dfac9824c", target="character:71152a59-82c7-464f-bb35-6af10578711e:south-west")

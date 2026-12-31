@@ -1,0 +1,3 @@
+saved: character:71152a59-82c7-464f-bb35-6af10578711e:north-east (rotation, 64x64)
+changed: 35 px
+undo: save_to_asset(image="a31c8437-5053-4a5e-be5d-bada32ddfcd6", target="character:71152a59-82c7-464f-bb35-6af10578711e:north-east")
