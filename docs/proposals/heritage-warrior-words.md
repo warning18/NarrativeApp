@@ -14,11 +14,13 @@ _detail (on tap) | _log…` (log lines have their own suffixes). Slots:
 
 ## 1. The five warrior skills
 
-### Troll: Elder’s Rite / Rite de l’ancien (die: Rite)
-- `heritage_warrior_troll_line`: EN "By day it guards you, by night it strikes." / FR « Le jour, il vous protège\u00a0; la nuit, il frappe. »
-- `_detail`: EN "Day and night swap each turn. By day this face adds {n} block. By night it hits for {m}." / FR « Le jour et la nuit alternent à chaque tour. Le jour, cette face ajoute {n} de blocage. La nuit, elle frappe pour {m}. »
-- `_log_day`: EN "Day: the Elder’s Rite guards you for {n}." / FR « Jour\u00a0: le rite de l’ancien vous protège de {n}. »
-- `_log_night`: EN "Night: the Elder’s Rite strikes {name} for {m}." / FR « Nuit\u00a0: le rite de l’ancien frappe {name} de {m}. »
+### Troll: Elder’s Rite / Rite de l’ancien (die: Rite) — updated: the sky no longer alternates each turn
+- `heritage_warrior_troll_line`: EN "It turns the sky: day guards, night strikes." / FR « Il tourne le ciel\u00a0: le jour protège, la nuit frappe. »
+- `_detail`: EN "As soon as this face appears it turns the sky to day or to night. The sky stays from one fight to the next, and turns by itself after {t} turns. By day your guards block more. By night your strikes hit harder, but you get fewer rolls. The Rite itself guards for {n} by day and strikes for {m} by night." / FR « Dès que cette face apparaît, elle tourne le ciel vers le jour ou vers la nuit. Le ciel reste d’un combat à l’autre, et tourne de lui-même après {t} tours. Le jour, vos gardes bloquent plus. La nuit, vos coups frappent plus fort, mais vous avez moins de lancers. Le rite protège de {n} le jour et frappe pour {m} la nuit. »
+- `_log_day`: EN "Day: your guards block more." / FR « Jour\u00a0: vos gardes bloquent plus. »
+- `_log_night`: EN "Night: your strikes hit harder, with fewer rolls." / FR « Nuit\u00a0: vos coups frappent plus fort, avec moins de lancers. »
+- Signs (UX-3's `heritage_day_line` / `heritage_night_line`, which said "Next turn, night: {n} rolls", are no longer true): `heritage_day_line` EN "Day: guards block more." / FR « Jour\u00a0: les gardes bloquent plus. » — `heritage_night_line` EN "Night: strikes hit harder, fewer rolls." / FR « Nuit\u00a0: les coups frappent plus fort, moins de lancers. » — `heritage_turn_line` EN "It turns by itself in {t} turns." / FR « Il tourne de lui-même dans {t} tours. »
+- `people_day_log` / `people_night_log` (Core's): the same as `_log_day` / `_log_night` above.
 
 ### Goblin: Boom Hammer / Marteau boum
 - `_line`: EN "It hits harder every time you use it. It may explode." / FR « Il frappe plus fort à chaque usage. Il peut exploser. »
@@ -92,3 +94,8 @@ Changes only; the others are kept as written. `\u00a0` before `: ; ! ?`.
 - **NBSP:** the French strings `heritage_day_line`, `heritage_night_line`, `heritage_goblin_line3`, `heritage_vow_made_line`, `heritage_vow_act_*` use a plain space before the colon: use `\u00a0`.
 - `heritage_vow_act_ranger` EN/FR as written. `heritage_lent` "Lent health" / « Santé prêtée »: fine.
 - Not changed: Day/Night, rolls, the vow names, the rain lines, the explosion log.
+
+## 7. Third round (user's yes for the warriors)
+
+- **Troll:** see its section: the face turns the sky (day or night), the sky stays between fights and turns by itself after {t} turns; figures are slots.
+- **Goblin's hammer** (8, 12, 19 in Core's build) and **Naga's drawing** (4 at once, the wave 6): the texts use `{n}`, `{v}`, `{d}` and need no change; only Core's figures move.
