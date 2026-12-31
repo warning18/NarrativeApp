@@ -10,6 +10,7 @@ import 'tower_bargains.dart'
 import 'dart:math';
 
 import '../../combat/dice_faces.dart' show emptyFaceOf;
+import '../../combat/people_core.dart' show peopleSkillFor;
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../../combat/spells.dart';
 import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
@@ -375,6 +376,26 @@ int _gearScore(String itemId, TowerData data) {
   return n('attackDamage') + n('damage') + n('armor');
 }
 
+/// Rules 39 (TowerRun.peopleSkills, people_core.dart): [hero]'s people
+/// technique, wherever a face holds it, becomes the skill of the people of
+/// [raceId] and the hero's calling ([peopleSkillFor]); a calling not built
+/// yet keeps its technique.
+void towerApplyPeopleSkill(SimCharacter hero, String raceId, TowerData data) {
+  final skill = peopleSkillFor(raceId, hero.professionId);
+  if (skill == null || !data.skills.containsKey(skill)) return;
+  final old =
+      (data.races[raceId] as Map?)?['standardSkillID']?.toString() ?? '';
+  if (old.isEmpty) return;
+  if (!hero.diceSkillAssignments.containsValue(old)) return;
+  hero.diceSkillAssignments = {
+    for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
+      key: value == old ? skill : value,
+  };
+  hero.unlockedSkillIds
+    ..remove(old)
+    ..add(skill);
+}
+
 /// Rules 28 (TowerRun.emptyFace): [hero]'s start dice with their one Empty
 /// Face (towerEmptyFace): the starter die's second Strike ("Slash" before
 /// 2.10.537, read too), the apprentice
@@ -686,6 +707,10 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
   towerApplyDieUpgrades(hero, towerDieUpgradesOf(run, data));
   // Rules 28's one Empty Face (TowerRun.emptyFace): the start dice's.
   if (run.emptyFace) towerApplyEmptyFace(hero);
+  // Rules 39's peoples' skills (TowerRun.peopleSkills): the people's
+  // technique on the sixth face becomes the skill of the people and the
+  // calling (the callings built so far).
+  if (run.peopleSkills) towerApplyPeopleSkill(hero, run.raceId, data);
   // The basic faces as skills (tower_basic_skills.dart): each worth its
   // skill's rank, after the smith's work (a recast face counts as its new
   // kind).

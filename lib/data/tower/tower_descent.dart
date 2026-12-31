@@ -187,6 +187,8 @@ TowerRun descentStart({
     // Rules 38's oaths, for a descent begun on rules 38 or later.
     if (descentOathTermsOverride ?? asked >= towerOathTermsRules)
       'oathTerms': true,
+    // Rules 39's peoples' skills, for a descent begun on rules 39 or later.
+    if (asked >= towerPeopleSkillsRules) 'peopleSkills': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],

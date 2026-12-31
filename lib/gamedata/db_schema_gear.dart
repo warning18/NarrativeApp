@@ -446,6 +446,12 @@ final DbSchema skillsSchema = DbSchema(
       defaultValue: false,
     ),
     FieldSchema(
+      key: 'peopleSkill',
+      label: 'People skill (its people rule: troll, goblin, naga, human, '
+          'voidkin; the sixth face, never dealt, 2.10.565)',
+      type: FieldType.text,
+    ),
+    FieldSchema(
       key: 'towerOf',
       label:
           'Tower copy of (the Tower numbers for this merged skill, v2.10.449)',

@@ -61,6 +61,9 @@ extension _SimFightPartyTurn on _SimFight {
     }
     stunned = isStunned(c.statusEffects);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
+    // The peoples' skills (rules 39): the turn opens (the troll's day or
+    // night, the naga's wave, the voidkin's price back, a vow armed).
+    if (_peopleOpenTurn(stunned)) return finish(true);
     // The companions' round start, as the hero's: poison, then a stun.
     for (final a in allies) {
       a.block = 0;
@@ -361,8 +364,9 @@ extension _SimFightPartyTurn on _SimFight {
       bonusRollsNext = 0;
     }
     // The Dominion's oath (rules 38): a roll fewer, never under one.
-    final maxRolls = max(1,
-        _maxRolls + (simBonusRolls ? bonusRolls : 0) - (oath?.rollsLess ?? 0));
+    // The troll's day and night (rules 39): a roll more, a roll fewer.
+    final maxRolls = _peopleRolls(max(1,
+        _maxRolls + (simBonusRolls ? bonusRolls : 0) - (oath?.rollsLess ?? 0)));
     var redraw = false;
     var again = false;
     final drawer = drawerCoreFor(c.professionId);
@@ -546,6 +550,8 @@ extension _SimFightPartyTurn on _SimFight {
               redraw ||
               (canShelter ? !shelters(face) : weak(face)) ||
               fish ||
+              // A human's vow armed: the bot seeks a strike to keep it.
+              ((people?.vowArmed ?? false) && !strikes(face)) ||
               carveFish ||
               inkFish ||
               edgeFish) &&
@@ -676,6 +682,9 @@ extension _SimFightPartyTurn on _SimFight {
       c.diceSkillAssignments[face.faceIndex.toString()],
     );
     face = echoed(face);
+    // The people skill (rules 39): its side or version, its rule played.
+    final PeopleCast? peopleCast;
+    (face, peopleCast) = _peopleCast(face);
     // The Writ (v1.212): every third round the skill faces fall silent.
     if (doctrine?.rule == DoctrineRule.writ &&
         writSilencesRound(rounds) &&
@@ -1035,6 +1044,8 @@ extension _SimFightPartyTurn on _SimFight {
     final pain = face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0;
     var dealt =
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
+    // A human's vow armed meets this blow (rules 39).
+    dealt += _peopleVow(dealt);
     // The Tower's sky (rules 29), an Attack or Skill face's.
     if (weather != null && (attack || face.type == 'Skill')) {
       dealt = weather!.strike(dealt);
@@ -1289,6 +1300,9 @@ extension _SimFightPartyTurn on _SimFight {
       }
       if (attack && landed > 0) rollStatuses(s.strikeStatuses, target);
     }
+    // The people skill after the blow (rules 39): an explosion, a price
+    // back.
+    _peopleAfter(peopleCast);
     final inflicted = result.inflictedStatus;
     if (target != null && inflicted != null && target.isAlive) {
       target.statusEffects = applyStatusEffect(

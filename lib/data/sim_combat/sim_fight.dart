@@ -342,6 +342,9 @@ class _SimFight {
   late final Doctrine? doctrine;
   late final List<_SimEnemy> ens;
   late final Map<String, dynamic> availableSkills;
+
+  /// The hero's people skill's state (people_core.dart), null with none.
+  PeopleFight? people;
   late final Map<String, int> casts;
   late int manaGained;
   late int potionsUsed;

@@ -165,6 +165,7 @@ class TowerRun {
     this.memoryRule = false,
     this.clearStart = false,
     this.oathTerms = false,
+    this.peopleSkills = false,
     this.memory = const {},
     this.seen = const {},
     this.mergeRules = false,
@@ -460,6 +461,7 @@ class TowerRun {
       memoryRule: json['memoryRule'] == true,
       clearStart: json['clearStart'] == true,
       oathTerms: json['oathTerms'] == true,
+      peopleSkills: json['peopleSkills'] == true,
       memory: {
         for (final MapEntry(:key, :value)
             in ((json['memory'] as Map?) ?? const {}).entries)
@@ -1045,6 +1047,13 @@ class TowerRun {
   /// its parley. A climb begun on rules 38 or later, or a descent begun
   /// since; older saves keep the old oath.
   final bool oathTerms;
+
+  /// Rules 39's peoples' skills (people_core.dart, 2.10.565): the starting
+  /// die's sixth face is the skill of the hero's people and calling (the
+  /// callings built so far), played by its people's rule, and the peoples
+  /// bear their Tower names. A climb or a descent begun on rules 39 or
+  /// later; older saves keep the people's technique.
+  final bool peopleSkills;
   final Set<String> seen;
 
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
@@ -1551,6 +1560,7 @@ class TowerRun {
         memoryRule: memoryRule,
         clearStart: clearStart,
         oathTerms: oathTerms,
+        peopleSkills: peopleSkills,
         memory: memory ?? this.memory,
         seen: seen ?? this.seen,
         mergeRules: mergeRules,
@@ -1744,6 +1754,7 @@ class TowerRun {
         if (memoryRule) 'memoryRule': true,
         if (clearStart) 'clearStart': true,
         if (oathTerms) 'oathTerms': true,
+        if (peopleSkills) 'peopleSkills': true,
         if (memory.isNotEmpty)
           'memory': {
             for (final k in memory.keys.toList()..sort()) k: memory[k],
@@ -2014,6 +2025,7 @@ TowerRun towerStart({
     memoryRule: rules.clamp(1, towerRulesMax) >= towerMemoryRules,
     clearStart: rules.clamp(1, towerRulesMax) >= towerClearStartRules,
     oathTerms: rules.clamp(1, towerRulesMax) >= towerOathTermsRules,
+    peopleSkills: rules.clamp(1, towerRulesMax) >= towerPeopleSkillsRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
