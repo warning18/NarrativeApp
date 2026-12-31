@@ -4886,7 +4886,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'people_vow_broken_log': {
     AppLanguage.en: 'Vow broken: you lose {n} health.',
-    AppLanguage.fr: 'Vœu rompu\u00a0: vous perdez {n} PV.',
+    AppLanguage.fr: 'Vœu brisé\u00a0: vous perdez {n} de santé.',
   },
   'people_explode_log': {
     AppLanguage.en: 'The hammer blows up: {n} to everyone!',
@@ -4894,11 +4894,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'people_paid_log': {
     AppLanguage.en: 'The blow costs you {n} health.',
-    AppLanguage.fr: 'Le coup vous coûte {n} PV.',
+    AppLanguage.fr: 'Le coup vous coûte {n} de santé.',
   },
   'people_refund_log': {
     AppLanguage.en: 'A foe fell: {n} health back.',
-    AppLanguage.fr: 'Un ennemi est tombé\u00a0: {n} PV rendus.',
+    AppLanguage.fr: 'Un ennemi est tombé\u00a0: {n} de santé rendue.',
   },
   'tower_oath_mire_start_log': {
     AppLanguage.en: 'The Mire marks you before the fight: {n} poison.',

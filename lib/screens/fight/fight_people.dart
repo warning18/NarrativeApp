@@ -44,6 +44,18 @@ extension _FightPeople on _FightScreenState {
             return hero == null ? 0 : peopleWaveDamage(_peopleWaterBlow(hero));
           },
           waveTargetKey: () => _firstLivingEnemy()?.key,
+          waveTargetKeys: () {
+            final first = _firstLivingEnemy();
+            if (first == null) return const [];
+            return [
+              first.key,
+              if (widget.modifiers.skyStorm)
+                ..._enemies
+                    .where((e) => e.isAlive && !identical(e, first))
+                    .take(1)
+                    .map((e) => e.key),
+            ];
+          },
           waveExtra: () => peopleWaveExtraOf(widget.modifiers.sky),
         );
         return;
