@@ -17387,7 +17387,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_day_now': {
     AppLanguage.en: 'Your guards block {b} more.',
-    AppLanguage.fr: 'Vos parades bloquent {b} de plus.',
+    AppLanguage.fr: 'Vos gardes bloquent {b} de plus.',
   },
   'heritage_night_now': {
     AppLanguage.en: 'Your strikes hit {b} harder.',

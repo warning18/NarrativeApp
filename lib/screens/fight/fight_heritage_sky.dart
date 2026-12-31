@@ -100,15 +100,20 @@ class _HeritageSkyIconState extends State<HeritageSkyIcon>
   }
 }
 
-/// An option to show the user (31 December 2026), off: the troll's sky
-/// laid over the scene's picture only, bluer and darker at night, warmer by
-/// day, strongest in the sky and light by the ground. Pictures only.
+/// An option to show the user (31 December 2026), off: the troll's night
+/// laid over the scene's picture only (by day the scene stays as it is).
+/// An overlay blend: the dark stone goes darker and bluer while the bright
+/// pixels (lanterns, candles, a giant's flame) keep their light. One
+/// rectangle drawn with a blend mode, no filter over the screen.
 bool heritageSkyTintOption = false;
 
-const Color _nightTint = Color(0xFF14204A);
-const Color _dayTint = Color(0xFFFFB24D);
+/// Pictures only: the plain veil (the first try) in place of the blend.
+bool heritageSkyTintPlainForTests = false;
 
-/// The sky over the scene's picture, below everything else on the page.
+const Color _nightBlend = Color(0xFF1A2448);
+const Color _nightVeil = Color(0xFF14204A);
+
+/// The night over the scene's picture, below everything else on the page.
 /// It fades in about a second when the sky turns (reduced motion: at once).
 class HeritageSkyTint extends StatelessWidget {
   const HeritageSkyTint({super.key, required this.night});
@@ -124,14 +129,15 @@ class HeritageSkyTint extends StatelessWidget {
               : const Duration(milliseconds: 1000),
           curve: Curves.easeInOut,
           builder: (context, t, _) {
-            // Night: up to .42 at the top; day: up to .16.
-            Color at(double top) => Color.lerp(
-                _dayTint.withValues(alpha: .16 * top),
-                _nightTint.withValues(alpha: .42 * top),
-                t)!;
+            if (t <= 0) return const SizedBox.expand();
+            final plain = heritageSkyTintPlainForTests;
+            Color at(double top) => plain
+                ? _nightVeil.withValues(alpha: .42 * top * t)
+                : _nightBlend.withValues(alpha: (.35 + .4 * top) * t);
             return DecoratedBox(
-                key: Key(night ? 'heritage_tint_night' : 'heritage_tint_day'),
+                key: const Key('heritage_tint_night'),
                 decoration: BoxDecoration(
+                    backgroundBlendMode: plain ? null : BlendMode.overlay,
                     gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
