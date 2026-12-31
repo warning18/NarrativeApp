@@ -5,3 +5,6 @@ Goblin: pixflux restyle of docs/feedback/goblin-ref south.png, 3 generations (1 
 
 ## goblin_hand_still.png (by hand, 0 generations)
 The user's own goblin (docs/feedback/goblin-ref/south.png): face, hair and body unchanged in shape; palette-reduced with a green/brown ramp (no blue), plus a short patched leather vest and goggles pushed up on the forehead. Empty hands. `goblin_hand_compare_orig_base_dressed.png` = original | palette only | dressed (x5). Scripts: goblin_hand_palette.py, goblin_hand_paint.py. Apollo has no olive, so the greens are the nearest ramp (468232 / 25562E), more saturated than the original.
+
+## colour judging
+goblin_olive_still.png = original olive skin, hair and trousers, with the same Apollo vest and goggles. colour_judging_sheet.png = human warrior, goblin Apollo, goblin olive, naga Apollo, naga original colours (x3 and real size). 0 generations.
