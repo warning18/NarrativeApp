@@ -71,6 +71,13 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
 
   bool get _tower => widget.onChosen != null;
 
+  /// A short screen, for the text the player reads (a small phone, large
+  /// text): the doll's figure smaller, the card under it in view.
+  bool get _shortScreen {
+    final mq = MediaQuery.of(context);
+    return mq.size.height / mq.textScaler.scale(1) < 600;
+  }
+
   /// A climb under the peoples' rules (rules 39): the dwarf, the orc and
   /// the elf are the Tower's Goblin, Troll and Naga on the choice.
   bool get _peoples =>
@@ -387,6 +394,11 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           people: people,
           calling: stageCalling,
           native: nativeHeroFigureOf(people, stageCalling, peoples: _peoples),
+          side: !_shortScreen
+              ? 192
+              : _step == 1
+                  ? 104
+                  : 136,
           index: shownAt,
           count: ids.length,
           onStep: (d) => setState(() {
@@ -526,7 +538,12 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                       professionId: _selectedProfessionId!,
                       showClans: !_tower),
                 const SizedBox(height: 8),
-                if (!both && pickedHere == null && !(_tower && _step == 1))
+                // On a short screen the Tower's button says what is left to
+                // choose ("Choose the …"): the line goes, the card shows.
+                if (!both &&
+                    pickedHere == null &&
+                    !(_tower && _step == 1) &&
+                    !(_tower && _shortScreen))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(

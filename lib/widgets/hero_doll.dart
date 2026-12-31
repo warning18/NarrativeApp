@@ -112,7 +112,12 @@ class HeroDollStage extends ConsumerStatefulWidget {
     this.dots = true,
     this.accentFolded = false,
     this.native,
+    this.side = 192,
   });
+
+  /// The figure's square (192; smaller on a short screen, where the card
+  /// under it must show).
+  final double side;
 
   /// The people's native drawing (native_figure.dart), drawn in place of
   /// the 48 x 48 doll at its own scale; null: the doll as before.
@@ -201,7 +206,7 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     Widget picture() {
       if (native != null) {
         return NativeHeroPicture(
-            figure: native, direction: native.turn(_dir), side: 192);
+            figure: native, direction: native.turn(_dir), side: widget.side);
       }
       if (figure.silhouette) {
         return Stack(alignment: Alignment.center, children: [
@@ -212,12 +217,12 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
         ]);
       }
       return Image.asset(figure.asset!,
-          width: 192,
-          height: 192,
+          width: widget.side,
+          height: widget.side,
           fit: BoxFit.contain,
           filterQuality: FilterQuality.none,
           errorBuilder: (_, __, ___) =>
-              const SizedBox(width: 192, height: 192));
+              SizedBox(width: widget.side, height: widget.side));
     }
 
     Widget arrow(int delta) => IconButton.filled(
@@ -237,10 +242,10 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     // what it reaches above, so its head never runs into the row above and
     // it is never shrunk.
     final taller =
-        native == null ? 0.0 : NativeHeroPicture.headAbove(native, 192);
+        native == null ? 0.0 : NativeHeroPicture.headAbove(native, widget.side);
     final stage = SizedBox(
       width: double.infinity,
-      height: 232 + taller,
+      height: widget.side + 40 + taller,
       child: Stack(alignment: Alignment.center, children: [
         // The whole stage swipes to change the choice...
         Positioned.fill(
@@ -260,8 +265,8 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
           IgnorePointer(
             child: Container(
               key: const Key('rp_doll_glow'),
-              width: 200,
-              height: 200,
+              width: widget.side + 8,
+              height: widget.side + 8,
               decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(colors: [
@@ -280,8 +285,8 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
           IgnorePointer(
             child: Container(
               key: const Key('rp_doll_accent'),
-              width: 190,
-              height: 190,
+              width: widget.side - 2,
+              height: widget.side - 2,
               decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(colors: [

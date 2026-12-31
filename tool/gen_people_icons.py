@@ -137,46 +137,45 @@ def goblin():
 
 
 def naga():
-    """A wave curling round a leaf."""
+    """One open wave with a clear crest, and a leaf apart above it."""
     img = blank()
-    cx, cy, R, r = 21, 27, 17, 10
-    # The wave rises on the left, crests over the top and curls down at the
-    # right, round the leaf; a band of sea at its foot.
+    # The wave: a band along the foot rising at the right into a crest that
+    # curls over to the left and ends in a hook.
+    cx, cy, R, r = 27, 27, 15, 8
     def wave(dd):
-        dd.pieslice((cx - R, cy - R, cx + R, cy + R), 135, 360, fill=1)
-        dd.rectangle((4, 37, 41, 43), fill=1)
+        dd.pieslice((cx - R, cy - R, cx + R, cy + R), 180, 450, fill=1)
+        dd.rectangle((4, cy + r, cx, cy + R), fill=1)
     w = mask_of(wave)
     inner = mask_of(lambda dd: dd.ellipse((cx - r, cy - r, cx + r, cy + r),
                                           fill=1))
     wm, im = w.load(), inner.load()
     for y in range(N):
         for x in range(N):
-            if im[x, y] and y < 37:
+            if im[x, y]:
                 wm[x, y] = 0
-    # The crest's hook: a small curl falling inward at the right end.
-    hook = mask_of(lambda dd: dd.ellipse((cx + 8, cy - 2, cx + 18, cy + 8),
+    # The hook at the crest's left end, curling down into the hollow.
+    hook = mask_of(lambda dd: dd.ellipse((cx - R, cy - 4, cx - R + 9, cy + 5),
                                          fill=1))
-    hole = mask_of(lambda dd: dd.ellipse((cx + 10, cy - 1, cx + 15, cy + 4),
+    hole = mask_of(lambda dd: dd.ellipse((cx - R + 3, cy - 1, cx - R + 7, cy + 3),
                                          fill=1))
     hm, ho = hook.load(), hole.load()
     for y in range(N):
         for x in range(N):
-            if hm[x, y] and not ho[x, y]:
-                wm[x, y] = 1
-    paste(img, shade(w, WATER, cx - 6, cy - 10, 18))
+            if hm[x, y]:
+                wm[x, y] = 0 if ho[x, y] else 1
+    paste(img, shade(w, [WATER[0], WATER[0], WATER[1]], cx, cy - 8, 16))
     d = ImageDraw.Draw(img)
-    # Foam along the crest.
-    d.arc((cx - R + 1, cy - R + 1, cx + R - 1, cy + R - 1), 200, 320,
-          fill=PALE[0] + (255,), width=2)
-    # The leaf, upright in the wave's curl.
-    lx, ly = cx, cy + 2
+    # White foam along the crest.
+    d.arc((cx - R + 1, cy - R + 1, cx + R - 1, cy + R - 1), 205, 330,
+          fill=GREY[0] + (255,), width=2)
+    # The leaf, on its own at the top left, a darker green than the water.
+    lx, ly = 11, 11
     leaf = mask_of(lambda dd: dd.polygon(
-        [(lx, ly - 9), (lx + 4, ly - 5), (lx + 5, ly + 1), (lx + 3, ly + 6),
-         (lx, ly + 9), (lx - 3, ly + 6), (lx - 5, ly + 1), (lx - 4, ly - 5)],
-        fill=1))
-    paste(img, outline_only(shade(leaf, LEAF, lx, ly, 9)))
+        [(lx - 6, ly + 6), (lx - 4, ly - 1), (lx + 1, ly - 5), (lx + 7, ly - 6),
+         (lx + 6, ly), (lx + 2, ly + 5)], fill=1))
+    paste(img, outline_only(shade(leaf, LEAF[1:], lx, ly, 7)))
     d = ImageDraw.Draw(img)
-    d.line((lx, ly - 6, lx, ly + 9), fill=LEAF[2] + (255,), width=1)
+    d.line((lx - 5, ly + 5, lx + 5, ly - 5), fill=LEAF[0] + (255,), width=1)
     return outline(img)
 
 

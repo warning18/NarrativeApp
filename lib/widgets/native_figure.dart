@@ -116,24 +116,42 @@ const NativeHeroFigure goblinCarverFigure = NativeHeroFigure(
   halfWidth: 13,
 );
 
-/// The Carver Naga (Art's hand pass, 56 px tall), at the height of 50: the
-/// front and the back so far.
+/// The Carver Naga (Art's finished 8 views, 56 px tall, feet on row 61),
+/// at the height of 50.
 const NativeHeroFigure nagaCarverFigure = NativeHeroFigure(
   prefix: 'assets/visuals/heroes/native/naga_warrior',
-  directions: ['south', 'north'],
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
   scale: 50 / 56,
-  width: 34,
-  height: 56,
-  feetRow: 56,
-  headRow: 0,
+  width: 64,
+  height: 64,
+  feetRow: 62,
+  headRow: 6,
   halfWidth: 16,
 );
 
-/// The Carver troll (Art's troll_c, 53 px tall and a 3 px knot of hair),
-/// at its own size: the front and the back so far.
+/// The Carver troll (Art's finished 8 views, 53 px tall and a knot of
+/// hair, feet on row 61), at its own size.
 const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
   prefix: 'assets/visuals/heroes/native/troll_warrior',
-  directions: ['south', 'north'],
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
   scale: 1,
   width: 64,
   height: 64,

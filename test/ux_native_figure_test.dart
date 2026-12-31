@@ -47,9 +47,19 @@ void main() {
     expect(goblinCarverFigure.scale * 47, closeTo(38, 1e-9));
     expect(nagaCarverFigure.scale * 56, closeTo(50, 1e-9));
     expect(trollCarverFigure.scale * 53, 53);
-    // Front and back only: a turn goes between the two.
-    expect([for (var i = 0; i < 4; i++) trollCarverFigure.turn(i)],
+    // A people with front and back only turns between the two.
+    const two = NativeHeroFigure(
+        prefix: 'x',
+        directions: ['south', 'north'],
+        scale: 1,
+        width: 64,
+        height: 64,
+        feetRow: 62,
+        headRow: 6,
+        halfWidth: 16);
+    expect([for (var i = 0; i < 4; i++) two.turn(i)],
         ['south', 'north', 'south', 'north']);
+    expect(trollCarverFigure.directions, hasLength(8));
   });
 
   test('a strip of frames: each frame for its own time, then round again', () {
@@ -193,15 +203,14 @@ void main() {
     expect(find.textContaining('Tinkerer'), findsWidgets);
     expect(find.textContaining('Tough little tinkerer'), findsWidgets);
     expect(find.textContaining('Sturdy'), findsNothing);
-    // The next people, the elf (the Naga): front and back only, a drag
-    // turns between them.
+    // The next people, the elf (the Naga): a drag turns it.
     await t.tap(find.byIcon(Icons.chevron_right).first);
     await settleRounds(t, rounds: 6, realMs: 40);
     expect(find.byKey(const Key('native_hero_south')), findsOneWidget);
     final doll = find.byKey(const Key('native_hero_south'));
     await t.drag(doll, const Offset(-40, 0));
     await settleRounds(t, rounds: 4, realMs: 40);
-    expect(find.byKey(const Key('native_hero_north')), findsOneWidget);
+    expect(find.byKey(const Key('native_hero_south_east')), findsOneWidget);
     await t.tap(find.byIcon(Icons.chevron_left).first);
     await settleRounds(t, rounds: 6, realMs: 40);
     await t.tap(find.byKey(const Key('rp_doll_choose')));
