@@ -6,3 +6,5 @@ The south of this set is now also ../goblin_olive_38_48.png (the first approved 
 Revision 2: north has the strap only (no lenses); the back 3/4 views keep a thin rim; east and west close the vest's outline at the shoulder and show the bare arm.
 
 Revision 3: east and west corrected: the vest is on the torso (patch, hem), the near arm is bare green from the shoulder to the hand with the original outline, only a thin strap crosses the top of the shoulder. compare_east_west_original_vs_dressed.png = original east | dressed east | original west | dressed west. All figures stay inside the 48 frame (east x 13-32, west x 15-34).
+
+Revision 4: the 38 px reduction had dropped the outer outline on the near arm (east left, west right) and on the west face's front edge; a 1 px ink line was added outside the figure on those two views (13 pixels each). These two final files are the references (the src/ scripts do not add it).
