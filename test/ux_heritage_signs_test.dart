@@ -90,6 +90,17 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('human: the vow made says what was vowed and its price',
+      (t) async {
+    await _open(
+        t, const HeritageView(vow: HeritageVow.made, vowBonus: 5, vowPrice: 2));
+    await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('"I will strike"'), findsOneWidget);
+    expect(find.text('Attack next turn: +5. Broken, you lose 2 health.'),
+        findsOneWidget);
+  });
+
   testWidgets('human: the vow made, kept, broken (its price)', (t) async {
     await _open(t,
         const HeritageView(vow: HeritageVow.broken, vowBonus: 5, vowPrice: 2));

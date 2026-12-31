@@ -17378,6 +17378,54 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Tenez-le au prochain tour : +{b}. Rompu, vous perdez {p} de santé.',
   },
+  'heritage_vow_name_warrior': {
+    AppLanguage.en: '"I will strike"',
+    AppLanguage.fr: '« Je frapperai »',
+  },
+  'heritage_vow_name_mage': {
+    AppLanguage.en: '"I will speak"',
+    AppLanguage.fr: '« Je parlerai »',
+  },
+  'heritage_vow_name_rogue': {
+    AppLanguage.en: '"No one will touch me"',
+    AppLanguage.fr: '« Nul ne me touchera »',
+  },
+  'heritage_vow_name_cleric': {
+    AppLanguage.en: '"I will protect"',
+    AppLanguage.fr: '« Je protégerai »',
+  },
+  'heritage_vow_name_ranger': {
+    AppLanguage.en: '"It will be you"',
+    AppLanguage.fr: '« Ce sera toi »',
+  },
+  'heritage_vow_act_warrior': {
+    AppLanguage.en: 'Attack next turn: +{b}.',
+    AppLanguage.fr: 'Attaquez au prochain tour : +{b}.',
+  },
+  'heritage_vow_act_mage': {
+    AppLanguage.en: 'Cast a spell next turn: up to {b} ink back.',
+    AppLanguage.fr:
+        'Lancez un sort au prochain tour : jusqu’à {b} d’encre rendue.',
+  },
+  'heritage_vow_act_rogue': {
+    AppLanguage.en:
+        'Take no damage before your next turn: your next hit counts double.',
+    AppLanguage.fr:
+        'Ne subissez aucun dégât avant votre prochain tour : votre prochain coup compte double.',
+  },
+  'heritage_vow_act_cleric': {
+    AppLanguage.en: 'Play a guard next turn: heal {b}.',
+    AppLanguage.fr: 'Jouez une garde au prochain tour : soin de {b}.',
+  },
+  'heritage_vow_act_ranger': {
+    AppLanguage.en: 'Hit the same enemy next turn: it is hit twice.',
+    AppLanguage.fr:
+        'Frappez le même ennemi au prochain tour : il est touché deux fois.',
+  },
+  'heritage_vow_price': {
+    AppLanguage.en: 'Broken, you lose {p} health.',
+    AppLanguage.fr: 'Rompu, vous perdez {p} de santé.',
+  },
   'heritage_vow_kept': {
     AppLanguage.en: 'Vow kept',
     AppLanguage.fr: 'Vœu tenu',

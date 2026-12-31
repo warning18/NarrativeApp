@@ -105,6 +105,14 @@ extension _FightHeritage on _FightScreenState {
     ];
   }
 
+  /// The hero's calling, when its vow has words of its own.
+  String? _vowCalling() {
+    final c = heroIdsOf(context).calling;
+    return const {'warrior', 'mage', 'rogue', 'cleric', 'ranger'}.contains(c)
+        ? c
+        : null;
+  }
+
   /// The voidkin's lent health, drawn on the hero's bar.
   int _heritageLent() => _heritageView()?.voidkinLent ?? 0;
 
@@ -140,13 +148,20 @@ extension _FightHeritage on _FightScreenState {
             HeritageVow.kept => Colors.lightGreenAccent,
             HeritageVow.broken => Palette.warnRed,
           },
-          name: tr(ref, 'heritage_vow_${vow.name}'),
+          // The vow made says what was vowed, in the calling's words: its
+          // name, its act, its price (the manager, 31 December).
+          name: vow == HeritageVow.made && _vowCalling() != null
+              ? tr(ref, 'heritage_vow_name_${_vowCalling()}')
+              : tr(ref, 'heritage_vow_${vow.name}'),
           figure: switch (vow) {
             HeritageVow.made => null,
             HeritageVow.kept => '+${v.vowBonus}',
             HeritageVow.broken => '\u2212${v.vowPrice}',
           },
-          line: tr(ref, 'heritage_vow_${vow.name}_line')
+          line: (vow == HeritageVow.made && _vowCalling() != null
+                  ? '${tr(ref, 'heritage_vow_act_${_vowCalling()}')} '
+                      '${tr(ref, 'heritage_vow_price')}'
+                  : tr(ref, 'heritage_vow_${vow.name}_line'))
               .replaceAll('{b}', '${v.vowBonus}')
               .replaceAll('{p}', '${v.vowPrice}'),
         ),
