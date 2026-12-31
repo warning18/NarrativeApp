@@ -1,0 +1,2 @@
+# Naga and troll, 8 views from PixelLab (v3 with the final hand front as the reference)
+naga/ (character id fad984a9-4314-4eac-adbd-ebfa7507bc91) and troll/ (id 3cb81226-bd32-462a-8fbe-581bf23912c3): south, south-east, east, north-east, north, north-west, west, south-west, 64x64, figure 56 tall. Receipts: each create_character call "1.0 generations". Raw outputs, not yet hand-finished and not palette-checked. The Naga keeps its tail in all 8 views. Both characters are in the user's PixelLab account, so animations can be added to them.
