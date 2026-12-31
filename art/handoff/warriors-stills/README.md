@@ -14,3 +14,6 @@ goblin_olive_38_48.png and goblin_olive_34_48.png: the olive goblin reduced by h
 
 ## troll and naga (9 generations in all with the goblin's 3)
 troll_a/b_still.png (raw tries in art/pixellab-warriors/raw/troll_try1..3, try1 not used), naga_a/b_still.png (naga_try1 text-only: a side-view serpent, not used; try2 = B, try3 = A). troll_naga_sheet.png: human, goblin 38, trolls A/B, nagas A/B (x3, real size, feet on one line, Apollo palette).
+
+## hand pass (0 generations)
+troll_a_hand_still.png: troll A redrawn by hand (grey-green Apollo skin, long ears, tusks, hair tied back, gold half-lowered eyes, pale tattoo bands on cheek, chest and arms, sleeveless tunic, belt), 56 tall. naga_a_hand_still.png: gold eyes, calm mouth, three barbels, scale mantle over the shoulders, 50 tall. hand_pass_sheet.png = before and after. Scripts in src/.
