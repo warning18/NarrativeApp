@@ -8,11 +8,6 @@ import 'package:narrative_data_app/combat/people_core.dart'
         debugRogueVoidEdge,
         debugRogueVowMode,
         debugRogueWorth;
-        debugPeopleRanger,
-        debugPeopleRogue,
-        debugRogueVowMode,
-        debugRogueVoidEdge,
-        debugRogueWorth;
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/sim_combat.dart' as sim
     show debugPeopleStats;
