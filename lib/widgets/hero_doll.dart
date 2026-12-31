@@ -15,6 +15,7 @@ import '../screens/tower/ink/ink_figure.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import '../theme/icon_sizes.dart';
 import 'fight_sprites.dart';
+import 'native_figure.dart';
 import 'pixel_glyph.dart';
 
 /// The eight directions, in the ring's order from the figure facing us.
@@ -110,7 +111,12 @@ class HeroDollStage extends ConsumerStatefulWidget {
     this.accentLabel,
     this.dots = true,
     this.accentFolded = false,
+    this.native,
   });
+
+  /// The people's native drawing (native_figure.dart), drawn in place of
+  /// the 48 x 48 doll at its own scale; null: the doll as before.
+  final NativeHeroFigure? native;
 
   /// What is shown (a people's or a calling's id): the figure changes with it.
   final String id;
@@ -199,6 +205,10 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
               child: InkFigure(roninSprite, size: 150)),
           Opacity(opacity: 0.9, child: widget.emblem),
         ]);
+      }
+      if (widget.native case final native?) {
+        return NativeHeroPicture(
+            figure: native, direction: heroDollDirections[_dir % 8], side: 192);
       }
       return Image.asset(figure.asset!,
           width: 192,

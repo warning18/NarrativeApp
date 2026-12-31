@@ -14,6 +14,8 @@ import '../../l10n/app_strings.dart';
 import '../../theme/icon_sizes.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import '../../widgets/hero_doll.dart';
+import '../../widgets/native_figure.dart';
+import '../../data/tower/tower_tables.dart' show towerPeopleSkillsLive;
 import '../../widgets/pixel_banner.dart' show ClanFlag;
 import 'ink/ink_palette.dart';
 import 'tower_clan_rank_view.dart' show towerClanTitle;
@@ -65,6 +67,8 @@ class TowerCallingTiles extends ConsumerWidget {
             child: _Tile(
               key: Key('rp_calling_tile_$id'),
               asset: heroDollFigureOf(people, id, 0, files: files).asset,
+              native: nativeHeroFigureOf(people, id,
+                  peoples: towerPeopleSkillsLive),
               name: nameOf(id),
               on: id == shown,
               lock: locks[id],
@@ -86,9 +90,11 @@ class _Tile extends StatelessWidget {
     required this.on,
     required this.lock,
     required this.onTap,
+    this.native,
   });
 
   final String? asset, lock;
+  final NativeHeroFigure? native;
   final String name;
   final bool on;
   final VoidCallback onTap;
@@ -109,7 +115,14 @@ class _Tile extends StatelessWidget {
           AspectRatio(
             aspectRatio: 1,
             child: Stack(alignment: Alignment.center, children: [
-              if (asset != null)
+              if (native case final native? when asset != null)
+                LayoutBuilder(
+                    builder: (_, c) => NativeHeroPicture(
+                        figure: native,
+                        direction: 'south',
+                        side: c.biggest.shortestSide,
+                        opacity: locked ? 0.35 : 1))
+              else if (asset != null)
                 Opacity(
                   opacity: locked ? 0.35 : 1,
                   child: Image.asset(asset!,

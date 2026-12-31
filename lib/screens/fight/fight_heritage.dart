@@ -74,6 +74,15 @@ extension _FightHeritage on _FightScreenState {
         null => null,
       };
 
+  /// The hero's native drawing (native_figure.dart), or null: a Tower or
+  /// Descent climb under the peoples' rules only.
+  NativeHeroFigure? _nativeHero() {
+    final ids = heroIdsOf(context);
+    return nativeHeroFigureOf(ids.race, ids.calling,
+        peoples: widget.modifiers.tower &&
+            (ref.read(towerProvider).value?.run?.peopleSkills ?? false));
+  }
+
   /// The marks on the hero's plate: the goblin's next version, the human's
   /// vow.
   List<FightPlateStatus> _heritageHeroMarks() {

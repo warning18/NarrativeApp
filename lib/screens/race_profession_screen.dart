@@ -40,6 +40,8 @@ import 'tower/tower_calling_card.dart';
 import 'tower/tower_calling_tiles.dart';
 import 'tower/tower_mastery_view.dart';
 import 'tower/tower_providers.dart' show towerProvider;
+import '../widgets/native_figure.dart';
+import '../data/tower/tower_tables.dart' show towerPeopleSkillsLive;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
   const RaceProfessionScreen(
@@ -361,6 +363,8 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           id: '$_step$shown',
           people: people,
           calling: stageCalling,
+          native: nativeHeroFigureOf(people, stageCalling,
+              peoples: _tower && towerPeopleSkillsLive),
           index: shownAt,
           count: ids.length,
           onStep: (d) => setState(() {

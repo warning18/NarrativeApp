@@ -993,11 +993,23 @@ extension _FightColossus on _FightScreenState {
   /// wide figures of the dwarves and the voidkin reach 62 dp).
   double _heroSlot() {
     final ids = heroIdsOf(context);
-    return heroDollNorthAsset(ids.race, ids.calling) != null ? 76 : 64;
+    return heroDollNorthAsset(ids.race, ids.calling) != null ||
+            _nativeHero() != null
+        ? 76
+        : 64;
   }
 
   Widget _giantHero() {
     final ids = heroIdsOf(context);
+    if (_nativeHero() case final native?) {
+      return SizedBox(
+          height: 68,
+          child: Align(
+              alignment: Alignment.bottomCenter,
+              child: PixelSnap(
+                  child: _SceneFigure(
+                      asset: native.asset('north'), k: 1.5 * native.scale))));
+    }
     final doll = heroDollNorthAsset(ids.race, ids.calling);
     if (doll != null) {
       return SizedBox(

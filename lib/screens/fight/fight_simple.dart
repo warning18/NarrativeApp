@@ -1021,7 +1021,9 @@ extension _FightSimple on _FightScreenState {
     final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
-    final heroAsset = heroDollNorthAsset(ids.race, ids.calling) ??
+    final native = _nativeHero();
+    final heroAsset = native?.asset('north') ??
+        heroDollNorthAsset(ids.race, ids.calling) ??
         heroNorthAsset(name) ??
         'assets/visuals/colossus/hero_back.png';
     // No crowding: one foe in the middle of the plate's limits, two well
@@ -1121,7 +1123,12 @@ extension _FightSimple on _FightScreenState {
                           key: _memberCardKey(hero.id),
                           child: _HitFlash(
                               hp: hero.currentHealth,
-                              child: _SceneFigure(asset: heroAsset, k: k)))))),
+                              child: native == null
+                                  ? _SceneFigure(asset: heroAsset, k: k)
+                                  : PixelSnap(
+                                      child: _SceneFigure(
+                                          asset: heroAsset,
+                                          k: k * native.scale))))))),
           w: heroH * 1.2),
     ];
   }
@@ -1644,8 +1651,9 @@ extension _FightSimple on _FightScreenState {
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
           left: box.width * .22 +
-              heroHalfWidthPx(
-                      heroIdsOf(context).race, heroIdsOf(context).calling) *
+              (_nativeHero()?.halfWidth ??
+                      heroHalfWidthPx(heroIdsOf(context).race,
+                          heroIdsOf(context).calling)) *
                   sc.k +
               4,
           width: FightFoePlate.normalWidth,
