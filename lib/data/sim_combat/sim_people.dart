@@ -101,7 +101,7 @@ extension _SimPeople on _SimFight {
   bool _peopleFace(DiceFaceResult face) =>
       people != null &&
       face.type == 'Skill' &&
-      peopleRuleOfSkill(availableSkills[face.linkedSkillID] as Map?) != null;
+      peopleBaseSkillId(face.linkedSkillID) != null;
 
   /// The people face as it casts this turn (the troll's side, the goblin's
   /// version), its rule played: the voidkin's price, the vow and the wave
@@ -110,7 +110,8 @@ extension _SimPeople on _SimFight {
   (DiceFaceResult, PeopleCast?) _peopleCast(DiceFaceResult face) {
     final p = people;
     if (p == null || !_peopleFace(face)) return (face, null);
-    final played = face.withLinkedSkillID(p.faceSkillId(face.linkedSkillID));
+    final played = face.withLinkedSkillID(
+        p.faceSkillId(peopleBaseSkillId(face.linkedSkillID)!));
     final cast = p.cast(foesStanding: _foesStanding, roll: random.nextDouble);
     _peopleStat('cast');
     if (cast.night) _peopleStat('night');

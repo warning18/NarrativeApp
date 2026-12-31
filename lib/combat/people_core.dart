@@ -25,6 +25,8 @@
 // people's technique.
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show Listenable;
+
 import '../data/climate.dart' show WeatherKind;
 
 /// The peoples' rules, by the hero's people.
@@ -57,6 +59,29 @@ const Map<String, Map<String, String>> peopleSkillIds = {
 /// [professionId], or null (that calling keeps its people's technique).
 String? peopleSkillFor(String raceId, String professionId) =>
     peopleSkillIds[professionId]?[raceId];
+
+/// The rule of the people skill [skillId] ([peopleSkillIds]), or null.
+PeopleRule? peopleRuleOfSkillId(String skillId) {
+  for (final byRace in peopleSkillIds.values) {
+    for (final MapEntry(:key, :value) in byRace.entries) {
+      if (value == skillId) return peopleRuleOfRace(key);
+    }
+  }
+  return null;
+}
+
+/// The people skill whose face [skillId] is ([peopleSkillIds]): itself,
+/// or the skill whose side or version it is (`_day`, `_2`, `_3`); null for
+/// any other skill.
+String? peopleBaseSkillId(String skillId) {
+  if (peopleRuleOfSkillId(skillId) != null) return skillId;
+  for (final suffix in const ['_day', '_2', '_3']) {
+    if (!skillId.endsWith(suffix)) continue;
+    final base = skillId.substring(0, skillId.length - suffix.length);
+    if (peopleRuleOfSkillId(base) != null) return base;
+  }
+  return null;
+}
 
 /// The rule a skills.json record plays by (its `peopleSkill` field), or
 /// null for any other skill.
@@ -324,3 +349,17 @@ PeopleWaveExtra peopleWaveExtraOf(WeatherKind? sky) => switch (sky) {
       WeatherKind.snow => PeopleWaveExtra.snowChill,
       _ => PeopleWaveExtra.none,
     };
+
+/// The open fight's people skill, for the screens (read only): its state
+/// (PeopleFight: day or night, the goblin's next version, a vow, a wave or
+/// a price waiting) and a tick each time it changes. Null with no fight
+/// open or no people skill on the hero's die.
+class PeopleFightApi {
+  const PeopleFightApi({required this.state, required this.changes});
+
+  final PeopleFight state;
+  final Listenable changes;
+}
+
+/// Set by the fight screen while a fight with a people skill is open.
+PeopleFightApi? peopleFightApi;

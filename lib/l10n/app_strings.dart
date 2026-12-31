@@ -4859,6 +4859,47 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Riposte! +{n} damage.',
     AppLanguage.fr: 'Riposte\u00a0! +{n} dégâts.',
   },
+  // The peoples' skills (rules 39, people_core.dart): the fight's log.
+  'people_day_log': {
+    AppLanguage.en: 'Day: one roll more.',
+    AppLanguage.fr: 'Jour\u00a0: un lancer de plus.',
+  },
+  'people_night_log': {
+    AppLanguage.en: 'Night: one roll fewer, the rite strikes.',
+    AppLanguage.fr: 'Nuit\u00a0: un lancer de moins, le rite frappe.',
+  },
+  'people_wave_log': {
+    AppLanguage.en: 'The wave strikes {name} for {n}.',
+    AppLanguage.fr: 'La vague frappe {name} de {n}.',
+  },
+  'people_wave_rain_log': {
+    AppLanguage.en: 'The rain mends you: +{n}.',
+    AppLanguage.fr: 'La pluie vous soigne\u00a0: +{n}.',
+  },
+  'people_vow_made_log': {
+    AppLanguage.en: 'You vow to strike next turn.',
+    AppLanguage.fr: 'Vous faites le vœu de frapper au prochain tour.',
+  },
+  'people_vow_kept_log': {
+    AppLanguage.en: 'Vow kept: +{n} damage.',
+    AppLanguage.fr: 'Vœu tenu\u00a0: +{n} dégâts.',
+  },
+  'people_vow_broken_log': {
+    AppLanguage.en: 'Vow broken: you lose {n} health.',
+    AppLanguage.fr: 'Vœu rompu\u00a0: vous perdez {n} PV.',
+  },
+  'people_explode_log': {
+    AppLanguage.en: 'The hammer blows up: {n} to everyone!',
+    AppLanguage.fr: 'Le marteau explose\u00a0: {n} à tout le monde\u00a0!',
+  },
+  'people_paid_log': {
+    AppLanguage.en: 'The blow costs you {n} health.',
+    AppLanguage.fr: 'Le coup vous coûte {n} PV.',
+  },
+  'people_refund_log': {
+    AppLanguage.en: 'A foe fell: {n} health back.',
+    AppLanguage.fr: 'Un ennemi est tombé\u00a0: {n} PV rendus.',
+  },
   'tower_oath_mire_start_log': {
     AppLanguage.en: 'The Mire marks you before the fight: {n} poison.',
     AppLanguage.fr:

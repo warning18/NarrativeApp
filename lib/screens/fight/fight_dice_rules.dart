@@ -33,7 +33,9 @@ extension _FightDiceRules on _FightScreenState {
       actor.diceSkillAssignments[rawRoll.faceIndex.toString()],
       language: lang,
     );
-    return _tampered(actor, _signedFace(actor, face), lang);
+    // The people skill (rules 39) shows the side or version it casts now.
+    return _tampered(
+        actor, _signedFace(actor, _peopleShown(actor, face)), lang);
   }
 
   /// [face] with the player's strike signs on it: an Attack face takes

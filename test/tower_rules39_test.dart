@@ -1,0 +1,159 @@
+// Rules 39, the peoples' skills (2.10.565, the user's go of 31 December
+// 2026; people_core.dart): behind towerPeopleSkillsLive (off). A climb or a
+// descent begun on rules 39 has the warrior's people skill on its sixth
+// face; the other callings, an older climb and the story keep the people's
+// technique. The Trolls, Goblins and Nagas are named so on such a climb.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:narrative_data_app/combat/people_core.dart';
+import 'package:narrative_data_app/data/sim_combat.dart' show debugPeopleStats;
+import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_people_name.dart';
+import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rewards.dart'
+    show towerSkillInPool;
+import 'package:narrative_data_app/data/tower/tower_run.dart';
+import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
+import 'support/tower_data.dart';
+
+void main() {
+  final data = towerDataFromAssets();
+
+  test('the switch: off, live stays 38; the newest is 39', () {
+    expect(towerPeopleSkillsLive, isFalse);
+    expect(towerRulesLive, 38);
+    expect(towerRulesMax, 39);
+    expect(towerPeopleSkillsRules, 39);
+  });
+
+  TowerRun climb(String race, String calling, {int rules = 39}) => towerStart(
+      seed: 3, raceId: race, professionId: calling, data: data, rules: rules);
+
+  test('a climb and a descent begun on 39 carry it; before, and a save, keep',
+      () {
+    expect(climb('orc', 'warrior').peopleSkills, isTrue);
+    expect(climb('orc', 'warrior', rules: 38).peopleSkills, isFalse);
+    final descent = descentStart(
+        seed: 3, raceId: 'orc', professionId: 'warrior', data: data, rules: 39);
+    expect(descent.peopleSkills, isTrue);
+    final saved = climb('orc', 'warrior');
+    expect(TowerRun.fromJson(saved.toJson()).peopleSkills, isTrue);
+    expect(
+        TowerRun.fromJson(climb('orc', 'warrior', rules: 38).toJson())
+            .peopleSkills,
+        isFalse);
+  });
+
+  test('the warrior\'s sixth face: the people skill, for each people', () {
+    const want = {
+      'orc': 'warrior_troll_rite',
+      'dwarf': 'warrior_goblin_hammer',
+      'elf': 'warrior_naga_wave',
+      'human': 'warrior_human_vow',
+      'voidkin': 'warrior_voidkin_blow',
+    };
+    for (final MapEntry(key: race, value: skill) in want.entries) {
+      final old = (data.races[race] as Map)['standardSkillID'] as String;
+      final hero = towerHeroOf(climb(race, 'warrior'), data);
+      expect(hero.diceSkillAssignments.values, contains(skill), reason: race);
+      expect(hero.diceSkillAssignments.values, isNot(contains(old)));
+      expect(hero.unlockedSkillIds, contains(skill));
+      expect(hero.unlockedSkillIds, isNot(contains(old)));
+      // On rules 38, the people's technique as before.
+      final before = towerHeroOf(climb(race, 'warrior', rules: 38), data);
+      expect(before.diceSkillAssignments.values, contains(old));
+      expect(before.diceSkillAssignments.values, isNot(contains(skill)));
+    }
+  });
+
+  test('the other callings keep their people\'s technique on 39', () {
+    for (final calling in ['mage', 'rogue', 'cleric', 'ranger']) {
+      final hero = towerHeroOf(climb('orc', calling), data);
+      expect(hero.diceSkillAssignments.values, contains('orc_berserk_rage'),
+          reason: calling);
+    }
+  });
+
+  test('the people skills and their sides are never a card', () {
+    for (final MapEntry(:key, :value) in data.skills.entries) {
+      if (peopleBaseSkillId(key) == null) continue;
+      expect(towerSkillOfferable(value as Map), isFalse, reason: key);
+      expect(towerSkillRaisable(value), isFalse, reason: key);
+    }
+    final run = climb('orc', 'warrior');
+    final view = towerHeroView(run, towerHeroOf(run, data));
+    for (var step = 0; step < towerSkillRarities.length; step++) {
+      expect(
+          data.skills.entries.where((e) =>
+              peopleBaseSkillId(e.key) != null &&
+              towerSkillInPool(view, e.key, e.value, step)),
+          isEmpty);
+    }
+  });
+
+  test('the card numbers at a hero of 4 damage', () {
+    int damage(String id) {
+      final s = data.skills[id] as Map;
+      return ((4 + (s['damageMod'] as num)) * (s['damageMultiplier'] as num))
+          .round();
+    }
+
+    expect(damage('warrior_troll_rite'), 11);
+    expect(damage('warrior_troll_rite_day'), 0);
+    expect((data.skills['warrior_troll_rite_day'] as Map)['blockAmount'], 4);
+    expect(damage('warrior_goblin_hammer'), 4);
+    expect(damage('warrior_goblin_hammer_2'), 8);
+    expect(damage('warrior_goblin_hammer_3'), 13);
+    expect(damage('warrior_naga_wave'), 0);
+    expect(damage('warrior_human_vow'), 0);
+    expect(damage('warrior_voidkin_blow'), 9);
+    expect((data.skills['warrior_voidkin_blow'] as Map)['pierces'], isTrue);
+  });
+
+  test('the Tower names of the peoples, on a climb of rules 39 only', () {
+    String name(String id, bool on) =>
+        towerPeopleNameIn(data.races, id, peopleSkills: on);
+    expect(name('orc', true), 'Troll');
+    expect(name('dwarf', true), 'Goblin');
+    expect(name('elf', true), 'Naga');
+    expect(name('human', true), 'Human');
+    expect(name('voidkin', true), (data.races['voidkin'] as Map)['raceName']);
+    expect(name('orc', false), 'Orc');
+  });
+
+  test('the simulator plays every people\'s rule for the warrior', () {
+    const want = {
+      'orc': 'night',
+      'dwarf': 'goblin3',
+      'elf': 'wave',
+      'human': 'vow',
+      'voidkin': 'paid',
+    };
+    for (final MapEntry(key: race, value: key) in want.entries) {
+      debugPeopleStats.clear();
+      for (var seed = 1; seed <= 3; seed++) {
+        playTowerRun(
+            seed: seed,
+            data: data,
+            raceId: race,
+            professionId: 'warrior',
+            rules: 39,
+            progress: towerAllUnlocked);
+      }
+      expect(debugPeopleStats[key] ?? 0, greaterThan(0), reason: race);
+    }
+    // A mage on rules 39 plays no people rule.
+    debugPeopleStats.clear();
+    playTowerRun(
+        seed: 1,
+        data: data,
+        raceId: 'orc',
+        professionId: 'mage',
+        rules: 39,
+        progress: towerAllUnlocked);
+    expect(debugPeopleStats, isEmpty);
+  });
+}

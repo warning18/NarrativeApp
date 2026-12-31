@@ -29,7 +29,7 @@ void main() {
   test('live and the newest', () {
     // Rules 38 (the oaths, 2.10.561) is live and keeps the clear start.
     expect(towerRulesLive, 38);
-    expect(towerRulesMax, 38);
+    expect(towerRulesMax, 39);
     expect(towerClearStartRules, 37);
   });
 

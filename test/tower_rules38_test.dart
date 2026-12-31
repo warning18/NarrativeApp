@@ -22,7 +22,7 @@ void main() {
 
   test('live and the newest', () {
     expect(towerRulesLive, 38);
-    expect(towerRulesMax, 38);
+    expect(towerRulesMax, 39);
     expect(towerOathTermsRules, 38);
     expect(towerOathsSetAside, {'penitents'});
   });

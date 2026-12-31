@@ -33,7 +33,7 @@ void main() {
       () {
     expect(towerMemoryRules, 36);
     expect(towerRulesLive, 38);
-    expect(towerRulesMax, 38);
+    expect(towerRulesMax, 39);
     TowerRun climb(int rules) => towerStart(
         seed: 7,
         raceId: 'human',
