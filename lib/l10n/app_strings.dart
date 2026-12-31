@@ -17393,9 +17393,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'La version que jouera votre prochain usage.',
   },
   'heritage_goblin_line3': {
-    AppLanguage.en: 'Next time, but it may explode: {n} to everyone, you too.',
+    AppLanguage.en:
+        'Next time, but 1 chance in {c} it explodes: {n} to everyone, you too.',
     AppLanguage.fr:
-        'La prochaine fois, mais elle peut exploser : {n} à tous, à vous aussi.',
+        'La prochaine fois, mais 1 chance sur {c} qu’elle explose : {n} à tous, à vous aussi.',
   },
   'heritage_naga': {
     AppLanguage.en: 'On its way',

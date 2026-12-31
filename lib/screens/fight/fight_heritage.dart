@@ -188,7 +188,9 @@ extension _FightHeritage on _FightScreenState {
           figure: v.goblinNextValue > 0 ? '${v.goblinNextValue}' : null,
           line:
               tr(ref, n >= 3 ? 'heritage_goblin_line3' : 'heritage_goblin_line')
-                  .replaceAll('{n}', '$peopleGoblinExplosion'),
+                  .replaceAll('{n}', '$peopleGoblinExplosion')
+                  .replaceAll(
+                      '{c}', '${(1 / peopleGoblinExplodeChance).round()}'),
         ),
       if (v.vow case final vow?)
         FightEffectRow(

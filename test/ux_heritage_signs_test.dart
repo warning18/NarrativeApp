@@ -124,6 +124,12 @@ void main() {
         oath: TowerOath.mire);
     expect(_has('heritage_lent'), isTrue);
     expect(find.byIcon(Icons.local_fire_department), findsWidgets);
+    await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(
+        find.text(
+            'Next time, but 1 chance in 3 it explodes: 3 to everyone, you too.'),
+        findsOneWidget);
   });
 
   testWidgets('a giant\'s page: the roll\'s moon and the lent health',
