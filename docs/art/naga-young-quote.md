@@ -1,0 +1,11 @@
+# Younger Naga, upright and slim (about 40 wide, 56-60 tall): quote, nothing bought
+All prices from PixelLab's documentation and my receipts (the receipt decides).
+| route | tool | price | candidates | what it can do |
+|---|---|---|---|---|
+| **A (recommended)** | create_image_pro, 64x64, #12 as a labelled reference (design), my upright slim silhouette as a second reference, style = troll #8/C (outline, detail, shading, no palette) | **10** | **16** | new composition: upright, slim, young; the only route that changes the pose and the width |
+| B | edit_image_pro_flash on #12 (64x64), text edit | 5 | 1 | keeps the seated pose and width; changes the face, antlers, whiskers, eyes |
+| C | inpaint_image_pro_flash on #12, mask on the head | 5 (6 above 96 px) | 1 | only the head |
+| D | edit_image (the older edit tool) | 10 | 1 | dearer than B for the same result |
+Per candidate, A is cheaper (0.6 a candidate against 5). B and C are the cheapest way to change only the face of #12, but cannot slim the figure: the width (49) comes from the pose and the coil, which only a new composition changes. My recommendation: A. If the user likes #12's body and only wants a younger face, B (5, then 5 again if it misses).
+Reference files: art/handoff/warriors-stills/troll_blue2/silhouette_young_naga_upright.png (upright, slim, short antlers with a fork, small crest, fin frill, coiled tail column with a finned tip) and naga_dragon/finished_12.png.
+Prompt for A: front-facing full-body pixel art sprite of a young adult sea dragon naga warrior, standing upright on a coiled tail column, slim and 40 pixels wide, 56 to 60 pixels tall, smooth face with a short dragon muzzle, no beard and no whiskers except two short barbels, short budding antlers with a single fork, a small head crest, a small frill of webbed fins behind the cheeks, large open bright amber eyes, clear bright teal skin with a pale sand belly, light bronze breastplate with small scaled shoulders, slim shoulders and arms, two arms with empty hands, a long tail ending in a finned tip, calm, not a child, not chibi, realistic proportions, no weapon. Reference usage notes: #12 = "keep the sea dragon design, colours, fins and armour style; make him younger and slimmer"; silhouette = "pose and proportions only".
