@@ -1,0 +1,11 @@
+{
+ "file": "goblin_walk_east_strip.png",
+ "frames": 8,
+ "frame_width": 72,
+ "frame_height": 72,
+ "frame_ms": 110,
+ "loop": true,
+ "direction": "east",
+ "feet_row": 56,
+ "note": "feet bottom row is the same in all 8 frames; the figure is not scaled"
+}
