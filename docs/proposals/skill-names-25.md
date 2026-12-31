@@ -19,7 +19,7 @@ card can carry the full name. Marked ✔ = keep, ✎ = my proposal.
 | Mage | voidkin | Borrowed Word | Mot emprunté | ✔ | |
 | Rogue | troll | Two Faces | Deux visages | ✔ | day and night |
 | Rogue | goblin | Stink Bomb | Bombe puante | ✔ | |
-| Rogue | naga | Quicksand | Sables mouvants | ✎ Sinking Sand / Sable qui engloutit? no: keep "Quicksand" | « Sables mouvants » is plural: « Sable mouvant » (singular) fits a face |
+| Rogue | naga | Quicksand | Sables mouvants | ✎ Quicksand / Sable mouvant | « Sables mouvants » is plural; the singular « Sable mouvant » fits a face |
 | Rogue | human | "No one will touch me" | « Nul ne me touchera » | ✎ die « Intouché » / "Untouched" (card keeps the vow) | 20 characters is too long for a face |
 | Rogue | voidkin | Stolen Memory | Souvenir volé | ✔ | |
 | Cleric | troll | Ancestor’s Song | Chant des aïeux | ✎ die « Chant » / "Song" | long for a face |
