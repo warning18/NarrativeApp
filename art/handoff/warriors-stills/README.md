@@ -17,3 +17,6 @@ troll_a/b_still.png (raw tries in art/pixellab-warriors/raw/troll_try1..3, try1 
 
 ## hand pass (0 generations)
 troll_a_hand_still.png: troll A redrawn by hand (grey-green Apollo skin, long ears, tusks, hair tied back, gold half-lowered eyes, pale tattoo bands on cheek, chest and arms, sleeveless tunic, belt), 56 tall. naga_a_hand_still.png: gold eyes, calm mouth, three barbels, scale mantle over the shoulders, 50 tall. hand_pass_sheet.png = before and after. Scripts in src/.
+
+## Troll round 2 (2 of the 4 generations used)
+troll2_A (seed 41, strength 170): tunic, young face, no tusks; troll2_B (seed 42, strength 150, prompt with heavy brow, hooked nose, tusks): troll-like but red eyes and bare chest. B + a free hand pass = troll_b2_hand_native.png (native 30x53, not resized): eyes pale gold, tunic with patch, tattoo bands on arms, chest chevron and one cheek, skin darkened and greyed (original colours, outside Apollo), buckle recoloured. final_lineup_sheet.png = human, goblin, Naga, troll, runner-up. Raws in art/pixellab-warriors/raw/.
