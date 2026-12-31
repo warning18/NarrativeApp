@@ -383,13 +383,6 @@ extension _SimPeople on _SimFight {
                 (planned.intent == EnemyIntent.attack ||
                     planned.intent == EnemyIntent.charge),
             damage: planned?.damage ?? 0);
-        // A study: the Edge strike on the flat blow.
-        final edgeTop = inkerOn ? inkerEdgeTop : simInkerEdgeTop;
-        if (debugRogueVoidEdge && edgeTop > 0 && fury >= edgeTop) {
-          blow = (blow * 1.5).round();
-          fury = 0;
-          _peopleStat('memoryEdge');
-        }
         blow += p.strikeBonus(blow);
         final landed = target.takeHit(blow, 'Void');
         target.health = max(0, target.health - landed);

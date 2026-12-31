@@ -720,10 +720,16 @@ extension _FightEnemyTurn on _FightScreenState {
       final foeBlow = wasDodged
           ? (damage: moveDamage, crit: false)
           : foeCritBlow(moveDamage, _random.nextDouble);
+      // The rogue troll's day side: the next blow that lands on the hero is
+      // halved, before the block (rules 39).
+      final halved = target.isPlayer &&
+          !wasDodged &&
+          foeBlow.damage > 0 &&
+          (_people?.takeHalve() ?? false);
       var damageTaken = wasDodged
           ? 0
           : damageAfterParry(
-              blow: foeBlow.damage,
+              blow: halved ? (foeBlow.damage / 2).round() : foeBlow.damage,
               parry: parry,
               block: meterOn ? 0 : target.block,
               mitigation: mitigation);
@@ -827,6 +833,8 @@ extension _FightEnemyTurn on _FightScreenState {
         _holdHp(
             'm:${target.id}', target.currentHealth, foeFlightMs + foeNumberMs);
       }
+      // The rogue human's vow counts what the hero takes.
+      if (target.isPlayer) _people?.hurt(damageTaken);
       _update(() {
         enemy.pendingSpent = true;
         target.currentHealth = max(0, target.currentHealth - damageTaken);

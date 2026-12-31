@@ -85,20 +85,6 @@ bool debugPeopleRogue = false;
 
 bool get peopleRogueOn => peopleRogueLive || debugPeopleRogue;
 
-/// Study: the rogue human's vow. 0, as approved: no damage before your
-/// next turn; 1, judged on the next turn (play a guard then, take no
-/// damage in the foes' answer); 2, as approved, the vow face guarding
-/// [peopleUntouchedGuard].
-@visibleForTesting
-int debugRogueVowMode = 0;
-
-/// Study: the rogue voidkin's flat blow may be the Edge strike.
-bool debugRogueVoidEdge = false;
-
-/// Study: the bot's weight of the rogue's people faces.
-@visibleForTesting
-double debugRogueWorth = 1.0;
-
 /// The ranger's people skills, off until their looks are approved: the
 /// warriors' may go out alone. When it turns on, a climb begun before must
 /// not change: give it its own rules number then.
@@ -205,7 +191,9 @@ const int peopleReadiedShot = 2;
 const int peopleRootsHit = 5;
 const int peopleRootsAlone = 8;
 
-/// The rogue's (the manager's reading of the approved page):
+/// The rogue's (the manager's reading of the approved page; the user's yes
+/// of 31 December 2026: every face also lands the hero's plain hit, but the
+/// troll's night side):
 /// - the troll's night side: [peopleTwoFacesHits] hits of [peopleTwoFacesHit]
 ///   on foes drawn at random, each through guard (the night's +3 once in
 ///   all); its day side halves the next blow that lands on the hero (once,
@@ -214,8 +202,9 @@ const int peopleRootsAlone = 8;
 ///   stronger one), the shared explosion;
 /// - the naga: the targeted foe's attack halved as the next turn opens, the
 ///   sky's extra on it;
-/// - the human: a vow (see [debugRogueVowMode]); kept, the next hit counts
-///   double; broken, 2 health;
+/// - the human: a vow, the vow face guarding [peopleUntouchedGuard]: take no
+///   damage before your next turn and the next hit counts double; broken,
+///   2 health;
 /// - the voidkin: one flat blow as hard as the targeted foe's announced
 ///   move, [peopleMemoryMin] if it does not attack, [peopleMemoryMax] at
 ///   most; the one voidkin price.
@@ -279,22 +268,21 @@ double peopleFaceWorth(PeopleRule rule, int damage,
   const base = 3.0;
   double over(int mod, double mult) => (base + mod) * mult - base;
   if (rogue) {
-    return debugRogueWorth *
-        switch (rule) {
-          // Three hits of 4 by night; a blow taken halved by day (about 3);
-          // about half each.
-          PeopleRule.troll =>
-            (peopleTwoFacesHits * peopleTwoFacesHit * 0.8 + 3.0) / 2,
-          // The poison set on every foe for a few turns, the last version's
-          // explosion.
-          PeopleRule.goblin => 4.0,
-          // A foe's attack halved for a turn (about 3).
-          PeopleRule.naga => 3.0,
-          // Next turn's blow again, kept about half the time.
-          PeopleRule.human => damage * 0.5 - peopleVowBroken * 0.5,
-          // About 7 on a foe that attacks, half the price given back.
-          PeopleRule.voidkin => 7.0 - peopleVoidkinCost / 2,
-        };
+    return switch (rule) {
+      // Three hits of 4 by night; a blow taken halved by day (about 3);
+      // about half each.
+      PeopleRule.troll =>
+        (peopleTwoFacesHits * peopleTwoFacesHit * 0.8 + 3.0) / 2,
+      // The poison set on every foe for a few turns, the last version's
+      // explosion.
+      PeopleRule.goblin => 4.0,
+      // A foe's attack halved for a turn (about 3).
+      PeopleRule.naga => 3.0,
+      // Next turn's blow again, kept about half the time.
+      PeopleRule.human => damage * 0.5 - peopleVowBroken * 0.5,
+      // About 7 on a foe that attacks, half the price given back.
+      PeopleRule.voidkin => 7.0 - peopleVoidkinCost / 2,
+    };
   }
   if (ranger) {
     return switch (rule) {
@@ -372,10 +360,8 @@ class PeopleFight {
   bool halveNext = false;
 
   /// The rogue naga's marked foe (its key in the fight) and the human's
-  /// vow: watched (mode 1), the damage taken since it counts, the next hit
-  /// doubled.
+  /// vow: the damage taken since it was made, the next hit doubled.
   String? markTarget;
-  bool vowWatching = false;
   int hurtSinceVow = 0;
   bool doubleNext = false;
 
@@ -402,19 +388,7 @@ class PeopleFight {
 
   /// The rogue human's vow judged as a turn opens: true kept, false broken,
   /// null none.
-  bool? _judgeRogueVow({required bool lost}) {
-    if (debugRogueVowMode == 1) {
-      if (vowWatching && !lost) {
-        vowWatching = false;
-        return hurtSinceVow == 0;
-      }
-      if (vowPending && !lost) {
-        vowPending = false;
-        vowWatching = true;
-        hurtSinceVow = 0;
-      }
-      return null;
-    }
+  bool? _judgeRogueVow() {
     if (!vowPending) return null;
     vowPending = false;
     return hurtSinceVow == 0;
@@ -560,7 +534,7 @@ class PeopleFight {
     refundPending = 0;
     // The rogue human's vow is judged on the damage taken.
     if (rogue && rule == PeopleRule.human) {
-      final kept = _judgeRogueVow(lost: lost);
+      final kept = _judgeRogueVow();
       if (kept ?? false) doubleNext = true;
       lastVow = switch (kept) {
         true => const PeopleVow.kept(0),
@@ -635,10 +609,7 @@ class PeopleFight {
         vowPending = true;
         if (rogue) {
           hurtSinceVow = 0;
-          return PeopleCast(
-            vow: true,
-            guard: debugRogueVowMode == 2 ? peopleUntouchedGuard : 0,
-          );
+          return const PeopleCast(vow: true, guard: peopleUntouchedGuard);
         }
         return const PeopleCast(vow: true);
       case PeopleRule.voidkin:

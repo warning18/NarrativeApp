@@ -195,7 +195,20 @@ extension _FightPeople on _FightScreenState {
           trFor(lang, 'people_refund_log').replaceAll('{n}', '${open.refund}'),
           _LogKind.playerHeal));
     }
-    if (open.wave) {
+    // The rogue human's vow, judged on the damage taken since it was made.
+    if (open.vowCost > 0) {
+      hero.currentHealth = max(1, hero.currentHealth - open.vowCost);
+      entries.add(_LogEntry(
+          trFor(lang, 'people_vow_broken_log')
+              .replaceAll('{n}', '${open.vowCost}'),
+          _LogKind.enemyDamage));
+    } else if (p.rogue && (p.lastVow?.kept ?? false)) {
+      entries
+          .add(_LogEntry(trFor(lang, 'people_vow_double_log'), _LogKind.info));
+    }
+    // The rogue naga's quicksand: the marked foe's attack halved this turn.
+    if (open.wave && p.rogue) _rogueQuicksand(p, hero, entries, lang);
+    if (open.wave && !p.rogue) {
       final first = _firstLivingEnemy();
       if (first != null) {
         final storm = widget.modifiers.skyStorm;
@@ -289,6 +302,12 @@ extension _FightPeople on _FightScreenState {
         foesStanding: _peopleFoesStanding,
         roll: _random.nextDouble,
         blow: _peopleFigure(shown.linkedSkillID));
+    // The rogue naga marks the foe the hero aims at now; the rogue human's
+    // vow face guards.
+    if (p.rogue && p.rule == PeopleRule.naga) {
+      p.markTarget = _selectedTargets[hero.id] ?? _firstLivingEnemy()?.key;
+    }
+    if (cast.guard > 0) hero.block += cast.guard;
     // The ranger human's vow: on the foe the hero aims at now.
     if (cast.vow && p.ranger) {
       p.vowTarget = _selectedTargets[hero.id] ?? _firstLivingEnemy()?.key;
@@ -353,6 +372,59 @@ extension _FightPeople on _FightScreenState {
     if (p == null || hero == null) return;
     // The ranger troll's volley on every foe; the night's strike bonus on
     // the first.
+    // The rogue's: the troll's hits on foes at random (the night's +3 once
+    // in all), the goblin's poison on every foe, the voidkin's flat blow.
+    if (cast != null && cast.hits > 0) {
+      var first = true;
+      for (var h = 0; h < cast.hits; h++) {
+        final living = _enemies.where((e) => e.isAlive).toList();
+        if (living.isEmpty) break;
+        final e = living[_random.nextInt(living.length)];
+        final hit =
+            peopleTwoFacesHit + (first ? p.strikeBonus(peopleTwoFacesHit) : 0);
+        first = false;
+        final landed = _landHitOnEnemy(e, hit, 'None', entries, lang);
+        e.currentHealth = max(0, e.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_hits_log')
+                .replaceAll('{name}', e.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
+    if (cast != null && cast.poison > 0) {
+      for (final e in _enemies.where((e) => e.isAlive)) {
+        final had = e.statusEffects
+            .where((s) => s.type == StatusEffectType.poison)
+            .fold<int>(0, (m, s) => max(m, s.magnitude));
+        if (had >= cast.poison) continue;
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: peopleStinkPoisonTurns,
+                magnitude: cast.poison));
+      }
+      entries.add(_LogEntry(
+          trFor(lang, 'people_poison_log').replaceAll('{n}', '${cast.poison}'),
+          _LogKind.info));
+    }
+    if (cast != null && p.rogue && p.rule == PeopleRule.voidkin) {
+      final key = _selectedTargets[hero.id];
+      final target =
+          (key == null ? null : _enemyByKey(key)) ?? _firstLivingEnemy();
+      if (target != null && target.isAlive) {
+        var blow = _rogueMemoryFigure(target);
+        blow += p.strikeBonus(blow);
+        final landed = _landHitOnEnemy(target, blow, 'Void', entries, lang);
+        target.currentHealth = max(0, target.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_memory_log')
+                .replaceAll('{name}', target.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
     if (cast != null && cast.volley > 0) {
       var first = true;
       for (final e in _enemies.where((e) => e.isAlive).toList()) {
@@ -385,5 +457,58 @@ extension _FightPeople on _FightScreenState {
           _LogKind.playerHeal));
     }
     _peopleTick.value++;
+  }
+
+  /// The rogue voidkin's flat blow on [target]: as hard as its announced
+  /// move, 4 when it does not attack, 12 at most.
+  int _rogueMemoryFigure(_EnemyMember target) {
+    final move = target.nextMove?.move;
+    return peopleMemoryBlow(
+        attacks: move != null &&
+            (move.intent == EnemyIntent.attack ||
+                move.intent == EnemyIntent.charge),
+        damage: move?.damage ?? 0);
+  }
+
+  /// The rogue naga's quicksand as the turn opens: the marked foe's attack
+  /// halved for a turn, the sky's extra on it.
+  void _rogueQuicksand(PeopleFight p, _PartyMember hero,
+      List<_LogEntry> entries, AppLanguage lang) {
+    final key = p.markTarget;
+    p.markTarget = null;
+    final e = key == null ? null : _enemyByKey(key);
+    if (e == null || !e.isAlive) return;
+    e.statusEffects = applyStatusEffect(
+        e.statusEffects,
+        const StatusEffect(
+            type: StatusEffectType.weaken,
+            remainingTurns: 1,
+            magnitude: peopleQuicksandWeaken));
+    entries.add(_LogEntry(
+        trFor(lang, 'people_quicksand_log').replaceAll('{name}', e.displayName),
+        _LogKind.info));
+    switch (peopleWaveExtraOf(widget.modifiers.sky)) {
+      case PeopleWaveExtra.fogWeaken || PeopleWaveExtra.none:
+        break;
+      case PeopleWaveExtra.dustStrip:
+        e.guard = 0;
+      case PeopleWaveExtra.ashBurn:
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            const StatusEffect(
+                type: StatusEffectType.burn,
+                remainingTurns: 2,
+                magnitude: peopleWaveAshBurn));
+      case PeopleWaveExtra.snowChill:
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            const StatusEffect(
+                type: StatusEffectType.chill,
+                remainingTurns: 2,
+                magnitude: peopleWaveSnowChill));
+      case PeopleWaveExtra.rainHeal:
+        hero.currentHealth =
+            min(hero.maxHealth, hero.currentHealth + peopleWaveRainHeal);
+    }
   }
 }

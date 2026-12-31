@@ -4885,6 +4885,27 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The shot strikes {name} again for {n}.',
     AppLanguage.fr: 'Le tir frappe encore {name} de {n}.',
   },
+  'people_hits_log': {
+    AppLanguage.en: 'A blade falls on {name} for {n}.',
+    AppLanguage.fr: 'Une lame tombe sur {name}\u00a0: {n}.',
+  },
+  'people_poison_log': {
+    AppLanguage.en: 'The stink poisons every foe ({n}).',
+    AppLanguage.fr: 'La puanteur empoisonne chaque ennemi ({n}).',
+  },
+  'people_quicksand_log': {
+    AppLanguage.en: 'The sand holds {name}: its attack is halved.',
+    AppLanguage.fr:
+        'Le sable retient {name}\u00a0: son attaque est divisée par deux.',
+  },
+  'people_memory_log': {
+    AppLanguage.en: 'You turn its own blow on {name}: {n}.',
+    AppLanguage.fr: 'Vous retournez son propre coup contre {name}\u00a0: {n}.',
+  },
+  'people_vow_double_log': {
+    AppLanguage.en: 'Untouched: your next hit counts double.',
+    AppLanguage.fr: 'Intouché\u00a0: votre prochain coup compte double.',
+  },
   'people_wave_rain_log': {
     AppLanguage.en: 'The rain mends you: +{n}.',
     AppLanguage.fr: 'La pluie vous soigne\u00a0: +{n}.',

@@ -898,11 +898,14 @@ extension _FightRounds on _FightScreenState {
             actor.isPlayer && (_people?.takeReadied(costed) ?? false)
                 ? peopleReadiedShot
                 : 0;
+        // The rogue human's kept vow: the next hit counts double.
+        final doubled = actor.isPlayer ? _people?.takeDouble(costed) ?? 0 : 0;
         final struck = costed +
             riposte +
             (actor.isPlayer ? peopleVow : 0) +
             night +
-            readied;
+            readied +
+            doubled;
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -1442,6 +1445,7 @@ extension _FightRounds on _FightScreenState {
               text: '-$poison',
               textKind: VfxTextKind.hurt);
           member.currentHealth = max(0, member.currentHealth - poison);
+          if (member.isPlayer) _people?.hurt(poison);
           _events.tick(FightStatusTickEvent(
               target: _memberTarget(member),
               amount: poison,

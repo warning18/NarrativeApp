@@ -555,8 +555,6 @@ extension _SimFightPartyTurn on _SimFight {
               fish ||
               // A human's vow armed: the bot seeks a strike to keep it.
               ((people?.vowArmed ?? false) && !strikes(face)) ||
-              // The rogue human's vow watched (a study): a guard to keep it.
-              ((people?.vowWatching ?? false) && !shelters(face)) ||
               carveFish ||
               inkFish ||
               edgeFish) &&

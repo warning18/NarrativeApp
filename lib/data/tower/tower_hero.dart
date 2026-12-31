@@ -391,9 +391,12 @@ void towerApplyPeopleSkill(SimCharacter hero, String raceId, TowerData data) {
     for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
       key: value == old ? skill : value,
   };
-  hero.unlockedSkillIds
-    ..remove(old)
-    ..add(skill);
+  // The goblin rogue keeps Stoneskin known (Patch-Up; the user's yes of 31
+  // December 2026): off the die, never offered back, its merge open.
+  if (!(hero.professionId == 'rogue' && raceId == 'dwarf')) {
+    hero.unlockedSkillIds.remove(old);
+  }
+  hero.unlockedSkillIds.add(skill);
 }
 
 /// Rules 28 (TowerRun.emptyFace): [hero]'s start dice with their one Empty
