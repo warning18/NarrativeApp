@@ -1,8 +1,10 @@
 // The ranger's people skills (rules 39, people_core.dart; the manager's
 // answers of 31 December 2026), behind their own switch (peopleRangerLive,
 // off): the troll's volley and readied shot under the one sky, the
-// goblin's 3 / 6 / 12, the naga's roots, the human's "This One" and the
-// voidkin's shot that strikes again.
+// goblin's 6 / 12 / 24, the naga's roots, the human's "It will be you" and the
+// voidkin's shot that strikes again; the user's yes of 31 December 2026:
+// the troll's two sides and the naga's face land the plain blow, the
+// goblin 6 an arrow.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/carver_core.dart'
     show carverFaceStrikes;
@@ -74,6 +76,9 @@ void main() {
     p.turnSky();
     expect(p.cast(foesStanding: 2, roll: () => 0.5).volley, 0);
     expect(p.readied, isTrue);
+    // Its own face's blow does not spend it: the next shot does.
+    expect(p.takeReadied(4), isFalse);
+    p.openTurn(foesStanding: 2);
     // A blow that deals nothing keeps it; the next that lands spends it.
     expect(p.takeReadied(0), isFalse);
     expect(p.takeReadied(4), isTrue);
@@ -139,19 +144,22 @@ void main() {
             .round();
       }
 
-      expect(damage('ranger_goblin_arrows'), 3);
-      expect(damage('ranger_goblin_arrows_2'), 6);
-      expect(damage('ranger_goblin_arrows_3'), 12);
+      // 6 an arrow: 1, 2 then 4 arrows (the user's yes of 31 December 2026).
+      expect(damage('ranger_goblin_arrows'), 6);
+      expect(damage('ranger_goblin_arrows_2'), 12);
+      expect(damage('ranger_goblin_arrows_3'), 24);
       expect(damage('ranger_voidkin_shot'), 5);
+      // The troll's two sides and the naga's face land the plain blow (the
+      // same yes); the human's vow deals nothing now.
       for (final id in [
         'ranger_troll_volley',
         'ranger_troll_volley_day',
         'ranger_naga_roots',
-        'ranger_human_mark',
       ]) {
-        expect(damage(id), 0, reason: id);
+        expect(damage(id), 4, reason: id);
       }
-      // The volley strikes (it carves Aim); the readied side does not.
+      expect(damage('ranger_human_mark'), 0);
+      // Both troll sides strike (they carve Aim).
       expect(
           carverFaceStrikes('Skill',
               data.skills['ranger_troll_volley'] as Map<String, dynamic>),
@@ -159,7 +167,7 @@ void main() {
       expect(
           carverFaceStrikes('Skill',
               data.skills['ranger_troll_volley_day'] as Map<String, dynamic>),
-          isFalse);
+          isTrue);
       for (final id in peopleSkillIds['ranger']!.values) {
         expect((data.skills[id] as Map)['restrictedProfessionID'], 'ranger');
       }

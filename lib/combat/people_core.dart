@@ -152,12 +152,16 @@ const int peopleTrollDayGuard = 2;
 const int peopleTrollNightPrep = 3;
 
 /// The ranger's (the manager's answers of 31 December 2026):
-/// - the troll's night side: [peopleVolley] to every foe, [peopleVolleyAlone]
-///   to a foe that stands alone; its day side readies the next shot: it
-///   ignores guard and hits [peopleReadiedShot] harder;
-/// - the naga's roots: as the next turn opens, [peopleRootsHit] to every
-///   foe, [peopleRootsAlone] to one that stands alone, the sky's extra on
-///   each;
+/// - the troll's face lands the hero's plain blow on both sides (the
+///   user's yes of 31 December 2026); its night side adds [peopleVolley] to
+///   every foe, [peopleVolleyAlone] to a foe that stands alone; its day side
+///   readies the next shot (a later turn's): it ignores guard and hits
+///   [peopleReadiedShot] harder;
+/// - the naga's face lands the hero's plain blow now (the same yes); the
+///   roots, as the next turn opens: [peopleRootsHit] to every foe,
+///   [peopleRootsAlone] to one that stands alone, the sky's extra on each;
+/// - the goblin's arrows: 6 an arrow at a hero of 4 damage, 1, 2 then 4
+///   arrows (6 / 12 / 24, skills.json; the same yes);
 /// - the human's "It will be you": a vow on one foe; strike it next turn and the
 ///   blow lands a second time (a plain blow, the Called Shot's ×1.5 left
 ///   out); a fallen foe keeps it;
@@ -217,7 +221,8 @@ double peopleFaceWorth(PeopleRule rule, int damage, {bool ranger = false}) {
   if (ranger) {
     return switch (rule) {
       // The volley by night (alone, its most), the readied shot by day
-      // (its 2 and the guard ignored); about half each.
+      // (its 2 and the guard ignored); about half each. The numbers the
+      // ranger's round was measured with (31 December 2026).
       PeopleRule.troll => (peopleVolleyAlone + peopleReadiedShot + 1.0) / 2,
       // One, two then four arrows in turn; the last may cost 3 (1 in 3).
       PeopleRule.goblin => damage +
@@ -230,9 +235,12 @@ double peopleFaceWorth(PeopleRule rule, int damage, {bool ranger = false}) {
       PeopleRule.naga => peopleRootsHit * 1.3 * 0.8,
       // Nothing now; next turn's blow again, kept about 3 times in 4.
       PeopleRule.human => damage * 0.75 - peopleVowBroken * 0.25,
-      // The shot now and again next turn, about half its price given back.
+      // The shot now and again next turn, about half its price given back;
+      // at half its worth: the bot kept it over better faces and paid the
+      // price too often (the ranger's round of 31 December 2026).
       PeopleRule.voidkin =>
-        damage + over(1, 1.0) + (damage + 1) * 0.8 - peopleVoidkinCost / 2,
+        (damage + over(1, 1.0) + (damage + 1) * 0.8 - peopleVoidkinCost / 2) *
+            0.5,
     };
   }
   return switch (rule) {
@@ -280,9 +288,13 @@ class PeopleFight {
   /// The ranger voidkin's shot, to strike again as the next turn opens.
   int strikeAgainPending = 0;
 
+  /// The turn the shot was readied: its own face's blow does not spend it.
+  int readiedOn = -1;
+
   /// The readied shot meets a blow of [dealt]: true when it rides it (spent).
+  /// The face that readies it never does: the next shot, a later turn's.
   bool takeReadied(int dealt) {
-    if (!readied || dealt <= 0) return false;
+    if (!readied || dealt <= 0 || readiedOn == turn) return false;
     readied = false;
     return true;
   }
@@ -437,6 +449,7 @@ class PeopleFight {
                 night: true, volley: peopleVolleyOn(foesStanding));
           }
           readied = true;
+          readiedOn = turn;
           return const PeopleCast();
         }
         // The day side readies the next night strike.
