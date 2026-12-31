@@ -2,3 +2,6 @@
 Files (Apollo palette, no weapon, south view): human_warrior_still (today's game doll), goblin_a_still (keeps the reference's face; bare chest, studded belt), goblin_b_still (leather strap and headband, but a younger face), naga_still (the user's own PixelLab character "Naga warrior with no weapon and cheap armor", used as is, 48x48).
 Goblin: pixflux restyle of docs/feedback/goblin-ref south.png, 3 generations (1 each, seeds 11/12/13); raw tries in art/pixellab-warriors/raw/ (try1 changed nothing).
 `comparison_sheet.png`: x3 and real size. Troll: not drawn, see ../troll-ref.
+
+## goblin_hand_still.png (by hand, 0 generations)
+The user's own goblin (docs/feedback/goblin-ref/south.png): face, hair and body unchanged in shape; palette-reduced with a green/brown ramp (no blue), plus a short patched leather vest and goggles pushed up on the forehead. Empty hands. `goblin_hand_compare_orig_base_dressed.png` = original | palette only | dressed (x5). Scripts: goblin_hand_palette.py, goblin_hand_paint.py. Apollo has no olive, so the greens are the nearest ramp (468232 / 25562E), more saturated than the original.
