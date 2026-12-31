@@ -158,7 +158,7 @@ const int peopleTrollNightPrep = 3;
 /// - the naga's roots: as the next turn opens, [peopleRootsHit] to every
 ///   foe, [peopleRootsAlone] to one that stands alone, the sky's extra on
 ///   each;
-/// - the human's "This One": a vow on one foe; strike it next turn and the
+/// - the human's "It will be you": a vow on one foe; strike it next turn and the
 ///   blow lands a second time (a plain blow, the Called Shot's ×1.5 left
 ///   out); a fallen foe keeps it;
 /// - the voidkin's shot strikes again as the next turn opens, the same blow
