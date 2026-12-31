@@ -20,3 +20,6 @@ troll_a_hand_still.png: troll A redrawn by hand (grey-green Apollo skin, long ea
 
 ## Troll round 2 (2 of the 4 generations used)
 troll2_A (seed 41, strength 170): tunic, young face, no tusks; troll2_B (seed 42, strength 150, prompt with heavy brow, hooked nose, tusks): troll-like but red eyes and bare chest. B + a free hand pass = troll_b2_hand_native.png (native 30x53, not resized): eyes pale gold, tunic with patch, tattoo bands on arms, chest chevron and one cheek, skin darkened and greyed (original colours, outside Apollo), buckle recoloured. final_lineup_sheet.png = human, goblin, Naga, troll, runner-up. Raws in art/pixellab-warriors/raw/.
+
+## troll b3 (free touches)
+troll_b3_native.png: wider (shoulders +2 px each side, forearms and fists thicker, chest broader), calm half-lowered eyes in pale gold, no goblin vest: a bare tattooed chest and arms (2 px zigzag bands) with a dark hide baldric, hair knot above the head. Native 30 wide, 56 tall with the knot (53 without). troll_b3_sheet.png = before, after, human, goblin.
