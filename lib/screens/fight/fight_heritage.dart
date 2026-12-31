@@ -67,13 +67,12 @@ extension _FightHeritage on _FightScreenState {
         null => null,
       };
 
-  /// The option: the troll's sky over the scene's picture (off).
-  Widget? _heritageSkyTint() => heritageSkyTintOption
-      ? switch (_heritageView()?.trollNight) {
-          final night? => HeritageSkyTint(night: night),
-          null => null,
-        }
-      : null;
+  /// The troll's night over the scene's picture (night only; the view
+  /// exists only under Core's people rules).
+  Widget? _heritageSkyTint() => switch (_heritageView()?.trollNight) {
+        final night? => HeritageSkyTint(night: night),
+        null => null,
+      };
 
   /// The marks on the hero's plate: the goblin's next version, the human's
   /// vow.

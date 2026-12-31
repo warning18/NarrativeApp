@@ -100,18 +100,12 @@ class _HeritageSkyIconState extends State<HeritageSkyIcon>
   }
 }
 
-/// An option to show the user (31 December 2026), off: the troll's night
-/// laid over the scene's picture only (by day the scene stays as it is).
-/// An overlay blend: the dark stone goes darker and bluer while the bright
-/// pixels (lanterns, candles, a giant's flame) keep their light. One
-/// rectangle drawn with a blend mode, no filter over the screen.
-bool heritageSkyTintOption = false;
-
-/// Pictures only: the plain veil (the first try) in place of the blend.
-bool heritageSkyTintPlainForTests = false;
-
+/// The troll's night over the scene's picture only (the user's yes of 31
+/// December 2026; by day the scene stays as it is). An overlay blend: the
+/// dark stone goes darker and bluer while the bright pixels (lanterns,
+/// candles, a giant's flame) keep their light. One rectangle drawn with a
+/// blend mode, no filter over the screen.
 const Color _nightBlend = Color(0xFF1A2448);
-const Color _nightVeil = Color(0xFF14204A);
 
 /// The night over the scene's picture, below everything else on the page.
 /// It fades in about a second when the sky turns (reduced motion: at once).
@@ -130,14 +124,12 @@ class HeritageSkyTint extends StatelessWidget {
           curve: Curves.easeInOut,
           builder: (context, t, _) {
             if (t <= 0) return const SizedBox.expand();
-            final plain = heritageSkyTintPlainForTests;
-            Color at(double top) => plain
-                ? _nightVeil.withValues(alpha: .42 * top * t)
-                : _nightBlend.withValues(alpha: (.35 + .4 * top) * t);
+            Color at(double top) =>
+                _nightBlend.withValues(alpha: (.35 + .4 * top) * t);
             return DecoratedBox(
                 key: const Key('heritage_tint_night'),
                 decoration: BoxDecoration(
-                    backgroundBlendMode: plain ? null : BlendMode.overlay,
+                    backgroundBlendMode: BlendMode.overlay,
                     gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,

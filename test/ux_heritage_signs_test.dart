@@ -113,6 +113,21 @@ void main() {
             .join(' | '));
   });
 
+  testWidgets('troll: the night lies over the scene, the day leaves it be',
+      (t) async {
+    await _open(
+        t,
+        const HeritageView(
+            trollNight: false, trollRollsNow: 4, trollSkyBonus: 2));
+    expect(find.byKey(const Key('heritage_tint_night')), findsNothing);
+    heritageViewForTests = const HeritageView(
+        trollNight: true, trollRollsNow: 2, trollSkyBonus: 3);
+    unawaited(WidgetsBinding.instance.reassembleApplication());
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 1100));
+    expect(find.byKey(const Key('heritage_tint_night')), findsOneWidget);
+  });
+
   testWidgets('naga: the wave on its target only, the rain in its panel',
       (t) async {
     await _open(
