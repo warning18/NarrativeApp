@@ -763,6 +763,14 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   stallRight:
                       math.min(w - 2, dx + (ground.dx + 0.13) * 360 * s + 150),
                   heroScale: heroK,
+                  // A native walk starts on the floor: it fades in from the
+                  // dark over its first 250 ms.
+                  heroOpacity: _native?.walkEast != null &&
+                          walking &&
+                          leaveMs < 0 &&
+                          ms < 250
+                      ? (ms / 250).clamp(0.0, 1.0)
+                      : 1,
                   fireX: fireAt,
                   heroX: heroX,
                   groundY: gy,
@@ -801,6 +809,7 @@ class _StagePainter extends CustomPainter {
     required this.merchantSpots,
     required this.stallRight,
     required this.heroScale,
+    this.heroOpacity = 1,
     required this.fireX,
     required this.heroX,
     required this.groundY,
@@ -823,6 +832,10 @@ class _StagePainter extends CustomPainter {
   final double guestX;
   final int guestFrame;
   final double fireX, heroX, groundY, bob, flicker, heroScale, stallRight;
+
+  /// The hero fading in over his first steps (a native walk that starts on
+  /// the floor, not at the edge).
+  final double heroOpacity;
 
   /// Where the plate ends: the fire's light stops there (never on the strip
   /// under the picture).
@@ -885,7 +898,8 @@ class _StagePainter extends CustomPainter {
               center: Offset(heroX, groundY), width: 78, height: 11),
           shade);
     }
-    void draw(_Sheet sheet, int frame, double cx, double dy, double k) {
+    void draw(_Sheet sheet, int frame, double cx, double dy, double k,
+        {double opacity = 1}) {
       final c = sheet.cell.toDouble(), r = sheet.rows.toDouble();
       final src = Rect.fromLTWH(frame * c, 0, c, r);
       final dst = Rect.fromLTWH(cx - sheet.midCol * k,
@@ -895,6 +909,7 @@ class _StagePainter extends CustomPainter {
           src,
           dst,
           Paint()
+            ..color = Color.fromRGBO(0, 0, 0, opacity)
             ..filterQuality = FilterQuality.none
             ..isAntiAlias = false);
     }
@@ -919,7 +934,10 @@ class _StagePainter extends CustomPainter {
     }
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, _fireDrop, _fireK);
-    if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
+    if (hr != null) {
+      draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale,
+          opacity: heroOpacity);
+    }
     // Vica seated beside him, at her Tower size, silent.
     final dg = dog;
     if (dg != null) {
@@ -983,6 +1001,7 @@ class _StagePainter extends CustomPainter {
       old.guestX != guestX ||
       old.guestFrame != guestFrame ||
       old.heroScale != heroScale ||
+      old.heroOpacity != heroOpacity ||
       old.groundY != groundY ||
       old.fireX != fireX ||
       old.heroX != heroX ||

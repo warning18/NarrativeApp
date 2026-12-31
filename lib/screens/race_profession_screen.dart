@@ -71,6 +71,18 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
 
   bool get _tower => widget.onChosen != null;
 
+  /// The doll's square: 192, smaller on a short screen (136 on the people
+  /// step); on the calling step (the tiles and the card under it) a tall
+  /// native figure stands no taller than 200 dp (110 on a short screen), so
+  /// the page above it stays in view.
+  double _dollSide(NativeHeroFigure? native) {
+    final base = _shortScreen ? (_step == 1 ? 96.0 : 136.0) : 192.0;
+    if (_step != 1 || native == null) return base;
+    final cap = _shortScreen ? 110.0 : 200.0;
+    return min(
+        base, cap * 48 / ((native.feetRow - native.headRow) * native.scale));
+  }
+
   /// A short screen, for the text the player reads (a small phone, large
   /// text): the doll's figure smaller, the card under it in view.
   bool get _shortScreen {
@@ -399,18 +411,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           // A short screen: the figure smaller; on the calling step (the
           // tiles and the card under it), no taller than 110 dp, whatever
           // the people's height.
-          side: !_shortScreen
-              ? 192
-              : _step == 1
-                  ? (native == null
-                      ? 96
-                      : min(
-                          96.0,
-                          110 *
-                              48 /
-                              ((native.feetRow - native.headRow) *
-                                  native.scale)))
-                  : 136,
+          side: _dollSide(native),
           index: shownAt,
           count: ids.length,
           onStep: (d) => setState(() {

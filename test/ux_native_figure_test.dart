@@ -45,8 +45,9 @@ void main() {
     }
     // The heights beside the human's 43 (SIZES.md).
     expect(goblinCarverFigure.scale * 47, closeTo(38, 1e-9));
-    expect(nagaCarverFigure.scale * 56, closeTo(50, 1e-9));
-    expect(trollCarverFigure.scale * 53, 53);
+    // The troll the tallest: the Naga at 0.9.
+    expect(nagaCarverFigure.scale, 0.9);
+    expect(trollCarverFigure.scale, 1);
     // A people with front and back only turns between the two.
     const two = NativeHeroFigure(
         prefix: 'x',

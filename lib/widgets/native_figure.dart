@@ -195,8 +195,8 @@ const NativeHeroFigure goblinCarverFigure = NativeHeroFigure(
       feetRow: 61),
 );
 
-/// The Carver Naga (Art's finished 8 views, 56 px tall, feet on row 61),
-/// at the height of 50.
+/// The Carver Naga (Art's naga_mix4_final: a slim sea dragon 41 x 58, the
+/// feet on row 62), at 0.9 so the troll stays the tallest.
 const NativeHeroFigure nagaCarverFigure = NativeHeroFigure(
   prefix: 'assets/visuals/heroes/native/naga_warrior',
   directions: [
@@ -209,16 +209,16 @@ const NativeHeroFigure nagaCarverFigure = NativeHeroFigure(
     'west',
     'south_west',
   ],
-  scale: 50 / 56,
+  scale: 0.9,
   width: 64,
   height: 64,
-  feetRow: 62,
-  headRow: 6,
-  halfWidth: 16,
+  feetRow: 63,
+  headRow: 3,
+  halfWidth: 21,
 );
 
-/// The Carver troll (Art's finished 8 views, 53 px tall and a knot of
-/// hair, feet on row 61), at its own size.
+/// The Carver troll (Art's troll_blue_horns_final: lean, blue, horned,
+/// 33 x 58, the feet on row 61), at its own size.
 const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
   prefix: 'assets/visuals/heroes/native/troll_warrior',
   directions: [
@@ -235,8 +235,8 @@ const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
   width: 64,
   height: 64,
   feetRow: 62,
-  headRow: 6,
-  halfWidth: 16,
+  headRow: 4,
+  halfWidth: 17,
 );
 
 /// Pictures and tests: the native figures without the Tower's switch.
