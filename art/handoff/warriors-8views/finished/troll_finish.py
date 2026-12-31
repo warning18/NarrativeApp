@@ -35,12 +35,12 @@ for n in dirs:
                 inx=(x<=26) if n=='south-east' else (x>=37)
                 if inx and col(x,y) in hc and not hairmask[y,x]:
                     nb=[col(x+dx,y+dy) for dx,dy in((1,0),(-1,0),(0,1),(0,-1))]
-                    if all((c is None or c in hc) for c in nb):
+                    if all((c is not None and c in hc) for c in nb):
                         hairmask[y,x]=True
     # also the knot and any hair colour pixel touching the component
     for y in range(H):
         for x in range(W):
-            if col(x,y) in (HAIR1,HAIR2) and not hairmask[y,x]:
+            if col(x,y) in (HAIR1,HAIR2) and not hairmask[y,x] and all(col(x+dx,y+dy) is not None for dx,dy in((1,0),(-1,0),(0,1),(0,-1))):
                 if any(0<=x+dx<W and 0<=y+dy<H and hairmask[y+dy,x+dx] for dx in(-1,0,1) for dy in(-1,0,1)): hairmask[y,x]=True
     for y in range(H):
         for x in range(W):

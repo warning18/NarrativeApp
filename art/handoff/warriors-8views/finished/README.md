@@ -2,3 +2,5 @@
 Troll (all 8): hair two steps lighter (dark slate blue, a few lighter strands, the outer edge and hairline stay dark so it reads against the dark ground); heavier brow, longer tusks, a longer nose tip in the profile views; a pale diamond below the hair on the back (north).
 Naga: east and west: mouth closed, jaw drawn, three barbels hang from the chin; north: the pouch with its flap is now the back of the breastplate (spine, crossed straps, no flap). Revision 2: in east and west two longer barbels (7 to 8 px, one curving back) hang from the chin tip and the corner; the four diagonals are done too (mouth interior and stray pale pixels wiped, two barbels). South is unchanged (the reference).
 Scripts: naga_finish.py, troll_finish.py.
+
+Revision 3: Naga SE and SW: the breastplate folds, shading and the grey far arm are back from the raw views (only the chin, the mouth and the pale barbel pixels under it are changed, and the barbels redrawn); NE and NW: the gap under the jaw is filled with throat skin and outlined, so the mouth reads closed. Troll SE and SW: the far strand of hair keeps its black outline.

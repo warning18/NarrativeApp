@@ -48,35 +48,47 @@ def west(a):
     bar(a,[(25,26),(25,27),(25,28),(25,29),(25,30),(26,31),(26,32)])
 run('west',west)
 BROWN=H('7A4841')
-def wipe(a,x0,x1,y0,y1,fill=BROWN):
+def wipe(a,x0,x1,y0,y1,fill=BROWN,full=True):
     PAL={H('A8B5B2'),H('C7CFCC'),H('EBEDE9'),(212,217,213),(188,193,187),(180,164,148),(106,100,99),(88,83,86),(103,56,57),(52,28,39),(80,60,59),(28,20,30),(117,92,88),(24,30,40),(58,53,59),(86,76,78)}
     for y in range(y0,y1+1):
         for x in range(x0,x1+1):
             if a[y,x,3]:
                 c=col(a,x,y)
-                pale=min(c)>=128 and max(c)-min(c)<=45
-                darkred=c[0]>c[2]+25 and c[0]<115 and c[1]<70
-                hole=(c==INK and 32<=x<=40)
-                if c in PAL or pale or darkred or hole: setp(a,x,y,fill)
+                if full:
+                    pale=min(c)>=128 and max(c)-min(c)<=45
+                    darkred=c[0]>c[2]+25 and c[0]<115 and c[1]<70
+                    hole=(c==INK and 32<=x<=40)
+                    if c in PAL or pale or darkred or hole: setp(a,x,y,fill)
+                else:
+                    if min(c)>=170 and max(c)-min(c)<=35: setp(a,x,y,fill)
 def se(a):
-    wipe(a,30,43,23,41)
+    wipe(a,31,42,23,30); wipe(a,31,38,31,38,full=False)
     bar(a,[(38,24),(38,25),(38,26),(38,27),(38,28),(38,29),(37,30),(37,31)])
     bar(a,[(34,24),(34,25),(34,26),(34,27),(34,28),(33,29),(33,30)])
 run('south-east',se)
 def sw(a):
-    wipe(a,21,36,24,41)
+    wipe(a,24,36,24,30); wipe(a,28,36,31,38,full=False)
     bar(a,[(26,25),(26,26),(26,27),(26,28),(26,29),(27,30),(27,31),(27,32)])
     bar(a,[(31,25),(31,26),(31,27),(31,28),(31,29),(32,30),(32,31)])
 run('south-west',sw)
+def fill_t(a,pts,c=H('7A4841')):
+    for (x,y) in pts:
+        if not a[y,x,3]: setp(a,x,y,c)
 def ne(a):
     wipe(a,38,44,20,26)
-    bar(a,[(41,21),(41,22),(41,23),(40,24),(40,25),(39,26),(39,27),(38,28)])
-    bar(a,[(43,21),(43,22),(43,23),(43,24),(42,25),(42,26)])
+    fill_t(a,[(x,y) for y in range(20,25) for x in range(37,42)])
+    for y in range(20,25): setp(a,42,y,INK) if not a[y,42,3] else None
+    for x in range(37,43): setp(a,x,25,INK) if not a[25,x,3] else None
+    bar(a,[(41,23),(41,24),(41,25),(40,26),(40,27),(39,28),(39,29),(38,30)])
+    bar(a,[(39,23),(39,24),(39,25),(39,26),(38,27),(38,28)])
 run('north-east',ne)
 def nw(a):
     wipe(a,18,25,21,27)
+    fill_t(a,[(x,y) for y in range(21,25) for x in range(20,25)])
+    for y in range(21,25): setp(a,19,y,INK) if not a[y,19,3] else None
+    for x in range(19,25): setp(a,x,25,INK) if not a[25,x,3] else None
     bar(a,[(21,23),(21,24),(21,25),(22,26),(22,27),(23,28),(23,29),(24,30)])
-    bar(a,[(19,23),(19,24),(19,25),(19,26),(20,27),(20,28)])
+    bar(a,[(23,23),(23,24),(23,25),(23,26),(24,27),(24,28)])
 run('north-west',nw)
 
 def north(a):
