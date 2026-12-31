@@ -77,6 +77,34 @@ void main() {
     expect(find.text('Next turn, night: 2 rolls.'), findsOneWidget);
   });
 
+  testWidgets(
+      'troll: the sky turns mid-turn, one ring on the button, then rest',
+      (t) async {
+    await _open(
+        t,
+        const HeritageView(
+            trollNight: false, trollRollsNow: 4, trollSkyBonus: 2));
+    expect(_has('heritage_roll_day'), isTrue);
+    heritageViewForTests = const HeritageView(
+        trollNight: true,
+        trollRollsNow: 2,
+        trollSkyBonus: 3,
+        trollTurnsLeft: 3);
+    WidgetsBinding.instance.reassembleApplication();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 200));
+    expect(_has('heritage_roll_night'), isTrue);
+    expect(find.byKey(const Key('heritage_sky_turn')), findsWidgets);
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('heritage_sky_turn')), findsNothing);
+    await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(
+        find.text('Your strikes hit 3 harder, with fewer rolls. '
+            'The sky turns by itself in 3 turns.'),
+        findsOneWidget);
+  });
+
   testWidgets('naga: the wave on its target only, the rain in its panel',
       (t) async {
     await _open(

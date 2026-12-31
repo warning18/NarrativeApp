@@ -23,6 +23,8 @@ class HeritageView {
     this.trollRollsNow = 0,
     this.trollRollsNext = 0,
     this.trollNightNext,
+    this.trollSkyBonus = 0,
+    this.trollTurnsLeft = 0,
     this.goblinNextVersion,
     this.goblinNextValue = 0,
     this.nagaTargetKey,
@@ -43,6 +45,14 @@ class HeritageView {
 
   /// Next turn's sky (Core's nightNext); null: the other one.
   final bool? trollNightNext;
+
+  /// What the sky changes now (the user's rules of 31 December): by day the
+  /// guards block this much more, by night the strikes hit this much harder
+  /// (0: the older alternating rule, read as "next turn").
+  final int trollSkyBonus;
+
+  /// The turns before the sky turns by itself (0: not shown).
+  final int trollTurnsLeft;
 
   /// A goblin: the version its skill plays next time (1, 2 or 3; 3 may
   /// explode), and that version's figure.

@@ -59,12 +59,8 @@ extension _FightHeritage on _FightScreenState {
   /// The Roll button's icon: the sun by day, the moon by night (a troll);
   /// null keeps the die.
   Widget? _heritageRollIcon() => switch (_heritageView()?.trollNight) {
-        true => const Icon(Icons.dark_mode,
-            key: Key('heritage_roll_night'),
-            size: IconSize.s16,
-            color: fxSkyText),
-        false => const Icon(Icons.wb_sunny,
-            key: Key('heritage_roll_day'), size: IconSize.s16, color: _sun),
+        final night? => HeritageSkyIcon(
+            night: night, dayColour: _sun, nightColour: fxSkyText),
         null => null,
       };
 
@@ -179,12 +175,25 @@ extension _FightHeritage on _FightScreenState {
           color: night ? fxSkyText : _sun,
           name: tr(ref, night ? 'heritage_night' : 'heritage_day'),
           figure: rolls(v.trollRollsNow),
-          line: tr(
-                  ref,
-                  (v.trollNightNext ?? !night)
-                      ? 'heritage_day_line'
-                      : 'heritage_night_line')
-              .replaceAll('{n}', '${v.trollRollsNext}'),
+          line: [
+            if (v.trollSkyBonus > 0)
+              tr(ref, night ? 'heritage_night_now' : 'heritage_day_now')
+                  .replaceAll('{b}', '${v.trollSkyBonus}')
+            else
+              tr(
+                      ref,
+                      (v.trollNightNext ?? !night)
+                          ? 'heritage_day_line'
+                          : 'heritage_night_line')
+                  .replaceAll('{n}', '${v.trollRollsNext}'),
+            if (v.trollTurnsLeft > 0)
+              tr(
+                      ref,
+                      v.trollTurnsLeft == 1
+                          ? 'heritage_sky_left_one'
+                          : 'heritage_sky_left')
+                  .replaceAll('{t}', '${v.trollTurnsLeft}'),
+          ].join(' '),
         ),
       if (v.goblinNextVersion case final n?)
         FightEffectRow(

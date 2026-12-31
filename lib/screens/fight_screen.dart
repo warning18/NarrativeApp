@@ -229,6 +229,7 @@ import 'fight/fight_boss_scene.dart';
 import 'fight/fight_foe_places.dart';
 import 'fight/fight_page_parts.dart';
 import 'fight/fight_glossary_view.dart';
+import 'fight/fight_heritage_sky.dart';
 import 'fight/fight_heritage_view.dart';
 import 'fight/fight_boss_anim.dart';
 import 'fight/fight_hero_breath.dart';

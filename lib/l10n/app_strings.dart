@@ -17384,6 +17384,22 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Next turn, day: {n} rolls.',
     AppLanguage.fr: 'Au prochain tour, le jour : {n} lancers.',
   },
+  'heritage_day_now': {
+    AppLanguage.en: 'Your guards block {b} more.',
+    AppLanguage.fr: 'Vos parades bloquent {b} de plus.',
+  },
+  'heritage_night_now': {
+    AppLanguage.en: 'Your strikes hit {b} harder, with fewer rolls.',
+    AppLanguage.fr: 'Vos coups frappent {b} plus fort, avec moins de lancers.',
+  },
+  'heritage_sky_left': {
+    AppLanguage.en: 'The sky turns by itself in {t} turns.',
+    AppLanguage.fr: 'Le ciel tourne de lui-même dans {t} tours.',
+  },
+  'heritage_sky_left_one': {
+    AppLanguage.en: 'The sky turns by itself next turn.',
+    AppLanguage.fr: 'Le ciel tourne de lui-même au prochain tour.',
+  },
   'heritage_goblin_version': {
     AppLanguage.en: 'Version {n}',
     AppLanguage.fr: 'Version {n}',
