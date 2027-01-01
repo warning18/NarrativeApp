@@ -1,0 +1,1 @@
+Crossbow turn and recoil, NO bolts (the game fires them): frame 0 rest, 1 turned a clean 90 degrees (np.rot90, aims up-right), 2-3 recoil (-3,+2 then -1,+1 px), 4 turned, 5 back. 160x128 canvases, foot row 116, centre col 80; bolt sprite: ../crossbow_bolt_single.png (points right). Muzzle of the turned crossbow = top right of the sprite.

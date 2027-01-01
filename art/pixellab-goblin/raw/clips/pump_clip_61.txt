@@ -1,0 +1,14 @@
+id: 4a39fc33-a31b-4b57-904d-4b77246ad9e7
+job_id: 4a39fc33-a31b-4b57-904d-4b77246ad9e7
+action: the lever jerks down and one thick burst of flat black ink bursts out of the nozzle to the right in a big arc and crashes into a heavy splash on the floor on the right, flat black ink in two or three flat shades with a bone white edge, big solid shapes, the pump stays in place and stays whole, no glow, no sparkles
+frames: 8
+size: 128x128px
+transparent: True
+seed: 61
+asset_id: cea67ef1-558f-590f-b493-b39cc55982c0
+asset_status: pending (saved when generation completes)
+cost: 2 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="4a39fc33-a31b-4b57-904d-4b77246ad9e7")
+without get_image: GET https://api.pixellab.ai/mcp/images/4a39fc33-a31b-4b57-904d-4b77246ad9e7/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
