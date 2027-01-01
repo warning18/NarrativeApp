@@ -66,6 +66,7 @@ import '../widgets/pool_meter.dart';
 import '../widgets/spells_panel.dart';
 import '../widgets/anomaly_atmosphere.dart';
 import '../widgets/fight_backdrop.dart';
+import '../widgets/tower_brutal_plates.dart';
 import '../widgets/fight_plates.dart'
     show FightPlateImages, FightPlateOverride, fightPlateAsset;
 import '../widgets/side_view/side_view.dart' show SideLayer, SideViewScene;

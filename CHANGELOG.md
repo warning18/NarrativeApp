@@ -8,6 +8,15 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.566+1648]
+
+- **New backgrounds on all 30 floors of the Tower.** The climb now passes through six places: the Roots (floors 1-4), the Wells (6-9), the Galleries (11-14), the Great Shaft (16-19), the Outer Wall (21-24) and the Crown (26-29). Each fight stands in a crushing hall or an immense one (a floor always has the same), and the fire between fights burns in its place's own shelter, its warm light on the floor.
+- **The guardians' and bosses' floors keep their own halls,** tinted to the place around them. The giants keep their own look, with no tint over them, their dice or their buttons.
+- **The foes, the hero and the fire stand where they always have;** the new pictures are laid under them, their floor under the foes' feet, and fade to black at their edges. The weather, the Troll's night and every name and health bar are drawn over them as before.
+- **The floor's page reads over its room.** A soft shade only behind the top lines; the small words (the place, the floor's name, "Oaths", "Foes", the choice after a win) in a lighter bone; a soft dark backing behind the fight line by the fire and behind the two headings.
+- **A storm's sign is whole again in a Tower fight:** it stands left of the round (i), on its row (since 2.10.563 the (i) covered it); the first fight's "Tap a foe to aim" steps down under it.
+- **What to try.** Climb from floor 1 and watch the places change every five floors; look for the warm shelter by the fire; try a bright floor (22, 26) in snow, ash or fog; read the floor's page on floors 1, 11 and 21; fight a giant on floor 20 or 30; meet a thunderstorm on an ordinary floor with two foes.
+
 ## [2.10.565+1647]
 
 - **The peoples.** In the Tower and the Descent, the dwarf, the orc and the elf become the Goblin, the Troll and the Naga. Each people has a lasting power (the Sky, the Machine, the Swell, the Word, the Debt) and its own sixth face for each calling. The human’s promise grows +4, +6, +8 for the warrior; the Troll ranger’s night volley hits 7 to all, 11 alone; the Naga rogue’s hit gains +2; the Troll cleric’s night burns 3; a won fight repays the Voidkin cleric’s whole debt; the Goblin mage’s pump is now the Flame Pump.
