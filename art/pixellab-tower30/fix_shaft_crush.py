@@ -33,7 +33,15 @@ def radial(xb,yb=519,col=JD):
     for y in range(max(Y0,int(yt(xb))),yb):
         x=int(round(vx+(xb-vx)*(y-vy)/(yb-vy)))
         if 150+(519-y)*0.545<=x<X1-1 and y>=yt(x)+2 and rng.rand()>0.06: b[y,x]=col;b[y,x+1]=JM
-radial(182);radial(256);radial(330 if False else 300)
+def joint(xb,ya,yb):
+    # one short joint inside a slab row, pointing at the vanishing point, broken edges
+    vx,vy=213,378
+    for y in range(ya,yb):
+        x=int(round(vx+(xb-vx)*(y-vy)/(519-vy)))
+        if y>=yt(x)+2 and rng.rand()>0.12 and 150+(519-y)*0.545<=x<X1-2: b[y,x]=JD;b[y,x+1]=JM
+joint(262,410,460)   # row A (rows 395-462)
+joint(236,466,495)   # row B, staggered
+joint(290,501,517)   # row C
 # crack and wear copied from the neighbouring slabs: a few blue flecks
 for _ in range(45):
     y=rng.randint(430,515);x=rng.randint(160,300)
@@ -45,5 +53,8 @@ for x in range(150,X1):
 pass
 # far-right drop: dark crack
 b[Y0:Y1,308:311]=JD;b[Y0:Y1,311:313]=SH
+for y in range(395,402):
+    for x in range(195,250):
+        if b[y,x].sum()<300: b[y,x]=LIT
 Image.fromarray(b).save('art/pixellab-tower30/raw/shaft_crush_flat2.png')
 Image.fromarray(b).crop((0,380,360,640)).resize((720,520),Image.NEAREST).save('/tmp/trs/sc5.png')
