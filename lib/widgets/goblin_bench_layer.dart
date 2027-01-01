@@ -18,6 +18,7 @@ class GoblinBenchLayer extends StatefulWidget {
     required this.bottom,
     required this.hero,
     required this.foeAt,
+    this.foesAt,
     required this.cardTitle,
     required this.nowRows,
     required this.tableTitle,
@@ -43,6 +44,9 @@ class GoblinBenchLayer extends StatefulWidget {
 
   /// The aimed foe's middle and feet now (stage coordinates), or null.
   final Offset? Function() foeAt;
+
+  /// Every living foe's feet now (for a burst over them all).
+  final List<Offset> Function()? foesAt;
 
   final String cardTitle, tableTitle;
   final List<GoblinBenchRow> Function() nowRows;
@@ -99,7 +103,8 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                     foe: _foe ?? widget.foeAt(),
                     clip: goblinBlowClipOf(d.weaponId),
                     backfireClip: goblinBackfireClipOf(d.shotParts),
-                    parts: d.shotParts)),
+                    parts: d.shotParts,
+                    foes: widget.foesAt?.call() ?? const [])),
             Positioned(
                 left: widget.left,
                 bottom: widget.bottom,

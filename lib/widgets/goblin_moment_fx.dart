@@ -22,6 +22,7 @@ class GoblinMomentFx extends StatefulWidget {
     this.clip,
     this.backfireClip,
     this.parts = 1,
+    this.foes = const [],
   });
 
   /// Goes up with each shot; the moment plays once for each.
@@ -46,6 +47,9 @@ class GoblinMomentFx extends StatefulWidget {
   /// The parts the shot spent (the crossbow fires one bolt for each).
   final int parts;
 
+  /// Every living foe's feet (the bomb's cloud covers them all).
+  final List<Offset> foes;
+
   @override
   State<GoblinMomentFx> createState() => GoblinMomentFxState();
 }
@@ -57,6 +61,7 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
   bool _backfire = false;
   bool _still = false;
   Offset? _foe;
+  List<Offset> _foes = const [];
   int _parts = 1;
 
   /// The clip this shot plays: the backfire's or the weapon's own.
@@ -85,11 +90,15 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
     if (widget.shotSerial != oldWidget.shotSerial && widget.shotSerial > 0) {
       _backfire = widget.backfired;
       _foe = widget.foe;
+      _foes = widget.foes.isEmpty && widget.foe != null
+          ? [widget.foe!]
+          : widget.foes;
       _parts = widget.parts;
       // Reduce Motion: the impact frame alone, held a moment.
       _still = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
       final clip = _clip;
-      _c.duration = Duration(milliseconds: _still ? 450 : clip?.totalMs ?? 900);
+      _c.duration = Duration(
+          milliseconds: _still ? 450 : clip?.playMs(_foes.length) ?? 900);
       _c.forward(from: 0);
     }
   }
@@ -100,16 +109,47 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
     super.dispose();
   }
 
-  Widget _clipImage(GoblinBlowClip c, int i, Offset anchor) {
+  Widget _clipImage(GoblinBlowClip c, int i, Offset anchor,
+      {bool flip = false, double opacity = 1}) {
     final o = c.originOf(i, anchor);
+    final image = Image.asset(c.frames[i],
+        filterQuality: FilterQuality.none,
+        gaplessPlayback: true,
+        width: c.size.width,
+        height: c.size.height);
+    // Mirrored about the frame's middle column (the mass stands on it).
     return Positioned(
         left: o.dx,
         top: o.dy,
-        child: Image.asset(c.frames[i],
-            filterQuality: FilterQuality.none,
-            gaplessPlayback: true,
-            width: c.size.width,
-            height: c.size.height));
+        child: Opacity(
+            opacity: opacity.clamp(0.0, 1.0),
+            child: flip ? Transform.flip(flipX: true, child: image) : image));
+  }
+
+  /// The bomb on the ground between the foes, then its cloud over every foe,
+  /// one after the other, mirrored on every second; the cloud fades last.
+  Widget _spreadBurst(GoblinBlowClip c, double ms) {
+    final mid = Offset(
+        _foes.map((f) => f.dx).reduce((a, b) => a + b) / _foes.length,
+        _foes.map((f) => f.dy).reduce((a, b) => a + b) / _foes.length);
+    final first = c.durations.first;
+    if (_still) {
+      return Stack(clipBehavior: Clip.none, children: [
+        for (final f in _foes) _clipImage(c, c.impactFrame, f),
+      ]);
+    }
+    return Stack(clipBehavior: Clip.none, children: [
+      if (ms < first) _clipImage(c, 0, mid),
+      for (final (k, f) in _foes.indexed)
+        Builder(builder: (context) {
+          final local = ms - k * GoblinBlowClip.spreadStaggerMs;
+          if (local < first) return const SizedBox.shrink();
+          final over = local - c.totalMs;
+          if (over >= c.fadeMs) return const SizedBox.shrink();
+          return _clipImage(c, c.frameAt(local.floor()), f,
+              flip: k.isOdd, opacity: over > 0 ? 1 - over / c.fadeMs : 1);
+        }),
+    ]);
   }
 
   /// One bolt for each part, flying from the turned crossbow's muzzle to the
@@ -155,6 +195,9 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
                 : c.onBench
                     ? widget.bench
                     : foe;
+            if (c != null && c.spread && !_backfire && _foes.isNotEmpty) {
+              return _spreadBurst(c, t * _c.duration!.inMilliseconds);
+            }
             if (_still && c != null && anchor != null) {
               return Stack(clipBehavior: Clip.none, children: [
                 _clipImage(c, c.impactFrame, anchor),

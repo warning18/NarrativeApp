@@ -17,6 +17,8 @@ class GoblinBlowClip {
     this.swingShift = Offset.zero,
     this.impactFrame = 0,
     this.onBench = false,
+    this.spread = false,
+    this.fadeMs = 0,
     this.bolt,
     this.muzzle = Offset.zero,
   });
@@ -43,6 +45,18 @@ class GoblinBlowClip {
   /// Played on the weapon's own bench (its foot) rather than the foe's feet:
   /// the crossbow's turn and the backfire.
   final bool onBench;
+
+  /// A burst that covers every foe (the Stink Bomb): frame 0 is the weapon,
+  /// alone, on the ground between them; the other frames are the cloud, once
+  /// for each foe ([spreadStaggerMs] apart, mirrored on every second), the
+  /// last frame fading out over [fadeMs].
+  final bool spread;
+  final int fadeMs;
+  static const int spreadStaggerMs = 70;
+
+  /// The whole moment's length for [foes] foes.
+  int playMs(int foes) =>
+      totalMs + fadeMs + (spread ? spreadStaggerMs * max(foes - 1, 0) : 0);
 
   /// A clip that fires bolts (the crossbow): the bolt's picture and the
   /// muzzle's place in the frame; one bolt flies per part, from
@@ -96,11 +110,15 @@ const _blow = 'assets/visuals/goblin_weapons/blow';
 /// The Stink Bomb: the bomb at the foe's feet bursts into its green cloud
 /// (Art's, the cloud's biggest frame on frame 5).
 final GoblinBlowClip stinkBombCloud = GoblinBlowClip(
-  frames: [for (var i = 0; i < 9; i++) '$_blow/stink_bomb_$i.png'],
-  durations: const [150, 80, 80, 80, 80, 250, 90, 90, 120],
+  // Frame 0 is the bomb alone; 1 to 6 the cloud without the bomb (it is
+  // spent), which then fades.
+  frames: [for (var i = 0; i < 7; i++) '$_blow/stink_bomb_$i.png'],
+  durations: const [150, 80, 80, 80, 80, 250, 90],
   size: const Size(160, 128),
   impact: const Offset(80, 112),
   impactFrame: 5,
+  spread: true,
+  fadeMs: 220,
 );
 
 /// The Auto-Crossbow: the weapon turns up on its bench; a bolt flies for each

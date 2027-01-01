@@ -275,6 +275,11 @@ extension _FightGoblinBench on _FightScreenState {
                     left: plateLeft,
                     bottom: bottom,
                     hero: hero,
+                    foesAt: () => [
+                          for (final (i, e) in foes.indexed)
+                            if (e.isAlive && i < spots.length)
+                              Offset(spots[i].cx, spots[i].feetY),
+                        ],
                     foeAt: () {
                       final key = api.targetKey();
                       for (final (i, e) in foes.indexed) {
