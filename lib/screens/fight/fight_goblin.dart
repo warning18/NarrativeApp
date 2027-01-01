@@ -161,7 +161,12 @@ extension _FightGoblin on _FightScreenState {
         _lastEnemyDamageTaken = done;
       }
       landed[e] = (landed[e] ?? 0) + done;
-      if (impactMs > 0 && done > 0) _holdHp('e:${e.key}', before, impactMs);
+      if (impactMs > 0 && done > 0) {
+        // The hold is paced by the game's speed, the clip is not: its
+        // length is put back to real time.
+        final pace = max(0.1, _foeTime(1000).inMilliseconds / 1000);
+        _holdHp('e:${e.key}', before, (impactMs / pace).round());
+      }
     }
 
     if (shot.damage > 0) {
