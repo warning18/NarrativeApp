@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/fight/fight_page_style.dart';
+import 'package:narrative_data_app/widgets/goblin_blow_clips.dart';
 import 'package:narrative_data_app/widgets/goblin_machine_bench.dart';
 
 import 'support/fonts.dart';
@@ -53,6 +54,33 @@ Widget host(GoblinBenchData d,
                     onLongPress: onLong ?? () {}))));
 
 void main() {
+  test('the clips: backfire by parts, impact times, a bolt for each part', () {
+    expect(goblinBackfireClipOf(1), same(backfireSmall));
+    expect(goblinBackfireClipOf(3), same(backfireSmall));
+    expect(goblinBackfireClipOf(4), same(backfireMedium));
+    expect(goblinBackfireClipOf(5), same(backfireMedium));
+    expect(goblinBackfireClipOf(6), same(backfireLarge));
+    expect(goblinBackfireClipOf(7), same(backfireLarge));
+    // Each within about a second.
+    for (final c in [
+      boomHammerBlow,
+      stinkBombCloud,
+      autoCrossbowVolley,
+      backfireSmall,
+      backfireMedium,
+      backfireLarge
+    ]) {
+      expect(c.frames.length, c.durations.length);
+      expect(c.totalMs, lessThanOrEqualTo(1500));
+    }
+    // The cloud's burst is on its frame 5; the crossbow's number waits for its
+    // last bolt, later with more parts.
+    expect(stinkBombCloud.impactFrame, 5);
+    expect(goblinImpactMs('auto_crossbow', parts: 7),
+        greaterThan(goblinImpactMs('auto_crossbow', parts: 2)));
+    expect(goblinImpactMs('boom_hammer'), boomHammerBlow.impactMs);
+  });
+
   testWidgets('the squares: one a slot, lit for each part, centred', (t) async {
     await t.pumpWidget(host(data(parts: 2, maxParts: 4)));
     final pips = find.descendant(
