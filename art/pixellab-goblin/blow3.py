@@ -77,7 +77,7 @@ def brush(path,wmax=13):
     im=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(im);n=len(path)
     for i,(x,y) in enumerate(path):
         t=i/max(1,n-1);w=wmax*np.sin(np.pi*min(1,t*1.25+0.05))**0.7 if t<0.8 else wmax*0.55*(1-t)/0.2
-        r=max(1.0,w/2);d.ellipse([x-r,y-r,x+r,y+r],fill=INK)
+        r=max(1.0,w/2);d.ellipse([x-r,y-r,x+r,y+r],fill=(9,10,20,255))
     a=np.array(im)
     for i in range(int(n*0.72),n):          # dry split tail: strands with gaps
         x,y=path[i]
@@ -85,10 +85,15 @@ def brush(path,wmax=13):
             for dx in range(-8,9):
                 yy,xx=int(y+dy),int(x+dx)
                 if 0<=yy<H and 0<=xx<W and a[yy,xx,3] and ((yy+xx*2+i)%3==0 or (yy*3+xx+i)%5==0): a[yy,xx]=0
+    m=a[...,3]>0;edge=m&~ndi.binary_erosion(m,iterations=2)
+    for y,x in zip(*np.where(edge)):
+        if (y*5+x*3)%4!=0: a[y,x]=EDGE
     return a
+rise_h=[headc(pose(a,py)) for a,py in rise]
 pt=headc(top);ps=headc(slam_c);pi=headc(imp_c)
-path=[]
-for t in np.linspace(0,1,14): path.append((pt[0]+(ps[0]-pt[0])*t-4*np.sin(np.pi*t),pt[1]+(ps[1]-pt[1])*t))
+path=[(x-2,y) for (x,y) in rise_h]+[]
+path.append(pt)
+for t in np.linspace(0,1,14)[1:]: path.append((pt[0]+(ps[0]-pt[0])*t-4*np.sin(np.pi*t),pt[1]+(ps[1]-pt[1])*t))
 for t in np.linspace(0,1,8)[1:]: path.append((ps[0]+(pi[0]-ps[0])*t,ps[1]+(pi[1]-ps[1])*t))
 def over(base_c,layer,under=False):
     b=base_c.copy();m=layer[...,3]>0
@@ -96,6 +101,9 @@ def over(base_c,layer,under=False):
     b[m]=layer[m];return b
 stroke=brush(path)
 add(over(slam_c,stroke,under=True),60)          # the fast fall with the stroke behind it
+slam2=pose(112,(G-44+0)//2-2)
+stroke_b=stroke.copy();keepb=rng.rand(H,W)<0.85;stroke_b[~keepb]=0
+add(over(slam2,stroke_b,under=True),45)
 # fade the stroke on the next frame (gone in two frames)
 stroke2=stroke.copy();keep=rng.rand(H,W)<0.35;stroke2[~keep]=0
 # ================= impact from the generated ground still (art/pixellab-goblin/raw/impact_ground_41.png) =================
@@ -110,8 +118,8 @@ for y,x in zip(ys,xs):
     yy=y+OYs;xx=x+OXs
     if 0<=yy<H and 0<=xx<W: canvas_still[yy,xx]=still[y,x]
 lum=canvas_still[...,:3].sum(2)
-light=(canvas_still[...,3]>0)&(lum>150)
-canvas_still[light,:3]=(canvas_still[light,:3]*0.74).astype(np.uint8)   # the floor one value darker than our block
+light=(canvas_still[...,3]>0)&(lum>120)
+canvas_still[light,:3]=(canvas_still[light,:3]*0.70).astype(np.uint8)   # the floor greys one value darker than our block
 lum=canvas_still[...,:3].sum(2)
 lab,nl=ndi.label(canvas_still[...,3]>0,structure=np.ones((3,3)))
 chipmask=np.zeros((H,W),bool)
