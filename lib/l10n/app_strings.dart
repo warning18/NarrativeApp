@@ -4873,6 +4873,39 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The swell breaks on {name} for {n}.',
     AppLanguage.fr: 'La houle se brise sur {name}\u00a0: {n}.',
   },
+  'people_roots_log': {
+    AppLanguage.en: 'The roots strike {name} for {n}.',
+    AppLanguage.fr: 'Les racines frappent {name} de {n}.',
+  },
+  'people_roots_held_log': {
+    AppLanguage.en: 'The roots hold {name}: it loses its turn.',
+    AppLanguage.fr: 'Les racines retiennent {name}\u00a0: il perd son tour.',
+  },
+  'people_swell_weak_log': {
+    AppLanguage.en: 'The swell drags at every foe: their next attack −{n}%.',
+    AppLanguage.fr:
+        'La houle entrave chaque ennemi\u00a0: leur prochaine attaque −{n}\u00a0%.',
+  },
+  'people_volley_log': {
+    AppLanguage.en: 'The volley strikes {name} for {n}.',
+    AppLanguage.fr: 'La volée frappe {name} de {n}.',
+  },
+  'people_again_log': {
+    AppLanguage.en: 'The arrow strikes {name} again for {n}.',
+    AppLanguage.fr: 'La flèche frappe encore {name} de {n}.',
+  },
+  'people_hits_log': {
+    AppLanguage.en: 'A blade falls on {name} for {n}.',
+    AppLanguage.fr: 'Une lame tombe sur {name}\u00a0: {n}.',
+  },
+  'people_poison_log': {
+    AppLanguage.en: 'The stink poisons every foe ({n}).',
+    AppLanguage.fr: 'La puanteur empoisonne chaque ennemi ({n}).',
+  },
+  'people_memory_log': {
+    AppLanguage.en: 'You turn its own blow on {name}: {n}.',
+    AppLanguage.fr: 'Vous retournez son propre coup contre {name}\u00a0: {n}.',
+  },
   'people_vow_made_log': {
     AppLanguage.en: 'You promise to strike next turn.',
     AppLanguage.fr: 'Vous promettez de frapper au prochain tour.',

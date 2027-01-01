@@ -18,11 +18,12 @@ extension _SimPeople on _SimFight {
   /// variants among the skills the fight can cast (setup).
   void _peopleSetup(Map<String, dynamic> skills) {
     void open(String id, PeopleRule rule, {bool covered = false}) {
-      people = PeopleFight(rule)
-        ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
-        ..skyNight = rule == PeopleRule.troll && peopleTrollNight
-        ..debt = rule == PeopleRule.voidkin ? peopleVoidkinDebt : 0
-        ..covered = covered;
+      people =
+          PeopleFight(rule, calling: peopleCallingOfSkillId(id) ?? 'warrior')
+            ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
+            ..skyNight = rule == PeopleRule.troll && peopleTrollNight
+            ..debt = rule == PeopleRule.voidkin ? peopleVoidkinDebt : 0
+            ..covered = covered;
       for (final e in skills.entries) {
         if (e.key.startsWith('${id}_')) availableSkills[e.key] = e.value;
       }
@@ -43,12 +44,50 @@ extension _SimPeople on _SimFight {
     }
   }
 
-  /// The hero's turn opens ([lost]: stunned): the troll's sky, the
-  /// swell rising, a promise armed.
-  void _peopleOpenTurn(bool lost) {
+  int get _foesStanding => ens.where((e) => e.isAlive).length;
+
+  /// The hero's turn opens ([lost]: stunned): the ranger's arrow again,
+  /// the troll's sky, the swell rising, a promise armed or judged. True when
+  /// the arrow won the fight.
+  bool _peopleOpenTurn(bool lost) {
     final p = people;
-    if (p == null) return;
-    p.openTurn(lost: lost);
+    if (p == null) return false;
+    // The ranger voidkin's arrow strikes again first.
+    final again = p.takeStrikeAgain();
+    if (again > 0) {
+      final first = firstLiving();
+      if (first != null) {
+        final landed = first.takeHit(again, 'Void');
+        first.health = max(0, first.health - landed);
+        _peopleStat('again', landed);
+      }
+    }
+    final open = p.openTurn(lost: lost);
+    // The rogue's promise broken: its price, never the last point.
+    if (open.vowCost > 0) {
+      c.currentHealth = max(1, c.currentHealth - open.vowCost);
+      _peopleStat('vowBroken');
+    } else if (p.rogue && (p.lastVow?.kept ?? false)) {
+      _peopleStat('vowKept');
+    }
+    return ens.every((e) => !e.isAlive);
+  }
+
+  /// Whether face [index] of the hero's die is the troll's.
+  bool _trollFaceAt(int index) {
+    final id = c.diceSkillAssignments['$index'];
+    return id != null &&
+        peopleBaseSkillId(id) != null &&
+        people?.rule == PeopleRule.troll;
+  }
+
+  /// The Tracker troll's sky (the bot): it wants the night while it stands
+  /// well (the volley, strikes harder), the day when it is hurt (guards
+  /// harder, more rolls). Null with no say: not a ranger troll.
+  bool? get _rangerWantsNight {
+    final p = people;
+    if (p == null || p.rule != PeopleRule.troll || !p.ranger) return null;
+    return c.currentHealth * 5 > c.maxHealth * 2;
   }
 
   /// A face lands (kept or rolled away): the troll's turns the sky, the
@@ -59,7 +98,14 @@ extension _SimPeople on _SimFight {
     final id = c.diceSkillAssignments[face.faceIndex.toString()];
     if (id == null || peopleBaseSkillId(id) == null) return;
     if (p.turnSky()) _peopleStat('skyTurned');
-    if (p.makePromise()) _peopleStat('promise');
+    if (p.makePromise()) {
+      _peopleStat('promise');
+      // The ranger's names the foe the die strikes now.
+      if (p.ranger) {
+        final target = dieTarget();
+        p.vowTarget = target == null ? null : '${ens.indexOf(target)}';
+      }
+    }
   }
 
   /// The bot holds the naga's face back while the swell is at its first
@@ -89,7 +135,9 @@ extension _SimPeople on _SimFight {
     if (p == null || !_peopleFace(face)) return (face, null);
     final played = face.withLinkedSkillID(
         p.faceSkillId(peopleBaseSkillId(face.linkedSkillID)!));
-    final cast = p.cast(roll: random.nextDouble);
+    final cast = p.cast(foesStanding: _foesStanding, roll: random.nextDouble);
+    if (cast.volley > 0) _peopleStat('volley');
+    if (p.readied) _peopleStat('readied');
     _peopleStat('cast');
     if (cast.night) _peopleStat('night');
     if (cast.version > 0) _peopleStat('goblin${cast.version}');
@@ -100,8 +148,18 @@ extension _SimPeople on _SimFight {
 
   /// The armed promise meets this turn's blow [dealt]: the blow it adds (kept),
   /// or the health it costs (broken, never the last point).
+  ///
+  /// The ranger's vow is on one foe, and its bonus the blow again, [plain]
+  /// (the Called Shot's ×1.5 left out).
   int _peopleVow(int dealt) {
-    final vow = people?.judgeVow(strikes: dealt > 0);
+    final p = people;
+    final vowed = p?.vowTarget == null ? null : int.tryParse(p!.vowTarget!);
+    final target = dieTarget();
+    final vow = p?.judgeVow(
+        strikes: dealt > 0,
+        targetGone: vowed != null && !ens[vowed].isAlive,
+        onTarget:
+            vowed == null || (target != null && ens.indexOf(target) == vowed));
     if (vow == null) return 0;
     if (vow.kept) {
       _peopleStat('vowKept');
@@ -118,6 +176,65 @@ extension _SimPeople on _SimFight {
   void _peopleAfter(PeopleCast? cast) {
     final p = people;
     if (p == null || cast == null) return;
+    // The ranger troll's volley on every foe; the night's strike bonus on
+    // the first.
+    if (cast.volley > 0) {
+      var first = true;
+      for (final e in ens.where((e) => e.isAlive).toList()) {
+        final hit = cast.volley + (first ? p.strikeBonus(cast.volley) : 0);
+        first = false;
+        final landed = e.takeHit(hit, 'None');
+        e.health = max(0, e.health - landed);
+        _peopleStat('volleyDealt', landed);
+      }
+    }
+    // The rogue troll's hits on foes at random (the night's +3 once in all);
+    // the rogue goblin's poison on every foe; the rogue voidkin's blow.
+    if (cast.hits > 0) {
+      var first = true;
+      for (var h = 0; h < cast.hits; h++) {
+        final living = ens.where((e) => e.isAlive).toList();
+        if (living.isEmpty) break;
+        final e = living[random.nextInt(living.length)];
+        final hit =
+            peopleTwoFacesHit + (first ? p.strikeBonus(peopleTwoFacesHit) : 0);
+        first = false;
+        final landed = e.takeHit(hit, 'None');
+        e.health = max(0, e.health - landed);
+        _peopleStat('hitsDealt', landed);
+      }
+    }
+    if (cast.poison > 0) {
+      for (final e in ens.where((e) => e.isAlive)) {
+        final had = e.statusEffects
+            .where((s) => s.type == StatusEffectType.poison)
+            .fold<int>(0, (m, s) => max(m, s.magnitude));
+        if (had >= cast.poison) continue;
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: peopleStinkPoisonTurns,
+                magnitude: cast.poison));
+        _peopleStat('poisoned');
+      }
+    }
+    if (p.rogue && p.rule == PeopleRule.voidkin) {
+      final target = dieTarget();
+      final planned = target?.charged ?? target?.planned;
+      if (target != null && target.isAlive) {
+        var blow = peopleMemoryBlow(
+            attacks: planned != null &&
+                (planned.intent == EnemyIntent.attack ||
+                    planned.intent == EnemyIntent.charge),
+            damage: planned?.damage ?? 0,
+            debt: p.debt);
+        blow += p.strikeBonus(blow);
+        final landed = target.takeHit(blow, 'Void');
+        target.health = max(0, target.health - landed);
+        _peopleStat('memoryDealt', landed);
+      }
+    }
     if (cast.swellHit > 0) {
       final target = dieTarget();
       if (target != null && target.isAlive) {
@@ -155,6 +272,39 @@ extension _SimPeople on _SimFight {
         }
       }
     }
+    // The ranger's roots on every foe, holding each at the top level (a
+    // boss never).
+    if (p.ranger && cast.swellLevel > 0) {
+      final hit = peopleRangerSwellHits[cast.swellLevel - 1];
+      final holds = cast.swellLevel >= peopleRangerSwellHold;
+      for (final e in ens.where((e) => e.isAlive).toList()) {
+        final landed = e.takeHit(hit, 'Earth');
+        e.health = max(0, e.health - landed);
+        _peopleStat('swellDealt', landed);
+        if (holds &&
+            e.isAlive &&
+            e.phases.isEmpty &&
+            !isBossEnemy(e.id, e.data)) {
+          e.statusEffects = applyStatusEffect(
+              e.statusEffects,
+              const StatusEffect(
+                  type: StatusEffectType.stun, remainingTurns: 1));
+          _peopleStat('swellHeld');
+        }
+      }
+    }
+    // The rogue's: every foe's next attack lowered.
+    if (p.rogue && cast.swellLevel > 0) {
+      final weak = peopleRogueSwellWeak[cast.swellLevel - 1];
+      for (final e in ens.where((e) => e.isAlive)) {
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.weaken,
+                remainingTurns: 1,
+                magnitude: weak));
+      }
+    }
     if (cast.debtBlow > 0) {
       final target = dieTarget();
       if (target != null && target.isAlive) {
@@ -163,6 +313,10 @@ extension _SimPeople on _SimFight {
         target.health = max(0, target.health - landed);
         _peopleStat('debtDealt', landed);
       }
+    }
+    // The debt borrows after its blow (the rogue's blow above read the debt
+    // before it).
+    if (cast.debtBlow > 0 || cast.debtBorrow) {
       c.currentHealth -= p.borrow(c.currentHealth);
     }
     if (cast.explosion > 0) {

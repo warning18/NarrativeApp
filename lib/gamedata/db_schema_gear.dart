@@ -452,6 +452,14 @@ final DbSchema skillsSchema = DbSchema(
       type: FieldType.text,
     ),
     FieldSchema(
+      key: 'strikesAll',
+      label: 'Strikes (the people skill deals its hits, not the record: every '
+          'foe, foes at random, a flat blow); counts as a striking face for '
+          'the meters',
+      type: FieldType.boolean,
+      defaultValue: false,
+    ),
+    FieldSchema(
       key: 'towerOf',
       label:
           'Tower copy of (the Tower numbers for this merged skill, v2.10.449)',

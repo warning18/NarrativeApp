@@ -686,7 +686,11 @@ extension _FightRounds on _FightScreenState {
       final extras = result.extras;
       final pierce = face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
-          (actor.isPlayer && _core.piercing);
+          (actor.isPlayer && _core.piercing) ||
+          // The ranger troll's readied shot ignores guard (rules 39).
+          (actor.isPlayer &&
+              (_people?.readied ?? false) &&
+              result.damageDealt > 0);
       final fxDelay = fxIndex++ * _fxStagger +
           (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);
       var dealt = 0;
@@ -889,8 +893,20 @@ extension _FightRounds on _FightScreenState {
         final riposte = _oathRiposte(actor, costed);
         // By night the troll's strike deals more (rules 39).
         final night = actor.isPlayer ? _people?.strikeBonus(costed) ?? 0 : 0;
-        final struck =
-            costed + riposte + (actor.isPlayer ? peopleVow : 0) + night;
+        // The ranger troll's readied shot hits harder (spent).
+        final readied =
+            actor.isPlayer && (_people?.takeReadied(costed) ?? false)
+                ? peopleReadiedShot
+                : 0;
+        // The rogue's kept promise: its bonus on this strike (spent).
+        final doubled =
+            actor.isPlayer ? _people?.takeWordBonus(costed) ?? 0 : 0;
+        final struck = costed +
+            riposte +
+            (actor.isPlayer ? peopleVow : 0) +
+            night +
+            readied +
+            doubled;
         final damage = pierce
             ? struck
             : strikeDamageAfterAffixes(struck, face.type, armored: armored);
@@ -1433,6 +1449,7 @@ extension _FightRounds on _FightScreenState {
               text: '-$poison',
               textKind: VfxTextKind.hurt);
           member.currentHealth = max(0, member.currentHealth - poison);
+          if (member.isPlayer) _people?.hurt(poison);
           _events.tick(FightStatusTickEvent(
               target: _memberTarget(member),
               amount: poison,
@@ -1509,14 +1526,13 @@ extension _FightRounds on _FightScreenState {
     };
     // The peoples' skills (rules 39): the hero's turn opens (the troll's
     // day or night, the naga's swell rising, a promise armed).
-    if (!playerDied) {
-      _peopleOpenTurn(
-          _party.any((m) => m.isPlayer && _sittingOut.contains(m.id)),
-          newEntries,
-          lang,
-          skills,
-          items);
-    }
+    final peopleWon = !playerDied &&
+        _peopleOpenTurn(
+            _party.any((m) => m.isPlayer && _sittingOut.contains(m.id)),
+            newEntries,
+            lang,
+            skills,
+            items);
     final canAct = _actingParty.isNotEmpty;
     final out = _party
         .where((m) => m.isPlayer && _sittingOut.contains(m.id))
@@ -1557,7 +1573,8 @@ extension _FightRounds on _FightScreenState {
     // A rain storm puts the burns out as the round turns.
     _stormDouseBurns(newEntries, lang);
 
-    final sellswordWon = !playerDied && _sellswordStrikes(newEntries, lang);
+    final sellswordWon =
+        !playerDied && !peopleWon && _sellswordStrikes(newEntries, lang);
     // Last round's blocks go before the spare die, so its own stays (#1842).
     _spellBlock.clear();
     // An ambush's first party round (the enemies struck first): the spare
@@ -1622,7 +1639,7 @@ extension _FightRounds on _FightScreenState {
       _roundsStarted--;
       widget.onRound?.call(_roundsStarted);
     }
-    if (sellswordWon || spareWon || fireWon || (watch ?? false)) {
+    if (peopleWon || sellswordWon || spareWon || fireWon || (watch ?? false)) {
       _finishFight(won: true);
       return;
     }

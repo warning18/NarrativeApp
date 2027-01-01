@@ -70,7 +70,7 @@ void main() {
   });
 
   test('the other callings keep their people\'s technique on 39', () {
-    for (final calling in ['mage', 'rogue', 'cleric', 'ranger']) {
+    for (final calling in ['mage', 'cleric']) {
       final hero = towerHeroOf(climb('orc', calling), data);
       expect(hero.diceSkillAssignments.values, contains('orc_berserk_rage'),
           reason: calling);

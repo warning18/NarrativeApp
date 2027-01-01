@@ -14,7 +14,7 @@ void main() {
     expect(peopleSkillFor('orc', 'warrior'), 'warrior_troll_rite');
     expect(peopleSkillFor('voidkin', 'warrior'), 'warrior_voidkin_blow');
     // The other callings keep their people's technique until their turn.
-    for (final calling in ['mage', 'rogue', 'cleric', 'ranger']) {
+    for (final calling in ['mage', 'cleric']) {
       expect(peopleSkillFor('orc', calling), isNull);
     }
     expect(peopleBaseSkillId('warrior_troll_rite_day'), 'warrior_troll_rite');

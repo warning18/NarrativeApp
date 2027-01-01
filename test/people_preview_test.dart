@@ -43,10 +43,11 @@ void main() {
   }
 
   // The hero's die holds the people face alone: it always lands.
-  Future<Scene> open(WidgetTester tester, String race, String skill) =>
+  Future<Scene> open(WidgetTester tester, String race, String skill,
+          {String calling = 'warrior'}) =>
       openStill(
           tester,
-          Still('people', (_) async {}, faces: [
+          Still('people', (_) async {}, calling: calling, faces: [
             skillFace(skill)
           ], foes: [
             (_id, _foe())
@@ -117,4 +118,24 @@ void main() {
     expect(said2, greaterThanOrEqualTo(peopleDebtBlows[1] + 1));
     await close(tester);
   });
+
+  // The ranger's and the rogue's (the user's yes of 1 January 2027): two
+  // strikes each, the plate saying what the foe loses.
+  for (final (calling, race, skill, what) in const [
+    ('ranger', 'elf', 'ranger_naga_roots', 'the roots'),
+    ('ranger', 'human', 'ranger_human_mark', 'the named foe\'s bonus'),
+    ('ranger', 'voidkin', 'ranger_voidkin_shot', 'the arrow again'),
+    ('rogue', 'elf', 'rogue_naga_quicksand', 'the swell'),
+    ('rogue', 'human', 'rogue_human_untouched', 'the kept promise'),
+    ('rogue', 'voidkin', 'rogue_voidkin_memory', 'the stolen blow'),
+  ]) {
+    testWidgets('the $calling $race: $what counted in', (tester) async {
+      final scene = await open(tester, race, skill, calling: calling);
+      final (said, lost) = await strike(tester, scene);
+      expect(lost, said);
+      final (said2, lost2) = await strike(tester, scene);
+      expect(lost2, said2);
+      await close(tester);
+    });
+  }
 }

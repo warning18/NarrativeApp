@@ -31,6 +31,15 @@ void main() {
     final careful = e['RCAREFUL'];
     if (careful != null) simSpellFirst = true;
     sim.debugPeopleStats.clear();
+    // RSET=id:mod:mult,...: a skill's numbers.
+    for (final part in (e['RSET'] ?? '').split(',')) {
+      final f = part.split(':');
+      if (f.length != 3) continue;
+      final m = Map<String, dynamic>.from(data.skills[f[0]] as Map);
+      m['damageMod'] = int.parse(f[1]);
+      m['damageMultiplier'] = double.parse(f[2]);
+      data.skills[f[0]] = m;
+    }
     final out = StringBuffer();
     try {
       for (var s = s0; s < s0 + n; s++) {

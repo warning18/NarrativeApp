@@ -7,12 +7,17 @@ part of '../fight_screen.dart';
 
 /// The hero's people face as the preview counts it (rules 39): a kept
 /// promise's bonus on the strike, the blows that land after it (the swell's,
-/// the debt's: hit, element, through guard), what the hero pays himself.
+/// the debt's: hit, element, through guard, on whom), what the hero pays
+/// himself.
 typedef _PeoplePreview = ({
   int bonus,
-  List<(int, String, bool)> blows,
+  List<(int, String, bool, _PeopleReach)> blows,
   int selfCost,
 });
+
+/// Whom a people blow lands on: the strike's foe, every foe, or the first
+/// foe standing (the ranger's arrow as the next turn opens).
+enum _PeopleReach { target, all, first }
 
 /// The face the swell's and the debt's blows land as (no keyword, no
 /// splash).
@@ -33,7 +38,7 @@ extension _FightPeople on _FightScreenState {
       for (final id in faces.values) {
         final rule = peopleRuleOfSkillId(id);
         if (rule == null) continue;
-        _peopleOpen(rule);
+        _peopleOpen(rule, id);
         _peopleApiOpen(id);
         return;
       }
@@ -42,15 +47,16 @@ extension _FightPeople on _FightScreenState {
     final hero = _party.where((m) => m.isPlayer).firstOrNull;
     for (final id in hero?.unlockedSkillIds ?? const <String>[]) {
       if (peopleRuleOfSkillId(id) != PeopleRule.troll) continue;
-      _peopleOpen(PeopleRule.troll).covered = true;
+      _peopleOpen(PeopleRule.troll, id).covered = true;
       _peopleApiOpen(id);
       return;
     }
   }
 
   /// The rule's fight state, with what the climb carried in.
-  PeopleFight _peopleOpen(PeopleRule rule) {
-    final p = _people = PeopleFight(rule);
+  PeopleFight _peopleOpen(PeopleRule rule, String id) {
+    final p = _people =
+        PeopleFight(rule, calling: peopleCallingOfSkillId(id) ?? 'warrior');
     // The goblin's hammer, carried from the climb's last fight.
     if (rule == PeopleRule.goblin) {
       p.goblinUses = widget.modifiers.peopleGoblinUses;
@@ -102,6 +108,8 @@ extension _FightPeople on _FightScreenState {
         face.type == 'Skill' ? peopleBaseSkillId(face.linkedSkillID) : null;
     if (base == null) return;
     if (p.makePromise()) {
+      // The ranger's names the foe the hero aims at now.
+      if (p.ranger) p.vowTarget = _strikeTargetFor(actor)?.key;
       _log.add(_LogEntry(
           trFor(ref.read(appLanguageProvider), 'people_vow_made_log'),
           _LogKind.info));
@@ -147,15 +155,32 @@ extension _FightPeople on _FightScreenState {
   _PartyMember? get _peopleHero =>
       _party.where((m) => m.isPlayer && !m.isKnockedOut).firstOrNull;
 
-  /// The hero's turn opens ([lost]: they sit it out): day or night, the
-  /// swell rising, a promise armed.
-  void _peopleOpenTurn(bool lost, List<_LogEntry> entries, AppLanguage lang,
+  int get _peopleFoesStanding => _enemies.where((e) => e.isAlive).length;
+
+  /// The hero's turn opens ([lost]: they sit it out): the ranger's arrow
+  /// again, day or night, the swell rising, a promise armed or judged.
+  /// True when the arrow won the fight.
+  bool _peopleOpenTurn(bool lost, List<_LogEntry> entries, AppLanguage lang,
       Map<String, dynamic> skills, Map<String, dynamic> items) {
     final p = _people;
     final hero = _peopleHero;
-    if (p == null || hero == null) return;
+    if (p == null || hero == null) return false;
     _peopleSkills = skills;
-    p.openTurn(lost: lost);
+    // The ranger voidkin's arrow strikes again first.
+    final again = p.takeStrikeAgain();
+    if (again > 0) {
+      final first = _firstLivingEnemy();
+      if (first != null) {
+        final landed = _landHitOnEnemy(first, again, 'Void', entries, lang);
+        first.currentHealth = max(0, first.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_again_log')
+                .replaceAll('{name}', first.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
+    final open = p.openTurn(lost: lost);
     if (p.rule == PeopleRule.troll) peopleTrollNightLeft = p.skyNight;
     _peopleTick.value++;
     if (p.rule == PeopleRule.troll) {
@@ -163,6 +188,20 @@ extension _FightPeople on _FightScreenState {
           trFor(lang, p.night ? 'people_night_log' : 'people_day_log'),
           _LogKind.info));
     }
+    // The rogue's promise, judged on the health lost since it was made.
+    if (open.vowCost > 0) {
+      hero.currentHealth = max(1, hero.currentHealth - open.vowCost);
+      entries.add(_LogEntry(
+          trFor(lang, 'people_vow_broken_log')
+              .replaceAll('{n}', '${open.vowCost}'),
+          _LogKind.enemyDamage));
+    } else if (p.rogue && (p.lastVow?.kept ?? false)) {
+      entries.add(_LogEntry(
+          trFor(lang, 'people_vow_kept_log')
+              .replaceAll('{n}', '${p.lastVow!.bonus}'),
+          _LogKind.info));
+    }
+    return _enemies.every((e) => !e.isAlive);
   }
 
   /// The hero's face in [played] as its people skill casts it this turn (the
@@ -180,7 +219,8 @@ extension _FightPeople on _FightScreenState {
         : peopleBaseSkillId(face.linkedSkillID);
     if (face == null || base == null) return null;
     played[hero.id] = face.withLinkedSkillID(p.faceSkillId(base));
-    final cast = p.cast(roll: _random.nextDouble);
+    final cast =
+        p.cast(foesStanding: _peopleFoesStanding, roll: _random.nextDouble);
     if (p.rule == PeopleRule.goblin) peopleGoblinUsesLeft = p.goblinUses;
     _peopleTick.value++;
     return cast;
@@ -196,7 +236,14 @@ extension _FightPeople on _FightScreenState {
     // A hero who sat the turn out keeps the promise for the next.
     final result = results[hero.id];
     if (result == null) return 0;
-    final vow = p.judgeVow(strikes: result.damageDealt > 0);
+    // The ranger's promise names one foe: the blow on it keeps it (a fallen
+    // one too).
+    final vowed = p.vowTarget == null ? null : _enemyByKey(p.vowTarget!);
+    final aimed = _strikeTargetFor(hero)?.key;
+    final vow = p.judgeVow(
+        strikes: result.damageDealt > 0,
+        targetGone: p.vowTarget != null && !(vowed?.isAlive ?? false),
+        onTarget: p.vowTarget == null || aimed == p.vowTarget);
     if (vow == null) return 0;
     _peopleTick.value++;
     if (vow.kept) {
@@ -220,6 +267,114 @@ extension _FightPeople on _FightScreenState {
     final p = _people;
     final hero = _peopleHero;
     if (p == null || hero == null || cast == null) return;
+    // The ranger troll's volley on every foe; the night's strike bonus on
+    // the first.
+    // The rogue's: the troll's hits on foes at random (the night's +3 once
+    // in all), the goblin's poison on every foe, the voidkin's flat blow.
+    if (cast.hits > 0) {
+      var first = true;
+      for (var h = 0; h < cast.hits; h++) {
+        final living = _enemies.where((e) => e.isAlive).toList();
+        if (living.isEmpty) break;
+        final e = living[_random.nextInt(living.length)];
+        final hit =
+            peopleTwoFacesHit + (first ? p.strikeBonus(peopleTwoFacesHit) : 0);
+        first = false;
+        final landed = _landHitOnEnemy(e, hit, 'None', entries, lang);
+        e.currentHealth = max(0, e.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_hits_log')
+                .replaceAll('{name}', e.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
+    if (cast.poison > 0) {
+      for (final e in _enemies.where((e) => e.isAlive)) {
+        final had = e.statusEffects
+            .where((s) => s.type == StatusEffectType.poison)
+            .fold<int>(0, (m, s) => max(m, s.magnitude));
+        if (had >= cast.poison) continue;
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: peopleStinkPoisonTurns,
+                magnitude: cast.poison));
+      }
+      entries.add(_LogEntry(
+          trFor(lang, 'people_poison_log').replaceAll('{n}', '${cast.poison}'),
+          _LogKind.info));
+    }
+    if (p.rogue && p.rule == PeopleRule.voidkin) {
+      final key = _selectedTargets[hero.id];
+      final target =
+          (key == null ? null : _enemyByKey(key)) ?? _firstLivingEnemy();
+      if (target != null && target.isAlive) {
+        var blow = _rogueMemoryFigure(target, p.debt);
+        blow += p.strikeBonus(blow);
+        final landed = _landHitOnEnemy(target, blow, 'Void', entries, lang);
+        target.currentHealth = max(0, target.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_memory_log')
+                .replaceAll('{name}', target.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
+    if (cast.volley > 0) {
+      var first = true;
+      for (final e in _enemies.where((e) => e.isAlive).toList()) {
+        final hit = cast.volley + (first ? p.strikeBonus(cast.volley) : 0);
+        first = false;
+        final landed = _landHitOnEnemy(e, hit, 'None', entries, lang);
+        e.currentHealth = max(0, e.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_volley_log')
+                .replaceAll('{name}', e.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
+    // The ranger's roots on every foe, holding each at the top level (a
+    // boss never); the rogue's swell lowers every foe's next attack.
+    if (p.ranger && cast.swellLevel > 0) {
+      final hit = peopleRangerSwellHits[cast.swellLevel - 1];
+      final holds = cast.swellLevel >= peopleRangerSwellHold;
+      for (final e in _enemies.where((e) => e.isAlive).toList()) {
+        final landed = _landHitOnEnemy(e, hit, 'Earth', entries, lang);
+        e.currentHealth = max(0, e.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_roots_log')
+                .replaceAll('{name}', e.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+        if (holds && e.isAlive && !isBossEnemy(e.enemyId, e.data)) {
+          e.statusEffects = applyStatusEffect(
+              e.statusEffects,
+              const StatusEffect(
+                  type: StatusEffectType.stun, remainingTurns: 1));
+          entries.add(_LogEntry(
+              trFor(lang, 'people_roots_held_log')
+                  .replaceAll('{name}', e.displayName),
+              _LogKind.info));
+        }
+      }
+    }
+    if (p.rogue && cast.swellLevel > 0) {
+      final weak = peopleRogueSwellWeak[cast.swellLevel - 1];
+      for (final e in _enemies.where((e) => e.isAlive)) {
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.weaken,
+                remainingTurns: 1,
+                magnitude: weak));
+      }
+      entries.add(_LogEntry(
+          trFor(lang, 'people_swell_weak_log').replaceAll('{n}', '$weak'),
+          _LogKind.info));
+    }
     if (cast.swellHit > 0) {
       final target = _strikeTargetFor(hero);
       if (target != null) {
@@ -283,6 +438,9 @@ extension _FightPeople on _FightScreenState {
                 .replaceAll('{n}', '$landed'),
             _LogKind.playerDamage));
       }
+    }
+    // The debt borrows after its blow (the rogue's read the debt before).
+    if (cast.debtBlow > 0 || cast.debtBorrow) {
       final taken = p.borrow(hero.currentHealth);
       peopleVoidkinDebtLeft = p.debt;
       if (taken > 0) {
@@ -338,20 +496,45 @@ extension _FightPeople on _FightScreenState {
     final own =
         face.type == 'Skill' && peopleBaseSkillId(face.linkedSkillID) != null;
     var bonus = 0, cost = 0;
-    final blows = <(int, String, bool)>[];
-    // An armed promise meets this face, as _peopleVow judges it.
+    final blows = <(int, String, bool, _PeopleReach)>[];
+    final target = _strikeTargetFor(hero);
+    // An armed promise meets this face, as _peopleVow judges it (the
+    // ranger's on the foe it named, or a fallen one).
     if (p.rule == PeopleRule.human && p.promiseArmed) {
-      if (dealt > 0) {
+      final named = p.vowTarget == null ? null : _enemyByKey(p.vowTarget!);
+      final onTarget = p.vowTarget == null ||
+          target?.key == p.vowTarget ||
+          !(named?.isAlive ?? false);
+      if (dealt > 0 && onTarget) {
         bonus = p.wordBonusNext;
       } else {
         cost += peopleVowBroken;
       }
     }
+    // The rogue's kept promise rides this strike.
+    if (p.rogue && dealt > 0) bonus += p.wordBonusPending;
     if (own && p.rule == PeopleRule.naga) {
-      blows.add((p.swellHitNow, 'Water', false));
+      if (p.ranger) {
+        blows.add((p.swellHitNow, 'Earth', false, _PeopleReach.all));
+      } else if (!p.rogue) {
+        blows.add((p.swellHitNow, 'Water', false, _PeopleReach.target));
+      }
     }
     if (own && p.rule == PeopleRule.voidkin) {
-      blows.add((p.debtBlowNow, 'Void', true));
+      // The ranger's arrow lands as the next turn opens, before the hero
+      // acts again; the rogue's blow is the foe's own.
+      if (p.ranger) {
+        blows.add((p.debtBlowNow, 'Void', false, _PeopleReach.first));
+      } else if (p.rogue && target != null) {
+        blows.add((
+          _rogueMemoryFigure(target, p.debt),
+          'Void',
+          false,
+          _PeopleReach.target
+        ));
+      } else {
+        blows.add((p.debtBlowNow, 'Void', true, _PeopleReach.target));
+      }
       cost += min(p.debtBorrowNext, max(0, hero.currentHealth - 1));
     }
     if (bonus == 0 && cost == 0 && blows.isEmpty) return null;
@@ -366,25 +549,47 @@ extension _FightPeople on _FightScreenState {
       {bool sure = false}) {
     if (people == null || people.blows.isEmpty) return landed;
     final out = {...landed};
-    for (final (hit, element, pierce) in people.blows) {
-      final foe = (health[target.key] ?? 0) > 0
-          ? target
-          : _enemies.where((e) => (health[e.key] ?? 0) > 0).firstOrNull;
-      if (foe == null || hit <= 0) continue;
-      final more = _blowsLanding(foe, hit, element,
-          face: _peopleBlowFace,
-          extras: SkillExtras.none,
-          combos: const {},
-          pierce: pierce,
-          edge: false,
-          health: health,
-          guards: guards,
-          edges: [0],
-          sure: sure);
-      for (final MapEntry(:key, :value) in more.entries) {
-        out[key] = (out[key] ?? 0) + value;
+    for (final (hit, element, pierce, reach) in people.blows) {
+      final standing = [
+        for (final e in _enemies)
+          if ((health[e.key] ?? 0) > 0) e
+      ];
+      final foes = switch (reach) {
+        _PeopleReach.all => standing,
+        _PeopleReach.first => [standing.firstOrNull],
+        _PeopleReach.target => [
+            (health[target.key] ?? 0) > 0 ? target : standing.firstOrNull
+          ],
+      };
+      for (final foe in foes) {
+        if (foe == null || hit <= 0) continue;
+        final more = _blowsLanding(foe, hit, element,
+            face: _peopleBlowFace,
+            extras: SkillExtras.none,
+            combos: const {},
+            pierce: pierce,
+            edge: false,
+            health: health,
+            guards: guards,
+            edges: [0],
+            sure: sure);
+        for (final MapEntry(:key, :value) in more.entries) {
+          out[key] = (out[key] ?? 0) + value;
+        }
       }
     }
     return out;
+  }
+
+  /// The rogue voidkin's blow on [target]: as hard as its announced move
+  /// (4 when it does not attack, 12 at most), times the debt's step.
+  int _rogueMemoryFigure(_EnemyMember target, int debt) {
+    final move = target.nextMove?.move;
+    return peopleMemoryBlow(
+        attacks: move != null &&
+            (move.intent == EnemyIntent.attack ||
+                move.intent == EnemyIntent.charge),
+        damage: move?.damage ?? 0,
+        debt: debt);
   }
 }

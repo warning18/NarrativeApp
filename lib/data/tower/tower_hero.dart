@@ -391,9 +391,12 @@ void towerApplyPeopleSkill(SimCharacter hero, String raceId, TowerData data) {
     for (final MapEntry(:key, :value) in hero.diceSkillAssignments.entries)
       key: value == old ? skill : value,
   };
-  hero.unlockedSkillIds
-    ..remove(old)
-    ..add(skill);
+  // The goblin rogue keeps Stoneskin known (Patch-Up; the user's yes of 31
+  // December 2026): off the die, never offered back, its merge open.
+  if (!(hero.professionId == 'rogue' && raceId == 'dwarf')) {
+    hero.unlockedSkillIds.remove(old);
+  }
+  hero.unlockedSkillIds.add(skill);
 }
 
 /// Rules 28 (TowerRun.emptyFace): [hero]'s start dice with their one Empty
@@ -482,7 +485,8 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         // The merges' rules (v2.10.449): a fuse gives the Tower's copy.
         '${run.mergeRules ? '|merge' : ''}'
         '${run.emptyFace ? '|empty' : ''}'
-        '${run.peopleSkills ? '|people' : ''}',
+        // The people skill the face takes (a calling's switch may hold it).
+        '${run.peopleSkills ? '|people:${peopleSkillFor(run.raceId, run.professionId)}' : ''}',
   ];
   final picksAt = <List<int>>[const []];
   // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP

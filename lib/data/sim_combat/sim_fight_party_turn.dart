@@ -42,6 +42,7 @@ extension _SimFightPartyTurn on _SimFight {
           damage: min(poison, c.currentHealth),
           round: rounds);
       c.currentHealth = max(0, c.currentHealth - poison);
+      people?.hurt(poison);
     }
     if (c.isKnockedOut) return finish(false);
     // The Vigil's oath (rules 38): a heal as the round opens.
@@ -63,7 +64,7 @@ extension _SimFightPartyTurn on _SimFight {
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
     // The peoples' skills (rules 39): the turn opens (the troll's day or
     // night, the naga's swell rising, a promise armed).
-    _peopleOpenTurn(stunned);
+    if (_peopleOpenTurn(stunned)) return finish(true);
     // The companions' round start, as the hero's: poison, then a stun.
     for (final a in allies) {
       a.block = 0;
@@ -565,6 +566,25 @@ extension _SimFightPartyTurn on _SimFight {
               core == ProfessionCore.trail &&
               fury >= aimTop &&
               !blank(face));
+      // The Tracker troll sees the next face (the Trail): it draws the
+      // troll's face when it wants the other sky, and keeps away from it
+      // when it does not (rules 39).
+      if (_rangerWantsNight case final wantNight?
+          when trail != null && !spareTurn && rolls < maxRolls) {
+        if (_trollFaceAt(trail.peek())) {
+          final aimFull = aimTop > 0 && fury >= aimTop;
+          if (wantNight != people!.night && !again && !aimFull) {
+            again = true;
+            _peopleStat('skyFish');
+          } else if (wantNight == people!.night &&
+              again &&
+              !blank(face) &&
+              !emptyFace) {
+            again = false;
+            _peopleStat('skyAvoid');
+          }
+        }
+      }
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
       if (again && drawer && face.type == 'Mana' && !blank(face)) {
@@ -1051,8 +1071,16 @@ extension _SimFightPartyTurn on _SimFight {
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
     // A human's vow armed meets this blow (rules 39).
     dealt += _peopleVow(dealt);
+    // The rogue's kept promise: its bonus on this strike.
+    dealt += people?.takeWordBonus(dealt) ?? 0;
     // By night the troll's strike deals more (rules 39).
     dealt += people?.strikeBonus(dealt) ?? 0;
+    // The ranger troll's readied shot: it ignores guard and hits harder.
+    if (people?.takeReadied(dealt) ?? false) {
+      dealt += peopleReadiedShot;
+      piercing = true;
+      _peopleStat('readiedShot');
+    }
     // The Tower's sky (rules 29), an Attack or Skill face's.
     if (weather != null && (attack || face.type == 'Skill')) {
       dealt = weather!.strike(dealt);
