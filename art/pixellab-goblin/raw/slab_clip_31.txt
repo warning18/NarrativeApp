@@ -1,0 +1,14 @@
+id: 4f11f071-59af-4bf9-8cb2-4ab12cf843b7
+job_id: 4f11f071-59af-4bf9-8cb2-4ab12cf843b7
+action: the heavy stone hammer rises up, then swings down and slams head first onto the ground, the stone head hits hard, a bright flash and chips of stone burst out from under the head, flat black ink dust spreads low along the ground, a dark ink trail stays behind the swing, the hammer stays whole and never burns, the iron beam handle stays intact
+frames: 8
+size: 64x64px
+transparent: True
+seed: 31
+asset_id: 5ec72a29-9452-5238-80b0-b6684c26c2ca
+asset_status: pending (saved when generation completes)
+cost: 2 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="4f11f071-59af-4bf9-8cb2-4ab12cf843b7")
+without get_image: GET https://api.pixellab.ai/mcp/images/4f11f071-59af-4bf9-8cb2-4ab12cf843b7/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
