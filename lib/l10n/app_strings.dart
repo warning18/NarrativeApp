@@ -4869,21 +4869,30 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Nuit\u00a0: vos coups frappent plus fort, avec moins de lancers.',
   },
-  'people_wave_log': {
-    AppLanguage.en: 'The wave strikes {name} for {n}.',
-    AppLanguage.fr: 'La vague frappe {name} de {n}.',
+  'people_swell_log': {
+    AppLanguage.en: 'The swell breaks on {name} for {n}.',
+    AppLanguage.fr: 'La houle se brise sur {name}\u00a0: {n}.',
   },
   'people_roots_log': {
     AppLanguage.en: 'The roots strike {name} for {n}.',
     AppLanguage.fr: 'Les racines frappent {name} de {n}.',
+  },
+  'people_roots_held_log': {
+    AppLanguage.en: 'The roots hold {name}: it loses its turn.',
+    AppLanguage.fr: 'Les racines retiennent {name}\u00a0: il perd son tour.',
+  },
+  'people_swell_weak_log': {
+    AppLanguage.en: 'The swell drags at every foe: their next attack −{n}%.',
+    AppLanguage.fr:
+        'La houle entrave chaque ennemi\u00a0: leur prochaine attaque −{n}\u00a0%.',
   },
   'people_volley_log': {
     AppLanguage.en: 'The volley strikes {name} for {n}.',
     AppLanguage.fr: 'La volée frappe {name} de {n}.',
   },
   'people_again_log': {
-    AppLanguage.en: 'The shot strikes {name} again for {n}.',
-    AppLanguage.fr: 'Le tir frappe encore {name} de {n}.',
+    AppLanguage.en: 'The arrow strikes {name} again for {n}.',
+    AppLanguage.fr: 'La flèche frappe encore {name} de {n}.',
   },
   'people_hits_log': {
     AppLanguage.en: 'A blade falls on {name} for {n}.',
@@ -4893,46 +4902,38 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The stink poisons every foe ({n}).',
     AppLanguage.fr: 'La puanteur empoisonne chaque ennemi ({n}).',
   },
-  'people_quicksand_log': {
-    AppLanguage.en: 'The sand holds {name}: its attack is halved.',
-    AppLanguage.fr:
-        'Le sable retient {name}\u00a0: son attaque est divisée par deux.',
-  },
   'people_memory_log': {
     AppLanguage.en: 'You turn its own blow on {name}: {n}.',
     AppLanguage.fr: 'Vous retournez son propre coup contre {name}\u00a0: {n}.',
   },
-  'people_vow_double_log': {
-    AppLanguage.en: 'Vow kept: your next hit counts double.',
-    AppLanguage.fr: 'Vœu tenu\u00a0: votre prochain coup compte double.',
-  },
-  'people_wave_rain_log': {
-    AppLanguage.en: 'The rain mends you: +{n}.',
-    AppLanguage.fr: 'La pluie vous soigne\u00a0: +{n}.',
-  },
   'people_vow_made_log': {
-    AppLanguage.en: 'You vow to strike next turn.',
-    AppLanguage.fr: 'Vous faites le vœu de frapper au prochain tour.',
+    AppLanguage.en: 'You promise to strike next turn.',
+    AppLanguage.fr: 'Vous promettez de frapper au prochain tour.',
   },
   'people_vow_kept_log': {
-    AppLanguage.en: 'Vow kept: +{n} damage.',
-    AppLanguage.fr: 'Vœu tenu\u00a0: +{n} dégâts.',
+    AppLanguage.en: 'Promise kept: +{n} damage.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: +{n} dégâts.',
   },
   'people_vow_broken_log': {
-    AppLanguage.en: 'Vow broken: you lose {n} health.',
-    AppLanguage.fr: 'Vœu brisé\u00a0: vous perdez {n} de santé.',
+    AppLanguage.en: 'Promise broken: you lose {n} health.',
+    AppLanguage.fr: 'Promesse rompue\u00a0: vous perdez {n} de santé.',
   },
   'people_explode_log': {
     AppLanguage.en: 'The hammer blows up: {n} to everyone!',
     AppLanguage.fr: 'Le marteau explose\u00a0: {n} à tout le monde\u00a0!',
   },
-  'people_paid_log': {
-    AppLanguage.en: 'The blow costs you {n} health.',
-    AppLanguage.fr: 'Le coup vous coûte {n} de santé.',
+  'people_debt_blow_log': {
+    AppLanguage.en: 'The unfinished blow strikes {name} for {n}.',
+    AppLanguage.fr: 'Le coup inachevé frappe {name}\u00a0: {n}.',
   },
-  'people_refund_log': {
-    AppLanguage.en: 'A foe fell: {n} health back.',
-    AppLanguage.fr: 'Un ennemi est tombé\u00a0: {n} de santé rendue.',
+  'people_debt_borrow_log': {
+    AppLanguage.en: 'You borrow {n} health (debt {debt}).',
+    AppLanguage.fr: 'Vous empruntez {n} de santé (dette {debt}).',
+  },
+  'people_debt_repaid_log': {
+    AppLanguage.en: 'Victory pays your debt: +{n} health (debt {debt}).',
+    AppLanguage.fr:
+        'La victoire paie votre dette\u00a0: +{n} de santé (dette {debt}).',
   },
   'tower_oath_mire_start_log': {
     AppLanguage.en: 'The Mire marks you before the fight: {n} poison.',

@@ -14,7 +14,7 @@ void main() {
     expect(peopleSkillFor('orc', 'warrior'), 'warrior_troll_rite');
     expect(peopleSkillFor('voidkin', 'warrior'), 'warrior_voidkin_blow');
     // The other callings keep their people's technique until their turn.
-    for (final calling in ['mage', 'rogue', 'cleric', 'ranger']) {
+    for (final calling in ['mage', 'cleric']) {
       expect(peopleSkillFor('orc', calling), isNull);
     }
     expect(peopleBaseSkillId('warrior_troll_rite_day'), 'warrior_troll_rite');
@@ -26,7 +26,7 @@ void main() {
   test('the troll: the face turns the sky; the rolls are fixed at the open',
       () {
     final p = PeopleFight(PeopleRule.troll);
-    p.openTurn(foesStanding: 1);
+    p.openTurn();
     expect(p.day, isTrue);
     expect(p.rollsFor(3), 4);
     expect(p.faceSkillId('warrior_troll_rite'), 'warrior_troll_rite_day');
@@ -37,7 +37,7 @@ void main() {
     expect(p.rollsFor(3), 4);
     expect(p.faceSkillId('warrior_troll_rite'), 'warrior_troll_rite');
     expect(p.nightNext, isTrue);
-    p.openTurn(foesStanding: 1);
+    p.openTurn();
     expect(p.rollsFor(3), 2);
     // The Dominion's roll fewer: never under one.
     expect(p.rollsFor(2), 1);
@@ -57,7 +57,7 @@ void main() {
     final skies = <bool>[];
     final left = <int?>[];
     for (var i = 0; i < 7; i++) {
-      p.openTurn(foesStanding: 1);
+      p.openTurn();
       skies.add(p.night);
       left.add(p.skyTurnsLeft);
     }
@@ -66,7 +66,7 @@ void main() {
     // On the third turn, the next opens under the other sky.
     final q = PeopleFight(PeopleRule.troll);
     for (var i = 0; i < 3; i++) {
-      q.openTurn(foesStanding: 1);
+      q.openTurn();
     }
     expect(q.nightNext, isTrue);
   });
@@ -77,7 +77,7 @@ void main() {
       ..skyNight = true;
     final skies = <bool>[];
     for (var i = 0; i < 4; i++) {
-      p.openTurn(foesStanding: 1);
+      p.openTurn();
       skies.add(p.night);
     }
     // It opens under the sky carried in.
@@ -87,11 +87,11 @@ void main() {
 
   test('the troll: night strikes, day guards, the rite readies the night', () {
     final p = PeopleFight(PeopleRule.troll);
-    p.openTurn(foesStanding: 1);
+    p.openTurn();
     expect(p.dayGuardNow, peopleTrollDayGuard);
     expect(p.strikeBonus(5), 0);
     // The rite's day side readies the next night strike.
-    expect(p.cast(foesStanding: 1, roll: () => 0.5).night, isFalse);
+    expect(p.cast(roll: () => 0.5).night, isFalse);
     p.turnSky();
     expect(p.dayGuardNow, 0);
     expect(p.nightStrikeNow, peopleTrollNightStrike + peopleTrollNightPrep);
@@ -107,7 +107,7 @@ void main() {
     final explosions = <int>[];
     for (var i = 0; i < 6; i++) {
       ids.add(p.faceSkillId('warrior_goblin_hammer'));
-      explosions.add(p.cast(foesStanding: 2, roll: () => 0.1).explosion);
+      explosions.add(p.cast(roll: () => 0.1).explosion);
     }
     expect(ids, [
       'warrior_goblin_hammer',
@@ -122,72 +122,121 @@ void main() {
     // The count stays in 0..2: after the third, the first again.
     expect(p.goblinUses, 0);
     final safe = PeopleFight(PeopleRule.goblin)..goblinUses = 2;
-    expect(safe.cast(foesStanding: 2, roll: () => 0.5).explosion, 0);
+    expect(safe.cast(roll: () => 0.5).explosion, 0);
   });
 
-  test('the naga: the wave as the next turn opens, the sky\'s extra', () {
+  test('the naga: the swell rises each turn, breaks and falls back to 1', () {
     final p = PeopleFight(PeopleRule.naga);
-    p.openTurn(foesStanding: 1);
-    expect(p.cast(foesStanding: 1, roll: () => 0).wave, isTrue);
-    expect(p.wavePending, isTrue);
-    expect(p.openTurn(foesStanding: 1).wave, isTrue);
-    expect(p.wavePending, isFalse);
-    expect(p.openTurn(foesStanding: 1).wave, isFalse);
-    // 6 for a hero of 4 damage (the user's yes of 31 December 2026).
-    expect(peopleWaveDamage(4), 6);
-    expect(peopleWaveExtraOf(WeatherKind.rain), PeopleWaveExtra.rainHeal);
-    expect(peopleWaveExtraOf(WeatherKind.fog), PeopleWaveExtra.fogWeaken);
-    expect(peopleWaveExtraOf(WeatherKind.dust), PeopleWaveExtra.dustStrip);
-    expect(peopleWaveExtraOf(WeatherKind.ash), PeopleWaveExtra.ashBurn);
-    expect(peopleWaveExtraOf(WeatherKind.snow), PeopleWaveExtra.snowChill);
-    expect(peopleWaveExtraOf(WeatherKind.clear), PeopleWaveExtra.none);
-    expect(peopleWaveExtraOf(null), PeopleWaveExtra.none);
+    p.openTurn();
+    expect(p.swell, 1);
+    expect(p.swellHitNow, 4);
+    final levels = <int>[];
+    for (var i = 0; i < 5; i++) {
+      p.openTurn();
+      levels.add(p.swell);
+    }
+    // +1 as each turn opens, never above 4.
+    expect(levels, [2, 3, 4, 4, 4]);
+    expect(p.swellHitNow, 13);
+    final cast = p.cast(roll: () => 0);
+    expect((cast.swellHit, cast.swellLevel), (13, 4));
+    expect(p.swell, 1);
+    p.openTurn();
+    final second = p.cast(roll: () => 0);
+    expect((second.swellHit, second.swellLevel), (7, 2));
+    expect(peopleSwellHits, [4, 7, 10, 13]);
+    // A new fight opens at 1.
+    expect(PeopleFight(PeopleRule.naga).swell, 1);
+    expect(PeopleFight(PeopleRule.human).swellHitNow, 0);
+    // The sky's small extras on its foe; rain adds none.
+    expect(peopleSwellExtraOf(WeatherKind.fog), PeopleSwellExtra.fogWeaken);
+    expect(peopleSwellExtraOf(WeatherKind.dust), PeopleSwellExtra.dustStrip);
+    expect(peopleSwellExtraOf(WeatherKind.ash), PeopleSwellExtra.ashBurn);
+    expect(peopleSwellExtraOf(WeatherKind.snow), PeopleSwellExtra.snowChill);
+    expect(peopleSwellExtraOf(WeatherKind.rain), PeopleSwellExtra.none);
+    expect(peopleSwellExtraOf(null), PeopleSwellExtra.none);
   });
 
-  test('the human: the vow for the next turn, kept +5, broken 2', () {
+  test('the human: the promise made as the face shows, for the next turn', () {
     final p = PeopleFight(PeopleRule.human);
-    p.openTurn(foesStanding: 1);
-    p.cast(foesStanding: 1, roll: () => 0);
+    p.openTurn();
+    expect(p.makePromise(), isTrue);
+    // One at a time.
+    expect(p.makePromise(), isFalse);
+    expect(p.promisePending, isTrue);
     // Not judged on the turn it is made.
     expect(p.judgeVow(strikes: false), isNull);
-    p.openTurn(foesStanding: 1);
-    final kept = p.judgeVow(strikes: true)!;
-    expect((kept.kept, kept.bonus), (true, 5));
-    p.cast(foesStanding: 1, roll: () => 0);
-    p.openTurn(foesStanding: 1);
+    p.openTurn();
+    expect(p.promiseArmed, isTrue);
+    // While it is judged, no new one.
+    expect(p.makePromise(), isFalse);
+    expect(p.wordBonusNext, 3);
+    final first = p.judgeVow(strikes: true)!;
+    expect((first.kept, first.bonus), (true, 3));
+    final bonuses = <int>[];
+    for (var i = 0; i < 3; i++) {
+      p.makePromise();
+      p.openTurn();
+      bonuses.add(p.judgeVow(strikes: true)!.bonus);
+    }
+    // +3, then +5, then +7 for promises kept in a row.
+    expect(bonuses, [5, 7, 7]);
+    expect(p.wordStep, 2);
+    // Broken: 2 health and the streak starts over.
+    p.makePromise();
+    p.openTurn();
     final broken = p.judgeVow(strikes: false)!;
     expect((broken.kept, broken.cost), (false, 2));
+    expect(p.wordStreak, 0);
+    expect(p.wordBonusNext, 3);
     // Its target gone: kept.
-    p.cast(foesStanding: 1, roll: () => 0);
-    p.openTurn(foesStanding: 1);
+    p.makePromise();
+    p.openTurn();
     expect(p.judgeVow(strikes: false, targetGone: true)!.kept, isTrue);
+    // Another people makes none.
+    expect(PeopleFight(PeopleRule.naga).makePromise(), isFalse);
   });
 
-  test('the human: a stunned turn keeps the vow for the next', () {
+  test('the human: a stunned turn keeps the promise for the next', () {
     final p = PeopleFight(PeopleRule.human);
-    p.openTurn(foesStanding: 1);
-    p.cast(foesStanding: 1, roll: () => 0);
+    p.openTurn();
+    p.makePromise();
     // Stunned: no face is played, nothing is judged.
-    expect(p.openTurn(foesStanding: 1, lost: true).vowWaits, isTrue);
+    expect(p.openTurn(lost: true).vowWaits, isTrue);
     expect(p.vowArmed, isTrue);
-    p.openTurn(foesStanding: 1);
+    p.openTurn();
     expect(p.judgeVow(strikes: true)!.kept, isTrue);
   });
 
-  test('the voidkin: 3 health, back if a foe falls before the next turn', () {
+  test(
+      'the voidkin: borrows 3 up to 9, its blow by the debt, 3 back on a '
+      'win', () {
     final p = PeopleFight(PeopleRule.voidkin);
-    p.openTurn(foesStanding: 2);
-    expect(p.cast(foesStanding: 2, roll: () => 0).cost, 3);
-    // The blow killed: back at once.
-    expect(p.refundNow(1), 3);
-    expect(p.refundNow(0), 0);
-    // A foe falls in the foes' turn: back as the next turn opens.
-    p.cast(foesStanding: 2, roll: () => 0);
-    expect(p.refundNow(2), 0);
-    expect(p.openTurn(foesStanding: 1).refund, 3);
-    // None fell: gone.
-    p.cast(foesStanding: 2, roll: () => 0);
-    expect(p.openTurn(foesStanding: 2).refund, 0);
-    expect(p.refundPending, 0);
+    p.openTurn();
+    expect(p.debtBlowNow, 7);
+    expect(p.cast(roll: () => 0).debtBlow, 7);
+    expect(p.borrow(30), 3);
+    expect(p.debtBlowNow, 9);
+    expect(p.debtBorrowNext, 3);
+    p.borrow(30);
+    p.borrow(30);
+    expect(p.debt, 9);
+    expect(p.debtBlowNow, 13);
+    // At the top the face still strikes, borrowing nothing.
+    expect(p.debtBorrowNext, 0);
+    expect(p.cast(roll: () => 0).debtBlow, 13);
+    expect(p.borrow(30), 0);
+    // A won fight pays 3 back.
+    expect(p.repayWon(), 3);
+    expect(p.debt, 6);
+    // Never the last point of health.
+    final low = PeopleFight(PeopleRule.voidkin);
+    expect(low.borrow(2), 1);
+    expect(low.borrow(1), 0);
+    expect(low.debt, 1);
+    expect(low.debtBlowNow, 7);
+    expect(low.repayWon(), 1);
+    expect(low.repayWon(), 0);
+    expect(peopleDebtBlowAt(6), 11);
   });
 }

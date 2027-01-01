@@ -19,7 +19,7 @@
 //   run = fight.after(run, won: won ?? false);
 
 import '../combat/people_core.dart'
-    show takePeopleGoblinUses, takePeopleTrollNight;
+    show takePeopleGoblinUses, takePeopleTrollNight, takePeopleVoidkinDebt;
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -138,7 +138,8 @@ class TowerFightSession {
           rounds: rounds,
           recap: recap,
           goblinUses: takePeopleGoblinUses(),
-          trollNight: takePeopleTrollNight());
+          trollNight: takePeopleTrollNight(),
+          voidkinDebt: takePeopleVoidkinDebt());
 }
 
 /// Listens to the fight's events (fightEventsProvider, the hub the fight

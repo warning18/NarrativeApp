@@ -63,7 +63,7 @@ extension _SimFightPartyTurn on _SimFight {
     stunned = isStunned(c.statusEffects);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
     // The peoples' skills (rules 39): the turn opens (the troll's day or
-    // night, the naga's wave, the voidkin's price back, a vow armed).
+    // night, the naga's swell rising, a promise armed).
     if (_peopleOpenTurn(stunned)) return finish(true);
     // The companions' round start, as the hero's: poison, then a stun.
     for (final a in allies) {
@@ -553,8 +553,11 @@ extension _SimFightPartyTurn on _SimFight {
               redraw ||
               (canShelter ? !shelters(face) : weak(face)) ||
               fish ||
-              // A human's vow armed: the bot seeks a strike to keep it.
+              // A human's promise armed: the bot seeks a strike to keep
+              // it.
               ((people?.vowArmed ?? false) && !strikes(face)) ||
+              // The naga's swell at its first level: the bot waits.
+              _peopleHoldSwell(face) ||
               carveFish ||
               inkFish ||
               edgeFish) &&
@@ -1067,10 +1070,9 @@ extension _SimFightPartyTurn on _SimFight {
     var dealt =
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
     // A human's vow armed meets this blow (rules 39).
-    dealt +=
-        _peopleVow(dealt, plain: called ? (dealt / aimMult).round() : dealt);
-    // The rogue human's kept vow: the next hit counts double.
-    dealt += people?.takeDouble(dealt) ?? 0;
+    dealt += _peopleVow(dealt);
+    // The rogue's kept promise: its bonus on this strike.
+    dealt += people?.takeWordBonus(dealt) ?? 0;
     // By night the troll's strike deals more (rules 39).
     dealt += people?.strikeBonus(dealt) ?? 0;
     // The ranger troll's readied shot: it ignores guard and hits harder.

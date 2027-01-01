@@ -1,12 +1,12 @@
 // The rogue's people skills (rules 39, people_core.dart; the user's yes of
-// 31 December 2026), behind their own switch (peopleRogueLive, off): Two
+// 31 December 2026 and 1 January 2027), on the peoples' one switch: Two
 // Faces (night: 3 hits of 4 at random; day: the plain hit and the next blow
 // taken halved), Stink Bomb (the plain hit, poison 2 / 3 / 5 on every foe,
-// the goblin's explosion; the goblin rogue keeps Stoneskin known), Quicksand
-// (the plain hit, the marked foe's attack halved as the next turn opens),
-// No one will touch me (the plain hit, the vow face guarding 4: no damage
-// before your next turn and the next hit counts double), Stolen Memory (the
-// plain hit and a flat blow as hard as the foe's announced move, 4 to 12).
+// the goblin's explosion; the goblin rogue keeps Stoneskin known), the
+// swell (the plain hit, every foe's next attack −30/45/60/75%), the word
+// "No one will touch me" (kept losing 5 health or less, +3/+5/+7 on the next
+// strike), the debt (the foe's announced blow back, 4 to 12, ×0.75 to ×1.5
+// by the debt; 1 back a fight won).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/people_core.dart';
@@ -43,12 +43,7 @@ Future<DecFight> _enter(WidgetTester tester, String race, String skill) =>
         });
 
 void main() {
-  tearDown(() => debugPeopleRogue = false);
-
-  test('the switch: off, the rogue keeps its technique', () {
-    expect(peopleRogueLive, isFalse);
-    expect(peopleSkillFor('dwarf', 'rogue'), isNull);
-    debugPeopleRogue = true;
+  test('the rogue\'s five, on the peoples\' one switch', () {
     expect(peopleSkillFor('orc', 'rogue'), 'rogue_troll_faces');
     expect(peopleSkillFor('dwarf', 'rogue'), 'rogue_goblin_stink');
     expect(peopleCallingOfSkillId('rogue_troll_faces_day'), 'rogue');
@@ -56,7 +51,7 @@ void main() {
 
   test('the troll: three hits by night, the next blow taken halved by day', () {
     final p = PeopleFight(PeopleRule.troll, calling: 'rogue');
-    p.openTurn(foesStanding: 2);
+    p.openTurn();
     p.turnSky();
     expect(p.cast(foesStanding: 2, roll: () => 0.5).hits, peopleTwoFacesHits);
     expect(p.halveNext, isFalse);
@@ -75,32 +70,55 @@ void main() {
     ], peopleStinkPoison);
   });
 
-  test('the human: the vow guards 4; untouched, the next hit counts double',
+  test('the naga\'s swell: every foe\'s next attack −30/45/60/75%', () {
+    final p = PeopleFight(PeopleRule.naga, calling: 'rogue');
+    p.openTurn();
+    expect((p.swellWeakNow, p.swellHitNow), (30, 0));
+    p.openTurn();
+    p.openTurn();
+    expect(p.swellWeakNow, 60);
+    final cast = p.cast(foesStanding: 2, roll: () => 0.5);
+    expect((cast.swellLevel, cast.swellHit), (3, 0));
+    expect(p.swell, 1);
+  });
+
+  test('the human\'s word: kept losing 5 or less, its bonus on the next strike',
       () {
-    PeopleFight vowed() {
+    PeopleFight promised() {
       final p = PeopleFight(PeopleRule.human, calling: 'rogue');
-      p.openTurn(foesStanding: 1);
-      expect(
-          p.cast(foesStanding: 1, roll: () => 0.5).guard, peopleUntouchedGuard);
+      p.openTurn();
+      expect(p.makePromise(), isTrue);
       return p;
     }
 
-    final kept = vowed();
-    expect(kept.openTurn(foesStanding: 1).vowCost, 0);
+    final kept = promised()..hurt(peopleUntouchedLoss);
+    expect(kept.openTurn().vowCost, 0);
     expect(kept.lastVow!.kept, isTrue);
-    expect(kept.takeDouble(0), 0);
-    expect(kept.takeDouble(7), 7);
-    expect(kept.takeDouble(7), 0);
-    final broken = vowed()..hurt(3);
-    expect(broken.openTurn(foesStanding: 1).vowCost, peopleVowBroken);
-    expect(broken.takeDouble(7), 0);
+    expect(kept.takeWordBonus(0), 0);
+    expect(kept.takeWordBonus(7), 3);
+    expect(kept.takeWordBonus(7), 0);
+    // A second kept in a row: +5.
+    kept.makePromise();
+    expect(kept.openTurn().vowCost, 0);
+    expect(kept.takeWordBonus(7), 5);
+    final broken = promised()..hurt(peopleUntouchedLoss + 1);
+    expect(broken.openTurn().vowCost, peopleVowBroken);
+    expect(broken.takeWordBonus(7), 0);
+    expect(broken.wordStreak, 0);
   });
 
-  test('the voidkin: the foe\'s announced blow, 4 to 12', () {
-    expect(peopleMemoryBlow(attacks: true, damage: 7), 7);
+  test('the voidkin\'s debt: the foe\'s blow, 4 to 12, by the debt', () {
+    expect(peopleMemoryBlow(attacks: true, damage: 8), 6);
+    expect(peopleMemoryBlow(attacks: true, damage: 8, debt: 3), 8);
+    expect(peopleMemoryBlow(attacks: true, damage: 8, debt: 9), 12);
     expect(peopleMemoryBlow(attacks: true, damage: 2), peopleMemoryMin);
-    expect(peopleMemoryBlow(attacks: true, damage: 30), peopleMemoryMax);
-    expect(peopleMemoryBlow(attacks: false, damage: 9), peopleMemoryMin);
+    expect(
+        peopleMemoryBlow(attacks: true, damage: 30, debt: 3), peopleMemoryMax);
+    expect(peopleMemoryBlow(attacks: false, damage: 9, debt: 6), 5);
+    final p = PeopleFight(PeopleRule.voidkin, calling: 'rogue');
+    expect(p.cast(foesStanding: 2, roll: () => 0.5).debtBorrow, isTrue);
+    expect(p.borrow(30), 3);
+    expect(p.repayWon(), peopleDebtRepaidLight);
   });
 
   group('the data', () {
@@ -131,7 +149,6 @@ void main() {
     });
 
     test('the goblin rogue keeps Stoneskin known, off the die; no other', () {
-      debugPeopleRogue = true;
       TowerRun climb(String race) => towerStart(
           seed: 3, raceId: race, professionId: 'rogue', data: data, rules: 39);
       final goblin = towerHeroOf(climb('dwarf'), data);
@@ -144,7 +161,7 @@ void main() {
       expect(troll.unlockedSkillIds, isNot(contains('orc_berserk_rage')));
     });
 
-    test('the simulator plays every rogue rule, and none with it off', () {
+    test('the simulator plays every rogue rule', () {
       void climbs(String race) {
         for (var seed = 1; seed <= 3; seed++) {
           playTowerRun(
@@ -157,16 +174,12 @@ void main() {
         }
       }
 
-      debugPeopleStats.clear();
-      climbs('elf');
-      expect(debugPeopleStats, isEmpty);
-      debugPeopleRogue = true;
       const want = {
         'orc': ['hitsDealt', 'halved'],
         'dwarf': ['poisoned'],
-        'elf': ['quicksand'],
-        'human': ['vow'],
-        'voidkin': ['paid', 'memoryDealt'],
+        'elf': ['cast'],
+        'human': ['promise', 'vowKept'],
+        'voidkin': ['memoryDealt'],
       };
       for (final MapEntry(key: race, value: keys) in want.entries) {
         debugPeopleStats.clear();
@@ -179,8 +192,8 @@ void main() {
     });
   });
 
-  testWidgets('the human on the screen: the vow face guards', (tester) async {
-    debugPeopleRogue = true;
+  testWidgets('the human on the screen: the promise judged as the turn opens',
+      (tester) async {
     final fight = await _enter(tester, 'human', 'rogue_human_untouched');
     final api = peopleFightApi!;
     expect(api.state.rogue, isTrue);
@@ -192,14 +205,14 @@ void main() {
     await fight.end();
   });
 
-  testWidgets('the voidkin on the screen: the price and the stolen blow',
+  testWidgets('the voidkin on the screen: 3 borrowed and the stolen blow',
       (tester) async {
-    debugPeopleRogue = true;
     final fight = await _enter(tester, 'voidkin', 'rogue_voidkin_memory');
     final health = fight.health;
     await fight.roll();
     await fight.confirm();
-    expect(fight.health, lessThanOrEqualTo(health - peopleVoidkinCost));
+    expect(fight.health, lessThanOrEqualTo(health - peopleDebtStep));
+    expect(peopleFightApi!.state.debt, 3);
     await fight.end();
   });
 }

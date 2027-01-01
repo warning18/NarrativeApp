@@ -4,7 +4,7 @@
 // A run is moved only through lib/data/tower/ and the controller; the fight
 // itself is played by the launcher (tower_providers.dart).
 import '../../combat/people_core.dart'
-    show takePeopleGoblinUses, takePeopleTrollNight;
+    show takePeopleGoblinUses, takePeopleTrollNight, takePeopleVoidkinDebt;
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
 import 'dart:async';
@@ -754,7 +754,9 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           // The goblin's hammer (rules 39), carried to the next fight.
           goblinUses: takePeopleGoblinUses(),
           // The troll's sky too.
-          trollNight: takePeopleTrollNight());
+          trollNight: takePeopleTrollNight(),
+          // The voidkin's debt too.
+          voidkinDebt: takePeopleVoidkinDebt());
       // The fight's damage and the floor's recovery, for the move's change.
       ref.read(towerProvider.notifier).noteFight(
           before: run.health, left: result.healthLeft, after: next.health);

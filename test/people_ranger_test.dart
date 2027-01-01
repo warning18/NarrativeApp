@@ -1,10 +1,9 @@
 // The ranger's people skills (rules 39, people_core.dart; the manager's
-// answers of 31 December 2026), behind their own switch (peopleRangerLive,
-// off): the troll's volley and readied shot under the one sky, the
-// goblin's 6 / 12 / 24, the naga's roots, the human's "It will be you" and the
-// voidkin's shot that strikes again; the user's yes of 31 December 2026:
-// the troll's two sides and the naga's face land the plain blow, the
-// goblin 6 an arrow.
+// answers of 31 December 2026, the user's yes of 1 January 2027), on the
+// peoples' one switch: the troll's volley and readied shot under the one
+// sky, the goblin's 6 / 12 / 24, the naga's swell (roots on every foe),
+// the human's word "It will be you" and the voidkin's debt (the arrow
+// again next turn); every face lands the plain blow.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/carver_core.dart'
     show carverFaceStrikes;
@@ -51,13 +50,8 @@ List<int> _foeHealth(DecFight fight) => [
     ];
 
 void main() {
-  tearDown(() => debugPeopleRanger = false);
-
-  test('the switch: off, the ranger keeps its technique', () {
-    expect(peopleRangerLive, isFalse);
-    expect(peopleSkillFor('orc', 'ranger'), isNull);
+  test('the ranger\'s five, on the peoples\' one switch', () {
     expect(peopleSkillFor('orc', 'warrior'), 'warrior_troll_rite');
-    debugPeopleRanger = true;
     expect(peopleSkillFor('orc', 'ranger'), 'ranger_troll_volley');
     expect(peopleSkillFor('voidkin', 'ranger'), 'ranger_voidkin_shot');
     expect(peopleCallingOfSkillId('ranger_goblin_arrows_3'), 'ranger');
@@ -67,7 +61,7 @@ void main() {
 
   test('the troll: a volley by night, the next shot readied by day', () {
     final p = PeopleFight(PeopleRule.troll, calling: 'ranger');
-    p.openTurn(foesStanding: 2);
+    p.openTurn();
     p.turnSky();
     expect(p.cast(foesStanding: 2, roll: () => 0.5).volley, peopleVolley);
     expect(p.cast(foesStanding: 1, roll: () => 0.5).volley, peopleVolleyAlone);
@@ -78,60 +72,73 @@ void main() {
     expect(p.readied, isTrue);
     // Its own face's blow does not spend it: the next shot does.
     expect(p.takeReadied(4), isFalse);
-    p.openTurn(foesStanding: 2);
+    p.openTurn();
     // A blow that deals nothing keeps it; the next that lands spends it.
     expect(p.takeReadied(0), isFalse);
     expect(p.takeReadied(4), isTrue);
     expect(p.takeReadied(4), isFalse);
   });
 
-  test('the naga\'s roots: 5 each, 8 on a foe alone', () {
-    expect(peopleRootsOn(3), peopleRootsHit);
-    expect(peopleRootsOn(1), peopleRootsAlone);
+  test('the naga\'s swell: roots 2/3/5/7 on every foe, held at 4', () {
     final p = PeopleFight(PeopleRule.naga, calling: 'ranger');
-    p.openTurn(foesStanding: 2);
-    p.cast(foesStanding: 2, roll: () => 0.5);
-    expect(p.openTurn(foesStanding: 2).wave, isTrue);
+    p.openTurn();
+    expect((p.swellHitNow, p.swellHoldsNow), (2, false));
+    for (var i = 0; i < 3; i++) {
+      p.openTurn();
+    }
+    expect((p.swellHitNow, p.swellHoldsNow), (7, true));
+    // The level is the fight's to play (every foe): no warrior hit.
+    final cast = p.cast(foesStanding: 2, roll: () => 0.5);
+    expect((cast.swellLevel, cast.swellHit), (4, 0));
+    expect(p.swell, 1);
+    expect(peopleRangerSwellHits, [2, 3, 5, 7]);
   });
 
-  test('the human: the vow on one foe, the blow again as its bonus', () {
-    PeopleFight vowed() {
+  test('the human\'s word: on the named foe, +3/+5/+7', () {
+    PeopleFight promised() {
       final p = PeopleFight(PeopleRule.human, calling: 'ranger');
-      p.openTurn(foesStanding: 2);
-      p.cast(foesStanding: 2, roll: () => 0.5);
+      p.openTurn();
+      expect(p.makePromise(), isTrue);
       p.vowTarget = 'a';
-      p.openTurn(foesStanding: 2);
+      p.openTurn();
       return p;
     }
 
-    // On the foe vowed: kept, the blow again.
-    final kept = vowed().judgeVow(strikes: true, blow: 6)!;
-    expect((kept.kept, kept.bonus), (true, 6));
+    // On the named foe: kept, +3.
+    final kept = promised().judgeVow(strikes: true)!;
+    expect((kept.kept, kept.bonus), (true, 3));
     // Another foe struck: broken.
-    final other = vowed().judgeVow(strikes: true, onTarget: false, blow: 6)!;
+    final other = promised().judgeVow(strikes: true, onTarget: false)!;
     expect((other.kept, other.cost), (false, peopleVowBroken));
-    // The foe fell: kept, the blow again on whoever it struck.
+    // The foe fell: kept.
     final gone =
-        vowed().judgeVow(strikes: true, targetGone: true, onTarget: false)!;
+        promised().judgeVow(strikes: true, targetGone: true, onTarget: false)!;
     expect(gone.kept, isTrue);
-    // A stunned turn keeps the vow for the next.
+    // A stunned turn keeps the promise for the next.
     final p = PeopleFight(PeopleRule.human, calling: 'ranger');
-    p.openTurn(foesStanding: 2);
-    p.cast(foesStanding: 2, roll: () => 0.5);
-    expect(p.openTurn(foesStanding: 2, lost: true).vowWaits, isTrue);
+    p.openTurn();
+    p.makePromise();
+    expect(p.openTurn(lost: true).vowWaits, isTrue);
   });
 
-  test('the voidkin: the price, and the shot again as the turn opens', () {
+  test('the voidkin\'s debt: the arrow again 4/6/8/10, 1 back a fight won', () {
     final p = PeopleFight(PeopleRule.voidkin, calling: 'ranger');
-    p.openTurn(foesStanding: 2);
-    expect(p.cast(foesStanding: 2, roll: () => 0.5, blow: 5).cost,
-        peopleVoidkinCost);
-    expect(p.takeStrikeAgain(), 5);
+    p.openTurn();
+    expect(p.debtBlowNow, 4);
+    expect(p.cast(foesStanding: 2, roll: () => 0.5).debtBorrow, isTrue);
+    expect(p.takeStrikeAgain(), 4);
     expect(p.takeStrikeAgain(), 0);
-    // The warrior's strikes once.
-    final w = PeopleFight(PeopleRule.voidkin);
-    w.cast(foesStanding: 2, roll: () => 0.5, blow: 9);
+    expect(p.borrow(30), 3);
+    expect(p.debtBlowNow, 6);
+    p.cast(foesStanding: 2, roll: () => 0.5);
+    expect(p.takeStrikeAgain(), 6);
+    expect(p.repayWon(), peopleDebtRepaidLight);
+    expect(p.debt, 2);
+    // The warrior's strikes once, pays 3 back.
+    final w = PeopleFight(PeopleRule.voidkin)..debt = 6;
+    expect(w.cast(foesStanding: 2, roll: () => 0.5).debtBlow, 11);
     expect(w.takeStrikeAgain(), 0);
+    expect(w.repayWon(), peopleDebtRepaid);
   });
 
   group('the data', () {
@@ -149,16 +156,16 @@ void main() {
       expect(damage('ranger_goblin_arrows_2'), 12);
       expect(damage('ranger_goblin_arrows_3'), 24);
       expect(damage('ranger_voidkin_shot'), 5);
-      // The troll's two sides and the naga's face land the plain blow (the
-      // same yes); the human's vow deals nothing now.
+      // The troll's two sides, the naga's and the human's faces land the
+      // plain blow.
       for (final id in [
         'ranger_troll_volley',
         'ranger_troll_volley_day',
         'ranger_naga_roots',
+        'ranger_human_mark',
       ]) {
         expect(damage(id), 4, reason: id);
       }
-      expect(damage('ranger_human_mark'), 0);
       // Both troll sides strike (they carve Aim).
       expect(
           carverFaceStrikes('Skill',
@@ -173,7 +180,7 @@ void main() {
       }
     });
 
-    test('the simulator plays every ranger rule, and none with it off', () {
+    test('the simulator plays every ranger rule', () {
       void climbs(String race) {
         for (var seed = 1; seed <= 3; seed++) {
           playTowerRun(
@@ -186,16 +193,12 @@ void main() {
         }
       }
 
-      debugPeopleStats.clear();
-      climbs('orc');
-      expect(debugPeopleStats, isEmpty);
-      debugPeopleRanger = true;
       const want = {
         'orc': ['volley', 'readiedShot', 'skyFish'],
         'dwarf': ['goblin3'],
-        'elf': ['roots'],
-        'human': ['vowKept'],
-        'voidkin': ['paid', 'again'],
+        'elf': ['swellDealt'],
+        'human': ['promise', 'vowKept'],
+        'voidkin': ['again'],
       };
       for (final MapEntry(key: race, value: keys) in want.entries) {
         debugPeopleStats.clear();
@@ -210,7 +213,6 @@ void main() {
 
   testWidgets('the troll on the screen: the volley strikes every foe',
       (tester) async {
-    debugPeopleRanger = true;
     final fight = await _enter(tester, 'orc', 'ranger_troll_volley');
     final api = peopleFightApi!;
     expect(api.state.ranger, isTrue);
@@ -231,21 +233,33 @@ void main() {
     await fight.end();
   });
 
-  testWidgets('the voidkin on the screen: the shot strikes again',
+  testWidgets('the voidkin on the screen: 3 borrowed, the arrow again',
       (tester) async {
-    debugPeopleRanger = true;
     final fight = await _enter(tester, 'voidkin', 'ranger_voidkin_shot');
     final health = fight.health;
     await fight.roll();
     await fight.confirm();
-    // The price paid (the foes' blows on top).
-    expect(fight.health, lessThanOrEqualTo(health - peopleVoidkinCost));
+    // 3 borrowed (the foes' blows on top).
+    expect(fight.health, lessThanOrEqualTo(health - peopleDebtStep));
+    expect(peopleFightApi!.state.debt, 3);
     final before = _foeHealth(fight);
-    // As the next turn opened the shot struck again: nothing pending.
+    // As the next turn opened the arrow struck again: nothing pending.
     expect(peopleFightApi!.state.strikeAgainPending, 0);
     await fight.roll();
     await fight.confirm();
     expect(_foeHealth(fight).first, lessThan(before.first));
+    await fight.end();
+  });
+
+  testWidgets('the naga on the screen: the roots strike every foe',
+      (tester) async {
+    final fight = await _enter(tester, 'elf', 'ranger_naga_roots');
+    final before = _foeHealth(fight);
+    await fight.roll();
+    await fight.confirm();
+    final after = _foeHealth(fight);
+    expect(after[0], lessThan(before[0]));
+    expect(after[1], lessThan(before[1]));
     await fight.end();
   });
 }

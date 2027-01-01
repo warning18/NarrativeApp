@@ -2,8 +2,32 @@ part of '../fight_screen.dart';
 
 // The peoples' skills in the app's fight (rules 39, people_core.dart), as
 // the simulator plays them (sim_people.dart): the troll's rolls by day and
-// night, the goblin's versions and explosion, the naga's wave as the next
-// turn opens, the human's vow and the voidkin's price.
+// night, the goblin's versions and explosion, the naga's swell, the
+// human's word and the voidkin's debt.
+
+/// The hero's people face as the preview counts it (rules 39): a kept
+/// promise's bonus on the strike, the blows that land after it (the swell's,
+/// the debt's: hit, element, through guard, on whom), what the hero pays
+/// himself.
+typedef _PeoplePreview = ({
+  int bonus,
+  List<(int, String, bool, _PeopleReach)> blows,
+  int selfCost,
+});
+
+/// Whom a people blow lands on: the strike's foe, every foe, or the first
+/// foe standing (the ranger's arrow as the next turn opens).
+enum _PeopleReach { target, all, first }
+
+/// The face the swell's and the debt's blows land as (no keyword, no
+/// splash).
+const _peopleBlowFace = DiceFaceResult(
+    faceIndex: 0,
+    faceName: 'People',
+    type: 'Attack',
+    value: 0,
+    linkedSkillID: '',
+    element: 'None');
 
 extension _FightPeople on _FightScreenState {
   /// The hero's people skill among [assignments] (every die's), its rule's
@@ -43,6 +67,11 @@ extension _FightPeople on _FightScreenState {
       p.skyNight = widget.modifiers.peopleTrollNight;
       peopleTrollNightLeft = p.skyNight;
     }
+    // The voidkin's debt, carried too.
+    if (rule == PeopleRule.voidkin) {
+      p.debt = widget.modifiers.peopleVoidkinDebt;
+      peopleVoidkinDebtLeft = p.debt;
+    }
     return p;
   }
 
@@ -61,47 +90,33 @@ extension _FightPeople on _FightScreenState {
       },
       goblinNextFigure: () => _peopleFigure(
           _people!.rule == PeopleRule.goblin ? _people!.faceSkillId(id) : null),
-      waveFigure: () {
+      targetKey: () {
         final hero = _peopleHero;
-        // The ranger naga's roots: fixed, a lone foe harder.
-        if (_people?.ranger ?? false) {
-          return peopleRootsOn(_peopleFoesStanding);
-        }
-        return hero == null ? 0 : peopleWaveDamage(_peopleWaterBlow(hero));
+        return hero == null ? null : _strikeTargetFor(hero)?.key;
       },
-      waveTargetKey: () => _firstLivingEnemy()?.key,
-      waveTargetKeys: () {
-        final first = _firstLivingEnemy();
-        if (first == null) return const [];
-        // The ranger naga's roots strike every foe.
-        if (_people?.ranger ?? false) {
-          return [
-            for (final e in _enemies)
-              if (e.isAlive) e.key
-          ];
-        }
-        return [
-          first.key,
-          if (widget.modifiers.skyStorm)
-            ..._enemies
-                .where((e) => e.isAlive && !identical(e, first))
-                .take(1)
-                .map((e) => e.key),
-        ];
-      },
-      waveExtra: () => peopleWaveExtraOf(widget.modifiers.sky),
+      swellExtra: () => peopleSwellExtraOf(widget.modifiers.sky),
     );
   }
 
   /// [face] just landed on [actor]'s die (kept or rolled away later): the
-  /// troll's face turns the sky, the face shown takes the side it now
-  /// casts, and the screens redraw.
+  /// human's face makes a promise; the troll's face turns the sky, the
+  /// face shown takes the side it now casts; the screens redraw.
   void _peopleLanded(_PartyMember actor, DiceFaceResult face) {
     final p = _people;
-    if (p == null || !actor.isPlayer || p.rule != PeopleRule.troll) return;
+    if (p == null || !actor.isPlayer) return;
     final base =
         face.type == 'Skill' ? peopleBaseSkillId(face.linkedSkillID) : null;
-    if (base == null || !p.turnSky()) return;
+    if (base == null) return;
+    if (p.makePromise()) {
+      // The ranger's names the foe the hero aims at now.
+      if (p.ranger) p.vowTarget = _strikeTargetFor(actor)?.key;
+      _log.add(_LogEntry(
+          trFor(ref.read(appLanguageProvider), 'people_vow_made_log'),
+          _LogKind.info));
+      _peopleTick.value++;
+      return;
+    }
+    if (!p.turnSky()) return;
     peopleTrollNightLeft = p.skyNight;
     final shown = _currentFaces[actor.id];
     if (shown != null && shown.faceIndex == face.faceIndex) {
@@ -137,36 +152,21 @@ extension _FightPeople on _FightScreenState {
     return ((hero.baseDamage + mod) * mult).round();
   }
 
-  /// The hero's blow as a Water face strikes (gear and stats in): the
-  /// wave's base. The skills and items are the fight's own.
-  int _peopleWaterBlow(_PartyMember hero) => _totalDamageFor(
-      hero,
-      const DiceFaceResult(
-          faceIndex: 0,
-          faceName: 'Wave',
-          type: 'Attack',
-          value: 0,
-          linkedSkillID: '',
-          element: 'Water'),
-      _peopleSkills,
-      _peopleItems);
-
   _PartyMember? get _peopleHero =>
       _party.where((m) => m.isPlayer && !m.isKnockedOut).firstOrNull;
 
   int get _peopleFoesStanding => _enemies.where((e) => e.isAlive).length;
 
-  /// The hero's turn opens ([lost]: they sit it out): day or night, the
-  /// price back if a foe fell, the wave. True when the wave won the fight.
+  /// The hero's turn opens ([lost]: they sit it out): the ranger's arrow
+  /// again, day or night, the swell rising, a promise armed or judged.
+  /// True when the arrow won the fight.
   bool _peopleOpenTurn(bool lost, List<_LogEntry> entries, AppLanguage lang,
       Map<String, dynamic> skills, Map<String, dynamic> items) {
     final p = _people;
     final hero = _peopleHero;
     if (p == null || hero == null) return false;
     _peopleSkills = skills;
-    _peopleItems = items;
-    // The ranger voidkin's shot strikes again first: a foe it fells counts
-    // for the price.
+    // The ranger voidkin's arrow strikes again first.
     final again = p.takeStrikeAgain();
     if (again > 0) {
       final first = _firstLivingEnemy();
@@ -180,7 +180,7 @@ extension _FightPeople on _FightScreenState {
             _LogKind.playerDamage));
       }
     }
-    final open = p.openTurn(foesStanding: _peopleFoesStanding, lost: lost);
+    final open = p.openTurn(lost: lost);
     if (p.rule == PeopleRule.troll) peopleTrollNightLeft = p.skyNight;
     _peopleTick.value++;
     if (p.rule == PeopleRule.troll) {
@@ -188,14 +188,7 @@ extension _FightPeople on _FightScreenState {
           trFor(lang, p.night ? 'people_night_log' : 'people_day_log'),
           _LogKind.info));
     }
-    if (open.refund > 0) {
-      hero.currentHealth =
-          min(hero.maxHealth, hero.currentHealth + open.refund);
-      entries.add(_LogEntry(
-          trFor(lang, 'people_refund_log').replaceAll('{n}', '${open.refund}'),
-          _LogKind.playerHeal));
-    }
-    // The rogue human's vow, judged on the damage taken since it was made.
+    // The rogue's promise, judged on the health lost since it was made.
     if (open.vowCost > 0) {
       hero.currentHealth = max(1, hero.currentHealth - open.vowCost);
       entries.add(_LogEntry(
@@ -203,88 +196,18 @@ extension _FightPeople on _FightScreenState {
               .replaceAll('{n}', '${open.vowCost}'),
           _LogKind.enemyDamage));
     } else if (p.rogue && (p.lastVow?.kept ?? false)) {
-      entries
-          .add(_LogEntry(trFor(lang, 'people_vow_double_log'), _LogKind.info));
-    }
-    // The rogue naga's quicksand: the marked foe's attack halved this turn.
-    if (open.wave && p.rogue) _rogueQuicksand(p, hero, entries, lang);
-    if (open.wave && !p.rogue) {
-      final first = _firstLivingEnemy();
-      if (first != null) {
-        final storm = widget.modifiers.skyStorm;
-        // The ranger naga's roots: every foe, a lone one harder.
-        final living = _enemies.where((e) => e.isAlive).toList();
-        final blow = p.ranger
-            ? peopleRootsOn(living.length)
-            : peopleWaveDamage(_peopleWaterBlow(hero));
-        final struck = p.ranger
-            ? living
-            : [
-                first,
-                if (storm)
-                  ..._enemies
-                      .where((e) => e.isAlive && !identical(e, first))
-                      .take(1),
-              ];
-        final element = p.ranger ? 'Earth' : 'Water';
-        final extra = peopleWaveExtraOf(widget.modifiers.sky);
-        for (final e in struck) {
-          final landed = _landHitOnEnemy(e, blow, element, entries, lang);
-          e.currentHealth = max(0, e.currentHealth - landed);
-          entries.add(_LogEntry(
-              trFor(lang, p.ranger ? 'people_roots_log' : 'people_wave_log')
-                  .replaceAll('{name}', e.displayName)
-                  .replaceAll('{n}', '$landed'),
-              _LogKind.playerDamage));
-          if (!e.isAlive) continue;
-          switch (extra) {
-            case PeopleWaveExtra.fogWeaken:
-              e.statusEffects = applyStatusEffect(
-                  e.statusEffects,
-                  const StatusEffect(
-                      type: StatusEffectType.weaken,
-                      remainingTurns: 1,
-                      magnitude: peopleWaveFogWeaken));
-            case PeopleWaveExtra.dustStrip:
-              e.guard = 0;
-            case PeopleWaveExtra.ashBurn:
-              e.statusEffects = applyStatusEffect(
-                  e.statusEffects,
-                  const StatusEffect(
-                      type: StatusEffectType.burn,
-                      remainingTurns: 2,
-                      magnitude: peopleWaveAshBurn));
-            case PeopleWaveExtra.snowChill:
-              e.statusEffects = applyStatusEffect(
-                  e.statusEffects,
-                  const StatusEffect(
-                      type: StatusEffectType.chill,
-                      remainingTurns: 2,
-                      magnitude: peopleWaveSnowChill));
-            case PeopleWaveExtra.rainHeal || PeopleWaveExtra.none:
-              break;
-          }
-        }
-        if (extra == PeopleWaveExtra.rainHeal) {
-          final before = hero.currentHealth;
-          hero.currentHealth =
-              min(hero.maxHealth, hero.currentHealth + peopleWaveRainHeal);
-          if (hero.currentHealth > before) {
-            entries.add(_LogEntry(
-                trFor(lang, 'people_wave_rain_log')
-                    .replaceAll('{n}', '${hero.currentHealth - before}'),
-                _LogKind.playerHeal));
-          }
-        }
-      }
+      entries.add(_LogEntry(
+          trFor(lang, 'people_vow_kept_log')
+              .replaceAll('{n}', '${p.lastVow!.bonus}'),
+          _LogKind.info));
     }
     return _enemies.every((e) => !e.isAlive);
   }
 
   /// The hero's face in [played] as its people skill casts it this turn (the
-  /// troll's side, the goblin's version), its rule played: the price paid,
-  /// the vow and the wave set. What it does besides its record, or null
-  /// when the hero's face is no people skill.
+  /// troll's side, the goblin's version), its rule played. What it does
+  /// besides its record (the swell's or the debt's blow, an explosion), or
+  /// null when the hero's face is no people skill.
   PeopleCast? _peopleCastPlayed(Map<String, DiceFaceResult> played,
       List<_LogEntry> entries, AppLanguage lang) {
     final p = _people;
@@ -295,59 +218,32 @@ extension _FightPeople on _FightScreenState {
         ? null
         : peopleBaseSkillId(face.linkedSkillID);
     if (face == null || base == null) return null;
-    final shown = face.withLinkedSkillID(p.faceSkillId(base));
-    played[hero.id] = shown;
-    // The ranger voidkin's shot: its blow, to strike again next turn.
-    final cast = p.cast(
-        foesStanding: _peopleFoesStanding,
-        roll: _random.nextDouble,
-        blow: _peopleFigure(shown.linkedSkillID));
-    // The rogue naga marks the foe the hero aims at now; the rogue human's
-    // vow face guards.
-    if (p.rogue && p.rule == PeopleRule.naga) {
-      p.markTarget = _selectedTargets[hero.id] ?? _firstLivingEnemy()?.key;
-    }
-    if (cast.guard > 0) hero.block += cast.guard;
-    // The ranger human's vow: on the foe the hero aims at now.
-    if (cast.vow && p.ranger) {
-      p.vowTarget = _selectedTargets[hero.id] ?? _firstLivingEnemy()?.key;
-    }
+    played[hero.id] = face.withLinkedSkillID(p.faceSkillId(base));
+    final cast =
+        p.cast(foesStanding: _peopleFoesStanding, roll: _random.nextDouble);
     if (p.rule == PeopleRule.goblin) peopleGoblinUsesLeft = p.goblinUses;
-    if (cast.cost > 0) {
-      hero.currentHealth = max(1, hero.currentHealth - cast.cost);
-      entries.add(_LogEntry(
-          trFor(lang, 'people_paid_log').replaceAll('{n}', '${cast.cost}'),
-          _LogKind.enemyDamage));
-    }
-    if (cast.vow) {
-      entries.add(_LogEntry(trFor(lang, 'people_vow_made_log'), _LogKind.info));
-    }
     _peopleTick.value++;
     return cast;
   }
 
-  /// The armed vow meets the hero's [result] this turn: the bonus on the
+  /// The armed promise meets the hero's [result] this turn: the bonus on the
   /// strike (kept), or its price paid now (broken, never the last point).
   int _peopleVow(Map<String, PlayerActionResult> results,
       List<_LogEntry> entries, AppLanguage lang) {
     final p = _people;
     final hero = _peopleHero;
     if (p == null || hero == null) return 0;
-    // A hero who sat the turn out keeps the vow for the next.
+    // A hero who sat the turn out keeps the promise for the next.
     final result = results[hero.id];
     if (result == null) return 0;
-    // The ranger's vow is on one foe; its bonus the blow again, the Called
-    // Shot's ×1.5 left out.
+    // The ranger's promise names one foe: the blow on it keeps it (a fallen
+    // one too).
     final vowed = p.vowTarget == null ? null : _enemyByKey(p.vowTarget!);
-    final aimed = _selectedTargets[hero.id] ?? _firstLivingEnemy()?.key;
-    final called = _payoffWord == 'aim_label';
+    final aimed = _strikeTargetFor(hero)?.key;
     final vow = p.judgeVow(
         strikes: result.damageDealt > 0,
         targetGone: p.vowTarget != null && !(vowed?.isAlive ?? false),
-        onTarget: p.vowTarget == null || aimed == p.vowTarget,
-        blow: called
-            ? (result.damageDealt / trackerCalledShot).round()
-            : result.damageDealt);
+        onTarget: p.vowTarget == null || aimed == p.vowTarget);
     if (vow == null) return 0;
     _peopleTick.value++;
     if (vow.kept) {
@@ -363,18 +259,19 @@ extension _FightPeople on _FightScreenState {
     return 0;
   }
 
-  /// After the round's blows: the goblin's explosion on everyone (the hero
-  /// never below 1), the voidkin's price back if a foe fell.
+  /// After the round's blows: the swell's and the debt's blows on the
+  /// hero's foe (the debt's through guard, then its borrowing), the
+  /// goblin's explosion on everyone (the hero never below 1).
   void _peopleAfter(
       PeopleCast? cast, List<_LogEntry> entries, AppLanguage lang) {
     final p = _people;
     final hero = _peopleHero;
-    if (p == null || hero == null) return;
+    if (p == null || hero == null || cast == null) return;
     // The ranger troll's volley on every foe; the night's strike bonus on
     // the first.
     // The rogue's: the troll's hits on foes at random (the night's +3 once
     // in all), the goblin's poison on every foe, the voidkin's flat blow.
-    if (cast != null && cast.hits > 0) {
+    if (cast.hits > 0) {
       var first = true;
       for (var h = 0; h < cast.hits; h++) {
         final living = _enemies.where((e) => e.isAlive).toList();
@@ -392,7 +289,7 @@ extension _FightPeople on _FightScreenState {
             _LogKind.playerDamage));
       }
     }
-    if (cast != null && cast.poison > 0) {
+    if (cast.poison > 0) {
       for (final e in _enemies.where((e) => e.isAlive)) {
         final had = e.statusEffects
             .where((s) => s.type == StatusEffectType.poison)
@@ -409,12 +306,12 @@ extension _FightPeople on _FightScreenState {
           trFor(lang, 'people_poison_log').replaceAll('{n}', '${cast.poison}'),
           _LogKind.info));
     }
-    if (cast != null && p.rogue && p.rule == PeopleRule.voidkin) {
+    if (p.rogue && p.rule == PeopleRule.voidkin) {
       final key = _selectedTargets[hero.id];
       final target =
           (key == null ? null : _enemyByKey(key)) ?? _firstLivingEnemy();
       if (target != null && target.isAlive) {
-        var blow = _rogueMemoryFigure(target);
+        var blow = _rogueMemoryFigure(target, p.debt);
         blow += p.strikeBonus(blow);
         final landed = _landHitOnEnemy(target, blow, 'Void', entries, lang);
         target.currentHealth = max(0, target.currentHealth - landed);
@@ -425,7 +322,7 @@ extension _FightPeople on _FightScreenState {
             _LogKind.playerDamage));
       }
     }
-    if (cast != null && cast.volley > 0) {
+    if (cast.volley > 0) {
       var first = true;
       for (final e in _enemies.where((e) => e.isAlive).toList()) {
         final hit = cast.volley + (first ? p.strikeBonus(cast.volley) : 0);
@@ -439,7 +336,115 @@ extension _FightPeople on _FightScreenState {
             _LogKind.playerDamage));
       }
     }
-    if (cast != null && cast.explosion > 0) {
+    // The ranger's roots on every foe, holding each at the top level (a
+    // boss never); the rogue's swell lowers every foe's next attack.
+    if (p.ranger && cast.swellLevel > 0) {
+      final hit = peopleRangerSwellHits[cast.swellLevel - 1];
+      final holds = cast.swellLevel >= peopleRangerSwellHold;
+      for (final e in _enemies.where((e) => e.isAlive).toList()) {
+        final landed = _landHitOnEnemy(e, hit, 'Earth', entries, lang);
+        e.currentHealth = max(0, e.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_roots_log')
+                .replaceAll('{name}', e.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+        if (holds && e.isAlive && !isBossEnemy(e.enemyId, e.data)) {
+          e.statusEffects = applyStatusEffect(
+              e.statusEffects,
+              const StatusEffect(
+                  type: StatusEffectType.stun, remainingTurns: 1));
+          entries.add(_LogEntry(
+              trFor(lang, 'people_roots_held_log')
+                  .replaceAll('{name}', e.displayName),
+              _LogKind.info));
+        }
+      }
+    }
+    if (p.rogue && cast.swellLevel > 0) {
+      final weak = peopleRogueSwellWeak[cast.swellLevel - 1];
+      for (final e in _enemies.where((e) => e.isAlive)) {
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.weaken,
+                remainingTurns: 1,
+                magnitude: weak));
+      }
+      entries.add(_LogEntry(
+          trFor(lang, 'people_swell_weak_log').replaceAll('{n}', '$weak'),
+          _LogKind.info));
+    }
+    if (cast.swellHit > 0) {
+      final target = _strikeTargetFor(hero);
+      if (target != null) {
+        final landed =
+            _landHitOnEnemy(target, cast.swellHit, 'Water', entries, lang);
+        target.currentHealth = max(0, target.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_swell_log')
+                .replaceAll('{name}', target.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+        if (target.isAlive) {
+          switch (peopleSwellExtraOf(widget.modifiers.sky)) {
+            case PeopleSwellExtra.fogWeaken:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.weaken,
+                      remainingTurns: 1,
+                      magnitude: peopleSwellFogWeaken));
+            case PeopleSwellExtra.dustStrip:
+              target.guard = 0;
+            case PeopleSwellExtra.ashBurn:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.burn,
+                      remainingTurns: 2,
+                      magnitude: peopleSwellAshBurn));
+            case PeopleSwellExtra.snowChill:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.chill,
+                      remainingTurns: 2,
+                      magnitude: peopleSwellSnowChill));
+            case PeopleSwellExtra.none:
+              break;
+          }
+        }
+      }
+    }
+    if (cast.debtBlow > 0) {
+      final target = _strikeTargetFor(hero);
+      if (target != null) {
+        final blow = cast.debtBlow + p.strikeBonus(cast.debtBlow);
+        final landed =
+            _landHitOnEnemy(target, blow, 'Void', entries, lang, pierce: true);
+        target.currentHealth = max(0, target.currentHealth - landed);
+        entries.add(_LogEntry(
+            trFor(lang, 'people_debt_blow_log')
+                .replaceAll('{name}', target.displayName)
+                .replaceAll('{n}', '$landed'),
+            _LogKind.playerDamage));
+      }
+    }
+    // The debt borrows after its blow (the rogue's read the debt before).
+    if (cast.debtBlow > 0 || cast.debtBorrow) {
+      final taken = p.borrow(hero.currentHealth);
+      peopleVoidkinDebtLeft = p.debt;
+      if (taken > 0) {
+        hero.currentHealth -= taken;
+        entries.add(_LogEntry(
+            trFor(lang, 'people_debt_borrow_log')
+                .replaceAll('{n}', '$taken')
+                .replaceAll('{debt}', '${p.debt}'),
+            _LogKind.enemyDamage));
+      }
+    }
+    if (cast.explosion > 0) {
       for (final e in _enemies.where((e) => e.isAlive)) {
         e.currentHealth = max(0, e.currentHealth - cast.explosion);
       }
@@ -449,66 +454,132 @@ extension _FightPeople on _FightScreenState {
               .replaceAll('{n}', '${cast.explosion}'),
           _LogKind.playerDamage));
     }
-    final back = p.refundNow(_peopleFoesStanding);
-    if (back > 0) {
-      hero.currentHealth = min(hero.maxHealth, hero.currentHealth + back);
-      entries.add(_LogEntry(
-          trFor(lang, 'people_refund_log').replaceAll('{n}', '$back'),
-          _LogKind.playerHeal));
-    }
     _peopleTick.value++;
   }
 
-  /// The rogue voidkin's flat blow on [target]: as hard as its announced
-  /// move, 4 when it does not attack, 12 at most.
-  int _rogueMemoryFigure(_EnemyMember target) {
+  /// The fight is won: the voidkin's debt pays 3 back (up to the maximum;
+  /// what the maximum cuts off is lost, the debt is paid all the same).
+  void _peopleWon() {
+    final p = _people;
+    final hero = _peopleHero;
+    if (p == null || hero == null) return;
+    final back = p.repayWon();
+    if (p.rule == PeopleRule.voidkin) peopleVoidkinDebtLeft = p.debt;
+    if (back <= 0) return;
+    hero.currentHealth = min(hero.maxHealth, hero.currentHealth + back);
+    _log.add(_LogEntry(
+        trFor(ref.read(appLanguageProvider), 'people_debt_repaid_log')
+            .replaceAll('{n}', '$back')
+            .replaceAll('{debt}', '${p.debt}'),
+        _LogKind.playerHeal));
+    _peopleTick.value++;
+  }
+
+  /// What the hero's [face] kept now adds for the preview (rules 39), the
+  /// face's own blow [dealt] (before the foe): an armed promise kept (a
+  /// strike) or broken, the swell's or the debt's blow and the borrow.
+  /// Null with nothing to add.
+  _PeoplePreview? _peoplePreview(DiceFaceResult face, int dealt) {
+    final p = _people;
+    final hero = _peopleHero;
+    if (p == null || hero == null) return null;
+    final own =
+        face.type == 'Skill' && peopleBaseSkillId(face.linkedSkillID) != null;
+    var bonus = 0, cost = 0;
+    final blows = <(int, String, bool, _PeopleReach)>[];
+    final target = _strikeTargetFor(hero);
+    // An armed promise meets this face, as _peopleVow judges it (the
+    // ranger's on the foe it named, or a fallen one).
+    if (p.rule == PeopleRule.human && p.promiseArmed) {
+      final named = p.vowTarget == null ? null : _enemyByKey(p.vowTarget!);
+      final onTarget = p.vowTarget == null ||
+          target?.key == p.vowTarget ||
+          !(named?.isAlive ?? false);
+      if (dealt > 0 && onTarget) {
+        bonus = p.wordBonusNext;
+      } else {
+        cost += peopleVowBroken;
+      }
+    }
+    // The rogue's kept promise rides this strike.
+    if (p.rogue && dealt > 0) bonus += p.wordBonusPending;
+    if (own && p.rule == PeopleRule.naga) {
+      if (p.ranger) {
+        blows.add((p.swellHitNow, 'Earth', false, _PeopleReach.all));
+      } else if (!p.rogue) {
+        blows.add((p.swellHitNow, 'Water', false, _PeopleReach.target));
+      }
+    }
+    if (own && p.rule == PeopleRule.voidkin) {
+      // The ranger's arrow lands as the next turn opens, before the hero
+      // acts again; the rogue's blow is the foe's own.
+      if (p.ranger) {
+        blows.add((p.debtBlowNow, 'Void', false, _PeopleReach.first));
+      } else if (p.rogue && target != null) {
+        blows.add((
+          _rogueMemoryFigure(target, p.debt),
+          'Void',
+          false,
+          _PeopleReach.target
+        ));
+      } else {
+        blows.add((p.debtBlowNow, 'Void', true, _PeopleReach.target));
+      }
+      cost += min(p.debtBorrowNext, max(0, hero.currentHealth - 1));
+    }
+    if (bonus == 0 && cost == 0 && blows.isEmpty) return null;
+    return (bonus: bonus, blows: blows, selfCost: cost);
+  }
+
+  /// [landed] with [people]'s blows landed after the strike, on [target] or,
+  /// if the strike felled it, the first foe standing (as _strikeTargetFor),
+  /// [health] and [guards] moved as they land.
+  Map<String, int> _peopleLanding(_PeoplePreview? people, _EnemyMember target,
+      Map<String, int> landed, Map<String, int> health, Map<String, int> guards,
+      {bool sure = false}) {
+    if (people == null || people.blows.isEmpty) return landed;
+    final out = {...landed};
+    for (final (hit, element, pierce, reach) in people.blows) {
+      final standing = [
+        for (final e in _enemies)
+          if ((health[e.key] ?? 0) > 0) e
+      ];
+      final foes = switch (reach) {
+        _PeopleReach.all => standing,
+        _PeopleReach.first => [standing.firstOrNull],
+        _PeopleReach.target => [
+            (health[target.key] ?? 0) > 0 ? target : standing.firstOrNull
+          ],
+      };
+      for (final foe in foes) {
+        if (foe == null || hit <= 0) continue;
+        final more = _blowsLanding(foe, hit, element,
+            face: _peopleBlowFace,
+            extras: SkillExtras.none,
+            combos: const {},
+            pierce: pierce,
+            edge: false,
+            health: health,
+            guards: guards,
+            edges: [0],
+            sure: sure);
+        for (final MapEntry(:key, :value) in more.entries) {
+          out[key] = (out[key] ?? 0) + value;
+        }
+      }
+    }
+    return out;
+  }
+
+  /// The rogue voidkin's blow on [target]: as hard as its announced move
+  /// (4 when it does not attack, 12 at most), times the debt's step.
+  int _rogueMemoryFigure(_EnemyMember target, int debt) {
     final move = target.nextMove?.move;
     return peopleMemoryBlow(
         attacks: move != null &&
             (move.intent == EnemyIntent.attack ||
                 move.intent == EnemyIntent.charge),
-        damage: move?.damage ?? 0);
-  }
-
-  /// The rogue naga's quicksand as the turn opens: the marked foe's attack
-  /// halved for a turn, the sky's extra on it.
-  void _rogueQuicksand(PeopleFight p, _PartyMember hero,
-      List<_LogEntry> entries, AppLanguage lang) {
-    final key = p.markTarget;
-    p.markTarget = null;
-    final e = key == null ? null : _enemyByKey(key);
-    if (e == null || !e.isAlive) return;
-    e.statusEffects = applyStatusEffect(
-        e.statusEffects,
-        const StatusEffect(
-            type: StatusEffectType.weaken,
-            remainingTurns: 1,
-            magnitude: peopleQuicksandWeaken));
-    entries.add(_LogEntry(
-        trFor(lang, 'people_quicksand_log').replaceAll('{name}', e.displayName),
-        _LogKind.info));
-    switch (peopleWaveExtraOf(widget.modifiers.sky)) {
-      case PeopleWaveExtra.fogWeaken || PeopleWaveExtra.none:
-        break;
-      case PeopleWaveExtra.dustStrip:
-        e.guard = 0;
-      case PeopleWaveExtra.ashBurn:
-        e.statusEffects = applyStatusEffect(
-            e.statusEffects,
-            const StatusEffect(
-                type: StatusEffectType.burn,
-                remainingTurns: 2,
-                magnitude: peopleWaveAshBurn));
-      case PeopleWaveExtra.snowChill:
-        e.statusEffects = applyStatusEffect(
-            e.statusEffects,
-            const StatusEffect(
-                type: StatusEffectType.chill,
-                remainingTurns: 2,
-                magnitude: peopleWaveSnowChill));
-      case PeopleWaveExtra.rainHeal:
-        hero.currentHealth =
-            min(hero.maxHealth, hero.currentHealth + peopleWaveRainHeal);
-    }
+        damage: move?.damage ?? 0,
+        debt: debt);
   }
 }
