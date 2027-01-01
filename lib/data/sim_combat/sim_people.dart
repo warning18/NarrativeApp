@@ -39,7 +39,7 @@ extension _SimPeople on _SimFight {
     for (final id in c.diceSkillAssignments.values) {
       final rule = peopleRuleOfSkill(skills[id] as Map?);
       if (rule == null) continue;
-      open(id, rule);
+      open(peopleHeldSkillId(id), rule);
       return;
     }
     // A card covers the goblin's face: each face kept still adds a part.
@@ -48,8 +48,8 @@ extension _SimPeople on _SimFight {
         if (peopleRuleOfSkill(skills[id] as Map?) != PeopleRule.goblin) {
           continue;
         }
-        if (peopleBaseSkillId(id) != id) continue;
-        open(id, PeopleRule.goblin, covered: true);
+        if (peopleBaseSkillId(id) != peopleHeldSkillId(id)) continue;
+        open(peopleHeldSkillId(id), PeopleRule.goblin, covered: true);
         return;
       }
     }

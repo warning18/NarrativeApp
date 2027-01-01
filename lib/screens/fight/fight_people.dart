@@ -42,7 +42,7 @@ extension _FightPeople on _FightScreenState {
       Map<String, Map<String, String>> assignments, Iterable<String> unlocked) {
     if (!widget.modifiers.tower) return;
     for (final faces in assignments.values) {
-      for (final id in faces.values) {
+      for (final id in faces.values.map(peopleHeldSkillId)) {
         final rule = peopleRuleOfSkillId(id);
         if (rule == null) continue;
         _peopleOpen(rule, id);
@@ -53,7 +53,7 @@ extension _FightPeople on _FightScreenState {
     // A card covers the goblin's face: each face kept still adds a part
     // (rules 40).
     if (widget.modifiers.goblinMachine) {
-      for (final id in unlocked) {
+      for (final id in unlocked.map(peopleHeldSkillId)) {
         if (peopleRuleOfSkillId(id) != PeopleRule.goblin) continue;
         _peopleOpen(PeopleRule.goblin, id).covered = true;
         _peopleApiOpen(id);

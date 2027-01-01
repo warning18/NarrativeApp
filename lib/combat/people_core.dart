@@ -179,6 +179,11 @@ PeopleRule? peopleRuleOfSkillId(String skillId) {
   return null;
 }
 
+/// The goblin's face as rules 40 set it (`_hit`, its machine's record) as
+/// its plain id; any other skill as it is.
+String peopleHeldSkillId(String skillId) =>
+    skillId.endsWith('_hit') ? peopleBaseSkillId(skillId) ?? skillId : skillId;
+
 /// The people skill whose face [skillId] is ([peopleSkillIds]): itself,
 /// or the skill whose side or version it is (`_day`, `_2`, `_3`); null for
 /// any other skill.
