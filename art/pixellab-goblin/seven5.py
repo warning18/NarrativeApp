@@ -33,21 +33,24 @@ def cut_from_ground(A,frac,y_top_stone,y_bot,seed,iron_top_rows):
             seg=min(2,int((x-x0)/max(1,(x1-x0+1))*3))
             ly=line_y+steps[seg]*1.5+(x-(x0+x1)/2)*0.10      # slightly slanted, three big steps
             if y>=ly and y>=iron_top_rows: sel[y,x]=True
+    sel=ndi.binary_opening(sel,structure=np.ones((3,3),bool))
     lab,nl=ndi.label(sel)
     if nl>1: sel&=(lab==(int(np.argmax(ndi.sum(sel,lab,range(1,nl+1))))+1))
+    sel=ndi.binary_fill_holes(sel)&(A[...,3]>0)
     out[sel]=A[sel]
     e=sel&~ndi.binary_erosion(sel,border_value=1)
     # closed outline on the cut: the boundary pixels that face empty space above
     cutedge=sel&~ndi.binary_erosion(sel,structure=np.array([[0,1,0],[0,1,0],[0,0,0]],bool),border_value=1)
     out[cutedge]=BLK
     return unglow(out)
-W={'bomb':(14,62,14),'machine':(16,50,17),'pump':(18,62,19)}   # y of the stone top, bottom; rows above belong to the iron top
+W={'bomb':(14,62,14),'machine':(16,52,17),'pump':(18,62,19)}   # y of the stone top, bottom; rows above belong to the iron top
 res={}
 for w in ('bomb','machine','pump'):
     A=ld(w);ys,xs=np.where(A[...,3]>0);ox=48-(xs.min()+xs.max())//2;oy=93-(ys.max()+1)
     ytop,ybot,irontop=W[w]
     parts={}
-    for i,(f,sd) in enumerate(((0.25,1),(0.5,2),(0.75,3)),1):
+    fr=((0.5,1),(0.66,2),(0.82,3)) if w=='machine' else ((0.34,1),(0.56,2),(0.78,3))
+    for i,(f,sd) in enumerate(fr,1):
         p=cut_from_ground(A,f,ytop,ybot,sd,irontop)
         parts[i]=to96(p,ox,oy)
     parts[4]=kp(w,4)
@@ -74,30 +77,18 @@ m5=kp('machine',5);m6=kp('machine',6)
 stone=np.zeros_like(A);iron=np.zeros(A.shape[:2],bool);iron[0:16,34:60]=True;iron[45:52,4:62]=True
 stone[(A[...,3]>0)&~iron]=A[(A[...,3]>0)&~iron]
 st96=to96(stone,ox,oy)
-wide=over(shift(st96,-8,0),shift(st96,8,0))
-blockt=shift(wide,0,-22)
-blockt=blockt.copy()
-# second ember line on the block: copy of the fire slit colours moved up
-em=(st96[...,3]>0)&(st96[...,0]>=250)&(st96[...,2]<120)
-emb=np.zeros_like(st96);emb[em]=st96[em]
-blockt=over(blockt,shift(emb,0,-22))
-m7=over(blockt,m6.copy())
-m7=np.where((m6[...,3]>0)[...,None],m6,m7)
+m7=over(shift(st96,14,-6),m6)
 parts[5]=m5;parts[6]=m6;parts[7]=m7
 res['machine']=(parts,(ox,oy,A))
 # ---- pump: 5 kept; 6 and 7 taller: one more column stage under the lever each time, ember through all stages
 parts,(ox,oy,A)=res['pump']
 p5=kp('pump',5);parts[5]=p5
 def stage_insert(a,cut_row,h,n):
-    """duplicate the rows [cut_row,cut_row+h) n times, the lever and everything above moves up"""
-    out=np.zeros_like(a)
     top=a[:cut_row];slice_=a[cut_row:cut_row+h];bot=a[cut_row:]
-    ys=np.where(a[...,3]>0)[0]
-    # new stack: top part shifted up by n*h, then n+1 copies of the slice region is implicit by repeating it
-    seq=[top]+[slice_]*n+[bot]
-    full=np.concatenate(seq,0)            # height 96+n*h
-    full=full[full.shape[0]-96:]          # keep the bottom 96 rows (foot stays on row 92)
-    return full
+    ys_,xs_=np.where(slice_[...,3]>0);xl,xr=xs_.min(),xs_.max()
+    fl=slice_.copy();seg=slice_[:,xl:xr+1];fl[:,xl:xr+1]=seg[:,::-1]       # one stage with its stones mirrored, so the pattern does not repeat
+    seq=[top]+([slice_,fl][:n])+[bot]
+    full=np.concatenate(seq,0);return full[full.shape[0]-96:]
 def ember_through(a,x):
     ys=np.where(a[...,3]>0)[0]
     return a
@@ -136,17 +127,19 @@ def front_of_body(frac,gear):
     cutedge=sel&~ndi.binary_erosion(sel,structure=np.array([[0,0,0],[1,1,0],[0,0,0]],bool),border_value=1);a[cutedge]=BLK
     return a
 # the bow stays exactly where it is; the body part touches the bow at the front end
-parts[2]=over(to96(bowA,ox,oy),to96(front_of_body(0.5,True),ox,oy))
+def despike(a):
+    m=a[...,3]>0;o=ndi.binary_opening(m,structure=np.ones((3,3),bool));b=a.copy();b[m&~o]=0;e=o&~ndi.binary_erosion(o,border_value=1);b[e&(b[...,3]>0)]=BLK;return b
+parts[2]=over(to96(bowA,ox,oy),to96(despike(front_of_body(0.5,True)),ox,oy))
 parts[3]=over(to96(bowA,ox,oy),to96(front_of_body(0.76,False),ox,oy))
-parts[4]=kp('crossbow',4);parts[5]=kp('crossbow',5)
+parts[4]=kp('crossbow',4)
 b4=to96(A,ox,oy);body96=to96(body_full:=np.where(bow[...,None],0,A).astype(np.uint8),ox,oy)
 # stacked above: same orientation, neatly offset; copy k sits (+6,-11)*k from the body, behind everything, one bow
-c1=shift(body96,6,-11);c2=shift(body96,12,-22)
+c1=shift(body96,5,-11);c2=shift(body96,10,-22);c3=shift(body96,15,-33)
 def clampin(a,m=2):
     ys,xs=np.where(a[...,3]>0);dx=max(0,m-xs.min())-max(0,xs.max()-(95-m));dy=max(0,m-ys.min())-max(0,ys.max()-(95-m));return np.roll(np.roll(a,dy,0),dx,1)
-parts[6]=over(over(c1,b4),np.zeros_like(b4))
-parts[6]=over(c1,kp('crossbow',5)) if False else over(c1,b4)
-parts[7]=over(c2,over(c1,b4))
+parts[5]=over(c1,b4)
+parts[6]=over(c2,over(c1,b4))
+parts[7]=over(c3,over(c2,over(c1,b4)))
 res['crossbow']=(parts,(ox,oy,A))
 bg=(46,54,68,255);sheet=Image.new('RGBA',(7*196,4*196),bg)
 for r,w in enumerate(('crossbow','bomb','machine','pump')):
