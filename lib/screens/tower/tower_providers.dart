@@ -710,7 +710,10 @@ class TowerFightResult {
       this.potionsLeft,
       this.antidotesLeft,
       this.rounds,
-      this.recap});
+      this.recap,
+      this.goblinUses,
+      this.trollNight,
+      this.voidkinDebt});
 
   final bool won;
 
@@ -729,6 +732,13 @@ class TowerFightResult {
   /// The blows the hero took (the death recap, fight_recap.dart): a fight
   /// lost leaves its killer through towerAfterFight; null, none recorded.
   final FightRecap? recap;
+
+  /// What the fight's people rule carries to the next fight (rules 39,
+  /// TowerFightSession.people): the goblin's count, the troll's sky, the
+  /// voidkin's debt; null, not this people's (the run keeps its own).
+  final int? goblinUses;
+  final bool? trollNight;
+  final int? voidkinDebt;
 }
 
 /// Plays the fight of [run]'s floor and says how it ended; null when it was

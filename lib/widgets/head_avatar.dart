@@ -13,6 +13,7 @@ import '../utils/pixel_icons/enemy_icons.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import 'fight_sprites.dart';
 import 'hero_sprite.dart';
+import 'native_figure.dart';
 
 /// The characters whose head is Art's one-canvas crop (v2.10.51): the top of
 /// the full figure's west frame on a 32 x 24 canvas, in native pixels, so every
@@ -177,6 +178,13 @@ class HeadAvatar extends StatelessWidget {
   /// The head cropped from the character's standing sprite when there is one
   /// (the new art), else the old head picture, else the letter.
   Widget _spriteHead(BuildContext context, String asset, Widget letter) {
+    // A Tower hero drawn from its native figure (native_figure.dart): its
+    // own head, never the old people's.
+    if (id == 'hero') {
+      if (NativeHeroScope.of(context) case final native?) {
+        return NativeHeroHead(figure: native, fallback: letter);
+      }
+    }
     final set = id == 'hero'
         ? heroSpriteOf(context)
         : enemyFightSprite(id) ?? companionFightSprite(id);

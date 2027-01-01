@@ -339,6 +339,15 @@ abstract final class Palette {
 
   /// The fight page's near-black (its panels, its strip's text backing).
   static const Color fightInk = Color(0xFF0E0E14);
+
+  /// Light wood: the market's shelves, the promise sword's hilt.
+  static const Color woodLight = Color(0xFF8A5A33);
+
+  /// Pale steel: a clan rank going down, the rogue's promise shield.
+  static const Color steelPale = Color(0xFF8FA3B8);
+
+  /// The Naga's swell: its cup, its numbers, a blow it lowered.
+  static const Color swellTeal = Color(0xFF3FD0A8);
 }
 
 /// The Apollo palette's tones for skill effects: four per family, highlight,

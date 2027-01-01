@@ -128,7 +128,9 @@ void main() {
       final at = towerSkillFacesOf(run, data)
           .firstWhere((f) => f.skillId == 'mage_channel');
       final pushed = towerPushedOffBy(run, data, at.index);
-      expect(pushed, keeps ? isEmpty : ['voidkin_umbral_veil']);
+      // Rules 39 live (2.10.565): the voidkin mage's sixth face is its
+      // people skill, no longer its technique (voidkin_umbral_veil).
+      expect(pushed, keeps ? isEmpty : ['mage_voidkin_ink']);
       mockTts();
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -146,7 +148,7 @@ void main() {
       final line =
           tester.widget<Text>(find.byKey(const Key('tower_place_line'))).data!;
       expect(line, contains('${name('mage_channel')} is lost'));
-      expect(line.contains('Also off the die: ${name('voidkin_umbral_veil')}.'),
+      expect(line.contains('Also off the die: ${name('mage_voidkin_ink')}.'),
           !keeps,
           reason: line);
       expect(tester.takeException(), isNull);

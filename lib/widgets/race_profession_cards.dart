@@ -56,24 +56,29 @@ class ChoiceBook {
   /// (tower_calling_name.dart), on every card, tile, summary and compare
   /// sheet. The story's book stays. [playstyles] stand for a calling's line
   /// by its id where the climb plays it otherwise (a Green Descent, #1756).
-  ChoiceBook forTower({Map<String, String> playstyles = const {}}) =>
-      ChoiceBook._copy(
-          races,
-          {
-            for (final MapEntry(:key, :value) in professions.entries)
-              key: value is Map<String, dynamic>
-                  ? {
-                      ...value,
-                      'professionName': towerCallingName(value, key),
-                      'description': towerCallingDescription(value),
-                      'playstyle':
-                          playstyles[key] ?? towerCallingPlaystyle(value),
-                    }
-                  : value,
-          },
-          trees,
-          data,
-          matrix);
+  ///
+  /// [peoples]: the Tower's peoples by race id (the Goblin, the Troll, the
+  /// Naga on a climb under the peoples' rules): their name, tag, playstyle,
+  /// description and emblem laid over the people's own.
+  ChoiceBook forTower(
+          {Map<String, String> playstyles = const {},
+          Map<String, Map<String, String>> peoples = const {}}) =>
+      ChoiceBook._copy({
+        for (final MapEntry(:key, :value) in races.entries)
+          key: peoples[key] != null && value is Map<String, dynamic>
+              ? {...value, ...peoples[key]!}
+              : value,
+      }, {
+        for (final MapEntry(:key, :value) in professions.entries)
+          key: value is Map<String, dynamic>
+              ? {
+                  ...value,
+                  'professionName': towerCallingName(value, key),
+                  'description': towerCallingDescription(value),
+                  'playstyle': playstyles[key] ?? towerCallingPlaystyle(value),
+                }
+              : value,
+      }, trees, data, matrix);
 
   final Map<String, dynamic> races;
   final Map<String, dynamic> professions;

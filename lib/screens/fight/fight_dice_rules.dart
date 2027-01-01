@@ -33,7 +33,9 @@ extension _FightDiceRules on _FightScreenState {
       actor.diceSkillAssignments[rawRoll.faceIndex.toString()],
       language: lang,
     );
-    return _tampered(actor, _signedFace(actor, face), lang);
+    // The people skill (rules 39) shows the side or version it casts now.
+    return _tampered(
+        actor, _signedFace(actor, _peopleShown(actor, face)), lang);
   }
 
   /// [face] with the player's strike signs on it: an Attack face takes
@@ -475,13 +477,41 @@ extension _FightDiceRules on _FightScreenState {
       final base = previews[actor.id];
       final face = played[actor.id];
       final target = base?.target;
-      if (base == null || face == null || target == null) continue;
-      final blow = (actor.isPlayer ? payoff : null) ??
+      if (base == null || face == null) continue;
+      // A face with no foe (a guard, a heal): the people rule's guard,
+      // heal, ink and price are told all the same (rules 39).
+      if (target == null) {
+        final people =
+            actor.isPlayer ? _peoplePreview(face, base.result) : null;
+        if (people != null) {
+          previews[actor.id] = base.withPayoff(
+              (damage: base.damage, pierces: false, payoff: false),
+              base.landed,
+              base.sureLanded,
+              parts: base.parts,
+              selfCost: people.selfCost,
+              healMore: people.heal,
+              guardMore: people.guard,
+              ink: people.ink);
+        }
+        continue;
+      }
+      final plain = (actor.isPlayer ? payoff : null) ??
           (
             damage: base.damage,
             pierces: base.result.extras.pierces,
             payoff: false
           );
+      // The people skill (rules 39): a kept promise's bonus rides the
+      // strike; the swell's and the debt's blows land after it.
+      final people = actor.isPlayer ? _peoplePreview(face, base.result) : null;
+      final blow = (people?.bonus ?? 0) > 0 || (people?.pierce ?? false)
+          ? (
+              damage: plain.damage + people!.bonus,
+              pierces: plain.pierces || people.pierce,
+              payoff: plain.payoff
+            )
+          : plain;
       final vanguard = actor.isPlayer &&
           blow.payoff &&
           _core.core == ProfessionCore.fury &&
@@ -506,7 +536,14 @@ extension _FightDiceRules on _FightScreenState {
             sure: sure,
             sum: sum,
           );
-      final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      final sureHealth = {...health}, sureGuards = {...guards};
+      final sure = _peopleLanding(
+          people,
+          target,
+          landing(sureHealth, sureGuards, [...edges], sure: true),
+          sureHealth,
+          sureGuards,
+          sure: true);
       // The bar's word and colour ("HEAVY 20") are the Tower's and the
       // Descent's: a story fight shows the number alone.
       final said = (
@@ -516,8 +553,15 @@ extension _FightDiceRules on _FightScreenState {
       );
       final told = actor.isPlayer && payoff != null ? sum : null;
       previews[actor.id] = base.withPayoff(
-          said, landing(health, guards, edges, sum: told), sure,
-          parts: told?.parts);
+          said,
+          _peopleLanding(people, target,
+              landing(health, guards, edges, sum: told), health, guards),
+          sure,
+          parts: told?.parts,
+          selfCost: people?.selfCost ?? 0,
+          healMore: people?.heal ?? 0,
+          guardMore: people?.guard ?? 0,
+          ink: people?.ink ?? 0);
     }
     return _RoundPlan(
       previews: previews,

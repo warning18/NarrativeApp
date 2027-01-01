@@ -12,6 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
+import 'package:narrative_data_app/data/tower/tower_rewards.dart'
+    show towerDieHasInk;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -31,10 +34,14 @@ const _facts = {
   'skill:second_wind': 'More health for the rest of the climb',
   'gear:harborwatch_cutlass': 'Water Dmg 1',
   'gear:cloak_frostward': 'Ice Resist 3',
-  'die:hound_die': 'No Mana face',
+  // "No Mana face", a mage's "No Ink face".
+  _noInk: 'face for your spells',
 };
 
 const _rare = 'rankUp:warrior_whirlwind';
+
+/// Any die with no Mana face, offered to a hero with spells.
+const _noInk = 'die with no Mana face';
 
 void main() {
   tearDown(() => towerPrintCardsOn = true);
@@ -54,7 +61,12 @@ void main() {
             choice: (run) {
               if (!run.atPouchStep) {
                 for (final (i, r) in run.offer.indexed) {
-                  final key = '${r.kind.name}:${r.id}';
+                  final key = r.kind == TowerRewardKind.die
+                      ? !towerDieHasInk(r.id, data152.dice) &&
+                              towerHeroOf(run, data152).knownSpells.isNotEmpty
+                          ? _noInk
+                          : ''
+                      : '${r.kind.name}:${r.id}';
                   if ((only ?? _facts.keys).contains(key)) {
                     found.putIfAbsent(key, () => (run, i));
                   }

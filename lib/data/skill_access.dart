@@ -9,6 +9,8 @@
 bool skillFitsCharacter(Map<String, dynamic>? skill,
     {required String raceId, required String professionId}) {
   if (skill == null) return false;
+  // A people's skill (rules 39) is the Tower's sixth face, never learnt.
+  if (skill['peopleSkill'] != null) return false;
   final race = skill['restrictedRaceID']?.toString() ?? '';
   final profession = skill['restrictedProfessionID']?.toString() ?? '';
   return (race.isEmpty || race == raceId) &&

@@ -27,6 +27,7 @@ import '../combat/kindler_core.dart' show kindlerFireApi;
 import '../combat/profession_cores.dart' show furyMax;
 import '../combat/tracker_core.dart' show trackerAimApi;
 import '../data/tower/tower_run.dart';
+import '../data/tower/tower_tables.dart' show towerPeopleSkillsRules;
 import '../l10n/app_strings.dart';
 import '../providers/combat_active_provider.dart';
 import '../providers/tower_fight_session.dart';
@@ -406,8 +407,16 @@ Future<bool?> playTowerPractice(BuildContext context, WidgetRef ref,
   final data = await ref.read(towerDataProvider.future);
   if (!context.mounted) return null;
   // A climb that is never saved: the hero as floor 1 would see it.
+  // The lesson teaches the calling's own dice: it is played on the rules
+  // before the peoples' skills (rules 39), so no people's power (a promise
+  // and its price, a borrowed debt) acts before it is explained.
   final run = towerStart(
-      seed: 1, raceId: raceId, professionId: calling, events: 0, data: data);
+      seed: 1,
+      raceId: raceId,
+      professionId: calling,
+      events: 0,
+      data: data,
+      rules: towerPeopleSkillsRules - 1);
   final session = TowerFightSession(run, data);
   final signals = practiceSignals = PracticeSignals();
   ref.read(combatActiveProvider.notifier).state = true;

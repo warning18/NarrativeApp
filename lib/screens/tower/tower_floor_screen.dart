@@ -5,6 +5,7 @@
 // itself is played by the launcher (tower_providers.dart).
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
+import '../../widgets/native_figure.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -177,8 +178,21 @@ class _TowerFloorFrameState extends State<TowerFloorScreen> {
   final GlobalKey _body = GlobalKey();
 
   @override
-  Widget build(BuildContext context) =>
-      TowerNight(sky: true, child: _TowerFloorBody(key: _body));
+  Widget build(BuildContext context) => Consumer(builder: (context, ref, _) {
+        // The hero's native figure (native_figure.dart) for the bands, the
+        // heads and the fire, on a climb under the peoples' rules.
+        final run = ref.watch(towerProvider).value?.run;
+        return NativeHeroScope(
+            figure: run == null
+                ? null
+                : nativeHeroFigureOf(run.raceId, run.professionId,
+                    peoples: run.peopleSkills),
+            // Any tap during the hero's walk in to the fire: he is there.
+            child: Listener(
+                onPointerDown: (_) => towerBonfireSkipWalk.value++,
+                child:
+                    TowerNight(sky: true, child: _TowerFloorBody(key: _body))));
+      });
 }
 
 class _TowerFloorBody extends ConsumerStatefulWidget {
@@ -314,9 +328,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     _resumed = true;
     final session = TowerLevelUpSession(run, data);
     await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => TowerNight(
-            child: session.wrap(const LevelUpScreen(
-                doneLabelKey: 'tower_continue', tower: true)))));
+        builder: (_) => NativeHeroScope(
+            figure: nativeHeroFigureOf(run.raceId, run.professionId,
+                peoples: run.peopleSkills),
+            child: TowerNight(
+                child: session.wrap(const LevelUpScreen(
+                    doneLabelKey: 'tower_continue', tower: true))))));
     if (!mounted) return;
     await ref.read(towerProvider.notifier).setRun(session.run);
   }
@@ -667,7 +684,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       return true;
     }
     final from = _merchantFrom.putIfAbsent(key, DateTime.now);
-    final left = towerGuestArrivalMs(stage) -
+    final left = towerGuestArrivalMs(stage,
+            heroSpeed: towerBonfireHeroSpeed(NativeHeroScope.of(context))) -
         DateTime.now().difference(from).inMilliseconds;
     if (left <= 0) return true;
     _merchantHint?.cancel();
@@ -748,7 +766,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           potionsLeft: result.potionsLeft,
           antidotesLeft: result.antidotesLeft,
           rounds: result.rounds,
-          recap: result.recap);
+          recap: result.recap,
+          // The goblin's count, the troll's sky and the voidkin's debt
+          // (rules 39), carried to the next fight in the fight's result.
+          goblinUses: result.goblinUses,
+          trollNight: result.trollNight,
+          voidkinDebt: result.voidkinDebt);
       // The fight's damage and the floor's recovery, for the move's change.
       ref.read(towerProvider.notifier).noteFight(
           before: run.health, left: result.healthLeft, after: next.health);
@@ -1919,17 +1942,40 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       towerGroundKeyOf(run.floor),
                       centred: merchant);
                   final maxHp = towerHeroOf(run, data).maxHealth;
+                  final plateShown =
+                      fireBare && run.health < maxHp && maxHp > 0;
+                  final plateTop = min(
+                      seat.top + seat.height * 0.45 - 22,
+                      switch (NativeHeroScope.of(context)) {
+                        final n? => seat.top +
+                            seat.height * 60 / 64 -
+                            (n.feetRow - n.headRow) *
+                                seat.height /
+                                64 *
+                                n.scale -
+                            24,
+                        null => double.infinity,
+                      });
+                  // Vica's ring round the hero takes his health plate in
+                  // too (a tall native's plate rose over the seat's top).
+                  final heroRect = plateShown && plateTop - 4 < seat.top
+                      ? Rect.fromLTRB(
+                          seat.left, plateTop - 4, seat.right, seat.bottom)
+                      : seat;
                   return Stack(children: [
                     // Fire B: the health just over the hero, only when hurt,
                     // and the bag that holds the four tabs beside him.
-                    if (fireBare && run.health < maxHp && maxHp > 0)
+                    if (plateShown)
                       Positioned(
                         // Centred over his head, on its own dark plate.
                         // Room for large text (QA: "13/29" ran over at
                         // 1.3x); the plate scales down past it.
                         left: seat.center.dx - 64,
                         width: 128,
-                        top: seat.top + seat.height * 0.45 - 22,
+                        // A native figure stands by the fire: over its
+                        // head (the seat's ground is 60 of its 64 rows,
+                        // at 2 dp a row), never on it.
+                        top: plateTop,
                         child: Center(
                             child: FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -1937,7 +1983,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                     now: run.health, max: maxHp))),
                       ),
                     Positioned.fromRect(
-                      rect: seat,
+                      rect: heroRect,
                       child: TowerVicaTarget(
                         id: 'hero',
                         // A double tap opens the panel; a long press too,

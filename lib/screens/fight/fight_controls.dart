@@ -457,7 +457,8 @@ extension _FightControls on _FightScreenState {
                               if (_justHurried) return;
                               _rollDice(dice, skills, items);
                             },
-                      icon: const Icon(Icons.casino, size: IconSize.s16),
+                      icon: _heritageRollIcon() ??
+                          const Icon(Icons.casino, size: IconSize.s16),
                       // The Tower's automatic first roll: the round rolls
                       // itself (a tap still rolls at once).
                       label: _oneLine(

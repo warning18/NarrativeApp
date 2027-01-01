@@ -22,6 +22,7 @@ import '../../data/tower/tower_hero.dart' show TowerData;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_tables.dart' show TowerFloorKind;
 import '../../l10n/app_strings.dart';
+import '../../widgets/native_figure.dart';
 import 'ink/ink_kit.dart' show InkBar;
 import 'ink/ink_palette.dart';
 
@@ -250,9 +251,28 @@ Rect towerGuestSeatRect(Size size, int band, {bool stands = false}) {
 /// stands at his place (ms after the stage opens): the hero's walk in and sit,
 /// a breath, then his own walk (the timings of TowerBonfireStage). The floor
 /// screen holds the "tap the merchant" plate until then.
-int towerGuestArrivalMs(Size size) {
+/// A tap anywhere on the floor while the hero walks in to the fire: he is
+/// there at once (the player never waits on the walk).
+final ValueNotifier<int> towerBonfireSkipWalk = ValueNotifier(0);
+
+/// The longest a native hero's walk in lasts: he starts closer when his
+/// pace would take longer.
+const int towerNativeWalkInMaxMs = 1500;
+
+/// The hero's walking pace by the fire (pixels a second): a native walk's
+/// own (its feet's pace at the fire's scale), else the old 120.
+double towerBonfireHeroSpeed(NativeHeroFigure? native) =>
+    native?.walkEast?.speedAt(_k * native.scale) ?? _heroWalkSpeed;
+
+/// The old heroes' walk in, pixels a second.
+const double _heroWalkSpeed = 120;
+
+int towerGuestArrivalMs(Size size, {double heroSpeed = _heroWalkSpeed}) {
   final heroHome = size.width / 2 - 88;
-  final walkMs = (heroHome + 36) / 120 * 1000;
+  var walkMs = (heroHome + 36) / heroSpeed * 1000;
+  if (heroSpeed != _heroWalkSpeed) {
+    walkMs = math.min(walkMs, towerNativeWalkInMaxMs.toDouble());
+  }
   return (walkMs + 150 + 9 * 110 + 500 + 1600).round();
 }
 
@@ -332,6 +352,21 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   DateTime _start = DateTime.now();
   _Sheet? _fire, _hero, _walk, _guest, _guestWalk, _dog;
 
+  /// The hero drawn from its native figure (native_figure.dart): seated
+  /// (or standing) from its own still, sliding in on its side view; no old
+  /// people's sheet.
+  NativeHeroFigure? _native;
+  _Sheet? _nativeStand, _nativeSitDown, _nativeSeated;
+
+  /// A native hero's sitting down, in ms (0: it stands by the fire).
+  int get _nativeSitMs {
+    final sit = _native?.sitDownEast;
+    if (sit == null || _native?.seatedEast == null) return 0;
+    return sit.frames * sit.times.first;
+  }
+
+  bool _heroAsked = false;
+
   /// Tests: the figures whose pictures are loaded and drawn (fire, hero,
   /// guest, dog).
   @visibleForTesting
@@ -391,11 +426,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     _tick.value++;
   }
 
-  /// The hero walks in from the left at [_walkSpeed] pixels a second, stands
+  /// The hero walks in from the left at [_heroWalkSpeed] pixels a second, stands
   /// again at [_standMs] a frame, and leaves right at [_exitSpeed]. The walk
   /// frames are drawn a sixth larger: the seated sheet is drawn on a bigger
   /// canvas.
-  static const double _walkSpeed = 120, _exitSpeed = 150;
+  static const double _exitSpeed = 150;
   static const int _standMs = 70;
   static const double _walkK = _k * 46 / 40;
 
@@ -405,24 +440,25 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// The hero sits down over frames 0..8 (110 ms each) after a short pause.
   static const _sitFrames = 9;
 
+  /// A tap on the floor during the walk in: the hero is at the fire.
+  void _skipWalk() {
+    final ms = DateTime.now().difference(_start).inMilliseconds;
+    // A native hero goes straight to seated (his sitting down skipped too).
+    final at = _walkMs + _nativeSitMs;
+    if (_leaveAt == null && ms < at && _walkMs.isFinite) {
+      setState(() =>
+          _start = DateTime.now().subtract(Duration(milliseconds: at.ceil())));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    towerBonfireSkipWalk.addListener(_skipWalk);
     _c.addListener(_onTick);
     _loadSheet('assets/visuals/tower_bonfire/bonfire_loop.png', 0)
         .then((s) => mounted ? setState(() => _fire = s) : null);
-    _loadSheet(
-            widget.keeperSheet ??
-                'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
-            _sitFrames - 1)
-        .then((s) async {
-      if (s == null && widget.keeperSheet != null) {
-        s = await _loadSheet(
-            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
-            _sitFrames - 1);
-      }
-      if (mounted) setState(() => _hero = s);
-    });
+
     if (widget.stall) {
       rootBundle
           .load('assets/visuals/tower_bonfire/merchant_stall.png')
@@ -461,6 +497,52 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
             .then((s) => mounted ? setState(() => _guestWalk = s) : null);
       }
     }
+  }
+
+  /// The hero's sheets, once the scope above says whether he is drawn from
+  /// a native figure.
+  void _askHero() {
+    if (_heroAsked) return;
+    _heroAsked = true;
+    final native =
+        widget.keeperSheet == null ? NativeHeroScope.of(context) : null;
+    _native = native;
+    if (native != null) {
+      final stand = native.asset('east');
+      _loadSheet(native.sitEast ?? stand, 0)
+          .then((s) => mounted ? setState(() => _hero = s) : null);
+      _loadSheet(stand, 0)
+          .then((s) => mounted ? setState(() => _nativeStand = s) : null);
+      for (final (strip, seated) in [
+        (native.sitDownEast, false),
+        (native.seatedEast, true),
+      ]) {
+        if (strip == null) continue;
+        _loadSheet(strip.asset, seated ? 0 : strip.frames - 1,
+                strip.width ?? native.width)
+            .then((s) => mounted
+                ? setState(
+                    () => seated ? _nativeSeated = s : _nativeSitDown = s)
+                : null);
+      }
+      if (native.walkEast case final walk?) {
+        _loadSheet(walk.asset, 0, walk.width ?? native.width)
+            .then((s) => mounted ? setState(() => _walk = s) : null);
+      }
+      return;
+    }
+    _loadSheet(
+            widget.keeperSheet ??
+                'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
+            _sitFrames - 1)
+        .then((s) async {
+      if (s == null && widget.keeperSheet != null) {
+        s = await _loadSheet(
+            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
+            _sitFrames - 1);
+      }
+      if (mounted) setState(() => _hero = s);
+    });
     if (widget.keeperSheet == null) {
       _loadSheet(
               'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png',
@@ -485,6 +567,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _askHero();
     if (MediaQuery.of(context).disableAnimations) {
       _c.stop();
     } else if (!_c.isAnimating) {
@@ -494,6 +577,7 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
 
   @override
   void dispose() {
+    towerBonfireSkipWalk.removeListener(_skipWalk);
     _c.dispose();
     _tick.dispose();
     super.dispose();
@@ -527,10 +611,23 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               final heroHome = widget.centred
                   ? fireAt - 88
                   : dx + (ground.dx - 0.17) * 360 * s;
-              const startX = -36.0;
+              // A native walk starts closer when its pace would take longer
+              // than towerNativeWalkInMaxMs.
+              final startX = math.max(
+                  -36.0,
+                  _native?.walkEast == null
+                      ? -36.0
+                      : heroHome -
+                          towerBonfireHeroSpeed(_native) *
+                              towerNativeWalkInMaxMs /
+                              1000);
+              // A native walk slides at its own feet's pace.
+              final nativeWalk = _native?.walkEast;
+              final walkSpeed = towerBonfireHeroSpeed(_native);
+              final exitSpeed = nativeWalk != null ? walkSpeed : _exitSpeed;
               final walkMs = widget.keeperSheet != null
                   ? 0.0
-                  : (heroHome - startX) / _walkSpeed * 1000;
+                  : (heroHome - startX) / walkSpeed * 1000;
               _walkMs = walkMs;
               var heroX = heroHome;
               var sheet = _hero;
@@ -549,13 +646,24 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                       .clamp(0, _sitFrames - 1);
                 } else {
                   walking = true;
-                  heroX = heroHome + (leaveMs - standing) / 1000 * _exitSpeed;
-                  frame = ((leaveMs - standing) ~/ 130) % 6;
+                  heroX = heroHome +
+                      (nativeWalk != null
+                          ? nativeWalk.leftAfter(
+                              (leaveMs - standing).toDouble(), exitSpeed)
+                          : (leaveMs - standing) / 1000 * exitSpeed);
+                  frame = nativeWalk != null
+                      ? nativeWalk.frameAt(leaveMs - standing)
+                      : ((leaveMs - standing) ~/ 130) % 6;
                 }
               } else if (ms < walkMs) {
                 walking = true;
-                heroX = startX + ms / 1000 * _walkSpeed;
-                frame = (ms ~/ 130) % 6;
+                heroX = nativeWalk != null
+                    ? startX +
+                        (heroHome - startX) * nativeWalk.along(ms / walkMs)
+                    : startX + ms / 1000 * walkSpeed;
+                frame = nativeWalk != null
+                    ? nativeWalk.frameAt(ms)
+                    : (ms ~/ 130) % 6;
               } else {
                 frame = ((ms - walkMs - 150) ~/ 110).clamp(0, _sitFrames - 1);
                 if (frame == _sitFrames - 1) {
@@ -567,7 +675,42 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
               // first) slides in his place, so the floor never shows his
               // shadow alone.
               var heroK = _k;
-              if (walking) {
+              if (_native case final native?) {
+                // A native figure: its still at its display scale, its side
+                // view sliding in and out.
+                heroK = _k * native.scale;
+                final sitDown = native.sitDownEast, seated = native.seatedEast;
+                if (walking && _walk != null) {
+                  sheet = _walk;
+                } else if (!walking &&
+                    sitDown != null &&
+                    seated != null &&
+                    _nativeSitDown != null &&
+                    _nativeSeated != null) {
+                  // By the fire: sits down once, then breathes seated;
+                  // stands up again (the sitting down backwards) to leave.
+                  // Reduce Motion: seated, still.
+                  final t = ms - walkMs;
+                  if (still) {
+                    sheet = _nativeSeated;
+                    frame = 0;
+                  } else if (leaveMs >= 0) {
+                    sheet = _nativeSitDown;
+                    frame = (sitDown.frames - 1 - leaveMs ~/ _standMs)
+                        .clamp(0, sitDown.frames - 1);
+                  } else if (t < _nativeSitMs) {
+                    sheet = _nativeSitDown;
+                    frame =
+                        (t ~/ sitDown.times.first).clamp(0, sitDown.frames - 1);
+                  } else {
+                    sheet = _nativeSeated;
+                    frame = seated.frameAt((t - _nativeSitMs).round());
+                  }
+                } else {
+                  if (_nativeStand != null) sheet = _nativeStand;
+                  frame = 0;
+                }
+              } else if (walking) {
                 if (_walk != null) {
                   sheet = _walk;
                   heroK = _walkK;
@@ -627,6 +770,15 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
                   stallRight:
                       math.min(w - 2, dx + (ground.dx + 0.13) * 360 * s + 150),
                   heroScale: heroK,
+                  // A native walk starts on the floor: it fades in from the
+                  // dark over its first 250 ms.
+                  heroOpacity: _native?.walkEast != null &&
+                          walking &&
+                          leaveMs < 0 &&
+                          ms < 250
+                      ? (ms / 250).clamp(0.0, 1.0)
+                      : 1,
+                  heroKeepsColour: _native != null,
                   fireX: fireAt,
                   heroX: heroX,
                   groundY: gy,
@@ -665,6 +817,8 @@ class _StagePainter extends CustomPainter {
     required this.merchantSpots,
     required this.stallRight,
     required this.heroScale,
+    this.heroOpacity = 1,
+    this.heroKeepsColour = false,
     required this.fireX,
     required this.heroX,
     required this.groundY,
@@ -687,6 +841,15 @@ class _StagePainter extends CustomPainter {
   final double guestX;
   final int guestFrame;
   final double fireX, heroX, groundY, bob, flicker, heroScale, stallRight;
+
+  /// The hero fading in over his first steps (a native walk that starts on
+  /// the floor, not at the edge).
+  final double heroOpacity;
+
+  /// A native hero keeps his own colours under the fire's light: drawn
+  /// again over it, with only a warm edge on the fire's side (the light
+  /// turned the troll's blue grey).
+  final bool heroKeepsColour;
 
   /// Where the plate ends: the fire's light stops there (never on the strip
   /// under the picture).
@@ -749,7 +912,8 @@ class _StagePainter extends CustomPainter {
               center: Offset(heroX, groundY), width: 78, height: 11),
           shade);
     }
-    void draw(_Sheet sheet, int frame, double cx, double dy, double k) {
+    Rect draw(_Sheet sheet, int frame, double cx, double dy, double k,
+        {double opacity = 1}) {
       final c = sheet.cell.toDouble(), r = sheet.rows.toDouble();
       final src = Rect.fromLTWH(frame * c, 0, c, r);
       final dst = Rect.fromLTWH(cx - sheet.midCol * k,
@@ -759,8 +923,10 @@ class _StagePainter extends CustomPainter {
           src,
           dst,
           Paint()
+            ..color = Color.fromRGBO(0, 0, 0, opacity)
             ..filterQuality = FilterQuality.none
             ..isAntiAlias = false);
+      return dst;
     }
 
     final st = stall;
@@ -783,7 +949,11 @@ class _StagePainter extends CustomPainter {
     }
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, _fireDrop, _fireK);
-    if (hr != null) draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale);
+    Rect? heroAt;
+    if (hr != null) {
+      heroAt = draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale,
+          opacity: heroOpacity);
+    }
     // Vica seated beside him, at her Tower size, silent.
     final dg = dog;
     if (dg != null) {
@@ -830,6 +1000,28 @@ class _StagePainter extends CustomPainter {
     blob(Offset(fireX, fireY - 34), reach, reach * 0.9,
         const Color(0xFFFF9430).withValues(alpha: 0.50 * flicker),
         add: true, mid: 0.35);
+    if (heroKeepsColour && hr != null && heroAt != null) {
+      // Over the light: the hero in his own colours, then a warm edge
+      // (added) that fades from the fire's side across him.
+      canvas.saveLayer(heroAt, Paint());
+      draw(hr, heroFrame, heroX, bob * _k * 0.5, heroScale,
+          opacity: heroOpacity);
+      final toFire = fireX >= heroX ? 1.0 : -1.0;
+      canvas.drawRect(
+          heroAt,
+          Paint()
+            ..blendMode = BlendMode.srcATop
+            ..shader = LinearGradient(
+              begin: Alignment(toFire, 0),
+              end: Alignment(-toFire, 0),
+              colors: [
+                const Color(0xFFFF9430).withValues(alpha: 0.30 * flicker),
+                const Color(0x00FF9430),
+              ],
+              stops: const [0, 0.7],
+            ).createShader(heroAt));
+      canvas.restore();
+    }
     canvas.restore();
   }
 
@@ -847,6 +1039,8 @@ class _StagePainter extends CustomPainter {
       old.guestX != guestX ||
       old.guestFrame != guestFrame ||
       old.heroScale != heroScale ||
+      old.heroOpacity != heroOpacity ||
+      old.heroKeepsColour != heroKeepsColour ||
       old.groundY != groundY ||
       old.fireX != fireX ||
       old.heroX != heroX ||
