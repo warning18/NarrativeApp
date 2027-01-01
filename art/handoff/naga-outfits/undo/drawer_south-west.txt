@@ -1,0 +1,5 @@
+saved: character:41c86d7a-f011-445d-8ffc-2dc85fc9c063:south-west (rotation, 64x64)
+changed: 391 px
+undo: save_to_asset(image="597d00cf-ce11-44fb-9ba9-f228e0359a4b", target="character:41c86d7a-f011-445d-8ffc-2dc85fc9c063:south-west")
+note: animations already made from this rotation keep the old look; animate again to carry the change into them. If you moved body parts, skeleton animation still uses the character's stored pose.
+next: get_character("41c86d7a-f011-445d-8ffc-2dc85fc9c063")

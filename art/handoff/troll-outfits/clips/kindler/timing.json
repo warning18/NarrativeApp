@@ -1,0 +1,74 @@
+{
+ "breath_back": {
+  "direction": "north",
+  "frames": 14,
+  "frame_size": [
+   84,
+   84
+  ],
+  "frame_ms": 190,
+  "loop": true,
+  "feet_row": 71,
+  "raw_frames": 8
+ },
+ "breath_side": {
+  "direction": "east",
+  "frames": 16,
+  "frame_size": [
+   84,
+   84
+  ],
+  "frame_ms": 190,
+  "loop": true,
+  "feet_row": 71,
+  "raw_frames": 9
+ },
+ "breath_front": {
+  "direction": "south",
+  "frames": 14,
+  "frame_size": [
+   84,
+   84
+  ],
+  "frame_ms": 190,
+  "loop": true,
+  "feet_row": 71,
+  "raw_frames": 8
+ },
+ "walk_side": {
+  "direction": "east",
+  "frames": 9,
+  "frame_size": [
+   84,
+   84
+  ],
+  "frame_ms": 110,
+  "loop": true,
+  "feet_row": 71,
+  "raw_frames": 9
+ },
+ "sit_down": {
+  "direction": "east",
+  "frames": 9,
+  "frame_size": [
+   84,
+   84
+  ],
+  "frame_ms": 140,
+  "loop": false,
+  "feet_row": 71,
+  "raw_frames": 9
+ },
+ "seated_breath": {
+  "direction": "east",
+  "frames": 16,
+  "frame_size": [
+   84,
+   84
+  ],
+  "frame_ms": 190,
+  "loop": true,
+  "feet_row": 71,
+  "raw_frames": 9
+ }
+}
