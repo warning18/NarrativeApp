@@ -1133,7 +1133,10 @@ extension _FightRounds on _FightScreenState {
         element: element,
         result: result,
         target: target,
-        dealt: dealt,
+        // A kept promise's bonus flies as its own gold number just after
+        // (2.10.566): the hit's number here is the plain hit.
+        dealt: dealt -
+            _peoplePromisePart(actor, target, dealt, peopleVow, fxDelay),
         // A heal on another member shows on their card (above).
         healing: healed == actor ? healing : 0,
         block: block,

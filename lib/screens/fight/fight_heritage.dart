@@ -157,6 +157,42 @@ extension _FightHeritage on _FightScreenState {
   int _heritageDebtShown(int shown, int actual) =>
       max(0, _heritageDebt() - max(0, shown - actual));
 
+  /// The people's own part of a blow flies as its own number, in the
+  /// people's colour, 250 ms after the hit it follows (2.10.566): the plain
+  /// hit first, then the power, so the power is seen, never waited for.
+  void _peoplePowerFx(_EnemyMember target, int landed, Color colour,
+      {required VfxStyle style, String element = 'None', int delayMs = 0}) {
+    if (landed <= 0) return;
+    _fx(style, _enemyAimKey(target.key),
+        element: element,
+        delayMs: delayMs + _peoplePowerLagMs,
+        text: '-$landed',
+        textKind: VfxTextKind.damage,
+        textColor: colour);
+  }
+
+  static const _peoplePowerLagMs = 250;
+
+  /// The hero's first blow's effect delay this round (the hero acts
+  /// first): the swell's and the debt's numbers follow it.
+  int get _peopleHeroFxDelay =>
+      _hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0;
+
+  /// A kept promise's bonus in [dealt] by the hero ([bonus]), flown as its
+  /// own gold number on [target]; returns the part taken out of the hit's
+  /// number.
+  int _peoplePromisePart(_PartyMember actor, _EnemyMember? target, int dealt,
+      int bonus, int delayMs) {
+    if (!actor.isPlayer || bonus <= 0 || dealt <= 0 || target == null) {
+      return 0;
+    }
+    final part = min(bonus, dealt);
+    if (part >= dealt) return 0;
+    _peoplePowerFx(target, part, inkGold,
+        style: VfxStyle.impact, delayMs: delayMs);
+    return part;
+  }
+
   /// The hero's panel rows for the people.
   List<FightEffectRow> _heritageHeroRows() {
     final v = _heritageView();

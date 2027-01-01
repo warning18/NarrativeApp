@@ -226,6 +226,10 @@ extension _FightPeople on _FightScreenState {
         final landed =
             _landHitOnEnemy(target, cast.swellHit, 'Water', entries, lang);
         target.currentHealth = max(0, target.currentHealth - landed);
+        _peoplePowerFx(target, landed, heritageSwellTeal,
+            style: VfxStyle.splash,
+            element: 'Water',
+            delayMs: _peopleHeroFxDelay);
         entries.add(_LogEntry(
             trFor(lang, 'people_swell_log')
                 .replaceAll('{name}', target.displayName)
@@ -269,6 +273,10 @@ extension _FightPeople on _FightScreenState {
         final landed =
             _landHitOnEnemy(target, blow, 'Void', entries, lang, pierce: true);
         target.currentHealth = max(0, target.currentHealth - landed);
+        _peoplePowerFx(target, landed, heritageDebtColour,
+            style: VfxStyle.voidRift,
+            element: 'Void',
+            delayMs: _peopleHeroFxDelay);
         entries.add(_LogEntry(
             trFor(lang, 'people_debt_blow_log')
                 .replaceAll('{name}', target.displayName)
