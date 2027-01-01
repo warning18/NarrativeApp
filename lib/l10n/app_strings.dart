@@ -17739,7 +17739,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_vow_name_ranger': {
     AppLanguage.en: '"It will be you"',
-    AppLanguage.fr: '« Ce sera toi »',
+    AppLanguage.fr: '« Ce sera lui »',
   },
   'heritage_vow_act_warrior': {
     AppLanguage.en: 'Attack next turn: +{b}.',

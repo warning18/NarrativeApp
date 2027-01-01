@@ -68,7 +68,10 @@ void main() {
         for (final entry in skills.entries) {
           final skill = entry.value as Map;
           if (skill['restrictedProfessionID'] == professionId) {
-            if (skill['fusionOf'] != null ||
+            // The peoples' skills (rules 39) are the starting die's sixth
+            // face in the Tower, on no tree.
+            if (skill['peopleSkill'] != null ||
+                skill['fusionOf'] != null ||
                 skill['ascendsSkillID'] != null ||
                 skill['subclanId'] != null ||
                 skill['hiddenFlags'] != null) {
