@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 import '../screens/fight/fight_page_style.dart';
 
 /// What firing the weapon now gives, for the mark beside the figure.
-enum GoblinShotKind { damage, arrows, poison, heal, ink }
+enum GoblinShotKind { damage, arrows, poison, heal, ink, spell }
 
 /// One line of the tap popover or of the long-press table.
 typedef GoblinBenchRow = ({
@@ -37,6 +37,7 @@ class GoblinBenchData {
     required this.kind,
     required this.figure,
     this.figureText,
+    this.needMoreText,
     this.gainSerial = 0,
     this.lastGain = 1,
     this.shotParts = 1,
@@ -64,6 +65,10 @@ class GoblinBenchData {
   /// (the crossbow's "5 × 4": arrows × damage each).
   final String? figureText;
 
+  /// Said when parts are still missing before the weapon can do anything
+  /// (the Healing Machine and the Ink Pump need 2), instead of a figure.
+  final String? needMoreText;
+
   /// Counters that go up when a part is gained / the weapon fires, so each
   /// moment plays once; [lastBackfired] says how the last shot went.
   final int gainSerial, shotSerial, lastGain;
@@ -82,14 +87,19 @@ Color goblinRiskColour(int risk) => risk >= 40
 
 /// The pie: a disc with the risk's share filled from twelve o'clock.
 class GoblinRiskPie extends StatelessWidget {
-  const GoblinRiskPie({super.key, required this.risk, this.size = 13});
+  const GoblinRiskPie(
+      {super.key, required this.risk, this.size = 13, this.atLeast = 0});
   final int risk;
   final double size;
+
+  /// A share always shown (a part on the bench: the pie is never empty).
+  final int atLeast;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
       size: Size.square(size),
-      painter: _PiePainter(risk.clamp(0, 100) / 100, goblinRiskColour(risk)));
+      painter: _PiePainter(
+          max(risk, atLeast).clamp(0, 100) / 100, goblinRiskColour(risk)));
 }
 
 class _PiePainter extends CustomPainter {
@@ -141,7 +151,10 @@ class _KindPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size s) {
-    final p = Paint()..color = kind == GoblinShotKind.ink ? _blue : _green;
+    final p = Paint()
+      ..color = kind == GoblinShotKind.ink || kind == GoblinShotKind.spell
+          ? _blue
+          : _green;
     final u = s.width / 9;
     switch (kind) {
       case GoblinShotKind.heal:
@@ -149,6 +162,7 @@ class _KindPainter extends CustomPainter {
         canvas.drawRect(Rect.fromLTWH(0, 3 * u, 9 * u, 3 * u), p);
       case GoblinShotKind.poison:
       case GoblinShotKind.ink:
+      case GoblinShotKind.spell:
         canvas.drawOval(Rect.fromLTWH(u, 3 * u, 7 * u, 6 * u), p);
         canvas.drawPath(
             Path()
@@ -340,11 +354,13 @@ class _GoblinBenchState extends State<GoblinBench>
                               // A figure of 0 is not shown (a pump's first
                               // part may give only the spell bonus).
                               Text(
-                                  d.figure > 0
-                                      ? '${widget.trigger} ${d.figureText ?? d.figure}'
-                                      : widget.trigger,
+                                  d.needMoreText ??
+                                      (d.figure > 0
+                                          ? '${widget.trigger} ${d.figureText ?? d.figure}'
+                                          : widget.trigger),
                                   style: fightText(14, Colors.white)),
-                              if (d.kind != GoblinShotKind.damage &&
+                              if (d.needMoreText == null &&
+                                  d.kind != GoblinShotKind.damage &&
                                   !(d.kind == GoblinShotKind.arrows &&
                                       d.figureText != null) &&
                                   d.figure > 0) ...[
@@ -365,11 +381,31 @@ class _GoblinBenchState extends State<GoblinBench>
                         border:
                             Border.all(color: fxPaper.withValues(alpha: .4)),
                         borderRadius: BorderRadius.circular(6)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      GoblinRiskPie(risk: d.riskNow),
-                      const SizedBox(width: 6),
-                      Text('${d.riskNow}%', style: fightText(13, fxPaper)),
-                    ]))),
+                    // Every part steps the risk up: the pie and the figure
+                    // count up to it, the chip swells as a part clicks in.
+                    child: AnimatedBuilder(
+                        animation: _pulse,
+                        builder: (context, child) => Transform.scale(
+                            scale: 1 + .16 * sin(pi * _pulse.value.clamp(0, 1)),
+                            child: child),
+                        child: TweenAnimationBuilder<double>(
+                            tween: Tween(end: d.riskNow.toDouble()),
+                            duration: const Duration(milliseconds: 380),
+                            curve: Curves.easeOut,
+                            builder: (context, v, _) {
+                              final shown = v.round();
+                              return Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GoblinRiskPie(
+                                        risk: shown,
+                                        atLeast: d.parts > 0 ? 4 : 0),
+                                    const SizedBox(width: 6),
+                                    Text('$shown%',
+                                        style: fightText(
+                                            13, goblinRiskColour(shown))),
+                                  ]);
+                            })))),
             if (widget.buyLabel case final label?)
               // A 40 dp tap area reaching up over the risk chip (not over
               // Trigger); the drawn button is 16 dp, 4 dp clear of the plate.

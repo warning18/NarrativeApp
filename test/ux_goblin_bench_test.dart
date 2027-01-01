@@ -16,6 +16,7 @@ GoblinBenchData data({
   GoblinShotKind kind = GoblinShotKind.damage,
   int figure = 16,
   String? figureText,
+  String? needMoreText,
 }) =>
     GoblinBenchData(
         weaponId: 'boom_hammer',
@@ -25,7 +26,8 @@ GoblinBenchData data({
         canFire: canFire,
         kind: kind,
         figure: figure,
-        figureText: figureText);
+        figureText: figureText,
+        needMoreText: needMoreText);
 
 Widget host(GoblinBenchData d,
         {String trigger = 'Trigger',
@@ -91,6 +93,44 @@ void main() {
         greaterThan(t.getRect(find.byKey(const Key('goblin_trigger'))).bottom));
     await t.tap(find.byKey(const Key('goblin_buy')));
     expect(bought, 1);
+  });
+
+  testWidgets(
+      'a machine short of parts says so; the pump shows its spell bonus',
+      (t) async {
+    await t.pumpWidget(host(data(
+        parts: 1,
+        kind: GoblinShotKind.heal,
+        figure: 0,
+        needMoreText: '1 more part',
+        canFire: false)));
+    expect(find.text('1 more part'), findsOneWidget);
+    expect(find.text('Trigger'), findsNothing);
+    await t.pumpWidget(
+        host(data(kind: GoblinShotKind.spell, figure: 2, figureText: '+2')));
+    expect(find.text('Trigger +2'), findsOneWidget);
+    expect(find.byType(GoblinKindMark), findsOneWidget);
+  });
+
+  testWidgets('the risk steps up with each part and is never an empty pie',
+      (t) async {
+    await t.pumpWidget(host(data(parts: 1, risk: 5)));
+    expect(find.text('5%'), findsOneWidget);
+    await t.pumpWidget(host(data(parts: 2, risk: 15)));
+    await t.pump(const Duration(milliseconds: 100));
+    // Counting up to the new risk, not jumping.
+    final mid = (t.widget(find.descendant(
+            of: find.byKey(const Key('goblin_risk')),
+            matching: find.byType(Text))) as Text)
+        .data!;
+    expect(mid, isNot('5%'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('15%'), findsOneWidget);
+    // At 0 risk with a part on the bench the pie still shows a share.
+    await t.pumpWidget(host(data(parts: 1, risk: 0)));
+    expect(find.byType(GoblinRiskPie), findsOneWidget);
+    expect(t.widget<GoblinRiskPie>(find.byType(GoblinRiskPie)).atLeast,
+        greaterThan(0));
   });
 
   testWidgets('Trigger says the figure and fires once tapped', (t) async {

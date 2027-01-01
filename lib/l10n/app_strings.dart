@@ -18015,6 +18015,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'goblin_h_arrows': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
   'goblin_h_poison': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
   'goblin_h_heal': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
+  'goblin_h_spell': {
+    AppLanguage.en: 'Next spell',
+    AppLanguage.fr: 'Prochain sort'
+  },
+  'goblin_g_spell': {
+    AppLanguage.en: '+{n} on your next spell',
+    AppLanguage.fr: '+{n} à votre prochain sort'
+  },
+  'goblin_more_parts': {
+    AppLanguage.en: '{n} more part',
+    AppLanguage.fr: '{n} composant de plus'
+  },
   'goblin_h_ink': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
   'goblin_risk_word': {AppLanguage.en: 'Risk', AppLanguage.fr: 'Risque'},
   'heritage_debt_line_cleric': {

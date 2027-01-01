@@ -27,6 +27,7 @@ extension _FightGoblinBench on _FightScreenState {
         GoblinFigure.poison => GoblinShotKind.poison,
         GoblinFigure.heal => GoblinShotKind.heal,
         GoblinFigure.ink => GoblinShotKind.ink,
+        GoblinFigure.spell => GoblinShotKind.spell,
       };
 
   GoblinBenchData _goblinData(GoblinMachine m, bool canFire) {
@@ -44,6 +45,13 @@ extension _FightGoblinBench on _FightScreenState {
         // The crossbow: how many arrows and how much each ("5 × 4").
         figureText: kind == GoblinFigure.arrows && now.arrows > 0
             ? '${now.arrows} × ${now.arrowDamage}'
+            : kind == GoblinFigure.spell
+                ? '+$figure'
+                : null,
+        // A weapon that does nothing yet says how many parts it lacks.
+        needMoreText: m.parts > 0 && m.parts < m.minParts
+            ? tr(ref, 'goblin_more_parts')
+                .replaceAll('{n}', '${m.minParts - m.parts}')
             : null,
         gainSerial: m.gainSerial,
         lastGain: max(1, m.lastGain),
@@ -68,6 +76,7 @@ extension _FightGoblinBench on _FightScreenState {
       GoblinFigure.poison => t('goblin_g_poison', {'n': figure}),
       GoblinFigure.heal => t('goblin_g_heal', {'n': figure}),
       GoblinFigure.ink => t('goblin_g_ink', {'n': figure}),
+      GoblinFigure.spell => t('goblin_g_spell', {'n': figure}),
     };
   }
 
