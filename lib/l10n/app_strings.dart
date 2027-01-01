@@ -4316,8 +4316,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Machine',
   },
   'tower_goblin_on_top': {
-    AppLanguage.en: 'Comes on top of the card you take.',
-    AppLanguage.fr: 'S’ajoute à la carte que vous prenez.',
+    AppLanguage.en: 'On top of your card.',
+    AppLanguage.fr: 'En plus de votre carte.',
   },
   'tower_goblin_bigger_workshop_name': {
     AppLanguage.en: 'Bigger Workshop',
