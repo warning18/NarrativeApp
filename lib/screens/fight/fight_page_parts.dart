@@ -310,16 +310,24 @@ class _HpNumber extends StatelessWidget {
 /// A long-press tip over a plate's mark, in the iron frame like the page's
 /// notices and sheets (the Tower's pop-up kit, tooltip piece).
 class FightIronTip extends StatelessWidget {
-  const FightIronTip({super.key, required this.message, required this.child});
+  const FightIronTip(
+      {super.key,
+      required this.message,
+      required this.child,
+      this.trigger = TooltipTriggerMode.tap});
   final String message;
   final Widget child;
+
+  /// A tap names a mark; a long press is never the tip's: on a plate it
+  /// opens the hero's or the foe's sheet, wherever it lands (QA, 2.10.567).
+  final TooltipTriggerMode trigger;
 
   @override
   Widget build(BuildContext context) {
     final px = inkPopupPixel(context);
     return Tooltip(
       message: message,
-      triggerMode: TooltipTriggerMode.longPress,
+      triggerMode: trigger,
       decoration: ShapeDecoration(
           color: inkPopupFill, shape: InkPopupBorder.tooltip(pixel: px)),
       textStyle: (Theme.of(context).tooltipTheme.textStyle ??
@@ -334,7 +342,7 @@ class FightIronTip extends StatelessWidget {
   }
 }
 
-/// A status: its icon and its count, a long press says what it is.
+/// A status: its icon and its count, a tap says what it is.
 class _Status extends StatelessWidget {
   const _Status(this.s);
   final FightPlateStatus s;
@@ -350,6 +358,11 @@ class _Status extends StatelessWidget {
                 message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}'),
         child: FightIronTip(
           message: s.tip,
+          // A mark with its notice says it on a tap (above); one without is
+          // named by the tip.
+          trigger: s.body.isEmpty
+              ? TooltipTriggerMode.tap
+              : TooltipTriggerMode.manual,
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
             child: s.custom ??

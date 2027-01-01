@@ -217,14 +217,20 @@ class _WalkOnPainter extends CustomPainter {
           focus.dy + (base.top - focus.dy) * zoom,
           focus.dx + (base.right - focus.dx) * zoom,
           focus.dy + (base.bottom - focus.dy) * zoom);
+      final paint = Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false;
       canvas.drawRect(Offset.zero & size, Paint()..color = towerBrutalInk);
-      canvas.drawImageRect(
-          img,
-          Offset.zero & Size(w, h),
-          dst,
-          Paint()
-            ..filterQuality = FilterQuality.none
-            ..isAntiAlias = false);
+      canvas.drawImageRect(img, Offset.zero & Size(w, h), dst, paint);
+      // Under the plate's last row (the page's die strip stood there): the
+      // floor goes on to the foot in its own colour, no black band.
+      if (dst.bottom < size.height) {
+        canvas.drawImageRect(
+            img,
+            Rect.fromLTWH(0, h - 1, w, 1),
+            Rect.fromLTRB(dst.left, dst.bottom - 1, dst.right, size.height),
+            paint);
+      }
       return;
     }
     // The page's own fit (cover, centred, the sky cut on a short screen),
