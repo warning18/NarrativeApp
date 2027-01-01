@@ -55,3 +55,23 @@ is a merchant's, not a gift.
 ## 6. Notes
 - The explosion lines written for the current Goblin version (Boom Hammer, Auto-Crossbow, Stink Bomb, Healing Machine, Flame Pump) say "explodes" / « explose »: when this version lands they become "backfires" / « contrecoup ».
 - The power's panel (The Machine) would say: EN "Each kept face adds a part; trigger the weapon, paying them all. More parts, more damage, more risk of a backfire." / FR « Chaque face gardée ajoute un composant\u00a0; déclenchez l’arme en les payant tous. Plus de composants, plus de dégâts, plus de risque de contrecoup. »
+
+## 7. The eight clan offers (replaces §5)
+
+Bigger Workshop, Safer Work, Spare Parts, and one per calling. One name and one
+card line each, EN/FR. Better names proposed for two.
+
+| # | offer | EN name — line | FR name — ligne |
+|---|---|---|---|
+| 1 | more parts | **Bigger Workshop** — "One more part fits on the bench." | **Atelier agrandi** — « Un composant de plus tient sur l’établi. » |
+| 2 | less risk | **Steady Hands** (was Safer Work: too close to Safety Filter) — "Less risk of a backfire." | **Mains sûres** — « Moins de risque de contrecoup. » |
+| 3 | buy a part with coins | **Spare Parts** — "Once a fight, buy a part with coins." | **Composants de rechange** (not « Pièces », the coins) — « Une fois par combat, achetez un composant avec des pièces. » |
+| 4 | warrior | **Heavier Head** — "The hammer hits the other enemies too." | **Tête plus lourde** — « Le marteau frappe aussi les autres ennemis. » |
+| 5 | ranger | **Bigger Magazine** — "The goblin’s face adds more parts." | **Grand chargeur** — « La face du gobelin ajoute plus de composants. » |
+| 6 | rogue | **Sticky Mixture** — "Poisoned enemies hit weaker." | **Mélange collant** — « Les ennemis empoisonnés frappent moins fort. » |
+| 7 | cleric | **Safety Filter** — "A backfire no longer heals enemies." | **Filtre de sécurité** — « Un contrecoup ne soigne plus les ennemis. » |
+| 8 | mage | **Ink Tank** — "Casting a spell adds a part." | **Réservoir d’encre** — « Lancer un sort ajoute un composant. » |
+
+Notes: the mage’s weapon is the Flame Pump, but the tank is the mage’s ink
+(a spell is cast from it); keep "Ink Tank". Offers 4 to 8 are shown only to that
+calling. "Safety Sticker" and "Workshop Credit" of §5 are replaced.
