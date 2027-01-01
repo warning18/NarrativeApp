@@ -719,7 +719,8 @@ extension _FightSimple on _FightScreenState {
             // health number, no figure. With a storm's sign on that row, the
             // line steps down under it.
             left: 96,
-            right: 64,
+            // Clear of the round (i) in a Tower fight (at 360 it ran under).
+            right: widget.modifiers.tower ? _signRight : 64,
             top: pad.top + (_anomalyChip() != null ? _signDrop : 6),
             child: IgnorePointer(
                 child: Center(
@@ -731,9 +732,20 @@ extension _FightSimple on _FightScreenState {
                             child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 3),
-                                child: Text(tr(ref, 'simple_aim_hint'),
-                                    key: const Key('simple_aim_hint'),
-                                    style: ts(12)))))))),
+                                // One row, scaled down if it must be: two
+                                // rows met the plates at 360 with large text
+                                // (QA's read of 2.10.566).
+                                // (its size held, as the turn word's: a
+                                // larger line met the middle plate of three).
+                                child: MediaQuery.withClampedTextScaling(
+                                    maxScaleFactor: 1.0,
+                                    child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(tr(ref, 'simple_aim_hint'),
+                                            key: const Key('simple_aim_hint'),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: ts(12)))))))))),
       // A win says so before the page leaves: in the Tower, in gold where the
       // foe stood, over the packet that opens next and the coins it paid.
       if (_winShown) _winMoment(box, ts),
@@ -972,8 +984,9 @@ extension _FightSimple on _FightScreenState {
   static const double _signRight = feedbackSlotWidth + 2 + 9 + 30 + 3;
 
   /// The line to aim, under a storm's sign on the top row (the sign 54 high
-  /// at 4 from the top, 4 below it).
-  static const double _signDrop = 4 + 54 + 4;
+  /// at 4 from the top, 2 below it: lower, it met the middle plate of three
+  /// at 360x640).
+  static const double _signDrop = 4 + 54 + 2;
 
   /// Whether the direct path's back arrow shows: before the first roll,
   /// Back leaves the fight and nothing is spent (FightScreen.onFirstRoll).
