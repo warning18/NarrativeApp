@@ -2861,6 +2861,10 @@ extension _FightSimple on _FightScreenState {
       else if (face != null && face.type == 'Mana' && face.value > 0)
         (kind: 'mana', n: face.value),
     ];
+    // The troll rogue's random night blades: said in words, never a 0.
+    if (_peopleRandomBladesWord(face) case final blades?) {
+      return named == null ? blades : '$named: $blades';
+    }
     if (bits.isEmpty) {
       // A face that does none of these (a silenced one, a prayer, a nib
       // dipped) still says what it is.

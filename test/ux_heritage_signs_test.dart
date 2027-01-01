@@ -308,7 +308,7 @@ void main() {
         'mage',
         'Cast a spell this turn: it gets +3.');
     await says(const HeritageView(goblinNextVersion: 3), 'cleric',
-        'it heals everyone 3, enemies too.');
+        'it explodes: it heals everyone 3, enemies too.');
     await says(const HeritageView(goblinNextVersion: 3), 'mage',
         'and you lose 2 ink.');
     await says(

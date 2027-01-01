@@ -190,6 +190,26 @@ extension _FightPeople on _FightScreenState {
 
   int get _peopleFoesStanding => _enemies.where((e) => e.isAlive).length;
 
+  /// The troll rogue's night blades among several foes fall at random: no
+  /// plate shows them, so the die's line says them in words ("3 blades at
+  /// random, 4 each"). Null on any other face or moment.
+  String? _peopleRandomBladesWord(DiceFaceResult? face) {
+    final p = _people;
+    if (face == null ||
+        p == null ||
+        p.rule != PeopleRule.troll ||
+        !p.night ||
+        !p.rogue ||
+        _peopleFoesStanding < 2 ||
+        face.type != 'Skill' ||
+        peopleBaseSkillId(face.linkedSkillID) == null) {
+      return null;
+    }
+    return tr(ref, 'people_blades_random')
+        .replaceAll('{n}', '$peopleTwoFacesHits')
+        .replaceAll('{d}', '$peopleTwoFacesHit');
+  }
+
   /// The hero's turn opens ([lost]: they sit it out): the ranger's arrow
   /// again, day or night, the swell rising, a promise armed or judged.
   /// True when the arrow won the fight.

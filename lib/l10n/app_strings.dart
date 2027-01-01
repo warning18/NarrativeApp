@@ -4968,7 +4968,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'people_burst_heal_log': {
     AppLanguage.en: 'The machine blows up: everyone heals {n}, foes too!',
     AppLanguage.fr:
-        'La machine explose\u00a0: tout le monde récupère {n}\u00a0PV, ennemis compris\u00a0!',
+        'La machine explose\u00a0: tout le monde récupère {n} de santé, ennemis compris\u00a0!',
   },
   'people_crossbow_explode_log': {
     AppLanguage.en: 'The crossbow blows up: {n} to everyone!',
@@ -4983,7 +4983,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Vous promettez que personne ne vous touchera.',
   },
   'people_vow_made_ranger_log': {
-    AppLanguage.en: 'You name the foe you will strike next turn.',
+    AppLanguage.en: 'You name the enemy you will strike next turn.',
     AppLanguage.fr:
         'Vous désignez l’ennemi que vous frapperez au prochain tour.',
   },
@@ -17677,9 +17677,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_goblin_line3_cleric': {
     AppLanguage.en:
-        'Next time, but 1 chance in {c} it bursts: it heals everyone {n}, enemies too.',
+        'Next time, but 1 chance in {c} it explodes: it heals everyone {n}, enemies too.',
     AppLanguage.fr:
-        'La prochaine fois, mais 1 chance sur {c} qu’elle éclate\u00a0: elle soigne tout le monde de {n}, les ennemis aussi.',
+        'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: elle soigne tout le monde de {n}, les ennemis aussi.',
+  },
+  'people_blades_random': {
+    AppLanguage.en: '{n} blades at random, {d} each',
+    AppLanguage.fr: '{n} lames au hasard, {d} chacune',
   },
   'heritage_goblin_line3_mage': {
     AppLanguage.en:
