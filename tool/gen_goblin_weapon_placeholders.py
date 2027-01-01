@@ -6,7 +6,7 @@ same names (`<weapon>_<n>.png`), so nothing else changes.
 
     python3 tool/gen_goblin_weapon_placeholders.py      (needs Pillow)
 
-`boom_hammer_4.png` is Art's (art/handoff/goblin-weapons); it is copied, not drawn.
+The seven `boom_hammer_<n>.png` are Art's (art/handoff/goblin-weapons/boom_hammer_slab/parts7_stone); the other weapons are drawn here until Art's arrive.
 """
 import os, shutil, sys
 from PIL import Image, ImageDraw
@@ -65,8 +65,8 @@ def main():
     for wid, kind in WEAPONS.items():
         for n in range(1, 8):
             path = os.path.join(OUT, f'{wid}_{n}.png')
-            if wid == 'boom_hammer' and n == 4 and os.path.exists(path) and '--force' not in sys.argv:
-                continue
+            if wid == 'boom_hammer' and os.path.exists(path) and '--force' not in sys.argv:
+                continue   # Art's own (art/handoff/goblin-weapons), never redrawn
             frame(n, kind).convert('P', palette=Image.ADAPTIVE, colors=64).save(path, optimize=True)
             print(path)
 

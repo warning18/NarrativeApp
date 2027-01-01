@@ -18,6 +18,7 @@ class GoblinMomentFx extends StatefulWidget {
     required this.bench,
     required this.hero,
     required this.foe,
+    this.blow = const [],
   });
 
   /// Goes up with each shot; the moment plays once for each.
@@ -32,6 +33,11 @@ class GoblinMomentFx extends StatefulWidget {
   final Offset bench, hero;
   final Offset? foe;
 
+  /// The weapon's own blow, frame by frame (160 x 128 at 1 dp, its foot on the
+  /// canvas's bottom middle), played on the foe; empty: the weapon's picture
+  /// comes down on it instead.
+  final List<String> blow;
+
   @override
   State<GoblinMomentFx> createState() => _GoblinMomentFxState();
 }
@@ -44,11 +50,23 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
   Offset? _foe;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The clip's frames ready before the first shot, so it never stutters.
+    for (final f in widget.blow) {
+      precacheImage(AssetImage(f), context);
+    }
+  }
+
+  @override
   void didUpdateWidget(GoblinMomentFx old) {
     super.didUpdateWidget(old);
     if (widget.shotSerial != old.shotSerial && widget.shotSerial > 0) {
       _backfire = widget.backfired;
       _foe = widget.foe;
+      // The clip takes its own time (17 frames, a little over a second).
+      _c.duration = Duration(
+          milliseconds: !_backfire && widget.blow.isNotEmpty ? 1100 : 900);
       _c.forward(from: 0);
     }
   }
@@ -67,17 +85,32 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
             final t = _c.value;
             if (t == 0 || t == 1) return const SizedBox.expand();
             final foe = _foe;
+            final clip = !_backfire && widget.blow.isNotEmpty;
             return Stack(clipBehavior: Clip.none, children: [
               Positioned.fill(
                   child: CustomPaint(
                       painter: _FxPainter(
                           t: t,
                           backfire: _backfire,
+                          clip: clip,
                           bench: widget.bench,
                           hero: widget.hero,
                           foe: foe))),
+              // The weapon's own blow on the foe, frame by frame.
+              if (!_backfire && foe != null && widget.blow.isNotEmpty)
+                Positioned(
+                    left: foe.dx - 80,
+                    top: foe.dy - 126,
+                    child: Image.asset(
+                        widget.blow[(t * widget.blow.length)
+                            .floor()
+                            .clamp(0, widget.blow.length - 1)],
+                        filterQuality: FilterQuality.none,
+                        gaplessPlayback: true,
+                        width: 160,
+                        height: 128))
               // The weapon falling on the foe (a shot only).
-              if (!_backfire && foe != null && t < .5)
+              else if (!_backfire && foe != null && t < .5)
                 Builder(builder: (context) {
                   final k = (t / .3).clamp(0.0, 1.0);
                   final e = k * k;
@@ -102,11 +135,13 @@ class _FxPainter extends CustomPainter {
   _FxPainter(
       {required this.t,
       required this.backfire,
+      required this.clip,
       required this.bench,
       required this.hero,
       required this.foe});
   final double t;
   final bool backfire;
+  final bool clip;
   final Offset bench, hero;
   final Offset? foe;
 
@@ -142,6 +177,7 @@ class _FxPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (clip) return;
     if (!backfire) {
       final f = foe;
       if (f == null || t < .3) return;

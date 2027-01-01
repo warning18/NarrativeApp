@@ -316,9 +316,15 @@ class _GoblinBenchState extends State<GoblinBench>
                             color: fxRed,
                             child:
                                 Row(mainAxisSize: MainAxisSize.min, children: [
-                              Text('${widget.trigger} ${d.figure}',
+                              // A figure of 0 is not shown (a pump's first
+                              // part may give only the spell bonus).
+                              Text(
+                                  d.figure > 0
+                                      ? '${widget.trigger} ${d.figure}'
+                                      : widget.trigger,
                                   style: fightText(14, Colors.white)),
-                              if (d.kind != GoblinShotKind.damage) ...[
+                              if (d.kind != GoblinShotKind.damage &&
+                                  d.figure > 0) ...[
                                 const SizedBox(width: 5),
                                 GoblinKindMark(kind: d.kind),
                               ],

@@ -79,7 +79,12 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                     'assets/visuals/goblin_weapons/${d.weaponId}_${d.shotParts.clamp(1, 7)}.png',
                 bench: foot,
                 hero: widget.hero,
-                foe: _foe ?? widget.foeAt())),
+                foe: _foe ?? widget.foeAt(),
+                blow: [
+              if (d.weaponId == 'boom_hammer')
+                for (var i = 0; i < 17; i++)
+                  'assets/visuals/goblin_weapons/blow/boom_hammer_$i.png'
+            ])),
         Positioned(
             left: widget.left,
             bottom: widget.bottom,
