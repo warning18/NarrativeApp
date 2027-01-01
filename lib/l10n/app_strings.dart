@@ -17535,6 +17535,41 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Comes back if a foe falls before your next turn.',
     AppLanguage.fr: 'Revient si un ennemi tombe avant votre prochain tour.',
   },
+  // The peoples' powers (2.10.566, the user's yes of 1 January 2027;
+  // Narrative's peoples-powers-words.md): the swell, the promise, the debt.
+  'heritage_swell': {
+    AppLanguage.en: 'Swell',
+    AppLanguage.fr: 'Houle',
+  },
+  'heritage_swell_line': {
+    AppLanguage.en:
+        'Rises each turn. Keep this face: it breaks, stronger the higher it rose.',
+    AppLanguage.fr:
+        'Monte à chaque tour. Gardez cette face\u00a0: elle déferle, plus fort si elle est haute.',
+  },
+  'heritage_promise_line': {
+    AppLanguage.en: 'Attack next turn to keep it. Kept {n} in a row.',
+    AppLanguage.fr:
+        'Attaquez au prochain tour pour la tenir. Tenue {n} fois de suite.',
+  },
+  'heritage_promise_broken': {
+    AppLanguage.en: 'Promise broken',
+    AppLanguage.fr: 'Promesse brisée',
+  },
+  'heritage_promise_broken_line': {
+    AppLanguage.en: 'You lost {p} health.',
+    AppLanguage.fr: 'Vous avez perdu {p} de santé.',
+  },
+  'heritage_debt': {
+    AppLanguage.en: 'Debt',
+    AppLanguage.fr: 'Dette',
+  },
+  'heritage_debt_line': {
+    AppLanguage.en:
+        'You borrowed {d} health: your blow is stronger. Win the fight to get {r} back.',
+    AppLanguage.fr:
+        'Vous avez emprunté {d} de santé\u00a0: votre coup est plus fort. Gagnez le combat pour en récupérer {r}.',
+  },
 
   // The Tower's peoples (2.10.565, Narrative's peoples-tower-texts.md): the
   // people card on a climb under the peoples' rules; the story keeps its own.
