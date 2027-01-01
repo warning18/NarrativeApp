@@ -84,6 +84,11 @@ void main() {
     await t.pumpWidget(host(data(parts: 3, maxParts: 7),
         buy: '+1 part, 2 coins', onBuy: () => bought++));
     expect(find.text('+1 part, 2 coins'), findsOneWidget);
+    final area = t.getRect(find.byKey(const Key('goblin_buy')));
+    expect(area.height, greaterThanOrEqualTo(40));
+    // Clear of Trigger's own tap area.
+    expect(area.top,
+        greaterThan(t.getRect(find.byKey(const Key('goblin_trigger'))).bottom));
     await t.tap(find.byKey(const Key('goblin_buy')));
     expect(bought, 1);
   });

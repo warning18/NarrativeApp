@@ -371,26 +371,35 @@ class _GoblinBenchState extends State<GoblinBench>
                       Text('${d.riskNow}%', style: fightText(13, fxPaper)),
                     ]))),
             if (widget.buyLabel case final label?)
+              // A 40 dp tap area reaching up over the risk chip (not over
+              // Trigger); the drawn button is 16 dp, 4 dp clear of the plate.
               Positioned(
                   left: GoblinBench.pillLeft,
-                  top: 14 + 24 + 36 + 22 + 3,
+                  top: 73,
                   child: GestureDetector(
                       key: const Key('goblin_buy'),
                       behavior: HitTestBehavior.opaque,
                       onTap: widget.onBuy,
-                      child: Container(
-                          height: 20,
-                          constraints: const BoxConstraints(maxWidth: 128),
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                              color: fxBacking,
-                              border: Border.all(color: Colors.white, width: 1),
-                              borderRadius: BorderRadius.circular(4)),
-                          alignment: Alignment.center,
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(label,
-                                  style: fightText(11, fxPaper)))))),
+                      child: SizedBox(
+                          height: 40,
+                          child: Align(
+                              alignment: Alignment.bottomLeft,
+                              child: Container(
+                                  height: 16,
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 128),
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 6),
+                                  decoration: BoxDecoration(
+                                      color: fxBacking,
+                                      border: Border.all(
+                                          color: Colors.white, width: 1),
+                                      borderRadius: BorderRadius.circular(4)),
+                                  alignment: Alignment.center,
+                                  child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(label,
+                                          style: fightText(10, fxPaper)))))))),
           ],
         ]));
   }
