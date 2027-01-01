@@ -1076,7 +1076,11 @@ extension _FightSimple on _FightScreenState {
                                         word: tr(ref, 'foe_flees_word'),
                                         tag: tr(ref, 'foe_fled_tag'),
                                         child: _HitFlash(
-                                            hp: e.currentHealth,
+                                            // The flash follows the bar: a
+                                            // blow held for its impact frame
+                                            // does not tint the foe early.
+                                            hp: _shownHp(
+                                                'e:${e.key}', e.currentHealth),
                                             child: _SceneFigure(
                                                 shadow:
                                                     !foePlaceOf(spots[i].stance)

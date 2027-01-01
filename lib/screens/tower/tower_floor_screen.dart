@@ -771,6 +771,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           // (rules 39), carried to the next fight in the fight's result.
           goblinUses: result.goblinUses,
           goblinParts: result.goblinParts,
+          goblinSpent: result.goblinSpent,
           trollNight: result.trollNight,
           voidkinDebt: result.voidkinDebt);
       // The fight's damage and the floor's recovery, for the move's change.

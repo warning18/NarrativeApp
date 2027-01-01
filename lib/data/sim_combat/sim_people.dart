@@ -18,19 +18,19 @@ extension _SimPeople on _SimFight {
   /// variants among the skills the fight can cast (setup).
   void _peopleSetup(Map<String, dynamic> skills) {
     void open(String id, PeopleRule rule, {bool covered = false}) {
-      people =
-          PeopleFight(rule, calling: peopleCallingOfSkillId(id) ?? 'warrior')
-            ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
-            ..skyNight = rule == PeopleRule.troll && peopleTrollNight
-            ..debt = rule == PeopleRule.voidkin ? peopleVoidkinDebt : 0
-            ..covered = covered
-            ..machine = rule == PeopleRule.goblin && goblinMachineOn
-                ? GoblinMachine(
-                    calling: peopleCallingOfSkillId(id) ?? 'warrior',
-                    parts: min(goblinParts, simGoblinMax),
-                    maxParts: simGoblinMax,
-                    riskCut: simGoblinRiskCut)
-                : null;
+      people = PeopleFight(rule,
+          calling: peopleCallingOfSkillId(id) ?? 'warrior')
+        ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
+        ..skyNight = rule == PeopleRule.troll && peopleTrollNight
+        ..debt = rule == PeopleRule.voidkin ? peopleVoidkinDebt : 0
+        ..covered = covered
+        ..machine = rule == PeopleRule.goblin && goblinMachineOn
+            ? GoblinMachine(
+                calling: peopleCallingOfSkillId(id) ?? 'warrior',
+                parts: min(goblinParts, (simGoblinKit ?? goblinKit).maxParts),
+                kit: simGoblinKit ?? goblinKit,
+                coins: goblinCoins)
+            : null;
       for (final e in skills.entries) {
         if (e.key.startsWith('${id}_')) availableSkills[e.key] = e.value;
       }
@@ -395,6 +395,7 @@ extension _SimPeople on _SimFight {
   void _peopleSpellCast() {
     final p = people;
     if (p == null) return;
+    _peopleStat('tank', p.machine?.spellCast() ?? 0);
     if (p.mage && p.spellBonusPending > 0) {
       _peopleStat('spellBonus', p.spellBonusPending);
     }

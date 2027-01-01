@@ -114,6 +114,8 @@ extension _FightPeople on _FightScreenState {
       },
       canFire: () => _goblinCanFire,
       fire: _goblinFire,
+      canBuyPart: () => _goblinCanBuy,
+      buyPart: _goblinBuy,
       swellExtra: () => peopleSwellExtraOf(widget.modifiers.sky),
       heroPreview: () {
         final hero = _peopleHero;
@@ -853,6 +855,7 @@ extension _FightPeople on _FightScreenState {
   void _peopleSpellCast(List<_LogEntry> entries, AppLanguage lang) {
     final p = _people;
     if (p == null) return;
+    if ((p.machine?.spellCast() ?? 0) > 0) goblinPartsLeft = p.machine!.parts;
     final kept = p.spellCast();
     if (kept != null) {
       entries.add(_LogEntry(

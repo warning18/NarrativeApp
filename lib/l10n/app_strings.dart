@@ -4311,6 +4311,75 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 10 (tower_rare_cards.dart, off in the app): the rare rule cards
   // and the fuse card. Core's drafts; Narrative words them.
+  'tower_kind_goblin': {
+    AppLanguage.en: 'Machine',
+    AppLanguage.fr: 'Machine',
+  },
+  'tower_goblin_bigger_workshop_name': {
+    AppLanguage.en: 'Bigger Workshop',
+    AppLanguage.fr: 'Atelier agrandi',
+  },
+  'tower_goblin_bigger_workshop_text': {
+    AppLanguage.en: 'One more part fits on the bench.',
+    AppLanguage.fr: 'Un composant de plus tient sur l’établi.',
+  },
+  'tower_goblin_steady_hands_name': {
+    AppLanguage.en: 'Steady Hands',
+    AppLanguage.fr: 'Mains sûres',
+  },
+  'tower_goblin_steady_hands_text': {
+    AppLanguage.en: 'Less risk of a backfire.',
+    AppLanguage.fr: 'Moins de risque de contrecoup.',
+  },
+  'tower_goblin_spare_parts_name': {
+    AppLanguage.en: 'Spare Parts',
+    AppLanguage.fr: 'Composants de rechange',
+  },
+  'tower_goblin_spare_parts_text': {
+    AppLanguage.en: 'Once a fight, buy a part with coins.',
+    AppLanguage.fr:
+        'Une fois par combat, achetez un composant avec des pièces.',
+  },
+  'tower_goblin_heavier_head_name': {
+    AppLanguage.en: 'Heavier Head',
+    AppLanguage.fr: 'Tête plus lourde',
+  },
+  'tower_goblin_heavier_head_text': {
+    AppLanguage.en: 'The hammer hits the other enemies too.',
+    AppLanguage.fr: 'Le marteau frappe aussi les autres ennemis.',
+  },
+  'tower_goblin_bigger_magazine_name': {
+    AppLanguage.en: 'Bigger Magazine',
+    AppLanguage.fr: 'Grand chargeur',
+  },
+  'tower_goblin_bigger_magazine_text': {
+    AppLanguage.en: 'The goblin’s face adds more parts.',
+    AppLanguage.fr: 'La face du gobelin ajoute plus de composants.',
+  },
+  'tower_goblin_sticky_mixture_name': {
+    AppLanguage.en: 'Sticky Mixture',
+    AppLanguage.fr: 'Mélange collant',
+  },
+  'tower_goblin_sticky_mixture_text': {
+    AppLanguage.en: 'Poisoned enemies hit weaker.',
+    AppLanguage.fr: 'Les ennemis empoisonnés frappent moins fort.',
+  },
+  'tower_goblin_safety_filter_name': {
+    AppLanguage.en: 'Safety Filter',
+    AppLanguage.fr: 'Filtre de sécurité',
+  },
+  'tower_goblin_safety_filter_text': {
+    AppLanguage.en: 'A backfire no longer heals enemies.',
+    AppLanguage.fr: 'Un contrecoup ne soigne plus les ennemis.',
+  },
+  'tower_goblin_ink_tank_name': {
+    AppLanguage.en: 'Ink Tank',
+    AppLanguage.fr: 'Réservoir d’encre',
+  },
+  'tower_goblin_ink_tank_text': {
+    AppLanguage.en: 'Casting a spell adds a part.',
+    AppLanguage.fr: 'Lancer un sort ajoute un composant.',
+  },
   'tower_kind_rare': {
     AppLanguage.en: 'Rule',
     AppLanguage.fr: 'Règle',
@@ -4984,6 +5053,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'goblin_weapon_mage': {
     AppLanguage.en: 'Ink Pump',
     AppLanguage.fr: 'Pompe à encre',
+  },
+  'goblin_part_bought_log': {
+    AppLanguage.en: 'A part bought for {n} coins.',
+    AppLanguage.fr: 'Un composant acheté pour {n} pièces.',
   },
   'goblin_shot_log': {
     AppLanguage.en: '{weapon}: {n} to {name}.',

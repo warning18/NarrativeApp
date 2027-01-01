@@ -43,6 +43,7 @@ import 'tower_doors.dart';
 import 'tower_events.dart';
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart' show towerBotGear;
+import 'tower_goblin_offers.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_pouch.dart';
@@ -269,6 +270,8 @@ SimFightOutcome towerBotFight({
     // The goblin's machine (rules 40): on, and its parts carried in.
     goblinMachineOn: run.goblinMachine,
     goblinParts: run.goblinParts,
+    goblinKit: towerGoblinKitOf(run),
+    goblinCoins: run.coins,
     // The troll's sky, carried too.
     peopleTrollNight: run.trollNight,
     // The voidkin's debt, carried too.
@@ -539,6 +542,7 @@ TowerRun playTowerRun({
           recap: outcome.recap,
           goblinUses: outcome.peopleGoblinUses,
           goblinParts: outcome.goblinParts,
+          goblinSpent: outcome.goblinSpent,
           trollNight: outcome.peopleTrollNight,
           voidkinDebt: outcome.peopleVoidkinDebt);
       onFight?.call(

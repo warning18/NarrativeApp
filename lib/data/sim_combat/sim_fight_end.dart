@@ -173,6 +173,7 @@ extension _SimFightEnd on _SimFight {
       peopleGoblinUses:
           people?.rule == PeopleRule.goblin ? people!.goblinUses : null,
       goblinParts: people?.machine?.parts,
+      goblinSpent: people?.machine?.spent ?? 0,
       peopleTrollNight:
           people?.rule == PeopleRule.troll ? people!.skyNight : null,
       peopleVoidkinDebt:

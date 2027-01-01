@@ -1085,6 +1085,8 @@ class PeopleFightApi {
     this.heroPreview = _noHeroPreview,
     this.canFire = _never,
     this.fire = _nothing,
+    this.canBuyPart = _never,
+    this.buyPart = _nothing,
   });
 
   static bool _never() => false;
@@ -1123,6 +1125,11 @@ class PeopleFightApi {
   /// fired yet), and firing: the whole shot.
   final bool Function() canFire;
   final void Function() fire;
+
+  /// Spare Parts (the clans' card, GoblinMachine.kit): whether the hero may
+  /// buy a part now for [goblinPartPrice] coins (once a fight), and buying.
+  final bool Function() canBuyPart;
+  final void Function() buyPart;
 }
 
 /// Set by the fight screen while a fight with a people skill is open.
@@ -1137,6 +1144,16 @@ int? peopleGoblinUsesLeft;
 /// fight screen writes it, the climb keeps it: TowerRun.goblinParts); null
 /// with no machine since it was taken.
 int? goblinPartsLeft;
+
+/// The coins the last fight's spare part cost; 0 with none.
+int goblinCoinsSpent = 0;
+
+/// [goblinCoinsSpent], taken (it is cleared).
+int takeGoblinSpent() {
+  final spent = goblinCoinsSpent;
+  goblinCoinsSpent = 0;
+  return spent;
+}
 
 /// [goblinPartsLeft], taken (it is cleared).
 int? takeGoblinParts() {

@@ -3,10 +3,11 @@ part of '../sim_combat.dart';
 // The goblin's machine in the simulator (goblin_machine.dart, rules 40), as
 // the app's fight plays it, and the bot that decides when to fire.
 
-/// Studies: the most parts, and the risk the clans take off. The climb's own
-/// (TowerRun) once the clans' offers play.
-int simGoblinMax = goblinMaxParts;
-int simGoblinRiskCut = 0;
+/// Studies: a machine's cards whatever the climb took; null, the climb's.
+GoblinKit? simGoblinKit;
+
+/// The bot buys a spare part when it brings its plan, with this many coins.
+int simGoblinBuysFrom = 6;
 
 /// Studies: the bot fires from this many parts (at most the maximum);
 /// 0, never.
@@ -30,7 +31,7 @@ extension _SimGoblin on _SimFight {
     if (m == null || spareTurn) return;
     final own = _peopleFace(face);
     final gained = m.assemble(ownFace: own);
-    final meant = own ? goblinFaceParts : 1;
+    final meant = m.facePartsOf(own);
     _peopleStat('parts', gained);
     if (gained < meant) _peopleStat('partsLost', meant - gained);
   }
@@ -40,6 +41,11 @@ extension _SimGoblin on _SimFight {
     final m = people?.machine;
     if (m == null || stunned) return;
     _peopleStat('machineTurns');
+    // A spare part, when it makes the shot the plan wants.
+    if (m.canBuy && m.coins >= simGoblinBuysFrom && m.parts == 2) {
+      m.buy();
+      _peopleStat('bought');
+    }
     if (!m.canFire || simGoblinFireAt <= 0 || _foesStanding == 0) return;
     if (!_goblinFires(m)) return;
     _peopleStat('fired${m.parts}');
@@ -125,6 +131,11 @@ extension _SimGoblin on _SimFight {
         _peopleStat('shotStuns');
       }
     }
+    if (shot.sweep > 0) {
+      for (final e in ens.where((e) => e.isAlive && e != target)) {
+        _goblinHit(e, shot.sweep);
+      }
+    }
     for (var i = 0; i < shot.arrows; i++) {
       final e = shot.spills ? dieTarget() : target;
       if (e == null || !e.isAlive) break;
@@ -147,7 +158,7 @@ extension _SimGoblin on _SimFight {
             e.statusEffects,
             StatusEffect(
                 type: StatusEffectType.weaken,
-                remainingTurns: 1,
+                remainingTurns: shot.weakenTurns,
                 magnitude: shot.weaken));
       }
       if (shot.foesHealed > 0) {

@@ -38,6 +38,7 @@ import '../sim_combat.dart' show SimCharacter;
 import '../sim_policy.dart' show simDieValue, simSkillAssignments;
 import 'tower_coins.dart' show towerBagCapOf;
 import 'tower_floors.dart';
+import 'tower_goblin_offers.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart' show towerLevelUpsTaken;
 import 'tower_rewards.dart';
@@ -320,10 +321,12 @@ List<TowerReward> towerDealRareCards(
 bool towerFuseTaken(TowerRun run) => run.levelUps.values
     .any((cards) => cards.any((c) => c?.kind == TowerRewardKind.fuse));
 
-/// Whether [card] is one of rules 10's cards (kept by a reroll, never a
+/// Whether [card] is one of rules 10's cards, or the goblins' of rules 40 (kept by a reroll, never a
 /// Twin's).
 bool towerIsRareCard(TowerReward card) =>
-    card.kind == TowerRewardKind.rare || card.kind == TowerRewardKind.fuse;
+    card.kind == TowerRewardKind.rare ||
+    card.kind == TowerRewardKind.fuse ||
+    card.kind == TowerRewardKind.goblin;
 
 // ---------------------------------------------------------------------------
 // The fuse.
@@ -620,6 +623,10 @@ bool towerFillerGearOf(TowerRun run, String itemId) =>
 // ---------------------------------------------------------------------------
 // The bot.
 
+/// The goblins' clan cards the bot takes when dealt one (the studies change
+/// it).
+Set<String> towerBotGoblinOffers = {...towerGoblinOffers.keys};
+
 /// The bot's choice of a rules-10 card on [run]'s table, [hero] as it
 /// stands: its index, or null to take its plain choice among the others.
 /// - a fuse card when the fused die is worth more (simDieValue at the
@@ -633,6 +640,13 @@ int? towerBotRareChoice(TowerRun run, SimCharacter hero, TowerData data) {
     final card = run.offer[i];
     if (card.kind == TowerRewardKind.fuse &&
         towerBotFuseWorth(hero, card.id, data, merge: run.mergeRules) > 0.01) {
+      return i;
+    }
+  }
+  for (var i = 0; i < run.offer.length; i++) {
+    final card = run.offer[i];
+    if (card.kind == TowerRewardKind.goblin &&
+        towerBotGoblinOffers.contains(card.id)) {
       return i;
     }
   }

@@ -3904,8 +3904,8 @@
     "alignment": "",
     "vfx": "impact",
     "name_fr": "Marteau-Boum",
-    "description_fr": "Un coup simple qui ajoute 2 pièces à votre machine.",
-    "battleMessage_fr": "Deux pièces s’emboîtent.",
+    "description_fr": "Un coup simple qui ajoute 2 composants à votre machine.",
+    "battleMessage_fr": "Deux composants s’emboîtent.",
     "peopleSkill": "goblin"
   },
   "warrior_naga_wave": {
@@ -4104,8 +4104,8 @@
     "alignment": "",
     "vfx": "heavy_slash",
     "name_fr": "Arbalète auto",
-    "description_fr": "Un coup simple qui ajoute 2 pièces à votre machine.",
-    "battleMessage_fr": "Deux pièces s’emboîtent.",
+    "description_fr": "Un coup simple qui ajoute 2 composants à votre machine.",
+    "battleMessage_fr": "Deux composants s’emboîtent.",
     "peopleSkill": "goblin"
   },
   "ranger_naga_roots": {
@@ -4303,8 +4303,8 @@
     "alignment": "",
     "vfx": "heavy_slash",
     "name_fr": "Bombe puante",
-    "description_fr": "Un coup simple qui ajoute 2 pièces à votre machine.",
-    "battleMessage_fr": "Deux pièces s’emboîtent.",
+    "description_fr": "Un coup simple qui ajoute 2 composants à votre machine.",
+    "battleMessage_fr": "Deux composants s’emboîtent.",
     "peopleSkill": "goblin"
   },
   "rogue_naga_quicksand": {
@@ -4504,8 +4504,8 @@
     "alignment": "",
     "vfx": "impact",
     "name_fr": "Machine à soigner",
-    "description_fr": "Un coup simple qui ajoute 2 pièces à votre machine.",
-    "battleMessage_fr": "Deux pièces s’emboîtent.",
+    "description_fr": "Un coup simple qui ajoute 2 composants à votre machine.",
+    "battleMessage_fr": "Deux composants s’emboîtent.",
     "peopleSkill": "goblin"
   },
   "cleric_naga_balm": {
@@ -4704,8 +4704,8 @@
     "alignment": "",
     "vfx": "impact",
     "name_fr": "Pompe à encre",
-    "description_fr": "Un coup simple qui ajoute 2 pièces à votre machine.",
-    "battleMessage_fr": "Deux pièces s’emboîtent.",
+    "description_fr": "Un coup simple qui ajoute 2 composants à votre machine.",
+    "battleMessage_fr": "Deux composants s’emboîtent.",
     "peopleSkill": "goblin"
   },
   "mage_naga_tide": {
