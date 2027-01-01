@@ -230,6 +230,7 @@ int _castSpellIfWorth(
   double fullWellHealShare = 0,
   double spellLifeShare = 0,
   int spellDiscount = 0,
+  int spellBonus = 0,
   int fireReactionTimes = 1,
   bool lingeringHex = false,
   void Function()? onSpellHit,
@@ -286,7 +287,7 @@ int _castSpellIfWorth(
     final scaled = (amount * (simSpellAmountScale[spell.id] ?? 1)).round();
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
-        ? signs.spellAmount(scaled)
+        ? signs.spellAmount(scaled) + spellBonus
         : scaled;
   }
 

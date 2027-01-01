@@ -123,6 +123,61 @@ const Map<String, FarFloor> _farFloor = {
   'gen_d4': (y: 178 / 320, left: 46 / 180, right: 129 / 180, three: null),
   'descent_hall': (y: .72, left: .38, right: .62, three: null),
   'descent_nave': (y: .75, left: .30, right: .70, three: null),
+  // The brutalist plates of the 30 floors (tower_brutal_plates.dart): the foes
+  // keep the stand of Art's page plates, and the plate is drawn with its own
+  // floor under their feet (anchor B), its free floor about the same width.
+  'roots_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'roots_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'wells_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'wells_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'galleries_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'galleries_vast': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'shaft_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'shaft_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'outerwall_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'outerwall_vast': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'crown_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'crown_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
 };
 
 /// The far floor of the plate at [asset] (its file name, no extension).
@@ -144,6 +199,7 @@ String? simpleFightPlate({required int floor, required bool descent}) {
       _ => '$d/gen_d1.png',
     };
   }
+  if (towerBrutalFightPlate(floor) case final brutal?) return brutal;
   return switch (floor) {
     5 || 10 || 20 || 30 => null,
     15 => '$t/gen_t15.png',
@@ -429,7 +485,16 @@ extension _FightSimple on _FightScreenState {
           right: 0,
           top: -_cropOf(box),
           bottom: 0,
-          child: _buildBackdrop(veil: 0)),
+          // A brutalist plate lands its floor on the foes' feet.
+          child:
+              _buildBackdrop(veil: 0, plateFloorY: _farOf(box) + _cropOf(box))),
+      if (_heritageSkyTint() case final tint?)
+        Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: pad.bottom + dieZone,
+            child: tint),
       // The sky tints the plate only, never the figures, lines or die.
       // Weather and atmosphere stop at the die strip.
       Positioned(
@@ -590,8 +655,10 @@ extension _FightSimple on _FightScreenState {
       // to read and to tap (the tap names it and says what it does).
       if (_anomalyChip() case final chip?)
         Positioned(
-            // Left of the notes button's corner in a Tower fight.
-            right: widget.modifiers.tower ? 8 + feedbackSlotWidth : 8,
+            // Left of the notes button's corner in a Tower fight, and of the
+            // round (i) beside it: on its row, whole (QA's read of 2.10.566:
+            // since 2.10.563 the (i) lay over it).
+            right: widget.modifiers.tower ? _signRight : 8,
             top: pad.top + 4,
             child: Material(
                 type: MaterialType.transparency,
@@ -649,10 +716,12 @@ extension _FightSimple on _FightScreenState {
           _teaches)
         Positioned(
             // At the top, between the corner chips and the log: over no
-            // health number, no figure.
+            // health number, no figure. With a storm's sign on that row, the
+            // line steps down under it.
             left: 96,
-            right: 64,
-            top: pad.top + 6,
+            // Clear of the round (i) in a Tower fight (at 360 it ran under).
+            right: widget.modifiers.tower ? _signRight : 64,
+            top: pad.top + (_anomalyChip() != null ? _signDrop : 6),
             child: IgnorePointer(
                 child: Center(
                     child: IgnorePointer(
@@ -663,9 +732,20 @@ extension _FightSimple on _FightScreenState {
                             child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 3),
-                                child: Text(tr(ref, 'simple_aim_hint'),
-                                    key: const Key('simple_aim_hint'),
-                                    style: ts(12)))))))),
+                                // One row, scaled down if it must be: two
+                                // rows met the plates at 360 with large text
+                                // (QA's read of 2.10.566).
+                                // (its size held, as the turn word's: a
+                                // larger line met the middle plate of three).
+                                child: MediaQuery.withClampedTextScaling(
+                                    maxScaleFactor: 1.0,
+                                    child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(tr(ref, 'simple_aim_hint'),
+                                            key: const Key('simple_aim_hint'),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: ts(12)))))))))),
       // A win says so before the page leaves: in the Tower, in gold where the
       // foe stood, over the packet that opens next and the coins it paid.
       if (_winShown) _winMoment(box, ts),
@@ -898,6 +978,16 @@ extension _FightSimple on _FightScreenState {
   /// The room the direct path's back arrow takes left of the corner marks.
   double get _backRoom => _directBack ? 40 : 0;
 
+  /// A storm's sign in a Tower fight: its right edge left of the round (i)'s
+  /// circle (the button's 48 at 46 from the edge, past the notes' slot, the circle 30 in its
+  /// middle), 3 dp apart.
+  static const double _signRight = feedbackSlotWidth + 2 + 9 + 30 + 3;
+
+  /// The line to aim, under a storm's sign on the top row (the sign 54 high
+  /// at 4 from the top, 2 below it: lower, it met the middle plate of three
+  /// at 360x640).
+  static const double _signDrop = 4 + 54 + 2;
+
   /// Whether the direct path's back arrow shows: before the first roll,
   /// Back leaves the fight and nothing is spent (FightScreen.onFirstRoll).
   bool get _directBack => _direct && !_committed && !_over;
@@ -1014,7 +1104,9 @@ extension _FightSimple on _FightScreenState {
     final feet = box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
     final ids = heroIdsOf(context);
     final name = heroWalkName(ids.race, ids.calling);
-    final heroAsset = heroDollNorthAsset(ids.race, ids.calling) ??
+    final native = _nativeHero();
+    final heroAsset = native?.asset('north') ??
+        heroDollNorthAsset(ids.race, ids.calling) ??
         heroNorthAsset(name) ??
         'assets/visuals/colossus/hero_back.png';
     // No crowding: one foe in the middle of the plate's limits, two well
@@ -1114,7 +1206,16 @@ extension _FightSimple on _FightScreenState {
                           key: _memberCardKey(hero.id),
                           child: _HitFlash(
                               hp: hero.currentHealth,
-                              child: _SceneFigure(asset: heroAsset, k: k)))))),
+                              child: native == null
+                                  ? _SceneFigure(asset: heroAsset, k: k)
+                                  : PixelSnap(
+                                      child: NativeHeroStand(
+                                          figure: native,
+                                          direction: 'north',
+                                          k: k,
+                                          still: _SceneFigure(
+                                              asset: heroAsset,
+                                              k: k * native.scale)))))))),
           w: heroH * 1.2),
     ];
   }
@@ -1436,7 +1537,7 @@ extension _FightSimple on _FightScreenState {
                 StatusEffectType.shock => Colors.yellowAccent,
                 StatusEffectType.frozen => Colors.cyanAccent,
                 StatusEffectType.stun => Colors.amberAccent,
-                StatusEffectType.weaken => Colors.purpleAccent,
+                StatusEffectType.weaken => _weakenColour(),
               },
               tip: tr(ref, 'status_${s.type.name}_label'),
               body: fightEffectBody(
@@ -1593,6 +1694,7 @@ extension _FightSimple on _FightScreenState {
                       unsure:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
                       stopped: e.isAlive && _toldStopped(e),
+                      eased: _heritageEased(e),
                       previewMax: heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
                           ? min(heroPreview!.shownOn(e), e.currentHealth)
                           : 0,
@@ -1607,7 +1709,10 @@ extension _FightSimple on _FightScreenState {
                       next: _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
-                      statuses: _oathFoeMarks(_plateStatuses(e.statusEffects)),
+                      statuses: [
+                        ..._oathFoeMarks(_plateStatuses(e.statusEffects)),
+                        ..._heritageFoeMarks(e),
+                      ],
                       guard: e.guard,
                       guardTip: tr(ref, 'effect_block_label'),
                       aimed: foeAimedKey == e.key,
@@ -1634,8 +1739,9 @@ extension _FightSimple on _FightScreenState {
       Positioned(
           // To the right of the hero at his shoulders, below the cut.
           left: box.width * .22 +
-              heroHalfWidthPx(
-                      heroIdsOf(context).race, heroIdsOf(context).calling) *
+              (_nativeHero()?.halfWidth ??
+                      heroHalfWidthPx(heroIdsOf(context).race,
+                          heroIdsOf(context).calling)) *
                   sc.k +
               4,
           width: FightFoePlate.normalWidth,
@@ -1648,14 +1754,21 @@ extension _FightSimple on _FightScreenState {
                   color: fxBacking, borderRadius: BorderRadius.circular(4)),
               child: FightHeroPlate(
                   key: Key('party_slot_${hero.id}'),
-                  hp: _shownHp('m:${hero.id}', hero.currentHealth),
+                  // A won fight's debt paid back: the health shown
+                  // coming back (the plate's "+3", 2.10.566).
+                  hp: _shownHp('m:${hero.id}', hero.currentHealth) -
+                      (_over ? _heritageDebtBack : 0),
                   maxHp: hero.maxHealth,
                   // The forecast drops the blow of a lone foe the strike kills.
-                  incoming: foes.length == 1 &&
-                          heroBlow > 0 &&
-                          (heroPreview?.lethal ?? false)
-                      ? 0
-                      : _heroLossTold(hero, items),
+                  // What the foes will take from him, and what his own face
+                  // costs him (the voidkin's borrowing, a promise broken:
+                  // 2.10.566), even when his blow ends the fight.
+                  incoming: (foes.length == 1 &&
+                              heroBlow > 0 &&
+                              (heroPreview?.lethal ?? false)
+                          ? 0
+                          : _heroLossTold(hero, items)) +
+                      (heroPreview?.selfCost ?? 0),
                   tick: _heroTickStatus(hero, items),
                   // The armour meter where the fight plays it (full at the
                   // opening, drained by blows, raised by Brace, Shoulder In,
@@ -1674,11 +1787,21 @@ extension _FightSimple on _FightScreenState {
                   armourTip: tr(ref, 'armor_label'),
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
-                  gain: aimOn && !heroStrikes ? (heroPreview?.healing ?? 0) : 0,
+                  gain: _over && _heritageDebtBack > 0
+                      ? _heritageDebtBack
+                      : aimOn && !heroStrikes
+                          ? (heroPreview?.healing ?? 0)
+                          : 0,
                   statuses: [
                     ..._plateStatuses(hero.statusEffects),
                     ..._oathHeroMarks(),
+                    ..._heritageHeroMarks(),
                   ],
+                  // A voidkin's debt, in the bar's empty part (2.10.566).
+                  eased: _heritageHeroEased,
+                  debt: _heritageDebtShown(
+                      _shownHp('m:${hero.id}', hero.currentHealth),
+                      hero.currentHealth),
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   // A tap: what acts on him now (562); a long press: his
@@ -2365,6 +2488,7 @@ extension _FightSimple on _FightScreenState {
                       dieSize: dieSize,
                       deciding: rolled,
                       rerollLabel: '${tr(ref, 'reroll_button')} ($rollsLeft)',
+                      rollIcon: _heritageRollIcon(),
                       onGreyTap: _greyRowTap,
                       confirmLabel: tr(ref, 'confirm_roll_button'),
                       rollLabel: tr(ref, 'roll_dice_button'),
@@ -2759,6 +2883,10 @@ extension _FightSimple on _FightScreenState {
         });
   }
 
+  /// The ink a face gives: its own (Wisdom in it) and the people's (the
+  /// mage naga's swell, rules 39).
+  int _manaOf(_FacePreview? p) => (p?.result.manaGained ?? 0) + (p?.ink ?? 0);
+
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
   List<({String kind, int n})> _outcomeBits(
@@ -2773,8 +2901,8 @@ extension _FightSimple on _FightScreenState {
         (kind: 'hit', n: heroBlow),
       if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
-      if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained)
+      if (face != null && _manaOf(p) > 0)
+        (kind: 'mana', n: _manaOf(p))
       else if (face != null && face.type == 'Mana' && face.value > 0)
         (kind: 'mana', n: face.value),
       // The meter takes a share of the mana the face gives (rules 28).
@@ -2811,11 +2939,15 @@ extension _FightSimple on _FightScreenState {
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
       // The mana the face gives, Wisdom's bonus in it (QA's board B: "+1"
       // for a face worth 3); a mana skill's (the Drawer's Dip the Nib) too.
-      if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained)
+      if (face != null && _manaOf(p) > 0)
+        (kind: 'mana', n: _manaOf(p))
       else if (face != null && face.type == 'Mana' && face.value > 0)
         (kind: 'mana', n: face.value),
     ];
+    // The troll rogue's random night blades: said in words, never a 0.
+    if (_peopleRandomBladesWord(face) case final blades?) {
+      return named == null ? blades : '$named: $blades';
+    }
     if (bits.isEmpty) {
       // A face that does none of these (a silenced one, a prayer, a nib
       // dipped) still says what it is.

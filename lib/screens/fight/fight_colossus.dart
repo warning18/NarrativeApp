@@ -167,7 +167,10 @@ extension _FightColossus on _FightScreenState {
                     min(preview?.sureDamage ?? heroBlow, foeShown))
                 .clamp(0, foeShown) /
             foe.maxHealth;
-    final incoming = _heroLossTold(hero, items);
+    // What the foe will take from him, and what his own face costs him
+    // (the voidkin's borrowing, a promise broken: 2.10.566).
+    final incoming = _heroLossTold(hero, items) +
+        (heroBlow > 0 ? preview?.selfCost ?? 0 : 0);
     // A healing face aimed at the hero: its heal, as the other page tells.
     final heroGain = _awaitingDecision &&
             !_rolling &&
@@ -183,7 +186,7 @@ extension _FightColossus on _FightScreenState {
     final dieZone = max(tight ? 100.0 : 150.0, box.height - feet - pad.bottom);
 
     Widget line(double w, double frac,
-            {double pale = 0, double possible = 0}) =>
+            {double pale = 0, double possible = 0, double debt = 0}) =>
         SizedBox(
             width: w,
             height: 5,
@@ -213,6 +216,15 @@ extension _FightColossus on _FightScreenState {
                       top: 0,
                       bottom: 0,
                       child: const ColoredBox(color: fxRedPale)),
+                // A voidkin's debt in the bar's empty part (2.10.566).
+                if (debt > 0 && frac < 1)
+                  Positioned(
+                      key: const Key('heritage_debt'),
+                      left: frac.clamp(0.0, 1.0) * (w - 2),
+                      width: min(debt, 1 - frac.clamp(0.0, 1.0)) * (w - 2),
+                      top: 0,
+                      bottom: 0,
+                      child: const FightDebtPiece()),
               ]),
             ));
 
@@ -255,7 +267,17 @@ extension _FightColossus on _FightScreenState {
     // screens) he stands on the strip's row, never behind Reroll.
     final heroFeet = min(feet, box.height - dieTop);
     final gaugeBottom = dieTop + 4;
-    final plateBottom = gaugeBottom + (_carver ? 30 : 56);
+    // On a short screen the giant's line stands over the potion rings, never
+    // on them: the ring (48 dp) and its word, at the player's text size.
+    final ringsTop = session.potionCount > 0
+        ? pad.bottom +
+            zoneH +
+            4 +
+            48 +
+            MediaQuery.textScalerOf(context).scale(11) * 1.5 +
+            6
+        : 0.0;
+    final plateBottom = max(gaugeBottom + (_carver ? 30 : 56), ringsTop);
 
     // A soft dark backing under small words over the picture (a sleeve, the
     // snow): they read on any giant.
@@ -289,6 +311,7 @@ extension _FightColossus on _FightScreenState {
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _oathFoeMarks(_plateStatuses(foe.statusEffects)))
         FightStatusChip(s),
+      for (final s in _heritageFoeMarks(foe)) FightStatusChip(s),
     ];
     final heroArmour = _armourMeterOn
         ? hero.armourMeter
@@ -314,6 +337,8 @@ extension _FightColossus on _FightScreenState {
       for (final s in _plateStatuses(hero.statusEffects)) FightStatusChip(s),
       // Oaths v2: the Riposte waiting, the Crows' Momentum.
       for (final s in _oathHeroMarks()) FightStatusChip(s),
+      // The hero's people (2.10.565).
+      for (final s in _heritageHeroMarks()) FightStatusChip(s),
     ];
     final elements = foe.isAlive ? _elementMarks(foe) : const <FightMark>[];
     final foesTurn = _foeTurn || _foePhase || _foeActing != null;
@@ -332,6 +357,13 @@ extension _FightColossus on _FightScreenState {
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
+      if (_heritageSkyTint() case final tint?)
+        Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: pad.bottom + dieZone,
+            child: tint),
       // Weather and dust lie over the giant and its picture, never over the
       // plates, the hero, the gauge or the buttons (drawn after it), nor the
       // dice strip: as on the ordinary page.
@@ -444,6 +476,7 @@ extension _FightColossus on _FightScreenState {
                                   onTap: () => _nextBlowLine(foe),
                                   child: FightNextBlowTile(foeNext,
                                       stopped: foe.isAlive && _toldStopped(foe),
+                                      eased: _heritageEased(foe),
                                       turns: foeNext.windUp
                                           ? (foe.chargedBlow != null ||
                                                   (foe.pendingMove?.release ??
@@ -537,6 +570,10 @@ extension _FightColossus on _FightScreenState {
                                               ? 0
                                               : min(incoming,
                                                       hero.currentHealth) /
+                                                  hero.maxHealth,
+                                          debt: hero.maxHealth <= 0
+                                              ? 0
+                                              : _heritageDebt() /
                                                   hero.maxHealth)),
                                   if (heroMarks.isNotEmpty) ...[
                                     const SizedBox(height: 2),
@@ -960,11 +997,28 @@ extension _FightColossus on _FightScreenState {
   /// wide figures of the dwarves and the voidkin reach 62 dp).
   double _heroSlot() {
     final ids = heroIdsOf(context);
-    return heroDollNorthAsset(ids.race, ids.calling) != null ? 76 : 64;
+    return heroDollNorthAsset(ids.race, ids.calling) != null ||
+            _nativeHero() != null
+        ? 76
+        : 64;
   }
 
   Widget _giantHero() {
     final ids = heroIdsOf(context);
+    if (_nativeHero() case final native?) {
+      return SizedBox(
+          height: 68,
+          child: Align(
+              alignment: Alignment.bottomCenter,
+              child: PixelSnap(
+                  child: NativeHeroStand(
+                      figure: native,
+                      direction: 'north',
+                      k: 1.5,
+                      still: _SceneFigure(
+                          asset: native.asset('north'),
+                          k: 1.5 * native.scale)))));
+    }
     final doll = heroDollNorthAsset(ids.race, ids.calling);
     if (doll != null) {
       return SizedBox(
@@ -1192,6 +1246,7 @@ extension _FightColossus on _FightScreenState {
                                     rerollLabel: '',
                                     confirmLabel: '',
                                     rollLabel: tr(ref, 'roll_dice_button'),
+                                    rollIcon: _heritageRollIcon(),
                                     onRoll: rollNow)))
                         // Reroll and Confirm: the ordinary page's own boxes,
                         // either side of the die.

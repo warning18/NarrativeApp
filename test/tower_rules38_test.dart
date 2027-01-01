@@ -21,8 +21,9 @@ void main() {
   final data = towerDataFromAssets();
 
   test('live and the newest', () {
-    expect(towerRulesLive, 38);
-    expect(towerRulesMax, 38);
+    // Rules 39 (the peoples' skills, 2.10.565) is live over it.
+    expect(towerRulesLive, 39);
+    expect(towerRulesMax, 39);
     expect(towerOathTermsRules, 38);
     expect(towerOathsSetAside, {'penitents'});
   });

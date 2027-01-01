@@ -5,6 +5,7 @@
 // itself is played by the launcher (tower_providers.dart).
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
+import '../../widgets/native_figure.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -134,6 +135,8 @@ import '../../widgets/ink_panel.dart';
 import '../../widgets/pixel_glyph.dart';
 import '../../widgets/ink_confirm.dart';
 import '../../widgets/tower_lights.dart';
+import '../../widgets/tower_transition.dart'
+    show towerDarkMs, towerTransitionsOff, towerWalkOnMs;
 import '../../widgets/ink_loading.dart';
 import '../../feedback/feedback_ui.dart' show FeedbackSlot, feedbackSlotWidth;
 import '../../combat/battlefield_condition.dart' show BattlefieldCondition;
@@ -177,8 +180,21 @@ class _TowerFloorFrameState extends State<TowerFloorScreen> {
   final GlobalKey _body = GlobalKey();
 
   @override
-  Widget build(BuildContext context) =>
-      TowerNight(sky: true, child: _TowerFloorBody(key: _body));
+  Widget build(BuildContext context) => Consumer(builder: (context, ref, _) {
+        // The hero's native figure (native_figure.dart) for the bands, the
+        // heads and the fire, on a climb under the peoples' rules.
+        final run = ref.watch(towerProvider).value?.run;
+        return NativeHeroScope(
+            figure: run == null
+                ? null
+                : nativeHeroFigureOf(run.raceId, run.professionId,
+                    peoples: run.peopleSkills),
+            // Any tap during the hero's walk in to the fire: he is there.
+            child: Listener(
+                onPointerDown: (_) => towerBonfireSkipWalk.value++,
+                child:
+                    TowerNight(sky: true, child: _TowerFloorBody(key: _body))));
+      });
 }
 
 class _TowerFloorBody extends ConsumerStatefulWidget {
@@ -314,9 +330,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
     _resumed = true;
     final session = TowerLevelUpSession(run, data);
     await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => TowerNight(
-            child: session.wrap(const LevelUpScreen(
-                doneLabelKey: 'tower_continue', tower: true)))));
+        builder: (_) => NativeHeroScope(
+            figure: nativeHeroFigureOf(run.raceId, run.professionId,
+                peoples: run.peopleSkills),
+            child: TowerNight(
+                child: session.wrap(const LevelUpScreen(
+                    doneLabelKey: 'tower_continue', tower: true))))));
     if (!mounted) return;
     await ref.read(towerProvider.notifier).setRun(session.run);
   }
@@ -667,7 +686,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
       return true;
     }
     final from = _merchantFrom.putIfAbsent(key, DateTime.now);
-    final left = towerGuestArrivalMs(stage) -
+    final left = towerGuestArrivalMs(stage,
+            heroSpeed: towerBonfireHeroSpeed(NativeHeroScope.of(context))) -
         DateTime.now().difference(from).inMilliseconds;
     if (left <= 0) return true;
     _merchantHint?.cancel();
@@ -748,7 +768,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           potionsLeft: result.potionsLeft,
           antidotesLeft: result.antidotesLeft,
           rounds: result.rounds,
-          recap: result.recap);
+          recap: result.recap,
+          // The goblin's count, the troll's sky and the voidkin's debt
+          // (rules 39), carried to the next fight in the fight's result.
+          goblinUses: result.goblinUses,
+          trollNight: result.trollNight,
+          voidkinDebt: result.voidkinDebt);
       // The fight's damage and the floor's recovery, for the move's change.
       ref.read(towerProvider.notifier).noteFight(
           before: run.health, left: result.healthLeft, after: next.health);
@@ -761,9 +786,18 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
         // page at once and the win is saved under it, not after it: the
         // app closed during that second keeps the floor won.
         Future<void>? moment;
+        final saving = ref.read(towerProvider.notifier).setRun(next);
         if (result.won &&
             towerLightsGuardian(run.floor, descent: run.isDescent)) {
           final best = ref.read(towerProvider).value?.progress;
+          // The walk on and the dark first (tower_transition.dart): the
+          // view pulls back once the fight has left, not over it.
+          if (!towerTransitionsOff &&
+              !MediaQuery.of(context).disableAnimations) {
+            await Future<void>.delayed(
+                const Duration(milliseconds: towerWalkOnMs + towerDarkMs));
+            if (!mounted) return;
+          }
           moment = showTowerLightsMoment(context,
               won: next.floorsCleared,
               best: (run.isDescent ? best?.bestDepth : best?.bestFloor) ?? 0,
@@ -773,7 +807,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                   .replaceAll('{n}', '${run.floor}')
                   .replaceAll('{max}', '$descentDepths'));
         }
-        await ref.read(towerProvider.notifier).setRun(next);
+        await saving;
         await moment;
         if (!mounted) return;
         // A floor that gained a level: its pick, before the cards.
@@ -1919,17 +1953,40 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       towerGroundKeyOf(run.floor),
                       centred: merchant);
                   final maxHp = towerHeroOf(run, data).maxHealth;
+                  final plateShown =
+                      fireBare && run.health < maxHp && maxHp > 0;
+                  final plateTop = min(
+                      seat.top + seat.height * 0.45 - 22,
+                      switch (NativeHeroScope.of(context)) {
+                        final n? => seat.top +
+                            seat.height * 60 / 64 -
+                            (n.feetRow - n.headRow) *
+                                seat.height /
+                                64 *
+                                n.scale -
+                            24,
+                        null => double.infinity,
+                      });
+                  // Vica's ring round the hero takes his health plate in
+                  // too (a tall native's plate rose over the seat's top).
+                  final heroRect = plateShown && plateTop - 4 < seat.top
+                      ? Rect.fromLTRB(
+                          seat.left, plateTop - 4, seat.right, seat.bottom)
+                      : seat;
                   return Stack(children: [
                     // Fire B: the health just over the hero, only when hurt,
                     // and the bag that holds the four tabs beside him.
-                    if (fireBare && run.health < maxHp && maxHp > 0)
+                    if (plateShown)
                       Positioned(
                         // Centred over his head, on its own dark plate.
                         // Room for large text (QA: "13/29" ran over at
                         // 1.3x); the plate scales down past it.
                         left: seat.center.dx - 64,
                         width: 128,
-                        top: seat.top + seat.height * 0.45 - 22,
+                        // A native figure stands by the fire: over its
+                        // head (the seat's ground is 60 of its 64 rows,
+                        // at 2 dp a row), never on it.
+                        top: plateTop,
                         child: Center(
                             child: FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -1937,7 +1994,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                     now: run.health, max: maxHp))),
                       ),
                     Positioned.fromRect(
-                      rect: seat,
+                      rect: heroRect,
                       child: TowerVicaTarget(
                         id: 'hero',
                         // A double tap opens the panel; a long press too,
@@ -2341,7 +2398,7 @@ class _FloorIntro extends ConsumerWidget {
                   (
                     tr(ref, 'tower_band_$band').toUpperCase(),
                     theme.textTheme.labelMedium
-                        ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+                        ?.copyWith(letterSpacing: 1.2, color: inkBoneLight)
                   ),
                 (
                   _floorTitleOf(ref, run),
@@ -2367,7 +2424,7 @@ class _FloorIntro extends ConsumerWidget {
                         fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
                             maxLines: shrink ? 1 : null,
                             style: theme.textTheme.labelMedium?.copyWith(
-                                letterSpacing: 1.2, color: inkGrey))),
+                                letterSpacing: 1.2, color: inkBoneLight))),
                       // The floor's number, large and paper white (v1.1005).
                       fit(Text(_floorTitleOf(ref, run),
                           key: const Key('tower_floor_label'),
@@ -2396,8 +2453,8 @@ class _FloorIntro extends ConsumerWidget {
             ),
             if (!run.isDescent)
               Text(tr(ref, 'tower_floor_${run.floor}'),
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                      fontStyle: FontStyle.italic, color: inkBoneLight)),
             if (event case final e?) ...[
               const SizedBox(height: 10),
               if (e.result case final r? when r.to == run.floor)
@@ -2486,11 +2543,13 @@ class _FloorIntro extends ConsumerWidget {
               // The oaths open with the climb's floor 10 (the discovery, Core's
               // rule: towerOathsOpenIn).
               if (!towerDiscoveryOn || core.towerOathsOpenIn(run)) ...[
-                InkLabel(tr(ref, 'tower_oaths_label')),
+                _Heading(tr(ref, 'tower_oaths_label'),
+                    key: const Key('tower_oaths_heading')),
                 _SwornRow(run: run),
               ],
               if (!bonfire) ...[
-                InkLabel(tr(ref, 'tower_foes')),
+                _Heading(tr(ref, 'tower_foes'),
+                    key: const Key('tower_foes_heading')),
                 InkFoeBand(
                   plate: run.isDescent
                       ? descentPlate(run.floor)
@@ -2934,8 +2993,8 @@ class TowerSkeletonHeader extends ConsumerWidget {
             ),
           if (!run.isDescent)
             Text(tr(ref, 'tower_floor_${run.floor}'),
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                    fontStyle: FontStyle.italic, color: inkBoneLight)),
         ],
       ),
     );
@@ -3029,4 +3088,38 @@ Widget? towerStoreMenuOf(WidgetRef ref, TowerRun run, TowerData data,
     onTrueCut: (die, face) =>
         tower.setRun(towerTrueCut(run, data, die, face, hero: hero)),
   );
+}
+
+/// A list heading of the floor page ("SERMENTS", "ADVERSAIRES") in the light
+/// bone of the page's small words, over a soft dark backing of its own: it
+/// stands lower than the text band, over the room's lit wall.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+          // InkLabel's 14 over and 6 under, the backing's 3 each side
+          // inside them.
+          padding: const EdgeInsets.fromLTRB(2, 11, 2, 3),
+          child: DecoratedBox(
+              decoration: BoxDecoration(
+                  color: inkBlack.withValues(alpha: towerHeadingBacking),
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: [
+                    BoxShadow(
+                        color: inkBlack.withValues(
+                            alpha: towerHeadingBacking * .6),
+                        blurRadius: 10,
+                        spreadRadius: 2),
+                  ]),
+              child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                  child: Text(text.toUpperCase(),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          letterSpacing: 1.2, color: inkBoneLight))))));
 }

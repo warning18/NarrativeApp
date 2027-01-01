@@ -34,6 +34,7 @@ import '../combat/starters_by_floor.dart'
         starterThirdFloor,
         starterTowerFloor;
 import '../combat/tracker_core.dart';
+import '../combat/people_core.dart';
 import '../combat/drawer_core.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/foe_die.dart';
@@ -65,6 +66,7 @@ import '../widgets/pool_meter.dart';
 import '../widgets/spells_panel.dart';
 import '../widgets/anomaly_atmosphere.dart';
 import '../widgets/fight_backdrop.dart';
+import '../widgets/tower_brutal_plates.dart';
 import '../widgets/fight_plates.dart'
     show FightPlateImages, FightPlateOverride, fightPlateAsset;
 import '../widgets/side_view/side_view.dart' show SideLayer, SideViewScene;
@@ -228,6 +230,9 @@ import 'fight/fight_boss_scene.dart';
 import 'fight/fight_foe_places.dart';
 import 'fight/fight_page_parts.dart';
 import 'fight/fight_glossary_view.dart';
+import 'fight/fight_heritage_sky.dart';
+import '../widgets/native_figure.dart';
+import 'fight/fight_heritage_view.dart';
 import 'fight/fight_boss_anim.dart';
 import 'fight/fight_hero_breath.dart';
 import 'fight/giant_loops.dart';
@@ -259,6 +264,7 @@ part 'fight/fight_clash.dart';
 part 'fight/fight_dice_rules.dart';
 part 'fight/fight_effects.dart';
 part 'fight/fight_effects_rows.dart';
+part 'fight/fight_heritage.dart';
 part 'fight/fight_enemy_turn.dart';
 part 'fight/fight_goals.dart';
 part 'fight/fight_ground.dart';
@@ -277,6 +283,7 @@ part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
 part 'fight/fight_drawer.dart';
+part 'fight/fight_people.dart';
 
 const int _potionHealAmount = potionHealAmount;
 
@@ -616,6 +623,16 @@ class _FightScreenState extends ConsumerState<FightScreen>
   bool _trackerBreathUsed = false;
   bool _trackerPatienceUsed = false;
   TrackerAimApi? _aimApi;
+
+  /// The hero's people skill (rules 39, people_core.dart), null with none.
+  PeopleFight? _people;
+  PeopleFightApi? _peopleApi;
+  final ValueNotifier<int> _peopleTick = ValueNotifier(0);
+
+  /// What the voidkin's debt paid back as the fight was won (the plate
+  /// shows it coming back, 2.10.566).
+  int _heritageDebtBack = 0;
+  Map<String, dynamic> _peopleSkills = const {};
   final ValueNotifier<int> _trackerTick = ValueNotifier(0);
 
   /// The foes' own dice (foe_real_dice.dart): the screen's hooks, ticked
@@ -913,7 +930,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   int _bonusRollsNext = 0;
 
   /// Rolls the party may make this round.
-  int get _rollCap => _maxRollsThisFight + _bonusRolls;
+  // The troll's day and night (rules 39): a roll more, a roll fewer.
+  int get _rollCap =>
+      _people?.rollsFor(_maxRollsThisFight + _bonusRolls) ??
+      _maxRollsThisFight + _bonusRolls;
 
   /// The player's level-up perks (see perks.dart), read at party build.
   PerkEffects _perks = PerkEffects.none;
@@ -1280,6 +1300,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
           patienceUsed: () => _trackerPatienceUsed,
           nextScatters: _trackerNextScatters);
     }
+    // The peoples' skills (rules 39): the hero's sixth face, its rule.
+    _peopleSetup(session.diceSkillAssignments, session.unlockedSkillIds);
     if (_inker) {
       inkerEdgeApi = _edgeApi = InkerEdgeApi(
           edge: () => _inkerEdge,
@@ -1363,6 +1385,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
       trackerAimApi = null;
     }
     _trackerTick.dispose();
+    if (_peopleApi != null && identical(peopleFightApi, _peopleApi)) {
+      peopleFightApi = null;
+    }
+    _peopleTick.dispose();
     if (_foeDiceApi != null && identical(foeRealDiceApi, _foeDiceApi)) {
       foeRealDiceApi = null;
     }
@@ -1467,7 +1493,12 @@ class _FightScreenState extends ConsumerState<FightScreen>
   String? _roundLostWord;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // The hero's native figure for the heads on the fight's cards (a Tower
+      // or Descent fight under the peoples' rules).
+      NativeHeroScope(figure: _nativeHero(), child: _buildFight(context));
+
+  Widget _buildFight(BuildContext context) {
     final diceAsync = ref.watch(localizedDbProvider(diceSchema));
     final skillsAsync = ref.watch(localizedDbProvider(skillsSchema));
     final itemsAsync = ref.watch(localizedDbProvider(itemsSchema));

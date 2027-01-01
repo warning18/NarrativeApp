@@ -17,6 +17,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'fight_plates.dart' show FightPlateImages;
+import 'tower_brutal_plates.dart'
+    show BrutalPlate, brutalPlateOf, towerBrutalInk;
 
 /// The steps' lengths, in ms.
 const int towerWalkOnMs = 450;
@@ -175,6 +177,10 @@ Widget _walkOn(double t, Widget page, String plate) {
             key: const Key('tower_walk_on'),
             painter: _WalkOnPainter(FightPlateImages.of(plate),
                 zoom: 1 + 0.25 * step,
+                // A brutalist plate: the page's own fit (to width, its floor
+                // row where the page laid it).
+                brutal: brutalPlateOf(plate),
+                floorY: FightPlateImages.floorYs[plate],
                 // The simple page cuts its sky on a short screen.
                 crop: box.maxHeight < 700 ? 118 : 0))),
     if (pageFade > 0) Opacity(opacity: pageFade, child: page),
@@ -186,15 +192,41 @@ Widget _walkOn(double t, Widget page, String plate) {
 }
 
 class _WalkOnPainter extends CustomPainter {
-  _WalkOnPainter(this.image, {required this.zoom, required this.crop});
+  _WalkOnPainter(this.image,
+      {required this.zoom, required this.crop, this.brutal, this.floorY});
   final ui.Image? image;
   final double zoom, crop;
+  final BrutalPlate? brutal;
+  final double? floorY;
 
   @override
   void paint(Canvas canvas, Size size) {
     final img = image;
     if (img == null) return;
     final w = img.width.toDouble(), h = img.height.toDouble();
+    if ((brutal, floorY) case (final b?, final y?)) {
+      // As the page draws it (fight_backdrop.dart): fit to width, the floor
+      // row at [y], ink round it; then the push towards the far door, about
+      // the floor row's middle, which holds its place.
+      final s = size.width / w;
+      final base =
+          Rect.fromLTWH(0, y - b.row * h / b.rows * s, size.width, h * s);
+      final focus = Offset(size.width / 2, y - 40);
+      final dst = Rect.fromLTRB(
+          focus.dx + (base.left - focus.dx) * zoom,
+          focus.dy + (base.top - focus.dy) * zoom,
+          focus.dx + (base.right - focus.dx) * zoom,
+          focus.dy + (base.bottom - focus.dy) * zoom);
+      canvas.drawRect(Offset.zero & size, Paint()..color = towerBrutalInk);
+      canvas.drawImageRect(
+          img,
+          Offset.zero & Size(w, h),
+          dst,
+          Paint()
+            ..filterQuality = FilterQuality.none
+            ..isAntiAlias = false);
+      return;
+    }
     // The page's own fit (cover, centred, the sky cut on a short screen),
     // then the push towards the far door (about 45% down the plate).
     final box = Size(size.width, size.height + crop);
@@ -221,7 +253,11 @@ class _WalkOnPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WalkOnPainter old) =>
-      old.image != image || old.zoom != zoom || old.crop != crop;
+      old.image != image ||
+      old.zoom != zoom ||
+      old.crop != crop ||
+      old.brutal != brutal ||
+      old.floorY != floorY;
 }
 
 /// The floor page opening from the dark round its fire.

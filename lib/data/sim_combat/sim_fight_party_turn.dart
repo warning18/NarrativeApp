@@ -42,6 +42,7 @@ extension _SimFightPartyTurn on _SimFight {
           damage: min(poison, c.currentHealth),
           round: rounds);
       c.currentHealth = max(0, c.currentHealth - poison);
+      people?.hurt(poison);
     }
     if (c.isKnockedOut) return finish(false);
     // The Vigil's oath (rules 38): a heal as the round opens.
@@ -61,6 +62,9 @@ extension _SimFightPartyTurn on _SimFight {
     }
     stunned = isStunned(c.statusEffects);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
+    // The peoples' skills (rules 39): the turn opens (the troll's day or
+    // night, the naga's swell rising, a promise armed).
+    if (_peopleOpenTurn(stunned)) return finish(true);
     // The companions' round start, as the hero's: poison, then a stun.
     for (final a in allies) {
       a.block = 0;
@@ -200,7 +204,11 @@ extension _SimFightPartyTurn on _SimFight {
               has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
           fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
           spellLifeShare: has(Spec.tempestToll) ? mods.tempestShare : 0,
-          spellDiscount: has(Spec.tempestToll) ? mods.spellDiscount : 0,
+          // The mage's people rule: the next spell cheaper or stronger
+          // (rules 39).
+          spellDiscount: (has(Spec.tempestToll) ? mods.spellDiscount : 0) +
+              (people?.spellDiscountPending ?? 0),
+          spellBonus: people?.spellBonusPending ?? 0,
           fireReactionTimes: has(Spec.doubleKindling) ? 2 : 1,
           lingeringHex: has(Spec.lingeringHex),
           oath: oath,
@@ -228,6 +236,10 @@ extension _SimFightPartyTurn on _SimFight {
     int castOnce() {
       final before = casts.values.fold<int>(0, (a, b) => a + b);
       final block = highGround(castOnceRaw());
+      // A spell cast: the people rule hears it (rules 39).
+      if (casts.values.fold<int>(0, (a, b) => a + b) > before) {
+        _peopleSpellCast();
+      }
       if (kindlerOn &&
           kindlerSpells &&
           kindlerSpellKindle > 0 &&
@@ -361,8 +373,9 @@ extension _SimFightPartyTurn on _SimFight {
       bonusRollsNext = 0;
     }
     // The Dominion's oath (rules 38): a roll fewer, never under one.
-    final maxRolls = max(1,
-        _maxRolls + (simBonusRolls ? bonusRolls : 0) - (oath?.rollsLess ?? 0));
+    // The troll's day and night (rules 39): a roll more, a roll fewer.
+    final maxRolls = _peopleRolls(max(1,
+        _maxRolls + (simBonusRolls ? bonusRolls : 0) - (oath?.rollsLess ?? 0)));
     var redraw = false;
     var again = false;
     final drawer = drawerCoreFor(c.professionId);
@@ -500,6 +513,8 @@ extension _SimFightPartyTurn on _SimFight {
       }
       // An Echo plays last round's face, its meter counting the copy.
       face = echoed(face);
+      // The troll's face turns the sky the moment it lands (rules 39).
+      _peopleLanded(face);
       // The Second Broadside: once a fight, a face that would not strike
       // goes back, and the Trail draws again.
       redraw = trail != null &&
@@ -546,6 +561,14 @@ extension _SimFightPartyTurn on _SimFight {
               redraw ||
               (canShelter ? !shelters(face) : weak(face)) ||
               fish ||
+              // A human's promise armed: the bot seeks a strike to keep
+              // it (the cleric's a guard or a heal; the mage's is kept by
+              // a spell).
+              ((people?.vowArmed ?? false) &&
+                  !people!.mage &&
+                  !(people!.cleric ? shelters(face) : strikes(face))) ||
+              // The naga's swell at its first level: the bot waits.
+              _peopleHoldSwell(face) ||
               carveFish ||
               inkFish ||
               edgeFish) &&
@@ -554,6 +577,25 @@ extension _SimFightPartyTurn on _SimFight {
               core == ProfessionCore.trail &&
               fury >= aimTop &&
               !blank(face));
+      // The Tracker troll sees the next face (the Trail): it draws the
+      // troll's face when it wants the other sky, and keeps away from it
+      // when it does not (rules 39).
+      if (_rangerWantsNight case final wantNight?
+          when trail != null && !spareTurn && rolls < maxRolls) {
+        if (_trollFaceAt(trail.peek())) {
+          final aimFull = aimTop > 0 && fury >= aimTop;
+          if (wantNight != people!.night && !again && !aimFull) {
+            again = true;
+            _peopleStat('skyFish');
+          } else if (wantNight == people!.night &&
+              again &&
+              !blank(face) &&
+              !emptyFace) {
+            again = false;
+            _peopleStat('skyAvoid');
+          }
+        }
+      }
       // The Drawer's core (drawer_core.dart): a Mana face pours as it
       // lands, so one rolled away keeps its mana in the pool.
       if (again && drawer && face.type == 'Mana' && !blank(face)) {
@@ -676,6 +718,9 @@ extension _SimFightPartyTurn on _SimFight {
       c.diceSkillAssignments[face.faceIndex.toString()],
     );
     face = echoed(face);
+    // The people skill (rules 39): its side or version, its rule played.
+    final PeopleCast? peopleCast;
+    (face, peopleCast) = _peopleCast(face);
     // The Writ (v1.212): every third round the skill faces fall silent.
     if (doctrine?.rule == DoctrineRule.writ &&
         writSilencesRound(rounds) &&
@@ -1035,6 +1080,19 @@ extension _SimFightPartyTurn on _SimFight {
     final pain = face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0;
     var dealt =
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
+    // A human's vow armed meets this blow (rules 39).
+    dealt += _peopleVow(dealt,
+        guards: result.blockAmount > 0, heals: result.healingDone > 0);
+    // The rogue's kept promise: its bonus on this strike.
+    dealt += people?.takeWordBonus(dealt) ?? 0;
+    // By night the troll's strike deals more (rules 39).
+    dealt += people?.strikeBonus(dealt) ?? 0;
+    // The ranger troll's readied shot: it ignores guard and hits harder.
+    if (people?.takeReadied(dealt) ?? false) {
+      dealt += peopleReadiedShot;
+      piercing = true;
+      _peopleStat('readiedShot');
+    }
     // The Tower's sky (rules 29), an Attack or Skill face's.
     if (weather != null && (attack || face.type == 'Skill')) {
       dealt = weather!.strike(dealt);
@@ -1289,6 +1347,9 @@ extension _SimFightPartyTurn on _SimFight {
       }
       if (attack && landed > 0) rollStatuses(s.strikeStatuses, target);
     }
+    // The people skill after the blow (rules 39): an explosion, a price
+    // back.
+    _peopleAfter(peopleCast);
     final inflicted = result.inflictedStatus;
     if (target != null && inflicted != null && target.isAlive) {
       target.statusEffects = applyStatusEffect(
@@ -1412,6 +1473,10 @@ extension _SimFightPartyTurn on _SimFight {
         (face.linkedSkillID == glacialWardSkillId ||
             (verdict && face.type == 'Defend'));
     if (!parried) block += faceBlock * (doubled ? 2 : 1);
+    // By day the troll's guard blocks more (rules 39).
+    if (face.type == 'Defend' && faceBlock > 0) {
+      block += people?.dayGuardNow ?? 0;
+    }
     // The Last Watch: a Defend face feeds the fire.
     if (face.type == 'Defend' &&
         has(Spec.longVigil) &&

@@ -16,9 +16,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_clans_open.dart'
     show towerClansOpenOverride;
+import 'package:narrative_data_app/data/tower/tower_tables.dart'
+    show towerPeopleSkillsLive;
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_look.dart';
+
+import 'package:narrative_data_app/widgets/native_figure.dart'
+    show NativeHeroPicture, nativeHeroFigureOf;
 
 import 'support/fonts.dart';
 import 'support/mocks.dart';
@@ -87,7 +92,16 @@ void main() {
     for (final c in callings) {
       final tile = find.byKey(Key('rp_calling_tile_$c'));
       expect(tile, findsOneWidget, reason: c);
-      // Drawn as the elf (the chosen people's own doll file).
+      // Drawn as the elf: its native figure where the peoples' rules have
+      // one (the Naga's, 2.10.565), else the chosen people's doll file.
+      if (nativeHeroFigureOf('elf', c, peoples: towerPeopleSkillsLive) !=
+          null) {
+        expect(
+            find.descendant(of: tile, matching: find.byType(NativeHeroPicture)),
+            findsOneWidget,
+            reason: c);
+        continue;
+      }
       final image = find.descendant(
           of: tile,
           matching: find.byWidgetPredicate((w) =>

@@ -97,6 +97,9 @@ void main() {
     // 2.10.564, rules 38 and its counterweight (the oaths, then the foes'
     // health by calling from floor 6, the user's option 1; QA's OK): was
     // 582 / 60189.
-    expect(pin, (top: 617, floorSum: 59942));
+    // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
+    // 617 / 59942.
+    // Then the user's changes to the 25: was 565 / 59842.
+    expect(pin, (top: 559, floorSum: 59864));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

@@ -744,6 +744,8 @@ extension _FightSetup on _FightScreenState {
     }
     // The party's first round starts here, and the sellsword with it.
     final opening = <_LogEntry>[];
+    // The peoples' skills (rules 39): the hero's first turn opens (by day).
+    _peopleOpenTurn(false, opening, lang, skills, items);
     final sellswordWon = _sellswordStrikes(opening, lang);
     // The Tower's Spare die, before the first roll (fight_rounds.dart).
     final spareWon =

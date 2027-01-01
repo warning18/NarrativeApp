@@ -28,6 +28,7 @@ import '../../data/tower/tower_events.dart'
         towerSmithableFaces;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
+import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
 import 'tower_backdrop.dart';
 import 'tower_bonfire.dart';
@@ -530,7 +531,7 @@ class _Merchant extends StatelessWidget {
 // The stall's wood: warm browns, a cream cloth and a rust red (no violet).
 const Color _woodDark = Color(0xFF2A1A10);
 const Color _woodMid = Color(0xFF5A3921);
-const Color _woodLight = Color(0xFF8A5A33);
+const Color _woodLight = Palette.woodLight;
 const Color _woodCream = Color(0xFFEADFC2);
 const Color _clothRust = Color(0xFFA2452E);
 

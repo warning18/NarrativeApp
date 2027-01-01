@@ -58,6 +58,9 @@ class _SimFight {
     this.oath,
     this.foeHealthTimes = 1.0,
     this.trackerOn = false,
+    this.peopleGoblinUses = 0,
+    this.peopleTrollNight = false,
+    this.peopleVoidkinDebt = 0,
     this.rimeSkills = const {},
   });
 
@@ -161,6 +164,15 @@ class _SimFight {
   /// Whether the ranger plays the Tracker (tracker_core.dart): the Tower's
   /// bot says so; else the sweep's own switches (simAimTop).
   final bool trackerOn;
+
+  /// The goblin's hammer's uses carried in (rules 39).
+  final int peopleGoblinUses;
+
+  /// The troll's sky carried in (rules 39): night when true.
+  final bool peopleTrollNight;
+
+  /// The voidkin's debt carried in (rules 39).
+  final int peopleVoidkinDebt;
   int get aimTop => trackerOn ? trackerAimTop : simAimTop;
   double get aimMult => trackerOn ? trackerCalledShot : simAimMult;
   bool get aimBust => trackerOn || simAimBust;
@@ -342,6 +354,9 @@ class _SimFight {
   late final Doctrine? doctrine;
   late final List<_SimEnemy> ens;
   late final Map<String, dynamic> availableSkills;
+
+  /// The hero's people skill's state (people_core.dart), null with none.
+  PeopleFight? people;
   late final Map<String, int> casts;
   late int manaGained;
   late int potionsUsed;

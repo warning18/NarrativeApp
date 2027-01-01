@@ -728,9 +728,11 @@ extension _FightEffects on _FightScreenState {
     VfxTextKind textKind = VfxTextKind.info,
     bool big = false,
     double? power,
+    Color? textColor,
   }) {
     if (!_effectsOn) return;
     _vfx.play(
+      textColor: textColor,
       style: style,
       target: target,
       source: source,

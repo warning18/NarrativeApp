@@ -129,7 +129,19 @@ class GlossaryScope {
     this.oath,
     this.inPlay = const {},
     this.figures = const {},
+    this.descent = false,
   });
+
+  /// A Descent fight: the entries that count floors say depths.
+  final bool descent;
+
+  /// The entries with a Descent wording of their own.
+  static const Set<String> descentWorded = {'oath_dominion', 'oath_vigil'};
+
+  /// The key of [id]'s detail for this fight.
+  String detailKey(String id) => descent && descentWorded.contains(id)
+      ? 'glossary_${id}_detail_descent'
+      : 'glossary_${id}_detail';
 
   final String? calling;
   final String? oath;
@@ -380,9 +392,7 @@ class _GlossaryDetail extends ConsumerWidget {
                             item.id, tr(ref, 'glossary_${item.id}_line')),
                         style: theme.textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    Text(
-                        scope.fill(
-                            item.id, tr(ref, 'glossary_${item.id}_detail')),
+                    Text(scope.fill(item.id, tr(ref, scope.detailKey(item.id))),
                         style: theme.textTheme.bodyMedium
                             ?.copyWith(fontSize: 15, height: 1.35)),
                   ]),
@@ -402,9 +412,14 @@ class FightEffectRow {
     this.turns,
     this.line = '',
     this.glossaryId,
+    this.badge,
   });
 
   final IconData icon;
+
+  /// A drawn sign in place of [icon] (the people's sword, the swell's cup),
+  /// so the panel shows the same sign as the page.
+  final Widget? badge;
   final Color color;
   final String name;
 
@@ -479,8 +494,9 @@ class FightEffectsPanel extends ConsumerWidget {
                             decoration: BoxDecoration(
                                 color: Palette.apolloOutline,
                                 border: Border.all(color: r.color, width: 2)),
-                            child: Icon(r.icon,
-                                size: IconSize.s16, color: r.color),
+                            child: r.badge ??
+                                Icon(r.icon,
+                                    size: IconSize.s16, color: r.color),
                           ),
                           const SizedBox(width: 10),
                           Expanded(

@@ -99,6 +99,9 @@ class EncounterModifiers {
     this.sky,
     this.skyStorm = false,
     this.towerSkyPairs = false,
+    this.peopleGoblinUses = 0,
+    this.peopleTrollNight = false,
+    this.peopleVoidkinDebt = 0,
     this.conditionTold = false,
     this.practiceFaces = const [],
   });
@@ -326,6 +329,18 @@ class EncounterModifiers {
   /// weather_effects.dart's towerSkyPairs), not by its elements.
   final bool towerSkyPairs;
 
+  /// The goblin's hammer's uses carried in from the climb's last fight
+  /// (rules 39, TowerRun.goblinUses).
+  final int peopleGoblinUses;
+
+  /// The troll's sky carried in from the climb's last fight (rules 39,
+  /// TowerRun.trollNight): night when true.
+  final bool peopleTrollNight;
+
+  /// The voidkin's debt carried in from the climb's last fight (rules 39,
+  /// TowerRun.voidkinDebt).
+  final int peopleVoidkinDebt;
+
   /// The battlefield condition was told before the fight (rules 29,
   /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
   /// other.
@@ -429,6 +444,9 @@ class EncounterModifiers {
         sky: sky,
         skyStorm: skyStorm,
         towerSkyPairs: towerSkyPairs,
+        peopleGoblinUses: peopleGoblinUses,
+        peopleTrollNight: peopleTrollNight,
+        peopleVoidkinDebt: peopleVoidkinDebt,
         conditionTold: conditionTold,
         practiceFaces: practiceFaces,
       );

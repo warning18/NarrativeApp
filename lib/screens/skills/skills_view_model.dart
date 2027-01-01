@@ -304,6 +304,8 @@ Set<String> knownSkillIds(
     };
 
 bool _fits(Map<String, dynamic> skill, String raceId, String professionId) {
+  // A people's skill (rules 39) is the Tower's sixth face, never learnt.
+  if (skill['peopleSkill'] != null) return false;
   final race = skill['restrictedRaceID']?.toString() ?? '';
   final profession = skill['restrictedProfessionID']?.toString() ?? '';
   return (race.isEmpty || race == raceId) &&

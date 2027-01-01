@@ -254,6 +254,8 @@ extension _SimFightSetup on _SimFight {
               rankFloor: rankFloor,
               baseDamage: c.baseDamage),
     };
+    // The peoples' skills (rules 39): the sixth face's rule and variants.
+    _peopleSetup(skills);
     casts = <String, int>{};
     manaGained = 0;
     potionsUsed = 0;

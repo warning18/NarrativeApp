@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_strings.dart';
 import '../../widgets/hero_doll.dart';
+import '../../widgets/native_figure.dart';
+import 'tower_providers.dart' show towerProvider;
 import 'ink/ink_palette.dart';
 
 /// The portrait's side.
@@ -29,6 +31,8 @@ class TowerHeroPortrait extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final files = ref.watch(heroDollFilesProvider).value ?? const <String>{};
     final asset = heroDollFigureOf(raceId, professionId, 0, files: files).asset;
+    final native = nativeHeroFigureOf(raceId, professionId,
+        peoples: ref.watch(towerProvider).value?.run?.peopleSkills ?? false);
     return Semantics(
       button: true,
       label: tr(ref, 'tower_hero_open'),
@@ -53,13 +57,20 @@ class TowerHeroPortrait extends ConsumerWidget {
                     maxWidth: towerHeroPortraitSide * 1.6,
                     maxHeight: towerHeroPortraitSide * 1.6,
                     alignment: const Alignment(0, -0.2),
-                    child: Image.asset(asset,
-                        width: towerHeroPortraitSide * 1.6,
-                        height: towerHeroPortraitSide * 1.6,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.person, color: inkPaper)),
+                    child: native != null
+                        ? NativeHeroPicture(
+                            figure: native,
+                            direction: 'south',
+                            side: towerHeroPortraitSide * 1.6,
+                            roomAbove: false,
+                            byHead: true)
+                        : Image.asset(asset,
+                            width: towerHeroPortraitSide * 1.6,
+                            height: towerHeroPortraitSide * 1.6,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const Icon(Icons.person, color: inkPaper)),
                   ),
           ),
         ),
