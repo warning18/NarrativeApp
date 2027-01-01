@@ -16,3 +16,6 @@ Each part is a separate bare object on the mass. 1 already looks like something 
 - **Stink Bomb:** 1 a boulder; 2 a fuse pipe; 3 the patch plate; 4 the carry bar + ember crack (complete); 5 a second boulder wired on; 6 a second fuse; 7 a tank with a dripping green pipe.
 - **Healing Machine:** 1 the tank slab; 2 the chimney pipe; 3 the legs; 4 the fire slit + gauge (complete); 5 a second chimney; 6 a valve wheel and pipes; 7 a bolted-on second tank, overflowing.
 - **Ink Pump:** 1 the tank column; 2 the pump rod; 3 the nozzle; 4 the handle beam + ember (complete); 5 a second tank; 6 a hose loop; 7 a third nozzle and a drum.
+
+## Seven parts, the stone method (Manager, 1 Jan; supersedes the parts list above)
+The weapon grows by stone only, every piece cut from the approved 64 px drawing (`art/pixellab-goblin/seven2.py`, `seven3.py` for the hammer, `seven4.py` for the other four): 1 a bare iron part of the weapon (hammer: the beam; crossbow: the bow; bomb: the fuse pipe; machine: chimney and sledge beams; pump: the lever), 2 that part plus a half-size rough stone (stepped closed outline, no ember), 3 three quarters of it, 4 the approved weapon unchanged (ember lit), 5-7 one more whole stone each, a copy of the same stone turned and shifted BEHIND, all inside the 96 canvas (foot row 92, centre col 48). No smoke, no gadget, no drawn lightning.
