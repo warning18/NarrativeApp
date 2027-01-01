@@ -476,6 +476,7 @@ extension _FightColossus on _FightScreenState {
                                   onTap: () => _nextBlowLine(foe),
                                   child: FightNextBlowTile(foeNext,
                                       stopped: foe.isAlive && _toldStopped(foe),
+                                      eased: _heritageEased(foe),
                                       turns: foeNext.windUp
                                           ? (foe.chargedBlow != null ||
                                                   (foe.pendingMove?.release ??

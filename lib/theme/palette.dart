@@ -345,6 +345,9 @@ abstract final class Palette {
 
   /// Pale steel: a clan rank going down, the rogue's promise shield.
   static const Color steelPale = Color(0xFF8FA3B8);
+
+  /// The Naga's swell: its cup, its numbers, a blow it lowered.
+  static const Color swellTeal = Color(0xFF3FD0A8);
 }
 
 /// The Apollo palette's tones for skill effects: four per family, highlight,

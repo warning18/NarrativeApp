@@ -144,7 +144,7 @@ class HeritageSkyTint extends StatelessWidget {
 // digit on top; full, a pale crest. When it breaks it drops back to 1 and
 // one teal ring widens from it, as the troll's sky does when it turns.
 // Reduced motion: the cup only changes.
-const Color heritageSwellTeal = Color(0xFF3FD0A8);
+const Color heritageSwellTeal = Palette.swellTeal;
 const Color _swellInside = Color(0xFF0B1114), _swellEdge = Color(0xFFBFD8D0);
 const Color _swellDeep = Color(0xFF1E8F78), _swellCrest = Color(0xFFD8FFF0);
 const Color _swellInk = Color(0xFF05080A), _swellDigit = Color(0xFFF4F1E0);

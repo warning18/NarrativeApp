@@ -883,6 +883,9 @@ extension _FightRounds on _FightScreenState {
         ));
       }
 
+      // The rogue's kept promise's bonus on this strike, for its own gold
+      // number (2.10.566).
+      var rogueKept = 0;
       if (target != null) {
         final armored = target.hasAffix(EnemyAffix.armored);
         // A Flank or a Volley lands every strike harder.
@@ -901,6 +904,7 @@ extension _FightRounds on _FightScreenState {
         // The rogue's kept promise: its bonus on this strike (spent).
         final doubled =
             actor.isPlayer ? _people?.takeWordBonus(costed) ?? 0 : 0;
+        rogueKept = doubled;
         final struck = costed +
             riposte +
             (actor.isPlayer ? peopleVow : 0) +
@@ -1152,7 +1156,8 @@ extension _FightRounds on _FightScreenState {
         // A kept promise's bonus flies as its own gold number just after
         // (2.10.566): the hit's number here is the plain hit.
         dealt: dealt -
-            _peoplePromisePart(actor, target, dealt, peopleVow, fxDelay),
+            _peoplePromisePart(
+                actor, target, dealt, peopleVow + rogueKept, fxDelay),
         // A heal on another member shows on their card (above).
         healing: healed == actor ? healing : 0,
         block: block,

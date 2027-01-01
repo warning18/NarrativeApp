@@ -1454,7 +1454,7 @@ extension _FightSimple on _FightScreenState {
                 StatusEffectType.shock => Colors.yellowAccent,
                 StatusEffectType.frozen => Colors.cyanAccent,
                 StatusEffectType.stun => Colors.amberAccent,
-                StatusEffectType.weaken => Colors.purpleAccent,
+                StatusEffectType.weaken => _weakenColour(),
               },
               tip: tr(ref, 'status_${s.type.name}_label'),
               body: fightEffectBody(
@@ -1611,6 +1611,7 @@ extension _FightSimple on _FightScreenState {
                       unsure:
                           heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false),
                       stopped: e.isAlive && _toldStopped(e),
+                      eased: _heritageEased(e),
                       previewMax: heroBlow > 0 && (heroPreview?.unsureOn(e) ?? false)
                           ? min(heroPreview!.shownOn(e), e.currentHealth)
                           : 0,
@@ -1714,6 +1715,7 @@ extension _FightSimple on _FightScreenState {
                     ..._heritageHeroMarks(),
                   ],
                   // A voidkin's debt, in the bar's empty part (2.10.566).
+                  eased: _heritageHeroEased,
                   debt: _heritageDebtShown(
                       _shownHp('m:${hero.id}', hero.currentHealth),
                       hero.currentHealth),

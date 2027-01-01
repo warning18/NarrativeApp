@@ -210,7 +210,8 @@ class _HpNumber extends StatelessWidget {
       this.ko = false,
       this.unsure = false,
       this.previewMax = 0,
-      this.gain = 0});
+      this.gain = 0,
+      this.eased = false});
   final int hp, maxHp, preview, gain;
 
   /// The most the blow can take (a resistance not met yet): the health after
@@ -225,6 +226,9 @@ class _HpNumber extends StatelessWidget {
 
   /// Says what is about to be lost, small and red ("−8"), after the numbers.
   final bool showLoss;
+
+  /// The loss lowered by the rogue's swell: told in teal (2.10.566).
+  final bool eased;
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +295,8 @@ class _HpNumber extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 style: fightPlateText(11,
-                    color: fxRedPale, weight: FontWeight.w800))),
+                    color: eased ? fightEasedTeal : fxRedPale,
+                    weight: FontWeight.w800))),
       if (gain > 0) plus(),
     ]);
     // A range is wider than a number: it scales down whole, never cut.
@@ -425,7 +430,11 @@ class _RollingTileState extends State<_RollingTile>
 
 /// The next blow's tile: the die's mark and its number, orange on a wind-up.
 class _NextBlow extends StatelessWidget {
-  const _NextBlow(this.next, {this.turns, this.stopped = false});
+  const _NextBlow(this.next,
+      {this.turns, this.stopped = false, this.eased = false});
+
+  /// The blow lowered by the rogue's swell (2.10.566): its number in teal.
+  final bool eased;
   final FightNextBlow next;
 
   /// The armour stops this blow whole: a small shield in the box.
@@ -443,9 +452,11 @@ class _NextBlow extends StatelessWidget {
         ? fxRedPale
         : next.windUp
             ? fxWindUp
-            : fxPaper;
+            : eased
+                ? fightEasedTeal
+                : fxPaper;
     return Container(
-      key: const Key('fight_plate_next'),
+      key: Key(eased ? 'fight_plate_next_eased' : 'fight_plate_next'),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
           color: now
@@ -521,6 +532,7 @@ class FightFoePlate extends StatelessWidget {
     this.unsure = false,
     this.previewMax = 0,
     this.stopped = false,
+    this.eased = false,
     this.next,
     this.statuses = const [],
     this.guard = 0,
@@ -582,6 +594,9 @@ class FightFoePlate extends StatelessWidget {
 
   /// The armour stops the coming blow whole (a shield beside its number).
   final bool stopped;
+
+  /// Its coming blow lowered by the rogue's swell: told in teal.
+  final bool eased;
   final FightNextBlow? next;
   final List<FightPlateStatus> statuses;
   final int guard;
@@ -710,6 +725,7 @@ class FightFoePlate extends StatelessWidget {
                               ? const _RollingTile()
                               : _NextBlow(next!,
                                   stopped: stopped,
+                                  eased: eased,
                                   turns:
                                       heavy ? int.tryParse(heavyLabel) : null)),
                   ]),
@@ -746,6 +762,7 @@ class FightHeroPlate extends StatelessWidget {
     this.parry,
     this.picked = false,
     this.healed = false,
+    this.eased = false,
     this.onTap,
     this.onLongPress,
   });
@@ -773,6 +790,9 @@ class FightHeroPlate extends StatelessWidget {
   final FightPlateStatus? tick;
   final Widget? parry;
   final bool picked, healed;
+
+  /// The blows coming at him lowered by the rogue's swell: the loss in teal.
+  final bool eased;
   final VoidCallback? onTap, onLongPress;
 
   @override
@@ -829,6 +849,7 @@ class FightHeroPlate extends StatelessWidget {
                           maxHp: maxHp,
                           preview: incoming,
                           showLoss: true,
+                          eased: eased,
                           gain: gain),
                     ])),
               ),
@@ -1097,14 +1118,14 @@ class FightHpText extends StatelessWidget {
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
 class FightNextBlowTile extends StatelessWidget {
   const FightNextBlowTile(this.next,
-      {super.key, this.turns, this.stopped = false});
+      {super.key, this.turns, this.stopped = false, this.eased = false});
   final FightNextBlow next;
   final int? turns;
-  final bool stopped;
+  final bool stopped, eased;
 
   @override
   Widget build(BuildContext context) =>
-      _NextBlow(next, turns: turns, stopped: stopped);
+      _NextBlow(next, turns: turns, stopped: stopped, eased: eased);
 }
 
 /// A status: its icon and its count; a long press names it.
@@ -1155,6 +1176,9 @@ class FightStatusChip extends StatelessWidget {
 /// A voidkin's debt (2.10.566): violet, outlined and lightly hatched in the
 /// bar's empty part, so it never reads as health he still has.
 const Color heritageDebtColour = Color(0xFFB57BFF);
+
+/// A blow lowered by the rogue's swell (2.10.566): the swell's teal.
+const Color fightEasedTeal = Palette.swellTeal;
 
 class _DebtPainter extends CustomPainter {
   const _DebtPainter();

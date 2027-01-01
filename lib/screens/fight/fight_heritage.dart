@@ -221,6 +221,29 @@ extension _FightHeritage on _FightScreenState {
     return part;
   }
 
+  /// The rogue Naga's swell lowers every enemy's next attack (a weaken):
+  /// whether [e]'s coming blow is lowered by it, told in teal.
+  bool _heritageEased(_EnemyMember e) {
+    final p = _people;
+    return p != null &&
+        p.rogue &&
+        p.rule == PeopleRule.naga &&
+        e.isAlive &&
+        e.statusEffects.any((s) => s.type == StatusEffectType.weaken);
+  }
+
+  /// Whether a blow coming at the hero is lowered by the rogue's swell.
+  bool get _heritageHeroEased => _enemies.any(_heritageEased);
+
+  /// The weakened mark's colour: the swell's teal when the rogue's swell
+  /// set it.
+  Color _weakenColour() {
+    final p = _people;
+    return p != null && p.rogue && p.rule == PeopleRule.naga
+        ? heritageSwellTeal
+        : Colors.purpleAccent;
+  }
+
   /// The hero's panel rows for the people.
   List<FightEffectRow> _heritageHeroRows() {
     final v = _heritageView();
