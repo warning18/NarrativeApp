@@ -17682,8 +17682,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: elle soigne tout le monde de {n}, les ennemis aussi.',
   },
   'people_blades_random': {
-    AppLanguage.en: '{n} blades at random, {d} each',
-    AppLanguage.fr: '{n} lames au hasard, {d} chacune',
+    AppLanguage.en: '{n} blades at random: {list}',
+    AppLanguage.fr: '{n} lames au hasard\u00a0: {list}',
   },
   'heritage_goblin_line3_mage': {
     AppLanguage.en:
