@@ -124,6 +124,7 @@ void main() {
     // seeds.
     // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
     // 584 / 58940.
-    expect(pin, (top: 574, floorSum: 59291));
+    // Then the user's changes to the 25: was 574 / 59291.
+    expect(pin, (top: 578, floorSum: 59364));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

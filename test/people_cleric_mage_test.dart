@@ -155,7 +155,8 @@ void main() {
     test('the final numbers', () {
       num n(String id, String key) => (data.skills[id] as Map)[key] as num;
       expect(n('cleric_troll_song_day', 'healAmount'), 6);
-      expect(n('cleric_troll_song', 'statusMagnitude'), 2);
+      // Burn 3 (the user's call of 1 January 2027).
+      expect(n('cleric_troll_song', 'statusMagnitude'), 3);
       expect([
         for (final v in ['', '_2', '_3'])
           n('cleric_goblin_machine$v', 'healAmount')
@@ -409,10 +410,16 @@ void main() {
 
     testWidgets('the mage naga: the swell\'s ink', (tester) async {
       final scene = await open(tester, 'mage', 'elf', 'mage_naga_tide');
+      // The swell at its first level gives no ink (0, 1, 2, 3: the user's
+      // call of 1 January 2027); risen a level as the next turn opens, 1.
       final first = await round(tester, scene);
       expect(first.hero!.ink, peopleMageSwellInk.first);
       expect(first.inkMoved, first.hero!.ink);
       expect(first.lost, first.said);
+      final second = await round(tester, scene);
+      expect(second.hero!.ink, peopleMageSwellInk[1]);
+      expect(second.inkMoved, second.hero!.ink);
+      expect(second.lost, second.said);
       await close(tester);
     });
 

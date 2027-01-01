@@ -246,9 +246,9 @@ void main() {
     await _open(t, const HeritageView(swell: 4, swellHit: 9), calling: 'mage');
     await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
     await t.pump(const Duration(milliseconds: 400));
-    expect(
-        find.text(
-            'Rises each turn. Keep this face: it breaks and gives 2 ink.'),
+    expect(find.text(
+            // 0, 1, 2, 3 by the level (the user's call of 1 January 2027).
+            'Rises each turn. Keep this face: it breaks and gives 3 ink.'),
         findsOneWidget);
   });
 

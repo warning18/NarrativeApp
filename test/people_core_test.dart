@@ -171,17 +171,18 @@ void main() {
     expect(p.promiseArmed, isTrue);
     // While it is judged, no new one.
     expect(p.makePromise(), isFalse);
-    expect(p.wordBonusNext, 3);
+    // The warrior's: +4, +6, +8 (the user's call of 1 January 2027).
+    expect(p.wordBonusNext, 4);
     final first = p.judgeVow(strikes: true)!;
-    expect((first.kept, first.bonus), (true, 3));
+    expect((first.kept, first.bonus), (true, 4));
     final bonuses = <int>[];
     for (var i = 0; i < 3; i++) {
       p.makePromise();
       p.openTurn();
       bonuses.add(p.judgeVow(strikes: true)!.bonus);
     }
-    // +3, then +5, then +7 for promises kept in a row.
-    expect(bonuses, [5, 7, 7]);
+    // +4, then +6, then +8 for promises kept in a row.
+    expect(bonuses, [6, 8, 8]);
     expect(p.wordStep, 2);
     // Broken: 2 health and the streak starts over.
     p.makePromise();
@@ -189,7 +190,9 @@ void main() {
     final broken = p.judgeVow(strikes: false)!;
     expect((broken.kept, broken.cost), (false, 2));
     expect(p.wordStreak, 0);
-    expect(p.wordBonusNext, 3);
+    expect(p.wordBonusNext, 4);
+    // Another calling's: +3, +5, +7.
+    expect(PeopleFight(PeopleRule.human, calling: 'ranger').wordBonusNext, 3);
     // Its target gone: kept.
     p.makePromise();
     p.openTurn();

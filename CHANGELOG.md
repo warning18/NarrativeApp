@@ -10,7 +10,7 @@ isn't reconstructable from git history alone.
 
 ## [2.10.565+1647]
 
-- **The peoples.** In the Tower and the Descent, the dwarf, the orc and the elf become the Goblin, the Troll and the Naga. Each people has a lasting power: the Sky, the Machine, the Swell, the Word and the Debt. Each people now gives your starting die its own sixth face, one for each calling.
+- **The peoples.** In the Tower and the Descent, the dwarf, the orc and the elf become the Goblin, the Troll and the Naga. Each people has a lasting power (the Sky, the Machine, the Swell, the Word, the Debt) and its own sixth face for each calling. The human’s promise grows +4, +6, +8 for the warrior; the Troll ranger’s night volley hits 7 to all, 11 alone; the Naga rogue’s hit gains +2; the Troll cleric’s night burns 3; a won fight repays the Voidkin cleric’s whole debt; the Goblin mage’s pump is now the Flame Pump.
 - **What to try.** Pick a people, look at your sixth face on the die, and read its card: the Troll turns day and night, the Goblin’s machine grows but may explode, the Naga’s swell breaks when you keep the face, the Human keeps a promise, the Voidkin borrows health.
 
 ## [2.10.564+1646]
