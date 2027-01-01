@@ -113,3 +113,27 @@ mage human) is not in the face's text.
 2. The Deep Spring's ink figures by swell level.
 3. The Naga cleric's healing by level (5/8/11/14) and the hit (+1 ×1.25): fine.
 4. Does the goblin's version (Healing Machine, Ink Pump) carry from fight to fight like the hammer?
+
+---
+
+## The ten, after Core's final rules (65076de8a): corrections
+
+Names: the approved 25 stand (manager), not the working names. Only the Naga
+face names change for the Swell: **Swell Balm / Baume de la houle** (cleric)
+and **Deep Spring / Source profonde** (mage), not "Tide Balm" / "Ink Tide"
+(the Tide is the late-fight escalation). Troll mage **Moon Ink / Encre de lune**
+(not "Ember Rite"), goblin mage **Ink Pump / Pompe à encre** (not "Wild Spark"),
+cleric troll **Ancestor's Song / Chant des aïeux**, goblin cleric **Healing
+Machine / Machine à soigner**.
+
+Lines that change:
+- **Cleric human, panel:** EN "Kept: +3, then +5, then +7 in a row, on your guard (or on your heal)." / FR « Tenue\u00a0: +3, puis +5, puis +7 à la suite, sur votre garde (ou sur votre soin). » The promise is kept by a guard, a heal or a spell.
+- **Cleric voidkin, panel:** add EN "The face also hits (+2, ×1.5)." / FR « La face frappe aussi (+2, ×1,5). » (and the technique stays known: not in the face's text).
+- **Mage troll:** card EN "Night: a fire hit, and your next spell +5. Day: guard 4 and 2 ink." / FR « La nuit\u00a0: un coup de feu, et votre prochain sort +5. Le jour\u00a0: garde 4 et 2 d’encre. » Panel: EN "It turns the sky. By night it is a fire hit, and your next spell deals or heals +5." / FR « Il tourne le ciel. La nuit, c’est un coup de feu, et votre prochain sort inflige ou soigne +5. » then the day line as written.
+- **Mage goblin:** card "…The last may blow up on everyone and cost you 2 ink." / FR « …Le dernier peut exploser sur tout le monde et vous coûter 2 d’encre. »
+- **Mage naga, figures now known:** card EN "When the swell breaks, the hit gives you 1, 1, 2 or 2 ink by its level." / FR « Quand la houle déferle, le coup vous donne 1, 1, 2 ou 2 d’encre selon son niveau. » Panel: EN "Keep this face: the swell breaks, you hit, and gain 1, 1, 2 or 2 ink by its level." / FR « Gardez cette face\u00a0: la houle déferle, vous frappez et gagnez 1, 1, 2 ou 2 d’encre selon son niveau. »
+- **Goblin logs:** a spark-specific line for the mage: EN "The spark blows up: {n} to everyone, and you lose 2 ink!" / FR « L’étincelle explose\u00a0: {n} à tout le monde, et vous perdez 2 d’encre\u00a0! »
+
+## « Ce sera toi » and the French lint
+
+The lint flags « toi » (tutoiement). Keep the vow's meaning and the game's « vous »: **« Ce sera vous »** (the hero addresses the enemy formally, like a duel), die form « Vous ». The skill name in the data follows (`ranger_human_mark.name_fr`). The English "It will be you" stays.
