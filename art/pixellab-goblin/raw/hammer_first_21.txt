@@ -1,0 +1,14 @@
+id: cc1c7c55-4a40-4987-8515-102d4e708a12
+job_id: cc1c7c55-4a40-4987-8515-102d4e708a12
+model: pixen
+description: Pixel art, 64x64, transparent background: the WEAPON ONLY, side view, no hand, no person, no face, no symbol, no letters, no halo, no frame, no shiny brass, no rivet rows, no rings, no barrel. Brutalist and abstract, the silhouette says it: a huge raw monolithic block with hard straight edges, only two or three large flat planes, light from one side, cracks and rust streaks, suggested by a few ink strokes, dry-brush ink at the edges, weight before decoration. Palette: cold grey stone, near-black ink, rust, ONE small glowing ember slit as the only sign of a goblin machine, at most a touch of goblin green. A war hammer: a rough monolith torn out of a wall, a huge raw slab of grey stone much longer than it is tall, one end broken off in big steps, irregular, asymmetric, no bevel, no octagon, no polished highlight on the edges. A single long bare black iron beam driven straight through the block and sticking out on the other side as the handle, no leather wrap, no pommel, no grip. One thin glowing orange ember slit in the stone and one crude rusty exhaust pipe jammed into the stone. Only large flat planes of grey and near-black, very few inner lines, the dark side dissolves into dry ink strokes instead of a closed black outline, raised diagonally ready to fall.
+size: 64x64px
+transparent: True
+asset_id: ea2dab83-3d12-54b8-9b3a-0c5dd67a8d71
+asset_status: pending (saved when generation completes)
+seed: 21
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="cc1c7c55-4a40-4987-8515-102d4e708a12")
+without get_image: GET https://api.pixellab.ai/mcp/images/cc1c7c55-4a40-4987-8515-102d4e708a12/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
