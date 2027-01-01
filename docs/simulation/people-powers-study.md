@@ -75,3 +75,16 @@ none; the climb saves it (voidkinDebt).
 
 New players with every power on (warrior, ranger, rogue): 4.71% against
 4.66% (8 climbs in 16,000, within the noise).
+
+## Built (the user's yes of 1 January 2027)
+
+Ranger: roots 2/3/5/7 on every foe, held at 4; the named foe +3/+5/+7; the
+arrow again 4/6/8/10, 1 back a fight won. Rogue: every foe's next attack
+-30/45/60/75%; kept losing 5 or less, +3/+5/+7 on the next strike; the
+foe's blow x0.75/1/1.25/1.5, 1 back a fight won. On the branch, 1,000
+climbs: ranger 30.8 / 37.1 / 36.6, rogue 24.2 / 30.5 / 36.8 (naga, human,
+voidkin); the warrior unchanged (39.3 / 26.5 / 29.0). The ranger voidkin's
++0.6 on the study: the build pays back on every won fight, the study only
+when every foe fell (a held-out goal's win is paid now).
+New players with the whole set: 4.72% (built ranger and rogue: 4.66%).
+Descent: ranger 42.25 today / 45.8 set; rogue 31.25 / 29.6.

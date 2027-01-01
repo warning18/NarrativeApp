@@ -29,7 +29,7 @@ const Map<String, String> skillNamesFr = {
   'rogue_goblin_stink_2': 'Bombe puante',
   'rogue_goblin_stink_3': 'Bombe puante',
   'rogue_naga_quicksand': 'Sable mouvant',
-  'rogue_human_untouched': 'Nul ne me touchera',
+  'rogue_human_untouched': 'Personne ne me touchera',
   'rogue_voidkin_memory': 'Souvenir volé',
   'basic_guard': 'Garde',
   'basic_mend': 'Soin',
