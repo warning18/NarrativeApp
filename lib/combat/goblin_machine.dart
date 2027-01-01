@@ -98,9 +98,9 @@ const GoblinNumbers goblinTunedNumbers = GoblinNumbers(
   hammer: [1, 5, 10, 15, 20, 26, 34],
   arrow: [1, 2, 4, 5, 5, 5, 5],
   stink: [1, 1, 2, 3, 3, 4, 5],
-  heal: [1, 2, 5, 8, 10, 13, 16],
+  heal: [0, 2, 4, 6, 8, 10, 12],
   ink: [0, 0, 1, 1, 2, 2, 3],
-  spell: [0, 1, 1, 3, 4, 6, 8],
+  spell: [0, 2, 2, 4, 5, 7, 9],
   weaken: 15,
   hurt: [0, 3, 6],
   inkLost: [2, 3, 99],
@@ -128,7 +128,7 @@ const List<int> goblinStinkHurt = [1, 2, 3];
 const List<int> goblinFoesHealed = [3, 6, 10];
 
 /// What the one figure on the button counts.
-enum GoblinFigure { damage, arrows, poison, heal, ink }
+enum GoblinFigure { damage, arrows, poison, heal, ink, spell }
 
 /// What firing does: the engines play it, in the order of the fields.
 class GoblinShot {
@@ -176,7 +176,9 @@ class GoblinShot {
               ? (GoblinFigure.poison, poison)
               : heal > 0
                   ? (GoblinFigure.heal, heal)
-                  : (GoblinFigure.ink, ink);
+                  : ink > 0 || spellBonus == 0
+                      ? (GoblinFigure.ink, ink)
+                      : (GoblinFigure.spell, spellBonus);
 
   /// The hammer's blow on the face's foe (stuns it, a boss never).
   /// [sweep] on each of the other foes.
@@ -332,7 +334,16 @@ class GoblinMachine {
   int gainSerial = 0;
 
   bool get full => parts >= maxParts;
-  bool get canFire => parts > 0 && !fired;
+  bool get canFire => !fired && parts >= minParts;
+
+  /// The parts the weapon needs to do anything: 1, or 2 for the Healing
+  /// Machine and the Ink Pump (their one part gives nothing).
+  int get minParts {
+    for (var n = 1; n < goblinTopParts; n++) {
+      if (shotAt(n, backfired: false).headline.$2 > 0) return n;
+    }
+    return 1;
+  }
 
   /// The risk of a backfire with [count] parts, out of 100.
   int riskAt(int count) {

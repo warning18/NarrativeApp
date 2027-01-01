@@ -17,6 +17,12 @@ class SkillIcons {
     'tower_unbreakable_will': 'unbreakable_will',
     'tower_venomous_ambush': 'venomous_ambush',
     'tower_wrath_of_dawn': 'wrath_of_dawn',
+    // The goblin's face on rules 40 (goblin_machine.dart): the weapon's.
+    'warrior_goblin_hammer_hit': 'warrior_goblin_hammer',
+    'ranger_goblin_arrows_hit': 'ranger_goblin_arrows',
+    'rogue_goblin_stink_hit': 'rogue_goblin_stink',
+    'cleric_goblin_machine_hit': 'cleric_goblin_machine',
+    'mage_goblin_spark_hit': 'mage_goblin_spark',
   };
 
   /// Whether [skillId] has a drawing of its own (a Tower copy has its
