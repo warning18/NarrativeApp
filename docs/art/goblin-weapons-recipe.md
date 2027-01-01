@@ -19,3 +19,6 @@ Each part is a separate bare object on the mass. 1 already looks like something 
 
 ## Seven parts, the stone method (Manager, 1 Jan; supersedes the parts list above)
 The weapon grows by stone only, every piece cut from the approved 64 px drawing (`art/pixellab-goblin/seven2.py`, `seven3.py` for the hammer, `seven4.py` for the other four): 1 a bare iron part of the weapon (hammer: the beam; crossbow: the bow; bomb: the fuse pipe; machine: chimney and sledge beams; pump: the lever), 2 that part plus a half-size rough stone (stepped closed outline, no ember), 3 three quarters of it, 4 the approved weapon unchanged (ember lit), 5-7 one more whole stone each, a copy of the same stone turned and shifted BEHIND, all inside the 96 canvas (foot row 92, centre col 48). No smoke, no gadget, no drawn lightning.
+
+## Clan offer picture names (Core-2, 1 Jan; the pictures wait for the user's word)
+File names = the card ids: `bigger_workshop`, `steady_hands` (was Safer Work), `spare_parts`, `heavier_head` (Boom Hammer), `bigger_magazine` (Auto-Crossbow), `sticky_mixture` (Stink Bomb), `safety_filter` (Healing Machine), `ink_tank` (Ink Pump). Weapons by calling: warrior = hammer, ranger = crossbow, rogue = bomb, cleric = machine, mage = pump. Files go to UX-2 through the Manager.
