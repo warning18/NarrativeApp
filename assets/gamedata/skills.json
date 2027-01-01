@@ -4103,7 +4103,7 @@
     "restrictedProfessionID": "ranger",
     "alignment": "",
     "vfx": "shout",
-    "name_fr": "Ce sera vous",
+    "name_fr": "Ce sera lui",
     "description_fr": "Promettez de frapper l’ennemi désigné au prochain tour : +3, puis +5, puis +7 à la suite.",
     "battleMessage_fr": "Vous désignez votre proie.",
     "peopleSkill": "human"

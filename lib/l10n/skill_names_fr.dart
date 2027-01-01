@@ -21,7 +21,7 @@ const Map<String, String> skillNamesFr = {
   'ranger_goblin_arrows_2': 'Arbalète auto',
   'ranger_goblin_arrows_3': 'Arbalète auto',
   'ranger_naga_roots': 'Racines jaillies',
-  'ranger_human_mark': 'Ce sera vous',
+  'ranger_human_mark': 'Ce sera lui',
   'ranger_voidkin_shot': 'Flèche-souvenir',
   'rogue_troll_faces': 'Deux visages',
   'rogue_troll_faces_day': 'Deux visages',
