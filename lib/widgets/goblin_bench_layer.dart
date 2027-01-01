@@ -4,6 +4,7 @@
 // data and the words; this only puts them on screen.
 import 'package:flutter/material.dart';
 
+import 'goblin_blow_clips.dart';
 import 'goblin_machine_bench.dart';
 import 'goblin_moment_fx.dart';
 
@@ -21,7 +22,8 @@ class GoblinBenchLayer extends StatefulWidget {
     required this.nowRows,
     required this.tableTitle,
     required this.tableRows,
-    this.pipsBelow = false,
+    required this.tableHeads,
+    this.pipsBelow = true,
   });
 
   final GoblinBenchData data;
@@ -40,8 +42,11 @@ class GoblinBenchLayer extends StatefulWidget {
   final List<GoblinBenchRow> Function() nowRows;
   final List<GoblinBenchRow> Function() tableRows;
 
-  /// The squares go under the machine (a short screen: over it they would
-  /// touch the foes' feet).
+  /// The table's column heads: parts, the figure, the risk.
+  final (String, String, String) tableHeads;
+
+  /// The squares go under the machine (always: a fixed row, the same on every
+  /// screen).
   final bool pipsBelow;
 
   @override
@@ -80,11 +85,7 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                 bench: foot,
                 hero: widget.hero,
                 foe: _foe ?? widget.foeAt(),
-                blow: [
-              if (d.weaponId == 'boom_hammer')
-                for (var i = 0; i < 17; i++)
-                  'assets/visuals/goblin_weapons/blow/boom_hammer_$i.png'
-            ])),
+                clip: goblinBlowClipOf(d.weaponId))),
         Positioned(
             left: widget.left,
             bottom: widget.bottom,
@@ -101,7 +102,9 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                 onTap: () => _card(() => GoblinBenchCard(
                     title: widget.cardTitle, rows: widget.nowRows())),
                 onLongPress: () => _card(() => GoblinBenchCard(
-                    title: widget.tableTitle, rows: widget.tableRows())))),
+                    title: widget.tableTitle,
+                    heads: widget.tableHeads,
+                    rows: widget.tableRows())))),
       ]);
     });
   }

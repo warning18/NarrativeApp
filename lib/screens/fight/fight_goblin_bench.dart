@@ -68,7 +68,7 @@ extension _FightGoblinBench on _FightScreenState {
 
   /// What a shot adds to its figure, in words (the extras), without the
   /// headline; and what a backfire costs the hero.
-  String _goblinExtras(GoblinShot s) {
+  List<String> _goblinExtraList(GoblinShot s) {
     String t(String key, Object n) => tr(ref, key).replaceAll('{n}', '$n');
     String stat(String key, int n) => tr(ref, 'goblin_x_stat')
         .replaceAll('{s}', tr(ref, key))
@@ -85,7 +85,19 @@ extension _FightGoblinBench on _FightScreenState {
       if (s.strength > 0) stat('strength_label', s.strength),
       if (s.dexterity > 0) stat('dexterity_label', s.dexterity),
       if (s.wisdom > 0) stat('wisdom_label', s.wisdom),
-    ].join(', ');
+    ];
+  }
+
+  String _goblinExtras(GoblinShot s) => _goblinExtraList(s).join(', ');
+
+  /// What joins at [n] parts (3, 5 and 7): the extras it has and the step
+  /// before had not, as words; empty elsewhere.
+  String _goblinGain(GoblinMachine m, int n) {
+    if (!goblinExtraAt.contains(n)) return '';
+    final before = _goblinExtraList(m.shotAt(n - 1, backfired: false)).toSet();
+    return _goblinExtraList(m.shotAt(n, backfired: false))
+        .where((w) => !before.contains(w))
+        .join(', ');
   }
 
   String _goblinCosts(GoblinShot s) {
@@ -116,19 +128,33 @@ extension _FightGoblinBench on _FightScreenState {
         value: tr(ref, 'goblin_parts_of')
             .replaceAll('{n}', '${m.parts}')
             .replaceAll('{m}', '${m.maxParts}'),
+        value2: '',
+        note: '',
         lit: false
       ),
-      (label: tr(ref, 'goblin_now'), value: _goblinFigureText(now), lit: true),
-      if (extras.isNotEmpty) (label: '', value: extras, lit: false),
+      (
+        label: tr(ref, 'goblin_now'),
+        value: _goblinFigureText(now),
+        value2: '',
+        note: '',
+        lit: true
+      ),
+      if (extras.isNotEmpty)
+        (label: '', value: extras, value2: '', note: '', lit: false),
       (
         label: tr(ref, 'goblin_backfire_now'),
         value: '${m.riskNow} %',
+        value2: '',
+        note: '',
         lit: true
       ),
-      if (costs.isNotEmpty) (label: '', value: costs, lit: false),
+      if (costs.isNotEmpty)
+        (label: '', value: costs, value2: '', note: '', lit: false),
       (
         label: tr(ref, 'goblin_pays'),
         value: tr(ref, 'goblin_all_parts').replaceAll('{n}', '${m.parts}'),
+        value2: '',
+        note: '',
         lit: false
       ),
     ];
@@ -138,11 +164,22 @@ extension _FightGoblinBench on _FightScreenState {
         for (var i = 1; i <= m.maxParts; i++)
           (
             label: _goblinPartsText(i),
-            value: '${m.shotAt(i, backfired: false).headline.$2}   '
-                '${m.riskAt(i)} %',
+            value: '${m.shotAt(i, backfired: false).headline.$2}',
+            value2: '${m.riskAt(i)} %',
+            note: _goblinGain(m, i),
             lit: i == m.parts
           ),
       ];
+
+  /// The table's column heads: parts, what the figure is, the risk.
+  (String, String, String) _goblinTableHeads(GoblinMachine m) {
+    final kind = m.shotOf(backfired: false).headline.$1;
+    return (
+      tr(ref, 'goblin_parts'),
+      tr(ref, 'goblin_h_${kind.name}'),
+      tr(ref, 'goblin_risk_word'),
+    );
+  }
 
   /// The bench and its shots, in the stage (after the plates): beside the
   /// hero, its foot a little above his plate.
@@ -162,7 +199,8 @@ extension _FightGoblinBench on _FightScreenState {
     final plateLeft = box.width * .22 + halfWidth * sc.k + 4;
     final plateBottom = min(max(heroFeet - 18 * sc.k, far + 70), heroFeet);
     final compact = box.height < 700;
-    final below = compact ? 10.0 : 0.0;
+    // The squares stand in a row under the machine, ten dp, on every screen.
+    const below = 10.0;
     // The machine's foot stands 57 dp over the plate's bottom edge (46 on a
     // short screen, where the squares go under it and Trigger stays clear of
     // the foes' feet); the picture's last three rows are under it.
@@ -186,7 +224,6 @@ extension _FightGoblinBench on _FightScreenState {
                     left: plateLeft,
                     bottom: bottom,
                     hero: hero,
-                    pipsBelow: compact,
                     foeAt: () {
                       final key = api.targetKey();
                       for (final (i, e) in foes.indexed) {
@@ -202,8 +239,8 @@ extension _FightGoblinBench on _FightScreenState {
                         tr(ref, 'goblin_weapon_${_goblinWeaponOf(m.calling)}'),
                     nowRows: () => _goblinNowRows(m),
                     tableTitle:
-                        '${tr(ref, 'goblin_weapon_${_goblinWeaponOf(m.calling)}')}: '
-                        '${tr(ref, 'goblin_by_parts')}',
+                        tr(ref, 'goblin_weapon_${_goblinWeaponOf(m.calling)}'),
+                    tableHeads: _goblinTableHeads(m),
                     tableRows: () => _goblinTableRows(m)));
           }),
     ];

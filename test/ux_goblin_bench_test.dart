@@ -152,12 +152,43 @@ void main() {
     expect(goblinRiskColour(50), fxRed);
   });
 
+  testWidgets('the table has column heads and notes what joins at 3 parts',
+      (t) async {
+    await t.pumpWidget(const MaterialApp(
+        home: Scaffold(
+            body: GoblinBenchCard(title: 'Boom Hammer', heads: (
+      'Parts',
+      'Damage',
+      'Risk'
+    ), rows: [
+      (label: '2 parts', value: '8', value2: '5 %', note: '', lit: false),
+      (
+        label: '3 parts',
+        value: '12',
+        value2: '10 %',
+        note: 'breaks guard',
+        lit: true
+      ),
+    ]))));
+    expect(find.text('Damage'), findsOneWidget);
+    expect(find.text('Risk'), findsOneWidget);
+    expect(find.text('+ breaks guard'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('10 %'), findsOneWidget);
+  });
+
   testWidgets('the card lists its rows, the lit ones picked out', (t) async {
     await t.pumpWidget(const MaterialApp(
         home: Scaffold(
             body: GoblinBenchCard(title: 'Boom Hammer', rows: [
-      (label: 'Parts', value: '4 of 4', lit: false),
-      (label: 'Trigger now', value: '16 damage', lit: true),
+      (label: 'Parts', value: '4 of 4', value2: '', note: '', lit: false),
+      (
+        label: 'Trigger now',
+        value: '16 damage',
+        value2: '',
+        note: '',
+        lit: true
+      ),
     ]))));
     expect(find.text('Boom Hammer'), findsOneWidget);
     expect(find.text('16 damage'), findsOneWidget);

@@ -17813,7 +17813,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'you are weakened',
     AppLanguage.fr: 'vous êtes affaibli'
   },
-  'goblin_risk_word': {AppLanguage.en: 'risk', AppLanguage.fr: 'risque'},
+  'goblin_h_damage': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
+  'goblin_h_arrows': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
+  'goblin_h_poison': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
+  'goblin_h_heal': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
+  'goblin_h_ink': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
+  'goblin_risk_word': {AppLanguage.en: 'Risk', AppLanguage.fr: 'Risque'},
   'heritage_debt_line_cleric': {
     AppLanguage.en:
         'You borrowed {d} health: the enemy you mark shares your wounds. Win the fight and the whole debt is repaid.',

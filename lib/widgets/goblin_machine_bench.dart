@@ -18,7 +18,13 @@ import '../screens/fight/fight_page_style.dart';
 enum GoblinShotKind { damage, arrows, poison, heal, ink }
 
 /// One line of the tap popover or of the long-press table.
-typedef GoblinBenchRow = ({String label, String value, bool lit});
+typedef GoblinBenchRow = ({
+  String label,
+  String value,
+  String value2,
+  String note,
+  bool lit
+});
 
 /// What the bench draws; the fight page builds it from the rule's record.
 class GoblinBenchData {
@@ -173,7 +179,7 @@ class GoblinBench extends StatefulWidget {
     required this.onTrigger,
     required this.onTap,
     required this.onLongPress,
-    this.pipsBelow = false,
+    this.pipsBelow = true,
     this.machineKey,
   });
 
@@ -183,7 +189,8 @@ class GoblinBench extends StatefulWidget {
   final String trigger;
   final VoidCallback onTrigger, onTap, onLongPress;
 
-  /// The squares go under the machine, not over it (a short screen).
+  /// The squares stand in a fixed row just under the machine, the same place
+  /// on every screen (over it they floated at the foes' feet).
   final bool pipsBelow;
 
   /// Lets the page find the machine's place (for the card).
@@ -345,8 +352,7 @@ class _GoblinBenchState extends State<GoblinBench>
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       GoblinRiskPie(risk: d.riskNow),
                       const SizedBox(width: 6),
-                      Text('${d.riskNow}%',
-                          style: fightText(13, goblinRiskColour(d.riskNow))),
+                      Text('${d.riskNow}%', style: fightText(13, fxPaper)),
                     ]))),
           ],
         ]));
@@ -379,36 +385,86 @@ class _Pip extends StatelessWidget {
 }
 
 /// The popover and the table: a small dark card with a title and rows, the
-/// lit rows picked out.
+/// lit rows picked out. A table has two small column heads ([heads]: the
+/// figure's and the risk's) and a row's [GoblinBenchRow.note] under it (what
+/// joins at 3, 5 and 7 parts).
 class GoblinBenchCard extends StatelessWidget {
   const GoblinBenchCard(
-      {super.key, required this.title, required this.rows, this.width = 270});
+      {super.key,
+      required this.title,
+      required this.rows,
+      this.heads,
+      this.width = 270});
   final String title;
   final List<GoblinBenchRow> rows;
+  final (String, String, String)? heads;
   final double width;
 
   @override
-  Widget build(BuildContext context) => Container(
-      width: width,
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-      decoration: BoxDecoration(
-          color: fxShadow.withValues(alpha: .96),
-          border: Border.all(color: fxPaper.withValues(alpha: .6), width: 2),
-          borderRadius: BorderRadius.circular(8)),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Align(
-            alignment: Alignment.centerLeft,
-            child: Text(title, style: fightText(16, fxPaper))),
-        const SizedBox(height: 6),
-        for (final r in rows)
-          Container(
-              color: r.lit ? fxBlood : null,
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Row(children: [
-                Expanded(child: Text(r.label, style: fightText(13, fxPaper))),
-                Text(r.value, style: fightText(13, r.lit ? fxWindUp : fxPaper)),
-              ])),
-      ]));
+  Widget build(BuildContext context) {
+    final dim = fightText(11, fxPaper.withValues(alpha: .6));
+    return Container(
+        width: width,
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        decoration: BoxDecoration(
+            color: fxShadow.withValues(alpha: .96),
+            border: Border.all(color: fxPaper.withValues(alpha: .6), width: 2),
+            borderRadius: BorderRadius.circular(8)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Align(
+              alignment: Alignment.centerLeft,
+              child: Text(title, style: fightText(16, fxPaper))),
+          const SizedBox(height: 4),
+          if (heads case final h?)
+            Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(children: [
+                  Expanded(child: Text(h.$1, style: dim)),
+                  SizedBox(
+                      width: 70,
+                      child:
+                          Text(h.$2, textAlign: TextAlign.right, style: dim)),
+                  SizedBox(
+                      width: 56,
+                      child:
+                          Text(h.$3, textAlign: TextAlign.right, style: dim)),
+                ])),
+          for (final r in rows)
+            Container(
+                color: r.lit ? fxBlood : null,
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Column(children: [
+                  Row(children: [
+                    Expanded(
+                        child: Text(r.label, style: fightText(13, fxPaper))),
+                    if (r.value2.isEmpty)
+                      Flexible(
+                          child: Text(r.value,
+                              textAlign: TextAlign.right,
+                              style: fightText(13, r.lit ? fxWindUp : fxPaper)))
+                    else ...[
+                      SizedBox(
+                          width: 70,
+                          child: Text(r.value,
+                              textAlign: TextAlign.right,
+                              style:
+                                  fightText(13, r.lit ? fxWindUp : fxPaper))),
+                      SizedBox(
+                          width: 56,
+                          child: Text(r.value2,
+                              textAlign: TextAlign.right,
+                              style:
+                                  fightText(13, r.lit ? fxWindUp : fxPaper))),
+                    ],
+                  ]),
+                  if (r.note.isNotEmpty)
+                    Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('+ ${r.note}',
+                            style: fightText(11, fxAffliction))),
+                ])),
+        ]));
+  }
 }
 
 /// Shows [card] over the page, above the bench at [anchor] (global rect);

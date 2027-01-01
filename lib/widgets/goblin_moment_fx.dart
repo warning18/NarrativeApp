@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../screens/fight/fight_page_style.dart';
+import 'goblin_blow_clips.dart';
 
 class GoblinMomentFx extends StatefulWidget {
   const GoblinMomentFx({
@@ -18,7 +19,7 @@ class GoblinMomentFx extends StatefulWidget {
     required this.bench,
     required this.hero,
     required this.foe,
-    this.blow = const [],
+    this.clip,
   });
 
   /// Goes up with each shot; the moment plays once for each.
@@ -33,10 +34,9 @@ class GoblinMomentFx extends StatefulWidget {
   final Offset bench, hero;
   final Offset? foe;
 
-  /// The weapon's own blow, frame by frame (160 x 128 at 1 dp, its foot on the
-  /// canvas's bottom middle), played on the foe; empty: the weapon's picture
-  /// comes down on it instead.
-  final List<String> blow;
+  /// The weapon's own blow (goblin_blow_clips.dart), played on the foe; null:
+  /// the weapon's picture comes down on it instead.
+  final GoblinBlowClip? clip;
 
   @override
   State<GoblinMomentFx> createState() => _GoblinMomentFxState();
@@ -53,7 +53,7 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // The clip's frames ready before the first shot, so it never stutters.
-    for (final f in widget.blow) {
+    for (final f in widget.clip?.frames ?? const <String>[]) {
       precacheImage(AssetImage(f), context);
     }
   }
@@ -64,9 +64,10 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
     if (widget.shotSerial != old.shotSerial && widget.shotSerial > 0) {
       _backfire = widget.backfired;
       _foe = widget.foe;
-      // The clip takes its own time (17 frames, a little over a second).
+      // The clip takes its own time (its frames' durations).
+      final clip = widget.clip;
       _c.duration = Duration(
-          milliseconds: !_backfire && widget.blow.isNotEmpty ? 1100 : 900);
+          milliseconds: !_backfire && clip != null ? clip.totalMs : 900);
       _c.forward(from: 0);
     }
   }
@@ -85,7 +86,7 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
             final t = _c.value;
             if (t == 0 || t == 1) return const SizedBox.expand();
             final foe = _foe;
-            final clip = !_backfire && widget.blow.isNotEmpty;
+            final clip = !_backfire && widget.clip != null;
             return Stack(clipBehavior: Clip.none, children: [
               Positioned.fill(
                   child: CustomPaint(
@@ -96,19 +97,19 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
                           bench: widget.bench,
                           hero: widget.hero,
                           foe: foe))),
-              // The weapon's own blow on the foe, frame by frame.
-              if (!_backfire && foe != null && widget.blow.isNotEmpty)
+              // The weapon's own blow on the foe, frame by frame: its impact
+              // point on the foe's feet.
+              if (clip && foe != null)
                 Positioned(
-                    left: foe.dx - 80,
-                    top: foe.dy - 126,
+                    left: foe.dx - widget.clip!.impact.dx,
+                    top: foe.dy - widget.clip!.impact.dy,
                     child: Image.asset(
-                        widget.blow[(t * widget.blow.length)
-                            .floor()
-                            .clamp(0, widget.blow.length - 1)],
+                        widget.clip!.frames[widget.clip!
+                            .frameAt((t * widget.clip!.totalMs).floor())],
                         filterQuality: FilterQuality.none,
                         gaplessPlayback: true,
-                        width: 160,
-                        height: 128))
+                        width: widget.clip!.size.width,
+                        height: widget.clip!.size.height))
               // The weapon falling on the foe (a shot only).
               else if (!_backfire && foe != null && t < .5)
                 Builder(builder: (context) {
