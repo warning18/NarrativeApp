@@ -215,10 +215,9 @@ extension _FightGoblinBench on _FightScreenState {
           builder: (context, _, __) {
             final m = _goblinMachine();
             if (m == null) return const SizedBox.shrink();
-            final turn = _awaitingDecision && !_rolling && !_over;
             return Positioned.fill(
                 child: GoblinBenchLayer(
-                    data: _goblinData(m, m.canFire && turn),
+                    data: _goblinData(m, api.canFire()),
                     trigger: tr(ref, 'goblin_trigger'),
                     onTrigger: api.fire,
                     left: plateLeft,
@@ -235,11 +234,11 @@ extension _FightGoblinBench on _FightScreenState {
                           ? null
                           : Offset(spots.first.cx, spots.first.feetY);
                     },
-                    cardTitle:
-                        tr(ref, 'goblin_weapon_${_goblinWeaponOf(m.calling)}'),
+                    cardTitle: tr(ref,
+                        'goblin_bench_weapon_${_goblinWeaponOf(m.calling)}'),
                     nowRows: () => _goblinNowRows(m),
-                    tableTitle:
-                        tr(ref, 'goblin_weapon_${_goblinWeaponOf(m.calling)}'),
+                    tableTitle: tr(ref,
+                        'goblin_bench_weapon_${_goblinWeaponOf(m.calling)}'),
                     tableHeads: _goblinTableHeads(m),
                     tableRows: () => _goblinTableRows(m)));
           }),

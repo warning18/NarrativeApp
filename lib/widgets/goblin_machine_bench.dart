@@ -215,6 +215,8 @@ class _GoblinBenchState extends State<GoblinBench>
   void didUpdateWidget(GoblinBench old) {
     super.didUpdateWidget(old);
     if (widget.data.gainSerial != old.data.gainSerial) _pulse.forward(from: 0);
+    // The shot: the "+2" of a part just gained ends before the swing starts.
+    if (widget.data.shotSerial != old.data.shotSerial) _pulse.value = 0;
   }
 
   @override

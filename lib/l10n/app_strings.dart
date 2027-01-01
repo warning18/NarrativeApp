@@ -17845,23 +17845,23 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'by parts',
     AppLanguage.fr: 'par composants'
   },
-  'goblin_weapon_boom_hammer': {
+  'goblin_bench_weapon_boom_hammer': {
     AppLanguage.en: 'Boom Hammer',
     AppLanguage.fr: 'Marteau-Boum'
   },
-  'goblin_weapon_auto_crossbow': {
+  'goblin_bench_weapon_auto_crossbow': {
     AppLanguage.en: 'Auto-Crossbow',
     AppLanguage.fr: 'Arbalète auto'
   },
-  'goblin_weapon_stink_bomb': {
+  'goblin_bench_weapon_stink_bomb': {
     AppLanguage.en: 'Stink Bomb',
     AppLanguage.fr: 'Bombe puante'
   },
-  'goblin_weapon_healing_machine': {
+  'goblin_bench_weapon_healing_machine': {
     AppLanguage.en: 'Healing Machine',
     AppLanguage.fr: 'Machine à soigner'
   },
-  'goblin_weapon_ink_pump': {
+  'goblin_bench_weapon_ink_pump': {
     AppLanguage.en: 'Ink Pump',
     AppLanguage.fr: 'Pompe à encre'
   },

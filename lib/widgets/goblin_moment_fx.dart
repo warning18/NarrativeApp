@@ -100,16 +100,19 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
               // The weapon's own blow on the foe, frame by frame: its impact
               // point on the foe's feet.
               if (clip && foe != null)
-                Positioned(
-                    left: foe.dx - widget.clip!.impact.dx,
-                    top: foe.dy - widget.clip!.impact.dy,
-                    child: Image.asset(
-                        widget.clip!.frames[widget.clip!
-                            .frameAt((t * widget.clip!.totalMs).floor())],
-                        filterQuality: FilterQuality.none,
-                        gaplessPlayback: true,
-                        width: widget.clip!.size.width,
-                        height: widget.clip!.size.height))
+                Builder(builder: (context) {
+                  final c = widget.clip!;
+                  final i = c.frameAt((t * c.totalMs).floor());
+                  final o = c.originOf(i, foe);
+                  return Positioned(
+                      left: o.dx,
+                      top: o.dy,
+                      child: Image.asset(c.frames[i],
+                          filterQuality: FilterQuality.none,
+                          gaplessPlayback: true,
+                          width: c.size.width,
+                          height: c.size.height));
+                })
               // The weapon falling on the foe (a shot only).
               else if (!_backfire && foe != null && t < .5)
                 Builder(builder: (context) {

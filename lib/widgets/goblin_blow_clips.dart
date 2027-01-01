@@ -11,6 +11,8 @@ class GoblinBlowClip {
     required this.durations,
     required this.size,
     required this.impact,
+    this.swingFrames = 0,
+    this.swingShift = Offset.zero,
   });
 
   /// The frames' assets, in order, and how long each stays (ms).
@@ -22,7 +24,17 @@ class GoblinBlowClip {
   final Size size;
   final Offset impact;
 
+  /// The first [swingFrames] frames (the hammer in the air, before it lands)
+  /// are shifted by [swingShift] more, so the head comes down on the foe and
+  /// the swing starts above his head.
+  final int swingFrames;
+  final Offset swingShift;
+
   int get totalMs => durations.fold(0, (a, b) => a + b);
+
+  /// Where frame [i]'s top-left stands, the foe's feet being at [feet].
+  Offset originOf(int i, Offset feet) =>
+      feet - impact + (i < swingFrames ? swingShift : Offset.zero);
 
   /// The frame shown [ms] into the clip.
   int frameAt(int ms) {
@@ -46,7 +58,11 @@ final GoblinBlowClip boomHammerBlow = GoblinBlowClip(
     180, 70, 70, 70, 260, 60, 40, 40, 60, 250, 70, 70, 90, 90, 90, 90, 60 //
   ],
   size: const Size(160, 128),
-  impact: const Offset(80, 116),
+  // The crater's base on the foe's ground line, slabs around his feet; the
+  // swing lifted above his head and moved onto him.
+  impact: const Offset(80, 94),
+  swingFrames: 6,
+  swingShift: const Offset(22, -30),
 );
 
 /// The clip of [weaponId]'s blow, or null (the weapon's own picture comes
