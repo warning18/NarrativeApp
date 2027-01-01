@@ -112,6 +112,7 @@ flutter:
     - assets/visuals/rime/
     - assets/visuals/starters/
     - assets/visuals/tower_plates/
+    - assets/visuals/goblin_weapons/
     - assets/visuals/intro/
     - assets/visuals/enemies/
     - assets/visuals/enemy_ships/

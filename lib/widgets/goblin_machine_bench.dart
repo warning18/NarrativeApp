@@ -1,0 +1,413 @@
+// The goblin's weapon on the fight page (UX, 2.10.567): a small stone
+// machine beside the hero that grows a part for every face kept, a row of
+// squares over it (one a part), the flat red Trigger button with the figure
+// firing now would give, and a pie with the risk of a backfire. A tap says
+// what it would do now, a long press gives the table by parts.
+//
+// This file only draws: the rule (parts, risk, figures) is Core's
+// (lib/combat/goblin_machine.dart) and comes in as [GoblinBenchData]; the
+// pictures are Art's (assets/visuals/goblin_weapons/<weapon>_<n>.png, 96 x 96
+// art px at 1 dp, the mass centred on column 48, resting on row 92).
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../screens/fight/fight_page_style.dart';
+
+/// What firing the weapon now gives, for the mark beside the figure.
+enum GoblinShotKind { damage, arrows, poison, heal, ink }
+
+/// One line of the tap popover or of the long-press table.
+typedef GoblinBenchRow = ({String label, String value, bool lit});
+
+/// What the bench draws; the fight page builds it from the rule's record.
+class GoblinBenchData {
+  const GoblinBenchData({
+    required this.weaponId,
+    required this.parts,
+    required this.maxParts,
+    required this.riskNow,
+    required this.canFire,
+    required this.kind,
+    required this.figure,
+    this.gainSerial = 0,
+    this.lastGain = 1,
+    this.shotSerial = 0,
+    this.lastBackfired = false,
+  });
+
+  /// boom_hammer, auto_crossbow, stink_bomb, healing_machine or ink_pump.
+  final String weaponId;
+
+  /// The parts built (0 to [maxParts]) and the most it can hold (4 to 7).
+  final int parts, maxParts;
+
+  /// The chance of a backfire now, in percent.
+  final int riskNow;
+
+  /// The Trigger button is live (the hero's turn, a part or more, once a turn).
+  final bool canFire;
+
+  /// The one figure the button prints, and what it is.
+  final GoblinShotKind kind;
+  final int figure;
+
+  /// Counters that go up when a part is gained / the weapon fires, so each
+  /// moment plays once; [lastBackfired] says how the last shot went.
+  final int gainSerial, shotSerial, lastGain;
+  final bool lastBackfired;
+}
+
+/// The risk's colour: cream, amber from 20, red from 40.
+Color goblinRiskColour(int risk) => risk >= 40
+    ? fxRed
+    : risk >= 20
+        ? fxAffliction
+        : fxPaper;
+
+/// The pie: a disc with the risk's share filled from twelve o'clock.
+class GoblinRiskPie extends StatelessWidget {
+  const GoblinRiskPie({super.key, required this.risk, this.size = 13});
+  final int risk;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+      size: Size.square(size),
+      painter: _PiePainter(risk.clamp(0, 100) / 100, goblinRiskColour(risk)));
+}
+
+class _PiePainter extends CustomPainter {
+  const _PiePainter(this.share, this.colour);
+  final double share;
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawOval(rect, Paint()..color = fxOutline);
+    if (share > 0) {
+      canvas.drawArc(rect.deflate(1), -pi / 2, 2 * pi * share, true,
+          Paint()..color = colour);
+    }
+    canvas.drawOval(
+        rect.deflate(.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = fxPaper.withValues(alpha: .55));
+  }
+
+  @override
+  bool shouldRepaint(_PiePainter old) =>
+      old.share != share || old.colour != colour;
+}
+
+/// The small mark for what the figure is (none for a blow).
+class GoblinKindMark extends StatelessWidget {
+  const GoblinKindMark({super.key, required this.kind, this.size = 9});
+  final GoblinShotKind kind;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => switch (kind) {
+        GoblinShotKind.damage => const SizedBox.shrink(),
+        _ => CustomPaint(size: Size.square(size), painter: _KindPainter(kind)),
+      };
+}
+
+class _KindPainter extends CustomPainter {
+  const _KindPainter(this.kind);
+  final GoblinShotKind kind;
+
+  // Poison and heal are the goblin's green, ink its blue, arrows the paper.
+  static const _green = Color(0xFF78DC78);
+  static const _blue = Color(0xFF78AAF0);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()..color = kind == GoblinShotKind.ink ? _blue : _green;
+    final u = s.width / 9;
+    switch (kind) {
+      case GoblinShotKind.heal:
+        canvas.drawRect(Rect.fromLTWH(3 * u, 0, 3 * u, 9 * u), p);
+        canvas.drawRect(Rect.fromLTWH(0, 3 * u, 9 * u, 3 * u), p);
+      case GoblinShotKind.poison:
+      case GoblinShotKind.ink:
+        canvas.drawOval(Rect.fromLTWH(u, 3 * u, 7 * u, 6 * u), p);
+        canvas.drawPath(
+            Path()
+              ..moveTo(4.5 * u, 0)
+              ..lineTo(1.5 * u, 4 * u)
+              ..lineTo(7.5 * u, 4 * u)
+              ..close(),
+            p);
+      case GoblinShotKind.arrows:
+        canvas.drawRect(Rect.fromLTWH(0, 4 * u, 7 * u, u), p..color = fxPaper);
+        canvas.drawPath(
+            Path()
+              ..moveTo(9 * u, 4.5 * u)
+              ..lineTo(6 * u, 2 * u)
+              ..lineTo(6 * u, 7 * u)
+              ..close(),
+            p);
+      case GoblinShotKind.damage:
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_KindPainter old) => old.kind != kind;
+}
+
+/// The bench: the machine, its squares, Trigger and the risk.
+class GoblinBench extends StatefulWidget {
+  const GoblinBench({
+    super.key,
+    required this.data,
+    required this.trigger,
+    required this.onTrigger,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final GoblinBenchData data;
+
+  /// The button's word ("Trigger" / "Déclencher").
+  final String trigger;
+  final VoidCallback onTrigger, onTap, onLongPress;
+
+  /// The picture's square (art px = dp) and the column the mass is centred on.
+  static const double picture = 96;
+
+  /// The button's left edge: just off the mass (64 wide at most 4 parts).
+  static const double pillLeft = 86;
+
+  @override
+  State<GoblinBench> createState() => _GoblinBenchState();
+}
+
+class _GoblinBenchState extends State<GoblinBench>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 520));
+
+  @override
+  void didUpdateWidget(GoblinBench old) {
+    super.didUpdateWidget(old);
+    if (widget.data.gainSerial != old.data.gainSerial) _pulse.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  String _picture(GoblinBenchData d) =>
+      'assets/visuals/goblin_weapons/${d.weaponId}_${d.parts.clamp(1, 7)}.png';
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.data;
+    final lit = d.canFire && d.parts > 0;
+    const pipSize = 6.0, pipGap = 3.0;
+    final pipsWidth = d.maxParts * pipSize + (d.maxParts - 1) * pipGap;
+    return SizedBox(
+        key: const Key('goblin_bench'),
+        width: GoblinBench.pillLeft + 120,
+        height: GoblinBench.picture + 14,
+        child: Stack(clipBehavior: Clip.none, children: [
+          // The squares, centred over the weapon (column 48).
+          Positioned(
+              left: GoblinBench.picture / 2 - pipsWidth / 2,
+              top: 0,
+              child: Row(key: const Key('goblin_pips'), children: [
+                for (var i = 0; i < d.maxParts; i++)
+                  Padding(
+                      padding: EdgeInsets.only(
+                          right: i == d.maxParts - 1 ? 0 : pipGap),
+                      child: _Pip(
+                          on: i < d.parts,
+                          fresh: i == d.parts - 1,
+                          pulse: _pulse)),
+              ])),
+          // "+1" (or "+2") rising off the squares when a part clicks in.
+          Positioned(
+              left: GoblinBench.picture / 2 - 14,
+              top: -14,
+              child: IgnorePointer(
+                  child: AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (context, _) {
+                        final t = _pulse.value;
+                        return Opacity(
+                            opacity: t == 0 || t == 1 ? 0 : 1 - t,
+                            child: Transform.translate(
+                                offset: Offset(0, -10 * t),
+                                child: SizedBox(
+                                    width: 28,
+                                    child: Text('+${d.lastGain}',
+                                        key: const Key('goblin_gain'),
+                                        textAlign: TextAlign.center,
+                                        style: fightText(13, fxPaper)))));
+                      }))),
+          // The machine: a tap, a long press, a flash when a part clicks in.
+          Positioned(
+              left: 0,
+              top: 14,
+              width: GoblinBench.picture,
+              height: GoblinBench.picture,
+              child: GestureDetector(
+                  key: const Key('goblin_machine'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onTap,
+                  onLongPress: widget.onLongPress,
+                  child: AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (context, _) {
+                        final t = _pulse.value;
+                        final flash = t == 0 || t == 1 ? 0.0 : sin(t * pi);
+                        Widget img = Image.asset(_picture(d),
+                            filterQuality: FilterQuality.none,
+                            gaplessPlayback: true,
+                            width: GoblinBench.picture,
+                            height: GoblinBench.picture);
+                        if (flash > 0) {
+                          img = ColorFiltered(
+                              colorFilter: ColorFilter.mode(
+                                  fxPaper.withValues(alpha: .55 * flash),
+                                  BlendMode.srcATop),
+                              child: img);
+                        }
+                        return Opacity(
+                            opacity: d.parts == 0 ? .2 : 1,
+                            child: Transform.translate(
+                                offset: Offset(0, -2 * flash), child: img));
+                      }))),
+          if (d.parts > 0) ...[
+            // Trigger: flat red, the figure and what it is; dim when it cannot.
+            Positioned(
+                left: GoblinBench.pillLeft,
+                top: 14 + 24,
+                child: Opacity(
+                    opacity: lit ? 1 : .45,
+                    child: GestureDetector(
+                        key: const Key('goblin_trigger'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: lit ? widget.onTrigger : null,
+                        child: Container(
+                            height: 30,
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            color: fxRed,
+                            alignment: Alignment.center,
+                            child:
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text('${widget.trigger} ${d.figure}',
+                                  style: fightText(14, Colors.white)),
+                              if (d.kind != GoblinShotKind.damage) ...[
+                                const SizedBox(width: 5),
+                                GoblinKindMark(kind: d.kind),
+                              ],
+                            ]))))),
+            // The risk: a pie and the percentage.
+            Positioned(
+                left: GoblinBench.pillLeft,
+                top: 14 + 24 + 36,
+                child: Container(
+                    key: const Key('goblin_risk'),
+                    height: 22,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                        color: fxBacking,
+                        border:
+                            Border.all(color: fxPaper.withValues(alpha: .4)),
+                        borderRadius: BorderRadius.circular(6)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      GoblinRiskPie(risk: d.riskNow),
+                      const SizedBox(width: 6),
+                      Text('${d.riskNow}%',
+                          style: fightText(13, goblinRiskColour(d.riskNow))),
+                    ]))),
+          ],
+        ]));
+  }
+}
+
+class _Pip extends StatelessWidget {
+  const _Pip({required this.on, required this.fresh, required this.pulse});
+  final bool on, fresh;
+  final Animation<double> pulse;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: pulse,
+      builder: (context, _) {
+        final hot = fresh && on && pulse.value > 0 && pulse.value < 1;
+        return Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+                color: on ? fxPaper.withValues(alpha: .8) : fxBacking,
+                border: Border.all(
+                    width: 1,
+                    color: hot
+                        ? Colors.white
+                        : on
+                            ? fxOutline
+                            : fxPaper.withValues(alpha: .4))));
+      });
+}
+
+/// The popover and the table: a small dark card with a title and rows, the
+/// lit rows picked out.
+class GoblinBenchCard extends StatelessWidget {
+  const GoblinBenchCard(
+      {super.key, required this.title, required this.rows, this.width = 270});
+  final String title;
+  final List<GoblinBenchRow> rows;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Container(
+      width: width,
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+          color: fxShadow.withValues(alpha: .96),
+          border: Border.all(color: fxPaper.withValues(alpha: .6), width: 2),
+          borderRadius: BorderRadius.circular(8)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Align(
+            alignment: Alignment.centerLeft,
+            child: Text(title, style: fightText(16, fxPaper))),
+        const SizedBox(height: 6),
+        for (final r in rows)
+          Container(
+              color: r.lit ? fxBlood : null,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Row(children: [
+                Expanded(child: Text(r.label, style: fightText(13, fxPaper))),
+                Text(r.value, style: fightText(13, r.lit ? fxWindUp : fxPaper)),
+              ])),
+      ]));
+}
+
+/// Shows [card] over the page, above the bench at [anchor] (global rect);
+/// a tap anywhere closes it.
+Future<void> showGoblinBenchCard(
+        BuildContext context, Rect anchor, Widget card) =>
+    showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: 'goblin',
+        barrierColor: Colors.transparent,
+        transitionDuration: const Duration(milliseconds: 120),
+        pageBuilder: (ctx, _, __) {
+          final size = MediaQuery.sizeOf(ctx);
+          return Stack(children: [
+            Positioned(
+                left: anchor.left.clamp(8.0, max(8.0, size.width - 290)),
+                bottom: size.height - anchor.top + 6,
+                child: Material(type: MaterialType.transparency, child: card)),
+          ]);
+        });
