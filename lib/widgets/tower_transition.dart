@@ -37,6 +37,10 @@ const int _plainMs = 300;
 /// bonfire's scene: the fire right of the seated hero, near the foot).
 const Alignment towerRevealCentre = Alignment(-0.36, 0.86);
 
+/// While the climb's dark comes down over the floor page (from the tap on
+/// Fight until the fight's page is pushed): the floor page refuses Back then.
+final ValueNotifier<bool> towerClimbing = ValueNotifier(false);
+
 /// Tests: every step's length at zero (the flow, not the look).
 bool towerTransitionsOff = false;
 

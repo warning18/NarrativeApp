@@ -157,16 +157,6 @@ Future<TowerFightResult?> towerFightFor(
   // The pre-battle screen open: saved, so that leaving the app and coming
   // back opens it again (TowerRun.fightOpen). The run as it was comes back
   // on Back before the first roll; the fight's result replaces it after.
-  if (!run.fightOpen) {
-    await ref
-        .read(towerProvider.notifier)
-        .setRun(run.copyWith(fightOpen: true));
-    if (!context.mounted) return null;
-  }
-  ref.read(combatActiveProvider.notifier).state = true;
-  // The floor's dice, seeded (towerFightSeedOf): a fight started again after
-  // the app closed rolls the same.
-  ref.read(fightSeedProvider.notifier).state = towerFightSeedOf(run);
   // The death moment's line, known once the fight's loss is saved.
   String? deathKey;
   // What the win shows: the sealed packets the next page offers, and the coins.
@@ -202,13 +192,39 @@ Future<TowerFightResult?> towerFightFor(
   // Its picture decodes while the dark comes down (a slow one waits 0.4 s
   // more at most; not at all when the steps are off, as in tests).
   final decoded = towerTransitionsOff ? null : FightPlateImages.ready(plate);
-  final lift = await towerClimb(context, descent: run.isDescent);
-  if (decoded != null) {
-    await decoded.timeout(const Duration(milliseconds: 400), onTimeout: () {});
-  }
-  if (!context.mounted) {
-    lift();
-    return null;
+  // Back does nothing while the dark comes down (the floor page reads it):
+  // the page stays, and the fight opens over it.
+  towerClimbing.value = true;
+  late final VoidCallback lift;
+  try {
+    lift = await towerClimb(context, descent: run.isDescent);
+    if (decoded != null) {
+      await decoded.timeout(const Duration(milliseconds: 400),
+          onTimeout: () {});
+    }
+    if (!context.mounted) {
+      lift();
+      return null;
+    }
+    // Only now, the fight about to open, is it one (nothing to undo if the
+    // page went during the dark): saved as open, so leaving the app and
+    // coming back opens it again (TowerRun.fightOpen); the run as it was
+    // comes back on Back before the first roll.
+    if (!run.fightOpen) {
+      await ref
+          .read(towerProvider.notifier)
+          .setRun(run.copyWith(fightOpen: true));
+      if (!context.mounted) {
+        lift();
+        return null;
+      }
+    }
+    ref.read(combatActiveProvider.notifier).state = true;
+    // The floor's dice, seeded (towerFightSeedOf): a fight started again
+    // after the app closed rolls the same.
+    ref.read(fightSeedProvider.notifier).state = towerFightSeedOf(run);
+  } finally {
+    towerClimbing.value = false;
   }
   final route = TowerFightRoute<bool>(
     plate: plate,

@@ -1141,7 +1141,7 @@ class FightNextBlowTile extends StatelessWidget {
       _NextBlow(next, turns: turns, stopped: stopped, eased: eased);
 }
 
-/// A status: its icon and its count; a long press names it.
+/// A status: its icon and its count; a tap names it.
 /// The hero's shield: the armour meter ("12/16", "12 → 8" with what the
 /// blows leave of it) or, with no meter ([max] 0), the flat armour.
 class FightArmourChip extends StatelessWidget {
