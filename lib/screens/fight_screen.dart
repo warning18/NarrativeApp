@@ -584,6 +584,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The party's mana pool this fight -- seeded from the session, moved by
   /// Mana faces and casts, written back through `setMana` as it moves.
   int _mana = 0;
+
+  /// The mana the counter shows while the Ink Pump's jet is in the air (the
+  /// ink counts up on its impact frame); null: the real one.
+  int? _manaHold;
   int _maxMana = 0;
 
   /// The Drawer's core (drawer_core.dart): whether the hero pours a Mana

@@ -106,6 +106,19 @@ extension _FightGoblin on _FightScreenState {
     if (shot.ink > 0 || shot.inkLost > 0) {
       final before = _mana;
       _mana = min(_maxMana, _mana + shot.ink);
+      // The counter waits for the jet's crescent, then counts up.
+      if (shot.ink > 0 && !shot.backfired && _hpLag) {
+        final ms = goblinImpactMs('ink_pump');
+        final pace = max(0.1, _foeTime(1000).inMilliseconds / 1000);
+        _manaHold = before;
+        _hpTimers['goblin_mana']?.cancel();
+        _hpTimers['goblin_mana'] =
+            Timer(Duration(milliseconds: (ms / pace).round()), () {
+          _hpTimers.remove('goblin_mana');
+          _manaHold = null;
+          if (mounted) _update(() {});
+        });
+      }
       if (shot.ink > 0) {
         say('goblin_shot_ink_log', _LogKind.mana, n: _mana - before);
       }

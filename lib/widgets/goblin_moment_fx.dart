@@ -98,7 +98,8 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
       _still = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
       final clip = _clip;
       _c.duration = Duration(
-          milliseconds: _still ? 450 : clip?.playMs(_foes.length) ?? 900);
+          milliseconds:
+              _still ? 450 : clip?.playMs(_foes.length, parts: _parts) ?? 900);
       _c.forward(from: 0);
     }
   }
@@ -107,6 +108,19 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
   void dispose() {
     _c.dispose();
     super.dispose();
+  }
+
+  /// A frame drawn with its [GoblinBlowClip.wrapCentre] on [centre].
+  Widget _wrapImage(GoblinBlowClip c, int i, Offset centre) {
+    final o = centre - c.wrapCentre;
+    return Positioned(
+        left: o.dx,
+        top: o.dy,
+        child: Image.asset(c.frames[i],
+            filterQuality: FilterQuality.none,
+            gaplessPlayback: true,
+            width: c.size.width,
+            height: c.size.height));
   }
 
   Widget _clipImage(GoblinBlowClip c, int i, Offset anchor,
@@ -217,7 +231,10 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
               // The weapon's own blow, frame by frame: its impact point on
               // the foe's feet (or on the bench's foot).
               if (c != null && anchor != null)
-                _clipImage(c, c.frameAt(ms.floor()), anchor),
+                if (c.wrapFrom >= 0 && c.frameAt(ms.floor()) >= c.wrapFrom)
+                  _wrapImage(c, c.frameAt(ms.floor()), widget.hero)
+                else
+                  _clipImage(c, c.frameAt(ms.floor()), anchor),
               if (c != null && !_backfire) ..._bolts(c, ms),
               // The weapon falling on the foe (a shot with no clip).
               if (c == null && !_backfire && foe != null && t < .5)

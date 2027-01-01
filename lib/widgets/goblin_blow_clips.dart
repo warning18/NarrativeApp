@@ -19,6 +19,8 @@ class GoblinBlowClip {
     this.onBench = false,
     this.spread = false,
     this.fadeMs = 0,
+    this.wrapFrom = -1,
+    this.wrapCentre = Offset.zero,
     this.bolt,
     this.muzzle = Offset.zero,
   });
@@ -52,18 +54,31 @@ class GoblinBlowClip {
   /// last frame fading out over [fadeMs].
   final bool spread;
   final int fadeMs;
+
+  /// From this frame on the clip is drawn on the hero (the Healing Machine's
+  /// steam wraps whoever it heals), its [wrapCentre] on the hero's middle;
+  /// before it, on the bench. -1: always on the bench.
+  final int wrapFrom;
+  final Offset wrapCentre;
   static const int spreadStaggerMs = 70;
 
   /// The whole moment's length for [foes] foes.
-  int playMs(int foes) =>
-      totalMs + fadeMs + (spread ? spreadStaggerMs * max(foes - 1, 0) : 0);
+  int playMs(int foes, {int parts = 1}) {
+    final int own = totalMs +
+        fadeMs +
+        (spread ? spreadStaggerMs * max<int>(foes - 1, 0) : 0);
+    if (bolt == null) return own;
+    // The bolts may still be flying when the turn is over.
+    return max<int>(own,
+        boltsFromMs + boltStaggerMs * (max<int>(parts, 1) - 1) + boltFlightMs);
+  }
 
   /// A clip that fires bolts (the crossbow): the bolt's picture and the
   /// muzzle's place in the frame; one bolt flies per part, from
   /// [GoblinBlowClip.boltsFromMs] after the shot.
   final String? bolt;
   final Offset muzzle;
-  static const int boltsFromMs = 400;
+  static const int boltsFromMs = 260;
   static const int boltStaggerMs = 50;
   static const int boltFlightMs = 260;
 
@@ -121,28 +136,44 @@ final GoblinBlowClip stinkBombCloud = GoblinBlowClip(
   fadeMs: 220,
 );
 
-/// The Auto-Crossbow: the weapon turns up on its bench; a bolt flies for each
-/// part, drawn by [GoblinMomentFx].
+/// The Auto-Crossbow: the weapon turns up on its bench and recoils (Art's
+/// frames, no bolts); the game fires the bolts, one for each part.
 final GoblinBlowClip autoCrossbowVolley = GoblinBlowClip(
-  frames: [for (var i = 0; i < 10; i++) '$_blow/auto_crossbow_$i.png'],
-  durations: const [150, 110, 70, 70, 70, 70, 70, 120, 120, 150],
+  frames: [for (var i = 0; i < 6; i++) '$_blow/auto_crossbow_$i.png'],
+  durations: const [150, 110, 70, 70, 110, 150],
   size: const Size(160, 128),
   impact: const Offset(80, 116),
   impactFrame: 4,
   onBench: true,
   bolt: '$_blow/crossbow_bolt.png',
-  muzzle: const Offset(118, 22),
+  muzzle: const Offset(99, 58),
+);
+
+/// The Ink Pump: the pump on its bench throws an ink wave (Art's jet); the
+/// crescent is the impact.
+final GoblinBlowClip inkPumpJet = GoblinBlowClip(
+  frames: [for (var i = 0; i < 9; i++) '$_blow/ink_pump_$i.png'],
+  durations: const [150, 90, 70, 250, 90, 90, 90, 120, 120],
+  size: const Size(160, 128),
+  // The pump itself stands a little left of the frame's middle.
+  impact: const Offset(51, 116),
+  impactFrame: 3,
+  onBench: true,
 );
 
 /// The Healing Machine: it steams on its bench, the heal on the hero at the
 /// steam's full frame (Art's).
 final GoblinBlowClip healingMachineSteam = GoblinBlowClip(
+  // Frames 0 to 2: the machine and the puff at its chimney, on the bench;
+  // 3 to 8: the steam's big masses alone, centred on the hero.
   frames: [for (var i = 0; i < 9; i++) '$_blow/healing_machine_$i.png'],
   durations: const [150, 90, 90, 90, 250, 90, 90, 90, 120],
   size: const Size(160, 128),
   impact: const Offset(80, 116),
   impactFrame: 4,
   onBench: true,
+  wrapFrom: 3,
+  wrapCentre: const Offset(69, 40),
 );
 
 GoblinBlowClip _backfire(String name, int n, List<int> ms) => GoblinBlowClip(
@@ -175,6 +206,7 @@ GoblinBlowClip? goblinBlowClipOf(String weaponId) => switch (weaponId) {
       'stink_bomb' => stinkBombCloud,
       'auto_crossbow' => autoCrossbowVolley,
       'healing_machine' => healingMachineSteam,
+      'ink_pump' => inkPumpJet,
       _ => null,
     };
 
