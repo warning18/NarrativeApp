@@ -349,7 +349,7 @@ def make_all2(out='art/handoff/people-faces'):
             for v in (1,2,3):
                 nid=i if v==1 else f'{i}_{v}'
                 for size in (16,32,64):
-                    if size==64 and v==1 and i!='ranger_goblin_arrows': im=load64(i)
+                    if size==64 and v==1: im=load64(i)
                     else:
                         im=goblin_version2(i,v,size) if not(size==64 and i!='ranger_goblin_arrows') else goblin_full64(i,v)
                     save(im,nid,size)
