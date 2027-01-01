@@ -516,7 +516,7 @@ class GoblinBenchCard extends StatelessWidget {
       required this.title,
       required this.rows,
       this.heads,
-      this.width = 270});
+      this.width = 310});
   final String title;
   final List<GoblinBenchRow> rows;
   final (String, String, String)? heads;
@@ -537,69 +537,79 @@ class GoblinBenchCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(title, style: fightText(16, fxPaper))),
           const SizedBox(height: 4),
-          if (heads case final h?)
-            Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(children: [
-                  Expanded(child: Text(h.$1, style: dim)),
-                  SizedBox(
-                      width: 70,
-                      child:
-                          Text(h.$2, textAlign: TextAlign.right, style: dim)),
-                  SizedBox(
-                      width: 56,
-                      child:
-                          Text(h.$3, textAlign: TextAlign.right, style: dim)),
-                ])),
-          for (final r in rows)
-            Container(
-                color: r.lit ? fxBlood : null,
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: Column(children: [
-                  Row(children: [
-                    if (r.value2.isEmpty) ...[
-                      // Label column, then the figures and the effect lines,
-                      // all left-aligned on one edge.
-                      SizedBox(
-                          width: 112,
-                          child: Text(r.label, style: fightText(13, fxPaper))),
-                      Expanded(
-                          child: Text.rich(
-                              TextSpan(children: [
-                                TextSpan(text: r.value),
-                                if (r.mark != null)
-                                  WidgetSpan(
-                                      alignment: PlaceholderAlignment.middle,
-                                      child: Padding(
-                                          padding:
-                                              const EdgeInsets.only(left: 5),
-                                          child:
-                                              GoblinKindMark(kind: r.mark!))),
-                              ]),
-                              style: fightText(13, r.lit ? fxWindUp : fxPaper)))
-                    ] else ...[
-                      Expanded(
-                          child: Text(r.label, style: fightText(13, fxPaper))),
-                      SizedBox(
-                          width: 70,
-                          child: Text(r.value,
-                              textAlign: TextAlign.right,
-                              style:
-                                  fightText(13, r.lit ? fxWindUp : fxPaper))),
-                      SizedBox(
-                          width: 56,
-                          child: Text(r.value2,
-                              textAlign: TextAlign.right,
-                              style:
-                                  fightText(13, r.lit ? fxWindUp : fxPaper))),
-                    ],
-                  ]),
-                  if (r.note.isNotEmpty)
-                    Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text('+ ${r.note}',
-                            style: fightText(11, fxAffliction))),
-                ])),
+          // The lines scroll when the card is taller than the room above the
+          // bench (French at a large text size).
+          Flexible(
+              child: SingleChildScrollView(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (heads case final h?)
+              Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(children: [
+                    Expanded(child: Text(h.$1, style: dim)),
+                    SizedBox(
+                        width: 70,
+                        child:
+                            Text(h.$2, textAlign: TextAlign.right, style: dim)),
+                    SizedBox(
+                        width: 56,
+                        child:
+                            Text(h.$3, textAlign: TextAlign.right, style: dim)),
+                  ])),
+            for (final r in rows)
+              Container(
+                  color: r.lit ? fxBlood : null,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  child: Column(children: [
+                    Row(children: [
+                      if (r.value2.isEmpty) ...[
+                        // Label column, then the figures and the effect lines,
+                        // all left-aligned on one edge.
+                        SizedBox(
+                            width: 112,
+                            child:
+                                Text(r.label, style: fightText(13, fxPaper))),
+                        Expanded(
+                            child: Text.rich(
+                                TextSpan(children: [
+                                  TextSpan(text: r.value),
+                                  if (r.mark != null)
+                                    WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: Padding(
+                                            padding:
+                                                const EdgeInsets.only(left: 5),
+                                            child:
+                                                GoblinKindMark(kind: r.mark!))),
+                                ]),
+                                style:
+                                    fightText(13, r.lit ? fxWindUp : fxPaper)))
+                      ] else ...[
+                        Expanded(
+                            child:
+                                Text(r.label, style: fightText(13, fxPaper))),
+                        SizedBox(
+                            width: 70,
+                            child: Text(r.value,
+                                textAlign: TextAlign.right,
+                                style:
+                                    fightText(13, r.lit ? fxWindUp : fxPaper))),
+                        SizedBox(
+                            width: 56,
+                            child: Text(r.value2,
+                                textAlign: TextAlign.right,
+                                style:
+                                    fightText(13, r.lit ? fxWindUp : fxPaper))),
+                      ],
+                    ]),
+                    if (r.note.isNotEmpty)
+                      Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text('+ ${r.note}',
+                              style: fightText(11, fxAffliction))),
+                  ])),
+          ])))
         ]));
   }
 }
@@ -618,8 +628,19 @@ Future<void> showGoblinBenchCard(
           final size = MediaQuery.sizeOf(ctx);
           return Stack(children: [
             Positioned(
-                left: anchor.left.clamp(8.0, max(8.0, size.width - 290)),
+                left: anchor.left.clamp(8.0, max(8.0, size.width - 318)),
                 bottom: size.height - anchor.top + 6,
-                child: Material(type: MaterialType.transparency, child: card)),
+                // No taller than the room above the bench (under the status
+                // bar); the card's lines scroll past that.
+                child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                        maxHeight: max(
+                            120.0,
+                            anchor.top -
+                                6 -
+                                MediaQuery.paddingOf(ctx).top -
+                                8)),
+                    child: Material(
+                        type: MaterialType.transparency, child: card))),
           ]);
         });
