@@ -175,12 +175,10 @@ class _SimFight {
   final int goblinParts;
 
   /// The machine's turn and fight (sim_goblin.dart): its block, added once
-  /// the round's own is set; the next guard halved; the stats it lent.
+  /// the round's own is set; the stats it lent.
   int goblinBlock = 0;
-  bool goblinGuardHalved = false;
   int goblinDamageLent = 0;
   int goblinDexLent = 0;
-  int goblinHealLent = 0;
 
   /// The troll's sky carried in (rules 39): night when true.
   final bool peopleTrollNight;
@@ -438,7 +436,9 @@ class _SimFight {
   int healed(HealSource source, int raw,
       {bool noHealFaces = false, int? round}) {
     // The Healing Machine's Wisdom (rules 40): every heal of the hero's.
-    if (raw > 0 && source != HealSource.potion) raw += goblinHealLent;
+    if (raw > 0 && source != HealSource.potion) {
+      raw += people?.machine?.healLent ?? 0;
+    }
     final healing = healDealt(
       source: source,
       raw: raw,

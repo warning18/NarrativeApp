@@ -1083,11 +1083,14 @@ class PeopleFightApi {
     required this.targetKey,
     required this.swellExtra,
     this.heroPreview = _noHeroPreview,
-    this.fire = _noFire,
+    this.canFire = _never,
+    this.fire = _nothing,
   });
 
+  static bool _never() => false;
+  static void _nothing() {}
+
   static PeopleHeroPreview? _noHeroPreview() => null;
-  static void _noFire() {}
 
   final PeopleFight state;
   final Listenable changes;
@@ -1115,8 +1118,10 @@ class PeopleFightApi {
   /// count both already).
   final PeopleHeroPreview? Function() heroPreview;
 
-  /// The goblin's Trigger (rules 40): fires the machine once this turn (the
-  /// fight fills it in; the button only calls it).
+  /// The goblin's machine (rules 40, [PeopleFight.machine]): whether the
+  /// hero may fire now (their turn, no roll moving, a part at least, not
+  /// fired yet), and firing: the whole shot.
+  final bool Function() canFire;
   final void Function() fire;
 }
 
@@ -1127,6 +1132,18 @@ PeopleFightApi? peopleFightApi;
 /// screen writes it, the climb keeps it: TowerRun.goblinUses); null with
 /// no goblin fight since it was taken.
 int? peopleGoblinUsesLeft;
+
+/// The goblin's machine's parts as the last fight left them (rules 40; the
+/// fight screen writes it, the climb keeps it: TowerRun.goblinParts); null
+/// with no machine since it was taken.
+int? goblinPartsLeft;
+
+/// [goblinPartsLeft], taken (it is cleared).
+int? takeGoblinParts() {
+  final left = goblinPartsLeft;
+  goblinPartsLeft = null;
+  return left;
+}
 
 /// The troll's sky as the last fight left it (night: true); the fight
 /// screen writes it, the climb keeps it (TowerRun.trollNight); null with no

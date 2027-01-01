@@ -369,6 +369,8 @@ class TowerFloor {
           TowerOathTerms? oath,
           double foeHealthTimes = 1.0,
           int peopleGoblinUses = 0,
+          bool goblinMachine = false,
+          int goblinParts = 0,
           bool peopleTrollNight = false,
           int peopleVoidkinDebt = 0}) =>
       EncounterModifiers(
@@ -409,6 +411,8 @@ class TowerFloor {
         towerOath: oath,
         foeHealthTimes: foeHealthTimes,
         peopleGoblinUses: peopleGoblinUses,
+        goblinMachine: goblinMachine,
+        goblinParts: goblinParts,
         peopleTrollNight: peopleTrollNight,
         peopleVoidkinDebt: peopleVoidkinDebt,
         // A gentler start (tower_gentle_start.dart).

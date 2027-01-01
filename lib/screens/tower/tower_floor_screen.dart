@@ -770,6 +770,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           // The goblin's count, the troll's sky and the voidkin's debt
           // (rules 39), carried to the next fight in the fight's result.
           goblinUses: result.goblinUses,
+          goblinParts: result.goblinParts,
           trollNight: result.trollNight,
           voidkinDebt: result.voidkinDebt);
       // The fight's damage and the floor's recovery, for the move's change.

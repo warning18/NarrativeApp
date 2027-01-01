@@ -48,6 +48,7 @@ class GoblinNumbers {
     required this.spell,
     this.weaken = 25,
     this.hurt = const [0, 4, 8],
+    this.inkLost = const [1, 2, 99],
     this.strength = 2,
     this.dexterity = 2,
     this.wisdom = 2,
@@ -71,6 +72,9 @@ class GoblinNumbers {
   final int weaken;
   final List<int> hurt;
 
+  /// The ink the pump's backfire costs.
+  final List<int> inkLost;
+
   /// The stat an extra lends for the fight.
   final int strength;
   final int dexterity;
@@ -88,12 +92,33 @@ const GoblinNumbers goblinFirstNumbers = GoblinNumbers(
   spell: [0, 0, 3, 3, 6, 6, 10],
 );
 
+/// The figures as tuned (docs/simulation/goblin-machine-study.md).
+const GoblinNumbers goblinTunedNumbers = GoblinNumbers(
+  risk: [0, 5, 15, 25, 35, 45, 55],
+  hammer: [1, 5, 10, 15, 20, 26, 34],
+  arrow: [1, 2, 4, 5, 5, 5, 5],
+  stink: [1, 1, 2, 3, 3, 4, 5],
+  heal: [1, 2, 5, 8, 10, 13, 16],
+  ink: [0, 0, 1, 1, 2, 2, 3],
+  spell: [0, 1, 1, 3, 4, 6, 8],
+  weaken: 15,
+  hurt: [0, 3, 6],
+  inkLost: [2, 3, 99],
+);
+
 /// The numbers in play (the studies change them).
-GoblinNumbers goblinNumbers = goblinFirstNumbers;
+GoblinNumbers goblinNumbers = goblinTunedNumbers;
 
 const int goblinStinkTurns = 3;
 const int goblinStinkLongTurns = 5;
 const int goblinHealBlock = 5;
+
+/// What the Healing Machine heals past full becomes block this turn, at
+/// most this much.
+const int goblinOverhealBlockMost = 6;
+
+int goblinOverhealBlock(int heal, int missing) =>
+    min(goblinOverhealBlockMost, max(0, heal - missing));
 
 /// What a backfire costs the hero, by [goblinMalusStep].
 const List<int> goblinHammerHurt = [2, 4, 7];
@@ -101,7 +126,6 @@ const int goblinHammerWeak = 2;
 const int goblinAimLost = 1;
 const List<int> goblinStinkHurt = [1, 2, 3];
 const List<int> goblinFoesHealed = [3, 6, 10];
-const List<int> goblinInkLost = [1, 2, 99];
 
 /// What the one figure on the button counts.
 enum GoblinFigure { damage, arrows, poison, heal, ink }
@@ -215,6 +239,19 @@ class GoblinMachine {
   /// Fired this turn already.
   bool fired = false;
 
+  /// What the fight's shots lent every heal, and the next guard halved (the
+  /// hammer's backfire).
+  int healLent = 0;
+  bool guardHalved = false;
+
+  /// A face's [guard]: halved while [guardHalved], which it spends unless
+  /// [peek] (the preview).
+  int guardOf(int guard, {bool peek = false}) {
+    if (guard <= 0 || !guardHalved) return guard;
+    if (!peek) guardHalved = false;
+    return (guard + 1) ~/ 2;
+  }
+
   /// The last shot, and the last parts gained (from [partsBefore]), for the
   /// page's animations: each serial goes up as one comes.
   GoblinShot? lastShot;
@@ -299,9 +336,10 @@ class GoblinMachine {
       'mage' => GoblinShot(
           parts: parts,
           backfired: backfired,
-          ink: half(n.ink[i]),
+          // Half a drop is none.
+          ink: backfired ? n.ink[i] ~/ 2 : n.ink[i],
           spellBonus: backfired ? 0 : n.spell[i],
-          inkLost: backfired ? goblinInkLost[step] : 0,
+          inkLost: backfired ? n.inkLost[step] : 0,
         ),
       _ => GoblinShot(
           parts: parts,

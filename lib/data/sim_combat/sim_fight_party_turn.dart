@@ -1450,7 +1450,9 @@ extension _SimFightPartyTurn on _SimFight {
     overhealed(heal, current: currentOf(mended), full: maxOf(mended));
     mend(mended, heal);
     // The High Ground: what the face blocks, before the parry and the meter.
-    final faceBlock = _goblinGuard(highGround(result.blockAmount));
+    final faceBlock =
+        people?.machine?.guardOf(highGround(result.blockAmount)) ??
+            highGround(result.blockAmount);
     // A Defend face meets the strongest blow coming at it as a parry,
     // worth half again as much, instead of guarding the first to strike.
     var parried = false;

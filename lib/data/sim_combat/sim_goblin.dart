@@ -12,8 +12,11 @@ int simGoblinRiskCut = 0;
 /// 0, never.
 int simGoblinFireAt = 3;
 
-/// Studies: what the Healing Machine heals past full feeds the Watchfire.
-bool simGoblinFeedsFire = false;
+/// The bot plays by the situation in place of [simGoblinFireAt]: three parts
+/// are its plan; it builds a fourth while it stands well and the foes hold
+/// more health than the shot, and fires two when a big blow or low health
+/// presses.
+bool simGoblinSituation = false;
 
 /// The bot reads the fight: it fires sooner when the shot fells the foe its
 /// die would leave standing, and keeps its parts when its die alone ends the
@@ -35,7 +38,7 @@ extension _SimGoblin on _SimFight {
   /// The hero's turn, before the die: the bot fires or builds.
   void _goblinTurn() {
     final m = people?.machine;
-    if (m == null) return;
+    if (m == null || stunned) return;
     _peopleStat('machineTurns');
     if (!m.canFire || simGoblinFireAt <= 0 || _foesStanding == 0) return;
     if (!_goblinFires(m)) return;
@@ -57,24 +60,29 @@ extension _SimGoblin on _SimFight {
         blow >= aim.health + aim.guard) {
       return false;
     }
-    final ready = m.parts >= min(simGoblinFireAt, m.maxParts);
     final shot = m.shotOf(backfired: false);
+    final ready = simGoblinSituation
+        ? _goblinPressed(m, shot)
+        : m.parts >= min(simGoblinFireAt, m.maxParts);
     switch (m.calling) {
       case 'cleric':
-        // Worth it while most of the heal lands.
+        // What it heals past full is block: worth it once the plan is met,
+        // or sooner when the hero is low and all of it heals.
         final missing = c.maxHealth - c.currentHealth;
-        if (simGoblinFeedsFire && ready) return true;
-        return missing >= shot.heal * (ready ? .75 : 1.0) &&
-            (ready || c.currentHealth * 4 < c.maxHealth);
+        return ready ||
+            (simGoblinReads &&
+                c.currentHealth * 4 < c.maxHealth &&
+                missing >= shot.heal);
       case 'mage':
         return ready && c.maxMana - c.mana >= shot.ink;
       case 'rogue':
         return ready &&
-            ens.any((e) =>
-                e.isAlive &&
-                !e.statusEffects.any((s) =>
-                    s.type == StatusEffectType.poison &&
-                    s.magnitude >= shot.poison));
+            (simGoblinFireAt == 1 && !simGoblinSituation ||
+                ens.any((e) =>
+                    e.isAlive &&
+                    !e.statusEffects.any((s) =>
+                        s.type == StatusEffectType.poison &&
+                        s.magnitude >= shot.poison)));
       default:
         if (ready) return true;
         if (!simGoblinReads || aim == null) return false;
@@ -82,6 +90,18 @@ extension _SimGoblin on _SimFight {
         final guard = shot.breaksGuard || shot.pierces ? 0 : aim.guard;
         return hit >= aim.health + guard && blow < aim.health + aim.guard;
     }
+  }
+
+  bool _goblinPressed(GoblinMachine m, GoblinShot shot) {
+    if (m.full) return true;
+    final low = c.currentHealth * 5 < c.maxHealth * 2;
+    final big = ens.any((e) =>
+        e.isAlive &&
+        (e.charged?.damage ?? e.planned?.damage ?? 0) * 4 >= c.currentHealth);
+    if (low || big) return m.parts >= (m.calling == 'mage' ? 3 : 2);
+    final left =
+        ens.fold<int>(0, (n, e) => n + (e.isAlive ? e.health + e.guard : 0));
+    return m.parts >= 3 && left <= 2 * shot.headline.$2 + 6;
   }
 
   void _goblinHit(_SimEnemy e, int damage, {bool pierce = false}) {
@@ -136,15 +156,7 @@ extension _SimGoblin on _SimFight {
     }
     if (shot.heal > 0) {
       final healed = min(shot.heal, c.maxHealth - c.currentHealth);
-      // What heals past full feeds the Watchfire, as every heal does.
-      if (simGoblinFeedsFire && core == ProfessionCore.watchfire) {
-        fire = fireAfterHeal(
-            fire: fire,
-            healing: shot.heal,
-            currentHealth: c.currentHealth,
-            maxHealth: c.maxHealth,
-            beacon: false);
-      }
+      goblinBlock += goblinOverhealBlock(shot.heal, healed);
       c.currentHealth += healed;
       _peopleStat('shotHealed', healed);
     }
@@ -170,7 +182,7 @@ extension _SimGoblin on _SimFight {
     if (shot.hurt > 0) {
       c.currentHealth = max(1, c.currentHealth - shot.hurt);
     }
-    if (shot.halvesGuard) goblinGuardHalved = true;
+    if (shot.halvesGuard) people!.machine!.guardHalved = true;
     if (shot.aimLost > 0) fury = max(0, fury - shot.aimLost);
     if (shot.selfPoison > 0) {
       final poison =
@@ -194,7 +206,7 @@ extension _SimGoblin on _SimFight {
     c.dexterity += dexterity;
     goblinDamageLent += damage;
     goblinDexLent += dexterity;
-    goblinHealLent += heal;
+    people!.machine!.healLent += heal;
     if (damage != 0 || heal != 0) _peopleStat('lent', damage + heal);
   }
 
@@ -202,13 +214,6 @@ extension _SimGoblin on _SimFight {
   void _goblinTakeBack() {
     c.baseDamage -= goblinDamageLent;
     c.dexterity -= goblinDexLent;
-    goblinDamageLent = goblinDexLent = goblinHealLent = 0;
-  }
-
-  /// A face's guard, halved once after the hammer's backfire.
-  int _goblinGuard(int guard) {
-    if (guard <= 0 || !goblinGuardHalved) return guard;
-    goblinGuardHalved = false;
-    return (guard + 1) ~/ 2;
+    goblinDamageLent = goblinDexLent = 0;
   }
 }
