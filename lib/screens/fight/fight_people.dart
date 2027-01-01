@@ -5,6 +5,25 @@ part of '../fight_screen.dart';
 // night, the goblin's versions and explosion, the naga's swell, the
 // human's word and the voidkin's debt.
 
+/// The hero's people face as the preview counts it (rules 39): a kept
+/// promise's bonus on the strike, the blows that land after it (the swell's,
+/// the debt's: hit, element, through guard), what the hero pays himself.
+typedef _PeoplePreview = ({
+  int bonus,
+  List<(int, String, bool)> blows,
+  int selfCost,
+});
+
+/// The face the swell's and the debt's blows land as (no keyword, no
+/// splash).
+const _peopleBlowFace = DiceFaceResult(
+    faceIndex: 0,
+    faceName: 'People',
+    type: 'Attack',
+    value: 0,
+    linkedSkillID: '',
+    element: 'None');
+
 extension _FightPeople on _FightScreenState {
   /// The hero's people skill among [assignments] (every die's), its rule's
   /// state, and the screens' read-only handle (a Tower fight only).
@@ -298,5 +317,66 @@ extension _FightPeople on _FightScreenState {
             .replaceAll('{debt}', '${p.debt}'),
         _LogKind.playerHeal));
     _peopleTick.value++;
+  }
+
+  /// What the hero's [face] kept now adds for the preview (rules 39), the
+  /// face's own blow [dealt] (before the foe): an armed promise kept (a
+  /// strike) or broken, the swell's or the debt's blow and the borrow.
+  /// Null with nothing to add.
+  _PeoplePreview? _peoplePreview(DiceFaceResult face, int dealt) {
+    final p = _people;
+    final hero = _peopleHero;
+    if (p == null || hero == null) return null;
+    final own =
+        face.type == 'Skill' && peopleBaseSkillId(face.linkedSkillID) != null;
+    var bonus = 0, cost = 0;
+    final blows = <(int, String, bool)>[];
+    // An armed promise meets this face, as _peopleVow judges it.
+    if (p.rule == PeopleRule.human && p.promiseArmed) {
+      if (dealt > 0) {
+        bonus = p.wordBonusNext;
+      } else {
+        cost += peopleVowBroken;
+      }
+    }
+    if (own && p.rule == PeopleRule.naga) {
+      blows.add((p.swellHitNow, 'Water', false));
+    }
+    if (own && p.rule == PeopleRule.voidkin) {
+      blows.add((p.debtBlowNow, 'Void', true));
+      cost += min(p.debtBorrowNext, max(0, hero.currentHealth - 1));
+    }
+    if (bonus == 0 && cost == 0 && blows.isEmpty) return null;
+    return (bonus: bonus, blows: blows, selfCost: cost);
+  }
+
+  /// [landed] with [people]'s blows landed after the strike, on [target] or,
+  /// if the strike felled it, the first foe standing (as _strikeTargetFor),
+  /// [health] and [guards] moved as they land.
+  Map<String, int> _peopleLanding(_PeoplePreview? people, _EnemyMember target,
+      Map<String, int> landed, Map<String, int> health, Map<String, int> guards,
+      {bool sure = false}) {
+    if (people == null || people.blows.isEmpty) return landed;
+    final out = {...landed};
+    for (final (hit, element, pierce) in people.blows) {
+      final foe = (health[target.key] ?? 0) > 0
+          ? target
+          : _enemies.where((e) => (health[e.key] ?? 0) > 0).firstOrNull;
+      if (foe == null || hit <= 0) continue;
+      final more = _blowsLanding(foe, hit, element,
+          face: _peopleBlowFace,
+          extras: SkillExtras.none,
+          combos: const {},
+          pierce: pierce,
+          edge: false,
+          health: health,
+          guards: guards,
+          edges: [0],
+          sure: sure);
+      for (final MapEntry(:key, :value) in more.entries) {
+        out[key] = (out[key] ?? 0) + value;
+      }
+    }
+    return out;
   }
 }
