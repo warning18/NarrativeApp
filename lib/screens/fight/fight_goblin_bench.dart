@@ -227,6 +227,11 @@ extension _FightGoblinBench on _FightScreenState {
                     data: _goblinData(m, api.canFire()),
                     trigger: tr(ref, 'goblin_trigger'),
                     onTrigger: api.fire,
+                    buyLabel: api.canBuyPart()
+                        ? tr(ref, 'goblin_buy')
+                            .replaceAll('{n}', '$goblinPartPrice')
+                        : null,
+                    onBuy: api.buyPart,
                     left: plateLeft,
                     bottom: bottom,
                     hero: hero,

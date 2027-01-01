@@ -24,7 +24,13 @@ class GoblinBenchLayer extends StatefulWidget {
     required this.tableRows,
     required this.tableHeads,
     this.pipsBelow = true,
+    this.buyLabel,
+    this.onBuy,
   });
+
+  /// Spare Parts (the clan offer): the button's words, or null.
+  final String? buyLabel;
+  final VoidCallback? onBuy;
 
   final GoblinBenchData data;
   final String trigger;
@@ -93,6 +99,8 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                 data: d,
                 trigger: widget.trigger,
                 pipsBelow: widget.pipsBelow,
+                buyLabel: widget.buyLabel,
+                onBuy: widget.onBuy,
                 machineKey: _machine,
                 onTrigger: () {
                   // The foe it lands on is where the aimed one stands now.

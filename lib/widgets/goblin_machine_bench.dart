@@ -186,7 +186,14 @@ class GoblinBench extends StatefulWidget {
     required this.onLongPress,
     this.pipsBelow = true,
     this.machineKey,
+    this.buyLabel,
+    this.onBuy,
   });
+
+  /// Spare Parts: a small button under the risk ("+1 part, 2 coins"), shown
+  /// only while a part can be bought; null hides it.
+  final String? buyLabel;
+  final VoidCallback? onBuy;
 
   final GoblinBenchData data;
 
@@ -363,6 +370,27 @@ class _GoblinBenchState extends State<GoblinBench>
                       const SizedBox(width: 6),
                       Text('${d.riskNow}%', style: fightText(13, fxPaper)),
                     ]))),
+            if (widget.buyLabel case final label?)
+              Positioned(
+                  left: GoblinBench.pillLeft,
+                  top: 14 + 24 + 36 + 22 + 3,
+                  child: GestureDetector(
+                      key: const Key('goblin_buy'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onBuy,
+                      child: Container(
+                          height: 20,
+                          constraints: const BoxConstraints(maxWidth: 128),
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(
+                              color: fxBacking,
+                              border: Border.all(color: Colors.white, width: 1),
+                              borderRadius: BorderRadius.circular(4)),
+                          alignment: Alignment.center,
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(label,
+                                  style: fightText(11, fxPaper)))))),
           ],
         ]));
   }

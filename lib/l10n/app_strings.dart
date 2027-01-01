@@ -17885,6 +17885,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: {n} à tous, à vous aussi, et vous perdez {i} d’encre.',
   },
   'goblin_trigger': {AppLanguage.en: 'Trigger', AppLanguage.fr: 'Déclencher'},
+  'goblin_buy': {
+    AppLanguage.en: '+1 part, {n} coins',
+    AppLanguage.fr: '+1 composant, {n} pièces'
+  },
   'goblin_die_hit': {AppLanguage.en: 'Hit {n}', AppLanguage.fr: 'Frappe {n}'},
   'goblin_die_parts': {
     AppLanguage.en: '+{n} parts',
