@@ -186,14 +186,6 @@ extension _FightGoblinBench on _FightScreenState {
         mark: null
       ),
       for (final c in costs) line(c),
-      (
-        label: tr(ref, 'goblin_pays'),
-        value: tr(ref, 'goblin_all_parts').replaceAll('{n}', '${m.parts}'),
-        value2: '',
-        note: '',
-        lit: false,
-        mark: null
-      ),
     ];
   }
 

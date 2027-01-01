@@ -17916,21 +17916,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '{n} parts',
     AppLanguage.fr: '{n} composants'
   },
-  'goblin_now': {
-    AppLanguage.en: 'Trigger now',
-    AppLanguage.fr: 'Déclencher maintenant'
-  },
+  'goblin_now': {AppLanguage.en: 'Trigger now', AppLanguage.fr: 'Maintenant'},
   'goblin_backfire_now': {
-    AppLanguage.en: 'Backfire risk now',
-    AppLanguage.fr: 'Risque de contrecoup maintenant'
-  },
-  'goblin_pays': {
-    AppLanguage.en: 'Trigger uses',
-    AppLanguage.fr: 'Déclencher utilise'
-  },
-  'goblin_all_parts': {
-    AppLanguage.en: 'all {n} parts',
-    AppLanguage.fr: 'les {n} composants'
+    AppLanguage.en: 'Backfire risk',
+    AppLanguage.fr: 'Contrecoup'
   },
   'goblin_by_parts': {
     AppLanguage.en: 'by parts',
