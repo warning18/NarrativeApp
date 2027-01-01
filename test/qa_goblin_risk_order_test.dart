@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/goblin_machine.dart';
 import 'package:narrative_data_app/data/tower/tower_goblin_offers.dart';
-import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
@@ -32,10 +31,7 @@ void main() {
             professionId: calling,
             rules: towerGoblinMachineRules,
             data: data)
-        .copyWith(levelUps: {
-      for (final (i, id) in cards.indexed)
-        i + 1: [TowerReward(TowerRewardKind.goblin, id: id)],
-    });
+        .copyWith(goblinCards: cards);
     expect(towerGoblinOffersTaken(run)[goblinSteadyHands] ?? 0, steady);
     return towerGoblinKitOf(run);
   }

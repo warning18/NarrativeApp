@@ -34,8 +34,8 @@ void main() {
       goblinHeavierHead,
     ]);
     final kit = towerGoblinKitOf(TowerRun.fromJson(run.toJson()));
-    expect((kit.maxParts, kit.riskCut, kit.heavierHead, kit.spareParts),
-        (goblinMaxParts + 2, goblinSteadyHandsCut, true, false));
+    expect((kit.maxParts, kit.steadyHands, kit.heavierHead, kit.spareParts),
+        (goblinMaxParts + 2, 1, true, false));
     expect(towerGoblinKitOf(climb(rules: 39)).maxParts, goblinMaxParts);
   });
 

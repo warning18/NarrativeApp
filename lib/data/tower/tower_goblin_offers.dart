@@ -92,9 +92,6 @@ const Map<String, TowerGoblinOffer> towerGoblinOffers = {
 /// The share of clan pouches opened that deal a goblin's card.
 double towerGoblinOfferChance = .30;
 
-/// The points of risk each Steady Hands takes off.
-const int goblinSteadyHandsCut = 10;
-
 /// The studies: the only cards dealt; null, all.
 Set<String>? towerGoblinOffersOnly;
 
@@ -136,7 +133,7 @@ GoblinKit towerGoblinKitOf(TowerRun run) {
   int of(String id) => taken[id] ?? 0;
   return GoblinKit(
     maxParts: goblinMaxParts + of(goblinBiggerWorkshop),
-    riskCut: goblinSteadyHandsCut * of(goblinSteadyHands),
+    steadyHands: of(goblinSteadyHands),
     spareParts: of(goblinSpareParts) > 0,
     heavierHead: of(goblinHeavierHead) > 0,
     biggerMagazine: of(goblinBiggerMagazine) > 0,

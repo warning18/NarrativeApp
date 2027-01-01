@@ -220,7 +220,7 @@ class GoblinShot {
 class GoblinKit {
   const GoblinKit({
     this.maxParts = goblinMaxParts,
-    this.riskCut = 0,
+    this.steadyHands = 0,
     this.spareParts = false,
     this.heavierHead = false,
     this.biggerMagazine = false,
@@ -229,9 +229,9 @@ class GoblinKit {
     this.inkTank = false,
   });
 
-  /// The most parts, and the points of risk off.
+  /// The most parts, and the Steady Hands taken (a third of the risk off each).
   final int maxParts;
-  final int riskCut;
+  final int steadyHands;
 
   /// Once a fight, a part for [goblinPartPrice] coins.
   final bool spareParts;
@@ -258,11 +258,11 @@ class GoblinMachine {
     required this.calling,
     this.parts = 0,
     int? maxParts,
-    int? riskCut,
+    int? steadyHands,
     this.kit = const GoblinKit(),
     this.coins = 0,
   })  : maxParts = maxParts ?? kit.maxParts,
-        riskCut = riskCut ?? kit.riskCut;
+        steadyHands = steadyHands ?? kit.steadyHands;
 
   final String calling;
 
@@ -270,8 +270,8 @@ class GoblinMachine {
   int parts;
   final int maxParts;
 
-  /// The points of risk the clans take off.
-  final int riskCut;
+  /// The Steady Hands taken: a third of the risk left off each.
+  final int steadyHands;
 
   /// The clans' cards, and the climb's coins ([bought]: this fight's spare
   /// part taken).
@@ -338,12 +338,12 @@ class GoblinMachine {
   }
 
   /// The risk of a backfire with [count] parts, out of 100: every part is
-  /// riskier than the one before (the user's rule), so the clans' cut stops
-  /// at 1 % for one part, 2 % for two and so on.
+  /// riskier than the one before (the user's rule): each Steady Hands takes
+  /// a third of it, never all.
   int riskAt(int count) {
     if (count <= 0) return 0;
     final n = min(count, goblinTopParts);
-    return max(n, goblinNumbers.risk[n - 1] - riskCut);
+    return (goblinNumbers.risk[n - 1] * pow(2 / 3, steadyHands)).round();
   }
 
   int get riskNow => riskAt(parts);

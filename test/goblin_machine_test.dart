@@ -89,8 +89,9 @@ void main() {
         expect(again.fire(() => risk)!.backfired, isFalse);
       }
       // Every part is riskier than the one before, whatever the clans cut.
-      for (final cut in [0, 10, 20, 90]) {
-        final at = GoblinMachine(calling: 'warrior', maxParts: 7, riskCut: cut);
+      for (final cut in [0, 1, 2]) {
+        final at =
+            GoblinMachine(calling: 'warrior', maxParts: 7, steadyHands: cut);
         for (var n = 1; n <= goblinTopParts; n++) {
           expect(at.riskAt(n), greaterThan(at.riskAt(n - 1)), reason: '$cut');
         }
