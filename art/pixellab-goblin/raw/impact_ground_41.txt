@@ -1,0 +1,14 @@
+id: 569503d3-228a-4ed8-9386-fdd6836b20ad
+job_id: 569503d3-228a-4ed8-9386-fdd6836b20ad
+model: pixen
+description: Pixel art, 160x128, transparent background, side view at eye level of the aftermath of a huge blow on a stone floor: the flat floor slab is broken by four or five straight cracks running out from the centre, big square slabs of the floor heaved up and tipped on both sides, square chips of stone flying in the air, and a low wide burst of flat black ink and dust rolling out along the ground on both sides. The centre is left EMPTY for an object to be placed there: no hammer, no object, no person, no symbol, no star, no glow, no text, no halo. Brutalist flat planes, only cold grey stone, near-black ink and mid-grey edges, thick black outline, hard geometry, weight.
+size: 160x128px
+transparent: True
+asset_id: dfd14e4c-b5ea-5b95-9462-430c29f0a55e
+asset_status: pending (saved when generation completes)
+seed: 41
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="569503d3-228a-4ed8-9386-fdd6836b20ad")
+without get_image: GET https://api.pixellab.ai/mcp/images/569503d3-228a-4ed8-9386-fdd6836b20ad/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
