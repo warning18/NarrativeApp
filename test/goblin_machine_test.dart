@@ -78,21 +78,23 @@ void main() {
       expect(m.canFire, isTrue);
     });
 
-    test('the risk: none at one part, drawn as shown, never under 5 from 4',
-        () {
+    test('the risk: drawn as shown, bigger with every part', () {
       final m = GoblinMachine(calling: 'warrior', parts: 1);
-      expect(m.riskNow, 0);
-      expect(m.fire(() => 0)!.backfired, isFalse);
-      for (var n = 2; n <= goblinTopParts; n++) {
+      expect(m.riskNow, 5);
+      for (var n = 1; n <= goblinTopParts; n++) {
         final at = GoblinMachine(calling: 'warrior', parts: n, maxParts: 7);
         final risk = at.riskNow / 100;
         expect(at.fire(() => risk - .001)!.backfired, isTrue);
         final again = GoblinMachine(calling: 'warrior', parts: n, maxParts: 7);
         expect(again.fire(() => risk)!.backfired, isFalse);
       }
-      final safe = GoblinMachine(calling: 'warrior', maxParts: 7, riskCut: 90);
-      expect(safe.riskAt(3), 0);
-      expect(safe.riskAt(4), goblinRiskFloor);
+      // Every part is riskier than the one before, whatever the clans cut.
+      for (final cut in [0, 10, 20, 90]) {
+        final at = GoblinMachine(calling: 'warrior', maxParts: 7, riskCut: cut);
+        for (var n = 1; n <= goblinTopParts; n++) {
+          expect(at.riskAt(n), greaterThan(at.riskAt(n - 1)), reason: '$cut');
+        }
+      }
     });
 
     test('a backfire: half the work, no extra, the malus', () {

@@ -1731,7 +1731,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                                               key: run.rules >= 2
                                                                                                                   ? ValueKey('tower_table_${run.floor}_'
                                                                                                                       '${run.table?.name}_'
-                                                                                                                      '${run.levelUps[run.floor]?.length ?? 0}_'
+                                                                                                                      '${run.levelUps[run.floor]?.length ?? 0}_${run.goblinCards.length}_'
                                                                                                                       '${run.rerolls[run.floor] ?? 0}')
                                                                                                                   : null,
                                                                                                               run: run,

@@ -214,10 +214,9 @@ extension _FightGoblin on _FightScreenState {
   /// lifted, the block.
   void _goblinMend(GoblinShot shot, _PartyMember hero,
       void Function(String, _LogKind, {int n}) say) {
-    var block = shot.block;
+    final block = shot.block;
     if (shot.heal > 0) {
       final healed = min(shot.heal, hero.maxHealth - hero.currentHealth);
-      block += goblinOverhealBlock(shot.heal, healed);
       hero.currentHealth += healed;
       if (healed > 0) {
         say('goblin_shot_heal_log', _LogKind.playerHeal, n: healed);

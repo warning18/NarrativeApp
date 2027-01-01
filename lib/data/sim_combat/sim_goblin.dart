@@ -167,7 +167,6 @@ extension _SimGoblin on _SimFight {
     }
     if (shot.heal > 0) {
       final healed = min(shot.heal, c.maxHealth - c.currentHealth);
-      goblinBlock += goblinOverhealBlock(shot.heal, healed);
       c.currentHealth += healed;
       _peopleStat('shotHealed', healed);
     }

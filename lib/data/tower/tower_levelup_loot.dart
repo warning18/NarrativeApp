@@ -37,6 +37,8 @@ import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart'
     show towerAskGear, towerGearChoiceOn, towerTwinGearWaiting;
+import 'tower_goblin_offers.dart'
+    show towerKeepGoblinCards, towerTakeGoblinCard;
 import 'tower_hero.dart';
 import 'tower_pouch.dart'
     show
@@ -213,8 +215,7 @@ String towerNudgeStatOf(Map<String, dynamic> skill, String professionId,
   return own.isEmpty ? fallback : own;
 }
 
-/// [hero] given the nudge of [card] (a skill, a rank-up or a goblin's
-/// machine card; any other card
+/// [hero] given the nudge of [card] (a skill or a rank-up; any other card
 /// none): one point to its stat ([towerNudgeStatOf]) while that stat has
 /// had fewer than its cap and the climb fewer than its cap on rules
 /// [rules] ([towerNudgeStatCapOf], [towerNudgeClimbCapOf]; counted in SimCharacter.pickedPoints, which rules
@@ -242,14 +243,10 @@ String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
     return stat;
   }
   if (card.kind != TowerRewardKind.skill &&
-      card.kind != TowerRewardKind.rankUp &&
-      card.kind != TowerRewardKind.goblin) {
+      card.kind != TowerRewardKind.rankUp) {
     return null;
   }
-  // A goblin's machine card (rules 40): the hero's damage stat.
-  final skill = card.kind == TowerRewardKind.goblin
-      ? const <String, dynamic>{}
-      : data.skills[card.id];
+  final skill = data.skills[card.id];
   if (skill is! Map<String, dynamic>) return null;
   final stat =
       towerNudgeStatOf(skill, hero.professionId, fallback: hero.preferredStat);
@@ -861,6 +858,14 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     final want = stat ?? towerBotStatChoice(built);
     final chosen = choices.contains(want) ? want : card.id;
     card = TowerReward(TowerRewardKind.statPick, id: chosen, clan: card.clan);
+  }
+  // The goblins' clan cards (rules 40) come on top of the Level Up's card:
+  // tapped, the table stays open; left on it, they come with the card taken.
+  if (card != null) {
+    if (card.kind == TowerRewardKind.goblin) {
+      return towerTakeGoblinCard(run, index!);
+    }
+    run = towerKeepGoblinCards(run);
   }
   // A Gamble pouch of face-down cards (rules 7): each card's own outcome.
   // Rules 10's Hexborn: a Wound or a Spill is a Hex (towerHexbornOutcome).

@@ -169,6 +169,7 @@ class TowerRun {
     this.goblinUses = 0,
     this.goblinMachine = false,
     this.goblinParts = 0,
+    this.goblinCards = const [],
     this.trollNight = false,
     this.voidkinDebt = 0,
     this.memory = const {},
@@ -470,6 +471,9 @@ class TowerRun {
       goblinUses: (json['goblinUses'] as num?)?.toInt() ?? 0,
       goblinMachine: json['goblinMachine'] == true,
       goblinParts: (json['goblinParts'] as num?)?.toInt() ?? 0,
+      goblinCards: [
+        for (final id in (json['goblinCards'] as List?) ?? const []) '$id',
+      ],
       trollNight: json['trollNight'] == true,
       voidkinDebt: (json['voidkinDebt'] as num?)?.toInt() ?? 0,
       memory: {
@@ -1077,6 +1081,10 @@ class TowerRun {
   final bool goblinMachine;
   final int goblinParts;
 
+  /// The clans' cards its machine was given (tower_goblin_offers.dart), in
+  /// order: apart from [levelUps], for they come on top of a Level Up's card.
+  final List<String> goblinCards;
+
   /// The troll's sky, carried from fight to fight in the climb (the user's
   /// yes of 31 December 2026; people_core.dart): the next fight opens under
   /// it, night when true. A climb, and an older save, opens by day.
@@ -1395,6 +1403,7 @@ class TowerRun {
   TowerRun copyWith({
     int? goblinUses,
     int? goblinParts,
+    List<String>? goblinCards,
     bool? trollNight,
     int? voidkinDebt,
     int? floor,
@@ -1600,6 +1609,7 @@ class TowerRun {
         goblinUses: goblinUses ?? this.goblinUses,
         goblinMachine: goblinMachine,
         goblinParts: goblinParts ?? this.goblinParts,
+        goblinCards: goblinCards ?? this.goblinCards,
         trollNight: trollNight ?? this.trollNight,
         voidkinDebt: voidkinDebt ?? this.voidkinDebt,
         memory: memory ?? this.memory,
@@ -1799,6 +1809,7 @@ class TowerRun {
         if (goblinUses != 0) 'goblinUses': goblinUses,
         if (goblinMachine) 'goblinMachine': true,
         if (goblinParts != 0) 'goblinParts': goblinParts,
+        if (goblinCards.isNotEmpty) 'goblinCards': goblinCards,
         if (trollNight) 'trollNight': true,
         if (voidkinDebt != 0) 'voidkinDebt': voidkinDebt,
         if (memory.isNotEmpty)
