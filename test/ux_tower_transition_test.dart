@@ -110,14 +110,14 @@ void main() {
     unawaited(towerClimb(t.element(find.text('floor'))).then((l) => lift = l));
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('tower_climb')), findsOneWidget);
+    expect(find.byKey(const Key('tower_climb_dark')), findsOneWidget);
     expect(lift, isNull);
     await t.pump(const Duration(milliseconds: towerClimbMs));
     await t.pump();
     expect(lift, isNotNull);
     lift!();
     await t.pump();
-    expect(find.byKey(const Key('tower_climb')), findsNothing);
+    expect(find.byKey(const Key('tower_climb_dark')), findsNothing);
   });
 
   testWidgets('the climb\'s dark goes once the fight\'s first frame is drawn',

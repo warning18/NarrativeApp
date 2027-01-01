@@ -314,12 +314,14 @@ class FightIronTip extends StatelessWidget {
       {super.key,
       required this.message,
       required this.child,
-      this.trigger = TooltipTriggerMode.tap});
+      this.trigger = TooltipTriggerMode.manual});
   final String message;
   final Widget child;
 
-  /// A tap names a mark; a long press is never the tip's: on a plate it
-  /// opens the hero's or the foe's sheet, wherever it lands (QA, 2.10.567).
+  /// On a plate the tip never takes a gesture (QA, 2.10.567): a tap there is
+  /// the plate's (what acts on him now), a long press its whole sheet,
+  /// wherever they land; a mark with a notice of its own still says it on a
+  /// tap (_Status).
   final TooltipTriggerMode trigger;
 
   @override
@@ -342,7 +344,7 @@ class FightIronTip extends StatelessWidget {
   }
 }
 
-/// A status: its icon and its count, a tap says what it is.
+/// A status: its icon and its count; a tap on one with a notice says it.
 class _Status extends StatelessWidget {
   const _Status(this.s);
   final FightPlateStatus s;
@@ -358,11 +360,6 @@ class _Status extends StatelessWidget {
                 message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}'),
         child: FightIronTip(
           message: s.tip,
-          // A mark with its notice says it on a tap (above); one without is
-          // named by the tip.
-          trigger: s.body.isEmpty
-              ? TooltipTriggerMode.tap
-              : TooltipTriggerMode.manual,
           child: Padding(
             padding: const EdgeInsets.only(right: 4),
             child: s.custom ??
@@ -1141,7 +1138,7 @@ class FightNextBlowTile extends StatelessWidget {
       _NextBlow(next, turns: turns, stopped: stopped, eased: eased);
 }
 
-/// A status: its icon and its count; a tap names it.
+/// A status: its icon and its count.
 /// The hero's shield: the armour meter ("12/16", "12 → 8" with what the
 /// blows leave of it) or, with no meter ([max] 0), the flat armour.
 class FightArmourChip extends StatelessWidget {

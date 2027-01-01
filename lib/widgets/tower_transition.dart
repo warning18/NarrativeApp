@@ -207,6 +207,9 @@ class _WalkOnPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final img = image;
     if (img == null) return;
+    // Never past the page (the phone's bars, a wide window's margins): the
+    // dark covers the page only (QA's read of 2.10.567).
+    canvas.clipRect(Offset.zero & size);
     final w = img.width.toDouble(), h = img.height.toDouble();
     if ((brutal, floorY) case (final b?, final y?)) {
       // As the page draws it (fight_backdrop.dart): fit to width, the floor
@@ -430,7 +433,7 @@ class _TowerClimbState extends State<_TowerClimb>
             // a dark that follows it in.
             return LayoutBuilder(builder: (context, box) {
               final h = box.maxHeight;
-              return Stack(key: const Key('tower_climb'), children: [
+              return Stack(key: const Key('tower_climb_dark'), children: [
                 Positioned(
                     left: 0,
                     right: 0,

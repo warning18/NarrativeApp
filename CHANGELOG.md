@@ -12,7 +12,7 @@ isn't reconstructable from git history alone.
 
 - **The way between the Tower's fights and its fires.** A fight won, the words fade and the camera walks on along the fight's own floor towards its far door, then a short dark, and the floor's page opens from the dark round its fire. Leaving the fire, the dark comes down as you climb a floor (in the Descent it rises as you go down), and the next fight opens from it. About a second in all, on every floor and in every place; a tap skips to the end of any step, and Reduce Motion keeps short fades only. The giants keep their own entrance.
 - **After a guardian,** the tower's lights now come once the walk is over, not over it.
-- **A long press anywhere on your plate in a fight opens your sheet,** its marks included; a tap on a mark still says what it is.
+- **A long press anywhere on your plate in a fight opens your sheet,** its marks included; a tap anywhere on it still opens what acts on you now.
 - **What to try.** Win a fight and watch the walk to the fire; climb from the fire into the next fight; beat the guardian of floor 5 and climb into the Wells on floor 6; turn on Reduce Motion and do the same; tap during a step to skip it; long-press the shield on your plate.
 
 ## [2.10.566+1648]
