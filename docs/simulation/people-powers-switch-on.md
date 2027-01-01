@@ -36,8 +36,17 @@ from then on plays rules 39 (`TowerRun.peopleSkills`):
 - New players (16,000 climbs, no unlocks, all callings): 4.51% with the whole
   set, against 4.63% on rules 38.
 - Descent: warrior 43.1 → 45.95, ranger 42.25 → 45.8, rogue 31.25 → 29.6.
-  The cleric's and the mage's Descent are not measured yet; Core can run them
-  before the PR if the manager wants them.
+  The cleric's and the mage's, per people (1,000 descents a line, every
+  unlock, rules 38 → 39; a first number, nothing retuned):
+
+| Calling | Troll | Goblin | Naga | Human | Voidkin | Mean |
+|---|---|---|---|---|---|---|
+| Cleric | 24.5 → 21.6 | 32.1 → 30.3 | 29.0 → 31.1 | 36.0 → 28.1 | 27.1 → 30.3 | 29.7 → 28.3 |
+| Mage | 45.3 → 40.8 | 46.4 → 44.4 | 48.6 → 54.6 | 50.0 → 50.3 | 44.9 → 43.3 | 47.0 → 46.7 |
+
+  The two that move most: the cleric human −7.9 (−2.7 in the Tower) and the
+  mage naga +6.0 (+3.5 in the Tower); then the mage troll −4.5 and the cleric
+  troll −2.9.
 
 ## A saved climb
 
