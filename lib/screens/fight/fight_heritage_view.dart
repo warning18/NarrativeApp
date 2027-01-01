@@ -40,6 +40,7 @@ class HeritageView {
     this.debt = 0,
     this.debtBlow = 0,
     this.debtBack = 0,
+    this.debtRepay = 3,
   });
 
   /// A troll: this turn is night (fewer rolls), else day.
@@ -90,6 +91,10 @@ class HeritageView {
   /// A voidkin: the health borrowed (0 to 9), the blow it gives now, and
   /// what a won fight just paid back (shown as the fight ends).
   final int debt, debtBlow, debtBack;
+
+  /// What a won fight pays back (3 for the warrior, 1 for the ranger and
+  /// the rogue).
+  final int debtRepay;
 }
 
 /// Pictures and tests only: the view the page reads while Core's half is not

@@ -173,6 +173,9 @@ extension _FightPeople on _FightScreenState {
       if (first != null) {
         final landed = _landHitOnEnemy(first, again, 'Void', entries, lang);
         first.currentHealth = max(0, first.currentHealth - landed);
+        // As the turn opens, on its own: the arrow's violet number.
+        _peoplePowerFx(first, landed, heritageDebtColour,
+            style: VfxStyle.arrow, element: 'Void', delayMs: -250);
         entries.add(_LogEntry(
             trFor(lang, 'people_again_log')
                 .replaceAll('{name}', first.displayName)
@@ -315,6 +318,10 @@ extension _FightPeople on _FightScreenState {
         blow += p.strikeBonus(blow);
         final landed = _landHitOnEnemy(target, blow, 'Void', entries, lang);
         target.currentHealth = max(0, target.currentHealth - landed);
+        _peoplePowerFx(target, landed, heritageDebtColour,
+            style: VfxStyle.voidRift,
+            element: 'Void',
+            delayMs: _peopleHeroFxDelay);
         entries.add(_LogEntry(
             trFor(lang, 'people_memory_log')
                 .replaceAll('{name}', target.displayName)
@@ -344,6 +351,10 @@ extension _FightPeople on _FightScreenState {
       for (final e in _enemies.where((e) => e.isAlive).toList()) {
         final landed = _landHitOnEnemy(e, hit, 'Earth', entries, lang);
         e.currentHealth = max(0, e.currentHealth - landed);
+        _peoplePowerFx(e, landed, heritageSwellTeal,
+            style: VfxStyle.quake,
+            element: 'Earth',
+            delayMs: _peopleHeroFxDelay);
         entries.add(_LogEntry(
             trFor(lang, 'people_roots_log')
                 .replaceAll('{name}', e.displayName)

@@ -41,10 +41,18 @@ extension _FightHeritage on _FightScreenState {
             promiseKept: verdict?.kept,
             promiseBonus: verdict?.bonus ?? 0,
             promiseCost: verdict?.cost ?? 0,
-            wordBonusNext: p.wordBonusNext);
+            wordBonusNext: p.wordBonusNext,
+            // The ranger's promise names an enemy; the rogue's counts the
+            // health lost since it was made (while it waits).
+            promiseTargetKey: p.ranger ? p.vowTarget : null,
+            promiseHurt: p.rogue && p.promisePending ? p.hurtSinceVow : null,
+            promiseHurtCap: peopleUntouchedLoss);
       case PeopleRule.voidkin:
         return HeritageView(
-            debt: p.debt, debtBlow: p.debtBlowNow, debtBack: _heritageDebtBack);
+            debt: p.debt,
+            debtBlow: p.debtBlowNow,
+            debtBack: _heritageDebtBack,
+            debtRepay: p.debtRepaidWon);
     }
   }
 
@@ -185,7 +193,7 @@ extension _FightHeritage on _FightScreenState {
     if (landed <= 0) return;
     _fx(style, _enemyAimKey(target.key),
         element: element,
-        delayMs: delayMs + _peoplePowerLagMs,
+        delayMs: max(0, delayMs + _peoplePowerLagMs),
         text: '-$landed',
         textKind: VfxTextKind.damage,
         textColor: colour);
@@ -326,7 +334,7 @@ extension _FightHeritage on _FightScreenState {
           figure: '${v.debt}',
           line: tr(ref, 'heritage_debt_line')
               .replaceAll('{d}', '${v.debt}')
-              .replaceAll('{r}', '${min(v.debt, peopleDebtRepaid)}'),
+              .replaceAll('{r}', '${min(v.debt, v.debtRepay)}'),
         ),
     ];
   }
