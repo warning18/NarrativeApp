@@ -655,8 +655,10 @@ extension _FightSimple on _FightScreenState {
       // to read and to tap (the tap names it and says what it does).
       if (_anomalyChip() case final chip?)
         Positioned(
-            // Left of the notes button's corner in a Tower fight.
-            right: widget.modifiers.tower ? 8 + feedbackSlotWidth : 8,
+            // Left of the notes button's corner in a Tower fight, and of the
+            // round (i) beside it: on its row, whole (QA's read of 2.10.566:
+            // since 2.10.563 the (i) lay over it).
+            right: widget.modifiers.tower ? _signRight : 8,
             top: pad.top + 4,
             child: Material(
                 type: MaterialType.transparency,
@@ -714,10 +716,11 @@ extension _FightSimple on _FightScreenState {
           _teaches)
         Positioned(
             // At the top, between the corner chips and the log: over no
-            // health number, no figure.
+            // health number, no figure. With a storm's sign on that row, the
+            // line steps down under it.
             left: 96,
             right: 64,
-            top: pad.top + 6,
+            top: pad.top + (_anomalyChip() != null ? _signDrop : 6),
             child: IgnorePointer(
                 child: Center(
                     child: IgnorePointer(
@@ -962,6 +965,15 @@ extension _FightSimple on _FightScreenState {
 
   /// The room the direct path's back arrow takes left of the corner marks.
   double get _backRoom => _directBack ? 40 : 0;
+
+  /// A storm's sign in a Tower fight: its right edge left of the round (i)'s
+  /// circle (the button's 48 at 46 from the edge, past the notes' slot, the circle 30 in its
+  /// middle), 3 dp apart.
+  static const double _signRight = feedbackSlotWidth + 2 + 9 + 30 + 3;
+
+  /// The line to aim, under a storm's sign on the top row (the sign 54 high
+  /// at 4 from the top, 4 below it).
+  static const double _signDrop = 4 + 54 + 4;
 
   /// Whether the direct path's back arrow shows: before the first roll,
   /// Back leaves the fight and nothing is spent (FightScreen.onFirstRoll).
