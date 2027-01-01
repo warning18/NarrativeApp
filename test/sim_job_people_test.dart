@@ -52,7 +52,7 @@ void main() {
     if (e['RGMAX'] != null || e['RGCUT'] != null) {
       simGoblinKit = GoblinKit(
           maxParts: int.parse(e['RGMAX'] ?? '$goblinMaxParts'),
-          riskCut: int.parse(e['RGCUT'] ?? '0'));
+          steadyHands: int.parse(e['RGCUT'] ?? '0'));
     }
     if (e['RGOFF'] != null) {
       towerGoblinOffersOnly = e['RGOFF']!.split(',').toSet();

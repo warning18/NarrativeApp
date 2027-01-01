@@ -4311,13 +4311,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 10 (tower_rare_cards.dart, off in the app): the rare rule cards
   // and the fuse card. Core's drafts; Narrative words them.
-  'tower_goblin_comes_with': {
-    AppLanguage.en: 'Comes with the card you take.',
-    AppLanguage.fr: 'Vient avec la carte que vous prenez.',
-  },
   'tower_kind_goblin': {
     AppLanguage.en: 'Machine',
     AppLanguage.fr: 'Machine',
+  },
+  'tower_goblin_on_top': {
+    AppLanguage.en: 'Comes on top of the card you take.',
+    AppLanguage.fr: 'S’ajoute à la carte que vous prenez.',
   },
   'tower_goblin_bigger_workshop_name': {
     AppLanguage.en: 'Bigger Workshop',
@@ -4373,8 +4373,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Filtre de sécurité',
   },
   'tower_goblin_safety_filter_text': {
-    AppLanguage.en: 'A backfire no longer heals enemies.',
-    AppLanguage.fr: 'Un contrecoup ne soigne plus les ennemis.',
+    AppLanguage.en: 'A backfire still heals you in full, never the enemies.',
+    AppLanguage.fr:
+        'Un contrecoup vous soigne quand même entièrement, jamais les ennemis.',
   },
   'tower_goblin_ink_tank_name': {
     AppLanguage.en: 'Ink Tank',
@@ -5059,8 +5060,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Pompe à encre',
   },
   'goblin_part_bought_log': {
-    AppLanguage.en: 'A part bought for {n} coins.',
-    AppLanguage.fr: 'Un composant acheté pour {n} pièces.',
+    AppLanguage.en: 'You buy a part for {n} coins.',
+    AppLanguage.fr: 'Vous achetez un composant pour {n} pièces.',
   },
   'goblin_shot_log': {
     AppLanguage.en: '{weapon}: {n} to {name}.',
