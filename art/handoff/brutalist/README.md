@@ -27,3 +27,12 @@ Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). All five bought
 
 ## Crown 26-30 (added)
 - `floor_crown_crushing.png` 360x640 (last stair-slot, white light at the far end, floor edge ~row 485; a tiny figure PixelLab drew at the bottom was painted out), `floor_crown_vast.png` 360x640 (slab floor under the stars, the broken ring in the sky, beam with dust, floor edge ~row 415), `floor_crown_bonfire.png` 360x780 (warm alcove, doorway onto the starry sky, top by extend_top2.py). Uncut in `short_before_extension/`.
+
+## Great Shaft redo and fixes
+- `floor_shaft_vast_v2.png` (25 generations, new idea: a thread-thin bridge across a bottomless abyss between two colossal walls, amber lights smaller with depth); v1 `floor_shaft_vast.png` kept for comparison.
+- `floor_shaft_crushing.png`: the pit on the right closed by hand, flat lit floor from row 395 across x 150-310 (joints at rows 415, 459, 499), the drop left as a dark crack at x 308-312.
+- `floor_shaft_bonfire.png`: top 140 rows rebuilt as plain dark planes (no streaks).
+
+## Floor edge (first row of the flat floor, plate pixels) for UX
+fight plates, 640 high: galleries_crushing ~385; shaft_vast ~455, shaft_vast_v2 ~450 (lower than the 395-420 asked: the ledge is deep), shaft_crushing 395; outerwall_crushing ~425; crown_crushing ~485; crown_vast ~415.
+bonfire rooms (780 high = 140 added rows on top of the 640 plate): flat floor rows for a figure: galleries ~640-750, shaft ~680-750, outerwall ~640-750 (glow on the floor from ~620), crown ~640-750; the ground line of each is about the 62 % mark of the 640 plate + 140.
