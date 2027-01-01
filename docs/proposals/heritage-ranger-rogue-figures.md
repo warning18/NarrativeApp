@@ -11,7 +11,7 @@ lines for both callings are unchanged (`heritage-ranger-words.md`,
 
 ### Root Burst / Racines jaillies (Naga)
 - **Card:** EN "Your hit, then roots on every enemy: 2, 3, 5 or 7 by the swell." / FR « Votre coup, puis des racines sur chaque ennemi\u00a0: 2, 3, 5 ou 7 selon la houle. »
-- **Panel:** EN "Keep this face: as your next turn opens, roots hurt every enemy for 2, 3, 5 or 7 by the swell." / FR « Gardez cette face\u00a0: à l’ouverture de votre prochain tour, des racines blessent chaque ennemi pour 2, 3, 5 ou 7 selon la houle. »
+- **Panel:** EN "Keep this face: roots hurt every enemy for 2, 3, 5 or 7 by the swell." / FR « Gardez cette face\u00a0: des racines blessent chaque ennemi pour 2, 3, 5 ou 7 selon la houle. »
   then EN "At level 4 they also hold every enemy for a turn (not bosses)." / FR « Au niveau 4, elles retiennent aussi chaque ennemi un tour (pas les boss). »
 
 ### "It will be you" / « Ce sera toi » (Human)
@@ -48,3 +48,5 @@ The Debt's payback is **3 per fight won** in the warrior's text and **1 per figh
 Broken promise everywhere: "you lose 2 health and start again" (« vous perdez 2 de santé et repartez de zéro »), as in the warrior's.
 
 Core's answers applied: the Debt pays back 3 per fight won for the warrior and 1 for the ranger and the rogue (intended, a player sees only their own calling's card); Quicksand has no sky extra (the line is dropped); Root Burst at level 4 holds every enemy for a turn, never a boss.
+
+Core: Root Burst's roots strike at once, when the face is kept, right after the hit (not as the next turn opens): panel fixed.
