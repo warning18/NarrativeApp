@@ -1,0 +1,14 @@
+id: 3642a169-6427-4173-a4dc-af36b01f6530
+job_id: 3642a169-6427-4173-a4dc-af36b01f6530
+model: pixen
+description: Pixel art, 64x64, transparent background: ONE big shape on empty ground, side view, no frame, no letters, no numbers, no symbols, no person, no hand, no halo, no glow. Brutalist stone and flat black ink: heavy slab-like blocks with hard straight edges, only two or three large flat greys, near-black ink, dry-brush at the edges, a thin bone-white rim light on one side, thick black outline. Goblin workshop: a touch of rust and at most one small ember accent. A squat stone tank brim-full of flat black ink, the ink has a bone white edge, one big wave of black ink curls over the rim and spills down the side in a brush-stroke gesture, standing on bare ground.
+size: 64x64px
+transparent: True
+asset_id: ad70a399-9ead-5ba9-b04b-89b8892cc2e3
+asset_status: pending (saved when generation completes)
+seed: 7
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="3642a169-6427-4173-a4dc-af36b01f6530")
+without get_image: GET https://api.pixellab.ai/mcp/images/3642a169-6427-4173-a4dc-af36b01f6530/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

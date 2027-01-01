@@ -1,0 +1,14 @@
+id: 42ddf213-cdfb-4bb2-9cfd-ef528eaafc20
+job_id: 42ddf213-cdfb-4bb2-9cfd-ef528eaafc20
+model: pixen
+description: Pixel art, 64x64, transparent background: ONE big shape on empty ground, side view, no frame, no letters, no numbers, no symbols, no person, no hand, no halo, no glow. Brutalist stone and flat black ink: heavy slab-like blocks with hard straight edges, only two or three large flat greys, near-black ink, dry-brush at the edges, a thin bone-white rim light on one side, thick black outline. Goblin workshop: a touch of rust and at most one small ember accent. A long stone workshop bench slab with a row of square slots cut in its top: four slots hold rough stone and iron parts, and one more part, a small stone block, is dropping into the fifth empty slot.
+size: 64x64px
+transparent: True
+asset_id: 8f4cb6d6-0065-5c15-ba8e-81774e9c4474
+asset_status: pending (saved when generation completes)
+seed: 7
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="42ddf213-cdfb-4bb2-9cfd-ef528eaafc20")
+without get_image: GET https://api.pixellab.ai/mcp/images/42ddf213-cdfb-4bb2-9cfd-ef528eaafc20/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
