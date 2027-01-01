@@ -4341,8 +4341,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_goblin_spare_parts_text': {
     AppLanguage.en: 'Once a fight, buy a part with coins.',
-    AppLanguage.fr:
-        'Une fois par combat, achetez un composant avec des pièces.',
+    AppLanguage.fr: 'Une fois par combat, achetez un composant.',
   },
   'tower_goblin_heavier_head_name': {
     AppLanguage.en: 'Heavier Head',
@@ -4374,8 +4373,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_goblin_safety_filter_text': {
     AppLanguage.en: 'A backfire still heals you in full, never the enemies.',
-    AppLanguage.fr:
-        'Un contrecoup vous soigne quand même entièrement, jamais les ennemis.',
+    AppLanguage.fr: 'Contrecoup : soin complet, jamais aux ennemis.',
   },
   'tower_goblin_ink_tank_name': {
     AppLanguage.en: 'Ink Tank',
