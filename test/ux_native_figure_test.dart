@@ -33,8 +33,20 @@ void main() {
     expect(
         nativeHeroFigureOf('orc', 'warrior', peoples: true), trollCarverFigure);
     expect(nativeHeroFigureOf('dwarf', 'warrior', peoples: false), isNull);
+    // The goblin in every calling (Art's goblin-outfits); the others, the
+    // warrior only.
+    for (final (calling, figure) in [
+      ('mage', goblinMageFigure),
+      ('rogue', goblinRogueFigure),
+      ('cleric', goblinClericFigure),
+      ('ranger', goblinRangerFigure),
+    ]) {
+      expect(nativeHeroFigureOf('dwarf', calling, peoples: true), figure);
+      expect(figure.walkEast?.stride, 3);
+      expect(figure.strips.keys, containsAll(['north', 'east', 'south']));
+      expect(figure.feetRow, goblinCarverFigure.feetRow);
+    }
     for (final (race, calling) in [
-      ('dwarf', 'mage'),
       ('human', 'warrior'),
       ('orc', 'mage'),
       ('elf', 'rogue'),
@@ -257,7 +269,8 @@ void main() {
         find.descendant(
             of: find.byKey(const Key('rp_calling_tile_mage')),
             matching: find.byKey(const Key('native_hero_south'))),
-        findsNothing);
+        // The goblin's mage has his own drawing too (goblin-outfits).
+        findsOneWidget);
     expect(t.takeException(), isNull);
   });
 }

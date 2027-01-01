@@ -349,6 +349,249 @@ const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
       feetRow: 72),
 );
 
+// The goblin's other callings (Art's goblin-outfits, the manager's
+// final of 1 January 2027): the Drawer (mage), the Inker (rogue), the
+// Kindler (cleric) and the Tracker (ranger), the warrior goblin's size and
+// feet row, each with its six clips (76 px frames but the front breath's 72
+// and the Kindler's back breath's 68; the feet on their own rows; the walk's
+// planted foot 3 px a frame).
+
+const NativeHeroFigure goblinMageFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/goblin_mage',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 38 / 47,
+  width: 64,
+  height: 64,
+  feetRow: 54,
+  headRow: 3,
+  halfWidth: 16,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_mage_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 76,
+      feetRow: 60,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/goblin_mage_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 76,
+        feetRow: 60),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/goblin_mage_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 76,
+        feetRow: 60),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/goblin_mage_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 72,
+        feetRow: 58),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_mage_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 76,
+      feetRow: 64),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_mage_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 76,
+      feetRow: 63),
+);
+
+const NativeHeroFigure goblinRogueFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/goblin_rogue',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 38 / 47,
+  width: 64,
+  height: 64,
+  feetRow: 54,
+  headRow: 5,
+  halfWidth: 16,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_rogue_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 76,
+      feetRow: 60,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/goblin_rogue_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 76,
+        feetRow: 60),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/goblin_rogue_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 76,
+        feetRow: 60),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/goblin_rogue_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 72,
+        feetRow: 58),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_rogue_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 76,
+      feetRow: 63),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_rogue_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 76,
+      feetRow: 63),
+);
+
+const NativeHeroFigure goblinClericFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/goblin_cleric',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 38 / 47,
+  width: 64,
+  height: 64,
+  feetRow: 54,
+  headRow: 5,
+  halfWidth: 16,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_cleric_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 76,
+      feetRow: 60,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/goblin_cleric_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 68,
+        feetRow: 56),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/goblin_cleric_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 76,
+        feetRow: 60),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/goblin_cleric_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 72,
+        feetRow: 58),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_cleric_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 76,
+      feetRow: 62),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_cleric_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 76,
+      feetRow: 62),
+);
+
+const NativeHeroFigure goblinRangerFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/goblin_ranger',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 38 / 47,
+  width: 64,
+  height: 64,
+  feetRow: 54,
+  headRow: 6,
+  halfWidth: 16,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_ranger_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 76,
+      feetRow: 60,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/goblin_ranger_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 76,
+        feetRow: 60),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/goblin_ranger_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 76,
+        feetRow: 60),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/goblin_ranger_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 72,
+        feetRow: 58),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_ranger_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 76,
+      feetRow: 63),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/goblin_ranger_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 76,
+      feetRow: 63),
+);
+
 /// Pictures and tests: the native figures without the Tower's switch.
 bool nativeHeroFiguresForTests = false;
 
@@ -358,11 +601,14 @@ bool nativeHeroFiguresForTests = false;
 NativeHeroFigure? nativeHeroFigureOf(String race, String? calling,
     {required bool peoples}) {
   if (!peoples && !nativeHeroFiguresForTests) return null;
-  if (calling != 'warrior') return null;
-  return switch (race) {
-    'dwarf' => goblinCarverFigure,
-    'elf' => nagaCarverFigure,
-    'orc' => trollCarverFigure,
+  return switch ((race, calling)) {
+    ('dwarf', 'warrior') => goblinCarverFigure,
+    ('dwarf', 'mage') => goblinMageFigure,
+    ('dwarf', 'rogue') => goblinRogueFigure,
+    ('dwarf', 'cleric') => goblinClericFigure,
+    ('dwarf', 'ranger') => goblinRangerFigure,
+    ('elf', 'warrior') => nagaCarverFigure,
+    ('orc', 'warrior') => trollCarverFigure,
     _ => null,
   };
 }
