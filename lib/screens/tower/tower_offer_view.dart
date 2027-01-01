@@ -82,7 +82,7 @@ import '../../data/tower/tower_clans.dart'
 import '../../data/tower/tower_events.dart';
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart'
-    show inkBlack, inkGold, inkGrey, inkOnPaper, inkRed;
+    show inkBlack, inkBoneLight, inkGold, inkGrey, inkOnPaper, inkRed;
 import 'ink/ink_weather.dart' show InkSeasonBehind;
 import 'tower_card_art.dart';
 import 'tower_print_card.dart'
@@ -2211,8 +2211,11 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                           ? 'tower_boon_choose'
                           : hintKey),
                   maxLines: 3,
+                  key: const Key('tower_choose_line'),
+                  // The lighter bone over the painted rooms (QA's read of
+                  // 2.10.566).
                   style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      ?.copyWith(color: inkBoneLight)),
             ),
           );
         }),

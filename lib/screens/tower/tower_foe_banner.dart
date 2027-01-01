@@ -368,58 +368,75 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                         final showWord = room >= wordH;
                         final showNames = room >= wordH + namesH;
                         if (!showWord) return const SizedBox.shrink();
-                        return SizedBox(
-                          width: _captionWidth,
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(word,
-                                    key: const Key('tower_foe_banner_word'),
-                                    style: wordStyle),
-                                if (widget.after case final a?
-                                    when !widget.climb)
-                                  Padding(
-                                    key: const Key('tower_foe_banner_after'),
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 2),
-                                    child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.casino_outlined,
-                                              size: IconSize.s16,
-                                              color: inkGold),
-                                          const SizedBox(width: 3),
-                                          Text(a,
-                                              maxLines: 1,
-                                              softWrap: false,
-                                              style: wordStyle?.copyWith(
-                                                  color: inkGold,
-                                                  fontSize: 12)),
-                                        ]),
-                                  ),
-                                if (widget.elite && !widget.climb)
-                                  Text(tr(ref, 'tower_floor_elite'),
-                                      key: const Key('tower_foe_banner_elite'),
-                                      style: wordStyle?.copyWith(
-                                          color: inkGold, fontSize: 11)),
-                                if (widget.guardian && !widget.climb)
-                                  // Only a warden's flag says it (a boss has
-                                  // its own page): Gardien, 2.10.541.
-                                  Text(tr(ref, 'tower_banner_warden'),
-                                      key: const Key(
-                                          'tower_foe_banner_guardian'),
-                                      style: wordStyle?.copyWith(
-                                          color: inkGold, fontSize: 11)),
-                                if (showNames)
-                                  Text(names.join(', '),
-                                      key: const Key('tower_foe_banner_names'),
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: namesStyle),
-                              ]),
-                        );
+                        // A soft dark backing behind the word and the names
+                        // only: they stand on the room's wall, pale on the
+                        // upper floors (QA's read of 2.10.566).
+                        return DecoratedBox(
+                            key: const Key('tower_foe_banner_backing'),
+                            decoration: BoxDecoration(
+                                color: inkBlack.withValues(alpha: .34),
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: inkBlack.withValues(alpha: .34),
+                                      blurRadius: 12,
+                                      spreadRadius: 3),
+                                ]),
+                            child: SizedBox(
+                              width: _captionWidth,
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(word,
+                                        key: const Key('tower_foe_banner_word'),
+                                        style: wordStyle),
+                                    if (widget.after case final a?
+                                        when !widget.climb)
+                                      Padding(
+                                        key:
+                                            const Key('tower_foe_banner_after'),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 2),
+                                        child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.casino_outlined,
+                                                  size: IconSize.s16,
+                                                  color: inkGold),
+                                              const SizedBox(width: 3),
+                                              Text(a,
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                  style: wordStyle?.copyWith(
+                                                      color: inkGold,
+                                                      fontSize: 12)),
+                                            ]),
+                                      ),
+                                    if (widget.elite && !widget.climb)
+                                      Text(tr(ref, 'tower_floor_elite'),
+                                          key: const Key(
+                                              'tower_foe_banner_elite'),
+                                          style: wordStyle?.copyWith(
+                                              color: inkGold, fontSize: 11)),
+                                    if (widget.guardian && !widget.climb)
+                                      // Only a warden's flag says it (a boss has
+                                      // its own page): Gardien, 2.10.541.
+                                      Text(tr(ref, 'tower_banner_warden'),
+                                          key: const Key(
+                                              'tower_foe_banner_guardian'),
+                                          style: wordStyle?.copyWith(
+                                              color: inkGold, fontSize: 11)),
+                                    if (showNames)
+                                      Text(names.join(', '),
+                                          key: const Key(
+                                              'tower_foe_banner_names'),
+                                          textAlign: TextAlign.center,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: namesStyle),
+                                  ]),
+                            ));
                       },
                     ),
                   )),

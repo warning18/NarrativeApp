@@ -123,6 +123,61 @@ const Map<String, FarFloor> _farFloor = {
   'gen_d4': (y: 178 / 320, left: 46 / 180, right: 129 / 180, three: null),
   'descent_hall': (y: .72, left: .38, right: .62, three: null),
   'descent_nave': (y: .75, left: .30, right: .70, three: null),
+  // The brutalist plates of the 30 floors (tower_brutal_plates.dart): the foes
+  // keep the stand of Art's page plates, and the plate is drawn with its own
+  // floor under their feet (anchor B), its free floor about the same width.
+  'roots_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'roots_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'wells_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'wells_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'galleries_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'galleries_vast': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'shaft_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'shaft_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'outerwall_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'outerwall_vast': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'crown_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'crown_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
 };
 
 /// The far floor of the plate at [asset] (its file name, no extension).
@@ -144,6 +199,7 @@ String? simpleFightPlate({required int floor, required bool descent}) {
       _ => '$d/gen_d1.png',
     };
   }
+  if (towerBrutalFightPlate(floor) case final brutal?) return brutal;
   return switch (floor) {
     5 || 10 || 20 || 30 => null,
     15 => '$t/gen_t15.png',
@@ -429,7 +485,9 @@ extension _FightSimple on _FightScreenState {
           right: 0,
           top: -_cropOf(box),
           bottom: 0,
-          child: _buildBackdrop(veil: 0)),
+          // A brutalist plate lands its floor on the foes' feet.
+          child:
+              _buildBackdrop(veil: 0, plateFloorY: _farOf(box) + _cropOf(box))),
       if (_heritageSkyTint() case final tint?)
         Positioned(
             left: 0,
@@ -599,8 +657,10 @@ extension _FightSimple on _FightScreenState {
       // to read and to tap (the tap names it and says what it does).
       if (_anomalyChip() case final chip?)
         Positioned(
-            // Left of the notes button's corner in a Tower fight.
-            right: widget.modifiers.tower ? 8 + feedbackSlotWidth : 8,
+            // Left of the notes button's corner in a Tower fight, and of the
+            // round (i) beside it: on its row, whole (QA's read of 2.10.566:
+            // since 2.10.563 the (i) lay over it).
+            right: widget.modifiers.tower ? _signRight : 8,
             top: pad.top + 4,
             child: Material(
                 type: MaterialType.transparency,
@@ -658,10 +718,12 @@ extension _FightSimple on _FightScreenState {
           _teaches)
         Positioned(
             // At the top, between the corner chips and the log: over no
-            // health number, no figure.
+            // health number, no figure. With a storm's sign on that row, the
+            // line steps down under it.
             left: 96,
-            right: 64,
-            top: pad.top + 6,
+            // Clear of the round (i) in a Tower fight (at 360 it ran under).
+            right: widget.modifiers.tower ? _signRight : 64,
+            top: pad.top + (_anomalyChip() != null ? _signDrop : 6),
             child: IgnorePointer(
                 child: Center(
                     child: IgnorePointer(
@@ -672,9 +734,20 @@ extension _FightSimple on _FightScreenState {
                             child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 3),
-                                child: Text(tr(ref, 'simple_aim_hint'),
-                                    key: const Key('simple_aim_hint'),
-                                    style: ts(12)))))))),
+                                // One row, scaled down if it must be: two
+                                // rows met the plates at 360 with large text
+                                // (QA's read of 2.10.566).
+                                // (its size held, as the turn word's: a
+                                // larger line met the middle plate of three).
+                                child: MediaQuery.withClampedTextScaling(
+                                    maxScaleFactor: 1.0,
+                                    child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(tr(ref, 'simple_aim_hint'),
+                                            key: const Key('simple_aim_hint'),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: ts(12)))))))))),
       // A win says so before the page leaves: in the Tower, in gold where the
       // foe stood, over the packet that opens next and the coins it paid.
       if (_winShown) _winMoment(box, ts),
@@ -906,6 +979,16 @@ extension _FightSimple on _FightScreenState {
 
   /// The room the direct path's back arrow takes left of the corner marks.
   double get _backRoom => _directBack ? 40 : 0;
+
+  /// A storm's sign in a Tower fight: its right edge left of the round (i)'s
+  /// circle (the button's 48 at 46 from the edge, past the notes' slot, the circle 30 in its
+  /// middle), 3 dp apart.
+  static const double _signRight = feedbackSlotWidth + 2 + 9 + 30 + 3;
+
+  /// The line to aim, under a storm's sign on the top row (the sign 54 high
+  /// at 4 from the top, 2 below it: lower, it met the middle plate of three
+  /// at 360x640).
+  static const double _signDrop = 4 + 54 + 2;
 
   /// Whether the direct path's back arrow shows: before the first roll,
   /// Back leaves the fight and nothing is spent (FightScreen.onFirstRoll).
