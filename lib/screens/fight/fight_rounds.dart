@@ -688,8 +688,9 @@ extension _FightRounds on _FightScreenState {
           extras.pierces ||
           (actor.isPlayer && _core.piercing) ||
           // The ranger troll's readied shot ignores guard (rules 39).
+          // Not the face that readies it (the simulator's takeReadied).
           (actor.isPlayer &&
-              (_people?.readied ?? false) &&
+              (_people?.readiedNow ?? false) &&
               result.damageDealt > 0);
       final fxDelay = fxIndex++ * _fxStagger +
           (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);

@@ -477,7 +477,25 @@ extension _FightDiceRules on _FightScreenState {
       final base = previews[actor.id];
       final face = played[actor.id];
       final target = base?.target;
-      if (base == null || face == null || target == null) continue;
+      if (base == null || face == null) continue;
+      // A face with no foe (a guard, a heal): the people rule's guard,
+      // heal, ink and price are told all the same (rules 39).
+      if (target == null) {
+        final people =
+            actor.isPlayer ? _peoplePreview(face, base.result) : null;
+        if (people != null) {
+          previews[actor.id] = base.withPayoff(
+              (damage: base.damage, pierces: false, payoff: false),
+              base.landed,
+              base.sureLanded,
+              parts: base.parts,
+              selfCost: people.selfCost,
+              healMore: people.heal,
+              guardMore: people.guard,
+              ink: people.ink);
+        }
+        continue;
+      }
       final plain = (actor.isPlayer ? payoff : null) ??
           (
             damage: base.damage,
@@ -487,10 +505,10 @@ extension _FightDiceRules on _FightScreenState {
       // The people skill (rules 39): a kept promise's bonus rides the
       // strike; the swell's and the debt's blows land after it.
       final people = actor.isPlayer ? _peoplePreview(face, base.result) : null;
-      final blow = (people?.bonus ?? 0) > 0
+      final blow = (people?.bonus ?? 0) > 0 || (people?.pierce ?? false)
           ? (
               damage: plain.damage + people!.bonus,
-              pierces: plain.pierces,
+              pierces: plain.pierces || people.pierce,
               payoff: plain.payoff
             )
           : plain;

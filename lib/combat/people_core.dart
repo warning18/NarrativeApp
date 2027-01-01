@@ -536,6 +536,10 @@ class PeopleFight {
   /// The turn the shot was readied: its own face's blow does not spend it.
   int readiedOn = -1;
 
+  /// The readied shot waits for this turn's blow (not the face that
+  /// readied it): it ignores guard and hits [peopleReadiedShot] harder.
+  bool get readiedNow => readied && readiedOn != turn;
+
   /// The readied shot meets a blow of [dealt]: true when it rides it (spent).
   /// The face that readies it never does: the next shot, a later turn's.
   bool takeReadied(int dealt) {
@@ -814,7 +818,11 @@ class PeopleFight {
         // mage's night readies the next spell.
         if (cleric) return PeopleCast(night: night);
         if (mage) {
-          if (night) spellBonusPending += peopleMageNightSpell;
+          // Once: two nights without a spell still give +5, as the card
+          // says.
+          if (night) {
+            spellBonusPending = max(spellBonusPending, peopleMageNightSpell);
+          }
           return PeopleCast(night: night);
         }
         // The day side readies the next night strike.

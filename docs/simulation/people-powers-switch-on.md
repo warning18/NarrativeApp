@@ -74,7 +74,19 @@ passes with the switch off.
 | qa_lifted_card_says_all_test | the hound die's card no longer says "No Mana face" | the starting die's sixth face is now the people skill, so the die the card is compared with changed |
 | qa_book_splash_said_test "a volley's page says what the other foes take" | no volley page found in its climbs | the live climbs it plays changed |
 
-- The first five are Core's to re-pin in the PR, with QA's sign-off on the
+| tower_first_legate_test | floorSum 3477 → 3451, top 10 → 8, wall 8 | the new player's live climb |
+| tower_careful_pin_test (the careful mage) | floorSum 58940 → 59291, top 584 → 574 | the live climb |
+| tower_careful_cleric_cap_test | floorSum 59942 → 59842, top 617 → 565 | the live climb |
+| descent_pin_test "a new descent: the gate" | mage (7, 399) → (8, 394), rogue (7, 397) → (6, 390), cleric (4, 325) → (3, 331), ranger (10, 400) → (9, 406); warrior (8, 391) the same | a new descent plays 39 |
+
+(Found by QA; measured again on the branch after the fixes of QA's review,
+the same figures.) The two descent pins "begun before" stay as they are:
+their replays start without the peoples' skills
+(`descentPeopleSkillsOverride = false`, as the other "begun before"
+overrides).
+
+- The live pins above, with the "live is 38" checks, are Core's to re-pin in
+  the PR, with QA's sign-off on the
   two live curves.
 - The last two are QA's guards: QA decides whether to pin them to rules 38
   (`rules: 38`) or to update what they look for. Core does not change them.

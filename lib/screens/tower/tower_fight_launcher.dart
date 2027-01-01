@@ -273,5 +273,8 @@ Future<TowerFightResult?> towerFightFor(
       potionsLeft: fight.potionsLeft,
       antidotesLeft: fight.antidotesLeft,
       rounds: fight.rounds > 0 ? fight.rounds : null,
-      recap: fight.recap);
+      recap: fight.recap,
+      goblinUses: fight.people.goblinUses,
+      trollNight: fight.people.trollNight,
+      voidkinDebt: fight.people.voidkinDebt);
 }

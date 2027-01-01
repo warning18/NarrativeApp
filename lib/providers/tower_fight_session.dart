@@ -36,7 +36,13 @@ import 'player_session_provider.dart';
 
 /// One Tower floor's fight: the hero's session for it, and what it left.
 class TowerFightSession {
-  TowerFightSession(this.run, this.data) : start = towerSessionOf(run, data);
+  TowerFightSession(this.run, this.data) : start = towerSessionOf(run, data) {
+    // What an earlier fight (a practice, another climb's) left is not this
+    // fight's (rules 39).
+    takePeopleGoblinUses();
+    takePeopleTrollNight();
+    takePeopleVoidkinDebt();
+  }
 
   final TowerRun run;
   final TowerData data;
@@ -51,6 +57,19 @@ class TowerFightSession {
 
   /// The health the fight left the hero.
   int get healthLeft => current.currentHealth;
+
+  /// What the fight's people rule carries to the next fight (rules 39): the
+  /// goblin's count, the troll's sky, the voidkin's debt; null, not this
+  /// people's. Taken from the fight screen once, as the fight ends, and
+  /// kept here for every reader (the save at the end, the floor after).
+  ({int? goblinUses, bool? trollNight, int? voidkinDebt})? _people;
+
+  ({int? goblinUses, bool? trollNight, int? voidkinDebt}) get people =>
+      _people ??= (
+        goblinUses: takePeopleGoblinUses(),
+        trollNight: takePeopleTrollNight(),
+        voidkinDebt: takePeopleVoidkinDebt(),
+      );
 
   /// The potions and antidotes the fight left the hero (v1.860: the bag
   /// carries what is left of the spoils').
@@ -137,9 +156,9 @@ class TowerFightSession {
           antidotesLeft: antidotesLeft,
           rounds: rounds,
           recap: recap,
-          goblinUses: takePeopleGoblinUses(),
-          trollNight: takePeopleTrollNight(),
-          voidkinDebt: takePeopleVoidkinDebt());
+          goblinUses: people.goblinUses,
+          trollNight: people.trollNight,
+          voidkinDebt: people.voidkinDebt);
 }
 
 /// Listens to the fight's events (fightEventsProvider, the hub the fight

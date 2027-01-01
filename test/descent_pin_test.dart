@@ -42,6 +42,7 @@ void main() {
     descentConditionToldOverride = null;
     descentClearStartOverride = null;
     descentOathTermsOverride = null;
+    descentPeopleSkillsOverride = null;
   });
 
   test('a new descent: the gate', () {
@@ -111,6 +112,8 @@ void main() {
     descentClearStartOverride = false;
     // Begun before rules 38: its old oath (the manager's call, 561).
     descentOathTermsOverride = false;
+    // Begun before rules 39: no peoples' skills (the manager's call, 39).
+    descentPeopleSkillsOverride = false;
     // Main's 439 to 443, which every descent plays (the gate keeps only
     // 452's own numbers): was warrior (3, 291), mage (6, 383), rogue
     // (5, 361), cleric (6, 373), ranger (5, 332).
@@ -163,6 +166,7 @@ void main() {
     descentConditionToldOverride = false;
     descentClearStartOverride = false;
     descentOathTermsOverride = false;
+    descentPeopleSkillsOverride = false;
     // 2.10.543 (the simulator plays the app's fight under it; still no told
     // condition, 36 wins, was 35): was warrior (8, 394), mage (9, 407),
     // rogue (5, 364), cleric (6, 354), ranger (7, 350).
