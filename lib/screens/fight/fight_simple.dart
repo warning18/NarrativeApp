@@ -1625,7 +1625,10 @@ extension _FightSimple on _FightScreenState {
                       next: _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
-                      statuses: _oathFoeMarks(_plateStatuses(e.statusEffects)),
+                      statuses: [
+                        ..._oathFoeMarks(_plateStatuses(e.statusEffects)),
+                        ..._heritageFoeMarks(e),
+                      ],
                       guard: e.guard,
                       guardTip: tr(ref, 'effect_block_label'),
                       aimed: foeAimedKey == e.key,

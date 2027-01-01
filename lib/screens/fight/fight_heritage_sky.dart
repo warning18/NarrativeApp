@@ -239,7 +239,11 @@ class _SwellPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final u = size.width / 9; // a 9 x 9 pixel cup
     void px(int x, int y, Color c, [int w = 1, int h = 1]) => canvas.drawRect(
-        Rect.fromLTWH(x * u, y * u, w * u, h * u), Paint()..color = c);
+        Rect.fromLTWH(x * u, y * u, w * u, h * u),
+        Paint()
+          ..color = c
+          // Hard squares: no seams between them (the manager, 1 January).
+          ..isAntiAlias = false);
     px(0, 0, _swellEdge, 9, 9);
     px(1, 1, _swellInside, 7, 7);
     final lv = level.clamp(0, 4);
@@ -281,8 +285,11 @@ class _SwordPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final u = size.width / 9;
     final blade = struck ? _swordBlade.withValues(alpha: .6) : _swordBlade;
-    void px(int x, int y, Color c) =>
-        canvas.drawRect(Rect.fromLTWH(x * u, y * u, u, u), Paint()..color = c);
+    void px(int x, int y, Color c) => canvas.drawRect(
+        Rect.fromLTWH(x * u, y * u, u, u),
+        Paint()
+          ..color = c
+          ..isAntiAlias = false);
     for (var k = 0; k < 5; k++) {
       px(8 - k, k, blade);
       px(7 - k, k, blade);
@@ -305,4 +312,90 @@ class _SwordPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SwordPainter old) => old.struck != struck;
+}
+
+// The promise's icon by calling (the user's yes of 1 January 2027): the
+// ranger's target ("It will be you"), the rogue's shield ("No one will
+// touch me"); pixel drawings in a 9 x 9 grid, like the sword.
+const Color _glyphBone = Color(0xFFE8E0CC), _glyphGold = Color(0xFFD9A441);
+const Color _glyphRed = Color(0xFFC8473C), _glyphSteel = Color(0xFF8FA3B8);
+
+class HeritagePromiseIcon extends StatelessWidget {
+  const HeritagePromiseIcon(
+      {super.key, required this.calling, this.struck = false, this.size = 16});
+
+  final String? calling;
+  final bool struck;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => switch (calling) {
+        'ranger' || 'rogue' => SizedBox.square(
+            dimension: size,
+            child: CustomPaint(
+                painter: _GlyphPainter(
+                    calling == 'ranger' ? _target : _shield, struck))),
+        _ => HeritageSwordIcon(struck: struck, size: size),
+      };
+}
+
+typedef _Px = (int, int, Color);
+
+final List<_Px> _target = [
+  // The outer ring, square-cut.
+  for (final x in [3, 4, 5]) ...[(x, 0, _glyphRed), (x, 8, _glyphRed)],
+  for (final y in [3, 4, 5]) ...[(0, y, _glyphRed), (8, y, _glyphRed)],
+  (1, 1, _glyphRed), (2, 1, _glyphRed), (1, 2, _glyphRed),
+  (6, 1, _glyphRed), (7, 1, _glyphRed), (7, 2, _glyphRed),
+  (1, 6, _glyphRed), (1, 7, _glyphRed), (2, 7, _glyphRed),
+  (7, 6, _glyphRed), (6, 7, _glyphRed), (7, 7, _glyphRed),
+  // The inner ring and the bull.
+  for (final x in [3, 4, 5]) ...[(x, 2, _glyphBone), (x, 6, _glyphBone)],
+  (2, 3, _glyphBone), (2, 4, _glyphBone), (2, 5, _glyphBone),
+  (6, 3, _glyphBone), (6, 4, _glyphBone), (6, 5, _glyphBone),
+  (4, 4, _glyphRed),
+];
+
+final List<_Px> _shield = [
+  for (var x = 1; x <= 7; x++) (x, 0, _glyphSteel),
+  for (var y = 1; y <= 4; y++) ...[(0, y, _glyphSteel), (8, y, _glyphSteel)],
+  (1, 5, _glyphSteel), (7, 5, _glyphSteel),
+  (2, 6, _glyphSteel), (6, 6, _glyphSteel),
+  (3, 7, _glyphSteel), (5, 7, _glyphSteel), (4, 8, _glyphSteel),
+  // The face: bone, with a gold band.
+  for (var y = 1; y <= 4; y++)
+    for (var x = 1; x <= 7; x++) (x, y, y == 2 ? _glyphGold : _glyphBone),
+  for (var x = 2; x <= 6; x++) (x, 5, _glyphBone),
+  for (var x = 3; x <= 5; x++) (x, 6, _glyphBone),
+  (4, 7, _glyphBone),
+];
+
+class _GlyphPainter extends CustomPainter {
+  _GlyphPainter(this.pixels, this.struck);
+  final List<_Px> pixels;
+  final bool struck;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 9;
+    for (final (x, y, c) in pixels) {
+      canvas.drawRect(
+          Rect.fromLTWH(x * u, y * u, u, u),
+          Paint()
+            ..color = struck ? c.withValues(alpha: .6) : c
+            ..isAntiAlias = false);
+    }
+    if (struck) {
+      canvas.drawLine(
+          Offset.zero,
+          Offset(size.width, size.height),
+          Paint()
+            ..color = _swordStrike
+            ..strokeWidth = 2);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlyphPainter old) =>
+      old.pixels != pixels || old.struck != struck;
 }

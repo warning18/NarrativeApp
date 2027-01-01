@@ -122,7 +122,8 @@ extension _FightHeritage on _FightScreenState {
               opacity: broken || v.promiseInForce || (v.promiseKept ?? false)
                   ? 1
                   : .5,
-              child: HeritageSwordIcon(struck: broken)),
+              child:
+                  HeritagePromiseIcon(calling: _vowCalling(), struck: broken)),
           const SizedBox(width: 3),
           for (var i = 0; i < 3; i++)
             Padding(
@@ -136,6 +137,25 @@ extension _FightHeritage on _FightScreenState {
                                 color: inkGold.withValues(alpha: .75),
                                 width: 1.2))))),
         ]);
+  }
+
+  /// The ranger's promise on the enemy it named: a small target on its
+  /// plate.
+  List<FightPlateStatus> _heritageFoeMarks(_EnemyMember e) {
+    final v = _heritageView();
+    if (v == null || v.promiseTargetKey != e.key || !e.isAlive) {
+      return const [];
+    }
+    return [
+      FightPlateStatus(
+        icon: Icons.gps_fixed,
+        count: 0,
+        color: inkGold,
+        tip: tr(ref, 'heritage_vow_name_ranger'),
+        custom: const HeritagePromiseIcon(
+            key: Key('heritage_promise_target'), calling: 'ranger', size: 14),
+      ),
+    ];
   }
 
   /// The hero's calling, when its vow has words of its own.
@@ -260,7 +280,7 @@ extension _FightHeritage on _FightScreenState {
           FightEffectRow(
             icon: Icons.flag,
             color: Palette.warnRed,
-            badge: const HeritageSwordIcon(struck: true),
+            badge: HeritagePromiseIcon(calling: _vowCalling(), struck: true),
             name: tr(ref, 'heritage_promise_broken'),
             line: tr(ref, 'heritage_promise_broken_line')
                 .replaceAll('{p}', '${v.promiseCost}'),
@@ -269,11 +289,15 @@ extension _FightHeritage on _FightScreenState {
           FightEffectRow(
             icon: Icons.flag,
             color: inkGold,
-            badge: const HeritageSwordIcon(),
+            badge: HeritagePromiseIcon(calling: _vowCalling()),
             name: _vowCalling() != null
                 ? tr(ref, 'heritage_vow_name_${_vowCalling()}')
                 : tr(ref, 'heritage_promise'),
-            figure: '${n.clamp(0, 3)}/3',
+            // The rogue's promise counts the health lost against its
+            // most; the others, the promises kept in a row.
+            figure: v.promiseHurt != null
+                ? '${v.promiseHurt}/${v.promiseHurtCap}'
+                : '${n.clamp(0, 3)}/3',
             line: _vowCalling() == 'warrior' || _vowCalling() == null
                 ? [
                     tr(ref, 'heritage_promise_line'),
@@ -281,8 +305,18 @@ extension _FightHeritage on _FightScreenState {
                       tr(ref, 'heritage_promise_kept_n')
                           .replaceAll('{n}', '$n'),
                   ].join(' ')
-                : tr(ref, 'heritage_vow_act_${_vowCalling()}')
-                    .replaceAll('{b}', '${v.wordBonusNext}'),
+                : [
+                    tr(
+                            ref,
+                            _vowCalling() == 'ranger' ||
+                                    _vowCalling() == 'rogue'
+                                ? 'heritage_promise_act_${_vowCalling()}'
+                                : 'heritage_vow_act_${_vowCalling()}')
+                        .replaceAll('{b}', '${v.wordBonusNext}'),
+                    if (n > 0)
+                      tr(ref, 'heritage_promise_kept_n')
+                          .replaceAll('{n}', '$n'),
+                  ].join(' '),
           ),
       if (v.debt > 0 || v.debtBack > 0)
         FightEffectRow(

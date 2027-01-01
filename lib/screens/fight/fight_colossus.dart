@@ -311,6 +311,7 @@ extension _FightColossus on _FightScreenState {
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _oathFoeMarks(_plateStatuses(foe.statusEffects)))
         FightStatusChip(s),
+      for (final s in _heritageFoeMarks(foe)) FightStatusChip(s),
     ];
     final heroArmour = _armourMeterOn
         ? hero.armourMeter

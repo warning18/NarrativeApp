@@ -34,6 +34,9 @@ class HeritageView {
     this.promiseBonus = 0,
     this.promiseCost = 0,
     this.wordBonusNext = 0,
+    this.promiseTargetKey,
+    this.promiseHurt,
+    this.promiseHurtCap = 5,
     this.debt = 0,
     this.debtBlow = 0,
     this.debtBack = 0,
@@ -75,6 +78,14 @@ class HeritageView {
   final bool promiseInForce;
   final bool? promiseKept;
   final int promiseBonus, promiseCost, wordBonusNext;
+
+  /// The ranger's promise: the enemy it named ("It will be you").
+  final String? promiseTargetKey;
+
+  /// The rogue's promise: the health lost so far this turn against the
+  /// most it allows ("No one will touch me").
+  final int? promiseHurt;
+  final int promiseHurtCap;
 
   /// A voidkin: the health borrowed (0 to 9), the blow it gives now, and
   /// what a won fight just paid back (shown as the fight ends).

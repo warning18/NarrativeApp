@@ -17436,7 +17436,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_vow_name_rogue': {
     AppLanguage.en: '"No one will touch me"',
-    AppLanguage.fr: '« Nul ne me touchera »',
+    AppLanguage.fr: '« Personne ne me touchera »',
   },
   'heritage_vow_name_cleric': {
     AppLanguage.en: '"I will protect"',
@@ -17489,6 +17489,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'heritage_promise_line': {
     AppLanguage.en: 'Attack next turn to keep it.',
     AppLanguage.fr: 'Attaquez au prochain tour pour la tenir.',
+  },
+  // The ranger's and the rogue's promises (Narrative's
+  // heritage-ranger-rogue-figures.md, the user's yes of 1 January 2027).
+  'heritage_promise_act_ranger': {
+    AppLanguage.en: 'Hit the named enemy next turn: +{b}.',
+    AppLanguage.fr: 'Frappez l’ennemi désigné au prochain tour\u00a0: +{b}.',
+  },
+  'heritage_promise_act_rogue': {
+    AppLanguage.en:
+        'Lose 5 health or less before your next turn: your next strike +{b}.',
+    AppLanguage.fr:
+        'Perdez 5 de santé ou moins avant votre prochain tour\u00a0: votre prochain coup +{b}.',
   },
   'heritage_promise_kept_n': {
     AppLanguage.en: 'Kept {n} in a row.',
