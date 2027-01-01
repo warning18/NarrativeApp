@@ -135,3 +135,23 @@ the proposal. The debt is repaid 3 a fight won for both callings.
   window with 1 ink at once 87%.
 - New players (16,000 climbs): 4.43% with the whole set against 4.63%
   without; cleric 3.87% (from 4.79), mage 4.09% (from 4.19).
+
+### Last round: the old technique kept known
+
+One rule for the three that fell short: the cleric or mage keeps its
+people's old technique among the ones it can learn (as the goblin cleric
+keeps Stoneskin).
+
+| Calling | People | Today | Power alone | With the technique kept | Other lever tried alone |
+|---|---|---|---|---|---|
+| Mage | Human (1 ink, two turns) | 24.4 | 19.4 (87% kept) | 24.3 (69% kept) | |
+| Cleric | Troll | 16.7 | 14.6 | 18.3 (honest worth; 19.5 without) | day heal 8: 14.5 |
+| Cleric | Voidkin (hit +2 ×1.5, honest worth) | 16.7 | 14.4 | 16.7 (15.5 with hit +1 ×1.25) | 4 repaid a fight won: 13.5 |
+
+With the technique kept, the promise is kept less often (69%): the face
+competes with the technique and is played less.
+
+New players (16,000 climbs), the final set (goblin cleric, mage human,
+cleric troll and cleric voidkin keep their technique): 4.51% against 4.63%
+without the set; cleric 4.28% (from 4.79), mage 4.09% (from 4.19). The
+earlier set without the three new exceptions: 4.43%.
