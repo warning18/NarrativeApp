@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/people_core.dart';
+import 'package:narrative_data_app/data/tower/tower_descent.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -135,6 +136,17 @@ void main() {
         contains('warrior_goblin_hammer'));
     final kept = TowerRun.fromJson(run.copyWith(goblinParts: 3).toJson());
     expect((kept.goblinMachine, kept.goblinParts), (true, 3));
+  });
+
+  test('a descent plays it as the Tower does', () {
+    TowerRun start(int rules) => descentStart(
+        data: towerDataFromAssets(),
+        seed: 1,
+        raceId: 'dwarf',
+        professionId: 'warrior',
+        rules: rules);
+    expect(start(39).goblinMachine, isFalse);
+    expect(start(40).goblinMachine, isTrue);
   });
 
   testWidgets('the fight: the goblin\'s face adds two, the climb keeps them',

@@ -190,6 +190,8 @@ TowerRun descentStart({
     // Rules 39's peoples' skills, for a descent begun on rules 39 or later.
     if (descentPeopleSkillsOverride ?? asked >= towerPeopleSkillsRules)
       'peopleSkills': true,
+    // Rules 40's goblin machine, for a descent begun on rules 40 or later.
+    if (asked >= towerGoblinMachineRules) 'goblinMachine': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
