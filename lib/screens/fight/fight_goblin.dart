@@ -145,7 +145,13 @@ extension _FightGoblin on _FightScreenState {
     if (first == null) return;
     final weapon = trFor(lang, 'goblin_weapon_${m.calling}');
     final landed = <_EnemyMember, int>{};
+    // The blow lands on the weapon's impact frame: its number, the health's
+    // drop and the shake wait for it (a backfire has no blow on the foe).
+    final impactMs = shot.backfired
+        ? 0
+        : goblinImpactMs(_FightGoblinBench._goblinWeaponOf(m.calling));
     void hit(_EnemyMember e, int damage, {bool pierce = false}) {
+      final before = e.currentHealth;
       final done =
           _landHitOnEnemy(e, damage, 'None', entries, lang, pierce: pierce);
       e.currentHealth = max(0, e.currentHealth - done);
@@ -155,6 +161,7 @@ extension _FightGoblin on _FightScreenState {
         _lastEnemyDamageTaken = done;
       }
       landed[e] = (landed[e] ?? 0) + done;
+      if (impactMs > 0 && done > 0) _holdHp('e:${e.key}', before, impactMs);
     }
 
     if (shot.damage > 0) {
@@ -167,14 +174,27 @@ extension _FightGoblin on _FightScreenState {
       hit(e, shot.arrowDamage, pierce: shot.pierces);
     }
     for (final MapEntry(key: e, value: n) in landed.entries) {
-      _peoplePowerFx(e, n, heritageDebtColour,
-          style: m.calling == 'ranger' ? VfxStyle.arrow : VfxStyle.impact);
+      // Only the number, in an ordinary hit's colour, on the impact frame:
+      // no ring and no flash (the moment layer draws the blow).
+      _vfx.play(
+          style: VfxStyle.impact,
+          target: _enemyAimKey(e.key),
+          delayMs: impactMs,
+          text: '-$n',
+          textKind: VfxTextKind.damage,
+          landed: true,
+          hit: false);
       entries.add(_LogEntry(
           trFor(lang, 'goblin_shot_log')
               .replaceAll('{weapon}', weapon)
               .replaceAll('{name}', e.displayName)
               .replaceAll('{n}', '$n'),
           _LogKind.playerDamage));
+    }
+    if (impactMs > 0 && landed.isNotEmpty) {
+      _hpTimers['goblin_shake']?.cancel();
+      _hpTimers['goblin_shake'] =
+          Timer(Duration(milliseconds: impactMs), _triggerShake);
     }
     if (shot.stuns &&
         first.isAlive &&

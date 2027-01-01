@@ -30,7 +30,8 @@ extension _FightGoblinBench on _FightScreenState {
       };
 
   GoblinBenchData _goblinData(GoblinMachine m, bool canFire) {
-    final (kind, figure) = m.shotOf(backfired: false).headline;
+    final now = m.shotOf(backfired: false);
+    final (kind, figure) = now.headline;
     final last = m.lastShot;
     return GoblinBenchData(
         weaponId: _goblinWeaponOf(m.calling),
@@ -40,6 +41,10 @@ extension _FightGoblinBench on _FightScreenState {
         canFire: canFire,
         kind: _goblinKindOf(kind),
         figure: figure,
+        // The crossbow: how many arrows and how much each ("5 × 4").
+        figureText: kind == GoblinFigure.arrows && now.arrows > 0
+            ? '${now.arrows} × ${now.arrowDamage}'
+            : null,
         gainSerial: m.gainSerial,
         lastGain: max(1, m.lastGain),
         shotParts: last?.parts ?? 1,

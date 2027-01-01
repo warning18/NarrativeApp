@@ -13,6 +13,7 @@ class GoblinBlowClip {
     required this.impact,
     this.swingFrames = 0,
     this.swingShift = Offset.zero,
+    this.impactFrame = 0,
   });
 
   /// The frames' assets, in order, and how long each stays (ms).
@@ -29,6 +30,12 @@ class GoblinBlowClip {
   /// the swing starts above his head.
   final int swingFrames;
   final Offset swingShift;
+
+  /// The frame of the flash, when the blow lands: the number, the health
+  /// drop and the shake wait for it.
+  final int impactFrame;
+
+  int get impactMs => durations.take(impactFrame).fold(0, (a, b) => a + b);
 
   int get totalMs => durations.fold(0, (a, b) => a + b);
 
@@ -63,9 +70,16 @@ final GoblinBlowClip boomHammerBlow = GoblinBlowClip(
   impact: const Offset(80, 94),
   swingFrames: 6,
   swingShift: const Offset(32, -30),
+  impactFrame: 7,
 );
 
 /// The clip of [weaponId]'s blow, or null (the weapon's own picture comes
 /// down on the foe instead until Art draws its clip).
 GoblinBlowClip? goblinBlowClipOf(String weaponId) =>
     weaponId == 'boom_hammer' ? boomHammerBlow : null;
+
+/// When [weaponId]'s blow lands, in ms after the shot: its clip's flash frame,
+/// or the fall of the plain picture (0.3 of its 900 ms). A backfire has no
+/// blow on the foe.
+int goblinImpactMs(String weaponId) =>
+    goblinBlowClipOf(weaponId)?.impactMs ?? 270;

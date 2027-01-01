@@ -36,6 +36,7 @@ class GoblinBenchData {
     required this.canFire,
     required this.kind,
     required this.figure,
+    this.figureText,
     this.gainSerial = 0,
     this.lastGain = 1,
     this.shotParts = 1,
@@ -58,6 +59,10 @@ class GoblinBenchData {
   /// The one figure the button prints, and what it is.
   final GoblinShotKind kind;
   final int figure;
+
+  /// What the button prints for the figure when it is not the bare number
+  /// (the crossbow's "5 × 4": arrows × damage each).
+  final String? figureText;
 
   /// Counters that go up when a part is gained / the weapon fires, so each
   /// moment plays once; [lastBackfired] says how the last shot went.
@@ -329,10 +334,12 @@ class _GoblinBenchState extends State<GoblinBench>
                               // part may give only the spell bonus).
                               Text(
                                   d.figure > 0
-                                      ? '${widget.trigger} ${d.figure}'
+                                      ? '${widget.trigger} ${d.figureText ?? d.figure}'
                                       : widget.trigger,
                                   style: fightText(14, Colors.white)),
                               if (d.kind != GoblinShotKind.damage &&
+                                  !(d.kind == GoblinShotKind.arrows &&
+                                      d.figureText != null) &&
                                   d.figure > 0) ...[
                                 const SizedBox(width: 5),
                                 GoblinKindMark(kind: d.kind),

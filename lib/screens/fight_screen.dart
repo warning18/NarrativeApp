@@ -1,6 +1,7 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
 import '../widgets/goblin_bench_layer.dart';
+import '../widgets/goblin_blow_clips.dart';
 import '../widgets/goblin_machine_bench.dart';
 import '../data/tower/tower_oath_terms.dart'
     show

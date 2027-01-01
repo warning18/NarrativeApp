@@ -15,6 +15,7 @@ GoblinBenchData data({
   bool canFire = true,
   GoblinShotKind kind = GoblinShotKind.damage,
   int figure = 16,
+  String? figureText,
 }) =>
     GoblinBenchData(
         weaponId: 'boom_hammer',
@@ -23,7 +24,8 @@ GoblinBenchData data({
         riskNow: risk,
         canFire: canFire,
         kind: kind,
-        figure: figure);
+        figure: figure,
+        figureText: figureText);
 
 Widget host(GoblinBenchData d,
         {String trigger = 'Trigger',
@@ -60,6 +62,14 @@ void main() {
             of: find.byKey(const Key('goblin_pips')),
             matching: find.byType(Container)),
         findsNWidgets(7));
+  });
+
+  testWidgets('the crossbow says arrows × damage, with no arrow mark',
+      (t) async {
+    await t.pumpWidget(host(
+        data(kind: GoblinShotKind.arrows, figure: 20, figureText: '5 × 4')));
+    expect(find.text('Trigger 5 × 4'), findsOneWidget);
+    expect(find.byType(GoblinKindMark), findsNothing);
   });
 
   testWidgets('Trigger says the figure and fires once tapped', (t) async {
