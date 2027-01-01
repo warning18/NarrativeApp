@@ -39,3 +39,6 @@ bonfire rooms (780 high = 140 added rows on top of the 640 plate): flat floor ro
 
 ## Final names (Manager, 1 Jan)
 `floor_shaft_vast.png` = the v2 abyss (floor edge ~450); the first one is `floor_shaft_vast_v1.png` (not to be used). Added `floor_galleries_vast.png` (the kneeling blocks, floor edge ~395) and `floor_outerwall_vast.png` (the broken terrace, floor edge ~410), both 360x640 palette PNGs (from brut_06 / brut_10).
+
+## Shaft crushing, second hand repair
+`floor_shaft_crushing.png` redone from the original plate (`art/pixellab-tower30/fix_shaft_crush.py`): the pit is filled inside its own diagonal outline (no straight seam), lit/shadow split continued along the same diagonal, radial joints toward the plate's vanishing point (213,378), the two horizontal joints carried on in broken pieces, stains and cracks taken from the neighbouring slabs, the drop kept as a dark crack at x 308-312.
