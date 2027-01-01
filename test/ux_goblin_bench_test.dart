@@ -32,6 +32,8 @@ Widget host(GoblinBenchData d,
         VoidCallback? onTrigger,
         VoidCallback? onTap,
         VoidCallback? onLong,
+        String? buy,
+        VoidCallback? onBuy,
         bool below = false}) =>
     MaterialApp(
         home: Scaffold(
@@ -40,6 +42,8 @@ Widget host(GoblinBenchData d,
                     data: d,
                     trigger: trigger,
                     pipsBelow: below,
+                    buyLabel: buy,
+                    onBuy: onBuy,
                     onTrigger: onTrigger ?? () {},
                     onTap: onTap ?? () {},
                     onLongPress: onLong ?? () {}))));
@@ -70,6 +74,18 @@ void main() {
         data(kind: GoblinShotKind.arrows, figure: 20, figureText: '5 × 4')));
     expect(find.text('Trigger 5 × 4'), findsOneWidget);
     expect(find.byType(GoblinKindMark), findsNothing);
+  });
+
+  testWidgets('Spare Parts: a button only while a part can be bought',
+      (t) async {
+    await t.pumpWidget(host(data(parts: 3, maxParts: 7)));
+    expect(find.byKey(const Key('goblin_buy')), findsNothing);
+    var bought = 0;
+    await t.pumpWidget(host(data(parts: 3, maxParts: 7),
+        buy: '+1 part, 2 coins', onBuy: () => bought++));
+    expect(find.text('+1 part, 2 coins'), findsOneWidget);
+    await t.tap(find.byKey(const Key('goblin_buy')));
+    expect(bought, 1);
   });
 
   testWidgets('Trigger says the figure and fires once tapped', (t) async {
