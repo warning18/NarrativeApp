@@ -26,6 +26,7 @@ def place(im):
 pump160=place(first)
 def effect(fr,invert=False):
     a=np.array(fr).copy();m=(a[...,3]>0)&~silD
+    zone=np.zeros(m.shape,bool);zone[:ytop+22,:72]=True;m&=~zone          # the clip's own lever, left of the wave, is dropped
     o=np.zeros_like(a)
     lum=a[...,:3].sum(2)/3
     for y,x in zip(*np.where(m)):
@@ -52,7 +53,11 @@ fr=[];du=[]
 def add(c,ms): fr.append(c);du.append(ms)
 add(frm(0),150)
 add(frm(-7),90)
-add(frm(9,effect(src[2],invert=True)),70)          # the burst: the clip's white star, inverted to black ink with a bone edge
+e4=np.array(effect(src[4]));ys4,xs4=np.where(e4[...,3]>0);lo=np.percentile(ys4,62)
+part=e4.copy();part[:int(lo)]=0
+# move it down-left so it starts at the nozzle: shift so its leftmost point touches the nozzle tip
+yy,xx=np.where(part[...,3]>0);part=np.roll(np.roll(part,-int(xx.min()-(OX+64)),1),0,0)
+add(frm(9,Image.fromarray(part)),70)          # the ink leaves the nozzle: only the lower part of the crescent, small
 add(frm(5,effect(src[4])),250)                      # IMPACT: the big black crescent of ink with its bone edge
 add(frm(2,effect(src[5])),90)
 add(frm(0,effect(src[6])),90)
