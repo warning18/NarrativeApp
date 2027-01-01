@@ -137,3 +137,6 @@ Lines that change:
 ## « Ce sera toi » and the French lint
 
 The lint flags « toi » (tutoiement). Keep the vow's meaning and the game's « vous »: **« Ce sera vous »** (the hero addresses the enemy formally, like a duel), die form « Vous ». The skill name in the data follows (`ranger_human_mark.name_fr`). The English "It will be you" stays.
+
+### Update (manager, 1 January): the ranger's promise in French
+« Ce sera toi » / « Ce sera vous » is replaced by **« Ce sera lui »** (spoken of the named enemy; no "tu"; the lint passes). The die form « Lui ». EN "It will be you" unchanged. The panel's quote follows.
