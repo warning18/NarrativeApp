@@ -37,7 +37,7 @@
  },
  "glide_side": {
   "direction": "east",
-  "frames": 8,
+  "frames": 5,
   "frame_size": [
    88,
    88
