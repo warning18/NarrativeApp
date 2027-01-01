@@ -1,0 +1,14 @@
+id: 1ba27447-c711-475c-b11d-74b5bd3ed784
+job_id: 1ba27447-c711-475c-b11d-74b5bd3ed784
+model: pixen
+description: Pixel art, 96x96, transparent background: strict SIDE view at eye level, a wide low heap standing on empty flat ground, nothing else. Dark slate stone of a brutalist style: huge angular facets, flat shades of only three dark slate greys (near-black, dark slate, mid slate, one thin pale rim light), very thick black outline. NO tall block, NO wall bricks, NO cobblestones, NO legs, NO flame, NO letters, NO numbers, NO person, NO hand, NO halo, NO isometric view. A wide low heap of five or six big broken angular slabs of dark slate stone piled together, filling the whole width, and seven or eight round bright yellow gold coins spilled on the ground in front of it, clearly gold yellow.
+size: 96x96px
+transparent: True
+asset_id: 528e29f0-e4ee-5dac-9126-2da680aa7c30
+asset_status: pending (saved when generation completes)
+seed: 9
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="1ba27447-c711-475c-b11d-74b5bd3ed784")
+without get_image: GET https://api.pixellab.ai/mcp/images/1ba27447-c711-475c-b11d-74b5bd3ed784/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
