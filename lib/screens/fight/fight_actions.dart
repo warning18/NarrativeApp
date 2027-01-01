@@ -116,10 +116,11 @@ extension _FightActions on _FightScreenState {
         widget.modifiers.towerDecFixes && spell.effect != SpellEffectKind.damage
             ? raw
             : _groundDamage(raw, spell.element, byParty: true);
-    // A spell sign lifts what spells deal and heal (not their block).
+    // A spell sign lifts what spells deal and heal (not their block); the
+    // mage's people rule lifts the next one (rules 39).
     return spell.effect == SpellEffectKind.damage ||
             spell.effect == SpellEffectKind.heal
-        ? _signs.spellAmount(amount)
+        ? _signs.spellAmount(amount) + _peopleSpellBonus
         : amount;
   }
 
@@ -164,7 +165,9 @@ extension _FightActions on _FightScreenState {
                   (!_drawer || drawerAshWellDiscount)
               ? ashWellSpellCost(_signs.spellCost(spell.manaCost))
               : _signs.spellCost(spell.manaCost)) -
-          (_core.has(Spec.tempestToll) ? _core.mods.spellDiscount : 0));
+          (_core.has(Spec.tempestToll) ? _core.mods.spellDiscount : 0) -
+          // The mage voidkin's debt (rules 39).
+          _peopleSpellDiscount);
 
   /// What a potion heals on top of its own: a perk's and a sign's.
   int get _potionBonus => _perks.potionBonus + _signs.potionBonus;
@@ -493,6 +496,8 @@ extension _FightActions on _FightScreenState {
         _kindlerTick.value++;
       }
     }
+    // The people rule hears the spell (rules 39).
+    _peopleSpellCast(entries, lang);
     _update(() {
       _log.addAll(entries);
       _autoAssignTargets();

@@ -69,10 +69,16 @@ void main() {
     }
   });
 
-  test('the other callings keep their people\'s technique on 39', () {
+  test('every calling plays its people skill on 39', () {
+    // The cleric and the mage last (1 January 2027); the troll cleric keeps
+    // its technique known, off the die (people_cleric_mage_test.dart).
     for (final calling in ['mage', 'cleric']) {
       final hero = towerHeroOf(climb('orc', calling), data);
-      expect(hero.diceSkillAssignments.values, contains('orc_berserk_rage'),
+      expect(
+          hero.diceSkillAssignments.values, isNot(contains('orc_berserk_rage')),
+          reason: calling);
+      expect(hero.diceSkillAssignments.values,
+          contains(peopleSkillFor('orc', calling)),
           reason: calling);
     }
   });
@@ -149,14 +155,14 @@ void main() {
       }
       expect(debugPeopleStats[key] ?? 0, greaterThan(0), reason: race);
     }
-    // A mage on rules 39 plays no people rule.
+    // A climb before rules 39 plays no people rule.
     debugPeopleStats.clear();
     playTowerRun(
         seed: 1,
         data: data,
         raceId: 'orc',
         professionId: 'mage',
-        rules: 39,
+        rules: 38,
         progress: towerAllUnlocked);
     expect(debugPeopleStats, isEmpty);
   });

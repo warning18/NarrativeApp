@@ -65,6 +65,7 @@ class _FacePreview {
     this.sureLanded = const {},
     this.parts,
     this.selfCost = 0,
+    this.ink = 0,
   });
 
   /// The same preview with a full meter's payoff counted in, for what is
@@ -73,13 +74,17 @@ class _FacePreview {
   /// [landed]: what each foe reached loses to it (#1848).
   _FacePreview withPayoff(({int damage, bool pierces, bool payoff}) p,
           Map<String, int> landed, Map<String, int> sure,
-          {StrikeParts? parts, int selfCost = 0}) =>
+          {StrikeParts? parts,
+          int selfCost = 0,
+          int healMore = 0,
+          int guardMore = 0,
+          int ink = 0}) =>
       _FacePreview(
         result: result,
         target: target,
         damage: damage,
-        healing: healing,
-        block: block,
+        healing: healing + healMore,
+        block: block + guardMore,
         surge: surge,
         payoffDamage: landed[target?.key] ?? p.damage,
         payoff: p.payoff,
@@ -89,12 +94,17 @@ class _FacePreview {
         sureLanded: sure,
         parts: parts,
         selfCost: selfCost,
+        ink: ink,
       );
 
   /// What the hero pays himself for this face (rules 39): the voidkin's
   /// debt borrowed (3, less under the top, never his last point), a broken
   /// promise's 2. 0 for none.
   final int selfCost;
+
+  /// The ink this face adds beside its own (rules 39: the mage naga's
+  /// swell). 0 for none.
+  final int ink;
 
   /// Where [shown] comes from (strike_parts.dart); its total is [shown]. The
   /// hero's strike alone: null for a companion or a face that strikes no foe.

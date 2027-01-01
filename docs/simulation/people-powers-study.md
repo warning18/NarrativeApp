@@ -155,3 +155,19 @@ New players (16,000 climbs), the final set (goblin cleric, mage human,
 cleric troll and cleric voidkin keep their technique): 4.51% against 4.63%
 without the set; cleric 4.28% (from 4.79), mage 4.09% (from 4.19). The
 earlier set without the three new exceptions: 4.43%.
+
+### Built (the user's yes of 1 January 2027)
+
+The ten as the final set above, on the peoples' one switch (off):
+people_core.dart (the numbers: peopleClericSwellHeals, peopleMageSwellInk,
+peopleClericWoundCaps, peopleMageDebtDiscounts, peopleMageNightSpell,
+peopleClericBurst, peopleMageBurstInk, peopleMageWordTurns,
+peopleKeepTechnique), both engines (sim_people.dart, fight_people.dart), the
+records in skills.json. On the branch, 1,000 climbs, the same as the study
+to the tenth: cleric 18.3 / 25.8 / 20.2 / 22.5 / 16.7, mage 22.4 / 30.4 /
+23.1 / 24.3 / 22.3 (troll, goblin, naga, human, voidkin).
+
+The fight's preview counts what lands: the heals, the guard and the ink
+(PeopleFightApi.heroPreview), the mage's next spell on the spell buttons
+(its bonus on the figure, its discount off the cost), and by night the
+troll's +3 on the strike (every calling; it was missing from the plate).

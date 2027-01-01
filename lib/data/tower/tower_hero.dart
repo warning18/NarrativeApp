@@ -10,7 +10,8 @@ import 'tower_bargains.dart'
 import 'dart:math';
 
 import '../../combat/dice_faces.dart' show emptyFaceOf;
-import '../../combat/people_core.dart' show peopleSkillFor;
+import '../../combat/people_core.dart'
+    show peopleKeepsTechnique, peopleSkillFor;
 import '../../combat/combat_engine.dart' show maxSkillTier;
 import '../../combat/spells.dart';
 import '../../combat/stat_rules.dart' show levelHealthGain, levelStatPicks;
@@ -392,8 +393,10 @@ void towerApplyPeopleSkill(SimCharacter hero, String raceId, TowerData data) {
       key: value == old ? skill : value,
   };
   // The goblin rogue keeps Stoneskin known (Patch-Up; the user's yes of 31
-  // December 2026): off the die, never offered back, its merge open.
-  if (!(hero.professionId == 'rogue' && raceId == 'dwarf')) {
+  // December 2026), and the goblin, troll and voidkin cleric and the human
+  // mage their technique (1 January 2027): off the die, never offered
+  // back, its merge open.
+  if (!peopleKeepsTechnique(hero.professionId, raceId)) {
     hero.unlockedSkillIds.remove(old);
   }
   hero.unlockedSkillIds.add(skill);

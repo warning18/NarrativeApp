@@ -151,7 +151,7 @@ extension _SimPeople on _SimFight {
   ///
   /// The ranger's vow is on one foe, and its bonus the blow again, [plain]
   /// (the Called Shot's ×1.5 left out).
-  int _peopleVow(int dealt) {
+  int _peopleVow(int dealt, {bool guards = false, bool heals = false}) {
     final p = people;
     final vowed = p?.vowTarget == null ? null : int.tryParse(p!.vowTarget!);
     final target = dieTarget();
@@ -159,10 +159,21 @@ extension _SimPeople on _SimFight {
         strikes: dealt > 0,
         targetGone: vowed != null && !ens[vowed].isAlive,
         onTarget:
-            vowed == null || (target != null && ens.indexOf(target) == vowed));
+            vowed == null || (target != null && ens.indexOf(target) == vowed),
+        guards: guards,
+        heals: heals);
     if (vow == null) return 0;
     if (vow.kept) {
       _peopleStat('vowKept');
+      // The cleric's bonus grows the guard, else the heal.
+      if (p!.cleric) {
+        if (guards) {
+          block += vow.bonus;
+        } else {
+          c.currentHealth = min(c.maxHealth, c.currentHealth + vow.bonus);
+        }
+        return 0;
+      }
       return vow.bonus;
     }
     _peopleStat('vowBroken');
@@ -293,6 +304,31 @@ extension _SimPeople on _SimFight {
         }
       }
     }
+    // The cleric's swell heals, the mage's fills ink.
+    if (p.cleric && cast.swellLevel > 0) {
+      final heal = peopleClericSwellHeals[cast.swellLevel - 1];
+      c.currentHealth = min(c.maxHealth, c.currentHealth + heal);
+      _peopleStat('swellHealed', heal);
+    }
+    if (p.mage && cast.swellLevel > 0) {
+      c.mana = min(c.maxMana, c.mana + peopleMageSwellInk[cast.swellLevel - 1]);
+    }
+    // The cleric goblin's burst heals everyone, the foes too; the mage
+    // goblin's loses ink.
+    if (cast.healBurst > 0) {
+      _peopleStat('burst');
+      c.currentHealth = min(c.maxHealth, c.currentHealth + cast.healBurst);
+      for (final e in ens.where((e) => e.isAlive)) {
+        e.health = min(e.maxHealth, e.health + cast.healBurst);
+      }
+    }
+    if (cast.inkLoss > 0) c.mana = max(0, c.mana - cast.inkLoss);
+    // The cleric voidkin marks the face's foe for the shared wound.
+    if (cast.woundCap > 0) {
+      final t = dieTarget();
+      p.woundTarget = t == null ? -1 : ens.indexOf(t);
+      p.woundLeft = cast.woundCap;
+    }
     // The rogue's: every foe's next attack lowered.
     if (p.rogue && cast.swellLevel > 0) {
       final weak = peopleRogueSwellWeak[cast.swellLevel - 1];
@@ -334,5 +370,29 @@ extension _SimPeople on _SimFight {
     if (back <= 0) return;
     c.currentHealth = min(c.maxHealth, c.currentHealth + back);
     _peopleStat('debtRepaid', back);
+  }
+
+  /// A spell cast (rules 39): the mage's bonus and discount spent, its
+  /// promise kept, the cleric's noted (PeopleFight.spellCast).
+  void _peopleSpellCast() {
+    final p = people;
+    if (p == null) return;
+    if (p.mage && p.spellBonusPending > 0) {
+      _peopleStat('spellBonus', p.spellBonusPending);
+    }
+    if (p.spellCast() != null) _peopleStat('vowKept');
+  }
+
+  /// The hero loses [taken]: the cleric voidkin's marked foe loses as much,
+  /// up to what is left of the cap.
+  void _peopleWound(int taken) {
+    final p = people;
+    if (p == null || p.woundLeft <= 0 || taken <= 0) return;
+    final i = p.woundTarget;
+    if (i < 0 || i >= ens.length || !ens[i].isAlive) return;
+    final share = min(taken, p.woundLeft);
+    p.woundLeft -= share;
+    ens[i].health = max(0, ens[i].health - share);
+    _peopleStat('woundDealt', share);
   }
 }

@@ -204,7 +204,11 @@ extension _SimFightPartyTurn on _SimFight {
               has(Spec.burdenBearer) ? mods.burdenMultiplier : 1,
           fullWellHealShare: has(Spec.burdenBearer) ? mods.burdenHealShare : 0,
           spellLifeShare: has(Spec.tempestToll) ? mods.tempestShare : 0,
-          spellDiscount: has(Spec.tempestToll) ? mods.spellDiscount : 0,
+          // The mage's people rule: the next spell cheaper or stronger
+          // (rules 39).
+          spellDiscount: (has(Spec.tempestToll) ? mods.spellDiscount : 0) +
+              (people?.spellDiscountPending ?? 0),
+          spellBonus: people?.spellBonusPending ?? 0,
           fireReactionTimes: has(Spec.doubleKindling) ? 2 : 1,
           lingeringHex: has(Spec.lingeringHex),
           oath: oath,
@@ -232,6 +236,10 @@ extension _SimFightPartyTurn on _SimFight {
     int castOnce() {
       final before = casts.values.fold<int>(0, (a, b) => a + b);
       final block = highGround(castOnceRaw());
+      // A spell cast: the people rule hears it (rules 39).
+      if (casts.values.fold<int>(0, (a, b) => a + b) > before) {
+        _peopleSpellCast();
+      }
       if (kindlerOn &&
           kindlerSpells &&
           kindlerSpellKindle > 0 &&
@@ -554,8 +562,11 @@ extension _SimFightPartyTurn on _SimFight {
               (canShelter ? !shelters(face) : weak(face)) ||
               fish ||
               // A human's promise armed: the bot seeks a strike to keep
-              // it.
-              ((people?.vowArmed ?? false) && !strikes(face)) ||
+              // it (the cleric's a guard or a heal; the mage's is kept by
+              // a spell).
+              ((people?.vowArmed ?? false) &&
+                  !people!.mage &&
+                  !(people!.cleric ? shelters(face) : strikes(face))) ||
               // The naga's swell at its first level: the bot waits.
               _peopleHoldSwell(face) ||
               carveFish ||
@@ -1070,7 +1081,8 @@ extension _SimFightPartyTurn on _SimFight {
     var dealt =
         pain ? result.damageDealt * painDamageMultiplier : result.damageDealt;
     // A human's vow armed meets this blow (rules 39).
-    dealt += _peopleVow(dealt);
+    dealt += _peopleVow(dealt,
+        guards: result.blockAmount > 0, heals: result.healingDone > 0);
     // The rogue's kept promise: its bonus on this strike.
     dealt += people?.takeWordBonus(dealt) ?? 0;
     // By night the troll's strike deals more (rules 39).

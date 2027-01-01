@@ -13,10 +13,11 @@ void main() {
     expect(peopleRuleOfRace('voidkin'), PeopleRule.voidkin);
     expect(peopleSkillFor('orc', 'warrior'), 'warrior_troll_rite');
     expect(peopleSkillFor('voidkin', 'warrior'), 'warrior_voidkin_blow');
-    // The other callings keep their people's technique until their turn.
-    for (final calling in ['mage', 'cleric']) {
-      expect(peopleSkillFor('orc', calling), isNull);
-    }
+    // Every calling has its five now (the cleric's and the mage's last, 1
+    // January 2027); a calling unknown to it keeps its people's technique.
+    expect(peopleSkillFor('orc', 'mage'), 'mage_troll_rite');
+    expect(peopleSkillFor('orc', 'cleric'), 'cleric_troll_song');
+    expect(peopleSkillFor('orc', 'nobody'), isNull);
     expect(peopleBaseSkillId('warrior_troll_rite_day'), 'warrior_troll_rite');
     expect(
         peopleBaseSkillId('warrior_goblin_hammer_3'), 'warrior_goblin_hammer');

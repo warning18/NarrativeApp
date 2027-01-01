@@ -486,8 +486,7 @@ extension _FightDiceRules on _FightScreenState {
           );
       // The people skill (rules 39): a kept promise's bonus rides the
       // strike; the swell's and the debt's blows land after it.
-      final people =
-          actor.isPlayer ? _peoplePreview(face, base.result.damageDealt) : null;
+      final people = actor.isPlayer ? _peoplePreview(face, base.result) : null;
       final blow = (people?.bonus ?? 0) > 0
           ? (
               damage: plain.damage + people!.bonus,
@@ -541,7 +540,10 @@ extension _FightDiceRules on _FightScreenState {
               landing(health, guards, edges, sum: told), health, guards),
           sure,
           parts: told?.parts,
-          selfCost: people?.selfCost ?? 0);
+          selfCost: people?.selfCost ?? 0,
+          healMore: people?.heal ?? 0,
+          guardMore: people?.guard ?? 0,
+          ink: people?.ink ?? 0);
     }
     return _RoundPlan(
       previews: previews,

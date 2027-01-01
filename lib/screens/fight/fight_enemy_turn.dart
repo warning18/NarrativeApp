@@ -838,6 +838,8 @@ extension _FightEnemyTurn on _FightScreenState {
       _update(() {
         enemy.pendingSpent = true;
         target.currentHealth = max(0, target.currentHealth - damageTaken);
+        // The cleric voidkin's marked foe shares the wound (rules 39).
+        if (target.isPlayer) _peopleWound(damageTaken, lang);
         target.block = 0;
         target.reflect = null;
         if (wardBite != null && enemy.isAlive) {
