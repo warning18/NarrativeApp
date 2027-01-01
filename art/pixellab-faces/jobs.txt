@@ -37,3 +37,6 @@ cleric_voidkin_wound 2 ac909ad7-3b9f-44dd-a7b4-2c25a7806cab
 mage_voidkin_ink 2 4188c314-005c-4b41-8efc-5a4de964217f
 cleric_human_protect 3 262648b3-0764-4878-8d55-d5dccaa52502
 cleric_naga_balm 3 0f2a63b6-5f40-46c4-b5c3-64df68aac5e3
+warrior_troll_rite_day 1 53989f1d-5de5-4610-ac21-f89fe6ffef83
+ranger_troll_volley_day 1 6c4bd877-5b5f-407c-b4ae-560d05e550dc
+rogue_troll_faces_day 1 ffb305f3-cf41-42f0-b767-75691a6d94f1

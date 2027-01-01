@@ -4,6 +4,10 @@ doc=open('docs/art/die-faces-plan.md').read()
 COMMON=re.search(r'## Common prompt start\n"(.*?)"\n',doc,re.S).group(1)
 P={m.group(1):m.group(3) for m in re.finditer(r'\| `([a-z_]+)` \| (.*?) \| (.*?)\. \|',doc)}
 COMMON=COMMON.replace("flat colours in a few tones with one shadow tone","flat colours in three tones only, very bold simple shapes with few details that stay readable when reduced to 16 pixels")
+DAY={'warrior_troll_rite_day':"a massive standing stone monolith lit by a low golden sun, short rays of golden light on its side, warm gold and stone grey, flat bold shapes, nothing else",
+'ranger_troll_volley_day':"one sun-gold arrow nocked on a taut bowstring, a large golden sun disc behind it, flat bold shapes, nothing else",
+'rogue_troll_faces_day':"a dagger blade stopped by a golden sun disc, the blade pressed against the disc, flat bold shapes, nothing else"}
+P.update(DAY)
 EFF="Draw the visual EFFECT itself, made of light, motion, water, smoke, sparks or ink (a streak, an arc, a burst, a splash, a cloud, a swirl); NOT a held object, NOT a weapon lying still, NOT a box, NOT a gem or crystal, NOT a diamond shape. "
 P2={'warrior_troll_rite':"a curved cold blue-white slash arc of moonlight, a wide crescent swipe with a thin trailing streak and a few small sparks, nothing else",
 'warrior_human_vow':"one clean curved slash streak of pale gold light, thin at both ends and bright in the middle, with one small gold spark, nothing else",
