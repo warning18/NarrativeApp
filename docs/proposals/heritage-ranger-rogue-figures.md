@@ -12,7 +12,7 @@ lines for both callings are unchanged (`heritage-ranger-words.md`,
 ### Root Burst / Racines jaillies (Naga)
 - **Card:** EN "Your hit, then roots on every enemy: 2, 3, 5 or 7 by the swell." / FR « Votre coup, puis des racines sur chaque ennemi\u00a0: 2, 3, 5 ou 7 selon la houle. »
 - **Panel:** EN "Keep this face: as your next turn opens, roots hurt every enemy for 2, 3, 5 or 7 by the swell." / FR « Gardez cette face\u00a0: à l’ouverture de votre prochain tour, des racines blessent chaque ennemi pour 2, 3, 5 ou 7 selon la houle. »
-  then EN "At level 4 they also make an enemy lose a turn (not bosses)." / FR « Au niveau 4, elles lui font aussi perdre un tour (pas aux boss). »
+  then EN "At level 4 they also hold every enemy for a turn (not bosses)." / FR « Au niveau 4, elles retiennent aussi chaque ennemi un tour (pas les boss). »
 
 ### "It will be you" / « Ce sera toi » (Human)
 - **Card:** EN "Promise to hit the named enemy next turn: +3, then +5, then +7 in a row." / FR « Promettez de frapper l’ennemi désigné au prochain tour\u00a0: +3, puis +5, puis +7 à la suite. »
@@ -29,7 +29,6 @@ lines for both callings are unchanged (`heritage-ranger-words.md`,
 ### Quicksand / Sable mouvant (Naga)
 - **Card:** EN "Every enemy’s next attack is 30, 45, 60 or 75% weaker by the swell." / FR « La prochaine attaque de chaque ennemi est affaiblie de 30, 45, 60 ou 75\u00a0% selon la houle. »
 - **Panel:** EN "Your hit, then the sand holds every enemy: its next attack is 30, 45, 60 or 75% weaker, by the swell." / FR « Votre coup, puis le sable retient chaque ennemi\u00a0: sa prochaine attaque est affaiblie de 30, 45, 60 ou 75\u00a0%, selon la houle. »
-  then EN "Nature adds its own to the sky’s side." / FR « La nature ajoute le sien, selon le ciel. » (only if Core keeps the sky's extra on it; else drop the line)
 
 ### "No one will touch me" / « Personne ne me touchera » (Human)
 - **Card:** EN "Promise to lose 5 health or less before your next turn: next strike +3, then +5, then +7." / FR « Promettez de perdre 5 de santé ou moins avant votre prochain tour\u00a0: prochain coup +3, puis +5, puis +7. »
@@ -47,3 +46,5 @@ lines for both callings are unchanged (`heritage-ranger-words.md`,
 The Debt's payback is **3 per fight won** in the warrior's text and **1 per fight won** for the ranger's and rogue's Voidkin skills. The power's own panel ("each fight you win pays some back") is figure-free and stays true, but the skills say different numbers: confirm that 3 (warrior) and 1 (ranger, rogue) are meant.
 
 Broken promise everywhere: "you lose 2 health and start again" (« vous perdez 2 de santé et repartez de zéro »), as in the warrior's.
+
+Core's answers applied: the Debt pays back 3 per fight won for the warrior and 1 for the ranger and the rogue (intended, a player sees only their own calling's card); Quicksand has no sky extra (the line is dropped); Root Burst at level 4 holds every enemy for a turn, never a boss.
