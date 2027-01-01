@@ -723,7 +723,7 @@ Widget _styledCardFor(
           shapeScale: goblinCard &&
                   const {'steady_hands', 'spare_parts', 'sticky_mixture'}
                       .contains(reward.id)
-              ? 1.18
+              ? 1.28
               : 1,
           numberKey: fuse ? const Key('tower_card_power') : null,
           itemSize: fuse
