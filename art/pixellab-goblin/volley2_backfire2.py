@@ -41,7 +41,7 @@ frames=[];durs=[]
 def add(c,ms): frames.append(c);durs.append(ms)
 add(cb0.copy(),150)
 add(cbT.copy(),110)
-fan=[-8,0,8]                      # degrees around the up-right direction (bolts point up-right: about 63 degrees above horizontal)
+fan=[-20,0,20]                      # degrees around the up-right direction (bolts point up-right: about 63 degrees above horizontal)
 base_ang=63
 spr={a:rotate_any(BOLT,base_ang+a) for a in fan}
 def streak(c,p0,p1,w=4):
@@ -56,6 +56,7 @@ for f in range(2,9):
         if f>=launch[k]:
             t=f-launch[k];ang=np.deg2rad(base_ang+a)
             px=int(muzzle[0]+np.cos(ang)*t*18);py=int(muzzle[1]-np.sin(ang)*t*18)
+            px+= (a//5)*t
             s=spr[a]
             for tr in (1,2):
                 streak(c,(px-int(np.cos(ang)*tr*16),py+int(np.sin(ang)*tr*16)+6),(px-int(np.cos(ang)*(tr*16-10)),py+int(np.sin(ang)*(tr*16-10))+6),w=5-tr)
@@ -89,15 +90,27 @@ def soot_from(i,core=0.0,dx=0,dy=0,sx=1.0,sy=1.0):
 def over(b,t):
     o=b.copy();m=t[...,3]>0;o[m]=t[m];return o
 def chunks(n,size_rng,spread,t,seed):
-    """angular chunks of the weapon: polygon pieces of its own greys, thrown out from its centre"""
-    rr=np.random.RandomState(seed);im=Image.new('RGBA',(160,128),(0,0,0,0));d=ImageDraw.Draw(im)
+    """blocky pieces cut from the weapon's own pixels (14-20 px), broken edges outlined in black, thrown out from its centre"""
+    rr=np.random.RandomState(seed);W_=np.array(hw);out=np.zeros((128,160,4),np.uint8)
+    ys_,xs_=np.where(W_[...,3]>0);x0,x1,y0,y1=xs_.min(),xs_.max(),ys_.min(),ys_.max()
     for k in range(n):
+        for _ in range(30):
+            w=rr.randint(14,21);h=rr.randint(12,19);bx=rr.randint(x0,max(x0,x1-w));by=rr.randint(y0,max(y0,y1-h))
+            blk=W_[by:by+h,bx:bx+w]
+            if (blk[...,3]>0).mean()>0.55: break
+        m=np.zeros((h,w),bool);m[:]=True
+        # break the corners in steps so it is a rough block
+        m[:3,:4]=False if rr.rand()<.6 else m[:3,:4];m[-3:,-5:]=False if rr.rand()<.6 else m[-3:,-5:]
+        m&=(blk[...,3]>0)
+        e=m&~ndi.binary_erosion(m,border_value=0)
+        piece=blk.copy();piece[~m]=0;piece[e]=(0,0,0,255)
         ang=rr.uniform(np.pi*1.05,np.pi*1.95) if k%3 else rr.uniform(-0.25,0.25)+np.pi*(1 if k%2 else 0)
-        dist=t*spread*rr.uniform(0.6,1.2);cx=80+np.cos(ang)*dist;cy=96+np.sin(ang)*dist*0.9+(t*t*3 if t>2 else 0)
-        s=rr.randint(*size_rng)/2;pts=[(cx+rr.uniform(-s,s),cy+rr.uniform(-s,s)) for _ in range(5)]
-        pts=sorted(pts,key=lambda p:np.arctan2(p[1]-cy,p[0]-cx))
-        d.polygon(pts,fill=(LIGHT,MID,DARK)[k%3],outline=BLK)
-    return np.array(im)
+        dist=t*spread*rr.uniform(0.6,1.2);cx=int(bx+w/2-(bx+w/2-80)*0+np.cos(ang)*dist);cy=int(by+h/2-12+np.sin(ang)*dist*0.9+(t*t*3 if t>2 else 0))
+        ox=cx-w//2;oy=cy-h//2
+        for yy in range(h):
+            for xx in range(w):
+                if piece[yy,xx,3] and 0<=oy+yy<128 and 0<=ox+xx<160: out[oy+yy,ox+xx]=piece[yy,xx]
+    return out
 def flat_white(mask): 
     o=np.zeros((128,160,4),np.uint8);o[mask]=FL;return o
 hw=weapon_on('hammer')
@@ -124,15 +137,15 @@ def backfire(size):
         ad(over(soot_from(7,sx=0.9,sy=0.9,dy=4),chunks(5,(28,40),30,4,3)),90)
         ad(over(soot_from(8,sx=0.8,sy=0.8,dy=8),np.zeros_like(W)),100)
     else:
-        ad(over(W,soot_from(2,core=1,sx=0.9,sy=1.2,dy=-4)),60)
-        col1=soot_from(4,core=1,sx=1.15,sy=1.7,dy=-48)
+        ad(over(W,soot_from(2,core=1,sx=0.9,sy=1.0,dy=0)),60)
+        col1=soot_from(4,core=1,sx=1.2,sy=1.12,dy=0)
         ad(over(W,col1),60)
         ad(flat_white(col1[...,3]>0),50)
         for t,ms in ((1,90),(2,120),(3,90)):
-            col=soot_from(5+min(t,2)-1,core=1 if t==1 else 0,sx=1.15,sy=1.7,dy=-48)
+            col=soot_from(5+min(t,2)-1,core=1 if t==1 else 0,sx=1.2,sy=1.12,dy=0)
             ad(over(col,chunks(8,(34,52),36,t,9)),ms)
-        ad(over(soot_from(7,sx=1.15,sy=1.6,dy=-44),chunks(8,(34,52),44,4,9)),110)
-        ad(soot_from(8,sx=1.1,sy=1.4,dy=-30),110)
+        ad(over(soot_from(7,sx=1.2,sy=1.1,dy=0),chunks(8,(34,52),44,4,9)),110)
+        ad(soot_from(8,sx=1.15,sy=1.0,dy=0),110)
     gif(fr,du,f'backfire_{size}',3)
 for s in ('small','medium','large'): backfire(s)
 print('ok')
