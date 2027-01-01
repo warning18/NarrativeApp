@@ -112,11 +112,36 @@ abstract final class FightPlateImages {
   static final Set<String> _loading = {};
   static final ValueNotifier<int> loaded = ValueNotifier(0);
 
+  /// How many decoded plates stay kept: the fight's, the next floor's and a
+  /// spare; the oldest is let go past that (a climb of 30 floors kept them
+  /// all before, some 28 MB). A painter still holding one keeps it alive.
+  static const int keep = 4;
+
   /// [asset]'s image, or null while it loads (a call starts the load).
   static ui.Image? of(String asset) {
-    final got = _images[asset];
-    if (got == null && _loading.add(asset)) unawaited(_load(asset));
+    final got = _images.remove(asset);
+    if (got == null) {
+      if (_loading.add(asset)) unawaited(_load(asset));
+      return null;
+    }
+    // Used: the newest again (a map keeps its insertion order).
+    _images[asset] = got;
     return got;
+  }
+
+  /// The plates decoded and kept now, oldest first (tests).
+  static Iterable<String> get kept => _images.keys;
+
+  static void _keep(String asset, ui.Image image) {
+    _images.remove(asset);
+    _images[asset] = image;
+    while (_images.length > keep) {
+      final oldest = _images.keys.first;
+      _images.remove(oldest);
+      _tints.remove(oldest);
+      // Loaded again if it is asked for again.
+      _loading.remove(oldest);
+    }
   }
 
   static Future<void> _load(String asset) async {
@@ -126,7 +151,7 @@ abstract final class FightPlateImages {
       final image = (await codec.getNextFrame()).image;
       final tint = await _groundTintOf(image);
       if (tint != null) _tints[asset] = tint;
-      _images[asset] = image;
+      _keep(asset, image);
       loaded.value++;
     } catch (_) {
       // A missing file leaves the stage to its code painter.
