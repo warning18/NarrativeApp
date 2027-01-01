@@ -37,23 +37,43 @@ put(c,h5,(96-h5.width)//2,85-h5.height+1)
 piece=HEAD.crop((4,4,HEAD.width-8,22));pa=np.array(piece);m=pa[...,3]>0;e=m&~ndi.binary_erosion(m,border_value=0);pa[e]=(0,0,0,255);piece=Image.fromarray(pa)
 put(c,piece,34,85-h5.height-piece.height-2)          # hangs just above its place, no dots, no handle
 out['bigger_workshop']=c
-# 2. STEADY HANDS: two whole blocks, a small gap, one thin bone line
-c=cv();H1=resample(HEAD,int(HEAD.width*0.72),int(HEAD.height*0.72));w=H1.width;gap=3
-x0=(96-(2*w+gap))//2
-if x0<0: x0=0
-put(c,H1,x0,90-H1.height);put(c,H1,x0+w+gap,90-H1.height)
-d=ImageDraw.Draw(c);d.line([(x0+w+gap//2,90-H1.height+2),(x0+w+gap//2,88)],fill=BONE)
+# 2. STEADY HANDS: ONE big hammer head, its glowing crack held shut by two thick dark-iron staples, the glow nearly out
+c=cv();Hd=np.array(HEAD);hw_,hh_=HEAD.size
+# the glow nearly out: the ember pixels become dark rust, a few stay orange
+emb=(Hd[...,3]>0)&(Hd[...,0]>Hd[...,2]+60)&(Hd[...,1]>40)
+ey,ex=np.where(emb);print('ember px',len(ey))
+rr=np.random.RandomState(2)
+for y,x in zip(ey,ex): Hd[y,x]=(255,140,20,255) if rr.rand()<0.08 else (114,44,8,255)
+hd=Image.fromarray(Hd);ox,oy=(96-hw_)//2,92-hh_;c.alpha_composite(hd,(ox,oy))
+order=np.argsort(ey);pts=[(ex[k]+ox,ey[k]+oy) for k in order]
+d=ImageDraw.Draw(c)
+def staple(cx,cy,ang):
+    """a thick dark-iron staple across the crack: a bar with two short legs, black outline, a light edge"""
+    import math
+    a=math.radians(ang);ux,uy=math.cos(a),math.sin(a);vx,vy=-uy,ux
+    L=13;T=4
+    def P(u,v): return (cx+ux*u+vx*v,cy+uy*u+vy*v)
+    d.polygon([P(-L,-T-1),P(L,-T-1),P(L,T+1),P(-L,T+1)],fill=(0,0,0,255))
+    d.polygon([P(-L+1,-T),P(L-1,-T),P(L-1,T),P(-L+1,T)],fill=(84,96,110,255))
+    d.line([P(-L+1,-T),P(L-1,-T)],fill=(190,204,214,255));d.line([P(-L+1,-T+1),P(L-1,-T+1)],fill=(150,164,176,255))
+    for s_ in (-1,1): d.polygon([P(s_*L,-T-1),P(s_*L+s_*2,-T-1),P(s_*L+s_*2,T+4),P(s_*L,T+4)],fill=(0,0,0,255))
+if len(pts)>6:
+    import math
+    p0,p1=pts[len(pts)//3],pts[2*len(pts)//3];dx,dy=pts[-1][0]-pts[0][0],pts[-1][1]-pts[0][1]
+    crack=math.degrees(math.atan2(dy,dx));perp=crack+90
+    staple(p0[0],p0[1],perp);staple(p1[0],p1[1],perp)
 out['steady_hands']=c
-# 3. SPARE PARTS: 4 angular chunks with the hammer's facets and its orange crack, coins leaning on the heap
-c=cv();ha=np.array(HEAD)
+# 3. SPARE PARTS: the chunks sit on one ground line, touching, the biggest at the back, three coins together leaning at the foot
+c=cv();ha=np.array(HEAD);HW,HH=HEAD.size
 def piece_from(x0,y0,w,h):
     a=ha[y0:y0+h,x0:x0+w].copy();m=a[...,3]>0
     m2=m.copy();m2[:3,:5]=False;m2[-4:,-6:]=False
     e=m2&~ndi.binary_erosion(m2,border_value=0);a[~m2]=0;a[e]=(0,0,0,255);return Image.fromarray(a)
-HW,HH=HEAD.size
-p1=piece_from(0,HH-30,34,30);p2=piece_from(HW-36,HH-30,36,30);p3=piece_from(10,0,34,28);p4=piece_from(HW//2-8,HH//2-10,22,20)
-put(c,p1,6,60);put(c,p2,48,62);put(c,p3,26,38);put(c,p4,56,44)
-put(c,coin(1),82,74);put(c,coin(0),30,32);put(c,coin(0),42,30)
+big=piece_from(4,0,min(48,HW-4),min(40,HH));mid1=piece_from(0,HH-30,34,30);mid2=piece_from(HW-36,HH-30,36,30)
+G0=90
+put(c,big,30,G0-big.height-6)                       # the biggest, at the back, a little higher
+put(c,mid1,8,G0-mid1.height+1);put(c,mid2,40,G0-mid2.height+1)    # two in front, touching, on the ground line
+for k,(x,y) in enumerate(((2,G0-11),(8,G0-13),(14,G0-11))): put(c,coin(1),x,y)     # three coins together, leaning at the foot
 out['spare_parts']=c
 # 4. HEAVIER HEAD: the whole impact frame, its ink bursts spreading left and right
 imp=ld(G+'boom_hammer_slab/blow/v3_icon_impact_160x128.png');a=np.array(imp);bb=imp.getbbox();print('impact bbox',bb)
@@ -71,17 +91,31 @@ bb=c.getbbox()
 for ang,(x,y) in ((80,(46,4)),(58,(52,10)),(38,(56,20)),(100,(38,2))):
     b=rot(bolt,ang);c.alpha_composite(b,(min(x,96-b.width-1),max(1,y)))
 out['bigger_magazine']=c
-# 6. STICKY MIXTURE: the slime comes out of the crack and runs to the ground in two uneven flows with a puddle
-c=cv();bomb=bbox_crop(ld(G+'stills4/bomb_cut_64.png'));put_feet(c,bomb,48,84)
-d=ImageDraw.Draw(c);bx=48-bomb.width//2;by=84-bomb.height+1
-gx,gy=bx+16,by+18          # the crack
-def flow(x,y,widths,ys):
-    pts=[]
-    for i,(w,yy) in enumerate(zip(widths,ys)):
-        xx=x+int(3*np.sin(i/2.5));d.rectangle([xx,yy,xx+w,yy+1],fill=GR2);d.rectangle([xx,yy,xx+1,yy+1],fill=GR3);d.rectangle([xx+w-1,yy,xx+w,yy+1],fill=GR1)
-flow(gx,gy,[5,6,5,5,6,7,6,5,5,6,6,7,6,5],[gy+2*i for i in range(14)])
-flow(gx+12,gy+6,[3,3,4,3,3,4,4,3,3,4,4,5],[gy+6+2*i for i in range(12)])
-d.ellipse([gx-12,80,gx+24,92],fill=GR2,outline=BLK);d.ellipse([gx-8,82,gx+18,88],fill=GR3);d.ellipse([gx-4,83,gx+8,86],fill=GR2)
+# 6. STICKY MIXTURE: the slime runs unbroken from the crack into the puddle, the puddle under the bomb's edge, thicker
+c=cv();bomb=bbox_crop(ld(G+'stills4/bomb_cut_64.png'));bx=48-bomb.width//2;by=84-bomb.height+1;d=ImageDraw.Draw(c)
+bot=by+bomb.height-1
+# the puddle first, so it lies under the bomb's lower edge
+d.ellipse([bx-4,bot-8,bx+bomb.width+6,bot+6],fill=GR2,outline=BLK);d.ellipse([bx+2,bot-5,bx+bomb.width,bot+2],fill=GR3);d.ellipse([bx+8,bot-4,bx+bomb.width-12,bot-1],fill=GR2)
+put(c,bomb,bx,by);d=ImageDraw.Draw(c)
+gx,gy=bx+16,by+18
+def flow(path,w0,w1):
+    n=len(path)
+    for i,(x,y) in enumerate(path):
+        w=w0+(w1-w0)*i/max(1,n-1);r=w/2
+        d.ellipse([x-r-1,y-r-1,x+r+1,y+r+1],fill=BLK)
+    for i,(x,y) in enumerate(path):
+        w=w0+(w1-w0)*i/max(1,n-1);r=w/2
+        d.ellipse([x-r,y-r,x+r,y+r],fill=GR2)
+    for i,(x,y) in enumerate(path):
+        w=w0+(w1-w0)*i/max(1,n-1);r=w/2
+        d.ellipse([x-r*0.55-1,y-r*0.6,x-r*0.1,y+r*0.2],fill=GR3)
+def path(x0,y0,x1,y1,wob):
+    pts=[];n=max(abs(y1-y0),1)
+    for i in range(n+1):
+        t=i/n;pts.append((x0+(x1-x0)*t+wob*np.sin(t*np.pi*1.6),y0+(y1-y0)*t))
+    return pts
+flow(path(gx,gy,gx+8,bot-3,3),7,10)              # the main flow: thick, unbroken from the crack to the puddle
+flow(path(gx+6,gy+8,gx+30,bot-4,-2),5,7)          # the second, thinner and uneven
 out['sticky_mixture']=c
 # 7. SAFETY FILTER: the whole machine, the grille in the chimney's mouth, the steam (the approved bone masses) joined to it
 mach=bbox_crop(ld(G+'stills4/machine_cut_64.png'))
