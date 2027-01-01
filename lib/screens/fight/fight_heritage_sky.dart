@@ -189,10 +189,15 @@ const Color heritageSwellTeal = Palette.swellTeal;
 const Color _swellInk = Color(0xFF05080A), _swellDigit = Color(0xFFF4F1E0);
 
 class HeritageSwellIcon extends StatefulWidget {
-  const HeritageSwellIcon({super.key, required this.level});
+  const HeritageSwellIcon(
+      {super.key, required this.level, this.compact = false});
 
   /// 1 to 4 (0: no swell yet).
   final int level;
+
+  /// The panel's badge (28 px): the digit on the cup's corner, not beside
+  /// it, so the badge is no wider than the cup (QA's guard of 2.10.565).
+  final bool compact;
 
   @override
   State<HeritageSwellIcon> createState() => _HeritageSwellIconState();
@@ -219,24 +224,30 @@ class _HeritageSwellIconState extends State<HeritageSwellIcon>
 
   @override
   Widget build(BuildContext context) {
-    final cup = Row(mainAxisSize: MainAxisSize.min, children: [
-      const HeritageSign('wave', size: 16),
-      const SizedBox(width: 2),
-      // The digit keeps its size under large text: the sign does not grow.
-      Text('${widget.level}',
-          textScaler: TextScaler.noScaling,
-          style: const TextStyle(
-              fontSize: 12,
-              height: 1,
-              fontWeight: FontWeight.w700,
-              color: _swellDigit,
-              shadows: [
-                Shadow(color: _swellInk, offset: Offset(1, 1)),
-                Shadow(color: _swellInk, offset: Offset(-1, -1)),
-                Shadow(color: _swellInk, offset: Offset(1, -1)),
-                Shadow(color: _swellInk, offset: Offset(-1, 1)),
-              ])),
-    ]);
+    // The digit keeps its size under large text: the sign does not grow.
+    final digit = Text('${widget.level}',
+        textScaler: TextScaler.noScaling,
+        style: const TextStyle(
+            fontSize: 12,
+            height: 1,
+            fontWeight: FontWeight.w700,
+            color: _swellDigit,
+            shadows: [
+              Shadow(color: _swellInk, offset: Offset(1, 1)),
+              Shadow(color: _swellInk, offset: Offset(-1, -1)),
+              Shadow(color: _swellInk, offset: Offset(1, -1)),
+              Shadow(color: _swellInk, offset: Offset(-1, 1)),
+            ]));
+    final cup = widget.compact
+        ? Stack(clipBehavior: Clip.none, children: [
+            const HeritageSign('wave', size: 16),
+            Positioned(right: -1, bottom: -2, child: digit),
+          ])
+        : Row(mainAxisSize: MainAxisSize.min, children: [
+            const HeritageSign('wave', size: 16),
+            const SizedBox(width: 2),
+            digit,
+          ]);
     return KeyedSubtree(
         key: Key('heritage_swell_${widget.level}'),
         child: AnimatedBuilder(

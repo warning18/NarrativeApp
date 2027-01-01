@@ -361,7 +361,7 @@ extension _FightHeritage on _FightScreenState {
         FightEffectRow(
           icon: Icons.tsunami,
           color: heritageSwellTeal,
-          badge: HeritageSwellIcon(level: level),
+          badge: HeritageSwellIcon(level: level, compact: true),
           name: tr(ref, 'heritage_swell'),
           figure: '$level/$peopleSwellTop',
           line: switch (_vowCalling()) {
