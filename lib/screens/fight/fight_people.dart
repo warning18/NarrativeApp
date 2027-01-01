@@ -493,13 +493,10 @@ extension _FightPeople on _FightScreenState {
               .replaceAll('{n}', '${cast.healBurst}'),
           _LogKind.playerHeal));
     }
+    // The mage's spark: its own line says the blast and the ink lost.
     if (cast.inkLoss > 0) {
       _mana = max(0, _mana - cast.inkLoss);
       _drawerChanged();
-      entries.add(_LogEntry(
-          trFor(lang, 'people_ink_lost_log')
-              .replaceAll('{n}', '${cast.inkLoss}'),
-          _LogKind.mana));
     }
     // The cleric voidkin marks the face's foe: it shares the hero's wounds
     // until the next turn opens.
@@ -561,7 +558,11 @@ extension _FightPeople on _FightScreenState {
       }
       hero.currentHealth = max(1, hero.currentHealth - cast.explosion);
       entries.add(_LogEntry(
-          trFor(lang, 'people_explode_log')
+          trFor(
+                  lang,
+                  cast.inkLoss > 0
+                      ? 'people_spark_explode_log'
+                      : 'people_explode_log')
               .replaceAll('{n}', '${cast.explosion}'),
           _LogKind.playerDamage));
     }

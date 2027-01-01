@@ -4970,9 +4970,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'La machine explose\u00a0: tout le monde soigne {n}, ennemis compris\u00a0!',
   },
-  'people_ink_lost_log': {
-    AppLanguage.en: 'The spark blows up: you lose {n} ink.',
-    AppLanguage.fr: 'L’étincelle explose\u00a0: vous perdez {n} d’encre.',
+  'people_spark_explode_log': {
+    AppLanguage.en: 'The spark blows up: {n} to everyone, and you lose 2 ink!',
+    AppLanguage.fr:
+        'L’étincelle explose\u00a0: {n} à tout le monde, et vous perdez 2 d’encre\u00a0!',
   },
   'people_wound_mark_log': {
     AppLanguage.en: '{name} is marked: it shares your wounds (up to {n}).',
