@@ -15,6 +15,7 @@ import '../combat/field_anomaly.dart';
 import '../data/climate.dart';
 import 'fight_pixel_stage.dart';
 import 'fight_plates.dart';
+import 'tower_brutal_plates.dart';
 import 'side_view/side_view.dart' show SideParticles, paintSideParticles;
 import '../theme/palette.dart';
 
@@ -235,7 +236,13 @@ class FightBackdrop extends StatefulWidget {
     this.events = true,
     this.plate,
     this.heavy = false,
+    this.plateFloorY,
   });
+
+  /// Where a brutalist plate's floor lands in this box (the foes' feet):
+  /// such a plate is drawn fit to width with its floor row there (anchor B,
+  /// tower_brutal_plates.dart); null, or any other plate, covers the box.
+  final double? plateFloorY;
 
   /// A heavier fall of the day's rain and ash (the Tower's fights, whose
   /// plates carry no weather of their own).
@@ -395,6 +402,8 @@ class _FightBackdropState extends State<FightBackdrop>
           weather: widget.weather,
           plate: _plate,
           heavy: widget.heavy,
+          brutal: brutalPlateOf(widget.plate),
+          floorY: widget.plateFloorY,
         ),
       ),
     );
@@ -412,6 +421,8 @@ class _FightBackdropPainter extends CustomPainter {
     this.weather = true,
     this.heavy = false,
     this.plate,
+    this.brutal,
+    this.floorY,
   })  : _frame = frame,
         super(repaint: frame);
 
@@ -424,6 +435,8 @@ class _FightBackdropPainter extends CustomPainter {
   final bool weather;
   final bool heavy;
   final ui.Image? plate;
+  final BrutalPlate? brutal;
+  final double? floorY;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -440,12 +453,16 @@ class _FightBackdropPainter extends CustomPainter {
       weather: weather,
       heavy: heavy,
       plate: plate,
+      brutal: brutal,
+      floorY: floorY,
     );
   }
 
   @override
   bool shouldRepaint(_FightBackdropPainter old) =>
       old.plate != plate ||
+      old.brutal != brutal ||
+      old.floorY != floorY ||
       old.stage != stage ||
       old.sky != sky ||
       old.anomalyId != anomalyId ||
@@ -470,13 +487,19 @@ void paintFightBackdrop(
   bool weather = true,
   bool heavy = false,
   ui.Image? plate,
+  BrutalPlate? brutal,
+  double? floorY,
 }) {
   if (size.isEmpty) return;
   final scenery = FightScenery.of(stage);
   canvas.save();
   canvas.clipRect(Offset.zero & size);
   if (ground && plate != null) {
-    _paintPlate(canvas, size, plate);
+    if (brutal != null && floorY != null) {
+      _paintBrutalPlate(canvas, size, plate, brutal, floorY);
+    } else {
+      _paintPlate(canvas, size, plate);
+    }
   } else if (ground) {
     paintPixelStage(canvas, size, stage,
         stars: light <= 0.5 ? 34 : (light < 1 ? 8 : 0));
@@ -538,6 +561,34 @@ void paintFightBackdrop(
 }
 
 /// [plate] cover-fit, centred, pixels kept hard.
+/// A brutalist plate (tower_brutal_plates.dart): fit to width, its floor row
+/// on [floorY]; above its top and below its foot, the near-black it fades
+/// into (a short fade at each edge).
+void _paintBrutalPlate(Canvas canvas, Size size, ui.Image plate,
+    BrutalPlate brutal, double floorY) {
+  final w = plate.width.toDouble();
+  final h = plate.height.toDouble();
+  final s = size.width / w;
+  final top = floorY - brutal.row * h / brutal.rows * s;
+  final bottom = top + h * s;
+  canvas.drawRect(Offset.zero & size, Paint()..color = towerBrutalInk);
+  canvas.drawImageRect(
+      plate,
+      Rect.fromLTWH(0, 0, w, h),
+      Rect.fromLTWH(0, top, size.width, h * s),
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false);
+  void fade(double from, double to) => canvas.drawRect(
+      Rect.fromLTRB(
+          0, from < to ? from : to, size.width, from < to ? to : from),
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(0, from), Offset(0, to),
+            [towerBrutalInk.withValues(alpha: 0), towerBrutalInk]));
+  if (top > 0) fade(top + 60, top);
+  if (bottom < size.height) fade(bottom - 90, bottom);
+}
+
 void _paintPlate(Canvas canvas, Size size, ui.Image plate) {
   final w = plate.width.toDouble();
   final h = plate.height.toDouble();

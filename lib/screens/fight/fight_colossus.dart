@@ -357,6 +357,10 @@ extension _FightColossus on _FightScreenState {
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
+      // Floors 1-10: the giant's own scene takes its zone's tone (the
+      // brutalist floors around it, tower_brutal_plates.dart).
+      if (_giantTone() case final tone?)
+        Positioned.fill(child: IgnorePointer(child: ColoredBox(color: tone))),
       if (_heritageSkyTint() case final tint?)
         Positioned(
             left: 0,
@@ -1074,6 +1078,14 @@ extension _FightColossus on _FightScreenState {
                         ])
                   : _buildManaMeter()),
         ]);
+  }
+
+  /// The zone's tone over a giant of the Tower's floors 1-10; null elsewhere.
+  Color? _giantTone() {
+    final tower = FightPlateOverride.maybeOf(context);
+    if (tower == null) return null;
+    if (ref.read(towerProvider).value?.run?.isDescent ?? false) return null;
+    return towerBrutalTone(tower.floor);
   }
 
   /// The weather over a giant: the fight's own layer, without the holes it

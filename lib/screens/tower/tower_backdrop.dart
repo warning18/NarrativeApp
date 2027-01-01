@@ -5,9 +5,11 @@
 // so the text and panels on top read as they always did (the layout is not
 // touched; only what is drawn behind it).
 import 'package:flutter/material.dart';
+import '../../widgets/tower_brutal_plates.dart';
 import 'ink/ink_mist.dart';
 import 'ink/ink_seasons.dart';
 import 'ink/ink_weather.dart' show inkWeatherClockOf;
+import 'tower_bonfire.dart' show towerBandGround, towerStageGroundY;
 
 /// The band of a floor as the plates count it: 1 for floors 1 to 10, 2 for
 /// 11 to 20, 3 above (the data's towerBandOf, tower_fresh.dart, counts from 0).
@@ -164,6 +166,64 @@ const double _towerBackdropVeil = 0.58;
 /// the text hard to read otherwise.
 const double _towerCrownVeil = 0.7;
 
+/// The veil over a brutalist room: lighter than the old plates', the room's
+/// warm light being the point.
+const double _brutalRoomVeil = 0.4;
+
+/// A brutalist bonfire room, fit to width with its ground line on the fire
+/// scene's (where the hero and the fire stand today); the rows below fall
+/// off the page, and where its top edge falls below the page's a short fade
+/// joins it to the near-black above.
+class _BrutalRoom extends StatelessWidget {
+  const _BrutalRoom({required this.asset, required this.floor});
+  final String asset;
+  final int floor;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final plate = brutalPlateOf(asset)!;
+        final w = box.maxWidth, h = box.maxHeight;
+        // The fire scene's own ground line (tower_bonfire.dart, its cover
+        // transform of a 360 x 640 plate).
+        final sc = w / 360 > h / 640 ? w / 360 : h / 640;
+        final ground =
+            towerBandGround[towerGroundKeyOf(floor)] ?? towerBandGround[1]!;
+        final gy = towerStageGroundY(ground, (h - 640 * sc) / 2, sc, h);
+        final s = w / 360;
+        final top = gy - plate.row * s;
+        return Stack(fit: StackFit.expand, children: [
+          const ColoredBox(color: towerBrutalInk),
+          Positioned(
+              left: 0,
+              right: 0,
+              top: top,
+              height: plate.rows * s,
+              child: Image.asset(asset,
+                  key: const Key('tower_backdrop'),
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.none,
+                  gaplessPlayback: true,
+                  errorBuilder: (context, error, stack) =>
+                      const SizedBox.shrink())),
+          if (top > 0)
+            Positioned(
+                left: 0,
+                right: 0,
+                top: top,
+                height: 60,
+                child: DecoratedBox(
+                    decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                      towerBrutalInk.withValues(alpha: .88),
+                      towerBrutalInk.withValues(alpha: 0),
+                    ])))),
+        ]);
+      });
+}
+
 class TowerBackdrop extends StatelessWidget {
   const TowerBackdrop(
       {super.key,
@@ -189,27 +249,39 @@ class TowerBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ground = Theme.of(context).colorScheme.surface;
+    // Floors 1-10 (tower_brutal_plates.dart): the zone's bonfire room, or the
+    // zone's tone over a warden's own plate.
+    final room = asset == null && !descent ? towerBrutalRoom(floor) : null;
+    final tone = asset == null && !descent && room == null
+        ? towerBrutalTone(floor)
+        : null;
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          asset ??
-              (descent
-                  ? descentPlate(floor)
-                  : towerFloorPlate(floor) ??
-                      towerPlateAsset(floor) ??
-                      towerBackdropAsset(towerPlateBandOf(floor))),
-          key: const Key('tower_backdrop'),
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.none,
-          gaplessPlayback: true,
-          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-        ),
+        if (room != null)
+          _BrutalRoom(asset: room, floor: floor)
+        else
+          Image.asset(
+            asset ??
+                (descent
+                    ? descentPlate(floor)
+                    : towerFloorPlate(floor) ??
+                        towerPlateAsset(floor) ??
+                        towerBackdropAsset(towerPlateBandOf(floor))),
+            key: const Key('tower_backdrop'),
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.none,
+            gaplessPlayback: true,
+            errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+          ),
+        if (tone != null) ColoredBox(color: tone),
         ColoredBox(
           color: ground.withValues(
-            alpha: towerPlateBandOf(floor) == 3
-                ? _towerCrownVeil
-                : _towerBackdropVeil,
+            alpha: room != null
+                ? _brutalRoomVeil
+                : towerPlateBandOf(floor) == 3
+                    ? _towerCrownVeil
+                    : _towerBackdropVeil,
           ),
         ),
         // Its own layer: the fire and the hero repaint without the plate.

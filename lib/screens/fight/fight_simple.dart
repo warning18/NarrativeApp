@@ -123,6 +123,23 @@ const Map<String, FarFloor> _farFloor = {
   'gen_d4': (y: 178 / 320, left: 46 / 180, right: 129 / 180, three: null),
   'descent_hall': (y: .72, left: .38, right: .62, three: null),
   'descent_nave': (y: .75, left: .30, right: .70, three: null),
+  // The brutalist plates of floors 1-10 (tower_brutal_plates.dart): the foes
+  // keep the stand of Art's page plates, and the plate is drawn with its own
+  // floor under their feet (anchor B), its free floor about the same width.
+  'roots_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'roots_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'wells_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'wells_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
 };
 
 /// The far floor of the plate at [asset] (its file name, no extension).
@@ -144,6 +161,7 @@ String? simpleFightPlate({required int floor, required bool descent}) {
       _ => '$d/gen_d1.png',
     };
   }
+  if (towerBrutalFightPlate(floor) case final brutal?) return brutal;
   return switch (floor) {
     5 || 10 || 20 || 30 => null,
     15 => '$t/gen_t15.png',
@@ -429,7 +447,9 @@ extension _FightSimple on _FightScreenState {
           right: 0,
           top: -_cropOf(box),
           bottom: 0,
-          child: _buildBackdrop(veil: 0)),
+          // A brutalist plate lands its floor on the foes' feet.
+          child:
+              _buildBackdrop(veil: 0, plateFloorY: _farOf(box) + _cropOf(box))),
       if (_heritageSkyTint() case final tint?)
         Positioned(
             left: 0,

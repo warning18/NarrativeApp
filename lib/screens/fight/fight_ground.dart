@@ -388,6 +388,16 @@ extension _FightGround on _FightScreenState {
         placeId: place);
   }
 
+  /// The zone's tone over a Tower plate of floors 1-10 that is not one of
+  /// the brutalist ones (the wardens', a giant's); null elsewhere.
+  Color? _brutalTone(String plate) {
+    final tower = FightPlateOverride.maybeOf(context);
+    if (tower == null || brutalPlateOf(plate) != null) return null;
+    final run = ref.read(towerProvider).value?.run;
+    if (run?.isDescent ?? false) return null;
+    return towerBrutalTone(tower.floor);
+  }
+
   /// The stage whose ground skin the dice board wears: the stage's own, the
   /// Tower's stone when it dresses the fight. A look only.
   FightStage _boardStage() =>
@@ -395,7 +405,7 @@ extension _FightGround on _FightScreenState {
 
   /// The ground behind the battle, under a veil that keeps the cards and
   /// the log readable in either theme.
-  Widget _buildBackdrop({double veil = 0.4}) {
+  Widget _buildBackdrop({double veil = 0.4, double? plateFloorY}) {
     final scheme = Theme.of(context).colorScheme;
     // The pictures are brighter and busier than the painted stages were: the
     // light theme's cream veil is stronger over them so names and cards read.
@@ -411,10 +421,14 @@ extension _FightGround on _FightScreenState {
           key: const Key('fight_backdrop'),
           stage: _stage,
           plate: plate,
+          plateFloorY: plateFloorY,
           light: lightLevel(_light),
           weather: false,
           events: false,
         ),
+        // Floors 1-10 under the brutalist plates: a plate that keeps its own
+        // look (the wardens') takes its zone's tone.
+        if (_brutalTone(plate) case final tone?) ColoredBox(color: tone),
         if (widget.landLayers != null) _buildLand(widget.landLayers!),
         DecoratedBox(
           decoration: BoxDecoration(
