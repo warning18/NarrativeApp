@@ -168,7 +168,39 @@ const double _towerCrownVeil = 0.7;
 
 /// The veil over a brutalist room: lighter than the old plates', the room's
 /// warm light being the point.
-const double _brutalRoomVeil = 0.4;
+const double towerRoomVeil = 0.4;
+
+/// Where the page's words sit (the band, the title, the floor's name, the
+/// oath, the choice after a win), a brutalist room is darkened more: the
+/// page's colour at [towerRoomTextVeil] down to [towerRoomTextVeilFull] of
+/// the height, fading out by [towerRoomTextVeilEnd], above the fire scene
+/// (QA's read of 2.10.566: small grey text at 4.5 : 1 or better on every
+/// room; test/ux_tower_brutal_plates_test.dart checks each room's lightest
+/// point behind it).
+const double towerRoomTextVeil = 0.76;
+const double towerRoomTextVeilFull = 0.5;
+const double towerRoomTextVeilEnd = 0.64;
+
+/// The text veil's strength at [y], a share of the page's height.
+double towerRoomTextVeilAt(double y) => y <= towerRoomTextVeilFull
+    ? towerRoomTextVeil
+    : y >= towerRoomTextVeilEnd
+        ? 0
+        : towerRoomTextVeil *
+            (towerRoomTextVeilEnd - y) /
+            (towerRoomTextVeilEnd - towerRoomTextVeilFull);
+
+/// The top of [plate] in a floor page of [box] on [floor]: its ground row on
+/// the fire scene's ground line (tower_bonfire.dart, a cover transform of a
+/// 360 x 640 plate), fit to width.
+double towerRoomTopOf(Size box, int floor, BrutalPlate plate) {
+  final w = box.width, h = box.height;
+  final sc = w / 360 > h / 640 ? w / 360 : h / 640;
+  final ground =
+      towerBandGround[towerGroundKeyOf(floor)] ?? towerBandGround[1]!;
+  final gy = towerStageGroundY(ground, (h - 640 * sc) / 2, sc, h);
+  return gy - plate.row * w / 360;
+}
 
 /// A brutalist bonfire room, fit to width with its ground line on the fire
 /// scene's (where the hero and the fire stand today); the rows below fall
@@ -182,15 +214,10 @@ class _BrutalRoom extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final plate = brutalPlateOf(asset)!;
-        final w = box.maxWidth, h = box.maxHeight;
-        // The fire scene's own ground line (tower_bonfire.dart, its cover
-        // transform of a 360 x 640 plate).
-        final sc = w / 360 > h / 640 ? w / 360 : h / 640;
-        final ground =
-            towerBandGround[towerGroundKeyOf(floor)] ?? towerBandGround[1]!;
-        final gy = towerStageGroundY(ground, (h - 640 * sc) / 2, sc, h);
-        final s = w / 360;
-        final top = gy - plate.row * s;
+        final s = box.maxWidth / 360;
+        final top =
+            towerRoomTopOf(Size(box.maxWidth, box.maxHeight), floor, plate);
+        final veil = Theme.of(context).colorScheme.surface;
         return Stack(fit: StackFit.expand, children: [
           const ColoredBox(color: towerBrutalInk),
           Positioned(
@@ -220,6 +247,23 @@ class _BrutalRoom extends StatelessWidget {
                       towerBrutalInk.withValues(alpha: .88),
                       towerBrutalInk.withValues(alpha: 0),
                     ])))),
+          // The page's words over the room's upper walls: darker there.
+          DecoratedBox(
+              key: const Key('tower_room_text_veil'),
+              decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [
+                    0,
+                    towerRoomTextVeilFull,
+                    towerRoomTextVeilEnd
+                  ],
+                      colors: [
+                    veil.withValues(alpha: towerRoomTextVeil),
+                    veil.withValues(alpha: towerRoomTextVeil),
+                    veil.withValues(alpha: 0),
+                  ]))),
         ]);
       });
 }
@@ -249,7 +293,7 @@ class TowerBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ground = Theme.of(context).colorScheme.surface;
-    // Floors 1-10 (tower_brutal_plates.dart): the zone's bonfire room, or the
+    // The Tower (tower_brutal_plates.dart): the zone's bonfire room, or the
     // zone's tone over a warden's own plate.
     final room = asset == null && !descent ? towerBrutalRoom(floor) : null;
     final tone = asset == null && !descent && room == null
@@ -278,7 +322,7 @@ class TowerBackdrop extends StatelessWidget {
         ColoredBox(
           color: ground.withValues(
             alpha: room != null
-                ? _brutalRoomVeil
+                ? towerRoomVeil
                 : towerPlateBandOf(floor) == 3
                     ? _towerCrownVeil
                     : _towerBackdropVeil,

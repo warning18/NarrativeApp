@@ -5,7 +5,15 @@
 // plate drawn with its floor where the page's figures stand.
 import 'dart:io';
 
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/screens/tower/ink/ink_palette.dart'
+    show inkGrey;
+import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
+import 'package:narrative_data_app/theme/palette.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show farFloorOf, simpleFightPage, simpleFightPlate;
 import 'package:narrative_data_app/widgets/fight_plates.dart';
@@ -92,6 +100,87 @@ void main() {
     // The last ones asked for are the ones kept.
     expect(FightPlateImages.kept.last, assets.last);
     expect(FightPlateImages.kept, isNot(contains(assets.first)));
+  });
+
+  // QA's read of 2.10.566: the floor page's small grey words over the rooms'
+  // upper walls. Behind them the room lies under its veil and the text veil;
+  // the lightest point there keeps 4.5 : 1 with the grey, on every room and
+  // phone.
+  testWidgets('small grey text reads at 4.5 : 1 over every room', (t) async {
+    double lin(int c) {
+      final v = c / 255;
+      return v <= .04045 ? v / 12.92 : pow((v + .055) / 1.055, 2.4).toDouble();
+    }
+
+    double lum(int r, int g, int b) =>
+        .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
+    int ch(Color c, int shift) => (c.toARGB32() >> shift) & 0xFF;
+    final grey = lum(ch(inkGrey, 16), ch(inkGrey, 8), ch(inkGrey, 0));
+    const page = Palette.night8;
+    final worst = <String>[];
+    for (final zone in [
+      'roots',
+      'wells',
+      'galleries',
+      'shaft',
+      'outerwall',
+      'crown'
+    ]) {
+      final asset = '$towerBrutalDir/${zone}_bonfire.png';
+      final plate = brutalPlateOf(asset)!;
+      final pixels = await t.runAsync(() async {
+        final codec =
+            await ui.instantiateImageCodec(File(asset).readAsBytesSync());
+        final image = (await codec.getNextFrame()).image;
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        return (data!, image.width, image.height);
+      });
+      final (data, w, h) = pixels!;
+      // The floor 1, 11, 21, ... of its zone: the page's ground line is the
+      // same for every floor of a zone.
+      final floor = {
+        'roots': 1,
+        'wells': 6,
+        'galleries': 11,
+        'shaft': 16,
+        'outerwall': 21,
+        'crown': 26
+      }[zone]!;
+      for (final box in const [
+        Size(360, 640),
+        Size(384, 832),
+        Size(430, 932)
+      ]) {
+        final s = box.width / 360;
+        final top = towerRoomTopOf(box, floor, plate);
+        var light = 0.0;
+        for (var y = 0.0; y < towerRoomTextVeilFull * box.height; y += 2) {
+          final row = ((y - top) / s).floor();
+          if (row < 0 || row >= h) continue;
+          final a = towerRoomTextVeilAt(y / box.height);
+          final keep = (1 - towerRoomVeil) * (1 - a);
+          for (var x = 0; x < w; x++) {
+            final i = (row * w + x) * 4;
+            int mix(int c, int shift) => (data.getUint8(i +
+                            (shift == 16
+                                ? 0
+                                : shift == 8
+                                    ? 1
+                                    : 2)) *
+                        keep +
+                    ch(page, shift) * (1 - keep))
+                .round();
+            light = max(light, lum(mix(0, 16), mix(0, 8), mix(0, 0)));
+          }
+        }
+        final ratio = (grey + .05) / (light + .05);
+        if (ratio < 4.5) {
+          worst.add(
+              '$zone at ${box.width.toInt()}: ${ratio.toStringAsFixed(2)}');
+        }
+      }
+    }
+    expect(worst, isEmpty);
   });
 }
 

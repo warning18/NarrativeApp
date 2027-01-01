@@ -388,7 +388,7 @@ extension _FightGround on _FightScreenState {
         placeId: place);
   }
 
-  /// The zone's tone over a Tower plate of floors 1-10 that is not one of
+  /// The zone's tone over a Tower plate that is not one of
   /// the brutalist ones (the wardens', a giant's); null elsewhere.
   Color? _brutalTone(String plate) {
     final tower = FightPlateOverride.maybeOf(context);
@@ -426,7 +426,7 @@ extension _FightGround on _FightScreenState {
           weather: false,
           events: false,
         ),
-        // Floors 1-10 under the brutalist plates: a plate that keeps its own
+        // The Tower's brutalist floors: a plate that keeps its own
         // look (the wardens') takes its zone's tone.
         if (_brutalTone(plate) case final tone?) ColoredBox(color: tone),
         if (widget.landLayers != null) _buildLand(widget.landLayers!),

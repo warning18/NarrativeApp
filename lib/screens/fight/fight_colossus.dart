@@ -357,7 +357,7 @@ extension _FightColossus on _FightScreenState {
               striking: _foeActing == foe.key,
               hero: Offset(60 + 18, heroFeet),
               chest: Offset(box.width * .5, box.height * .41))),
-      // Floors 1-10: the giant's own scene takes its zone's tone (the
+      // The Tower: the giant's own scene takes its zone's tone (the
       // brutalist floors around it, tower_brutal_plates.dart).
       if (_giantTone() case final tone?)
         Positioned.fill(child: IgnorePointer(child: ColoredBox(color: tone))),
@@ -1080,7 +1080,7 @@ extension _FightColossus on _FightScreenState {
         ]);
   }
 
-  /// The zone's tone over a giant of the Tower's floors 1-10; null elsewhere.
+  /// The zone's tone over a giant of the Tower's floors; null elsewhere.
   Color? _giantTone() {
     final tower = FightPlateOverride.maybeOf(context);
     if (tower == null) return null;
