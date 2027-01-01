@@ -168,7 +168,8 @@ extension _FightGoblin on _FightScreenState {
     // drop and the shake wait for it (a backfire has no blow on the foe).
     final impactMs = shot.backfired
         ? 0
-        : goblinImpactMs(_FightGoblinBench._goblinWeaponOf(m.calling));
+        : goblinImpactMs(_FightGoblinBench._goblinWeaponOf(m.calling),
+            parts: shot.parts);
     void hit(_EnemyMember e, int damage, {bool pierce = false}) {
       final before = e.currentHealth;
       final done =

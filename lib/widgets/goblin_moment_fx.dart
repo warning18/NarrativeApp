@@ -20,6 +20,8 @@ class GoblinMomentFx extends StatefulWidget {
     required this.hero,
     required this.foe,
     this.clip,
+    this.backfireClip,
+    this.parts = 1,
   });
 
   /// Goes up with each shot; the moment plays once for each.
@@ -34,40 +36,60 @@ class GoblinMomentFx extends StatefulWidget {
   final Offset bench, hero;
   final Offset? foe;
 
-  /// The weapon's own blow (goblin_blow_clips.dart), played on the foe; null:
-  /// the weapon's picture comes down on it instead.
+  /// The weapon's own blow (goblin_blow_clips.dart), played on the foe or on
+  /// its bench; null: the weapon's picture comes down on the foe instead.
   final GoblinBlowClip? clip;
 
+  /// The backfire's clip for the parts that broke; null: flat ink masses.
+  final GoblinBlowClip? backfireClip;
+
+  /// The parts the shot spent (the crossbow fires one bolt for each).
+  final int parts;
+
   @override
-  State<GoblinMomentFx> createState() => _GoblinMomentFxState();
+  State<GoblinMomentFx> createState() => GoblinMomentFxState();
 }
 
-class _GoblinMomentFxState extends State<GoblinMomentFx>
+class GoblinMomentFxState extends State<GoblinMomentFx>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 900));
   bool _backfire = false;
+  bool _still = false;
   Offset? _foe;
+  int _parts = 1;
+
+  /// The clip this shot plays: the backfire's or the weapon's own.
+  GoblinBlowClip? get _clip => _backfire ? widget.backfireClip : widget.clip;
+
+  /// A tap ends the moment at once.
+  void skip() {
+    if (_c.isAnimating) _c.value = 1;
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The clip's frames ready before the first shot, so it never stutters.
-    for (final f in widget.clip?.frames ?? const <String>[]) {
-      precacheImage(AssetImage(f), context);
+    // The clips' frames ready before the first shot, so none stutters.
+    for (final clip in [widget.clip, widget.backfireClip]) {
+      for (final f in clip?.frames ?? const <String>[]) {
+        precacheImage(AssetImage(f), context);
+      }
     }
+    if (widget.clip?.bolt case final b?) precacheImage(AssetImage(b), context);
   }
 
   @override
-  void didUpdateWidget(GoblinMomentFx old) {
-    super.didUpdateWidget(old);
-    if (widget.shotSerial != old.shotSerial && widget.shotSerial > 0) {
+  void didUpdateWidget(GoblinMomentFx oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.shotSerial != oldWidget.shotSerial && widget.shotSerial > 0) {
       _backfire = widget.backfired;
       _foe = widget.foe;
-      // The clip takes its own time (its frames' durations).
-      final clip = widget.clip;
-      _c.duration = Duration(
-          milliseconds: !_backfire && clip != null ? clip.totalMs : 900);
+      _parts = widget.parts;
+      // Reduce Motion: the impact frame alone, held a moment.
+      _still = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+      final clip = _clip;
+      _c.duration = Duration(milliseconds: _still ? 450 : clip?.totalMs ?? 900);
       _c.forward(from: 0);
     }
   }
@@ -78,6 +100,47 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
     super.dispose();
   }
 
+  Widget _clipImage(GoblinBlowClip c, int i, Offset anchor) {
+    final o = c.originOf(i, anchor);
+    return Positioned(
+        left: o.dx,
+        top: o.dy,
+        child: Image.asset(c.frames[i],
+            filterQuality: FilterQuality.none,
+            gaplessPlayback: true,
+            width: c.size.width,
+            height: c.size.height));
+  }
+
+  /// One bolt for each part, flying from the turned crossbow's muzzle to the
+  /// foe, one after the other.
+  List<Widget> _bolts(GoblinBlowClip c, double ms) {
+    final foe = _foe;
+    if (foe == null || c.bolt == null) return const [];
+    final from = c.originOf(c.impactFrame, widget.bench) + c.muzzle;
+    final to = foe.translate(0, -36);
+    final angle = atan2(to.dy - from.dy, to.dx - from.dx);
+    return [
+      for (var k = 0; k < _parts; k++)
+        Builder(builder: (context) {
+          final start = GoblinBlowClip.boltsFromMs +
+              k * GoblinBlowClip.boltStaggerMs.toDouble();
+          final f = (ms - start) / GoblinBlowClip.boltFlightMs;
+          if (f < 0 || f >= 1) return const SizedBox.shrink();
+          final at = Offset.lerp(from, to, f)!;
+          return Positioned(
+              left: at.dx - 20,
+              top: at.dy - 6.5,
+              child: Transform.rotate(
+                  angle: angle,
+                  child: Image.asset(c.bolt!,
+                      filterQuality: FilterQuality.none,
+                      width: 40,
+                      height: 13)));
+        }),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
       child: AnimatedBuilder(
@@ -86,35 +149,35 @@ class _GoblinMomentFxState extends State<GoblinMomentFx>
             final t = _c.value;
             if (t == 0 || t == 1) return const SizedBox.expand();
             final foe = _foe;
-            final clip = !_backfire && widget.clip != null;
+            final c = _clip;
+            final anchor = c == null
+                ? null
+                : c.onBench
+                    ? widget.bench
+                    : foe;
+            if (_still && c != null && anchor != null) {
+              return Stack(clipBehavior: Clip.none, children: [
+                _clipImage(c, c.impactFrame, anchor),
+              ]);
+            }
+            final ms = t * (_c.duration!.inMilliseconds);
             return Stack(clipBehavior: Clip.none, children: [
               Positioned.fill(
                   child: CustomPaint(
                       painter: _FxPainter(
                           t: t,
                           backfire: _backfire,
-                          clip: clip,
+                          clip: c != null,
                           bench: widget.bench,
                           hero: widget.hero,
                           foe: foe))),
-              // The weapon's own blow on the foe, frame by frame: its impact
-              // point on the foe's feet.
-              if (clip && foe != null)
-                Builder(builder: (context) {
-                  final c = widget.clip!;
-                  final i = c.frameAt((t * c.totalMs).floor());
-                  final o = c.originOf(i, foe);
-                  return Positioned(
-                      left: o.dx,
-                      top: o.dy,
-                      child: Image.asset(c.frames[i],
-                          filterQuality: FilterQuality.none,
-                          gaplessPlayback: true,
-                          width: c.size.width,
-                          height: c.size.height));
-                })
-              // The weapon falling on the foe (a shot only).
-              else if (!_backfire && foe != null && t < .5)
+              // The weapon's own blow, frame by frame: its impact point on
+              // the foe's feet (or on the bench's foot).
+              if (c != null && anchor != null)
+                _clipImage(c, c.frameAt(ms.floor()), anchor),
+              if (c != null && !_backfire) ..._bolts(c, ms),
+              // The weapon falling on the foe (a shot with no clip).
+              if (c == null && !_backfire && foe != null && t < .5)
                 Builder(builder: (context) {
                   final k = (t / .3).clamp(0.0, 1.0);
                   final e = k * k;

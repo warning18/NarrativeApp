@@ -3,6 +3,8 @@
 // needs is here, in one place, so a clip is easy to change or to swap for
 // another: its frames, how long each stays, and the point of the picture that
 // lands on the foe's feet.
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 class GoblinBlowClip {
@@ -14,6 +16,9 @@ class GoblinBlowClip {
     this.swingFrames = 0,
     this.swingShift = Offset.zero,
     this.impactFrame = 0,
+    this.onBench = false,
+    this.bolt,
+    this.muzzle = Offset.zero,
   });
 
   /// The frames' assets, in order, and how long each stays (ms).
@@ -34,6 +39,19 @@ class GoblinBlowClip {
   /// The frame of the flash, when the blow lands: the number, the health
   /// drop and the shake wait for it.
   final int impactFrame;
+
+  /// Played on the weapon's own bench (its foot) rather than the foe's feet:
+  /// the crossbow's turn and the backfire.
+  final bool onBench;
+
+  /// A clip that fires bolts (the crossbow): the bolt's picture and the
+  /// muzzle's place in the frame; one bolt flies per part, from
+  /// [GoblinBlowClip.boltsFromMs] after the shot.
+  final String? bolt;
+  final Offset muzzle;
+  static const int boltsFromMs = 400;
+  static const int boltStaggerMs = 50;
+  static const int boltFlightMs = 260;
 
   int get impactMs => durations.take(impactFrame).fold(0, (a, b) => a + b);
 
@@ -73,13 +91,73 @@ final GoblinBlowClip boomHammerBlow = GoblinBlowClip(
   impactFrame: 7,
 );
 
+const _blow = 'assets/visuals/goblin_weapons/blow';
+
+/// The Stink Bomb: the bomb at the foe's feet bursts into its green cloud
+/// (Art's, the cloud's biggest frame on frame 5).
+final GoblinBlowClip stinkBombCloud = GoblinBlowClip(
+  frames: [for (var i = 0; i < 9; i++) '$_blow/stink_bomb_$i.png'],
+  durations: const [150, 80, 80, 80, 80, 250, 90, 90, 120],
+  size: const Size(160, 128),
+  impact: const Offset(80, 112),
+  impactFrame: 5,
+);
+
+/// The Auto-Crossbow: the weapon turns up on its bench; a bolt flies for each
+/// part, drawn by [GoblinMomentFx].
+final GoblinBlowClip autoCrossbowVolley = GoblinBlowClip(
+  frames: [for (var i = 0; i < 10; i++) '$_blow/auto_crossbow_$i.png'],
+  durations: const [150, 110, 70, 70, 70, 70, 70, 120, 120, 150],
+  size: const Size(160, 128),
+  impact: const Offset(80, 116),
+  impactFrame: 4,
+  onBench: true,
+  bolt: '$_blow/crossbow_bolt.png',
+  muzzle: const Offset(118, 22),
+);
+
+GoblinBlowClip _backfire(String name, int n, List<int> ms) => GoblinBlowClip(
+    frames: [for (var i = 0; i < n; i++) '$_blow/${name}_$i.png'],
+    durations: ms,
+    size: const Size(160, 128),
+    impact: const Offset(80, 116),
+    impactFrame: 3,
+    onBench: true);
+
+/// The backfire, by the parts that broke: 1 to 3 small, 4 and 5 medium,
+/// 6 and 7 large (Art's three; the weapon bursts on its bench).
+final GoblinBlowClip backfireSmall =
+    _backfire('backfire_small', 7, const [150, 70, 70, 90, 90, 90, 100]);
+final GoblinBlowClip backfireMedium = _backfire(
+    'backfire_medium', 9, const [150, 70, 60, 50, 90, 110, 90, 90, 100]);
+final GoblinBlowClip backfireLarge = _backfire(
+    'backfire_large', 9, const [150, 60, 60, 50, 90, 120, 90, 110, 110]);
+
+GoblinBlowClip goblinBackfireClipOf(int parts) => parts >= 6
+    ? backfireLarge
+    : parts >= 4
+        ? backfireMedium
+        : backfireSmall;
+
 /// The clip of [weaponId]'s blow, or null (the weapon's own picture comes
 /// down on the foe instead until Art draws its clip).
-GoblinBlowClip? goblinBlowClipOf(String weaponId) =>
-    weaponId == 'boom_hammer' ? boomHammerBlow : null;
+GoblinBlowClip? goblinBlowClipOf(String weaponId) => switch (weaponId) {
+      'boom_hammer' => boomHammerBlow,
+      'stink_bomb' => stinkBombCloud,
+      'auto_crossbow' => autoCrossbowVolley,
+      _ => null,
+    };
 
-/// When [weaponId]'s blow lands, in ms after the shot: its clip's flash frame,
-/// or the fall of the plain picture (0.3 of its 900 ms). A backfire has no
-/// blow on the foe.
-int goblinImpactMs(String weaponId) =>
-    goblinBlowClipOf(weaponId)?.impactMs ?? 270;
+/// When [weaponId]'s blow lands, in ms after the shot: its clip's impact
+/// frame (the crossbow: when its last bolt arrives), or the fall of the plain
+/// picture (0.3 of its 900 ms). A backfire has no blow on the foe.
+int goblinImpactMs(String weaponId, {int parts = 1}) {
+  final clip = goblinBlowClipOf(weaponId);
+  if (clip == null) return 270;
+  if (clip.bolt != null) {
+    return GoblinBlowClip.boltsFromMs +
+        GoblinBlowClip.boltStaggerMs * (max(parts, 1) - 1) +
+        GoblinBlowClip.boltFlightMs;
+  }
+  return clip.impactMs;
+}

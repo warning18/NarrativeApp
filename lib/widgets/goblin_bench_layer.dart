@@ -61,6 +61,7 @@ class GoblinBenchLayer extends StatefulWidget {
 
 class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
   final GlobalKey _machine = GlobalKey();
+  final GlobalKey<GoblinMomentFxState> _moment = GlobalKey();
   Offset? _foe;
 
   Rect? _anchor() {
@@ -81,39 +82,46 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
       final benchTop = c.maxHeight - widget.bottom - (GoblinBench.picture + 14);
       final foot = Offset(widget.left + GoblinBench.picture / 2,
           benchTop + 14 + GoblinBench.picture - 4);
-      return Stack(clipBehavior: Clip.none, children: [
-        Positioned.fill(
-            child: GoblinMomentFx(
-                shotSerial: d.shotSerial,
-                backfired: d.lastBackfired,
-                picture:
-                    'assets/visuals/goblin_weapons/${d.weaponId}_${d.shotParts.clamp(1, 7)}.png',
-                bench: foot,
-                hero: widget.hero,
-                foe: _foe ?? widget.foeAt(),
-                clip: goblinBlowClipOf(d.weaponId))),
-        Positioned(
-            left: widget.left,
-            bottom: widget.bottom,
-            child: GoblinBench(
-                data: d,
-                trigger: widget.trigger,
-                pipsBelow: widget.pipsBelow,
-                buyLabel: widget.buyLabel,
-                onBuy: widget.onBuy,
-                machineKey: _machine,
-                onTrigger: () {
-                  // The foe it lands on is where the aimed one stands now.
-                  _foe = widget.foeAt();
-                  widget.onTrigger();
-                },
-                onTap: () => _card(() => GoblinBenchCard(
-                    title: widget.cardTitle, rows: widget.nowRows())),
-                onLongPress: () => _card(() => GoblinBenchCard(
-                    title: widget.tableTitle,
-                    heads: widget.tableHeads,
-                    rows: widget.tableRows())))),
-      ]);
+      // A tap anywhere ends the moment at once (it reaches what is under it).
+      return Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _moment.currentState?.skip(),
+          child: Stack(clipBehavior: Clip.none, children: [
+            Positioned.fill(
+                child: GoblinMomentFx(
+                    key: _moment,
+                    shotSerial: d.shotSerial,
+                    backfired: d.lastBackfired,
+                    picture:
+                        'assets/visuals/goblin_weapons/${d.weaponId}_${d.shotParts.clamp(1, 7)}.png',
+                    bench: foot,
+                    hero: widget.hero,
+                    foe: _foe ?? widget.foeAt(),
+                    clip: goblinBlowClipOf(d.weaponId),
+                    backfireClip: goblinBackfireClipOf(d.shotParts),
+                    parts: d.shotParts)),
+            Positioned(
+                left: widget.left,
+                bottom: widget.bottom,
+                child: GoblinBench(
+                    data: d,
+                    trigger: widget.trigger,
+                    pipsBelow: widget.pipsBelow,
+                    buyLabel: widget.buyLabel,
+                    onBuy: widget.onBuy,
+                    machineKey: _machine,
+                    onTrigger: () {
+                      // The foe it lands on is where the aimed one stands now.
+                      _foe = widget.foeAt();
+                      widget.onTrigger();
+                    },
+                    onTap: () => _card(() => GoblinBenchCard(
+                        title: widget.cardTitle, rows: widget.nowRows())),
+                    onLongPress: () => _card(() => GoblinBenchCard(
+                        title: widget.tableTitle,
+                        heads: widget.tableHeads,
+                        rows: widget.tableRows())))),
+          ]));
     });
   }
 }
