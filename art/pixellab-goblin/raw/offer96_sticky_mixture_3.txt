@@ -1,0 +1,14 @@
+id: e1193e03-0fbd-49e4-a749-b1076ce8f728
+job_id: e1193e03-0fbd-49e4-a749-b1076ce8f728
+model: pixen
+description: Pixel art, 96x96, transparent background: strict SIDE view at eye level, ONE huge object standing on empty flat ground, nothing else. Dark slate stone of a brutalist style: two or three huge angular facets, flat shades of only three dark slate greys (near-black, dark slate, mid slate, one thin pale rim light), very thick black outline. NO wall bricks, NO cobblestones, NO small details, NO legs, NO flame, NO letters, NO numbers, NO person, NO hand, NO halo, NO isometric view. A huge boulder of dark slate stone split open by a crack, thick poison-green slime pouring from the crack in heavy round drips down the stone into a pool of green slime on the ground.
+size: 96x96px
+transparent: True
+asset_id: c5168043-7e4b-587c-a178-b5d61411f43f
+asset_status: pending (saved when generation completes)
+seed: 3
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="e1193e03-0fbd-49e4-a749-b1076ce8f728")
+without get_image: GET https://api.pixellab.ai/mcp/images/e1193e03-0fbd-49e4-a749-b1076ce8f728/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

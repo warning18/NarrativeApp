@@ -1,0 +1,14 @@
+id: 3b61b906-6c88-45d5-8502-fc7dd0517a20
+job_id: 3b61b906-6c88-45d5-8502-fc7dd0517a20
+model: pixen
+description: Pixel art, 96x96, transparent background: strict SIDE view at eye level, ONE huge object standing on empty flat ground, nothing else. Dark slate stone of a brutalist style: two or three huge angular facets, flat shades of only three dark slate greys (near-black, dark slate, mid slate, one thin pale rim light), very thick black outline. NO wall bricks, NO cobblestones, NO small details, NO legs, NO flame, NO letters, NO numbers, NO person, NO hand, NO halo, NO isometric view. One huge cracked boulder of dark slate stone, a thin glowing orange crack running down its face, the crack held shut by two heavy black iron clamps across it.
+size: 96x96px
+transparent: True
+asset_id: 9835ade6-6d95-58c5-9cf9-80919ce5d4bb
+asset_status: pending (saved when generation completes)
+seed: 3
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="3b61b906-6c88-45d5-8502-fc7dd0517a20")
+without get_image: GET https://api.pixellab.ai/mcp/images/3b61b906-6c88-45d5-8502-fc7dd0517a20/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
