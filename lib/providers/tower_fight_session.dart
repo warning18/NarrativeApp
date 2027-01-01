@@ -21,6 +21,7 @@
 import '../combat/people_core.dart'
     show
         takeGoblinParts,
+        takeGoblinSpent,
         takePeopleGoblinUses,
         takePeopleTrollNight,
         takePeopleVoidkinDebt;
@@ -44,6 +45,7 @@ class TowerFightSession {
     // What an earlier fight (a practice, another climb's) left is not this
     // fight's (rules 39).
     takePeopleGoblinUses();
+    takeGoblinSpent();
     takeGoblinParts();
     takePeopleTrollNight();
     takePeopleVoidkinDebt();
@@ -70,17 +72,24 @@ class TowerFightSession {
   ({
     int? goblinUses,
     int? goblinParts,
+    int goblinSpent,
     bool? trollNight,
     int? voidkinDebt
   })? _people;
 
-  ({int? goblinUses, int? goblinParts, bool? trollNight, int? voidkinDebt})
-      get people => _people ??= (
-            goblinUses: takePeopleGoblinUses(),
-            goblinParts: takeGoblinParts(),
-            trollNight: takePeopleTrollNight(),
-            voidkinDebt: takePeopleVoidkinDebt(),
-          );
+  ({
+    int? goblinUses,
+    int? goblinParts,
+    int goblinSpent,
+    bool? trollNight,
+    int? voidkinDebt
+  }) get people => _people ??= (
+        goblinUses: takePeopleGoblinUses(),
+        goblinParts: takeGoblinParts(),
+        goblinSpent: takeGoblinSpent(),
+        trollNight: takePeopleTrollNight(),
+        voidkinDebt: takePeopleVoidkinDebt(),
+      );
 
   /// The potions and antidotes the fight left the hero (v1.860: the bag
   /// carries what is left of the spoils').
@@ -169,6 +178,7 @@ class TowerFightSession {
           recap: recap,
           goblinUses: people.goblinUses,
           goblinParts: people.goblinParts,
+          goblinSpent: people.goblinSpent,
           trollNight: people.trollNight,
           voidkinDebt: people.voidkinDebt);
 }

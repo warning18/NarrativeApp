@@ -1138,6 +1138,7 @@ class SimFightOutcome {
     this.recap,
     this.peopleGoblinUses,
     this.goblinParts,
+    this.goblinSpent = 0,
     this.peopleTrollNight,
     this.peopleVoidkinDebt,
   });
@@ -1181,6 +1182,9 @@ class SimFightOutcome {
   /// The goblin's machine's parts as the fight left them (rules 40), for
   /// the climb to carry; null with no machine.
   final int? goblinParts;
+
+  /// The coins its spare part cost.
+  final int goblinSpent;
 
   /// The troll's sky as the fight left it (rules 39; night when true), for
   /// the climb to carry; null with no troll sky.
@@ -1330,6 +1334,8 @@ SimFightOutcome simulateSimFight({
   int peopleGoblinUses = 0,
   bool goblinMachineOn = false,
   int goblinParts = 0,
+  GoblinKit goblinKit = const GoblinKit(),
+  int goblinCoins = 0,
   bool peopleTrollNight = false,
   int peopleVoidkinDebt = 0,
 }) {
@@ -1391,6 +1397,8 @@ SimFightOutcome simulateSimFight({
     peopleGoblinUses: peopleGoblinUses,
     goblinMachineOn: goblinMachineOn,
     goblinParts: goblinParts,
+    goblinKit: goblinKit,
+    goblinCoins: goblinCoins,
     peopleTrollNight: peopleTrollNight,
     peopleVoidkinDebt: peopleVoidkinDebt,
   ).._setup();

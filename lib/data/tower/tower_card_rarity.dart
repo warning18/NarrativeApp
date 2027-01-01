@@ -4,6 +4,7 @@
 // skills.json: 0 common, 1 uncommon, 2 rare, 3 epic, 4 legendary
 // (towerRarityIndex in the screens).
 
+import 'tower_goblin_offers.dart' show towerGoblinOffers;
 import 'tower_hero.dart';
 import 'tower_rewards.dart';
 import 'tower_tables.dart';
@@ -51,6 +52,8 @@ int towerCardRarityOf(TowerReward card, TowerData data) {
       return 3;
     case TowerRewardKind.fuse:
       return towerRarityTop;
+    case TowerRewardKind.goblin:
+      return towerGoblinOffers[card.id]?.rarity ?? 1;
     case TowerRewardKind.gamble:
       return 1;
     case TowerRewardKind.statPick:

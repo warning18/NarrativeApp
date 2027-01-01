@@ -11,8 +11,12 @@ extension _FightGoblin on _FightScreenState {
   void _goblinOpen(PeopleFight p) {
     final m = p.machine = GoblinMachine(
         calling: p.calling,
-        parts: min(widget.modifiers.goblinParts, goblinMaxParts));
+        parts: min(
+            widget.modifiers.goblinParts, widget.modifiers.goblinKit.maxParts),
+        kit: widget.modifiers.goblinKit,
+        coins: widget.modifiers.goblinCoins);
     goblinPartsLeft = m.parts;
+    goblinCoinsSpent = 0;
   }
 
   /// The hero's [face], kept, adds its parts.
@@ -27,13 +31,27 @@ extension _FightGoblin on _FightScreenState {
   }
 
   /// Whether the hero may fire now: as a spell may be cast.
-  bool get _goblinCanFire =>
-      (_machine?.canFire ?? false) &&
-      _started &&
-      !_over &&
-      !_rolling &&
-      !_foesBusy &&
-      _peopleHero != null;
+  bool get _goblinCanFire => (_machine?.canFire ?? false) && _goblinFree;
+
+  /// Whether a spare part may be bought now.
+  bool get _goblinCanBuy => (_machine?.canBuy ?? false) && _goblinFree;
+
+  /// The hero's turn, nothing moving.
+  bool get _goblinFree =>
+      _started && !_over && !_rolling && !_foesBusy && _peopleHero != null;
+
+  /// Buys the spare part (once a fight).
+  void _goblinBuy() {
+    final m = _machine;
+    if (m == null || !_goblinCanBuy || !m.buy()) return;
+    goblinPartsLeft = m.parts;
+    goblinCoinsSpent = m.spent;
+    _peopleTick.value++;
+    _update(() => _log.add(_LogEntry(
+        trFor(ref.read(appLanguageProvider), 'goblin_part_bought_log')
+            .replaceAll('{n}', '${m.spent}'),
+        _LogKind.info)));
+  }
 
   /// Fires: the risk drawn, every part spent, the shot played at once.
   void _goblinFire() {
@@ -71,7 +89,7 @@ extension _FightGoblin on _FightScreenState {
             e.statusEffects,
             StatusEffect(
                 type: StatusEffectType.weaken,
-                remainingTurns: 1,
+                remainingTurns: shot.weakenTurns,
                 magnitude: shot.weaken));
       }
       if (shot.foesHealed > 0) {
@@ -141,6 +159,7 @@ extension _FightGoblin on _FightScreenState {
   /// arrows left move on when it falls, with the extra at three parts.
   void _goblinStrike(GoblinMachine m, GoblinShot shot, _PartyMember hero,
       List<_LogEntry> entries, AppLanguage lang) {
+    m.landed = const [];
     final first = _strikeTargetFor(hero) ?? _firstLivingEnemy();
     if (first == null) return;
     final weapon = trFor(lang, 'goblin_weapon_${m.calling}');
@@ -150,10 +169,6 @@ extension _FightGoblin on _FightScreenState {
           _landHitOnEnemy(e, damage, 'None', entries, lang, pierce: pierce);
       e.currentHealth = max(0, e.currentHealth - done);
       _bestHitThisRound = max(_bestHitThisRound, done);
-      if (done > 0) {
-        _lastDamagedEnemyKey = e.key;
-        _lastEnemyDamageTaken = done;
-      }
       landed[e] = (landed[e] ?? 0) + done;
     }
 
@@ -161,14 +176,21 @@ extension _FightGoblin on _FightScreenState {
       if (shot.breaksGuard) first.guard = 0;
       hit(first, shot.damage);
     }
+    if (shot.sweep > 0) {
+      for (final e in _enemies.where((e) => e.isAlive && e != first).toList()) {
+        hit(e, shot.sweep);
+      }
+    }
     for (var i = 0; i < shot.arrows; i++) {
       final e = first.isAlive || !shot.spills ? first : _firstLivingEnemy();
       if (e == null || !e.isAlive) break;
       hit(e, shot.arrowDamage, pierce: shot.pierces);
     }
+    m.landed = [
+      for (final MapEntry(key: e, value: n) in landed.entries)
+        (foe: e.key, amount: n),
+    ];
     for (final MapEntry(key: e, value: n) in landed.entries) {
-      _peoplePowerFx(e, n, heritageDebtColour,
-          style: m.calling == 'ranger' ? VfxStyle.arrow : VfxStyle.impact);
       entries.add(_LogEntry(
           trFor(lang, 'goblin_shot_log')
               .replaceAll('{weapon}', weapon)

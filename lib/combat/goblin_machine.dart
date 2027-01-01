@@ -136,6 +136,7 @@ class GoblinShot {
     required this.parts,
     required this.backfired,
     this.damage = 0,
+    this.sweep = 0,
     this.arrows = 0,
     this.arrowDamage = 0,
     this.spills = false,
@@ -145,6 +146,7 @@ class GoblinShot {
     this.poison = 0,
     this.poisonTurns = 0,
     this.weaken = 0,
+    this.weakenTurns = 1,
     this.heal = 0,
     this.cleanses = false,
     this.block = 0,
@@ -177,7 +179,9 @@ class GoblinShot {
                   : (GoblinFigure.ink, ink);
 
   /// The hammer's blow on the face's foe (stuns it, a boss never).
+  /// [sweep] on each of the other foes.
   final int damage;
+  final int sweep;
   final bool breaksGuard;
   final bool stuns;
 
@@ -192,6 +196,7 @@ class GoblinShot {
   final int poison;
   final int poisonTurns;
   final int weaken;
+  final int weakenTurns;
 
   /// The cleric's: a heal, a bad effect lifted, a block.
   final int heal;
@@ -218,14 +223,52 @@ class GoblinShot {
   final int inkLost;
 }
 
+/// What the clans' cards changed (tower_goblin_offers.dart).
+class GoblinKit {
+  const GoblinKit({
+    this.maxParts = goblinMaxParts,
+    this.riskCut = 0,
+    this.spareParts = false,
+    this.heavierHead = false,
+    this.biggerMagazine = false,
+    this.stickyMixture = false,
+    this.safetyFilter = false,
+    this.inkTank = false,
+  });
+
+  /// The most parts, and the points of risk off.
+  final int maxParts;
+  final int riskCut;
+
+  /// Once a fight, a part for [goblinPartPrice] coins.
+  final bool spareParts;
+
+  /// The hammer hits the other foes for half; the goblin's face adds
+  /// [goblinMagazineParts]; the poisoned foes hit [goblinStickyWeaken] %
+  /// weaker; a backfire heals no foe; a spell cast adds a part.
+  final bool heavierHead;
+  final bool biggerMagazine;
+  final bool stickyMixture;
+  final bool safetyFilter;
+  final bool inkTank;
+}
+
+/// A part's price with Spare Parts.
+const int goblinPartPrice = 2;
+const int goblinMagazineParts = 3;
+const int goblinStickyWeaken = 15;
+
 /// The machine of one goblin in one fight: it opens with the climb's parts.
 class GoblinMachine {
   GoblinMachine({
     required this.calling,
     this.parts = 0,
-    this.maxParts = goblinMaxParts,
-    this.riskCut = 0,
-  });
+    int? maxParts,
+    int? riskCut,
+    this.kit = const GoblinKit(),
+    this.coins = 0,
+  })  : maxParts = maxParts ?? kit.maxParts,
+        riskCut = riskCut ?? kit.riskCut;
 
   final String calling;
 
@@ -235,6 +278,29 @@ class GoblinMachine {
 
   /// The points of risk the clans take off.
   final int riskCut;
+
+  /// The clans' cards, and the climb's coins ([bought]: this fight's spare
+  /// part taken).
+  final GoblinKit kit;
+  final int coins;
+  bool bought = false;
+
+  /// The coins this fight spent.
+  int get spent => bought ? goblinPartPrice : 0;
+
+  bool get canBuy =>
+      kit.spareParts && !bought && !full && coins >= goblinPartPrice;
+
+  /// Buys a part; false when it can't.
+  bool buy() {
+    if (!canBuy) return false;
+    bought = true;
+    add(1);
+    return true;
+  }
+
+  /// A spell cast: the Ink Tank's part (0: none).
+  int spellCast() => kit.inkTank ? add(1) : 0;
 
   /// Fired this turn already.
   bool fired = false;
@@ -255,6 +321,11 @@ class GoblinMachine {
   /// The last shot, and the last parts gained (from [partsBefore]), for the
   /// page's animations: each serial goes up as one comes.
   GoblinShot? lastShot;
+
+  /// What the last shot took from each foe it hit (the foe's key in the
+  /// fight, the health lost), in the order hit: the looks play them at their
+  /// own moment. Set by the app before it says PeopleFightApi.changes.
+  List<({String foe, int amount})> landed = const [];
   int shotSerial = 0;
   int lastGain = 0;
   int partsBefore = 0;
@@ -277,10 +348,17 @@ class GoblinMachine {
 
   void openTurn() => fired = false;
 
+  /// The parts a face kept adds.
+  int facePartsOf(bool ownFace) => !ownFace
+      ? 1
+      : kit.biggerMagazine
+          ? goblinMagazineParts
+          : goblinFaceParts;
+
   /// The face kept: a part, [goblinFaceParts] for the goblin's own. Returns
   /// the parts gained (the cap's excess is lost).
   int assemble({required bool ownFace}) {
-    return add(ownFace ? goblinFaceParts : 1);
+    return add(facePartsOf(ownFace));
   }
 
   /// [count] parts more, at most the maximum; returns what was gained.
@@ -320,7 +398,14 @@ class GoblinMachine {
           backfired: backfired,
           poison: half(n.stink[i]),
           poisonTurns: extra(2) ? goblinStinkLongTurns : goblinStinkTurns,
-          weaken: extra(0) ? n.weaken : 0,
+          weaken: kit.stickyMixture
+              ? goblinStickyWeaken
+              : extra(0)
+                  ? n.weaken
+                  : 0,
+          weakenTurns: kit.stickyMixture
+              ? (extra(2) ? goblinStinkLongTurns : goblinStinkTurns)
+              : 1,
           dexterity: extra(1) ? n.dexterity : 0,
           selfPoison: backfired ? goblinStinkHurt[step] : 0,
         ),
@@ -331,7 +416,8 @@ class GoblinMachine {
           cleanses: extra(0),
           block: extra(1) ? goblinHealBlock : 0,
           wisdom: extra(2) ? n.wisdom : 0,
-          foesHealed: backfired ? goblinFoesHealed[step] : 0,
+          foesHealed:
+              backfired && !kit.safetyFilter ? goblinFoesHealed[step] : 0,
         ),
       'mage' => GoblinShot(
           parts: parts,
@@ -345,6 +431,7 @@ class GoblinMachine {
           parts: parts,
           backfired: backfired,
           damage: half(n.hammer[i]),
+          sweep: kit.heavierHead ? half(n.hammer[i]) ~/ 2 : 0,
           breaksGuard: extra(0),
           strength: extra(1)
               ? n.strength

@@ -495,6 +495,7 @@ List<TowerReward> towerOfferFor({
       // Rules 10's are dealt after a Level Up table's (tower_rare_cards.dart).
       case TowerRewardKind.rare:
       case TowerRewardKind.fuse:
+      case TowerRewardKind.goblin:
         return null;
     }
   }

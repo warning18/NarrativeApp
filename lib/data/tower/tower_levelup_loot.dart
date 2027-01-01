@@ -213,7 +213,8 @@ String towerNudgeStatOf(Map<String, dynamic> skill, String professionId,
   return own.isEmpty ? fallback : own;
 }
 
-/// [hero] given the nudge of [card] (a skill or a rank-up; any other card
+/// [hero] given the nudge of [card] (a skill, a rank-up or a goblin's
+/// machine card; any other card
 /// none): one point to its stat ([towerNudgeStatOf]) while that stat has
 /// had fewer than its cap and the climb fewer than its cap on rules
 /// [rules] ([towerNudgeStatCapOf], [towerNudgeClimbCapOf]; counted in SimCharacter.pickedPoints, which rules
@@ -241,10 +242,14 @@ String? towerNudgeOn(SimCharacter hero, TowerReward card, TowerData data,
     return stat;
   }
   if (card.kind != TowerRewardKind.skill &&
-      card.kind != TowerRewardKind.rankUp) {
+      card.kind != TowerRewardKind.rankUp &&
+      card.kind != TowerRewardKind.goblin) {
     return null;
   }
-  final skill = data.skills[card.id];
+  // A goblin's machine card (rules 40): the hero's damage stat.
+  final skill = card.kind == TowerRewardKind.goblin
+      ? const <String, dynamic>{}
+      : data.skills[card.id];
   if (skill is! Map<String, dynamic>) return null;
   final stat =
       towerNudgeStatOf(skill, hero.professionId, fallback: hero.preferredStat);

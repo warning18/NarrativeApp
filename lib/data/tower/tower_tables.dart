@@ -1481,6 +1481,10 @@ enum TowerRewardKind {
   /// two skills replaced by the recipe's result.
   rare,
   fuse,
+
+  /// Rules 40 (tower_goblin_offers.dart): a clan's card for the goblin's
+  /// machine ([TowerReward.id] one of towerGoblinOffers').
+  goblin,
 }
 
 /// What lies under rules 4's gamble card (tower_rules4.dart): on a loot

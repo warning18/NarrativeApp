@@ -15,6 +15,7 @@ import '../../data/tower/tower_death_line.dart' show towerDeathLineKeyOf;
 import '../../data/tower/tower_floors.dart' show TowerFloor;
 import '../../data/tower/tower_hero.dart';
 import '../../data/tower/tower_presence.dart' show towerPresenceFor;
+import '../../data/tower/tower_goblin_offers.dart' show towerGoblinKitOf;
 import '../../data/tower/tower_rare_cards.dart' show towerOpeningDieOf;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_stun_rule.dart';
@@ -106,6 +107,8 @@ FightScreen towerFightScreen(
         peopleGoblinUses: run.goblinUses,
         goblinMachine: run.goblinMachine,
         goblinParts: run.goblinParts,
+        goblinKit: towerGoblinKitOf(run),
+        goblinCoins: run.coins,
         peopleTrollNight: run.trollNight,
         peopleVoidkinDebt: run.voidkinDebt,
         presence: data == null || !run.presence
@@ -278,6 +281,7 @@ Future<TowerFightResult?> towerFightFor(
       recap: fight.recap,
       goblinUses: fight.people.goblinUses,
       goblinParts: fight.people.goblinParts,
+      goblinSpent: fight.people.goblinSpent,
       trollNight: fight.people.trollNight,
       voidkinDebt: fight.people.voidkinDebt);
 }

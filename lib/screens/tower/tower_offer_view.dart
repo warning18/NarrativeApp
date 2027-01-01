@@ -226,6 +226,12 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
           tr(ref, 'tower_kind_rare'),
           tr(ref, 'tower_rare_${reward.id}_name'),
           tr(ref, 'tower_rare_${reward.id}_text'));
+    // The goblins' clan cards (rules 40), for their machine.
+    case TowerRewardKind.goblin:
+      return TowerCardText(
+          tr(ref, 'tower_kind_goblin'),
+          tr(ref, 'tower_goblin_${reward.id}_name'),
+          tr(ref, 'tower_goblin_${reward.id}_text'));
     case TowerRewardKind.fuse:
       final inputs = [
         for (final id
@@ -672,10 +678,10 @@ Widget _styledCardFor(
   }
   // Rules 10's cards: a rare rule card and the fuse card, each with its own
   // frame and picture (the fuse's name is the skill it makes).
-  if (reward.kind == TowerRewardKind.rare ||
-      reward.kind == TowerRewardKind.fuse) {
+  if (towerIsRareCard(reward)) {
     final t = towerCardText(ref, reward);
     final fuse = reward.kind == TowerRewardKind.fuse;
+    final rank = towerCardRarityOf(reward, data);
     if (towerPrintCardsOn) {
       final inputs = fuse
           ? [
@@ -697,10 +703,10 @@ Widget _styledCardFor(
           // A rule has no shape (the ink circle is the weapon's):
           // the medallion alone, a violet hairline.
           shape: fuse ? TowerPrintShape.waveArc : null,
-          edgeTint: fuse ? null : towerPrintRarityColor(3),
+          edgeTint: fuse ? null : towerPrintRarityColor(rank),
           slot: t.kind,
           name: t.name,
-          rarity: fuse ? 4 : 3,
+          rarity: rank,
           coverLeft: cover?.left ?? 0,
           coverRight: cover?.right ?? 0,
           numberKey: fuse ? const Key('tower_card_power') : null,
@@ -1968,6 +1974,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         const {
           TowerRewardKind.statPick,
           TowerRewardKind.rare,
+          TowerRewardKind.goblin,
           TowerRewardKind.fuse,
           TowerRewardKind.skill,
           TowerRewardKind.rankUp,

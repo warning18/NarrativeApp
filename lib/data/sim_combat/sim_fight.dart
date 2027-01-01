@@ -61,6 +61,8 @@ class _SimFight {
     this.peopleGoblinUses = 0,
     this.goblinMachineOn = false,
     this.goblinParts = 0,
+    this.goblinKit = const GoblinKit(),
+    this.goblinCoins = 0,
     this.peopleTrollNight = false,
     this.peopleVoidkinDebt = 0,
     this.rimeSkills = const {},
@@ -173,6 +175,10 @@ class _SimFight {
   /// The goblin's machine plays (rules 40), and its parts carried in.
   final bool goblinMachineOn;
   final int goblinParts;
+
+  /// The clans' cards of the machine, and the climb's coins.
+  final GoblinKit goblinKit;
+  final int goblinCoins;
 
   /// The machine's turn and fight (sim_goblin.dart): its block, added once
   /// the round's own is set; the stats it lent.

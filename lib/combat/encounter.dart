@@ -1,3 +1,4 @@
+import 'goblin_machine.dart' show GoblinKit;
 import 'dart:math';
 
 import '../data/tower/tower_oath_terms.dart' show TowerOathTerms;
@@ -102,6 +103,8 @@ class EncounterModifiers {
     this.peopleGoblinUses = 0,
     this.goblinMachine = false,
     this.goblinParts = 0,
+    this.goblinKit = const GoblinKit(),
+    this.goblinCoins = 0,
     this.peopleTrollNight = false,
     this.peopleVoidkinDebt = 0,
     this.conditionTold = false,
@@ -340,6 +343,10 @@ class EncounterModifiers {
   final bool goblinMachine;
   final int goblinParts;
 
+  /// The clans' cards of the machine, and the climb's coins (a spare part).
+  final GoblinKit goblinKit;
+  final int goblinCoins;
+
   /// The troll's sky carried in from the climb's last fight (rules 39,
   /// TowerRun.trollNight): night when true.
   final bool peopleTrollNight;
@@ -454,6 +461,8 @@ class EncounterModifiers {
         peopleGoblinUses: peopleGoblinUses,
         goblinMachine: goblinMachine,
         goblinParts: goblinParts,
+        goblinKit: goblinKit,
+        goblinCoins: goblinCoins,
         peopleTrollNight: peopleTrollNight,
         peopleVoidkinDebt: peopleVoidkinDebt,
         conditionTold: conditionTold,

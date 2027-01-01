@@ -6,7 +6,10 @@ import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/sim_combat.dart' as sim
     show debugPeopleStats;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_goblin_offers.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+import 'package:narrative_data_app/data/tower/tower_rare_cards.dart'
+    show towerBotGoblinOffers;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
     show towerRulesLive;
@@ -47,8 +50,16 @@ void main() {
     // (risk=0/5/...;hammer=...; an unnamed list keeps the first figure).
     if (e['RGAT'] != null) simGoblinFireAt = int.parse(e['RGAT']!);
     if (e['RGAT'] == '9') simGoblinSituation = true;
-    if (e['RGMAX'] != null) simGoblinMax = int.parse(e['RGMAX']!);
-    if (e['RGCUT'] != null) simGoblinRiskCut = int.parse(e['RGCUT']!);
+    // RGOFF: the clans' cards the bot takes (ids, 'none'), RGCH their chance.
+    if (e['RGMAX'] != null || e['RGCUT'] != null) {
+      simGoblinKit = GoblinKit(
+          maxParts: int.parse(e['RGMAX'] ?? '$goblinMaxParts'),
+          riskCut: int.parse(e['RGCUT'] ?? '0'));
+    }
+    if (e['RGOFF'] != null) {
+      towerBotGoblinOffers = e['RGOFF']!.split(',').toSet();
+    }
+    if (e['RGCH'] != null) towerGoblinOfferChance = double.parse(e['RGCH']!);
     if (e['RGREAD'] == '0') simGoblinReads = false;
     if (e['RGN'] != null) {
       final set = {

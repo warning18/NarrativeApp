@@ -2232,6 +2232,7 @@ TowerRun towerAfterFight(
   FightRecap? recap,
   int? goblinUses,
   int? goblinParts,
+  int goblinSpent = 0,
   bool? trollNight,
   int? voidkinDebt,
 }) {
@@ -2241,6 +2242,9 @@ TowerRun towerAfterFight(
     run = run.copyWith(goblinUses: goblinUses);
   }
   // The goblin's machine (rules 40): its parts carried to the next fight.
+  if (goblinSpent > 0) {
+    run = run.copyWith(coins: max(0, run.coins - goblinSpent));
+  }
   if (goblinParts != null && goblinParts != run.goblinParts) {
     run = run.copyWith(goblinParts: goblinParts);
   }

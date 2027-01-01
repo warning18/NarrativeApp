@@ -31,6 +31,7 @@ void main() {
         TowerRewardKind.die => 'die:${c.id}',
         TowerRewardKind.spell => 'spell:${c.id}',
         TowerRewardKind.clanOath => 'oath:${c.id}',
+        TowerRewardKind.goblin => 'goblin:${c.id}',
         // Rules 2's loot cards (Core's rules PR) and rules 4's gamble and
         // stat pick: never on these tables.
         TowerRewardKind.gear ||
