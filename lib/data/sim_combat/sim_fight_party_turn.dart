@@ -62,8 +62,8 @@ extension _SimFightPartyTurn on _SimFight {
     stunned = isStunned(c.statusEffects);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
     // The peoples' skills (rules 39): the turn opens (the troll's day or
-    // night, the naga's wave, the voidkin's price back, a vow armed).
-    if (_peopleOpenTurn(stunned)) return finish(true);
+    // night, the naga's swell rising, a promise armed).
+    _peopleOpenTurn(stunned);
     // The companions' round start, as the hero's: poison, then a stun.
     for (final a in allies) {
       a.block = 0;
@@ -552,8 +552,11 @@ extension _SimFightPartyTurn on _SimFight {
               redraw ||
               (canShelter ? !shelters(face) : weak(face)) ||
               fish ||
-              // A human's vow armed: the bot seeks a strike to keep it.
+              // A human's promise armed: the bot seeks a strike to keep
+              // it.
               ((people?.vowArmed ?? false) && !strikes(face)) ||
+              // The naga's swell at its first level: the bot waits.
+              _peopleHoldSwell(face) ||
               carveFish ||
               inkFish ||
               edgeFish) &&

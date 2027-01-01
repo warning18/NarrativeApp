@@ -10,14 +10,15 @@ import 'dec_fight_harness.dart';
 const _peopleFace = {'faceName': 'People', 'type': 'Skill', 'value': 0};
 
 Future<DecFight> _enter(WidgetTester tester, String race, String skill,
-        {int goblinUses = 0, bool trollNight = false}) =>
+        {int goblinUses = 0, bool trollNight = false, int voidkinDebt = 0}) =>
     enterDecFight(tester,
         modifiers: EncounterModifiers(
             tower: true,
             calmOpening: true,
             towerFloor: 20,
             peopleGoblinUses: goblinUses,
-            peopleTrollNight: trollNight),
+            peopleTrollNight: trollNight,
+            peopleVoidkinDebt: voidkinDebt),
         professionId: 'warrior',
         // One face: it always lands (a skill holds a few faces at most).
         faces: const [
@@ -89,14 +90,50 @@ void main() {
     await fight.end();
   });
 
-  testWidgets('the voidkin: the blow costs 3 health', (tester) async {
-    final fight = await _enter(tester, 'voidkin', 'warrior_voidkin_blow');
-    expect(peopleFightApi!.state.rule, PeopleRule.voidkin);
+  testWidgets('the voidkin: the debt carried in, its blow, 3 borrowed',
+      (tester) async {
+    final fight =
+        await _enter(tester, 'voidkin', 'warrior_voidkin_blow', voidkinDebt: 3);
+    final api = peopleFightApi!;
+    expect(api.state.rule, PeopleRule.voidkin);
+    expect(api.state.debt, 3);
+    expect(api.state.debtBlowNow, 9);
+    expect(peopleVoidkinDebtLeft, 3);
     await fight.roll();
     final before = fight.health;
     await fight.confirm();
-    // The price, and the foe's blow on top: at least 3 less.
-    expect(fight.health, lessThanOrEqualTo(before - peopleVoidkinCost));
+    // 3 borrowed, and the foe's blow on top: at least 3 less.
+    expect(fight.health, lessThanOrEqualTo(before - peopleDebtStep));
+    expect(api.state.debt, 6);
+    expect(api.state.debtBlowNow, 11);
+    // The climb keeps it.
+    expect(takePeopleVoidkinDebt(), 6);
+    expect(peopleVoidkinDebtLeft, isNull);
+    await fight.end();
+  });
+
+  testWidgets('the naga: the swell rises as the turn opens and breaks',
+      (tester) async {
+    final fight = await _enter(tester, 'elf', 'warrior_naga_wave');
+    final api = peopleFightApi!;
+    expect(api.state.swell, 1);
+    expect(api.targetKey(), isNotNull);
+    await fight.roll();
+    await fight.confirm();
+    // It broke at 1 and rose again as the next turn opened.
+    expect(api.state.swell, 2);
+    expect(api.state.swellHitNow, 7);
+    await fight.end();
+  });
+
+  testWidgets('the human: the face shown makes the promise', (tester) async {
+    final fight = await _enter(tester, 'human', 'warrior_human_vow');
+    final api = peopleFightApi!;
+    await fight.roll();
+    expect(api.state.promisePending, isTrue);
+    await fight.confirm();
+    // Judged next turn: armed now, or already a new one made.
+    expect(api.state.promiseArmed || api.state.promisePending, isTrue);
     await fight.end();
   });
 

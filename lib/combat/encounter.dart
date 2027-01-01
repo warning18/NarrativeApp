@@ -101,6 +101,7 @@ class EncounterModifiers {
     this.towerSkyPairs = false,
     this.peopleGoblinUses = 0,
     this.peopleTrollNight = false,
+    this.peopleVoidkinDebt = 0,
     this.conditionTold = false,
     this.practiceFaces = const [],
   });
@@ -336,6 +337,10 @@ class EncounterModifiers {
   /// TowerRun.trollNight): night when true.
   final bool peopleTrollNight;
 
+  /// The voidkin's debt carried in from the climb's last fight (rules 39,
+  /// TowerRun.voidkinDebt).
+  final int peopleVoidkinDebt;
+
   /// The battlefield condition was told before the fight (rules 29,
   /// tower_condition.dart): [forcedCondition], or none; the fight rolls no
   /// other.
@@ -441,6 +446,7 @@ class EncounterModifiers {
         towerSkyPairs: towerSkyPairs,
         peopleGoblinUses: peopleGoblinUses,
         peopleTrollNight: peopleTrollNight,
+        peopleVoidkinDebt: peopleVoidkinDebt,
         conditionTold: conditionTold,
         practiceFaces: practiceFaces,
       );

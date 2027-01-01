@@ -60,6 +60,7 @@ class _SimFight {
     this.trackerOn = false,
     this.peopleGoblinUses = 0,
     this.peopleTrollNight = false,
+    this.peopleVoidkinDebt = 0,
     this.rimeSkills = const {},
   });
 
@@ -169,6 +170,9 @@ class _SimFight {
 
   /// The troll's sky carried in (rules 39): night when true.
   final bool peopleTrollNight;
+
+  /// The voidkin's debt carried in (rules 39).
+  final int peopleVoidkinDebt;
   int get aimTop => trackerOn ? trackerAimTop : simAimTop;
   double get aimMult => trackerOn ? trackerCalledShot : simAimMult;
   bool get aimBust => trackerOn || simAimBust;
