@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
-    show simpleFightPage, simpleFightPlate, farFloorOf;
+    show farFloorOf, simpleFightPage, simpleFightPlate;
 import 'package:narrative_data_app/widgets/fight_plates.dart';
 import 'package:narrative_data_app/widgets/tower_brutal_plates.dart';
 
