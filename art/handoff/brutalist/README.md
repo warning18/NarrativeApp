@@ -5,4 +5,5 @@ One line each, floor edge row (of 640, by eye, +-10):
 - `floor_wells_crushing.png`: Wells crushing (square slot, water along one side), floor edge row 417.
 - `floor_wells_vast.png`: Wells vast (shifted up 110 rows, near slab extended with straight joints, darker and greener), floor edge row 410.
 - `floor_roots_bonfire.png`: Roots bonfire room (three-quarter view; the fire is NOT painted, only its warm light; upper blocks one flat greyer rust tone), ground line about row 540, the alcove's floor at about 545-590; the left third is plain wall for the page's texts.
-Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). The Wells bonfire room is not bought.
+- `floor_wells_bonfire.png`: Wells bonfire room (same three-quarter camera; the model had drawn flames, removed and the alcove filled with flat warm bands; cold stone pushed greener and darker; no water or green beam came out), alcove floor about rows 500-600, ground line about row 500, left half plain wall; warm light patch on the floor to the left of the alcove, right edge calm.
+Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). All five bought plates of the approved 125 are here.
