@@ -17,3 +17,7 @@ Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). All five bought
 ## Galleries 11-15 (added)
 - `floor_galleries_crushing.png` 360x640: shelved slabs both sides, low ceiling, floor edge about row 385, pale beam far end.
 - `floor_galleries_bonfire.png` 360x780: same recipe as the Roots/Wells rooms (dark wall left third, low shelter with warm light on the right, no fire drawn; the glowing hollow was dimmed by hand to rust), top 140 rows added in flat-tone blocks. Floor rows ~640-750 of 780. Uncut version in `short_before_extension/`.
+
+## Galleries top redone, Great Shaft 16-20 (added)
+- `floor_galleries_bonfire.png`: top 140 rows redone by `art/pixellab-tower30/extend_top2.py` (the plate's own top 80 rows carried up, edges continue, two flat darkening steps on slanted lines, no small blocks).
+- `floor_shaft_vast.png` 360x640 (abyss, far bridges, tiny lit openings, floor edge ~row 455), `floor_shaft_crushing.png` 360x640 (ledge between two huge walls, floor edge ~row 520), `floor_shaft_bonfire.png` 360x780 (dark wall left, notch with warm light right, floor rows ~540-610 of 640; a small figure and a flame PixelLab drew were painted out; top by extend_top2.py, 4 rows carried up). Uncut in `short_before_extension/`.
