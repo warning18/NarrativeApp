@@ -318,7 +318,7 @@ class _SwordPainter extends CustomPainter {
 // ranger's target ("It will be you"), the rogue's shield ("No one will
 // touch me"); pixel drawings in a 9 x 9 grid, like the sword.
 const Color _glyphBone = Color(0xFFE8E0CC), _glyphGold = Color(0xFFD9A441);
-const Color _glyphRed = Color(0xFFC8473C), _glyphSteel = Color(0xFF8FA3B8);
+const Color _glyphRed = Color(0xFFC8473C), _glyphSteel = Palette.steelPale;
 
 class HeritagePromiseIcon extends StatelessWidget {
   const HeritagePromiseIcon(

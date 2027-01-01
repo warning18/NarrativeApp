@@ -342,6 +342,9 @@ abstract final class Palette {
 
   /// Light wood: the market's shelves, the promise sword's hilt.
   static const Color woodLight = Color(0xFF8A5A33);
+
+  /// Pale steel: a clan rank going down, the rogue's promise shield.
+  static const Color steelPale = Color(0xFF8FA3B8);
 }
 
 /// The Apollo palette's tones for skill effects: four per family, highlight,
