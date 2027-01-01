@@ -13,3 +13,7 @@ Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). All five bought
 
 ### Extension, second version (Manager's notes): flat-tone blocks, own heights, ledges
 `art/pixellab-tower30/extend_top.py`: the top 140 rows are built block by block: each block (its own width from the plate's top row) carries up by its own 15 to 60 rows in the plate's own top colours, then three tiers of flat tones one step darker each (0.62, 0.42, 0.26 of the block's colour), each closed by a slanted ledge with a lit edge; no gradient, no joint across several columns, no column ends on row 140; the plate's own top darkens by one flat step (0.88) from a row of each block's own (about rows 165 to 215); Roots: the orange column stops at a ledge about row 110, above it dark neutral masses; Wells: ledges with steeper slants in the manner of the ceiling slabs (the slabs' own edges are NOT traced to their corners). Same row numbers (780 tall, ground lines +140).
+
+## Galleries 11-15 (added)
+- `floor_galleries_crushing.png` 360x640: shelved slabs both sides, low ceiling, floor edge about row 385, pale beam far end.
+- `floor_galleries_bonfire.png` 360x780: same recipe as the Roots/Wells rooms (dark wall left third, low shelter with warm light on the right, no fire drawn; the glowing hollow was dimmed by hand to rust), top 140 rows added in flat-tone blocks. Floor rows ~640-750 of 780. Uncut version in `short_before_extension/`.

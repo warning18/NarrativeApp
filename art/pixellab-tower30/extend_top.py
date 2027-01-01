@@ -4,9 +4,9 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
-kind=sys.argv[1];rng=np.random.RandomState(11 if kind=='roots' else 23)
-src={'roots':'art/pixellab-tower30/raw/brut_roots_bonfire_calm3.png','wells':'art/pixellab-tower30/raw/brut_wells_bonfire_final2.png'}[kind]
-dark={'roots':(14,10,14),'wells':(8,12,14)}[kind]
+kind=sys.argv[1];rng=np.random.RandomState({'roots':11,'wells':23}.get(kind,31))
+src={'roots':'art/pixellab-tower30/raw/brut_roots_bonfire_calm3.png','wells':'art/pixellab-tower30/raw/brut_wells_bonfire_final2.png','gal':'art/pixellab-tower30/raw/gal_bonfire_calm.png'}[kind]
+dark={'roots':(14,10,14),'wells':(8,12,14),'gal':(10,12,22)}[kind]
 a=np.array(Image.open(src).convert('RGB')).astype(float);H0,W=a.shape[:2];N=140;H=H0+N
 out=np.zeros((H,W,3));out[:]=dark;out[N:]=a
 prof=ndi.median_filter(np.median(a[0:6],axis=0),size=(5,1))
@@ -32,7 +32,7 @@ for (x0,x1) in seg:
     nt=max(0,top-hA)
     for x in range(x0,x1):
         out[nt:top,x]=prof[x]*0.88
-    slope=rng.choice([-1,1])*(rng.uniform(0.35,0.8) if kind=='wells' else rng.uniform(0.15,0.35))
+    slope=rng.choice([-1,1])*(rng.uniform(0.35,0.8) if kind!='roots' else rng.uniform(0.15,0.35))
     def ledge(nt,top,col,x0,x1,slope):
         for x in range(x0,x1):
             yt=int(round(nt+slope*(x-(x0+x1)/2)));yt=max(0,min(top,yt))
@@ -49,7 +49,7 @@ for (x0,x1) in seg:
         if top<=0: break
         col=(np.array(dark)*2.2+np.array([5,4,5])) if t is None else c*t
         h=int(rng.randint(20,60)); h=top if k==2 else h
-        nt=max(0,top-h);sl=rng.choice([-1,1])*(rng.uniform(0.35,0.9) if kind=='wells' else rng.uniform(0.15,0.4))
+        nt=max(0,top-h);sl=rng.choice([-1,1])*(rng.uniform(0.35,0.9) if kind!='roots' else rng.uniform(0.15,0.4))
         ledge(nt,top,col,x0,x1,sl);top=nt
 # tiny lit openings, very high, inside the darkest tier
 spots=[(118,22),(251,58)] if kind=='roots' else [(214,30),(60,70)]
