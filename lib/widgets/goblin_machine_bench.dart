@@ -444,14 +444,18 @@ class GoblinBenchCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Column(children: [
                   Row(children: [
-                    Expanded(
-                        child: Text(r.label, style: fightText(13, fxPaper))),
-                    if (r.value2.isEmpty)
-                      Flexible(
+                    if (r.value2.isEmpty) ...[
+                      // Label column, then the figures and the effect lines,
+                      // all left-aligned on one edge.
+                      SizedBox(
+                          width: 112,
+                          child: Text(r.label, style: fightText(13, fxPaper))),
+                      Expanded(
                           child: Text(r.value,
-                              textAlign: TextAlign.right,
                               style: fightText(13, r.lit ? fxWindUp : fxPaper)))
-                    else ...[
+                    ] else ...[
+                      Expanded(
+                          child: Text(r.label, style: fightText(13, fxPaper))),
                       SizedBox(
                           width: 70,
                           child: Text(r.value,

@@ -93,8 +93,6 @@ extension _FightGoblinBench on _FightScreenState {
     ];
   }
 
-  String _goblinExtras(GoblinShot s) => _goblinExtraList(s).join(', ');
-
   /// What joins at [n] parts (3, 5 and 7): the extras it has and the step
   /// before had not, as words; empty elsewhere.
   String _goblinGain(GoblinMachine m, int n) {
@@ -105,7 +103,7 @@ extension _FightGoblinBench on _FightScreenState {
         .join(', ');
   }
 
-  String _goblinCosts(GoblinShot s) {
+  List<String> _goblinCostList(GoblinShot s) {
     String t(String key, Object n) => tr(ref, key).replaceAll('{n}', '$n');
     return [
       if (s.hurt > 0) t('goblin_c_hurt', s.hurt),
@@ -114,8 +112,11 @@ extension _FightGoblinBench on _FightScreenState {
       if (s.selfPoison > 0) t('goblin_c_self_poison', s.selfPoison),
       if (s.foesHealed > 0) t('goblin_c_foes_healed', s.foesHealed),
       if (s.inkLost > 0 && s.inkLost < 99) t('goblin_c_ink_lost', s.inkLost),
-      if (s.strength < 0) tr(ref, 'goblin_c_weak'),
-    ].join(', ');
+      if (s.strength < 0)
+        tr(ref, 'goblin_c_stat')
+            .replaceAll('{s}', tr(ref, 'strength_label'))
+            .replaceAll('{n}', '${-s.strength}'),
+    ];
   }
 
   String _goblinPartsText(int n) =>
@@ -125,8 +126,11 @@ extension _FightGoblinBench on _FightScreenState {
   List<GoblinBenchRow> _goblinNowRows(GoblinMachine m) {
     final now = m.shotOf(backfired: false);
     final back = m.shotOf(backfired: true);
-    final extras = _goblinExtras(now);
-    final costs = _goblinCosts(back);
+    // One line each, left-aligned with the figures.
+    GoblinBenchRow line(String text) =>
+        (label: '', value: text, value2: '', note: '', lit: false);
+    final extras = _goblinExtraList(now);
+    final costs = _goblinCostList(back);
     return [
       (
         label: tr(ref, 'goblin_parts'),
@@ -144,8 +148,7 @@ extension _FightGoblinBench on _FightScreenState {
         note: '',
         lit: true
       ),
-      if (extras.isNotEmpty)
-        (label: '', value: extras, value2: '', note: '', lit: false),
+      for (final e in extras) line(e),
       (
         label: tr(ref, 'goblin_backfire_now'),
         value: '${m.riskNow} %',
@@ -153,8 +156,7 @@ extension _FightGoblinBench on _FightScreenState {
         note: '',
         lit: true
       ),
-      if (costs.isNotEmpty)
-        (label: '', value: costs, value2: '', note: '', lit: false),
+      for (final c in costs) line(c),
       (
         label: tr(ref, 'goblin_pays'),
         value: tr(ref, 'goblin_all_parts').replaceAll('{n}', '${m.parts}'),

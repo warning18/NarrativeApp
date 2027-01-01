@@ -5005,7 +5005,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'goblin_shot_block_log': {
     AppLanguage.en: 'The machine also gives {n} block.',
-    AppLanguage.fr: 'La machine donne aussi {n} de garde.',
+    AppLanguage.fr: 'La machine donne aussi {n} de blocage.',
   },
   'goblin_shot_cleanse_log': {
     AppLanguage.en: 'It lifts a bad effect.',
@@ -5033,7 +5033,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'goblin_shot_stun_log': {
     AppLanguage.en: '{name} is stunned.',
-    AppLanguage.fr: '{name} est étourdi.',
+    AppLanguage.fr: 'Étourdissement pour {name}.',
   },
   'goblin_backfire_warrior_log': {
     AppLanguage.en: 'Boom Hammer: “It worked. Just not for us.”',
@@ -5062,7 +5062,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'goblin_cost_guard_log': {
     AppLanguage.en: 'Your next guard is halved.',
-    AppLanguage.fr: 'Votre prochaine garde est divisée par deux.',
+    AppLanguage.fr: 'Votre prochaine garde est réduite de moitié.',
   },
   'goblin_cost_aim_log': {
     AppLanguage.en: 'You lose {n} Aim.',
@@ -17817,6 +17817,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: '+{n} parts',
     AppLanguage.fr: '+{n} composants'
   },
+  'goblin_die_part_one': {
+    AppLanguage.en: '+{n} part',
+    AppLanguage.fr: '+{n} composant'
+  },
   'goblin_parts': {AppLanguage.en: 'Parts', AppLanguage.fr: 'Composants'},
   'goblin_parts_of': {
     AppLanguage.en: '{n} of {m}',
@@ -17835,12 +17839,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Déclencher maintenant'
   },
   'goblin_backfire_now': {
-    AppLanguage.en: 'Backfire now',
-    AppLanguage.fr: 'Contrecoup maintenant'
+    AppLanguage.en: 'Backfire risk now',
+    AppLanguage.fr: 'Risque de contrecoup maintenant'
   },
   'goblin_pays': {
-    AppLanguage.en: 'Trigger pays',
-    AppLanguage.fr: 'Déclencher paie'
+    AppLanguage.en: 'Trigger uses',
+    AppLanguage.fr: 'Déclencher utilise'
   },
   'goblin_all_parts': {
     AppLanguage.en: 'all {n} parts',
@@ -17879,7 +17883,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{n} flèches × {d}'
   },
   'goblin_g_poison': {
-    AppLanguage.en: '{n} poison on all foes',
+    AppLanguage.en: '{n} poison on all enemies',
     AppLanguage.fr: '{n} de poison sur tous les ennemis'
   },
   'goblin_g_heal': {AppLanguage.en: 'heals {n}', AppLanguage.fr: 'soigne {n}'},
@@ -17922,17 +17926,14 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{n} de poison sur vous'
   },
   'goblin_c_foes_healed': {
-    AppLanguage.en: 'foes heal {n}',
+    AppLanguage.en: 'enemies heal {n}',
     AppLanguage.fr: 'les ennemis se soignent de {n}'
   },
   'goblin_c_ink_lost': {
     AppLanguage.en: 'you lose {n} ink',
     AppLanguage.fr: 'vous perdez {n} d’encre'
   },
-  'goblin_c_weak': {
-    AppLanguage.en: 'you are weakened',
-    AppLanguage.fr: 'vous êtes affaibli'
-  },
+  'goblin_c_stat': {AppLanguage.en: '{s} −{n}', AppLanguage.fr: '{s} −{n}'},
   'goblin_h_damage': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
   'goblin_h_arrows': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
   'goblin_h_poison': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},

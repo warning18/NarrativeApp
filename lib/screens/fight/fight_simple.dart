@@ -2841,8 +2841,9 @@ extension _FightSimple on _FightScreenState {
         face.type == 'Skill' &&
         peopleRuleOfSkillId(face.linkedSkillID) == PeopleRule.goblin &&
         peopleFightApi?.state.machine != null) {
-      final parts =
-          tr(ref, 'goblin_die_parts').replaceAll('{n}', '$goblinFaceParts');
+      final parts = tr(ref,
+              goblinFaceParts == 1 ? 'goblin_die_part_one' : 'goblin_die_parts')
+          .replaceAll('{n}', '$goblinFaceParts');
       return heroBlow > 0
           ? '${tr(ref, 'goblin_die_hit').replaceAll('{n}', '$heroBlow')}, $parts'
           : parts;
