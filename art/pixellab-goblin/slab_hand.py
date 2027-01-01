@@ -52,16 +52,20 @@ em=(cls==5)
 for y in range(H):
     for x in range(W):
         if em[y,x] and y>0 and em[y-1,x]: img[y,x]=(*MID,255)
-emx=np.argwhere(cls==5)
-if len(emx):
-    (y0,x0)=emx[emx[:,0].argmin()];(y1,x1)=emx[emx[:,0].argmax()]
-    ramp=[(114,44,8),(190,90,20),(255,140,20),(255,190,60),(255,140,20),(190,90,20)]
-    n=max(abs(x1-x0),abs(y1-y0))+1
-    for k in range(n):
-        xx_=int(round(x0+(x1-x0)*k/max(1,n-1)));yy_=int(round(y0+(y1-y0)*k/max(1,n-1)))
-        img[yy_,xx_]=(*ramp[min(len(ramp)-1,k*len(ramp)//n)],255)
-        if k>0 and (xx_,yy_)!=(px_,py_) and abs(xx_-px_)+abs(yy_-py_)==2: img[yy_,px_]=(*ramp[min(len(ramp)-1,k*len(ramp)//n)],255)
-        px_,py_=xx_,yy_
+# ember exactly along the black diagonal crack of the striking face (box x 18-31, y 31-46), 1-2 px, grey pixels beside it cleared
+crackpx=sorted([(y,x) for y in range(31,47) for x in range(18,32) if cls[y,x]==1 and m[y,x]])
+box=[(y,x) for y in range(30,48) for x in range(17,33)]
+cr=set(crackpx)
+for (y,x) in box:
+    if (y,x) in cr or not body[y,x]: continue
+    r,g,b=img[y,x][:3]
+    if r+g+b>300 or (r>g+40): img[y,x]=(*MID,255)   # light grey or old ember beside the crack
+ramp=[(114,44,8),(190,90,20),(255,140,20),(255,190,60),(255,140,20),(190,90,20)]
+n=len(crackpx)
+for k,(y,x) in enumerate(crackpx):
+    c=ramp[min(len(ramp)-1,k*len(ramp)//n)]
+    img[y,x]=(*c,255)
+    if k%2==0 and cls[y,x+1]!=1 and body[y,x+1]: img[y,x+1]=(*c,255)
 # --- 4. outline new cut edges (black), then open the dark-side outline
 op=img[...,3]>0
 edge=op&~ndi.binary_erosion(op,structure=np.ones((3,3)),border_value=0)
@@ -96,12 +100,6 @@ run=0
 for (x,y) in sorted(dside,key=lambda t:(t[0]+t[1])):
     if run>0: run-=1;img[y,x]=(*DARK,255) if rng.rand()<.6 else (0,0,0,0);continue
     if rng.rand()<.16: run=rng.randint(2,5)
-for (x0,y0,ln) in ((6,47,10),(15,53,11),(27,56,9),(2,40,7)):
-    for i in range(ln):
-        t=i/max(1,ln-1);c=(int(31+70*t),int(38+76*t),int(51+82*t))
-        for dx in (0,1):
-            x=x0-i+dx;y=y0+i
-            if 0<=x<W and 0<=y<H and img[y,x,3]==0 and (i%4!=3): img[y,x]=(*c,255)
 opq=img[...,3]>0
 lab,n=ndi.label(opq,structure=np.ones((3,3)))
 sizes=ndi.sum(opq,lab,range(1,n+1));main=int(np.argmax(sizes))+1
