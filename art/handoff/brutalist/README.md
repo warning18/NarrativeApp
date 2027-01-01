@@ -21,3 +21,6 @@ Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). All five bought
 ## Galleries top redone, Great Shaft 16-20 (added)
 - `floor_galleries_bonfire.png`: top 140 rows redone by `art/pixellab-tower30/extend_top2.py` (the plate's own top 80 rows carried up, edges continue, two flat darkening steps on slanted lines, no small blocks).
 - `floor_shaft_vast.png` 360x640 (abyss, far bridges, tiny lit openings, floor edge ~row 455), `floor_shaft_crushing.png` 360x640 (ledge between two huge walls, floor edge ~row 520), `floor_shaft_bonfire.png` 360x780 (dark wall left, notch with warm light right, floor rows ~540-610 of 640; a small figure and a flame PixelLab drew were painted out; top by extend_top2.py, 4 rows carried up). Uncut in `short_before_extension/`.
+
+## Outer Wall 21-25 (added)
+- `floor_outerwall_crushing.png` 360x640 (cut between two slab walls, pale gold sky strip at the end, floor edge ~row 425); `floor_outerwall_bonfire.png` 360x780 (dark wall left, shelter under a terrace slab right, glow on floor, sea of gold mist; stray star dots removed; top by extend_top2.py). Uncut in `short_before_extension/`.
