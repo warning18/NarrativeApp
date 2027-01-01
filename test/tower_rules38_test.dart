@@ -23,7 +23,7 @@ void main() {
   test('live and the newest', () {
     // Rules 39 (the peoples' skills, 2.10.565) is live over it.
     expect(towerRulesLive, 39);
-    expect(towerRulesMax, 39);
+    expect(towerRulesMax, 40);
     expect(towerOathTermsRules, 38);
     expect(towerOathsSetAside, {'penitents'});
   });

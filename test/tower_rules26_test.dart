@@ -19,7 +19,7 @@ void main() {
 
   test('rules 26 holds the giants; 29 is live', () {
     expect(towerRulesLive, 39);
-    expect(towerRulesMax, 39);
+    expect(towerRulesMax, 40);
     expect(towerGiantWardensRules, 26);
   });
 

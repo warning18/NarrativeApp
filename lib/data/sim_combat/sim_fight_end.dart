@@ -158,6 +158,7 @@ extension _SimFightEnd on _SimFight {
     }
     c.manaGained += manaGained;
     c.potionsUsed += potionsUsed;
+    _goblinTakeBack();
     return SimFightOutcome(
       won: won,
       rounds: rounds,
@@ -171,6 +172,7 @@ extension _SimFightEnd on _SimFight {
       recap: recap?.build(),
       peopleGoblinUses:
           people?.rule == PeopleRule.goblin ? people!.goblinUses : null,
+      goblinParts: people?.machine?.parts,
       peopleTrollNight:
           people?.rule == PeopleRule.troll ? people!.skyNight : null,
       peopleVoidkinDebt:

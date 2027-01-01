@@ -289,7 +289,11 @@ const Map<String, double> towerProfessionPeakScale = {
 /// people playing by one rule, and the orcs, dwarves and elves are the
 /// Tower's Trolls, Goblins and Nagas. Behind [towerPeopleSkillsLive] (off
 /// until the looks are approved): a new climb plays rules 38 until then.
-const int towerRulesLive = towerPeopleSkillsLive ? 39 : 38;
+const int towerRulesLive = towerGoblinMachineLive
+    ? 40
+    : towerPeopleSkillsLive
+        ? 39
+        : 38;
 
 /// The switch of rules 39 (the peoples' skills and names): on since
 /// 2.10.565 (the looks approved).
@@ -297,6 +301,13 @@ const bool towerPeopleSkillsLive = true;
 
 /// The first rules of the peoples' skills (TowerRun.peopleSkills).
 const int towerPeopleSkillsRules = 39;
+
+/// The switch of rules 40 (the goblin's machine, goblin_machine.dart): off
+/// until the user has seen the figures and QA has checked.
+const bool towerGoblinMachineLive = false;
+
+/// The first rules of the goblin's machine (TowerRun.goblinMachine).
+const int towerGoblinMachineRules = 40;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -504,7 +515,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 39;
+const int towerRulesMax = 40;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

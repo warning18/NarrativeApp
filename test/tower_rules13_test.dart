@@ -85,7 +85,7 @@ void main() {
       'rules 13 built (14 live since the late walls); the switch is on, saved per climb',
       () {
     expect(towerRulesLive, 39);
-    expect(towerRulesMax, 39);
+    expect(towerRulesMax, 40);
     expect(towerWeatherRules, 13);
     towerWeatherOverride = null;
     expect(towerWeatherOn, isTrue);
