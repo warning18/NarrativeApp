@@ -4373,7 +4373,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'tower_goblin_safety_filter_text': {
     AppLanguage.en: 'A backfire still heals you in full, never the enemies.',
-    AppLanguage.fr: 'Contrecoup : soin complet, jamais aux ennemis.',
+    AppLanguage.fr: 'Contrecoup\u00a0: soin complet, jamais aux ennemis.',
   },
   'tower_goblin_ink_tank_name': {
     AppLanguage.en: 'Ink Tank',
