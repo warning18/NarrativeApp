@@ -36,10 +36,13 @@ def build(name):
         rng=np.random.RandomState(3)
         # cracks in the floor and debris at the impact line (row ~150)
         for x0,dx in ((100,-1),(100,1)):
-            x,y=x0,152
+            x,y=x0,150
             for t in range(60):
-                x+=dx*(1+rng.randint(0,2));y+=rng.randint(-1,2)
-                if 0<=x<200 and 0<=y<200: a[x,y]=(9,10,20,255)
+                x+=dx*(1+rng.randint(0,2));y+=rng.randint(0,2) if t%4==0 else 0
+                if 0<=x<200 and 0<=y<200:
+                    for tx in range(0,3):
+                        for ty in range(0,5):
+                            if 0<=x+tx<200 and 0<=y+ty<200: a[x+tx,y+ty]=(129,151,150,255) if ty<3 else (87,114,119,255)
         for _ in range(40):
             x=rng.randint(24,176);y=rng.randint(126,152);a[x,y]=[(231,213,179,255),(136,75,43,255),(173,119,87,255),(207,87,60,255)][rng.randint(0,4)]
             if rng.rand()<.4: a[x+1,y]=a[x,y]
@@ -47,17 +50,28 @@ def build(name):
         b=L('ink_of_death/brush3d/brush3d_f12.png');st=L('ink_of_death/ink_stroke.png')
         c.paste(st,(12,142),st);c.paste(b,(56,6),b)
     elif name=='rain':
-        pl=L('rain_of_arrows/arrow_planted_front_a0.png');
-        import glob
-        rng=np.random.RandomState(8)
-        names=['arrow_planted_front_a0','arrow_planted_front_a1','arrow_planted_front_a2','arrow_planted_mid_a0','arrow_planted_mid_a1','arrow_planted_mid_a2','arrow_planted_back_a0','arrow_planted_back_a1','arrow_planted_back_a2']
-        pos=[(56,150),(100,154),(138,146),(40,132),(84,128),(122,124),(60,112),(98,108),(132,104)]
-        for n,(x,y) in sorted(zip(names,pos),key=lambda t:t[1][1]):
-            im=L('rain_of_arrows/'+n+'.png');c.paste(im,(x,y),im)
-        fall=L('rain_of_arrows/arrow_fall.png')
-        for (x,y) in ((48,60),(90,52),(128,66),(70,84),(112,80),(150,88),(28,92)): c.paste(fall,(x,y),fall)
-        d=L('rain_of_arrows/dust_puff_f1.png')
-        for (x,y) in ((52,186),(98,190),(136,182),(36,168),(120,170)): c.paste(d,(x,y),d)
+        from PIL import ImageDraw
+        d=ImageDraw.Draw(c)
+        TAN=(173,119,87,255);OUT=(21,29,40,255);GRN=(168,202,88,255);GRN2=(37,86,46,255);TIP=(168,181,178,255)
+        def arrow(x,y,ln,w=7,head_down=False):
+            # leaning one way: x grows by 1 every 6 rows
+            pts=[(x+(t//6),y+t) for t in range(ln)]
+            for (px,py) in pts:
+                d.rectangle([px-1,py,px+w,py],fill=OUT)
+            for (px,py) in pts:
+                d.rectangle([px+1,py,px+w-2,py],fill=TAN)
+            fx,fy=pts[0]
+            for k in range(12):
+                px,py=pts[k]
+                d.rectangle([px-2,py,px+w+1,py],fill=GRN if k%4<2 else GRN2)
+            tx,ty=pts[-1]
+            d.rectangle([tx-1,ty,tx+w-1,ty+3],fill=TIP)
+        planted=[(30,112,56),(54,100,66),(78,108,58),(102,96,70),(126,106,56),(150,100,64),(42,130,40),(114,128,40)]
+        for (x,top,ln) in sorted(planted,key=lambda t:t[1]+t[2]): arrow(x,top,ln)
+        for (x,top,ln) in ((46,14,60),(96,0,64),(146,22,56)): arrow(x,top,ln)
+        dust=(129,151,150,255);dust2=(87,114,119,255)
+        for (x,y) in ((34,160),(56,166),(78,164),(98,162),(120,166),(142,160),(46,174),(110,176)):
+            d.rectangle([x,y,x+8,y+2],fill=dust);d.rectangle([x+2,y+3,x+6,y+3],fill=dust2)
     return c
 if __name__=='__main__':
     names=['pillar','sword','hammer','brush','rain']

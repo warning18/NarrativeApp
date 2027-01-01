@@ -17,13 +17,15 @@ def img(rows):
     return Image.fromarray(a)
 def rain():
     a=np.zeros((16,16,4),np.uint8)
-    for x,top,sl in ((2,6,0),(5,2,1),(8,4,0),(11,1,-1),(13,7,0)):
-        for y in range(top,14):
-            xx=x+sl*((y-top)//4)
+    def arrow(x,top,ln):
+        for t in range(ln):
+            y=top+t;xx=x+(t//5)
             a[y,xx]=(*PAL['T'],255)
         a[top,x]=(*PAL['g'],255);a[top+1,x]=(*PAL['h'],255)
-    for x in range(1,15):
-        if x%2==0 or x in (5,9): a[14,x]=(*PAL['S'],255)
+    for x,top,ln in ((1,7,7),(4,6,8),(7,8,6),(10,6,8),(13,7,7)): arrow(x,top,ln)
+    for x,top,ln in ((2,0,4),(8,0,5),(12,1,4)): arrow(x,top,ln)
+    for x in range(0,16):
+        if x%3!=1: a[14,x]=(*PAL['S'],255)
     return Image.fromarray(a)
 if __name__=='__main__':
     import sys
