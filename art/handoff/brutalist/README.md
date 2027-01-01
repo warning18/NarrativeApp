@@ -36,3 +36,6 @@ Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). All five bought
 ## Floor edge (first row of the flat floor, plate pixels) for UX
 fight plates, 640 high: galleries_crushing ~385; shaft_vast ~455, shaft_vast_v2 ~450 (lower than the 395-420 asked: the ledge is deep), shaft_crushing 395; outerwall_crushing ~425; crown_crushing ~485; crown_vast ~415.
 bonfire rooms (780 high = 140 added rows on top of the 640 plate): flat floor rows for a figure: galleries ~640-750, shaft ~680-750, outerwall ~640-750 (glow on the floor from ~620), crown ~640-750; the ground line of each is about the 62 % mark of the 640 plate + 140.
+
+## Final names (Manager, 1 Jan)
+`floor_shaft_vast.png` = the v2 abyss (floor edge ~450); the first one is `floor_shaft_vast_v1.png` (not to be used). Added `floor_galleries_vast.png` (the kneeling blocks, floor edge ~395) and `floor_outerwall_vast.png` (the broken terrace, floor edge ~410), both 360x640 palette PNGs (from brut_06 / brut_10).
