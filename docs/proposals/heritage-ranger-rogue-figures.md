@@ -39,7 +39,7 @@ lines for both callings are unchanged (`heritage-ranger-words.md`,
 
 ### Stolen Memory / Souvenir volé (Voidkin)
 - **Card:** EN "Borrow 3 health: the blow an enemy announced goes back to it, ×0.75 to ×1.5 by your debt." / FR « Empruntez 3 de santé\u00a0: le coup annoncé par un ennemi lui revient, de ×0,75 à ×1,5 selon votre dette. »
-- **Panel:** EN "Borrow 3 health (9 at most). The blow an enemy announced goes back to its sender, stronger the bigger your debt: ×0.75 to ×1.5." / FR « Empruntez 3 de santé (9 au plus). Le coup annoncé par un ennemi revient à son envoyeur, plus fort quand votre dette grandit\u00a0: de ×0,75 à ×1,5. » (« à son auteur » reads better: use « à son auteur ».)
+- **Panel:** EN "Borrow 3 health (9 at most). The blow an enemy announced goes back to its sender, stronger the bigger your debt: ×0.75 to ×1.5." / FR « Empruntez 3 de santé (9 au plus). Le coup annoncé par un ennemi revient à son auteur, plus fort quand votre dette grandit\u00a0: de ×0,75 à ×1,5. »
   then EN "Each fight you win pays back 1." / FR « Chaque combat gagné en rembourse 1. »
 
 ## One thing for the manager and Core
