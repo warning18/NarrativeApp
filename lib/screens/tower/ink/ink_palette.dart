@@ -18,6 +18,10 @@ const Color inkCardGround = Color(0xFF151D28);
 const Color inkSlate = Color(0xFF394A50);
 const Color inkGrey = Color(0xFF9AA3A7);
 
+/// The lighter bone of the floor page's small words over the painted rooms
+/// (the band, the floor's name, a won floor's choice: QA's read of 2.10.566).
+const Color inkBoneLight = Color(0xFFD8D2C4);
+
 /// Paper white.
 const Color inkPaper = Color(0xFFEFEDE8);
 

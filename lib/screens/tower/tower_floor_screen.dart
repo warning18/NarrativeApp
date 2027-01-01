@@ -2387,7 +2387,7 @@ class _FloorIntro extends ConsumerWidget {
                   (
                     tr(ref, 'tower_band_$band').toUpperCase(),
                     theme.textTheme.labelMedium
-                        ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+                        ?.copyWith(letterSpacing: 1.2, color: inkBoneLight)
                   ),
                 (
                   _floorTitleOf(ref, run),
@@ -2413,7 +2413,7 @@ class _FloorIntro extends ConsumerWidget {
                         fit(Text(tr(ref, 'tower_band_$band').toUpperCase(),
                             maxLines: shrink ? 1 : null,
                             style: theme.textTheme.labelMedium?.copyWith(
-                                letterSpacing: 1.2, color: inkGrey))),
+                                letterSpacing: 1.2, color: inkBoneLight))),
                       // The floor's number, large and paper white (v1.1005).
                       fit(Text(_floorTitleOf(ref, run),
                           key: const Key('tower_floor_label'),
@@ -2442,8 +2442,8 @@ class _FloorIntro extends ConsumerWidget {
             ),
             if (!run.isDescent)
               Text(tr(ref, 'tower_floor_${run.floor}'),
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                      fontStyle: FontStyle.italic, color: inkBoneLight)),
             if (event case final e?) ...[
               const SizedBox(height: 10),
               if (e.result case final r? when r.to == run.floor)
@@ -2980,8 +2980,8 @@ class TowerSkeletonHeader extends ConsumerWidget {
             ),
           if (!run.isDescent)
             Text(tr(ref, 'tower_floor_${run.floor}'),
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(fontStyle: FontStyle.italic, color: inkGrey)),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                    fontStyle: FontStyle.italic, color: inkBoneLight)),
         ],
       ),
     );

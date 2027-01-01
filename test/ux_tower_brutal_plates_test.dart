@@ -11,7 +11,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_palette.dart'
-    show inkGrey;
+    show inkBoneLight;
 import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
 import 'package:narrative_data_app/theme/palette.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart'
@@ -106,7 +106,8 @@ void main() {
   // upper walls. Behind them the room lies under its veil and the text veil;
   // the lightest point there keeps 4.5 : 1 with the grey, on every room and
   // phone.
-  testWidgets('small grey text reads at 4.5 : 1 over every room', (t) async {
+  testWidgets('the small words read at 4.5 : 1 over every room\'s top band',
+      (t) async {
     double lin(int c) {
       final v = c / 255;
       return v <= .04045 ? v / 12.92 : pow((v + .055) / 1.055, 2.4).toDouble();
@@ -115,7 +116,8 @@ void main() {
     double lum(int r, int g, int b) =>
         .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
     int ch(Color c, int shift) => (c.toARGB32() >> shift) & 0xFF;
-    final grey = lum(ch(inkGrey, 16), ch(inkGrey, 8), ch(inkGrey, 0));
+    final grey =
+        lum(ch(inkBoneLight, 16), ch(inkBoneLight, 8), ch(inkBoneLight, 0));
     const page = Palette.night8;
     final worst = <String>[];
     for (final zone in [

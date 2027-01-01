@@ -170,16 +170,16 @@ const double _towerCrownVeil = 0.7;
 /// warm light being the point.
 const double towerRoomVeil = 0.4;
 
-/// Where the page's words sit (the band, the title, the floor's name, the
-/// oath, the choice after a win), a brutalist room is darkened more: the
-/// page's colour at [towerRoomTextVeil] down to [towerRoomTextVeilFull] of
-/// the height, fading out by [towerRoomTextVeilEnd], above the fire scene
-/// (QA's read of 2.10.566: small grey text at 4.5 : 1 or better on every
-/// room; test/ux_tower_brutal_plates_test.dart checks each room's lightest
-/// point behind it).
-const double towerRoomTextVeil = 0.76;
-const double towerRoomTextVeilFull = 0.5;
-const double towerRoomTextVeilEnd = 0.64;
+/// Where the page's words sit (the band, the title, the floor's name, a won
+/// floor's choice: the top band), a brutalist room is darkened a little more:
+/// the page's colour at [towerRoomTextVeil] down to [towerRoomTextVeilFull]
+/// of the height, fading out by [towerRoomTextVeilEnd]; the rest of the room
+/// as it is (QA's read of 2.10.566, the manager's notes: protect the words,
+/// not the wall; test/ux_tower_brutal_plates_test.dart checks the contrast
+/// behind the words on every room).
+const double towerRoomTextVeil = 0.55;
+const double towerRoomTextVeilFull = 0.22;
+const double towerRoomTextVeilEnd = 0.29;
 
 /// The text veil's strength at [y], a share of the page's height.
 double towerRoomTextVeilAt(double y) => y <= towerRoomTextVeilFull
@@ -247,7 +247,7 @@ class _BrutalRoom extends StatelessWidget {
                       towerBrutalInk.withValues(alpha: .88),
                       towerBrutalInk.withValues(alpha: 0),
                     ])))),
-          // The page's words over the room's upper walls: darker there.
+          // The page's words in the top band: a little darker there.
           DecoratedBox(
               key: const Key('tower_room_text_veil'),
               decoration: BoxDecoration(
