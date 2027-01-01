@@ -316,9 +316,12 @@ class _SwordPainter extends CustomPainter {
 
 // The promise's icon by calling (the user's yes of 1 January 2027): the
 // ranger's target ("It will be you"), the rogue's shield ("No one will
-// touch me"); pixel drawings in a 9 x 9 grid, like the sword.
+// touch me"), the cleric's open hand ("I will protect"), the mage's quill
+// ("I will speak": he speaks by writing); pixel drawings in a 9 x 9 grid,
+// like the sword.
 const Color _glyphBone = Color(0xFFE8E0CC), _glyphGold = Color(0xFFD9A441);
 const Color _glyphRed = Color(0xFFC8473C), _glyphSteel = Palette.steelPale;
+const Color _glyphInk = Color(0xFF9B7BE0);
 
 class HeritagePromiseIcon extends StatelessWidget {
   const HeritagePromiseIcon(
@@ -330,11 +333,17 @@ class HeritagePromiseIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (calling) {
-        'ranger' || 'rogue' => SizedBox.square(
+        'ranger' || 'rogue' || 'cleric' || 'mage' => SizedBox.square(
             dimension: size,
             child: CustomPaint(
                 painter: _GlyphPainter(
-                    calling == 'ranger' ? _target : _shield, struck))),
+                    switch (calling) {
+                      'ranger' => _target,
+                      'rogue' => _shield,
+                      'cleric' => _hand,
+                      _ => _quill,
+                    },
+                    struck))),
         _ => HeritageSwordIcon(struck: struck, size: size),
       };
 }
@@ -369,6 +378,45 @@ final List<_Px> _shield = [
   for (var x = 3; x <= 5; x++) (x, 6, _glyphBone),
   (4, 7, _glyphBone),
 ];
+
+/// Rows of a 9 x 9 drawing: each letter one pixel of [colours], '.' none.
+List<_Px> _rows(List<String> rows, Map<String, Color> colours) => [
+      for (final (y, row) in rows.indexed)
+        for (var x = 0; x < row.length; x++)
+          if (colours[row[x]] case final c?) (x, y, c),
+    ];
+
+// The cleric's open hand, raised: bone, a gold cuff and a gold mark.
+final List<_Px> _hand = _rows([
+  '..b.b.b..',
+  '..b.b.b.b',
+  'b.b.b.b.b',
+  'b.bbbbbbb',
+  'bbbbgbbbb',
+  '.bbbbbbb.',
+  '..bbbbb..',
+  '..bbbbb..',
+  '...ggg...',
+], {
+  'b': _glyphBone,
+  'g': _glyphGold
+});
+
+// The mage's quill over a line of runes: bone, ink violet.
+final List<_Px> _quill = _rows([
+  '......bbb',
+  '.....bbvb',
+  '....bbvb.',
+  '...bbvb..',
+  '..bvvb...',
+  '..vbb....',
+  '.v.......',
+  'v...vvvv.',
+  '.........',
+], {
+  'b': _glyphBone,
+  'v': _glyphInk
+});
 
 class _GlyphPainter extends CustomPainter {
   _GlyphPainter(this.pixels, this.struck);

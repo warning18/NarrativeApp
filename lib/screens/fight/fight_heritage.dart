@@ -41,7 +41,11 @@ extension _FightHeritage on _FightScreenState {
             promiseKept: verdict?.kept,
             promiseBonus: verdict?.bonus ?? 0,
             promiseCost: verdict?.cost ?? 0,
-            wordBonusNext: p.wordBonusNext,
+            // The mage's armed promise already put its bonus on the next
+            // spell: that bonus, not the next one's.
+            wordBonusNext: p.mage && p.promiseArmed && p.armedBonus > 0
+                ? p.armedBonus
+                : p.wordBonusNext,
             // The ranger's promise names an enemy; the rogue's counts the
             // health lost since it was made (while it waits).
             promiseTargetKey: p.ranger ? p.vowTarget : null,
@@ -52,7 +56,9 @@ extension _FightHeritage on _FightScreenState {
             debt: p.debt,
             debtBlow: p.debtBlowNow,
             debtBack: _heritageDebtBack,
-            debtRepay: p.debtRepaidWon);
+            debtRepay: p.debtRepaidWon,
+            woundLeft: p.cleric ? p.woundLeft : 0,
+            woundTarget: p.cleric ? p.woundTarget : -1);
     }
   }
 
@@ -148,21 +154,43 @@ extension _FightHeritage on _FightScreenState {
   }
 
   /// The ranger's promise on the enemy it named: a small target on its
-  /// plate.
+  /// plate. The cleric voidkin's shared wound on the enemy it marked: the
+  /// debt's own violet hatching (one sign, one meaning) and what it may
+  /// still lose.
   List<FightPlateStatus> _heritageFoeMarks(_EnemyMember e) {
     final v = _heritageView();
-    if (v == null || v.promiseTargetKey != e.key || !e.isAlive) {
-      return const [];
-    }
+    if (v == null || !e.isAlive) return const [];
     return [
-      FightPlateStatus(
-        icon: Icons.gps_fixed,
-        count: 0,
-        color: inkGold,
-        tip: tr(ref, 'heritage_vow_name_ranger'),
-        custom: const HeritagePromiseIcon(
-            key: Key('heritage_promise_target'), calling: 'ranger', size: 14),
-      ),
+      if (v.promiseTargetKey == e.key)
+        FightPlateStatus(
+          icon: Icons.gps_fixed,
+          count: 0,
+          color: inkGold,
+          tip: tr(ref, 'heritage_vow_name_ranger'),
+          custom: const HeritagePromiseIcon(
+              key: Key('heritage_promise_target'), calling: 'ranger', size: 14),
+        ),
+      if (v.woundLeft > 0 &&
+          v.woundTarget >= 0 &&
+          v.woundTarget < _enemies.length &&
+          _enemies[v.woundTarget].key == e.key)
+        FightPlateStatus(
+          icon: Icons.link,
+          count: v.woundLeft,
+          color: heritageDebtColour,
+          tip: tr(ref, 'heritage_wound'),
+          body: tr(ref, 'heritage_wound_line')
+              .replaceAll('{n}', '${v.woundLeft}'),
+          custom: Row(
+              key: const Key('heritage_wound_mark'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 12, height: 9, child: FightDebtPiece()),
+                const SizedBox(width: 2),
+                Text('${v.woundLeft}',
+                    style: fightPlateText(11, color: heritageDebtColour)),
+              ]),
+        ),
     ];
   }
 
@@ -304,7 +332,13 @@ extension _FightHeritage on _FightScreenState {
           badge: HeritageSwellIcon(level: level),
           name: tr(ref, 'heritage_swell'),
           figure: '$level/$peopleSwellTop',
-          line: tr(ref, 'heritage_swell_line'),
+          line: switch (_vowCalling()) {
+            'cleric' => tr(ref, 'heritage_swell_line_cleric').replaceAll(
+                '{n}', '${peopleClericSwellHeals[(level - 1).clamp(0, 3)]}'),
+            'mage' => tr(ref, 'heritage_swell_line_mage').replaceAll(
+                '{n}', '${peopleMageSwellInk[(level - 1).clamp(0, 3)]}'),
+            _ => tr(ref, 'heritage_swell_line'),
+          },
         ),
       if (v.wordStreak case final n?)
         if (v.promiseKept == false)
@@ -337,12 +371,7 @@ extension _FightHeritage on _FightScreenState {
                           .replaceAll('{n}', '$n'),
                   ].join(' ')
                 : [
-                    tr(
-                            ref,
-                            _vowCalling() == 'ranger' ||
-                                    _vowCalling() == 'rogue'
-                                ? 'heritage_promise_act_${_vowCalling()}'
-                                : 'heritage_vow_act_${_vowCalling()}')
+                    tr(ref, 'heritage_promise_act_${_vowCalling()}')
                         .replaceAll('{b}', '${v.wordBonusNext}'),
                     if (n > 0)
                       tr(ref, 'heritage_promise_kept_n')
@@ -358,6 +387,16 @@ extension _FightHeritage on _FightScreenState {
           line: tr(ref, 'heritage_debt_line')
               .replaceAll('{d}', '${v.debt}')
               .replaceAll('{r}', '${min(v.debt, v.debtRepay)}'),
+        ),
+      if (v.woundLeft > 0)
+        FightEffectRow(
+          icon: Icons.link,
+          color: heritageDebtColour,
+          badge: const SizedBox(width: 14, height: 10, child: FightDebtPiece()),
+          name: tr(ref, 'heritage_wound'),
+          figure: '${v.woundLeft}',
+          line: tr(ref, 'heritage_wound_line')
+              .replaceAll('{n}', '${v.woundLeft}'),
         ),
     ];
   }

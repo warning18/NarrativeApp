@@ -2800,6 +2800,10 @@ extension _FightSimple on _FightScreenState {
         });
   }
 
+  /// The ink a face gives: its own (Wisdom in it) and the people's (the
+  /// mage naga's swell, rules 39).
+  int _manaOf(_FacePreview? p) => (p?.result.manaGained ?? 0) + (p?.ink ?? 0);
+
   /// What the die in the strip will do, said like "Strike 5": the damage, a
   /// guard, a heal or mana (today's words for each).
   List<({String kind, int n})> _outcomeBits(
@@ -2814,8 +2818,8 @@ extension _FightSimple on _FightScreenState {
         (kind: 'hit', n: heroBlow),
       if (face != null && (p?.healing ?? 0) > 0) (kind: 'heal', n: p!.healing),
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
-      if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained)
+      if (face != null && _manaOf(p) > 0)
+        (kind: 'mana', n: _manaOf(p))
       else if (face != null && face.type == 'Mana' && face.value > 0)
         (kind: 'mana', n: face.value),
       // The meter takes a share of the mana the face gives (rules 28).
@@ -2852,8 +2856,8 @@ extension _FightSimple on _FightScreenState {
       if (face != null && (p?.block ?? 0) > 0) (kind: 'guard', n: p!.block),
       // The mana the face gives, Wisdom's bonus in it (QA's board B: "+1"
       // for a face worth 3); a mana skill's (the Drawer's Dip the Nib) too.
-      if (face != null && (p?.result.manaGained ?? 0) > 0)
-        (kind: 'mana', n: p!.result.manaGained)
+      if (face != null && _manaOf(p) > 0)
+        (kind: 'mana', n: _manaOf(p))
       else if (face != null && face.type == 'Mana' && face.value > 0)
         (kind: 'mana', n: face.value),
     ];

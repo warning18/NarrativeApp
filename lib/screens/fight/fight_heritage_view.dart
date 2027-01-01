@@ -41,6 +41,8 @@ class HeritageView {
     this.debtBlow = 0,
     this.debtBack = 0,
     this.debtRepay = 3,
+    this.woundLeft = 0,
+    this.woundTarget = -1,
   });
 
   /// A troll: this turn is night (fewer rolls), else day.
@@ -95,6 +97,10 @@ class HeritageView {
   /// What a won fight pays back (3 for the warrior, 1 for the ranger and
   /// the rogue).
   final int debtRepay;
+
+  /// The cleric voidkin's shared wound: what the marked enemy (its index in
+  /// the fight's enemies, -1 for none) may still lose of what the hero loses.
+  final int woundLeft, woundTarget;
 }
 
 /// Pictures and tests only: the view the page reads while Core's half is not

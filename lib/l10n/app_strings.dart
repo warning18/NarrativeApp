@@ -17592,6 +17592,39 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Perdez 5 de santé ou moins avant votre prochain tour\u00a0: votre prochain coup +{b}.',
   },
+  // The cleric's and the mage's promises, the naga's swell for each and the
+  // cleric voidkin's shared wound (rules 39, Core's 65076de8a; UX's words,
+  // for Narrative to reword).
+  'heritage_promise_act_cleric': {
+    AppLanguage.en: 'Guard, heal or cast a spell next turn: +{b} to it.',
+    AppLanguage.fr:
+        'Gardez, soignez ou lancez un sort au prochain tour\u00a0: +{b}.',
+  },
+  'heritage_promise_act_mage': {
+    AppLanguage.en: 'Cast a spell within 2 turns: it gets +{b}.',
+    AppLanguage.fr: 'Lancez un sort d’ici 2 tours\u00a0: il gagne +{b}.',
+  },
+  'heritage_swell_line_cleric': {
+    AppLanguage.en: 'Rises each turn. Keep this face: it breaks and heals {n}.',
+    AppLanguage.fr:
+        'Monte à chaque tour. Gardez cette face\u00a0: elle déferle et soigne {n}.',
+  },
+  'heritage_swell_line_mage': {
+    AppLanguage.en:
+        'Rises each turn. Keep this face: it breaks and gives {n} ink.',
+    AppLanguage.fr:
+        'Monte à chaque tour. Gardez cette face\u00a0: elle déferle et donne {n} d’encre.',
+  },
+  'heritage_wound': {
+    AppLanguage.en: 'Shared wound',
+    AppLanguage.fr: 'Blessure partagée',
+  },
+  'heritage_wound_line': {
+    AppLanguage.en:
+        'What you lose, the marked enemy loses too, up to {n}, until your next turn.',
+    AppLanguage.fr:
+        'Ce que vous perdez, l’ennemi marqué le perd aussi, jusqu’à {n}, jusqu’à votre prochain tour.',
+  },
   'heritage_promise_kept_n': {
     AppLanguage.en: 'Kept {n} in a row.',
     AppLanguage.fr: 'Tenue {n} fois de suite.',

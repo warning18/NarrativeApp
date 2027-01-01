@@ -23,7 +23,11 @@ import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 
 Future<Scene> _open(WidgetTester t, HeritageView? view,
-    {int foes = 1, int floor = 6, String? giant, TowerOath? oath}) async {
+    {int foes = 1,
+    int floor = 6,
+    String? giant,
+    TowerOath? oath,
+    String? calling}) async {
   await t.runAsync(loadAppFonts);
   rootBundle.clear();
   InkSprites.reset();
@@ -46,7 +50,11 @@ Future<Scene> _open(WidgetTester t, HeritageView? view,
           oath: oath == null
               ? null
               : TowerOathTerms.of(oath, 2, parts: TowerOathParts.both),
-          session: const {'maxHealth': 30, 'currentHealth': 20}),
+          session: {
+            'maxHealth': 30,
+            'currentHealth': 20,
+            if (calling != null) 'professionId': calling,
+          }),
       AppLanguage.en,
       '');
 }
@@ -177,6 +185,70 @@ void main() {
     expect(find.text('Attack next turn to keep it. Kept 2 in a row.'),
         findsOneWidget);
     expect(find.byType(HeritageSwordIcon), findsNWidgets(2));
+  });
+
+  testWidgets('human cleric and mage: the hand and the quill, their words',
+      (t) async {
+    for (final (calling, name, line) in [
+      (
+        'cleric',
+        '"I will protect"',
+        'Guard, heal or cast a spell next turn: +5 to it.'
+      ),
+      ('mage', '"I will speak"', 'Cast a spell within 2 turns: it gets +5.'),
+    ]) {
+      await _open(
+          t,
+          const HeritageView(
+              wordStreak: 0, promiseInForce: true, wordBonusNext: 5),
+          calling: calling);
+      expect(_has('heritage_promise_0'), isTrue, reason: calling);
+      expect(find.byType(HeritageSwordIcon), findsNothing, reason: calling);
+      await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text(name), findsOneWidget, reason: calling);
+      expect(find.text(line), findsOneWidget, reason: calling);
+      expect(find.byType(HeritagePromiseIcon), findsNWidgets(2),
+          reason: calling);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('naga cleric and mage: the swell says its heal and its ink',
+      (t) async {
+    await _open(t, const HeritageView(swell: 3, swellHit: 9),
+        calling: 'cleric');
+    await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(
+        find.text('Rises each turn. Keep this face: it breaks and heals 11.'),
+        findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await _open(t, const HeritageView(swell: 4, swellHit: 9), calling: 'mage');
+    await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(
+        find.text(
+            'Rises each turn. Keep this face: it breaks and gives 2 ink.'),
+        findsOneWidget);
+  });
+
+  testWidgets('voidkin cleric: the wound\'s violet mark on the marked enemy',
+      (t) async {
+    await _open(t, const HeritageView(debt: 3, woundLeft: 9, woundTarget: 1),
+        foes: 2, calling: 'cleric');
+    final mark = find.byKey(const Key('heritage_wound_mark'));
+    expect(mark, findsOneWidget);
+    // On the second enemy's plate, with what is left of the cap.
+    final plates = keyed((k) => k.startsWith('enemy_slot_'));
+    expect(
+        t.getRect(mark).center.dx, greaterThan(t.getRect(plates.first).right));
+    expect(find.descendant(of: mark, matching: find.text('9')), findsOneWidget);
+    // Not the human's hand: one sign, one meaning.
+    expect(find.byType(HeritagePromiseIcon), findsNothing);
+    await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Shared wound'), findsOneWidget);
   });
 
   testWidgets('human: a promise broken, said once, with its price', (t) async {
