@@ -93,6 +93,7 @@ class TowerPrintCard extends StatelessWidget {
     super.key,
     this.shape,
     this.shapeScale = 1,
+    this.shapeDown = 0,
     required this.slot,
     required this.name,
     required this.item,
@@ -156,6 +157,9 @@ class TowerPrintCard extends StatelessWidget {
   /// The shape drawn wider (a picture that covers it: the clan cubes).
   final double shapeScale;
 
+  /// The shape moved down by this many dp (its top kept under the word).
+  final double shapeDown;
+
   /// The slot word (WEAPON, SKILL...), upper-cased here.
   final String slot;
   final String name;
@@ -211,20 +215,22 @@ class TowerPrintCard extends StatelessWidget {
               ),
               if (shape != null)
                 Positioned.fill(
-                  child: Transform.scale(
-                    scale: shapeScale,
-                    alignment: const Alignment(0, -0.26),
-                    child: Transform.scale(
-                      // The armour's sweep is drawn wider (a heavier stroke).
-                      scaleY: shape == TowerPrintShape.inkSweep ? 1.7 : 1,
-                      alignment: const Alignment(0, -0.26),
-                      child: Image.asset(shape!.asset(rarity),
-                          fit: BoxFit.fill,
-                          filterQuality: FilterQuality.none,
-                          errorBuilder: (_, __, ___) =>
-                              const SizedBox.shrink()),
-                    ),
-                  ),
+                  child: Transform.translate(
+                      offset: Offset(0, shapeDown),
+                      child: Transform.scale(
+                        scale: shapeScale,
+                        alignment: const Alignment(0, -0.26),
+                        child: Transform.scale(
+                          // The armour's sweep is drawn wider (a heavier stroke).
+                          scaleY: shape == TowerPrintShape.inkSweep ? 1.7 : 1,
+                          alignment: const Alignment(0, -0.26),
+                          child: Image.asset(shape!.asset(rarity),
+                              fit: BoxFit.fill,
+                              filterQuality: FilterQuality.none,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox.shrink()),
+                        ),
+                      )),
                 ),
               Positioned(
                 left: towerPrintHalo ? 7 : 9,
