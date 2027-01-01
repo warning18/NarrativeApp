@@ -1,0 +1,14 @@
+id: 8124d8b6-8b70-4d6f-b57e-89859cd9bffa
+job_id: 8124d8b6-8b70-4d6f-b57e-89859cd9bffa
+model: pixen
+description: Pixel art, 64x64, transparent background: the WEAPON ONLY, complete, seen from the side: no hand, no person, no face, no symbol, no letters, no halo, no frame. Brutalist weight and ink: heavy slab-like riveted shapes, thick black outline, chipped edges, soot. Goblin workshop look: brass, rust orange-brown iron, a little green patina, bone-white highlights, near-black shadow. Comic, unstable, overbuilt, patched with bolts and plates. A rocket-driven war hammer: a huge riveted brass and rust iron hammer head like a boiler drum, a rocket strapped to each side of it, a long bolted handle, a little smoke, raised diagonally ready to fall.
+size: 64x64px
+transparent: True
+asset_id: 2a09aa4b-80d0-5a4d-96c3-a53ea7f1e672
+asset_status: pending (saved when generation completes)
+seed: 1
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="8124d8b6-8b70-4d6f-b57e-89859cd9bffa")
+without get_image: GET https://api.pixellab.ai/mcp/images/8124d8b6-8b70-4d6f-b57e-89859cd9bffa/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

@@ -1,0 +1,14 @@
+id: db0a655f-9a6c-41ba-8b8f-e9bdc1e31c6d
+job_id: db0a655f-9a6c-41ba-8b8f-e9bdc1e31c6d
+action: the heavy rocket hammer swings down and smashes onto the ground, the strapped rockets ignite and the impact explodes in a burst of fire, sparks and black smoke, then the smoke rises
+frames: 8
+size: 64x64px
+transparent: True
+seed: 3
+asset_id: e91f0a2a-a5e2-54ae-a487-79694724cd46
+asset_status: pending (saved when generation completes)
+cost: 2 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="db0a655f-9a6c-41ba-8b8f-e9bdc1e31c6d")
+without get_image: GET https://api.pixellab.ai/mcp/images/db0a655f-9a6c-41ba-8b8f-e9bdc1e31c6d/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
