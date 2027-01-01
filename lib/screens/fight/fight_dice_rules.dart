@@ -478,12 +478,23 @@ extension _FightDiceRules on _FightScreenState {
       final face = played[actor.id];
       final target = base?.target;
       if (base == null || face == null || target == null) continue;
-      final blow = (actor.isPlayer ? payoff : null) ??
+      final plain = (actor.isPlayer ? payoff : null) ??
           (
             damage: base.damage,
             pierces: base.result.extras.pierces,
             payoff: false
           );
+      // The people skill (rules 39): a kept promise's bonus rides the
+      // strike; the swell's and the debt's blows land after it.
+      final people =
+          actor.isPlayer ? _peoplePreview(face, base.result.damageDealt) : null;
+      final blow = (people?.bonus ?? 0) > 0
+          ? (
+              damage: plain.damage + people!.bonus,
+              pierces: plain.pierces,
+              payoff: plain.payoff
+            )
+          : plain;
       final vanguard = actor.isPlayer &&
           blow.payoff &&
           _core.core == ProfessionCore.fury &&
@@ -508,7 +519,14 @@ extension _FightDiceRules on _FightScreenState {
             sure: sure,
             sum: sum,
           );
-      final sure = landing({...health}, {...guards}, [...edges], sure: true);
+      final sureHealth = {...health}, sureGuards = {...guards};
+      final sure = _peopleLanding(
+          people,
+          target,
+          landing(sureHealth, sureGuards, [...edges], sure: true),
+          sureHealth,
+          sureGuards,
+          sure: true);
       // The bar's word and colour ("HEAVY 20") are the Tower's and the
       // Descent's: a story fight shows the number alone.
       final said = (
@@ -518,8 +536,12 @@ extension _FightDiceRules on _FightScreenState {
       );
       final told = actor.isPlayer && payoff != null ? sum : null;
       previews[actor.id] = base.withPayoff(
-          said, landing(health, guards, edges, sum: told), sure,
-          parts: told?.parts);
+          said,
+          _peopleLanding(people, target,
+              landing(health, guards, edges, sum: told), health, guards),
+          sure,
+          parts: told?.parts,
+          selfCost: people?.selfCost ?? 0);
     }
     return _RoundPlan(
       previews: previews,
