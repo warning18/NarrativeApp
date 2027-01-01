@@ -43,10 +43,10 @@ void main() {
     }
     // The goblin's machine (rules 40): RGAT the parts the bot fires at, RGMAX
     // the most, RGCUT the risk off, RGREAD=0 a bot that
-    // reads nothing, RGFIRE=1 the overheal feeds the Watchfire, RGN the numbers
+    // reads nothing, RGAT=9 by the situation, RGN the numbers
     // (risk=0/5/...;hammer=...; an unnamed list keeps the first figure).
     if (e['RGAT'] != null) simGoblinFireAt = int.parse(e['RGAT']!);
-    if (e['RGFIRE'] == '1') simGoblinFeedsFire = true;
+    if (e['RGAT'] == '9') simGoblinSituation = true;
     if (e['RGMAX'] != null) simGoblinMax = int.parse(e['RGMAX']!);
     if (e['RGCUT'] != null) simGoblinRiskCut = int.parse(e['RGCUT']!);
     if (e['RGREAD'] == '0') simGoblinReads = false;
@@ -57,7 +57,7 @@ void main() {
             for (final v in part.split('=').last.split('/')) int.parse(v),
           ],
       };
-      final was = goblinNumbers;
+      final was = e['RGFIRST'] == '1' ? goblinFirstNumbers : goblinNumbers;
       goblinNumbers = GoblinNumbers(
         risk: set['risk'] ?? was.risk,
         hammer: set['hammer'] ?? was.hammer,
@@ -68,6 +68,7 @@ void main() {
         spell: set['spell'] ?? was.spell,
         weaken: set['weaken']?.first ?? was.weaken,
         hurt: set['hurt'] ?? was.hurt,
+        inkLost: set['inkLost'] ?? was.inkLost,
       );
     }
     final out = StringBuffer();
