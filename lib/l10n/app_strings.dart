@@ -4965,6 +4965,121 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'The swell fills your ink: +{n}.',
     AppLanguage.fr: 'La houle remplit votre encre\u00a0: +{n}.',
   },
+  'goblin_weapon_warrior': {
+    AppLanguage.en: 'Boom Hammer',
+    AppLanguage.fr: 'Marteau-Boum',
+  },
+  'goblin_weapon_ranger': {
+    AppLanguage.en: 'Auto-Crossbow',
+    AppLanguage.fr: 'Arbalète auto',
+  },
+  'goblin_weapon_rogue': {
+    AppLanguage.en: 'Stink Bomb',
+    AppLanguage.fr: 'Bombe puante',
+  },
+  'goblin_weapon_cleric': {
+    AppLanguage.en: 'Healing Machine',
+    AppLanguage.fr: 'Machine à soigner',
+  },
+  'goblin_weapon_mage': {
+    AppLanguage.en: 'Ink Pump',
+    AppLanguage.fr: 'Pompe à encre',
+  },
+  'goblin_shot_log': {
+    AppLanguage.en: '{weapon}: {n} to {name}.',
+    AppLanguage.fr: '{weapon}\u00a0: {n} à {name}.',
+  },
+  'goblin_shot_poison_log': {
+    AppLanguage.en:
+        'Stink Bomb: every enemy takes {n} poison a turn, {t} turns.',
+    AppLanguage.fr:
+        'Bombe puante\u00a0: {n} de poison par tour à chaque ennemi, {t} tours.',
+  },
+  'goblin_shot_weaken_log': {
+    AppLanguage.en: 'Every enemy’s next attack: -{n}%.',
+    AppLanguage.fr: 'Prochaine attaque de chaque ennemi\u00a0: -{n}\u00a0%.',
+  },
+  'goblin_shot_heal_log': {
+    AppLanguage.en: 'Healing Machine: you recover {n} health.',
+    AppLanguage.fr: 'Machine à soigner\u00a0: vous récupérez {n} de santé.',
+  },
+  'goblin_shot_block_log': {
+    AppLanguage.en: 'The machine also gives {n} block.',
+    AppLanguage.fr: 'La machine donne aussi {n} de garde.',
+  },
+  'goblin_shot_cleanse_log': {
+    AppLanguage.en: 'It lifts a bad effect.',
+    AppLanguage.fr: 'Elle retire un effet néfaste.',
+  },
+  'goblin_shot_ink_log': {
+    AppLanguage.en: 'Ink Pump: +{n} ink.',
+    AppLanguage.fr: 'Pompe à encre\u00a0: +{n} d’encre.',
+  },
+  'goblin_shot_spell_log': {
+    AppLanguage.en: 'Your next spell: +{n}.',
+    AppLanguage.fr: 'Votre prochain sort\u00a0: +{n}.',
+  },
+  'goblin_shot_damage_lent_log': {
+    AppLanguage.en: '+{n} damage until the end of the fight.',
+    AppLanguage.fr: '+{n} de dégâts jusqu’à la fin du combat.',
+  },
+  'goblin_shot_damage_lost_log': {
+    AppLanguage.en: '-{n} damage until the end of the fight.',
+    AppLanguage.fr: '-{n} de dégâts jusqu’à la fin du combat.',
+  },
+  'goblin_shot_heal_lent_log': {
+    AppLanguage.en: 'Your heals: +{n} until the end of the fight.',
+    AppLanguage.fr: 'Vos soins\u00a0: +{n} jusqu’à la fin du combat.',
+  },
+  'goblin_shot_stun_log': {
+    AppLanguage.en: '{name} is stunned.',
+    AppLanguage.fr: '{name} est étourdi.',
+  },
+  'goblin_backfire_warrior_log': {
+    AppLanguage.en: 'Boom Hammer: “It worked. Just not for us.”',
+    AppLanguage.fr:
+        'Marteau-Boum\u00a0: «\u00a0Ça a marché. Pas pour nous, c’est tout.\u00a0»',
+  },
+  'goblin_backfire_ranger_log': {
+    AppLanguage.en: 'The crossbow reloads itself. Into your foot.',
+    AppLanguage.fr: 'L’arbalète se recharge seule. Dans votre pied.',
+  },
+  'goblin_backfire_rogue_log': {
+    AppLanguage.en: 'The stink bomb was, technically, not aimed.',
+    AppLanguage.fr: 'La bombe puante n’était, techniquement, pas dirigée.',
+  },
+  'goblin_backfire_cleric_log': {
+    AppLanguage.en: 'The machine heals everyone. Everyone.',
+    AppLanguage.fr: 'La machine soigne tout le monde. Tout le monde.',
+  },
+  'goblin_backfire_mage_log': {
+    AppLanguage.en: 'The pump spills ink. On you.',
+    AppLanguage.fr: 'La pompe déborde d’encre. Sur vous.',
+  },
+  'goblin_cost_health_log': {
+    AppLanguage.en: 'The backfire costs you {n} health.',
+    AppLanguage.fr: 'Le contrecoup vous coûte {n} de santé.',
+  },
+  'goblin_cost_guard_log': {
+    AppLanguage.en: 'Your next guard is halved.',
+    AppLanguage.fr: 'Votre prochaine garde est divisée par deux.',
+  },
+  'goblin_cost_aim_log': {
+    AppLanguage.en: 'You lose {n} Aim.',
+    AppLanguage.fr: 'Vous perdez {n} de Visée.',
+  },
+  'goblin_cost_poison_log': {
+    AppLanguage.en: 'You take {n} poison a turn, {t} turns.',
+    AppLanguage.fr: 'Vous subissez {n} de poison par tour, {t} tours.',
+  },
+  'goblin_cost_foes_log': {
+    AppLanguage.en: 'Every enemy recovers {n} health.',
+    AppLanguage.fr: 'Chaque ennemi récupère {n} de santé.',
+  },
+  'goblin_cost_ink_log': {
+    AppLanguage.en: 'You lose {n} ink.',
+    AppLanguage.fr: 'Vous perdez {n} d’encre.',
+  },
   'people_burst_heal_log': {
     AppLanguage.en: 'The machine blows up: everyone heals {n}, foes too!',
     AppLanguage.fr:

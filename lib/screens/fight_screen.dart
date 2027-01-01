@@ -282,6 +282,7 @@ part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
 part 'fight/fight_drawer.dart';
+part 'fight/fight_goblin.dart';
 part 'fight/fight_people.dart';
 
 const int _potionHealAmount = potionHealAmount;

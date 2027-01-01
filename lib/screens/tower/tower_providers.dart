@@ -712,6 +712,7 @@ class TowerFightResult {
       this.rounds,
       this.recap,
       this.goblinUses,
+      this.goblinParts,
       this.trollNight,
       this.voidkinDebt});
 
@@ -737,6 +738,7 @@ class TowerFightResult {
   /// TowerFightSession.people): the goblin's count, the troll's sky, the
   /// voidkin's debt; null, not this people's (the run keeps its own).
   final int? goblinUses;
+  final int? goblinParts;
   final bool? trollNight;
   final int? voidkinDebt;
 }

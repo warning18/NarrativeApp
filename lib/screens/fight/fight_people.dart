@@ -50,6 +50,16 @@ extension _FightPeople on _FightScreenState {
         return;
       }
     }
+    // A card covers the goblin's face: each face kept still adds a part
+    // (rules 40).
+    if (widget.modifiers.goblinMachine) {
+      for (final id in unlocked) {
+        if (peopleRuleOfSkillId(id) != PeopleRule.goblin) continue;
+        _peopleOpen(PeopleRule.goblin, id).covered = true;
+        _peopleApiOpen(id);
+        return;
+      }
+    }
     // A card covers the troll's face: its sky still turns, each turn (the
     // session's skills: the party is not set up yet).
     for (final id in unlocked) {
@@ -68,6 +78,7 @@ extension _FightPeople on _FightScreenState {
     if (rule == PeopleRule.goblin) {
       p.goblinUses = widget.modifiers.peopleGoblinUses;
       peopleGoblinUsesLeft = p.goblinUses;
+      if (widget.modifiers.goblinMachine) _goblinOpen(p);
     }
     // The troll's sky, carried too.
     if (rule == PeopleRule.troll) {
@@ -101,6 +112,8 @@ extension _FightPeople on _FightScreenState {
         final hero = _peopleHero;
         return hero == null ? null : _strikeTargetFor(hero)?.key;
       },
+      canFire: () => _goblinCanFire,
+      fire: _goblinFire,
       swellExtra: () => peopleSwellExtraOf(widget.modifiers.sky),
       heroPreview: () {
         final hero = _peopleHero;
@@ -276,6 +289,7 @@ extension _FightPeople on _FightScreenState {
     final hero = _peopleHero;
     if (p == null || hero == null) return null;
     final face = played[hero.id];
+    if (face != null) _goblinAssemble(face);
     final base = face == null || face.type != 'Skill'
         ? null
         : peopleBaseSkillId(face.linkedSkillID);

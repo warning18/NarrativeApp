@@ -100,7 +100,7 @@ const GoblinNumbers goblinTunedNumbers = GoblinNumbers(
   stink: [1, 1, 2, 3, 3, 4, 5],
   heal: [1, 2, 5, 8, 10, 13, 16],
   ink: [0, 0, 1, 1, 2, 2, 3],
-  spell: [1, 2, 3, 5, 5, 7, 10],
+  spell: [0, 1, 1, 3, 4, 6, 8],
   weaken: 15,
   hurt: [0, 3, 6],
   inkLost: [2, 3, 99],
@@ -238,6 +238,19 @@ class GoblinMachine {
 
   /// Fired this turn already.
   bool fired = false;
+
+  /// What the fight's shots lent every heal, and the next guard halved (the
+  /// hammer's backfire).
+  int healLent = 0;
+  bool guardHalved = false;
+
+  /// A face's [guard]: halved while [guardHalved], which it spends unless
+  /// [peek] (the preview).
+  int guardOf(int guard, {bool peek = false}) {
+    if (guard <= 0 || !guardHalved) return guard;
+    if (!peek) guardHalved = false;
+    return (guard + 1) ~/ 2;
+  }
 
   /// The last shot, and the last parts gained (from [partsBefore]), for the
   /// page's animations: each serial goes up as one comes.

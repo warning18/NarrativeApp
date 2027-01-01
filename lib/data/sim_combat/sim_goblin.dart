@@ -38,7 +38,7 @@ extension _SimGoblin on _SimFight {
   /// The hero's turn, before the die: the bot fires or builds.
   void _goblinTurn() {
     final m = people?.machine;
-    if (m == null) return;
+    if (m == null || stunned) return;
     _peopleStat('machineTurns');
     if (!m.canFire || simGoblinFireAt <= 0 || _foesStanding == 0) return;
     if (!_goblinFires(m)) return;
@@ -182,7 +182,7 @@ extension _SimGoblin on _SimFight {
     if (shot.hurt > 0) {
       c.currentHealth = max(1, c.currentHealth - shot.hurt);
     }
-    if (shot.halvesGuard) goblinGuardHalved = true;
+    if (shot.halvesGuard) people!.machine!.guardHalved = true;
     if (shot.aimLost > 0) fury = max(0, fury - shot.aimLost);
     if (shot.selfPoison > 0) {
       final poison =
@@ -206,7 +206,7 @@ extension _SimGoblin on _SimFight {
     c.dexterity += dexterity;
     goblinDamageLent += damage;
     goblinDexLent += dexterity;
-    goblinHealLent += heal;
+    people!.machine!.healLent += heal;
     if (damage != 0 || heal != 0) _peopleStat('lent', damage + heal);
   }
 
@@ -214,13 +214,6 @@ extension _SimGoblin on _SimFight {
   void _goblinTakeBack() {
     c.baseDamage -= goblinDamageLent;
     c.dexterity -= goblinDexLent;
-    goblinDamageLent = goblinDexLent = goblinHealLent = 0;
-  }
-
-  /// A face's guard, halved once after the hammer's backfire.
-  int _goblinGuard(int guard) {
-    if (guard <= 0 || !goblinGuardHalved) return guard;
-    goblinGuardHalved = false;
-    return (guard + 1) ~/ 2;
+    goblinDamageLent = goblinDexLent = 0;
   }
 }

@@ -1,0 +1,249 @@
+part of '../fight_screen.dart';
+
+// The goblin's machine in the app's fight (rules 40, goblin_machine.dart),
+// as the simulator plays it (sim_goblin.dart): the parts the kept faces add,
+// and the shot.
+
+extension _FightGoblin on _FightScreenState {
+  GoblinMachine? get _machine => _people?.machine;
+
+  /// The machine opens with the climb's parts.
+  void _goblinOpen(PeopleFight p) {
+    final m = p.machine = GoblinMachine(
+        calling: p.calling,
+        parts: min(widget.modifiers.goblinParts, goblinMaxParts));
+    goblinPartsLeft = m.parts;
+  }
+
+  /// The hero's [face], kept, adds its parts.
+  void _goblinAssemble(DiceFaceResult face) {
+    final m = _machine;
+    if (m == null) return;
+    m.assemble(
+        ownFace: face.type == 'Skill' &&
+            peopleBaseSkillId(face.linkedSkillID) != null);
+    goblinPartsLeft = m.parts;
+    _peopleTick.value++;
+  }
+
+  /// Whether the hero may fire now: as a spell may be cast.
+  bool get _goblinCanFire =>
+      (_machine?.canFire ?? false) &&
+      _started &&
+      !_over &&
+      !_rolling &&
+      !_foesBusy &&
+      _peopleHero != null;
+
+  /// Fires: the risk drawn, every part spent, the shot played at once.
+  void _goblinFire() {
+    final m = _machine;
+    final hero = _peopleHero;
+    if (m == null || hero == null || !_goblinCanFire) return;
+    final lang = ref.read(appLanguageProvider);
+    final shot = m.fire(_random.nextDouble);
+    if (shot == null) return;
+    goblinPartsLeft = m.parts;
+    final entries = <_LogEntry>[];
+    void say(String key, _LogKind kind, {int n = 0, String name = ''}) =>
+        entries.add(_LogEntry(
+            trFor(lang, key)
+                .replaceAll('{n}', '$n')
+                .replaceAll('{t}',
+                    '${kind == _LogKind.enemyDamage ? goblinStinkTurns : shot.poisonTurns}')
+                .replaceAll('{name}', name),
+            kind));
+    if (shot.backfired) say('goblin_backfire_${m.calling}_log', _LogKind.info);
+    _goblinStrike(m, shot, hero, entries, lang);
+    for (final e in _enemies.where((e) => e.isAlive)) {
+      if (shot.poison > 0 &&
+          !e.statusEffects.any((s) =>
+              s.type == StatusEffectType.poison && s.magnitude > shot.poison)) {
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: shot.poisonTurns,
+                magnitude: shot.poison));
+      }
+      if (shot.weaken > 0) {
+        e.statusEffects = applyStatusEffect(
+            e.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.weaken,
+                remainingTurns: 1,
+                magnitude: shot.weaken));
+      }
+      if (shot.foesHealed > 0) {
+        e.currentHealth = min(e.maxHealth, e.currentHealth + shot.foesHealed);
+      }
+    }
+    if (shot.poison > 0) {
+      say('goblin_shot_poison_log', _LogKind.info, n: shot.poison);
+    }
+    if (shot.weaken > 0) {
+      say('goblin_shot_weaken_log', _LogKind.info, n: shot.weaken);
+    }
+    _goblinMend(shot, hero, say);
+    if (shot.ink > 0 || shot.inkLost > 0) {
+      final before = _mana;
+      _mana = min(_maxMana, _mana + shot.ink);
+      if (shot.ink > 0) {
+        say('goblin_shot_ink_log', _LogKind.mana, n: _mana - before);
+      }
+      final full = _mana;
+      _mana = max(0, _mana - shot.inkLost);
+      if (shot.inkLost > 0) {
+        say('goblin_cost_ink_log', _LogKind.info, n: full - _mana);
+      }
+      _drawerChanged();
+    }
+    if (shot.spellBonus > 0) {
+      _people!.spellBonusPending =
+          max(_people!.spellBonusPending, shot.spellBonus);
+      say('goblin_shot_spell_log', _LogKind.info, n: shot.spellBonus);
+    }
+    // Strength and Dexterity are damage, a point each; Dexterity dodge too.
+    final lent = shot.strength + shot.dexterity;
+    hero.baseDamage += lent;
+    hero.dexterity += shot.dexterity;
+    if (lent != 0) {
+      say(
+          lent > 0
+              ? 'goblin_shot_damage_lent_log'
+              : 'goblin_shot_damage_lost_log',
+          _LogKind.info,
+          n: lent.abs());
+    }
+    m.healLent += shot.wisdom;
+    if (shot.wisdom > 0) {
+      say('goblin_shot_heal_lent_log', _LogKind.info, n: shot.wisdom);
+    }
+    _goblinPay(m, shot, hero, say);
+    _checkChargeBreaks(entries, lang);
+    _advanceBossPhases(entries, lang, _peopleSkills);
+    _noteGoalProgress(entries, lang);
+    _noteSkittishFlights(entries, lang);
+    _feedSignKills(entries, lang);
+    _peopleTick.value++;
+    _update(() {
+      _log.addAll(entries);
+      _autoAssignTargets();
+    });
+    if (_enemies.every((e) => !e.isAlive)) {
+      unawaited(Future<void>.delayed(const Duration(milliseconds: 400), () {
+        if (mounted && !_over) unawaited(_finishFight(won: true));
+      }));
+    }
+  }
+
+  /// The hammer's blow or the crossbow's arrows, on the hero's foe; the
+  /// arrows left move on when it falls, with the extra at three parts.
+  void _goblinStrike(GoblinMachine m, GoblinShot shot, _PartyMember hero,
+      List<_LogEntry> entries, AppLanguage lang) {
+    final first = _strikeTargetFor(hero) ?? _firstLivingEnemy();
+    if (first == null) return;
+    final weapon = trFor(lang, 'goblin_weapon_${m.calling}');
+    final landed = <_EnemyMember, int>{};
+    void hit(_EnemyMember e, int damage, {bool pierce = false}) {
+      final done =
+          _landHitOnEnemy(e, damage, 'None', entries, lang, pierce: pierce);
+      e.currentHealth = max(0, e.currentHealth - done);
+      _bestHitThisRound = max(_bestHitThisRound, done);
+      if (done > 0) {
+        _lastDamagedEnemyKey = e.key;
+        _lastEnemyDamageTaken = done;
+      }
+      landed[e] = (landed[e] ?? 0) + done;
+    }
+
+    if (shot.damage > 0) {
+      if (shot.breaksGuard) first.guard = 0;
+      hit(first, shot.damage);
+    }
+    for (var i = 0; i < shot.arrows; i++) {
+      final e = first.isAlive || !shot.spills ? first : _firstLivingEnemy();
+      if (e == null || !e.isAlive) break;
+      hit(e, shot.arrowDamage, pierce: shot.pierces);
+    }
+    for (final MapEntry(key: e, value: n) in landed.entries) {
+      _peoplePowerFx(e, n, heritageDebtColour,
+          style: m.calling == 'ranger' ? VfxStyle.arrow : VfxStyle.impact);
+      entries.add(_LogEntry(
+          trFor(lang, 'goblin_shot_log')
+              .replaceAll('{weapon}', weapon)
+              .replaceAll('{name}', e.displayName)
+              .replaceAll('{n}', '$n'),
+          _LogKind.playerDamage));
+    }
+    if (shot.stuns &&
+        first.isAlive &&
+        !isBossEnemy(first.enemyId, first.data)) {
+      first.statusEffects = applyStatusEffect(first.statusEffects,
+          const StatusEffect(type: StatusEffectType.stun, remainingTurns: 1));
+      entries.add(_LogEntry(
+          trFor(lang, 'goblin_shot_stun_log')
+              .replaceAll('{name}', first.displayName),
+          _LogKind.info));
+    }
+  }
+
+  /// The Healing Machine: the heal, what passes full as block, a bad effect
+  /// lifted, the block.
+  void _goblinMend(GoblinShot shot, _PartyMember hero,
+      void Function(String, _LogKind, {int n}) say) {
+    var block = shot.block;
+    if (shot.heal > 0) {
+      final healed = min(shot.heal, hero.maxHealth - hero.currentHealth);
+      block += goblinOverhealBlock(shot.heal, healed);
+      hero.currentHealth += healed;
+      if (healed > 0) {
+        say('goblin_shot_heal_log', _LogKind.playerHeal, n: healed);
+      }
+    }
+    if (shot.cleanses && hero.statusEffects.isNotEmpty) {
+      hero.statusEffects = hero.statusEffects.skip(1).toList();
+      say('goblin_shot_cleanse_log', _LogKind.playerHeal);
+    }
+    if (block > 0) {
+      _spellBlock[hero.id] = (_spellBlock[hero.id] ?? 0) + block;
+      hero.block += block;
+      say('goblin_shot_block_log', _LogKind.playerBlock, n: block);
+    }
+  }
+
+  /// The backfire's malus (the ink's apart), never the last health point.
+  void _goblinPay(GoblinMachine m, GoblinShot shot, _PartyMember hero,
+      void Function(String, _LogKind, {int n}) say) {
+    if (shot.hurt > 0) {
+      final before = hero.currentHealth;
+      hero.currentHealth = max(1, hero.currentHealth - shot.hurt);
+      say('goblin_cost_health_log', _LogKind.enemyDamage,
+          n: before - hero.currentHealth);
+    }
+    if (shot.halvesGuard) {
+      m.guardHalved = true;
+      say('goblin_cost_guard_log', _LogKind.info);
+    }
+    if (shot.aimLost > 0 && _tracker && _trackerAim > 0) {
+      _trackerAim = max(0, _trackerAim - shot.aimLost);
+      say('goblin_cost_aim_log', _LogKind.info, n: shot.aimLost);
+    }
+    if (shot.selfPoison > 0) {
+      final poison =
+          min(shot.selfPoison, (hero.currentHealth - 1) ~/ goblinStinkTurns);
+      if (poison > 0) {
+        hero.statusEffects = applyStatusEffect(
+            hero.statusEffects,
+            StatusEffect(
+                type: StatusEffectType.poison,
+                remainingTurns: goblinStinkTurns,
+                magnitude: poison));
+        say('goblin_cost_poison_log', _LogKind.enemyDamage, n: poison);
+      }
+    }
+    if (shot.foesHealed > 0) {
+      say('goblin_cost_foes_log', _LogKind.info, n: shot.foesHealed);
+    }
+  }
+}

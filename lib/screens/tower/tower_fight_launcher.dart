@@ -104,6 +104,8 @@ FightScreen towerFightScreen(
         foeHealthTimes: towerStunFoeHealthOf(run),
         // The goblin's hammer, carried from the climb's last fight (rules 39).
         peopleGoblinUses: run.goblinUses,
+        goblinMachine: run.goblinMachine,
+        goblinParts: run.goblinParts,
         peopleTrollNight: run.trollNight,
         peopleVoidkinDebt: run.voidkinDebt,
         presence: data == null || !run.presence
@@ -275,6 +277,7 @@ Future<TowerFightResult?> towerFightFor(
       rounds: fight.rounds > 0 ? fight.rounds : null,
       recap: fight.recap,
       goblinUses: fight.people.goblinUses,
+      goblinParts: fight.people.goblinParts,
       trollNight: fight.people.trollNight,
       voidkinDebt: fight.people.voidkinDebt);
 }
