@@ -137,8 +137,19 @@ extension _FightGoblinBench on _FightScreenState {
     final now = m.shotOf(backfired: false);
     final back = m.shotOf(backfired: true);
     // One line each, left-aligned with the figures.
-    GoblinBenchRow line(String text) =>
-        (label: '', value: text, value2: '', note: '', lit: false);
+    final spellLine =
+        tr(ref, 'goblin_x_spell').replaceAll('{n}', '${now.spellBonus}');
+    GoblinBenchRow line(String text) => (
+          label: '',
+          value: text,
+          value2: '',
+          note: '',
+          lit: false,
+          // The spell bonus wears its spray, ink the counter's own mark.
+          mark: now.spellBonus > 0 && text == spellLine
+              ? GoblinShotKind.spell
+              : null
+        );
     final extras = _goblinExtraList(now);
     final costs = _goblinCostList(back);
     return [
@@ -149,14 +160,20 @@ extension _FightGoblinBench on _FightScreenState {
             .replaceAll('{m}', '${m.maxParts}'),
         value2: '',
         note: '',
-        lit: false
+        lit: false,
+        mark: null
       ),
       (
         label: tr(ref, 'goblin_now'),
         value: _goblinFigureText(now),
         value2: '',
         note: '',
-        lit: true
+        lit: true,
+        mark: switch (now.headline.$1) {
+          GoblinFigure.ink => GoblinShotKind.ink,
+          GoblinFigure.spell => GoblinShotKind.spell,
+          _ => null,
+        }
       ),
       for (final e in extras) line(e),
       (
@@ -164,7 +181,8 @@ extension _FightGoblinBench on _FightScreenState {
         value: '${m.riskNow} %',
         value2: '',
         note: '',
-        lit: true
+        lit: true,
+        mark: null
       ),
       for (final c in costs) line(c),
       (
@@ -172,7 +190,8 @@ extension _FightGoblinBench on _FightScreenState {
         value: tr(ref, 'goblin_all_parts').replaceAll('{n}', '${m.parts}'),
         value2: '',
         note: '',
-        lit: false
+        lit: false,
+        mark: null
       ),
     ];
   }
@@ -184,7 +203,8 @@ extension _FightGoblinBench on _FightScreenState {
             value: '${m.shotAt(i, backfired: false).headline.$2}',
             value2: '${m.riskAt(i)} %',
             note: _goblinGain(m, i),
-            lit: i == m.parts
+            lit: i == m.parts,
+            mark: null
           ),
       ];
 

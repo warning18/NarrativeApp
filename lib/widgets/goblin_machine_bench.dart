@@ -13,6 +13,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../screens/fight/fight_page_style.dart';
+import '../utils/game_icons.dart' show manaColor, manaIcon;
 
 /// What firing the weapon now gives, for the mark beside the figure.
 enum GoblinShotKind { damage, arrows, poison, heal, ink, spell }
@@ -23,7 +24,8 @@ typedef GoblinBenchRow = ({
   String value,
   String value2,
   String note,
-  bool lit
+  bool lit,
+  GoblinShotKind? mark
 });
 
 /// What the bench draws; the fight page builds it from the rule's record.
@@ -141,6 +143,8 @@ class GoblinKindMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (kind) {
         GoblinShotKind.damage => const SizedBox.shrink(),
+        // Ink has one look on the page: the mana counter's own mark.
+        GoblinShotKind.ink => Icon(manaIcon, size: size + 5, color: manaColor),
         _ => CustomPaint(size: Size.square(size), painter: _KindPainter(kind)),
       };
 }
@@ -149,16 +153,13 @@ class _KindPainter extends CustomPainter {
   const _KindPainter(this.kind);
   final GoblinShotKind kind;
 
-  // Poison and heal are the goblin's green, ink its blue, arrows the paper.
+  // Poison and heal are the goblin's green; arrows and the spell spray the
+  // paper's bone; ink is the counter's own icon (see the mark above).
   static const _green = Color(0xFF78DC78);
-  static const _blue = Color(0xFF78AAF0);
 
   @override
   void paint(Canvas canvas, Size s) {
-    final p = Paint()
-      ..color = kind == GoblinShotKind.ink || kind == GoblinShotKind.spell
-          ? _blue
-          : _green;
+    final p = Paint()..color = kind == GoblinShotKind.spell ? fxPaper : _green;
     final u = s.width / 9;
     switch (kind) {
       case GoblinShotKind.heal:
@@ -177,7 +178,7 @@ class _KindPainter extends CustomPainter {
       case GoblinShotKind.spell:
         // The spray: three strokes fanning out from a dot (not the ink drop).
         final stroke = Paint()
-          ..color = _blue
+          ..color = fxPaper
           ..strokeWidth = u * 1.2
           ..strokeCap = StrokeCap.square;
         canvas.drawCircle(Offset(1.5 * u, 7.5 * u), 1.4 * u, p);
@@ -563,7 +564,18 @@ class GoblinBenchCard extends StatelessWidget {
                           width: 112,
                           child: Text(r.label, style: fightText(13, fxPaper))),
                       Expanded(
-                          child: Text(r.value,
+                          child: Text.rich(
+                              TextSpan(children: [
+                                TextSpan(text: r.value),
+                                if (r.mark != null)
+                                  WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 5),
+                                          child:
+                                              GoblinKindMark(kind: r.mark!))),
+                              ]),
                               style: fightText(13, r.lit ? fxWindUp : fxPaper)))
                     ] else ...[
                       Expanded(

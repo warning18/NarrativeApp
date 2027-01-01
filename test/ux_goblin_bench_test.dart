@@ -251,13 +251,21 @@ void main() {
       'Damage',
       'Risk'
     ), rows: [
-      (label: '2 parts', value: '8', value2: '5 %', note: '', lit: false),
+      (
+        label: '2 parts',
+        value: '8',
+        value2: '5 %',
+        note: '',
+        lit: false,
+        mark: null
+      ),
       (
         label: '3 parts',
         value: '12',
         value2: '10 %',
         note: 'breaks guard',
-        lit: true
+        lit: true,
+        mark: null
       ),
     ]))));
     expect(find.text('Damage'), findsOneWidget);
@@ -271,13 +279,21 @@ void main() {
     await t.pumpWidget(const MaterialApp(
         home: Scaffold(
             body: GoblinBenchCard(title: 'Boom Hammer', rows: [
-      (label: 'Parts', value: '4 of 4', value2: '', note: '', lit: false),
+      (
+        label: 'Parts',
+        value: '4 of 4',
+        value2: '',
+        note: '',
+        lit: false,
+        mark: null
+      ),
       (
         label: 'Trigger now',
         value: '16 damage',
         value2: '',
         note: '',
-        lit: true
+        lit: true,
+        mark: null
       ),
     ]))));
     expect(find.text('Boom Hammer'), findsOneWidget);
