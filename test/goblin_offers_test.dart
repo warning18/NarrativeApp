@@ -2,8 +2,10 @@
 // does to the machine, who is dealt them, and the save.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/people_core.dart';
+import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_goblin_offers.dart';
-import 'package:narrative_data_app/data/tower/tower_rewards.dart';
+import 'package:narrative_data_app/data/tower/tower_levelup_loot.dart'
+    show towerLevelUpsTaken;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
@@ -21,9 +23,8 @@ void main() {
           professionId: calling,
           data: towerDataFromAssets(),
           rules: rules);
-  TowerRun holding(TowerRun run, List<String> ids) => run.copyWith(levelUps: {
-        1: [for (final id in ids) TowerReward(TowerRewardKind.goblin, id: id)],
-      });
+  TowerRun holding(TowerRun run, List<String> ids) =>
+      run.copyWith(goblinCards: ids);
 
   test('the kit counts the cards taken, and the save keeps them', () {
     final run = holding(climb(), [
@@ -99,10 +100,6 @@ void main() {
     expect(machine('mage', const GoblinKit(spareParts: true), parts: 4).canBuy,
         isFalse);
 
-    // Steady Hands never takes the risk under 5 % from four parts.
-    final steady = machine('warrior', const GoblinKit(riskCut: 90), parts: 4);
-    expect(steady.riskNow, 5);
-
     final head = machine('warrior', const GoblinKit(heavierHead: true));
     expect(head.shotAt(4, backfired: false).sweep,
         head.shotAt(4, backfired: false).damage ~/ 2);
@@ -119,6 +116,41 @@ void main() {
     GoblinShot backfire(GoblinKit kit) =>
         machine('cleric', kit, parts: 4).fire(() => 0)!;
     expect(backfire(const GoblinKit()).foesHealed, greaterThan(0));
-    expect(backfire(const GoblinKit(safetyFilter: true)).foesHealed, 0);
+    final filtered = backfire(const GoblinKit(safetyFilter: true));
+    expect(filtered.foesHealed, 0);
+    expect(filtered.heal, greaterThan(backfire(const GoblinKit()).heal));
+  });
+
+  test('a card comes on top: the Level Up keeps its own', () {
+    final data = towerDataFromAssets();
+    TowerRun? table;
+    for (var seed = 1; seed < 400 && table == null; seed++) {
+      playTowerRun(
+          seed: seed,
+          data: data,
+          raceId: 'dwarf',
+          professionId: 'warrior',
+          rules: 40,
+          onTable: (run, _) {
+            if (run.offer.any((c) => c.kind == TowerRewardKind.goblin)) {
+              table ??= run;
+            }
+          });
+    }
+    final run = table!;
+    final at = run.offer.indexWhere((c) => c.kind == TowerRewardKind.goblin);
+    final id = run.offer[at].id;
+    // Tapped: kept, the table still open with the others.
+    final took = towerPick(run, data, at);
+    expect(took.goblinCards, [...run.goblinCards, id]);
+    expect(took.status, TowerStatus.choosing);
+    expect(took.offer, hasLength(run.offer.length - 1));
+    expect(towerLevelUpsTaken(took), towerLevelUpsTaken(run));
+    // Another card taken first: it comes along.
+    final other = towerPick(run, data, at == 0 ? 1 : 0);
+    expect(other.goblinCards, [...run.goblinCards, id]);
+    expect(towerLevelUpsTaken(other), towerLevelUpsTaken(run) + 1);
+    // Refused: left.
+    expect(towerPick(run, data, null).goblinCards, run.goblinCards);
   });
 }

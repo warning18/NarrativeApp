@@ -1,9 +1,9 @@
 // The goblins' clan cards (rules 40, goblin_machine.dart): what the clans
 // sell a goblin for their machine. Each opened clan pouch of a Level Up deals
 // one more card on [towerGoblinOfferChance] of the tables, one of those its
-// clan sells that fits the hero ([towerGoblinOffers]); taking it is the clan's
-// gift, as any card of its pouch. The cards are read from TowerRun.levelUps,
-// so a save needs nothing more.
+// clan sells that fits the hero ([towerGoblinOffers]). It comes on top of the
+// Level Up's own card, never in its place (measured: in its place, it cost a
+// cleric 3 points of wins a card), and is kept in TowerRun.goblinCards.
 //
 // Who sells what, by what each clan stands for: the Cinder Compact forges
 // (the workshop, the hammer), the Grey Vigil watches over the living (steady
@@ -95,14 +95,36 @@ double towerGoblinOfferChance = .30;
 /// The points of risk each Steady Hands takes off.
 const int goblinSteadyHandsCut = 10;
 
+/// The studies: the only cards dealt; null, all.
+Set<String>? towerGoblinOffersOnly;
+
+/// [run] with card [index] of its offer, a goblin's, taken: the table stays
+/// open for the Level Up's own card (a goblin's card never costs one).
+TowerRun towerTakeGoblinCard(TowerRun run, int index) => run.copyWith(
+      goblinCards: [...run.goblinCards, run.offer[index].id],
+      offer: [
+        for (var i = 0; i < run.offer.length; i++)
+          if (i != index) run.offer[i],
+      ],
+    );
+
+/// [run] about to take another card of its table: the goblin's cards still
+/// on it come along, so the order never matters.
+TowerRun towerKeepGoblinCards(TowerRun run) {
+  final left = [
+    for (final c in run.offer)
+      if (c.kind == TowerRewardKind.goblin) c.id,
+  ];
+  return left.isEmpty
+      ? run
+      : run.copyWith(goblinCards: [...run.goblinCards, ...left]);
+}
+
 /// How many of each card [run] took.
 Map<String, int> towerGoblinOffersTaken(TowerRun run) {
   final taken = <String, int>{};
-  for (final cards in run.levelUps.values) {
-    for (final c in cards) {
-      if (c?.kind != TowerRewardKind.goblin) continue;
-      taken[c!.id] = (taken[c.id] ?? 0) + 1;
-    }
+  for (final id in run.goblinCards) {
+    taken[id] = (taken[id] ?? 0) + 1;
   }
   return taken;
 }
@@ -139,6 +161,7 @@ TowerReward? towerGoblinOfferFor(TowerRun run, String clanId) {
     for (final MapEntry(:key, :value) in towerGoblinOffers.entries)
       if (value.clans.contains(clanId) &&
           (value.calling.isEmpty || value.calling == run.professionId) &&
+          (towerGoblinOffersOnly?.contains(key) ?? true) &&
           (taken[key] ?? 0) < value.most)
         key,
   ];

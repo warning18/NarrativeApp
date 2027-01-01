@@ -25,10 +25,6 @@ const int goblinFaceParts = 2;
 /// The parts at which each of the three extras joins (they add up).
 const List<int> goblinExtraAt = [3, 5, 7];
 
-/// From this many parts the risk never falls under [goblinRiskFloor].
-const int goblinRiskFloorFrom = 4;
-const int goblinRiskFloor = 5;
-
 /// The malus's step by parts: 1 to 3, 4 and 5, 6 and 7.
 int goblinMalusStep(int parts) => parts <= 3
     ? 0
@@ -94,13 +90,13 @@ const GoblinNumbers goblinFirstNumbers = GoblinNumbers(
 
 /// The figures as tuned (docs/simulation/goblin-machine-study.md).
 const GoblinNumbers goblinTunedNumbers = GoblinNumbers(
-  risk: [0, 5, 15, 25, 35, 45, 55],
+  risk: [5, 10, 15, 25, 35, 45, 55],
   hammer: [1, 5, 10, 15, 20, 26, 34],
   arrow: [1, 2, 4, 5, 5, 5, 5],
   stink: [1, 1, 2, 3, 3, 4, 5],
   heal: [0, 2, 4, 6, 8, 10, 12],
   ink: [0, 0, 1, 1, 2, 2, 3],
-  spell: [0, 2, 2, 4, 5, 7, 9],
+  spell: [0, 2, 0, 2, 2, 4, 6],
   weaken: 15,
   hurt: [0, 3, 6],
   inkLost: [2, 3, 99],
@@ -110,15 +106,10 @@ const GoblinNumbers goblinTunedNumbers = GoblinNumbers(
 GoblinNumbers goblinNumbers = goblinTunedNumbers;
 
 const int goblinStinkTurns = 3;
-const int goblinStinkLongTurns = 5;
+
+/// How long the stink lasts, by parts: every part adds poison or a turn.
+const List<int> goblinStinkTurnsAt = [3, 4, 3, 3, 4, 4, 5];
 const int goblinHealBlock = 5;
-
-/// What the Healing Machine heals past full becomes block this turn, at
-/// most this much.
-const int goblinOverhealBlockMost = 6;
-
-int goblinOverhealBlock(int heal, int missing) =>
-    min(goblinOverhealBlockMost, max(0, heal - missing));
 
 /// What a backfire costs the hero, by [goblinMalusStep].
 const List<int> goblinHammerHurt = [2, 4, 7];
@@ -247,7 +238,8 @@ class GoblinKit {
 
   /// The hammer hits the other foes for half; the goblin's face adds
   /// [goblinMagazineParts]; the poisoned foes hit [goblinStickyWeaken] %
-  /// weaker; a backfire heals no foe; a spell cast adds a part.
+  /// weaker; a backfire heals the hero in full and no
+  /// foe; a spell cast adds a part.
   final bool heavierHead;
   final bool biggerMagazine;
   final bool stickyMixture;
@@ -258,7 +250,7 @@ class GoblinKit {
 /// A part's price with Spare Parts.
 const int goblinPartPrice = 2;
 const int goblinMagazineParts = 3;
-const int goblinStickyWeaken = 15;
+const int goblinStickyWeaken = 10;
 
 /// The machine of one goblin in one fight: it opens with the climb's parts.
 class GoblinMachine {
@@ -345,14 +337,13 @@ class GoblinMachine {
     return 1;
   }
 
-  /// The risk of a backfire with [count] parts, out of 100.
+  /// The risk of a backfire with [count] parts, out of 100: every part is
+  /// riskier than the one before (the user's rule), so the clans' cut stops
+  /// at 1 % for one part, 2 % for two and so on.
   int riskAt(int count) {
     if (count <= 0) return 0;
-    final risk = goblinNumbers.risk[min(count, goblinTopParts) - 1];
-    final cut = max(0, risk - riskCut);
-    return count >= goblinRiskFloorFrom
-        ? max(min(risk, goblinRiskFloor), cut)
-        : cut;
+    final n = min(count, goblinTopParts);
+    return max(n, goblinNumbers.risk[n - 1] - riskCut);
   }
 
   int get riskNow => riskAt(parts);
@@ -389,6 +380,7 @@ class GoblinMachine {
   GoblinShot shotAt(int parts, {required bool backfired}) {
     final n = goblinNumbers;
     final i = parts.clamp(1, goblinTopParts) - 1;
+    final stink = backfired ? goblinStinkTurns : goblinStinkTurnsAt[i];
     final step = goblinMalusStep(parts);
     int half(int v) => backfired ? (v + 1) ~/ 2 : v;
     bool extra(int k) => !backfired && parts >= goblinExtraAt[k];
@@ -408,22 +400,21 @@ class GoblinMachine {
           parts: parts,
           backfired: backfired,
           poison: half(n.stink[i]),
-          poisonTurns: extra(2) ? goblinStinkLongTurns : goblinStinkTurns,
+          poisonTurns: stink,
           weaken: kit.stickyMixture
               ? goblinStickyWeaken
               : extra(0)
                   ? n.weaken
                   : 0,
-          weakenTurns: kit.stickyMixture
-              ? (extra(2) ? goblinStinkLongTurns : goblinStinkTurns)
-              : 1,
+          weakenTurns: kit.stickyMixture ? stink : 1,
           dexterity: extra(1) ? n.dexterity : 0,
           selfPoison: backfired ? goblinStinkHurt[step] : 0,
         ),
       'cleric' => GoblinShot(
           parts: parts,
           backfired: backfired,
-          heal: half(n.heal[i]),
+          // The Safety Filter: a backfire heals in full.
+          heal: kit.safetyFilter ? n.heal[i] : half(n.heal[i]),
           cleanses: extra(0),
           block: extra(1) ? goblinHealBlock : 0,
           wisdom: extra(2) ? n.wisdom : 0,

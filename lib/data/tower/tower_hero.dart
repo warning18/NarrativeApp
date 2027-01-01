@@ -314,7 +314,7 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     // (read from TowerRun.levelUps), nothing of the hero's; the fuse card
     // fuses its recipe's two skills.
     case TowerRewardKind.rare:
-    // The goblin's machine's cards, read from TowerRun.levelUps too.
+    // The goblin's machine's cards, kept in TowerRun.goblinCards.
     case TowerRewardKind.goblin:
       break;
     case TowerRewardKind.fuse:
