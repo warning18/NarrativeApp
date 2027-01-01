@@ -4315,6 +4315,18 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Machine',
     AppLanguage.fr: 'Machine',
   },
+  'goblin_cw_part': {AppLanguage.en: 'part', AppLanguage.fr: 'composant'},
+  'goblin_cw_parts': {AppLanguage.en: 'parts', AppLanguage.fr: 'composants'},
+  'goblin_cw_risk': {AppLanguage.en: 'risk', AppLanguage.fr: 'risque'},
+  'goblin_cw_coins': {AppLanguage.en: 'coins', AppLanguage.fr: 'pièces'},
+  'goblin_cw_others': {
+    AppLanguage.en: 'to the others',
+    AppLanguage.fr: 'aux autres'
+  },
+  'goblin_cw_blows': {
+    AppLanguage.en: 'their blows',
+    AppLanguage.fr: 'leurs coups'
+  },
   'tower_goblin_on_top': {
     AppLanguage.en: 'On top of your card.',
     AppLanguage.fr: 'En plus de votre carte.',

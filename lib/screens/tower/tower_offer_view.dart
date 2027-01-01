@@ -2,6 +2,7 @@
 // dialog's design A in "choose one" mode): three cards of different kinds,
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
+import 'tower_goblin_card_number.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -683,6 +684,8 @@ Widget _styledCardFor(
     final t = towerCardText(ref, reward);
     final fuse = reward.kind == TowerRewardKind.fuse;
     final goblinCard = reward.kind == TowerRewardKind.goblin;
+    final goblinNumber =
+        goblinCard ? towerGoblinCardNumber(run, reward.id) : null;
     final rank = towerCardRarityOf(reward, data);
     if (towerPrintCardsOn) {
       final inputs = fuse
@@ -716,6 +719,12 @@ Widget _styledCardFor(
           rarity: rank,
           coverLeft: cover?.left ?? 0,
           coverRight: cover?.right ?? 0,
+          // The three clan cubes cover the ink circle: it is drawn wider.
+          shapeScale: goblinCard &&
+                  const {'steady_hands', 'spare_parts', 'sticky_mixture'}
+                      .contains(reward.id)
+              ? 1.18
+              : 1,
           numberKey: fuse ? const Key('tower_card_power') : null,
           itemSize: fuse
               ? 90
@@ -772,7 +781,14 @@ Widget _styledCardFor(
                     ),
           numbers: fuse && m != null
               ? [(value: m.group(2)!, word: m.group(1)!.trim().toUpperCase())]
-              : const [],
+              : goblinCard && goblinNumber != null
+                  ? [
+                      (
+                        value: goblinNumber.value,
+                        word: tr(ref, goblinNumber.word).toUpperCase(),
+                      )
+                    ]
+                  : const [],
           lines: !fuse && short.isNotEmpty ? short : null,
         ),
       );
