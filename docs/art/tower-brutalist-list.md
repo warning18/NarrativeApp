@@ -1,0 +1,15 @@
+# The whole Tower in the brutalist style: list and price (text only, nothing bought)
+Recipe kept exactly: `art/pixellab-tower30/brutal.py` (common part, seed 5, Apollo palette as hex, no style image, no reference), create_image_pro 360x640 = 25 generations per call, one call each, no retry. Floor edge between rows 395 and 420 of 640 (the model does it by itself), shown fit to width.
+Each plate: one line, its colour accent. Crushing = the walls touch both sides, the ceiling presses down. Vast = a panorama in which one enormous thing proves the scale with tiny details. Bonfire room = side view (floor-page camera), a small warm alcove cut into the cold slab, the fire the only warm light, the giant mass behind/beside it.
+| zone | crushing | vast | bonfire room |
+|---|---|---|---|
+| Roots 1-5 (rust ochre and ember, darkest) | a slot between two foundation slabs, roots as thick as pillars gripping the stone, one far ember glow | a cavern of foundations: a colossal pillar base wider than a city rising into the dark, tiny lit openings, rust-stained | a low alcove under a foundation slab, a fire on the flat stone, roots overhead, warm rust light |
+| Wells 6-10 (green-black, pale water light) | DONE (5: the square slot, black water along one side) | a sunken hall of slabs and black still water with one pale green beam, doubled by the reflection | a dry ledge inside a well shaft wall, the fire small against the green-black, water below |
+| Galleries 11-15 (cold grey-blue, one pale beam) | a gallery squeezed between stacked slabs, shelf-like cells in the walls, low ceiling | DONE (6: the kneeling blocks) | an alcove between two kneeling block hands, the fire in the palm-shaped hollow, grey-blue around |
+| Great Shaft 16-20 (blue-violet night, hundreds of tiny amber windows) | a maintenance ledge along a blank wall, the void on one side, the wall without end | the abyss: slab bridges at every height, a hundred thousand tiny lit openings, mist below | a notch in the shaft wall next to a bridge abutment, the fire faces the void |
+| Outer Wall 21-25 (pale gold and mist) | a cut in the outer wall, slabs pressing, a strip of pale sky at the end | DONE (10: the broken terrace over the clouds) | a shelter under the terrace slab, the fire against a sea of gold mist |
+| Crown 26-30 (white-gold, stars) | the last stair-slot, bare walls, white light ahead | an open slab floor under the stars, the broken ring hanging in the sky, dust in the beams | a small alcove open to the stars, the fire the last warm thing in the white-gold |
+Count: 12 fight plates (3 done, 9 to buy) + 6 bonfire rooms = 15 plates x 25 = **375** generations for the whole Tower.
+Floors 1-10 first: Roots crushing 25 + Roots vast 25 + Wells vast 25 + Roots bonfire 25 + Wells bonfire 25 = **125**.
+Order suggested for the rest: Galleries crushing, Great Shaft (2), Outer Wall crushing, Crown (2) = 6 x 25 = 150; bonfire rooms of the other four zones = 100. Total 125 + 150 + 100 = 375.
+Risks: the bonfire rooms are a new camera (side view) for this style, so I would buy the Roots one first and look before the second; one retry on any plate is 25 more, none without a word.
