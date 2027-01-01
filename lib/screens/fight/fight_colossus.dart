@@ -167,7 +167,10 @@ extension _FightColossus on _FightScreenState {
                     min(preview?.sureDamage ?? heroBlow, foeShown))
                 .clamp(0, foeShown) /
             foe.maxHealth;
-    final incoming = _heroLossTold(hero, items);
+    // What the foe will take from him, and what his own face costs him
+    // (the voidkin's borrowing, a promise broken: 2.10.566).
+    final incoming = _heroLossTold(hero, items) +
+        (heroBlow > 0 ? preview?.selfCost ?? 0 : 0);
     // A healing face aimed at the hero: its heal, as the other page tells.
     final heroGain = _awaitingDecision &&
             !_rolling &&

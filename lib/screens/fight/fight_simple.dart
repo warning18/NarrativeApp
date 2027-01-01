@@ -1673,11 +1673,15 @@ extension _FightSimple on _FightScreenState {
                       (_over ? _heritageDebtBack : 0),
                   maxHp: hero.maxHealth,
                   // The forecast drops the blow of a lone foe the strike kills.
-                  incoming: foes.length == 1 &&
-                          heroBlow > 0 &&
-                          (heroPreview?.lethal ?? false)
-                      ? 0
-                      : _heroLossTold(hero, items),
+                  // What the foes will take from him, and what his own face
+                  // costs him (the voidkin's borrowing, a promise broken:
+                  // 2.10.566), even when his blow ends the fight.
+                  incoming: (foes.length == 1 &&
+                              heroBlow > 0 &&
+                              (heroPreview?.lethal ?? false)
+                          ? 0
+                          : _heroLossTold(hero, items)) +
+                      (heroPreview?.selfCost ?? 0),
                   tick: _heroTickStatus(hero, items),
                   // The armour meter where the fight plays it (full at the
                   // opening, drained by blows, raised by Brace, Shoulder In,
