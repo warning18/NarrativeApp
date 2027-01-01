@@ -1,0 +1,14 @@
+id: 61d78079-5532-446e-adcc-cb090d9213a1
+job_id: 61d78079-5532-446e-adcc-cb090d9213a1
+model: pixen
+description: Pixel art, 64x64, transparent background: the WEAPON ONLY, complete, seen from the side: no hand, no person, no face, no symbol, no letters, no halo, no frame. Brutalist weight and ink: heavy slab-like riveted shapes, thick black outline, chipped edges, soot. Goblin workshop look: brass, rust orange-brown iron, a little green patina, bone-white highlights, near-black shadow. Comic, unstable, overbuilt, patched with bolts and plates. An auto-crossbow: a clanking brass and rust crossbow with a gear and a magazine box of bolts on top, a crank, four heavy bolts loaded, patched with plates, aimed to the right.
+size: 64x64px
+transparent: True
+asset_id: 4c7256b7-f012-5ab6-9d49-6cd79b5348e8
+asset_status: pending (saved when generation completes)
+seed: 1
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="61d78079-5532-446e-adcc-cb090d9213a1")
+without get_image: GET https://api.pixellab.ai/mcp/images/61d78079-5532-446e-adcc-cb090d9213a1/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

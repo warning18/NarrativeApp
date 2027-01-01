@@ -1,0 +1,14 @@
+id: 2e0c1553-1b9e-4bef-a5ab-72b8997b490a
+job_id: 2e0c1553-1b9e-4bef-a5ab-72b8997b490a
+action: the whole hammer rises up, then slams down head first onto the ground, the hammer head hits hard, a bright flash and stone chips burst out from under the head, flat black ink dust spreads low along the ground, the hammer stays whole and unburnt, the handle never burns
+frames: 8
+size: 64x64px
+transparent: True
+seed: 7
+asset_id: 95c934fb-83ff-5d3e-bba8-56ee0136df09
+asset_status: pending (saved when generation completes)
+cost: 2 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="2e0c1553-1b9e-4bef-a5ab-72b8997b490a")
+without get_image: GET https://api.pixellab.ai/mcp/images/2e0c1553-1b9e-4bef-a5ab-72b8997b490a/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
