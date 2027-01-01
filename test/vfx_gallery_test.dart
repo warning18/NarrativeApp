@@ -56,6 +56,10 @@ void main() {
     // The list is long and builds as it scrolls (v1.245: twenty more).
     await tester.scrollUntilVisible(find.text('Cinnabar Blot'), 200,
         scrollable: find.byType(Scrollable).last);
+    // Built ahead of the screen (the longer list of 2.10.565's peoples'
+    // skills): brought into sight before the tap.
+    await tester.ensureVisible(find.text('Cinnabar Blot').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cinnabar Blot').last);
     await tester.pumpAndSettle();
     final power = find.byKey(const Key('vfx_gallery_skill_power'));

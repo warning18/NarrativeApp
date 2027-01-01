@@ -519,7 +519,10 @@ extension _FightPeople on _FightScreenState {
           trFor(lang, 'people_swell_heal_log').replaceAll('{n}', '$heal'),
           _LogKind.playerHeal));
     }
-    if (p.mage && cast.swellLevel > 0) {
+    // (Nothing said at level 1: it gives no ink.)
+    if (p.mage &&
+        cast.swellLevel > 0 &&
+        peopleMageSwellInk[cast.swellLevel - 1] > 0) {
       final ink = peopleMageSwellInk[cast.swellLevel - 1];
       _mana = min(_maxMana, _mana + ink);
       _drawerChanged();
