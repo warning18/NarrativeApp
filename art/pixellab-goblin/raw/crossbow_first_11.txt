@@ -1,0 +1,14 @@
+id: 920ed772-fa9d-4ea4-af7c-059d8e004aa2
+job_id: 920ed772-fa9d-4ea4-af7c-059d8e004aa2
+model: pixen
+description: Pixel art, 64x64, transparent background: the WEAPON ONLY, side view, no hand, no person, no face, no symbol, no letters, no halo, no frame, no shiny brass, no rivet rows, no rings, no barrel. Brutalist and abstract, the silhouette says it: a huge raw monolithic block with hard straight edges, only two or three large flat planes, light from one side, cracks and rust streaks, suggested by a few ink strokes, dry-brush ink at the edges, weight before decoration. Palette: cold grey stone, near-black ink, rust, ONE small glowing ember slit as the only sign of a goblin machine, at most a touch of goblin green. A crossbow whose stock is ONE raw monolithic slab of stone and dark iron, a low rough block longer than it is tall, one end broken off in big steps; a bare black iron bar bent like a bow fixed across the front end; one crude iron gear-wheel half sunk in the stone and a short rusty feed tube; one thin glowing orange ember slit along the bolt groove; four heavy stone-tipped bolts resting in the groove, pointing right.
+size: 64x64px
+transparent: True
+asset_id: 74083e67-f3b6-50e8-b34d-3a16e9ae5af7
+asset_status: pending (saved when generation completes)
+seed: 11
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="920ed772-fa9d-4ea4-af7c-059d8e004aa2")
+without get_image: GET https://api.pixellab.ai/mcp/images/920ed772-fa9d-4ea4-af7c-059d8e004aa2/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

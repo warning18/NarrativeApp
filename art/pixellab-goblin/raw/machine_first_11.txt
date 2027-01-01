@@ -1,0 +1,14 @@
+id: a23300a2-f13f-4d62-bc67-4080bb53db52
+job_id: a23300a2-f13f-4d62-bc67-4080bb53db52
+model: pixen
+description: Pixel art, 64x64, transparent background: the WEAPON ONLY, side view, no hand, no person, no face, no symbol, no letters, no halo, no frame, no shiny brass, no rivet rows, no rings, no barrel. Brutalist and abstract, the silhouette says it: a huge raw monolithic block with hard straight edges, only two or three large flat planes, light from one side, cracks and rust streaks, suggested by a few ink strokes, dry-brush ink at the edges, weight before decoration. Palette: cold grey stone, near-black ink, rust, ONE small glowing ember slit as the only sign of a goblin machine, at most a touch of goblin green. A healing machine: a squat slab tank of stone and dark iron, wider than tall, one corner missing in steps; one crooked iron chimney pipe driven into the top; two short bare iron legs under it; one thin glowing orange ember slit low in the face like a fire box.
+size: 64x64px
+transparent: True
+asset_id: ce429ae6-c8fd-5207-922c-23def0f94436
+asset_status: pending (saved when generation completes)
+seed: 11
+cost: 1 generation
+status: processing (~10-40s)
+
+hint: get_image(job_id="a23300a2-f13f-4d62-bc67-4080bb53db52")
+without get_image: GET https://api.pixellab.ai/mcp/images/a23300a2-f13f-4d62-bc67-4080bb53db52/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
