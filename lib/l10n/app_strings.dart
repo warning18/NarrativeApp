@@ -4968,7 +4968,24 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'people_burst_heal_log': {
     AppLanguage.en: 'The machine blows up: everyone heals {n}, foes too!',
     AppLanguage.fr:
-        'La machine explose\u00a0: tout le monde soigne {n}, ennemis compris\u00a0!',
+        'La machine explose\u00a0: tout le monde récupère {n}\u00a0PV, ennemis compris\u00a0!',
+  },
+  'people_crossbow_explode_log': {
+    AppLanguage.en: 'The crossbow blows up: {n} to everyone!',
+    AppLanguage.fr: 'L’arbalète explose\u00a0: {n} à tout le monde\u00a0!',
+  },
+  'people_stink_explode_log': {
+    AppLanguage.en: 'The stink bomb blows up: {n} to everyone!',
+    AppLanguage.fr: 'La bombe puante explose\u00a0: {n} à tout le monde\u00a0!',
+  },
+  'people_vow_made_rogue_log': {
+    AppLanguage.en: 'You promise no one will touch you.',
+    AppLanguage.fr: 'Vous promettez que personne ne vous touchera.',
+  },
+  'people_vow_made_ranger_log': {
+    AppLanguage.en: 'You name the foe you will strike next turn.',
+    AppLanguage.fr:
+        'Vous désignez l’ennemi que vous frapperez au prochain tour.',
   },
   'people_spark_explode_log': {
     AppLanguage.en: 'The spark blows up: {n} to everyone, and you lose 2 ink!',

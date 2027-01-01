@@ -1300,7 +1300,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
           nextScatters: _trackerNextScatters);
     }
     // The peoples' skills (rules 39): the hero's sixth face, its rule.
-    _peopleSetup(session.diceSkillAssignments);
+    _peopleSetup(session.diceSkillAssignments, session.unlockedSkillIds);
     if (_inker) {
       inkerEdgeApi = _edgeApi = InkerEdgeApi(
           edge: () => _inkerEdge,

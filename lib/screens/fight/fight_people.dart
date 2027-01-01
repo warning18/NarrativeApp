@@ -17,11 +17,13 @@ typedef _PeoplePreview = ({
   int heal,
   int guard,
   int ink,
+  bool pierce,
 });
 
-/// Whom a people blow lands on: the strike's foe, every foe, or the first
-/// foe standing (the ranger's arrow as the next turn opens).
-enum _PeopleReach { target, all, first }
+/// Whom a people blow lands on: the strike's foe, every foe, the first foe
+/// standing (the ranger's arrow as the next turn opens, the volley's first),
+/// or every foe but the first (the volley's others).
+enum _PeopleReach { target, all, first, rest }
 
 /// The face the swell's and the debt's blows land as (no keyword, no
 /// splash).
@@ -36,7 +38,8 @@ const _peopleBlowFace = DiceFaceResult(
 extension _FightPeople on _FightScreenState {
   /// The hero's people skill among [assignments] (every die's), its rule's
   /// state, and the screens' read-only handle (a Tower fight only).
-  void _peopleSetup(Map<String, Map<String, String>> assignments) {
+  void _peopleSetup(
+      Map<String, Map<String, String>> assignments, Iterable<String> unlocked) {
     if (!widget.modifiers.tower) return;
     for (final faces in assignments.values) {
       for (final id in faces.values) {
@@ -47,9 +50,9 @@ extension _FightPeople on _FightScreenState {
         return;
       }
     }
-    // A card covers the troll's face: its sky still turns, each turn.
-    final hero = _party.where((m) => m.isPlayer).firstOrNull;
-    for (final id in hero?.unlockedSkillIds ?? const <String>[]) {
+    // A card covers the troll's face: its sky still turns, each turn (the
+    // session's skills: the party is not set up yet).
+    for (final id in unlocked) {
       if (peopleRuleOfSkillId(id) != PeopleRule.troll) continue;
       _peopleOpen(PeopleRule.troll, id).covered = true;
       _peopleApiOpen(id);
@@ -137,7 +140,11 @@ extension _FightPeople on _FightScreenState {
                   ? 'people_vow_made_cleric_log'
                   : p.mage
                       ? 'people_vow_made_mage_log'
-                      : 'people_vow_made_log'),
+                      : p.rogue
+                          ? 'people_vow_made_rogue_log'
+                          : p.ranger
+                              ? 'people_vow_made_ranger_log'
+                              : 'people_vow_made_log'),
           _LogKind.info));
       _peopleTick.value++;
       return;
@@ -581,7 +588,11 @@ extension _FightPeople on _FightScreenState {
                   lang,
                   cast.inkLoss > 0
                       ? 'people_spark_explode_log'
-                      : 'people_explode_log')
+                      : p.ranger
+                          ? 'people_crossbow_explode_log'
+                          : p.rogue
+                              ? 'people_stink_explode_log'
+                              : 'people_explode_log')
               .replaceAll('{n}', '${cast.explosion}'),
           _LogKind.playerDamage));
     }
@@ -621,6 +632,17 @@ extension _FightPeople on _FightScreenState {
     final own =
         face.type == 'Skill' && peopleBaseSkillId(face.linkedSkillID) != null;
     var bonus = 0, cost = 0, heal = 0, guard = 0, ink = 0;
+    var pierce = false;
+    // By day the troll's guard blocks more (fight_rounds: dayGuardNow).
+    if (face.type == 'Defend' && result.blockAmount > 0) {
+      guard += p.dayGuardNow;
+    }
+    // The ranger troll's readied shot rides this blow: harder, through
+    // guard (not the face that readied it).
+    if (p.readiedNow && dealt > 0) {
+      bonus += peopleReadiedShot;
+      pierce = true;
+    }
     final blows = <(int, String, bool, _PeopleReach)>[];
     final target = _strikeTargetFor(hero);
     // An armed promise meets this face, as _peopleVow judges it (the
@@ -651,6 +673,27 @@ extension _FightPeople on _FightScreenState {
     if (p.rogue && dealt > 0) bonus += p.wordBonusPending;
     // By night the troll's strike deals more (fight_rounds: strikeBonus).
     if (dealt > 0) bonus += p.nightStrikeNow;
+    // The troll's night: the ranger's volley on every foe (the night's
+    // bonus on the first), the rogue's three blades (told on the one foe;
+    // at random among several, not told).
+    if (own && p.rule == PeopleRule.troll && p.night) {
+      final standing = _peopleFoesStanding;
+      if (p.ranger) {
+        final volley = peopleVolleyOn(standing);
+        blows.add(
+            (volley + p.nightStrikeNow, 'None', false, _PeopleReach.first));
+        blows.add((volley, 'None', false, _PeopleReach.rest));
+      } else if (p.rogue && standing == 1) {
+        for (var h = 0; h < peopleTwoFacesHits; h++) {
+          blows.add((
+            peopleTwoFacesHit + (h == 0 ? p.nightStrikeNow : 0),
+            'None',
+            false,
+            _PeopleReach.target
+          ));
+        }
+      }
+    }
     if (own && p.rule == PeopleRule.naga) {
       if (p.ranger) {
         blows.add((p.swellHitNow, 'Earth', false, _PeopleReach.all));
@@ -680,6 +723,7 @@ extension _FightPeople on _FightScreenState {
       cost += min(p.debtBorrowNext, max(0, hero.currentHealth - 1));
     }
     if (bonus == 0 &&
+        !pierce &&
         cost == 0 &&
         heal == 0 &&
         guard == 0 &&
@@ -694,6 +738,7 @@ extension _FightPeople on _FightScreenState {
       heal: heal,
       guard: guard,
       ink: ink,
+      pierce: pierce,
     );
   }
 
@@ -713,6 +758,7 @@ extension _FightPeople on _FightScreenState {
       final foes = switch (reach) {
         _PeopleReach.all => standing,
         _PeopleReach.first => [standing.firstOrNull],
+        _PeopleReach.rest => standing.skip(1).toList(),
         _PeopleReach.target => [
             (health[target.key] ?? 0) > 0 ? target : standing.firstOrNull
           ],
