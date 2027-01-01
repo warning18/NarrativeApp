@@ -3,6 +3,7 @@
 // button's icon, a plate's status row, the hero's bar), explained in the
 // plate's panel; nothing without Core's view; the giants' page too.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -62,6 +63,24 @@ Future<Scene> _open(WidgetTester t, HeritageView? view,
 bool _has(String k) => keyed((key) => key == k).evaluate().isNotEmpty;
 
 void main() {
+  test('the six PixelLab signs and their struck twins, in whole device pixels',
+      () {
+    for (final name in ['sword', 'target', 'shield', 'hand', 'quill', 'wave']) {
+      for (final broken in ['', '_broken']) {
+        expect(
+            File('$heritageSignDir/sign_$name$broken.png').existsSync(), isTrue,
+            reason: '$name$broken');
+      }
+    }
+    for (final dpr in [1.0, 2.0, 2.625, 2.75, 3.0, 3.5]) {
+      final side = HeritageSign.sideOf(16, dpr);
+      final px = side * dpr;
+      // 24 picture pixels, each a whole number of device pixels.
+      expect(px / 24, closeTo((px / 24).roundToDouble(), 1e-9), reason: '$dpr');
+      expect(side, inInclusiveRange(12, 24), reason: '$dpr');
+    }
+  });
+
   testWidgets('no view, no sign', (t) async {
     await _open(t, null);
     for (final k in [
