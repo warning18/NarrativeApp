@@ -1,7 +1,7 @@
-// The Tower's brutalist plates of floors 1-10 (2.10.566, the user's yes of
+// The Tower's brutalist plates of its 30 floors (2.10.566, the user's yes of
 // 1 January 2027): the Roots 1-4 and the Wells 6-9, crushing on odd floors
 // and immense on even ones, the zone's bonfire room on the floor page; the
-// wardens keep their plates under the zone's tone; 11-30 unchanged; every
+// wardens and bosses keep their plates under the zone's tone; every
 // plate drawn with its floor where the page's figures stand.
 import 'dart:io';
 
@@ -12,7 +12,7 @@ import 'package:narrative_data_app/widgets/fight_plates.dart';
 import 'package:narrative_data_app/widgets/tower_brutal_plates.dart';
 
 void main() {
-  test('each floor 1-10 has its plate; the wardens and 11-30 keep theirs', () {
+  test('each floor has its plate; the wardens and bosses keep theirs', () {
     final was = simpleFightPage;
     simpleFightPage = true;
     addTearDown(() => simpleFightPage = was);
@@ -24,21 +24,33 @@ void main() {
     expect(fight(7), '$towerBrutalDir/wells_crushing.png');
     expect(fight(5), isNull);
     expect(fight(10), isNull);
-    expect(fight(11), isNot(startsWith(towerBrutalDir)));
+    expect(fight(11), '$towerBrutalDir/galleries_crushing.png');
+    expect(fight(16), '$towerBrutalDir/shaft_vast.png');
+    expect(fight(29), '$towerBrutalDir/crown_crushing.png');
+    for (final f in [15, 20, 25, 30]) {
+      expect(fight(f), isNot(startsWith(towerBrutalDir)), reason: '$f');
+    }
     expect(simpleFightPlate(floor: 2, descent: true),
         isNot(startsWith(towerBrutalDir)));
     expect(towerBrutalRoom(4), '$towerBrutalDir/roots_bonfire.png');
     expect(towerBrutalRoom(9), '$towerBrutalDir/wells_bonfire.png');
-    for (final f in [5, 10, 11, 30]) {
+    expect(towerBrutalRoom(27), '$towerBrutalDir/crown_bonfire.png');
+    for (final f in [5, 10, 15, 20, 25, 30, 31]) {
       expect(towerBrutalRoom(f), isNull, reason: '$f');
     }
     expect(towerBrutalTone(5), isNotNull);
     expect(towerBrutalTone(10), isNotNull);
-    expect(towerBrutalTone(11), isNull);
+    for (final f in [15, 20, 25, 30]) {
+      expect(towerBrutalTone(f), isNotNull, reason: '$f');
+    }
+    expect(towerBrutalTone(31), isNull);
   });
 
   test('every plate is there, with its floor row, inside the picture', () {
-    for (final f in [1, 2, 3, 4, 6, 7, 8, 9]) {
+    for (final f in [
+      for (var f = 1; f <= 30; f++)
+        if (f % 5 != 0) f
+    ]) {
       for (final asset in [
         simpleFightPlateOf(f),
         towerBrutalRoom(f)!,

@@ -123,7 +123,7 @@ const Map<String, FarFloor> _farFloor = {
   'gen_d4': (y: 178 / 320, left: 46 / 180, right: 129 / 180, three: null),
   'descent_hall': (y: .72, left: .38, right: .62, three: null),
   'descent_nave': (y: .75, left: .30, right: .70, three: null),
-  // The brutalist plates of floors 1-10 (tower_brutal_plates.dart): the foes
+  // The brutalist plates of the 30 floors (tower_brutal_plates.dart): the foes
   // keep the stand of Art's page plates, and the plate is drawn with its own
   // floor under their feet (anchor B), its free floor about the same width.
   'roots_crushing': (
@@ -140,6 +140,44 @@ const Map<String, FarFloor> _farFloor = {
     three: null
   ),
   'wells_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'galleries_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'galleries_vast': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'shaft_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'shaft_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
+  'outerwall_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'outerwall_vast': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'crown_crushing': (
+    y: 178 / 320,
+    left: 46 / 180,
+    right: 134 / 180,
+    three: null
+  ),
+  'crown_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
 };
 
 /// The far floor of the plate at [asset] (its file name, no extension).
