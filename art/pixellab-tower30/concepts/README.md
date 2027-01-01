@@ -7,3 +7,6 @@ Honest reading: the mood and the scale work (roots, cracked masonry, thread of l
 
 ## Floors 1-10 (user: "Great for the new brutalists backgrounds", 125 cap), recipe + phone cut, one call each
 `raw/brut_roots_vast.png`, `brut_roots_crush.png`, `brut_wells_vast.png`, `brut_roots_bonfire.png` (25 each = 100; balance 824.75 -> 724.75 with the one sign try in between). The Wells bonfire room (25) is NOT bought, waiting for the Manager. Sheet `../sheet_floors1-10_true_scale.png` (fit to width, foes' feet 450 dp, hero's 590 dp, with the Wells tunnel).
+
+## Hand finishing of floors 1-10 (free)
+`raw/brut_wells_vast_clean.png` (all orange speckle removed, grey-green stone kept), `brut_wells_vast_shift.png` (clean plate shifted up 110 rows, bottom extended by mirroring the last 110 rows: floor edge at about row 410; a mirror seam shows as a hexagonal slab), `brut_wells_vast_causeway.png` (a painted causeway between rows 405-520: reads as pasted, not recommended), `brut_roots_vast_scale.png` (a thread stair of one-pixel steps in the far opening and nine one-pixel amber lit openings), `brut_roots_bonfire_calm.png` (the speckle in the upper blocks flattened by a mode filter to flat rust stains).
