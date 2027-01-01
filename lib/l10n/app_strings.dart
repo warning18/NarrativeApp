@@ -17696,6 +17696,124 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: {n} à tous, à vous aussi, et vous perdez {i} d’encre.',
   },
+  'goblin_trigger': {AppLanguage.en: 'Trigger', AppLanguage.fr: 'Déclencher'},
+  'goblin_parts': {AppLanguage.en: 'Parts', AppLanguage.fr: 'Composants'},
+  'goblin_parts_of': {
+    AppLanguage.en: '{n} of {m}',
+    AppLanguage.fr: '{n} sur {m}'
+  },
+  'goblin_part_one': {
+    AppLanguage.en: '{n} part',
+    AppLanguage.fr: '{n} composant'
+  },
+  'goblin_part_many': {
+    AppLanguage.en: '{n} parts',
+    AppLanguage.fr: '{n} composants'
+  },
+  'goblin_now': {
+    AppLanguage.en: 'Trigger now',
+    AppLanguage.fr: 'Déclencher maintenant'
+  },
+  'goblin_backfire_now': {
+    AppLanguage.en: 'Backfire now',
+    AppLanguage.fr: 'Contrecoup maintenant'
+  },
+  'goblin_pays': {
+    AppLanguage.en: 'Trigger pays',
+    AppLanguage.fr: 'Déclencher paie'
+  },
+  'goblin_all_parts': {
+    AppLanguage.en: 'all {n} parts',
+    AppLanguage.fr: 'les {n} composants'
+  },
+  'goblin_by_parts': {
+    AppLanguage.en: 'by parts',
+    AppLanguage.fr: 'par composants'
+  },
+  'goblin_weapon_boom_hammer': {
+    AppLanguage.en: 'Boom Hammer',
+    AppLanguage.fr: 'Marteau-Boum'
+  },
+  'goblin_weapon_auto_crossbow': {
+    AppLanguage.en: 'Auto-Crossbow',
+    AppLanguage.fr: 'Arbalète auto'
+  },
+  'goblin_weapon_stink_bomb': {
+    AppLanguage.en: 'Stink Bomb',
+    AppLanguage.fr: 'Bombe puante'
+  },
+  'goblin_weapon_healing_machine': {
+    AppLanguage.en: 'Healing Machine',
+    AppLanguage.fr: 'Machine à soigner'
+  },
+  'goblin_weapon_ink_pump': {
+    AppLanguage.en: 'Ink Pump',
+    AppLanguage.fr: 'Pompe à encre'
+  },
+  'goblin_g_damage': {
+    AppLanguage.en: '{n} damage',
+    AppLanguage.fr: '{n} dégâts'
+  },
+  'goblin_g_arrows': {
+    AppLanguage.en: '{n} arrows × {d}',
+    AppLanguage.fr: '{n} flèches × {d}'
+  },
+  'goblin_g_poison': {
+    AppLanguage.en: '{n} poison on all foes',
+    AppLanguage.fr: '{n} de poison sur tous les ennemis'
+  },
+  'goblin_g_heal': {AppLanguage.en: 'heals {n}', AppLanguage.fr: 'soigne {n}'},
+  'goblin_g_ink': {AppLanguage.en: '{n} ink', AppLanguage.fr: '{n} d’encre'},
+  'goblin_x_breaks_guard': {
+    AppLanguage.en: 'breaks guard',
+    AppLanguage.fr: 'brise la garde'
+  },
+  'goblin_x_stuns': {AppLanguage.en: 'stuns', AppLanguage.fr: 'étourdit'},
+  'goblin_x_spills': {AppLanguage.en: 'spills over', AppLanguage.fr: 'déborde'},
+  'goblin_x_pierces': {AppLanguage.en: 'pierces', AppLanguage.fr: 'transperce'},
+  'goblin_x_weaken': {
+    AppLanguage.en: 'weakens {n}%',
+    AppLanguage.fr: 'affaiblit de {n} %'
+  },
+  'goblin_x_cleanses': {AppLanguage.en: 'cleanses', AppLanguage.fr: 'purifie'},
+  'goblin_x_block': {
+    AppLanguage.en: 'block {n}',
+    AppLanguage.fr: 'blocage {n}'
+  },
+  'goblin_x_spell': {
+    AppLanguage.en: 'next spell +{n}',
+    AppLanguage.fr: 'prochain sort +{n}'
+  },
+  'goblin_x_stat': {AppLanguage.en: '{s} +{n}', AppLanguage.fr: '{s} +{n}'},
+  'goblin_c_hurt': {
+    AppLanguage.en: 'you lose {n} health',
+    AppLanguage.fr: 'vous perdez {n} de santé'
+  },
+  'goblin_c_halves_guard': {
+    AppLanguage.en: 'your next guard is halved',
+    AppLanguage.fr: 'votre prochaine garde est réduite de moitié'
+  },
+  'goblin_c_aim': {
+    AppLanguage.en: 'you lose {n} Aim',
+    AppLanguage.fr: 'vous perdez {n} de Visée'
+  },
+  'goblin_c_self_poison': {
+    AppLanguage.en: '{n} poison on you',
+    AppLanguage.fr: '{n} de poison sur vous'
+  },
+  'goblin_c_foes_healed': {
+    AppLanguage.en: 'foes heal {n}',
+    AppLanguage.fr: 'les ennemis se soignent de {n}'
+  },
+  'goblin_c_ink_lost': {
+    AppLanguage.en: 'you lose {n} ink',
+    AppLanguage.fr: 'vous perdez {n} d’encre'
+  },
+  'goblin_c_weak': {
+    AppLanguage.en: 'you are weakened',
+    AppLanguage.fr: 'vous êtes affaibli'
+  },
+  'goblin_risk_word': {AppLanguage.en: 'risk', AppLanguage.fr: 'risque'},
   'heritage_debt_line_cleric': {
     AppLanguage.en:
         'You borrowed {d} health: the enemy you mark shares your wounds. Win the fight and the whole debt is repaid.',

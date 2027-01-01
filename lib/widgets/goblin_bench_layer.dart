@@ -1,0 +1,103 @@
+// The goblin's bench and its two shots as one layer of the fight page's stage
+// (UX, 2.10.567): [GoblinBench] beside the hero, [GoblinMomentFx] over the
+// stage, the tap's card and the long press's table. The page builds the
+// data and the words; this only puts them on screen.
+import 'package:flutter/material.dart';
+
+import 'goblin_machine_bench.dart';
+import 'goblin_moment_fx.dart';
+
+class GoblinBenchLayer extends StatefulWidget {
+  const GoblinBenchLayer({
+    super.key,
+    required this.data,
+    required this.trigger,
+    required this.onTrigger,
+    required this.left,
+    required this.bottom,
+    required this.hero,
+    required this.foeAt,
+    required this.cardTitle,
+    required this.nowRows,
+    required this.tableTitle,
+    required this.tableRows,
+    this.pipsBelow = false,
+  });
+
+  final GoblinBenchData data;
+  final String trigger;
+  final VoidCallback onTrigger;
+
+  /// The bench's box (its left and its bottom edge) in the stage, and the
+  /// hero's middle.
+  final double left, bottom;
+  final Offset hero;
+
+  /// The aimed foe's middle and feet now (stage coordinates), or null.
+  final Offset? Function() foeAt;
+
+  final String cardTitle, tableTitle;
+  final List<GoblinBenchRow> Function() nowRows;
+  final List<GoblinBenchRow> Function() tableRows;
+
+  /// The squares go under the machine (a short screen: over it they would
+  /// touch the foes' feet).
+  final bool pipsBelow;
+
+  @override
+  State<GoblinBenchLayer> createState() => _GoblinBenchLayerState();
+}
+
+class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
+  final GlobalKey _machine = GlobalKey();
+  Offset? _foe;
+
+  Rect? _anchor() {
+    final box = _machine.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  void _card(Widget Function() card) {
+    final a = _anchor();
+    if (a != null) showGoblinBenchCard(context, a, card());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.data;
+    return LayoutBuilder(builder: (context, c) {
+      final benchTop = c.maxHeight - widget.bottom - (GoblinBench.picture + 14);
+      final foot = Offset(widget.left + GoblinBench.picture / 2,
+          benchTop + 14 + GoblinBench.picture - 4);
+      return Stack(clipBehavior: Clip.none, children: [
+        Positioned.fill(
+            child: GoblinMomentFx(
+                shotSerial: d.shotSerial,
+                backfired: d.lastBackfired,
+                picture:
+                    'assets/visuals/goblin_weapons/${d.weaponId}_${d.shotParts.clamp(1, 7)}.png',
+                bench: foot,
+                hero: widget.hero,
+                foe: _foe ?? widget.foeAt())),
+        Positioned(
+            left: widget.left,
+            bottom: widget.bottom,
+            child: GoblinBench(
+                data: d,
+                trigger: widget.trigger,
+                pipsBelow: widget.pipsBelow,
+                machineKey: _machine,
+                onTrigger: () {
+                  // The foe it lands on is where the aimed one stands now.
+                  _foe = widget.foeAt();
+                  widget.onTrigger();
+                },
+                onTap: () => _card(() => GoblinBenchCard(
+                    title: widget.cardTitle, rows: widget.nowRows())),
+                onLongPress: () => _card(() => GoblinBenchCard(
+                    title: widget.tableTitle, rows: widget.tableRows())))),
+      ]);
+    });
+  }
+}

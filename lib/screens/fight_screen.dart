@@ -1,5 +1,7 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
+import '../widgets/goblin_bench_layer.dart';
+import '../widgets/goblin_machine_bench.dart';
 import '../data/tower/tower_oath_terms.dart'
     show
         TowerOath,
@@ -264,6 +266,7 @@ part 'fight/fight_dice_rules.dart';
 part 'fight/fight_effects.dart';
 part 'fight/fight_effects_rows.dart';
 part 'fight/fight_heritage.dart';
+part 'fight/fight_goblin_bench.dart';
 part 'fight/fight_enemy_turn.dart';
 part 'fight/fight_goals.dart';
 part 'fight/fight_ground.dart';

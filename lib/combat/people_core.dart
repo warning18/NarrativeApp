@@ -1083,9 +1083,11 @@ class PeopleFightApi {
     required this.targetKey,
     required this.swellExtra,
     this.heroPreview = _noHeroPreview,
+    this.fire = _noFire,
   });
 
   static PeopleHeroPreview? _noHeroPreview() => null;
+  static void _noFire() {}
 
   final PeopleFight state;
   final Listenable changes;
@@ -1112,6 +1114,10 @@ class PeopleFightApi {
   /// [PeopleFight.spellDiscountPending] off its cost (the spell buttons
   /// count both already).
   final PeopleHeroPreview? Function() heroPreview;
+
+  /// The goblin's Trigger (rules 40): fires the machine once this turn (the
+  /// fight fills it in; the button only calls it).
+  final void Function() fire;
 }
 
 /// Set by the fight screen while a fight with a people skill is open.

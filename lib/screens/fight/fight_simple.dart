@@ -472,6 +472,8 @@ extension _FightSimple on _FightScreenState {
       // now: the user found it split the screen; nothing else depends on it).
       if (fightSlantLine) FightSlantCut(midY: _farOf(box) + 26),
       ..._simplePlates(box, pad, dieZone, aimed, heroBlow, preview, items),
+      // The goblin's weapon beside the hero (2.10.567; goblin_machine.dart).
+      ..._goblinStage(box, pad),
       // Allies keep their thin line (no plate yet).
       for (final m in _party.where((m) => !m.isPlayer))
         _SimpleFollow(

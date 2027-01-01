@@ -1,0 +1,211 @@
+part of '../fight_screen.dart';
+
+/// The goblin's weapon on the simple fight page (UX, 2.10.567; the rule is
+/// Core's, goblin_machine.dart): the bench beside the hero, Trigger, the
+/// risk, the card a tap opens and the table a long press opens, and the two
+/// shots drawn over the stage. Drawn only while the rule gives the hero a
+/// machine (rules 40); the drawing is lib/widgets/goblin_bench_layer.dart.
+extension _FightGoblinBench on _FightScreenState {
+  /// The machine of the hero's fight, or null (not a goblin, an older
+  /// climb, the story, a won fight).
+  GoblinMachine? _goblinMachine() {
+    if (!widget.modifiers.tower || _over || _winClears) return null;
+    return peopleFightApi?.state.machine;
+  }
+
+  static String _goblinWeaponOf(String calling) => switch (calling) {
+        'ranger' => 'auto_crossbow',
+        'rogue' => 'stink_bomb',
+        'cleric' => 'healing_machine',
+        'mage' => 'ink_pump',
+        _ => 'boom_hammer',
+      };
+
+  GoblinShotKind _goblinKindOf(GoblinFigure f) => switch (f) {
+        GoblinFigure.damage => GoblinShotKind.damage,
+        GoblinFigure.arrows => GoblinShotKind.arrows,
+        GoblinFigure.poison => GoblinShotKind.poison,
+        GoblinFigure.heal => GoblinShotKind.heal,
+        GoblinFigure.ink => GoblinShotKind.ink,
+      };
+
+  GoblinBenchData _goblinData(GoblinMachine m, bool canFire) {
+    final (kind, figure) = m.shotOf(backfired: false).headline;
+    final last = m.lastShot;
+    return GoblinBenchData(
+        weaponId: _goblinWeaponOf(m.calling),
+        parts: m.parts,
+        maxParts: m.maxParts,
+        riskNow: m.riskNow,
+        canFire: canFire,
+        kind: _goblinKindOf(kind),
+        figure: figure,
+        gainSerial: m.gainSerial,
+        lastGain: max(1, m.lastGain),
+        shotParts: last?.parts ?? 1,
+        shotSerial: m.shotSerial,
+        lastBackfired: last?.backfired ?? false);
+  }
+
+  /// The headline in words: "16 damage", "3 arrows × 4", "5 poison ...".
+  String _goblinFigureText(GoblinShot s) {
+    String t(String key, Map<String, Object> v) {
+      var out = tr(ref, key);
+      v.forEach((k, x) => out = out.replaceAll('{$k}', '$x'));
+      return out;
+    }
+
+    final (kind, figure) = s.headline;
+    return switch (kind) {
+      GoblinFigure.damage => t('goblin_g_damage', {'n': figure}),
+      GoblinFigure.arrows =>
+        t('goblin_g_arrows', {'n': s.arrows, 'd': s.arrowDamage}),
+      GoblinFigure.poison => t('goblin_g_poison', {'n': figure}),
+      GoblinFigure.heal => t('goblin_g_heal', {'n': figure}),
+      GoblinFigure.ink => t('goblin_g_ink', {'n': figure}),
+    };
+  }
+
+  /// What a shot adds to its figure, in words (the extras), without the
+  /// headline; and what a backfire costs the hero.
+  String _goblinExtras(GoblinShot s) {
+    String t(String key, Object n) => tr(ref, key).replaceAll('{n}', '$n');
+    String stat(String key, int n) => tr(ref, 'goblin_x_stat')
+        .replaceAll('{s}', tr(ref, key))
+        .replaceAll('{n}', '$n');
+    return [
+      if (s.breaksGuard) tr(ref, 'goblin_x_breaks_guard'),
+      if (s.stuns) tr(ref, 'goblin_x_stuns'),
+      if (s.spills) tr(ref, 'goblin_x_spills'),
+      if (s.pierces) tr(ref, 'goblin_x_pierces'),
+      if (s.weaken > 0) t('goblin_x_weaken', s.weaken),
+      if (s.cleanses) tr(ref, 'goblin_x_cleanses'),
+      if (s.block > 0) t('goblin_x_block', s.block),
+      if (s.spellBonus > 0) t('goblin_x_spell', s.spellBonus),
+      if (s.strength > 0) stat('strength_label', s.strength),
+      if (s.dexterity > 0) stat('dexterity_label', s.dexterity),
+      if (s.wisdom > 0) stat('wisdom_label', s.wisdom),
+    ].join(', ');
+  }
+
+  String _goblinCosts(GoblinShot s) {
+    String t(String key, Object n) => tr(ref, key).replaceAll('{n}', '$n');
+    return [
+      if (s.hurt > 0) t('goblin_c_hurt', s.hurt),
+      if (s.halvesGuard) tr(ref, 'goblin_c_halves_guard'),
+      if (s.aimLost > 0) t('goblin_c_aim', s.aimLost),
+      if (s.selfPoison > 0) t('goblin_c_self_poison', s.selfPoison),
+      if (s.foesHealed > 0) t('goblin_c_foes_healed', s.foesHealed),
+      if (s.inkLost > 0 && s.inkLost < 99) t('goblin_c_ink_lost', s.inkLost),
+      if (s.strength < 0) tr(ref, 'goblin_c_weak'),
+    ].join(', ');
+  }
+
+  String _goblinPartsText(int n) =>
+      tr(ref, n == 1 ? 'goblin_part_one' : 'goblin_part_many')
+          .replaceAll('{n}', '$n');
+
+  List<GoblinBenchRow> _goblinNowRows(GoblinMachine m) {
+    final now = m.shotOf(backfired: false);
+    final back = m.shotOf(backfired: true);
+    final extras = _goblinExtras(now);
+    final costs = _goblinCosts(back);
+    return [
+      (
+        label: tr(ref, 'goblin_parts'),
+        value: tr(ref, 'goblin_parts_of')
+            .replaceAll('{n}', '${m.parts}')
+            .replaceAll('{m}', '${m.maxParts}'),
+        lit: false
+      ),
+      (label: tr(ref, 'goblin_now'), value: _goblinFigureText(now), lit: true),
+      if (extras.isNotEmpty) (label: '', value: extras, lit: false),
+      (
+        label: tr(ref, 'goblin_backfire_now'),
+        value: '${m.riskNow} %',
+        lit: true
+      ),
+      if (costs.isNotEmpty) (label: '', value: costs, lit: false),
+      (
+        label: tr(ref, 'goblin_pays'),
+        value: tr(ref, 'goblin_all_parts').replaceAll('{n}', '${m.parts}'),
+        lit: false
+      ),
+    ];
+  }
+
+  List<GoblinBenchRow> _goblinTableRows(GoblinMachine m) => [
+        for (var i = 1; i <= m.maxParts; i++)
+          (
+            label: _goblinPartsText(i),
+            value: '${m.shotAt(i, backfired: false).headline.$2}   '
+                '${m.riskAt(i)} %',
+            lit: i == m.parts
+          ),
+      ];
+
+  /// The bench and its shots, in the stage (after the plates): beside the
+  /// hero, its foot a little above his plate.
+  List<Widget> _goblinStage(Size box, EdgeInsets pad) {
+    // Listens to the rule's ticks: the machine may come and its parts grow
+    // between two page builds.
+    final api = peopleFightApi;
+    if (!widget.modifiers.tower || api == null) return const [];
+    if (api.state.rule != PeopleRule.goblin) return const [];
+    final sc = _sceneScales(box);
+    final far = _farOf(box);
+    final heroFeet =
+        box.height - pad.bottom - _dieZoneOf(box) - _heroGapOf(box);
+    final halfWidth = _nativeHero()?.halfWidth ??
+        heroHalfWidthPx(heroIdsOf(context).race, heroIdsOf(context).calling);
+    // The hero's plate (fight_simple.dart's): its left edge and its bottom.
+    final plateLeft = box.width * .22 + halfWidth * sc.k + 4;
+    final plateBottom = min(max(heroFeet - 18 * sc.k, far + 70), heroFeet);
+    final compact = box.height < 700;
+    final below = compact ? 10.0 : 0.0;
+    // The machine's foot stands 57 dp over the plate's bottom edge (46 on a
+    // short screen, where the squares go under it and Trigger stays clear of
+    // the foes' feet); the picture's last three rows are under it.
+    final lift = compact ? 46.0 : 57.0;
+    final bottom = box.height - (plateBottom - (lift - 4) + below);
+    final foes = _enemies;
+    final spots = _foeSpots(box);
+    final hero = Offset(box.width * .22, heroFeet - 24);
+    return [
+      ValueListenableBuilder<int>(
+          valueListenable: _peopleTick,
+          builder: (context, _, __) {
+            final m = _goblinMachine();
+            if (m == null) return const SizedBox.shrink();
+            final turn = _awaitingDecision && !_rolling && !_over;
+            return Positioned.fill(
+                child: GoblinBenchLayer(
+                    data: _goblinData(m, m.canFire && turn),
+                    trigger: tr(ref, 'goblin_trigger'),
+                    onTrigger: api.fire,
+                    left: plateLeft,
+                    bottom: bottom,
+                    hero: hero,
+                    pipsBelow: compact,
+                    foeAt: () {
+                      final key = api.targetKey();
+                      for (final (i, e) in foes.indexed) {
+                        if (e.key == key && i < spots.length) {
+                          return Offset(spots[i].cx, spots[i].feetY);
+                        }
+                      }
+                      return foes.isEmpty || spots.isEmpty
+                          ? null
+                          : Offset(spots.first.cx, spots.first.feetY);
+                    },
+                    cardTitle:
+                        tr(ref, 'goblin_weapon_${_goblinWeaponOf(m.calling)}'),
+                    nowRows: () => _goblinNowRows(m),
+                    tableTitle:
+                        '${tr(ref, 'goblin_weapon_${_goblinWeaponOf(m.calling)}')}: '
+                        '${tr(ref, 'goblin_by_parts')}',
+                    tableRows: () => _goblinTableRows(m)));
+          }),
+    ];
+  }
+}

@@ -32,6 +32,7 @@ class GoblinBenchData {
     required this.figure,
     this.gainSerial = 0,
     this.lastGain = 1,
+    this.shotParts = 1,
     this.shotSerial = 0,
     this.lastBackfired = false,
   });
@@ -55,6 +56,9 @@ class GoblinBenchData {
   /// Counters that go up when a part is gained / the weapon fires, so each
   /// moment plays once; [lastBackfired] says how the last shot went.
   final int gainSerial, shotSerial, lastGain;
+
+  /// The parts the last shot spent (the picture that comes down).
+  final int shotParts;
   final bool lastBackfired;
 }
 
@@ -169,6 +173,8 @@ class GoblinBench extends StatefulWidget {
     required this.onTrigger,
     required this.onTap,
     required this.onLongPress,
+    this.pipsBelow = false,
+    this.machineKey,
   });
 
   final GoblinBenchData data;
@@ -176,6 +182,12 @@ class GoblinBench extends StatefulWidget {
   /// The button's word ("Trigger" / "Déclencher").
   final String trigger;
   final VoidCallback onTrigger, onTap, onLongPress;
+
+  /// The squares go under the machine, not over it (a short screen).
+  final bool pipsBelow;
+
+  /// Lets the page find the machine's place (for the card).
+  final Key? machineKey;
 
   /// The picture's square (art px = dp) and the column the mass is centred on.
   static const double picture = 96;
@@ -215,13 +227,13 @@ class _GoblinBenchState extends State<GoblinBench>
     final pipsWidth = d.maxParts * pipSize + (d.maxParts - 1) * pipGap;
     return SizedBox(
         key: const Key('goblin_bench'),
-        width: GoblinBench.pillLeft + 120,
-        height: GoblinBench.picture + 14,
+        width: GoblinBench.pillLeft + 130,
+        height: GoblinBench.picture + 14 + (widget.pipsBelow ? 10 : 0),
         child: Stack(clipBehavior: Clip.none, children: [
           // The squares, centred over the weapon (column 48).
           Positioned(
               left: GoblinBench.picture / 2 - pipsWidth / 2,
-              top: 0,
+              top: widget.pipsBelow ? 14 + GoblinBench.picture - 2 : 0,
               child: Row(key: const Key('goblin_pips'), children: [
                 for (var i = 0; i < d.maxParts; i++)
                   Padding(
@@ -258,33 +270,35 @@ class _GoblinBenchState extends State<GoblinBench>
               top: 14,
               width: GoblinBench.picture,
               height: GoblinBench.picture,
-              child: GestureDetector(
-                  key: const Key('goblin_machine'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onTap,
-                  onLongPress: widget.onLongPress,
-                  child: AnimatedBuilder(
-                      animation: _pulse,
-                      builder: (context, _) {
-                        final t = _pulse.value;
-                        final flash = t == 0 || t == 1 ? 0.0 : sin(t * pi);
-                        Widget img = Image.asset(_picture(d),
-                            filterQuality: FilterQuality.none,
-                            gaplessPlayback: true,
-                            width: GoblinBench.picture,
-                            height: GoblinBench.picture);
-                        if (flash > 0) {
-                          img = ColorFiltered(
-                              colorFilter: ColorFilter.mode(
-                                  fxPaper.withValues(alpha: .55 * flash),
-                                  BlendMode.srcATop),
-                              child: img);
-                        }
-                        return Opacity(
-                            opacity: d.parts == 0 ? .2 : 1,
-                            child: Transform.translate(
-                                offset: Offset(0, -2 * flash), child: img));
-                      }))),
+              child: KeyedSubtree(
+                  key: widget.machineKey,
+                  child: GestureDetector(
+                      key: const Key('goblin_machine'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onTap,
+                      onLongPress: widget.onLongPress,
+                      child: AnimatedBuilder(
+                          animation: _pulse,
+                          builder: (context, _) {
+                            final t = _pulse.value;
+                            final flash = t == 0 || t == 1 ? 0.0 : sin(t * pi);
+                            Widget img = Image.asset(_picture(d),
+                                filterQuality: FilterQuality.none,
+                                gaplessPlayback: true,
+                                width: GoblinBench.picture,
+                                height: GoblinBench.picture);
+                            if (flash > 0) {
+                              img = ColorFiltered(
+                                  colorFilter: ColorFilter.mode(
+                                      fxPaper.withValues(alpha: .55 * flash),
+                                      BlendMode.srcATop),
+                                  child: img);
+                            }
+                            return Opacity(
+                                opacity: d.parts == 0 ? .2 : 1,
+                                child: Transform.translate(
+                                    offset: Offset(0, -2 * flash), child: img));
+                          })))),
           if (d.parts > 0) ...[
             // Trigger: flat red, the figure and what it is; dim when it cannot.
             Positioned(
@@ -300,7 +314,6 @@ class _GoblinBenchState extends State<GoblinBench>
                             height: 30,
                             padding: const EdgeInsets.symmetric(horizontal: 9),
                             color: fxRed,
-                            alignment: Alignment.center,
                             child:
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                               Text('${widget.trigger} ${d.figure}',
