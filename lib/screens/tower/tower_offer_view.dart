@@ -231,7 +231,9 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
       return TowerCardText(
           tr(ref, 'tower_kind_goblin'),
           tr(ref, 'tower_goblin_${reward.id}_name'),
-          tr(ref, 'tower_goblin_${reward.id}_text'));
+          // It comes on top of the table's cards: said on the card itself.
+          '${tr(ref, 'tower_goblin_${reward.id}_text')} '
+          '${tr(ref, 'tower_goblin_comes_with')}');
     case TowerRewardKind.fuse:
       final inputs = [
         for (final id

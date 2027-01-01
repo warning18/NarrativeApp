@@ -245,9 +245,24 @@ extension _FightGoblin on _FightScreenState {
     final block = shot.block;
     if (shot.heal > 0) {
       final healed = min(shot.heal, hero.maxHealth - hero.currentHealth);
+      final before = hero.currentHealth;
       hero.currentHealth += healed;
       if (healed > 0) {
         say('goblin_shot_heal_log', _LogKind.playerHeal, n: healed);
+        // The heal shows on the steam's full frame: the number and the bar.
+        if (!shot.backfired) {
+          final ms = goblinImpactMs('healing_machine');
+          final pace = max(0.1, _foeTime(1000).inMilliseconds / 1000);
+          _holdHp('m:${hero.id}', before, (ms / pace).round());
+          _vfx.play(
+              style: VfxStyle.heal,
+              target: _memberCardKey(hero.id),
+              delayMs: ms,
+              text: '+$healed',
+              textKind: VfxTextKind.heal,
+              landed: true,
+              hit: false);
+        }
       }
     }
     if (shot.cleanses && hero.statusEffects.isNotEmpty) {

@@ -4311,6 +4311,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 10 (tower_rare_cards.dart, off in the app): the rare rule cards
   // and the fuse card. Core's drafts; Narrative words them.
+  'tower_goblin_comes_with': {
+    AppLanguage.en: 'Comes with the card you take.',
+    AppLanguage.fr: 'Vient avec la carte que vous prenez.',
+  },
   'tower_kind_goblin': {
     AppLanguage.en: 'Machine',
     AppLanguage.fr: 'Machine',
@@ -17960,8 +17964,8 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: '{n} flèches × {d}'
   },
   'goblin_g_poison': {
-    AppLanguage.en: '{n} poison on all enemies',
-    AppLanguage.fr: '{n} de poison sur tous les ennemis'
+    AppLanguage.en: '{n} poison for {t} turns on all enemies',
+    AppLanguage.fr: '{n} de poison pendant {t} tours sur tous les ennemis'
   },
   'goblin_g_heal': {AppLanguage.en: 'heals {n}', AppLanguage.fr: 'soigne {n}'},
   'goblin_g_ink': {AppLanguage.en: '{n} ink', AppLanguage.fr: '{n} d’encre'},
@@ -18013,7 +18017,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'goblin_c_stat': {AppLanguage.en: '{s} −{n}', AppLanguage.fr: '{s} −{n}'},
   'goblin_h_damage': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
   'goblin_h_arrows': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
-  'goblin_h_poison': {AppLanguage.en: 'Poison', AppLanguage.fr: 'Poison'},
+  'goblin_h_poison': {
+    AppLanguage.en: 'Poison · turns',
+    AppLanguage.fr: 'Poison · tours'
+  },
   'goblin_h_heal': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
   'goblin_h_spell': {
     AppLanguage.en: 'Next spell',

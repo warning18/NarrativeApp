@@ -74,7 +74,8 @@ extension _FightGoblinBench on _FightScreenState {
       GoblinFigure.damage => t('goblin_g_damage', {'n': figure}),
       GoblinFigure.arrows =>
         t('goblin_g_arrows', {'n': s.arrows, 'd': s.arrowDamage}),
-      GoblinFigure.poison => t('goblin_g_poison', {'n': figure}),
+      GoblinFigure.poison =>
+        t('goblin_g_poison', {'n': figure, 't': s.poisonTurns}),
       GoblinFigure.heal => t('goblin_g_heal', {'n': figure}),
       GoblinFigure.ink => t('goblin_g_ink', {'n': figure}),
       GoblinFigure.spell => t('goblin_g_spell', {'n': figure}),
@@ -196,11 +197,20 @@ extension _FightGoblinBench on _FightScreenState {
     ];
   }
 
+  /// The table's figure: the headline's number; with poison, its turns too
+  /// (at 2 and 5 parts they are all that grows).
+  String _goblinTableFigure(GoblinShot s) {
+    final (kind, figure) = s.headline;
+    return kind == GoblinFigure.poison
+        ? '$figure · ${s.poisonTurns}'
+        : '$figure';
+  }
+
   List<GoblinBenchRow> _goblinTableRows(GoblinMachine m) => [
         for (var i = 1; i <= m.maxParts; i++)
           (
             label: _goblinPartsText(i),
-            value: '${m.shotAt(i, backfired: false).headline.$2}',
+            value: _goblinTableFigure(m.shotAt(i, backfired: false)),
             value2: '${m.riskAt(i)} %',
             note: _goblinGain(m, i),
             lit: i == m.parts,

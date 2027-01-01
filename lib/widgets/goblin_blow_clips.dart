@@ -116,6 +116,17 @@ final GoblinBlowClip autoCrossbowVolley = GoblinBlowClip(
   muzzle: const Offset(118, 22),
 );
 
+/// The Healing Machine: it steams on its bench, the heal on the hero at the
+/// steam's full frame (Art's).
+final GoblinBlowClip healingMachineSteam = GoblinBlowClip(
+  frames: [for (var i = 0; i < 9; i++) '$_blow/healing_machine_$i.png'],
+  durations: const [150, 90, 90, 90, 250, 90, 90, 90, 120],
+  size: const Size(160, 128),
+  impact: const Offset(80, 116),
+  impactFrame: 4,
+  onBench: true,
+);
+
 GoblinBlowClip _backfire(String name, int n, List<int> ms) => GoblinBlowClip(
     frames: [for (var i = 0; i < n; i++) '$_blow/${name}_$i.png'],
     durations: ms,
@@ -145,6 +156,7 @@ GoblinBlowClip? goblinBlowClipOf(String weaponId) => switch (weaponId) {
       'boom_hammer' => boomHammerBlow,
       'stink_bomb' => stinkBombCloud,
       'auto_crossbow' => autoCrossbowVolley,
+      'healing_machine' => healingMachineSteam,
       _ => null,
     };
 
