@@ -1707,7 +1707,9 @@ extension _FightSimple on _FightScreenState {
                     ..._heritageHeroMarks(),
                   ],
                   // A voidkin's debt, in the bar's empty part (2.10.566).
-                  debt: _heritageDebt(),
+                  debt: _heritageDebtShown(
+                      _shownHp('m:${hero.id}', hero.currentHealth),
+                      hero.currentHealth),
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   // A tap: what acts on him now (562); a long press: his

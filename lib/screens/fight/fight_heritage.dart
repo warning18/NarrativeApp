@@ -150,6 +150,13 @@ extension _FightHeritage on _FightScreenState {
   /// the maximum: the bar clips it).
   int _heritageDebt() => _heritageView()?.debt ?? 0;
 
+  /// The debt as the bar shows it while the health shown still holds the
+  /// health before the borrowing ([shown] above [actual]): the borrowed
+  /// part appears as the health goes down to it, never hatched beside the
+  /// health it came from.
+  int _heritageDebtShown(int shown, int actual) =>
+      max(0, _heritageDebt() - max(0, shown - actual));
+
   /// The hero's panel rows for the people.
   List<FightEffectRow> _heritageHeroRows() {
     final v = _heritageView();
