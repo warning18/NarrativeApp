@@ -15,7 +15,6 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
-import 'support/fight_page_driver.dart';
 import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 
