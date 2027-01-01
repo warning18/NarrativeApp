@@ -55,14 +55,14 @@ final GoblinBlowClip boomHammerBlow = GoblinBlowClip(
       'assets/visuals/goblin_weapons/blow/boom_hammer_$i.png'
   ],
   durations: const [
-    180, 70, 70, 70, 260, 60, 40, 40, 60, 250, 70, 70, 90, 90, 90, 90, 60 //
+    180, 70, 70, 70, 160, 60, 40, 40, 60, 150, 70, 70, 90, 90, 90, 90, 60 //
   ],
   size: const Size(160, 128),
   // The crater's base on the foe's ground line, slabs around his feet; the
   // swing lifted above his head and moved onto him.
   impact: const Offset(80, 94),
   swingFrames: 6,
-  swingShift: const Offset(22, -30),
+  swingShift: const Offset(32, -30),
 );
 
 /// The clip of [weaponId]'s blow, or null (the weapon's own picture comes

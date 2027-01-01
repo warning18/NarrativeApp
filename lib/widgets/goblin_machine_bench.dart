@@ -200,7 +200,7 @@ class GoblinBench extends StatefulWidget {
   static const double picture = 96;
 
   /// The button's left edge: just off the mass (64 wide at most 4 parts).
-  static const double pillLeft = 86;
+  static const double pillLeft = 94;
 
   @override
   State<GoblinBench> createState() => _GoblinBenchState();

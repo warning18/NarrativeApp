@@ -2835,6 +2835,18 @@ extension _FightSimple on _FightScreenState {
 
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
     final face = _currentFaces[a.id];
+    // The goblin's own face is not the weapon: the line says what the face
+    // gives this turn ("Hit 6, +2 parts"), not the weapon's name.
+    if (face != null &&
+        face.type == 'Skill' &&
+        peopleRuleOfSkillId(face.linkedSkillID) == PeopleRule.goblin &&
+        peopleFightApi?.state.machine != null) {
+      final parts =
+          tr(ref, 'goblin_die_parts').replaceAll('{n}', '$goblinFaceParts');
+      return heroBlow > 0
+          ? '${tr(ref, 'goblin_die_hit').replaceAll('{n}', '$heroBlow')}, $parts'
+          : parts;
+    }
     // The new dice's empty face (rules 28) says only that.
     if (face != null &&
         face.type == 'Skill' &&
