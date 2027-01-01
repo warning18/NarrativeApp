@@ -13,3 +13,6 @@ Count: 12 fight plates (3 done, 9 to buy) + 6 bonfire rooms = 15 plates x 25 = *
 Floors 1-10 first: Roots crushing 25 + Roots vast 25 + Wells vast 25 + Roots bonfire 25 + Wells bonfire 25 = **125**.
 Order suggested for the rest: Galleries crushing, Great Shaft (2), Outer Wall crushing, Crown (2) = 6 x 25 = 150; bonfire rooms of the other four zones = 100. Total 125 + 150 + 100 = 375.
 Risks: the bonfire rooms are a new camera (side view) for this style, so I would buy the Roots one first and look before the second; one retry on any plate is 25 more, none without a word.
+
+## Recipe addition (Manager, 1 Jan): phone cut
+Short phones cut the top 142 of 640 rows: the shapes that tell the picture (heads, sun, lintel, ring, far light) sit between rows 150 and 400, only mass and sky above. The foes' name plates cover about rows 220-290 at the centre: the far light and the size-telling details go beside or below them. Added to the common part of `brutal.py` (used only for plates not yet approved for purchase); floor edge still rows 395-420.
