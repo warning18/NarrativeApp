@@ -8,11 +8,15 @@ part of '../fight_screen.dart';
 /// The hero's people face as the preview counts it (rules 39): a kept
 /// promise's bonus on the strike, the blows that land after it (the swell's,
 /// the debt's: hit, element, through guard, on whom), what the hero pays
-/// himself.
+/// himself, and what it adds to the hero's heal, guard and ink (the
+/// cleric's and the mage's).
 typedef _PeoplePreview = ({
   int bonus,
   List<(int, String, bool, _PeopleReach)> blows,
   int selfCost,
+  int heal,
+  int guard,
+  int ink,
 });
 
 /// Whom a people blow lands on: the strike's foe, every foe, or the first
@@ -95,6 +99,22 @@ extension _FightPeople on _FightScreenState {
         return hero == null ? null : _strikeTargetFor(hero)?.key;
       },
       swellExtra: () => peopleSwellExtraOf(widget.modifiers.sky),
+      heroPreview: () {
+        final hero = _peopleHero;
+        if (hero == null || _rolling || !_awaitingDecision) return null;
+        final shown = _previewShown(
+          ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+          ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+          ref.read(appLanguageProvider),
+        )[hero.id];
+        if (shown == null) return null;
+        return (
+          heal: shown.healing,
+          guard: shown.block,
+          ink: shown.result.manaGained + shown.ink,
+          selfCost: shown.selfCost,
+        );
+      },
     );
   }
 
@@ -111,7 +131,13 @@ extension _FightPeople on _FightScreenState {
       // The ranger's names the foe the hero aims at now.
       if (p.ranger) p.vowTarget = _strikeTargetFor(actor)?.key;
       _log.add(_LogEntry(
-          trFor(ref.read(appLanguageProvider), 'people_vow_made_log'),
+          trFor(
+              ref.read(appLanguageProvider),
+              p.cleric
+                  ? 'people_vow_made_cleric_log'
+                  : p.mage
+                      ? 'people_vow_made_mage_log'
+                      : 'people_vow_made_log'),
           _LogKind.info));
       _peopleTick.value++;
       return;
@@ -246,9 +272,29 @@ extension _FightPeople on _FightScreenState {
     final vow = p.judgeVow(
         strikes: result.damageDealt > 0,
         targetGone: p.vowTarget != null && !(vowed?.isAlive ?? false),
-        onTarget: p.vowTarget == null || aimed == p.vowTarget);
+        onTarget: p.vowTarget == null || aimed == p.vowTarget,
+        guards: result.blockAmount > 0,
+        heals: result.healingDone > 0);
     if (vow == null) return 0;
     _peopleTick.value++;
+    // The cleric's kept promise grows the guard, else the heal.
+    if (vow.kept && p.cleric) {
+      if (result.blockAmount > 0) {
+        p.vowGuard = vow.bonus;
+      } else {
+        hero.currentHealth =
+            min(hero.maxHealth, hero.currentHealth + vow.bonus);
+      }
+      entries.add(_LogEntry(
+          trFor(
+                  lang,
+                  result.blockAmount > 0
+                      ? 'people_vow_kept_guard_log'
+                      : 'people_vow_kept_heal_log')
+              .replaceAll('{n}', '${vow.bonus}'),
+          result.blockAmount > 0 ? _LogKind.playerBlock : _LogKind.playerHeal));
+      return 0;
+    }
     if (vow.kept) {
       entries.add(_LogEntry(
           trFor(lang, 'people_vow_kept_log').replaceAll('{n}', '${vow.bonus}'),
@@ -432,6 +478,68 @@ extension _FightPeople on _FightScreenState {
         }
       }
     }
+    // The cleric's swell heals the hero, the mage's fills the ink.
+    if (p.cleric && cast.swellLevel > 0) {
+      final heal = peopleClericSwellHeals[cast.swellLevel - 1];
+      hero.currentHealth = min(hero.maxHealth, hero.currentHealth + heal);
+      entries.add(_LogEntry(
+          trFor(lang, 'people_swell_heal_log').replaceAll('{n}', '$heal'),
+          _LogKind.playerHeal));
+    }
+    if (p.mage && cast.swellLevel > 0) {
+      final ink = peopleMageSwellInk[cast.swellLevel - 1];
+      _mana = min(_maxMana, _mana + ink);
+      _drawerChanged();
+      entries.add(_LogEntry(
+          trFor(lang, 'people_swell_ink_log').replaceAll('{n}', '$ink'),
+          _LogKind.mana));
+    }
+    // The cleric goblin's machine blown up heals everyone, the foes too;
+    // the mage goblin's spark costs ink.
+    if (cast.healBurst > 0) {
+      for (final m in _party.where((m) => !m.isKnockedOut)) {
+        m.currentHealth = min(m.maxHealth, m.currentHealth + cast.healBurst);
+      }
+      for (final e in _enemies.where((e) => e.isAlive)) {
+        e.currentHealth = min(e.maxHealth, e.currentHealth + cast.healBurst);
+      }
+      entries.add(_LogEntry(
+          trFor(lang, 'people_burst_heal_log')
+              .replaceAll('{n}', '${cast.healBurst}'),
+          _LogKind.playerHeal));
+    }
+    // The mage's spark: its own line says the blast and the ink lost.
+    if (cast.inkLoss > 0) {
+      _mana = max(0, _mana - cast.inkLoss);
+      _drawerChanged();
+    }
+    // The cleric voidkin marks the face's foe: it shares the hero's wounds
+    // until the next turn opens.
+    if (cast.woundCap > 0) {
+      final target = _strikeTargetFor(hero);
+      p.woundTarget = target == null ? -1 : _enemies.indexOf(target);
+      p.woundLeft = target == null ? 0 : cast.woundCap;
+      if (target != null) {
+        entries.add(_LogEntry(
+            trFor(lang, 'people_wound_mark_log')
+                .replaceAll('{name}', target.displayName)
+                .replaceAll('{n}', '${cast.woundCap}'),
+            _LogKind.info));
+      }
+    }
+    // The mage's next spell: the troll's night, the voidkin's discount.
+    if (p.mage && p.rule == PeopleRule.troll && cast.night) {
+      entries.add(_LogEntry(
+          trFor(lang, 'people_spell_ready_log')
+              .replaceAll('{n}', '$peopleMageNightSpell'),
+          _LogKind.info));
+    }
+    if (p.mage && p.rule == PeopleRule.voidkin && p.spellDiscountPending > 0) {
+      entries.add(_LogEntry(
+          trFor(lang, 'people_spell_cheaper_log')
+              .replaceAll('{n}', '${p.spellDiscountPending}'),
+          _LogKind.info));
+    }
     if (cast.debtBlow > 0) {
       final target = _strikeTargetFor(hero);
       if (target != null) {
@@ -469,7 +577,11 @@ extension _FightPeople on _FightScreenState {
       }
       hero.currentHealth = max(1, hero.currentHealth - cast.explosion);
       entries.add(_LogEntry(
-          trFor(lang, 'people_explode_log')
+          trFor(
+                  lang,
+                  cast.inkLoss > 0
+                      ? 'people_spark_explode_log'
+                      : 'people_explode_log')
               .replaceAll('{n}', '${cast.explosion}'),
           _LogKind.playerDamage));
     }
@@ -500,18 +612,31 @@ extension _FightPeople on _FightScreenState {
   /// face's own blow [dealt] (before the foe): an armed promise kept (a
   /// strike) or broken, the swell's or the debt's blow and the borrow.
   /// Null with nothing to add.
-  _PeoplePreview? _peoplePreview(DiceFaceResult face, int dealt) {
+  _PeoplePreview? _peoplePreview(
+      DiceFaceResult face, PlayerActionResult result) {
     final p = _people;
     final hero = _peopleHero;
     if (p == null || hero == null) return null;
+    final dealt = result.damageDealt;
     final own =
         face.type == 'Skill' && peopleBaseSkillId(face.linkedSkillID) != null;
-    var bonus = 0, cost = 0;
+    var bonus = 0, cost = 0, heal = 0, guard = 0, ink = 0;
     final blows = <(int, String, bool, _PeopleReach)>[];
     final target = _strikeTargetFor(hero);
     // An armed promise meets this face, as _peopleVow judges it (the
     // ranger's on the foe it named, or a fallen one).
-    if (p.rule == PeopleRule.human && p.promiseArmed) {
+    // The cleric's is kept by a guard (its bonus on the guard), a heal (on
+    // the heal) or a spell cast while armed; the mage's by a spell (the
+    // spell's figure carries it).
+    if (p.rule == PeopleRule.human && p.promiseArmed && p.cleric) {
+      if (result.blockAmount > 0) {
+        guard = p.wordBonusNext;
+      } else if (result.healingDone > 0 || p.castWhileArmed) {
+        heal = p.wordBonusNext;
+      } else {
+        cost += peopleVowBroken;
+      }
+    } else if (p.rule == PeopleRule.human && p.promiseArmed && !p.mage) {
       final named = p.vowTarget == null ? null : _enemyByKey(p.vowTarget!);
       final onTarget = p.vowTarget == null ||
           target?.key == p.vowTarget ||
@@ -524,9 +649,15 @@ extension _FightPeople on _FightScreenState {
     }
     // The rogue's kept promise rides this strike.
     if (p.rogue && dealt > 0) bonus += p.wordBonusPending;
+    // By night the troll's strike deals more (fight_rounds: strikeBonus).
+    if (dealt > 0) bonus += p.nightStrikeNow;
     if (own && p.rule == PeopleRule.naga) {
       if (p.ranger) {
         blows.add((p.swellHitNow, 'Earth', false, _PeopleReach.all));
+      } else if (p.cleric) {
+        heal += peopleClericSwellHeals[p.swell - 1];
+      } else if (p.mage) {
+        ink += peopleMageSwellInk[p.swell - 1];
       } else if (!p.rogue) {
         blows.add((p.swellHitNow, 'Water', false, _PeopleReach.target));
       }
@@ -543,13 +674,27 @@ extension _FightPeople on _FightScreenState {
           false,
           _PeopleReach.target
         ));
-      } else {
+      } else if (!p.cleric && !p.mage) {
         blows.add((p.debtBlowNow, 'Void', true, _PeopleReach.target));
       }
       cost += min(p.debtBorrowNext, max(0, hero.currentHealth - 1));
     }
-    if (bonus == 0 && cost == 0 && blows.isEmpty) return null;
-    return (bonus: bonus, blows: blows, selfCost: cost);
+    if (bonus == 0 &&
+        cost == 0 &&
+        heal == 0 &&
+        guard == 0 &&
+        ink == 0 &&
+        blows.isEmpty) {
+      return null;
+    }
+    return (
+      bonus: bonus,
+      blows: blows,
+      selfCost: cost,
+      heal: heal,
+      guard: guard,
+      ink: ink,
+    );
   }
 
   /// [landed] with [people]'s blows landed after the strike, on [target] or,
@@ -590,6 +735,46 @@ extension _FightPeople on _FightScreenState {
       }
     }
     return out;
+  }
+
+  /// The hero lost [taken] to a foe: the cleric voidkin's marked foe
+  /// loses as much, up to what is left of the cap (rules 39).
+  void _peopleWound(int taken, AppLanguage lang) {
+    final p = _people;
+    if (p == null || p.woundLeft <= 0 || taken <= 0) return;
+    final i = p.woundTarget;
+    if (i < 0 || i >= _enemies.length || !_enemies[i].isAlive) return;
+    final foe = _enemies[i];
+    final share = min(taken, p.woundLeft);
+    p.woundLeft -= share;
+    foe.currentHealth = max(0, foe.currentHealth - share);
+    _log.add(_LogEntry(
+        trFor(lang, 'people_wound_log')
+            .replaceAll('{name}', foe.displayName)
+            .replaceAll('{n}', '$share'),
+        _LogKind.playerDamage));
+    _peopleTick.value++;
+  }
+
+  /// What the mage's people rule adds to the next spell's figure (the
+  /// troll's night, a promise armed), and takes off its cost (the
+  /// voidkin's debt): 0 with none (rules 39).
+  int get _peopleSpellBonus => _people?.spellBonusPending ?? 0;
+  int get _peopleSpellDiscount => _people?.spellDiscountPending ?? 0;
+
+  /// A spell cast (rules 39): the mage's bonus and discount spent, its
+  /// promise kept, the cleric's noted.
+  void _peopleSpellCast(List<_LogEntry> entries, AppLanguage lang) {
+    final p = _people;
+    if (p == null) return;
+    final kept = p.spellCast();
+    if (kept != null) {
+      entries.add(_LogEntry(
+          trFor(lang, 'people_vow_kept_spell_log')
+              .replaceAll('{n}', '${kept.bonus}'),
+          _LogKind.info));
+    }
+    _peopleTick.value++;
   }
 
   /// The rogue voidkin's blow on [target]: as hard as its announced move

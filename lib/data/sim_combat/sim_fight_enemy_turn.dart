@@ -589,6 +589,7 @@ extension _SimFightEnemyTurn on _SimFight {
       oathStat('taken', min(taken, c.currentHealth));
       c.currentHealth = max(0, c.currentHealth - taken);
       people?.hurt(taken);
+      _peopleWound(taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {
         e.health = max(0, e.health - parryCounter(parry));

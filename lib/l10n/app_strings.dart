@@ -4879,12 +4879,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'people_roots_held_log': {
     AppLanguage.en: 'The roots hold {name}: it loses its turn.',
-    AppLanguage.fr: 'Les racines retiennent {name}\u00a0: il perd son tour.',
+    AppLanguage.fr: 'Les racines retiennent {name}\u00a0: son tour est perdu.',
   },
   'people_swell_weak_log': {
-    AppLanguage.en: 'The swell drags at every foe: their next attack −{n}%.',
+    AppLanguage.en:
+        'The swell drags at every enemy: its next attack is {n}% weaker.',
     AppLanguage.fr:
-        'La houle entrave chaque ennemi\u00a0: leur prochaine attaque −{n}\u00a0%.',
+        'La houle retient chaque ennemi\u00a0: sa prochaine attaque perd {n}\u00a0%.',
   },
   'people_volley_log': {
     AppLanguage.en: 'The volley strikes {name} for {n}.',
@@ -4892,7 +4893,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'people_again_log': {
     AppLanguage.en: 'The arrow strikes {name} again for {n}.',
-    AppLanguage.fr: 'La flèche frappe encore {name} de {n}.',
+    AppLanguage.fr: 'La flèche frappe {name} encore de {n}.',
   },
   'people_hits_log': {
     AppLanguage.en: 'A blade falls on {name} for {n}.',
@@ -4934,6 +4935,62 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Victory pays your debt: +{n} health (debt {debt}).',
     AppLanguage.fr:
         'La victoire paie votre dette\u00a0: +{n} de santé (dette {debt}).',
+  },
+  // The cleric's and the mage's (rules 39).
+  'people_vow_made_cleric_log': {
+    AppLanguage.en: 'You promise to protect next turn.',
+    AppLanguage.fr: 'Vous promettez de protéger au prochain tour.',
+  },
+  'people_vow_made_mage_log': {
+    AppLanguage.en: 'You promise a spell within two turns.',
+    AppLanguage.fr: 'Vous promettez un sort d’ici deux tours.',
+  },
+  'people_vow_kept_guard_log': {
+    AppLanguage.en: 'Promise kept: +{n} guard.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: +{n} de garde.',
+  },
+  'people_vow_kept_heal_log': {
+    AppLanguage.en: 'Promise kept: +{n} health.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: +{n} de santé.',
+  },
+  'people_vow_kept_spell_log': {
+    AppLanguage.en: 'Promise kept: your spell +{n}.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: votre sort +{n}.',
+  },
+  'people_swell_heal_log': {
+    AppLanguage.en: 'The swell heals you: +{n} health.',
+    AppLanguage.fr: 'La houle vous soigne\u00a0: +{n} de santé.',
+  },
+  'people_swell_ink_log': {
+    AppLanguage.en: 'The swell fills your ink: +{n}.',
+    AppLanguage.fr: 'La houle remplit votre encre\u00a0: +{n}.',
+  },
+  'people_burst_heal_log': {
+    AppLanguage.en: 'The machine blows up: everyone heals {n}, foes too!',
+    AppLanguage.fr:
+        'La machine explose\u00a0: tout le monde soigne {n}, ennemis compris\u00a0!',
+  },
+  'people_spark_explode_log': {
+    AppLanguage.en: 'The spark blows up: {n} to everyone, and you lose 2 ink!',
+    AppLanguage.fr:
+        'L’étincelle explose\u00a0: {n} à tout le monde, et vous perdez 2 d’encre\u00a0!',
+  },
+  'people_wound_mark_log': {
+    AppLanguage.en: '{name} is marked: it shares your wounds (up to {n}).',
+    AppLanguage.fr:
+        '{name} est marqué\u00a0: il partage vos blessures (jusqu’à {n}).',
+  },
+  'people_wound_log': {
+    AppLanguage.en: '{name} shares your wound: {n}.',
+    AppLanguage.fr: '{name} partage votre blessure\u00a0: {n}.',
+  },
+  'people_spell_ready_log': {
+    AppLanguage.en: 'Your next spell: +{n}.',
+    AppLanguage.fr: 'Votre prochain sort\u00a0: +{n}.',
+  },
+  'people_spell_cheaper_log': {
+    AppLanguage.en: 'Your next spell costs {n} ink less.',
+    AppLanguage.fr: 'Votre prochain sort coûte {n} d’encre de moins.',
   },
   'tower_oath_mire_start_log': {
     AppLanguage.en: 'The Mire marks you before the fight: {n} poison.',

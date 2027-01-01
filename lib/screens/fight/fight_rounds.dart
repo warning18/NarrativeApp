@@ -787,6 +787,8 @@ extension _FightRounds on _FightScreenState {
       if (actor.isPlayer && face.type == 'Defend' && block > 0) {
         block += _people?.dayGuardNow ?? 0;
       }
+      // The cleric's kept promise grows the guard (rules 39).
+      if (actor.isPlayer) block += _people?.takeVowGuard() ?? 0;
       // A spell's block this round (Mana Ward, War Shout) stacks under the
       // face's own -- see [_spellBlock].
       // A parry (v1.214): the Defend face met an enemy's coming blow

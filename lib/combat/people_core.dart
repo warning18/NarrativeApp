@@ -88,7 +88,68 @@ const Map<String, Map<String, String>> peopleSkillIds = {
     'human': 'rogue_human_untouched',
     'voidkin': 'rogue_voidkin_memory',
   },
+  // The cleric's and the mage's (the user's yes of 1 January 2027).
+  'cleric': {
+    'orc': 'cleric_troll_song',
+    'dwarf': 'cleric_goblin_machine',
+    'elf': 'cleric_naga_balm',
+    'human': 'cleric_human_protect',
+    'voidkin': 'cleric_voidkin_wound',
+  },
+  'mage': {
+    'orc': 'mage_troll_rite',
+    'dwarf': 'mage_goblin_spark',
+    'elf': 'mage_naga_tide',
+    'human': 'mage_human_speak',
+    'voidkin': 'mage_voidkin_ink',
+  },
 };
+
+// ---- The cleric's and the mage's powers (the user's yes of 1 January
+// 2027; docs/simulation/people-powers-study.md). ----
+
+/// The cleric naga's swell heals the hero by its level as it breaks.
+const List<int> peopleClericSwellHeals = [5, 8, 11, 14];
+
+/// The mage naga's swell fills the ink by its level as it breaks.
+const List<int> peopleMageSwellInk = [1, 1, 2, 2];
+
+/// The cleric voidkin's shared wound: what the hero loses until the next
+/// turn opens, the marked foe loses too, up to this by the debt's step.
+const List<int> peopleClericWoundCaps = [6, 9, 12, 15];
+
+/// The mage voidkin's next spell costs this much less ink, by the debt's
+/// step (never under 1, as every spell).
+const List<int> peopleMageDebtDiscounts = [2, 3, 3, 4];
+
+/// The mage troll's night: the next spell deals or heals this much more.
+const int peopleMageNightSpell = 5;
+
+/// The cleric goblin's machine blown up: everyone healed, the foes too.
+const int peopleClericBurst = 3;
+
+/// The mage goblin's spark blown up: the ink lost.
+const int peopleMageBurstInk = 2;
+
+/// The mage human's promise holds this many turns (the one it is made in
+/// counts as the first).
+const int peopleMageWordTurns = 2;
+
+/// The callings and peoples whose old technique stays learnable beside the
+/// people skill (the goblin rogue's Stoneskin first; then the goblin,
+/// troll and voidkin cleric's and the human mage's).
+const Set<String> peopleKeepTechnique = {
+  'rogue_dwarf',
+  'cleric_dwarf',
+  'cleric_orc',
+  'cleric_voidkin',
+  'mage_human',
+};
+
+/// Whether a [professionId] hero of [raceId] keeps its people's technique
+/// known beside the people skill.
+bool peopleKeepsTechnique(String professionId, String raceId) =>
+    peopleKeepTechnique.contains('${professionId}_$raceId');
 
 /// The people skill on the sixth face of a hero of [raceId] and
 /// [professionId], or null (that calling keeps its people's technique).
@@ -289,9 +350,33 @@ int peopleDebtBlowAt(int debt) =>
 ///
 /// The ranger's ([ranger]) play some rules their own way.
 double peopleFaceWorth(PeopleRule rule, int damage,
-    {bool ranger = false, bool rogue = false}) {
+    {bool ranger = false,
+    bool rogue = false,
+    bool cleric = false,
+    bool mage = false}) {
   const base = 3.0;
   double over(int mod, double mult) => (base + mod) * mult - base;
+  // The cleric's and the mage's: a heal 0.7 a point, a block 0.8, an ink
+  // 2, a burn half its total (the values the study was measured with).
+  if (cleric) {
+    return switch (rule) {
+      PeopleRule.troll => damage + (6 * 0.7 + over(1, 1.0) + 2) / 2,
+      PeopleRule.goblin => (3 + 5 + 8) / 3 * 0.7,
+      PeopleRule.naga => damage + 5 * 0.7,
+      PeopleRule.human => damage.toDouble(),
+      PeopleRule.voidkin => damage + over(1, 1.25) + 4 - peopleDebtStep / 2,
+    };
+  }
+  if (mage) {
+    return switch (rule) {
+      PeopleRule.troll => (4 * 0.8 + 2 + damage + 1 + 3) / 2,
+      PeopleRule.goblin =>
+        damage + (over(2, 1) + over(4, 1.5) + over(6, 2)) / 3,
+      PeopleRule.naga => damage + 2 * 2.0,
+      PeopleRule.human => damage.toDouble(),
+      PeopleRule.voidkin => damage + 3.0,
+    };
+  }
   if (rogue) {
     return switch (rule) {
       // Three hits of 4 by night; a blow taken halved by day (about 3);
@@ -376,6 +461,38 @@ class PeopleFight {
   int strikeAgainPending = 0;
 
   bool get rogue => calling == 'rogue';
+
+  /// The cleric and the mage.
+  bool get cleric => calling == 'cleric';
+  bool get mage => calling == 'mage';
+
+  /// The cleric voidkin's shared wound: what the hero loses the marked foe
+  /// loses, up to [woundLeft], until the next turn opens.
+  int woundLeft = 0;
+  int woundTarget = -1;
+
+  /// The mage's next spell: stronger (the troll's night, the word kept),
+  /// cheaper (the debt).
+  int spellBonusPending = 0;
+  int spellDiscountPending = 0;
+
+  /// The cleric's word: a spell cast while the promise is armed keeps it.
+  bool castWhileArmed = false;
+
+  /// The cleric's promise kept on a guard: its bonus on this turn's guard
+  /// (the app's fight takes it once, [takeVowGuard]).
+  int vowGuard = 0;
+
+  int takeVowGuard() {
+    final guard = vowGuard;
+    vowGuard = 0;
+    return guard;
+  }
+
+  /// Turns opened since the mage's promise was armed, and the bonus it put
+  /// on the next spell.
+  int armedTurns = 0;
+  int armedBonus = 0;
 
   /// The rogue troll's day side: the next blow that lands is halved.
   bool halveNext = false;
@@ -524,7 +641,7 @@ class PeopleFight {
           ? peopleRangerDebtBlowAt(debt)
           : peopleDebtBlowAt(debt);
 
-  /// What a won fight pays back (the warrior 3, the others 1).
+  /// What a won fight pays back (the ranger and the rogue 1, the others 3).
   int get debtRepaidWon =>
       ranger || rogue ? peopleDebtRepaidLight : peopleDebtRepaid;
   int get debtBorrowNext => rule == PeopleRule.voidkin && debt < peopleDebtTop
@@ -599,6 +716,33 @@ class PeopleFight {
     if (rule == PeopleRule.naga && turn > 1) {
       swell = min(peopleSwellTop, swell + 1);
     }
+    woundLeft = 0;
+    // The mage's promise holds two turns, its bonus on the next spell as
+    // it is armed; kept at the first spell cast ([spellCast]), broken when
+    // both turns pass without one.
+    if (mage && rule == PeopleRule.human) {
+      var cost = 0;
+      if (vowArmed) {
+        if (armedTurns >= peopleMageWordTurns) {
+          vowArmed = false;
+          wordStreak = 0;
+          spellBonusPending = max(0, spellBonusPending - armedBonus);
+          armedBonus = 0;
+          lastVow = const PeopleVow.broken(peopleVowBroken);
+          cost = peopleVowBroken;
+        } else {
+          armedTurns++;
+        }
+      }
+      if (vowPending && !vowArmed) {
+        vowPending = false;
+        vowArmed = true;
+        armedTurns = 1;
+        armedBonus = wordBonusNext;
+        spellBonusPending += armedBonus;
+      }
+      return PeopleTurnOpen(vowCost: cost, vowWaits: lost);
+    }
     // The rogue's word is judged on the health lost since it was made
     // ([peopleUntouchedLoss] or less keeps it); kept, its bonus waits for
     // the next strike.
@@ -666,6 +810,13 @@ class PeopleFight {
           readiedOn = turn;
           return const PeopleCast();
         }
+        // The cleric's night burns (its record), its day heals; the
+        // mage's night readies the next spell.
+        if (cleric) return PeopleCast(night: night);
+        if (mage) {
+          if (night) spellBonusPending += peopleMageNightSpell;
+          return PeopleCast(night: night);
+        }
         // The day side readies the next night strike.
         if (!night) nightPrep = peopleTrollNightPrep;
         return PeopleCast(night: night);
@@ -678,8 +829,10 @@ class PeopleFight {
             roll() < peopleGoblinExplodeChance;
         return PeopleCast(
           version: version,
-          explosion: explodes ? peopleGoblinExplosion : 0,
+          explosion: explodes && !cleric ? peopleGoblinExplosion : 0,
           poison: rogue ? peopleStinkPoison[version - 1] : 0,
+          healBurst: explodes && cleric ? peopleClericBurst : 0,
+          inkLoss: explodes && mage ? peopleMageBurstInk : 0,
         );
       case PeopleRule.naga:
         // The swell breaks and falls back to 1: the warrior's on the
@@ -688,7 +841,9 @@ class PeopleFight {
         final level = swell;
         swell = 1;
         return PeopleCast(
-            swellHit: ranger || rogue ? 0 : peopleSwellHits[level - 1],
+            swellHit: ranger || rogue || cleric || mage
+                ? 0
+                : peopleSwellHits[level - 1],
             swellLevel: level);
       case PeopleRule.human:
         // The promise was made as the face showed (makePromise).
@@ -702,6 +857,15 @@ class PeopleFight {
           return const PeopleCast(debtBorrow: true);
         }
         if (rogue) return const PeopleCast(debtBorrow: true);
+        final step = min(debt, peopleDebtTop) ~/ peopleDebtStep;
+        if (cleric) {
+          return PeopleCast(
+              debtBorrow: true, woundCap: peopleClericWoundCaps[step]);
+        }
+        if (mage) {
+          spellDiscountPending = peopleMageDebtDiscounts[step];
+          return const PeopleCast(debtBorrow: true);
+        }
         return PeopleCast(debtBlow: peopleDebtBlowAt(debt));
     }
   }
@@ -727,6 +891,25 @@ class PeopleFight {
     return back;
   }
 
+  /// A spell the hero cast (the app's and the simulator's): the mage's
+  /// next-spell bonus and discount spent, the mage's armed promise kept
+  /// (its bonus rode this spell), the cleric's armed promise noted (a spell
+  /// keeps it). The mage's promise kept now, or null.
+  PeopleVow? spellCast() {
+    if (cleric && vowArmed) castWhileArmed = true;
+    if (!mage) return null;
+    PeopleVow? kept;
+    if (vowArmed && rule == PeopleRule.human) {
+      vowArmed = false;
+      wordStreak++;
+      kept = lastVow = PeopleVow.kept(armedBonus);
+      armedBonus = 0;
+    }
+    spellBonusPending = 0;
+    spellDiscountPending = 0;
+    return kept;
+  }
+
   /// The armed promise meets the face this turn plays: [strikes] (it deals
   /// damage) keeps it, [targetGone] (every foe it could strike fell) keeps
   /// it too. Kept, the streak's bonus and the streak grows; broken, its
@@ -738,11 +921,18 @@ class PeopleFight {
     required bool strikes,
     bool targetGone = false,
     bool onTarget = true,
+    bool guards = false,
+    bool heals = false,
   }) {
-    if (!vowArmed) return null;
+    if (!vowArmed || mage) return null;
     vowArmed = false;
     vowTarget = null;
-    if ((strikes && onTarget) || targetGone) {
+    // The cleric's is kept by a guard, a heal or a spell cast.
+    final keeps = cleric
+        ? guards || heals || castWhileArmed
+        : (strikes && onTarget) || targetGone;
+    castWhileArmed = false;
+    if (keeps) {
       final bonus = wordBonusNext;
       wordStreak++;
       return lastVow = PeopleVow.kept(bonus);
@@ -790,7 +980,16 @@ class PeopleCast {
     this.volley = 0,
     this.hits = 0,
     this.poison = 0,
+    this.healBurst = 0,
+    this.inkLoss = 0,
+    this.woundCap = 0,
   });
+
+  /// The cleric goblin's burst (heals everyone, foes too), the
+  /// mage goblin's ink lost, the cleric voidkin's shared wound's cap.
+  final int healBurst;
+  final int inkLoss;
+  final int woundCap;
 
   /// The rogue troll's hits at random; the rogue goblin's poison on every
   /// foe.
@@ -838,6 +1037,13 @@ class PeopleVow {
 /// (PeopleFight: day or night, the goblin's next version, the swell, a
 /// promise, the debt) and a tick each time it changes. Null with no fight
 /// open or no people skill on the hero's die.
+/// What the hero's face as it shows now adds beside its blow, as the
+/// fight's preview counts it (rules 39): its heal, its guard and its ink
+/// (the face's own and the people rule's: the cleric's heals and kept
+/// promise, the mage's ink), what the hero pays himself (a debt borrowed, a
+/// promise broken).
+typedef PeopleHeroPreview = ({int heal, int guard, int ink, int selfCost});
+
 class PeopleFightApi {
   const PeopleFightApi({
     required this.state,
@@ -847,7 +1053,10 @@ class PeopleFightApi {
     required this.goblinNextFigure,
     required this.targetKey,
     required this.swellExtra,
+    this.heroPreview = _noHeroPreview,
   });
+
+  static PeopleHeroPreview? _noHeroPreview() => null;
 
   final PeopleFight state;
   final Listenable changes;
@@ -868,6 +1077,12 @@ class PeopleFightApi {
 
   /// The sky's small extra on the swell's foe.
   final PeopleSwellExtra Function() swellExtra;
+
+  /// The hero's face now, as the preview counts it; null before a throw.
+  /// The mage's next spell: [PeopleFight.spellBonusPending] on its figure,
+  /// [PeopleFight.spellDiscountPending] off its cost (the spell buttons
+  /// count both already).
+  final PeopleHeroPreview? Function() heroPreview;
 }
 
 /// Set by the fight screen while a fight with a people skill is open.

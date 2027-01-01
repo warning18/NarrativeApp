@@ -389,7 +389,10 @@ double simFaceValue(
           final calling =
               (skills[id] as Map?)?['restrictedProfessionID'] as String?;
           return peopleFaceWorth(rule, damage,
-              ranger: calling == 'ranger', rogue: calling == 'rogue');
+              ranger: calling == 'ranger',
+              rogue: calling == 'rogue',
+              cleric: calling == 'cleric',
+              mage: calling == 'mage');
         }
         if (_isManaSkill(skills, id)) return caster ? 2.0 : 0.0;
         return strike(
