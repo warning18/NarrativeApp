@@ -14,8 +14,8 @@ cl[45:]=False
 cl=ndi.binary_closing(cl,iterations=1)&(n[...,3]>0); cl[:CUT]=False; cl[45:]=False
 ys,xs=np.where(cl)
 lum=n[...,:3].sum(-1)
-ramp=[(30,32,40),(44,46,56),(58,60,72)]
-edge=(74,102,138)
+ramp=[(18,20,28),(28,30,40),(40,42,54)]
+edge=(96,138,190)
 dark=(8,10,16)
 for y,x in zip(ys,xs):
     L=lum[y,x]
@@ -25,8 +25,10 @@ for y,x in zip(ys,xs):
 # steel-blue thin edge: cloak pixels touching the outline/outside at the bottom hem and the top shoulders
 m=cl.copy()
 er=ndi.binary_erosion(m)
-for y,x in zip(*np.where(m&~er)):
-    if f[y,x,:3].sum()>60: f[y,x]=(*edge,255)
+bd=m&~er
+darkm=m&(f[...,:3].sum(-1)<60)
+ring=ndi.binary_dilation(darkm&bd)&m&~darkm
+for y,x in zip(*np.where(ring)): f[y,x]=(*edge,255)
 # outline around the cloak where it extends past the still
 al=f[...,3]>0
 # hair from the still pasted over the cloak
