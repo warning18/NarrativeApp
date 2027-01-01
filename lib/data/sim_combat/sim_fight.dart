@@ -59,6 +59,8 @@ class _SimFight {
     this.foeHealthTimes = 1.0,
     this.trackerOn = false,
     this.peopleGoblinUses = 0,
+    this.goblinMachineOn = false,
+    this.goblinParts = 0,
     this.peopleTrollNight = false,
     this.peopleVoidkinDebt = 0,
     this.rimeSkills = const {},
@@ -167,6 +169,18 @@ class _SimFight {
 
   /// The goblin's hammer's uses carried in (rules 39).
   final int peopleGoblinUses;
+
+  /// The goblin's machine plays (rules 40), and its parts carried in.
+  final bool goblinMachineOn;
+  final int goblinParts;
+
+  /// The machine's turn and fight (sim_goblin.dart): its block, added once
+  /// the round's own is set; the next guard halved; the stats it lent.
+  int goblinBlock = 0;
+  bool goblinGuardHalved = false;
+  int goblinDamageLent = 0;
+  int goblinDexLent = 0;
+  int goblinHealLent = 0;
 
   /// The troll's sky carried in (rules 39): night when true.
   final bool peopleTrollNight;
@@ -423,6 +437,8 @@ class _SimFight {
   /// is on.
   int healed(HealSource source, int raw,
       {bool noHealFaces = false, int? round}) {
+    // The Healing Machine's Wisdom (rules 40): every heal of the hero's.
+    if (raw > 0 && source != HealSource.potion) raw += goblinHealLent;
     final healing = healDealt(
       source: source,
       raw: raw,

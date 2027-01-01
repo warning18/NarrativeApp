@@ -47,6 +47,9 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show Listenable;
 
 import '../data/climate.dart' show WeatherKind;
+import 'goblin_machine.dart';
+
+export 'goblin_machine.dart';
 
 /// The peoples' rules, by the hero's people.
 enum PeopleRule { troll, goblin, naga, human, voidkin }
@@ -181,7 +184,7 @@ PeopleRule? peopleRuleOfSkillId(String skillId) {
 /// any other skill.
 String? peopleBaseSkillId(String skillId) {
   if (peopleRuleOfSkillId(skillId) != null) return skillId;
-  for (final suffix in const ['_day', '_2', '_3']) {
+  for (final suffix in const ['_day', '_2', '_3', '_hit']) {
     if (!skillId.endsWith(suffix)) continue;
     final base = skillId.substring(0, skillId.length - suffix.length);
     if (peopleRuleOfSkillId(base) != null) return base;
@@ -561,6 +564,9 @@ class PeopleFight {
   /// The hero's turns opened so far in this fight.
   int turn = 0;
 
+  /// The goblin's machine (rules 40), or null: the versions of rules 39.
+  GoblinMachine? machine;
+
   /// The goblin's uses so far in this fight.
   int goblinUses = 0;
 
@@ -695,6 +701,8 @@ class PeopleFight {
   /// else (the troll's night, the goblin's first).
   String faceSkillId(String skillId) => switch (rule) {
         PeopleRule.troll => night ? skillId : '${skillId}_day',
+        // The machine's face lands the plain hit.
+        PeopleRule.goblin when machine != null => '${skillId}_hit',
         PeopleRule.goblin =>
           goblinVersion == 1 ? skillId : '${skillId}_$goblinVersion',
         _ => skillId,
@@ -704,6 +712,7 @@ class PeopleFight {
   /// frozen). Returns what happens now.
   PeopleTurnOpen openTurn({bool lost = false}) {
     turn++;
+    machine?.openTurn();
     if (rule == PeopleRule.troll) {
       // A covered face: the sky turns as each turn opens (not the first).
       if (covered && turn > 1) skyNight = !skyNight;
@@ -829,6 +838,8 @@ class PeopleFight {
         if (!night) nightPrep = peopleTrollNightPrep;
         return PeopleCast(night: night);
       case PeopleRule.goblin:
+        // The machine's parts join as the turn's face is kept (the fights).
+        if (machine != null) return const PeopleCast();
         final version = goblinVersion;
         // The count stays in 0..2: back to the first version after the
         // third, exploded or not.

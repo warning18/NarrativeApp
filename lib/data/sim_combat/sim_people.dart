@@ -23,7 +23,14 @@ extension _SimPeople on _SimFight {
             ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
             ..skyNight = rule == PeopleRule.troll && peopleTrollNight
             ..debt = rule == PeopleRule.voidkin ? peopleVoidkinDebt : 0
-            ..covered = covered;
+            ..covered = covered
+            ..machine = rule == PeopleRule.goblin && goblinMachineOn
+                ? GoblinMachine(
+                    calling: peopleCallingOfSkillId(id) ?? 'warrior',
+                    parts: min(goblinParts, simGoblinMax),
+                    maxParts: simGoblinMax,
+                    riskCut: simGoblinRiskCut)
+                : null;
       for (final e in skills.entries) {
         if (e.key.startsWith('${id}_')) availableSkills[e.key] = e.value;
       }
@@ -34,6 +41,17 @@ extension _SimPeople on _SimFight {
       if (rule == null) continue;
       open(id, rule);
       return;
+    }
+    // A card covers the goblin's face: each face kept still adds a part.
+    if (goblinMachineOn) {
+      for (final id in c.unlockedSkillIds) {
+        if (peopleRuleOfSkill(skills[id] as Map?) != PeopleRule.goblin) {
+          continue;
+        }
+        if (peopleBaseSkillId(id) != id) continue;
+        open(id, PeopleRule.goblin, covered: true);
+        return;
+      }
     }
     // A card covers the troll's face: its sky still turns, each turn.
     for (final id in c.unlockedSkillIds) {

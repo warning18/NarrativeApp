@@ -32,6 +32,7 @@ import '../../combat/fight_numbers.dart';
 import '../../combat/fight_recap.dart' show FightRecapRecorder;
 import '../factions.dart' show ClanData;
 import '../sim_combat.dart';
+import '../sim_policy.dart' show simGoblinMachinePlays;
 import '../sim_growth.dart' show simSkillScore;
 import '../training.dart' show statPickForShares;
 import 'tower_clans_open.dart' show towerOpenCallingsFor, towerStartPoolFor;
@@ -265,6 +266,9 @@ SimFightOutcome towerBotFight({
     foeHealthTimes: towerStunFoeHealthOf(run),
     // The goblin's hammer, carried from the climb's last fight (rules 39).
     peopleGoblinUses: run.goblinUses,
+    // The goblin's machine (rules 40): on, and its parts carried in.
+    goblinMachineOn: run.goblinMachine,
+    goblinParts: run.goblinParts,
     // The troll's sky, carried too.
     peopleTrollNight: run.trollNight,
     // The voidkin's debt, carried too.
@@ -390,6 +394,7 @@ TowerRun playTowerRun({
     rules: rules,
     events: events,
   );
+  simGoblinMachinePlays = run.goblinMachine;
   final floors = towerFloorsFor(seed, data.enemies,
       events: events,
       heat: run.heat,
@@ -533,6 +538,7 @@ TowerRun playTowerRun({
           rounds: outcome.rounds,
           recap: outcome.recap,
           goblinUses: outcome.peopleGoblinUses,
+          goblinParts: outcome.goblinParts,
           trollNight: outcome.peopleTrollNight,
           voidkinDebt: outcome.peopleVoidkinDebt);
       onFight?.call(

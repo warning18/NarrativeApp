@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/goblin_machine.dart';
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/sim_combat.dart' as sim
     show debugPeopleStats;
@@ -39,6 +40,35 @@ void main() {
       m['damageMod'] = int.parse(f[1]);
       m['damageMultiplier'] = double.parse(f[2]);
       data.skills[f[0]] = m;
+    }
+    // The goblin's machine (rules 40): RGAT the parts the bot fires at, RGMAX
+    // the most, RGCUT the risk off, RGREAD=0 a bot that
+    // reads nothing, RGFIRE=1 the overheal feeds the Watchfire, RGN the numbers
+    // (risk=0/5/...;hammer=...; an unnamed list keeps the first figure).
+    if (e['RGAT'] != null) simGoblinFireAt = int.parse(e['RGAT']!);
+    if (e['RGFIRE'] == '1') simGoblinFeedsFire = true;
+    if (e['RGMAX'] != null) simGoblinMax = int.parse(e['RGMAX']!);
+    if (e['RGCUT'] != null) simGoblinRiskCut = int.parse(e['RGCUT']!);
+    if (e['RGREAD'] == '0') simGoblinReads = false;
+    if (e['RGN'] != null) {
+      final set = {
+        for (final part in e['RGN']!.split(';'))
+          part.split('=').first: [
+            for (final v in part.split('=').last.split('/')) int.parse(v),
+          ],
+      };
+      final was = goblinNumbers;
+      goblinNumbers = GoblinNumbers(
+        risk: set['risk'] ?? was.risk,
+        hammer: set['hammer'] ?? was.hammer,
+        arrow: set['arrow'] ?? was.arrow,
+        stink: set['stink'] ?? was.stink,
+        heal: set['heal'] ?? was.heal,
+        ink: set['ink'] ?? was.ink,
+        spell: set['spell'] ?? was.spell,
+        weaken: set['weaken']?.first ?? was.weaken,
+        hurt: set['hurt'] ?? was.hurt,
+      );
     }
     final out = StringBuffer();
     try {
