@@ -27,4 +27,4 @@ Troll (Elder's Rite) and the Goblin (Boom Hammer) warrior lines are unchanged
 ## Log lines (if Core needs them)
 
 - Human, broken: EN "Promise broken: you lose 2 health." / FR « Promesse brisée\u00a0: vous perdez 2 de santé. »; kept: EN "Promise kept: +{n}." / FR « Promesse tenue\u00a0: +{n}. »
-- Voidkin, repaid: EN "Fight won: 3 health paid back." / FR « Combat gagné\u00a0: 3 de santé remboursés. » (« remboursés » agrees with « 3 de santé » plural? use « 3 de santé remboursée » no: write « 3 de santé rendus » only if masculine plural; safer « Combat gagné\u00a0: la dette baisse de 3. » / EN "Fight won: the debt falls by 3.")
+- Voidkin, repaid: EN "Fight won: the debt falls by 3." / FR « Combat gagné\u00a0: la dette baisse de 3. »
