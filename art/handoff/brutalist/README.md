@@ -24,3 +24,6 @@ Recipe and raw files: `art/pixellab-tower30/` (brutal.py, raw/). All five bought
 
 ## Outer Wall 21-25 (added)
 - `floor_outerwall_crushing.png` 360x640 (cut between two slab walls, pale gold sky strip at the end, floor edge ~row 425); `floor_outerwall_bonfire.png` 360x780 (dark wall left, shelter under a terrace slab right, glow on floor, sea of gold mist; stray star dots removed; top by extend_top2.py). Uncut in `short_before_extension/`.
+
+## Crown 26-30 (added)
+- `floor_crown_crushing.png` 360x640 (last stair-slot, white light at the far end, floor edge ~row 485; a tiny figure PixelLab drew at the bottom was painted out), `floor_crown_vast.png` 360x640 (slab floor under the stars, the broken ring in the sky, beam with dust, floor edge ~row 415), `floor_crown_bonfire.png` 360x780 (warm alcove, doorway onto the starry sky, top by extend_top2.py). Uncut in `short_before_extension/`.
