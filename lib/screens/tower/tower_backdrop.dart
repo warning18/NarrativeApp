@@ -181,6 +181,11 @@ const double towerRoomTextVeil = 0.55;
 const double towerRoomTextVeilFull = 0.22;
 const double towerRoomTextVeilEnd = 0.29;
 
+/// The soft dark backing behind the floor page's list headings ("Oaths",
+/// "Foes"), which stand lower, over the room's lit wall: the words are
+/// protected, not the wall.
+const double towerHeadingBacking = 0.5;
+
 /// The text veil's strength at [y], a share of the page's height.
 double towerRoomTextVeilAt(double y) => y <= towerRoomTextVeilFull
     ? towerRoomTextVeil

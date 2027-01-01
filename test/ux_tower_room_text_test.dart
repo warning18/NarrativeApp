@@ -122,13 +122,26 @@ void main() {
             ),
           ],
         ];
+        final backed = <String>{};
+        // The headings of the floor's lists ("SERMENTS", "ADVERSAIRES"), in
+        // the same bone as the other small words.
+        for (final k in ['tower_oaths_heading', 'tower_foes_heading']) {
+          final f = find.descendant(
+              of: find.byKey(Key(k)), matching: find.byType(Text));
+          if (f.evaluate().isEmpty) continue;
+          expect(tester.widget<Text>(f).style?.color, inkBoneLight,
+              reason: '$k is not in bone');
+          words.add((k, f, inkBoneLight));
+          backed.add(k);
+        }
         final low = <String>[];
         var measured = 0;
         for (final (name, finder, colour) in words) {
           if (finder.evaluate().isEmpty) continue;
           measured++;
           final r = tester.getRect(finder.first);
-          final light = _lightest(data, w, h, plateRect, box, r);
+          final light = _lightest(data, w, h, plateRect, box, r,
+              backing: backed.contains(name) ? towerHeadingBacking : 0);
           final ratio = (_lumOf(colour) + .05) / (light + .05);
           if (ratio < 4.5) low.add('$name ${ratio.toStringAsFixed(2)}');
         }
@@ -170,7 +183,8 @@ void _fireView() {
 
 /// The lightest luminance of the room behind [word], under the room's veil
 /// and the top band's (the page's colour over both).
-double _lightest(ByteData data, int w, int h, Rect plate, Rect box, Rect word) {
+double _lightest(ByteData data, int w, int h, Rect plate, Rect box, Rect word,
+    {double backing = 0}) {
   const page = Palette.night8;
   final s = plate.width / w;
   var light = 0.0;
@@ -183,8 +197,12 @@ double _lightest(ByteData data, int w, int h, Rect plate, Rect box, Rect word) {
       final col = ((x - plate.left) / s).floor();
       if (col < 0 || col >= w) continue;
       final i = (row * w + col) * 4;
+      // The room under its veils, then the word's own dark backing.
       int mix(int k, int shift) =>
-          (data.getUint8(i + k) * keep + _ch(page, shift) * (1 - keep)).round();
+          ((data.getUint8(i + k) * keep + _ch(page, shift) * (1 - keep)) *
+                      (1 - backing) +
+                  _ch(inkBlack, shift) * backing)
+              .round();
       light = max(light, _lum(mix(0, 16), mix(1, 8), mix(2, 0)));
     }
   }

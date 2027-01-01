@@ -2532,11 +2532,13 @@ class _FloorIntro extends ConsumerWidget {
               // The oaths open with the climb's floor 10 (the discovery, Core's
               // rule: towerOathsOpenIn).
               if (!towerDiscoveryOn || core.towerOathsOpenIn(run)) ...[
-                InkLabel(tr(ref, 'tower_oaths_label')),
+                _Heading(tr(ref, 'tower_oaths_label'),
+                    key: const Key('tower_oaths_heading')),
                 _SwornRow(run: run),
               ],
               if (!bonfire) ...[
-                InkLabel(tr(ref, 'tower_foes')),
+                _Heading(tr(ref, 'tower_foes'),
+                    key: const Key('tower_foes_heading')),
                 InkFoeBand(
                   plate: run.isDescent
                       ? descentPlate(run.floor)
@@ -3075,4 +3077,38 @@ Widget? towerStoreMenuOf(WidgetRef ref, TowerRun run, TowerData data,
     onTrueCut: (die, face) =>
         tower.setRun(towerTrueCut(run, data, die, face, hero: hero)),
   );
+}
+
+/// A list heading of the floor page ("SERMENTS", "ADVERSAIRES") in the light
+/// bone of the page's small words, over a soft dark backing of its own: it
+/// stands lower than the text band, over the room's lit wall.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+          // InkLabel's 14 over and 6 under, the backing's 3 each side
+          // inside them.
+          padding: const EdgeInsets.fromLTRB(2, 11, 2, 3),
+          child: DecoratedBox(
+              decoration: BoxDecoration(
+                  color: inkBlack.withValues(alpha: towerHeadingBacking),
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: [
+                    BoxShadow(
+                        color: inkBlack.withValues(
+                            alpha: towerHeadingBacking * .6),
+                        blurRadius: 10,
+                        spreadRadius: 2),
+                  ]),
+              child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                  child: Text(text.toUpperCase(),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          letterSpacing: 1.2, color: inkBoneLight))))));
 }
