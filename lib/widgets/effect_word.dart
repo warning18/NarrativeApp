@@ -737,7 +737,12 @@ class _Play {
       {this.beside = false,
       this.ally = false,
       this.inZone = false,
+      this.eager = false,
       this.zone = const []});
+
+  /// Plays at its own time, not after the fight's numbers (a word that must
+  /// land on its impact frame).
+  final bool eager;
 
   /// The hero's side, and the figures of the side (the zone the word stands in
   /// with effectWordInZone).
@@ -808,16 +813,17 @@ class EffectWordsController extends ChangeNotifier {
       bool beside = false,
       bool ally = false,
       bool inZone = false,
+      bool eager = false,
       List<GlobalKey> zone = const []}) {
     if (_plays.length >= _maxQueue) return;
     final prev = _plays.isEmpty ? null : _tail;
     // Held by the fight's own effects, a word follows them: its own delay
     // (a status effect's) is the effects' business then.
-    final delay = holdWhile == null ? delayMs : 0;
+    final delay = holdWhile == null || eager ? delayMs : 0;
     EffectOverlays.preload(kind);
     final play = _Play(effectWordArt(text, kind), kind, figure,
         (delay + leadMs).toDouble(), prev,
-        beside: beside, ally: ally, inZone: inZone, zone: zone);
+        beside: beside, ally: ally, inZone: inZone, eager: eager, zone: zone);
     _plays.add(play);
     _tail = play;
     notifyListeners();
@@ -910,7 +916,7 @@ class _EffectWordLayerState extends State<EffectWordLayer>
     final held = c.holdWhile?.call() ?? false;
     for (final p in c._plays) {
       if (p.startMs != null) continue;
-      if (held && p.heldMs < EffectWordsController.holdMaxMs) {
+      if (held && !p.eager && p.heldMs < EffectWordsController.holdMaxMs) {
         // The numbers and effects are still playing: wait for them.
         p.heldMs += dt;
         continue;

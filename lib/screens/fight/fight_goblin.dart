@@ -329,7 +329,7 @@ extension _FightGoblin on _FightScreenState {
     if (!_effectsOn) return;
     final ms = goblinBackfireClipOf(shot.parts).impactMs;
     final key = _memberAimKey(hero.id);
-    _word(EffectWordKind.backfire, key, delayMs: ms);
+    _word(EffectWordKind.backfire, key, delayMs: ms, eager: true);
     final lost = hpBefore - hero.currentHealth;
     if (lost > 0) {
       _holdHp('m:${hero.id}', hpBefore, _goblinHoldMs(ms));
