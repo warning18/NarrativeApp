@@ -4879,12 +4879,13 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'people_roots_held_log': {
     AppLanguage.en: 'The roots hold {name}: it loses its turn.',
-    AppLanguage.fr: 'Les racines retiennent {name}\u00a0: il perd son tour.',
+    AppLanguage.fr: 'Les racines retiennent {name}\u00a0: son tour est perdu.',
   },
   'people_swell_weak_log': {
-    AppLanguage.en: 'The swell drags at every foe: their next attack −{n}%.',
+    AppLanguage.en:
+        'The swell drags at every enemy: its next attack is {n}% weaker.',
     AppLanguage.fr:
-        'La houle entrave chaque ennemi\u00a0: leur prochaine attaque −{n}\u00a0%.',
+        'La houle retient chaque ennemi\u00a0: sa prochaine attaque perd {n}\u00a0%.',
   },
   'people_volley_log': {
     AppLanguage.en: 'The volley strikes {name} for {n}.',
@@ -4892,7 +4893,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'people_again_log': {
     AppLanguage.en: 'The arrow strikes {name} again for {n}.',
-    AppLanguage.fr: 'La flèche frappe encore {name} de {n}.',
+    AppLanguage.fr: 'La flèche frappe {name} encore de {n}.',
   },
   'people_hits_log': {
     AppLanguage.en: 'A blade falls on {name} for {n}.',
