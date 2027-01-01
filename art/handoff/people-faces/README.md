@@ -7,3 +7,8 @@ Honest: the 16 px versions were only viewed at x6; the goblin hammer v1 at 16 px
 
 ## Voidkin lifted (Manager, 1 Jan)
 The five Voidkin faces at 16 and 32 px (warrior_voidkin_blow, ranger_voidkin_shot, rogue_voidkin_memory, cleric_voidkin_wound, mage_voidkin_ink) had their violet ramp raised two steps to lilac ((90,60,140), (140,100,190), (190,150,225), (230,210,245)) so the main shape shows on a dark die; same silhouettes; the 64 and 192 px keep the Apollo purples. (Done on the files; `build.py` still has the old ramp: do not rebuild without redoing this.)
+
+## Auto-Crossbow bolts (2.10.565)
+`ranger_goblin_arrows_2` now shows 2 bolts (was 3) and `ranger_goblin_arrows_3` shows 4 (was 5); version 1 unchanged (1). Same names, sizes, palette PNGs, all four sizes (16 px root, `32/`, `64/`, `192/`).
+- v2 64 px: the top bolt removed, the bow redrawn behind it, the other two moved up 4 rows (`art/pixellab-faces/xbow2.py`); 192 = 64 x3 nearest as before. v3 64 px: one of the four fanned heads (far left) and its shaft removed by hand; the loaded bolt + three fanned ones remain.
+- 32 px of both = majority resample of the new 64 px (the old 32 px v2 was a separate hand drawing, the new one follows the 64); 16 px redrawn by hand rows in `art/pixellab-faces/xbow16.py` (v2 two bolts, v3 four).
