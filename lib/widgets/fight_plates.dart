@@ -109,15 +109,21 @@ class FightPlateOverride extends InheritedWidget {
 abstract final class FightPlateImages {
   static final Map<String, ui.Image> _images = {};
   static final Map<String, Color> _tints = {};
-  static final Set<String> _loading = {};
+  static final Map<String, Future<void>> _loading = {};
   static final ValueNotifier<int> loaded = ValueNotifier(0);
 
   /// [asset]'s image, or null while it loads (a call starts the load).
   static ui.Image? of(String asset) {
     final got = _images[asset];
-    if (got == null && _loading.add(asset)) unawaited(_load(asset));
+    if (got == null) ready(asset);
     return got;
   }
+
+  /// Done once [asset] is decoded (or found missing): the Tower's climb
+  /// waits on it, so the fight opens on its picture.
+  static Future<void> ready(String asset) => _images.containsKey(asset)
+      ? Future.value()
+      : _loading.putIfAbsent(asset, () => _load(asset));
 
   static Future<void> _load(String asset) async {
     try {
