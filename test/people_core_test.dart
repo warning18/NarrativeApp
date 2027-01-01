@@ -2,6 +2,7 @@
 // December 2026): one rule per people, the numbers the user approved.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/people_core.dart';
+import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
 
 void main() {
   test('the peoples and the warrior\'s five', () {
@@ -147,6 +148,13 @@ void main() {
     // A new fight opens at 1.
     expect(PeopleFight(PeopleRule.naga).swell, 1);
     expect(PeopleFight(PeopleRule.human).swellHitNow, 0);
+    // The sky's small extras on its foe; rain adds none.
+    expect(peopleSwellExtraOf(WeatherKind.fog), PeopleSwellExtra.fogWeaken);
+    expect(peopleSwellExtraOf(WeatherKind.dust), PeopleSwellExtra.dustStrip);
+    expect(peopleSwellExtraOf(WeatherKind.ash), PeopleSwellExtra.ashBurn);
+    expect(peopleSwellExtraOf(WeatherKind.snow), PeopleSwellExtra.snowChill);
+    expect(peopleSwellExtraOf(WeatherKind.rain), PeopleSwellExtra.none);
+    expect(peopleSwellExtraOf(null), PeopleSwellExtra.none);
   });
 
   test('the human: the promise made as the face shows, for the next turn', () {

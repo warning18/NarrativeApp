@@ -39,6 +39,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show Listenable;
 
+import '../data/climate.dart' show WeatherKind;
+
 /// The peoples' rules, by the hero's people.
 enum PeopleRule { troll, goblin, naga, human, voidkin }
 
@@ -150,6 +152,23 @@ const int peopleDebtTop = 9;
 const List<int> peopleDebtBlows = [7, 9, 11, 13];
 const int peopleDebtRepaid = 3;
 
+/// The sky's small extra on the swell's foe (rain none): fog weakens, dust
+/// strips the guard, ash burns, snow chills.
+enum PeopleSwellExtra { none, fogWeaken, dustStrip, ashBurn, snowChill }
+
+const int peopleSwellFogWeaken = 25;
+const int peopleSwellAshBurn = 2;
+const int peopleSwellSnowChill = 2;
+
+/// The swell's extra under [sky] (none in a clear, cloudy or rainy sky).
+PeopleSwellExtra peopleSwellExtraOf(WeatherKind? sky) => switch (sky) {
+      WeatherKind.fog => PeopleSwellExtra.fogWeaken,
+      WeatherKind.dust => PeopleSwellExtra.dustStrip,
+      WeatherKind.ash => PeopleSwellExtra.ashBurn,
+      WeatherKind.snow => PeopleSwellExtra.snowChill,
+      _ => PeopleSwellExtra.none,
+    };
+
 /// The voidkin's blow at a debt of [debt].
 int peopleDebtBlowAt(int debt) =>
     peopleDebtBlows[min(debt, peopleDebtTop) ~/ peopleDebtStep];
@@ -173,15 +192,16 @@ double peopleFaceWorth(PeopleRule rule, int damage) {
         peopleGoblinExplosion *
             peopleGoblinExplodeChance /
             peopleGoblinVersions,
-    // A blow now, and the swell's hit (about the second level's, the bot
-    // holding the face back at the first).
-    PeopleRule.naga => damage + peopleSwellHits[1] * 0.8,
-    // A blow now: the promise is made as the face shows, kept or not.
-    PeopleRule.human => damage.toDouble(),
-    // The blow (+1 ×1.25) and the debt's blow through guard at about 3
-    // owed, less half the 3 borrowed.
-    PeopleRule.voidkin =>
-      damage + over(1, 1.25) + peopleDebtBlows[1] - peopleDebtStep / 2,
+    // The worths the swell, the word and the debt were measured and
+    // approved with (the user's yes of 1 January 2027): an honest worth
+    // for each moves the win rates by 2 to 3 points (the voidkin's to
+    // today +3), so the bot keeps these until a study changes them.
+    // A blow now and the swell, a little less for the wait.
+    PeopleRule.naga => damage + (damage + over(2, 1.0)) * 0.8,
+    // The promise made as the face shows, kept about 4 times in 5.
+    PeopleRule.human => 5 * 0.8 - peopleVowBroken * 0.2,
+    // The blow through the guard, about half the 3 borrowed.
+    PeopleRule.voidkin => damage + over(2, 1.5) - peopleDebtStep / 2,
   };
 }
 
@@ -496,6 +516,7 @@ class PeopleFightApi {
     required this.rollsNext,
     required this.goblinNextFigure,
     required this.targetKey,
+    required this.swellExtra,
   });
 
   final PeopleFight state;
@@ -514,6 +535,9 @@ class PeopleFightApi {
   /// none standing): the swell's and the debt's blow land on it. Their
   /// figures: [PeopleFight.swellHitNow], [PeopleFight.debtBlowNow].
   final String? Function() targetKey;
+
+  /// The sky's small extra on the swell's foe.
+  final PeopleSwellExtra Function() swellExtra;
 }
 
 /// Set by the fight screen while a fight with a people skill is open.

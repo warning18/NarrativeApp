@@ -69,6 +69,7 @@ extension _FightPeople on _FightScreenState {
         final hero = _peopleHero;
         return hero == null ? null : _strikeTargetFor(hero)?.key;
       },
+      swellExtra: () => peopleSwellExtraOf(widget.modifiers.sky),
     );
   }
 
@@ -211,6 +212,35 @@ extension _FightPeople on _FightScreenState {
                 .replaceAll('{name}', target.displayName)
                 .replaceAll('{n}', '$landed'),
             _LogKind.playerDamage));
+        if (target.isAlive) {
+          switch (peopleSwellExtraOf(widget.modifiers.sky)) {
+            case PeopleSwellExtra.fogWeaken:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.weaken,
+                      remainingTurns: 1,
+                      magnitude: peopleSwellFogWeaken));
+            case PeopleSwellExtra.dustStrip:
+              target.guard = 0;
+            case PeopleSwellExtra.ashBurn:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.burn,
+                      remainingTurns: 2,
+                      magnitude: peopleSwellAshBurn));
+            case PeopleSwellExtra.snowChill:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.chill,
+                      remainingTurns: 2,
+                      magnitude: peopleSwellSnowChill));
+            case PeopleSwellExtra.none:
+              break;
+          }
+        }
       }
     }
     if (cast.debtBlow > 0) {

@@ -124,6 +124,35 @@ extension _SimPeople on _SimFight {
         final landed = target.takeHit(cast.swellHit, 'Water');
         target.health = max(0, target.health - landed);
         _peopleStat('swellDealt', landed);
+        if (target.isAlive) {
+          switch (peopleSwellExtraOf(weather?.kind)) {
+            case PeopleSwellExtra.fogWeaken:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.weaken,
+                      remainingTurns: 1,
+                      magnitude: peopleSwellFogWeaken));
+            case PeopleSwellExtra.dustStrip:
+              target.guard = 0;
+            case PeopleSwellExtra.ashBurn:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.burn,
+                      remainingTurns: 2,
+                      magnitude: peopleSwellAshBurn));
+            case PeopleSwellExtra.snowChill:
+              target.statusEffects = applyStatusEffect(
+                  target.statusEffects,
+                  const StatusEffect(
+                      type: StatusEffectType.chill,
+                      remainingTurns: 2,
+                      magnitude: peopleSwellSnowChill));
+            case PeopleSwellExtra.none:
+              break;
+          }
+        }
       }
     }
     if (cast.debtBlow > 0) {
