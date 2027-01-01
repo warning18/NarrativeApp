@@ -35,47 +35,62 @@ def over(bottom,top):
     o=bottom.copy();m=top[...,3]>0;o[m]=top[m];return o
 def shift(a,dx,dy): return np.roll(np.roll(a,dy,0),dx,1)
 HC=(OFF[0]+30,OFF[1]+28)      # head centre (64-space (30,28))
-# chunks of the head: by projection along the head's long axis (bottom-left -> top-right)
-ys,xs=np.where(L_head[...,3]>0);proj=(xs-ys).astype(float)
-order=np.argsort(proj);n=len(order)
-rng=np.random.RandomState(4)
-def chunk(frac):
-    sel=np.zeros((64,64),bool);thr=proj[order[int(n*frac)]]
+# chunks of the head: a slice across the block along the beam axis (so it sits ON the beam), edge in 2-3 big square steps, closed outline
+ys,xs=np.where(L_head[...,3]>0);u=(xs+ys).astype(float);ust=np.sort(u)
+def chunk(frac,seed):
+    thr=ust[int(len(ust)*frac)-1];sel=np.zeros((64,64),bool)
+    rr=np.random.RandomState(seed);step=9;off=rr.randint(0,4)
     for y in range(64):
-        jag=rng.randint(-3,4)
         for x in range(64):
-            if L_head[y,x,3]>0 and (x-y)+jag<=thr: sel[y,x]=True
-    a=np.zeros((64,64,4),np.uint8);a[sel]=L_head[sel];return outline_cut(a,sel)
-def outline_cut(a,sel):
-    """black edge on the exposed break, the original edge stays"""
-    m=sel;e=m&~ndi.binary_erosion(m);o=a.copy();o[e]=(0,0,0,255);return o
+            if L_head[y,x,3]>0:
+                qy=(y//step)*step;qx=(x//step)*step       # blocky steps
+                if (qx+qy+step)+off<=thr+step//2: sel[y,x]=True
+    a=np.zeros((64,64,4),np.uint8);a[sel]=L_head[sel]
+    lab,nl=ndi.label(sel)
+    if nl>1:
+        sizes=ndi.sum(sel,lab,range(1,nl+1));sel&=(lab==(int(np.argmax(sizes))+1));a[~sel]=0
+    e=sel&~ndi.binary_erosion(sel,border_value=1)
+    a[e]=(0,0,0,255)
+    return a
 beam96=to96(L_beam)
-b1=to96(outline(L_beam))
+b1=beam96
 parts={}
 parts[1]=b1
-parts[2]=over(beam96,to96(chunk(0.34)))
-parts[3]=over(beam96,to96(chunk(0.68)))
+parts[2]=over(beam96,to96(chunk(0.36,1)))
+parts[3]=over(beam96,to96(chunk(0.70,2)))
 full=over(over(beam96,to96(L_head_ember)),to96(L_tube))
 parts[4]=full
 # 5: a second slab wedged against the back (up and right, rotated), a second short tube
 head96=to96(L_head);headE96=to96(L_head_ember);tube96=to96(L_tube)
 s2=rot96(headE96,14,HC,dx=8,dy=-7)
 t2=rot96(tube96,-20,HC,dx=6,dy=-11)
-parts[5]=over(over(over(beam96,s2),to96(L_head_ember)),over(to96(L_tube),t2))
-# 6: a third slab on top, out of line, longer beam, a second ember crack
+parts[5]=over(over(over(beam96,s2),to96(L_head_ember)),to96(L_tube))
+# 6: a third slab on top, out of line, a second ember crack (beam unchanged)
 s3=rot96(headE96,-16,HC,dx=-2,dy=-15)
-beam_long=beam96.copy()
-ex=to96(np.zeros((64,64,4),np.uint8))
-# lengthen the beam at its upper-left stub by 8 px (the foot stays on row 92)
-stub=np.zeros_like(L_beam);mk=np.zeros((64,64),bool);mk[:18,:18]=True;mk&=(L_beam[...,3]>0);stub[mk]=L_beam[mk]
-for t in range(1,9): ex=over(ex,shift(to96(stub),-t,-t))
-parts[6]=over(over(over(over(ex,beam96),s2),s3),over(over(to96(L_head_ember),to96(L_tube)),t2))
-# 7: a fourth slab, the head about twice the size of 4, leaning: all slabs rotated together a little, all cracks glowing (ember copies), and a bigger second tube
-s4=rot96(headE96,30,HC,dx=-12,dy=-6)
-group=over(over(over(s4,s2),s3),over(to96(L_head_ember),to96(L_tube)))
-lean=rot96(group,8,(OFF[0]+59,OFF[1]+58))
-parts[7]=over(over(ex,beam96),over(lean,rot96(t2,8,(OFF[0]+59,OFF[1]+58))))
-parts[1]=shift(parts[1],0,-1);parts[7]=shift(parts[7],0,-2)
+parts[6]=over(over(over(beam96,s2),s3),over(to96(L_head_ember),to96(L_tube)))
+# 7: a much bigger fourth slab BEHIND (three fused copies, a value darker), the head leaning over the beam, the ember cracks joined in one branching line
+def darker(a,f=0.78):
+    b=a.copy();m=(b[...,3]>0)&(b[...,:3].sum(2)>120);b[m,:3]=(b[m,:3]*f).astype(np.uint8);return b
+back=np.zeros((96,96,4),np.uint8)
+for ang,dx,dy in ((10,-26,-6),(-6,-14,-22),(22,-34,8),(0,-20,-4)):
+    back=over(back,darker(rot96(head96,ang,HC,dx=dx,dy=dy)))
+front=over(over(s3,s2),over(to96(L_head_ember),to96(L_tube)))
+lean=rot96(front,10,(OFF[0]+40,OFF[1]+50),dx=6,dy=0)
+full7=over(over(over(back,beam96),lean),np.zeros_like(back))
+from PIL import ImageDraw
+im7=Image.fromarray(full7);d=ImageDraw.Draw(im7)
+EMB=(255,140,20,255);EMB2=(255,190,60,255)
+path=[(34,90),(40,80),(46,70),(44,60),(52,50),(50,40),(56,30),(52,20),(42,14)]
+br=[[(46,70),(60,62),(68,54)],[(44,60),(32,54),(22,46)],[(52,50),(38,42),(26,30)],[(50,40),(64,36),(72,28)]]
+for pts in [path]+br:
+    d.line(pts,fill=EMB,width=3);d.line(pts,fill=EMB2,width=1)
+a7=np.array(im7)
+lab,nl=ndi.label(a7[...,3]>0,structure=np.ones((3,3)))
+sz=ndi.sum(a7[...,3]>0,lab,range(1,nl+1))
+for l in range(1,nl+1):
+    if sz[l-1]<60: a7[lab==l]=0
+ys7=np.where(a7[...,3]>0)[0];a7=shift(a7,0,92-ys7.max())
+parts[7]=a7
 D='art/handoff/goblin-weapons/boom_hammer_slab/parts7_stone/';os.makedirs(D,exist_ok=True)
 bg=(46,54,68,255);sh=Image.new('RGBA',(7*196,196),bg);sil=Image.new('RGBA',(7*196,196),bg)
 for i in range(1,8):
