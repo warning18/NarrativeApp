@@ -7,7 +7,13 @@ COMMON=COMMON.replace("flat colours in a few tones with one shadow tone","flat c
 DAY={'warrior_troll_rite_day':"a massive standing stone monolith lit by a low golden sun, short rays of golden light on its side, warm gold and stone grey, flat bold shapes, nothing else",
 'ranger_troll_volley_day':"one sun-gold arrow nocked on a taut bowstring, a large golden sun disc behind it, flat bold shapes, nothing else",
 'rogue_troll_faces_day':"a dagger blade stopped by a golden sun disc, the blade pressed against the disc, flat bold shapes, nothing else"}
-P.update(DAY)
+GV={'warrior_goblin_hammer_3':"a huge riveted brass hammer with a smoking pipe on its head and glowing orange cracks, a big orange blast of sparks",
+'ranger_goblin_arrows_2':"three brass crossbow bolts fanned out from one small riveted brass crossbow, a trail of orange sparks on each",
+'ranger_goblin_arrows_3':"five brass crossbow bolts fanned out from one riveted brass crossbow with a cracked glowing stock, a trail of orange sparks on each",
+'rogue_goblin_stink_3':"a big cracked brass bomb with glowing cracks bursting in a large green poison cloud, a sizzling fuse",
+'cleric_goblin_machine_3':"a tall patched riveted brass machine with two chimneys puffing pale green-white healing steam, glowing orange cracks, a few sparks",
+'mage_goblin_spark_3':"a big double-barrel riveted brass pump with glowing cracks and a large fiery ink flame with orange sparks"}
+P.update(DAY);P.update(GV)
 EFF="Draw the visual EFFECT itself, made of light, motion, water, smoke, sparks or ink (a streak, an arc, a burst, a splash, a cloud, a swirl); NOT a held object, NOT a weapon lying still, NOT a box, NOT a gem or crystal, NOT a diamond shape. "
 P2={'warrior_troll_rite':"a curved cold blue-white slash arc of moonlight, a wide crescent swipe with a thin trailing streak and a few small sparks, nothing else",
 'warrior_human_vow':"one clean curved slash streak of pale gold light, thin at both ends and bright in the middle, with one small gold spark, nothing else",
@@ -19,7 +25,8 @@ P2={'warrior_troll_rite':"a curved cold blue-white slash arc of moonlight, a wid
 'cleric_voidkin_wound':"two violet wound slashes joined by a thin glowing thread between them, nothing else, no ribbon, no bow",
 'mage_voidkin_ink':"violet ink drops falling from a brush stroke, three small tally marks inside the drops, nothing else",
 'warrior_voidkin_blow':"a violet slash streak of light broken in the middle, with a few small violet tally strokes floating around the gap, nothing else"}
-P3={'cleric_human_protect':"a big curved crescent rim of pale gold light with soft rays inside it, empty in the middle, nothing inside, no person, no armour, no shield, flat and bold",
+P3={'ranger_goblin_arrows_2':"exactly three brass bolts fanned out in a row like a hand of cards, with a small riveted brass crossbow behind them, a trail of orange sparks on each bolt",
+'cleric_human_protect':"a big curved crescent rim of pale gold light with soft rays inside it, empty in the middle, nothing inside, no person, no armour, no shield, flat and bold",
 'cleric_naga_balm':"soft teal water rings spreading out in a gentle ripple with a few pale gold sparkles rising from it, flat and bold, no gem, no crystal",
 'warrior_human_vow':"a single sweeping curved brush-stroke of pale gold paint in the air, like the cut of a sword, tapering to a point at both ends, nothing else, flat and thin",
 'warrior_voidkin_blow':"a sweeping curved brush-stroke of violet paint broken into two halves with a gap between them, and three short upright tally marks beside the gap, flat and thin, nothing else"}

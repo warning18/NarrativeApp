@@ -40,3 +40,10 @@ cleric_naga_balm 3 0f2a63b6-5f40-46c4-b5c3-64df68aac5e3
 warrior_troll_rite_day 1 53989f1d-5de5-4610-ac21-f89fe6ffef83
 ranger_troll_volley_day 1 6c4bd877-5b5f-407c-b4ae-560d05e550dc
 rogue_troll_faces_day 1 ffb305f3-cf41-42f0-b767-75691a6d94f1
+warrior_goblin_hammer_3 1 bfa23ee0-c0ec-4e31-bdd3-11edefac2157
+ranger_goblin_arrows_2 1 d613723a-9458-4f81-a87e-5a74c84f1898
+ranger_goblin_arrows_3 1 9e7792da-40cf-4bb7-842b-0c878d04227b
+rogue_goblin_stink_3 1 709f113e-0bb1-4bca-b766-3cacaabd7922
+cleric_goblin_machine_3 1 d5b5e1b3-79e3-4ca9-bb4c-7e822c420031
+mage_goblin_spark_3 1 45ec97bb-7d92-4b8a-be79-87a49ac25d03
+ranger_goblin_arrows_2 3 0e4e7286-c6dd-496c-be17-db5a8e342fbb

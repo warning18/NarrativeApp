@@ -382,3 +382,114 @@ def goblin_full64(i,v):
                 for dy in range(2):
                     if 0<=sx+dx<64 and 0<=sy+dy<64 and not a[sy+dy,sx+dx,3]: put(a,sx+dx,sy+dy,cols[k%3])
     return Image.fromarray(a)
+
+# ---------- round 3: goblin versions (v3 = PixelLab picture, v2 = v1 + ONE big added part, by hand) ----------
+V3={'warrior_goblin_hammer':'warrior_goblin_hammer_3_1','ranger_goblin_arrows':'ranger_goblin_arrows_3_1','rogue_goblin_stink':'rogue_goblin_stink_3_1','cleric_goblin_machine':'cleric_goblin_machine_3_1','mage_goblin_spark':'mage_goblin_spark_3_1'}
+def load_raw_remap(name):
+    im=Image.open(f'art/pixellab-faces/raw/{name}.png').convert('RGBA');a=np.array(im);a[...,3]=np.where(a[...,3]>127,255,0)
+    b=np.array(remap(Image.fromarray(a)));a[...,:3]=b[...,:3];a[...,3]=np.where(a[...,3]>127,255,0);return Image.fromarray(a)
+def part_outline(a,mask):
+    dil=ndi.binary_dilation(mask,structure=np.ones((3,3)))&~mask&(a[...,3]==0)
+    for y,x in zip(*np.where(dil)): a[y,x]=(*INK,255)
+def rect_m(m,x0,y0,x1,y1): m[y0:y1+1,x0:x1+1]=True
+def v2_64(i):
+    a=np.array(load64(i));H=64;new=np.zeros((H,H),bool)
+    BRL,BRM,BRD=BR,BR2,BR3
+    def fill(mask,cols,shade=None):
+        ys,xs=np.where(mask)
+        for y,x in zip(ys,xs):
+            a[y,x]=(*cols[0],255)
+    if i=='warrior_goblin_hammer':         # the hammer's smoking pipe
+        m=np.zeros((H,H),bool);rect_m(m,24,4,28,13);fill(m,[BRM]);a[4:14,24]=(*BRL,255);a[4:14,28]=(*BRD,255);rect_m(m,23,3,29,5);a[3:6,23:30]=(*BRL,255)
+        pm=np.zeros((H,H),bool)
+        for (cx,cy,r) in ((26,1,2),(30,0,2),(22,0,2)):
+            for y in range(H):
+                for x in range(H):
+                    if (x-cx)**2+(y-cy)**2<=r*r and 0<=y<4: a[y,x]=(*hx('C7CFCC'),255);pm[y,x]=True
+        part_outline(a,m|pm)
+    if i=='ranger_goblin_arrows':          # two more bolts (three in all)
+        for cy in (21,39):
+            m=np.zeros((H,H),bool)
+            rect_m(m,14,cy,56,cy+1);a[cy:cy+2,14:57]=(*hx('884B2B'),255);a[cy,14:57]=(*hx('AD7757'),255)
+            a[cy-1:cy+3,6:14]=(*hx('CF573C'),255);a[cy:cy+2,4:8]=(*SP1,255);a[cy-1:cy+3,57:62]=(*hx('A8B5B2'),255);a[cy:cy+2,60:63]=(*hx('FFF6E0'),255)
+            m[cy-1:cy+3,4:63]=True;part_outline(a,m)
+    if i=='rogue_goblin_stink':            # a second fuse with a flame, and a bigger second cloud
+        m=np.zeros((H,H),bool);rect_m(m,33,22,35,30);a[22:31,33:36]=(*hx('4D2B32'),255)
+        for y in range(12,22):
+            for x in range(31,38):
+                if (x-34)**2/5+(y-17)**2/30<=1: a[y,x]=(*hx('CF573C'),255) if y>15 else (*SP1,255);m[y,x]=True
+        m[22:31,33:36]=True;part_outline(a,m)
+        cm=np.zeros((H,H),bool)
+        for (cx,cy,r) in ((54,30,6),(58,24,5),(50,35,4)):
+            for y in range(H):
+                for x in range(H):
+                    if (x-cx)**2+(y-cy)**2<=r*r: a[y,x]=(*GRN,255) if (x+y)%5 else (*GRN2,255);cm[y,x]=True
+        part_outline(a,cm)
+    if i=='cleric_goblin_machine':         # a second chimney with its own steam
+        m=np.zeros((H,H),bool);rect_m(m,37,22,41,34);a[22:35,37:42]=(*BRM,255);a[22:35,37]=(*BRL,255);a[22:35,41]=(*BRD,255);a[20:23,36:43]=(*BRL,255);rect_m(m,36,20,42,34)
+        sm=np.zeros((H,H),bool)
+        for (cx,cy,r) in ((39,15,4),(36,11,3),(42,10,3)):
+            for y in range(H):
+                for x in range(H):
+                    if (x-cx)**2+(y-cy)**2<=r*r: a[y,x]=(*hx('EBEDE9'),255);sm[y,x]=True
+        part_outline(a,m|sm)
+    if i=='mage_goblin_spark':             # a second nozzle with its own small flame
+        m=np.zeros((H,H),bool);rect_m(m,44,38,54,42);a[38:43,44:55]=(*BRM,255);a[38,44:55]=(*BRL,255);a[42,44:55]=(*BRD,255);a[36:45,53:56]=(*BRL,255);rect_m(m,53,36,55,44)
+        fm=np.zeros((H,H),bool)
+        for (cx,cy,r,c) in ((59,40,4,hx('CF573C')),(60,40,3,SP1),(61,40,1,hx('FFF6E0'))):
+            for y in range(H):
+                for x in range(H):
+                    if ((x-cx)/1.6)**2+(y-cy)**2<=r*r: a[y,x]=(*c,255);fm[y,x]=True
+        part_outline(a,m|fm)
+    return Image.fromarray(a)
+def goblin_set(i):
+    """returns {(v,size): image}"""
+    v1=load64(i);v2=v2_64(i);v3=load_raw_remap(V3[i]) if i!='ranger_goblin_arrows' else load_raw_remap(V3[i])
+    out={}
+    out[(1,64)]=v1;out[(2,64)]=v2;out[(3,64)]=v3
+    out[(1,32)]=fit(v1,32,22);out[(2,32)]=fit(v2,32,26);out[(3,32)]=fit(v3,32,30)
+    # 16 px: three silhouettes that differ: small, with the extra part, large with a hot orange crack
+    h=HAND16.get(i)
+    if i=='ranger_goblin_arrows':
+        out[(1,16)]=fit(Image.fromarray(crossbow16(1)),16,11);out[(2,16)]=Image.fromarray(crossbow16(3));out[(3,16)]=Image.fromarray(crossbow16(5))
+    else:
+        src1=Image.fromarray(h()) if h else v1
+        out[(1,16)]=src1 if h else fit(v1,16,12)
+        out[(2,16)]=add16_part(i,src1) if h else fit(v2,16,15)
+        b=np.array(fit(v3,16,16));ys,xs=np.where(b[...,3]>0)
+        if len(ys):
+            cx=int(np.median(xs));cy=int(np.median(ys))
+            for k in range(5): put(b,cx+(k%2)-1 if True else cx,cy-2+k,hx('CF573C'));put(b,cx+(k%2),cy-2+k,SP1) if False else None
+        out[(3,16)]=Image.fromarray(b)
+    return out
+def add16_part(i,im):
+    a=np.array(im)
+    if i=='cleric_goblin_machine':          # a second chimney
+        for y in range(3,9): put(a,12,y,BR2);put(a,13,y,BR3)
+        put(a,12,2,BR);put(a,13,2,BR);put(a,13,0,hx('EBEDE9'));put(a,12,1,hx('EBEDE9'))
+    if i=='mage_goblin_spark':              # a second nozzle with a small flame
+        for x in range(6,11): put(a,x,10,BR2);put(a,x,11,BR3)
+        put(a,11,10,hx('CF573C'));put(a,12,9,SP1);put(a,12,10,SP1);put(a,13,10,hx('FFF6E0'))
+    return Image.fromarray(a)
+
+def make_all3(out='art/handoff/people-faces'):
+    import shutil
+    shutil.rmtree(out,ignore_errors=True)
+    for d in ('','/32','/64','/192'): os.makedirs(out+d,exist_ok=True)
+    def save(im,nid,size):
+        d={16:'',32:'/32',64:'/64',192:'/192'}[size];im.save(f'{out}{d}/{nid}.png')
+    made=[]
+    for i in PICK:
+        peo=i.split('_')[1]
+        if peo=='goblin':
+            gs=goblin_set(i)
+            for v in (1,2,3):
+                nid=i if v==1 else f'{i}_{v}'
+                for size in (16,32,64): save(gs[(v,size)],nid,size)
+                save(gs[(v,64)].resize((192,192),Image.NEAREST),nid,192);made.append(nid)
+        else:
+            im64=pic64(i);save(im64,i,64);save(im64.resize((192,192),Image.NEAREST),i,192);save(fit(im64,32,30),i,32)
+            save(Image.fromarray(HAND16[i]()) if i in HAND16 else fit(im64,16,14),i,16);made.append(i)
+            if peo=='troll':
+                nid=i+'_day';d64=load_day(nid);save(d64,nid,64);save(d64.resize((192,192),Image.NEAREST),nid,192);save(fit(d64,32,30),nid,32);save(fit(d64,16,14),nid,16);made.append(nid)
+    return made
