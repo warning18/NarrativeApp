@@ -114,6 +114,7 @@ flutter:
     - assets/visuals/tower_plates/
     - assets/visuals/goblin_weapons/
     - assets/visuals/goblin_weapons/blow/
+    - assets/visuals/goblin_weapons/offers/
     - assets/visuals/tower_plates/brutal/
     - assets/visuals/intro/
     - assets/visuals/enemies/

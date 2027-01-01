@@ -682,6 +682,7 @@ Widget _styledCardFor(
   if (towerIsRareCard(reward)) {
     final t = towerCardText(ref, reward);
     final fuse = reward.kind == TowerRewardKind.fuse;
+    final goblinCard = reward.kind == TowerRewardKind.goblin;
     final rank = towerCardRarityOf(reward, data);
     if (towerPrintCardsOn) {
       final inputs = fuse
@@ -702,8 +703,13 @@ Widget _styledCardFor(
         (context, cover) => TowerPrintCard(
           key: key,
           // A rule has no shape (the ink circle is the weapon's):
-          // the medallion alone, a violet hairline.
-          shape: fuse ? TowerPrintShape.waveArc : null,
+          // the medallion alone, a violet hairline. A goblin's machine card
+          // has the ink circle behind its picture.
+          shape: fuse
+              ? TowerPrintShape.waveArc
+              : goblinCard
+                  ? TowerPrintShape.inkCircle
+                  : null,
           edgeTint: fuse ? null : towerPrintRarityColor(rank),
           slot: t.kind,
           name: t.name,
@@ -711,46 +717,59 @@ Widget _styledCardFor(
           coverLeft: cover?.left ?? 0,
           coverRight: cover?.right ?? 0,
           numberKey: fuse ? const Key('tower_card_power') : null,
-          itemSize: fuse ? 90 : 128,
+          itemSize: fuse
+              ? 90
+              : goblinCard
+                  ? 192
+                  : 128,
           itemWidth: fuse ? 170 : null,
-          item: fuse
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < inputs.length && i < 2; i++) ...[
-                      if (i > 0)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6),
-                          child: Text(
-                            '+',
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontFamily: 'Spectral',
-                              color: towerPrintInk,
+          item: goblinCard
+              // Art's 96 px picture at twice its size, its pixels whole.
+              ? Image.asset(
+                  'assets/visuals/goblin_weapons/offers/${reward.id}.png',
+                  width: 192,
+                  height: 192,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink())
+              : fuse
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < inputs.length && i < 2; i++) ...[
+                          if (i > 0)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6),
+                              child: Text(
+                                '+',
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontFamily: 'Spectral',
+                                  color: towerPrintInk,
+                                ),
+                              ),
                             ),
+                          Image.asset(
+                            SkillIcons.pathFor(inputs[i]),
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.fill,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox(width: 64, height: 64),
                           ),
-                        ),
-                      Image.asset(
-                        SkillIcons.pathFor(inputs[i]),
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.fill,
+                        ],
+                      ],
+                    )
+                  : ClipOval(
+                      child: Image.asset(
+                        towerCardVignette('rare', variant: reward.id),
+                        width: 128,
+                        height: 128,
+                        fit: BoxFit.cover,
                         filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) =>
-                            const SizedBox(width: 64, height: 64),
                       ),
-                    ],
-                  ],
-                )
-              : ClipOval(
-                  child: Image.asset(
-                    towerCardVignette('rare', variant: reward.id),
-                    width: 128,
-                    height: 128,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.none,
-                  ),
-                ),
+                    ),
           numbers: fuse && m != null
               ? [(value: m.group(2)!, word: m.group(1)!.trim().toUpperCase())]
               : const [],
