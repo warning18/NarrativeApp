@@ -8,6 +8,11 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.565+1647]
+
+- **The peoples.** In the Tower and the Descent, the dwarf, the orc and the elf become the Goblin, the Troll and the Naga. Each people has a lasting power: the Sky, the Machine, the Swell, the Word and the Debt. Each people now gives your starting die its own sixth face, one for each calling.
+- **What to try.** Pick a people, look at your sixth face on the die, and read its card: the Troll turns day and night, the Goblin’s machine grows but may explode, the Naga’s swell breaks when you keep the face, the Human keeps a promise, the Voidkin borrows health.
+
 ## [2.10.564+1646]
 
 - **Foes are a little sturdier from floor 6 on a new Tower climb, by calling,** to balance the stronger oaths: a mage's foes have 5% more health, a warrior's and a ranger's 3%, a cleric's 2%.
