@@ -1,6 +1,6 @@
 """Boom Hammer slab by hand from hammer_first_11.png (the Manager's recipe): stepped broken corner, chipped striking edge, bare iron beam through the block, three flat values,
 two cracks, open dark side with dry ink strokes, thinner ember slit, short rusty pipe. Output art/pixellab-goblin/raw/slab_hand.png"""
-import numpy as np
+import os,numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 a=np.array(Image.open('art/pixellab-goblin/raw/hammer_first_11.png').convert('RGBA')).astype(int)
@@ -13,13 +13,15 @@ lum=a[...,:3].sum(2)/3
 ember=opaque&(a[...,0]>a[...,2]+60)&(a[...,1]<200)&~((a[...,0]>100)&(abs(a[...,0]-a[...,1])<40))
 # handle: brown/dark pixels lower right
 handle=opaque&(xx>=37)&(yy>=37)&(xx+yy>=78)
+CORNER=os.environ.get('CORNER','1')=='1';EMBER=os.environ.get('EMBER','1')=='1';PIPE=os.environ.get('PIPE','1')=='1';SLAB=os.environ.get('SLAB','1')=='1';OUT=os.environ.get('OUT','art/pixellab-goblin/raw/slab_hand_a.png')
 body=opaque&~handle
+if not SLAB: body&=False
 # --- 1. knock a corner off the far end (right/top-right), three square steps
 cut=((xx>=52)&(yy<=34))|((xx>=47)&(yy<=22))|((xx>=42)&(yy<=11))
-body&=~cut
+if CORNER: body&=~cut
 # --- 2. chip the striking edge (left end) and the lower-left corner
 chip=((xx<=6)&(yy>=26)&(yy<=30))|((xx<=10)&(yy>=22)&(yy<=24))|((xx<=9)&(yy>=41)&(yy<=46))|((xx>=12)&(xx<=14)&(yy>=16)&(yy<=18))
-body&=~chip
+if CORNER: body&=~chip
 # --- 3. three flat values
 cls=np.zeros((H,W),int)  # 0 none 1 outline 2 light 3 mid 4 dark 5 ember
 m=body
@@ -27,7 +29,7 @@ for y in range(H):
     for x in range(W):
         if not m[y,x]: continue
         r,g,b,_=a[y,x]
-        if ember[y,x] and y>=31: cls[y,x]=5
+        if ember[y,x] and y>=31 and EMBER: cls[y,x]=5
         elif ember[y,x]: cls[y,x]=3
         elif r+g+b<30: cls[y,x]=1
         elif lum[y,x]>=135: cls[y,x]=2
@@ -53,7 +55,7 @@ for y in range(H):
     for x in range(W):
         if em[y,x] and y>0 and em[y-1,x]: img[y,x]=(*MID,255)
 # ember exactly along the black diagonal crack of the striking face (box x 18-31, y 31-46), 1-2 px, grey pixels beside it cleared
-crackpx=sorted([(y,x) for y in range(31,47) for x in range(18,32) if cls[y,x]==1 and m[y,x]])
+crackpx=sorted([(y,x) for y in range(31,47) for x in range(18,32) if cls[y,x]==1 and m[y,x]]) if EMBER else []
 box=[(y,x) for y in range(30,48) for x in range(17,33)]
 cr=set(crackpx)
 for (y,x) in box:
@@ -89,10 +91,11 @@ for (x,y,s,t) in beam((15,14),(9,8)):
     img[y,x]=(*BEAMV,255) if s<1.9 else (*BEAMLT,255)
 # --- 6. the pipe: short, rusty, from the back of the block
 RL=(192,114,59);RM=(150,71,19);RD=(114,44,8)
-for x in range(45,55):
-    for y,cc in ((28,(0,0,0)),(29,RL),(30,RM),(31,RM),(32,RD),(33,(0,0,0))): img[y,x]=(*cc,255)
-for y in range(28,34): img[y,55]=(0,0,0,255);img[y,54]=(*RD,255) if y in (29,30,31,32) else img[y,54]
-img[29,54]=(*RL,255)
+if PIPE:
+    for x in range(45,55):
+        for y,cc in ((28,(0,0,0)),(29,RL),(30,RM),(31,RM),(32,RD),(33,(0,0,0))): img[y,x]=(*cc,255)
+    for y in range(28,34): img[y,55]=(0,0,0,255);img[y,54]=(*RD,255) if y in (29,30,31,32) else img[y,54]
+    img[29,54]=(*RL,255)
 # --- 7. dark side: open the black outline in runs, then 6 dry ink strokes that trail off
 op=img[...,3]>0
 dside=[(x,y) for y in range(H) for x in range(W) if tuple(img[y,x][:3])==BLK and img[y,x,3] and ((y>=38 and x<=34) or (x<=5 and y>=30))]
@@ -117,5 +120,5 @@ for l in range(1,n+1):
         for dy in (0,1):
             for dx in (0,1):
                 if img[yy_+dy,xx_+dx,3]==0: img[yy_+dy,xx_+dx]=(*MID,255)
-Image.fromarray(img.astype('uint8')).save('art/pixellab-goblin/raw/slab_hand_a.png')
+Image.fromarray(img.astype('uint8')).save(OUT)
 np.save('/tmp/trs/slab_cls.npy',cls)
