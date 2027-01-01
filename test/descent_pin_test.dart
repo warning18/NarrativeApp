@@ -97,12 +97,17 @@ void main() {
     // 2.10.561, rules 38 (the oaths; with them off, this pin is unchanged;
     // QA's OK; 31 wins, now 36): was warrior (5, 372), mage (8, 401), rogue
     // (10, 393), cleric (3, 325), ranger (5, 357).
+    // 2.10.565, rules 39 live (a new descent plays the peoples' skills;
+    // QA's sign): was mage (7, 399), rogue (7, 397), cleric (4, 325),
+    // ranger (10, 400); the warrior the same.
     expect(play(), const {
       'warrior': (8, 391),
-      'mage': (7, 399),
-      'rogue': (7, 397),
-      'cleric': (4, 325),
-      'ranger': (10, 400),
+      'mage': (8, 394),
+      // Then the user's changes to the 25: was rogue (6, 390), ranger
+      // (9, 406).
+      'rogue': (6, 385),
+      'cleric': (3, 331),
+      'ranger': (9, 401),
     });
   });
 

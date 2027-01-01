@@ -367,6 +367,8 @@ extension _FightHeritage on _FightScreenState {
           line: switch (_vowCalling()) {
             'cleric' => tr(ref, 'heritage_swell_line_cleric').replaceAll(
                 '{n}', '${peopleClericSwellHeals[(level - 1).clamp(0, 3)]}'),
+            'mage' when peopleMageSwellInk[(level - 1).clamp(0, 3)] == 0 =>
+              tr(ref, 'heritage_swell_line_mage_none'),
             'mage' => tr(ref, 'heritage_swell_line_mage').replaceAll(
                 '{n}', '${peopleMageSwellInk[(level - 1).clamp(0, 3)]}'),
             _ => tr(ref, 'heritage_swell_line'),

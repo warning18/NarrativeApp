@@ -412,7 +412,8 @@ void main() {
   void balance(List<TowerRun> none, List<TowerRun> all,
       {List<TowerRun>? noneTop,
       List<TowerRun>? allTop,
-      bool topNoneHere = true}) {
+      bool topNoneHere = true,
+      bool medianHere = true}) {
     final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
     final topAll = towerPouchOn ? _topAllPouches : _topAll;
     final topNone = towerPouchOn ? _topNonePouches : _topNone;
@@ -422,9 +423,11 @@ void main() {
         '%, top '
         '${(100 * _share(runs, (r) => r.status == TowerStatus.won)).toStringAsFixed(1)}%';
     final reason = '${line('none', none)}; ${line('all', all)}';
-    final median = _median([for (final r in none) r.floorReached]);
-    expect(median, inInclusiveRange(_medianFloor.min, _medianFloor.max),
-        reason: reason);
+    if (medianHere) {
+      final median = _median([for (final r in none) r.floorReached]);
+      expect(median, inInclusiveRange(_medianFloor.min, _medianFloor.max),
+          reason: reason);
+    }
     expect(_share(none, (r) => r.floorReached >= 20),
         inInclusiveRange(floor20.min, floor20.max),
         reason: reason);
@@ -448,13 +451,21 @@ void main() {
   // The top with none (the new-player cap, 4%) is read on 8,000 seeds in
   // its own file, qa_tower_new_player_cap_test.dart (the user's decision of
   // 24 December 2026: on 2,000 seeds, about 3.7% against 4% flickered).
+  // The median floor with none is read there too, on the same 8,000 climbs
+  // (v2.10.565, rules 39, QA's yes of 1 January 2027): on seeds 1 to 8,000
+  // it is 16, with 51.7% stopping at floor 16 or lower (52.3% on rules 38),
+  // the band's edge, so 500 seeds read 17 about 4 times in 10 (seeds 1 to
+  // 500 read 17 on rules 39). The band stays 8 to 16; a 17 there is a
+  // question for the user, not for a longer sample. Floor 20 and the tops
+  // keep their samples here.
   test('the balance holds what the design asks (tower-mechanics.md §11)', () {
     balance(none, all,
         allTop: [
           ...all,
           ..._play(_guardSeeds + 1, _topSeeds - _guardSeeds, towerAllUnlocked),
         ],
-        topNoneHere: false);
+        topNoneHere: false,
+        medianHere: false);
   });
 
   // Today's climb, the floor events off (towerEventsLive 0, floor events

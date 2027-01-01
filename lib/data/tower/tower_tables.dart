@@ -291,9 +291,9 @@ const Map<String, double> towerProfessionPeakScale = {
 /// until the looks are approved): a new climb plays rules 38 until then.
 const int towerRulesLive = towerPeopleSkillsLive ? 39 : 38;
 
-/// The switch of rules 39 (the peoples' skills and names): off until the
-/// manager says the looks are approved.
-const bool towerPeopleSkillsLive = false;
+/// The switch of rules 39 (the peoples' skills and names): on since
+/// 2.10.565 (the looks approved).
+const bool towerPeopleSkillsLive = true;
 
 /// The first rules of the peoples' skills (TowerRun.peopleSkills).
 const int towerPeopleSkillsRules = 39;

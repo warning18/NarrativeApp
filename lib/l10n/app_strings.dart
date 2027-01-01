@@ -17551,7 +17551,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_vow_name_ranger': {
     AppLanguage.en: '"It will be you"',
-    AppLanguage.fr: '« Ce sera toi »',
+    AppLanguage.fr: '« Ce sera lui »',
   },
   'heritage_vow_act_warrior': {
     AppLanguage.en: 'Attack next turn: +{b}.',
@@ -17632,6 +17632,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Monte à chaque tour. Gardez cette face\u00a0: elle déferle et donne {n} d’encre.',
   },
+  // The mage's swell at its first level: no ink yet (0, 1, 2, 3).
+  'heritage_swell_line_mage_none': {
+    AppLanguage.en: 'Rises each turn. At level 1, no ink yet.',
+    AppLanguage.fr: 'Monte à chaque tour. Au niveau 1, pas encore d’encre.',
+  },
   'heritage_wound': {
     AppLanguage.en: 'Shared wound',
     AppLanguage.fr: 'Blessure partagée',
@@ -17693,9 +17698,9 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_debt_line_cleric': {
     AppLanguage.en:
-        'You borrowed {d} health: the enemy you mark shares your wounds. Win the fight to get {r} back.',
+        'You borrowed {d} health: the enemy you mark shares your wounds. Win the fight and the whole debt is repaid.',
     AppLanguage.fr:
-        'Vous avez emprunté {d} de santé\u00a0: l’ennemi que vous marquez partage vos blessures. Gagnez le combat pour en récupérer {r}.',
+        'Vous avez emprunté {d} de santé\u00a0: l’ennemi que vous marquez partage vos blessures. Gagnez le combat et toute la dette est remboursée.',
   },
   'heritage_debt_line_mage': {
     AppLanguage.en:

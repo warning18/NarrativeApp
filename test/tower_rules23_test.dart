@@ -49,7 +49,7 @@ void main() {
       start(seed).copyWith(floor: floor + 1, store: floor, coins: coins);
 
   test('rules 23 was live; 24 is now the newest', () {
-    expect(towerRulesLive, 38);
+    expect(towerRulesLive, 39);
     expect(towerRulesMax, 39);
     expect(towerRareMerchantRules, 23);
   });
