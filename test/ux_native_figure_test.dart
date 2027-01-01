@@ -33,23 +33,37 @@ void main() {
     expect(
         nativeHeroFigureOf('orc', 'warrior', peoples: true), trollCarverFigure);
     expect(nativeHeroFigureOf('dwarf', 'warrior', peoples: false), isNull);
-    // The goblin in every calling (Art's goblin-outfits); the others, the
-    // warrior only.
-    for (final (calling, figure) in [
-      ('mage', goblinMageFigure),
-      ('rogue', goblinRogueFigure),
-      ('cleric', goblinClericFigure),
-      ('ranger', goblinRangerFigure),
+    // Every calling of the three peoples (Art's goblin-, naga- and
+    // troll-outfits): the people's size and feet row, six clips; the humans
+    // and the voidkin none.
+    for (final (race, calling, figure, carver) in [
+      ('dwarf', 'mage', goblinMageFigure, goblinCarverFigure),
+      ('dwarf', 'rogue', goblinRogueFigure, goblinCarverFigure),
+      ('dwarf', 'cleric', goblinClericFigure, goblinCarverFigure),
+      ('dwarf', 'ranger', goblinRangerFigure, goblinCarverFigure),
+      ('elf', 'mage', nagaMageFigure, nagaCarverFigure),
+      ('elf', 'rogue', nagaRogueFigure, nagaCarverFigure),
+      ('elf', 'cleric', nagaClericFigure, nagaCarverFigure),
+      ('elf', 'ranger', nagaRangerFigure, nagaCarverFigure),
+      ('orc', 'mage', trollMageFigure, trollCarverFigure),
+      ('orc', 'rogue', trollRogueFigure, trollCarverFigure),
+      ('orc', 'cleric', trollClericFigure, trollCarverFigure),
+      ('orc', 'ranger', trollRangerFigure, trollCarverFigure),
     ]) {
-      expect(nativeHeroFigureOf('dwarf', calling, peoples: true), figure);
+      expect(nativeHeroFigureOf(race, calling, peoples: true), figure,
+          reason: '$race $calling');
+      expect(nativeHeroFigureOf(race, calling, peoples: false), isNull);
+      expect(figure.scale, carver.scale);
+      expect(figure.feetRow, carver.feetRow);
       expect(figure.walkEast?.stride, 3);
+      expect(figure.walkEast?.glide, race == 'elf');
       expect(figure.strips.keys, containsAll(['north', 'east', 'south']));
-      expect(figure.feetRow, goblinCarverFigure.feetRow);
+      expect(figure.sitDownEast, isNotNull);
+      expect(figure.seatedEast, isNotNull);
     }
     for (final (race, calling) in [
       ('human', 'warrior'),
-      ('orc', 'mage'),
-      ('elf', 'rogue'),
+      ('human', 'mage'),
       ('voidkin', 'rogue'),
     ]) {
       expect(nativeHeroFigureOf(race, calling, peoples: true), isNull,

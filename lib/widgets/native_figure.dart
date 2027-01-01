@@ -349,12 +349,12 @@ const NativeHeroFigure trollCarverFigure = NativeHeroFigure(
       feetRow: 72),
 );
 
-// The goblin's other callings (Art's goblin-outfits, the manager's
-// final of 1 January 2027): the Drawer (mage), the Inker (rogue), the
-// Kindler (cleric) and the Tracker (ranger), the warrior goblin's size and
-// feet row, each with its six clips (76 px frames but the front breath's 72
-// and the Kindler's back breath's 68; the feet on their own rows; the walk's
-// planted foot 3 px a frame).
+// The other callings of the three peoples (Art's goblin-, naga- and
+// troll-outfits, the user's yes of 1 January 2027): the Drawer (mage), the
+// Inker (rogue), the Kindler (cleric) and the Tracker (ranger), each at its
+// people's size and feet row, eight views and six clips (their own frame
+// sizes and feet rows; a walk's planted foot, or the Naga's glide, 3 px a
+// frame).
 
 const NativeHeroFigure goblinMageFigure = NativeHeroFigure(
   prefix: 'assets/visuals/heroes/native/goblin_mage',
@@ -372,7 +372,7 @@ const NativeHeroFigure goblinMageFigure = NativeHeroFigure(
   width: 64,
   height: 64,
   feetRow: 54,
-  headRow: 3,
+  headRow: 6,
   halfWidth: 16,
   walkEast: NativeStrip(
       'assets/visuals/heroes/native/goblin_mage_walk_east.png',
@@ -431,7 +431,7 @@ const NativeHeroFigure goblinRogueFigure = NativeHeroFigure(
   width: 64,
   height: 64,
   feetRow: 54,
-  headRow: 5,
+  headRow: 6,
   halfWidth: 16,
   walkEast: NativeStrip(
       'assets/visuals/heroes/native/goblin_rogue_walk_east.png',
@@ -490,7 +490,7 @@ const NativeHeroFigure goblinClericFigure = NativeHeroFigure(
   width: 64,
   height: 64,
   feetRow: 54,
-  headRow: 5,
+  headRow: 7,
   halfWidth: 16,
   walkEast: NativeStrip(
       'assets/visuals/heroes/native/goblin_cleric_walk_east.png',
@@ -550,7 +550,7 @@ const NativeHeroFigure goblinRangerFigure = NativeHeroFigure(
   height: 64,
   feetRow: 54,
   headRow: 6,
-  halfWidth: 16,
+  halfWidth: 17,
   walkEast: NativeStrip(
       'assets/visuals/heroes/native/goblin_ranger_walk_east.png',
       frames: 9,
@@ -592,6 +592,465 @@ const NativeHeroFigure goblinRangerFigure = NativeHeroFigure(
       feetRow: 63),
 );
 
+const NativeHeroFigure nagaMageFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/naga_mage',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 0.9,
+  width: 64,
+  height: 64,
+  feetRow: 63,
+  headRow: 3,
+  halfWidth: 23,
+  walkEast: NativeStrip('assets/visuals/heroes/native/naga_mage_walk_east.png',
+      frames: 9, times: [110], width: 88, feetRow: 75, stride: 3, glide: true),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/naga_mage_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/naga_mage_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/naga_mage_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_mage_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 88,
+      feetRow: 75),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_mage_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 88,
+      feetRow: 75),
+);
+
+const NativeHeroFigure nagaRogueFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/naga_rogue',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 0.9,
+  width: 64,
+  height: 64,
+  feetRow: 63,
+  headRow: 3,
+  halfWidth: 24,
+  walkEast: NativeStrip('assets/visuals/heroes/native/naga_rogue_walk_east.png',
+      frames: 5, times: [110], width: 88, feetRow: 75, stride: 3, glide: true),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/naga_rogue_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/naga_rogue_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/naga_rogue_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_rogue_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 88,
+      feetRow: 75),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_rogue_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 88,
+      feetRow: 75),
+);
+
+const NativeHeroFigure nagaClericFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/naga_cleric',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 0.9,
+  width: 64,
+  height: 64,
+  feetRow: 63,
+  headRow: 3,
+  halfWidth: 23,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_cleric_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 88,
+      feetRow: 75,
+      stride: 3,
+      glide: true),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/naga_cleric_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/naga_cleric_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/naga_cleric_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_cleric_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 88,
+      feetRow: 75),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_cleric_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 88,
+      feetRow: 75),
+);
+
+const NativeHeroFigure nagaRangerFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/naga_ranger',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 0.9,
+  width: 64,
+  height: 64,
+  feetRow: 63,
+  headRow: 3,
+  halfWidth: 23,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_ranger_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 88,
+      feetRow: 75,
+      stride: 3,
+      glide: true),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/naga_ranger_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/naga_ranger_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/naga_ranger_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 88,
+        feetRow: 75),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_ranger_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 88,
+      feetRow: 75),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/naga_ranger_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 88,
+      feetRow: 75),
+);
+
+const NativeHeroFigure trollMageFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/troll_mage',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 1,
+  width: 64,
+  height: 64,
+  feetRow: 62,
+  headRow: 3,
+  halfWidth: 19,
+  walkEast: NativeStrip('assets/visuals/heroes/native/troll_mage_walk_east.png',
+      frames: 9, times: [110], width: 84, feetRow: 72, stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/troll_mage_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/troll_mage_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/troll_mage_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_mage_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 84,
+      feetRow: 72),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_mage_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 84,
+      feetRow: 72),
+);
+
+const NativeHeroFigure trollRogueFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/troll_rogue',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 1,
+  width: 64,
+  height: 64,
+  feetRow: 62,
+  headRow: 4,
+  halfWidth: 17,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_rogue_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 84,
+      feetRow: 72,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/troll_rogue_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/troll_rogue_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/troll_rogue_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_rogue_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 84,
+      feetRow: 72),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_rogue_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 84,
+      feetRow: 72),
+);
+
+const NativeHeroFigure trollClericFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/troll_cleric',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 1,
+  width: 64,
+  height: 64,
+  feetRow: 62,
+  headRow: 4,
+  halfWidth: 17,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_cleric_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 84,
+      feetRow: 72,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/troll_cleric_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/troll_cleric_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/troll_cleric_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_cleric_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 84,
+      feetRow: 72),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_cleric_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 84,
+      feetRow: 72),
+);
+
+const NativeHeroFigure trollRangerFigure = NativeHeroFigure(
+  prefix: 'assets/visuals/heroes/native/troll_ranger',
+  directions: [
+    'south',
+    'south_east',
+    'east',
+    'north_east',
+    'north',
+    'north_west',
+    'west',
+    'south_west',
+  ],
+  scale: 1,
+  width: 64,
+  height: 64,
+  feetRow: 62,
+  headRow: 4,
+  halfWidth: 17,
+  walkEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_ranger_walk_east.png',
+      frames: 9,
+      times: [110],
+      width: 84,
+      feetRow: 72,
+      stride: 3),
+  strips: {
+    'north': NativeStrip(
+        'assets/visuals/heroes/native/troll_ranger_breath_north.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'east': NativeStrip(
+        'assets/visuals/heroes/native/troll_ranger_breath_east.png',
+        frames: 16,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+    'south': NativeStrip(
+        'assets/visuals/heroes/native/troll_ranger_breath_south.png',
+        frames: 14,
+        times: [190],
+        width: 84,
+        feetRow: 72),
+  },
+  sitDownEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_ranger_sit_down_east.png',
+      frames: 9,
+      times: [140],
+      width: 84,
+      feetRow: 72),
+  seatedEast: NativeStrip(
+      'assets/visuals/heroes/native/troll_ranger_seated_east.png',
+      frames: 16,
+      times: [190],
+      width: 84,
+      feetRow: 72),
+);
+
 /// Pictures and tests: the native figures without the Tower's switch.
 bool nativeHeroFiguresForTests = false;
 
@@ -603,12 +1062,20 @@ NativeHeroFigure? nativeHeroFigureOf(String race, String? calling,
   if (!peoples && !nativeHeroFiguresForTests) return null;
   return switch ((race, calling)) {
     ('dwarf', 'warrior') => goblinCarverFigure,
+    ('elf', 'warrior') => nagaCarverFigure,
+    ('orc', 'warrior') => trollCarverFigure,
     ('dwarf', 'mage') => goblinMageFigure,
     ('dwarf', 'rogue') => goblinRogueFigure,
     ('dwarf', 'cleric') => goblinClericFigure,
     ('dwarf', 'ranger') => goblinRangerFigure,
-    ('elf', 'warrior') => nagaCarverFigure,
-    ('orc', 'warrior') => trollCarverFigure,
+    ('elf', 'mage') => nagaMageFigure,
+    ('elf', 'rogue') => nagaRogueFigure,
+    ('elf', 'cleric') => nagaClericFigure,
+    ('elf', 'ranger') => nagaRangerFigure,
+    ('orc', 'mage') => trollMageFigure,
+    ('orc', 'rogue') => trollRogueFigure,
+    ('orc', 'cleric') => trollClericFigure,
+    ('orc', 'ranger') => trollRangerFigure,
     _ => null,
   };
 }
