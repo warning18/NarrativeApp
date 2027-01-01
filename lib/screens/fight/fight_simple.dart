@@ -1810,7 +1810,12 @@ extension _FightSimple on _FightScreenState {
                           ? (heroPreview?.healing ?? 0)
                           : 0,
                   statuses: [
-                    ..._plateStatuses(hero.statusEffects),
+                    ..._plateStatuses(_goblinMarksHeld.contains('hero')
+                        ? [
+                            for (final s in hero.statusEffects)
+                              if (s.type != StatusEffectType.poison) s
+                          ]
+                        : hero.statusEffects),
                     ..._oathHeroMarks(),
                     ..._heritageHeroMarks(),
                   ],

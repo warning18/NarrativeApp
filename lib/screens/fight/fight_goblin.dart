@@ -155,6 +155,11 @@ extension _FightGoblin on _FightScreenState {
     _goblinPay(m, shot, hero, say);
     if (shot.backfired) {
       _goblinBackfireReveal(shot, hero, hpBefore, manaBefore, foeHpBefore);
+      // The poison laid on the foes (and on the hero) shows on the impact.
+      if (shot.poison > 0 || shot.selfPoison > 0) {
+        _goblinHoldMarks(goblinBackfireClipOf(shot.parts).impactMs,
+            hero: shot.selfPoison > 0);
+      }
     } else if (shot.poison > 0 || shot.weaken > 0 || shot.stuns) {
       _goblinHoldMarks(goblinImpactMs(
           _FightGoblinBench._goblinWeaponOf(m.calling),
@@ -305,13 +310,14 @@ extension _FightGoblin on _FightScreenState {
 
   /// The poison, weaken and stun marks on the foes' plates wait for the
   /// burst, so they show on it and not before.
-  void _goblinHoldMarks(int ms) {
+  void _goblinHoldMarks(int ms, {bool hero = false}) {
     if (!_hpLag) return;
     _goblinMarksHeld
       ..clear()
       ..addAll([
         for (final e in _enemies)
-          if (e.isAlive) e.key
+          if (e.isAlive) e.key,
+        if (hero) 'hero',
       ]);
     _hpTimers['goblin_marks']?.cancel();
     _hpTimers['goblin_marks'] =
