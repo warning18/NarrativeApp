@@ -107,6 +107,8 @@ void main() {
         // QA's OK): was 8 / 7 / 3486.
         // 2.10.564, rules 38's counterweight (the user's option 1; QA's OK):
         // was 8 / 14 / 3620.
-        (wall: 8, top: 10, floorSum: 3477));
+        // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
+        // 8 / 10 / 3477.
+        (wall: 8, top: 8, floorSum: 3451));
   });
 }

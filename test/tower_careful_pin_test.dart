@@ -122,6 +122,8 @@ void main() {
     // health by calling from floor 6, the user's option 1), read on 2,400
     // seeds against 26 %, the user's decision (QA's OK): was 57 / 5839 on 240
     // seeds.
-    expect(pin, (top: 584, floorSum: 58940));
+    // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
+    // 584 / 58940.
+    expect(pin, (top: 574, floorSum: 59291));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }
