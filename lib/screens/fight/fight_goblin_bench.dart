@@ -48,6 +48,7 @@ extension _FightGoblinBench on _FightScreenState {
             : kind == GoblinFigure.spell
                 ? '+$figure'
                 : null,
+        spellBonus: kind == GoblinFigure.ink ? now.spellBonus : 0,
         // A weapon that does nothing yet says how many parts it lacks.
         needMoreText: m.parts > 0 && m.parts < m.minParts
             ? tr(ref, 'goblin_more_parts')

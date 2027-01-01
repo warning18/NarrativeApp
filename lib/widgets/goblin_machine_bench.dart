@@ -38,6 +38,7 @@ class GoblinBenchData {
     required this.figure,
     this.figureText,
     this.needMoreText,
+    this.spellBonus = 0,
     this.gainSerial = 0,
     this.lastGain = 1,
     this.shotParts = 1,
@@ -68,6 +69,9 @@ class GoblinBenchData {
   /// Said when parts are still missing before the weapon can do anything
   /// (the Healing Machine and the Ink Pump need 2), instead of a figure.
   final String? needMoreText;
+
+  /// The next spell's bonus beside an ink figure (shown when it fits).
+  final int spellBonus;
 
   /// Counters that go up when a part is gained / the weapon fires, so each
   /// moment plays once; [lastBackfired] says how the last shot went.
@@ -162,7 +166,6 @@ class _KindPainter extends CustomPainter {
         canvas.drawRect(Rect.fromLTWH(0, 3 * u, 9 * u, 3 * u), p);
       case GoblinShotKind.poison:
       case GoblinShotKind.ink:
-      case GoblinShotKind.spell:
         canvas.drawOval(Rect.fromLTWH(u, 3 * u, 7 * u, 6 * u), p);
         canvas.drawPath(
             Path()
@@ -171,6 +174,16 @@ class _KindPainter extends CustomPainter {
               ..lineTo(7.5 * u, 4 * u)
               ..close(),
             p);
+      case GoblinShotKind.spell:
+        // The spray: three strokes fanning out from a dot (not the ink drop).
+        final stroke = Paint()
+          ..color = _blue
+          ..strokeWidth = u * 1.2
+          ..strokeCap = StrokeCap.square;
+        canvas.drawCircle(Offset(1.5 * u, 7.5 * u), 1.4 * u, p);
+        canvas.drawLine(Offset(3.5 * u, 6 * u), Offset(8 * u, 1.5 * u), stroke);
+        canvas.drawLine(Offset(4 * u, 7.5 * u), Offset(9 * u, 5.5 * u), stroke);
+        canvas.drawLine(Offset(3 * u, 4.5 * u), Offset(6 * u, 0.5 * u), stroke);
       case GoblinShotKind.arrows:
         canvas.drawRect(Rect.fromLTWH(0, 4 * u, 7 * u, u), p..color = fxPaper);
         canvas.drawPath(
@@ -228,6 +241,9 @@ class GoblinBench extends StatefulWidget {
   /// The button's left edge: just off the mass (64 wide at most 4 parts).
   static const double pillLeft = 94;
 
+  /// The widest the button may be: the room to its right at 360 dp.
+  static const double maxPill = 140;
+
   @override
   State<GoblinBench> createState() => _GoblinBenchState();
 }
@@ -249,6 +265,21 @@ class _GoblinBenchState extends State<GoblinBench>
   void dispose() {
     _pulse.dispose();
     super.dispose();
+  }
+
+  /// Whether the spell bonus fits beside the ink figure (the text as the
+  /// player reads it, at their text size); if not, the card has both.
+  bool _bonusFits(BuildContext context, GoblinBenchData d) {
+    if (d.kind != GoblinShotKind.ink || d.spellBonus <= 0) return false;
+    final tp = TextPainter(
+        text: TextSpan(
+            text: '${widget.trigger} ${d.figure} +${d.spellBonus}',
+            style: fightText(14, Colors.white)),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context))
+      ..layout();
+    // Two marks (9 + 9), their gaps and the button's padding.
+    return tp.width + 9 + 9 + 5 + 6 + 4 + 18 <= GoblinBench.maxPill;
   }
 
   String _picture(GoblinBenchData d) =>
@@ -366,6 +397,14 @@ class _GoblinBenchState extends State<GoblinBench>
                                   d.figure > 0) ...[
                                 const SizedBox(width: 5),
                                 GoblinKindMark(kind: d.kind),
+                                if (_bonusFits(context, d)) ...[
+                                  const SizedBox(width: 6),
+                                  Text('+${d.spellBonus}',
+                                      style: fightText(14, Colors.white)),
+                                  const SizedBox(width: 4),
+                                  const GoblinKindMark(
+                                      kind: GoblinShotKind.spell),
+                                ],
                               ],
                             ]))))),
             // The risk: a pie and the percentage.

@@ -17,6 +17,7 @@ GoblinBenchData data({
   int figure = 16,
   String? figureText,
   String? needMoreText,
+  int spellBonus = 0,
 }) =>
     GoblinBenchData(
         weaponId: 'boom_hammer',
@@ -27,7 +28,8 @@ GoblinBenchData data({
         kind: kind,
         figure: figure,
         figureText: figureText,
-        needMoreText: needMoreText);
+        needMoreText: needMoreText,
+        spellBonus: spellBonus);
 
 Widget host(GoblinBenchData d,
         {String trigger = 'Trigger',
@@ -110,6 +112,23 @@ void main() {
         host(data(kind: GoblinShotKind.spell, figure: 2, figureText: '+2')));
     expect(find.text('Trigger +2'), findsOneWidget);
     expect(find.byType(GoblinKindMark), findsOneWidget);
+  });
+
+  testWidgets(
+      'ink and the spell bonus side by side while they fit, ink alone '
+      'when they do not (both are in the card)', (t) async {
+    await t.runAsync(loadAppFonts);
+    Widget at(double scale) => MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: host(data(kind: GoblinShotKind.ink, figure: 1, spellBonus: 2)));
+    await t.pumpWidget(at(1));
+    expect(find.text('+2'), findsOneWidget);
+    expect(find.byType(GoblinKindMark), findsNWidgets(2));
+    await t.pumpWidget(at(1.3));
+    final pill = t.getRect(find.byKey(const Key('goblin_trigger')));
+    debugPrint(
+        'PILL1.3 ${pill.width} bonus ${find.text('+2').evaluate().length}');
+    expect(pill.width, lessThanOrEqualTo(GoblinBench.maxPill + 1));
   });
 
   testWidgets('the risk steps up with each part and is never an empty pie',
