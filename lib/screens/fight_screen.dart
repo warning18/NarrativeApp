@@ -588,6 +588,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The mana the counter shows while the Ink Pump's jet is in the air (the
   /// ink counts up on its impact frame); null: the real one.
   int? _manaHold;
+
+  /// The foes whose poison, weaken and stun marks wait for the Stink Bomb's
+  /// burst (see fight_goblin.dart).
+  final Set<String> _goblinMarksHeld = {};
   int _maxMana = 0;
 
   /// The Drawer's core (drawer_core.dart): whether the hero pours a Mana

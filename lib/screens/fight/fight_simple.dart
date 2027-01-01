@@ -1716,7 +1716,18 @@ extension _FightSimple on _FightScreenState {
                           ? null
                           : _plateNext(e),
                       statuses: [
-                        ..._oathFoeMarks(_plateStatuses(e.statusEffects)),
+                        ..._oathFoeMarks(
+                            _plateStatuses(_goblinMarksHeld.contains(e.key)
+                                ? [
+                                    for (final s in e.statusEffects)
+                                      if (!const {
+                                        StatusEffectType.poison,
+                                        StatusEffectType.weaken,
+                                        StatusEffectType.stun,
+                                      }.contains(s.type))
+                                        s
+                                  ]
+                                : e.statusEffects)),
                         ..._heritageFoeMarks(e),
                       ],
                       guard: e.guard,

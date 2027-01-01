@@ -116,11 +116,20 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
     return Positioned(
         left: o.dx,
         top: o.dy,
-        child: Image.asset(c.frames[i],
-            filterQuality: FilterQuality.none,
-            gaplessPlayback: true,
-            width: c.size.width,
-            height: c.size.height));
+        // The steam's masses touch the top of Art's canvas: the top rows
+        // dissolve rather than end flat.
+        child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF)],
+                stops: [0, .16]).createShader(r),
+            child: Image.asset(c.frames[i],
+                filterQuality: FilterQuality.none,
+                gaplessPlayback: true,
+                width: c.size.width,
+                height: c.size.height)));
   }
 
   Widget _clipImage(GoblinBlowClip c, int i, Offset anchor,

@@ -59,6 +59,9 @@ extension _FightGoblin on _FightScreenState {
     final hero = _peopleHero;
     if (m == null || hero == null || !_goblinCanFire) return;
     final lang = ref.read(appLanguageProvider);
+    final hpBefore = hero.currentHealth;
+    final manaBefore = _mana;
+    final foeHpBefore = {for (final e in _enemies) e.key: e.currentHealth};
     final shot = m.fire(_random.nextDouble);
     if (shot == null) return;
     goblinPartsLeft = m.parts;
@@ -109,11 +112,10 @@ extension _FightGoblin on _FightScreenState {
       // The counter waits for the jet's crescent, then counts up.
       if (shot.ink > 0 && !shot.backfired && _hpLag) {
         final ms = goblinImpactMs('ink_pump');
-        final pace = max(0.1, _foeTime(1000).inMilliseconds / 1000);
         _manaHold = before;
         _hpTimers['goblin_mana']?.cancel();
         _hpTimers['goblin_mana'] =
-            Timer(Duration(milliseconds: (ms / pace).round()), () {
+            Timer(Duration(milliseconds: _goblinHoldMs(ms)), () {
           _hpTimers.remove('goblin_mana');
           _manaHold = null;
           if (mounted) _update(() {});
@@ -151,6 +153,13 @@ extension _FightGoblin on _FightScreenState {
       say('goblin_shot_heal_lent_log', _LogKind.info, n: shot.wisdom);
     }
     _goblinPay(m, shot, hero, say);
+    if (shot.backfired) {
+      _goblinBackfireReveal(shot, hero, hpBefore, manaBefore, foeHpBefore);
+    } else if (shot.poison > 0 || shot.weaken > 0 || shot.stuns) {
+      _goblinHoldMarks(goblinImpactMs(
+          _FightGoblinBench._goblinWeaponOf(m.calling),
+          parts: shot.parts));
+    }
     _checkChargeBreaks(entries, lang);
     _advanceBossPhases(entries, lang, _peopleSkills);
     _noteGoalProgress(entries, lang);
@@ -180,7 +189,7 @@ extension _FightGoblin on _FightScreenState {
     // The blow lands on the weapon's impact frame: its number, the health's
     // drop and the shake wait for it (a backfire has no blow on the foe).
     final impactMs = shot.backfired
-        ? 0
+        ? goblinBackfireClipOf(shot.parts).impactMs
         : goblinImpactMs(_FightGoblinBench._goblinWeaponOf(m.calling),
             parts: shot.parts);
     void hit(_EnemyMember e, int damage, {bool pierce = false}) {
@@ -193,8 +202,7 @@ extension _FightGoblin on _FightScreenState {
       if (impactMs > 0 && done > 0) {
         // The hold is paced by the game's speed, the clip is not: its
         // length is put back to real time.
-        final pace = max(0.1, _foeTime(1000).inMilliseconds / 1000);
-        _holdHp('e:${e.key}', before, (impactMs / pace).round());
+        _holdHp('e:${e.key}', before, _goblinHoldMs(impactMs));
       }
     }
 
@@ -265,8 +273,7 @@ extension _FightGoblin on _FightScreenState {
         // The heal shows on the steam's full frame: the number and the bar.
         if (!shot.backfired) {
           final ms = goblinImpactMs('healing_machine');
-          final pace = max(0.1, _foeTime(1000).inMilliseconds / 1000);
-          _holdHp('m:${hero.id}', before, (ms / pace).round());
+          _holdHp('m:${hero.id}', before, _goblinHoldMs(ms));
           _vfx.play(
               style: VfxStyle.heal,
               target: _memberCardKey(hero.id),
@@ -286,6 +293,91 @@ extension _FightGoblin on _FightScreenState {
       _spellBlock[hero.id] = (_spellBlock[hero.id] ?? 0) + block;
       hero.block += block;
       say('goblin_shot_block_log', _LogKind.playerBlock, n: block);
+    }
+  }
+
+  /// A clip's [ms] put back to real time (the game's pace divides its own
+  /// holds) and a few ms on, so the bar drops on the frame, never before it.
+  int _goblinHoldMs(int ms) {
+    final pace = max(0.1, _foeTime(1000).inMilliseconds / 1000);
+    return (ms / pace).round() + 45;
+  }
+
+  /// The poison, weaken and stun marks on the foes' plates wait for the
+  /// burst, so they show on it and not before.
+  void _goblinHoldMarks(int ms) {
+    if (!_hpLag) return;
+    _goblinMarksHeld
+      ..clear()
+      ..addAll([
+        for (final e in _enemies)
+          if (e.isAlive) e.key
+      ]);
+    _hpTimers['goblin_marks']?.cancel();
+    _hpTimers['goblin_marks'] =
+        Timer(Duration(milliseconds: _goblinHoldMs(ms)), () {
+      _hpTimers.remove('goblin_marks');
+      _goblinMarksHeld.clear();
+      if (mounted) _update(() {});
+    });
+  }
+
+  /// What a backfire costs, shown on its impact frame: the word, the malus
+  /// on the hero (health, ink, poison) and the foes that it healed.
+  void _goblinBackfireReveal(GoblinShot shot, _PartyMember hero, int hpBefore,
+      int manaBefore, Map<String, int> foeHpBefore) {
+    if (!_effectsOn) return;
+    final ms = goblinBackfireClipOf(shot.parts).impactMs;
+    final key = _memberAimKey(hero.id);
+    _word(EffectWordKind.backfire, key, delayMs: ms);
+    final lost = hpBefore - hero.currentHealth;
+    if (lost > 0) {
+      _holdHp('m:${hero.id}', hpBefore, _goblinHoldMs(ms));
+      _vfx.play(
+          style: VfxStyle.impact,
+          target: key,
+          delayMs: ms,
+          text: '-$lost',
+          textKind: VfxTextKind.hurt,
+          landed: true,
+          hit: false);
+    }
+    final inkLost = manaBefore - _mana;
+    if (inkLost > 0) {
+      _manaHold = manaBefore;
+      _hpTimers['goblin_mana']?.cancel();
+      _hpTimers['goblin_mana'] =
+          Timer(Duration(milliseconds: _goblinHoldMs(ms)), () {
+        _hpTimers.remove('goblin_mana');
+        _manaHold = null;
+        if (mounted) _update(() {});
+      });
+      _vfx.play(
+          style: VfxStyle.impact,
+          target: key,
+          delayMs: ms + 120,
+          text: '-$inkLost',
+          textKind: VfxTextKind.mana,
+          landed: true,
+          hit: false);
+    }
+    if (shot.selfPoison > 0) {
+      _word(EffectWordKind.poison, key, delayMs: ms);
+    }
+    if (shot.foesHealed > 0) {
+      for (final e in _enemies.where((e) => e.isAlive)) {
+        final before = foeHpBefore[e.key];
+        if (before == null || e.currentHealth <= before) continue;
+        _holdHp('e:${e.key}', before, _goblinHoldMs(ms));
+        _vfx.play(
+            style: VfxStyle.impact,
+            target: _enemyAimKey(e.key),
+            delayMs: ms,
+            text: '+${e.currentHealth - before}',
+            textKind: VfxTextKind.heal,
+            landed: true,
+            hit: false);
+      }
     }
   }
 

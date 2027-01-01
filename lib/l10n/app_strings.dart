@@ -18859,6 +18859,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'word_stun': {AppLanguage.en: 'Stunned!', AppLanguage.fr: 'Étourdi\u00a0!'},
   // A stun or a freeze that falls off: the hero lost the round before (the
   // Tower's stun rule, #1842).
+  'word_backfire': {
+    AppLanguage.en: 'Backfire!',
+    AppLanguage.fr: 'Contrecoup\u00a0!'
+  },
   'word_shrugged': {
     AppLanguage.en: 'No effect!',
     AppLanguage.fr: 'Sans effet\u00a0!'

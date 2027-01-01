@@ -51,7 +51,10 @@ enum EffectWordKind {
   resists,
 
   /// A stun or a freeze that falls off the hero (the Tower's stun rule).
-  shrugged;
+  shrugged,
+
+  /// The goblin's machine breaking in its hands (its cost read at once).
+  backfire;
 
   /// Wider than the figure, over its head, so that it reads on the small
   /// hero: a word that tells a rule, not a hit's flourish.
@@ -95,6 +98,8 @@ const _fams = <EffectWordKind, _Fam>{
       Palette.apolloSlate, Palette.apolloOutline),
   EffectWordKind.shrugged: _Fam(Color(0xFFFFF6E0), Palette.apolloLeaf,
       Palette.apolloGreen, Color(0xFF19332D)),
+  EffectWordKind.backfire: _Fam(Palette.apolloSand, Palette.pixelEmber,
+      Palette.apolloBlood, Color(0xFF241527)),
   EffectWordKind.resists: _Fam(Color(0xFFC7CFCC), Palette.apolloIce,
       Palette.apolloMid, Palette.apolloNavy),
 };
