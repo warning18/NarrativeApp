@@ -1,0 +1,14 @@
+id: 4d530d66-0f66-4e9d-a566-4323af2c5112
+job_id: 4d530d66-0f66-4e9d-a566-4323af2c5112
+action: the stone bomb cracks open along its crack and a heavy poison-green gas cloud bursts out of it and billows upward and outward in big flat solid masses, the boulder stays in place and stays whole, flat ink style, no glow, no sparkles
+frames: 8
+size: 128x128px
+transparent: True
+seed: 51
+asset_id: 65fc0405-c877-5df2-9f03-618914914b1d
+asset_status: pending (saved when generation completes)
+cost: 2 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="4d530d66-0f66-4e9d-a566-4323af2c5112")
+without get_image: GET https://api.pixellab.ai/mcp/images/4d530d66-0f66-4e9d-a566-4323af2c5112/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

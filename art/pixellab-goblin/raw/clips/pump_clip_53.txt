@@ -1,0 +1,14 @@
+id: c012c984-302a-4a1e-926a-4503b6dc030e
+job_id: c012c984-302a-4a1e-926a-4503b6dc030e
+action: the long iron lever jerks down and a thick jet of flat black ink sprays out of the nozzle to the right in a long arc, big solid ink drops fall from the jet, the pump stays in place and stays whole, flat ink style, no glow, no sparkles
+frames: 8
+size: 128x128px
+transparent: True
+seed: 53
+asset_id: 9be97863-d6fa-5e42-a07b-e68496598c8e
+asset_status: pending (saved when generation completes)
+cost: 2 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="c012c984-302a-4a1e-926a-4503b6dc030e")
+without get_image: GET https://api.pixellab.ai/mcp/images/c012c984-302a-4a1e-926a-4503b6dc030e/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

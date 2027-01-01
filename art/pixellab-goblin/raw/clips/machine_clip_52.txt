@@ -1,0 +1,14 @@
+id: d84a6921-8503-43fc-9c76-703c01c02978
+job_id: d84a6921-8503-43fc-9c76-703c01c02978
+action: the stone tank shakes once and heavy clouds of warm grey-white steam pour out of its chimney, rising and spreading in big flat solid masses, the tank stays in place and stays whole, flat ink style, no glow, no sparkles
+frames: 8
+size: 128x128px
+transparent: True
+seed: 52
+asset_id: ebf7421a-a7e0-513e-a222-b31c742c439d
+asset_status: pending (saved when generation completes)
+cost: 2 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="d84a6921-8503-43fc-9c76-703c01c02978")
+without get_image: GET https://api.pixellab.ai/mcp/images/d84a6921-8503-43fc-9c76-703c01c02978/download (423 + Retry-After until ready; ?index=N for the Nth of several images)
