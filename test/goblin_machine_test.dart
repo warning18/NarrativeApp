@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/combat/people_core.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
@@ -18,26 +19,34 @@ const _faces = {
 };
 
 Future<DecFight> _enter(WidgetTester tester, String calling,
-        {int parts = 0, bool on = true}) =>
+        {int parts = 0,
+        bool on = true,
+        GoblinKit kit = const GoblinKit(),
+        int coins = 0,
+        int foes = 1}) =>
     enterDecFight(tester,
         modifiers: EncounterModifiers(
             tower: true,
             calmOpening: true,
             towerFloor: 20,
             goblinMachine: on,
-            goblinParts: parts),
+            goblinParts: parts,
+            goblinKit: kit,
+            goblinCoins: coins),
         professionId: calling,
         faces: const [
           {'faceName': 'People', 'type': 'Skill', 'value': 0}
         ],
         foes: [
-          sturdyFoe()
+          for (var i = 0; i < foes; i++) sturdyFoe()
         ],
         session: {
           'raceId': 'dwarf',
-          'unlockedSkillIds': [_faces[calling]!],
+          'unlockedSkillIds': [
+            on ? '${_faces[calling]}_hit' : _faces[calling]!,
+          ],
           'diceSkillAssignments': {
-            'dec_die': {'0': _faces[calling]!},
+            'dec_die': {'0': on ? '${_faces[calling]}_hit' : _faces[calling]!},
           },
         });
 
@@ -119,6 +128,11 @@ void main() {
     final run = start(40);
     expect(run.goblinMachine, isTrue);
     expect(run.toJson().keys, isNot(contains('goblinParts')));
+    // The face every page shows: the machine's record, the old one on 39.
+    expect(towerHeroOf(run, data).diceSkillAssignments.values,
+        contains('warrior_goblin_hammer_hit'));
+    expect(towerHeroOf(old, data).diceSkillAssignments.values,
+        contains('warrior_goblin_hammer'));
     final kept = TowerRun.fromJson(run.copyWith(goblinParts: 3).toJson());
     expect((kept.goblinMachine, kept.goblinParts), (true, 3));
   });
@@ -141,6 +155,39 @@ void main() {
     expect(peopleFightApi!.canFire(), isFalse);
     expect(takeGoblinParts(), isNull);
     await fight.end();
+  });
+
+  testWidgets('Spare Parts: a part bought once a fight, its coins owed',
+      (tester) async {
+    final fight = await _enter(tester, 'rogue',
+        kit: const GoblinKit(spareParts: true), coins: 9);
+    final api = peopleFightApi!;
+    expect(api.canBuyPart(), isTrue);
+    api.buyPart();
+    await tester.pump();
+    expect((api.state.machine!.parts, api.canBuyPart()), (1, false));
+    expect(takeGoblinParts(), 1);
+    expect(takeGoblinSpent(), goblinPartPrice);
+    expect(takeGoblinSpent(), 0);
+    await fight.end();
+  });
+
+  testWidgets('Heavier Head: the other foe takes half, the looks are told',
+      (tester) async {
+    final fight = await _enter(tester, 'warrior',
+        parts: 4, kit: const GoblinKit(heavierHead: true), foes: 2);
+    final m = peopleFightApi!.state.machine!;
+    peopleFightApi!.fire();
+    await tester.pump();
+    expect(m.landed, hasLength(2));
+    expect(m.landed.first.amount, greaterThan(m.landed.last.amount));
+    expect(m.landed.last.amount, greaterThan(0));
+    await fight.end();
+  });
+
+  test('the machine\'s own record reads as the goblin\'s face', () {
+    expect(peopleHeldSkillId('mage_goblin_spark_hit'), 'mage_goblin_spark');
+    expect(peopleHeldSkillId('basic_strike'), 'basic_strike');
   });
 
   for (final calling in _faces.keys) {
