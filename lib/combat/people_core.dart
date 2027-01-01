@@ -115,7 +115,7 @@ const Map<String, Map<String, String>> peopleSkillIds = {
 const List<int> peopleClericSwellHeals = [5, 8, 11, 14];
 
 /// The mage naga's swell fills the ink by its level as it breaks.
-const List<int> peopleMageSwellInk = [1, 1, 2, 2];
+const List<int> peopleMageSwellInk = [0, 1, 2, 3];
 
 /// The cleric voidkin's shared wound: what the hero loses until the next
 /// turn opens, the marked foe loses too, up to this by the debt's step.
@@ -241,8 +241,8 @@ const int peopleTrollNightPrep = 3;
 /// - the voidkin's debt: the arrow strikes again as the next turn opens, at
 ///   the first foe standing, for [peopleRangerDebtBlows] by the debt before
 ///   it (it never carves Aim, never a Called Shot).
-const int peopleVolley = 5;
-const int peopleVolleyAlone = 8;
+const int peopleVolley = 7;
+const int peopleVolleyAlone = 11;
 const int peopleReadiedShot = 2;
 const List<int> peopleRangerSwellHits = [2, 3, 5, 7];
 const int peopleRangerSwellHold = 4;
@@ -311,6 +311,10 @@ const int peopleSwellTop = 4;
 /// The human's word: the bonus on the strike that keeps the 1st, 2nd and
 /// 3rd (and later) promise in a row, and what breaking one costs.
 const List<int> peopleWordBonus = [3, 5, 7];
+
+/// The warrior's kept promises: +4, +6, +8 in a row (the user's call of
+/// 1 January 2027; the other callings keep [peopleWordBonus]).
+const List<int> peopleWarriorWordBonus = [4, 6, 8];
 const int peopleVowBroken = 2;
 
 /// The voidkin's debt: what each use borrows, the most it can owe, the
@@ -363,7 +367,7 @@ double peopleFaceWorth(PeopleRule rule, int damage,
   // 2, a burn half its total (the values the study was measured with).
   if (cleric) {
     return switch (rule) {
-      PeopleRule.troll => damage + (6 * 0.7 + over(1, 1.0) + 2) / 2,
+      PeopleRule.troll => damage + (6 * 0.7 + over(1, 1.0) + 3) / 2,
       PeopleRule.goblin => (3 + 5 + 8) / 3 * 0.7,
       PeopleRule.naga => damage + 5 * 0.7,
       PeopleRule.human => damage.toDouble(),
@@ -433,7 +437,7 @@ double peopleFaceWorth(PeopleRule rule, int damage,
     // A blow now and the swell, a little less for the wait.
     PeopleRule.naga => damage + (damage + over(2, 1.0)) * 0.8,
     // The promise made as the face shows, kept about 4 times in 5.
-    PeopleRule.human => 5 * 0.8 - peopleVowBroken * 0.2,
+    PeopleRule.human => 6 * 0.8 - peopleVowBroken * 0.2,
     // The blow through the guard, about half the 3 borrowed.
     PeopleRule.voidkin => damage + over(2, 1.5) - peopleDebtStep / 2,
   };
@@ -638,7 +642,9 @@ class PeopleFight {
 
   /// The step the next promise kept pays (0, 1, 2), and its bonus.
   int get wordStep => min(wordStreak, peopleWordBonus.length - 1);
-  int get wordBonusNext => peopleWordBonus[wordStep];
+  int get wordBonusNext => (calling == 'warrior'
+      ? peopleWarriorWordBonus
+      : peopleWordBonus)[wordStep];
 
   /// The voidkin's blow if the face is kept now (through guard), and what
   /// it would borrow (0 at the top; the last point is never taken: see
@@ -651,9 +657,13 @@ class PeopleFight {
           ? peopleRangerDebtBlowAt(debt)
           : peopleDebtBlowAt(debt);
 
-  /// What a won fight pays back (the ranger and the rogue 1, the others 3).
-  int get debtRepaidWon =>
-      ranger || rogue ? peopleDebtRepaidLight : peopleDebtRepaid;
+  /// What a won fight pays back (the ranger and the rogue 1, the cleric
+  /// all of it, the others 3).
+  int get debtRepaidWon => cleric
+      ? debt
+      : ranger || rogue
+          ? peopleDebtRepaidLight
+          : peopleDebtRepaid;
   int get debtBorrowNext => rule == PeopleRule.voidkin && debt < peopleDebtTop
       ? min(peopleDebtStep, peopleDebtTop - debt)
       : 0;

@@ -103,9 +103,11 @@ void main() {
     expect(play(), const {
       'warrior': (8, 391),
       'mage': (8, 394),
-      'rogue': (6, 390),
+      // Then the user's changes to the 25: was rogue (6, 390), ranger
+      // (9, 406).
+      'rogue': (6, 385),
       'cleric': (3, 331),
-      'ranger': (9, 406),
+      'ranger': (9, 401),
     });
   });
 

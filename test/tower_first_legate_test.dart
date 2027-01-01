@@ -109,6 +109,8 @@ void main() {
         // was 8 / 14 / 3620.
         // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
         // 8 / 10 / 3477.
-        (wall: 8, top: 8, floorSum: 3451));
+        // 2.10.565, the user's changes to the 25 (1 January 2027): was
+        // 8 / 8 / 3451.
+        (wall: 7, top: 8, floorSum: 3459));
   });
 }

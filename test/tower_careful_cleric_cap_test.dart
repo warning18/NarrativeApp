@@ -99,6 +99,7 @@ void main() {
     // 582 / 60189.
     // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
     // 617 / 59942.
-    expect(pin, (top: 565, floorSum: 59842));
+    // Then the user's changes to the 25: was 565 / 59842.
+    expect(pin, (top: 559, floorSum: 59864));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

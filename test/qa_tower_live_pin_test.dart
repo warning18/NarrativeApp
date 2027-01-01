@@ -340,7 +340,8 @@ void main() {
   // floor 6 on new climbs, the user's option 1; QA's OK): was 31 / 174 / 8824.
   // 2.10.565 (rules 39 live, the peoples' skills; QA's sign): was 22 /
   // 156 / 8527.
-  const none = (top: 21, floor20: 179, floorSum: 8637);
+  // Then the user's changes to the 25: was 21 / 179 / 8637.
+  const none = (top: 21, floor20: 179, floorSum: 8648);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -376,7 +377,8 @@ void main() {
   // 2.10.564, rules 38's counterweight (the user's option 1; QA's OK): was
   // 140 / 402 / 12426.
   // 2.10.565 (rules 39 live; QA's sign): was 126 / 405 / 12397.
-  const all = (top: 143, floor20: 398, floorSum: 12469);
+  // Then the user's changes to the 25: was 143 / 398 / 12469.
+  const all = (top: 143, floor20: 400, floorSum: 12515);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

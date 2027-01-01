@@ -136,13 +136,14 @@ void main() {
         'rogue_goblin_stink',
         'rogue_goblin_stink_2',
         'rogue_goblin_stink_3',
-        'rogue_naga_quicksand',
         'rogue_human_untouched',
         'rogue_voidkin_memory',
       ]) {
         expect(damage(id), 4, reason: id);
       }
       expect(damage('rogue_troll_faces'), 0);
+      // The quicksand hits +2 (the user's call of 1 January 2027).
+      expect(damage('rogue_naga_quicksand'), 6);
       for (final id in peopleSkillIds['rogue']!.values) {
         expect((data.skills[id] as Map)['restrictedProfessionID'], 'rogue');
       }

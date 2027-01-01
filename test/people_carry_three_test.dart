@@ -97,7 +97,11 @@ void main() {
         final before = _of(run);
         final after = session.after(run, won: true);
         expect(_of(after), ended, reason: 'fight $fightNo carries');
-        if (fightNo == 1) {
+        if (fightNo == 1 && calling == 'cleric') {
+          // The cleric's won fight repays the whole debt (the user's call
+          // of 1 January 2027): it comes back to 0.
+          expect(after.voidkinDebt, 0, reason: 'the whole debt repaid');
+        } else if (fightNo == 1) {
           expect(_of(after), isNot(before), reason: 'the first fight moved it');
         }
         // The floor's steps between two fights (the level-up, the pouch,
