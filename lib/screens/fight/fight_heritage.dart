@@ -38,6 +38,8 @@ extension _FightHeritage on _FightScreenState {
         return HeritageView(
             wordStreak: p.wordStreak,
             promiseInForce: p.promisePending || p.promiseArmed,
+            promiseArmed: p.promiseArmed,
+            promiseArmedTurns: p.mage ? p.armedTurns : 0,
             promiseKept: verdict?.kept,
             promiseBonus: verdict?.bonus ?? 0,
             promiseCost: verdict?.cost ?? 0,
@@ -194,6 +196,27 @@ extension _FightHeritage on _FightScreenState {
     ];
   }
 
+  /// What the promise asks now: none made yet; to keep this turn (made last
+  /// turn; the mage's over two turns); to keep next turn (made now); kept.
+  String _promiseLine(HeritageView v) {
+    final c = _vowCalling() ?? 'warrior';
+    final String key;
+    if (v.promiseKept ?? false) {
+      return tr(ref, 'heritage_promise_kept_line')
+          .replaceAll('{b}', '${v.promiseBonus}');
+    } else if (!v.promiseInForce) {
+      key = 'heritage_promise_none';
+    } else if (v.promiseArmed && c != 'rogue') {
+      key = c == 'mage' && v.promiseArmedTurns < peopleMageWordTurns
+          ? 'heritage_promise_now_mage_two'
+          : 'heritage_promise_now_$c';
+    } else {
+      key =
+          c == 'warrior' ? 'heritage_promise_line' : 'heritage_promise_act_$c';
+    }
+    return tr(ref, key).replaceAll('{b}', '${v.wordBonusNext}');
+  }
+
   /// The hero's calling, when its vow has words of its own.
   String? _vowCalling() {
     final c = heroIdsOf(context).calling;
@@ -319,11 +342,20 @@ extension _FightHeritage on _FightScreenState {
           color: n >= 3 ? Palette.warnRed : inkGold,
           name: tr(ref, 'heritage_goblin_version').replaceAll('{n}', '$n'),
           figure: v.goblinNextValue > 0 ? '${v.goblinNextValue}' : null,
-          line:
-              tr(ref, n >= 3 ? 'heritage_goblin_line3' : 'heritage_goblin_line')
-                  .replaceAll('{n}', '$peopleGoblinExplosion')
-                  .replaceAll(
-                      '{c}', '${(1 / peopleGoblinExplodeChance).round()}'),
+          // The cleric's third version heals everyone, the mage's costs ink.
+          line: tr(
+                  ref,
+                  n < 3
+                      ? 'heritage_goblin_line'
+                      : switch (_vowCalling()) {
+                          'cleric' => 'heritage_goblin_line3_cleric',
+                          'mage' => 'heritage_goblin_line3_mage',
+                          _ => 'heritage_goblin_line3',
+                        })
+              .replaceAll('{n}',
+                  '${_vowCalling() == 'cleric' ? peopleClericBurst : peopleGoblinExplosion}')
+              .replaceAll('{i}', '$peopleMageBurstInk')
+              .replaceAll('{c}', '${(1 / peopleGoblinExplodeChance).round()}'),
         ),
       if (v.swell case final level?)
         FightEffectRow(
@@ -363,20 +395,11 @@ extension _FightHeritage on _FightScreenState {
             figure: v.promiseHurt != null
                 ? '${v.promiseHurt}/${v.promiseHurtCap}'
                 : '${n.clamp(0, 3)}/3',
-            line: _vowCalling() == 'warrior' || _vowCalling() == null
-                ? [
-                    tr(ref, 'heritage_promise_line'),
-                    if (n > 0)
-                      tr(ref, 'heritage_promise_kept_n')
-                          .replaceAll('{n}', '$n'),
-                  ].join(' ')
-                : [
-                    tr(ref, 'heritage_promise_act_${_vowCalling()}')
-                        .replaceAll('{b}', '${v.wordBonusNext}'),
-                    if (n > 0)
-                      tr(ref, 'heritage_promise_kept_n')
-                          .replaceAll('{n}', '$n'),
-                  ].join(' '),
+            line: [
+              _promiseLine(v),
+              if (n > 0)
+                tr(ref, 'heritage_promise_kept_n').replaceAll('{n}', '$n'),
+            ].join(' '),
           ),
       if (v.debt > 0 || v.debtBack > 0)
         FightEffectRow(
@@ -384,7 +407,15 @@ extension _FightHeritage on _FightScreenState {
           color: heritageDebtColour,
           name: tr(ref, 'heritage_debt'),
           figure: '${v.debt}',
-          line: tr(ref, 'heritage_debt_line')
+          // What the debt buys: the blow, the cleric's shared wound, the
+          // mage's cheaper spell.
+          line: tr(
+                  ref,
+                  switch (_vowCalling()) {
+                    'cleric' => 'heritage_debt_line_cleric',
+                    'mage' => 'heritage_debt_line_mage',
+                    _ => 'heritage_debt_line',
+                  })
               .replaceAll('{d}', '${v.debt}')
               .replaceAll('{r}', '${min(v.debt, v.debtRepay)}'),
         ),

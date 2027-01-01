@@ -270,6 +270,53 @@ void main() {
     expect(find.text('Shared wound'), findsOneWidget);
   });
 
+  testWidgets(
+      'the panel says the moment: none, this turn, next turn; by calling',
+      (t) async {
+    Future<void> says(HeritageView view, String calling, String line) async {
+      await _open(t, view, calling: calling);
+      await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.textContaining(line), findsOneWidget,
+          reason: '$calling: $line');
+      await t.pumpWidget(const SizedBox());
+    }
+
+    await says(const HeritageView(wordStreak: 0), 'warrior',
+        'No promise yet: play your people’s face to make one.');
+    await says(
+        const HeritageView(
+            wordStreak: 1, promiseInForce: true, promiseArmed: true),
+        'warrior',
+        'Attack this turn to keep it.');
+    await says(
+        const HeritageView(
+            wordStreak: 0,
+            promiseInForce: true,
+            promiseArmed: true,
+            promiseArmedTurns: 1,
+            wordBonusNext: 3),
+        'mage',
+        'Cast a spell this turn or the next: it gets +3.');
+    await says(
+        const HeritageView(
+            wordStreak: 0,
+            promiseInForce: true,
+            promiseArmed: true,
+            promiseArmedTurns: 2,
+            wordBonusNext: 3),
+        'mage',
+        'Cast a spell this turn: it gets +3.');
+    await says(const HeritageView(goblinNextVersion: 3), 'cleric',
+        'it heals everyone 3, enemies too.');
+    await says(const HeritageView(goblinNextVersion: 3), 'mage',
+        'and you lose 2 ink.');
+    await says(
+        const HeritageView(debt: 3), 'mage', 'your next spell costs less.');
+    await says(const HeritageView(debt: 3), 'cleric',
+        'the enemy you mark shares your wounds.');
+  });
+
   testWidgets('human: a promise broken, said once, with its price', (t) async {
     await _open(t,
         const HeritageView(wordStreak: 0, promiseKept: false, promiseCost: 2));

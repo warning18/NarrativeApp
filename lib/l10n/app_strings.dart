@@ -17598,7 +17598,7 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'heritage_promise_act_cleric': {
     AppLanguage.en: 'Guard, heal or cast a spell next turn: +{b} to it.',
     AppLanguage.fr:
-        'Gardez, soignez ou lancez un sort au prochain tour\u00a0: +{b}.',
+        'Protégez-vous, soignez ou lancez un sort au prochain tour\u00a0: +{b}.',
   },
   'heritage_promise_act_mage': {
     AppLanguage.en: 'Cast a spell within 2 turns: it gets +{b}.',
@@ -17621,10 +17621,68 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   'heritage_wound_line': {
     AppLanguage.en:
-        'What you lose, the marked enemy loses too, up to {n}, until your next turn.',
+        'What you lose, the marked enemy loses too (up to {n}) until your next turn.',
     AppLanguage.fr:
-        'Ce que vous perdez, l’ennemi marqué le perd aussi, jusqu’à {n}, jusqu’à votre prochain tour.',
+        'Ce que vous perdez, l’ennemi marqué le perd aussi (au plus {n}) jusqu’à votre prochain tour.',
   },
+  // The promise's other moments, the goblin's third version and the debt by
+  // calling (QA's play of the 25 powers; UX's words, for Narrative).
+  'heritage_promise_none': {
+    AppLanguage.en: 'No promise yet: play your people’s face to make one.',
+    AppLanguage.fr:
+        'Pas encore de promesse\u00a0: jouez la face de votre peuple pour en faire une.',
+  },
+  'heritage_promise_kept_line': {
+    AppLanguage.en: 'Kept: +{b}.',
+    AppLanguage.fr: 'Tenue\u00a0: +{b}.',
+  },
+  'heritage_promise_now_warrior': {
+    AppLanguage.en: 'Attack this turn to keep it.',
+    AppLanguage.fr: 'Attaquez ce tour-ci pour la tenir.',
+  },
+  'heritage_promise_now_ranger': {
+    AppLanguage.en: 'Hit the named enemy this turn: +{b}.',
+    AppLanguage.fr: 'Frappez l’ennemi désigné ce tour-ci\u00a0: +{b}.',
+  },
+  'heritage_promise_now_cleric': {
+    AppLanguage.en: 'Guard, heal or cast a spell this turn: +{b} to it.',
+    AppLanguage.fr:
+        'Protégez-vous, soignez ou lancez un sort ce tour-ci\u00a0: +{b}.',
+  },
+  'heritage_promise_now_mage': {
+    AppLanguage.en: 'Cast a spell this turn: it gets +{b}.',
+    AppLanguage.fr: 'Lancez un sort ce tour-ci\u00a0: il gagne +{b}.',
+  },
+  'heritage_promise_now_mage_two': {
+    AppLanguage.en: 'Cast a spell this turn or the next: it gets +{b}.',
+    AppLanguage.fr:
+        'Lancez un sort ce tour-ci ou le suivant\u00a0: il gagne +{b}.',
+  },
+  'heritage_goblin_line3_cleric': {
+    AppLanguage.en:
+        'Next time, but 1 chance in {c} it bursts: it heals everyone {n}, enemies too.',
+    AppLanguage.fr:
+        'La prochaine fois, mais 1 chance sur {c} qu’elle éclate\u00a0: elle soigne tout le monde de {n}, les ennemis aussi.',
+  },
+  'heritage_goblin_line3_mage': {
+    AppLanguage.en:
+        'Next time, but 1 chance in {c} it explodes: {n} to everyone, you too, and you lose {i} ink.',
+    AppLanguage.fr:
+        'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: {n} à tous, à vous aussi, et vous perdez {i} d’encre.',
+  },
+  'heritage_debt_line_cleric': {
+    AppLanguage.en:
+        'You borrowed {d} health: the enemy you mark shares your wounds. Win the fight to get {r} back.',
+    AppLanguage.fr:
+        'Vous avez emprunté {d} de santé\u00a0: l’ennemi que vous marquez partage vos blessures. Gagnez le combat pour en récupérer {r}.',
+  },
+  'heritage_debt_line_mage': {
+    AppLanguage.en:
+        'You borrowed {d} health: your next spell costs less. Win the fight to get {r} back.',
+    AppLanguage.fr:
+        'Vous avez emprunté {d} de santé\u00a0: votre prochain sort coûte moins cher. Gagnez le combat pour en récupérer {r}.',
+  },
+
   'heritage_promise_kept_n': {
     AppLanguage.en: 'Kept {n} in a row.',
     AppLanguage.fr: 'Tenue {n} fois de suite.',

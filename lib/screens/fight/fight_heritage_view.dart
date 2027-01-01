@@ -30,6 +30,8 @@ class HeritageView {
     this.swellExtra = PeopleSwellExtra.none,
     this.wordStreak,
     this.promiseInForce = false,
+    this.promiseArmed = false,
+    this.promiseArmedTurns = 0,
     this.promiseKept,
     this.promiseBonus = 0,
     this.promiseCost = 0,
@@ -79,6 +81,11 @@ class HeritageView {
   /// null) with its bonus or its price, and the next keeping's bonus.
   final int? wordStreak;
   final bool promiseInForce;
+
+  /// The promise is to be kept this turn (made last turn); the mage's
+  /// holds two turns, [promiseArmedTurns] of them opened (1 or 2).
+  final bool promiseArmed;
+  final int promiseArmedTurns;
   final bool? promiseKept;
   final int promiseBonus, promiseCost, wordBonusNext;
 
