@@ -40,6 +40,8 @@ import 'tower/tower_calling_card.dart';
 import 'tower/tower_calling_tiles.dart';
 import 'tower/tower_mastery_view.dart';
 import 'tower/tower_providers.dart' show towerProvider;
+import '../widgets/native_figure.dart';
+import '../data/tower/tower_tables.dart' show towerPeopleSkillsLive;
 
 class RaceProfessionScreen extends ConsumerStatefulWidget {
   const RaceProfessionScreen(
@@ -68,6 +70,47 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
   bool _starting = false;
 
   bool get _tower => widget.onChosen != null;
+
+  /// The doll's square: 192, smaller on a short screen (136 on the people
+  /// step); on the calling step (the tiles and the card under it) a tall
+  /// native figure stands no taller than 200 dp (110 on a short screen), so
+  /// the page above it stays in view.
+  double _dollSide(NativeHeroFigure? native) {
+    final base = _shortScreen ? (_step == 1 ? 96.0 : 136.0) : 192.0;
+    if (_step != 1 || native == null) return base;
+    final cap = _shortScreen ? 110.0 : 200.0;
+    return min(
+        base, cap * 48 / ((native.feetRow - native.headRow) * native.scale));
+  }
+
+  /// A short screen, for the text the player reads (a small phone, large
+  /// text): the doll's figure smaller, the card under it in view.
+  bool get _shortScreen {
+    final mq = MediaQuery.of(context);
+    return mq.size.height / mq.textScaler.scale(1) < 600;
+  }
+
+  /// A climb under the peoples' rules (rules 39): the dwarf, the orc and
+  /// the elf are the Tower's Goblin, Troll and Naga on the choice.
+  bool get _peoples =>
+      _tower && (towerPeopleSkillsLive || nativeHeroFiguresForTests);
+
+  /// The Tower's peoples' words and emblems (Narrative's Tower layer), by
+  /// race id.
+  Map<String, Map<String, String>> _towerPeoples() => {
+        for (final (id, people) in const [
+          ('dwarf', 'goblin'),
+          ('orc', 'troll'),
+          ('elf', 'naga'),
+        ])
+          id: {
+            'raceName': tr(ref, 'tower_people_${people}_name'),
+            'tag': tr(ref, 'tower_people_${people}_tag'),
+            'playstyle': tr(ref, 'tower_people_${people}_playstyle'),
+            'description': tr(ref, 'tower_people_${people}_desc'),
+            'visualAsset': 'tower_$people.png',
+          },
+      };
 
   static const _lastRaceKey = 'tower_last_race';
   static const _lastCallingKey = 'tower_last_calling';
@@ -193,6 +236,7 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
     // (Flurry, the Trail), and their lines say so (#1756).
     final book = _tower
         ? story.forTower(
+            peoples: _peoples ? _towerPeoples() : const {},
             playstyles: widget.descent
                 ? {
                     for (final id in const ['rogue', 'ranger'])
@@ -356,11 +400,18 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
               ? tr(ref, 'tower_doll_keeps').replaceAll('{people}',
                   book.nameOfChoice(ChoiceBook.folderRaces, _selectedRaceId!))
               : tr(ref, 'tower_doll_swipe_hint');
+      final native =
+          nativeHeroFigureOf(people, stageCalling, peoples: _peoples);
       return [
         HeroDollStage(
           id: '$_step$shown',
           people: people,
           calling: stageCalling,
+          native: native,
+          // A short screen: the figure smaller; on the calling step (the
+          // tiles and the card under it), no taller than 110 dp, whatever
+          // the people's height.
+          side: _dollSide(native),
           index: shownAt,
           count: ids.length,
           onStep: (d) => setState(() {
@@ -500,7 +551,12 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
                       professionId: _selectedProfessionId!,
                       showClans: !_tower),
                 const SizedBox(height: 8),
-                if (!both && pickedHere == null && !(_tower && _step == 1))
+                // On a short screen the Tower's button says what is left to
+                // choose ("Choose the …"): the line goes, the card shows.
+                if (!both &&
+                    pickedHere == null &&
+                    !(_tower && _step == 1) &&
+                    !(_tower && _shortScreen))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(

@@ -13,7 +13,7 @@ import '../theme/palette.dart';
 
 const Color _plateInk = Palette.night8;
 const Color _plateGold = Palette.goldDark;
-const Color _plateDown = Color(0xFF8FA3B8);
+const Color _plateDown = Palette.steelPale;
 
 /// [clanId]'s [ClanPowerRank] now, or null for a faction with no power.
 final _clanRankProvider =

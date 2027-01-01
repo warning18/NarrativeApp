@@ -4859,6 +4859,156 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Riposte! +{n} damage.',
     AppLanguage.fr: 'Riposte\u00a0! +{n} dégâts.',
   },
+  // The peoples' skills (rules 39, people_core.dart): the fight's log.
+  'people_day_log': {
+    AppLanguage.en: 'Day: your guards block more.',
+    AppLanguage.fr: 'Jour\u00a0: vos gardes bloquent plus.',
+  },
+  'people_night_log': {
+    AppLanguage.en: 'Night: your strikes hit harder, with fewer rolls.',
+    AppLanguage.fr:
+        'Nuit\u00a0: vos coups frappent plus fort, avec moins de lancers.',
+  },
+  'people_swell_log': {
+    AppLanguage.en: 'The swell breaks on {name} for {n}.',
+    AppLanguage.fr: 'La houle se brise sur {name}\u00a0: {n}.',
+  },
+  'people_roots_log': {
+    AppLanguage.en: 'The roots strike {name} for {n}.',
+    AppLanguage.fr: 'Les racines frappent {name} de {n}.',
+  },
+  'people_roots_held_log': {
+    AppLanguage.en: 'The roots hold {name}: it loses its turn.',
+    AppLanguage.fr: 'Les racines retiennent {name}\u00a0: son tour est perdu.',
+  },
+  'people_swell_weak_log': {
+    AppLanguage.en:
+        'The swell drags at every enemy: its next attack is {n}% weaker.',
+    AppLanguage.fr:
+        'La houle retient chaque ennemi\u00a0: sa prochaine attaque perd {n}\u00a0%.',
+  },
+  'people_volley_log': {
+    AppLanguage.en: 'The volley strikes {name} for {n}.',
+    AppLanguage.fr: 'La volée frappe {name} de {n}.',
+  },
+  'people_again_log': {
+    AppLanguage.en: 'The arrow strikes {name} again for {n}.',
+    AppLanguage.fr: 'La flèche frappe {name} encore de {n}.',
+  },
+  'people_hits_log': {
+    AppLanguage.en: 'A blade falls on {name} for {n}.',
+    AppLanguage.fr: 'Une lame tombe sur {name}\u00a0: {n}.',
+  },
+  'people_poison_log': {
+    AppLanguage.en: 'The stink poisons every foe ({n}).',
+    AppLanguage.fr: 'La puanteur empoisonne chaque ennemi ({n}).',
+  },
+  'people_memory_log': {
+    AppLanguage.en: 'You turn its own blow on {name}: {n}.',
+    AppLanguage.fr: 'Vous retournez son propre coup contre {name}\u00a0: {n}.',
+  },
+  'people_vow_made_log': {
+    AppLanguage.en: 'You promise to strike next turn.',
+    AppLanguage.fr: 'Vous promettez de frapper au prochain tour.',
+  },
+  'people_vow_kept_log': {
+    AppLanguage.en: 'Promise kept: +{n} damage.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: +{n} dégâts.',
+  },
+  'people_vow_broken_log': {
+    AppLanguage.en: 'Promise broken: you lose {n} health.',
+    AppLanguage.fr: 'Promesse rompue\u00a0: vous perdez {n} de santé.',
+  },
+  'people_explode_log': {
+    AppLanguage.en: 'The hammer blows up: {n} to everyone!',
+    AppLanguage.fr: 'Le marteau explose\u00a0: {n} à tout le monde\u00a0!',
+  },
+  'people_debt_blow_log': {
+    AppLanguage.en: 'The unfinished blow strikes {name} for {n}.',
+    AppLanguage.fr: 'Le coup inachevé frappe {name}\u00a0: {n}.',
+  },
+  'people_debt_borrow_log': {
+    AppLanguage.en: 'You borrow {n} health (debt {debt}).',
+    AppLanguage.fr: 'Vous empruntez {n} de santé (dette {debt}).',
+  },
+  'people_debt_repaid_log': {
+    AppLanguage.en: 'Victory pays your debt: +{n} health (debt {debt}).',
+    AppLanguage.fr:
+        'La victoire paie votre dette\u00a0: +{n} de santé (dette {debt}).',
+  },
+  // The cleric's and the mage's (rules 39).
+  'people_vow_made_cleric_log': {
+    AppLanguage.en: 'You promise to protect next turn.',
+    AppLanguage.fr: 'Vous promettez de protéger au prochain tour.',
+  },
+  'people_vow_made_mage_log': {
+    AppLanguage.en: 'You promise a spell within two turns.',
+    AppLanguage.fr: 'Vous promettez un sort d’ici deux tours.',
+  },
+  'people_vow_kept_guard_log': {
+    AppLanguage.en: 'Promise kept: +{n} guard.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: +{n} de garde.',
+  },
+  'people_vow_kept_heal_log': {
+    AppLanguage.en: 'Promise kept: +{n} health.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: +{n} de santé.',
+  },
+  'people_vow_kept_spell_log': {
+    AppLanguage.en: 'Promise kept: your spell +{n}.',
+    AppLanguage.fr: 'Promesse tenue\u00a0: votre sort +{n}.',
+  },
+  'people_swell_heal_log': {
+    AppLanguage.en: 'The swell heals you: +{n} health.',
+    AppLanguage.fr: 'La houle vous soigne\u00a0: +{n} de santé.',
+  },
+  'people_swell_ink_log': {
+    AppLanguage.en: 'The swell fills your ink: +{n}.',
+    AppLanguage.fr: 'La houle remplit votre encre\u00a0: +{n}.',
+  },
+  'people_burst_heal_log': {
+    AppLanguage.en: 'The machine blows up: everyone heals {n}, foes too!',
+    AppLanguage.fr:
+        'La machine explose\u00a0: tout le monde récupère {n} de santé, ennemis compris\u00a0!',
+  },
+  'people_crossbow_explode_log': {
+    AppLanguage.en: 'The crossbow blows up: {n} to everyone!',
+    AppLanguage.fr: 'L’arbalète explose\u00a0: {n} à tout le monde\u00a0!',
+  },
+  'people_stink_explode_log': {
+    AppLanguage.en: 'The stink bomb blows up: {n} to everyone!',
+    AppLanguage.fr: 'La bombe puante explose\u00a0: {n} à tout le monde\u00a0!',
+  },
+  'people_vow_made_rogue_log': {
+    AppLanguage.en: 'You promise no one will touch you.',
+    AppLanguage.fr: 'Vous promettez que personne ne vous touchera.',
+  },
+  'people_vow_made_ranger_log': {
+    AppLanguage.en: 'You name the enemy you will strike next turn.',
+    AppLanguage.fr:
+        'Vous désignez l’ennemi que vous frapperez au prochain tour.',
+  },
+  'people_spark_explode_log': {
+    AppLanguage.en: 'The spark blows up: {n} to everyone, and you lose 2 ink!',
+    AppLanguage.fr:
+        'L’étincelle explose\u00a0: {n} à tout le monde, et vous perdez 2 d’encre\u00a0!',
+  },
+  'people_wound_mark_log': {
+    AppLanguage.en: '{name} is marked: it shares your wounds (up to {n}).',
+    AppLanguage.fr:
+        '{name} est marqué\u00a0: il partage vos blessures (jusqu’à {n}).',
+  },
+  'people_wound_log': {
+    AppLanguage.en: '{name} shares your wound: {n}.',
+    AppLanguage.fr: '{name} partage votre blessure\u00a0: {n}.',
+  },
+  'people_spell_ready_log': {
+    AppLanguage.en: 'Your next spell: +{n}.',
+    AppLanguage.fr: 'Votre prochain sort\u00a0: +{n}.',
+  },
+  'people_spell_cheaper_log': {
+    AppLanguage.en: 'Your next spell costs {n} ink less.',
+    AppLanguage.fr: 'Votre prochain sort coûte {n} d’encre de moins.',
+  },
   'tower_oath_mire_start_log': {
     AppLanguage.en: 'The Mire marks you before the fight: {n} poison.',
     AppLanguage.fr:
@@ -16761,6 +16911,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Les attaques et les compétences frappent plus fort. Vous avez un lancer de moins par manche. Il grandit après les gardiens des étages {a} et {b}.',
   },
+  'glossary_oath_dominion_detail_descent': {
+    AppLanguage.en:
+        'Attacks and skills hit harder. You get one roll fewer each round. It grows after the guardians of depths {a} and {b}.',
+    AppLanguage.fr:
+        'Les attaques et les compétences frappent plus fort. Vous avez un lancer de moins par manche. Il grandit après les gardiens des profondeurs {a} et {b}.',
+  },
   'glossary_oath_vigil': {
     AppLanguage.en: 'Vigil’s oath',
     AppLanguage.fr: 'Serment de la Veille',
@@ -16774,6 +16930,12 @@ const Map<String, Map<AppLanguage, String>> _strings = {
         'You heal a little as each round opens. Your hits deal less. It grows after the guardians of floors {a} and {b}.',
     AppLanguage.fr:
         'Vous vous soignez un peu à chaque début de manche. Vos coups infligent moins. Il grandit après les gardiens des étages {a} et {b}.',
+  },
+  'glossary_oath_vigil_detail_descent': {
+    AppLanguage.en:
+        'You heal a little as each round opens. Your hits deal less. It grows after the guardians of depths {a} and {b}.',
+    AppLanguage.fr:
+        'Vous vous soignez un peu à chaque début de manche. Vos coups infligent moins. Il grandit après les gardiens des profondeurs {a} et {b}.',
   },
   'glossary_oath_compact': {
     AppLanguage.en: 'Compact’s oath: Riposte',
@@ -17308,6 +17470,321 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'A Charge went off: you lose your next turn.',
     AppLanguage.fr:
         'Une Charge s’est déchargée : vous perdez votre prochain tour.',
+  },
+  // The peoples' signs on the fight page (2.10.565): drafts, Narrative's
+  // words to come.
+  'heritage_day': {
+    AppLanguage.en: 'Day',
+    AppLanguage.fr: 'Jour',
+  },
+  'heritage_night': {
+    AppLanguage.en: 'Night',
+    AppLanguage.fr: 'Nuit',
+  },
+  'heritage_rolls': {
+    AppLanguage.en: '{n} rolls',
+    AppLanguage.fr: '{n} lancers',
+  },
+  'heritage_day_line': {
+    AppLanguage.en: 'Next turn, night: {n} rolls.',
+    AppLanguage.fr: 'Au prochain tour, la nuit : {n} lancers.',
+  },
+  'heritage_night_line': {
+    AppLanguage.en: 'Next turn, day: {n} rolls.',
+    AppLanguage.fr: 'Au prochain tour, le jour : {n} lancers.',
+  },
+  'heritage_day_now': {
+    AppLanguage.en: 'Your guards block {b} more.',
+    AppLanguage.fr: 'Vos gardes bloquent {b} de plus.',
+  },
+  'heritage_night_now': {
+    AppLanguage.en: 'Your strikes hit {b} harder.',
+    AppLanguage.fr: 'Vos coups frappent {b} plus fort.',
+  },
+  'heritage_rolls_from_next': {
+    AppLanguage.en: 'From next turn: {n} rolls.',
+    AppLanguage.fr: 'Dès le prochain tour\u00a0: {n}\u00a0lancers.',
+  },
+  'heritage_sky_covered': {
+    AppLanguage.en:
+        'While a card covers the face, the sky turns as each turn opens.',
+    AppLanguage.fr:
+        'Tant qu’une carte couvre la face, le ciel tourne à l’ouverture de chaque tour.',
+  },
+  'heritage_sky_left': {
+    AppLanguage.en: 'The sky turns by itself in {t} turns.',
+    AppLanguage.fr: 'Le ciel tourne de lui-même dans {t} tours.',
+  },
+  'heritage_sky_left_one': {
+    AppLanguage.en: 'The sky turns by itself next turn.',
+    AppLanguage.fr: 'Le ciel tourne de lui-même au prochain tour.',
+  },
+  'heritage_goblin_version': {
+    AppLanguage.en: 'Version {n}',
+    AppLanguage.fr: 'Version {n}',
+  },
+  'heritage_goblin_line': {
+    AppLanguage.en: 'The version your next use plays.',
+    AppLanguage.fr: 'La version que jouera votre prochain usage.',
+  },
+  'heritage_goblin_line3': {
+    AppLanguage.en:
+        'Next time, but 1 chance in {c} it explodes: {n} to everyone, you too.',
+    AppLanguage.fr:
+        'La prochaine fois, mais 1 chance sur {c} qu’elle explose : {n} à tous, à vous aussi.',
+  },
+  'heritage_vow_name_warrior': {
+    AppLanguage.en: '"I will strike"',
+    AppLanguage.fr: '« Je frapperai »',
+  },
+  'heritage_vow_name_mage': {
+    AppLanguage.en: '"I will speak"',
+    AppLanguage.fr: '« Je parlerai »',
+  },
+  'heritage_vow_name_rogue': {
+    AppLanguage.en: '"No one will touch me"',
+    AppLanguage.fr: '« Personne ne me touchera »',
+  },
+  'heritage_vow_name_cleric': {
+    AppLanguage.en: '"I will protect"',
+    AppLanguage.fr: '« Je protégerai »',
+  },
+  'heritage_vow_name_ranger': {
+    AppLanguage.en: '"It will be you"',
+    AppLanguage.fr: '« Ce sera lui »',
+  },
+  'heritage_vow_act_warrior': {
+    AppLanguage.en: 'Attack next turn: +{b}.',
+    AppLanguage.fr: 'Attaquez au prochain tour : +{b}.',
+  },
+  'heritage_vow_act_mage': {
+    AppLanguage.en: 'Cast a spell next turn: up to {b} ink back.',
+    AppLanguage.fr:
+        'Lancez un sort au prochain tour : jusqu’à {b} d’encre rendue.',
+  },
+  'heritage_vow_act_rogue': {
+    AppLanguage.en:
+        'Take no damage before your next turn: your next hit counts double.',
+    AppLanguage.fr:
+        'Ne subissez aucun dégât avant votre prochain tour : votre prochain coup compte double.',
+  },
+  'heritage_vow_act_cleric': {
+    AppLanguage.en: 'Play a guard next turn: heal {b}.',
+    AppLanguage.fr: 'Jouez une garde au prochain tour : soin de {b}.',
+  },
+  'heritage_vow_act_ranger': {
+    AppLanguage.en: 'Hit the same enemy next turn: it is hit twice.',
+    AppLanguage.fr:
+        'Frappez le même ennemi au prochain tour : il est touché deux fois.',
+  },
+  // The peoples' powers (2.10.566, the user's yes of 1 January 2027;
+  // Narrative's peoples-powers-words.md): the swell, the promise, the debt.
+  'heritage_swell': {
+    AppLanguage.en: 'Swell',
+    AppLanguage.fr: 'Houle',
+  },
+  'heritage_swell_line': {
+    AppLanguage.en:
+        'Rises each turn. Keep this face: it breaks, stronger the higher it rose.',
+    AppLanguage.fr:
+        'Monte à chaque tour. Gardez cette face\u00a0: elle déferle, plus fort si elle est haute.',
+  },
+  'heritage_promise': {
+    AppLanguage.en: 'Promise',
+    AppLanguage.fr: 'Promesse',
+  },
+  'heritage_promise_line': {
+    AppLanguage.en: 'Attack next turn to keep it.',
+    AppLanguage.fr: 'Attaquez au prochain tour pour la tenir.',
+  },
+  // The ranger's and the rogue's promises (Narrative's
+  // heritage-ranger-rogue-figures.md, the user's yes of 1 January 2027).
+  'heritage_promise_act_ranger': {
+    AppLanguage.en: 'Hit the named enemy next turn: +{b}.',
+    AppLanguage.fr: 'Frappez l’ennemi désigné au prochain tour\u00a0: +{b}.',
+  },
+  'heritage_promise_act_rogue': {
+    AppLanguage.en:
+        'Lose 5 health or less before your next turn: your next strike +{b}.',
+    AppLanguage.fr:
+        'Perdez 5 de santé ou moins avant votre prochain tour\u00a0: votre prochain coup +{b}.',
+  },
+  // The cleric's and the mage's promises, the naga's swell for each and the
+  // cleric voidkin's shared wound (rules 39, Core's 65076de8a; UX's words,
+  // for Narrative to reword).
+  'heritage_promise_act_cleric': {
+    AppLanguage.en: 'Guard, heal or cast a spell next turn: +{b} to it.',
+    AppLanguage.fr:
+        'Protégez-vous, soignez ou lancez un sort au prochain tour\u00a0: +{b}.',
+  },
+  'heritage_promise_act_mage': {
+    AppLanguage.en: 'Cast a spell within 2 turns: it gets +{b}.',
+    AppLanguage.fr: 'Lancez un sort d’ici 2 tours\u00a0: il gagne +{b}.',
+  },
+  'heritage_swell_line_cleric': {
+    AppLanguage.en: 'Rises each turn. Keep this face: it breaks and heals {n}.',
+    AppLanguage.fr:
+        'Monte à chaque tour. Gardez cette face\u00a0: elle déferle et soigne {n}.',
+  },
+  'heritage_swell_line_mage': {
+    AppLanguage.en:
+        'Rises each turn. Keep this face: it breaks and gives {n} ink.',
+    AppLanguage.fr:
+        'Monte à chaque tour. Gardez cette face\u00a0: elle déferle et donne {n} d’encre.',
+  },
+  // The mage's swell at its first level: no ink yet (0, 1, 2, 3).
+  'heritage_swell_line_mage_none': {
+    AppLanguage.en: 'Rises each turn. At level 1, no ink yet.',
+    AppLanguage.fr: 'Monte à chaque tour. Au niveau 1, pas encore d’encre.',
+  },
+  'heritage_wound': {
+    AppLanguage.en: 'Shared wound',
+    AppLanguage.fr: 'Blessure partagée',
+  },
+  'heritage_wound_line': {
+    AppLanguage.en:
+        'What you lose, the marked enemy loses too (up to {n}) until your next turn.',
+    AppLanguage.fr:
+        'Ce que vous perdez, l’ennemi marqué le perd aussi (au plus {n}) jusqu’à votre prochain tour.',
+  },
+  // The promise's other moments, the goblin's third version and the debt by
+  // calling (QA's play of the 25 powers; UX's words, for Narrative).
+  'heritage_promise_none': {
+    AppLanguage.en: 'No promise yet: play your people’s face to make one.',
+    AppLanguage.fr:
+        'Pas encore de promesse\u00a0: jouez la face de votre peuple pour en faire une.',
+  },
+  'heritage_promise_kept_line': {
+    AppLanguage.en: 'Kept: +{b}.',
+    AppLanguage.fr: 'Tenue\u00a0: +{b}.',
+  },
+  'heritage_promise_now_warrior': {
+    AppLanguage.en: 'Attack this turn to keep it.',
+    AppLanguage.fr: 'Attaquez ce tour-ci pour la tenir.',
+  },
+  'heritage_promise_now_ranger': {
+    AppLanguage.en: 'Hit the named enemy this turn: +{b}.',
+    AppLanguage.fr: 'Frappez l’ennemi désigné ce tour-ci\u00a0: +{b}.',
+  },
+  'heritage_promise_now_cleric': {
+    AppLanguage.en: 'Guard, heal or cast a spell this turn: +{b} to it.',
+    AppLanguage.fr:
+        'Protégez-vous, soignez ou lancez un sort ce tour-ci\u00a0: +{b}.',
+  },
+  'heritage_promise_now_mage': {
+    AppLanguage.en: 'Cast a spell this turn: it gets +{b}.',
+    AppLanguage.fr: 'Lancez un sort ce tour-ci\u00a0: il gagne +{b}.',
+  },
+  'heritage_promise_now_mage_two': {
+    AppLanguage.en: 'Cast a spell this turn or the next: it gets +{b}.',
+    AppLanguage.fr:
+        'Lancez un sort ce tour-ci ou le suivant\u00a0: il gagne +{b}.',
+  },
+  'heritage_goblin_line3_cleric': {
+    AppLanguage.en:
+        'Next time, but 1 chance in {c} it explodes: it heals everyone {n}, enemies too.',
+    AppLanguage.fr:
+        'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: elle soigne tout le monde de {n}, les ennemis aussi.',
+  },
+  'people_blades_random': {
+    AppLanguage.en: '{n} blades at random: {list}',
+    AppLanguage.fr: '{n} lames au hasard\u00a0: {list}',
+  },
+  'heritage_goblin_line3_mage': {
+    AppLanguage.en:
+        'Next time, but 1 chance in {c} it explodes: {n} to everyone, you too, and you lose {i} ink.',
+    AppLanguage.fr:
+        'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: {n} à tous, à vous aussi, et vous perdez {i} d’encre.',
+  },
+  'heritage_debt_line_cleric': {
+    AppLanguage.en:
+        'You borrowed {d} health: the enemy you mark shares your wounds. Win the fight and the whole debt is repaid.',
+    AppLanguage.fr:
+        'Vous avez emprunté {d} de santé\u00a0: l’ennemi que vous marquez partage vos blessures. Gagnez le combat et toute la dette est remboursée.',
+  },
+  'heritage_debt_line_mage': {
+    AppLanguage.en:
+        'You borrowed {d} health: your next spell costs less. Win the fight to get {r} back.',
+    AppLanguage.fr:
+        'Vous avez emprunté {d} de santé\u00a0: votre prochain sort coûte moins cher. Gagnez le combat pour en récupérer {r}.',
+  },
+
+  'heritage_promise_kept_n': {
+    AppLanguage.en: 'Kept {n} in a row.',
+    AppLanguage.fr: 'Tenue {n} fois de suite.',
+  },
+  'heritage_promise_broken': {
+    AppLanguage.en: 'Promise broken',
+    AppLanguage.fr: 'Promesse brisée',
+  },
+  'heritage_promise_broken_line': {
+    AppLanguage.en: 'You lost {p} health.',
+    AppLanguage.fr: 'Vous avez perdu {p} de santé.',
+  },
+  'heritage_debt': {
+    AppLanguage.en: 'Debt',
+    AppLanguage.fr: 'Dette',
+  },
+  'heritage_debt_line': {
+    AppLanguage.en:
+        'You borrowed {d} health: your blow is stronger. Win the fight to get {r} back.',
+    AppLanguage.fr:
+        'Vous avez emprunté {d} de santé\u00a0: votre coup est plus fort. Gagnez le combat pour en récupérer {r}.',
+  },
+
+  // The Tower's peoples (2.10.565, Narrative's peoples-tower-texts.md): the
+  // people card on a climb under the peoples' rules; the story keeps its own.
+  'tower_people_goblin_name': {
+    AppLanguage.en: 'Goblin',
+    AppLanguage.fr: 'Gobelin',
+  },
+  'tower_people_goblin_tag': {
+    AppLanguage.en: 'Tinkerer',
+    AppLanguage.fr: 'Bricoleur',
+  },
+  'tower_people_goblin_playstyle': {
+    AppLanguage.en: 'Tough little tinkerer: extra health and armour',
+    AppLanguage.fr: 'Petit bricoleur coriace : plus de santé et d’armure',
+  },
+  'tower_people_goblin_desc': {
+    AppLanguage.en:
+        'Tireless inventors, curious about everything. They take the knocks and keep tinkering.',
+    AppLanguage.fr:
+        'Inventeurs infatigables, curieux de tout. Ils encaissent les coups et continuent de bricoler.',
+  },
+  'tower_people_troll_name': {
+    AppLanguage.en: 'Troll',
+    AppLanguage.fr: 'Troll',
+  },
+  'tower_people_troll_tag': {
+    AppLanguage.en: 'Mighty',
+    AppLanguage.fr: 'Puissant',
+  },
+  'tower_people_troll_playstyle': {
+    AppLanguage.en: 'Strong and enduring, wise by nature',
+    AppLanguage.fr: 'Fort et endurant, sage par nature',
+  },
+  'tower_people_troll_desc': {
+    AppLanguage.en: 'Tattooed seers, strong and enduring, wise by nature.',
+    AppLanguage.fr: 'Devins tatoués, forts et endurants, sages par nature.',
+  },
+  'tower_people_naga_name': {
+    AppLanguage.en: 'Naga',
+    AppLanguage.fr: 'Naga',
+  },
+  'tower_people_naga_tag': {
+    AppLanguage.en: 'Quick',
+    AppLanguage.fr: 'Vif',
+  },
+  'tower_people_naga_playstyle': {
+    AppLanguage.en: 'Quick and lucky, reads the water; frail if caught',
+    AppLanguage.fr: 'Vif et chanceux, lit l’eau ; fragile si on l’attrape',
+  },
+  'tower_people_naga_desc': {
+    AppLanguage.en:
+        'Calm sea folk who draw on water, ground and trees. Quick and sharp-eyed, but frail.',
+    AppLanguage.fr:
+        'Peuple calme de la mer, qui puise dans l’eau, la terre et les arbres. Vif et perspicace, mais frêle.',
   },
   'glossary_hero_sheet': {
     AppLanguage.en: 'Hero sheet',

@@ -7,6 +7,7 @@ import 'dart:async';
 
 import '../../../utils/pixel_icons/game_pixel_icons.dart' show EnemyPixelIcon;
 import '../../../widgets/hero_anim.dart';
+import '../../../widgets/native_figure.dart';
 import 'package:flutter/material.dart';
 
 import '../../fight/fight_boss_scene.dart' show bossEastSprite;
@@ -229,16 +230,21 @@ class InkHeroBand extends StatelessWidget {
           Positioned(
               left: 14,
               bottom: 8,
-              child: raceId.isEmpty
-                  ? InkFigure(sprite, size: 84)
-                  : HeroAnim(
-                      key: const Key('tower_hero_anim'),
-                      raceId: raceId,
-                      professionId: professionId,
-                      ink: true,
-                      walkIn: true,
-                      delayMs: 400,
-                      still: InkFigure(sprite, size: 84))),
+              child: NativeHeroScope.of(context) != null
+                  ? NativeWalkIn(
+                      figure: NativeHeroScope.of(context)!,
+                      side: 84,
+                      delayMs: 400)
+                  : raceId.isEmpty
+                      ? InkFigure(sprite, size: 84)
+                      : HeroAnim(
+                          key: const Key('tower_hero_anim'),
+                          raceId: raceId,
+                          professionId: professionId,
+                          ink: true,
+                          walkIn: true,
+                          delayMs: 400,
+                          still: InkFigure(sprite, size: 84))),
           Positioned(
             left: 108,
             right: 18,

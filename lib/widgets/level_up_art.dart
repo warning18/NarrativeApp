@@ -4,6 +4,7 @@
 // hero's south frame standing in the plate, and Art's eight stat symbols.
 // Under it, the stats area: the ability radar with the symbols at its
 // corners, the hero's shape, the pick ghosted over it in red dashes.
+import 'native_figure.dart';
 import 'hero_anim.dart';
 import 'dart:math' as math;
 
@@ -99,7 +100,17 @@ class LevelUpStage extends StatelessWidget {
   /// "Level" in the language.
   final String levelLabel;
 
-  Widget _hero(double side) {
+  Widget _hero(BuildContext context, double side) {
+    // A Tower hero drawn from its native figure: its front view, never the
+    // old people's picture.
+    if (NativeHeroScope.of(context) case final native?) {
+      return NativeHeroPicture(
+          key: const Key('level_up_hero'),
+          figure: native,
+          direction: 'south',
+          side: side,
+          roomAbove: false);
+    }
     final still = Image.asset(
       levelUpHeroAsset(heroName),
       key: const Key('level_up_hero'),
@@ -189,7 +200,7 @@ class LevelUpStage extends StatelessWidget {
                     top: 96 * k,
                     width: 96 * k,
                     height: 96 * k,
-                    child: _hero(96 * k),
+                    child: _hero(context, 96 * k),
                   ),
                 ],
               ),

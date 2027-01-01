@@ -282,7 +282,21 @@ const Map<String, double> towerProfessionPeakScale = {
 /// fight, growing at the guardians of floors 15 and 25 (a descent's depths
 /// 12 and 18); no half-price stall or free parley any more. Live: a new
 /// climb plays rules 38 (37 is the switch back).
-const int towerRulesLive = 38;
+///
+/// 39, the peoples' skills (towerPeopleSkillsRules, the user's go of 31
+/// December 2026; people_core.dart): the starting die's sixth face is a
+/// skill of the hero's people and calling (the warrior's five first), each
+/// people playing by one rule, and the orcs, dwarves and elves are the
+/// Tower's Trolls, Goblins and Nagas. Behind [towerPeopleSkillsLive] (off
+/// until the looks are approved): a new climb plays rules 38 until then.
+const int towerRulesLive = towerPeopleSkillsLive ? 39 : 38;
+
+/// The switch of rules 39 (the peoples' skills and names): on since
+/// 2.10.565 (the looks approved).
+const bool towerPeopleSkillsLive = true;
+
+/// The first rules of the peoples' skills (TowerRun.peopleSkills).
+const int towerPeopleSkillsRules = 39;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -490,7 +504,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 38;
+const int towerRulesMax = 39;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob
@@ -1702,6 +1716,9 @@ const List<String> towerSkillNeverOffered = [
   'fusionOf',
   'ascendsSkillID',
   'unlockedViaMergeOnly',
+  // The peoples' skills (2.10.565): the starting die's sixth face, never a
+  // card nor a rank-up (people_core.dart).
+  'peopleSkill',
 ];
 
 /// Whether [skill] (a skills.json record) may be offered on a Tower card at

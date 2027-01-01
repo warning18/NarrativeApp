@@ -13,6 +13,8 @@ import '../../gamedata/db_schema.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/game_db_providers.dart';
 import '../../widgets/hero_doll.dart';
+import '../../widgets/native_figure.dart';
+import 'tower_providers.dart' show towerProvider;
 import 'ink/ink_palette.dart';
 
 /// The column's width, at the door's left.
@@ -46,6 +48,8 @@ class TowerDoorHero extends ConsumerWidget {
         towerCallingNameIn(callings.cast<String, dynamic>(), professionId);
     final files = ref.watch(heroDollFilesProvider).value ?? const <String>{};
     final figure = heroDollFigureOf(raceId, professionId, 0, files: files);
+    final native = nativeHeroFigureOf(raceId, professionId,
+        peoples: ref.watch(towerProvider).value?.run?.peopleSkills ?? false);
     return SizedBox(
       key: const Key('tower_door_hero'),
       width: towerDoorHeroWidth,
@@ -99,7 +103,10 @@ class TowerDoorHero extends ConsumerWidget {
               ),
             ),
           ),
-        if (figure.asset case final asset?)
+        if (native case final native? when figure.asset != null)
+          NativeHeroPicture(
+              figure: native, direction: 'south', side: towerDoorHeroFigure)
+        else if (figure.asset case final asset?)
           Image.asset(asset,
               height: towerDoorHeroFigure,
               fit: BoxFit.contain,

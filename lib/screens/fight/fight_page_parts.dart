@@ -137,8 +137,13 @@ class _Bar extends StatelessWidget {
       {required this.hp,
       required this.maxHp,
       this.preview = 0,
-      this.previewMax = 0});
+      this.previewMax = 0,
+      this.debt = 0});
   final int hp, maxHp, preview;
+
+  /// A voidkin's debt: health already paid out, drawn in the empty part
+  /// just right of his health (the user's yes of 1 January 2027).
+  final int debt;
 
   /// The most the blow can take when a resistance is not known yet: the part
   /// above [preview] is drawn paler (bright = sure, pale = possible).
@@ -164,6 +169,14 @@ class _Bar extends StatelessWidget {
                 bottom: 0,
                 width: box.maxWidth * frac,
                 child: const ColoredBox(color: fxRed)),
+            if (debt > 0 && maxHp > 0 && frac < 1)
+              Positioned(
+                  key: const Key('heritage_debt'),
+                  left: box.maxWidth * frac,
+                  width: box.maxWidth * math.min(debt / maxHp, 1 - frac),
+                  top: 0,
+                  bottom: 0,
+                  child: const CustomPaint(painter: _DebtPainter())),
             if (previewMax > preview && after > least)
               Positioned(
                   key: const Key('fight_plate_preview_possible'),
@@ -197,7 +210,8 @@ class _HpNumber extends StatelessWidget {
       this.ko = false,
       this.unsure = false,
       this.previewMax = 0,
-      this.gain = 0});
+      this.gain = 0,
+      this.eased = false});
   final int hp, maxHp, preview, gain;
 
   /// The most the blow can take (a resistance not met yet): the health after
@@ -212,6 +226,9 @@ class _HpNumber extends StatelessWidget {
 
   /// Says what is about to be lost, small and red ("−8"), after the numbers.
   final bool showLoss;
+
+  /// The loss lowered by the rogue's swell: told in teal (2.10.566).
+  final bool eased;
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +295,8 @@ class _HpNumber extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 style: fightPlateText(11,
-                    color: fxRedPale, weight: FontWeight.w800))),
+                    color: eased ? fightEasedTeal : fxRedPale,
+                    weight: FontWeight.w800))),
       if (gain > 0) plus(),
     ]);
     // A range is wider than a number: it scales down whole, never cut.
@@ -412,7 +430,11 @@ class _RollingTileState extends State<_RollingTile>
 
 /// The next blow's tile: the die's mark and its number, orange on a wind-up.
 class _NextBlow extends StatelessWidget {
-  const _NextBlow(this.next, {this.turns, this.stopped = false});
+  const _NextBlow(this.next,
+      {this.turns, this.stopped = false, this.eased = false});
+
+  /// The blow lowered by the rogue's swell (2.10.566): its number in teal.
+  final bool eased;
   final FightNextBlow next;
 
   /// The armour stops this blow whole: a small shield in the box.
@@ -430,9 +452,11 @@ class _NextBlow extends StatelessWidget {
         ? fxRedPale
         : next.windUp
             ? fxWindUp
-            : fxPaper;
+            : eased
+                ? fightEasedTeal
+                : fxPaper;
     return Container(
-      key: const Key('fight_plate_next'),
+      key: Key(eased ? 'fight_plate_next_eased' : 'fight_plate_next'),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
           color: now
@@ -508,6 +532,7 @@ class FightFoePlate extends StatelessWidget {
     this.unsure = false,
     this.previewMax = 0,
     this.stopped = false,
+    this.eased = false,
     this.next,
     this.statuses = const [],
     this.guard = 0,
@@ -569,6 +594,9 @@ class FightFoePlate extends StatelessWidget {
 
   /// The armour stops the coming blow whole (a shield beside its number).
   final bool stopped;
+
+  /// Its coming blow lowered by the rogue's swell: told in teal.
+  final bool eased;
   final FightNextBlow? next;
   final List<FightPlateStatus> statuses;
   final int guard;
@@ -697,6 +725,7 @@ class FightFoePlate extends StatelessWidget {
                               ? const _RollingTile()
                               : _NextBlow(next!,
                                   stopped: stopped,
+                                  eased: eased,
                                   turns:
                                       heavy ? int.tryParse(heavyLabel) : null)),
                   ]),
@@ -728,10 +757,12 @@ class FightHeroPlate extends StatelessWidget {
     this.armourMax = 0,
     this.armourAfter = -1,
     this.statuses = const [],
+    this.debt = 0,
     this.tick,
     this.parry,
     this.picked = false,
     this.healed = false,
+    this.eased = false,
     this.onTap,
     this.onLongPress,
   });
@@ -746,6 +777,10 @@ class FightHeroPlate extends StatelessWidget {
   final int armourMax, armourAfter;
   final String blockTip;
   final String armourTip;
+
+  /// A voidkin's debt on the bar (2.10.566).
+  final int debt;
+
   final List<FightPlateStatus> statuses;
 
   /// The poison or the burn that ticks as the round opens, counted in
@@ -755,6 +790,9 @@ class FightHeroPlate extends StatelessWidget {
   final FightPlateStatus? tick;
   final Widget? parry;
   final bool picked, healed;
+
+  /// The blows coming at him lowered by the rogue's swell: the loss in teal.
+  final bool eased;
   final VoidCallback? onTap, onLongPress;
 
   @override
@@ -811,12 +849,13 @@ class FightHeroPlate extends StatelessWidget {
                           maxHp: maxHp,
                           preview: incoming,
                           showLoss: true,
+                          eased: eased,
                           gain: gain),
                     ])),
               ),
             ),
             const SizedBox(height: 3),
-            _Bar(hp: hp, maxHp: maxHp, preview: incoming),
+            _Bar(hp: hp, maxHp: maxHp, preview: incoming, debt: debt),
             if (marks.isNotEmpty || parry != null) ...[
               const SizedBox(height: 3),
               Row(children: [
@@ -852,7 +891,11 @@ class FightDieRow extends StatelessWidget {
     this.onRoll,
     this.onGreyTap,
     this.underRoll,
+    this.rollIcon,
   });
+
+  /// Roll's icon in place of the die (a troll's sun or moon, 2.10.565).
+  final Widget? rollIcon;
 
   final Widget die;
 
@@ -900,7 +943,7 @@ class FightDieRow extends StatelessWidget {
             key: const Key('colossus_roll'),
             style: style,
             onPressed: onRoll,
-            icon: const Icon(Icons.casino, size: 16),
+            icon: rollIcon ?? const Icon(Icons.casino, size: 16),
             label: label(rollLabel)));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1075,14 +1118,14 @@ class FightHpText extends StatelessWidget {
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
 class FightNextBlowTile extends StatelessWidget {
   const FightNextBlowTile(this.next,
-      {super.key, this.turns, this.stopped = false});
+      {super.key, this.turns, this.stopped = false, this.eased = false});
   final FightNextBlow next;
   final int? turns;
-  final bool stopped;
+  final bool stopped, eased;
 
   @override
   Widget build(BuildContext context) =>
-      _NextBlow(next, turns: turns, stopped: stopped);
+      _NextBlow(next, turns: turns, stopped: stopped, eased: eased);
 }
 
 /// A status: its icon and its count; a long press names it.
@@ -1128,4 +1171,50 @@ class FightStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Status(status);
+}
+
+/// A voidkin's debt (2.10.566): violet, outlined and lightly hatched in the
+/// bar's empty part, so it never reads as health he still has.
+const Color heritageDebtColour = Color(0xFFB57BFF);
+
+/// A blow lowered by the rogue's swell (2.10.566): the swell's teal.
+const Color fightEasedTeal = Palette.swellTeal;
+
+class _DebtPainter extends CustomPainter {
+  const _DebtPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    canvas.drawRect(
+        r, Paint()..color = heritageDebtColour.withValues(alpha: .18));
+    canvas.save();
+    canvas.clipRect(r);
+    final hatch = Paint()
+      ..color = heritageDebtColour.withValues(alpha: .75)
+      ..strokeWidth = 1;
+    for (var x = -size.height; x < size.width; x += 3) {
+      canvas.drawLine(
+          Offset(x, size.height), Offset(x + size.height, 0), hatch);
+    }
+    canvas.restore();
+    canvas.drawRect(
+        r.deflate(.5),
+        Paint()
+          ..color = heritageDebtColour
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(_DebtPainter old) => false;
+}
+
+/// The debt's piece, for the giant's page bar.
+class FightDebtPiece extends StatelessWidget {
+  const FightDebtPiece({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CustomPaint(painter: _DebtPainter());
 }

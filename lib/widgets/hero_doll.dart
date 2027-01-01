@@ -15,6 +15,7 @@ import '../screens/tower/ink/ink_figure.dart';
 import '../screens/tower/ink/ink_palette.dart';
 import '../theme/icon_sizes.dart';
 import 'fight_sprites.dart';
+import 'native_figure.dart';
 import 'pixel_glyph.dart';
 
 /// The eight directions, in the ring's order from the figure facing us.
@@ -110,7 +111,17 @@ class HeroDollStage extends ConsumerStatefulWidget {
     this.accentLabel,
     this.dots = true,
     this.accentFolded = false,
+    this.native,
+    this.side = 192,
   });
+
+  /// The figure's square (192; smaller on a short screen, where the card
+  /// under it must show).
+  final double side;
+
+  /// The people's native drawing (native_figure.dart), drawn in place of
+  /// the 48 x 48 doll at its own scale; null: the doll as before.
+  final NativeHeroFigure? native;
 
   /// What is shown (a people's or a calling's id): the figure changes with it.
   final String id;
@@ -191,7 +202,12 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     final figure =
         heroDollFigureOf(widget.people, widget.calling, _dir, files: files);
     final cut = MediaQuery.of(context).disableAnimations;
+    final native = widget.native;
     Widget picture() {
+      if (native != null) {
+        return NativeHeroPicture(
+            figure: native, direction: native.turn(_dir), side: widget.side);
+      }
       if (figure.silhouette) {
         return Stack(alignment: Alignment.center, children: [
           const ColorFiltered(
@@ -201,12 +217,12 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
         ]);
       }
       return Image.asset(figure.asset!,
-          width: 192,
-          height: 192,
+          width: widget.side,
+          height: widget.side,
           fit: BoxFit.contain,
           filterQuality: FilterQuality.none,
           errorBuilder: (_, __, ___) =>
-              const SizedBox(width: 192, height: 192));
+              SizedBox(width: widget.side, height: widget.side));
     }
 
     Widget arrow(int delta) => IconButton.filled(
@@ -220,10 +236,16 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
 
     // A swipe that starts outside the figure's box changes the choice; on the
     // figure it turns it (when it turns), else it changes the choice too.
-    final turns = figure.turnable;
+    final turns =
+        native != null ? native.directions.length > 1 : figure.turnable;
+    // A native figure taller than the doll's square: the stage grows by
+    // what it reaches above, so its head never runs into the row above and
+    // it is never shrunk.
+    final taller =
+        native == null ? 0.0 : NativeHeroPicture.headAbove(native, widget.side);
     final stage = SizedBox(
       width: double.infinity,
-      height: 232,
+      height: widget.side + 40 + taller,
       child: Stack(alignment: Alignment.center, children: [
         // The whole stage swipes to change the choice...
         Positioned.fill(
@@ -237,13 +259,34 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
             child: const SizedBox.expand(),
           ),
         ),
+        // A faint light of the page's own ink behind every figure: a dark
+        // figure (the troll's black hair) stands off the night.
+        if (!widget.accent && !figure.silhouette)
+          IgnorePointer(
+            child: Container(
+              key: const Key('rp_doll_glow'),
+              width: widget.side + 8,
+              height: widget.side + 8,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    inkPaper.withValues(alpha: 0.10),
+                    inkPaper.withValues(alpha: 0.04),
+                    inkPaper.withValues(alpha: 0),
+                  ], stops: const [
+                    0.0,
+                    0.55,
+                    1.0
+                  ])),
+            ),
+          ),
         // Rank 4's look: a gold gleam behind the figure.
         if (widget.accent)
           IgnorePointer(
             child: Container(
               key: const Key('rp_doll_accent'),
-              width: 190,
-              height: 190,
+              width: widget.side - 2,
+              height: widget.side - 2,
               decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(colors: [
@@ -282,7 +325,11 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
         if (turns)
           Positioned(
             bottom: 2,
-            child: _Ring(key: const Key('rp_doll_ring'), lit: _dir),
+            child: _Ring(
+                key: const Key('rp_doll_ring'),
+                lit: native == null
+                    ? _dir
+                    : heroDollDirections.indexOf(native.turn(_dir))),
           ),
         if (_showHint && turns)
           Positioned(

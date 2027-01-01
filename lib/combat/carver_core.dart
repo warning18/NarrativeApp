@@ -69,6 +69,8 @@ bool get carverThroughOnce =>
 bool carverFaceStrikes(String type, Map<String, dynamic>? skill) {
   if (type == 'Attack') return true;
   if (type != 'Skill' || skill == null) return false;
+  // A people skill that strikes every foe itself (rules 39).
+  if (skill['strikesAll'] == true) return true;
   final multiplier = (skill['damageMultiplier'] as num?)?.toDouble() ?? 0;
   final heal = (skill['healAmount'] as num?)?.toInt() ?? 0;
   final block = (skill['blockAmount'] as num?)?.toInt() ?? 0;

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
@@ -19,21 +20,31 @@ import 'support/tower_screens_152.dart';
 
 void main() {
   testWidgets('a volley\'s page says what the other foes take', (tester) async {
-    // A ranger's climb, past the floors where the die fills with skills.
+    // The first of a ranger's climbs with a volley on its die, past the floors
+    // where the die fills with skills (which climb it is moves with the rules).
+    bool volley(TowerRun r) => towerHeroOf(r, data152)
+        .diceSkillAssignments
+        .values
+        .any((id) => '${(data152.skills[id] as Map?)?['description']}'
+            .contains('falls on every enemy'));
     TowerRun? run;
-    playTowerRun(
-      seed: 1,
-      data: data152,
-      professionId: 'ranger',
-      progress: towerAllUnlocked,
-      events: towerEventsLive,
-      rules: towerRulesLive,
-      choice: (r) {
-        if (r.floor >= 17 && !r.atPouchStep) run ??= r;
-        return towerBotChoice(r, clans: data152.clans);
-      },
-    );
-    expect(run, isNotNull, reason: 'the climb never reached floor 17');
+    for (var seed = 1; seed <= 40 && run == null; seed++) {
+      playTowerRun(
+        seed: seed,
+        data: data152,
+        professionId: 'ranger',
+        progress: towerAllUnlocked,
+        events: towerEventsLive,
+        rules: towerRulesLive,
+        choice: (r) {
+          if (run == null && r.floor >= 17 && !r.atPouchStep && volley(r)) {
+            run = r;
+          }
+          return towerBotChoice(r, clans: data152.clans);
+        },
+      );
+    }
+    expect(run, isNotNull, reason: 'no volley on a die from floor 17 on');
 
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();

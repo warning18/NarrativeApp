@@ -165,6 +165,10 @@ class TowerRun {
     this.memoryRule = false,
     this.clearStart = false,
     this.oathTerms = false,
+    this.peopleSkills = false,
+    this.goblinUses = 0,
+    this.trollNight = false,
+    this.voidkinDebt = 0,
     this.memory = const {},
     this.seen = const {},
     this.mergeRules = false,
@@ -460,6 +464,10 @@ class TowerRun {
       memoryRule: json['memoryRule'] == true,
       clearStart: json['clearStart'] == true,
       oathTerms: json['oathTerms'] == true,
+      peopleSkills: json['peopleSkills'] == true,
+      goblinUses: (json['goblinUses'] as num?)?.toInt() ?? 0,
+      trollNight: json['trollNight'] == true,
+      voidkinDebt: (json['voidkinDebt'] as num?)?.toInt() ?? 0,
       memory: {
         for (final MapEntry(:key, :value)
             in ((json['memory'] as Map?) ?? const {}).entries)
@@ -1045,6 +1053,28 @@ class TowerRun {
   /// its parley. A climb begun on rules 38 or later, or a descent begun
   /// since; older saves keep the old oath.
   final bool oathTerms;
+
+  /// Rules 39's peoples' skills (people_core.dart, 2.10.565): the starting
+  /// die's sixth face is the skill of the hero's people and calling (the
+  /// callings built so far), played by its people's rule, and the peoples
+  /// bear their Tower names. A climb or a descent begun on rules 39 or
+  /// later; older saves keep the people's technique.
+  final bool peopleSkills;
+
+  /// The goblin's hammer, its uses carried from fight to fight in the climb
+  /// (the user's yes of 31 December 2026; people_core.dart): the next
+  /// fight's first swing is version [goblinUses] % 3 + 1. 0 with none.
+  final int goblinUses;
+
+  /// The troll's sky, carried from fight to fight in the climb (the user's
+  /// yes of 31 December 2026; people_core.dart): the next fight opens under
+  /// it, night when true. A climb, and an older save, opens by day.
+  final bool trollNight;
+
+  /// The voidkin's debt, carried from fight to fight in the climb (the
+  /// user's yes of 1 January 2027; people_core.dart): the next fight opens
+  /// owing it. The fire leaves it alone; a climb opens with none.
+  final int voidkinDebt;
   final Set<String> seen;
 
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
@@ -1352,6 +1382,9 @@ class TowerRun {
   /// [store] can't be cleared by passing null: [clearLastEvent],
   /// [clearShortcut], [clearParley] and [clearStore] clear them.
   TowerRun copyWith({
+    int? goblinUses,
+    bool? trollNight,
+    int? voidkinDebt,
     int? floor,
     int? health,
     TowerStatus? status,
@@ -1551,6 +1584,10 @@ class TowerRun {
         memoryRule: memoryRule,
         clearStart: clearStart,
         oathTerms: oathTerms,
+        peopleSkills: peopleSkills,
+        goblinUses: goblinUses ?? this.goblinUses,
+        trollNight: trollNight ?? this.trollNight,
+        voidkinDebt: voidkinDebt ?? this.voidkinDebt,
         memory: memory ?? this.memory,
         seen: seen ?? this.seen,
         mergeRules: mergeRules,
@@ -1744,6 +1781,10 @@ class TowerRun {
         if (memoryRule) 'memoryRule': true,
         if (clearStart) 'clearStart': true,
         if (oathTerms) 'oathTerms': true,
+        if (peopleSkills) 'peopleSkills': true,
+        if (goblinUses != 0) 'goblinUses': goblinUses,
+        if (trollNight) 'trollNight': true,
+        if (voidkinDebt != 0) 'voidkinDebt': voidkinDebt,
         if (memory.isNotEmpty)
           'memory': {
             for (final k in memory.keys.toList()..sort()) k: memory[k],
@@ -2014,6 +2055,7 @@ TowerRun towerStart({
     memoryRule: rules.clamp(1, towerRulesMax) >= towerMemoryRules,
     clearStart: rules.clamp(1, towerRulesMax) >= towerClearStartRules,
     oathTerms: rules.clamp(1, towerRulesMax) >= towerOathTermsRules,
+    peopleSkills: rules.clamp(1, towerRulesMax) >= towerPeopleSkillsRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
@@ -2171,8 +2213,23 @@ TowerRun towerAfterFight(
   int? maxHealthBefore,
   int? rounds,
   FightRecap? recap,
+  int? goblinUses,
+  bool? trollNight,
+  int? voidkinDebt,
 }) {
   if (run.status != TowerStatus.climbing) return run;
+  // The goblin's hammer (rules 39): its uses carried to the next fight.
+  if (goblinUses != null && goblinUses != run.goblinUses) {
+    run = run.copyWith(goblinUses: goblinUses);
+  }
+  // The troll's sky (rules 39), carried to the next fight.
+  if (trollNight != null && trollNight != run.trollNight) {
+    run = run.copyWith(trollNight: trollNight);
+  }
+  // The voidkin's debt (rules 39), carried to the next fight.
+  if (voidkinDebt != null && voidkinDebt != run.voidkinDebt) {
+    run = run.copyWith(voidkinDebt: voidkinDebt);
+  }
   if (!won) {
     final lost = towerFightLost(run);
     // A fight with no recap (one left mid-way reads the same) keeps none.

@@ -263,6 +263,12 @@ SimFightOutcome towerBotFight({
     // The stun rule and its counterweight, as the app's Tower fight.
     stunRule: run.stunRule,
     foeHealthTimes: towerStunFoeHealthOf(run),
+    // The goblin's hammer, carried from the climb's last fight (rules 39).
+    peopleGoblinUses: run.goblinUses,
+    // The troll's sky, carried too.
+    peopleTrollNight: run.trollNight,
+    // The voidkin's debt, carried too.
+    peopleVoidkinDebt: run.voidkinDebt,
     // The oath's gain and cost (rules 38), as the app's Tower fight.
     oath: towerOathTermsOf(run, floor: floor.floor),
     // The Tracker, as the app's Tower fight (the same rules).
@@ -525,7 +531,10 @@ TowerRun playTowerRun({
           potionsLeft: hero.potions,
           maxHealthBefore: maxHealth,
           rounds: outcome.rounds,
-          recap: outcome.recap);
+          recap: outcome.recap,
+          goblinUses: outcome.peopleGoblinUses,
+          trollNight: outcome.peopleTrollNight,
+          voidkinDebt: outcome.peopleVoidkinDebt);
       onFight?.call(
           run,
           TowerFightRecord(
