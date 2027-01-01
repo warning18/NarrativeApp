@@ -37,7 +37,7 @@
  },
  "glide_side": {
   "direction": "east",
-  "frames": 9,
+  "frames": 8,
   "frame_size": [
    88,
    88
@@ -45,7 +45,7 @@
   "frame_ms": 110,
   "loop": true,
   "feet_row": 74,
-  "raw_frames": 9
+  "raw_frames": 5
  },
  "settle": {
   "direction": "east",
