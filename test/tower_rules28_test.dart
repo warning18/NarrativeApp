@@ -28,7 +28,7 @@ void main() {
 
   test('rules 28 onwards, 29 live; a new climb has the Empty Face', () {
     expect(towerRulesLive, 39);
-    expect(towerRulesMax, 39);
+    expect(towerRulesMax, 40);
     expect(start('mage').emptyFace, isTrue);
     expect(start('mage', rules: 27).emptyFace, isFalse);
     final saved = TowerRun.fromJson(start('mage').toJson());
