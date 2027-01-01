@@ -289,7 +289,9 @@ extension _FightPeople on _FightScreenState {
     final back = p.repayWon();
     if (p.rule == PeopleRule.voidkin) peopleVoidkinDebtLeft = p.debt;
     if (back <= 0) return;
+    final before = hero.currentHealth;
     hero.currentHealth = min(hero.maxHealth, hero.currentHealth + back);
+    _heritageDebtBack = hero.currentHealth - before;
     _log.add(_LogEntry(
         trFor(ref.read(appLanguageProvider), 'people_debt_repaid_log')
             .replaceAll('{n}', '$back')

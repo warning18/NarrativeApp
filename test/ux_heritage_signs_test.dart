@@ -8,11 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:narrative_data_app/combat/people_core.dart'
-    show PeopleWaveExtra;
 import 'package:narrative_data_app/data/tower/tower_oath_terms.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
+import 'package:narrative_data_app/screens/fight/fight_heritage_sky.dart';
 import 'package:narrative_data_app/screens/fight/fight_heritage_view.dart';
+import 'package:narrative_data_app/screens/fight/fight_page_parts.dart'
+    show FightHeroPlate;
 import 'package:narrative_data_app/screens/fight_screen.dart'
     show simpleFightPage;
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
@@ -58,8 +59,9 @@ void main() {
     for (final k in [
       'heritage_roll_day',
       'heritage_roll_night',
-      'heritage_naga_mark',
-      'heritage_lent',
+      'heritage_swell_1',
+      'heritage_promise_0',
+      'heritage_debt',
     ]) {
       expect(_has(k), isFalse, reason: k);
     }
@@ -128,96 +130,113 @@ void main() {
     expect(find.byKey(const Key('heritage_tint_night')), findsOneWidget);
   });
 
-  testWidgets('naga: the wave on its target only, the rain in its panel',
+  testWidgets('naga: the swell fills the Roll cup, breaks with a ring',
       (t) async {
-    await _open(
-        t,
-        const HeritageView(
-            nagaTargetKey: 'enemy_1',
-            nagaNextValue: 9,
-            nagaRainHeal: 2,
-            nagaExtra: PeopleWaveExtra.rainHeal),
-        foes: 3);
-    final mark = find.byKey(const Key('heritage_naga_mark'));
-    expect(mark, findsOneWidget);
+    await _open(t, const HeritageView(swell: 3, swellHit: 10));
+    expect(_has('heritage_swell_3'), isTrue);
+    await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Swell'), findsOneWidget);
+    expect(find.text('3/4'), findsOneWidget);
     expect(
-        find.descendant(
-            of: keyed((k) => k == 'enemy_slot_enemy_1'), matching: mark),
+        find.text(
+            'Rises each turn. Keep this face: it breaks, stronger the higher it rose.'),
         findsOneWidget);
   });
 
-  testWidgets('naga: the guardians\' storm marks both foes it strikes',
+  testWidgets('naga: the cup drops to 1 with one ring (none, reduced motion)',
+      (t) async {
+    Widget cup(int level, {bool still = false}) => MaterialApp(
+        home: MediaQuery(
+            data: MediaQueryData(disableAnimations: still),
+            child: Center(child: HeritageSwellIcon(level: level))));
+    await t.pumpWidget(cup(4));
+    await t.pumpWidget(cup(1));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('heritage_swell_break')), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 900));
+    expect(find.byKey(const Key('heritage_swell_break')), findsNothing);
+    await t.pumpWidget(cup(4, still: true));
+    await t.pumpWidget(cup(1, still: true));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('heritage_swell_break')), findsNothing);
+    expect(find.byKey(const Key('heritage_swell_1')), findsOneWidget);
+  });
+
+  testWidgets('human: the sword and the pips; its panel says the promise',
       (t) async {
     await _open(
         t,
         const HeritageView(
-            nagaTargetKey: 'enemy_0',
-            nagaTargetKeys: ['enemy_0', 'enemy_2'],
-            nagaNextValue: 9),
-        foes: 3);
-    final mark = find.byKey(const Key('heritage_naga_mark'));
-    expect(mark, findsNWidgets(2));
-    for (final (k, n) in [
-      ('enemy_slot_enemy_0', 1),
-      ('enemy_slot_enemy_1', 0),
-      ('enemy_slot_enemy_2', 1),
-    ]) {
-      expect(find.descendant(of: keyed((x) => x == k), matching: mark),
-          findsNWidgets(n),
-          reason: k);
-    }
-  });
-
-  testWidgets('human: the vow made says what was vowed and its price',
-      (t) async {
-    await _open(
-        t, const HeritageView(vow: HeritageVow.made, vowBonus: 5, vowPrice: 2));
+            wordStreak: 2, promiseInForce: true, wordBonusNext: 7));
+    expect(_has('heritage_promise_2'), isTrue);
     await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('"I will strike"'), findsOneWidget);
-    expect(find.text('Attack next turn: +5. Broken, you lose 2 health.'),
+    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('Attack next turn to keep it. Kept 2 in a row.'),
         findsOneWidget);
+    expect(find.byType(HeritageSwordIcon), findsNWidgets(2));
   });
 
-  testWidgets('human: the vow made, kept, broken (its price)', (t) async {
+  testWidgets('human: a promise broken, said once, with its price', (t) async {
     await _open(t,
-        const HeritageView(vow: HeritageVow.broken, vowBonus: 5, vowPrice: 2));
-    expect(_has('heritage_vow_broken'), isTrue);
+        const HeritageView(wordStreak: 0, promiseKept: false, promiseCost: 2));
+    expect(_has('heritage_promise_broken'), isTrue);
     await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
     await t.pump(const Duration(milliseconds: 400));
-    expect(find.text('You lose 2 health.'), findsOneWidget);
+    expect(find.text('Promise broken'), findsOneWidget);
+    expect(find.text('You lost 2 health.'), findsOneWidget);
   });
 
-  testWidgets('voidkin: the lent health on the bar; goblin beside an oath',
+  testWidgets(
+      'voidkin: the debt in the bar\'s empty part; goblin beside an oath',
       (t) async {
     await _open(
         t,
         const HeritageView(
-            voidkinLent: 3, goblinNextVersion: 3, goblinNextValue: 13),
+            debt: 6, debtBlow: 11, goblinNextVersion: 3, goblinNextValue: 13),
         oath: TowerOath.mire);
-    expect(_has('heritage_lent'), isTrue);
+    expect(_has('heritage_debt'), isTrue);
+    // Health 20 of 30: the debt starts where the red ends.
+    final bar = t.getRect(keyed((k) => k == 'heritage_debt'));
+    final plate = t.getRect(keyed((k) => k.startsWith('party_slot_')).first);
+    expect(bar.left, greaterThan(plate.left + plate.width * .4));
     expect(find.byIcon(Icons.local_fire_department), findsWidgets);
     await t.tap(keyed((k) => k.startsWith('party_slot_')).first);
     await t.pump(const Duration(milliseconds: 400));
     expect(
         find.text(
-            'Next time, but 1 chance in 3 it explodes: 3 to everyone, you too.'),
+            'You borrowed 6 health: your blow is stronger. Win the fight to get 3 back.'),
         findsOneWidget);
   });
 
-  testWidgets('a giant\'s page: the roll\'s moon and the lent health',
-      (t) async {
+  testWidgets('voidkin: no room past full health, no debt drawn', (t) async {
+    await t.pumpWidget(const MaterialApp(
+        home: Center(
+            child: SizedBox(
+                width: 200,
+                child: FightHeroPlate(hp: 30, maxHp: 30, debt: 9)))));
+    expect(find.byKey(const Key('heritage_debt')), findsNothing);
+    await t.pumpWidget(const MaterialApp(
+        home: Center(
+            child: SizedBox(
+                width: 200,
+                child: FightHeroPlate(hp: 27, maxHp: 30, debt: 9)))));
+    // 9 borrowed, 3 of room: it stops at the bar's end.
+    final debt = t.getRect(find.byKey(const Key('heritage_debt')));
+    expect(debt.width, lessThan(200 * .11));
+  });
+
+  testWidgets('a giant\'s page: the roll\'s moon and the debt', (t) async {
     await _open(
         t,
         const HeritageView(
-            trollNight: true,
-            trollRollsNow: 2,
-            trollRollsNext: 4,
-            voidkinLent: 3),
+            trollNight: true, trollRollsNow: 2, trollRollsNext: 4, debt: 3),
         floor: 15,
         giant: 'tower_lantern_giant');
     expect(_has('heritage_roll_night'), isTrue);
-    expect(_has('heritage_lent'), isTrue);
+    expect(_has('heritage_debt'), isTrue);
   });
 
   testWidgets('Core\'s troll skill on the die: the sun on Roll, from its state',

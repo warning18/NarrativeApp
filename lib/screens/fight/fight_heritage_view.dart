@@ -1,6 +1,6 @@
 // What the fight page shows of the hero's people (2.10.565, the user's yes of
 // 31 December 2026): the troll's day or night, the goblin's next version, the
-// naga's coming wave, the human's vow, the voidkin's lent health.
+// naga's swell, the human's promise, the voidkin's debt (2.10.566).
 //
 // The page only reads this. Core fills it from the fight's own state (its
 // names may replace these: the view is UX's reading of Core's rules sheet,
@@ -9,10 +9,7 @@
 // skills (Core's switch, towerPeopleSkillsLive).
 import 'package:flutter/foundation.dart';
 
-import '../../combat/people_core.dart' show PeopleWaveExtra;
-
-/// The vow of a human, the turn it is made, then the turn it resolves.
-enum HeritageVow { made, kept, broken }
+import '../../combat/people_core.dart' show PeopleSwellExtra;
 
 /// What the fight shows of the hero's people this turn. A field left null
 /// (or 0) is not this hero's people.
@@ -28,16 +25,18 @@ class HeritageView {
     this.trollCovered = false,
     this.goblinNextVersion,
     this.goblinNextValue = 0,
-    this.nagaTargetKey,
-    this.nagaTargetKeys = const [],
-    this.nagaEveryFoe = false,
-    this.nagaNextValue = 0,
-    this.nagaRainHeal = 0,
-    this.nagaExtra = PeopleWaveExtra.none,
-    this.vow,
-    this.vowBonus = 0,
-    this.vowPrice = 0,
-    this.voidkinLent = 0,
+    this.swell,
+    this.swellHit = 0,
+    this.swellExtra = PeopleSwellExtra.none,
+    this.wordStreak,
+    this.promiseInForce = false,
+    this.promiseKept,
+    this.promiseBonus = 0,
+    this.promiseCost = 0,
+    this.wordBonusNext = 0,
+    this.debt = 0,
+    this.debtBlow = 0,
+    this.debtBack = 0,
   });
 
   /// A troll: this turn is night (fewer rolls), else day.
@@ -63,34 +62,23 @@ class HeritageView {
   final int? goblinNextVersion;
   final int goblinNextValue;
 
-  /// A naga: the foe its wave hits next turn ([nagaEveryFoe]: all of them),
-  /// the wave's figure, and what the rain heals the hero as it lands.
-  final String? nagaTargetKey;
+  /// A naga: the swell's level (1 to 4), its hit if the face is kept now,
+  /// and the sky's small extra on it (the user's yes of 1 January 2027).
+  final int? swell;
+  final int swellHit;
+  final PeopleSwellExtra swellExtra;
 
-  /// Every foe the wave strikes (the guardians' storm adds a second).
-  final List<String> nagaTargetKeys;
-  final bool nagaEveryFoe;
-  final int nagaNextValue, nagaRainHeal;
+  /// A human: the promises kept in a row (null: not a human), a promise in
+  /// force (made, to keep next turn), the turn's verdict (kept, broken, or
+  /// null) with its bonus or its price, and the next keeping's bonus.
+  final int? wordStreak;
+  final bool promiseInForce;
+  final bool? promiseKept;
+  final int promiseBonus, promiseCost, wordBonusNext;
 
-  /// The sky's extra on the wave (Core's PeopleWaveExtra).
-  final PeopleWaveExtra nagaExtra;
-
-  /// A human: the vow made, then kept or broken (only the turn it resolves),
-  /// with its bonus and its price in health.
-  final HeritageVow? vow;
-  final int vowBonus, vowPrice;
-
-  /// A voidkin: the health spent that comes back if a foe falls before the
-  /// hero's next turn.
-  final int voidkinLent;
-
-  /// Whether the wave strikes the foe [key].
-  bool nagaHits(String key) =>
-      nagaEveryFoe || nagaTargetKey == key || nagaTargetKeys.contains(key);
-
-  bool get naga =>
-      nagaNextValue > 0 &&
-      (nagaTargetKey != null || nagaTargetKeys.isNotEmpty || nagaEveryFoe);
+  /// A voidkin: the health borrowed (0 to 9), the blow it gives now, and
+  /// what a won fight just paid back (shown as the fight ends).
+  final int debt, debtBlow, debtBack;
 }
 
 /// Pictures and tests only: the view the page reads while Core's half is not

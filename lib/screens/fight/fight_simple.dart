@@ -1625,10 +1625,7 @@ extension _FightSimple on _FightScreenState {
                       next: _simpleNewcomer && _plateNext(e).icon == Icons.help_outline
                           ? null
                           : _plateNext(e),
-                      statuses: [
-                        ..._oathFoeMarks(_plateStatuses(e.statusEffects)),
-                        ..._heritageFoeMarks(e),
-                      ],
+                      statuses: _oathFoeMarks(_plateStatuses(e.statusEffects)),
                       guard: e.guard,
                       guardTip: tr(ref, 'effect_block_label'),
                       aimed: foeAimedKey == e.key,
@@ -1670,7 +1667,10 @@ extension _FightSimple on _FightScreenState {
                   color: fxBacking, borderRadius: BorderRadius.circular(4)),
               child: FightHeroPlate(
                   key: Key('party_slot_${hero.id}'),
-                  hp: _shownHp('m:${hero.id}', hero.currentHealth),
+                  // A won fight's debt paid back: the health shown
+                  // coming back (the plate's "+3", 2.10.566).
+                  hp: _shownHp('m:${hero.id}', hero.currentHealth) -
+                      (_over ? _heritageDebtBack : 0),
                   maxHp: hero.maxHealth,
                   // The forecast drops the blow of a lone foe the strike kills.
                   incoming: foes.length == 1 &&
@@ -1696,14 +1696,18 @@ extension _FightSimple on _FightScreenState {
                   armourTip: tr(ref, 'armor_label'),
                   block: hero.block,
                   blockTip: tr(ref, 'effect_block_label'),
-                  gain: aimOn && !heroStrikes ? (heroPreview?.healing ?? 0) : 0,
+                  gain: _over && _heritageDebtBack > 0
+                      ? _heritageDebtBack
+                      : aimOn && !heroStrikes
+                          ? (heroPreview?.healing ?? 0)
+                          : 0,
                   statuses: [
                     ..._plateStatuses(hero.statusEffects),
                     ..._oathHeroMarks(),
                     ..._heritageHeroMarks(),
                   ],
-                  // A voidkin's lent health, on the bar (2.10.565).
-                  lent: _heritageLent(),
+                  // A voidkin's debt, in the bar's empty part (2.10.566).
+                  debt: _heritageDebt(),
                   picked: aimOn && !heroStrikes,
                   healed: aimed != null && !aimed.foe && aimed.index == 0,
                   // A tap: what acts on him now (562); a long press: his

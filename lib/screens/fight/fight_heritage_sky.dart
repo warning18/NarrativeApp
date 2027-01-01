@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/icon_sizes.dart';
+import '../../theme/palette.dart' show Palette;
 
 class HeritageSkyIcon extends StatefulWidget {
   const HeritageSkyIcon(
@@ -259,7 +260,7 @@ class _SwellPainter extends CustomPainter {
 // The human's promise (the user's yes of 1 January 2027): a small pixel
 // sword, the warrior's "I will strike"; struck through the turn it breaks.
 const Color _swordBlade = Color(0xFFE8E0CC), _swordGuard = Color(0xFFD9A441);
-const Color _swordHilt = Color(0xFF8A5A33), _swordStrike = Color(0xFFFF6B5E);
+const Color _swordHilt = Palette.woodLight, _swordStrike = Color(0xFFFF6B5E);
 
 class HeritageSwordIcon extends StatelessWidget {
   const HeritageSwordIcon({super.key, this.struck = false, this.size = 16});

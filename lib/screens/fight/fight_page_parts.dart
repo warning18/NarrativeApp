@@ -138,16 +138,12 @@ class _Bar extends StatelessWidget {
       required this.maxHp,
       this.preview = 0,
       this.previewMax = 0,
-      this.lent = 0,
       this.debt = 0});
   final int hp, maxHp, preview;
 
   /// A voidkin's debt: health already paid out, drawn in the empty part
   /// just right of his health (the user's yes of 1 January 2027).
   final int debt;
-
-  /// A voidkin's lent health, after the bar's end (2.10.565).
-  final int lent;
 
   /// The most the blow can take when a resistance is not known yet: the part
   /// above [preview] is drawn paler (bright = sure, pale = possible).
@@ -181,14 +177,6 @@ class _Bar extends StatelessWidget {
                   top: 0,
                   bottom: 0,
                   child: const CustomPaint(painter: _DebtPainter())),
-            if (lent > 0 && maxHp > 0)
-              Positioned(
-                  key: const Key('heritage_lent'),
-                  left: box.maxWidth * frac,
-                  width: box.maxWidth * math.min(lent / maxHp, 1 - frac),
-                  top: 0,
-                  bottom: 0,
-                  child: const FightLentPiece()),
             if (previewMax > preview && after > least)
               Positioned(
                   key: const Key('fight_plate_preview_possible'),
@@ -753,7 +741,6 @@ class FightHeroPlate extends StatelessWidget {
     this.armourMax = 0,
     this.armourAfter = -1,
     this.statuses = const [],
-    this.lent = 0,
     this.debt = 0,
     this.tick,
     this.parry,
@@ -773,9 +760,6 @@ class FightHeroPlate extends StatelessWidget {
   final int armourMax, armourAfter;
   final String blockTip;
   final String armourTip;
-
-  /// A voidkin's lent health on the bar (2.10.565).
-  final int lent;
 
   /// A voidkin's debt on the bar (2.10.566).
   final int debt;
@@ -850,12 +834,7 @@ class FightHeroPlate extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            _Bar(
-                hp: hp,
-                maxHp: maxHp,
-                preview: incoming,
-                lent: lent,
-                debt: debt),
+            _Bar(hp: hp, maxHp: maxHp, preview: incoming, debt: debt),
             if (marks.isNotEmpty || parry != null) ...[
               const SizedBox(height: 3),
               Row(children: [
@@ -1173,11 +1152,6 @@ class FightStatusChip extends StatelessWidget {
   Widget build(BuildContext context) => _Status(status);
 }
 
-/// A voidkin's lent health (2.10.565): a cool blue-violet after the bar's
-/// end, a dark seam before it, so it never reads as the coming blow's pale
-/// red (colour-blind players included: lighter and bluer than the pink).
-const Color heritageLentColour = Color(0xFF8FA8FF);
-
 /// A voidkin's debt (2.10.566): violet, outlined and lightly hatched in the
 /// bar's empty part, so it never reads as health he still has.
 const Color heritageDebtColour = Color(0xFFB57BFF);
@@ -1212,12 +1186,11 @@ class _DebtPainter extends CustomPainter {
   bool shouldRepaint(_DebtPainter old) => false;
 }
 
-class FightLentPiece extends StatelessWidget {
-  const FightLentPiece({super.key});
+/// The debt's piece, for the giant's page bar.
+class FightDebtPiece extends StatelessWidget {
+  const FightDebtPiece({super.key});
 
   @override
-  Widget build(BuildContext context) => const DecoratedBox(
-      decoration: BoxDecoration(
-          color: heritageLentColour,
-          border: Border(left: BorderSide(color: fxOutline, width: 1.5))));
+  Widget build(BuildContext context) =>
+      const CustomPaint(painter: _DebtPainter());
 }

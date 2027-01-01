@@ -627,6 +627,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   PeopleFight? _people;
   PeopleFightApi? _peopleApi;
   final ValueNotifier<int> _peopleTick = ValueNotifier(0);
+
+  /// What the voidkin's debt paid back as the fight was won (the plate
+  /// shows it coming back, 2.10.566).
+  int _heritageDebtBack = 0;
   Map<String, dynamic> _peopleSkills = const {};
   final ValueNotifier<int> _trackerTick = ValueNotifier(0);
 

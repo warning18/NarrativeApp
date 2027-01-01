@@ -412,9 +412,14 @@ class FightEffectRow {
     this.turns,
     this.line = '',
     this.glossaryId,
+    this.badge,
   });
 
   final IconData icon;
+
+  /// A drawn sign in place of [icon] (the people's sword, the swell's cup),
+  /// so the panel shows the same sign as the page.
+  final Widget? badge;
   final Color color;
   final String name;
 
@@ -489,8 +494,9 @@ class FightEffectsPanel extends ConsumerWidget {
                             decoration: BoxDecoration(
                                 color: Palette.apolloOutline,
                                 border: Border.all(color: r.color, width: 2)),
-                            child: Icon(r.icon,
-                                size: IconSize.s16, color: r.color),
+                            child: r.badge ??
+                                Icon(r.icon,
+                                    size: IconSize.s16, color: r.color),
                           ),
                           const SizedBox(width: 10),
                           Expanded(

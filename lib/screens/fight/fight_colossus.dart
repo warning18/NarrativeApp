@@ -183,7 +183,7 @@ extension _FightColossus on _FightScreenState {
     final dieZone = max(tight ? 100.0 : 150.0, box.height - feet - pad.bottom);
 
     Widget line(double w, double frac,
-            {double pale = 0, double possible = 0, double lent = 0}) =>
+            {double pale = 0, double possible = 0, double debt = 0}) =>
         SizedBox(
             width: w,
             height: 5,
@@ -213,15 +213,15 @@ extension _FightColossus on _FightScreenState {
                       top: 0,
                       bottom: 0,
                       child: const ColoredBox(color: fxRedPale)),
-                // A voidkin's lent health after the bar's end (2.10.565).
-                if (lent > 0)
+                // A voidkin's debt in the bar's empty part (2.10.566).
+                if (debt > 0 && frac < 1)
                   Positioned(
-                      key: const Key('heritage_lent'),
+                      key: const Key('heritage_debt'),
                       left: frac.clamp(0.0, 1.0) * (w - 2),
-                      width: min(lent, 1 - frac.clamp(0.0, 1.0)) * (w - 2),
+                      width: min(debt, 1 - frac.clamp(0.0, 1.0)) * (w - 2),
                       top: 0,
                       bottom: 0,
-                      child: const FightLentPiece()),
+                      child: const FightDebtPiece()),
               ]),
             ));
 
@@ -308,7 +308,6 @@ extension _FightColossus on _FightScreenState {
             tip: tr(ref, 'effect_block_label'))),
       for (final s in _oathFoeMarks(_plateStatuses(foe.statusEffects)))
         FightStatusChip(s),
-      for (final s in _heritageFoeMarks(foe)) FightStatusChip(s),
     ];
     final heroArmour = _armourMeterOn
         ? hero.armourMeter
@@ -567,9 +566,9 @@ extension _FightColossus on _FightScreenState {
                                               : min(incoming,
                                                       hero.currentHealth) /
                                                   hero.maxHealth,
-                                          lent: hero.maxHealth <= 0
+                                          debt: hero.maxHealth <= 0
                                               ? 0
-                                              : _heritageLent() /
+                                              : _heritageDebt() /
                                                   hero.maxHealth)),
                                   if (heroMarks.isNotEmpty) ...[
                                     const SizedBox(height: 2),

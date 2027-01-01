@@ -169,7 +169,6 @@ extension _FightEffectsRows on _FightScreenState {
               line: tr(ref, 'glossary_rally_line'),
               glossaryId: 'rally'),
         ..._statusRows(e.statusEffects),
-        ..._heritageFoeRows(e),
       ];
 
   /// The glossary as this player reads it: the calling's gauge, what is in

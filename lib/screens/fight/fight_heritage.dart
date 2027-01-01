@@ -29,31 +29,22 @@ extension _FightHeritage on _FightScreenState {
             goblinNextVersion: p.goblinVersion,
             goblinNextValue: api.goblinNextFigure());
       case PeopleRule.naga:
-        if (!p.wavePending) return null;
-        final extra = api.waveExtra();
         return HeritageView(
-            nagaTargetKey: api.waveTargetKey(),
-            nagaTargetKeys: api.waveTargetKeys(),
-            nagaNextValue: api.waveFigure(),
-            nagaExtra: extra,
-            nagaRainHeal:
-                extra == PeopleWaveExtra.rainHeal ? peopleWaveRainHeal : 0);
+            swell: p.swell,
+            swellHit: p.swellHitNow,
+            swellExtra: api.swellExtra());
       case PeopleRule.human:
-        if (p.lastVow case final vow?) {
-          return HeritageView(
-              vow: vow.kept ? HeritageVow.kept : HeritageVow.broken,
-              vowBonus: vow.kept ? vow.bonus : peopleVowBonus,
-              vowPrice: vow.kept ? peopleVowBroken : vow.cost);
-        }
-        if (!p.vowPending && !p.vowArmed) return null;
-        return const HeritageView(
-            vow: HeritageVow.made,
-            vowBonus: peopleVowBonus,
-            vowPrice: peopleVowBroken);
+        final verdict = p.lastVow;
+        return HeritageView(
+            wordStreak: p.wordStreak,
+            promiseInForce: p.promisePending || p.promiseArmed,
+            promiseKept: verdict?.kept,
+            promiseBonus: verdict?.bonus ?? 0,
+            promiseCost: verdict?.cost ?? 0,
+            wordBonusNext: p.wordBonusNext);
       case PeopleRule.voidkin:
-        return p.refundPending > 0
-            ? HeritageView(voidkinLent: p.refundPending)
-            : null;
+        return HeritageView(
+            debt: p.debt, debtBlow: p.debtBlowNow, debtBack: _heritageDebtBack);
     }
   }
 
@@ -61,11 +52,15 @@ extension _FightHeritage on _FightScreenState {
 
   /// The Roll button's icon: the sun by day, the moon by night (a troll);
   /// null keeps the die.
-  Widget? _heritageRollIcon() => switch (_heritageView()?.trollNight) {
-        final night? => HeritageSkyIcon(
-            night: night, dayColour: _sun, nightColour: fxSkyText),
-        null => null,
-      };
+  Widget? _heritageRollIcon() {
+    final v = _heritageView();
+    if (v?.swell case final level?) return HeritageSwellIcon(level: level);
+    return switch (v?.trollNight) {
+      final night? =>
+        HeritageSkyIcon(night: night, dayColour: _sun, nightColour: fxSkyText),
+      null => null,
+    };
+  }
 
   /// The troll's night over the scene's picture (night only; the view
   /// exists only under Core's people rules).
@@ -102,63 +97,45 @@ extension _FightHeritage on _FightScreenState {
                 color: inkGold,
                 tip:
                     tr(ref, 'heritage_goblin_version').replaceAll('{n}', '$n')),
-      if (v.vow case final vow?)
+      if (v.wordStreak case final n?)
         FightPlateStatus(
           icon: Icons.flag,
           count: 0,
-          color: switch (vow) {
-            HeritageVow.made => inkGold,
-            HeritageVow.kept => Colors.lightGreenAccent,
-            HeritageVow.broken => Palette.warnRed,
-          },
-          tip: tr(ref, 'heritage_vow_${vow.name}'),
-          custom: switch (vow) {
-            HeritageVow.made => null,
-            HeritageVow.kept => _flagMark(
-                Colors.lightGreenAccent, '+${v.vowBonus}', Icons.check,
-                key: const Key('heritage_vow_kept')),
-            HeritageVow.broken => _flagMark(
-                Palette.warnRed, '\u2212${v.vowPrice}', Icons.close,
-                key: const Key('heritage_vow_broken')),
-          },
+          color: inkGold,
+          tip: tr(ref, 'heritage_promise_broken'),
+          custom: _promiseMark(v, n),
         ),
     ];
   }
 
-  Widget _flagMark(Color c, String figure, IconData after, {Key? key}) =>
-      Row(key: key, mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.flag, size: IconSize.inline, color: c),
-        Text(figure, style: fightPlateText(11, color: c)),
-        const SizedBox(width: 2),
-        Icon(after, size: IconSize.inline, color: c),
-      ]);
-
-  /// The naga's wave on the foe it hits next turn (each foe when it hits
-  /// them all): its figure, and the rain's drop when the rain heals as it
-  /// lands.
-  List<FightPlateStatus> _heritageFoeMarks(_EnemyMember e) {
-    final v = _heritageView();
-    if (v == null || !v.naga || !e.isAlive) return const [];
-    if (!v.nagaHits(e.key)) return const [];
-    return [
-      FightPlateStatus(
-        icon: Icons.waves,
-        count: v.nagaNextValue,
-        color: fxSkyText,
-        tip: tr(ref, 'heritage_naga'),
-        custom: Row(
-            key: const Key('heritage_naga_mark'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.waves, size: IconSize.inline, color: fxSkyText),
-              Text('${v.nagaNextValue}', style: fightPlateText(11)),
-              if (_waveExtraIcon(v.nagaExtra) case final icon?) ...[
-                const SizedBox(width: 2),
-                Icon(icon, size: IconSize.inline, color: fxSkyText),
-              ],
-            ]),
-      ),
-    ];
+  /// The human's promise on his plate: the sword (struck through the turn
+  /// it breaks, dim with no promise in force) and three pips, the promises
+  /// kept in a row.
+  Widget _promiseMark(HeritageView v, int kept) {
+    final broken = v.promiseKept == false;
+    final lit = broken ? 0 : kept.clamp(0, 3);
+    return Row(
+        key: Key(broken ? 'heritage_promise_broken' : 'heritage_promise_$lit'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Opacity(
+              opacity: broken || v.promiseInForce || (v.promiseKept ?? false)
+                  ? 1
+                  : .5,
+              child: HeritageSwordIcon(struck: broken)),
+          const SizedBox(width: 3),
+          for (var i = 0; i < 3; i++)
+            Padding(
+                padding: const EdgeInsets.only(right: 2),
+                child: SizedBox.square(
+                    dimension: 7,
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            color: i < lit ? inkGold : Colors.transparent,
+                            border: Border.all(
+                                color: inkGold.withValues(alpha: .75),
+                                width: 1.2))))),
+        ]);
   }
 
   /// The hero's calling, when its vow has words of its own.
@@ -169,18 +146,9 @@ extension _FightHeritage on _FightScreenState {
         : null;
   }
 
-  /// The sky's own sign on the wave (its extra), or null.
-  IconData? _waveExtraIcon(PeopleWaveExtra extra) => switch (extra) {
-        PeopleWaveExtra.rainHeal => Icons.water_drop,
-        PeopleWaveExtra.fogWeaken => Icons.cloud,
-        PeopleWaveExtra.dustStrip => Icons.blur_on,
-        PeopleWaveExtra.ashBurn => Icons.local_fire_department,
-        PeopleWaveExtra.snowChill => Icons.ac_unit,
-        PeopleWaveExtra.none => null,
-      };
-
-  /// The voidkin's lent health, drawn on the hero's bar.
-  int _heritageLent() => _heritageView()?.voidkinLent ?? 0;
+  /// The voidkin's debt, drawn in the empty part of his bar (never over
+  /// the maximum: the bar clips it).
+  int _heritageDebt() => _heritageView()?.debt ?? 0;
 
   /// The hero's panel rows for the people.
   List<FightEffectRow> _heritageHeroRows() {
@@ -235,60 +203,54 @@ extension _FightHeritage on _FightScreenState {
                   .replaceAll(
                       '{c}', '${(1 / peopleGoblinExplodeChance).round()}'),
         ),
-      if (v.vow case final vow?)
+      if (v.swell case final level?)
         FightEffectRow(
-          icon: Icons.flag,
-          color: switch (vow) {
-            HeritageVow.made => inkGold,
-            HeritageVow.kept => Colors.lightGreenAccent,
-            HeritageVow.broken => Palette.warnRed,
-          },
-          // The vow made says what was vowed, in the calling's words: its
-          // name, its act, its price (the manager, 31 December).
-          name: vow == HeritageVow.made && _vowCalling() != null
-              ? tr(ref, 'heritage_vow_name_${_vowCalling()}')
-              : tr(ref, 'heritage_vow_${vow.name}'),
-          figure: switch (vow) {
-            HeritageVow.made => null,
-            HeritageVow.kept => '+${v.vowBonus}',
-            HeritageVow.broken => '\u2212${v.vowPrice}',
-          },
-          line: (vow == HeritageVow.made && _vowCalling() != null
-                  ? '${tr(ref, 'heritage_vow_act_${_vowCalling()}')} '
-                      '${tr(ref, 'heritage_vow_price')}'
-                  : tr(ref, 'heritage_vow_${vow.name}_line'))
-              .replaceAll('{b}', '${v.vowBonus}')
-              .replaceAll('{p}', '${v.vowPrice}'),
+          icon: Icons.tsunami,
+          color: heritageSwellTeal,
+          badge: HeritageSwellIcon(level: level),
+          name: tr(ref, 'heritage_swell'),
+          figure: '$level/$peopleSwellTop',
+          line: tr(ref, 'heritage_swell_line'),
         ),
-      if (v.voidkinLent > 0)
+      if (v.wordStreak case final n?)
+        if (v.promiseKept == false)
+          FightEffectRow(
+            icon: Icons.flag,
+            color: Palette.warnRed,
+            badge: const HeritageSwordIcon(struck: true),
+            name: tr(ref, 'heritage_promise_broken'),
+            line: tr(ref, 'heritage_promise_broken_line')
+                .replaceAll('{p}', '${v.promiseCost}'),
+          )
+        else
+          FightEffectRow(
+            icon: Icons.flag,
+            color: inkGold,
+            badge: const HeritageSwordIcon(),
+            name: _vowCalling() != null
+                ? tr(ref, 'heritage_vow_name_${_vowCalling()}')
+                : tr(ref, 'heritage_promise'),
+            figure: '${n.clamp(0, 3)}/3',
+            line: _vowCalling() == 'warrior' || _vowCalling() == null
+                ? [
+                    tr(ref, 'heritage_promise_line'),
+                    if (n > 0)
+                      tr(ref, 'heritage_promise_kept_n')
+                          .replaceAll('{n}', '$n'),
+                  ].join(' ')
+                : tr(ref, 'heritage_vow_act_${_vowCalling()}')
+                    .replaceAll('{b}', '${v.wordBonusNext}'),
+          ),
+      if (v.debt > 0 || v.debtBack > 0)
         FightEffectRow(
           icon: Icons.favorite_border,
-          color: heritageLentColour,
-          name: tr(ref, 'heritage_lent'),
-          figure: '${v.voidkinLent}',
-          line: tr(ref, 'heritage_lent_line'),
+          color: heritageDebtColour,
+          name: tr(ref, 'heritage_debt'),
+          figure: '${v.debt}',
+          line: tr(ref, 'heritage_debt_line')
+              .replaceAll('{d}', '${v.debt}')
+              .replaceAll('{r}', '${min(v.debt, peopleDebtRepaid)}'),
         ),
-    ];
-  }
-
-  /// A foe's panel row: the naga's wave on its way to it.
-  List<FightEffectRow> _heritageFoeRows(_EnemyMember e) {
-    final v = _heritageView();
-    if (v == null || !v.naga) return const [];
-    if (!v.nagaHits(e.key)) return const [];
-    return [
-      FightEffectRow(
-        icon: Icons.waves,
-        color: fxSkyText,
-        name: tr(ref, 'heritage_naga'),
-        figure: '${v.nagaNextValue}',
-        line: [
-          tr(ref, 'heritage_naga_line'),
-          if (v.nagaExtra != PeopleWaveExtra.none)
-            tr(ref, 'heritage_naga_${v.nagaExtra.name}')
-                .replaceAll('{n}', '${v.nagaRainHeal}'),
-        ].join(' '),
-      ),
     ];
   }
 }

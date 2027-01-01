@@ -17426,44 +17426,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'La prochaine fois, mais 1 chance sur {c} qu’elle explose : {n} à tous, à vous aussi.',
   },
-  'heritage_naga': {
-    AppLanguage.en: 'On its way',
-    AppLanguage.fr: 'En route',
-  },
-  'heritage_naga_line': {
-    AppLanguage.en: 'The wave hits next turn.',
-    AppLanguage.fr: 'La vague frappe au prochain tour.',
-  },
-  'heritage_naga_rainHeal': {
-    AppLanguage.en: 'In the rain it also heals you {n}.',
-    AppLanguage.fr: 'Sous la pluie, elle vous soigne aussi de {n}.',
-  },
-  'heritage_naga_fogWeaken': {
-    AppLanguage.en: 'In the fog it also weakens it.',
-    AppLanguage.fr: 'Dans le brouillard, elle l’affaiblit aussi.',
-  },
-  'heritage_naga_dustStrip': {
-    AppLanguage.en: 'In the dust it also breaks its guard.',
-    AppLanguage.fr: 'Dans la poussière, elle brise aussi sa garde.',
-  },
-  'heritage_naga_ashBurn': {
-    AppLanguage.en: 'Under ash it also burns it.',
-    AppLanguage.fr: 'Sous la cendre, elle le brûle aussi.',
-  },
-  'heritage_naga_snowChill': {
-    AppLanguage.en: 'In the snow it also chills it.',
-    AppLanguage.fr: 'Sous la neige, elle le glace aussi.',
-  },
-  'heritage_vow_made': {
-    AppLanguage.en: 'Vow',
-    AppLanguage.fr: 'Vœu',
-  },
-  'heritage_vow_made_line': {
-    AppLanguage.en:
-        'Keep it next turn for +{b}. Break it and you lose {p} health.',
-    AppLanguage.fr:
-        'Tenez-le au prochain tour : +{b}. Brisé, vous perdez {p} de santé.',
-  },
   'heritage_vow_name_warrior': {
     AppLanguage.en: '"I will strike"',
     AppLanguage.fr: '« Je frapperai »',
@@ -17508,34 +17470,6 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Frappez le même ennemi au prochain tour : il est touché deux fois.',
   },
-  'heritage_vow_price': {
-    AppLanguage.en: 'Broken, you lose {p} health.',
-    AppLanguage.fr: 'Brisé, vous perdez {p} de santé.',
-  },
-  'heritage_vow_kept': {
-    AppLanguage.en: 'Vow kept',
-    AppLanguage.fr: 'Vœu tenu',
-  },
-  'heritage_vow_kept_line': {
-    AppLanguage.en: '+{b} this turn.',
-    AppLanguage.fr: '+{b} ce tour-ci.',
-  },
-  'heritage_vow_broken': {
-    AppLanguage.en: 'Vow broken',
-    AppLanguage.fr: 'Vœu brisé',
-  },
-  'heritage_vow_broken_line': {
-    AppLanguage.en: 'You lose {p} health.',
-    AppLanguage.fr: 'Vous perdez {p} de santé.',
-  },
-  'heritage_lent': {
-    AppLanguage.en: 'Lent health',
-    AppLanguage.fr: 'Santé prêtée',
-  },
-  'heritage_lent_line': {
-    AppLanguage.en: 'Comes back if a foe falls before your next turn.',
-    AppLanguage.fr: 'Revient si un ennemi tombe avant votre prochain tour.',
-  },
   // The peoples' powers (2.10.566, the user's yes of 1 January 2027;
   // Narrative's peoples-powers-words.md): the swell, the promise, the debt.
   'heritage_swell': {
@@ -17548,10 +17482,17 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'Monte à chaque tour. Gardez cette face\u00a0: elle déferle, plus fort si elle est haute.',
   },
+  'heritage_promise': {
+    AppLanguage.en: 'Promise',
+    AppLanguage.fr: 'Promesse',
+  },
   'heritage_promise_line': {
-    AppLanguage.en: 'Attack next turn to keep it. Kept {n} in a row.',
-    AppLanguage.fr:
-        'Attaquez au prochain tour pour la tenir. Tenue {n} fois de suite.',
+    AppLanguage.en: 'Attack next turn to keep it.',
+    AppLanguage.fr: 'Attaquez au prochain tour pour la tenir.',
+  },
+  'heritage_promise_kept_n': {
+    AppLanguage.en: 'Kept {n} in a row.',
+    AppLanguage.fr: 'Tenue {n} fois de suite.',
   },
   'heritage_promise_broken': {
     AppLanguage.en: 'Promise broken',

@@ -339,6 +339,9 @@ abstract final class Palette {
 
   /// The fight page's near-black (its panels, its strip's text backing).
   static const Color fightInk = Color(0xFF0E0E14);
+
+  /// Light wood: the market's shelves, the promise sword's hilt.
+  static const Color woodLight = Color(0xFF8A5A33);
 }
 
 /// The Apollo palette's tones for skill effects: four per family, highlight,
