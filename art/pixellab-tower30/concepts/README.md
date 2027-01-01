@@ -4,3 +4,6 @@ Honest reading: the mood and the scale work (roots, cracked masonry, thread of l
 
 ## Brutalist redraws (user: "more brutalist"), create_image_pro 360x640, 25 each = 75, no style image, no reference, Apollo palette, seed 5
 `raw/brut_05.png` (tunnel), `raw/brut_06.png` (kneeling giants), `raw/brut_10.png` (terrace); script `../brutal.py`; sheets `../sheet_brutalist_true_scale.png` (beside the brick Great Shaft) and `../plates_brutalist_x2.png`. Balance 899.75 -> 824.75.
+
+## Floors 1-10 (user: "Great for the new brutalists backgrounds", 125 cap), recipe + phone cut, one call each
+`raw/brut_roots_vast.png`, `brut_roots_crush.png`, `brut_wells_vast.png`, `brut_roots_bonfire.png` (25 each = 100; balance 824.75 -> 724.75 with the one sign try in between). The Wells bonfire room (25) is NOT bought, waiting for the Manager. Sheet `../sheet_floors1-10_true_scale.png` (fit to width, foes' feet 450 dp, hero's 590 dp, with the Wells tunnel).
