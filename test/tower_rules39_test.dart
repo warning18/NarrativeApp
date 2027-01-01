@@ -110,8 +110,10 @@ void main() {
     expect(damage('warrior_goblin_hammer_3'), 19);
     // The naga's draw hits at once (the user's yes of 31 December 2026).
     expect(damage('warrior_naga_wave'), 4);
-    expect(damage('warrior_human_vow'), 0);
-    expect(damage('warrior_voidkin_blow'), 9);
+    // The human's face strikes too, the voidkin's at +1 ×1.25 (the user's
+    // yes of 1 January 2027).
+    expect(damage('warrior_human_vow'), 4);
+    expect(damage('warrior_voidkin_blow'), 6);
     expect((data.skills['warrior_voidkin_blow'] as Map)['pierces'], isTrue);
   });
 
@@ -130,9 +132,9 @@ void main() {
     const want = {
       'orc': 'night',
       'dwarf': 'goblin3',
-      'elf': 'wave',
-      'human': 'vow',
-      'voidkin': 'paid',
+      'elf': 'swellDealt',
+      'human': 'promise',
+      'voidkin': 'debtDealt',
     };
     for (final MapEntry(key: race, value: key) in want.entries) {
       debugPeopleStats.clear();
@@ -221,5 +223,29 @@ void main() {
             .trollNight,
     };
     expect(skies, {true, false});
+  });
+
+  // The voidkin's debt carries from fight to fight in a climb (the user's
+  // yes of 1 January 2027): saved with the climb; a climb opens with none.
+  test('the voidkin\'s debt: saved with the climb, carried by the bot', () {
+    final run = climb('voidkin', 'warrior').copyWith(voidkinDebt: 6);
+    expect(TowerRun.fromJson(run.toJson()).voidkinDebt, 6);
+    expect(climb('voidkin', 'warrior').toJson().containsKey('voidkinDebt'),
+        isFalse);
+    expect(climb('voidkin', 'warrior').voidkinDebt, 0);
+    // The bot's climbs carry it: every debt within 0..9, some owing.
+    final debts = {
+      for (var seed = 1; seed <= 8; seed++)
+        playTowerRun(
+                seed: seed,
+                data: data,
+                raceId: 'voidkin',
+                professionId: 'warrior',
+                rules: 39,
+                progress: towerAllUnlocked)
+            .voidkinDebt,
+    };
+    expect(debts.every((d) => d >= 0 && d <= peopleDebtTop), isTrue);
+    expect(debts.any((d) => d > 0), isTrue);
   });
 }

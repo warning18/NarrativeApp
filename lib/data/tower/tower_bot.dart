@@ -267,6 +267,8 @@ SimFightOutcome towerBotFight({
     peopleGoblinUses: run.goblinUses,
     // The troll's sky, carried too.
     peopleTrollNight: run.trollNight,
+    // The voidkin's debt, carried too.
+    peopleVoidkinDebt: run.voidkinDebt,
     // The oath's gain and cost (rules 38), as the app's Tower fight.
     oath: towerOathTermsOf(run, floor: floor.floor),
     // The Tracker, as the app's Tower fight (the same rules).
@@ -531,7 +533,8 @@ TowerRun playTowerRun({
           rounds: outcome.rounds,
           recap: outcome.recap,
           goblinUses: outcome.peopleGoblinUses,
-          trollNight: outcome.peopleTrollNight);
+          trollNight: outcome.peopleTrollNight,
+          voidkinDebt: outcome.peopleVoidkinDebt);
       onFight?.call(
           run,
           TowerFightRecord(

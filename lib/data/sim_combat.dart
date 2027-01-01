@@ -1137,6 +1137,7 @@ class SimFightOutcome {
     this.recap,
     this.peopleGoblinUses,
     this.peopleTrollNight,
+    this.peopleVoidkinDebt,
   });
 
   final bool won;
@@ -1178,6 +1179,10 @@ class SimFightOutcome {
   /// The troll's sky as the fight left it (rules 39; night when true), for
   /// the climb to carry; null with no troll sky.
   final bool? peopleTrollNight;
+
+  /// The voidkin's debt as the fight left it (rules 39), for the climb to
+  /// carry; null with no voidkin debt.
+  final int? peopleVoidkinDebt;
 }
 
 // The fight screen's own numbers (fight_numbers.dart).
@@ -1318,6 +1323,7 @@ SimFightOutcome simulateSimFight({
   Set<DrawerRimeSkill> rimeSkills = const {},
   int peopleGoblinUses = 0,
   bool peopleTrollNight = false,
+  int peopleVoidkinDebt = 0,
 }) {
   recap?.foesRolled(
     elite: elite && enemies.length == 1,
@@ -1376,6 +1382,7 @@ SimFightOutcome simulateSimFight({
     rimeSkills: rimeSkills,
     peopleGoblinUses: peopleGoblinUses,
     peopleTrollNight: peopleTrollNight,
+    peopleVoidkinDebt: peopleVoidkinDebt,
   ).._setup();
   return fight.run();
 }

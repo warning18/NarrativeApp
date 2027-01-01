@@ -24,6 +24,8 @@ extension _FightRewards on _FightScreenState {
     // A round still settling when the fight already ended (edit mode's
     // auto-win) must not settle it a second time.
     if (_over) return;
+    // The voidkin's debt pays back on a win (rules 39).
+    if (won) _peopleWon();
     _update(() {
       _over = true;
       _won = won;

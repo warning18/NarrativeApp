@@ -145,6 +145,8 @@ extension _SimFightEnd on _SimFight {
     c.roundsFought += rounds;
     if (won) {
       c.fightsWon++;
+      // The voidkin's debt pays back (rules 39).
+      _peopleWon();
     } else {
       c.fightsLost++;
       c.currentHealth = c.maxHealth;
@@ -171,6 +173,8 @@ extension _SimFightEnd on _SimFight {
           people?.rule == PeopleRule.goblin ? people!.goblinUses : null,
       peopleTrollNight:
           people?.rule == PeopleRule.troll ? people!.skyNight : null,
+      peopleVoidkinDebt:
+          people?.rule == PeopleRule.voidkin ? people!.debt : null,
     );
   }
 }

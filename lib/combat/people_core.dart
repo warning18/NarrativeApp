@@ -13,13 +13,21 @@
 // - Goblin (the dwarves'): each use in a fight is the next version, 1, 2
 //   then 3 (1 chance in 3 to explode, 3 to everyone, the hero too), then
 //   back to 1.
-// - Naga (the elves'): nature answers as the next turn opens, with the
-//   sky's own extra.
-// - Human: a vow for the next turn. Kept, a bonus; broken, 2 health. A turn
-//   lost to a stun does not count (the vow waits), and a vow whose target
-//   fell is kept.
-// - Voidkin: the skill costs 3 health, given back if a foe falls before the
-//   next turn.
+// - Naga (the elves'), the SWELL (the user's yes of 1 January 2027): a
+//   level of 1 to 4, 1 as each fight opens, one more as each of the hero's
+//   turns opens; keeping the face strikes its foe for the level's hit
+//   (4/7/10/13, on top of the face's own blow) and the swell falls back
+//   to 1.
+// - Human, the WORD: the face showing (kept or rolled away) makes a
+//   promise, one at a time, judged on the next turn's face. Kept, +3, then
+//   +5, then +7 for promises kept in a row in the fight; broken, 2 health
+//   and the streak starts over. A turn lost to a stun does not count (the
+//   promise waits), and a promise whose target fell is kept.
+// - Voidkin, the DEBT: each use borrows 3 health (never the last point),
+//   the debt up to 9 (at 9 the face still strikes, borrowing nothing), and
+//   strikes through guard for 7/9/11/13 by the debt before it. A won fight
+//   pays 3 back; the rest carries to the next fight (the climb keeps it,
+//   the fire leaves it alone).
 //
 // This file holds the rules and the numbers; the app's fight
 // (fight_screen.dart) and the simulator (sim_fight_party_turn.dart) call
@@ -126,25 +134,44 @@ const int peopleGoblinExplosion = 3;
 /// The goblin's versions before it starts over.
 const int peopleGoblinVersions = 3;
 
-/// The naga's wave: (the hero's damage + [peopleWaveMod]) ×
-/// [peopleWaveMultiplier], Water, as the next turn opens (6 at 4 damage).
-const int peopleWaveMod = 2;
-const double peopleWaveMultiplier = 1.0;
+/// The naga's swell: its hit by level (1 to [peopleSwellTop]), Water, on
+/// the foe the face strikes.
+const List<int> peopleSwellHits = [4, 7, 10, 13];
+const int peopleSwellTop = 4;
 
-/// The sky's extra on the wave: rain heals, fog weakens, dust strips the
-/// guard, ash burns, snow chills; the guardians' storm strikes a second foe.
-const int peopleWaveRainHeal = 2;
-const int peopleWaveFogWeaken = 25;
-const int peopleWaveAshBurn = 2;
-const int peopleWaveSnowChill = 2;
-
-/// The human vow: the bonus on the strike that keeps it, and what breaking
-/// it costs.
-const int peopleVowBonus = 5;
+/// The human's word: the bonus on the strike that keeps the 1st, 2nd and
+/// 3rd (and later) promise in a row, and what breaking one costs.
+const List<int> peopleWordBonus = [3, 5, 7];
 const int peopleVowBroken = 2;
 
-/// The voidkin's price, given back if a foe falls before the next turn.
-const int peopleVoidkinCost = 3;
+/// The voidkin's debt: what each use borrows, the most it can owe, the
+/// blow through guard by the debt before it (0/3/6/9), and what a won
+/// fight pays back.
+const int peopleDebtStep = 3;
+const int peopleDebtTop = 9;
+const List<int> peopleDebtBlows = [7, 9, 11, 13];
+const int peopleDebtRepaid = 3;
+
+/// The sky's small extra on the swell's foe (rain none): fog weakens, dust
+/// strips the guard, ash burns, snow chills.
+enum PeopleSwellExtra { none, fogWeaken, dustStrip, ashBurn, snowChill }
+
+const int peopleSwellFogWeaken = 25;
+const int peopleSwellAshBurn = 2;
+const int peopleSwellSnowChill = 2;
+
+/// The swell's extra under [sky] (none in a clear, cloudy or rainy sky).
+PeopleSwellExtra peopleSwellExtraOf(WeatherKind? sky) => switch (sky) {
+      WeatherKind.fog => PeopleSwellExtra.fogWeaken,
+      WeatherKind.dust => PeopleSwellExtra.dustStrip,
+      WeatherKind.ash => PeopleSwellExtra.ashBurn,
+      WeatherKind.snow => PeopleSwellExtra.snowChill,
+      _ => PeopleSwellExtra.none,
+    };
+
+/// The voidkin's blow at a debt of [debt].
+int peopleDebtBlowAt(int debt) =>
+    peopleDebtBlows[min(debt, peopleDebtTop) ~/ peopleDebtStep];
 
 /// What the sixth face is worth to the simulator's bot when it weighs a
 /// face to keep or to set a new skill over (sim_policy.dart's
@@ -165,21 +192,23 @@ double peopleFaceWorth(PeopleRule rule, int damage) {
         peopleGoblinExplosion *
             peopleGoblinExplodeChance /
             peopleGoblinVersions,
-    // A blow now (the user's yes of 31 December 2026), and next turn's
-    // wave, a little less for the wait.
-    PeopleRule.naga =>
-      damage + (damage + over(peopleWaveMod, peopleWaveMultiplier)) * 0.8,
-    // Nothing now; next turn's bonus, kept about 4 times in 5.
-    PeopleRule.human => peopleVowBonus * 0.8 - peopleVowBroken * 0.2,
-    // The blow through the guard, about half its price given back.
-    PeopleRule.voidkin => damage + over(2, 1.5) - peopleVoidkinCost / 2,
+    // The worths the swell, the word and the debt were measured and
+    // approved with (the user's yes of 1 January 2027): an honest worth
+    // for each moves the win rates by 2 to 3 points (the voidkin's to
+    // today +3), so the bot keeps these until a study changes them.
+    // A blow now and the swell, a little less for the wait.
+    PeopleRule.naga => damage + (damage + over(2, 1.0)) * 0.8,
+    // The promise made as the face shows, kept about 4 times in 5.
+    PeopleRule.human => 5 * 0.8 - peopleVowBroken * 0.2,
+    // The blow through the guard, about half the 3 borrowed.
+    PeopleRule.voidkin => damage + over(2, 1.5) - peopleDebtStep / 2,
   };
 }
 
 // ---- One fight's state. ----
 
 /// What one hero's people skill holds through a fight: the troll's turn,
-/// the goblin's next version, a wave, a vow and a price waiting. The
+/// the goblin's next version, the swell, a promise and the debt. The
 /// screens read it (read only); the fights move it.
 class PeopleFight {
   PeopleFight(this.rule);
@@ -193,19 +222,22 @@ class PeopleFight {
   /// The goblin's uses so far in this fight.
   int goblinUses = 0;
 
-  /// Nature's answer waits for the next turn (the naga).
-  bool wavePending = false;
+  /// The naga's swell (1 to [peopleSwellTop]): 1 as the fight opens.
+  int swell = 1;
 
-  /// A vow made this turn, for the next one (the human).
+  /// A promise made this turn, for the next one (the human).
   bool vowPending = false;
 
-  /// A vow judged on the face this turn plays (a stunned turn keeps it).
+  /// A promise judged on the face this turn plays (a stunned turn keeps
+  /// it).
   bool vowArmed = false;
 
-  /// The voidkin's price waiting to come back, and the foes standing when
-  /// it was paid.
-  int refundPending = 0;
-  int foesWhenPaid = 0;
+  /// Promises kept in a row in this fight (the human).
+  int wordStreak = 0;
+
+  /// The voidkin's debt (0 to [peopleDebtTop]): it opens as the last fight
+  /// left it.
+  int debt = 0;
 
   /// The troll's sky now: night (true) or day. It opens as the last fight
   /// left it (by day the first fight of a climb).
@@ -232,6 +264,28 @@ class PeopleFight {
 
   /// The goblin's next version (1 to 3).
   int get goblinVersion => goblinUses % peopleGoblinVersions + 1;
+
+  /// The swell's hit if the face is kept now (before the foe's
+  /// defences); 0 for every other people.
+  int get swellHitNow =>
+      rule == PeopleRule.naga ? peopleSwellHits[swell - 1] : 0;
+
+  /// A promise waits for the next turn, or is judged this turn.
+  bool get promisePending => vowPending;
+  bool get promiseArmed => vowArmed;
+
+  /// The step the next promise kept pays (0, 1, 2), and its bonus.
+  int get wordStep => min(wordStreak, peopleWordBonus.length - 1);
+  int get wordBonusNext => peopleWordBonus[wordStep];
+
+  /// The voidkin's blow if the face is kept now (through guard), and what
+  /// it would borrow (0 at the top; the last point is never taken: see
+  /// [borrow]).
+  int get debtBlowNow =>
+      rule == PeopleRule.voidkin ? peopleDebtBlowAt(debt) : 0;
+  int get debtBorrowNext => rule == PeopleRule.voidkin && debt < peopleDebtTop
+      ? min(peopleDebtStep, peopleDebtTop - debt)
+      : 0;
 
   /// This turn's rolls for a hero whose rolls are [rolls] otherwise: the
   /// troll's day and night; never under one.
@@ -281,7 +335,7 @@ class PeopleFight {
 
   /// A turn opens for the hero ([lost]: they sit it out, stunned or
   /// frozen). Returns what happens now.
-  PeopleTurnOpen openTurn({required int foesStanding, bool lost = false}) {
+  PeopleTurnOpen openTurn({bool lost = false}) {
     turn++;
     if (rule == PeopleRule.troll) {
       // A covered face: the sky turns as each turn opens (not the first).
@@ -295,26 +349,30 @@ class PeopleFight {
       openedNight = skyNight;
     }
     lastVow = null;
-    final wave = wavePending;
-    wavePending = false;
-    // The price comes back if a foe fell since it was paid (in the foes'
-    // turn: a poison, thorns, the fire), else it is gone.
-    final refund =
-        refundPending > 0 && foesStanding < foesWhenPaid ? refundPending : 0;
-    refundPending = 0;
-    // A vow made last turn is judged on this turn's face; a lost turn
+    // The swell rises as each turn opens (not the first).
+    if (rule == PeopleRule.naga && turn > 1) {
+      swell = min(peopleSwellTop, swell + 1);
+    }
+    // A promise made last turn is judged on this turn's face; a lost turn
     // keeps it for the next.
-    if (vowPending) {
+    if (vowPending && !vowArmed) {
       vowPending = false;
       vowArmed = true;
     }
-    return PeopleTurnOpen(wave: wave, refund: refund, vowWaits: lost);
+    return PeopleTurnOpen(vowWaits: lost && vowArmed);
+  }
+
+  /// The human's face shows (kept or rolled away): a promise for the next
+  /// turn, if none waits or is being judged. True when one was made.
+  bool makePromise() {
+    if (rule != PeopleRule.human || vowPending || vowArmed) return false;
+    vowPending = true;
+    return true;
   }
 
   /// The people skill's face resolved this turn (the face's own effect is
   /// the skill's record). [roll] draws the goblin's explosion (0 to 1).
-  PeopleCast cast(
-      {required int foesStanding, required double Function() roll}) {
+  PeopleCast cast({required double Function() roll}) {
     switch (rule) {
       case PeopleRule.troll:
         // The day side readies the next night strike.
@@ -330,40 +388,58 @@ class PeopleFight {
         return PeopleCast(
             version: version, explosion: explodes ? peopleGoblinExplosion : 0);
       case PeopleRule.naga:
-        wavePending = true;
-        return const PeopleCast(wave: true);
+        // The swell breaks on the face's foe and falls back to 1.
+        final level = swell;
+        swell = 1;
+        return PeopleCast(
+            swellHit: peopleSwellHits[level - 1], swellLevel: level);
       case PeopleRule.human:
-        vowPending = true;
-        return const PeopleCast(vow: true);
+        // The promise was made as the face showed (makePromise).
+        return const PeopleCast();
       case PeopleRule.voidkin:
-        refundPending = peopleVoidkinCost;
-        foesWhenPaid = foesStanding;
-        return const PeopleCast(cost: peopleVoidkinCost);
+        return PeopleCast(debtBlow: peopleDebtBlowAt(debt));
     }
   }
 
-  /// The voidkin's price comes back now if a foe fell since it was paid
-  /// (the blow killed, or a foe fell later in the turn): what to give back.
-  int refundNow(int foesStanding) {
-    if (refundPending <= 0 || foesStanding >= foesWhenPaid) return 0;
-    final back = refundPending;
-    refundPending = 0;
+  /// The voidkin's face struck: it borrows from [health] (up to 3, never
+  /// the last point, nothing at the top). Returns what was borrowed (the
+  /// health to take).
+  int borrow(int health) {
+    if (rule != PeopleRule.voidkin || debt >= peopleDebtTop) return 0;
+    final taken =
+        max(0, min(min(peopleDebtStep, peopleDebtTop - debt), health - 1));
+    debt += taken;
+    return taken;
+  }
+
+  /// A fight won: the debt pays [peopleDebtRepaid] back. Returns what is
+  /// paid back (the health to give, up to the hero's maximum: what the
+  /// maximum cuts off is lost, the debt is paid all the same).
+  int repayWon() {
+    if (rule != PeopleRule.voidkin || debt <= 0) return 0;
+    final back = min(debt, peopleDebtRepaid);
+    debt -= back;
     return back;
   }
 
-  /// The armed vow meets the face this turn plays: [strikes] (it deals
+  /// The armed promise meets the face this turn plays: [strikes] (it deals
   /// damage) keeps it, [targetGone] (every foe it could strike fell) keeps
-  /// it too. Null with no vow armed.
+  /// it too. Kept, the streak's bonus and the streak grows; broken, its
+  /// price and the streak starts over. Null with no promise armed.
   PeopleVow? judgeVow({required bool strikes, bool targetGone = false}) {
     if (!vowArmed) return null;
     vowArmed = false;
-    return lastVow = strikes || targetGone
-        ? const PeopleVow.kept(peopleVowBonus)
-        : const PeopleVow.broken(peopleVowBroken);
+    if (strikes || targetGone) {
+      final bonus = wordBonusNext;
+      wordStreak++;
+      return lastVow = PeopleVow.kept(bonus);
+    }
+    wordStreak = 0;
+    return lastVow = const PeopleVow.broken(peopleVowBroken);
   }
 
-  /// The vow judged this turn (kept or broken), for the sign; null once the
-  /// next turn opens.
+  /// The promise judged this turn (kept or broken), for the sign; null
+  /// once the next turn opens.
   PeopleVow? lastVow;
 
   /// Night as the next turn opens for a troll, as things stand now (the
@@ -379,16 +455,9 @@ class PeopleFight {
 
 /// What opens with a turn.
 class PeopleTurnOpen {
-  const PeopleTurnOpen(
-      {this.wave = false, this.refund = 0, this.vowWaits = false});
+  const PeopleTurnOpen({this.vowWaits = false});
 
-  /// The naga's wave breaks now.
-  final bool wave;
-
-  /// The voidkin's price given back now.
-  final int refund;
-
-  /// The turn is lost and the vow waits.
+  /// The turn is lost and the promise waits.
   final bool vowWaits;
 }
 
@@ -398,9 +467,9 @@ class PeopleCast {
     this.night = false,
     this.version = 0,
     this.explosion = 0,
-    this.wave = false,
-    this.vow = false,
-    this.cost = 0,
+    this.swellHit = 0,
+    this.swellLevel = 0,
+    this.debtBlow = 0,
   });
 
   /// The troll's side.
@@ -410,15 +479,16 @@ class PeopleCast {
   final int version;
   final int explosion;
 
-  /// The naga's wave set for next turn; the human's vow made.
-  final bool wave;
-  final bool vow;
+  /// The naga's swell breaking now: its hit and the level it broke at (0:
+  /// none).
+  final int swellHit;
+  final int swellLevel;
 
-  /// The voidkin's price paid now.
-  final int cost;
+  /// The voidkin's blow through guard now (0: none).
+  final int debtBlow;
 }
 
-/// A vow judged.
+/// A promise judged.
 class PeopleVow {
   const PeopleVow.kept(this.bonus)
       : kept = true,
@@ -434,35 +504,9 @@ class PeopleVow {
   final int cost;
 }
 
-/// The naga's wave at a hero of [damage]: its blow before the foe's
-/// defences.
-int peopleWaveDamage(int damage) =>
-    ((damage + peopleWaveMod) * peopleWaveMultiplier).round();
-
-/// The sky's extra on the wave.
-enum PeopleWaveExtra {
-  none,
-  rainHeal,
-  fogWeaken,
-  dustStrip,
-  ashBurn,
-  snowChill
-}
-
-/// The wave's extra under [sky] (none in a clear or cloudy sky, or none at
-/// all); [storm]: the guardians' storm, which also strikes a second foe.
-PeopleWaveExtra peopleWaveExtraOf(WeatherKind? sky) => switch (sky) {
-      WeatherKind.rain => PeopleWaveExtra.rainHeal,
-      WeatherKind.fog => PeopleWaveExtra.fogWeaken,
-      WeatherKind.dust => PeopleWaveExtra.dustStrip,
-      WeatherKind.ash => PeopleWaveExtra.ashBurn,
-      WeatherKind.snow => PeopleWaveExtra.snowChill,
-      _ => PeopleWaveExtra.none,
-    };
-
 /// The open fight's people skill, for the screens (read only): its state
-/// (PeopleFight: day or night, the goblin's next version, a vow, a wave or
-/// a price waiting) and a tick each time it changes. Null with no fight
+/// (PeopleFight: day or night, the goblin's next version, the swell, a
+/// promise, the debt) and a tick each time it changes. Null with no fight
 /// open or no people skill on the hero's die.
 class PeopleFightApi {
   const PeopleFightApi({
@@ -471,10 +515,8 @@ class PeopleFightApi {
     required this.rollsNow,
     required this.rollsNext,
     required this.goblinNextFigure,
-    required this.waveFigure,
-    required this.waveTargetKey,
-    required this.waveTargetKeys,
-    required this.waveExtra,
+    required this.targetKey,
+    required this.swellExtra,
   });
 
   final PeopleFight state;
@@ -489,16 +531,13 @@ class PeopleFightApi {
   /// figure: 8 / 12 / 19 at 4 damage); 0 for another people.
   final int Function() goblinNextFigure;
 
-  /// The naga's wave: its blow at the hero's damage now (before the foe's
-  /// defences), the foe it will strike (its key in the fight; null with
-  /// none standing), and the sky's extra on it.
-  final int Function() waveFigure;
-  final String? Function() waveTargetKey;
+  /// The foe the hero's face strikes now (its key in the fight; null with
+  /// none standing): the swell's and the debt's blow land on it. Their
+  /// figures: [PeopleFight.swellHitNow], [PeopleFight.debtBlowNow].
+  final String? Function() targetKey;
 
-  /// Every foe the wave will strike: [waveTargetKey]'s, and a second one
-  /// under the guardians' storm.
-  final List<String> Function() waveTargetKeys;
-  final PeopleWaveExtra Function() waveExtra;
+  /// The sky's small extra on the swell's foe.
+  final PeopleSwellExtra Function() swellExtra;
 }
 
 /// Set by the fight screen while a fight with a people skill is open.
@@ -513,6 +552,18 @@ int? peopleGoblinUsesLeft;
 /// screen writes it, the climb keeps it (TowerRun.trollNight); null with no
 /// troll fight since it was taken.
 bool? peopleTrollNightLeft;
+
+/// The voidkin's debt as the last fight left it (the fight screen writes
+/// it, the climb keeps it: TowerRun.voidkinDebt); null with no voidkin
+/// fight since it was taken.
+int? peopleVoidkinDebtLeft;
+
+/// [peopleVoidkinDebtLeft], taken (it is cleared).
+int? takePeopleVoidkinDebt() {
+  final left = peopleVoidkinDebtLeft;
+  peopleVoidkinDebtLeft = null;
+  return left;
+}
 
 /// [peopleTrollNightLeft], taken (it is cleared).
 bool? takePeopleTrollNight() {
