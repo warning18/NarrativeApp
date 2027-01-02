@@ -1204,11 +1204,11 @@ extension _FightSimple on _FightScreenState {
       if (native != null)
         at(
             box.width * .22,
-            feet + 2 * k,
+            feet + 3 * k,
             IgnorePointer(
                 child: SizedBox(
                     width: native.halfWidth * 2 * k * .84,
-                    height: 4 * k,
+                    height: 5 * k,
                     child: CustomPaint(
                         key: const Key('fight_contact_shadow'),
                         painter: FightContactShadowPainter(px: k)))),
@@ -2412,7 +2412,11 @@ extension _FightSimple on _FightScreenState {
     // die strip).
     final head = heroFeet - 44 * _sceneScales(box).k + 16;
     final f = simpleStandOf(plate);
-    final feet = min(line + f * (heroFeet - line), head);
+    // A short phone moves the feet half the way down, the floor line going up
+    // for the rest: the hero's effects panel, which rises from the strip,
+    // must leave the foes' feet in sight.
+    final down = box.height < 700 ? f / 2 : f;
+    final feet = min(line + down * (heroFeet - line), head);
     // Held up by the hero's head on a short screen: the floor line goes up
     // instead (a fitted plate only: a covering one keeps its place), so the
     // feet still stand inside the floor.
@@ -3310,8 +3314,10 @@ class _SceneFigure extends StatelessWidget {
                 Positioned(
                     left: w * .08,
                     width: w * .84,
-                    bottom: -2 * k,
-                    height: 4 * k,
+                    // Five pixel rows, two behind the feet and three in
+                    // front of them.
+                    bottom: -3 * k,
+                    height: 5 * k,
                     child: CustomPaint(
                         key: const Key('fight_contact_shadow'),
                         painter: FightContactShadowPainter(px: k))),

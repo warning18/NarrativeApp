@@ -220,7 +220,7 @@ class FightContactShadowPainter extends CustomPainter {
           Paint()
             ..isAntiAlias = false
             ..color = towerBrutalInk.withValues(
-                alpha: (r - mid).abs() < .6 ? .5 : .36));
+                alpha: (r - mid).abs() < .6 ? .62 : .46));
     }
   }
 
