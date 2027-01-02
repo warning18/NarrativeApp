@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/fight/fight_page_style.dart';
 import 'package:narrative_data_app/widgets/goblin_blow_clips.dart';
+import 'package:narrative_data_app/widgets/goblin_bench_layer.dart';
 import 'package:narrative_data_app/widgets/goblin_machine_bench.dart';
 import 'package:narrative_data_app/widgets/goblin_moment_fx.dart';
 
@@ -57,6 +58,7 @@ Widget host(GoblinBenchData d,
                     onLongPress: onLong ?? () {}))));
 
 void main() {
+  shotSkipPressesNothing();
   pictureRule();
   backfireFirstFrame();
   test('the clips: backfire by parts, impact times, a bolt for each part', () {
@@ -462,4 +464,64 @@ void backfireFirstFrame() {
       await t.pump(const Duration(seconds: 2));
     });
   }
+}
+
+/// A tap that skips the goblin's shot presses nothing under it (it opened a
+/// foe's panel): while the moment plays the page takes every tap.
+void shotSkipPressesNothing() {
+  testWidgets('the tap that skips a shot presses nothing under it', (t) async {
+    var under = 0;
+    GoblinBenchData d(int serial) => GoblinBenchData(
+        weaponId: 'boom_hammer',
+        parts: 4,
+        maxParts: 7,
+        riskNow: 20,
+        canFire: true,
+        kind: GoblinShotKind.damage,
+        figure: 16,
+        shotSerial: serial,
+        shotParts: 4);
+    Widget page(int serial) => MaterialApp(
+            home: Scaffold(
+                body: Stack(children: [
+          Positioned.fill(
+              child: GestureDetector(
+                  key: const Key('under'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => under++)),
+          Positioned.fill(
+              child: GoblinBenchLayer(
+                  data: d(serial),
+                  trigger: 'Trigger',
+                  onTrigger: () {},
+                  left: 20,
+                  bottom: 40,
+                  hero: const Offset(40, 500),
+                  foeAt: () => const Offset(200, 200),
+                  cardTitle: 'Boom Hammer',
+                  nowRows: () => const [],
+                  tableTitle: 'Boom Hammer',
+                  tableRows: () => const [],
+                  tableHeads: ('Parts', 'Damage', 'Risk'))),
+        ])));
+    await t.pumpWidget(page(0));
+    // Nothing plays: a tap reaches what is under.
+    await t.tapAt(const Offset(300, 100));
+    expect(under, 1);
+    // A shot plays: the tap that skips it stops at the page.
+    await t.pumpWidget(page(1));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('goblin_moment_barrier')), findsOneWidget);
+    await t.tapAt(const Offset(300, 100));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(under, 1, reason: 'the skipping tap pressed what was under it');
+    // The moment is over (skipped): taps reach the page again.
+    await t.pump();
+    await t.pump();
+    expect(find.byKey(const Key('goblin_moment_barrier')), findsNothing);
+    await t.tapAt(const Offset(300, 100));
+    expect(under, 2);
+    await t.pump(const Duration(seconds: 2));
+  });
 }

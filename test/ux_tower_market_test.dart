@@ -31,7 +31,8 @@ void main() {
     await rig.settle(30);
     await tester.pump(const Duration(seconds: 2));
     expect(find.byKey(const Key('tower_market')), findsOneWidget);
-    expect(find.byKey(const Key('tower_market_hint')), findsOneWidget);
+    // No hint line (2 Jan 2027): the merchants are visible enough.
+    expect(find.byKey(const Key('tower_market_hint')), findsNothing);
     expect(find.byKey(const Key('tower_bonfire')), findsOneWidget);
     expect(find.byKey(const Key('tower_stall_0')), findsOneWidget);
     expect(find.byKey(const Key('tower_market_leave_icon')), findsOneWidget);

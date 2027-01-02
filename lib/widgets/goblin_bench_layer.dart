@@ -70,6 +70,7 @@ class GoblinBenchLayer extends StatefulWidget {
 class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
   final GlobalKey _machine = GlobalKey();
   final GlobalKey<GoblinMomentFxState> _moment = GlobalKey();
+  final ValueNotifier<bool> _playing = ValueNotifier(false);
   Offset? _foe;
 
   Rect? _anchor() {
@@ -81,6 +82,12 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
   void _card(Widget Function() card) {
     final a = _anchor();
     if (a != null) showGoblinBenchCard(context, a, card());
+  }
+
+  @override
+  void dispose() {
+    _playing.dispose();
+    super.dispose();
   }
 
   @override
@@ -102,6 +109,7 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
             Positioned.fill(
                 child: GoblinMomentFx(
                     key: _moment,
+                    playing: _playing,
                     shotSerial: d.shotSerial,
                     backfired: d.lastBackfired,
                     picture:
@@ -115,6 +123,17 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                     ownFirstFrame: d.weaponId != 'boom_hammer',
                     parts: d.shotParts,
                     foes: widget.foesAt?.call() ?? const [])),
+            // While a shot plays the page takes every tap: the tap that skips it
+            // presses nothing under it (it used to open a foe's panel).
+            Positioned.fill(
+                child: ValueListenableBuilder<bool>(
+                    valueListenable: _playing,
+                    builder: (context, playing, _) => playing
+                        ? GestureDetector(
+                            key: const Key('goblin_moment_barrier'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {})
+                        : const SizedBox.shrink())),
             Positioned(
                 left: widget.left,
                 bottom: widget.bottom,

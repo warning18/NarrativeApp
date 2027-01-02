@@ -23,6 +23,7 @@ class GoblinMomentFx extends StatefulWidget {
     this.clip,
     this.backfireClip,
     this.benchScale = 1,
+    this.playing,
     this.ownFirstFrame = false,
     this.parts = 1,
     this.foes = const [],
@@ -46,6 +47,10 @@ class GoblinMomentFx extends StatefulWidget {
 
   /// The backfire's clip for the parts that broke; null: flat ink masses.
   final GoblinBlowClip? backfireClip;
+
+  /// Told whether a moment is playing (the page then takes every tap: the tap
+  /// that skips it presses nothing under it).
+  final ValueNotifier<bool>? playing;
 
   /// The bench weapon's drawn size over the art's 96: the backfire on the
   /// bench is drawn at that scale (a short screen's weapon is smaller).
@@ -71,6 +76,19 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
       vsync: this, duration: const Duration(milliseconds: 900));
   bool _backfire = false;
   bool _still = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.addStatusListener((status) {
+      final on = status == AnimationStatus.forward;
+      // Not inside a build (a shot starts as the page rebuilds).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.playing?.value = on;
+      });
+    });
+  }
+
   Offset? _foe;
   List<Offset> _foes = const [];
   int _parts = 1;

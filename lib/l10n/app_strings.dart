@@ -5280,6 +5280,32 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Standing {from} to {to}',
     AppLanguage.fr: 'Estime : {from} à {to}',
   },
+  // The door page's one line when a clan's standing moves (2 Jan 2027,
+  // Narrative's words, one key per clan): "Crows: standing 0 → 1".
+  'tower_standing_notice_dominion': {
+    AppLanguage.en: 'Dominion: standing {from} → {to}',
+    AppLanguage.fr: 'Domaine\u00a0: estime {from} → {to}',
+  },
+  'tower_standing_notice_vigil': {
+    AppLanguage.en: 'Vigil: standing {from} → {to}',
+    AppLanguage.fr: 'Veille\u00a0: estime {from} → {to}',
+  },
+  'tower_standing_notice_compact': {
+    AppLanguage.en: 'Compact: standing {from} → {to}',
+    AppLanguage.fr: 'Pacte\u00a0: estime {from} → {to}',
+  },
+  'tower_standing_notice_mire': {
+    AppLanguage.en: 'Mire: standing {from} → {to}',
+    AppLanguage.fr: 'Marais\u00a0: estime {from} → {to}',
+  },
+  'tower_standing_notice_crows': {
+    AppLanguage.en: 'Crows: standing {from} → {to}',
+    AppLanguage.fr: 'Corneilles\u00a0: estime {from} → {to}',
+  },
+  'tower_standing_notice_penitents': {
+    AppLanguage.en: 'Penitents: standing {from} → {to}',
+    AppLanguage.fr: 'Pénitents\u00a0: estime {from} → {to}',
+  },
   // The pouch screen (rules 7, behind towerPouchLive).
   'tower_enter_question': {
     AppLanguage.en: 'Would you like to enter?',

@@ -30,12 +30,15 @@ void main() {
     expect(fight(3), fight(1));
     expect(fight(6), '$towerBrutalDir/wells_vast.png');
     expect(fight(7), '$towerBrutalDir/wells_crushing.png');
-    expect(fight(5), isNull);
+    // A guardian's floor stands in its own zone's immense hall (2 Jan 2027).
+    expect(fight(5), '$towerBrutalDir/roots_vast.png');
+    expect(fight(15), '$towerBrutalDir/galleries_vast.png');
+    expect(fight(25), '$towerBrutalDir/outerwall_vast.png');
     expect(fight(10), isNull);
     expect(fight(11), '$towerBrutalDir/galleries_crushing.png');
     expect(fight(16), '$towerBrutalDir/shaft_vast.png');
     expect(fight(29), '$towerBrutalDir/crown_crushing.png');
-    for (final f in [15, 20, 25, 30]) {
+    for (final f in [20, 30]) {
       expect(fight(f), isNot(startsWith(towerBrutalDir)), reason: '$f');
     }
     expect(simpleFightPlate(floor: 2, descent: true),
@@ -43,7 +46,11 @@ void main() {
     expect(towerBrutalRoom(4), '$towerBrutalDir/roots_bonfire.png');
     expect(towerBrutalRoom(9), '$towerBrutalDir/wells_bonfire.png');
     expect(towerBrutalRoom(27), '$towerBrutalDir/crown_bonfire.png');
-    for (final f in [5, 10, 15, 20, 25, 30, 31]) {
+    expect(towerBrutalRoom(5), '$towerBrutalDir/roots_bonfire.png');
+    expect(towerBrutalRoom(15), '$towerBrutalDir/galleries_bonfire.png');
+    expect(towerBrutalRoom(25), '$towerBrutalDir/outerwall_bonfire.png');
+    expect(towerIsWardenFloor(5) && towerIsWardenFloor(15), isTrue);
+    for (final f in [10, 20, 30, 31]) {
       expect(towerBrutalRoom(f), isNull, reason: '$f');
     }
     expect(towerBrutalTone(5), isNotNull);

@@ -324,6 +324,8 @@ class TowerBackdrop extends StatelessWidget {
             errorBuilder: (context, error, stack) => const SizedBox.shrink(),
           ),
         if (tone != null) ColoredBox(color: tone),
+        if (asset == null && !descent && towerIsWardenFloor(floor))
+          const ColoredBox(color: towerWardenVeil),
         ColoredBox(
           color: ground.withValues(
             alpha: room != null

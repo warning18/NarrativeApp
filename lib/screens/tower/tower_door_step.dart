@@ -26,7 +26,12 @@ import 'tower_door_signs.dart';
 import 'tower_event_card.dart' show TowerEventResultLine;
 import 'tower_floor_header.dart';
 import 'tower_motion.dart';
-import 'tower_offer_view.dart' show towerClanName;
+import 'tower_offer_view.dart'
+    show
+        towerClanName,
+        towerDoorNotice,
+        towerDoorSlotClosed,
+        towerDoorSlotOpened;
 import 'tower_pinned_actions.dart';
 
 /// A door's painted strip (Art's, 168 x 32 art pixels drawn at 2x), across the
@@ -205,10 +210,58 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
   final _cards = <GlobalKey>[GlobalKey(), GlobalKey(), GlobalKey()];
 
   @override
+  void initState() {
+    super.initState();
+    // The door page has a slot of its own for a clan's standing notice.
+    towerDoorSlotOpened();
+  }
+
+  @override
   void dispose() {
+    towerDoorSlotClosed();
     _exit.dispose();
     super.dispose();
   }
+
+  /// The notice of a clan's standing, in one short line above the doors
+  /// (it pushes them down; a tap closes it): it covers nothing, the way back
+  /// and the floor included, and stops before the hero's portrait.
+  Widget _notice(ThemeData theme) => ValueListenableBuilder<String?>(
+      valueListenable: towerDoorNotice,
+      builder: (context, note, _) => note == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(right: 72, bottom: 8),
+              child: NoWeather(
+                  child: GestureDetector(
+                      key: const Key('tower_door_notice'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => towerDoorNotice.value = null,
+                      child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: inkBlack,
+                              border: Border.all(color: inkSlate),
+                              borderRadius: BorderRadius.circular(4)),
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 7),
+                              // One clan to a line, each line scaled down whole
+                              // if it must be (never two clans squeezed in one).
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (final line in note.split('\n'))
+                                      FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(line,
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: theme.textTheme.bodyMedium
+                                                  ?.copyWith(color: inkPaper))),
+                                  ]))))),
+            ));
 
   void _take(int index) {
     if (TowerMotion.read(context, ref).full) {
@@ -238,6 +291,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _notice(theme),
               // What the last event gave when it lands on a fork (a rival
               // outrun: the floor skipped), said above the doors.
               if (widget.run.lastEvent case final r?
@@ -318,6 +372,7 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                         ),
                       )),
                   ]),
+              _notice(theme),
               // What the last event gave when it lands on a fork (a rival
               // outrun: the floor skipped), said above the doors.
               if (widget.run.lastEvent case final r?

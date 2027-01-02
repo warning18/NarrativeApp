@@ -44,12 +44,10 @@ const _wallFoot = {
   'crown_vast': 418,
 };
 
-/// The older pictures (rows of 320, drawn to cover the page): floor 5's
-/// guardian and the Green Descent, with who stands there at the most. The
-/// Descent's floors run far back: their row is where the walls beside the
+/// The older pictures (rows of 320, drawn to cover the page): the Green
+/// Descent, with who stands there at the most. Its floors run far back: their row is where the walls beside the
 /// path end, for the gardener the edge of his glade.
 const _older = <(String, int, bool, List<String>), int>{
-  ('tower_ward5', 5, false, ['brine_jack']): 223,
   ('gen_d1', 7, true, ['cultist_acolyte', 'void_hound']): 150,
   ('gen_d2', 12, true, ['descent_bone_keeper']): 150,
   ('gen_d3', 13, true, ['cultist_acolyte', 'void_hound']): 150,
@@ -176,7 +174,11 @@ void main() {
       simpleFightPage = true;
       addTearDown(() => simpleFightPage = was);
       final wrong = <String>[];
-      for (final MapEntry(key: asset, value: floor) in floors.entries) {
+      for (final MapEntry(key: asset, value: floor) in [
+        ...floors.entries,
+        // The first guardian's floor: its zone's immense hall, darker (2.10.571).
+        if (towerBrutalFightPlate(5) case final hall?) MapEntry(hall, 5),
+      ]) {
         final plate = _name(asset);
         for (final ids
             in all || asset == floors.keys.last ? _groups : [_groups.last]) {
