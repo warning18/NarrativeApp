@@ -5087,6 +5087,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Every enemy’s next attack: -{n}%.',
     AppLanguage.fr: 'Prochaine attaque de chaque ennemi\u00a0: -{n}\u00a0%.',
   },
+  'goblin_shot_weaken_turns_log': {
+    AppLanguage.en: 'Every enemy’s attacks: -{n}%, {t} turns.',
+    AppLanguage.fr: 'Attaques de chaque ennemi\u00a0: -{n}\u00a0%, {t} tours.',
+  },
   'goblin_shot_heal_log': {
     AppLanguage.en: 'Healing Machine: you recover {n} health.',
     AppLanguage.fr: 'Machine à soigner\u00a0: vous récupérez {n} de santé.',

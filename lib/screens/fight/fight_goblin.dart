@@ -64,6 +64,9 @@ extension _FightGoblin on _FightScreenState {
     final foeHpBefore = {for (final e in _enemies) e.key: e.currentHealth};
     final shot = m.fire(_random.nextDouble);
     if (shot == null) return;
+    // The shot begins the fight, as the first roll does: Back takes back
+    // neither the parts nor the risk drawn (QA, 2 January 2027).
+    _commitFight(const {});
     goblinPartsLeft = m.parts;
     final entries = <_LogEntry>[];
     void say(String key, _LogKind kind, {int n = 0, String name = ''}) =>
@@ -103,7 +106,12 @@ extension _FightGoblin on _FightScreenState {
       say('goblin_shot_poison_log', _LogKind.info, n: shot.poison);
     }
     if (shot.weaken > 0) {
-      say('goblin_shot_weaken_log', _LogKind.info, n: shot.weaken);
+      say(
+          shot.weakenTurns > 1
+              ? 'goblin_shot_weaken_turns_log'
+              : 'goblin_shot_weaken_log',
+          _LogKind.info,
+          n: shot.weaken);
     }
     _goblinMend(shot, hero, say);
     if (shot.ink > 0 || shot.inkLost > 0) {
@@ -264,8 +272,7 @@ extension _FightGoblin on _FightScreenState {
     }
   }
 
-  /// The Healing Machine: the heal, what passes full as block, a bad effect
-  /// lifted, the block.
+  /// The Healing Machine: the heal, a bad effect lifted, the block.
   void _goblinMend(GoblinShot shot, _PartyMember hero,
       void Function(String, _LogKind, {int n}) say) {
     final block = shot.block;
