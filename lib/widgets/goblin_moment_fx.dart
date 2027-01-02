@@ -21,6 +21,8 @@ class GoblinMomentFx extends StatefulWidget {
     required this.foe,
     this.clip,
     this.backfireClip,
+    this.benchScale = 1,
+    this.ownFirstFrame = false,
     this.parts = 1,
     this.foes = const [],
   });
@@ -43,6 +45,14 @@ class GoblinMomentFx extends StatefulWidget {
 
   /// The backfire's clip for the parts that broke; null: flat ink masses.
   final GoblinBlowClip? backfireClip;
+
+  /// The bench weapon's drawn size over the art's 96: the backfire on the
+  /// bench is drawn at that scale (a short screen's weapon is smaller).
+  final double benchScale;
+
+  /// The backfire's first frame is the Boom Hammer's: the other weapons show
+  /// their own picture in its place.
+  final bool ownFirstFrame;
 
   /// The parts the shot spent (the crossbow fires one bolt for each).
   final int parts;
@@ -134,12 +144,31 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
 
   Widget _clipImage(GoblinBlowClip c, int i, Offset anchor,
       {bool flip = false, double opacity = 1}) {
+    final s = c.onBench && _backfire ? widget.benchScale : 1.0;
+    if (_backfire && i == 0 && widget.ownFirstFrame) {
+      // Not the hammer: the weapon itself, on the bench, as it was.
+      return Positioned(
+          left: anchor.dx - 48 * s,
+          top: anchor.dy - 96 * s,
+          child: Image.asset(widget.picture,
+              filterQuality: FilterQuality.none,
+              gaplessPlayback: true,
+              width: 96 * s,
+              height: 96 * s));
+    }
     final o = c.originOf(i, anchor);
-    final image = Image.asset(c.frames[i],
+    Widget image = Image.asset(c.frames[i],
         filterQuality: FilterQuality.none,
         gaplessPlayback: true,
         width: c.size.width,
         height: c.size.height);
+    if (s != 1) {
+      image = Transform(
+          alignment: FractionalOffset(
+              c.impact.dx / c.size.width, c.impact.dy / c.size.height),
+          transform: Matrix4.diagonal3Values(s, s, 1),
+          child: image);
+    }
     // Mirrored about the frame's middle column (the mass stands on it).
     return Positioned(
         left: o.dx,

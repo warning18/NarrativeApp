@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/fight/fight_page_style.dart';
 import 'package:narrative_data_app/widgets/goblin_blow_clips.dart';
 import 'package:narrative_data_app/widgets/goblin_machine_bench.dart';
+import 'package:narrative_data_app/widgets/goblin_moment_fx.dart';
 
 import 'support/fonts.dart';
 
@@ -57,6 +58,7 @@ Widget host(GoblinBenchData d,
 
 void main() {
   pictureRule();
+  backfireFirstFrame();
   test('the clips: backfire by parts, impact times, a bolt for each part', () {
     expect(goblinBackfireClipOf(1), same(backfireSmall));
     expect(goblinBackfireClipOf(3), same(backfireSmall));
@@ -104,18 +106,37 @@ void main() {
         findsNWidgets(7));
   });
 
-  testWidgets('Trigger\'s tap area is 40 dp or more, on a short screen too',
-      (t) async {
+  testWidgets(
+      'Trigger\'s tap area stays off the risk chip; the risk opens the card; '
+      'Spare Parts has 32 dp to press', (t) async {
     for (final compact in [false, true]) {
+      var fired = 0, tapped = 0, bought = 0;
       await t.pumpWidget(host(data(parts: 3, maxParts: 7),
-          buy: '+1 part, 2 coins', compact: compact));
+          buy: '+1 part, 2 coins',
+          compact: compact,
+          onTrigger: () => fired++,
+          onTap: () => tapped++,
+          onBuy: () => bought++));
       final area = t.getRect(find.byKey(const Key('goblin_trigger')));
-      expect(area.height, greaterThanOrEqualTo(40), reason: 'compact $compact');
-      // The drawing is inside it, 2 dp under its top.
       final drawn = t.getRect(find.descendant(
           of: find.byKey(const Key('goblin_trigger')),
           matching: find.byType(Container)));
-      expect(drawn.top - area.top, 2);
+      // 2 dp above the drawing, none below it.
+      expect(drawn.top - area.top, 2, reason: 'compact $compact');
+      expect(area.bottom, drawn.bottom);
+      final risk = t.getRect(find.byKey(const Key('goblin_risk')));
+      expect(area.bottom, lessThanOrEqualTo(risk.top));
+      // The risk chip explains itself, never fires.
+      await t.tap(find.byKey(const Key('goblin_risk')));
+      expect(fired, 0);
+      expect(tapped, 1);
+      // Spare Parts: 32 dp tall, off Trigger, pressed at its foot it buys.
+      final buy = t.getRect(find.byKey(const Key('goblin_buy')));
+      expect(buy.height, greaterThanOrEqualTo(32), reason: 'compact $compact');
+      expect(buy.overlaps(area), isFalse);
+      await t.tapAt(buy.bottomCenter - const Offset(0, 1));
+      expect(bought, 1, reason: 'compact $compact');
+      expect(fired, 0);
       // The first square stays inside the bench's left edge.
       await t.pumpWidget(host(data(parts: 7, maxParts: 7), compact: compact));
       expect(
@@ -123,21 +144,6 @@ void main() {
           greaterThanOrEqualTo(
               t.getRect(find.byKey(const Key('goblin_bench'))).left));
     }
-  });
-
-  testWidgets('a tap on the risk chip fires Trigger; Spare Parts keeps its own',
-      (t) async {
-    var fired = 0, bought = 0;
-    await t.pumpWidget(host(data(parts: 3, maxParts: 7),
-        buy: '+1 part, 2 coins',
-        onTrigger: () => fired++,
-        onBuy: () => bought++));
-    await t.tap(find.byKey(const Key('goblin_risk')));
-    expect(fired, 1);
-    expect(bought, 0);
-    await t.tap(find.byKey(const Key('goblin_buy')));
-    expect(fired, 1);
-    expect(bought, 1);
   });
 
   testWidgets('the crossbow says arrows × damage, with no arrow mark',
@@ -169,9 +175,7 @@ void main() {
             t.getRect(find.byKey(const Key('goblin_risk'))).right));
     await t.tap(find.byKey(const Key('goblin_buy')));
     expect(bought, 1);
-    // Trigger's tap area is at least 40 dp tall (the risk chip taps it too).
-    expect(t.getRect(find.byKey(const Key('goblin_trigger'))).height,
-        greaterThanOrEqualTo(40));
+    expect(area.height, greaterThanOrEqualTo(32));
   });
 
   testWidgets(
@@ -415,4 +419,43 @@ void pictureRule() {
       }
     }
   });
+}
+
+/// A backfire's first frame is the Boom Hammer's: the other four weapons show
+/// their own picture in its place (QA, 2 January 2027).
+void backfireFirstFrame() {
+  for (final own in [false, true]) {
+    testWidgets(
+        'the backfire starts as ${own ? 'the weapon itself' : 'the hammer'}',
+        (t) async {
+      const picture = 'assets/visuals/goblin_weapons/ink_pump_7.png';
+      Widget fx(int serial) => MaterialApp(
+              home: Stack(children: [
+            Positioned.fill(
+                child: GoblinMomentFx(
+                    shotSerial: serial,
+                    backfired: true,
+                    picture: picture,
+                    bench: const Offset(150, 300),
+                    hero: const Offset(60, 300),
+                    foe: const Offset(200, 150),
+                    backfireClip: backfireSmall,
+                    benchScale: .7,
+                    ownFirstFrame: own,
+                    parts: 2,
+                    foes: const [Offset(200, 150)]))
+          ]));
+      await t.pumpWidget(fx(0));
+      await t.pumpWidget(fx(1));
+      await t.pump(const Duration(milliseconds: 40));
+      final assets = [
+        for (final i in t.widgetList<Image>(find.byType(Image)))
+          if (i.image is AssetImage) (i.image as AssetImage).assetName,
+      ];
+      expect(assets.contains(picture), own, reason: '$assets');
+      expect(assets.contains(backfireSmall.frames.first), !own,
+          reason: '$assets');
+      await t.pump(const Duration(seconds: 2));
+    });
+  }
 }

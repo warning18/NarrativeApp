@@ -111,6 +111,8 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                     foe: _foe ?? widget.foeAt(),
                     clip: goblinBlowClipOf(d.weaponId),
                     backfireClip: goblinBackfireClipOf(d.shotParts),
+                    benchScale: pic / 96,
+                    ownFirstFrame: d.weaponId != 'boom_hammer',
                     parts: d.shotParts,
                     foes: widget.foesAt?.call() ?? const [])),
             Positioned(
