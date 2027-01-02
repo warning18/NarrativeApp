@@ -249,8 +249,12 @@ class GoblinBench extends StatefulWidget {
   static const double picture = 96;
 
   /// The picture's square on a short screen: the weapon stands between the
-  /// foes' feet and the hero's plate, touching neither (64, two thirds).
-  static const double pictureCompact = 64;
+  /// foes' feet and the hero's plate, touching neither (56).
+  static const double pictureCompact = 56;
+
+  /// On a short screen the weapon stands this much lower (its foot over the
+  /// free top-left of the hero's plate), leaving the foes' feet clear.
+  static const double dropCompact = 12;
 
   /// The button's left edge: just off the mass (64 wide at most 4 parts).
   static const double pillLeft = 94;
@@ -308,20 +312,24 @@ class _GoblinBenchState extends State<GoblinBench>
         widget.compact ? GoblinBench.pictureCompact : GoblinBench.picture;
     final pill =
         widget.compact ? GoblinBench.pillLeftCompact : GoblinBench.pillLeft;
-    // A short screen: Trigger and the risk stand nearer the weapon's top.
-    final trigTop = widget.compact ? 14.0 + 8 : 14.0 + 24;
-    final riskTop = trigTop + 36;
+    // A short screen: the weapon stands lower, Trigger and the risk are a
+    // little shorter and below the foes' feet (large text grows the plate).
+    final drop = widget.compact ? GoblinBench.dropCompact : 0.0;
+    final trigH = widget.compact ? 22.0 : 30.0;
+    final riskH = widget.compact ? 15.0 : 22.0;
+    final trigTop = widget.compact ? 14.0 + 18 : 14.0 + 24;
+    final riskTop = trigTop + trigH + (widget.compact ? 1 : 6);
     const pipSize = 6.0, pipGap = 3.0;
     final pipsWidth = d.maxParts * pipSize + (d.maxParts - 1) * pipGap;
     return SizedBox(
         key: const Key('goblin_bench'),
         width: pill + 130,
-        height: pic + 14 + (widget.pipsBelow ? 10 : 0),
+        height: pic + 14 + drop + (widget.pipsBelow ? 10 : 0),
         child: Stack(clipBehavior: Clip.none, children: [
           // The squares, centred over the weapon (column 48).
           Positioned(
               left: pic / 2 - pipsWidth / 2,
-              top: widget.pipsBelow ? 14 + pic - 2 : 0,
+              top: widget.pipsBelow ? 14 + drop + pic - 2 : 0,
               child: Row(key: const Key('goblin_pips'), children: [
                 for (var i = 0; i < d.maxParts; i++)
                   Padding(
@@ -335,7 +343,7 @@ class _GoblinBenchState extends State<GoblinBench>
           // "+1" (or "+2") rising off the squares when a part clicks in.
           Positioned(
               left: pic / 2 - 14,
-              top: -14,
+              top: -14 + drop,
               child: IgnorePointer(
                   child: AnimatedBuilder(
                       animation: _pulse,
@@ -355,7 +363,7 @@ class _GoblinBenchState extends State<GoblinBench>
           // The machine: a tap, a long press, a flash when a part clicks in.
           Positioned(
               left: 0,
-              top: 14,
+              top: 14 + drop,
               width: pic,
               height: pic,
               child: KeyedSubtree(
@@ -399,7 +407,7 @@ class _GoblinBenchState extends State<GoblinBench>
                         behavior: HitTestBehavior.opaque,
                         onTap: lit ? widget.onTrigger : null,
                         child: Container(
-                            height: 30,
+                            height: trigH,
                             constraints: const BoxConstraints(
                                 maxWidth: GoblinBench.maxPill),
                             padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -444,7 +452,7 @@ class _GoblinBenchState extends State<GoblinBench>
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(
                       key: const Key('goblin_risk'),
-                      height: 22,
+                      height: riskH,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       decoration: BoxDecoration(
                           color: fxBacking,
@@ -465,17 +473,21 @@ class _GoblinBenchState extends State<GoblinBench>
                               curve: Curves.easeOut,
                               builder: (context, v, _) {
                                 final shown = v.round();
-                                return Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      GoblinRiskPie(
-                                          risk: shown,
-                                          atLeast: d.parts > 0 ? 4 : 0),
-                                      const SizedBox(width: 6),
-                                      Text('$shown%',
-                                          style: fightText(
-                                              13, goblinRiskColour(shown))),
-                                    ]);
+                                return FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          GoblinRiskPie(
+                                              risk: shown,
+                                              size: widget.compact ? 11 : 13,
+                                              atLeast: d.parts > 0 ? 4 : 0),
+                                          const SizedBox(width: 6),
+                                          Text('$shown%',
+                                              style: fightText(
+                                                  widget.compact ? 11 : 13,
+                                                  goblinRiskColour(shown))),
+                                        ]));
                               }))),
                   if (widget.compact && widget.buyLabel != null) ...[
                     const SizedBox(width: 4),
@@ -488,7 +500,7 @@ class _GoblinBenchState extends State<GoblinBench>
                             button: true,
                             excludeSemantics: true,
                             child: Container(
-                                height: 22,
+                                height: riskH,
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 6),
                                 decoration: BoxDecoration(
@@ -497,17 +509,21 @@ class _GoblinBenchState extends State<GoblinBench>
                                         color: Colors.white, width: 1),
                                     borderRadius: BorderRadius.circular(6)),
                                 alignment: Alignment.center,
-                                child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text('+1', style: fightText(11, fxPaper)),
-                                      const SizedBox(width: 3),
-                                      PixelIcon(ItemIcons.pathFor('fate_coin'),
-                                          size: 12),
-                                      const SizedBox(width: 2),
-                                      Text('$goblinPartPrice',
-                                          style: fightText(11, fxPaper)),
-                                    ])))),
+                                child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text('+1',
+                                              style: fightText(11, fxPaper)),
+                                          const SizedBox(width: 3),
+                                          PixelIcon(
+                                              ItemIcons.pathFor('fate_coin'),
+                                              size: 12),
+                                          const SizedBox(width: 2),
+                                          Text('$goblinPartPrice',
+                                              style: fightText(11, fxPaper)),
+                                        ]))))),
                   ],
                 ])),
             if (widget.buyLabel case final label? when !widget.compact)

@@ -276,7 +276,7 @@ extension _FightGoblinBench on _FightScreenState {
     // The plate grows with the text size: the machine's foot stands as much
     // higher (a short screen; the taller screens have the room).
     final scaleUp = MediaQuery.textScalerOf(context).scale(10) / 10 - 1;
-    final lift = compact ? 50.0 + 30 * scaleUp.clamp(0.0, 0.6) : 57.0;
+    final lift = compact ? 48.0 + 30 * scaleUp.clamp(0.0, 0.6) : 57.0;
     final bottom = box.height - (plateBottom - (lift - 4) + below);
     final foes = _enemies;
     final spots = _foeSpots(box);
@@ -299,7 +299,7 @@ extension _FightGoblinBench on _FightScreenState {
                     onBuy: api.buyPart,
                     compact: compact,
                     left: plateLeft,
-                    bottom: bottom,
+                    bottom: compact ? bottom - GoblinBench.dropCompact : bottom,
                     hero: hero,
                     foesAt: () => [
                           for (final (i, e) in foes.indexed)
