@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.567+1649]
+
+- **The way between the Tower's fights and its fires.** A fight won, the words fade and the camera walks on along the fight's own floor towards its far door, then a short dark, and the floor's page opens from the dark round its fire. Leaving the fire, the dark comes down as you climb a floor (in the Descent it rises as you go down), and the next fight opens from it. About a second in all, on every floor and in every place; a tap skips to the end of any step, and Reduce Motion keeps short fades only. The giants keep their own entrance.
+- **After a guardian,** the tower's lights now come once the walk is over, not over it.
+- **A long press anywhere on your plate in a fight opens your sheet,** its marks included; a tap anywhere on it still opens what acts on you now.
+- **What to try.** Win a fight and watch the walk to the fire; climb from the fire into the next fight; beat the guardian of floor 5 and climb into the Wells on floor 6; turn on Reduce Motion and do the same; tap during a step to skip it; long-press the shield on your plate.
+
 ## [2.10.566+1648]
 
 - **New backgrounds on all 30 floors of the Tower.** The climb now passes through six places: the Roots (floors 1-4), the Wells (6-9), the Galleries (11-14), the Great Shaft (16-19), the Outer Wall (21-24) and the Crown (26-29). Each fight stands in a crushing hall or an immense one (a floor always has the same), and the fire between fights burns in its place's own shelter, its warm light on the floor.

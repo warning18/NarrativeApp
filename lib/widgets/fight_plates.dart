@@ -109,7 +109,7 @@ class FightPlateOverride extends InheritedWidget {
 abstract final class FightPlateImages {
   static final Map<String, ui.Image> _images = {};
   static final Map<String, Color> _tints = {};
-  static final Set<String> _loading = {};
+  static final Map<String, Future<void>> _loading = {};
   static final ValueNotifier<int> loaded = ValueNotifier(0);
 
   /// How many decoded plates stay kept: the fight's, the next floor's and a
@@ -121,13 +121,24 @@ abstract final class FightPlateImages {
   static ui.Image? of(String asset) {
     final got = _images.remove(asset);
     if (got == null) {
-      if (_loading.add(asset)) unawaited(_load(asset));
+      ready(asset);
       return null;
     }
     // Used: the newest again (a map keeps its insertion order).
     _images[asset] = got;
     return got;
   }
+
+  /// Done once [asset] is decoded (or found missing): the Tower's climb
+  /// waits on it, so the fight opens on its picture.
+  static Future<void> ready(String asset) => _images.containsKey(asset)
+      ? Future.value()
+      : _loading.putIfAbsent(asset, () => _load(asset));
+
+  /// Where the fight's page last laid a brutalist plate's floor row (dp
+  /// from the page's top), by plate: the walk on after a win starts from the
+  /// page's own framing (tower_transition.dart).
+  static final Map<String, double> floorYs = {};
 
   /// The plates decoded and kept now, oldest first (tests).
   static Iterable<String> get kept => _images.keys;

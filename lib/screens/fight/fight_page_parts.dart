@@ -310,16 +310,26 @@ class _HpNumber extends StatelessWidget {
 /// A long-press tip over a plate's mark, in the iron frame like the page's
 /// notices and sheets (the Tower's pop-up kit, tooltip piece).
 class FightIronTip extends StatelessWidget {
-  const FightIronTip({super.key, required this.message, required this.child});
+  const FightIronTip(
+      {super.key,
+      required this.message,
+      required this.child,
+      this.trigger = TooltipTriggerMode.manual});
   final String message;
   final Widget child;
+
+  /// On a plate the tip never takes a gesture (QA, 2.10.567): a tap there is
+  /// the plate's (what acts on him now), a long press its whole sheet,
+  /// wherever they land; a mark with a notice of its own still says it on a
+  /// tap (_Status).
+  final TooltipTriggerMode trigger;
 
   @override
   Widget build(BuildContext context) {
     final px = inkPopupPixel(context);
     return Tooltip(
       message: message,
-      triggerMode: TooltipTriggerMode.longPress,
+      triggerMode: trigger,
       decoration: ShapeDecoration(
           color: inkPopupFill, shape: InkPopupBorder.tooltip(pixel: px)),
       textStyle: (Theme.of(context).tooltipTheme.textStyle ??
@@ -334,7 +344,7 @@ class FightIronTip extends StatelessWidget {
   }
 }
 
-/// A status: its icon and its count, a long press says what it is.
+/// A status: its icon and its count; a tap on one with a notice says it.
 class _Status extends StatelessWidget {
   const _Status(this.s);
   final FightPlateStatus s;
@@ -1128,7 +1138,7 @@ class FightNextBlowTile extends StatelessWidget {
       _NextBlow(next, turns: turns, stopped: stopped, eased: eased);
 }
 
-/// A status: its icon and its count; a long press names it.
+/// A status: its icon and its count.
 /// The hero's shield: the armour meter ("12/16", "12 → 8" with what the
 /// blows leave of it) or, with no meter ([max] 0), the flat armour.
 class FightArmourChip extends StatelessWidget {

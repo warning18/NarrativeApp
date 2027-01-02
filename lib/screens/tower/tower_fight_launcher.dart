@@ -27,7 +27,9 @@ import '../../providers/game_db_providers.dart';
 import '../../providers/combat_active_provider.dart';
 import '../../providers/tower_fight_session.dart';
 import '../fight_screen.dart';
-import '../../widgets/fight_plates.dart' show FightPlateOverride;
+import '../../widgets/fight_plates.dart'
+    show FightPlateImages, FightPlateOverride;
+import '../../widgets/tower_transition.dart';
 import 'tower_backdrop.dart'
     show descentPlate, towerBackdropAsset, towerFloorPlate, towerPlateBandOf;
 import 'tower_look.dart' show TowerNight;
@@ -155,16 +157,6 @@ Future<TowerFightResult?> towerFightFor(
   // The pre-battle screen open: saved, so that leaving the app and coming
   // back opens it again (TowerRun.fightOpen). The run as it was comes back
   // on Back before the first roll; the fight's result replaces it after.
-  if (!run.fightOpen) {
-    await ref
-        .read(towerProvider.notifier)
-        .setRun(run.copyWith(fightOpen: true));
-    if (!context.mounted) return null;
-  }
-  ref.read(combatActiveProvider.notifier).state = true;
-  // The floor's dice, seeded (towerFightSeedOf): a fight started again after
-  // the app closed rolls the same.
-  ref.read(fightSeedProvider.notifier).state = towerFightSeedOf(run);
   // The death moment's line, known once the fight's loss is saved.
   String? deathKey;
   // What the win shows: the sealed packets the next page offers, and the coins.
@@ -180,7 +172,66 @@ Future<TowerFightResult?> towerFightFor(
     opened.value++;
   }
 
-  final won = await Navigator.of(context).push<bool>(MaterialPageRoute(
+  // The fight's own plate (its far floor is walked along once it is won).
+  final plate = run.isDescent
+      ? simpleFightPlate(floor: run.floor, descent: true) ??
+          descentPlate(run.floor)
+      : simpleFightPlate(floor: run.floor, descent: false) ??
+          towerFloorPlate(run.floor) ??
+          towerBackdropAsset(towerPlateBandOf(run.floor));
+  // A giant's page keeps its own entrance and leaves by a fade.
+  final giant = floor.enemyIds.isNotEmpty &&
+      colossusPageOf(floor.enemyIds.first,
+              tower: true,
+              foes: floor.enemyIds.length,
+              floor: run.isDescent ? 0 : run.floor) !=
+          null;
+  bool? wonNow;
+  // The climb: the dark comes down over the floor page (up in the Descent),
+  // then the fight opens from it (tower_transition.dart).
+  // Its picture decodes while the dark comes down (a slow one waits 0.4 s
+  // more at most; not at all when the steps are off, as in tests).
+  final decoded = towerTransitionsOff ? null : FightPlateImages.ready(plate);
+  // Back does nothing while the dark comes down (the floor page reads it):
+  // the page stays, and the fight opens over it.
+  towerClimbing.value = true;
+  late final VoidCallback lift;
+  try {
+    lift = await towerClimb(context, descent: run.isDescent);
+    if (decoded != null) {
+      await decoded.timeout(const Duration(milliseconds: 400),
+          onTimeout: () {});
+    }
+    if (!context.mounted) {
+      lift();
+      return null;
+    }
+    // Only now, the fight about to open, is it one (nothing to undo if the
+    // page went during the dark): saved as open, so leaving the app and
+    // coming back opens it again (TowerRun.fightOpen); the run as it was
+    // comes back on Back before the first roll.
+    if (!run.fightOpen) {
+      await ref
+          .read(towerProvider.notifier)
+          .setRun(run.copyWith(fightOpen: true));
+      if (!context.mounted) {
+        lift();
+        return null;
+      }
+    }
+    ref.read(combatActiveProvider.notifier).state = true;
+    // The floor's dice, seeded (towerFightSeedOf): a fight started again
+    // after the app closed rolls the same.
+    ref.read(fightSeedProvider.notifier).state = towerFightSeedOf(run);
+  } finally {
+    towerClimbing.value = false;
+  }
+  final route = TowerFightRoute<bool>(
+    plate: plate,
+    giant: giant,
+    walkOn: () => wonNow ?? false,
+    // The dark goes once the fight's page stands over it.
+    onOpen: lift,
     builder: (_) => ValueListenableBuilder<int>(
         valueListenable: opened,
         builder: (context, times, _) {
@@ -209,6 +260,7 @@ Future<TowerFightResult?> towerFightFor(
             // closes (an app closed there keeps the win, or the killer). The
             // floor screen sets the same run when the fight pops.
             onFinished: (won) {
+              wonNow = won;
               final over = fight.after(run,
                   won: won, rounds: fight.rounds > 0 ? fight.rounds : null);
               if (won) {
@@ -246,29 +298,25 @@ Future<TowerFightResult?> towerFightFor(
             skyBottom: simpleFightPage ? simpleStripHeightOf(context) : 0,
             drift: false,
             child: FightPlateOverride(
-                asset: run.isDescent
-                    ? simpleFightPlate(floor: run.floor, descent: true) ??
-                        descentPlate(run.floor)
-                    : simpleFightPlate(floor: run.floor, descent: false) ??
-                        towerFloorPlate(run.floor) ??
-                        towerBackdropAsset(towerPlateBandOf(run.floor)),
+                asset: plate,
                 boardStage: FightStage.hall,
                 floor: run.floor,
                 child: screen),
           );
         }),
-  ));
+  );
+  final result = await Navigator.of(context).push<bool>(route);
   opened.dispose();
   ref.read(combatActiveProvider.notifier).state = false;
   ref.read(fightSeedProvider.notifier).state = null;
   // Back before the first roll pops null: the floor was not fought (a
   // marker set all the same is taken back: the run as it was).
-  if (won == null) {
+  if (result == null) {
     await ref.read(towerProvider.notifier).setRun(towerLeaveFight(run));
     return null;
   }
   return TowerFightResult(
-      won: won,
+      won: result,
       healthLeft: fight.healthLeft,
       potionsLeft: fight.potionsLeft,
       antidotesLeft: fight.antidotesLeft,
