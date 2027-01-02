@@ -156,6 +156,32 @@ void main() {
     expect(wrong, isEmpty, reason: wrong.join('\n'));
   });
 
+  testWidgets('Spare Parts has room for a finger, and never fires',
+      (tester) async {
+    plain(tester);
+    final wrong = <String>[];
+    for (final size in const [Size(360, 640), Size(384, 832)]) {
+      await bench(tester, 'warrior', 4, size: size);
+      final buy = tester.getRect(find.byKey(const Key('goblin_buy')));
+      final trigger = tester.getRect(find.byKey(const Key('goblin_trigger')));
+      final at = '${size.width.round()}x${size.height.round()}';
+      // Firing by mistake cannot be taken back.
+      if (buy.height < 32) {
+        wrong.add('$at: ${buy.height.round()} dp tall to press');
+      }
+      if (buy.overlaps(trigger)) wrong.add('$at: it lies on Trigger');
+      final machine = peopleFightApi!.state.machine!;
+      await tester.tapAt(buy.bottomCenter - const Offset(0, 1));
+      await tester.pump(const Duration(milliseconds: 100));
+      if (machine.parts != 5 || machine.lastShot != null) {
+        wrong.add('$at: pressed at its foot, it did not buy');
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    expect(wrong, isEmpty, reason: wrong.join('\n'));
+  });
+
   testWidgets('the Ink Pump\'s two parts: the spell bonus, said once',
       (tester) async {
     plain(tester);
