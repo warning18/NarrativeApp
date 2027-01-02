@@ -102,7 +102,8 @@ const Map<String, FarFloor> _farFloor = {
   'tower_band1': (y: .60, left: .3, right: .8, three: null),
   'tower_band2': (y: 192 / 320, left: 42 / 180, right: 138 / 180, three: null),
   'tower_band3': (y: 172 / 320, left: 52 / 180, right: 128 / 180, three: null),
-  'tower_ward5': (y: 198 / 320, left: 25 / 180, right: 155 / 180, three: null),
+  // Laid by its wall line as the new plates are (2.10.569).
+  'tower_ward5': (y: 178 / 320, left: 25 / 180, right: 155 / 180, three: null),
   'plate_x3': (y: 208 / 320, left: 45 / 180, right: 135 / 180, three: null),
   'plate_r14': (y: 200 / 320, left: 60 / 180, right: 120 / 180, three: null),
   'tower_boss10': (y: 205 / 320, left: 48 / 180, right: 132 / 180, three: null),

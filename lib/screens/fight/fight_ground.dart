@@ -392,7 +392,7 @@ extension _FightGround on _FightScreenState {
   /// the brutalist ones (the wardens', a giant's); null elsewhere.
   Color? _brutalTone(String plate) {
     final tower = FightPlateOverride.maybeOf(context);
-    if (tower == null || brutalPlateOf(plate) != null) return null;
+    if (tower == null || plate.startsWith('$towerBrutalDir/')) return null;
     final run = ref.read(towerProvider).value?.run;
     if (run?.isDescent ?? false) return null;
     return towerBrutalTone(tower.floor);
