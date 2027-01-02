@@ -25,6 +25,7 @@ void devicesFromSpec(Map<String, dynamic> skills, String spec) {
     cost: n('cost', was.cost),
     back: n('back', was.back),
     chance: n('chance', was.chance),
+    fromFloor: n('from', was.fromFloor),
     worth: double.parse(set['worth'] ?? '${was.worth}'),
   );
   const names = {

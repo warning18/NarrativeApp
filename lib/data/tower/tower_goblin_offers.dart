@@ -177,6 +177,7 @@ List<TowerReward> towerGoblinDeviceIn(
   final id = '${run.professionId}_goblin_device';
   if (!goblinDevicesOn ||
       goblinDeviceNumbers.chance <= 0 ||
+      run.floor < goblinDeviceNumbers.fromFloor ||
       !run.goblinMachine ||
       run.raceId != 'dwarf' ||
       known.contains(id) ||

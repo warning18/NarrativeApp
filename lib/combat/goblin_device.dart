@@ -24,6 +24,7 @@ class GoblinDeviceNumbers {
     this.back = 1,
     this.worth = 3,
     this.chance = 0,
+    this.fromFloor = 1,
   });
 
   /// The risk, out of 100, that it breaks after its first turn of work, its
@@ -42,6 +43,9 @@ class GoblinDeviceNumbers {
   /// The chance, out of 100, that a Level Up's skill card is the device (0:
   /// dealt as any other skill only).
   final int chance;
+
+  /// The first floor whose Level Up may deal it.
+  final int fromFloor;
 }
 
 GoblinDeviceNumbers goblinDeviceNumbers = const GoblinDeviceNumbers();
