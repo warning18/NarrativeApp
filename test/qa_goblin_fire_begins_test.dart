@@ -43,13 +43,14 @@ void main() {
     expect(api.canFire(), isTrue);
     api.fire();
     await rig.settle(4);
-    final now = rig.container.read(towerProvider).value?.run;
-    expect(now?.fightBegun, isTrue, reason: 'the shot did not begin the fight');
+    final begun = rig.container.read(towerProvider).value?.run?.fightBegun;
     await tester.binding.handlePopRoute();
     await rig.settle(20);
-    expect(find.byType(FightScreen), findsOneWidget,
-        reason: 'Back left the fight with the shot undone');
+    final stays = find.byType(FightScreen).evaluate().isNotEmpty;
+    // The page closed first: an open fight would hang a failing test.
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
+    expect(begun, isTrue, reason: 'the shot did not begin the fight');
+    expect(stays, isTrue, reason: 'Back left the fight, the shot undone');
   });
 }
