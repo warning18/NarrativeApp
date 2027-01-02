@@ -31,7 +31,7 @@ const _wallFoot = {
   'wells_crushing': 427,
   'wells_vast': 414,
   'galleries_crushing': 390,
-  'galleries_vast': 414,
+  'galleries_vast': 412,
   'shaft_crushing': 400,
   'shaft_vast': 453,
   'outerwall_crushing': 432,
