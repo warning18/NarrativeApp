@@ -47,6 +47,9 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show Listenable;
 
 import '../data/climate.dart' show WeatherKind;
+import 'goblin_machine.dart';
+
+export 'goblin_machine.dart';
 
 /// The peoples' rules, by the hero's people.
 enum PeopleRule { troll, goblin, naga, human, voidkin }
@@ -176,12 +179,17 @@ PeopleRule? peopleRuleOfSkillId(String skillId) {
   return null;
 }
 
+/// The goblin's face as rules 40 set it (`_hit`, its machine's record) as
+/// its plain id; any other skill as it is.
+String peopleHeldSkillId(String skillId) =>
+    skillId.endsWith('_hit') ? peopleBaseSkillId(skillId) ?? skillId : skillId;
+
 /// The people skill whose face [skillId] is ([peopleSkillIds]): itself,
 /// or the skill whose side or version it is (`_day`, `_2`, `_3`); null for
 /// any other skill.
 String? peopleBaseSkillId(String skillId) {
   if (peopleRuleOfSkillId(skillId) != null) return skillId;
-  for (final suffix in const ['_day', '_2', '_3']) {
+  for (final suffix in const ['_day', '_2', '_3', '_hit']) {
     if (!skillId.endsWith(suffix)) continue;
     final base = skillId.substring(0, skillId.length - suffix.length);
     if (peopleRuleOfSkillId(base) != null) return base;
@@ -565,6 +573,9 @@ class PeopleFight {
   /// The hero's turns opened so far in this fight.
   int turn = 0;
 
+  /// The goblin's machine (rules 40), or null: the versions of rules 39.
+  GoblinMachine? machine;
+
   /// The goblin's uses so far in this fight.
   int goblinUses = 0;
 
@@ -705,6 +716,8 @@ class PeopleFight {
   /// else (the troll's night, the goblin's first).
   String faceSkillId(String skillId) => switch (rule) {
         PeopleRule.troll => night ? skillId : '${skillId}_day',
+        // The machine's face lands the plain hit.
+        PeopleRule.goblin when machine != null => '${skillId}_hit',
         PeopleRule.goblin =>
           goblinVersion == 1 ? skillId : '${skillId}_$goblinVersion',
         _ => skillId,
@@ -714,6 +727,7 @@ class PeopleFight {
   /// frozen). Returns what happens now.
   PeopleTurnOpen openTurn({bool lost = false}) {
     turn++;
+    machine?.openTurn();
     if (rule == PeopleRule.troll) {
       // A covered face: the sky turns as each turn opens (not the first).
       if (covered && turn > 1) skyNight = !skyNight;
@@ -839,6 +853,8 @@ class PeopleFight {
         if (!night) nightPrep = peopleTrollNightPrep;
         return PeopleCast(night: night);
       case PeopleRule.goblin:
+        // The machine's parts join as the turn's face is kept (the fights).
+        if (machine != null) return const PeopleCast();
         final version = goblinVersion;
         // The count stays in 0..2: back to the first version after the
         // third, exploded or not.
@@ -1072,7 +1088,14 @@ class PeopleFightApi {
     required this.targetKey,
     required this.swellExtra,
     this.heroPreview = _noHeroPreview,
+    this.canFire = _never,
+    this.fire = _nothing,
+    this.canBuyPart = _never,
+    this.buyPart = _nothing,
   });
+
+  static bool _never() => false;
+  static void _nothing() {}
 
   static PeopleHeroPreview? _noHeroPreview() => null;
 
@@ -1101,6 +1124,17 @@ class PeopleFightApi {
   /// [PeopleFight.spellDiscountPending] off its cost (the spell buttons
   /// count both already).
   final PeopleHeroPreview? Function() heroPreview;
+
+  /// The goblin's machine (rules 40, [PeopleFight.machine]): whether the
+  /// hero may fire now (their turn, no roll moving, a part at least, not
+  /// fired yet), and firing: the whole shot.
+  final bool Function() canFire;
+  final void Function() fire;
+
+  /// Spare Parts (the clans' card, GoblinMachine.kit): whether the hero may
+  /// buy a part now for [goblinPartPrice] coins (once a fight), and buying.
+  final bool Function() canBuyPart;
+  final void Function() buyPart;
 }
 
 /// Set by the fight screen while a fight with a people skill is open.
@@ -1110,6 +1144,28 @@ PeopleFightApi? peopleFightApi;
 /// screen writes it, the climb keeps it: TowerRun.goblinUses); null with
 /// no goblin fight since it was taken.
 int? peopleGoblinUsesLeft;
+
+/// The goblin's machine's parts as the last fight left them (rules 40; the
+/// fight screen writes it, the climb keeps it: TowerRun.goblinParts); null
+/// with no machine since it was taken.
+int? goblinPartsLeft;
+
+/// The coins the last fight's spare part cost; 0 with none.
+int goblinCoinsSpent = 0;
+
+/// [goblinCoinsSpent], taken (it is cleared).
+int takeGoblinSpent() {
+  final spent = goblinCoinsSpent;
+  goblinCoinsSpent = 0;
+  return spent;
+}
+
+/// [goblinPartsLeft], taken (it is cleared).
+int? takeGoblinParts() {
+  final left = goblinPartsLeft;
+  goblinPartsLeft = null;
+  return left;
+}
 
 /// The troll's sky as the last fight left it (night: true); the fight
 /// screen writes it, the climb keeps it (TowerRun.trollNight); null with no

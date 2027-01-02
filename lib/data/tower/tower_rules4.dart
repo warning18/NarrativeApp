@@ -287,6 +287,7 @@ List<TowerReward> _others(TowerRun run, {bool oaths = true}) => [
             // Rules 10's rare and fuse cards: never a Twin's.
             c.kind != TowerRewardKind.rare &&
             c.kind != TowerRewardKind.fuse &&
+            c.kind != TowerRewardKind.goblin &&
             (oaths || c.kind != TowerRewardKind.clanOath))
           c,
     ];

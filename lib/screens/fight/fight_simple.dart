@@ -541,6 +541,8 @@ extension _FightSimple on _FightScreenState {
       // now: the user found it split the screen; nothing else depends on it).
       if (fightSlantLine) FightSlantCut(midY: _farOf(box) + 26),
       ..._simplePlates(box, pad, dieZone, aimed, heroBlow, preview, items),
+      // The goblin's weapon beside the hero (2.10.567; goblin_machine.dart).
+      ..._goblinStage(box, pad),
       // Allies keep their thin line (no plate yet).
       for (final m in _party.where((m) => !m.isPlayer))
         _SimpleFollow(
@@ -1168,7 +1170,11 @@ extension _FightSimple on _FightScreenState {
                                         word: tr(ref, 'foe_flees_word'),
                                         tag: tr(ref, 'foe_fled_tag'),
                                         child: _HitFlash(
-                                            hp: e.currentHealth,
+                                            // The flash follows the bar: a
+                                            // blow held for its impact frame
+                                            // does not tint the foe early.
+                                            hp: _shownHp(
+                                                'e:${e.key}', e.currentHealth),
                                             child: _SceneFigure(
                                                 shadow:
                                                     !foePlaceOf(spots[i].stance)
@@ -1735,7 +1741,18 @@ extension _FightSimple on _FightScreenState {
                           ? null
                           : _plateNext(e),
                       statuses: [
-                        ..._oathFoeMarks(_plateStatuses(e.statusEffects)),
+                        ..._oathFoeMarks(
+                            _plateStatuses(_goblinMarksHeld.contains(e.key)
+                                ? [
+                                    for (final s in e.statusEffects)
+                                      if (!const {
+                                        StatusEffectType.poison,
+                                        StatusEffectType.weaken,
+                                        StatusEffectType.stun,
+                                      }.contains(s.type))
+                                        s
+                                  ]
+                                : e.statusEffects)),
                         ..._heritageFoeMarks(e),
                       ],
                       guard: e.guard,
@@ -1818,7 +1835,12 @@ extension _FightSimple on _FightScreenState {
                           ? (heroPreview?.healing ?? 0)
                           : 0,
                   statuses: [
-                    ..._plateStatuses(hero.statusEffects),
+                    ..._plateStatuses(_goblinMarksHeld.contains('hero')
+                        ? [
+                            for (final s in hero.statusEffects)
+                              if (s.type != StatusEffectType.poison) s
+                          ]
+                        : hero.statusEffects),
                     ..._oathHeroMarks(),
                     ..._heritageHeroMarks(),
                   ],
@@ -2958,6 +2980,26 @@ extension _FightSimple on _FightScreenState {
 
   String? _outcomeWord(_PartyMember a, _FacePreview? p, int heroBlow) {
     final face = _currentFaces[a.id];
+    // The goblin's own face is not the weapon: the line says what the face
+    // gives this turn ("Hit 6, +2 parts"), not the weapon's name.
+    // (Rules 40 set the face as its `_hit` record: the same face, as the
+    // rule itself reads it, _goblinAssemble.)
+    final ownId = face == null ? null : peopleBaseSkillId(face.linkedSkillID);
+    if (face != null &&
+        face.type == 'Skill' &&
+        ownId != null &&
+        peopleRuleOfSkillId(ownId) == PeopleRule.goblin &&
+        peopleFightApi?.state.machine != null) {
+      // The parts the goblin's own face gives with this machine's kit (a
+      // Bigger Magazine makes it three).
+      final gives = peopleFightApi!.state.machine!.facePartsOf(true);
+      final parts =
+          tr(ref, gives == 1 ? 'goblin_die_part_one' : 'goblin_die_parts')
+              .replaceAll('{n}', '$gives');
+      return heroBlow > 0
+          ? '${tr(ref, 'goblin_die_hit').replaceAll('{n}', '$heroBlow')}, $parts'
+          : parts;
+    }
     // The new dice's empty face (rules 28) says only that.
     if (face != null &&
         face.type == 'Skill' &&

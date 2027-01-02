@@ -116,7 +116,7 @@ extension _FightEffects on _FightScreenState {
   /// Pops [kind]'s word over [target]'s head, in the lettering the player
   /// chose; nothing with the fight's effects off.
   void _word(EffectWordKind kind, GlobalKey target,
-      {int delayMs = 0, bool beside = false}) {
+      {int delayMs = 0, bool beside = false, bool eager = false}) {
     if (!mounted || !_effectsOn) return;
     // The zone of whoever it is about (effectWordInZone): the hero's side
     // or the foes'.
@@ -125,6 +125,7 @@ extension _FightEffects on _FightScreenState {
         trFor(ref.read(appLanguageProvider), 'word_${kind.name}'), kind, target,
         delayMs: delayMs,
         beside: beside,
+        eager: eager,
         ally: ally,
         // The bigger words stand over the Tower's and the Descent's pages;
         // the story fight keeps its own.

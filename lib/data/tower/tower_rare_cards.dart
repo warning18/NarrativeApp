@@ -320,10 +320,12 @@ List<TowerReward> towerDealRareCards(
 bool towerFuseTaken(TowerRun run) => run.levelUps.values
     .any((cards) => cards.any((c) => c?.kind == TowerRewardKind.fuse));
 
-/// Whether [card] is one of rules 10's cards (kept by a reroll, never a
+/// Whether [card] is one of rules 10's cards, or the goblins' of rules 40 (kept by a reroll, never a
 /// Twin's).
 bool towerIsRareCard(TowerReward card) =>
-    card.kind == TowerRewardKind.rare || card.kind == TowerRewardKind.fuse;
+    card.kind == TowerRewardKind.rare ||
+    card.kind == TowerRewardKind.fuse ||
+    card.kind == TowerRewardKind.goblin;
 
 // ---------------------------------------------------------------------------
 // The fuse.

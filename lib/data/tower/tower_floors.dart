@@ -3,6 +3,7 @@
 // stream, so a floor's foes never depend on how the floors below it were
 // played.
 
+import '../../combat/goblin_machine.dart' show GoblinKit;
 import 'tower_oath_terms.dart' show TowerOathTerms;
 import 'tower_first_legate.dart' show towerFirstLegateScaleOf;
 import 'tower_upper_slope.dart' show towerUpperSlopeOf;
@@ -95,6 +96,9 @@ enum TowerStream {
   /// depth, descentCondition). Appended last, so every other stream keeps
   /// its draws.
   descentCondition,
+
+  /// The goblins' clan cards (rules 40, tower_goblin_offers.dart).
+  goblinOffer,
 }
 
 /// The stream [purpose] of floor [floor] in the run of [seed]. Mixed by
@@ -369,6 +373,10 @@ class TowerFloor {
           TowerOathTerms? oath,
           double foeHealthTimes = 1.0,
           int peopleGoblinUses = 0,
+          bool goblinMachine = false,
+          int goblinParts = 0,
+          GoblinKit goblinKit = const GoblinKit(),
+          int goblinCoins = 0,
           bool peopleTrollNight = false,
           int peopleVoidkinDebt = 0}) =>
       EncounterModifiers(
@@ -409,6 +417,10 @@ class TowerFloor {
         towerOath: oath,
         foeHealthTimes: foeHealthTimes,
         peopleGoblinUses: peopleGoblinUses,
+        goblinMachine: goblinMachine,
+        goblinParts: goblinParts,
+        goblinKit: goblinKit,
+        goblinCoins: goblinCoins,
         peopleTrollNight: peopleTrollNight,
         peopleVoidkinDebt: peopleVoidkinDebt,
         // A gentler start (tower_gentle_start.dart).

@@ -158,6 +158,7 @@ extension _SimFightPartyTurn on _SimFight {
                   _potionHeal + s.potionBonus + perks.potionBonus,
                   round: rounds + 1));
     }
+    _goblinTurn();
     int castOnceRaw() => _castSpellIfWorth(
           c,
           ens,
@@ -301,6 +302,8 @@ extension _SimFightPartyTurn on _SimFight {
     }
     // A sign's block for the whole party as the fight opens.
     if (rounds == 1) block += s.partyStartBlock;
+    block += goblinBlock;
+    goblinBlock = 0;
     // The round's best hit, what a Mirror sends back: the spell's so far
     // (it hits each enemy once), then the die's.
     bestHit = ens.fold<int>(0, (best, e) => max(best, e.damageThisRound));
@@ -719,6 +722,7 @@ extension _SimFightPartyTurn on _SimFight {
     );
     face = echoed(face);
     // The people skill (rules 39): its side or version, its rule played.
+    _goblinAssemble(face);
     final PeopleCast? peopleCast;
     (face, peopleCast) = _peopleCast(face);
     // The Writ (v1.212): every third round the skill faces fall silent.
@@ -1446,7 +1450,9 @@ extension _SimFightPartyTurn on _SimFight {
     overhealed(heal, current: currentOf(mended), full: maxOf(mended));
     mend(mended, heal);
     // The High Ground: what the face blocks, before the parry and the meter.
-    final faceBlock = highGround(result.blockAmount);
+    final faceBlock =
+        people?.machine?.guardOf(highGround(result.blockAmount)) ??
+            highGround(result.blockAmount);
     // A Defend face meets the strongest blow coming at it as a parry,
     // worth half again as much, instead of guarding the first to strike.
     var parried = false;

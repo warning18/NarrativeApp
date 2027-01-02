@@ -1,5 +1,8 @@
 import 'dart:async';
 import '../widgets/overlay_place.dart';
+import '../widgets/goblin_bench_layer.dart';
+import '../widgets/goblin_blow_clips.dart';
+import '../widgets/goblin_machine_bench.dart';
 import '../data/tower/tower_oath_terms.dart'
     show
         TowerOath,
@@ -265,6 +268,7 @@ part 'fight/fight_dice_rules.dart';
 part 'fight/fight_effects.dart';
 part 'fight/fight_effects_rows.dart';
 part 'fight/fight_heritage.dart';
+part 'fight/fight_goblin_bench.dart';
 part 'fight/fight_enemy_turn.dart';
 part 'fight/fight_goals.dart';
 part 'fight/fight_ground.dart';
@@ -283,6 +287,7 @@ part 'fight/fight_tower_panels.dart';
 part 'fight/fight_view.dart';
 part 'fight/fight_widgets.dart';
 part 'fight/fight_drawer.dart';
+part 'fight/fight_goblin.dart';
 part 'fight/fight_people.dart';
 
 const int _potionHealAmount = potionHealAmount;
@@ -579,6 +584,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The party's mana pool this fight -- seeded from the session, moved by
   /// Mana faces and casts, written back through `setMana` as it moves.
   int _mana = 0;
+
+  /// The mana the counter shows while the Ink Pump's jet is in the air (the
+  /// ink counts up on its impact frame); null: the real one.
+  int? _manaHold;
+
+  /// The foes whose poison, weaken and stun marks wait for the Stink Bomb's
+  /// burst (see fight_goblin.dart).
+  final Set<String> _goblinMarksHeld = {};
   int _maxMana = 0;
 
   /// The Drawer's core (drawer_core.dart): whether the hero pours a Mana

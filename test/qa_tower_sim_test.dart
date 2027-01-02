@@ -132,7 +132,10 @@ const _medianFloor = (min: 8, max: 16);
 // Carver, as a player cannot); the Carver's floor 20 with no unlocks
 // 22.9 -> 29.1% on 2,000 climbs, its top 1.1 -> 2.1%. Re-centred, as wide as
 // before (it was 0.18 to 0.28).
-const _floor20Pouches = (min: 0.26, max: 0.36);
+// Rules 40 (the goblin's machine): the top of the band 0.36 -> 0.38, the
+// user's decision of 2 January 2027 (0.358 -> 0.372 on the guard seeds; on
+// 12,000 climbs 35.2 -> 36.4 %, the goblins alone 39.4 -> 45.2 %).
+const _floor20Pouches = (min: 0.26, max: 0.38);
 // v2.10.238, every calling open for good (the cleric and the ranger climb
 // with no unlocks; their foes and health an unlock retuned for the 2% cap):
 // with the floor events off, floor 20 on the guard seeds 0.086, over the
@@ -218,7 +221,11 @@ const _topNone = (min: 0.0, max: 0.04);
 // its centre before rules 31 (the dice of 2.10.489 and the weather of 495
 // were meant to lift it, the user's targets of 25 December). Centred on 24 %,
 // as wide as before (it was 0.13 to 0.23).
-const _topAllPouches = (min: 0.19, max: 0.29);
+// 2 January 2027, rules 40 (the goblins' machine): the user's decision, "release
+// the Goblins with the 30% limit". Every unlock's top is 29.3 % on this file's
+// 1,000 seeds, and 28.0 -> 29.1 % on 12,000 climbs (QA agreed in writing): the
+// maximum goes from 0.29 to 0.30 (the minimum stays).
+const _topAllPouches = (min: 0.19, max: 0.30);
 
 /// The seeds the top with every unlock is read on: two standard deviations
 /// are 2.7 points there, inside the band's 5 (2,000 seeds: 1.9 points, for

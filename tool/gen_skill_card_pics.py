@@ -83,8 +83,10 @@ def main():
             os.remove(os.path.join(out_dir, f))
     table = {}
     for sid in sorted(skills):
-        if people.match(sid) and os.path.exists(f'{out_dir}/{sid}.png'):
-            table[sid] = f'{sid}.png'
+        # The goblin's face on rules 40 (`_hit`) wears its weapon's.
+        pic = sid.removesuffix('_hit') if people.match(sid) else sid
+        if people.match(sid) and os.path.exists(f'{out_dir}/{pic}.png'):
+            table[sid] = f'{pic}.png'
             continue
         d = dump.get(sid)
         emb = f'assets/icons/skills/{sid}.png'

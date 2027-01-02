@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/goblin_machine.dart';
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/sim_combat.dart' as sim
     show debugPeopleStats;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
+import 'package:narrative_data_app/data/tower/tower_goblin_offers.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
@@ -39,6 +41,44 @@ void main() {
       m['damageMod'] = int.parse(f[1]);
       m['damageMultiplier'] = double.parse(f[2]);
       data.skills[f[0]] = m;
+    }
+    // The goblin's machine (rules 40): RGAT the parts the bot fires at, RGMAX
+    // the most, RGCUT the risk off, RGREAD=0 a bot that
+    // reads nothing, RGAT=9 by the situation, RGN the numbers
+    // (risk=0/5/...;hammer=...; an unnamed list keeps the first figure).
+    if (e['RGAT'] != null) simGoblinFireAt = int.parse(e['RGAT']!);
+    if (e['RGAT'] == '9') simGoblinSituation = true;
+    // RGOFF: the clans' cards dealt (ids, 'none'), RGCH their chance.
+    if (e['RGMAX'] != null || e['RGCUT'] != null) {
+      simGoblinKit = GoblinKit(
+          maxParts: int.parse(e['RGMAX'] ?? '$goblinMaxParts'),
+          steadyHands: int.parse(e['RGCUT'] ?? '0'));
+    }
+    if (e['RGOFF'] != null) {
+      towerGoblinOffersOnly = e['RGOFF']!.split(',').toSet();
+    }
+    if (e['RGCH'] != null) towerGoblinOfferChance = double.parse(e['RGCH']!);
+    if (e['RGREAD'] == '0') simGoblinReads = false;
+    if (e['RGN'] != null) {
+      final set = {
+        for (final part in e['RGN']!.split(';'))
+          part.split('=').first: [
+            for (final v in part.split('=').last.split('/')) int.parse(v),
+          ],
+      };
+      final was = e['RGFIRST'] == '1' ? goblinFirstNumbers : goblinNumbers;
+      goblinNumbers = GoblinNumbers(
+        risk: set['risk'] ?? was.risk,
+        hammer: set['hammer'] ?? was.hammer,
+        arrow: set['arrow'] ?? was.arrow,
+        stink: set['stink'] ?? was.stink,
+        heal: set['heal'] ?? was.heal,
+        ink: set['ink'] ?? was.ink,
+        spell: set['spell'] ?? was.spell,
+        weaken: set['weaken']?.first ?? was.weaken,
+        hurt: set['hurt'] ?? was.hurt,
+        inkLost: set['inkLost'] ?? was.inkLost,
+      );
     }
     final out = StringBuffer();
     try {

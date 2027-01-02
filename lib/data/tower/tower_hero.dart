@@ -314,6 +314,8 @@ void towerApplyReward(SimCharacter hero, TowerReward reward, TowerData data,
     // (read from TowerRun.levelUps), nothing of the hero's; the fuse card
     // fuses its recipe's two skills.
     case TowerRewardKind.rare:
+    // The goblin's machine's cards, kept in TowerRun.goblinCards.
+    case TowerRewardKind.goblin:
       break;
     case TowerRewardKind.fuse:
       towerApplyFuse(hero, reward.id, data, merge: merge);
@@ -381,8 +383,15 @@ int _gearScore(String itemId, TowerData data) {
 /// technique, wherever a face holds it, becomes the skill of the people of
 /// [raceId] and the hero's calling ([peopleSkillFor]); a calling not built
 /// yet keeps its technique.
-void towerApplyPeopleSkill(SimCharacter hero, String raceId, TowerData data) {
-  final skill = peopleSkillFor(raceId, hero.professionId);
+///
+/// Rules 40 ([machine]): the goblin's face is its machine's record (`_hit`),
+/// whose name and words every page then shows; rules 39 keep the old ones.
+void towerApplyPeopleSkill(SimCharacter hero, String raceId, TowerData data,
+    {bool machine = false}) {
+  var skill = peopleSkillFor(raceId, hero.professionId);
+  if (machine && data.skills.containsKey('${skill}_hit')) {
+    skill = '${skill}_hit';
+  }
   if (skill == null || !data.skills.containsKey(skill)) return;
   final old =
       (data.races[raceId] as Map?)?['standardSkillID']?.toString() ?? '';
@@ -489,7 +498,7 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
         '${run.mergeRules ? '|merge' : ''}'
         '${run.emptyFace ? '|empty' : ''}'
         // The people skill the face takes (a calling's switch may hold it).
-        '${run.peopleSkills ? '|people:${peopleSkillFor(run.raceId, run.professionId)}' : ''}',
+        '${run.peopleSkills ? '|people:${peopleSkillFor(run.raceId, run.professionId)}' : ''}${run.goblinMachine ? '|machine' : ''}',
   ];
   final picksAt = <List<int>>[const []];
   // Rules 2 (tower_levelup_loot.dart): each floor's level from the Tower XP
@@ -562,7 +571,9 @@ SimCharacter towerHeroOf(TowerRun run, TowerData data) {
     // technique on the sixth face becomes the skill of the people and the
     // calling (the callings built so far), from the start, so every floor's
     // cards and placements read the face the fights play.
-    if (run.peopleSkills) towerApplyPeopleSkill(hero, run.raceId, data);
+    if (run.peopleSkills) {
+      towerApplyPeopleSkill(hero, run.raceId, data, machine: run.goblinMachine);
+    }
     // Rules 33: the hero weighs its ranked skills as the climb plays them.
     hero.rankFloor = run.rankFloor;
     // A clan sworn at the start: its oath on floor 0 (towerStart).

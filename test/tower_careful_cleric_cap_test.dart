@@ -100,6 +100,7 @@ void main() {
     // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
     // 617 / 59942.
     // Then the user's changes to the 25: was 565 / 59842.
-    expect(pin, (top: 559, floorSum: 59864));
+    // 2.10.570, rules 40 live (the goblin's machine): was 559 / 59864.
+    expect(pin, (top: 559, floorSum: 60096));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

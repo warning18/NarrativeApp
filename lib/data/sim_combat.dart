@@ -74,6 +74,7 @@ part 'sim_combat/sim_fight_party_turn.dart';
 part 'sim_combat/sim_fight_setup.dart';
 part 'sim_combat/sim_drawer_rime.dart';
 part 'sim_combat/sim_spell_cast.dart';
+part 'sim_combat/sim_goblin.dart';
 part 'sim_combat/sim_people.dart';
 
 /// A fight model for the in-app playthrough simulator: one simulated
@@ -1136,6 +1137,8 @@ class SimFightOutcome {
     this.healedBy = const {},
     this.recap,
     this.peopleGoblinUses,
+    this.goblinParts,
+    this.goblinSpent = 0,
     this.peopleTrollNight,
     this.peopleVoidkinDebt,
   });
@@ -1175,6 +1178,13 @@ class SimFightOutcome {
   /// The goblin's hammer's uses as the fight left them (rules 39), for the
   /// climb to carry; null with no goblin hammer.
   final int? peopleGoblinUses;
+
+  /// The goblin's machine's parts as the fight left them (rules 40), for
+  /// the climb to carry; null with no machine.
+  final int? goblinParts;
+
+  /// The coins its spare part cost.
+  final int goblinSpent;
 
   /// The troll's sky as the fight left it (rules 39; night when true), for
   /// the climb to carry; null with no troll sky.
@@ -1322,6 +1332,10 @@ SimFightOutcome simulateSimFight({
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
   int peopleGoblinUses = 0,
+  bool goblinMachineOn = false,
+  int goblinParts = 0,
+  GoblinKit goblinKit = const GoblinKit(),
+  int goblinCoins = 0,
   bool peopleTrollNight = false,
   int peopleVoidkinDebt = 0,
 }) {
@@ -1381,6 +1395,10 @@ SimFightOutcome simulateSimFight({
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
     peopleGoblinUses: peopleGoblinUses,
+    goblinMachineOn: goblinMachineOn,
+    goblinParts: goblinParts,
+    goblinKit: goblinKit,
+    goblinCoins: goblinCoins,
     peopleTrollNight: peopleTrollNight,
     peopleVoidkinDebt: peopleVoidkinDebt,
   ).._setup();

@@ -18,12 +18,19 @@ extension _SimPeople on _SimFight {
   /// variants among the skills the fight can cast (setup).
   void _peopleSetup(Map<String, dynamic> skills) {
     void open(String id, PeopleRule rule, {bool covered = false}) {
-      people =
-          PeopleFight(rule, calling: peopleCallingOfSkillId(id) ?? 'warrior')
-            ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
-            ..skyNight = rule == PeopleRule.troll && peopleTrollNight
-            ..debt = rule == PeopleRule.voidkin ? peopleVoidkinDebt : 0
-            ..covered = covered;
+      people = PeopleFight(rule,
+          calling: peopleCallingOfSkillId(id) ?? 'warrior')
+        ..goblinUses = rule == PeopleRule.goblin ? peopleGoblinUses : 0
+        ..skyNight = rule == PeopleRule.troll && peopleTrollNight
+        ..debt = rule == PeopleRule.voidkin ? peopleVoidkinDebt : 0
+        ..covered = covered
+        ..machine = rule == PeopleRule.goblin && goblinMachineOn
+            ? GoblinMachine(
+                calling: peopleCallingOfSkillId(id) ?? 'warrior',
+                parts: min(goblinParts, (simGoblinKit ?? goblinKit).maxParts),
+                kit: simGoblinKit ?? goblinKit,
+                coins: goblinCoins)
+            : null;
       for (final e in skills.entries) {
         if (e.key.startsWith('${id}_')) availableSkills[e.key] = e.value;
       }
@@ -32,8 +39,19 @@ extension _SimPeople on _SimFight {
     for (final id in c.diceSkillAssignments.values) {
       final rule = peopleRuleOfSkill(skills[id] as Map?);
       if (rule == null) continue;
-      open(id, rule);
+      open(peopleHeldSkillId(id), rule);
       return;
+    }
+    // A card covers the goblin's face: each face kept still adds a part.
+    if (goblinMachineOn) {
+      for (final id in c.unlockedSkillIds) {
+        if (peopleRuleOfSkill(skills[id] as Map?) != PeopleRule.goblin) {
+          continue;
+        }
+        if (peopleBaseSkillId(id) != peopleHeldSkillId(id)) continue;
+        open(peopleHeldSkillId(id), PeopleRule.goblin, covered: true);
+        return;
+      }
     }
     // A card covers the troll's face: its sky still turns, each turn.
     for (final id in c.unlockedSkillIds) {
@@ -377,6 +395,7 @@ extension _SimPeople on _SimFight {
   void _peopleSpellCast() {
     final p = people;
     if (p == null) return;
+    _peopleStat('tank', p.machine?.spellCast() ?? 0);
     if (p.mage && p.spellBonusPending > 0) {
       _peopleStat('spellBonus', p.spellBonusPending);
     }

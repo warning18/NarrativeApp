@@ -622,6 +622,9 @@ extension _FightDiceRules on _FightScreenState {
       if (_condition == BattlefieldCondition.highGround && block > 0) {
         block = (block * highGroundBlockMultiplier).round();
       }
+      if (actor.isPlayer) {
+        block = _people?.machine?.guardOf(block, peek: true) ?? block;
+      }
       previews[actor.id] = _FacePreview(
         result: result,
         target: target,

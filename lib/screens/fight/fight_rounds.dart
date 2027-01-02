@@ -39,7 +39,10 @@ extension _FightRounds on _FightScreenState {
           {bool count = true, bool noHealFaces = false}) =>
       healDealt(
         source: source,
-        raw: raw,
+        // The Healing Machine lends every heal of the hero's (rules 40).
+        raw: raw > 0 && actor.isPlayer && source != HealSource.potion
+            ? raw + (_people?.machine?.healLent ?? 0)
+            : raw,
         noHealFaces: noHealFaces,
         sky: _sky.healFactor,
         shrine: _condition == BattlefieldCondition.shrine,
@@ -784,6 +787,8 @@ extension _FightRounds on _FightScreenState {
       if (_condition == BattlefieldCondition.highGround && block > 0) {
         block = (block * highGroundBlockMultiplier).round();
       }
+      // The hammer's backfire halves the next guard (rules 40).
+      if (actor.isPlayer) block = _people?.machine?.guardOf(block) ?? block;
       // By day the troll's guard blocks more (rules 39).
       if (actor.isPlayer && face.type == 'Defend' && block > 0) {
         block += _people?.dayGuardNow ?? 0;

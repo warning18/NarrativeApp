@@ -167,6 +167,9 @@ class TowerRun {
     this.oathTerms = false,
     this.peopleSkills = false,
     this.goblinUses = 0,
+    this.goblinMachine = false,
+    this.goblinParts = 0,
+    this.goblinCards = const [],
     this.trollNight = false,
     this.voidkinDebt = 0,
     this.memory = const {},
@@ -466,6 +469,11 @@ class TowerRun {
       oathTerms: json['oathTerms'] == true,
       peopleSkills: json['peopleSkills'] == true,
       goblinUses: (json['goblinUses'] as num?)?.toInt() ?? 0,
+      goblinMachine: json['goblinMachine'] == true,
+      goblinParts: (json['goblinParts'] as num?)?.toInt() ?? 0,
+      goblinCards: [
+        for (final id in (json['goblinCards'] as List?) ?? const []) '$id',
+      ],
       trollNight: json['trollNight'] == true,
       voidkinDebt: (json['voidkinDebt'] as num?)?.toInt() ?? 0,
       memory: {
@@ -1066,6 +1074,17 @@ class TowerRun {
   /// fight's first swing is version [goblinUses] % 3 + 1. 0 with none.
   final int goblinUses;
 
+  /// Rules 40's goblins (goblin_machine.dart): the machine in place of the
+  /// versions, and its parts carried from fight to fight in the climb. A
+  /// climb or a descent begun on rules 40 or later; older saves keep the
+  /// versions.
+  final bool goblinMachine;
+  final int goblinParts;
+
+  /// The clans' cards its machine was given (tower_goblin_offers.dart), in
+  /// order: apart from [levelUps], for they come on top of a Level Up's card.
+  final List<String> goblinCards;
+
   /// The troll's sky, carried from fight to fight in the climb (the user's
   /// yes of 31 December 2026; people_core.dart): the next fight opens under
   /// it, night when true. A climb, and an older save, opens by day.
@@ -1383,6 +1402,8 @@ class TowerRun {
   /// [clearShortcut], [clearParley] and [clearStore] clear them.
   TowerRun copyWith({
     int? goblinUses,
+    int? goblinParts,
+    List<String>? goblinCards,
     bool? trollNight,
     int? voidkinDebt,
     int? floor,
@@ -1586,6 +1607,9 @@ class TowerRun {
         oathTerms: oathTerms,
         peopleSkills: peopleSkills,
         goblinUses: goblinUses ?? this.goblinUses,
+        goblinMachine: goblinMachine,
+        goblinParts: goblinParts ?? this.goblinParts,
+        goblinCards: goblinCards ?? this.goblinCards,
         trollNight: trollNight ?? this.trollNight,
         voidkinDebt: voidkinDebt ?? this.voidkinDebt,
         memory: memory ?? this.memory,
@@ -1783,6 +1807,9 @@ class TowerRun {
         if (oathTerms) 'oathTerms': true,
         if (peopleSkills) 'peopleSkills': true,
         if (goblinUses != 0) 'goblinUses': goblinUses,
+        if (goblinMachine) 'goblinMachine': true,
+        if (goblinParts != 0) 'goblinParts': goblinParts,
+        if (goblinCards.isNotEmpty) 'goblinCards': goblinCards,
         if (trollNight) 'trollNight': true,
         if (voidkinDebt != 0) 'voidkinDebt': voidkinDebt,
         if (memory.isNotEmpty)
@@ -2056,6 +2083,7 @@ TowerRun towerStart({
     clearStart: rules.clamp(1, towerRulesMax) >= towerClearStartRules,
     oathTerms: rules.clamp(1, towerRulesMax) >= towerOathTermsRules,
     peopleSkills: rules.clamp(1, towerRulesMax) >= towerPeopleSkillsRules,
+    goblinMachine: rules.clamp(1, towerRulesMax) >= towerGoblinMachineRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&
@@ -2214,6 +2242,8 @@ TowerRun towerAfterFight(
   int? rounds,
   FightRecap? recap,
   int? goblinUses,
+  int? goblinParts,
+  int goblinSpent = 0,
   bool? trollNight,
   int? voidkinDebt,
 }) {
@@ -2221,6 +2251,13 @@ TowerRun towerAfterFight(
   // The goblin's hammer (rules 39): its uses carried to the next fight.
   if (goblinUses != null && goblinUses != run.goblinUses) {
     run = run.copyWith(goblinUses: goblinUses);
+  }
+  // The goblin's machine (rules 40): its parts carried to the next fight.
+  if (goblinSpent > 0) {
+    run = run.copyWith(coins: max(0, run.coins - goblinSpent));
+  }
+  if (goblinParts != null && goblinParts != run.goblinParts) {
+    run = run.copyWith(goblinParts: goblinParts);
   }
   // The troll's sky (rules 39), carried to the next fight.
   if (trollNight != null && trollNight != run.trollNight) {
