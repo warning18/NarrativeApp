@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../screens/fight/fight_page_style.dart';
+import '../theme/palette.dart' show Palette;
 import 'goblin_blow_clips.dart';
 
 class GoblinMomentFx extends StatefulWidget {
@@ -133,7 +134,7 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
             shaderCallback: (r) => const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF)],
+                colors: [Palette.alpha00Paper100, Palette.white],
                 stops: [0, .16]).createShader(r),
             child: Image.asset(c.frames[i],
                 filterQuality: FilterQuality.none,
