@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../combat/dice_faces.dart' show isOpenSkillFace;
 import '../combat/gear_effects.dart' show ItemSet;
+import '../combat/goblin_device.dart';
 import '../models/ally_state.dart' show meetsItemStatRequirement;
 import '../combat/spec_variants.dart' show SpecVariantInfo;
 import '../combat/specialisations.dart' show SpecInfo;
@@ -106,7 +107,10 @@ double simSkillScore(Map<String, dynamic>? skill) {
   // A hit of the fight's small scale (stat_scale.md: about 3).
   const base = 3.0;
   final damage = mult <= 0 ? 0.0 : (base + mod) * max(1.0, mult) - base;
-  return damage + heal * 0.7 + (status ? 1 : 0);
+  // A Goblins' device (goblin_device.dart): what it does over its turns.
+  final device =
+      goblinDeviceOf(skill) == null ? 0.0 : goblinDeviceNumbers.worth;
+  return damage + heal * 0.7 + (status ? 1 : 0) + device;
 }
 
 /// The growth of one simulated character, in either [mode]: what waits

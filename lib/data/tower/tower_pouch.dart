@@ -614,7 +614,12 @@ TowerRun towerOpenPouch(TowerRun run, TowerData data, int index,
   // The goblins' clan card (rules 40), last, this clan's.
   final offer = run.table == TowerTableKind.levelUp
       ? [
-          ...towerDealRareCards(run, dealt.offer, built, data),
+          ...towerDealRareCards(
+              run,
+              towerGoblinDeviceIn(run, dealt.offer, built.unlockedSkillIds,
+                  pouch: index, pouches: pouches.length),
+              built,
+              data),
           if (towerGoblinOfferFor(run, pouch.id) case final card?) card,
         ]
       : dealt.offer;

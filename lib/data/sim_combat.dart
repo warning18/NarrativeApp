@@ -40,6 +40,7 @@ import '../combat/status_effect.dart';
 import '../combat/drawer_rime.dart';
 import '../combat/carver_bastion.dart';
 import '../combat/carver_core.dart';
+import '../combat/goblin_device.dart';
 import '../combat/people_core.dart';
 import '../combat/inker_core.dart';
 import '../combat/kindler_core.dart';
@@ -75,6 +76,7 @@ part 'sim_combat/sim_fight_setup.dart';
 part 'sim_combat/sim_drawer_rime.dart';
 part 'sim_combat/sim_spell_cast.dart';
 part 'sim_combat/sim_goblin.dart';
+part 'sim_combat/sim_goblin_device.dart';
 part 'sim_combat/sim_people.dart';
 
 /// A fight model for the in-app playthrough simulator: one simulated

@@ -159,6 +159,7 @@ extension _SimFightEnd on _SimFight {
     c.manaGained += manaGained;
     c.potionsUsed += potionsUsed;
     _goblinTakeBack();
+    _deviceTakeBack();
     return SimFightOutcome(
       won: won,
       rounds: rounds,

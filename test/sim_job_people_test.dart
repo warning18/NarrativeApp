@@ -1,17 +1,20 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narrative_data_app/combat/goblin_device.dart';
 import 'package:narrative_data_app/combat/goblin_machine.dart';
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/sim_combat.dart' as sim
     show debugPeopleStats;
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_goblin_offers.dart';
+import 'package:narrative_data_app/data/tower/tower_hero.dart' show towerHeroOf;
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
     show towerRulesLive;
 
+import 'support/goblin_devices.dart';
 import 'support/tower_data.dart';
 import 'support/tower_sweep.dart' show sweepClimb;
 
@@ -80,6 +83,7 @@ void main() {
         inkLost: set['inkLost'] ?? was.inkLost,
       );
     }
+    if (e['RDEV'] != null) devicesFromSpec(data.skills, e['RDEV']!);
     final out = StringBuffer();
     try {
       for (var s = s0; s < s0 + n; s++) {
@@ -101,7 +105,8 @@ void main() {
               progress:
                   e['RU'] == 'all' ? towerAllUnlocked : const TowerProgress());
           out.writeln('$s ${run.status == TowerStatus.won ? 1 : 0} '
-              '${run.floorReached} ${run.raceId} ${run.professionId}');
+              '${run.floorReached} ${run.raceId} ${run.professionId} '
+              '${towerHeroOf(run, data).unlockedSkillIds.any((id) => goblinDeviceOf(data.skills[id]) != null) ? 1 : 0}');
         }
       }
     } finally {

@@ -393,6 +393,7 @@ extension _SimPeople on _SimFight {
   /// A spell cast (rules 39): the mage's bonus and discount spent, its
   /// promise kept, the cleric's noted (PeopleFight.spellCast).
   void _peopleSpellCast() {
+    _deviceSpell();
     final p = people;
     if (p == null) return;
     _peopleStat('tank', p.machine?.spellCast() ?? 0);

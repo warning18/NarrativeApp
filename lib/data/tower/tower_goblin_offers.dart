@@ -12,6 +12,7 @@
 // Penitents are patient (steady hands, the tank), the Lantern Dominion builds
 // (the workshop, the tank). Every calling finds something at each.
 
+import '../../combat/goblin_device.dart';
 import '../../combat/goblin_machine.dart';
 import 'tower_floors.dart';
 import 'tower_levelup_loot.dart' show towerLevelUpsTaken;
@@ -165,4 +166,35 @@ TowerReward? towerGoblinOfferFor(TowerRun run, String clanId) {
   if (fits.isEmpty) return null;
   return TowerReward(TowerRewardKind.goblin,
       id: fits[pick % fits.length], clan: clanId);
+}
+
+/// The devices (goblin_device.dart, a proposal, switched off): a goblin's
+/// Level Up [offer], one of its skill cards now and then the calling's device
+/// in its place, until the climb holds it: in one [pouch] of the [pouches].
+List<TowerReward> towerGoblinDeviceIn(
+    TowerRun run, List<TowerReward> offer, Iterable<String> known,
+    {required int pouch, required int pouches}) {
+  final id = '${run.professionId}_goblin_device';
+  if (!goblinDevicesOn ||
+      goblinDeviceNumbers.chance <= 0 ||
+      !run.goblinMachine ||
+      run.raceId != 'dwarf' ||
+      known.contains(id) ||
+      offer.any((c) => c.id == id)) {
+    return offer;
+  }
+  final at = offer.indexWhere((c) => c.kind == TowerRewardKind.skill);
+  if (at < 0) return offer;
+  final random = towerRandom(
+      run.seed,
+      90000 + run.floor * 8 + towerLevelUpsTaken(run) % 7,
+      TowerStream.goblinOffer);
+  if (random.nextInt(100) >= goblinDeviceNumbers.chance) return offer;
+  if (random.nextInt(pouches) != pouch) return offer;
+  return [
+    for (var i = 0; i < offer.length; i++)
+      i == at
+          ? TowerReward(TowerRewardKind.skill, id: id, clan: offer[i].clan)
+          : offer[i],
+  ];
 }

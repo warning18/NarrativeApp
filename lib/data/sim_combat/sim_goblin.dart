@@ -29,6 +29,7 @@ extension _SimGoblin on _SimFight {
   void _goblinAssemble(DiceFaceResult face) {
     final m = people?.machine;
     if (m == null || spareTurn) return;
+    if (_deviceBuild(face)) return;
     final own = _peopleFace(face);
     final gained = m.assemble(ownFace: own);
     final meant = m.facePartsOf(own);

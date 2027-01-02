@@ -183,6 +183,7 @@ class _SimFight {
   /// The machine's turn and fight (sim_goblin.dart): its block, added once
   /// the round's own is set; the stats it lent.
   int goblinBlock = 0;
+  GoblinDevice? device;
   int goblinDamageLent = 0;
   int goblinDexLent = 0;
 
@@ -652,6 +653,7 @@ extension _SimFightRun on _SimFight {
         if (allDead()) return finish(true);
       }
       _companionsTurn();
+      _deviceTurn();
       final answered = _answerPartyTurn();
       if (answered != null) return answered;
       // Rime: a foe Frozen now is not frozen again next round.

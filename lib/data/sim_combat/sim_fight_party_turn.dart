@@ -476,11 +476,22 @@ extension _SimFightPartyTurn on _SimFight {
         ? simDieValue(c.diceFaces, c.diceSkillAssignments, skills,
             damage: c.baseDamage, caster: caster, maxHealth: c.maxHealth)
         : 0.0;
+    // A device that stands, hardly worn: its face is a plain hit.
+    bool fresh(DiceFaceResult f) =>
+        device != null &&
+        device!.turns <= 1 &&
+        _deviceOfFace(applyFaceAssignment(f, c.diceFaces[f.faceIndex],
+                c.diceSkillAssignments['${f.faceIndex}'])) !=
+            null;
     bool weak(DiceFaceResult f) =>
         rerollWeakFaces &&
-        simFaceValue(c.diceFaces, f.faceIndex, c.diceSkillAssignments, skills,
-                damage: c.baseDamage, caster: caster, maxHealth: c.maxHealth) <
-            mean;
+        (fresh(f) && c.baseDamage < mean ||
+            simFaceValue(
+                    c.diceFaces, f.faceIndex, c.diceSkillAssignments, skills,
+                    damage: c.baseDamage,
+                    caster: caster,
+                    maxHealth: c.maxHealth) <
+                mean);
     // A wind-up told that would cost a quarter of the health left: a guard or
     // a heal is sought, and kept.
     final braces = simWindUpReact > 0 &&
