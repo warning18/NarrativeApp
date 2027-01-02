@@ -448,12 +448,16 @@ void backfireFirstFrame() {
       await t.pumpWidget(fx(0));
       await t.pumpWidget(fx(1));
       await t.pump(const Duration(milliseconds: 40));
+      // Still the weapon (or the hammer) 200 ms in: frame 1 (and 2) of the
+      // small burst are the hammer's too (0 to 290 ms).
+      await t.pump(const Duration(milliseconds: 160));
       final assets = [
         for (final i in t.widgetList<Image>(find.byType(Image)))
           if (i.image is AssetImage) (i.image as AssetImage).assetName,
       ];
       expect(assets.contains(picture), own, reason: '$assets');
-      expect(assets.contains(backfireSmall.frames.first), !own,
+      expect(assets.contains(backfireSmall.frames[1]), !own, reason: '$assets');
+      expect(assets.contains(backfireSmall.frames[0]), false,
           reason: '$assets');
       await t.pump(const Duration(seconds: 2));
     });

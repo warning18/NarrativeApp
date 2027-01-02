@@ -145,7 +145,14 @@ class GoblinMomentFxState extends State<GoblinMomentFx>
   Widget _clipImage(GoblinBlowClip c, int i, Offset anchor,
       {bool flip = false, double opacity = 1}) {
     final s = c.onBench && _backfire ? widget.benchScale : 1.0;
-    if (_backfire && i == 0 && widget.ownFirstFrame) {
+    // The hammer shows on the first frame of the large burst, the first two
+    // of the medium and the first three of the small (until the smoke).
+    final hammerFrames = identical(c, backfireSmall)
+        ? 3
+        : identical(c, backfireMedium)
+            ? 2
+            : 1;
+    if (_backfire && i < hammerFrames && widget.ownFirstFrame) {
       // Not the hammer: the weapon itself, on the bench, as it was.
       return Positioned(
           left: anchor.dx - 48 * s,
