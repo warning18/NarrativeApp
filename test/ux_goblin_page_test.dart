@@ -14,6 +14,57 @@ import 'support/fight_stills.dart';
 import 'support/fonts.dart';
 
 void main() {
+  // The line under the die says the parts the face gives with the machine's
+  // kit: two, or three with a Bigger Magazine (the manager, 2 January 2027).
+  for (final (kit, n) in [
+    (const GoblinKit(), 2),
+    (const GoblinKit(biggerMagazine: true), 3),
+  ]) {
+    testWidgets('the die says +$n parts with this kit', (tester) async {
+      await tester.runAsync(loadAppFonts);
+      await tester.runAsync(loadPhoneSerif);
+      rootBundle.clear();
+      InkSprites.reset();
+      simpleFightPage = true;
+      addTearDown(() => simpleFightPage = false);
+      final scene = await openStill(
+          tester,
+          Still('gobdie', (s) async {}, floor: 12, runRules: 40, session: {
+            'raceId': 'dwarf',
+            'diceSkillAssignments': {
+              'qa_die': {'1': 'warrior_goblin_hammer_hit'}
+            }
+          }, faces: [
+            skillFace('warrior_goblin_hammer_hit')
+          ], foes: [
+            ('street_bandit', foe('street_bandit', health: 400)),
+            ('demon_imp', foe('demon_imp', health: 400))
+          ]),
+          AppLanguage.en,
+          '/tmp',
+          size: const Size(384, 832));
+      await scene.roll();
+      final api = peopleFightApi!;
+      api.state.machine =
+          GoblinMachine(calling: 'warrior', parts: 1, maxParts: 7, kit: kit);
+      (api.changes as ValueNotifier<int>).value++;
+      // A page redraw (an aim tap), as the real fight has its machine from
+      // the opening.
+      await tester.tap(find.byKey(const Key('enemy_slot_enemy_1')));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const Key('enemy_slot_enemy_0')));
+      await tester.pump(const Duration(milliseconds: 200));
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 250)));
+        await scene.tick(6);
+      }
+      expect(find.textContaining('+$n parts'), findsWidgets);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+  }
+
   testWidgets('the goblin bench stands beside the hero once it has a machine',
       (tester) async {
     await tester.runAsync(loadAppFonts);

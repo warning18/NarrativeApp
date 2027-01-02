@@ -2982,13 +2982,20 @@ extension _FightSimple on _FightScreenState {
     final face = _currentFaces[a.id];
     // The goblin's own face is not the weapon: the line says what the face
     // gives this turn ("Hit 6, +2 parts"), not the weapon's name.
+    // (Rules 40 set the face as its `_hit` record: the same face, as the
+    // rule itself reads it, _goblinAssemble.)
+    final ownId = face == null ? null : peopleBaseSkillId(face.linkedSkillID);
     if (face != null &&
         face.type == 'Skill' &&
-        peopleRuleOfSkillId(face.linkedSkillID) == PeopleRule.goblin &&
+        ownId != null &&
+        peopleRuleOfSkillId(ownId) == PeopleRule.goblin &&
         peopleFightApi?.state.machine != null) {
-      final parts = tr(ref,
-              goblinFaceParts == 1 ? 'goblin_die_part_one' : 'goblin_die_parts')
-          .replaceAll('{n}', '$goblinFaceParts');
+      // The parts the goblin's own face gives with this machine's kit (a
+      // Bigger Magazine makes it three).
+      final gives = peopleFightApi!.state.machine!.facePartsOf(true);
+      final parts =
+          tr(ref, gives == 1 ? 'goblin_die_part_one' : 'goblin_die_parts')
+              .replaceAll('{n}', '$gives');
       return heroBlow > 0
           ? '${tr(ref, 'goblin_die_hit').replaceAll('{n}', '$heroBlow')}, $parts'
           : parts;

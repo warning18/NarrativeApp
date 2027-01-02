@@ -16,7 +16,6 @@ isn't reconstructable from git history alone.
 - **Spare Parts:** a small chip beside the risk ("+1 part for 2 coins") buys a part, once a fight, when a clan's offer allows it.
 - **The goblin's workshop cards** on the Tower's offers show the machine's picture and one number at their foot, and promise no clan favour (they move no standing).
 - **On a small phone, or with large text,** the weapon is drawn smaller and lower, Trigger and the risk chip are shorter, and nothing of the bench covers a foe's feet, the hero's predicted health or its bar (a new guard measures it on 360x640 and 384x832, at normal and large text, with one and three foes). Trigger scales to fit instead of running off the page.
-- **Touches another session's area.** The Safety Filter's line was reworded ("you keep the shot's whole heal, never the enemies"), and new strings sit beside the goblin's own.
 - **What to try.** Play a goblin: assemble, read the card and the table, fire at 2 parts and at 7, take a backfire; buy a spare part; look at a workshop card on an offer; on a small phone with large text check that the weapon and its buttons stay off the foes' feet and the health.
 
 ## [2.10.569+1651]
