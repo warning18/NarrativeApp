@@ -75,3 +75,20 @@ card line each, EN/FR. Better names proposed for two.
 Notes: the mage’s weapon is the Flame Pump, but the tank is the mage’s ink
 (a spell is cast from it); keep "Ink Tank". Offers 4 to 8 are shown only to that
 calling. "Safety Sticker" and "Workshop Credit" of §5 are replaced.
+
+## 8. The Goblins' five devices (proposal, for 2.10.572; nothing wired)
+
+Inventors' humour, dry and short; no numbers (Core-2 sets them). A name and one
+sentence each, EN and FR. NBSP before `: ; ! ?`.
+
+| device | EN name — sentence | FR name — phrase |
+|---|---|---|
+| Steam Ram | **Steam Ram** — "A battering ram with a kettle for a heart: loud, but it does get there." | **Bélier à vapeur** — « Un bélier avec une bouilloire pour cœur\u00a0: bruyant, mais il arrive. » |
+| Clockwork Turret | **Clockwork Turret** — "It shoots by itself, on a schedule nobody has read." | **Tourelle mécanique** — « Elle tire toute seule, selon un horaire que personne n’a lu. » |
+| Clockwork Rat | **Clockwork Rat** — "A wind-up rat that runs at the enemy. Nobody asked where it goes after." | **Rat mécanique** — « Un rat à ressort qui fonce sur l’ennemi. Personne n’a demandé où il va ensuite. » |
+| Mending Arm | **Mending Arm** — "A spare arm that patches up whoever is near. It is not yours, and it apologises." | **Bras soigneur** — « Un bras de rechange qui rapièce celui qui est près. Il n’est pas à vous, et il s’excuse. » |
+| Lightning Coil | **Lightning Coil** — "A coil that keeps lightning. It was meant for a doorbell." | **Bobine à foudre** — « Une bobine qui garde la foudre. Elle était prévue pour une sonnette. » |
+
+Each sentence says what the device is, not what it does; the effects (the ram's
+push, the turret's shots, the rat's run, the arm's patch, the coil's charge)
+come from Core-2, and a second line will say them when they are set.
