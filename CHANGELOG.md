@@ -16,7 +16,7 @@ isn't reconstructable from git history alone.
 - **The fight page at a large text size:** the floor, the weather and "Foes strike first" keep their size and touch no foe's plate; "Tap to hurry" stays on one line clear of the floor's name; "Tap a foe to aim" stands under the "Foes strike first" tag.
 - **Weather never falls on cards, buttons or panels on the Level Up page:** rain, snow and leaves now pass behind Take and the cards.
 - **A tap that skips the goblin's shot** no longer also presses what is under it (it used to open a foe's panel).
-- **What to try.** Climb to floors 5, 15 and 25 (on a climb with no giant) and look at the halls; open the market; take a clan's gift and reach a door; play a fight at a large text size on a small phone; reach Level Up in the rain and in the snow; fire the goblin's machine and tap during the shot.
+- **What to try.** Fight floor 5's guardian and look at the halls around it, and at the pages around floors 15 and 25 (their giants keep their own fight pages); open the market; take a clan's gift and reach a door; play a fight at a large text size on a small phone; reach Level Up in the rain and in the snow; fire the goblin's machine and tap during the shot.
 
 ## [2.10.570+1652]
 
