@@ -10,6 +10,7 @@
 // QA_FEET_ALL=1 plays every group on every background;
 // QA_FEET_SHOTS=<folder> keeps the pictures.
 import 'dart:io';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,6 +44,32 @@ const _wallFoot = {
   'crown_vast': 418,
 };
 
+/// The older pictures (rows of 320, drawn to cover the page): floor 5's
+/// guardian and the Green Descent, with who stands there at the most. The
+/// Descent's floors run far back: their row is where the walls beside the
+/// path end, for the gardener the edge of his glade.
+const _older = <(String, int, bool, List<String>), int>{
+  ('tower_ward5', 5, false, ['brine_jack']): 223,
+  ('gen_d1', 7, true, ['cultist_acolyte', 'void_hound']): 150,
+  ('gen_d2', 12, true, ['descent_bone_keeper']): 150,
+  ('gen_d3', 13, true, ['cultist_acolyte', 'void_hound']): 150,
+  ('gen_d4', 19, true, ['cultist_acolyte', 'void_wisp', 'void_hound']): 150,
+  ('descent_gardener', 24, true, ['descent_gardener']): 190,
+};
+
+/// The causeway of the Descent's last halls runs over a void: its two edges,
+/// in columns of 180 at rows 150 and 220.
+const _causeway = ((40, 140), (15, 162));
+
+/// The giants' scenes: no floor line of their own, nobody over another.
+const _giants = [
+  (15, false, 'tower_lantern_giant'),
+  (20, false, 'claimant_morrow'),
+  (25, false, 'tower_banner_shroud'),
+  (30, false, 'void_sovereign'),
+  (18, true, 'descent_waking_finger'),
+];
+
 /// How far past the wall's foot the feet are at the least, in rows.
 const _inside = 8.0;
 
@@ -71,6 +98,73 @@ void main() {
     final box = e.renderObject! as RenderBox;
     return MatrixUtils.transformRect(
         box.getTransformTo(null), Offset.zero & box.size);
+  }
+
+  List<Rect> keyedRects(String start) => [
+        for (final e in find
+            .byWidgetPredicate((w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(start))
+            .evaluate())
+          rectOf(e),
+      ];
+
+  /// What lies over what, or off the page, among [parts].
+  List<String> tangled(String title, Map<String, Rect> parts, Size size) {
+    final out = <String>[];
+    final page = (Offset.zero & size).inflate(1);
+    final placed = parts.entries.toList();
+    for (final (i, a) in placed.indexed) {
+      if (page.expandToInclude(a.value) != page) {
+        out.add('$title: ${a.key} leaves the page (${a.value})');
+      }
+      for (final b in placed.skip(i + 1)) {
+        // The hero's plate is at his shoulder by design.
+        if ({a.key, b.key}.containsAll({'figure hero', 'plate hero'})) {
+          continue;
+        }
+        final over = a.value.intersect(b.value);
+        if (over.width > 1 && over.height > 1) {
+          out.add('$title: ${a.key} and ${b.key} share '
+              '${over.width.round()}x${over.height.round()}');
+        }
+      }
+    }
+    return out;
+  }
+
+  Rect dieRect() {
+    final row = find.byType(FightDieRow).evaluate().first;
+    final die = (row.widget as FightDieRow).dieSize;
+    return Rect.fromCenter(center: rectOf(row).center, width: die, height: die);
+  }
+
+  /// The page's figures, plates and die.
+  Map<String, Rect> partsOf(List<Rect> figures) => {
+        for (final (i, f) in figures.indexed) 'figure $i': f.deflate(1),
+        'figure hero': keyedRects('simple_hero').first,
+        for (final (i, e) in find.byType(FightFoePlate).evaluate().indexed)
+          'plate $i': rectOf(e),
+        'plate hero': rectOf(find.byType(FightHeroPlate).evaluate().first),
+        'die': dieRect(),
+      };
+
+  /// Who is not on the floor: [figures] by their feet, a flyer by its shadow.
+  List<String> offFloor(String title, List<Rect> figures, int wall,
+      double Function(double y) rowOf, double inside) {
+    final shadows = keyedRects('foe_ground_shadow');
+    final rows = [for (final f in figures) rowOf(f.bottom)];
+    final low = rows.where((r) => r >= wall + inside).length;
+    return [
+      // A shadow lies flat: its far edge is clear of the wall.
+      for (final s in shadows)
+        if (rowOf(s.top) < wall)
+          '$title: a shadow from row ${rowOf(s.top).round()}, '
+              'the wall ends at $wall',
+      if (low + shadows.length < figures.length)
+        '$title: ${figures.length - low - shadows.length} foe(s) off the floor '
+            '(${[for (final r in rows) r.round()]}, the wall ends at $wall)',
+    ];
   }
 
   for (final size in const [Size(360, 640), Size(384, 832)]) {
@@ -111,80 +205,109 @@ void main() {
               brutalPlateOf(asset)!.row +
               (y - back.top - floorY) * 360 / back.width;
 
-          final figures = {
-            for (final e in find
-                .byWidgetPredicate((w) =>
-                    w.key is ValueKey<String> &&
-                    (w.key! as ValueKey<String>)
-                        .value
-                        .startsWith('simple_foe_enemy_'))
-                .evaluate())
-              (e.widget.key! as ValueKey<String>).value: rectOf(e),
-          };
+          final figures = keyedRects('simple_foe_enemy_');
           if (figures.length != ids.length) {
             wrong.add('$title: ${figures.length} figures');
           }
-          // Who flies or floats stands by its shadow.
-          final shadows = [
-            for (final e
-                in find.byKey(const Key('foe_ground_shadow')).evaluate())
-              rectOf(e),
-          ];
-          final feet = {
-            for (final MapEntry(:key, :value) in figures.entries)
-              key: value.bottom,
-          };
-          final low = feet.values
-              .where((y) => rowOf(y) >= _wallFoot[plate]! + _inside)
-              .length;
-          // A shadow lies flat: its far edge is clear of the wall.
-          for (final s in shadows) {
-            if (rowOf(s.top) < _wallFoot[plate]!) {
-              wrong.add('$title: a shadow from row ${rowOf(s.top).round()}, '
-                  'the wall ends at ${_wallFoot[plate]}');
-            }
-          }
-          if (low + shadows.length < ids.length) {
-            wrong.add('$title: ${ids.length - low - shadows.length} foe(s) '
-                'off the floor (${[
-              for (final y in feet.values) rowOf(y).round()
-            ]}, the wall ends at ${_wallFoot[plate]})');
-          }
+          wrong
+            ..addAll(
+                offFloor(title, figures, _wallFoot[plate]!, rowOf, _inside))
+            ..addAll(tangled(title, partsOf(figures), size));
+        }
+      }
+      expect(wrong, isEmpty, reason: wrong.join('\n'));
+    }, timeout: const Timeout(Duration(minutes: 8)));
 
-          final parts = <String, Rect>{
-            for (final MapEntry(:key, :value) in figures.entries)
-              'figure $key': value.deflate(1),
-            'figure hero':
-                rectOf(find.byKey(const Key('simple_hero')).evaluate().first),
-            for (final (i, e) in find.byType(FightFoePlate).evaluate().indexed)
-              'plate $i': rectOf(e),
-            'plate hero': rectOf(find.byType(FightHeroPlate).evaluate().first),
-          };
-          final row = find.byType(FightDieRow).evaluate().first;
-          final die = (row.widget as FightDieRow).dieSize;
-          parts['die'] = Rect.fromCenter(
-              center: rectOf(row).center, width: die, height: die);
-          final page = (Offset.zero & size).inflate(1);
-          final placed = parts.entries.toList();
-          for (final (i, a) in placed.indexed) {
-            if (page.expandToInclude(a.value) != page) {
-              wrong.add('$title: ${a.key} leaves the page (${a.value})');
-            }
-            for (final b in placed.skip(i + 1)) {
-              // The hero's plate is at his shoulder by design.
-              if ({a.key, b.key}.containsAll({'figure hero', 'plate hero'})) {
-                continue;
-              }
-              final over = a.value.intersect(b.value);
-              if (over.width > 1 && over.height > 1) {
-                wrong.add('$title: ${a.key} and ${b.key} share '
-                    '${over.width.round()}x${over.height.round()}');
-              }
+    testWidgets('the older pictures: feet on the floor, $at', (tester) async {
+      rootBundle.clear();
+      InkSprites.reset();
+      final was = simpleFightPage;
+      simpleFightPage = true;
+      addTearDown(() => simpleFightPage = was);
+      final wrong = <String>[];
+      for (final MapEntry(key: (plate, floor, descent, ids), value: wall)
+          in _older.entries) {
+        final scene = await openStill(
+            tester,
+            Still('$at-$plate', (_) async {},
+                floor: floor,
+                descent: descent,
+                descentRun: descent,
+                faces: [attack()],
+                foes: [for (final id in ids) (id, foe(id, health: 90))]),
+            AppLanguage.fr,
+            shots ?? '',
+            size: size);
+        await scene.roll();
+        if (shots != null) await scene.shot('feet', ratio: 1);
+        expect(
+            _name(tester
+                .widget<FightPlateOverride>(
+                    find.byType(FightPlateOverride).first)
+                .asset),
+            plate);
+        final back = keyedRects('fight_backdrop').first;
+        // Drawn to cover the page, from its middle (fight_backdrop.dart).
+        final k = max(back.width / 180, back.height / 320);
+        double rowOf(double y) => 160 + (y - back.center.dy) / k;
+        double colOf(double x) => 90 + (x - back.center.dx) / k;
+        final figures = keyedRects('simple_foe_enemy_');
+        if (figures.length != ids.length) {
+          wrong.add('$plate: ${figures.length} figures');
+        }
+        wrong
+          ..addAll(offFloor(plate, figures, wall, rowOf, _inside / 2))
+          ..addAll(tangled(plate, partsOf(figures), size));
+        if (plate == 'gen_d4') {
+          final ((l1, r1), (l2, r2)) = _causeway;
+          for (final f in figures) {
+            final t = (rowOf(f.bottom) - 150) / 70;
+            final x = colOf(f.center.dx);
+            if (x < l1 + (l2 - l1) * t || x > r1 + (r2 - r1) * t) {
+              wrong.add('$plate: a foe stands over the void '
+                  '(column ${x.round()}, row ${rowOf(f.bottom).round()})');
             }
           }
         }
       }
       expect(wrong, isEmpty, reason: wrong.join('\n'));
-    }, timeout: const Timeout(Duration(minutes: 8)));
+    }, timeout: const Timeout(Duration(minutes: 4)));
+
+    // The small phone is the tight one; the tall one on QA_FEET_ALL.
+    if (!all && size.height > 700) continue;
+    testWidgets('the giants\' scenes: nobody over another, $at',
+        (tester) async {
+      rootBundle.clear();
+      InkSprites.reset();
+      final was = simpleFightPage;
+      simpleFightPage = true;
+      addTearDown(() => simpleFightPage = was);
+      final wrong = <String>[];
+      for (final (floor, descent, id) in _giants) {
+        final scene = await openStill(
+            tester,
+            Still('$at-$id', (_) async {},
+                floor: floor,
+                descent: descent,
+                descentRun: descent,
+                faces: [attack()],
+                foes: [(id, foe(id, health: 90))]),
+            AppLanguage.fr,
+            shots ?? '',
+            size: size);
+        await scene.roll();
+        if (shots != null) await scene.shot('giant', ratio: 1);
+        expect(keyedRects('colossus_scene_'), hasLength(1), reason: id);
+        wrong.addAll(tangled(
+            id,
+            {
+              'hero': keyedRects('colossus_hero').first,
+              'plate': keyedRects('enemy_slot_').first,
+              'die': dieRect(),
+            },
+            size));
+      }
+      expect(wrong, isEmpty, reason: wrong.join('\n'));
+    }, timeout: const Timeout(Duration(minutes: 4)));
   }
 }
