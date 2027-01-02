@@ -582,9 +582,7 @@ String _towerStandingShort(
     [
       for (final MapEntry(:key, :value) in after.entries)
         if (value != (before[key] ?? 0))
-          tr(ref, 'tower_standing_short')
-              .replaceAll('{clan}', tr(ref, 'tower_clan_short_$key'))
-              .replaceAll('{word}', tr(ref, 'tower_standing_word'))
+          tr(ref, 'tower_standing_notice_$key')
               .replaceAll('{from}', '${before[key] ?? 0}')
               .replaceAll('{to}', '$value'),
     ].join(' \u00b7 ');
