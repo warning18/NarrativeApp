@@ -247,9 +247,18 @@ void main() {
                 .asset),
             plate);
         final back = keyedRects('fight_backdrop').first;
-        // Drawn to cover the page, from its middle (fight_backdrop.dart).
+        // Drawn to cover the page, from its middle (fight_backdrop.dart); or
+        // laid by its floor, to width, as the new ones are.
+        final asset = tester
+            .widget<FightPlateOverride>(find.byType(FightPlateOverride).first)
+            .asset;
+        final laid = brutalPlateOf(asset);
+        final floorY = FightPlateImages.floorYs[asset];
         final k = max(back.width / 180, back.height / 320);
-        double rowOf(double y) => 160 + (y - back.center.dy) / k;
+        double rowOf(double y) => laid == null || floorY == null
+            ? 160 + (y - back.center.dy) / k
+            : (laid.row / laid.rows) * 320 +
+                (y - back.top - floorY) * 180 / back.width;
         double colOf(double x) => 90 + (x - back.center.dx) / k;
         final figures = keyedRects('simple_foe_enemy_');
         if (figures.length != ids.length) {
