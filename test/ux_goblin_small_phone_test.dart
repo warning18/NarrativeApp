@@ -141,6 +141,12 @@ void main() {
                 continue;
               }
               var r = tester.getRect(at);
+              // Trigger's tap area reaches 2 dp above its drawing and down
+              // over the risk chip: measure what is drawn.
+              if (key == 'goblin_trigger') {
+                r = tester.getRect(
+                    find.descendant(of: at, matching: find.byType(Container)));
+              }
               if (key == 'goblin_buy') {
                 r = tester.getRect(
                     find.descendant(of: at, matching: find.byType(Container)));

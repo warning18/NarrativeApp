@@ -100,6 +100,21 @@ void main() {
         findsNWidgets(7));
   });
 
+  testWidgets('a tap on the risk chip fires Trigger; Spare Parts keeps its own',
+      (t) async {
+    var fired = 0, bought = 0;
+    await t.pumpWidget(host(data(parts: 3, maxParts: 7),
+        buy: '+1 part, 2 coins',
+        onTrigger: () => fired++,
+        onBuy: () => bought++));
+    await t.tap(find.byKey(const Key('goblin_risk')));
+    expect(fired, 1);
+    expect(bought, 0);
+    await t.tap(find.byKey(const Key('goblin_buy')));
+    expect(fired, 1);
+    expect(bought, 1);
+  });
+
   testWidgets('the crossbow says arrows × damage, with no arrow mark',
       (t) async {
     await t.pumpWidget(host(
@@ -119,12 +134,19 @@ void main() {
     expect(find.bySemanticsLabel('+1 part, 2 coins'), findsOneWidget);
     final area = t.getRect(find.byKey(const Key('goblin_buy')));
     // Clear of Trigger, beside the risk chip.
-    expect(area.top,
-        greaterThan(t.getRect(find.byKey(const Key('goblin_trigger'))).bottom));
-    expect(area.left,
-        greaterThan(t.getRect(find.byKey(const Key('goblin_risk'))).right));
+    final drawn = t.getRect(find.descendant(
+        of: find.byKey(const Key('goblin_trigger')),
+        matching: find.byType(Container)));
+    expect(area.top, greaterThan(drawn.bottom));
+    expect(
+        area.left,
+        greaterThanOrEqualTo(
+            t.getRect(find.byKey(const Key('goblin_risk'))).right));
     await t.tap(find.byKey(const Key('goblin_buy')));
     expect(bought, 1);
+    // Trigger's tap area is at least 40 dp tall (the risk chip taps it too).
+    expect(t.getRect(find.byKey(const Key('goblin_trigger'))).height,
+        greaterThanOrEqualTo(40));
   });
 
   testWidgets(
@@ -228,7 +250,13 @@ void main() {
     // The pill stays inside the bench's width (no overflow, no wrap).
     final bench = t.getRect(find.byKey(const Key('goblin_bench')));
     expect(pill.right, lessThanOrEqualTo(bench.right));
-    expect(pill.height, 30);
+    expect(
+        t
+            .getRect(find.descendant(
+                of: find.byKey(const Key('goblin_trigger')),
+                matching: find.byType(Container)))
+            .height,
+        30);
     expect(find.text('Déclencher 40'), findsOneWidget);
   });
 
