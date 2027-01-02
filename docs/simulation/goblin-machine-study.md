@@ -81,6 +81,7 @@ climbs on both, so all of the change is the goblins'.
 |---|---|---|---|
 | New players who win, every people | 4.45 % | 4.6 % | 5 % |
 | New players who reach floor 20 | 35.2 % | 36.4 % | 36 -> **38 %** (the user, 2 January 2027) |
+| Wins with every unlock, every people | 28.0 % | 29.1 % | 29 %: **over, waits for the user** |
 | Careful mage | 25.1 % | 26.2 % | 26 -> **27 %** (the user, 2 January 2027) |
 | Careful cleric, 2,400 seeds | 23.3 % | 23.3 % | 27 % |
 
