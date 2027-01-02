@@ -156,7 +156,7 @@ void main() {
     expect(wrong, isEmpty, reason: wrong.join('\n'));
   });
 
-  testWidgets('Spare Parts has room for a finger, and never fires',
+  testWidgets('Spare Parts has room for a finger; the risk never fires',
       (tester) async {
     plain(tester);
     final wrong = <String>[];
@@ -171,6 +171,19 @@ void main() {
       }
       if (buy.overlaps(trigger)) wrong.add('$at: it lies on Trigger');
       final machine = peopleFightApi!.state.machine!;
+      // The risk is read before it is run: pressed, it may explain itself,
+      // never fire.
+      await tester.tap(find.byKey(const Key('goblin_risk')),
+          warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 400));
+      if (machine.lastShot != null) {
+        wrong.add('$at: the risk, pressed, fired the weapon');
+        continue;
+      }
+      if (find.byType(GoblinBenchCard).evaluate().isNotEmpty) {
+        await tester.tapAt(const Offset(4, 4));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
       await tester.tapAt(buy.bottomCenter - const Offset(0, 1));
       await tester.pump(const Duration(milliseconds: 100));
       if (machine.parts != 5 || machine.lastShot != null) {
