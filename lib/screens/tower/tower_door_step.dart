@@ -232,34 +232,35 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
           ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.only(right: 72, bottom: 8),
-              child: GestureDetector(
-                  key: const Key('tower_door_notice'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => towerDoorNotice.value = null,
-                  child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: inkBlack,
-                          border: Border.all(color: inkSlate),
-                          borderRadius: BorderRadius.circular(4)),
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 7),
-                          // One clan to a line, each line scaled down whole
-                          // if it must be (never two clans squeezed in one).
-                          child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (final line in note.split('\n'))
-                                  FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(line,
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(color: inkPaper))),
-                              ])))),
+              child: NoWeather(
+                  child: GestureDetector(
+                      key: const Key('tower_door_notice'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => towerDoorNotice.value = null,
+                      child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: inkBlack,
+                              border: Border.all(color: inkSlate),
+                              borderRadius: BorderRadius.circular(4)),
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 7),
+                              // One clan to a line, each line scaled down whole
+                              // if it must be (never two clans squeezed in one).
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (final line in note.split('\n'))
+                                      FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(line,
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: theme.textTheme.bodyMedium
+                                                  ?.copyWith(color: inkPaper))),
+                                  ]))))),
             ));
 
   void _take(int index) {

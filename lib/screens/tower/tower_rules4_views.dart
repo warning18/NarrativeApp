@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/stat_pick_text.dart' show statPickPreview;
@@ -65,7 +66,8 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
         ? null
         : statPickPreview(towerSessionOf(widget.run, widget.data), stat, 1,
             tower: true, items: widget.data.items);
-    return ListView(
+    return NoWeather(
+        child: ListView(
       key: const Key('tower_stat_choice'),
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
       children: [
@@ -151,7 +153,7 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
           ),
         ]),
       ],
-    );
+    ));
   }
 }
 
