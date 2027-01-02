@@ -64,7 +64,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(towerDoorNotice.value,
-        'Domaine\u00a0: Estime 0 → 1 \u00b7 Veille\u00a0: Estime 1 → 2');
+        'Domaine\u00a0: Estime 0 → 1\nVeille\u00a0: Estime 1 → 2');
     // A second door page opens while the first is still up: no error.
     towerDoorSlotOpened();
     await t.pump();

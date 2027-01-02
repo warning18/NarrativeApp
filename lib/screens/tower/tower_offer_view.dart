@@ -373,14 +373,14 @@ String? _towerToastShort;
 final ValueNotifier<String?> towerDoorNotice = ValueNotifier<String?>(null);
 int _towerDoorSlots = 0;
 
-/// The notice's lines joined by a dot: a line already there is not said
-/// twice.
+/// The notice's lines, one to a line (each clan on its own): a line already
+/// there is not said twice.
 String _towerJoinNotices(Iterable<String> lines) {
   final out = <String>[];
   for (final l in lines) {
     if (l.isNotEmpty && !out.contains(l)) out.add(l);
   }
-  return out.join(' \u00b7 ');
+  return out.join('\n');
 }
 
 /// Sets the door notice once the frame is built: a door page opens or closes
@@ -605,8 +605,8 @@ List<String> _towerStandingToast(
               '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
     ];
 
-/// The door page's line: each clan whose standing moved, short ("Crows:
-/// Standing 0 → 1"), joined by a dot.
+/// The door page's lines: each clan whose standing moved, short ("Crows:
+/// standing 0 → 1"), one to a line.
 String _towerStandingShort(
         WidgetRef ref, Map<String, int> before, Map<String, int> after) =>
     [
@@ -615,7 +615,7 @@ String _towerStandingShort(
           tr(ref, 'tower_standing_notice_$key')
               .replaceAll('{from}', '${before[key] ?? 0}')
               .replaceAll('{to}', '$value'),
-    ].join(' \u00b7 ');
+    ].join('\n');
 
 /// The standing line of a clan's card: "Standing 4/6" ([max] the oath's
 /// step of the run when the line is about the oath: 4 on a climb whose oath

@@ -244,14 +244,22 @@ class _TowerDoorStepState extends ConsumerState<TowerDoorStep>
                       child: Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 7),
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(note,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: theme.textTheme.bodyMedium
-                                      ?.copyWith(color: inkPaper)))))),
+                          // One clan to a line, each line scaled down whole
+                          // if it must be (never two clans squeezed in one).
+                          child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final line in note.split('\n'))
+                                  FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(line,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(color: inkPaper))),
+                              ])))),
             ));
 
   void _take(int index) {
