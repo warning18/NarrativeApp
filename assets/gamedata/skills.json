@@ -4094,7 +4094,7 @@
     "rarity": "uncommon",
     "requiredSkillID": "",
     "isUnlocked": false,
-    "description": "A plain hit that adds 2 parts to your machine.",
+    "description": "A plain hit that adds 2 parts to your machine, 3 with a Bigger Magazine.",
     "healAmount": 0,
     "damageMod": 0,
     "damageMultiplier": 1.0,
@@ -4104,7 +4104,7 @@
     "alignment": "",
     "vfx": "heavy_slash",
     "name_fr": "Arbalète auto",
-    "description_fr": "Un coup simple qui ajoute 2 composants à votre machine.",
+    "description_fr": "Un coup simple qui ajoute 2 composants à votre machine, 3 avec un Grand chargeur.",
     "battleMessage_fr": "Deux composants s’emboîtent.",
     "peopleSkill": "goblin"
   },
