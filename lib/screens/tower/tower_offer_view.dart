@@ -308,7 +308,8 @@ void showTowerStandingToast(BuildContext context, String text,
   // The door page has its own slot above the doors: a notice never covers a
   // choice, so while it is up the short line goes there.
   if (_towerDoorSlots > 0 && short != null) {
-    towerDoorNotice.value = short;
+    towerDoorNotice.value =
+        _towerJoinNotices([towerDoorNotice.value ?? '', short]);
     return;
   }
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -372,24 +373,53 @@ String? _towerToastShort;
 final ValueNotifier<String?> towerDoorNotice = ValueNotifier<String?>(null);
 int _towerDoorSlots = 0;
 
+/// The notice's lines, one to a line (each clan on its own): a line already
+/// there is not said twice.
+String _towerJoinNotices(Iterable<String> lines) {
+  final out = <String>[];
+  for (final l in lines) {
+    if (l.isNotEmpty && !out.contains(l)) out.add(l);
+  }
+  return out.join('\n');
+}
+
+/// Sets the door notice once the frame is built: a door page opens or closes
+/// while another (fading out, or in) is still mounted, and its listener may
+/// not be told in the middle of a build.
+void _towerSetDoorNotice(String? Function() value) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    towerDoorNotice.value = value();
+  });
+  WidgetsBinding.instance.scheduleFrame();
+}
+
 /// A door page opened its slot: the toast showing or waiting (which it would
-/// have stood over) becomes the slot's line.
+/// have stood over) becomes the slot's line; those waiting too, all of them,
+/// joined (a player who moved two clans loses neither).
 void towerDoorSlotOpened() {
   _towerDoorSlots++;
-  final short = _towerToastShort ??
-      _towerToastWaiting.map((w) => w.$3).whereType<String>().lastOrNull;
-  if (short == null) return;
+  final shorts = [
+    if (_towerToastShort case final now?) now,
+    for (final w in _towerToastWaiting)
+      if (w.$3 case final next?) next,
+  ];
+  if (shorts.isEmpty) return;
   _towerToastShowing?.remove();
   _towerToastShowing = null;
   _towerToastShort = null;
   _towerToastWaiting.clear();
-  towerDoorNotice.value = short;
+  _towerSetDoorNotice(
+      () => _towerJoinNotices([towerDoorNotice.value ?? '', ...shorts]));
 }
 
-/// The door page closed: its slot and its line go.
+/// The door page closed: its slot and its line go (unless another door page
+/// opened meanwhile).
 void towerDoorSlotClosed() {
   _towerDoorSlots = math.max(0, _towerDoorSlots - 1);
-  if (_towerDoorSlots == 0) towerDoorNotice.value = null;
+  if (_towerDoorSlots == 0) {
+    _towerSetDoorNotice(
+        () => _towerDoorSlots == 0 ? null : towerDoorNotice.value);
+  }
 }
 
 /// How many standing toasts may wait behind the one showing.
@@ -575,8 +605,8 @@ List<String> _towerStandingToast(
               '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
     ];
 
-/// The door page's line: each clan whose standing moved, short ("Crows:
-/// Standing 0 → 1"), joined by a dot.
+/// The door page's lines: each clan whose standing moved, short ("Crows:
+/// standing 0 → 1"), one to a line.
 String _towerStandingShort(
         WidgetRef ref, Map<String, int> before, Map<String, int> after) =>
     [
@@ -585,7 +615,7 @@ String _towerStandingShort(
           tr(ref, 'tower_standing_notice_$key')
               .replaceAll('{from}', '${before[key] ?? 0}')
               .replaceAll('{to}', '$value'),
-    ].join(' \u00b7 ');
+    ].join('\n');
 
 /// The standing line of a clan's card: "Standing 4/6" ([max] the oath's
 /// step of the run when the line is about the oath: 4 on a climb whose oath

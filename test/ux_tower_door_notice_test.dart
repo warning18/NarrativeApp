@@ -38,6 +38,46 @@ void main() {
     expect(find.byKey(const Key('tower_standing_toast')), findsOneWidget);
     // The door page closes: its line goes.
     towerDoorSlotClosed();
+    await t.pump();
+    await t.pump();
+    expect(towerDoorNotice.value, isNull);
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets(
+      'two notices waiting are both said; a second door page does not '
+      'break the first', (t) async {
+    late BuildContext page;
+    await t.pumpWidget(
+        MaterialApp(home: Scaffold(body: Builder(builder: (context) {
+      page = context;
+      // A door page's own listener, built while another opens.
+      return ValueListenableBuilder<String?>(
+          valueListenable: towerDoorNotice,
+          builder: (_, v, __) => Text(v ?? '-'));
+    }))));
+    showTowerStandingToast(page, 'one', short: 'Domaine\u00a0: Estime 0 → 1');
+    showTowerStandingToast(page, 'two', short: 'Veille\u00a0: Estime 1 → 2');
+    await t.pump(const Duration(milliseconds: 400));
+    // The first door page opens: both lines, joined.
+    towerDoorSlotOpened();
+    await t.pump();
+    await t.pump();
+    expect(towerDoorNotice.value,
+        'Domaine\u00a0: Estime 0 → 1\nVeille\u00a0: Estime 1 → 2');
+    // A second door page opens while the first is still up: no error.
+    towerDoorSlotOpened();
+    await t.pump();
+    await t.pump();
+    expect(t.takeException(), isNull);
+    // The first closes: the line stays for the second; the last clears it.
+    towerDoorSlotClosed();
+    await t.pump();
+    await t.pump();
+    expect(towerDoorNotice.value, isNotNull);
+    towerDoorSlotClosed();
+    await t.pump();
+    await t.pump();
     expect(towerDoorNotice.value, isNull);
     await t.pump(const Duration(seconds: 6));
   });
