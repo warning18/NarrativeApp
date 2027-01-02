@@ -1,7 +1,8 @@
-// QA: the goblin's weapon on its page (rules 40), in French with large text
-// on a small phone: everything to press stands inside the page and off the
-// hero's health, the card says what the weapon really gives and costs, and a
-// workshop card promises no clan favour (it gives none).
+// UX: the goblin's weapon on its page, in French, at the normal and the large
+// text size, on a small (360 x 640) and a tall (384 x 832) phone, with one and
+// three foes: the weapon, Trigger and the risk stand below the foes' feet (their
+// contact shadows too) and off the hero's predicted health, and the squares
+// stand above the health bar.
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -29,8 +30,8 @@ void main() {
   setUpAll(loadAppFonts);
 
   /// A goblin's fight with [parts] on the bench.
-  Future<Scene> bench(
-      WidgetTester tester, String calling, int parts, int foes) async {
+  Future<Scene> bench(WidgetTester tester, String calling, int parts, int foes,
+      Size size) async {
     final face = _faces[calling]!;
     final scene = await openStill(
         tester,
@@ -49,13 +50,14 @@ void main() {
               skillFace(face)
             ],
             foes: [
-              for (final id
-                  in ['street_bandit', 'demon_imp', 'harbor_rat'].take(foes))
+              for (final id in foes == 1
+                  ? ['harbor_rat']
+                  : ['street_bandit', 'demon_imp', 'harbor_rat'])
                 (id, foe(id, health: 90)),
             ]),
         AppLanguage.fr,
         '',
-        size: const Size(360, 640));
+        size: size);
     final api = peopleFightApi!;
     api.state.machine = GoblinMachine(
         calling: calling,
@@ -75,9 +77,15 @@ void main() {
     addTearDown(() => simpleFightPage = was);
   }
 
-  for (final scale in [1.0, 1.3]) {
-    testWidgets('weapon and Trigger clear of the foes and the health, x$scale',
-        (tester) async {
+  for (final (size, scale) in [
+    (const Size(360, 640), 1.0),
+    (const Size(360, 640), 1.3),
+    (const Size(384, 832), 1.0),
+    (const Size(384, 832), 1.3),
+  ]) {
+    testWidgets(
+        'weapon and Trigger clear of the foes and the health, '
+        '${size.width.round()}x${size.height.round()} x$scale', (tester) async {
       plain(tester);
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -86,7 +94,7 @@ void main() {
         for (final calling in _faces.keys) {
           for (final parts in [1, 7]) {
             final tag = '$calling, $parts part(s), $foes foe(s)';
-            await bench(tester, calling, parts, foes);
+            await bench(tester, calling, parts, foes, size);
             final hero = tester.getRect(find.byKey(const Key('simple_hero')));
             // The foes' feet and their contact shadows: the lowest point.
             var ground = 0.0;

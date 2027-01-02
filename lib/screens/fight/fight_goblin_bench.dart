@@ -94,13 +94,13 @@ extension _FightGoblinBench on _FightScreenState {
 
   /// What a shot adds to its figure, in words (the extras), without the
   /// headline; and what a backfire costs the hero.
-  List<String> _goblinExtraList(GoblinShot s) {
+  List<String> _goblinExtraList(GoblinShot s, {bool numbers = true}) {
     String t(String key, Object n) => tr(ref, key).replaceAll('{n}', '$n');
     String stat(String key, int n) => tr(ref, 'goblin_x_stat')
         .replaceAll('{s}', tr(ref, key))
         .replaceAll('{n}', '$n');
     return [
-      if (s.sweep > 0) t('goblin_x_sweep', s.sweep),
+      if (numbers && s.sweep > 0) t('goblin_x_sweep', s.sweep),
       if (s.breaksGuard) tr(ref, 'goblin_x_breaks_guard'),
       if (s.stuns) tr(ref, 'goblin_x_stuns'),
       if (s.spills) tr(ref, 'goblin_x_spills'),
@@ -108,21 +108,43 @@ extension _FightGoblinBench on _FightScreenState {
       if (s.weaken > 0) t('goblin_x_weaken', s.weaken),
       if (s.cleanses) tr(ref, 'goblin_x_cleanses'),
       if (s.block > 0) t('goblin_x_block', s.block),
-      if (s.spellBonus > 0) t('goblin_x_spell', s.spellBonus),
+      if (numbers && s.spellBonus > 0) t('goblin_x_spell', s.spellBonus),
       if (s.strength > 0) stat('strength_label', s.strength),
       if (s.dexterity > 0) stat('dexterity_label', s.dexterity),
       if (s.wisdom > 0) stat('wisdom_label', s.wisdom),
     ];
   }
 
-  /// What joins at [n] parts (3, 5 and 7): the extras it has and the step
-  /// before had not, as words; empty elsewhere.
+  /// The figures that grow with every part (the blow on the other foes, the
+  /// next spell's bonus), as words.
+  List<String> _goblinGrowing(GoblinShot s) {
+    String t(String key, Object n) => tr(ref, key).replaceAll('{n}', '$n');
+    return [
+      if (s.sweep > 0) t('goblin_x_sweep', s.sweep),
+      if (s.spellBonus > 0) t('goblin_x_spell', s.spellBonus),
+    ];
+  }
+
+  /// What a table row adds: at 3, 5 and 7 parts the extras it has and the
+  /// step before had not; on any row the growing figures that differ from the
+  /// row before (first seen, or changed). The figure the column already shows
+  /// (a pump's next spell when the ink is nothing yet) is not said twice.
   String _goblinGain(GoblinMachine m, int n) {
-    if (!goblinExtraAt.contains(n)) return '';
-    final before = _goblinExtraList(m.shotAt(n - 1, backfired: false)).toSet();
-    return _goblinExtraList(m.shotAt(n, backfired: false))
-        .where((w) => !before.contains(w))
-        .join(', ');
+    final joins = <String>[];
+    if (goblinExtraAt.contains(n)) {
+      final before =
+          _goblinExtraList(m.shotAt(n - 1, backfired: false), numbers: false)
+              .toSet();
+      joins.addAll(
+          _goblinExtraList(m.shotAt(n, backfired: false), numbers: false)
+              .where((w) => !before.contains(w)));
+    }
+    final prev = n > 1
+        ? _goblinGrowing(m.shotAt(n - 1, backfired: false)).toSet()
+        : <String>{};
+    joins.addAll(_goblinGrowing(m.shotAt(n, backfired: false))
+        .where((w) => !prev.contains(w)));
+    return joins.join(', ');
   }
 
   List<String> _goblinCostList(GoblinShot s) {
@@ -165,7 +187,12 @@ extension _FightGoblinBench on _FightScreenState {
               ? GoblinShotKind.spell
               : null
         );
-    final extras = _goblinExtraList(now);
+    // A pump whose figure is the next spell's bonus says it once, as the
+    // figure.
+    final extras = [
+      for (final e in _goblinExtraList(now))
+        if (!(now.headline.$1 == GoblinFigure.spell && e == spellLine)) e,
+    ];
     final costs = _goblinCostList(back);
     return [
       (
@@ -276,7 +303,9 @@ extension _FightGoblinBench on _FightScreenState {
     // The plate grows with the text size: the machine's foot stands as much
     // higher (a short screen; the taller screens have the room).
     final scaleUp = MediaQuery.textScalerOf(context).scale(10) / 10 - 1;
-    final lift = compact ? 48.0 + 30 * scaleUp.clamp(0.0, 0.6) : 57.0;
+    final lift = compact
+        ? 48.0 + 30 * scaleUp.clamp(0.0, 0.6)
+        : 57.0 + 30 * scaleUp.clamp(0.0, 0.3);
     final bottom = box.height - (plateBottom - (lift - 4) + below);
     final foes = _enemies;
     final spots = _foeSpots(box);
@@ -299,7 +328,11 @@ extension _FightGoblinBench on _FightScreenState {
                     onBuy: api.buyPart,
                     compact: compact,
                     left: plateLeft,
-                    bottom: compact ? bottom - GoblinBench.dropCompact : bottom,
+                    bottom: compact
+                        ? bottom - GoblinBench.dropCompact
+                        : bottom -
+                            (GoblinBench.tallShift +
+                                9 * GoblinBench.growOf(context)),
                     hero: hero,
                     foesAt: () => [
                           for (final (i, e) in foes.indexed)

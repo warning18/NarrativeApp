@@ -8,6 +8,17 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.570+1652]
+
+- **The goblin's machine.** A goblin hero now builds a weapon on the fight page: a hammer, a crossbow, a stink bomb, a healing machine or an ink pump, each its own picture that grows with every part. Each kept face adds parts; Trigger fires the machine, and the more parts, the bigger the shot and the higher the risk of a backfire (the risk chip shows it and counts up as parts click in).
+- **Tap the machine for what it does now, hold it for the whole table** (parts, figure and risk, with what joins at 3, 5 and 7 parts). The card and the table say only what is true: a healer's first part says "nothing yet", a backfire that costs all your ink says so, and a growing figure (the blow on the other foes, the next spell's bonus) is named on each row where it changes.
+- **The shot and the backfire are played:** the weapon swings, fires or bursts over the foes, the numbers land with it, and a backfire has its own small, medium and large moment ("Backfire!"). Reduce Motion shows the impact frame alone, and a tap skips the moment.
+- **Spare Parts:** a small chip beside the risk ("+1 part for 2 coins") buys a part, once a fight, when a clan's offer allows it.
+- **The goblin's workshop cards** on the Tower's offers show the machine's picture and one number at their foot, and promise no clan favour (they move no standing).
+- **On a small phone, or with large text,** the weapon is drawn smaller and lower, Trigger and the risk chip are shorter, and nothing of the bench covers a foe's feet, the hero's predicted health or its bar (a new guard measures it on 360x640 and 384x832, at normal and large text, with one and three foes). Trigger scales to fit instead of running off the page.
+- **Touches another session's area.** The Safety Filter's line was reworded ("you keep the shot's whole heal, never the enemies"), and new strings sit beside the goblin's own.
+- **What to try.** Play a goblin: assemble, read the card and the table, fire at 2 parts and at 7, take a backfire; buy a spare part; look at a workshop card on an offer; on a small phone with large text check that the weapon and its buttons stay off the foes' feet and the health.
+
 ## [2.10.569+1651]
 
 - **The foes stand in the room.** On the new backgrounds they stood on the line where the floor meets the far wall, as if pasted on it; they now stand on the floor itself, a quarter of the way towards you, in front of the stone hand of the Galleries and on the slabs of the Shaft and the Outer Wall, never on an edge or the void. Their names follow them; your place, your plate and the dice do not move, on small and large phones alike, with large text too. The guardian of floor 5 stands on its hall's floor the same way.

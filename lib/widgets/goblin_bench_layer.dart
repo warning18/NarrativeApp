@@ -87,10 +87,13 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
   Widget build(BuildContext context) {
     final d = widget.data;
     return LayoutBuilder(builder: (context, c) {
-      final pic =
-          widget.compact ? GoblinBench.pictureCompact : GoblinBench.picture;
-      final benchTop = c.maxHeight - widget.bottom - (pic + 14);
-      final foot = Offset(widget.left + pic / 2, benchTop + 14 + pic - 4);
+      final pic = GoblinBench.pictureOf(widget.compact);
+      final drop =
+          GoblinBench.dropOf(widget.compact, GoblinBench.growOf(context));
+      final tail = GoblinBench.tailOf(widget.compact);
+      final benchTop = c.maxHeight - widget.bottom - (pic + 14 + drop + tail);
+      final foot =
+          Offset(widget.left + pic / 2, benchTop + 14 + drop + pic - 4);
       // A tap anywhere ends the moment at once (it reaches what is under it).
       return Listener(
           behavior: HitTestBehavior.translucent,

@@ -256,6 +256,25 @@ class GoblinBench extends StatefulWidget {
   /// free top-left of the hero's plate), leaving the foes' feet clear.
   static const double dropCompact = 12;
 
+  /// A taller screen: the weapon is drawn at 56, stands 40 lower (the foes'
+  /// feet are lower than the old weapon's top), and the right-hand column 22.
+  static const double pictureTall = 56, dropTall = 40, tailTall = 22;
+
+  /// How much taller the bench box is than the old 96 + 14 + 10 one.
+  static const double tallShift = pictureTall + dropTall + tailTall - 96;
+
+  static double pictureOf(bool compact) =>
+      compact ? pictureCompact : pictureTall;
+  static double dropOf(bool compact, [double k = 0]) =>
+      compact ? dropCompact : dropTall + 9 * k;
+
+  /// 0 at the normal text size, 1 at x1.3 and over: how far the hero's plate
+  /// has grown (a taller screen: the bench stands higher, the column shrinks).
+  static double growOf(BuildContext context) =>
+      ((MediaQuery.textScalerOf(context).scale(10) / 10 - 1) / .3)
+          .clamp(0.0, 1.0);
+  static double tailOf(bool compact) => compact ? 0 : tailTall;
+
   /// The button's left edge: just off the mass (64 wide at most 4 parts).
   static const double pillLeft = 94;
   static const double pillLeftCompact = 66;
@@ -308,23 +327,27 @@ class _GoblinBenchState extends State<GoblinBench>
   Widget build(BuildContext context) {
     final d = widget.data;
     final lit = d.canFire && d.parts > 0;
-    final pic =
-        widget.compact ? GoblinBench.pictureCompact : GoblinBench.picture;
+    final pic = GoblinBench.pictureOf(widget.compact);
     final pill =
         widget.compact ? GoblinBench.pillLeftCompact : GoblinBench.pillLeft;
     // A short screen: the weapon stands lower, Trigger and the risk are a
     // little shorter and below the foes' feet (large text grows the plate).
-    final drop = widget.compact ? GoblinBench.dropCompact : 0.0;
-    final trigH = widget.compact ? 22.0 : 30.0;
-    final riskH = widget.compact ? 15.0 : 22.0;
-    final trigTop = widget.compact ? 14.0 + 18 : 14.0 + 24;
-    final riskTop = trigTop + trigH + (widget.compact ? 1 : 6);
+    final k = widget.compact ? 1.0 : GoblinBench.growOf(context);
+    final drop = GoblinBench.dropOf(widget.compact, k);
+    final tail = GoblinBench.tailOf(widget.compact);
+    // A taller screen at a large text size: the plate grows and the bench
+    // stands higher, so Trigger and the risk shrink toward the short screen's
+    // (k: 0 at the normal size, 1 at x1.3) and Trigger's top stays put.
+    final trigH = 30 - 8 * k;
+    final riskH = 22 - 7 * k;
+    final trigTop = widget.compact ? 14.0 + 18 : 14.0 + 24 + tail + 9 * k;
+    final riskTop = trigTop + trigH + (6 - 5 * k);
     const pipSize = 6.0, pipGap = 3.0;
     final pipsWidth = d.maxParts * pipSize + (d.maxParts - 1) * pipGap;
     return SizedBox(
         key: const Key('goblin_bench'),
         width: pill + 130,
-        height: pic + 14 + drop + (widget.pipsBelow ? 10 : 0),
+        height: pic + 14 + drop + tail + (widget.pipsBelow ? 10 : 0),
         child: Stack(clipBehavior: Clip.none, children: [
           // The squares, centred over the weapon (column 48).
           Positioned(
@@ -489,7 +512,7 @@ class _GoblinBenchState extends State<GoblinBench>
                                                   goblinRiskColour(shown))),
                                         ]));
                               }))),
-                  if (widget.compact && widget.buyLabel != null) ...[
+                  if (widget.buyLabel != null) ...[
                     const SizedBox(width: 4),
                     GestureDetector(
                         key: const Key('goblin_buy'),
@@ -526,36 +549,6 @@ class _GoblinBenchState extends State<GoblinBench>
                                         ]))))),
                   ],
                 ])),
-            if (widget.buyLabel case final label? when !widget.compact)
-              // A 40 dp tap area reaching up over the risk chip (not over
-              // Trigger); the drawn button is 16 dp, 4 dp clear of the plate.
-              Positioned(
-                  left: pill,
-                  top: 73,
-                  child: GestureDetector(
-                      key: const Key('goblin_buy'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: widget.onBuy,
-                      child: SizedBox(
-                          height: 40,
-                          child: Align(
-                              alignment: Alignment.bottomLeft,
-                              child: Container(
-                                  height: 16,
-                                  constraints:
-                                      const BoxConstraints(maxWidth: 128),
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 6),
-                                  decoration: BoxDecoration(
-                                      color: fxBacking,
-                                      border: Border.all(
-                                          color: Colors.white, width: 1),
-                                      borderRadius: BorderRadius.circular(4)),
-                                  alignment: Alignment.center,
-                                  child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(label,
-                                          style: fightText(10, fxPaper)))))))),
           ],
         ]));
   }

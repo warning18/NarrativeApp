@@ -89,8 +89,8 @@ void main() {
     expect(pips, findsNWidgets(4));
     final row = t.getRect(find.byKey(const Key('goblin_pips')));
     final bench = t.getRect(find.byKey(const Key('goblin_bench')));
-    // Centred over the picture's column 48.
-    expect(row.center.dx, closeTo(bench.left + GoblinBench.picture / 2, 1));
+    // Centred under the weapon's picture.
+    expect(row.center.dx, closeTo(bench.left + GoblinBench.pictureTall / 2, 1));
 
     await t.pumpWidget(host(data(parts: 7, maxParts: 7)));
     expect(
@@ -115,12 +115,14 @@ void main() {
     var bought = 0;
     await t.pumpWidget(host(data(parts: 3, maxParts: 7),
         buy: '+1 part, 2 coins', onBuy: () => bought++));
-    expect(find.text('+1 part, 2 coins'), findsOneWidget);
+    // A chip beside the risk ("+1", a coin, the price); its words are read out.
+    expect(find.bySemanticsLabel('+1 part, 2 coins'), findsOneWidget);
     final area = t.getRect(find.byKey(const Key('goblin_buy')));
-    expect(area.height, greaterThanOrEqualTo(40));
-    // Clear of Trigger's own tap area.
+    // Clear of Trigger, beside the risk chip.
     expect(area.top,
         greaterThan(t.getRect(find.byKey(const Key('goblin_trigger'))).bottom));
+    expect(area.left,
+        greaterThan(t.getRect(find.byKey(const Key('goblin_risk'))).right));
     await t.tap(find.byKey(const Key('goblin_buy')));
     expect(bought, 1);
   });

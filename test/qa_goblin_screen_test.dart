@@ -34,7 +34,9 @@ void main() {
   setUpAll(loadAppFonts);
 
   /// A goblin's fight with [parts] on the bench.
-  Future<Scene> bench(WidgetTester tester, String calling, int parts) async {
+  Future<Scene> bench(WidgetTester tester, String calling, int parts,
+      {Size size = const Size(360, 640),
+      List<String> foes = const ['street_bandit', 'demon_imp']}) async {
     final face = _faces[calling]!;
     final scene = await openStill(
         tester,
@@ -53,12 +55,11 @@ void main() {
               skillFace(face)
             ],
             foes: [
-              ('street_bandit', foe('street_bandit', health: 90)),
-              ('demon_imp', foe('demon_imp', health: 90)),
+              for (final id in foes) (id, foe(id, health: 90)),
             ]),
         AppLanguage.fr,
         '',
-        size: const Size(360, 640));
+        size: size);
     final api = peopleFightApi!;
     api.state.machine = GoblinMachine(
         calling: calling,
@@ -127,6 +128,65 @@ void main() {
       expect(wrong, isEmpty, reason: wrong.join('\n'));
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
+
+  testWidgets('Trigger leaves the foes their feet', (tester) async {
+    plain(tester);
+    final wrong = <String>[];
+    for (final size in const [Size(360, 640), Size(384, 832)]) {
+      for (final foes in [
+        ['harbor_rat'],
+        ['street_bandit', 'demon_imp'],
+      ]) {
+        await bench(tester, 'warrior', 4, size: size, foes: foes);
+        final trigger = tester.getRect(find.byKey(const Key('goblin_trigger')));
+        final figures = keyed((k) => k.startsWith('simple_foe_enemy_'));
+        expect(figures, findsNWidgets(foes.length));
+        for (var i = 0; i < foes.length; i++) {
+          final over = trigger.intersect(tester.getRect(figures.at(i)));
+          // The last two dp are the figure's own outline.
+          if (over.width > 1 && over.height > 2) {
+            wrong.add('${size.width.round()}x${size.height.round()}: Trigger '
+                'hides ${over.height.round()} dp of a foe of $foes');
+          }
+        }
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    expect(wrong, isEmpty, reason: wrong.join('\n'));
+  });
+
+  testWidgets('the Ink Pump\'s two parts: the spell bonus, said once',
+      (tester) async {
+    plain(tester);
+    final bonus = GoblinMachine(calling: 'mage', parts: 2)
+        .shotOf(backfired: false)
+        .spellBonus;
+    expect(bonus, greaterThan(0));
+    final scene = await bench(tester, 'mage', 2);
+    List<String> words() => [
+          for (final w in tester.widgetList<Text>(find.descendant(
+              of: find.byType(GoblinBenchCard), matching: find.byType(Text))))
+            w.data ?? w.textSpan?.toPlainText() ?? '',
+        ];
+    final machine = find.byKey(const Key('goblin_machine'));
+    await tester.tap(machine, warnIfMissed: false);
+    await scene.tick(8);
+    final card = words();
+    await tester.tapAt(const Offset(4, 4));
+    await scene.tick(8);
+    await tester.longPress(machine, warnIfMissed: false);
+    await scene.tick(8);
+    final table = words();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    expect(card.where((w) => w.contains('+$bonus')), hasLength(1),
+        reason: 'the card: $card');
+    final from = table.indexOf('2 composants');
+    final row = table.sublist(from, table.indexOf('3 composants'));
+    expect(row.join(' '), contains('+$bonus'),
+        reason: 'two parts give +$bonus on the next spell; the table: $row');
+  });
 
   testWidgets('the card and the table say what the weapon gives and costs',
       (tester) async {
