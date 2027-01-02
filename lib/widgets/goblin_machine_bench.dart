@@ -248,8 +248,13 @@ class GoblinBench extends StatefulWidget {
   /// The picture's square (art px = dp) and the column the mass is centred on.
   static const double picture = 96;
 
+  /// The picture's square on a short screen: the weapon stands between the
+  /// foes' feet and the hero's plate, touching neither (64, two thirds).
+  static const double pictureCompact = 64;
+
   /// The button's left edge: just off the mass (64 wide at most 4 parts).
   static const double pillLeft = 94;
+  static const double pillLeftCompact = 66;
 
   /// The widest the button may be: the room to its right at 360 dp.
   static const double maxPill = 140;
@@ -299,17 +304,24 @@ class _GoblinBenchState extends State<GoblinBench>
   Widget build(BuildContext context) {
     final d = widget.data;
     final lit = d.canFire && d.parts > 0;
+    final pic =
+        widget.compact ? GoblinBench.pictureCompact : GoblinBench.picture;
+    final pill =
+        widget.compact ? GoblinBench.pillLeftCompact : GoblinBench.pillLeft;
+    // A short screen: Trigger and the risk stand nearer the weapon's top.
+    final trigTop = widget.compact ? 14.0 + 8 : 14.0 + 24;
+    final riskTop = trigTop + 36;
     const pipSize = 6.0, pipGap = 3.0;
     final pipsWidth = d.maxParts * pipSize + (d.maxParts - 1) * pipGap;
     return SizedBox(
         key: const Key('goblin_bench'),
-        width: GoblinBench.pillLeft + 130,
-        height: GoblinBench.picture + 14 + (widget.pipsBelow ? 10 : 0),
+        width: pill + 130,
+        height: pic + 14 + (widget.pipsBelow ? 10 : 0),
         child: Stack(clipBehavior: Clip.none, children: [
           // The squares, centred over the weapon (column 48).
           Positioned(
-              left: GoblinBench.picture / 2 - pipsWidth / 2,
-              top: widget.pipsBelow ? 14 + GoblinBench.picture - 2 : 0,
+              left: pic / 2 - pipsWidth / 2,
+              top: widget.pipsBelow ? 14 + pic - 2 : 0,
               child: Row(key: const Key('goblin_pips'), children: [
                 for (var i = 0; i < d.maxParts; i++)
                   Padding(
@@ -322,7 +334,7 @@ class _GoblinBenchState extends State<GoblinBench>
               ])),
           // "+1" (or "+2") rising off the squares when a part clicks in.
           Positioned(
-              left: GoblinBench.picture / 2 - 14,
+              left: pic / 2 - 14,
               top: -14,
               child: IgnorePointer(
                   child: AnimatedBuilder(
@@ -344,8 +356,8 @@ class _GoblinBenchState extends State<GoblinBench>
           Positioned(
               left: 0,
               top: 14,
-              width: GoblinBench.picture,
-              height: GoblinBench.picture,
+              width: pic,
+              height: pic,
               child: KeyedSubtree(
                   key: widget.machineKey,
                   child: GestureDetector(
@@ -361,8 +373,8 @@ class _GoblinBenchState extends State<GoblinBench>
                             Widget img = Image.asset(_picture(d),
                                 filterQuality: FilterQuality.none,
                                 gaplessPlayback: true,
-                                width: GoblinBench.picture,
-                                height: GoblinBench.picture);
+                                width: pic,
+                                height: pic);
                             if (flash > 0) {
                               img = ColorFiltered(
                                   colorFilter: ColorFilter.mode(
@@ -378,8 +390,8 @@ class _GoblinBenchState extends State<GoblinBench>
           if (d.parts > 0) ...[
             // Trigger: flat red, the figure and what it is; dim when it cannot.
             Positioned(
-                left: GoblinBench.pillLeft,
-                top: 14 + 24,
+                left: pill,
+                top: trigTop,
                 child: Opacity(
                     opacity: lit ? 1 : .45,
                     child: GestureDetector(
@@ -427,8 +439,8 @@ class _GoblinBenchState extends State<GoblinBench>
                                     ])))))),
             // The risk: a pie and the percentage.
             Positioned(
-                left: GoblinBench.pillLeft,
-                top: 14 + 24 + 36,
+                left: pill,
+                top: riskTop,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(
                       key: const Key('goblin_risk'),
@@ -502,7 +514,7 @@ class _GoblinBenchState extends State<GoblinBench>
               // A 40 dp tap area reaching up over the risk chip (not over
               // Trigger); the drawn button is 16 dp, 4 dp clear of the plate.
               Positioned(
-                  left: GoblinBench.pillLeft,
+                  left: pill,
                   top: 73,
                   child: GestureDetector(
                       key: const Key('goblin_buy'),
