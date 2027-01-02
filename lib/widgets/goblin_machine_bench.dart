@@ -12,8 +12,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../combat/goblin_machine.dart' show goblinPartPrice;
 import '../screens/fight/fight_page_style.dart';
 import '../utils/game_icons.dart' show manaColor, manaIcon;
+import '../utils/pixel_icons/item_icons.dart' show ItemIcons;
+import '../utils/pixel_icons/pixel_icon.dart';
 
 /// What firing the weapon now gives, for the mark beside the figure.
 enum GoblinShotKind { damage, arrows, poison, heal, ink, spell }
@@ -86,7 +89,8 @@ class GoblinBenchData {
 
 /// The risk's colour: cream, amber from 20, red from 40.
 Color goblinRiskColour(int risk) => risk >= 40
-    ? fxRed
+    // Lightened: the plain red is hard to read as text on the dark chip.
+    ? Color.lerp(fxRed, Colors.white, .4)!
     : risk >= 20
         ? fxAffliction
         : fxPaper;
@@ -216,7 +220,12 @@ class GoblinBench extends StatefulWidget {
     this.machineKey,
     this.buyLabel,
     this.onBuy,
+    this.compact = false,
   });
+
+  /// A short screen: Spare Parts stands beside the risk chip, as "+1" and the
+  /// price, not under it (the stack stays clear of the hero's plate).
+  final bool compact;
 
   /// Spare Parts: a small button under the risk ("+1 part, 2 coins"), shown
   /// only while a part can be bought; null hides it.
@@ -379,74 +388,117 @@ class _GoblinBenchState extends State<GoblinBench>
                         onTap: lit ? widget.onTrigger : null,
                         child: Container(
                             height: 30,
+                            constraints: const BoxConstraints(
+                                maxWidth: GoblinBench.maxPill),
                             padding: const EdgeInsets.symmetric(horizontal: 9),
                             color: fxRed,
-                            child:
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                              // A figure of 0 is not shown (a pump's first
-                              // part may give only the spell bonus).
-                              Text(
-                                  d.needMoreText ??
-                                      (d.figure > 0
-                                          ? '${widget.trigger} ${d.figureText ?? d.figure}'
-                                          : widget.trigger),
-                                  style: fightText(14, Colors.white)),
-                              if (d.needMoreText == null &&
-                                  d.kind != GoblinShotKind.damage &&
-                                  !(d.kind == GoblinShotKind.arrows &&
-                                      d.figureText != null) &&
-                                  d.figure > 0) ...[
-                                const SizedBox(width: 5),
-                                GoblinKindMark(kind: d.kind),
-                                if (_bonusFits(context, d)) ...[
-                                  const SizedBox(width: 6),
-                                  Text('+${d.spellBonus}',
-                                      style: fightText(14, Colors.white)),
-                                  const SizedBox(width: 4),
-                                  const GoblinKindMark(
-                                      kind: GoblinShotKind.spell),
-                                ],
-                              ],
-                            ]))))),
+                            // Scaled down rather than cut at the page's edge
+                            // (French at a large text size).
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      // A figure of 0 is not shown (a pump's first
+                                      // part may give only the spell bonus).
+                                      Text(
+                                          d.needMoreText ??
+                                              (d.figure > 0
+                                                  ? '${widget.trigger} ${d.figureText ?? d.figure}'
+                                                  : widget.trigger),
+                                          style: fightText(14, Colors.white)),
+                                      if (d.needMoreText == null &&
+                                          d.kind != GoblinShotKind.damage &&
+                                          !(d.kind == GoblinShotKind.arrows &&
+                                              d.figureText != null) &&
+                                          d.figure > 0) ...[
+                                        const SizedBox(width: 5),
+                                        GoblinKindMark(kind: d.kind),
+                                        if (_bonusFits(context, d)) ...[
+                                          const SizedBox(width: 6),
+                                          Text('+${d.spellBonus}',
+                                              style:
+                                                  fightText(14, Colors.white)),
+                                          const SizedBox(width: 4),
+                                          const GoblinKindMark(
+                                              kind: GoblinShotKind.spell),
+                                        ],
+                                      ],
+                                    ])))))),
             // The risk: a pie and the percentage.
             Positioned(
                 left: GoblinBench.pillLeft,
                 top: 14 + 24 + 36,
-                child: Container(
-                    key: const Key('goblin_risk'),
-                    height: 22,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                        color: fxBacking,
-                        border:
-                            Border.all(color: fxPaper.withValues(alpha: .4)),
-                        borderRadius: BorderRadius.circular(6)),
-                    // Every part steps the risk up: the pie and the figure
-                    // count up to it, the chip swells as a part clicks in.
-                    child: AnimatedBuilder(
-                        animation: _pulse,
-                        builder: (context, child) => Transform.scale(
-                            scale: 1 + .16 * sin(pi * _pulse.value.clamp(0, 1)),
-                            child: child),
-                        child: TweenAnimationBuilder<double>(
-                            tween: Tween(end: d.riskNow.toDouble()),
-                            duration: const Duration(milliseconds: 380),
-                            curve: Curves.easeOut,
-                            builder: (context, v, _) {
-                              final shown = v.round();
-                              return Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    GoblinRiskPie(
-                                        risk: shown,
-                                        atLeast: d.parts > 0 ? 4 : 0),
-                                    const SizedBox(width: 6),
-                                    Text('$shown%',
-                                        style: fightText(
-                                            13, goblinRiskColour(shown))),
-                                  ]);
-                            })))),
-            if (widget.buyLabel case final label?)
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                      key: const Key('goblin_risk'),
+                      height: 22,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(
+                          color: fxBacking,
+                          border:
+                              Border.all(color: fxPaper.withValues(alpha: .4)),
+                          borderRadius: BorderRadius.circular(6)),
+                      // Every part steps the risk up: the pie and the figure
+                      // count up to it, the chip swells as a part clicks in.
+                      child: AnimatedBuilder(
+                          animation: _pulse,
+                          builder: (context, child) => Transform.scale(
+                              scale:
+                                  1 + .16 * sin(pi * _pulse.value.clamp(0, 1)),
+                              child: child),
+                          child: TweenAnimationBuilder<double>(
+                              tween: Tween(end: d.riskNow.toDouble()),
+                              duration: const Duration(milliseconds: 380),
+                              curve: Curves.easeOut,
+                              builder: (context, v, _) {
+                                final shown = v.round();
+                                return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      GoblinRiskPie(
+                                          risk: shown,
+                                          atLeast: d.parts > 0 ? 4 : 0),
+                                      const SizedBox(width: 6),
+                                      Text('$shown%',
+                                          style: fightText(
+                                              13, goblinRiskColour(shown))),
+                                    ]);
+                              }))),
+                  if (widget.compact && widget.buyLabel != null) ...[
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                        key: const Key('goblin_buy'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.onBuy,
+                        child: Semantics(
+                            label: widget.buyLabel,
+                            button: true,
+                            excludeSemantics: true,
+                            child: Container(
+                                height: 22,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                                decoration: BoxDecoration(
+                                    color: fxBacking,
+                                    border: Border.all(
+                                        color: Colors.white, width: 1),
+                                    borderRadius: BorderRadius.circular(6)),
+                                alignment: Alignment.center,
+                                child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('+1', style: fightText(11, fxPaper)),
+                                      const SizedBox(width: 3),
+                                      PixelIcon(ItemIcons.pathFor('fate_coin'),
+                                          size: 12),
+                                      const SizedBox(width: 2),
+                                      Text('$goblinPartPrice',
+                                          style: fightText(11, fxPaper)),
+                                    ])))),
+                  ],
+                ])),
+            if (widget.buyLabel case final label? when !widget.compact)
               // A 40 dp tap area reaching up over the risk chip (not over
               // Trigger); the drawn button is 16 dp, 4 dp clear of the plate.
               Positioned(
@@ -557,58 +609,61 @@ class GoblinBenchCard extends StatelessWidget {
                             Text(h.$3, textAlign: TextAlign.right, style: dim)),
                   ])),
             for (final r in rows)
-              Container(
-                  color: r.lit ? fxBlood : null,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Column(children: [
-                    Row(children: [
-                      if (r.value2.isEmpty) ...[
-                        // Label column, then the figures and the effect lines,
-                        // all left-aligned on one edge.
-                        SizedBox(
-                            width: 112,
-                            child:
-                                Text(r.label, style: fightText(13, fxPaper))),
-                        Expanded(
-                            child: Text.rich(
-                                TextSpan(children: [
-                                  TextSpan(text: r.value),
-                                  if (r.mark != null)
-                                    WidgetSpan(
-                                        alignment: PlaceholderAlignment.middle,
-                                        child: Padding(
-                                            padding:
-                                                const EdgeInsets.only(left: 5),
-                                            child:
-                                                GoblinKindMark(kind: r.mark!))),
-                                ]),
-                                style:
-                                    fightText(13, r.lit ? fxWindUp : fxPaper)))
-                      ] else ...[
-                        Expanded(
-                            child:
-                                Text(r.label, style: fightText(13, fxPaper))),
-                        SizedBox(
-                            width: 70,
-                            child: Text(r.value,
-                                textAlign: TextAlign.right,
-                                style:
-                                    fightText(13, r.lit ? fxWindUp : fxPaper))),
-                        SizedBox(
-                            width: 56,
-                            child: Text(r.value2,
-                                textAlign: TextAlign.right,
-                                style:
-                                    fightText(13, r.lit ? fxWindUp : fxPaper))),
-                      ],
-                    ]),
-                    if (r.note.isNotEmpty)
-                      Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text('+ ${r.note}',
-                              style: fightText(11, fxAffliction))),
-                  ])),
+              _Reveal(
+                  lit: r.lit && heads != null,
+                  child: Container(
+                      color: r.lit ? fxBlood : null,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 2),
+                      child: Column(children: [
+                        Row(children: [
+                          if (r.value2.isEmpty) ...[
+                            // Label column, then the figures and the effect lines,
+                            // all left-aligned on one edge.
+                            SizedBox(
+                                width: 112,
+                                child: Text(r.label,
+                                    style: fightText(13, fxPaper))),
+                            Expanded(
+                                child: Text.rich(
+                                    TextSpan(children: [
+                                      TextSpan(text: r.value),
+                                      if (r.mark != null)
+                                        WidgetSpan(
+                                            alignment:
+                                                PlaceholderAlignment.middle,
+                                            child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                    left: 5),
+                                                child: GoblinKindMark(
+                                                    kind: r.mark!))),
+                                    ]),
+                                    style: fightText(
+                                        13, r.lit ? fxWindUp : fxPaper)))
+                          ] else ...[
+                            Expanded(
+                                child: Text(r.label,
+                                    style: fightText(13, fxPaper))),
+                            SizedBox(
+                                width: 70,
+                                child: Text(r.value,
+                                    textAlign: TextAlign.right,
+                                    style: fightText(
+                                        13, r.lit ? fxWindUp : fxPaper))),
+                            SizedBox(
+                                width: 56,
+                                child: Text(r.value2,
+                                    textAlign: TextAlign.right,
+                                    style: fightText(
+                                        13, r.lit ? fxWindUp : fxPaper))),
+                          ],
+                        ]),
+                        if (r.note.isNotEmpty)
+                          Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('+ ${r.note}',
+                                  style: fightText(11, fxAffliction))),
+                      ]))),
           ])))
         ]));
   }
@@ -644,3 +699,32 @@ Future<void> showGoblinBenchCard(
                         type: MaterialType.transparency, child: card))),
           ]);
         });
+
+/// Brings the table's lit row into view when the table opens (7 parts on a
+/// short phone: the row was below the fold).
+class _Reveal extends StatefulWidget {
+  const _Reveal({required this.lit, required this.child});
+  final bool lit;
+  final Widget child;
+
+  @override
+  State<_Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<_Reveal> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.lit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Scrollable.ensureVisible(context,
+              alignment: .5, duration: Duration.zero);
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

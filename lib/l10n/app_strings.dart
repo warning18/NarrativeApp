@@ -4384,8 +4384,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr: 'Filtre de sécurité',
   },
   'tower_goblin_safety_filter_text': {
-    AppLanguage.en: 'A backfire still heals you in full, never the enemies.',
-    AppLanguage.fr: 'Contrecoup\u00a0: soin complet, jamais aux ennemis.',
+    AppLanguage.en:
+        'A backfire still heals you the shot’s whole amount, never the enemies.',
+    AppLanguage.fr:
+        'Contrecoup\u00a0: vous gardez tout le soin du tir, jamais les ennemis.',
   },
   'tower_goblin_ink_tank_name': {
     AppLanguage.en: 'Ink Tank',
@@ -17970,6 +17972,34 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'goblin_g_poison': {
     AppLanguage.en: '{n} poison for {t} turns on all enemies',
     AppLanguage.fr: '{n} de poison pendant {t} tours sur tous les ennemis'
+  },
+  'goblin_g_damage_one': {
+    AppLanguage.en: '1 damage',
+    AppLanguage.fr: '1 dégât'
+  },
+  'goblin_g_arrows_one': {
+    AppLanguage.en: '1 arrow × {d}',
+    AppLanguage.fr: '1 flèche × {d}'
+  },
+  'goblin_g_poison_one': {
+    AppLanguage.en: '{n} poison for 1 turn on all enemies',
+    AppLanguage.fr: '{n} de poison pendant 1 tour sur tous les ennemis'
+  },
+  'goblin_nothing_yet': {
+    AppLanguage.en: 'nothing yet',
+    AppLanguage.fr: 'rien encore'
+  },
+  'goblin_x_sweep': {
+    AppLanguage.en: '{n} to the other enemies',
+    AppLanguage.fr: '{n} aux autres ennemis'
+  },
+  'goblin_c_ink_all': {
+    AppLanguage.en: 'you lose all your ink',
+    AppLanguage.fr: 'vous perdez toute votre encre'
+  },
+  'goblin_more_parts_many': {
+    AppLanguage.en: '{n} more parts',
+    AppLanguage.fr: '{n} composants de plus'
   },
   'goblin_g_heal': {AppLanguage.en: 'heals {n}', AppLanguage.fr: 'soigne {n}'},
   'goblin_g_ink': {AppLanguage.en: '{n} ink', AppLanguage.fr: '{n} d’encre'},

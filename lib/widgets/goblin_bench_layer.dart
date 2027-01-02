@@ -27,7 +27,11 @@ class GoblinBenchLayer extends StatefulWidget {
     this.pipsBelow = true,
     this.buyLabel,
     this.onBuy,
+    this.compact = false,
   });
+
+  /// A short screen (see [GoblinBench.compact]).
+  final bool compact;
 
   /// Spare Parts (the clan offer): the button's words, or null.
   final String? buyLabel;
@@ -114,6 +118,7 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
                     pipsBelow: widget.pipsBelow,
                     buyLabel: widget.buyLabel,
                     onBuy: widget.onBuy,
+                    compact: widget.compact,
                     machineKey: _machine,
                     onTrigger: () {
                       // The foe it lands on is where the aimed one stands now.

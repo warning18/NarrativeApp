@@ -266,8 +266,10 @@ void main() {
     expect(goblinRiskColour(19), fxPaper);
     expect(goblinRiskColour(20), fxAffliction);
     expect(goblinRiskColour(39), fxAffliction);
-    expect(goblinRiskColour(40), fxRed);
-    expect(goblinRiskColour(50), fxRed);
+    // Red, lightened so it reads as text on the dark chip.
+    final red = Color.lerp(fxRed, Colors.white, .4);
+    expect(goblinRiskColour(40), red);
+    expect(goblinRiskColour(50), red);
   });
 
   testWidgets('the table has column heads and notes what joins at 3 parts',

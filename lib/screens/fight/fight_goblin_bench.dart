@@ -51,7 +51,11 @@ extension _FightGoblinBench on _FightScreenState {
         spellBonus: kind == GoblinFigure.ink ? now.spellBonus : 0,
         // A weapon that does nothing yet says how many parts it lacks.
         needMoreText: m.parts > 0 && m.parts < m.minParts
-            ? tr(ref, 'goblin_more_parts')
+            ? tr(
+                    ref,
+                    m.minParts - m.parts == 1
+                        ? 'goblin_more_parts'
+                        : 'goblin_more_parts_many')
                 .replaceAll('{n}', '${m.minParts - m.parts}')
             : null,
         gainSerial: m.gainSerial,
@@ -70,12 +74,18 @@ extension _FightGoblinBench on _FightScreenState {
     }
 
     final (kind, figure) = s.headline;
+    // Nothing to give yet (a healer's first part): not "0 ink".
+    if (figure == 0) return tr(ref, 'goblin_nothing_yet');
     return switch (kind) {
-      GoblinFigure.damage => t('goblin_g_damage', {'n': figure}),
-      GoblinFigure.arrows =>
-        t('goblin_g_arrows', {'n': s.arrows, 'd': s.arrowDamage}),
-      GoblinFigure.poison =>
-        t('goblin_g_poison', {'n': figure, 't': s.poisonTurns}),
+      GoblinFigure.damage => t(
+          figure == 1 ? 'goblin_g_damage_one' : 'goblin_g_damage',
+          {'n': figure}),
+      GoblinFigure.arrows => t(
+          s.arrows == 1 ? 'goblin_g_arrows_one' : 'goblin_g_arrows',
+          {'n': s.arrows, 'd': s.arrowDamage}),
+      GoblinFigure.poison => t(
+          s.poisonTurns == 1 ? 'goblin_g_poison_one' : 'goblin_g_poison',
+          {'n': figure, 't': s.poisonTurns}),
       GoblinFigure.heal => t('goblin_g_heal', {'n': figure}),
       GoblinFigure.ink => t('goblin_g_ink', {'n': figure}),
       GoblinFigure.spell => t('goblin_g_spell', {'n': figure}),
@@ -90,6 +100,7 @@ extension _FightGoblinBench on _FightScreenState {
         .replaceAll('{s}', tr(ref, key))
         .replaceAll('{n}', '$n');
     return [
+      if (s.sweep > 0) t('goblin_x_sweep', s.sweep),
       if (s.breaksGuard) tr(ref, 'goblin_x_breaks_guard'),
       if (s.stuns) tr(ref, 'goblin_x_stuns'),
       if (s.spills) tr(ref, 'goblin_x_spills'),
@@ -122,7 +133,10 @@ extension _FightGoblinBench on _FightScreenState {
       if (s.aimLost > 0) t('goblin_c_aim', s.aimLost),
       if (s.selfPoison > 0) t('goblin_c_self_poison', s.selfPoison),
       if (s.foesHealed > 0) t('goblin_c_foes_healed', s.foesHealed),
-      if (s.inkLost > 0 && s.inkLost < 99) t('goblin_c_ink_lost', s.inkLost),
+      if (s.inkLost >= 99)
+        tr(ref, 'goblin_c_ink_all')
+      else if (s.inkLost > 0)
+        t('goblin_c_ink_lost', s.inkLost),
       if (s.strength < 0)
         tr(ref, 'goblin_c_stat')
             .replaceAll('{s}', tr(ref, 'strength_label'))
@@ -191,18 +205,34 @@ extension _FightGoblinBench on _FightScreenState {
 
   /// The table's figure: the headline's number; with poison, its turns too
   /// (at 2 and 5 parts they are all that grows).
-  String _goblinTableFigure(GoblinShot s) {
-    final (kind, figure) = s.headline;
+  String _goblinTableFigure(GoblinShot s, GoblinFigure kind) {
+    final figure = switch (kind) {
+      GoblinFigure.damage => s.damage,
+      GoblinFigure.arrows => s.arrows * s.arrowDamage,
+      GoblinFigure.poison => s.poison,
+      GoblinFigure.heal => s.heal,
+      GoblinFigure.ink => s.ink,
+      GoblinFigure.spell => s.spellBonus,
+    };
+    // The column is the weapon's own figure: a row that gives none yet is a
+    // dash (the next spell's bonus is in the "gains" note, not under Ink).
+    if (figure == 0) return '–';
     return kind == GoblinFigure.poison
         ? '$figure · ${s.poisonTurns}'
         : '$figure';
   }
 
+  /// The column's figure: what the weapon gives at its top (a healer's first
+  /// part gives nothing yet, yet its column is Heal).
+  GoblinFigure _goblinMainKind(GoblinMachine m) =>
+      m.shotAt(m.maxParts, backfired: false).headline.$1;
+
   List<GoblinBenchRow> _goblinTableRows(GoblinMachine m) => [
         for (var i = 1; i <= m.maxParts; i++)
           (
             label: _goblinPartsText(i),
-            value: _goblinTableFigure(m.shotAt(i, backfired: false)),
+            value: _goblinTableFigure(
+                m.shotAt(i, backfired: false), _goblinMainKind(m)),
             value2: '${m.riskAt(i)} %',
             note: _goblinGain(m, i),
             lit: i == m.parts,
@@ -212,7 +242,7 @@ extension _FightGoblinBench on _FightScreenState {
 
   /// The table's column heads: parts, what the figure is, the risk.
   (String, String, String) _goblinTableHeads(GoblinMachine m) {
-    final kind = m.shotOf(backfired: false).headline.$1;
+    final kind = _goblinMainKind(m);
     return (
       tr(ref, 'goblin_parts'),
       tr(ref, 'goblin_h_${kind.name}'),
@@ -243,7 +273,10 @@ extension _FightGoblinBench on _FightScreenState {
     // The machine's foot stands 57 dp over the plate's bottom edge (46 on a
     // short screen, where the squares go under it and Trigger stays clear of
     // the foes' feet); the picture's last three rows are under it.
-    final lift = compact ? 46.0 : 57.0;
+    // The plate grows with the text size: the machine's foot stands as much
+    // higher (a short screen; the taller screens have the room).
+    final scaleUp = MediaQuery.textScalerOf(context).scale(10) / 10 - 1;
+    final lift = compact ? 50.0 + 30 * scaleUp.clamp(0.0, 0.6) : 57.0;
     final bottom = box.height - (plateBottom - (lift - 4) + below);
     final foes = _enemies;
     final spots = _foeSpots(box);
@@ -264,6 +297,7 @@ extension _FightGoblinBench on _FightScreenState {
                             .replaceAll('{n}', '$goblinPartPrice')
                         : null,
                     onBuy: api.buyPart,
+                    compact: compact,
                     left: plateLeft,
                     bottom: bottom,
                     hero: hero,

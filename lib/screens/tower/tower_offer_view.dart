@@ -260,6 +260,12 @@ String towerClanName(WidgetRef ref, String clanId) =>
         ?.shortFor(ref.watch(appLanguageProvider)) ??
     clanId;
 
+/// Whether a card is a clan's gift that moves standings: a workshop card
+/// (the goblin's machines) carries a clan's name but moves none (QA, 2 January
+/// 2027: the page may not promise it).
+bool _gives(TowerReward reward) =>
+    reward.clan.isNotEmpty && reward.kind != TowerRewardKind.goblin;
+
 /// What a gift of [clanId] moves, clan by clan: "Crows +2 · Dominion +1 ·
 /// Vigil -1" (towerClanRipple).
 String _towerRippleLine(
@@ -826,7 +832,7 @@ Widget _styledCardFor(
       ? towerHeroOf(run, data).skillTiers[reward.id] ?? 0
       : 0;
   final t = towerCardText(ref, reward, tier: tier);
-  final gift = reward.clan.isNotEmpty;
+  final gift = _gives(reward);
   final skillLike = reward.kind == TowerRewardKind.skill ||
       reward.kind == TowerRewardKind.rankUp;
   final k = switch (reward.kind) {
@@ -1833,7 +1839,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       towerClans.contains(clanId) && (_oathStanding[clanId] ?? 0) < _oathStep;
 
   /// A clan's gift's words: what it moves and the clan's standing now.
-  String _withClan(TowerReward reward, String text) => reward.clan.isEmpty
+  String _withClan(TowerReward reward, String text) => !_gives(reward)
       ? text
       : [
           if (text.isNotEmpty) text,
@@ -2095,7 +2101,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ..._rankDie(reward),
       // A print gift's pill has no room for the stat its skill raises.
       if (towerPrintCardsOn &&
-          reward.clan.isNotEmpty &&
+          _gives(reward) &&
           reward.kind != TowerRewardKind.spell &&
           _nudgeOf(reward) != null)
         Text('+1 ${tr(ref, abilityAbbrevKey(_nudgeOf(reward)!))}',
@@ -2104,7 +2110,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ?.copyWith(fontWeight: FontWeight.w700)),
       // A print gift's pill says the clan and what it moves: the oath's pips
       // (or the rank once sworn) and the health line are said here.
-      if (towerPrintCardsOn && reward.clan.isNotEmpty) ...[
+      if (towerPrintCardsOn && _gives(reward)) ...[
         if (_oathPipsOf(ref, widget.run, widget.data, reward) case final pips?)
           Align(
               alignment: Alignment.centerLeft,
@@ -2129,7 +2135,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ],
       // A clan's card: its own standing is on its face (the pips, or the
       // rank once sworn); here only the other clans it moves, if any.
-      if (reward.clan.isNotEmpty)
+      if (_gives(reward))
         if (_towerRippleLine(ref, reward.clan, widget.run, widget.data,
                 others: true)
             case final others when others.isNotEmpty)
