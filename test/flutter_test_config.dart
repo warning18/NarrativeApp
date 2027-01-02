@@ -30,6 +30,8 @@ import 'package:narrative_data_app/providers/tutorial_provider.dart'
 import 'package:narrative_data_app/screens/intro_screen.dart'
     show introOnNewGame;
 import 'package:narrative_data_app/widgets/hero_anim.dart' show heroAnimOn;
+import 'package:narrative_data_app/widgets/tower_transition.dart'
+    show towerTransitionsOff;
 import 'package:narrative_data_app/widgets/journey_world_map.dart'
     show worldMoveTimeScale;
 import 'package:narrative_data_app/widgets/story_text.dart';
@@ -44,6 +46,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   worldMoveTimeScale = 0.3;
   // The hero's idle loop never settles: off, the still figure (test/ux_hero_anim_test.dart).
   heroAnimOn = false;
+  // The Tower's way between fights and fires (tower_transition.dart): its
+  // steps at zero, the flow as before (the transition's own test turns them
+  // on).
+  towerTransitionsOff = true;
   // A Tower climb on rules 1 loads as it was saved: many fixtures start one
   // (test/tower_old_rules_test.dart turns the app's retirement on).
   towerRetireOldRulesOn = false;

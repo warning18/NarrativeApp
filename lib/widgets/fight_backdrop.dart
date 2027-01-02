@@ -389,6 +389,9 @@ class _FightBackdropState extends State<FightBackdrop>
 
   @override
   Widget build(BuildContext context) {
+    if ((widget.plate, widget.plateFloorY) case (final p?, final y?)) {
+      FightPlateImages.floorYs[p] = y;
+    }
     return RepaintBoundary(
       child: CustomPaint(
         size: Size.infinite,
