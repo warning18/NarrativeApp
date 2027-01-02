@@ -180,6 +180,16 @@ const Map<String, FarFloor> _farFloor = {
   'crown_vast': (y: 178 / 320, left: 46 / 180, right: 134 / 180, three: null),
 };
 
+/// How far into the floor the foes stand: the share of the way from the
+/// plate's far floor line (the wall's foot) towards the hero's feet, by
+/// plate (its file name); [simpleStandDefault] for the others.
+const double simpleStandDefault = .25;
+const Map<String, double> _stand = {};
+
+/// The foes' share of the way into the floor on the plate at [asset].
+double simpleStandOf(String asset) =>
+    _stand[asset.split('/').last.replaceAll('.png', '')] ?? simpleStandDefault;
+
 /// The far floor of the plate at [asset] (its file name, no extension).
 FarFloor farFloorOf(String asset) =>
     _farFloor[asset.split('/').last.replaceAll('.png', '')] ?? _farDefault;
@@ -486,8 +496,8 @@ extension _FightSimple on _FightScreenState {
           top: -_cropOf(box),
           bottom: 0,
           // A brutalist plate lands its floor on the foes' feet.
-          child:
-              _buildBackdrop(veil: 0, plateFloorY: _farOf(box) + _cropOf(box))),
+          child: _buildBackdrop(
+              veil: 0, plateFloorY: _groundOf(box).wall + _cropOf(box))),
       if (_heritageSkyTint() case final tint?)
         Positioned(
             left: 0,
@@ -1190,6 +1200,19 @@ extension _FightSimple on _FightScreenState {
                                     foes: const [],
                                     height: heroH * .55)))))),
             w: 80),
+      // The drawn hero's contact shadow (the picture's own carries one).
+      if (native != null)
+        at(
+            box.width * .22,
+            feet + 2 * k,
+            IgnorePointer(
+                child: SizedBox(
+                    width: native.halfWidth * 2 * k * .84,
+                    height: 4 * k,
+                    child: CustomPaint(
+                        key: const Key('fight_contact_shadow'),
+                        painter: FightContactShadowPainter(px: k)))),
+            w: heroH * 1.2),
       at(
           box.width * .22,
           feet,
@@ -1215,6 +1238,7 @@ extension _FightSimple on _FightScreenState {
                                           k: k,
                                           still: _SceneFigure(
                                               asset: heroAsset,
+                                              shadow: false,
                                               k: k * native.scale)))))))),
           w: heroH * 1.2),
     ];
@@ -2364,23 +2388,36 @@ extension _FightSimple on _FightScreenState {
   /// The rows of sky cropped off the plate on a short screen.
   double _cropOf(Size box) => box.height < 700 ? 118.0 : 0.0;
 
-  /// The foes' feet line on this screen.
-  double _farOf(Size box) {
+  /// The foes' feet line on this screen: inside the floor, not on its far
+  /// edge (the user's note of 2 January 2027: on the new plates they stood on
+  /// the line where the floor meets the wall, as if pasted on it).
+  double _farOf(Size box) => _groundOf(box).feet;
+
+  /// Where the plate's far floor line (the wall's foot) lies on this screen,
+  /// and where the foes' feet stand: [simpleStandOf] of the way from that
+  /// line towards the hero's feet.
+  ({double wall, double feet}) _groundOf(Size box) {
     final crop = _cropOf(box);
+    final plate = _plateHere();
     final line = -crop +
-        (box.height + crop) * farFloorOf(_plateHere()).y -
+        (box.height + crop) * farFloorOf(plate).y -
         simpleFoeLiftOf(box.height) -
         _stepRoom[_stepNow];
-    // A plate whose floor line lies low (the wards' and bosses' older plates)
-    // would put the foes' feet level with the hero's head and the hero's plate
-    // (which stands 70 under the feet) behind the die strip: the foes' feet
-    // never stand lower than the hero's head + 16, the line Art's page plates
-    // already keep.
     final heroFeet = box.height -
         MediaQuery.paddingOf(context).bottom -
         _dieZoneOf(box) -
         _heroGapOf(box);
-    return min(line, heroFeet - 44 * _sceneScales(box).k + 16);
+    // The foes' feet never stand lower than the hero's head + 16 (the hero's
+    // plate stands 70 under them, and on a short screen would go behind the
+    // die strip).
+    final head = heroFeet - 44 * _sceneScales(box).k + 16;
+    final f = simpleStandOf(plate);
+    final feet = min(line + f * (heroFeet - line), head);
+    // Held up by the hero's head on a short screen: the floor line goes up
+    // instead (a fitted plate only: a covering one keeps its place), so the
+    // feet still stand inside the floor.
+    final wall = min(line, feet - f / (1 - f) * (heroFeet - feet));
+    return (wall: wall, feet: feet);
   }
 
   /// Whole device pixels per image pixel: the hero 0.8 and the foes 0.6 of
@@ -3268,18 +3305,16 @@ class _SceneFigure extends StatelessWidget {
             width: w,
             height: h,
             child: Stack(clipBehavior: Clip.none, children: [
-              // A soft shadow under the feet.
+              // Its contact shadow on the floor, in whole pixels.
               if (shadow)
                 Positioned(
-                    left: w * .1,
-                    width: w * .8,
-                    bottom: -3 * k / 2,
-                    height: 3 * k,
-                    child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                            color: Color(0x55000000),
-                            borderRadius:
-                                BorderRadius.all(Radius.elliptical(60, 20))))),
+                    left: w * .08,
+                    width: w * .84,
+                    bottom: -2 * k,
+                    height: 4 * k,
+                    child: CustomPaint(
+                        key: const Key('fight_contact_shadow'),
+                        painter: FightContactShadowPainter(px: k))),
               Positioned.fill(
                   child: heroBreathAssetOf(asset) != null
                       // The hero seen from behind breathes slowly (fight_hero_breath.dart);

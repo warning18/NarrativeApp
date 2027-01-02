@@ -8,6 +8,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/tower_brutal_plates.dart' show towerBrutalInk;
+
 /// How a foe's front view stands.
 enum FoeStance {
   /// On its feet (most foes): its spot on the far floor line, unchanged.
@@ -182,17 +184,48 @@ class FoeGroundShadow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: Container(
+        child: SizedBox(
           key: const Key('foe_ground_shadow'),
           width: width,
           height: width / 4,
-          decoration: BoxDecoration(
-            borderRadius:
-                BorderRadius.all(Radius.elliptical(width / 2, width / 8)),
-            color: Colors.black.withValues(alpha: 0.33),
-          ),
+          child:
+              CustomPaint(painter: FightContactShadowPainter(px: width / 12)),
         ),
       );
+}
+
+/// The shadow a figure casts where it touches the floor (the user's note of
+/// 2 January 2027: the foes had no shadow on the ground): a flat pixel
+/// ellipse in whole [px] steps, darker at its middle row, no soft halo.
+class FightContactShadowPainter extends CustomPainter {
+  const FightContactShadowPainter({required this.px});
+
+  /// One pixel of the figure, in dp.
+  final double px;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = math.max(1.0, px);
+    final rows = math.max(2, (size.height / step).round());
+    final h = size.height / rows;
+    final mid = (rows - 1) / 2;
+    for (var r = 0; r < rows; r++) {
+      // An ellipse's width at this row, in whole pixels.
+      final t = mid == 0 ? 0.0 : (r - mid) / (mid + .5);
+      final share = math.sqrt(math.max(0, 1 - t * t));
+      final w = (size.width * share / step).round() * step;
+      if (w <= 0) continue;
+      canvas.drawRect(
+          Rect.fromLTWH((size.width - w) / 2, r * h, w, h),
+          Paint()
+            ..isAntiAlias = false
+            ..color = towerBrutalInk.withValues(
+                alpha: (r - mid).abs() < .6 ? .5 : .36));
+    }
+  }
+
+  @override
+  bool shouldRepaint(FightContactShadowPainter old) => old.px != px;
 }
 
 /// Where each foe's plate goes, as its top-left corner: [preferred] (the
