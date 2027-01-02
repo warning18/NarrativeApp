@@ -23,7 +23,7 @@ void main() {
     final run = climb152(3, race: 'dwarf', events: 0)
         .copyWith(floor: 2, goblinParts: 4);
     expect(run.goblinMachine, isTrue);
-    final rig = Rig152(tester, '', AppLanguage.en)..listen();
+    final rig = Rig152(tester, '', AppLanguage.en);
     await rig.boot(runPrefs152(run), size: const Size(384, 832));
     await rig.openTower();
     await rig.settle(10);
