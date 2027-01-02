@@ -221,7 +221,11 @@ const _topNone = (min: 0.0, max: 0.04);
 // its centre before rules 31 (the dice of 2.10.489 and the weather of 495
 // were meant to lift it, the user's targets of 25 December). Centred on 24 %,
 // as wide as before (it was 0.13 to 0.23).
-const _topAllPouches = (min: 0.19, max: 0.29);
+// 2 January 2027, rules 40 (the goblins' machine): the user's decision, "release
+// the Goblins with the 30% limit". Every unlock's top is 29.3 % on this file's
+// 1,000 seeds, and 28.0 -> 29.1 % on 12,000 climbs (QA agreed in writing): the
+// maximum goes from 0.29 to 0.30 (the minimum stays).
+const _topAllPouches = (min: 0.19, max: 0.30);
 
 /// The seeds the top with every unlock is read on: two standard deviations
 /// are 2.7 points there, inside the band's 5 (2,000 seeds: 1.9 points, for
