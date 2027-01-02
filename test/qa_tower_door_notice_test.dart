@@ -1,6 +1,7 @@
 // QA: the door page's line on the clans' standing stays readable when one
 // card moves several clans at once (three or more at one door in eleven), in
-// French with large text on a small phone as on a tall one; a tap closes it.
+// French with large text on a small phone as on a tall one; and no weather
+// falls over it, nor over the Level Up's choice of a stat.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
     show towerDoorNotice;
+import 'package:narrative_data_app/widgets/weather_holes.dart' show NoWeather;
 
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
@@ -23,6 +25,55 @@ const _readable = 10.0;
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('no weather over the stat to raise, its title and its button',
+      (tester) async {
+    (TowerRun, int)? found;
+    for (var seed = 1; seed < 60 && found == null; seed++) {
+      playTowerRun(
+          seed: seed,
+          data: data152,
+          professionId: 'warrior',
+          raceId: 'human',
+          progress: towerAllUnlocked,
+          pouchChoice: sweepPouchChoice,
+          onTable: (run, _) {
+            final i =
+                run.offer.indexWhere((c) => c.kind == TowerRewardKind.statPick);
+            if (i >= 0) found ??= (run, i);
+          });
+    }
+    final (run, i) = found ?? (throw StateError('no stat card'));
+    rootBundle.clear();
+    InkSprites.reset();
+    final rig = Rig152(tester, '', AppLanguage.fr);
+    await rig.boot(runPrefs152(run), size: const Size(384, 832));
+    await rig.openTower();
+    await rig.settle(24);
+    await tester.tap(find.byKey(Key('tower_card_$i')).first,
+        warnIfMissed: false);
+    await rig.settle(12);
+    await tester.tap(find.byKey(const Key('tower_take')).first,
+        warnIfMissed: false);
+    await rig.settle(20);
+    final confirm = find.byKey(const Key('tower_stat_confirm'));
+    final title = find.textContaining(
+        RegExp('choisissez une caractéristique', caseSensitive: false));
+    final there = confirm.evaluate().length;
+    final wet = [
+      for (final (what, f) in [('the button', confirm), ('the title', title)])
+        if (f.evaluate().isNotEmpty &&
+            find
+                .ancestor(of: f.first, matching: find.byType(NoWeather))
+                .evaluate()
+                .isEmpty)
+          what,
+    ];
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    expect(there, 1, reason: 'the stat step is up');
+    expect(wet, isEmpty, reason: 'the weather falls over $wet');
+  });
 
   /// A table whose card moves [clans] clans and lands on a door.
   (TowerRun, int)? table(int clans) {
@@ -79,11 +130,15 @@ void main() {
         final notice = find.byKey(const Key('tower_door_notice'));
         final shown = notice.evaluate().length;
         final said = towerDoorNotice.value;
+        final dry = find
+            .ancestor(of: notice, matching: find.byType(NoWeather))
+            .evaluate()
+            .isNotEmpty;
         var smallest = double.infinity;
         for (final e in find
             .descendant(of: notice, matching: find.byType(RichText))
             .evaluate()) {
-          final line = (e.widget as RichText);
+          final line = e.widget as RichText;
           final drawn = line.textScaler.scale(line.text.style?.fontSize ?? 14) *
               e.renderObject!.getTransformTo(null).entry(0, 0);
           if (drawn < smallest) smallest = drawn;
@@ -91,6 +146,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 5));
         expect(shown, 1, reason: 'the door page says nothing ($said)');
+        expect(dry, isTrue, reason: 'the weather falls over the line');
         expect(smallest, greaterThanOrEqualTo(_readable),
             reason: '"$said" is drawn ${smallest.toStringAsFixed(1)} dp high');
       });
