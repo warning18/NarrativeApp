@@ -5,6 +5,9 @@
 //
 // The wall's foot is read by eye here, plate by plate, on the picture itself
 // (not taken from the app's table, which could be wrong the same way).
+// Three foes (one standing, one floating, one low) on every background; one
+// and two on the first only, the page placing them the same on all.
+// QA_FEET_ALL=1 plays every group on every background;
 // QA_FEET_SHOTS=<folder> keeps the pictures.
 import 'dart:io';
 
@@ -53,6 +56,7 @@ String _name(String asset) => asset.split('/').last.split('.').first;
 
 void main() {
   final shots = Platform.environment['QA_FEET_SHOTS'];
+  final all = Platform.environment['QA_FEET_ALL'] == '1';
   final floors = <String, int>{
     for (var f = 30; f > 0; f--)
       if (towerBrutalFightPlate(f) case final asset?) asset: f,
@@ -80,7 +84,8 @@ void main() {
       final wrong = <String>[];
       for (final MapEntry(key: asset, value: floor) in floors.entries) {
         final plate = _name(asset);
-        for (final ids in _groups) {
+        for (final ids
+            in all || asset == floors.keys.last ? _groups : [_groups.last]) {
           final title = '$plate, ${ids.length} foe(s)';
           final scene = await openStill(
               tester,
@@ -160,12 +165,12 @@ void main() {
           parts['die'] = Rect.fromCenter(
               center: rectOf(row).center, width: die, height: die);
           final page = (Offset.zero & size).inflate(1);
-          final all = parts.entries.toList();
-          for (final (i, a) in all.indexed) {
+          final placed = parts.entries.toList();
+          for (final (i, a) in placed.indexed) {
             if (page.expandToInclude(a.value) != page) {
               wrong.add('$title: ${a.key} leaves the page (${a.value})');
             }
-            for (final b in all.skip(i + 1)) {
+            for (final b in placed.skip(i + 1)) {
               // The hero's plate is at his shoulder by design.
               if ({a.key, b.key}.containsAll({'figure hero', 'plate hero'})) {
                 continue;
