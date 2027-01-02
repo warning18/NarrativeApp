@@ -31,6 +31,7 @@ import '../fight_screen.dart';
 import '../../widgets/fight_plates.dart'
     show FightPlateImages, FightPlateOverride;
 import '../../widgets/tower_transition.dart';
+import '../../widgets/tower_brutal_plates.dart' show towerIsWardenFloor;
 import 'tower_backdrop.dart'
     show descentPlate, towerBackdropAsset, towerFloorPlate, towerPlateBandOf;
 import 'tower_look.dart' show TowerNight;
@@ -233,6 +234,8 @@ Future<TowerFightResult?> towerFightFor(
   }
   final route = TowerFightRoute<bool>(
     plate: plate,
+    // A guardian's floor: the plate's darker tone goes with the walk.
+    veil: !giant && towerIsWardenFloor(floor.floor),
     giant: giant,
     walkOn: () => wonNow ?? false,
     // The dark goes once the fight's page stands over it.

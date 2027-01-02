@@ -5280,6 +5280,40 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.en: 'Standing {from} to {to}',
     AppLanguage.fr: 'Estime : {from} à {to}',
   },
+  // The door page's one line when a clan's standing moves (2 Jan 2027,
+  // Narrative's words): "Crows: Standing 0 → 1".
+  'tower_standing_short': {
+    AppLanguage.en: '{clan}: {word} {from} → {to}',
+    AppLanguage.fr: '{clan}\u00a0: {word} {from} → {to}',
+  },
+  'tower_standing_word': {
+    AppLanguage.en: 'Standing',
+    AppLanguage.fr: 'Estime',
+  },
+  'tower_clan_short_dominion': {
+    AppLanguage.en: 'Dominion',
+    AppLanguage.fr: 'Domaine',
+  },
+  'tower_clan_short_vigil': {
+    AppLanguage.en: 'Vigil',
+    AppLanguage.fr: 'Veille',
+  },
+  'tower_clan_short_compact': {
+    AppLanguage.en: 'Compact',
+    AppLanguage.fr: 'Pacte',
+  },
+  'tower_clan_short_mire': {
+    AppLanguage.en: 'Mire',
+    AppLanguage.fr: 'Marais',
+  },
+  'tower_clan_short_crows': {
+    AppLanguage.en: 'Crows',
+    AppLanguage.fr: 'Corneilles',
+  },
+  'tower_clan_short_penitents': {
+    AppLanguage.en: 'Penitents',
+    AppLanguage.fr: 'Pénitents',
+  },
   // The pouch screen (rules 7, behind towerPouchLive).
   'tower_enter_question': {
     AppLanguage.en: 'Would you like to enter?',

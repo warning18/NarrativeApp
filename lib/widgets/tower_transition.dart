@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 
 import 'fight_plates.dart' show FightPlateImages;
 import 'tower_brutal_plates.dart'
-    show BrutalPlate, brutalPlateOf, towerBrutalInk;
+    show BrutalPlate, brutalPlateOf, towerBrutalInk, towerWardenVeil;
 
 /// The steps' lengths, in ms.
 const int towerWalkOnMs = 450;
@@ -54,6 +54,7 @@ class TowerFightRoute<T> extends PageRouteBuilder<T> {
     required this.plate,
     required this.walkOn,
     this.giant = false,
+    this.veil = false,
     this.onOpen,
   }) : super(
           pageBuilder: (context, _, __) => builder(context),
@@ -74,6 +75,10 @@ class TowerFightRoute<T> extends PageRouteBuilder<T> {
 
   /// A giant's page: its own entrance, a fade out.
   final bool giant;
+
+  /// A guardian's floor: the plate is walked along under the same darker tone
+  /// as the fight's.
+  final bool veil;
 
   /// Once the page's first frame is drawn (its own black, the fight fading
   /// in over it): the climb's dark above goes then.
@@ -140,7 +145,7 @@ class TowerFightRoute<T> extends PageRouteBuilder<T> {
           animation: animation,
           child: child,
           builder: (context, child) =>
-              _walkOn(1 - animation.value, child!, plate!));
+              _walkOn(1 - animation.value, child!, plate!, veil: veil));
     } else {
       // In from the dark (out into it when the fight is left another way).
       moving = Stack(fit: StackFit.expand, children: [
@@ -168,7 +173,7 @@ class TowerFightRoute<T> extends PageRouteBuilder<T> {
 /// The walk on at [t] (0 to 1 over the walk and the dark): the page's words
 /// and figures fade in its first third, the plate alone pushes on to its far
 /// door in four whole steps, then the dark.
-Widget _walkOn(double t, Widget page, String plate) {
+Widget _walkOn(double t, Widget page, String plate, {bool veil = false}) {
   const walk = towerWalkOnMs / (towerWalkOnMs + towerDarkMs);
   final p = (t / walk).clamp(0.0, 1.0);
   final pageFade = (1 - p / 0.34).clamp(0.0, 1.0);
@@ -186,6 +191,7 @@ Widget _walkOn(double t, Widget page, String plate) {
                 brutal: brutalPlateOf(plate),
                 floorY: FightPlateImages.floorYs[plate],
                 // The simple page cuts its sky on a short screen.
+                veil: veil,
                 crop: box.maxHeight < 700 ? 118 : 0))),
     if (pageFade > 0) Opacity(opacity: pageFade, child: page),
     if (dark > 0 || p >= 1)
@@ -197,11 +203,16 @@ Widget _walkOn(double t, Widget page, String plate) {
 
 class _WalkOnPainter extends CustomPainter {
   _WalkOnPainter(this.image,
-      {required this.zoom, required this.crop, this.brutal, this.floorY});
+      {required this.zoom,
+      required this.crop,
+      this.brutal,
+      this.floorY,
+      this.veil = false});
   final ui.Image? image;
   final double zoom, crop;
   final BrutalPlate? brutal;
   final double? floorY;
+  final bool veil;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -238,6 +249,9 @@ class _WalkOnPainter extends CustomPainter {
             Rect.fromLTRB(dst.left, dst.bottom - 1, dst.right, size.height),
             paint);
       }
+      if (veil) {
+        canvas.drawRect(Offset.zero & size, Paint()..color = towerWardenVeil);
+      }
       return;
     }
     // The page's own fit (cover, centred, the sky cut on a short screen),
@@ -270,7 +284,8 @@ class _WalkOnPainter extends CustomPainter {
       old.zoom != zoom ||
       old.crop != crop ||
       old.brutal != brutal ||
-      old.floorY != floorY;
+      old.floorY != floorY ||
+      old.veil != veil;
 }
 
 /// The floor page opening from the dark round its fire.

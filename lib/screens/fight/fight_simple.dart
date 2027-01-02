@@ -609,60 +609,66 @@ extension _FightSimple on _FightScreenState {
                 type: MaterialType.transparency,
                 child: Align(
                     alignment: Alignment.topLeft,
-                    child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // The foes strike first (an ambush): the one dark
-                          // tag, in the fire's words (2.10.522).
-                          if (_firstTagShown)
-                            Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: TowerRuleTag(
-                                    tr(ref, 'condition_ambush_tag'),
-                                    key: const Key('fight_first_tag'))),
-                          // The floor on its own line, the weather and the
-                          // anomaly under it: the plates never touch them.
-                          if (_floorWord() case final f?)
-                            FightCornerMarks(marks: [
-                              Text(f,
-                                  key: const Key('simple_floor_tag'),
-                                  style: ts(12, c: fxPaper)),
-                            ]),
-                          if (_sky.effectKey != null)
-                            Padding(
-                                padding: EdgeInsets.only(
-                                    top: _floorWord() == null ? 0 : 4),
-                                child: FightCornerMarks(marks: [
-                                  // A first climb sees the weather when Vica presents it.
-                                  if (_sky.effectKey != null &&
-                                      (!_simpleNewcomer ||
-                                          towerShows(ref, 'weather')))
-                                    GestureDetector(
-                                        key: const Key('simple_sky_tag'),
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: () => _fightNotice(context,
-                                            icon: Icons.cloud_outlined,
-                                            message: _skyTip() ?? ''),
-                                        child: Text(
-                                            tr(ref,
-                                                'weather_${_sky.kind.name}'),
-                                            style: ts(12, c: fxSkyText))),
-                                ])),
-                          // The rules at work (the Tide, a waiting Hex or
-                          // Silence) stand under the weather when there is
-                          // a line of marks: beside the turn word they lay
-                          // on the foes' plates on a small phone.
-                          if (_stackedRuleTags(box, ts) case final tags
-                              when tags.isNotEmpty)
-                            Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: FightCornerMarks(
-                                    key: const Key('simple_rule_tags'),
-                                    marks: [
-                                      for (final t in tags) _ruleTagMark(t, ts)
+                    // Large text grows the marks onto the foes' plates and
+                    // the hint beside them: in a Tower fight they keep their
+                    // size (the user, 2 Jan 2027, x1.3 at 360x640).
+                    child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: widget.modifiers.tower ? 1.0 : 3.0,
+                        child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // The foes strike first (an ambush): the one dark
+                              // tag, in the fire's words (2.10.522).
+                              if (_firstTagShown)
+                                Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: TowerRuleTag(
+                                        tr(ref, 'condition_ambush_tag'),
+                                        key: const Key('fight_first_tag'))),
+                              // The floor on its own line, the weather and the
+                              // anomaly under it: the plates never touch them.
+                              if (_floorWord() case final f?)
+                                FightCornerMarks(marks: [
+                                  Text(f,
+                                      key: const Key('simple_floor_tag'),
+                                      style: ts(12, c: fxPaper)),
+                                ]),
+                              if (_sky.effectKey != null)
+                                Padding(
+                                    padding: EdgeInsets.only(
+                                        top: _floorWord() == null ? 0 : 4),
+                                    child: FightCornerMarks(marks: [
+                                      // A first climb sees the weather when Vica presents it.
+                                      if (_sky.effectKey != null &&
+                                          (!_simpleNewcomer ||
+                                              towerShows(ref, 'weather')))
+                                        GestureDetector(
+                                            key: const Key('simple_sky_tag'),
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () => _fightNotice(context,
+                                                icon: Icons.cloud_outlined,
+                                                message: _skyTip() ?? ''),
+                                            child: Text(
+                                                tr(ref,
+                                                    'weather_${_sky.kind.name}'),
+                                                style: ts(12, c: fxSkyText))),
                                     ])),
-                        ])))),
+                              // The rules at work (the Tide, a waiting Hex or
+                              // Silence) stand under the weather when there is
+                              // a line of marks: beside the turn word they lay
+                              // on the foes' plates on a small phone.
+                              if (_stackedRuleTags(box, ts) case final tags
+                                  when tags.isNotEmpty)
+                                Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: FightCornerMarks(
+                                        key: const Key('simple_rule_tags'),
+                                        marks: [
+                                          for (final t in tags)
+                                            _ruleTagMark(t, ts)
+                                        ])),
+                            ]))))),
       // The ground's anomaly: its square at full size, top right in the
       // corner above the plates (the page has no log button now), big enough
       // to read and to tap (the tap names it and says what it does).
@@ -702,7 +708,9 @@ extension _FightSimple on _FightScreenState {
           _teaches &&
           _armHurryHint())
         Positioned(
-            left: 96,
+            // Clear of the floor's name at large text (one line, its size
+            // held, scaled down whole if it must be).
+            left: 116,
             right: 64,
             top: pad.top + 6,
             child: IgnorePointer(
@@ -714,9 +722,15 @@ extension _FightSimple on _FightScreenState {
                         child: Padding(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 3),
-                            child: Text(tr(ref, 'simple_hurry_hint'),
-                                key: const Key('simple_hurry_hint'),
-                                style: ts(12))))))),
+                            child: MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 1.0,
+                                child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(tr(ref, 'simple_hurry_hint'),
+                                        key: const Key('simple_hurry_hint'),
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: ts(12))))))))),
       // A first fight against two foes or more: how to aim, once.
       if (foes.length >= 2 &&
           _awaitingDecision &&
@@ -734,7 +748,10 @@ extension _FightSimple on _FightScreenState {
             left: 96,
             // Clear of the round (i) in a Tower fight (at 360 it ran under).
             right: widget.modifiers.tower ? _signRight : 64,
-            top: pad.top + (_anomalyChip() != null ? _signDrop : 6),
+            top: pad.top +
+                (_anomalyChip() != null ? _signDrop : 6) +
+                // Under the "foes strike first" tag, not over it.
+                (_firstTagShown ? 34 : 0),
             child: IgnorePointer(
                 child: Center(
                     child: IgnorePointer(

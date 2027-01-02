@@ -429,6 +429,10 @@ extension _FightGround on _FightScreenState {
         // The Tower's brutalist floors: a plate that keeps its own
         // look (the wardens') takes its zone's tone.
         if (_brutalTone(plate) case final tone?) ColoredBox(color: tone),
+        if (brutalPlateOf(plate) != null &&
+            (FightPlateOverride.maybeOf(context)?.floor ?? 0) > 0 &&
+            towerIsWardenFloor(FightPlateOverride.maybeOf(context)!.floor))
+          const ColoredBox(color: towerWardenVeil),
         if (widget.landLayers != null) _buildLand(widget.landLayers!),
         DecoratedBox(
           decoration: BoxDecoration(

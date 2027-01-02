@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
+import '../../widgets/weather_holes.dart' show NoWeather;
 import '../../widgets/pixel_banner.dart' show ClanFlag;
 import '../../theme/palette.dart' show Palette;
 import 'ink/ink_palette.dart';
@@ -187,7 +188,9 @@ class TowerPrintCard extends StatelessWidget {
   double _span(double width) => (_r - _l - 40).clamp(60.0, width);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NoWeather(child: _build(context));
+
+  Widget _build(BuildContext context) {
     final tint = towerPrintRarityColor(rarity);
     return SizedBox(
       width: width,

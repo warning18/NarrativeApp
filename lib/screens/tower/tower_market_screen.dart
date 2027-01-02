@@ -416,11 +416,6 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
                 child: TowerFloorHeader(run: run, floor: run.floor),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: _Tag(tr(ref, 'tower_market_hint'),
-                    key: const Key('tower_market_hint')),
-              ),
-              Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: OutlinedButton(
                   key: const Key('tower_market_leave'),
@@ -468,7 +463,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag(this.text, {super.key, this.selected = false});
+  const _Tag(this.text, {this.selected = false});
 
   final String text;
   final bool selected;

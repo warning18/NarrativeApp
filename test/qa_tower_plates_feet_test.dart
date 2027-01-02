@@ -44,12 +44,10 @@ const _wallFoot = {
   'crown_vast': 418,
 };
 
-/// The older pictures (rows of 320, drawn to cover the page): floor 5's
-/// guardian and the Green Descent, with who stands there at the most. The
+/// The older pictures (rows of 320, drawn to cover the page): the Green Descent, with who stands there at the most. The
 /// Descent's floors run far back: their row is where the walls beside the
 /// path end, for the gardener the edge of his glade.
 const _older = <(String, int, bool, List<String>), int>{
-  ('tower_ward5', 5, false, ['brine_jack']): 223,
   ('gen_d1', 7, true, ['cultist_acolyte', 'void_hound']): 150,
   ('gen_d2', 12, true, ['descent_bone_keeper']): 150,
   ('gen_d3', 13, true, ['cultist_acolyte', 'void_hound']): 150,

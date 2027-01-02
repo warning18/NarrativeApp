@@ -76,14 +76,19 @@ String? _zoneOf(int floor) => !towerBrutalPlatesOn || floor < 1 || floor > 30
 /// bosses'): crushing on the odd floors, immense on the even ones.
 String? towerBrutalFightPlate(int floor) {
   final zone = _zoneOf(floor);
-  if (zone == null || floor % 5 == 0) return null;
+  if (zone == null) return null;
+  // A guardian's floor (5, 15, 25) takes its zone's immense plate, darker.
+  if (towerIsWardenFloor(floor)) return '$towerBrutalDir/${zone}_vast.png';
+  if (floor % 5 == 0) return null;
   return '$towerBrutalDir/${zone}_${floor.isOdd ? 'crushing' : 'vast'}.png';
 }
 
 /// The bonfire room of [floor]'s zone for the floor page (not every fifth).
 String? towerBrutalRoom(int floor) {
   final zone = _zoneOf(floor);
-  if (zone == null || floor % 5 == 0) return null;
+  if (zone == null || (floor % 5 == 0 && !towerIsWardenFloor(floor))) {
+    return null;
+  }
   return '$towerBrutalDir/${zone}_bonfire.png';
 }
 
@@ -100,6 +105,14 @@ Color? towerBrutalTone(int floor) => switch (_zoneOf(floor)) {
       'crown' => const Color(0x22F0E2B8),
       _ => null,
     };
+
+/// The guardians' floors: 5, 15 and 25 stand in their own zone's hall (the
+/// Roots, the Galleries, the Outer Wall), a little darker (the user's yes of
+/// 2 January 2027). The giants of floors 15 and 25 keep their own page.
+bool towerIsWardenFloor(int floor) => floor == 5 || floor == 15 || floor == 25;
+
+/// The darker tone over a guardian's plate, to say "guardian".
+const Color towerWardenVeil = Color(0x5C000000);
 
 /// The near-black the plates fade into above and below.
 const Color towerBrutalInk = Color(0xFF0A0B0E);

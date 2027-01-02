@@ -2,6 +2,7 @@
 // dialog's design A in "choose one" mode): three cards of different kinds,
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
+import '../../widgets/weather_holes.dart' show NoWeather;
 import 'tower_goblin_card_number.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -302,13 +303,20 @@ const double towerToastTop = 150;
 /// through it to whatever is under it (a face of the placing step, a floor's
 /// main button): it never swallows one, wherever the next step puts its
 /// buttons. Toasts that come together show one after the other.
-void showTowerStandingToast(BuildContext context, String text) {
+void showTowerStandingToast(BuildContext context, String text,
+    {String? short}) {
+  // The door page has its own slot above the doors: a notice never covers a
+  // choice, so while it is up the short line goes there.
+  if (_towerDoorSlots > 0 && short != null) {
+    towerDoorNotice.value = short;
+    return;
+  }
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
   if (noticesWaitForTap && _towerToastShowing != null) {
     // At most two wait behind the one showing (the manager, 551): the player
     // never taps a long string of them away; the oldest waiting goes.
-    _towerToastWaiting.add((context, text));
+    _towerToastWaiting.add((context, text, short));
     while (_towerToastWaiting.length > towerToastsWaitingMax) {
       _towerToastWaiting.removeAt(0);
     }
@@ -317,6 +325,7 @@ void showTowerStandingToast(BuildContext context, String text) {
   // Timed (the tests): one at a time, a new one replaces the one showing.
   _towerToastShowing?.remove();
   _towerToastShowing = null;
+  _towerToastShort = short;
   final theme = Theme.of(context);
   final bar = theme.snackBarTheme;
   late final OverlayEntry entry;
@@ -334,11 +343,13 @@ void showTowerStandingToast(BuildContext context, String text) {
               if (entry.mounted) entry.remove();
               if (identical(_towerToastShowing, entry)) {
                 _towerToastShowing = null;
+                _towerToastShort = null;
                 // The next one in line, if its page is still there.
                 while (_towerToastWaiting.isNotEmpty) {
-                  final (page, next) = _towerToastWaiting.removeAt(0);
+                  final (page, next, nextShort) =
+                      _towerToastWaiting.removeAt(0);
                   if (page.mounted) {
-                    showTowerStandingToast(page, next);
+                    showTowerStandingToast(page, next, short: nextShort);
                     break;
                   }
                 }
@@ -351,7 +362,35 @@ void showTowerStandingToast(BuildContext context, String text) {
 
 /// The standing toast on screen, if any, and those waiting their turn.
 OverlayEntry? _towerToastShowing;
-final List<(BuildContext, String)> _towerToastWaiting = [];
+final List<(BuildContext, String, String?)> _towerToastWaiting = [];
+
+/// The short form of the toast showing (for the door's slot), if it has one.
+String? _towerToastShort;
+
+/// The door page's notice: one short line in its own slot above the doors, a
+/// tap closes it. Null when there is none.
+final ValueNotifier<String?> towerDoorNotice = ValueNotifier<String?>(null);
+int _towerDoorSlots = 0;
+
+/// A door page opened its slot: the toast showing or waiting (which it would
+/// have stood over) becomes the slot's line.
+void towerDoorSlotOpened() {
+  _towerDoorSlots++;
+  final short = _towerToastShort ??
+      _towerToastWaiting.map((w) => w.$3).whereType<String>().lastOrNull;
+  if (short == null) return;
+  _towerToastShowing?.remove();
+  _towerToastShowing = null;
+  _towerToastShort = null;
+  _towerToastWaiting.clear();
+  towerDoorNotice.value = short;
+}
+
+/// The door page closed: its slot and its line go.
+void towerDoorSlotClosed() {
+  _towerDoorSlots = math.max(0, _towerDoorSlots - 1);
+  if (_towerDoorSlots == 0) towerDoorNotice.value = null;
+}
 
 /// How many standing toasts may wait behind the one showing.
 const int towerToastsWaitingMax = 2;
@@ -535,6 +574,20 @@ List<String> _towerStandingToast(
           '${value > (before[key] ?? 0) ? tr(ref, 'tower_standing_toast_$key') : towerClanName(ref, key)} '
               '${tr(ref, 'tower_standing_step').replaceAll('{from}', '${before[key] ?? 0}').replaceAll('{to}', '$value')}',
     ];
+
+/// The door page's line: each clan whose standing moved, short ("Crows:
+/// Standing 0 → 1"), joined by a dot.
+String _towerStandingShort(
+        WidgetRef ref, Map<String, int> before, Map<String, int> after) =>
+    [
+      for (final MapEntry(:key, :value) in after.entries)
+        if (value != (before[key] ?? 0))
+          tr(ref, 'tower_standing_short')
+              .replaceAll('{clan}', tr(ref, 'tower_clan_short_$key'))
+              .replaceAll('{word}', tr(ref, 'tower_standing_word'))
+              .replaceAll('{from}', '${before[key] ?? 0}')
+              .replaceAll('{to}', '$value'),
+    ].join(' \u00b7 ');
 
 /// The standing line of a clan's card: "Standing 4/6" ([max] the oath's
 /// step of the run when the line is about the oath: 4 on a climb whose oath
@@ -1311,7 +1364,8 @@ void towerShowStandingToast(BuildContext context, WidgetRef ref, TowerRun run,
   if (lines.isNotEmpty) {
     // Under the header, and a tap goes through it: the steps that follow
     // put their faces and buttons anywhere (Place it here, Fight).
-    showTowerStandingToast(context, lines.join('\n'));
+    showTowerStandingToast(context, lines.join('\n'),
+        short: _towerStandingShort(ref, before, after));
   }
 }
 
@@ -2482,11 +2536,12 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
   /// and Not now side by side, or one above the other when a word of either
   /// would break in half a row (320 wide, French, 1.3x).
   Widget _offerActions(TowerRun run, bool levelUp, TowerController tower) {
-    final take = FilledButton(
+    final take = NoWeather(
+        child: FilledButton(
       key: const Key('tower_take'),
       onPressed: _done || !_has ? null : () => _pick(_held),
       child: Text(tr(ref, 'tower_take')),
-    );
+    ));
     // No Reroll, Banish or skip on a boon bought (#1741).
     final coins = widget.boon
         ? null
@@ -2713,7 +2768,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                           alignment: Alignment.centerRight,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 12),
-                            child: FilledButton(
+                            child: NoWeather(
+                                child: FilledButton(
                               key: const Key('tower_take'),
                               onPressed:
                                   _done || !_has ? null : () => _pick(_held),
@@ -2724,7 +2780,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                               TowerRewardKind.clanOath
                                       ? 'tower_swear'
                                       : 'tower_take')),
-                            ),
+                            )),
                           ),
                         ),
                         if (widget.controls != null) widget.controls!,
@@ -2778,7 +2834,8 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                               alignment: Alignment.centerRight,
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 12),
-                                child: FilledButton(
+                                child: NoWeather(
+                                    child: FilledButton(
                                   key: const Key('tower_take'),
                                   onPressed: _done || !_has
                                       ? null
@@ -2790,7 +2847,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                                                   TowerRewardKind.clanOath
                                           ? 'tower_swear'
                                           : 'tower_take')),
-                                ),
+                                )),
                               ),
                             ),
                           TowerTableCoinRow(
