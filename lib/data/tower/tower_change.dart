@@ -97,6 +97,8 @@ List<TowerReward> _gained(TowerRun before, TowerRun after) {
         for (final floor in run.levelUps.keys.toList()..sort())
           for (final card in run.levelUps[floor]!)
             if (card != null) card,
+        for (final id in run.goblinCards)
+          TowerReward(TowerRewardKind.goblin, id: id),
         for (final floor in run.stallBoons.keys.toList()..sort())
           run.stallBoons[floor]!,
         for (final floor in run.stallExtra.keys.toList()..sort())

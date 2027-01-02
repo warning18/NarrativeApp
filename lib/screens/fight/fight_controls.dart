@@ -1275,13 +1275,16 @@ extension _FightControls on _FightScreenState {
   }
 
   Widget _buildManaMeter() {
+    // The ink the Ink Pump's jet brings counts up on the crescent's frame.
+    final mana =
+        _hpTimers.containsKey('goblin_mana') ? (_manaHold ?? _mana) : _mana;
     final showPips = _maxMana <= 10 && !_drawer;
     // The Drawer's pool is plain Mana, not the Ash Well of its old core.
     final well = _core.core == ProfessionCore.ashWell && !_drawer;
     return Tooltip(
       message: well
-          ? '${tr(ref, 'ash_well_label')} $_mana / $_maxMana\n${tr(ref, 'ash_well_tip')}'
-          : '${tr(ref, 'mana_label')} $_mana / $_maxMana',
+          ? '${tr(ref, 'ash_well_label')} $mana / $_maxMana\n${tr(ref, 'ash_well_tip')}'
+          : '${tr(ref, 'mana_label')} $mana / $_maxMana',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1290,7 +1293,7 @@ extension _FightControls on _FightScreenState {
           // The Ash Well: named, and said empty while it still is.
           if (well) ...[
             Text(
-              _mana == 0
+              mana == 0
                   ? '${tr(ref, 'ash_well_label')} · ${tr(ref, 'ash_well_empty')}'
                   : tr(ref, 'ash_well_label'),
               key: const Key('ash_well_label'),
@@ -1302,14 +1305,14 @@ extension _FightControls on _FightScreenState {
             const SizedBox(width: 4),
           ],
           Text(
-            '$_mana/$_maxMana',
+            '$mana/$_maxMana',
             style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
                 // A full pool says so in gold (no word) on the new pages.
                 color: (_simple || _colossus != null) &&
                         _maxMana > 0 &&
-                        _mana >= _maxMana
+                        mana >= _maxMana
                     ? inkGold
                     : manaColor),
           ),
@@ -1330,7 +1333,7 @@ extension _FightControls on _FightScreenState {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color:
-                      i < _mana ? manaColor : manaColor.withValues(alpha: 0.2),
+                      i < mana ? manaColor : manaColor.withValues(alpha: 0.2),
                 ),
               ),
           ],

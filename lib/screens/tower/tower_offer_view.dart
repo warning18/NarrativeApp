@@ -2,6 +2,7 @@
 // dialog's design A in "choose one" mode): three cards of different kinds,
 // the one in hand ringed and the others dimmed, Take for the card in hand,
 // or leave them all for a mark.
+import 'tower_goblin_card_number.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -226,6 +227,13 @@ TowerCardText towerCardText(WidgetRef ref, TowerReward reward, {int tier = 0}) {
           tr(ref, 'tower_kind_rare'),
           tr(ref, 'tower_rare_${reward.id}_name'),
           tr(ref, 'tower_rare_${reward.id}_text'));
+    // The goblins' clan cards (rules 40), for their machine.
+    case TowerRewardKind.goblin:
+      return TowerCardText(
+          tr(ref, 'tower_kind_goblin'),
+          tr(ref, 'tower_goblin_${reward.id}_name'),
+          '${tr(ref, 'tower_goblin_${reward.id}_text')} '
+          '${tr(ref, 'tower_goblin_on_top')}');
     case TowerRewardKind.fuse:
       final inputs = [
         for (final id
@@ -251,6 +259,12 @@ String towerClanName(WidgetRef ref, String clanId) =>
         .watch(factionsProvider)[clanId]
         ?.shortFor(ref.watch(appLanguageProvider)) ??
     clanId;
+
+/// Whether a card is a clan's gift that moves standings: a workshop card
+/// (the goblin's machines) carries a clan's name but moves none (QA, 2 January
+/// 2027: the page may not promise it).
+bool _gives(TowerReward reward) =>
+    reward.clan.isNotEmpty && reward.kind != TowerRewardKind.goblin;
 
 /// What a gift of [clanId] moves, clan by clan: "Crows +2 · Dominion +1 ·
 /// Vigil -1" (towerClanRipple).
@@ -672,10 +686,13 @@ Widget _styledCardFor(
   }
   // Rules 10's cards: a rare rule card and the fuse card, each with its own
   // frame and picture (the fuse's name is the skill it makes).
-  if (reward.kind == TowerRewardKind.rare ||
-      reward.kind == TowerRewardKind.fuse) {
+  if (towerIsRareCard(reward)) {
     final t = towerCardText(ref, reward);
     final fuse = reward.kind == TowerRewardKind.fuse;
+    final goblinCard = reward.kind == TowerRewardKind.goblin;
+    final goblinNumber =
+        goblinCard ? towerGoblinCardNumber(run, reward.id) : null;
+    final rank = towerCardRarityOf(reward, data);
     if (towerPrintCardsOn) {
       final inputs = fuse
           ? [
@@ -695,58 +712,94 @@ Widget _styledCardFor(
         (context, cover) => TowerPrintCard(
           key: key,
           // A rule has no shape (the ink circle is the weapon's):
-          // the medallion alone, a violet hairline.
-          shape: fuse ? TowerPrintShape.waveArc : null,
-          edgeTint: fuse ? null : towerPrintRarityColor(3),
+          // the medallion alone, a violet hairline. A goblin's machine card
+          // has the ink circle behind its picture.
+          shape: fuse
+              ? TowerPrintShape.waveArc
+              : goblinCard
+                  ? TowerPrintShape.inkCircle
+                  : null,
+          edgeTint: fuse ? null : towerPrintRarityColor(rank),
           slot: t.kind,
           name: t.name,
-          rarity: fuse ? 4 : 3,
+          rarity: rank,
           coverLeft: cover?.left ?? 0,
           coverRight: cover?.right ?? 0,
+          // The three clan cubes cover the ink circle: it is drawn wider.
+          shapeScale: goblinCard &&
+                  const {'steady_hands', 'spare_parts', 'sticky_mixture'}
+                      .contains(reward.id)
+              ? 1.15
+              : 1,
           numberKey: fuse ? const Key('tower_card_power') : null,
-          itemSize: fuse ? 90 : 128,
+          itemSize: fuse
+              ? 90
+              : goblinCard
+                  ? 192
+                  : 128,
           itemWidth: fuse ? 170 : null,
-          item: fuse
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < inputs.length && i < 2; i++) ...[
-                      if (i > 0)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6),
-                          child: Text(
-                            '+',
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontFamily: 'Spectral',
-                              color: towerPrintInk,
+          item: goblinCard
+              // Art's 96 px picture at twice its size, its pixels whole.
+              ? Image.asset(
+                  'assets/visuals/goblin_weapons/offers/${reward.id}.png',
+                  width: 192,
+                  height: 192,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink())
+              : fuse
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < inputs.length && i < 2; i++) ...[
+                          if (i > 0)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6),
+                              child: Text(
+                                '+',
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontFamily: 'Spectral',
+                                  color: towerPrintInk,
+                                ),
+                              ),
                             ),
+                          Image.asset(
+                            SkillIcons.pathFor(inputs[i]),
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.fill,
+                            filterQuality: FilterQuality.none,
+                            errorBuilder: (_, __, ___) =>
+                                const SizedBox(width: 64, height: 64),
                           ),
-                        ),
-                      Image.asset(
-                        SkillIcons.pathFor(inputs[i]),
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.fill,
+                        ],
+                      ],
+                    )
+                  : ClipOval(
+                      child: Image.asset(
+                        towerCardVignette('rare', variant: reward.id),
+                        width: 128,
+                        height: 128,
+                        fit: BoxFit.cover,
                         filterQuality: FilterQuality.none,
-                        errorBuilder: (_, __, ___) =>
-                            const SizedBox(width: 64, height: 64),
                       ),
-                    ],
-                  ],
-                )
-              : ClipOval(
-                  child: Image.asset(
-                    towerCardVignette('rare', variant: reward.id),
-                    width: 128,
-                    height: 128,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.none,
-                  ),
-                ),
+                    ),
+          shapeDown: goblinCard &&
+                  const {'steady_hands', 'spare_parts', 'sticky_mixture'}
+                      .contains(reward.id)
+              ? 18
+              : 0,
           numbers: fuse && m != null
               ? [(value: m.group(2)!, word: m.group(1)!.trim().toUpperCase())]
-              : const [],
+              : goblinCard && goblinNumber != null
+                  ? [
+                      (
+                        value: goblinNumber.value,
+                        word: tr(ref, goblinNumber.word).toUpperCase(),
+                      )
+                    ]
+                  : const [],
           lines: !fuse && short.isNotEmpty ? short : null,
         ),
       );
@@ -779,7 +832,7 @@ Widget _styledCardFor(
       ? towerHeroOf(run, data).skillTiers[reward.id] ?? 0
       : 0;
   final t = towerCardText(ref, reward, tier: tier);
-  final gift = reward.clan.isNotEmpty;
+  final gift = _gives(reward);
   final skillLike = reward.kind == TowerRewardKind.skill ||
       reward.kind == TowerRewardKind.rankUp;
   final k = switch (reward.kind) {
@@ -1786,7 +1839,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       towerClans.contains(clanId) && (_oathStanding[clanId] ?? 0) < _oathStep;
 
   /// A clan's gift's words: what it moves and the clan's standing now.
-  String _withClan(TowerReward reward, String text) => reward.clan.isEmpty
+  String _withClan(TowerReward reward, String text) => !_gives(reward)
       ? text
       : [
           if (text.isNotEmpty) text,
@@ -1968,6 +2021,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
         const {
           TowerRewardKind.statPick,
           TowerRewardKind.rare,
+          TowerRewardKind.goblin,
           TowerRewardKind.fuse,
           TowerRewardKind.skill,
           TowerRewardKind.rankUp,
@@ -2047,7 +2101,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ..._rankDie(reward),
       // A print gift's pill has no room for the stat its skill raises.
       if (towerPrintCardsOn &&
-          reward.clan.isNotEmpty &&
+          _gives(reward) &&
           reward.kind != TowerRewardKind.spell &&
           _nudgeOf(reward) != null)
         Text('+1 ${tr(ref, abilityAbbrevKey(_nudgeOf(reward)!))}',
@@ -2056,7 +2110,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
                 ?.copyWith(fontWeight: FontWeight.w700)),
       // A print gift's pill says the clan and what it moves: the oath's pips
       // (or the rank once sworn) and the health line are said here.
-      if (towerPrintCardsOn && reward.clan.isNotEmpty) ...[
+      if (towerPrintCardsOn && _gives(reward)) ...[
         if (_oathPipsOf(ref, widget.run, widget.data, reward) case final pips?)
           Align(
               alignment: Alignment.centerLeft,
@@ -2081,7 +2135,7 @@ class _TowerOfferViewState extends ConsumerState<TowerOfferView> {
       ],
       // A clan's card: its own standing is on its face (the pips, or the
       // rank once sworn); here only the other clans it moves, if any.
-      if (reward.clan.isNotEmpty)
+      if (_gives(reward))
         if (_towerRippleLine(ref, reward.clan, widget.run, widget.data,
                 others: true)
             case final others when others.isNotEmpty)

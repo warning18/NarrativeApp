@@ -6,7 +6,8 @@
 // measured with it); [SimPolicy.competent] plays those choices the way a
 // competent real player would, so its numbers read as "the game for
 // someone who plays it well"; [SimPolicy.typical] sits between them.
-import '../combat/people_core.dart' show peopleFaceWorth, peopleRuleOfSkill;
+import '../combat/people_core.dart'
+    show PeopleRule, peopleFaceWorth, peopleRuleOfSkill;
 import 'dart:math' show max;
 
 import '../combat/combat_engine.dart'
@@ -21,6 +22,11 @@ import '../combat/face_keywords.dart';
 import '../combat/gear_effects.dart';
 import '../models/ally_state.dart' show equipmentBonusFor;
 import 'sim_growth.dart' show simSkillScore;
+
+/// The hero's die is played with the machine (the Tower's bot says so): what
+/// the goblin's own face is worth to it (simFaceValue).
+bool simGoblinMachinePlays = false;
+double simGoblinPartWorth = 3;
 
 /// How the simulated player plays its choices:
 /// - [naive]: the simulator's old ways (gear by flat damage plus armor when
@@ -388,6 +394,10 @@ double simFaceValue(
         if (peopleRuleOfSkill(skills[id] as Map?) case final rule?) {
           final calling =
               (skills[id] as Map?)?['restrictedProfessionID'] as String?;
+          // The goblin's machine (rules 40): the plain hit, and a part more.
+          if (simGoblinMachinePlays && rule == PeopleRule.goblin) {
+            return strike(damage.toDouble()) + simGoblinPartWorth;
+          }
           return peopleFaceWorth(rule, damage,
               ranger: calling == 'ranger',
               rogue: calling == 'rogue',

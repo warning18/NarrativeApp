@@ -23,6 +23,7 @@ const Set<TowerRewardKind> towerStampedKinds = {
   TowerRewardKind.gear,
   TowerRewardKind.rare,
   TowerRewardKind.fuse,
+  TowerRewardKind.goblin,
 };
 
 /// [card]'s key in the record ("kind:id"), null for a card never stamped.

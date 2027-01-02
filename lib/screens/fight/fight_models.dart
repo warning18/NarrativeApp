@@ -304,7 +304,10 @@ class _PartyMember {
   final FractionBank guardBank = FractionBank();
   final FractionBank mendBank = FractionBank();
   final int maxHealth;
-  final int baseDamage;
+
+  /// Not final: the goblin's machine lends the hero some for the fight
+  /// (rules 40), as it does [dexterity].
+  int baseDamage;
   final int armor;
   final List<String> equippedItemIds;
   List<String> unlockedSkillIds;
@@ -313,7 +316,7 @@ class _PartyMember {
   /// `scalingStat` bonus (see [equipmentScalingBonusFor]) — not part of the
   /// die-roll math itself, exactly like [PlayerSession]'s own scores.
   final int strength;
-  final int dexterity;
+  int dexterity;
   final int constitution;
   final int intelligence;
 

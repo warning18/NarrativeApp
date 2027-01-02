@@ -19,7 +19,12 @@
 //   run = fight.after(run, won: won ?? false);
 
 import '../combat/people_core.dart'
-    show takePeopleGoblinUses, takePeopleTrollNight, takePeopleVoidkinDebt;
+    show
+        takeGoblinParts,
+        takeGoblinSpent,
+        takePeopleGoblinUses,
+        takePeopleTrollNight,
+        takePeopleVoidkinDebt;
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -40,6 +45,8 @@ class TowerFightSession {
     // What an earlier fight (a practice, another climb's) left is not this
     // fight's (rules 39).
     takePeopleGoblinUses();
+    takeGoblinSpent();
+    takeGoblinParts();
     takePeopleTrollNight();
     takePeopleVoidkinDebt();
   }
@@ -62,11 +69,24 @@ class TowerFightSession {
   /// goblin's count, the troll's sky, the voidkin's debt; null, not this
   /// people's. Taken from the fight screen once, as the fight ends, and
   /// kept here for every reader (the save at the end, the floor after).
-  ({int? goblinUses, bool? trollNight, int? voidkinDebt})? _people;
+  ({
+    int? goblinUses,
+    int? goblinParts,
+    int goblinSpent,
+    bool? trollNight,
+    int? voidkinDebt
+  })? _people;
 
-  ({int? goblinUses, bool? trollNight, int? voidkinDebt}) get people =>
-      _people ??= (
+  ({
+    int? goblinUses,
+    int? goblinParts,
+    int goblinSpent,
+    bool? trollNight,
+    int? voidkinDebt
+  }) get people => _people ??= (
         goblinUses: takePeopleGoblinUses(),
+        goblinParts: takeGoblinParts(),
+        goblinSpent: takeGoblinSpent(),
         trollNight: takePeopleTrollNight(),
         voidkinDebt: takePeopleVoidkinDebt(),
       );
@@ -157,6 +177,8 @@ class TowerFightSession {
           rounds: rounds,
           recap: recap,
           goblinUses: people.goblinUses,
+          goblinParts: people.goblinParts,
+          goblinSpent: people.goblinSpent,
           trollNight: people.trollNight,
           voidkinDebt: people.voidkinDebt);
 }

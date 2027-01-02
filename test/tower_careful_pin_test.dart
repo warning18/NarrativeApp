@@ -28,8 +28,10 @@ const _seeds = 60;
 const _mageSeeds = 2400;
 
 /// The careful mage's ceiling: 26 % (the user's decision of 30 December 2026,
-/// with rules 38's counterweight; it was 25 %).
-const _mageCeiling = 0.26;
+/// with rules 38's counterweight; it was 25 %), then 27 %, the cleric's (the
+/// user's decision of 2 January 2027, with the goblin's machine, rules 40:
+/// on 12,000 seeds 25.1 -> 26.2 %).
+const _mageCeiling = 0.27;
 
 /// (won the top, sum of the floors reached) of [calling]'s careful player
 /// on seeds 1 to [seeds].
@@ -125,6 +127,7 @@ void main() {
     // 2.10.565, rules 39 live (the peoples' skills; QA's sign): was
     // 584 / 58940.
     // Then the user's changes to the 25: was 574 / 59291.
-    expect(pin, (top: 578, floorSum: 59364));
+    // 2.10.570, rules 40 live (the goblin's machine): was 578 / 59364.
+    expect(pin, (top: 610, floorSum: 59630));
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

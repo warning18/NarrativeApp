@@ -11,6 +11,7 @@
 //
 // Pure: the screens and the bot move a run through these functions.
 
+import 'tower_rare_cards.dart' show towerIsRareCard;
 import 'tower_discovery.dart' show towerOathsOpenIn;
 import 'dart:math';
 
@@ -188,8 +189,7 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
           if (c.kind != TowerRewardKind.clanOath) c,
         // Rules 10's rare and fuse cards stay, last (tower_rare_cards.dart).
         for (final c in run.offer)
-          if (c.kind == TowerRewardKind.rare || c.kind == TowerRewardKind.fuse)
-            c,
+          if (towerIsRareCard(c)) c,
       ],
       clearGamble: true,
     );

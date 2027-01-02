@@ -37,6 +37,8 @@ import 'tower_events.dart' show towerAfterEvent, towerOpenStore;
 import 'tower_floors.dart';
 import 'tower_gear_choice.dart'
     show towerAskGear, towerGearChoiceOn, towerTwinGearWaiting;
+import 'tower_goblin_offers.dart'
+    show towerKeepGoblinCards, towerTakeGoblinCard;
 import 'tower_hero.dart';
 import 'tower_pouch.dart'
     show
@@ -856,6 +858,14 @@ TowerRun towerPickRules2(TowerRun run, TowerData data, int? index,
     final want = stat ?? towerBotStatChoice(built);
     final chosen = choices.contains(want) ? want : card.id;
     card = TowerReward(TowerRewardKind.statPick, id: chosen, clan: card.clan);
+  }
+  // The goblins' clan cards (rules 40) come on top of the Level Up's card:
+  // tapped, the table stays open; left on it, they come with the card taken.
+  if (card != null) {
+    if (card.kind == TowerRewardKind.goblin) {
+      return towerTakeGoblinCard(run, index!);
+    }
+    run = towerKeepGoblinCards(run);
   }
   // A Gamble pouch of face-down cards (rules 7): each card's own outcome.
   // Rules 10's Hexborn: a Wound or a Spill is a Hex (towerHexbornOutcome).

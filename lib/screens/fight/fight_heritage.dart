@@ -25,9 +25,10 @@ extension _FightHeritage on _FightScreenState {
             trollTurnsLeft: p.skyTurnsLeft ?? 0,
             trollCovered: p.covered);
       case PeopleRule.goblin:
+        // The machine (rules 40) has no version to show: its bench is drawn.
         return HeritageView(
-            goblinNextVersion: p.goblinVersion,
-            goblinNextValue: api.goblinNextFigure());
+            goblinNextVersion: p.machine != null ? null : p.goblinVersion,
+            goblinNextValue: p.machine != null ? 0 : api.goblinNextFigure());
       case PeopleRule.naga:
         return HeritageView(
             swell: p.swell,

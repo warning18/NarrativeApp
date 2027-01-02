@@ -4311,6 +4311,92 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   },
   // Rules 10 (tower_rare_cards.dart, off in the app): the rare rule cards
   // and the fuse card. Core's drafts; Narrative words them.
+  'tower_kind_goblin': {
+    AppLanguage.en: 'Machine',
+    AppLanguage.fr: 'Machine',
+  },
+  'goblin_cw_part': {AppLanguage.en: 'part', AppLanguage.fr: 'composant'},
+  'goblin_cw_parts': {AppLanguage.en: 'parts', AppLanguage.fr: 'composants'},
+  'goblin_cw_risk': {AppLanguage.en: 'risk', AppLanguage.fr: 'risque'},
+  'goblin_cw_coins': {AppLanguage.en: 'coins', AppLanguage.fr: 'pièces'},
+  'goblin_cw_others': {
+    AppLanguage.en: 'to the others',
+    AppLanguage.fr: 'aux autres'
+  },
+  'goblin_cw_blows': {
+    AppLanguage.en: 'their blows',
+    AppLanguage.fr: 'leurs coups'
+  },
+  'tower_goblin_on_top': {
+    AppLanguage.en: 'On top of your card.',
+    AppLanguage.fr: 'En plus de votre carte.',
+  },
+  'tower_goblin_bigger_workshop_name': {
+    AppLanguage.en: 'Bigger Workshop',
+    AppLanguage.fr: 'Atelier agrandi',
+  },
+  'tower_goblin_bigger_workshop_text': {
+    AppLanguage.en: 'One more part fits on the bench.',
+    AppLanguage.fr: 'Un composant de plus tient sur l’établi.',
+  },
+  'tower_goblin_steady_hands_name': {
+    AppLanguage.en: 'Steady Hands',
+    AppLanguage.fr: 'Mains sûres',
+  },
+  'tower_goblin_steady_hands_text': {
+    AppLanguage.en: 'Less risk of a backfire.',
+    AppLanguage.fr: 'Moins de risque de contrecoup.',
+  },
+  'tower_goblin_spare_parts_name': {
+    AppLanguage.en: 'Spare Parts',
+    AppLanguage.fr: 'Composants de rechange',
+  },
+  'tower_goblin_spare_parts_text': {
+    AppLanguage.en: 'Once a fight, buy a part with coins.',
+    AppLanguage.fr: 'Une fois par combat, achetez un composant.',
+  },
+  'tower_goblin_heavier_head_name': {
+    AppLanguage.en: 'Heavier Head',
+    AppLanguage.fr: 'Tête plus lourde',
+  },
+  'tower_goblin_heavier_head_text': {
+    AppLanguage.en: 'The hammer hits the other enemies too.',
+    AppLanguage.fr: 'Le marteau frappe aussi les autres ennemis.',
+  },
+  'tower_goblin_bigger_magazine_name': {
+    AppLanguage.en: 'Bigger Magazine',
+    AppLanguage.fr: 'Grand chargeur',
+  },
+  'tower_goblin_bigger_magazine_text': {
+    AppLanguage.en: 'The goblin’s face adds more parts.',
+    AppLanguage.fr: 'La face du gobelin ajoute plus de composants.',
+  },
+  'tower_goblin_sticky_mixture_name': {
+    AppLanguage.en: 'Sticky Mixture',
+    AppLanguage.fr: 'Mélange collant',
+  },
+  'tower_goblin_sticky_mixture_text': {
+    AppLanguage.en: 'Poisoned enemies hit weaker.',
+    AppLanguage.fr: 'Les ennemis empoisonnés frappent moins fort.',
+  },
+  'tower_goblin_safety_filter_name': {
+    AppLanguage.en: 'Safety Filter',
+    AppLanguage.fr: 'Filtre de sécurité',
+  },
+  'tower_goblin_safety_filter_text': {
+    AppLanguage.en:
+        'A backfire still heals you the shot’s whole amount, never the enemies.',
+    AppLanguage.fr:
+        'Contrecoup\u00a0: vous gardez tout le soin du tir, jamais les ennemis.',
+  },
+  'tower_goblin_ink_tank_name': {
+    AppLanguage.en: 'Ink Tank',
+    AppLanguage.fr: 'Réservoir d’encre',
+  },
+  'tower_goblin_ink_tank_text': {
+    AppLanguage.en: 'Casting a spell adds a part.',
+    AppLanguage.fr: 'Lancer un sort ajoute un composant.',
+  },
   'tower_kind_rare': {
     AppLanguage.en: 'Rule',
     AppLanguage.fr: 'Règle',
@@ -4964,6 +5050,129 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'people_swell_ink_log': {
     AppLanguage.en: 'The swell fills your ink: +{n}.',
     AppLanguage.fr: 'La houle remplit votre encre\u00a0: +{n}.',
+  },
+  'goblin_weapon_warrior': {
+    AppLanguage.en: 'Boom Hammer',
+    AppLanguage.fr: 'Marteau-Boum',
+  },
+  'goblin_weapon_ranger': {
+    AppLanguage.en: 'Auto-Crossbow',
+    AppLanguage.fr: 'Arbalète auto',
+  },
+  'goblin_weapon_rogue': {
+    AppLanguage.en: 'Stink Bomb',
+    AppLanguage.fr: 'Bombe puante',
+  },
+  'goblin_weapon_cleric': {
+    AppLanguage.en: 'Healing Machine',
+    AppLanguage.fr: 'Machine à soigner',
+  },
+  'goblin_weapon_mage': {
+    AppLanguage.en: 'Ink Pump',
+    AppLanguage.fr: 'Pompe à encre',
+  },
+  'goblin_part_bought_log': {
+    AppLanguage.en: 'You buy a part for {n} coins.',
+    AppLanguage.fr: 'Vous achetez un composant pour {n} pièces.',
+  },
+  'goblin_shot_log': {
+    AppLanguage.en: '{weapon}: {n} to {name}.',
+    AppLanguage.fr: '{weapon}\u00a0: {n} à {name}.',
+  },
+  'goblin_shot_poison_log': {
+    AppLanguage.en:
+        'Stink Bomb: every enemy takes {n} poison a turn, {t} turns.',
+    AppLanguage.fr:
+        'Bombe puante\u00a0: {n} de poison par tour à chaque ennemi, {t} tours.',
+  },
+  'goblin_shot_weaken_log': {
+    AppLanguage.en: 'Every enemy’s next attack: -{n}%.',
+    AppLanguage.fr: 'Prochaine attaque de chaque ennemi\u00a0: -{n}\u00a0%.',
+  },
+  'goblin_shot_weaken_turns_log': {
+    AppLanguage.en: 'Every enemy’s attacks: -{n}%, {t} turns.',
+    AppLanguage.fr: 'Attaques de chaque ennemi\u00a0: -{n}\u00a0%, {t} tours.',
+  },
+  'goblin_shot_heal_log': {
+    AppLanguage.en: 'Healing Machine: you recover {n} health.',
+    AppLanguage.fr: 'Machine à soigner\u00a0: vous récupérez {n} de santé.',
+  },
+  'goblin_shot_block_log': {
+    AppLanguage.en: 'The machine also gives {n} block.',
+    AppLanguage.fr: 'La machine donne aussi {n} de blocage.',
+  },
+  'goblin_shot_cleanse_log': {
+    AppLanguage.en: 'It lifts a bad effect.',
+    AppLanguage.fr: 'Elle retire un effet néfaste.',
+  },
+  'goblin_shot_ink_log': {
+    AppLanguage.en: 'Ink Pump: +{n} ink.',
+    AppLanguage.fr: 'Pompe à encre\u00a0: +{n} d’encre.',
+  },
+  'goblin_shot_spell_log': {
+    AppLanguage.en: 'Your next spell: +{n}.',
+    AppLanguage.fr: 'Votre prochain sort\u00a0: +{n}.',
+  },
+  'goblin_shot_damage_lent_log': {
+    AppLanguage.en: '+{n} damage until the end of the fight.',
+    AppLanguage.fr: '+{n} de dégâts jusqu’à la fin du combat.',
+  },
+  'goblin_shot_damage_lost_log': {
+    AppLanguage.en: '-{n} damage until the end of the fight.',
+    AppLanguage.fr: '-{n} de dégâts jusqu’à la fin du combat.',
+  },
+  'goblin_shot_heal_lent_log': {
+    AppLanguage.en: 'Your heals: +{n} until the end of the fight.',
+    AppLanguage.fr: 'Vos soins\u00a0: +{n} jusqu’à la fin du combat.',
+  },
+  'goblin_shot_stun_log': {
+    AppLanguage.en: '{name} is stunned.',
+    AppLanguage.fr: 'Étourdissement pour {name}.',
+  },
+  'goblin_backfire_warrior_log': {
+    AppLanguage.en: 'Boom Hammer: “It worked. Just not for us.”',
+    AppLanguage.fr:
+        'Marteau-Boum\u00a0: «\u00a0Ça a marché. Pas pour nous, c’est tout.\u00a0»',
+  },
+  'goblin_backfire_ranger_log': {
+    AppLanguage.en: 'The crossbow reloads itself. Into your foot.',
+    AppLanguage.fr: 'L’arbalète se recharge seule. Dans votre pied.',
+  },
+  'goblin_backfire_rogue_log': {
+    AppLanguage.en: 'The stink bomb was, technically, not aimed.',
+    AppLanguage.fr: 'La bombe puante n’était, techniquement, pas dirigée.',
+  },
+  'goblin_backfire_cleric_log': {
+    AppLanguage.en: 'The machine heals everyone. Everyone.',
+    AppLanguage.fr: 'La machine soigne tout le monde. Tout le monde.',
+  },
+  'goblin_backfire_mage_log': {
+    AppLanguage.en: 'The pump spills ink. On you.',
+    AppLanguage.fr: 'La pompe déborde d’encre. Sur vous.',
+  },
+  'goblin_cost_health_log': {
+    AppLanguage.en: 'The backfire costs you {n} health.',
+    AppLanguage.fr: 'Le contrecoup vous coûte {n} de santé.',
+  },
+  'goblin_cost_guard_log': {
+    AppLanguage.en: 'Your next guard is halved.',
+    AppLanguage.fr: 'Votre prochaine garde est réduite de moitié.',
+  },
+  'goblin_cost_aim_log': {
+    AppLanguage.en: 'You lose {n} Aim.',
+    AppLanguage.fr: 'Vous perdez {n} de Visée.',
+  },
+  'goblin_cost_poison_log': {
+    AppLanguage.en: 'You take {n} poison a turn, {t} turns.',
+    AppLanguage.fr: 'Vous subissez {n} de poison par tour, {t} tours.',
+  },
+  'goblin_cost_foes_log': {
+    AppLanguage.en: 'Every enemy recovers {n} health.',
+    AppLanguage.fr: 'Chaque ennemi récupère {n} de santé.',
+  },
+  'goblin_cost_ink_log': {
+    AppLanguage.en: 'You lose {n} ink.',
+    AppLanguage.fr: 'Vous perdez {n} d’encre.',
   },
   'people_burst_heal_log': {
     AppLanguage.en: 'The machine blows up: everyone heals {n}, foes too!',
@@ -17696,6 +17905,171 @@ const Map<String, Map<AppLanguage, String>> _strings = {
     AppLanguage.fr:
         'La prochaine fois, mais 1 chance sur {c} qu’elle explose\u00a0: {n} à tous, à vous aussi, et vous perdez {i} d’encre.',
   },
+  'goblin_trigger': {AppLanguage.en: 'Trigger', AppLanguage.fr: 'Déclencher'},
+  'goblin_buy': {
+    AppLanguage.en: '+1 part, {n} coins',
+    AppLanguage.fr: '+1 composant, {n} pièces'
+  },
+  'goblin_die_hit': {AppLanguage.en: 'Hit {n}', AppLanguage.fr: 'Frappe {n}'},
+  'goblin_die_parts': {
+    AppLanguage.en: '+{n} parts',
+    AppLanguage.fr: '+{n} composants'
+  },
+  'goblin_die_part_one': {
+    AppLanguage.en: '+{n} part',
+    AppLanguage.fr: '+{n} composant'
+  },
+  'goblin_parts': {AppLanguage.en: 'Parts', AppLanguage.fr: 'Composants'},
+  'goblin_parts_of': {
+    AppLanguage.en: '{n} of {m}',
+    AppLanguage.fr: '{n} sur {m}'
+  },
+  'goblin_part_one': {
+    AppLanguage.en: '{n} part',
+    AppLanguage.fr: '{n} composant'
+  },
+  'goblin_part_many': {
+    AppLanguage.en: '{n} parts',
+    AppLanguage.fr: '{n} composants'
+  },
+  'goblin_now': {AppLanguage.en: 'Trigger now', AppLanguage.fr: 'Maintenant'},
+  'goblin_backfire_now': {
+    AppLanguage.en: 'Backfire risk',
+    AppLanguage.fr: 'Contrecoup'
+  },
+  'goblin_by_parts': {
+    AppLanguage.en: 'by parts',
+    AppLanguage.fr: 'par composants'
+  },
+  'goblin_bench_weapon_boom_hammer': {
+    AppLanguage.en: 'Boom Hammer',
+    AppLanguage.fr: 'Marteau-Boum'
+  },
+  'goblin_bench_weapon_auto_crossbow': {
+    AppLanguage.en: 'Auto-Crossbow',
+    AppLanguage.fr: 'Arbalète auto'
+  },
+  'goblin_bench_weapon_stink_bomb': {
+    AppLanguage.en: 'Stink Bomb',
+    AppLanguage.fr: 'Bombe puante'
+  },
+  'goblin_bench_weapon_healing_machine': {
+    AppLanguage.en: 'Healing Machine',
+    AppLanguage.fr: 'Machine à soigner'
+  },
+  'goblin_bench_weapon_ink_pump': {
+    AppLanguage.en: 'Ink Pump',
+    AppLanguage.fr: 'Pompe à encre'
+  },
+  'goblin_g_damage': {
+    AppLanguage.en: '{n} damage',
+    AppLanguage.fr: '{n} dégâts'
+  },
+  'goblin_g_arrows': {
+    AppLanguage.en: '{n} arrows × {d}',
+    AppLanguage.fr: '{n} flèches × {d}'
+  },
+  'goblin_g_poison': {
+    AppLanguage.en: '{n} poison for {t} turns on all enemies',
+    AppLanguage.fr: '{n} de poison pendant {t} tours sur tous les ennemis'
+  },
+  'goblin_g_damage_one': {
+    AppLanguage.en: '1 damage',
+    AppLanguage.fr: '1 dégât'
+  },
+  'goblin_g_arrows_one': {
+    AppLanguage.en: '1 arrow × {d}',
+    AppLanguage.fr: '1 flèche × {d}'
+  },
+  'goblin_g_poison_one': {
+    AppLanguage.en: '{n} poison for 1 turn on all enemies',
+    AppLanguage.fr: '{n} de poison pendant 1 tour sur tous les ennemis'
+  },
+  'goblin_nothing_yet': {
+    AppLanguage.en: 'nothing yet',
+    AppLanguage.fr: 'rien encore'
+  },
+  'goblin_x_sweep': {
+    AppLanguage.en: '{n} to the other enemies',
+    AppLanguage.fr: '{n} aux autres ennemis'
+  },
+  'goblin_c_ink_all': {
+    AppLanguage.en: 'you lose all your ink',
+    AppLanguage.fr: 'vous perdez toute votre encre'
+  },
+  'goblin_more_parts_many': {
+    AppLanguage.en: '{n} more parts',
+    AppLanguage.fr: '{n} composants de plus'
+  },
+  'goblin_g_heal': {AppLanguage.en: 'heals {n}', AppLanguage.fr: 'soigne {n}'},
+  'goblin_g_ink': {AppLanguage.en: '{n} ink', AppLanguage.fr: '{n} d’encre'},
+  'goblin_x_breaks_guard': {
+    AppLanguage.en: 'breaks guard',
+    AppLanguage.fr: 'brise la garde'
+  },
+  'goblin_x_stuns': {AppLanguage.en: 'stuns', AppLanguage.fr: 'étourdit'},
+  'goblin_x_spills': {AppLanguage.en: 'spills over', AppLanguage.fr: 'déborde'},
+  'goblin_x_pierces': {AppLanguage.en: 'pierces', AppLanguage.fr: 'transperce'},
+  'goblin_x_weaken': {
+    AppLanguage.en: 'weakens {n}%',
+    AppLanguage.fr: 'affaiblit de {n} %'
+  },
+  'goblin_x_cleanses': {AppLanguage.en: 'cleanses', AppLanguage.fr: 'purifie'},
+  'goblin_x_block': {
+    AppLanguage.en: 'block {n}',
+    AppLanguage.fr: 'blocage {n}'
+  },
+  'goblin_x_spell': {
+    AppLanguage.en: 'next spell +{n}',
+    AppLanguage.fr: 'prochain sort +{n}'
+  },
+  'goblin_x_stat': {AppLanguage.en: '{s} +{n}', AppLanguage.fr: '{s} +{n}'},
+  'goblin_c_hurt': {
+    AppLanguage.en: 'you lose {n} health',
+    AppLanguage.fr: 'vous perdez {n} de santé'
+  },
+  'goblin_c_halves_guard': {
+    AppLanguage.en: 'your next guard is halved',
+    AppLanguage.fr: 'votre prochaine garde est réduite de moitié'
+  },
+  'goblin_c_aim': {
+    AppLanguage.en: 'you lose {n} Aim',
+    AppLanguage.fr: 'vous perdez {n} de Visée'
+  },
+  'goblin_c_self_poison': {
+    AppLanguage.en: '{n} poison on you',
+    AppLanguage.fr: '{n} de poison sur vous'
+  },
+  'goblin_c_foes_healed': {
+    AppLanguage.en: 'enemies heal {n}',
+    AppLanguage.fr: 'les ennemis se soignent de {n}'
+  },
+  'goblin_c_ink_lost': {
+    AppLanguage.en: 'you lose {n} ink',
+    AppLanguage.fr: 'vous perdez {n} d’encre'
+  },
+  'goblin_c_stat': {AppLanguage.en: '{s} −{n}', AppLanguage.fr: '{s} −{n}'},
+  'goblin_h_damage': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
+  'goblin_h_arrows': {AppLanguage.en: 'Damage', AppLanguage.fr: 'Dégâts'},
+  'goblin_h_poison': {
+    AppLanguage.en: 'Poison · turns',
+    AppLanguage.fr: 'Poison · tours'
+  },
+  'goblin_h_heal': {AppLanguage.en: 'Heal', AppLanguage.fr: 'Soin'},
+  'goblin_h_spell': {
+    AppLanguage.en: 'Next spell',
+    AppLanguage.fr: 'Prochain sort'
+  },
+  'goblin_g_spell': {
+    AppLanguage.en: '+{n} on your next spell',
+    AppLanguage.fr: '+{n} à votre prochain sort'
+  },
+  'goblin_more_parts': {
+    AppLanguage.en: '{n} more part',
+    AppLanguage.fr: '{n} composant de plus'
+  },
+  'goblin_h_ink': {AppLanguage.en: 'Ink', AppLanguage.fr: 'Encre'},
+  'goblin_risk_word': {AppLanguage.en: 'Risk', AppLanguage.fr: 'Risque'},
   'heritage_debt_line_cleric': {
     AppLanguage.en:
         'You borrowed {d} health: the enemy you mark shares your wounds. Win the fight and the whole debt is repaid.',
@@ -18519,6 +18893,10 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   'word_stun': {AppLanguage.en: 'Stunned!', AppLanguage.fr: 'Étourdi\u00a0!'},
   // A stun or a freeze that falls off: the hero lost the round before (the
   // Tower's stun rule, #1842).
+  'word_backfire': {
+    AppLanguage.en: 'Backfire!',
+    AppLanguage.fr: 'Contrecoup\u00a0!'
+  },
   'word_shrugged': {
     AppLanguage.en: 'No effect!',
     AppLanguage.fr: 'Sans effet\u00a0!'

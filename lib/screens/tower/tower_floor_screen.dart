@@ -773,6 +773,8 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
           // The goblin's count, the troll's sky and the voidkin's debt
           // (rules 39), carried to the next fight in the fight's result.
           goblinUses: result.goblinUses,
+          goblinParts: result.goblinParts,
+          goblinSpent: result.goblinSpent,
           trollNight: result.trollNight,
           voidkinDebt: result.voidkinDebt);
       // The fight's damage and the floor's recovery, for the move's change.
@@ -1754,7 +1756,7 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                                                                                                               key: run.rules >= 2
                                                                                                                   ? ValueKey('tower_table_${run.floor}_'
                                                                                                                       '${run.table?.name}_'
-                                                                                                                      '${run.levelUps[run.floor]?.length ?? 0}_'
+                                                                                                                      '${run.levelUps[run.floor]?.length ?? 0}_${run.goblinCards.length}_'
                                                                                                                       '${run.rerolls[run.floor] ?? 0}')
                                                                                                                   : null,
                                                                                                               run: run,

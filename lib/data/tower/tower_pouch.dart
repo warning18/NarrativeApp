@@ -30,6 +30,7 @@ import '../sim_growth.dart' show simSkillScore;
 import 'tower_clans.dart';
 import 'tower_coins.dart';
 import 'tower_floors.dart';
+import 'tower_goblin_offers.dart';
 import 'tower_hero.dart';
 import 'tower_levelup_loot.dart';
 import 'tower_rare_cards.dart'
@@ -610,8 +611,12 @@ TowerRun towerOpenPouch(TowerRun run, TowerData data, int index,
   // (towerDealRareCards: the floor and the Level Up's number on
   // TowerStream.rare, not the pouch), so every pouch of the table holds the
   // same one, and a reload deals it again.
+  // The goblins' clan card (rules 40), last, this clan's.
   final offer = run.table == TowerTableKind.levelUp
-      ? towerDealRareCards(run, dealt.offer, built, data)
+      ? [
+          ...towerDealRareCards(run, dealt.offer, built, data),
+          if (towerGoblinOfferFor(run, pouch.id) case final card?) card,
+        ]
       : dealt.offer;
   return run.copyWith(
     pouch: pouch.id,
