@@ -22,9 +22,9 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test('the switch: on, live is 39 and the newest', () {
+  test('the switch: on; 40 is live and the newest', () {
     expect(towerPeopleSkillsLive, isTrue);
-    expect(towerRulesLive, 39);
+    expect(towerRulesLive, 40);
     expect(towerRulesMax, 40);
     expect(towerPeopleSkillsRules, 39);
   });

@@ -287,8 +287,13 @@ const Map<String, double> towerProfessionPeakScale = {
 /// December 2026; people_core.dart): the starting die's sixth face is a
 /// skill of the hero's people and calling (the warrior's five first), each
 /// people playing by one rule, and the orcs, dwarves and elves are the
-/// Tower's Trolls, Goblins and Nagas. Behind [towerPeopleSkillsLive] (off
-/// until the looks are approved): a new climb plays rules 38 until then.
+/// Tower's Trolls, Goblins and Nagas. Live since 2.10.565
+/// ([towerPeopleSkillsLive]).
+///
+/// 40, the goblin's machine (towerGoblinMachineRules, goblin_machine.dart):
+/// every face a goblin keeps adds parts to a weapon they fire when they
+/// choose, every part a bigger risk of a backfire. Live since 2.10.570
+/// ([towerGoblinMachineLive]); a climb begun on 39 keeps the old goblins.
 const int towerRulesLive = towerGoblinMachineLive
     ? 40
     : towerPeopleSkillsLive
@@ -302,9 +307,9 @@ const bool towerPeopleSkillsLive = true;
 /// The first rules of the peoples' skills (TowerRun.peopleSkills).
 const int towerPeopleSkillsRules = 39;
 
-/// The switch of rules 40 (the goblin's machine, goblin_machine.dart): off
-/// until the user has seen the figures and QA has checked.
-const bool towerGoblinMachineLive = false;
+/// The switch of rules 40 (the goblin's machine, goblin_machine.dart): on
+/// since 2.10.570 (the user's yes of 2 January 2027).
+const bool towerGoblinMachineLive = true;
 
 /// The first rules of the goblin's machine (TowerRun.goblinMachine).
 const int towerGoblinMachineRules = 40;

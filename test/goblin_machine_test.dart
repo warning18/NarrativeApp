@@ -124,8 +124,8 @@ void main() {
         raceId: 'dwarf',
         professionId: 'warrior',
         rules: rules);
-    expect(towerGoblinMachineLive, isFalse);
-    expect(towerRulesLive, lessThan(towerGoblinMachineRules));
+    expect(towerGoblinMachineLive, isTrue);
+    expect(towerRulesLive, towerGoblinMachineRules);
     final old = start(39);
     expect(old.goblinMachine, isFalse);
     expect(old.toJson().keys, isNot(contains('goblinMachine')));

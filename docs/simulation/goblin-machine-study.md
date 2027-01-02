@@ -1,9 +1,10 @@
 # The goblin's machine: final figures
 
-Rules 40, 1 January 2027, branch `claude/core-2-goblin`. The switch is off. The
+Rules 40, live from 2.10.570 (the user's yes of 2 January 2027, option A: the
+figures below kept, two limits raised, section 3). The
 user has accepted the warrior, the ranger and the rogue, asked for a risk on
 every part, for the cleric and the mage to come down, and for clan cards that
-never cost wins. QA has not checked it yet.
+never cost wins.
 
 The rule: each turn the face kept does its normal job and adds 1 part; the
 goblin's own face lands the plain hit and adds 2. Parts carry from fight to
@@ -73,9 +74,19 @@ every goblin card dealt.
 New players (no unlock, 3,200 climbs a calling): 5.5 → 6.6 on average for
 goblins; the cards they are now given on top explain most of it.
 
-The live caps with the switch on: new players at most 5 %, every people
-together, holds; the careful cleric 23.3 % (cap 27 %); the careful mage 25.4 %
-(cap 26 %, so little room).
+The limits, 12,000 climbs, rules 39 -> 40. The other four peoples play the same
+climbs on both, so all of the change is the goblins'.
+
+| | 39 | 40 | limit |
+|---|---|---|---|
+| New players who win, every people | 4.45 % | 4.6 % | 5 % |
+| New players who reach floor 20 | 35.2 % | 36.4 % | 36 -> **38 %** (the user, 2 January 2027) |
+| Careful mage | 25.1 % | 26.2 % | 26 -> **27 %** (the user, 2 January 2027) |
+| Careful cleric, 2,400 seeds | 23.3 % | 23.3 % | 27 % |
+
+Keeping the limits instead was refused: crossbow damage 1/2/3 and hammer 3/7/12
+at 2 to 4 parts brought floor 20 to 35.5 %, but the ranger to 24.8 % and the
+warrior to 31.1 %, under 2.10.565.
 
 ## 4. When to fire
 
