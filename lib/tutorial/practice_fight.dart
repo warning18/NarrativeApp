@@ -428,7 +428,10 @@ Future<bool?> playTowerPractice(BuildContext context, WidgetRef ref,
         sky: true,
         drift: false,
         child: FightPlateOverride(
-          asset: towerFloorPlate(1) ?? towerBackdropAsset(towerPlateBandOf(1)),
+          // The Roots' first hall, as a climb's floor 1 (2.10.566's plates).
+          asset: simpleFightPlate(floor: 1, descent: false) ??
+              towerFloorPlate(1) ??
+              towerBackdropAsset(towerPlateBandOf(1)),
           boardStage: FightStage.hall,
           floor: 1,
           child: Stack(children: [

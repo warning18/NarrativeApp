@@ -1,8 +1,8 @@
 // The parley on the floor screen (floor events PR 3, tower_peaceful_cards.dart
 // wired in tower_floor_screen.dart): a guardian's card with Core's odds before
 // the fight, a choice that comes first (no fight button until it is made), the
-// guardian's plate behind it, and a fight chosen or a talk lost leaving the
-// ordinary floor.
+// floor's own place behind it (2.10.568), and a fight chosen or a talk lost
+// leaving the ordinary floor.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -17,6 +17,8 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+import 'package:narrative_data_app/widgets/tower_brutal_plates.dart'
+    show towerBrutalRoom;
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -94,9 +96,12 @@ void main() {
         '${(view.chance! * 100).round()}%');
     expect(find.byKey(const Key('tower_fight')), findsNothing,
         reason: 'the fight waits for the choice');
-    // The guardian's plate is behind the floor while the parley is on offer.
+    // The parley stands in the floor's own place (2.10.568: the Tower's new
+    // plates), not on the old gate's plate.
     final image = tester.widget<Image>(find.byKey(const Key('tower_backdrop')));
-    expect((image.image as AssetImage).assetName, towerEventPlate('parley'));
+    final shown = (image.image as AssetImage).assetName;
+    expect(shown, isNot(towerEventPlate('parley')));
+    if (towerBrutalRoom(floor) case final room?) expect(shown, room);
   });
 
   testWidgets('a fight chosen leaves the ordinary floor and its own picture',

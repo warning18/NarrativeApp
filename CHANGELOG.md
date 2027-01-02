@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.569+1651]
+
+- **The foes stand in the room.** On the new backgrounds they stood on the line where the floor meets the far wall, as if pasted on it; they now stand on the floor itself, a quarter of the way towards you, in front of the stone hand of the Galleries and on the slabs of the Shaft and the Outer Wall, never on an edge or the void. Their names follow them; your place, your plate and the dice do not move, on small and large phones alike, with large text too. The guardian of floor 5 stands on its hall's floor the same way.
+- **Shadows on the ground.** Every foe and your hero now casts a small shadow where the feet touch the floor, in the room's own dark, drawn in pixels.
+- **The Tower's event pages stand in their floor's place.** A parley or a bargain on offer now shows the floor's own room, the hero and the fire on its ground as on the floor's page, instead of the old gate and alcove pictures. On a guardian's floor it keeps the guardian's hall, tinted to its place. The Green Descent keeps its own.
+- **The practice fight is fought in the Roots' first hall,** the straw dummy standing on its floor.
+- **What to try.** Climb a few floors in different places and look at where the foes stand, with one, two and three of them; meet a parley or a bargain; play the practice fight on a small phone.
+
 ## [2.10.567+1649]
 
 - **The way between the Tower's fights and its fires.** A fight won, the words fade and the camera walks on along the fight's own floor towards its far door, then a short dark, and the floor's page opens from the dark round its fire. Leaving the fire, the dark comes down as you climb a floor (in the Descent it rises as you go down), and the next fight opens from it. About a second in all, on every floor and in every place; a tap skips to the end of any step, and Reduce Motion keeps short fades only. The giants keep their own entrance.
