@@ -39,6 +39,7 @@ Widget host(GoblinBenchData d,
         VoidCallback? onLong,
         String? buy,
         VoidCallback? onBuy,
+        bool compact = false,
         bool below = false}) =>
     MaterialApp(
         home: Scaffold(
@@ -47,6 +48,7 @@ Widget host(GoblinBenchData d,
                     data: d,
                     trigger: trigger,
                     pipsBelow: below,
+                    compact: compact,
                     buyLabel: buy,
                     onBuy: onBuy,
                     onTrigger: onTrigger ?? () {},
@@ -54,6 +56,7 @@ Widget host(GoblinBenchData d,
                     onLongPress: onLong ?? () {}))));
 
 void main() {
+  pictureRule();
   test('the clips: backfire by parts, impact times, a bolt for each part', () {
     expect(goblinBackfireClipOf(1), same(backfireSmall));
     expect(goblinBackfireClipOf(3), same(backfireSmall));
@@ -90,7 +93,8 @@ void main() {
     final row = t.getRect(find.byKey(const Key('goblin_pips')));
     final bench = t.getRect(find.byKey(const Key('goblin_bench')));
     // Centred under the weapon's picture.
-    expect(row.center.dx, closeTo(bench.left + GoblinBench.pictureTall / 2, 1));
+    final pic = t.getRect(find.byKey(const Key('goblin_machine'))).width;
+    expect(row.center.dx, closeTo(bench.left + pic / 2, 1));
 
     await t.pumpWidget(host(data(parts: 7, maxParts: 7)));
     expect(
@@ -98,6 +102,27 @@ void main() {
             of: find.byKey(const Key('goblin_pips')),
             matching: find.byType(Container)),
         findsNWidgets(7));
+  });
+
+  testWidgets('Trigger\'s tap area is 40 dp or more, on a short screen too',
+      (t) async {
+    for (final compact in [false, true]) {
+      await t.pumpWidget(host(data(parts: 3, maxParts: 7),
+          buy: '+1 part, 2 coins', compact: compact));
+      final area = t.getRect(find.byKey(const Key('goblin_trigger')));
+      expect(area.height, greaterThanOrEqualTo(40), reason: 'compact $compact');
+      // The drawing is inside it, 2 dp under its top.
+      final drawn = t.getRect(find.descendant(
+          of: find.byKey(const Key('goblin_trigger')),
+          matching: find.byType(Container)));
+      expect(drawn.top - area.top, 2);
+      // The first square stays inside the bench's left edge.
+      await t.pumpWidget(host(data(parts: 7, maxParts: 7), compact: compact));
+      expect(
+          t.getRect(find.byKey(const Key('goblin_pips'))).left,
+          greaterThanOrEqualTo(
+              t.getRect(find.byKey(const Key('goblin_bench'))).left));
+    }
   });
 
   testWidgets('a tap on the risk chip fires Trigger; Spare Parts keeps its own',
@@ -358,5 +383,36 @@ void main() {
     ]))));
     expect(find.text('Boom Hammer'), findsOneWidget);
     expect(find.text('16 damage'), findsOneWidget);
+  });
+}
+
+void pictureRule() {
+  // The weapon is drawn at whole device pixels per art pixel (96 art px).
+  testWidgets(
+      'the weapon square is a whole number of device pixels per art '
+      'pixel, or the room where none fits', (t) async {
+    for (final dpr in [1.0, 2.0, 2.625, 2.8, 3.0, 3.5]) {
+      for (final compact in [false, true]) {
+        double? dp;
+        t.view.devicePixelRatio = dpr;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(MaterialApp(home: Builder(builder: (context) {
+          dp = GoblinBench.pictureFor(context, compact);
+          return const SizedBox();
+        })));
+        final room =
+            compact ? GoblinBench.pictureCompact : GoblinBench.pictureTall;
+        expect(dp, lessThanOrEqualTo(room * 1.06), reason: 'dpr $dpr');
+        final perArt = dp! * dpr / 96;
+        final whole = (perArt - perArt.round()).abs() < 1e-6;
+        if (!whole) {
+          // No whole number fits: the room itself.
+          expect(dp, room, reason: 'dpr $dpr compact $compact');
+        }
+        if (dpr == 2.8 && !compact) {
+          expect(dp, closeTo(68.57, .01));
+        }
+      }
+    }
   });
 }

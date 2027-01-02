@@ -248,23 +248,32 @@ class GoblinBench extends StatefulWidget {
   /// The picture's square (art px = dp) and the column the mass is centred on.
   static const double picture = 96;
 
-  /// The picture's square on a short screen: the weapon stands between the
-  /// foes' feet and the hero's plate, touching neither (56).
+  /// The weapon's picture square on a short screen, at most (dp).
   static const double pictureCompact = 56;
 
   /// On a short screen the weapon stands this much lower (its foot over the
   /// free top-left of the hero's plate), leaving the foes' feet clear.
   static const double dropCompact = 12;
 
-  /// A taller screen: the weapon is drawn at 56, stands 40 lower (the foes'
+  /// A taller screen: the weapon is at most 72 dp, stands 40 lower (the foes'
   /// feet are lower than the old weapon's top), and the right-hand column 22.
-  static const double pictureTall = 56, dropTall = 40, tailTall = 22;
+  static const double pictureTall = 72, dropTall = 40, tailTall = 22;
 
-  /// How much taller the bench box is than the old 96 + 14 + 10 one.
-  static const double tallShift = pictureTall + dropTall + tailTall - 96;
+  /// The weapon's square in dp: whole device pixels per art pixel (the art is
+  /// 96 x 96), the largest that fits the room between the foes' feet and the
+  /// hero's health bar (72 dp on a tall screen, 56 on a short one). Where no
+  /// whole number fits (a low pixel ratio), the room itself, unevenly.
+  static double pictureFor(BuildContext context, bool compact) {
+    final room = compact ? pictureCompact : pictureTall;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final n = (room * 1.05 * dpr / 96).floor();
+    if (n >= 1) {
+      final dp = 96 * n / dpr;
+      if (dp >= room * .85) return dp;
+    }
+    return room;
+  }
 
-  static double pictureOf(bool compact) =>
-      compact ? pictureCompact : pictureTall;
   static double dropOf(bool compact, [double k = 0]) =>
       compact ? dropCompact : dropTall + 9 * k;
 
@@ -274,6 +283,15 @@ class GoblinBench extends StatefulWidget {
       ((MediaQuery.textScalerOf(context).scale(10) / 10 - 1) / .3)
           .clamp(0.0, 1.0);
   static double tailOf(bool compact) => compact ? 0 : tailTall;
+
+  /// How far the bench box's bottom goes below where the first (96 dp)
+  /// design's stood, so that its top, Trigger and the risk stay in place.
+  static double boxShift(BuildContext context, bool compact) {
+    final pic = pictureFor(context, compact);
+    return compact
+        ? dropCompact + (pic - pictureCompact)
+        : pic + dropOf(false, growOf(context)) + tailOf(false) - 96;
+  }
 
   /// The button's left edge: just off the mass (64 wide at most 4 parts).
   static const double pillLeft = 94;
@@ -327,7 +345,7 @@ class _GoblinBenchState extends State<GoblinBench>
   Widget build(BuildContext context) {
     final d = widget.data;
     final lit = d.canFire && d.parts > 0;
-    final pic = GoblinBench.pictureOf(widget.compact);
+    final pic = GoblinBench.pictureFor(context, widget.compact);
     final pill =
         widget.compact ? GoblinBench.pillLeftCompact : GoblinBench.pillLeft;
     // A short screen: the weapon stands lower, Trigger and the risk are a

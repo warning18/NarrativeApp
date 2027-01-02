@@ -87,7 +87,7 @@ class _GoblinBenchLayerState extends State<GoblinBenchLayer> {
   Widget build(BuildContext context) {
     final d = widget.data;
     return LayoutBuilder(builder: (context, c) {
-      final pic = GoblinBench.pictureOf(widget.compact);
+      final pic = GoblinBench.pictureFor(context, widget.compact);
       final drop =
           GoblinBench.dropOf(widget.compact, GoblinBench.growOf(context));
       final tail = GoblinBench.tailOf(widget.compact);

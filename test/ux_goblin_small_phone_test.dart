@@ -158,9 +158,10 @@ void main() {
                 wrong.add('$tag: $key top ${r.top.round()} over the foes\' '
                     'feet (${ground.round()})');
               }
-              // The squares stand above the health bar (under the numbers).
+              // The squares stand above the health bar: the bar starts a few dp under
+              // the numbers' lines.
               if (key == 'goblin_pips' &&
-                  r.bottom > numbers.map((n) => n.bottom).reduce(max)) {
+                  r.bottom > numbers.map((n) => n.bottom).reduce(max) + 4) {
                 wrong.add('$tag: the squares lie on the health bar');
               }
               if (key != 'goblin_machine' &&

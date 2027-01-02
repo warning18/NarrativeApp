@@ -328,11 +328,7 @@ extension _FightGoblinBench on _FightScreenState {
                     onBuy: api.buyPart,
                     compact: compact,
                     left: plateLeft,
-                    bottom: compact
-                        ? bottom - GoblinBench.dropCompact
-                        : bottom -
-                            (GoblinBench.tallShift +
-                                9 * GoblinBench.growOf(context)),
+                    bottom: bottom - GoblinBench.boxShift(context, compact),
                     hero: hero,
                     foesAt: () => [
                           for (final (i, e) in foes.indexed)
