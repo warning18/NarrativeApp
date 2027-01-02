@@ -288,19 +288,11 @@ void main() {
           AppLanguage.en,
           '',
           size: const Size(384, 832));
-      // A shadow: a flat dark ellipse. The hero's is one of them.
+      // A shadow: the flat pixel ellipse under a figure (2.10.569), or a
+      // flyer's on the floor. The hero's is one of them.
       final shadows = find.byWidgetPredicate((w) =>
-          w is DecoratedBox &&
-          switch (w.decoration) {
-            BoxDecoration(
-              :final Color color,
-              borderRadius: BorderRadius(:final topLeft)
-            ) =>
-              color.a < .6 &&
-                  color.r + color.g + color.b < .1 &&
-                  topLeft.x > topLeft.y,
-            _ => false,
-          });
+          w.key == const Key('fight_contact_shadow') ||
+          w.key == const Key('foe_ground_shadow'));
       expect(shadows.evaluate().length, 3, reason: 'the hero and two foes');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));

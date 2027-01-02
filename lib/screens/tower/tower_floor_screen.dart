@@ -146,6 +146,7 @@ import 'tower_sky_view.dart';
 import 'tower_pinned_actions.dart';
 import '../../data/tower/tower_enemy_name.dart';
 import '../../widgets/ink_popup.dart' show inkPopupInside, inkPopupPanel;
+import '../../widgets/tower_brutal_plates.dart' show towerBrutalTone;
 
 const _checkModalKey = Key('tower_check_modal');
 
@@ -1492,7 +1493,12 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
                       : null,
                   // The picture of the event on offer (the parley's guardian), until it
                   // is chosen; the floor's own otherwise.
-                  asset: event != null && event.accepted == null && !merchant
+                  // On a Tower floor with its new plates, the event stands in
+                  // the floor's own place (the user's yes of 1 January 2027).
+                  asset: event != null &&
+                          event.accepted == null &&
+                          !merchant &&
+                          (run.isDescent || towerBrutalTone(run.floor) == null)
                       ? towerEventPlate(event.background)
                       : null,
                   child: SafeArea(

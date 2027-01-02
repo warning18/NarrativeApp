@@ -17,6 +17,9 @@ bool towerBrutalPlatesOn = true;
 
 const String towerBrutalDir = 'assets/visuals/tower_plates/brutal';
 
+/// Floor 5's hall (tower_backdrop.dart's towerFloorPlate).
+const String towerWardFivePlate = 'assets/visuals/tower_ink/tower_ward5.png';
+
 /// A brutalist plate: the row (of [rows]) where its floor is, the foes' feet
 /// on a fight plate, the fire scene's ground on a room.
 typedef BrutalPlate = ({int row, int rows});
@@ -45,7 +48,12 @@ const Map<String, BrutalPlate> _plates = {
 
 /// The plate at [asset] when it is a brutalist one, else null.
 BrutalPlate? brutalPlateOf(String? asset) {
-  if (asset == null || !asset.startsWith('$towerBrutalDir/')) return null;
+  if (asset == null) return null;
+  // The first guardian's hall (floor 5), the same shape as the new plates:
+  // laid by its wall line too, so the guardian stands on its floor (QA's
+  // read of 2.10.569: the wall runs down to row 223 of its 320).
+  if (asset == towerWardFivePlate) return (row: 446, rows: 640);
+  if (!asset.startsWith('$towerBrutalDir/')) return null;
   return _plates[asset.substring(towerBrutalDir.length + 1).split('.').first];
 }
 
