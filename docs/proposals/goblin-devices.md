@@ -75,8 +75,8 @@ climbs of another).
 | Cleric | 26.8 % | 26.6 % | 36.1 % | 33.4 % |
 | Mage | 33.7 % | 32.0 % | 52.7 % | 58.1 % |
 
-Tower: every unlock, 3,000 climbs a number, about 1 point of error either way.
-Descent: no unlock, 1,500 a number, about 1.3.
+Every unlock. Tower: 3,000 climbs a number, about 1 point of error either way.
+Descent: 1,500 a number, about 1.3.
 
 Two points to know:
 
