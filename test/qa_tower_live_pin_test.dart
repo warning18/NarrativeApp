@@ -341,7 +341,9 @@ void main() {
   // 2.10.565 (rules 39 live, the peoples' skills; QA's sign): was 22 /
   // 156 / 8527.
   // Then the user's changes to the 25: was 21 / 179 / 8637.
-  const none = (top: 21, floor20: 179, floorSum: 8648);
+  // 2.10.570, rules 40 live (the goblin's machine; on rules 39 the
+  // bot still gives the old pin): was 21 / 179 / 8648.
+  const none = (top: 23, floor20: 186, floorSum: 8813);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -378,7 +380,9 @@ void main() {
   // 140 / 402 / 12426.
   // 2.10.565 (rules 39 live; QA's sign): was 126 / 405 / 12397.
   // Then the user's changes to the 25: was 143 / 398 / 12469.
-  const all = (top: 143, floor20: 400, floorSum: 12515);
+  // 2.10.570, rules 40 live (the goblin's machine; on rules 39 the
+  // bot still gives the old pin): was 143 / 400 / 12515.
+  const all = (top: 152, floor20: 416, floorSum: 12721);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

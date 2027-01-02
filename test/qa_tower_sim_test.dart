@@ -132,7 +132,10 @@ const _medianFloor = (min: 8, max: 16);
 // Carver, as a player cannot); the Carver's floor 20 with no unlocks
 // 22.9 -> 29.1% on 2,000 climbs, its top 1.1 -> 2.1%. Re-centred, as wide as
 // before (it was 0.18 to 0.28).
-const _floor20Pouches = (min: 0.26, max: 0.36);
+// Rules 40 (the goblin's machine): the top of the band 0.36 -> 0.38, the
+// user's decision of 2 January 2027 (0.358 -> 0.372 on the guard seeds; on
+// 12,000 climbs 35.2 -> 36.4 %, the goblins alone 39.4 -> 45.2 %).
+const _floor20Pouches = (min: 0.26, max: 0.38);
 // v2.10.238, every calling open for good (the cleric and the ranger climb
 // with no unlocks; their foes and health an unlock retuned for the 2% cap):
 // with the floor events off, floor 20 on the guard seeds 0.086, over the

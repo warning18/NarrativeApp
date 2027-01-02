@@ -29,7 +29,7 @@ void main() {
 
   test('a descent begun on rules 35 takes the Treasure rule, not before', () {
     expect(towerTreasureRules, 35);
-    expect(towerRulesLive, 39);
+    expect(towerRulesLive, 40);
     expect(towerRulesMax, 40);
     expect(descent(35).treasureRule, isTrue);
     expect(descent(33).treasureRule, isFalse);

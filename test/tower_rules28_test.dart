@@ -27,7 +27,7 @@ void main() {
       data: data);
 
   test('rules 28 onwards, 29 live; a new climb has the Empty Face', () {
-    expect(towerRulesLive, 39);
+    expect(towerRulesLive, 40);
     expect(towerRulesMax, 40);
     expect(start('mage').emptyFace, isTrue);
     expect(start('mage', rules: 27).emptyFace, isFalse);

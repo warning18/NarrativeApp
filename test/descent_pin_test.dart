@@ -100,14 +100,16 @@ void main() {
     // 2.10.565, rules 39 live (a new descent plays the peoples' skills;
     // QA's sign): was mage (7, 399), rogue (7, 397), cleric (4, 325),
     // ranger (10, 400); the warrior the same.
+    // Then the user's changes to the 25: was rogue (6, 390), ranger
+    // (9, 406).
+    // 2.10.570, rules 40 live (the goblin's machine): was warrior (8, 391),
+    // mage (8, 394), rogue (6, 385), cleric (3, 331), ranger (9, 401).
     expect(play(), const {
-      'warrior': (8, 391),
-      'mage': (8, 394),
-      // Then the user's changes to the 25: was rogue (6, 390), ranger
-      // (9, 406).
-      'rogue': (6, 385),
-      'cleric': (3, 331),
-      'ranger': (9, 401),
+      'warrior': (7, 394),
+      'mage': (9, 403),
+      'rogue': (6, 376),
+      'cleric': (3, 335),
+      'ranger': (9, 413),
     });
   });
 
