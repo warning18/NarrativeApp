@@ -177,7 +177,7 @@ void main() {
       for (final MapEntry(key: asset, value: floor) in [
         ...floors.entries,
         // The first guardian's floor: its zone's immense hall, darker (2.10.571).
-        MapEntry(towerBrutalFightPlate(5)!, 5),
+        if (towerBrutalFightPlate(5) case final hall?) MapEntry(hall, 5),
       ]) {
         final plate = _name(asset);
         for (final ids

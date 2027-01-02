@@ -60,7 +60,7 @@ void main() {
     ]) {
       testWidgets('$clans clan(s) moved, ${size.width.round()} wide, x$scale',
           (tester) async {
-        final (run, i) = at!;
+        final (run, i) = at ?? (throw StateError('no such table'));
         rootBundle.clear();
         InkSprites.reset();
         tester.platformDispatcher.textScaleFactorTestValue = scale;
