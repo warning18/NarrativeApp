@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.568+1650]
+
+- **The Tower's event pages stand in their floor's place.** A parley or a bargain on offer now shows the floor's own room (the Roots, the Wells, the Galleries, the Great Shaft, the Outer Wall, the Crown), the hero and the fire on its ground as on the floor's page, instead of the old gate and alcove pictures. On a guardian's floor it keeps the guardian's hall, tinted to its place. The Green Descent keeps its own.
+- **The practice fight is fought in the Roots' first hall,** the straw dummy standing on its far floor.
+- **What to try.** Meet a parley or a bargain on a few floors of different places; play the practice fight from the calling's page.
+
 ## [2.10.567+1649]
 
 - **The way between the Tower's fights and its fires.** A fight won, the words fade and the camera walks on along the fight's own floor towards its far door, then a short dark, and the floor's page opens from the dark round its fire. Leaving the fire, the dark comes down as you climb a floor (in the Descent it rises as you go down), and the next fight opens from it. About a second in all, on every floor and in every place; a tap skips to the end of any step, and Reduce Motion keeps short fades only. The giants keep their own entrance.
